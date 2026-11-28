@@ -31,12 +31,35 @@ ok(OS.qn == 0, "new feeds off: a queue pop sends nothing")
 OS.Emit = function(kind, payload) table.insert(emitted, kind .. "^" .. (payload or "")) end
 S.enable = "1"
 
--- BG queue pop: emitted once, on the change into "confirm"
+-- BG queue pop: emitted once, on the change into "confirm". (28 Nov 2026) This client reports 0 waited once the queue
+-- pops, so the wait is taken from what it said WHILE queued (brought up to the pop), else from our own clock.
+local qclock = 5000
+local realGetTime = rawget(_G, "GetTime")
+_G.GetTime = function() return qclock end
 emitted = {}
-F.status = {}
+F.status, F.queuedAt, F.waited, F.waitedAt = {}, {}, {}, {}
+local qstate, qwaited = "queued", 90000
+_G.GetBattlefieldStatus = function(i) if i == 1 then return qstate, "Alterac Valley" end return "none" end
+_G.GetBattlefieldTimeWaited = function(i) return qwaited end
+F.CheckQueues()                                          -- queued: the game says 90 s so far
+qclock, qstate, qwaited = qclock + 2, "confirm", 0       -- 2 s later it pops; the game now says 0
 F.CheckQueues()
 F.CheckQueues()
-ok(table.getn(emitted) == 1 and emitted[1] == "bgq^Alterac Valley^Alliance^92", "a queue pop emits the wait once (" .. tostring(emitted[1]) .. ")")
+ok(table.getn(emitted) == 1 and emitted[1] == "bgq^Alterac Valley^Alliance^92", "a queue pop emits the wait once, from while queued (" .. tostring(emitted[1]) .. ")")
+emitted = {}
+F.status, F.queuedAt, F.waited, F.waitedAt = {}, {}, {}, {}
+qstate, qwaited = "queued", 0                            -- a client that never reports the wait at all
+F.CheckQueues()
+qclock, qstate = qclock + 300, "confirm"
+F.CheckQueues()
+ok(emitted[1] == "bgq^Alterac Valley^Alliance^300", "without the game's figure our own clock times the queue (" .. tostring(emitted[1]) .. ")")
+_G.GetTime = realGetTime
+_G.GetBattlefieldStatus = function(i) if i == 1 then return "confirm", "Alterac Valley" end return "none" end
+-- results while inside a battleground: found by the poll, not only the scoreboard event
+_G.GetBattlefieldStatus = function(i) if i == 1 then return "active", "Alterac Valley" end return "none" end
+ok(F.InBattleground(), "inside a battleground is seen (status active)")
+_G.GetBattlefieldStatus = function(i) if i == 1 then return "confirm", "Alterac Valley" end return "none" end
+ok(not F.InBattleground(), "a pending queue pop is not inside")
 
 -- BG result: Alliance winner (1) + Alliance player = a win, once per match
 emitted = {}
