@@ -120,8 +120,11 @@ do
   RC.answered = nil
   Chan("OV1 1.0.2 ?", "Oldie2")
   Chan("OV1 " .. pfUI.version.octo, "Quicker")
+  ok(RC.answerAt, "one answer is not enough for the asker's window (needs 3): we still answer")
+  Chan("OV1 " .. pfUI.version.octo, "Quicker2")
+  Chan("OV1 " .. pfUI.version.octo, "Quicker3")
   Run(12)
-  ok(table.getn(said) == 0, "someone just as new answered first: we stay quiet")
+  ok(table.getn(said) == 0, "three just as new answered first: we stay quiet")
   -- a newer version on the channel: the update window is wanted
   local keepSeen, keepSkip = pfUI_init.octoupdate, pfUI_init.octoupdateskip
   pfUI_init.octoupdate, pfUI_init.octoupdateskip = nil, nil
