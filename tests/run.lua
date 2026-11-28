@@ -7365,6 +7365,25 @@ do
     cfg.enable = "0"
     AA.Check()
     ok(attacks == 2, "switched off: nothing")
+    -- (28 Nov 2026, Лев, hunter) Auto Shot switching melee off is not "you stopped": the mob in melee gets a swing
+    cfg.enable = "1"
+    AA.attacking, AA.stopped, AA.autoshot = true, nil, nil
+    _G.event = "START_AUTOREPEAT_SPELL" f:GetScript("OnEvent")()
+    _G.event = "PLAYER_LEAVE_COMBAT" f:GetScript("OnEvent")()
+    ok(not AA.stopped, "Auto Shot started, then melee off: the target is not marked as stopped")
+    AA.Check()
+    ok(attacks == 3, "Auto Shot on and the mob in melee: melee starts")
+    _G.event = "STOP_AUTOREPEAT_SPELL" f:GetScript("OnEvent")()
+    AA.attacking, AA.stopped = true, nil
+    _G.event = "PLAYER_LEAVE_COMBAT" f:GetScript("OnEvent")()
+    _G.event = "START_AUTOREPEAT_SPELL" f:GetScript("OnEvent")()
+    ok(not AA.stopped, "melee off just before Auto Shot (other order): the mark is cleared")
+    AA.Check()
+    ok(attacks == 4, "other order: melee starts too")
+    _G.event = "STOP_AUTOREPEAT_SPELL" f:GetScript("OnEvent")()
+    AA.attacking, AA.stopped = true, nil
+    _G.event = "PLAYER_LEAVE_COMBAT" f:GetScript("OnEvent")()
+    ok(AA.stopped, "no Auto Shot: stopping melee yourself still marks the target")
     _G.event = nil
     _G.C_SwingTimer = capi
     for _, n in ipairs(names) do _G[n], pfUI.env[n] = old[n][1], old[n][2] end
