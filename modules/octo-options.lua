@@ -2143,6 +2143,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     if not swap then return end
     local grp = key and self.groupOf and self.groupOf[key]
     local ids = BZ and grp and BZ.GROUPS and BZ.GROUPS[grp.name]
+    -- (28 Nov 2026, user on Chat & Panels: "the 3 tabs at the top make little sense now i want old and new toggle")
+    -- O.SWAPONLY[section] = only the section's own choice in the strip; its pfUI Octo / Blizzard switches live on a page
+    if ids and grp and self.SWAPONLY and self.SWAPONLY[grp.name] then ids = {} end
     -- (8 Nov 2026) under the page tabs, above the footer
     local top = TAB_TOP + (self.tabsH or 30) + 8
     self.content:ClearAllPoints()

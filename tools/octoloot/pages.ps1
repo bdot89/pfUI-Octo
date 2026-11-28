@@ -109,6 +109,8 @@ function Split-Page($key, $title) {
 }
 
 $SECTIONS = [ordered]@{ WorldEvents = "e"; Sets = "c"; Factions = "f"; PVP = "p"; Crafting = "x" }
+# crafting groups whose recipes are read from the database's spell list (skill id), not from Atlas-CFM's pages
+$DBRECIPES = @{ "x-AtlasCFMLoot_SurvivalMenu" = 142 }
 $lines = New-Object System.Collections.ArrayList
 $stat = @{}
 function Clean($s) { (($s -replace '[\^\r\n]', ' ') -replace '\s+', ' ').Trim() }
@@ -137,8 +139,29 @@ foreach ($sec in $SECTIONS.Keys) {
     } else {
       foreach ($p in (Split-Page $page $title)) { [void]$sub.Add($p) }
     }
-    if ($sub.Count -eq 0) { continue }
     $gkey = "$kind-$page"
+    # (28 Nov 2026, Andayko on Discord: "there is not any recipes for survival profession") Atlas-CFM has no recipe
+    # pages for the server's own professions: their recipes come straight from the database's spell list, in skill
+    # bands, leaving out any a page already shows
+    if ($DBRECIPES.Contains($gkey)) {
+      $sk = [string]$DBRECIPES[$gkey]
+      $band = [ordered]@{}
+      $list = foreach ($rid in $recipes.Keys) {
+        $r = $recipes[$rid]
+        if ($r[1] -ne $sk -or -not $r[3] -or $usedSpells.ContainsKey($rid)) { continue }
+        $lv = 0
+        foreach ($c in ($r[4] -split ",")) { if ($c -match '^\d+$') { $lv = [int]$c; break } }
+        [pscustomobject]@{ id = $rid; lv = $lv; name = $r[2] }
+      }
+      foreach ($x in ($list | Sort-Object lv, name)) {
+        $b = $(if ($x.lv -lt 75) { "Recipes 1-75" } elseif ($x.lv -lt 150) { "Recipes 75-150" } elseif ($x.lv -lt 225) { "Recipes 150-225" } else { "Recipes 225-300" })
+        if (-not $band.Contains($b)) { $band[$b] = New-Object System.Collections.ArrayList }
+        [void]$band[$b].Add("s$($x.id)")
+        $usedSpells[$x.id] = ""
+      }
+      foreach ($b in $band.Keys) { [void]$sub.Add(@($b, ($band[$b] -join ","))) }
+    }
+    if ($sub.Count -eq 0) { continue }
     [void]$lines.Add(("I^{0}^{1}^{2}^^0^^{3}^^^^{4}" -f $gkey, $title, $kind, $extra, $icon))
     foreach ($s in $sub) {
       $name = ($s[0] -replace '\^', ' ')

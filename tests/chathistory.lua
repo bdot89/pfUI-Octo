@@ -133,6 +133,197 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
   if started and CB then
     CB.Apply()
     ok(CB.bar:IsShown() and WH.embedded, "NEW STYLE: the bar is on the chat and the whisper window sits inside it")
+    -- (28 Nov 2026) every design at full and no opacity, with fade on, on the bar, the strip and the previews
+    local bw = pfUI_config.chat.bar
+    local lookWas, fadeWas = bw.look, bw.fade
+    ok(CB.DESIGNS and table.getn(CB.DESIGNS) == 10, "ten chat frames")
+    local missing
+    for _, d in ipairs(CB.DESIGNS or {}) do
+      for _, k in ipairs(CB.KEYS) do if bw[d.key .. "_" .. k] == nil then missing = d.key .. "_" .. k end end
+    end
+    ok(not missing, "every design has its own defaults" .. (missing and (": " .. missing .. " missing") or ""))
+    local hadPanel = pfUI.panel
+    pfUI.panel = pfUI.panel or {}
+    local hadPL = pfUI.panel.left
+    if not pfUI.panel.left then
+      local pl = CreateFrame("Frame", "pfPanelLeftTest", UIParent)
+      pl.backdrop = CreateFrame("Frame", nil, pl)
+      pl.left = CreateFrame("Button", nil, pl)
+      pl.left.text = pl.left:CreateFontString(nil, "OVERLAY")
+      pfUI.panel.left = pl
+    end
+    local pvRow = CreateFrame("Frame", nil, UIParent)
+    local pv = CB.Preview(pvRow, 460, 112)
+    -- (28 Nov 2026) five layouts x six frames, folded and not, every icon style, on the real chat and the previews
+    ok(CB.LAYOUTS and table.getn(CB.LAYOUTS) == 9, "nine chat layouts")
+    local layoutWas = bw.layout
+    local frameWas = {}
+    for _, l in ipairs(CB.LAYOUTS or {}) do frameWas[l.key] = bw[l.key .. "_frame"] end
+    local bad
+    for _, l in ipairs(CB.LAYOUTS or {}) do
+      local tileL = CB.Preview(pvRow, 300, 100, { layout = l.key, passive = true, nofade = true, small = true })
+      for _, d in ipairs(CB.DESIGNS or {}) do
+        local look = d.key
+        local tile = CB.Preview(pvRow, 300, 100, { look = look, passive = true, nofade = true, small = true })
+        local kept = { bw[look .. "_alpha"], bw[look .. "_stripalpha"], bw[look .. "_icons"] }
+        for _, a in ipairs({ "0", "1" }) do
+          bw.layout, bw.fade = l.key, "1"
+          bw[l.key .. "_frame"] = look
+          bw[look .. "_alpha"], bw[look .. "_stripalpha"] = a, a
+          bw[look .. "_icons"] = (a == "0") and "glyph" or "game"
+          pfUI_config.chat.barfolded = (a == "0") and "1" or "0"
+          for _, fn in ipairs({ CB.ApplyLook, pv.Draw, tile.Draw, tileL.Draw }) do
+            local okd, derr = pcall(fn)
+            if not okd and not bad then bad = l.key .. " / " .. look .. " / opacity " .. a .. ": " .. tostring(derr) end
+          end
+        end
+        bw[look .. "_alpha"], bw[look .. "_stripalpha"], bw[look .. "_icons"] = kept[1], kept[2], kept[3]
+      end
+    end
+    pfUI_config.chat.barfolded = "0"
+    ok(not bad, "every layout draws in every frame, folded or not, on the chat and the previews" .. (bad and (" - " .. bad) or ""))
+    -- the dock in Glass has round ends; the rail stands outside the chat; folder tabs stand on it
+    bw.layout, bw.dock_frame = "dock", "glass"
+    CB.ApplyLook()
+    ok(CB.bar.round and CB.bar.capA:IsShown(), "Glass dock: round ends")
+    bw.layout = "rail"
+    CB.ApplyLook()
+    local rp = CB.bar.points and CB.bar.points[1]
+    local sides = { TOPRIGHT = 1, TOPLEFT = 1, BOTTOMRIGHT = 1, BOTTOMLEFT = 1 }
+    ok(rp and rp[2] == left and sides[rp[3]] and rp[1] ~= rp[3], "Side rail: outside the chat's edge")
+    -- (28 Nov 2026, user: the Slim rail "only has the guild tab") a short chat: the column grows up past its top and
+    -- every channel shows; with growing off, the rest go behind #
+    local histWas = {}
+    for _, k in ipairs({ "guild", "officer", "party", "raid", "bg" }) do histWas[k] = pfUI_config.chat.history[k] pfUI_config.chat.history[k] = "1" end
+    local lh, gt, gb = pfUI_config.chat.left.height, left.GetTop, left.GetBottom
+    left.GetTop, left.GetBottom = function() return nil end, function() return nil end
+    left.GetHeight = function() return 100 end
+    pfUI_config.chat.left.height = "100"
+    bw.layout = "slim"
+    -- (28 Nov 2026, user: "they should only ever be as tall as the chat unless they purposley change it") as it comes:
+    -- no growing; the channels that fit turn with the wheel / a right-click
+    bw.railgrow = "0"
+    CB.ApplyLook()
+    local sp = CB.bar.points and CB.bar.points[1]
+    ok(sp and not string.find(sp[1], "BOTTOM", 1, true), "Slim rail: as tall as the chat (anchored at its top)")
+    local function Shown()
+      local list = {}
+      for _, x in ipairs(CB.chanBtns) do if x:IsShown() then table.insert(list, x.histKind.key) end end
+      return list
+    end
+    local before = Shown()
+    ok(table.getn(before) < 5 and (CB.R.chanFit or 0) == table.getn(before), "a short chat: as many channels as fit (" .. table.getn(before) .. ")")
+    if table.getn(before) > 0 then
+      CB.TurnChannels(1)
+      local after = Shown()
+      ok(after[1] ~= before[1], "the wheel / a right-click turns to the next channel (" .. tostring(before[1]) .. " -> " .. tostring(after[1]) .. ")")
+      CB.R.chanOff = 0
+    end
+    bw.railgrow = "1"
+    CB.ApplyLook()
+    local shownC = table.getn(Shown())
+    sp = CB.bar.points and CB.bar.points[1]
+    ok(shownC >= 5 and sp and string.find(sp[1], "BOTTOM", 1, true), "growing switched on: up past the chat, every channel (" .. shownC .. ")")
+    bw.railgrow = "0"
+    -- (28 Nov 2026, in game: the tiles' columns grew out over the options window) a preview never grows
+    bw.railgrow = "1"
+    for _, lk in ipairs({ "rail", "slim", "sidebar" }) do
+      local tp = CB.Preview(UIParent, 200, 88, { layout = lk, passive = true, nofade = true, small = true })
+      local th = tp.inst.bar:GetHeight() or 999
+      ok(th > 0 and not string.find((tp.inst.bar.points and tp.inst.bar.points[1] and tp.inst.bar.points[1][1]) or "", "BOTTOM", 1, true),
+        lk .. " tile: the column never grows out of its picture")
+    end
+    bw.railgrow = "1"
+    -- the raid chat button, channel buttons on / off, the # menu option, full words
+    ok(CB.btns.raid:IsShown() == CB.realState.RaidAvail(), "the raid chat button shows when our raid chat is there")
+    bw.layout = "bar"
+    local lw0, gl0 = pfUI_config.chat.left.width, left.GetLeft
+    left.GetLeft = function() return nil end
+    pfUI_config.chat.left.width = "1400"
+    bw.show_officer = "0"
+    CB.ApplyLook()
+    ok(not CB.btns["#officer"]:IsShown() and CB.btns["#guild"]:IsShown(), "a channel button off in What the chat shows")
+    bw.show_officer = "1"
+    bw.chanlabels = "word"
+    CB.ApplyLook()
+    ok(string.find(CB.btns["#guild"].text:GetText() or "", "Guild", 1, true), "channel names as full words")
+    bw.chanlabels = "letter"
+    bw.bar_chanmenu = "1"
+    CB.ApplyLook()
+    ok(CB.btns.chanmenu:IsShown() and not CB.btns["#guild"]:IsShown(), "Channels in a # menu: one # button, tidier")
+    bw.bar_chanmenu = "0"
+    pfUI_config.chat.left.height, left.GetTop, left.GetBottom, left.GetHeight = lh, gt, gb, nil
+    pfUI_config.chat.left.width, left.GetLeft = lw0, gl0
+    for k, v in pairs(histWas) do pfUI_config.chat.history[k] = v end
+    bw.layout = "folder"
+    CB.ApplyLook()
+    local fp = CB.bar.points and CB.bar.points[1]
+    ok(fp and fp[2] == left and fp[1] == "BOTTOMLEFT" and fp[3] == "TOPLEFT", "Folder tabs: standing on the chat's top edge")
+    -- text styles keep colour codes working
+    ok(CB.Case("Whispers |cff66ff663|r", "upper") == "WHISPERS |cff66ff663|r", "CAPITALS keep colour codes")
+    ok(CB.Case("Ab", "spaced") == "A B", "S P A C E D")
+    -- a frame keeps its own settings; Reset puts them back
+    bw.layout = "bar"
+    bw.bar_frame = "glass"
+    CB.Set("fontsize", "16")
+    ok(bw.glass_fontsize == "16" and bw.hd_fontsize ~= "16", "a frame's setting is its own")
+    CB.ResetLook("glass")
+    ok(bw.glass_fontsize == pfUI.ConfigDefault(bw, "glass_fontsize"), "Reset this frame puts its settings back")
+    CB.SetLook("hd")
+    ok(bw.bar_frame == "hd" and CB.Look() == "hd" and CB.btns.chat.px, "a frame picked for the layout in use; HD snaps to real pixels")
+    ok(CB.btns.chat.isGlyph, "HD: our line icons")
+    ok(type(CB.Busy()) == "boolean", "fade: busy or idle is known")
+    -- the strips' words (Panels tab): capitals through the panel module's own SetText
+    local pn = pfUI_config.panel
+    local caseWas = pn.otcase
+    pn.otcase = "upper"
+    CB.ApplyStrip()
+    local stext = pfUI.panel.left.left.text
+    stext:SetText("Guild: 10")
+    ok(stext:GetText() == "GUILD: 10", "Panels: the strip's words in capitals (" .. tostring(stext:GetText()) .. ")")
+    -- (28 Nov 2026) label / value colours; words with their own colour codes are left alone
+    pn.otcase, pn.otlabel, pn.otvalue = "normal", ".5,.5,.5,1", "1,1,1,1"
+    ok(CB.StripWords("Guild: 10") == "|cff808080Guild:|r |cffffffff10|r", "Panels: label and value colours (" .. tostring(CB.StripWords("Guild: 10")) .. ")")
+    ok(string.find(CB.StripWords("100% Armor"), "|cffffffff100%|cff808080", 1, true), "Panels: the number in a label-less word is the value")
+    ok(CB.StripWords("|cff00ff0060|r fps") == "|cff00ff0060|r fps", "Panels: words pfUI colours itself keep their colours")
+    pn.otglow = "soft"
+    CB.ApplyStrip()
+    stext:SetText("Guild: 10")
+    ok(stext.cbGhost and stext.cbGhost:IsShown() and stext.cbGhost:GetText() == "Guild: 10", "Panels: the words' glow copies them")
+    pn.otlabel, pn.otvalue, pn.otglow = "", "", "0"
+    CB.ApplyStrip()
+    -- the chat's background: one colour and opacity, live, "My own colours" turned on by it
+    local G = pfUI_config.chat.global
+    local bgWas, cbgWas, bdWas = G.background, G.custombg, G.border
+    G.custombg = "0"
+    CB.SetChatBG(nil, nil, nil, .25)
+    local _, _, _, ba = CB.ChatBG()
+    ok(G.custombg == "1" and math.abs(ba - .25) < .01, "Chat window: the opacity slider takes at once (" .. tostring(ba) .. ")")
+    G.background, G.custombg, G.border = bgWas, cbgWas, bdWas
+    -- alerts: a new whisper runs the chosen effect on the button
+    local alertWas = bw.alert
+    for _, style in ipairs({ "pulse", "glow", "shine", "flash", "none" }) do
+      bw.alert = style
+      local okA, aerr = pcall(function() CB.Draw(CB.R) CB.Animate(CB.R, 12.3) end)
+      ok(okA, "alert " .. style .. " runs" .. (okA and "" or (": " .. tostring(aerr))))
+    end
+    bw.alert = alertWas
+    -- a narrow chat: the row squeezes (no carets, icons, a count badge) instead of overlapping
+    local lw = pfUI_config.chat.left.width
+    local gl = left.GetLeft
+    left.GetLeft = function() return nil end
+    pfUI_config.chat.left.width = "150"
+    CB.Draw(CB.R)
+    ok((CB.R.level or 0) > 0, "a narrow chat squeezes the row (level " .. tostring(CB.R.level) .. ")")
+    pfUI_config.chat.left.width = lw
+    left.GetLeft = gl
+    CB.Draw(CB.R)
+    pn.otcase = caseWas
+    bw.layout, bw.look, bw.fade = layoutWas, lookWas, fadeWas
+    for k, v in pairs(frameWas) do bw[k .. "_frame"] = v end
+    CB.ApplyLook()
+    pfUI.panel.left = hadPL
+    if not hadPanel then pfUI.panel = nil end
     -- (24 Nov 2026, user: "when the bar first loads up you have to minimize it and bring it back out to show the channels")
     -- straight after it loads, with no size from the game yet, every kept channel is there
     -- (at login the game has not laid the bar out: no edges yet - the room comes from the chat panel's set width.
@@ -157,13 +348,14 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
     -- (24 Nov 2026, in game: the view opened under the chat's text) above the chat windows, pinned over the panel
     local p1 = WH.hub.points and WH.hub.points[1]
     local p2 = WH.hub.points and WH.hub.points[2]
-    ok(WH.hub:GetFrameStrata() == "MEDIUM" and p1 and (p1[2] == CB.bar or p1[2] == left.panelTop or p1[2] == left) and p2 and p2[2] == left
+    ok(WH.hub:GetFrameStrata() == "MEDIUM" and p1 and (p1[2] == CB.bar or (CB.R and p1[2] == CB.R.room) or p1[2] == left.panelTop or p1[2] == left) and p2 and p2[2] == left
       and not WH.hub:IsShown(), "the view sits above the chat windows, over the chat panel, closed until you open it")
     -- a whisper while you look at your chat: counted on the bar, the chat stays in view
     WH.Add("Quietguy", "in", "psst")
     ok(not WH.hub:IsShown() and WH.windows.Quietguy and WH.windows.Quietguy.unread == 1, "a new whisper waits on the bar (no pop-up)")
     CB.Paint()
-    ok(string.find(CB.btns.whispers.text:GetText() or "", "66ff661", 1, true), "the Whispers button counts it")
+    -- (28 Nov 2026: in words, or on a count badge when the row is squeezed - the mock measures labels wide)
+    ok(string.find(CB.btns.whispers.text:GetText() or "", "66ff661", 1, true) or CB.btns.whispers.count:GetText() == "1", "the Whispers button counts it")
     -- Whispers: the oldest new one opens in the chat; Chat: back; Chat again: the same conversation (quick toggle)
     CB.btns.whispers:GetScript("OnClick")()
     ok(WH.hub:IsShown() and WH.active == "Quietguy", "Whispers opens the new one inside the chat")
@@ -183,7 +375,7 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
     CB.Paint()
     local stillCh = 0
     for _, b in ipairs(CB.chanBtns) do if b:IsShown() then stillCh = stillCh + 1 end end
-    ok(not CB.btns.invite:IsShown() and WH.hub.invite:GetParent() == WH.hub, "invite / target / who sit in the conversation, not on the bar")
+    ok(not (CB.btns.invite and CB.btns.invite:IsShown()) and WH.hub.invite:GetParent() == WH.hub, "invite / target / who sit in the conversation, not on the bar")
     WH.CoverChat(false)
     ok(cf7:GetAlpha() == 1, "and back when you return to chat")
     _G.ChatFrame7 = keepCF7
@@ -274,7 +466,24 @@ do
     local good, err = pcall(function() O:Open("chwindows") end)
     local E = O.swap and O.swap.extra
     ok(good and E and E.def and E.btns[1] and E.btns[1]:IsShown() and E.btns[2]:IsShown()
-      and E.btns[2].label:GetText() == "New style", "the Chat pages' strip offers Old chat / New style" .. (good and "" or (": " .. tostring(err))))
+      and E.btns[2].label:GetText() == "New", "the Chat pages' strip offers Old / New" .. (good and "" or (": " .. tostring(err))))
+    -- (28 Nov 2026, user: "the 3 tabs at the top make little sense now i want old and new toggle") only that
+    local parts = 0
+    for _, part in ipairs(O.swap and O.swap.parts or {}) do if part.octo:IsShown() then parts = parts + 1 end end
+    ok(parts == 0, "the Chat strip has no pfUI Octo / Blizzard switches left (" .. parts .. " shown)")
+    -- the Design tab builds with a tile per design
+    local okd, derr = pcall(function() O:Open("chdesign") end)
+    ok(okd, "the Design tab opens" .. (okd and "" or (": " .. tostring(derr))))
+    -- (28 Nov 2026) Panels: second tab, an Octo page; the old Panel arrow key opens it
+    local okp, perr = pcall(function() O:Open("chpanels") end)
+    ok(okp and O.current == "o:chpanels", "the Panels tab opens" .. (okp and (" (" .. tostring(O.current) .. ")") or (": " .. tostring(perr))))
+    pcall(function() O:Open("chpanel") end)
+    ok(O.current == "o:chpanels", "the old Panel arrow link opens Panels")
+    local order
+    for _, s in ipairs(O.octo or {}) do
+      if s[1] == "Chat" then order = (s[2][1] and s[2][1][1] or "") .. "," .. (s[2][2] and s[2][2][1] or "") end
+    end
+    ok(order == "chdesign,chpanels", "Design then Panels lead the Chat tabs (" .. tostring(order) .. ")")
     if E and E.btns[2] then
       _G.this = E.btns[2]
       E.btns[2]:GetScript("OnClick")()

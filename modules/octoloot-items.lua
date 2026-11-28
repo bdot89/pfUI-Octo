@@ -22,12 +22,16 @@ N^104^3^Plans: Dark Iron Belt Buckle^INV_Scroll_06^60^0^9^4^0
 N^108^2^Tattered Defias Rags^INV_Chest_Leather_09^5^1^4^2^5
 N^110^3^Rak'uhz the Coldbinder^INV_Weapon_ShortBlade_07^18^13^2^7^0
 N^113^2^Plans: Truesilver Belt Buckle^INV_Scroll_06^60^0^9^4^0
+N^114^2^Simple Fishing Lure^INV_Misc_MonsterTail_03^18^0^0^0^0
 N^116^3^Belt of Binding^INV_Belt_03^18^13^4^2^6
 N^118^1^Minor Healing Potion^INV_Potion_49^5^1^0^3^0
+N^125^2^Spicy Fishing Lure^inv_misc_food_85^18^0^0^0^0
 N^126^3^Band of Hailar^INV_Jewelry_Ring_28^18^13^4^0^11
 N^131^2^Steel Belt Buckle^inv_steel_buckle^40^0^7^0^0
+N^133^2^Savory Fishing Lure^INV_Misc_Pelt_Wolf_Ruin_03^18^0^0^0^0
 N^134^2^Frostmane Battle Boots^INV_Boots_01^18^13^4^3^8
 N^136^2^Archaeologist's Lantern^INV_Misc_Lantern_01^19^0^4^0^23
+N^145^2^Premium Fishing Lure^INV_Misc_EngGizmos_19^18^0^0^0^0
 N^150^2^Tribal War Gauntlets^INV_Gauntlets_11^18^13^4^3^10
 N^151^2^Truesilver Belt Buckle^inv_truesilver_buckle^10^0^7^0^0
 N^156^3^Refined Dwarven Necklace^INV_Belt_18^40^30^4^0^2
@@ -123,6 +127,7 @@ N^1493^3^Heavy Marauder Scimitar^INV_Sword_24^27^22^2^7^0
 N^1529^2^Jade^INV_Misc_Gem_Stone_01^35^0^7^0^0
 N^1602^3^Sickle Axe^INV_Axe_06^39^34^2^0^0
 N^1607^3^Soulkeeper^Spell_Shadow_Haunting^54^49^2^10^0
+N^1630^1^Broken Electro-lantern^INV_Misc_Lantern_01^1^0^7^1^0
 N^1678^3^Black Ogre Kickers^INV_Boots_01^37^32^4^3^8
 N^1705^2^Lesser Moonstone^INV_Misc_Gem_Crystal_01^30^0^7^0^0
 N^1710^1^Greater Healing Potion^INV_Potion_52^31^21^0^3^0
@@ -269,6 +274,7 @@ N^2684^1^Coyote Steak^INV_Misc_Food_65^15^5^0^0^0
 N^2686^1^Thunder Ale^INV_Drink_13^1^1^0^3^0
 N^2687^1^Dry Pork Ribs^INV_Misc_Food_48^15^5^0^0^0
 N^2692^1^Hot Spices^inv_misc_food_wheat_03^20^0^7^0^0
+N^2714^2^Iron Lantern^INV_Misc_Lantern_01^35^30^4^0^23
 N^2721^3^Holy Shroud^INV_Helmet_16^32^27^4^1^1
 N^2770^1^Copper Ore^INV_Ore_Copper_01^10^0^7^0^0
 N^2771^1^Tin Ore^INV_Ore_Tin_01^20^0^7^0^0
@@ -320,6 +326,7 @@ N^2882^2^Plans: Silvered Bronze Shoulders^INV_Scroll_06^25^0^9^4^0
 N^2883^2^Plans: Deadly Bronze Poniard^INV_Scroll_06^25^0^9^4^0
 N^2886^1^Crag Boar Rib^INV_Misc_Food_16^5^0^7^0^0
 N^2888^1^Beer Basted Boar Ribs^INV_Misc_Food_48^8^1^0^0^0
+N^2901^1^Mining Pick^INV_Pick_02^4^1^2^14^0
 N^2906^2^Darkshire Mail Leggings^INV_Pants_03^26^0^4^3^7
 N^2909^1^Red Wool Bandana^INV_Misc_Bandana_03^1^0^12^0^0
 N^2911^3^Keller's Girdle^INV_Belt_04^23^18^4^1^6
@@ -728,6 +735,7 @@ N^5631^1^Rage Potion^INV_Potion_24^14^4^0^3^0
 N^5633^1^Great Rage Potion^INV_Potion_21^35^25^0^3^0
 N^5634^1^Free Action Potion^INV_Potion_04^30^20^0^3^0
 N^5635^1^Sharp Claw^INV_Misc_MonsterClaw_03^15^0^7^0^0
+N^5636^1^Delicate Feather^INV_Feather_10^25^0^5^0^0
 N^5637^1^Large Fang^INV_Misc_Bone_08^30^0^7^0^0
 N^5668^3^Brown Wolf^Ability_Mount_BlackDireWolf^40^40^15^4^0
 N^5739^2^Barbaric Harness^INV_Chest_Leather_04^38^33^4^2^5
@@ -789,6 +797,7 @@ N^6087^3^Chausses of Westfall^INV_Pants_03^24^0^4^3^7
 N^6094^2^Piercing Axe^INV_ThrowingAxe_01^18^0^2^1^0
 N^6149^1^Greater Mana Potion^INV_Potion_73^41^31^0^3^0
 N^6181^1^Fetish of Hakkar^INV_Misc_Bone_HumanSkull_01^1^0^12^0^0
+N^6182^1^Dim Torch^INV_Torch_Lit^10^5^4^0^23
 N^6212^1^Head of Jammal'an^INV_Misc_Head_Troll_01^1^0^12^0^0
 N^6214^1^Heavy Copper Maul^INV_Hammer_18^16^11^2^5^0
 N^6217^1^Copper Rod^INV_Misc_Flute_01^5^0^7^0^0
@@ -953,6 +962,10 @@ N^7001^3^Gravestone Scepter^INV_Wand_04^29^0^2^19^0
 N^7002^3^Arctic Buckler^INV_Shield_02^29^0^4^6^0
 N^7003^2^Beetle Clasps^INV_Bracer_06^27^0^4^3^9
 N^7004^2^Prelacy Cape^INV_Misc_Cape_18^27^0^4^1^16
+N^7005^1^Skinning Knife^INV_Weapon_ShortBlade_01^4^1^2^14^0
+N^7009^1^Survivalist's Skinning Knife^INV_Weapon_ShortBlade_08^4^1^2^14^0
+N^7010^1^Driftwood Fishing Pole^INV_Misc_Flute_01^1^0^2^20^0
+N^7011^1^Rugged String^INV_Misc_Bandage_16^20^0^7^0^0
 N^7026^1^Linen Belt^INV_Belt_05^9^4^4^1^6
 N^7027^2^Boots of Darkness^INV_Boots_05^28^23^4^1^8
 N^7046^2^Azure Silk Pants^INV_Pants_08^28^23^4^1^7
@@ -3190,6 +3203,7 @@ N^17052^3^Plans: Dark Iron Leggings^INV_Scroll_05^70^0^9^4^0
 N^17053^3^Plans: Fiery Chain Shoulders^INV_Scroll_05^70^0^9^4^0
 N^17054^3^Joonho's Mercy^INV_Sword_41^50^45^2^7^0
 N^17055^3^Changuk Smasher^INV_Hammer_17^50^45^2^4^0
+N^17058^1^Fish Oil^INV_Potion_64^1^0^15^0^0
 N^17059^3^Plans: Dark Iron Reaver^INV_Scroll_05^66^0^9^4^0
 N^17060^3^Plans: Dark Iron Destroyer^INV_Scroll_05^66^0^9^4^0
 N^17061^3^Juno's Shadow^INV_Misc_Cape_20^58^53^4^1^16
@@ -5999,6 +6013,12 @@ N^33364^3^Bracelet of the Oracle^INV_Bracer_13^73^0^4^1^9
 N^33366^3^Hydracoil Trousers^INV_Pants_12^63^58^4^2^7
 N^33367^3^Hydracoil Gauntlets^INV_Gauntlets_23^60^55^4^2^10
 N^33368^3^Hydracoil Spaulders^INV_Shoulder_30^62^57^4^2^3
+N^33371^1^Fishing Bag^INV_Misc_Bag_10_Red^35^0^1^9^0
+N^33372^1^Skinner's Pack^skinners_pack_1^35^0^1^7^0
+N^33373^1^Studded Rations Bag^INV_Misc_Bag_11^45^0^1^8^0
+N^33374^2^Thick Rations Bag^INV_Misc_Bag_19^60^0^1^8^0
+N^33377^2^Fisherman's Backpack^fishermans_backpack_1^60^0^1^9^0
+N^33379^3^Cooling Rations Bag^INV_Misc_Bag_17^60^0^1^8^0
 N^33404^3^Combatant's Plate Helm^INV_Helmet_09^71^60^4^4^1
 N^33405^3^Combatant's Plate Shoulderguards^INV_Shoulder_11^71^60^4^4^3
 N^33406^3^Combatant's Plate Armor^INV_Chest_Plate16^71^60^4^4^5
@@ -6503,6 +6523,7 @@ N^34001^1^Bright Leaves^INV_Misc_Herb_MountainSilverSage^5^0^7^0^0
 N^36551^4^Black Drake^Ability_Hunter_BeastCall^20^0^15^4^0
 N^36666^4^Plagued Riding Spider^INV_Misc_MonsterSpiderCarapace_01^20^0^15^4^0
 N^36668^1^Lush Cabbage Head^INV_Misc_Flower_03^22^15^0^3^0
+N^36701^3^Oil-Powered Cooker^oil-powered_cooker_4^90^0^4^0^12
 N^37006^2^Skitterweb Hatchling^INV_Misc_MonsterSpiderCarapace_01^1^0^15^2^0
 N^37009^2^Cavernweb Hatchling^INV_Misc_MonsterSpiderCarapace_01^1^0^15^2^0
 N^37010^2^Razzashi Hatchling^INV_Misc_MonsterSpiderCarapace_01^1^0^15^2^0
@@ -6680,25 +6701,77 @@ N^41985^1^Crest of Valor^INV_Misc_QuestionMark^1^0^12^0^0
 N^41988^1^Molten Scale^INV_Misc_MonsterScales_15^1^0^12^0^0
 N^41989^1^Signet of Thaurissan^BTNHarbingerRing^1^0^12^0^0
 N^42001^2^Raw Draenethyst Formation^INV_Misc_Gem_Crystal_01^0^0^0^0^0
+N^42005^1^Remedy Herbs^INV_Misc_Herb_01^0^0^7^0^0
+N^42006^1^Springy Rope^INV_Misc_Bandage_14^0^0^7^0^0
 N^42007^1^Bright Wood^oak_wood_1^0^0^7^0^0
 N^42008^1^Shade Wood^pine_wood_1^0^0^7^0^0
 N^42009^1^Tropical Wood^tropical_logs_1^0^0^7^0^0
 N^42014^1^Blackroot Brew^inv_drink_33^0^45^0^0^0
 N^42015^3^Glowing Draenethyst Cluster^INV_Enchant_ShardGlimmeringLarge^0^0^0^0^0
+N^42089^1^Crude Walking Stick^INV_Staff_08^8^3^2^10^0
+N^42090^1^Crude Machete^INV_Sword_16^8^3^2^7^0
+N^42091^1^Crude Hatchet^INV_Axe_14^8^3^2^0^0
+N^42092^1^Crude Hunting Bow^INV_Weapon_Bow_02^8^3^2^2^0
+N^42093^2^Copper Lantern^INV_Misc_Lantern_01^9^4^4^0^23
+N^42094^1^Makeshift Knife^INV_Weapon_ShortBlade_01^17^12^2^15^0
+N^42095^2^Gardening Gloves^INV_Gauntlets_21^19^13^4^1^10
+N^42096^1^Crude Fishing Rod^INV_Fishingpole_02^19^14^2^20^0
+N^42098^2^Gardening Broom^INV_Misc_Flute_01^24^19^2^10^0
+N^42099^2^Oakwood Bow^INV_Weapon_Bow_07^25^20^2^2^0
+N^42100^1^Gardening Pitchfork^INV_Spear_04^29^24^2^6^0
+N^42101^2^Murloc Scale Coat^INV_Chest_Chain_10^30^25^4^2^5
+N^42102^1^Sturdy Cane^INV_Staff_17^31^26^2^10^0
+N^42103^2^Sturdy Knife^INV_Weapon_ShortBlade_04^31^26^2^15^0
+N^42104^2^Sturdy Blade^INV_Sword_06^31^26^2^7^0
+N^42105^1^Reliable Fishing Rod^INV_Fishingpole_02^32^27^2^20^0
+N^42106^3^Hat of the Junior Chef^hat_of_the_junior_chef_1^33^28^4^1^1
+N^42107^2^Treasure Compass^INV_Misc_PocketWatch_02^34^29^4^0^12
+N^42108^1^Edged Machete^INV_Sword_16^38^33^2^7^0
+N^42109^1^Iron Spear^INV_Spear_05^38^33^2^6^0
+N^42110^1^Reinforced Fishing Rod^INV_Fishingpole_02^39^34^2^20^0
+N^42111^3^Water Trudgers^INV_Boots_07^40^35^4^2^8
+N^42112^2^Sharpened Herb Sickle^spirited_precision_sickle_2^41^36^4^0^12
+N^42113^2^Lined Wintercloak^INV_Misc_Cape_06^42^37^4^1^16
+N^42114^2^Sleek Pinewood Bow^INV_Weapon_Bow_02^43^38^2^2^0
+N^42115^2^Vine Cutter^INV_Axe_24^48^43^2^0^0
+N^42116^1^Hiking Staff^INV_Staff_07^48^43^2^10^0
+N^42117^1^Tree Hatchet^INV_ThrowingAxe_01^48^43^2^0^0
+N^42118^2^Sunshade Hat^INV_Helmet_31^52^47^4^1^1
+N^42119^2^Warped Recurve Bow^INV_Weapon_Bow_07^53^48^2^2^0
+N^42120^1^Heavy Duty Machete^INV_Sword_33^57^52^2^7^0
+N^42121^2^Thorium Edged Machete^INV_Sword_33^57^52^2^7^0
+N^42122^1^Thorium Spear^INV_Spear_08^59^53^2^6^0
+N^42123^3^Mastercraft Fishing Rod^INV_Fishingpole_02^60^55^2^20^0
+N^42124^3^Razor-sharp Skinning Knife^INV_Weapon_ShortBlade_14^59^54^2^15^0
+N^42131^1^Aromatic Berries^aromatic_berries_2^40^0^0^0^0
 N^42142^1^Simple Leaves^INV_Misc_Herb_10^5^0^7^0^0
 N^42143^1^Shade Leaves^INV_Misc_Herb_12^30^0^7^0^0
 N^42145^1^Tropical Leaves^INV_Misc_Herb_04^50^0^7^0^0
 N^42146^1^Star Leaves^INV_Misc_Herb_12^55^0^7^0^0
+N^42149^1^Bundle of Simple Sticks^bundle_of_simple_sticks_1^0^0^7^0^0
+N^42150^1^Bundle of Bright Wood Sticks^bundle_of_oak_sticks_^0^0^7^0^0
+N^42151^1^Bundle of Shade Wood Sticks^bundle_of_pine_sticks_^0^0^7^0^0
+N^42152^1^Bundle of Tropical Sticks^bundle_of_tropical_sticks_1^0^0^7^0^0
+N^42153^1^Bundle of Star Wood Sticks^bundle_of_star_wood_sticks_1^0^0^7^0^0
+N^42154^1^Sturdy Net^INV_Misc_Net_01^0^0^7^0^0
+N^42156^1^Emergency Parachute^inv_parachute_9^45^45^0^0^0
 N^42178^4^Rite of Resurrection^INV_Misc_StoneTablet_04^0^60^7^0^0
 N^42180^4^Twisting Rift Crystal^INV_Misc_QirajiCrystal_05^0^60^7^0^0
 N^42191^3^Crystalized Topaz Gemstone^INV_Misc_Gem_Topaz_03^60^0^0^0^0
 N^42197^2^Plans: Elegant Emerald Gemstone^Ability_Ambush^55^0^0^0^0
+N^42198^2^Bright Wood Arrows^INV_Ammo_Arrow_02^30^30^6^2^0
+N^42199^2^Shade Wood Arrows^INV_Ammo_Arrow_02^40^40^6^2^0
+N^42200^2^Smooth Ironfeather Arrows^INV_Ammo_Arrow_02^50^50^6^2^0
+N^42201^3^Starfeather Arrows^INV_Ammo_Arrow_02^55^55^6^2^0
 N^42202^3^Enchanted Thorium Shells^INV_Ammo_Bullet_03^55^55^6^3^0
 N^42203^2^Ceremonial Belt Buckle^ceremonial_belt_buckle_1^0^0^0^0^0
 N^42204^3^Grimtotem Bracers^INV_Bracer_09^30^25^4^2^9
 N^42205^3^Kodoheart Necklace^INV_Jewelry_Necklace_13^30^25^4^0^2
 N^42215^1^Hydra Leather^INV_Misc_MonsterScales_10^20^0^7^0^0
 N^42224^1^Geode Shards^INV_Misc_Gem_Bloodstone_02^1^0^12^0^0
+N^42230^1^Advanced Camouflage^advanced_camouflage_2^1^45^0^0^0
+N^42231^3^Spirited Precision Sickle^spirited_precision_sickle_4^55^55^4^0^12
+N^42232^3^Prospector’s Magnifying Lens^prospectors_magnifying_lens_3^55^55^4^0^12
 N^42263^2^Sagh's Pendant^INV_Jewelry_Necklace_14^27^0^4^0^2
 N^42264^2^Hauberk of Bloodshed^INV_Chest_Plate16^27^0^4^3^5
 N^42265^2^Cloudtotem Cloak^INV_Misc_Cape_17^27^0^4^1^16
@@ -6709,12 +6782,15 @@ N^42275^3^Canyonhide Gloves^INV_Gauntlets_25^29^24^4^2^10
 N^42276^3^Cloudrender Pants^INV_Pants_12^29^24^4^2^7
 N^42277^4^Hawkfeather Crown^INV_Helmet_04^38^26^4^2^1
 N^42292^4^Plans: Crystalized Topaz Gemstone^INV_Scroll_04^65^0^9^0^0
+N^42294^2^Rugged Mining Sack^INV_Misc_Bag_10^60^0^1^6^0
 N^42300^1^Flawless Leopard Pelt^INV_Misc_Pelt_06^1^0^12^0^0
 N^42311^1^Transmutation Alloy^INV_Gizmo_MithrilCasing_01^1^0^12^0^0
 N^42313^1^Bottom Half of the Elementium Lock Blueprints^INV_Misc_Note_04^1^0^12^0^0
 N^42323^2^Heavy Chain Bracers^INV_Bracer_03^16^0^4^3^9
 N^42324^2^Sash of Illumination^INV_Belt_04^16^0^4^1^6
 N^42325^2^Deep-Thread Shawl^INV_Misc_Pelt_Bear_02^16^0^4^1^16
+N^42329^1^Blackmouth Fishing Trap^blackmouth_fishing_trap_1^1^0^0^0^0
+N^42330^1^Firefin Fishing Trap^firefin_fishing_trap_1^1^0^0^0^0
 N^42334^3^Outline: Starfeather Arrows^INV_Scroll_05^1^0^9^6^0
 N^46600^2^Lordaeron Breastplate^INV_Chest_Plate05^20^15^4^3^5
 N^47000^4^Lawbringer Helmet^INV_LawHelm_V3^66^60^4^4^1
@@ -6894,6 +6970,7 @@ N^50191^3^Frostchain Gauntlets^INV_Gauntlets_09^65^60^4^3^10
 N^50192^3^Band of Arcane Dampening^INV_Jewelry_Ring_35^65^60^4^0^11
 N^50193^3^Gravewalker Pauldrons^INV_Shoulder_24^65^60^4^2^3
 N^50203^2^Corrupted Sand^INV_Enchant_DustSoul^0^0^15^0^0
+N^50231^1^Sturdy Rope^INV_Misc_Bandage_06^20^0^7^0^0
 N^50237^1^Elixir of Greater Nature Power^INV_Potion_106^58^48^0^3^0
 N^50427^3^Time-blackened Chestpiece^INV_Chest_Leather_08^66^60^4^2^5
 N^50428^3^Ancient Clutch^INV_Belt_06^66^60^4^4^6
@@ -7529,6 +7606,7 @@ N^58300^3^Whispershard Ring^INV_Jewelry_Ring_13^39^34^4^0^11
 N^58301^3^Shadowbind Sigil^Spell_Shadow_AntiShadow^39^34^4^0^12
 N^58305^3^Giga-Charged Arcane Reflector^INV_Misc_EngGizmos_15^60^55^4^0^12
 N^58401^3^Schematic: Giga-Charged Arcane Reflector^INV_Scroll_06^58^0^9^3^0
+N^60001^1^Cleaning Cloth^INV_Misc_Bandage_07^1^0^0^0^0
 N^60003^4^Remnants of an Old God^INV_WEAPON_HAND_07^84^60^2^13^0
 N^60004^4^Loop of Triage^INV_Jewelry_Ring_12^68^60^4^0^11
 N^60005^4^Signet of the Battlecaster^INV_Jewelry_Ring_09^68^60^4^0^11
@@ -8232,6 +8310,8 @@ N^65024^4^Earthguard Tunic^INV_Chest_Leather_08^66^60^4^2^5
 N^65025^4^Flamewrath Leggings^INV_Pants_06^66^60^4^2^7
 N^65026^4^Depthstalker Helm^INV_Helmet_13^66^60^4^2^1
 N^65027^4^Windwalker Boots^INV_Boots_05^66^60^4^2^8
+N^65028^2^Murloc's Flippers^INV_Boots_Fabric_01^20^15^4^1^8
+N^65030^3^Repaired Electro-Lantern^INV_Misc_Lantern_01^50^45^4^0^23
 N^65033^3^Zandalar Signet of Tenacity^Spell_Holy_DevotionAura^60^0^12^0^0
 N^65035^4^Flarecore Boots^INV_Boots_05^70^60^4^1^8
 N^65036^4^Chromatic Leggings^INV_Misc_QuestionMark^70^60^4^3^7

@@ -793,8 +793,15 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
     WH.covered = on and true or nil
   end
   -- the embedded window's colour: the chat's own, solid enough to cover the chat under it
+  -- (28 Nov 2026: the chat's own colour and opacity, chat-bar.lua CB.ChatBG - the background slider showed no change
+  -- while a conversation was open)
   local function EmbedLook()
-    H:SetBackdropColor(.05, .05, .06, .97)
+    local CBm = pfUI.chatBar
+    if CBm and CBm.ChatBG and C.chat.global.custombg == "1" then
+      H:SetBackdropColor(CBm.ChatBG())
+    else
+      H:SetBackdropColor(.05, .05, .06, .97)
+    end
     H:SetBackdropBorderColor(0, 0, 0, 0)
   end
 

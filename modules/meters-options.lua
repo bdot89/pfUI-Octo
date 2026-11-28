@@ -490,7 +490,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
         Paint()
       end, 230, "The same as the arrow at the right end of the bottom-right bar.", role = "go",
         on = function() return C.panel.arrowmode == "meters" and C.panel.arrowopen == "1" end },
-      { "Panel arrow options  >", function() O:Open("chpanel") end, 190, "The arrow on or off (Chat > Panel arrow).", role = "open" },
+      { "Panel arrow options  >", function() O:Open("chpanel") end, 190, "The arrow on or off (Chat & Panels > Panels).", role = "open" },
     })
   end
 

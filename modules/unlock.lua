@@ -75,7 +75,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     -- panel
     ["PanelLeft"]        = { T["Panel"], T["General"] },
     -- (octo, 29 Oct 2026: its width and height are on the Panel page, like the
-    -- left one; the arrow stays on Chat > Panel arrow)
+    -- left one; the arrow stays on Chat & Panels > Panels)
     ["PanelRight"]       = { T["Panel"], T["General"] },
     ["PanelMinimap"]     = { T["Panel"], T["General"] },
     ["PanelMicroButton"] = { T["Panel"], T["General"] },

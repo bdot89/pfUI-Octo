@@ -6807,7 +6807,11 @@ do
     local PICKED = {
       { "^unitframes%..-%.o_tcc_(.+)$", function(x) if pfUI.ufOcto then pfUI.ufOcto.text = x end end },
       { "^mapstyle%.art(%d)color$", function(x) if pfUI.minimapOcto then pfUI.minimapOcto.layer = tonumber(x) end end },
+      -- the chat design's own colours (chat-bar.lua): the Design tab shows the picked design's
+      { "^chat%.bar%.(%a+)_tint$", function(x) pfUI_config.chat.bar.look = x end },
+      { "^chat%.bar%.(%a+)_accent$", function(x) pfUI_config.chat.bar.look = x end },
     }
+    local chatLookWas = pfUI_config.chat and pfUI_config.chat.bar and pfUI_config.chat.bar.look
     -- copied once into each meter window (meters-window.lua, C.meters.migrated)
     local OLD = { ["meters.background"] = true }
     local missing = {}
@@ -6835,6 +6839,7 @@ do
       end
       if not found then table.insert(missing, path) end
     end
+    if chatLookWas then pfUI_config.chat.bar.look = chatLookWas end
     table.sort(missing)
     ok(table.getn(missing) == 0, "every colour has a picker; none for: " .. table.concat(missing, ", "))
   end

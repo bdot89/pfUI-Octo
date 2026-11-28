@@ -122,6 +122,26 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.2.95
+
+- 🎨 **New chat designer:** the new chat has a **Design** tab (Chat & Panels > Design): pick a **layout**, pick a **frame** for it, then make it yours. Every choice is a small live picture you click; hover one for what it is.
+- 🧩 **Nine layouts:** **Top bar**, **Folder tabs** (tabs standing on the window), **Under tabs** (tabs hanging under it), **Chips** (floating capsules), **Header** (a big title with icon buttons and a # channel menu), **Side rail**, **Slim rail** (a thin rail fixed to the chat's edge), **Sidebar** (a labelled list of every channel with its count) and **Dock** (a floating dock above the chat). Each has its own text style: Normal, CAPITALS or S P A C E D.
+- 🖼️ **Ten frames for each layout:** **HD**, **Glass** (frosted, round pills), **Minimal**, **Boxed**, **Royal** (gold gems and a soft glow), **Classic**, **Neon** (glowing lines and words), **Aurora** (a wash of your accent colour), **Elevated** (a raised card with a shadow) and **Stone** (the game's own marble and gold). Each layout remembers its own frame.
+- ✏️ **Make it yours:** accent colour, bar colour, opacity, font (pfUI's clean fonts or the game's), text size, text edge and icons for every frame, with a live preview. **Reset this frame** puts one back.
+- ⚔️ **Raid chat on the bar:** a button (crossed swords) opens and shuts our raid chat window, lit while it shows.
+- ☑️ **What the chat shows:** tick each button on or off (Whispers, History, Raid chat, Guild, Officer, Party, Raid, Battleground, Say), channel names as letters or full words, or tidy all channels into one # menu.
+- 🧭 **Click the title:** the chat's title opens a menu of everything to read: your chat windows, Whispers, every channel and the raid chat.
+- 📏 **Rails as tall as the chat:** more channels than room? Turn through them with the mouse wheel or a right-click, or open # for the full list. Growing past the chat is an option.
+- ✨ **Alerts and glow:** a new whisper or channel line can **pulse**, **glow**, **shine** or **flash** in your colour and speed, and words can glow (the open button, new messages, or both).
+- 🧹 **Tidy at any width:** when the chat is narrow the buttons squeeze (icons, count badges, a shorter name) instead of running into each other.
+- 🪟 **Chat background that works:** one colour and one opacity slider (Design tab) change the chat windows at once, and an open conversation follows them.
+- 🫥 **See-through bars:** the buttons' bar and the Guild / Armor / Ammo strip each go from solid down to 0%. (Thanks Javelin)
+- 💤 **Fade when idle:** the buttons and the strip fade while you are not using the chat and come back when you point at it, type or get a whisper.
+- 📊 **Panels tab:** the strips' font, size, edge, colour, CAPITALS, label and value colours, a glow on the words and dividers between slots, with a live preview; plus what each slot shows, sizes, the clock, hiding and the panel arrow.
+- 🧭 **Simpler switch:** the top of Chat & Panels has just **Chat: Old | New**; Blizzard's own chat or panels moved to a card on the Windows tab.
+- 🌿 **OctoLoot: Survival recipes:** the server's own Survival profession (Apprentice to Artisan), campfires and the Frostfire Vestments set pieces are in the loot browser. (Thanks Andayko)
+- ⚠️ **New art files:** restart the game fully (not just /reload) after updating.
+
 ## 📜 New in 1.2.94
 
 - 🔔 **Update popup reaches everyone:** an outdated pfUI Octo asking the realm for the newest version now gets enough answers for its update window to open (it needed three players and only one answered).

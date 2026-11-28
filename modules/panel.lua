@@ -856,7 +856,7 @@ pfUI:RegisterModule("panel", "vanilla:tbc", function()
   --   meters  open: the window shows with the meter windows picked
   --           (C.panel.arrowwins "m1,m2") docked side by side in it; shut: they
   --           go back to free windows, hidden (C.panel.arrowopen)
-  -- Options: Chat > Panel arrow; in Move frames, right-click this bar.
+  -- Options: Chat & Panels > Panels; in Move frames, right-click this bar.
   local arrow = pfUI.panel.right.hide
   local arrowShow = arrow.Show
   if C.panel.arrowon ~= "1" then C.panel.arrow = "1" C.panel.arrowon = "1" end
@@ -1104,7 +1104,7 @@ pfUI:RegisterModule("panel", "vanilla:tbc", function()
     GameTooltip:SetOwner(this, "ANCHOR_TOPLEFT")
     GameTooltip:AddLine(C.panel.arrowmode == "meters" and "Meters window" or "Loot & Spam window")
     GameTooltip:AddLine("Click: open / shut it", 1, 1, 1)
-    GameTooltip:AddLine("Chat > Panel arrow: meters instead, or no arrow", .7, .7, .7)
+    GameTooltip:AddLine("Chat & Panels > Panels: meters instead, or no arrow", .7, .7, .7)
     GameTooltip:Show()
   end)
   arrow:SetScript("OnLeave", function() GameTooltip:Hide() end)

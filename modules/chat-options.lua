@@ -603,22 +603,415 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
   -- preview is far too big ... is it even needed for chat") OLD CHAT / NEW STYLE sits in the strip at the top beside
   -- Chat and Panels (O.SWAPEXTRA); the big preview is gone from the chat pages - "Show test lines in my chat" puts a
   -- line of every kind in your real chat instead - and its switches are a plain card.
+  -- (28 Nov 2026, user: "the 3 tabs at the top make little sense now i want old and new toggle ours is the new") The
+  -- strip shows only Chat: Old / New (O.SWAPONLY); pfUI Octo / Blizzard for the chat and the panels moved to a card on
+  -- Windows. Either choice takes the chat back from Blizzard's if it was there.
   local function Style() return C.chat.style == "new" and "new" or "old" end
+  local function BZm() return pfUI.blizz end
+  local function IsBlizz(id) local BZ = BZm() return BZ and BZ.IsBlizz and BZ.IsBlizz(id) and true or false end
+  local function UseBlizz(id, on)
+    local BZ = BZm()
+    if BZ and (BZ.Pick or BZ.Set) then (BZ.Pick or BZ.Set)(id, on and "blizz" or "octo") end
+    if O.PaintSwap then O:PaintSwap() end
+  end
   local function SetStyle(v)
+    if IsBlizz("chat") then UseBlizz("chat", false) end
     if pfUI.chatBar and pfUI.chatBar.SetStyle then pfUI.chatBar.SetStyle(v) else C.chat.style = v end
   end
   O.SWAPEXTRA = O.SWAPEXTRA or {}
-  O.SWAPEXTRA["Chat & Panels"] = { "Style", {
-    { "Old chat", function() SetStyle("old") end, function() return Style() == "old" end,
+  O.SWAPONLY = O.SWAPONLY or {}
+  O.SWAPONLY["Chat & Panels"] = true
+  O.SWAPEXTRA["Chat & Panels"] = { "Chat", {
+    { "Old", function() SetStyle("old") end, function() return Style() == "old" and not IsBlizz("chat") end,
       "pfUI's chat as it was: tabs over the chat on mouse-over, whispers in their own window." },
-    { "New style", function() SetStyle("new") end, function() return Style() == "new" end,
-      "A bar across the top of your chat: your chat, Whispers, G O P R B S channel history and old whispers in one panel - "
-        .. "click Chat to flip back to the last conversation." },
+    { "New", function() SetStyle("new") end, function() return Style() == "new" and not IsBlizz("chat") end,
+      "Ours: a bar across the top of your chat with your chat, Whispers, channel history and old whispers in one panel, "
+        .. "in the design you pick on the Design tab." },
   } }
 
+  -- ---------------------------------------------------------------- the Design tab
+
+  -- (28 Nov 2026; Javelin: can the bar be see-through like the window? User: "a full sharp restyle ... HD high prof chat
+  -- window", "Create 5 different designs ... customizable with a new menu", then "i wanted full remodels different
+  -- styles of layout different text styles and tab styles ... and then within each layout there is the framing
+  -- option"). Three steps, top to bottom: 1 Layout (chat-bar.lua CB.LAYOUTS, five tiles), 2 Frame for that layout
+  -- (CB.DESIGNS, six tiles drawn in the layout in use), 3 Make it yours (a live preview, the layout's text style, the
+  -- frame's colours, opacity, font and icons; each layout keeps its frame, each frame its settings), then fade when
+  -- idle. Every tile is a real preview (CB.Preview) on a bright scene; nothing here lies over a preview.
+  local function CBm() return pfUI.chatBar end
+  local function BarUp() if CBm() and CBm().ApplyLook then CBm().ApplyLook() end end
+  local function DGet(k) return CBm() and CBm().Get(k) end
+  local function DSet(k, v) if CBm() then CBm().Set(k, v) end BarUp() end
+  local function LGet(k) return CBm() and CBm().LGet(k) end
+  local function LSet(k, v) if CBm() then CBm().LSet(k, v) end BarUp() end
+  local function ColStr(r, g, b) return string.format("%.2f,%.2f,%.2f,1", r or 0, g or 0, b or 0) end
+
+  -- a grid of picture tiles: list = { key, name, desc }, opts(key) = the preview's options, pick(key), current()
+  local function Tiles(p, list, opts, pick, current, ph)
+    local cb = CBm()
+    if not cb or not cb.Preview then return end
+    -- (28 Nov 2026, user: "make the previews more compact and easy to see at once") four to a row, the name and an IN
+    -- USE tag under each, the description in the tooltip
+    local cols, gap = 4, 10
+    ph = ph or 88
+    local row = W.Row(p, 10, 0, 6)
+    local width = row:GetWidth() or 900
+    local tw = math.floor((width - (cols - 1) * gap) / cols)
+    local th = ph + 4 + 20
+    local rows = math.ceil(table.getn(list) / cols)
+    row:SetHeight(rows * th + (rows - 1) * gap)
+    local tiles = {}
+    for ii, dd in ipairs(list) do
+      local i, d = ii, dd
+      local t = CreateFrame("Button", nil, row)
+      t:SetWidth(tw)
+      t:SetHeight(th)
+      local rr = math.floor((i - 1) / cols)
+      t:SetPoint("TOPLEFT", row, "TOPLEFT", (i - 1 - rr * cols) * (tw + gap), -rr * (th + gap))
+      t.key = d.key
+      -- the frame round the preview (on the tile itself, under the preview: never over it)
+      t.edge = {}
+      for e = 1, 4 do
+        local tx = t:CreateTexture(nil, "BACKGROUND")
+        tx:SetTexture("Interface\\Buttons\\WHITE8X8")
+        t.edge[e] = tx
+      end
+      t.edge[1]:SetPoint("TOPLEFT", t, "TOPLEFT", 0, 0) t.edge[1]:SetPoint("TOPRIGHT", t, "TOPRIGHT", 0, 0) t.edge[1]:SetHeight(2)
+      t.edge[2]:SetPoint("TOPLEFT", t, "TOPLEFT", 0, 0) t.edge[2]:SetWidth(2) t.edge[2]:SetHeight(ph + 4)
+      t.edge[3]:SetPoint("TOPRIGHT", t, "TOPRIGHT", 0, 0) t.edge[3]:SetWidth(2) t.edge[3]:SetHeight(ph + 4)
+      t.edge[4]:SetPoint("TOPLEFT", t, "TOPLEFT", 0, -(ph + 2)) t.edge[4]:SetPoint("TOPRIGHT", t, "TOPRIGHT", 0, -(ph + 2))
+      t.edge[4]:SetHeight(2)
+      local o = opts(d.key)
+      o.passive, o.nofade, o.small, o.x, o.y = true, true, true, 2, -2
+      cb.Preview(t, tw - 4, ph, o)
+      t.name = W.Font(t:CreateFontString(nil, "OVERLAY"), 12, 1, 1, 1)
+      t.name:SetPoint("TOPLEFT", t, "TOPLEFT", 3, -(ph + 8))
+      t.name:SetText(d.name)
+      t.tag = W.Font(t:CreateFontString(nil, "OVERLAY"), 9, 1, 1, 1)
+      t.tag:SetPoint("TOPRIGHT", t, "TOPRIGHT", -3, -(ph + 9))
+      t.desc = d.desc
+      t:SetScript("OnClick", function()
+        if Style() ~= "new" or IsBlizz("chat") then SetStyle("new") end
+        pick(this.key)
+        O:PaintSwap()
+        O:Refresh()
+      end)
+      t:SetScript("OnEnter", function()
+        this.hover = true
+        GameTooltip:SetOwner(this, "ANCHOR_TOP")
+        GameTooltip:SetText(this.name:GetText() or "", 1, 1, 1)
+        GameTooltip:AddLine(this.desc, .8, .82, .86, 1)
+        GameTooltip:AddLine("Click to use it.", .5, .8, 1)
+        GameTooltip:Show()
+      end)
+      t:SetScript("OnLeave", function() this.hover = nil GameTooltip:Hide() end)
+      tiles[i] = t
+    end
+    local function Paint()
+      local cur = current()
+      local on = Style() == "new" and not IsBlizz("chat")
+      local ar, ag, ab = .2, .55, .9
+      if GetAccentColor then ar, ag, ab = GetAccentColor() end
+      for _, t in ipairs(tiles) do
+        local picked = t.key == cur
+        local r, g, b = .24, .25, .28
+        if picked then r, g, b = ar, ag, ab elseif t.hover then r, g, b = .5, .52, .56 end
+        for _, e in ipairs(t.edge) do e:SetVertexColor(r, g, b, 1) end
+        t.name:SetTextColor(picked and 1 or .85, picked and 1 or .86, picked and 1 or .88)
+        if picked then
+          t.tag:SetText(on and "IN USE" or "PICKED")
+          t.tag:SetTextColor(ar, ag, ab)
+        else
+          t.tag:SetText("")
+        end
+      end
+    end
+    row:SetScript("OnUpdate", function()
+      if (this.tick or 0) > GetTime() then return end
+      this.tick = GetTime() + .15
+      Paint()
+    end)
+    Paint()
+    table.insert(p.items, { Refresh = Paint })
+  end
+
+  local function BuildDesign(p)
+    local cb = CBm()
+    W.Heading(p, "Chat design", { about = "How the NEW chat looks, in three steps: pick a layout (where the buttons are and "
+      .. "what they are), pick a frame for it (how it is drawn), then make it yours. Each layout keeps its own frame and each "
+      .. "frame its own settings, so you can switch back and forth. Picking anything turns the new chat on." })
+    W.Live(p, function()
+      if IsBlizz("chat") then return "|cffffcc44You are using Blizzard's chat.|r Picking a layout or frame switches to the new chat." end
+      if Style() ~= "new" then return "|cffffcc44You are on the old chat.|r Picking a layout or frame switches to the new one." end
+      return "You are on the new chat: |cffffffff" .. (cb and cb.LayoutName() or "") .. "|r with the |cffffffff"
+        .. (cb and cb.Name() or "") .. "|r frame."
+    end)
+
+    -- (28 Nov 2026, user: "Make a simple slider aswell which changes the background opacity and colour the one atm doesn't
+    -- seem to work") one colour and one opacity for the chat windows, live (the old pair needed "My own colours")
+    W.Card(p, "Chat window", { tip = "The chat windows' own background, old chat and new, and an open conversation's." })
+    W.Color(p, "Background colour", "The chat windows' background.", function()
+      if CBm() then local r, g, b = CBm().ChatBG() return r, g, b, 1 end
+      return 0, 0, 0, 1
+    end, function(r, g, b) if CBm() then CBm().SetChatBG(r, g, b, nil) end end, function() return "0,0,0,1" end)
+    W.Slider(p, "Background opacity", "0% = fully see-through; your messages stay.", 0, 1, .05,
+      function() if CBm() then local _, _, _, a = CBm().ChatBG() return a end return .8 end,
+      function(v) if CBm() then CBm().SetChatBG(nil, nil, nil, v) end end, O.Pct)
+
+    -- (28 Nov 2026, user: "add our raid chat to the option bar ... make all channels a toggle option on first page ...
+    -- full words for the raid tabs or just single letters") which buttons the new chat has, in every layout
+    local function BRs() return C.chat.bar end
+    W.Card(p, "What the chat shows", { tip = "The buttons in every layout. A channel button needs its history kept (Whispers tab): ticking one here keeps it." })
+    W.Check(p, "Whispers", "Your conversations, in the chat.", function() return CBm() and CBm().ShowKey("whispers") end,
+      function(v) BRs().show_whispers = v and "1" or "0" BarUp() end)
+    W.Check(p, "History", "Everyone you whispered with in the kept days.", function() return CBm() and CBm().ShowKey("history") end,
+      function(v) BRs().show_history = v and "1" or "0" BarUp() end)
+    W.Check(p, "Raid chat", "A button that opens and shuts our raid chat window (Raid chat tab): calls, taunts, overaggro, healer mana, loot.",
+      function() return CBm() and CBm().ShowKey("raidchat") end,
+      function(v) BRs().show_raidchat = v and "1" or "0" BarUp() end)
+    local CHm = pfUI.chatHistory
+    for _, kk in ipairs((CHm and CHm.KINDS) or {}) do
+      local k = kk
+      W.Check(p, k.name, k.name .. " history: read it in the chat and talk there.", function()
+        return CHm.On(k.key) and CBm() and CBm().ShowKey(k.key)
+      end, function(v)
+        BRs()["show_" .. k.key] = v and "1" or "0"
+        if v and C.chat.history then
+          C.chat.history[k.key] = "1"
+          if C.chat.history.enable == "0" then C.chat.history.enable = "1" end
+        end
+        BarUp()
+      end)
+    end
+    W.Dropdown(p, "Channel names", "Rows and tabs: G O P R B S, or Guild Officer Party Raid... (columns and the dock use letters; the Sidebar words).",
+      { { key = "letter", label = "Letters (G O P)" }, { key = "word", label = "Full words (Guild, Officer)" } },
+      function() return C.chat.bar.chanlabels or "letter" end, function(v) C.chat.bar.chanlabels = v BarUp() end)
+    W.Check(p, "Channels in a # menu", "This layout: one # button lists the channels - tidier. Off: a button each (any that do not fit still go in the menu).",
+      function() return CBm() and CBm().LGet("chanmenu") == "1" end, function(v) if CBm() then CBm().LSet("chanmenu", v and "1" or "0") end BarUp() end)
+    W.Check(p, "Click the title for a menu", "The small title (and the Header's big one) lists your chat windows, Whispers, every channel and the raid chat.",
+      function() return C.chat.bar.titlemenu ~= "0" end, function(v) C.chat.bar.titlemenu = v and "1" or "0" BarUp() end)
+    W.Check(p, "Columns grow past a short chat", "Side rail, Slim rail, Sidebar. Off (as it comes): as tall as the chat - more channels than spots turn with the mouse wheel or a right-click, and # lists them all. On: the column reaches up past the chat so every button shows.",
+      function() return C.chat.bar.railgrow ~= "0" end, function(v) C.chat.bar.railgrow = v and "1" or "0" BarUp() end)
+
+    W.Card(p, "1   Layout", { tip = "Where the buttons are and what they look like. Hover a picture for what it is." })
+    if cb then
+      Tiles(p, cb.LAYOUTS, function(k) return { layout = k } end, function(k) CBm().SetLayout(k) end,
+        function() return CBm().LayoutKey() end)
+    end
+
+    W.Card(p, "2   Frame", { tip = "How the layout in use is drawn. Each layout remembers its own frame." })
+    W.Live(p, function() return "Frames for the |cffffffff" .. (CBm() and CBm().LayoutName() or "") .. "|r layout:" end)
+    if cb then
+      Tiles(p, cb.DESIGNS, function(k) return { look = k } end, function(k) CBm().SetLook(k) end,
+        function() return CBm().Look() end)
+    end
+
+    W.Card(p, "3   Make it yours", { tip = "The layout's text style and the frame's own colours, opacity and lettering. The preview is drawn with them." })
+    W.Live(p, function()
+      return "Changing |cffffffff" .. (CBm() and CBm().LayoutName() or "") .. "|r in the |cffffffff" .. (CBm() and CBm().Name() or "")
+        .. "|r frame. The preview fades like your chat when fade is on."
+    end)
+    if cb and cb.Preview then
+      local row = W.Row(p, 132, 0, 6)
+      cb.Preview(row, math.min(row:GetWidth() or 560, 600), 132, { inset = 12 })
+    end
+    -- the layout's own
+    W.Dropdown(p, "Text style", "How the words on the buttons are written, for this layout.", cb and cb.CASES or {},
+      function() return LGet("case") or "normal" end, function(v) LSet("case", v) end)
+    W.Dropdown(p, "Columns stand on the", "Side rail, Slim rail and Sidebar: which side of the chat their column stands on.",
+      { { key = "right", label = "Right of the chat" }, { key = "left", label = "Left of the chat" } },
+      function() return CBm() and CBm().LGet("side", "rail") or "right" end,
+      function(v) if CBm() then CBm().LSet("side", v, "rail") end BarUp() end)
+    W.Check(p, "Small title", "Side rail, Slim rail and Dock: the name of what you read, small, in the chat's top line.",
+      function() return LGet("title") ~= "0" end, function(v) LSet("title", v and "1" or "0") end)
+    -- the frame's own
+    W.Check(p, "Own accent colour", "Off: the UI's accent colour (the open button's mark, Royal's gold lines and gems).",
+      function() local a = DGet("accent") return a ~= nil and a ~= "" end,
+      function(v)
+        if v then
+          local r, g, b = .2, .55, .9
+          if CBm() then r, g, b = CBm().Accent() end
+          DSet("accent", ColStr(r, g, b))
+        else
+          DSet("accent", "")
+        end
+      end)
+    W.Color(p, "Accent colour", "Your own accent for this frame.", function()
+      if CBm() then return CBm().Accent() end
+      return .2, .55, .9, 1
+    end, function(r, g, b) DSet("accent", ColStr(r, g, b)) end, function()
+      local d = pfUI.ConfigDefault(C.chat.bar, (CBm() and CBm().Look() or "hd") .. "_accent")
+      if d and d ~= "" then return d end
+    end)
+    W.Color(p, "Bar colour", "The bar's and the strip's colour. How see-through: the opacity sliders.", function()
+      local r, g, b = GetStringColor(DGet("tint") or "0,0,0")
+      return tonumber(r) or 0, tonumber(g) or 0, tonumber(b) or 0, 1
+    end, function(r, g, b) DSet("tint", string.format("%.3f,%.3f,%.3f", r, g, b)) end, function()
+      return pfUI.ConfigDefault(C.chat.bar, (CBm() and CBm().Look() or "hd") .. "_tint")
+    end)
+    W.Slider(p, "Bar opacity", "0% = see-through like the chat; the buttons and text stay.", 0, 1, .05,
+      function() return tonumber(DGet("alpha")) or 1 end, function(v) DSet("alpha", tostring(v)) end, O.Pct)
+    W.Slider(p, "Bottom strip opacity", "The Guild / Armor / Ammo strip under the chat. 0% = see-through; the text stays.", 0, 1, .05,
+      function() return tonumber(DGet("stripalpha")) or 1 end, function(v) DSet("stripalpha", tostring(v)) end, O.Pct)
+    W.Check(p, "Strip in the frame's colours", "Off: the strip keeps pfUI's own panel colours (its opacity still applies). "
+      .. "Its words: Panels tab.", function() return DGet("strip") ~= "0" end, function(v) DSet("strip", v and "1" or "0") end)
+    local fonts = {}
+    for _, f in ipairs((cb and cb.FONTS) or {}) do table.insert(fonts, { key = f.key, label = f.label }) end
+    W.Dropdown(p, "Font", "The buttons' lettering for this frame.", fonts, function() return DGet("font") or "default" end,
+      function(v) DSet("font", v) end)
+    W.Slider(p, "Text size", nil, 9, 16, 1, function() return tonumber(DGet("fontsize")) or 11 end,
+      function(v) DSet("fontsize", tostring(v)) end, Px)
+    W.Dropdown(p, "Text edge", "Shadow is the sharpest at small sizes; outline is bolder.",
+      { { key = "shadow", label = "Shadow" }, { key = "outline", label = "Outline" }, { key = "none", label = "None" } },
+      function() return DGet("edge") or "shadow" end, function(v) DSet("edge", v) end)
+    W.Dropdown(p, "Icons", "Line icons: sharp, drawn for this chat, coloured like the words. Game icons: the game's pictures.",
+      { { key = "glyph", label = "Line icons" }, { key = "game", label = "Game icons" }, { key = "0", label = "None" } },
+      function() local v = DGet("icons") if v == "glyph" or v == "0" then return v end return "game" end,
+      function(v) DSet("icons", v) end)
+    W.Buttons(p, {
+      { "Reset this frame", function() if CBm() then CBm().ResetLook() end O:Refresh() end, 150,
+        "Its colours, opacity and lettering back to how the frame came. Other frames keep theirs." },
+      { "Show test lines in my chat", CH.TestLines, 200, "A line of every kind in your real chat. Only you see them." },
+    })
+
+    local function BR() return C.chat.bar end
+    -- (28 Nov 2026, user: "custom glows and effects we want for the new chat alerts and stuff we could make text glow up")
+    W.Card(p, "Alerts and glow", { tip = "How a button with something new calls you (a whisper, a channel line), and glowing words. The previews show it: they have 3 new whispers." })
+    W.Dropdown(p, "New message effect", nil, {
+      { key = "pulse", label = "Pulse (a breathing light)" }, { key = "glow", label = "Glow (a soft halo)" },
+      { key = "shine", label = "Shine (a light sweeping across)" }, { key = "flash", label = "Flash (blinks)" },
+      { key = "none", label = "None (just the count)" } },
+      function() return C.chat.bar.alert or "pulse" end, function(v) C.chat.bar.alert = v BarUp() end)
+    W.Color(p, "Effect colour", nil, function()
+      local r, g, b = GetStringColor(C.chat.bar.alertcolor or ".3,1,.4,1")
+      return tonumber(r) or .3, tonumber(g) or 1, tonumber(b) or .4, 1
+    end, function(r, g, b) C.chat.bar.alertcolor = ColStr(r, g, b) BarUp() end, function() return ".3,1,.4,1" end)
+    Sld(p, "Effect speed", nil, .5, 3, .25, function() return C.chat.bar end, "alertspeed", function(v) return v .. "x" end, BarUp)
+    Chk(p, "Channels too", "Guild, officer, party and the rest call you the same way when they have new lines.",
+      function() return C.chat.bar end, "alertchan", BarUp)
+    W.Dropdown(p, "Glowing words", "The words glow in the accent colour (the open one) or the effect colour (new messages).", {
+      { key = "frame", label = "As the frame does (Neon)" }, { key = "off", label = "Never" }, { key = "lit", label = "The open one" },
+      { key = "alerts", label = "New messages" }, { key = "both", label = "Both" } },
+      function() return C.chat.bar.textglow or "frame" end, function(v) C.chat.bar.textglow = v BarUp() end)
+
+    W.Card(p, "Fade when idle", { tip = "For every layout: the buttons and the strip fade while you are not using the chat." })
+    Chk(p, "Fade when idle", "They fade while the mouse is off the chat, you are not typing and no whisper waits, and come "
+      .. "back the moment you point at the chat. The preview above fades the same way.", BR, "fade", BarUp)
+    Sld(p, "Faded opacity", "How far they fade. 0% = gone until you point at the chat.", 0, 1, .05, BR, "fadealpha", O.Pct, BarUp)
+    Sld(p, "Fade after", nil, 1, 30, 1, BR, "fadedelay", O.Sec, BarUp)
+  end
+
+  -- ---------------------------------------------------------------- the Panels tab
+
+  -- (28 Nov 2026, user: "we should be able to edit the bottom bars text also on the panel tab. I think this could also be
+  -- laid out better and it should be priod up the list more") pfUI's Panel page (gui.lua, hidden by O.replaced) as an
+  -- Octo page, second tab: the strips' words (C.panel.ot*, chat-bar.lua CB.StripTextStyle) with a live preview, what
+  -- each slot shows, sizes, clock, hiding, and the panel arrow (its own tab before; O.ALIAS.chpanel).
+  local function PN() return C.panel end
+  local function StripUp() if CBm() and CBm().ApplyStrip then CBm().ApplyStrip() end BarUp() end
+  local function SlotValues()
+    local out = {}
+    local vals = pfUI.gui and pfUI.gui.dropdowns and pfUI.gui.dropdowns.panel_values or {}
+    for _, s in ipairs(vals) do
+      local _, _, k, l = string.find(s, "^([^:]+):(.*)$")
+      if k then table.insert(out, { key = k, label = l }) end
+    end
+    if table.getn(out) == 0 then out = { { key = "none", label = "Disable" } } end
+    return out
+  end
+  local BuildArrowCards
+  local function BuildPanels(p)
+    local cb = CBm()
+    W.Heading(p, "Panels", { about = "The info strips under the chats (guild, durability, friends, fps, clock, gold) and the "
+      .. "minimap's: their words, what each slot shows, their size and when they hide. On the new chat the left strip takes "
+      .. "the frame's colours (Design tab)." })
+
+    W.Card(p, "Text on the strips", { tip = "Both strips' words. Auto: the new chat's frame lettering (pfUI's own on the old chat)." })
+    if cb and cb.Preview then
+      local row = W.Row(p, 132, 0, 6)
+      cb.Preview(row, math.min(row:GetWidth() or 560, 600), 132, { inset = 12 })
+    end
+    local fonts = { { key = "auto", label = "Auto (the frame's / pfUI's)" } }
+    for _, f in ipairs((cb and cb.FONTS) or {}) do table.insert(fonts, { key = f.key, label = f.label }) end
+    W.Dropdown(p, "Font", nil, fonts, function() return PN().otfont or "auto" end, function(v) PN().otfont = v StripUp() end)
+    W.Slider(p, "Text size", "0 = auto.", 0, 18, 1, function() return tonumber(PN().otsize) or 0 end,
+      function(v) PN().otsize = tostring(v) StripUp() end, function(v) return v == 0 and "auto" or (v .. " px") end)
+    W.Dropdown(p, "Text edge", nil, { { key = "auto", label = "Auto" }, { key = "shadow", label = "Shadow" },
+      { key = "outline", label = "Outline" }, { key = "none", label = "None" } },
+      function() return PN().otedge or "auto" end, function(v) PN().otedge = v StripUp() end)
+    W.Check(p, "Own text colour", "Off: as pfUI colours it. Values pfUI colours itself (fps, durability) keep theirs.",
+      function() return PN().otcolor ~= nil and PN().otcolor ~= "" end,
+      function(v) PN().otcolor = v and "1,1,1,1" or "" StripUp() end)
+    W.Color(p, "Text colour", nil, function()
+      local r, g, b = GetStringColor((PN().otcolor ~= "" and PN().otcolor) or "1,1,1,1")
+      return tonumber(r) or 1, tonumber(g) or 1, tonumber(b) or 1, 1
+    end, function(r, g, b) PN().otcolor = ColStr(r, g, b) StripUp() end)
+    W.Check(p, "CAPITALS", "The strips' words in capitals.", function() return PN().otcase == "upper" end,
+      function(v) PN().otcase = v and "upper" or "normal" StripUp() end)
+
+    -- (28 Nov 2026, user: "make the panel info editable the same with stuff or glows on info")
+    W.Card(p, "Labels, values and glow", { tip = "\"Guild: 10\": the label is \"Guild:\", the value \"10\"; in \"100% Armor\" the number is the value. Words pfUI colours itself (fps, latency) keep their colours." })
+    local function Pick(label, key, def)
+      W.Check(p, "Own " .. string.lower(label), nil, function() return (PN()[key] or "") ~= "" end,
+        function(v) PN()[key] = v and def or "" StripUp() end)
+      W.Color(p, label, nil, function()
+        local r, g, b = GetStringColor((PN()[key] ~= "" and PN()[key]) or def)
+        return tonumber(r) or 1, tonumber(g) or 1, tonumber(b) or 1, 1
+      end, function(r, g, b) PN()[key] = ColStr(r, g, b) StripUp() end)
+    end
+    Pick("Label colour", "otlabel", ".62,.64,.7,1")
+    Pick("Value colour", "otvalue", "1,1,1,1")
+    W.Dropdown(p, "Glow on the words", nil, { { key = "0", label = "None" }, { key = "soft", label = "Soft" }, { key = "strong", label = "Strong" } },
+      function() return PN().otglow or "0" end, function(v) PN().otglow = v StripUp() end)
+    -- (off: the glow takes the frame's accent)
+    Pick("Glow colour", "otglowcolor", "1,.82,.3,1")
+    W.Check(p, "Dividers between slots", "A thin line between the three things a strip shows.",
+      function() return PN().otdivs == "1" end, function(v) PN().otdivs = v and "1" or "0" StripUp() end)
+
+    W.Card(p, "What each slot shows", { tip = "Three slots on each strip, one on the minimap's. Takes a reload." })
+    local vals = SlotValues()
+    local function Slot(label, group, key)
+      W.Dropdown(p, label, nil, vals, function() return group()[key] end, function(v) group()[key] = v Reload() end)
+    end
+    Slot("Left strip: left", function() return C.panel.left end, "left")
+    Slot("Left strip: middle", function() return C.panel.left end, "center")
+    Slot("Left strip: right", function() return C.panel.left end, "right")
+    Slot("Right strip: left", function() return C.panel.right end, "left")
+    Slot("Right strip: middle", function() return C.panel.right end, "center")
+    Slot("Right strip: right", function() return C.panel.right end, "right")
+    Slot("Minimap strip", function() return C.panel.other end, "minimap")
+
+    W.Card(p, "Size", { tip = "0 = as before (the chat's width, pfUI's height). Takes a reload." })
+    local function Size(label, group, key, max)
+      O.PfSld(p, label, nil, 0, max, 1, group, key, Reload, function(v) return v == 0 and "auto" or (v .. " px") end)
+    end
+    Size("Left strip width", function() return C.panel.left end, "pwidth", 900)
+    Size("Left strip height", function() return C.panel.left end, "pheight", 40)
+    Size("Right strip width", function() return C.panel.right end, "pwidth", 900)
+    Size("Right strip height", function() return C.panel.right end, "pheight", 40)
+
+    W.Card(p, "Clock and more", { tip = "Takes a reload." })
+    O.PfChk(p, "24 hour clock", nil, function() return C.global end, "twentyfour", Reload)
+    O.PfChk(p, "Seconds on the clock", nil, PN, "seconds", Reload)
+    O.PfChk(p, "Server time", "Off: your computer's time.", function() return C.global end, "servertime", Reload)
+    O.PfChk(p, "Colour fps and latency", "Green, yellow, red by how good they are.", PN, "fpscolors", Reload)
+    O.PfChk(p, "Bag space: regular bags only", "Quivers, ammo and soul bags not counted.", function() return C.panel.bag end, "ignorespecial", Reload)
+    O.PfChk(p, "Micro bar", "The game's menu buttons as a small bar.", function() return C.panel.micro end, "enable", Reload)
+    O.PfChk(p, "Use the unit frames' font", "The strips in the unit frames' font instead of the main one (when the text font is Auto).", PN, "use_unitfonts", Reload)
+
+    W.Card(p, "Hide when not used", { tip = "A panel hides until the mouse comes to it. Takes a reload." })
+    O.PfChk(p, "Left chat", nil, PN, "hide_leftchat", Reload)
+    O.PfChk(p, "Right chat", nil, PN, "hide_rightchat", Reload)
+    O.PfChk(p, "Minimap strip", nil, PN, "hide_minimap", Reload)
+    O.PfChk(p, "Micro bar", nil, PN, "hide_microbar", Reload)
+
+    BuildArrowCards(p)
+  end
+
   local function BuildWindows(p)
-    W.Heading(p, "Chat", { on = O.ModuleSwitch("chat", "Chat"), about = "Your chat panels, their tabs and windows. Old chat or "
-      .. "New style: the switch at the top. \"Show test lines in my chat\" puts a line of every kind in your real chat." })
+    W.Heading(p, "Chat", { on = O.ModuleSwitch("chat", "Chat"), about = "Your chat panels, their tabs and windows. Old or "
+      .. "New chat: the switch at the top; the new chat's looks: the Design tab. \"Show test lines in my chat\" puts a line "
+      .. "of every kind in your real chat." })
     W.Card(p, "Windows", { tip = "Which chat windows and tabs you have, and the quickest look settings. \"Show test lines\" "
       .. "fills your real chat with a line of every kind so you see each change." })
     for _, t in ipairs(CH.TOGGLES) do
@@ -629,12 +1022,19 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       .. "the real thing. Only you see them." } })
     W.Card(p, "Looks", { tip = "Timestamps, channel names, colours, background and dock in one click. Some parts take a reload." })
     Looks(p)
-    W.Card(p, "Left window", { tip = "The main chat panel. Move it with Move frames." })
+    -- (28 Nov 2026: moved here from the strip at the top, which now only has Old / New)
+    W.Card(p, "Blizzard's own", { tip = "Use the game's own chat or info panels instead of pfUI's. Undo it here." })
+    W.Check(p, "Use Blizzard's chat", "The game's own chat windows in place of pfUI's (old or new).",
+      function() return IsBlizz("chat") end, function(v) UseBlizz("chat", v) end)
+    W.Check(p, "Use Blizzard's panels", "The game's own bars in place of pfUI's info panels under the chats and the XP bar.",
+      function() return IsBlizz("panels") end, function(v) UseBlizz("panels", v) end)
+    W.Card(p, "Left window",{ tip = "The main chat panel. Move it with Move frames." })
     Sld(p, "Width", nil, 200, 900, 1, LF, "width", Px)
     Sld(p, "Height", nil, 80, 600, 1, LF, "height", Px)
+    -- (28 Nov 2026: picking a colour turns "My own colours" on - before, it did nothing until that was ticked)
     Chk(p, "My own colours", "Off: pfUI's panel colours.", GL, "custombg")
-    Color(p, "Background", nil, GL, "background")
-    Color(p, "Border", nil, GL, "border")
+    Color(p, "Background", "Also on the Design tab, with an opacity slider.", GL, "background", function() GL().custombg = "1" Up() if CBm() then CBm().ApplyChatBG() end end)
+    Color(p, "Border", nil, GL, "border", function() GL().custombg = "1" Up() if CBm() then CBm().ApplyChatBG() end end)
     Chk(p, "Shadow", "A soft shadow round the panels. Takes a reload.", GL, "frameshadow", Reload)
     W.Card(p, "Loot & Spam window", { tip = "A second panel on the right for loot, experience, reputation and skills." })
     W.Check(p, "Use it", nil, function() return RT().enable == "1" end, function(v)
@@ -851,17 +1251,17 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
   -- the arrow on the bottom-right bar (25 Oct 2026: off for the user, wanted
   -- by a friend for the Loot & Spam window): on / off and what it shows and
   -- hides. Move frames: right-click that bar opens this page.
-  local function BuildArrow(p)
-    W.Heading(p, "Panel arrow", {
-      on = { function() return C.panel.arrow == "1" end, function(v)
+  -- (28 Nov 2026: a card on the Panels tab now, no tab of its own; O.ALIAS.chpanel opens Panels)
+  BuildArrowCards = function(p)
+    W.Card(p, "Panel arrow", { tip = "The small arrow at the right end of the bottom-right strip (time and fps), as pfUI always "
+      .. "had it: a click opens or shuts the window above it. Loot & Spam: the window opens with Loot & Spam in it, and on "
+      .. "shutting Loot & Spam goes back to a tab in the left chat. Meters: the window opens with your meter windows docked "
+      .. "in it, side by side. In Move frames, right-click that strip to come here." })
+    W.Check(p, "The arrow", "The small arrow at the right end of the bottom-right strip.",
+      function() return C.panel.arrow == "1" end, function(v)
         C.panel.arrow = v and "1" or "0"
         if pfUI.panel and pfUI.panel.ArrowApply then pfUI.panel.ArrowApply() end
-      end, "The small arrow at the right end of the bottom-right bar." },
-      about = "The small arrow at the right end of the bottom-right bar (time and fps), as pfUI always had it: a "
-        .. "click opens or shuts the window above it. Loot & Spam: the window opens with Loot & Spam in it, and on "
-        .. "shutting Loot & Spam goes back to a tab in the left chat. Meters: the window opens with your meter "
-        .. "windows docked in it, side by side. In Move frames, right-click that bar to come here." })
-    W.Card(p, "What the arrow opens", { tip = "One or the other." })
+      end)
     W.Dropdown(p, "The window above the bar holds", nil,
       { { key = "chat", label = "Loot & Spam (as before)" }, { key = "meters", label = "Meter windows, docked" } },
       function() return C.panel.arrowmode or "chat" end,
@@ -876,6 +1276,9 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
 
   -- (replaced first: AddPage rebuilds the topic list)
   O.replaced[T["Chat"]] = true
+  O.replaced[T["Panel"]] = true
+  O:AddPage("Chat", "chdesign", "Design", BuildDesign)
+  O:AddPage("Chat", "chpanels", "Panels", BuildPanels)
   O:AddPage("Chat", "chwindows", "Windows", BuildWindows)
   O:AddPage("Chat", "chmessages", "Messages", BuildMessages)
   O:AddPage("Chat", "chwhispers", "Whispers", BuildWhispers)
@@ -928,5 +1331,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
   end
   O:AddPage("Chat", "chraid", "Raid chat", BuildRaid)
   O:AddPage("Chat", "chinput", "Typing and tools", BuildInput)
-  O:AddPage("Chat", "chpanel", "Panel arrow", BuildArrow)
+  -- (the panel arrow is a card on Panels now; its old key opens that tab)
+  O.ALIAS = O.ALIAS or {}
+  O.ALIAS.chpanel = "chpanels"
 end)

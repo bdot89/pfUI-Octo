@@ -1590,6 +1590,20 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("panel",      "other",       "minimap",          "zone")
   pfUI:UpdateConfig("panel",      "micro",       "enable",           "0")
   pfUI:UpdateConfig("panel",      nil,           "fpscolors",        "1")
+  -- the info strips' text (28 Nov 2026, chat-bar.lua CB.StripTextStyle; Chat & Panels > Panels): auto = the new chat's
+  -- frame (pfUI's own on the old chat); size 0 = auto; colour "" = as pfUI draws it; case normal | upper
+  pfUI:UpdateConfig("panel",      nil,           "otfont",           "auto")
+  pfUI:UpdateConfig("panel",      nil,           "otsize",           "0")
+  pfUI:UpdateConfig("panel",      nil,           "otedge",           "auto")
+  pfUI:UpdateConfig("panel",      nil,           "otcolor",          "")
+  pfUI:UpdateConfig("panel",      nil,           "otcase",           "normal")
+  -- label / value colours ("" = as the text colour), glow on the words (0 | soft | strong, colour "" = the accent),
+  -- dividers between the three slots
+  pfUI:UpdateConfig("panel",      nil,           "otlabel",          "")
+  pfUI:UpdateConfig("panel",      nil,           "otvalue",          "")
+  pfUI:UpdateConfig("panel",      nil,           "otglow",           "0")
+  pfUI:UpdateConfig("panel",      nil,           "otglowcolor",      "")
+  pfUI:UpdateConfig("panel",      nil,           "otdivs",           "0")
 
   pfUI:UpdateConfig("panel",      "bag",         "ignorespecial",    "1")
   pfUI:UpdateConfig("panel",      "xp",          "xp_always",        "0")
@@ -1777,6 +1791,62 @@ function pfUI:LoadConfig()
   -- history inside the chat
   pfUI:UpdateConfig("chat",       nil,           "style",            "old")
   pfUI:UpdateConfig("chat",       nil,           "barfolded",        "0")
+  -- the NEW chat's design (28 Nov 2026, chat-bar.lua CB.DESIGNS): hd | glass | minimal | tabs | royal | classic; fade when
+  -- idle is shared, the rest each design keeps for itself as "<design>_<key>": tint = bar colour, alpha / stripalpha =
+  -- top bar / bottom strip opacity (0 = see-through), strip "1" = the strip in the design's colours, accent "" = the
+  -- UI's accent, font default | friz | arial | morpheus, edge shadow | outline | none, icons on Chat / Whispers / History
+  -- layout = where the buttons are (bar | folder | header | rail | dock); look = the frame used before layouts came
+  pfUI:UpdateConfig("chat",       "bar",         "layout",           "bar")
+  pfUI:UpdateConfig("chat",       "bar",         "look",             "hd")
+  pfUI:UpdateConfig("chat",       "bar",         "fade",             "0")
+  pfUI:UpdateConfig("chat",       "bar",         "fadealpha",        "0")
+  pfUI:UpdateConfig("chat",       "bar",         "fadedelay",        "4")
+  -- each frame's own (icons: glyph = our sharp line icons | game = the game's pictures | 0 = none)
+  for _, d in ipairs({
+    --            tint                alpha  stripalpha strip  accent        font          size   edge       icons
+    { "hd",      ".035,.035,.043",   "1",   "1",       "1",   "",           "fira",       "12",  "shadow",  "glyph" },
+    { "glass",   ".55,.62,.75",      "1",   "1",       "1",   "",           "expressway", "12",  "shadow",  "glyph" },
+    { "minimal", "0,0,0",            "0",   "0",       "1",   "",           "myriad",     "13",  "shadow",  "0" },
+    { "tabs",    ".02,.02,.025",     "1",   "1",       "1",   "",           "ptsans",     "12",  "shadow",  "glyph" },
+    { "royal",   ".07,.05,.03",      "1",   "1",       "1",   "1,.78,.3,1", "friz",       "11",  "shadow",  "game" },
+    { "classic", ".03,.03,.04",      "1",   "1",       "0",   "",           "default",    "11",  "outline", "game" },
+    { "neon",    ".02,.02,.04",      "1",   "1",       "1",   "0,.9,1,1",   "expressway", "12",  "shadow",  "glyph" },
+    { "aurora",  ".05,.05,.09",      "1",   "1",       "1",   "",           "fira",       "12",  "shadow",  "glyph" },
+    { "elevated", ".11,.11,.13",     "1",   "1",       "1",   "",           "roboto",     "11",  "shadow",  "glyph" },
+    { "stone",   ".22,.19,.15",      "1",   "1",       "1",   "1,.82,.4,1", "friz",       "11",  "shadow",  "game" },
+  }) do
+    local keys = { "tint", "alpha", "stripalpha", "strip", "accent", "font", "fontsize", "edge", "icons" }
+    for i, k in ipairs(keys) do pfUI:UpdateConfig("chat", "bar", d[1] .. "_" .. k, d[i + 1]) end
+  end
+  -- each layout's own: its frame ("" = look), text style (normal | upper | spaced), the small title (rail / dock)
+  for _, d in ipairs({
+    { "bar", "", "normal" }, { "folder", "", "upper" }, { "header", "", "spaced" }, { "rail", "", "upper" }, { "dock", "glass", "normal" },
+    { "under", "", "upper" }, { "chips", "aurora", "normal" }, { "slim", "", "upper" }, { "sidebar", "", "normal" },
+  }) do
+    pfUI:UpdateConfig("chat", "bar", d[1] .. "_frame", d[2])
+    pfUI:UpdateConfig("chat", "bar", d[1] .. "_case", d[3])
+    pfUI:UpdateConfig("chat", "bar", d[1] .. "_title", "1")
+  end
+  pfUI:UpdateConfig("chat",       "bar",         "rail_side",        "right")
+  -- alerts on buttons with something new (pulse | glow | shine | flash | none), their colour and speed, channels too;
+  -- text glow (frame = as the frame does | off | lit | alerts | both)
+  pfUI:UpdateConfig("chat",       "bar",         "alert",            "pulse")
+  pfUI:UpdateConfig("chat",       "bar",         "alertcolor",       ".3,1,.4,1")
+  pfUI:UpdateConfig("chat",       "bar",         "alertspeed",       "1")
+  pfUI:UpdateConfig("chat",       "bar",         "alertchan",        "1")
+  pfUI:UpdateConfig("chat",       "bar",         "textglow",         "frame")
+  -- what the buttons show (show_<key> "0" = that button off; the channels also need their history kept), channel
+  -- names as letters or full words, the small title opens a menu, a column grows past a short chat; per layout
+  -- "<layout>_chanmenu" "1" = the channels in the # menu
+  for _, k in ipairs({ "whispers", "history", "raidchat", "guild", "officer", "party", "raid", "bg", "say" }) do
+    pfUI:UpdateConfig("chat",     "bar",         "show_" .. k,       "1")
+  end
+  pfUI:UpdateConfig("chat",       "bar",         "chanlabels",       "letter")
+  pfUI:UpdateConfig("chat",       "bar",         "titlemenu",        "1")
+  pfUI:UpdateConfig("chat",       "bar",         "railgrow",         "0")
+  for _, l in ipairs({ "bar", "folder", "under", "chips", "header", "rail", "slim", "sidebar", "dock" }) do
+    pfUI:UpdateConfig("chat",     "bar",         l .. "_chanmenu",   "0")
+  end
   -- chat history (23 Nov 2026, modules/chat-history.lua): what is kept, for how long
   pfUI:UpdateConfig("chat",       "history",     "enable",           "1")
   pfUI:UpdateConfig("chat",       "history",     "days",             "30")

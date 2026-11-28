@@ -10,12 +10,13 @@ function Get-Page($q, $name) {
   if (Test-Path $file) { return Get-Content -Raw -Encoding utf8 $file }
   Start-Sleep -Milliseconds 350
   try { $c = (Invoke-WebRequest -UseBasicParsing -UserAgent "Mozilla/5.0 (data builder)" -TimeoutSec 60 "https://octowow.st/db/$q").Content } catch { $c = "" }
-  Set-Content -Encoding utf8 $file $c
+  # (28 Nov 2026) a failed fetch (the site answers 429 when asked too fast) is not kept, so the next build asks again
+  if ($c) { Set-Content -Encoding utf8 $file $c }
   $c
 }
 # primary professions (11.x) and secondary skills (9.x); Jewelcrafting (755) is the server's own
 $SKILLS = @{ 164 = "11"; 165 = "11"; 171 = "11"; 197 = "11"; 202 = "11"; 333 = "11"; 186 = "11"; 182 = "11"; 393 = "11"; 755 = "11";
-  185 = "9"; 129 = "9"; 356 = "9"; 40 = "7" }
+  185 = "9"; 129 = "9"; 356 = "9"; 40 = "7"; 142 = "9" }   # 142 = Survival, the server's own (28 Nov 2026, Andayko)
 $out = New-Object System.Collections.ArrayList
 foreach ($sk in $SKILLS.Keys) {
   foreach ($cat in @($SKILLS[$sk], "11", "9", "7") | Select-Object -Unique) {
