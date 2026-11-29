@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.2.97", {
+    { "Invisible for everyone", "the add-on route to the realm data bot no longer needs a guild. Every pfUI Octo player tries it; if a game can't send it, pfUI quietly falls back to the hidden whisper for that session (the \"not in a guild\" line is hidden)." },
+    { "No more player scanning", "the nameplate, target, mouseover and party scan for the boards is gone. The realm bots' own /who finds everyone online, so pfUI Octo sends nothing about other players and your game does less work." },
+  } },
   { "1.2.96", {
     { "Data to the realm bot, now invisible", "in a guild, pfUI Octo sends the realm data bot (Errorgchat / Octopfui / Pfuiocto) true add-on messages that only the bot receives (OctoWoW's own TW whisper route). There is no chat line at all, nothing to hide, no AFK wait and no level-5 whisper rule. Without a guild it keeps the hidden whisper as before." },
     { "Less work for your game", "the realm bots now find who is online and ask for talents themselves, so pfUI Octo no longer scans nameplates for the boards. Nearby players is now its own switch on the Data sharing page, off by default. Turn it on if you want to help fill gaps." },
@@ -179,10 +183,5 @@ pfUI.octoNotes = {
   { "1.2.58", {
     { "Swing timer macros work without SP_SwingTimer", "the macro conditions that read the swing timer ([swingtimer], [mhswing], Slam and queue checks, [rangedtimer], [norangedclip]) now see pfUI Octo's own Swing Timer, Flurry and haste included. If SP_SwingTimer is loaded, it still wins." },
     { "OctoLoot's minimap button goes into the minimap button menu", "like every other add-on's. \"Keep the button on the map's edge\" on the OctoLoot page keeps it where it was." },
-  } },
-  { "1.2.57", {
-    { "Dungeon quests in OctoLoot", "every dungeon and raid has a Quests button (\"Quests 5\" = five still to do). It lists that place's quests for your side: in your log (with your progress), ready to take, needs a quest first, not your level yet, done." },
-    { "A guide for every quest", "click one to see what it asks, who gives it and takes it and where they stand, the whole chain step by step (each step done or not), what to bring and the rewards. Click \"Given by\", \"Hand in to\" or \"Everything on the map\" and pfQuest's arrow points the way, inside or outside the dungeon. Alt-click a quest for a waypoint to its giver; /ol clear takes it off." },
-    { "Share quests", "sends every quest of that dungeon in your log to your group, and walking into a dungeon tells you in chat how many of its quests you still have to do (/ol quests opens the guide)." },
   } },
 }

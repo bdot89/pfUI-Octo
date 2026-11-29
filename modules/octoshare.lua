@@ -160,12 +160,24 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
   -- (29 Nov 2026, user: "very important we get this changed") THE TW ROUTE: OctoWoW delivers an addon message sent as
   -- prefix "TW_CHAT_MSG_WHISPER<Name>" on GUILD to that ONE player only (tested 28 Nov: only the target got it - the
   -- same trick OctoWoW's own addon and pfUI's Chronicle use for talents). So a player in a guild sends the bot TRUE addon
-  -- messages: no chat line at all, nothing to hide, no AFK hold, no level-5 whisper rule. Players without a guild can't
-  -- send on GUILD, so they keep the hidden whisper. Turned off for the session if the server ever refuses it.
+  -- messages: no chat line at all, nothing to hide, no AFK hold, no level-5 whisper rule. (1.2.97, user: "why do they
+  -- need to be in guild") EVERYONE tries it - the server delivers it from guildless senders too (the guildless realm
+  -- bots' own talent requests work). If this player's game or the server refuses it ("You are not in a guild." right
+  -- after one of ours, a Lua error, or "Unknown addon chat type"), that line is hidden and the session goes back to
+  -- the hidden whisper.
   OS.TW = "TW_CHAT_MSG_WHISPER"
   OS.twOff = false
+  OS.twSentAt = -100
   function OS.TwRoute()
-    return not OS.twOff and type(SendAddonMessage) == "function" and IsInGuild and IsInGuild() and true or false
+    return not OS.twOff and type(SendAddonMessage) == "function" and true or false
+  end
+  -- the "not in a guild" answer to one of OUR TW sends (within 5 s): route off for the session, line hidden
+  function OS.TwRefused(text)
+    if type(text) ~= "string" or (GetTime and GetTime() or 0) - OS.twSentAt > 5 then return false end
+    local lower = string.lower(text)
+    if not string.find(lower, "not in a guild", 1, true) then return false end
+    OS.twOff = true
+    return true
   end
   function OS.Master()
     if not OS.ChatWhisperOn() then return nil end
@@ -291,7 +303,8 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
     OS.chatWrapped = true
     _G.ChatFrame_OnEvent = function(ev, a2, a3, a4, a5)
       local e = ev or _G.event
-      if e == "CHAT_MSG_SYSTEM" and (OS.MasterNotFound(_G.arg1) or OS.AddonRefused(_G.arg1) or OS.LowLevelRefused(_G.arg1)) then return end
+      if e == "CHAT_MSG_SYSTEM" and (OS.MasterNotFound(_G.arg1) or OS.AddonRefused(_G.arg1) or OS.LowLevelRefused(_G.arg1)
+        or OS.TwRefused(_G.arg1)) then return end
       if (e == "CHAT_MSG_WHISPER_INFORM" or e == "CHAT_MSG_WHISPER") and OS.IsOurWhisper(_G.arg1) then return end
       return origChatEvent(ev, a2, a3, a4, a5)
     end
@@ -418,7 +431,15 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
         -- (29 Nov 2026) in a guild: a true addon message to the bot only (the TW route) - no chat line anywhere
         local room = OS.TwRoom(item[4])
         local text = OS.TakeBundle(item, room) or OS.WhisperText(item[1], item[2], room)
-        pcall(SendAddonMessage, OS.TwPrefix(item[4]), text, "GUILD")
+        OS.twSentAt = now
+        -- a client that refuses it outright (Lua error): hidden whisper from now on, this text goes that way
+        if not pcall(SendAddonMessage, OS.TwPrefix(item[4]), text, "GUILD") then
+          OS.twOff = true
+          if OS.ChatWhisperOn() and SendChatMessage and OS.LevelOk() then
+            OS.lastBotWhisper = now
+            pcall(SendChatMessage, text, "WHISPER", nil, item[4])
+          end
+        end
       -- addon whispers are refused here: a normal whisper the bot understands (hidden on our side)
       elseif OS.ChatWhisperOn() and item[4] and SendChatMessage and OS.LevelOk() then
         OS.lastBotWhisper = now

@@ -57,10 +57,6 @@ pfUI:RegisterModule("octoshare-options", "vanilla", function ()
       .. "machine data) - for the 'who runs pfUI Octo' list and version counts. When the realm bot pings your guild, "
       .. "that heartbeat is sent at once (at most once a minute). pfUI only reports: it never takes commands from anyone.",
       "octoshare", "enable")
-    Feed("Nearby players (optional)", "Off unless you turn it on. Sends the realm data bot the other players your game "
-      .. "sees around you (target, mouseover, party, nameplates) - just what /who shows anyway: name, level, class, race, "
-      .. "guild and your zone, never positions or gear - each name at most once per 10 minutes. The realm bots already "
-      .. "find who is online and ask for talents themselves, so this only fills gaps.", "octoshare", "sightings")
 
     -- how it is sent: the throttle-safe governor
     W.Card(p, "How it is sent", { icon = "Interface\\Icons\\Spell_Nature_WispSplode" })
@@ -78,10 +74,10 @@ pfUI:RegisterModule("octoshare-options", "vanilla", function ()
       return "Realm data bot: " .. (bot and ("|cffffffff" .. bot .. "|r") or "|cff9a9ca3none on this realm yet|r")
     end)
     W.Note(p, "The shared feeds above also go to your realm's OctoWoW data bot, fixed by pfUI Octo (Y'Shaarj Horde = "
-      .. "Errorgchat, Y'Shaarj Alliance = Octopfui, N'Zoth = Pfuiocto). In a guild it goes as an add-on message that only "
-      .. "the bot receives - no chat line anywhere. Without a guild pfUI sends a short normal whisper and hides it (no "
-      .. "chat line, nothing in your whisper windows or chat history; your own whispers are never touched), held while "
-      .. "you are AFK. One message every few seconds at most, never in combat. It feeds the realm-wide boards and Discord "
+      .. "Errorgchat, Y'Shaarj Alliance = Octopfui, N'Zoth = Pfuiocto). It goes as an add-on message that only the bot "
+      .. "receives - no chat line anywhere. If your game cannot send that, pfUI falls back to a short normal whisper and "
+      .. "hides it (no chat line, nothing in your whisper windows or chat history; your own whispers are never touched), "
+      .. "held while you are AFK. One message every few seconds at most, never in combat. It feeds the realm-wide boards and Discord "
       .. "stats. If the bot is offline, the 'No player named' line is hidden and pfUI waits 10 minutes. To share nothing "
       .. "at all, turn the feeds off.", 0, false)
 

@@ -187,7 +187,16 @@ ok(OS.AddonRefused("Unknown addon chat type (prefix TW_CHAT_MSG_WHISPER<Errorgch
   "a refused TW message turns the route off for the session (hidden whisper again)")
 OS.twOff = false
 _G.IsInGuild = function() return nil end
-ok(not OS.TwRoute(), "no guild: hidden whisper as before")
+ok(OS.TwRoute(), "1.2.97: no guild tries the TW route too")
+local realGetTime = rawget(_G, "GetTime")
+_G.GetTime = function() return 500 end
+OS.twSentAt = 498
+ok(OS.TwRefused("You are not in a guild.") and OS.twOff and not OS.TwRoute(),
+  "'You are not in a guild.' right after our send: route off, line hidden")
+OS.twOff, OS.twSentAt = false, 100
+ok(not OS.TwRefused("You are not in a guild.") and not OS.twOff, "the same line long after our send is left alone")
+_G.GetTime = realGetTime
+OS.twOff = false
 _G.IsInGuild = keepGuild
 
 -- the trim keeps the log under the cap
