@@ -55,7 +55,9 @@ pfUI:RegisterModule("octoshare-options", "vanilla", function ()
       .. "your realm's data bot only (zone, level, class, your latency, your pfUI Octo version, and AFK / DND / BG queue "
       .. "/ in an instance, and which client DLLs you run: SuperWoW, nampower, ClassicAPI, UnitXP - no versions or "
       .. "machine data) - for the 'who runs pfUI Octo' list and version counts. When the realm bot pings your guild, "
-      .. "that heartbeat is sent at once (at most once a minute). pfUI only reports: it never takes commands from anyone.",
+      .. "that heartbeat is sent at once (at most once a minute). Your own worn gear (item, enchant and random suffix "
+      .. "of the 19 equipment slots, never bags or bank) goes to the same bot after you change it, for the boards' Armory. "
+      .. "pfUI only reports: it never takes commands from anyone.",
       "octoshare", "enable")
     -- (29 Nov 2026) your characters (octoshare-alts.lua, emp's design): on unless switched off here
     local function Alts() return pfUI.octoshare and pfUI.octoshare.alts end

@@ -113,6 +113,38 @@ ok(string.find(d, "S", 1, true) and string.find(d, "N", 1, true) and not string.
 sent = {}
 F.Heartbeat("Orgrimmar")
 ok(sent[1] and string.find(sent[1], "^hb%^Orgrimmar%^") and string.find(sent[1], "%^S", 1) ~= nil, "the heartbeat ends with the DLL letters (" .. tostring(sent[1]) .. ")")
+
+-- (29 Nov 2026) your own gear for the Armory: 19 slots, split into parts that fit, only when it changed
+local realLink, realTime = rawget(_G, "GetInventoryItemLink"), rawget(_G, "time")
+local worn = {}
+for s = 1, 19 do if s ~= 4 then worn[s] = "|cffa335ee|Hitem:" .. (20000 + s) .. ":" .. (s == 5 and 1891 or 0) .. ":" .. (s == 11 and -12 or 0) .. ":0|h[X]|h|r" end end
+_G.GetInventoryItemLink = function(u, s) return u == "player" and worn[s] or nil end
+_G.time = function() return 1795900000 end
+local list = F.GearText()
+ok(table.getn(list) == 18 and list[1] == "1:20001:0:0" and list[5] == "6:20006:0:0", "gear: one entry per worn slot, the empty shirt left out")
+local chest
+for _, e in ipairs(list) do if string.sub(e, 1, 2) == "5:" then chest = e end end
+ok(chest == "5:20005:1891:0", "gear: the enchant is kept (" .. tostring(chest) .. ")")
+sent, F.gearSent = {}, nil
+F.SendGear()
+local fits = true
+for _, l in ipairs(sent) do if string.len(l) > 190 then fits = false end end
+ok(table.getn(sent) == 2 and string.find(sent[1], "^gear%^1795900000%^1%^2%^1:20001:0:0,") and string.find(sent[2], "^gear%^1795900000%^2%^2%^") and fits,
+  "gear: a full set goes as 2 parts that fit the bot's whisper (" .. table.getn(sent) .. ")")
+ok(string.find(table.concat(sent, ","), "11:20011:0:-12", 1, true) ~= nil, "gear: a random suffix (negative) is kept")
+sent = {}
+F.SendGear()
+ok(table.getn(sent) == 0, "gear: the same set is not sent again")
+worn[1] = "|cff1eff00|Hitem:999:0:0:0|h[New hat]|h|r"
+F.SendGear()
+ok(table.getn(sent) == 2 and string.find(sent[1], "1:999:0:0", 1, true), "gear: a changed set is sent")
+F.gearDue = nil
+F.GearChanged("target")
+ok(F.gearDue == nil, "gear: someone else's inventory change is ignored")
+F.GearChanged("player")
+ok(F.gearDue == clock + F.GEAR_WAIT, "gear: your own change sends after " .. F.GEAR_WAIT .. " s")
+F.gearDue = nil
+_G.GetInventoryItemLink, _G.time = realLink, realTime
 OS.EmitBot = realBot
 
 S.enable = "1"

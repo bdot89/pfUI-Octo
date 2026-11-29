@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.1", {
+    { "Your gear on the realm Armory", "a few seconds after you change gear, pfUI Octo tells your realm's data bot what you wear (item, enchant and random suffix of your 19 equipment slots - never bags or bank), so the boards' Armory shows your real items with enchants. Only when it changed, never in combat; listed on the Data sharing page, and turning the feeds off stops it." },
+  } },
   { "1.3.0", {
     { "My characters (Data sharing page)", "pfUI Octo tells your realm's data bot which characters you play on this account (name, faction, level, class, guild), so the boards' owners can see them as one player. A link only counts once both characters have reported each other. With SuperWoW, other accounts played from the same WoW folder are linked too, marked as found through SuperWoW. Never shown on Discord or the public boards. On by default; switch it off, or leave one character out, on the Data sharing page. Designed by emp." },
   } },
@@ -178,8 +181,5 @@ pfUI.octoNotes = {
     { "Profession windows no longer freeze", "the craft profit and missing-recipe parts redid all their work on every redraw (dozens when a window opens). They now run once when it settles, and switch themselves off with a chat line if one is ever slow." },
     { "ID Timer built in", "counts the 5 instances an hour, with a countdown to each free slot and your saved raid IDs. Off until you first reset an instance (it asks), or Quality of Life > ID Timer, or /idt." },
     { "Run timer", "Alt + drag to move it." },
-  } },
-  { "1.2.61", {
-    { "Smoother in fights", "health and mana bars only redraw when they actually move, the swing timer draws at most 60 times a second (a landing swing still shows at once), and the action bars group their usable / cooldown checks to 20 a second. About 15-20 ms less work every second in a raid." },
   } },
 }

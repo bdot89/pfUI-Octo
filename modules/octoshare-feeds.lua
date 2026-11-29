@@ -9,6 +9,7 @@ pfUI:RegisterModule("octoshare-feeds", "vanilla:tbc", function ()
   --   crit   you beat your own biggest crit / crit heal       ->  "crit^<amount>^<spell>^<dmg|heal>"
   --   hb     heartbeat with the zone ping, realm data bot ONLY ->  "hb^<zone>^<level>^<class>^<ms>^<version>^<status>^<dlls>"
   --          (also sent when the realm bot pings the guild - emp's ping, 28 Nov 2026)
+  --   gear   your own worn items, realm data bot ONLY        ->  "gear^<stamp>^<part>^<parts>^<slot>:<item>:<enchant>:<suffix>,..."
   --   sg     players seen nearby, realm data bot ONLY            ->  "sg^<zone>^<guilds>^<name.level.class.race.guild#,...>"
   -- The master turns these into "queues are fast now", realm PvP win rates and a where-is-everyone heatmap.
   local OS = pfUI.octoshare
@@ -214,8 +215,55 @@ pfUI:RegisterModule("octoshare-feeds", "vanilla:tbc", function ()
     OS.Emit("crit", amount .. "^" .. Clean(spell) .. "^" .. kind)
   end
 
+  -- ---------------------------------------------------------------- your own gear (29 Nov 2026, emp's plan "A")
+  -- For the boards' Armory: what YOU wear (the 19 equipment slots: item, enchant, random suffix), to the realm data bot
+  -- only. Never anyone else's, never bags or bank. Sent 8 s after the last gear change (a set swap = one report), only
+  -- when it differs from the last one sent, and through the governor like everything else (never in combat).
+  --   "gear^<stamp>^<part>^<parts>^<slot>:<item>:<enchant>:<suffix>,..."   (a full set is usually 2 parts)
+  F.GEAR_WAIT = 8
+  F.GEAR_PART = 150            -- slot text per record, so each fits the bot's whisper room with the header
+  F.gearDue, F.gearSent = nil, nil
+  function F.GearText()
+    local list = {}
+    for slot = 1, 19 do
+      local link = GetInventoryItemLink and GetInventoryItemLink("player", slot)
+      if link then
+        local _, _, id, ench, suffix = string.find(link, "item:(%d+):(%d+):(%-?%d+)")
+        if id then table.insert(list, slot .. ":" .. id .. ":" .. ench .. ":" .. suffix) end
+      end
+    end
+    return list
+  end
+  function F.GearParts(list)
+    local parts, cur = {}, ""
+    for _, e in ipairs(list) do
+      if cur ~= "" and string.len(cur) + string.len(e) + 1 > F.GEAR_PART then table.insert(parts, cur) cur = "" end
+      cur = cur == "" and e or (cur .. "," .. e)
+    end
+    if cur ~= "" then table.insert(parts, cur) end
+    return parts
+  end
+  function F.SendGear(force)
+    if not OS.EmitBot then return end
+    local list = F.GearText()
+    if table.getn(list) == 0 then return end
+    local all = table.concat(list, ",")
+    if not force and all == F.gearSent then return end      -- nothing changed since the last report
+    F.gearSent = all
+    local parts = F.GearParts(list)
+    local stamp = time and time() or 0
+    local n = table.getn(parts)
+    for i = 1, n do OS.EmitBot("gear", stamp .. "^" .. i .. "^" .. n .. "^" .. parts[i]) end
+  end
+  function F.GearChanged(unit)
+    if unit and unit ~= "player" then return end
+    F.gearDue = (GetTime and GetTime() or 0) + F.GEAR_WAIT
+  end
+
   -- ---------------------------------------------------------------- events + tick
   local ev = CreateFrame("Frame")
+  ev:RegisterEvent("UNIT_INVENTORY_CHANGED")
+  ev:RegisterEvent("PLAYER_ENTERING_WORLD")
   ev:RegisterEvent("UPDATE_BATTLEFIELD_STATUS")
   ev:RegisterEvent("UPDATE_BATTLEFIELD_SCORE")
   ev:RegisterEvent("PLAYER_DEAD")
@@ -233,7 +281,9 @@ pfUI:RegisterModule("octoshare-feeds", "vanilla:tbc", function ()
   ev:SetScript("OnEvent", function()
     if event == "CHAT_MSG_SYSTEM" then F.System(arg1) return end
     if not OS.Enabled() then return end
-    if event == "CHAT_MSG_ADDON" then F.Pinged(arg1, arg2, arg3, arg4)
+    if event == "UNIT_INVENTORY_CHANGED" then F.GearChanged(arg1)
+    elseif event == "PLAYER_ENTERING_WORLD" then if not F.gearSent then F.GearChanged("player") end
+    elseif event == "CHAT_MSG_ADDON" then F.Pinged(arg1, arg2, arg3, arg4)
     elseif event == "UPDATE_BATTLEFIELD_STATUS" then F.CheckQueues()
     elseif event == "UPDATE_BATTLEFIELD_SCORE" then F.CheckResult()
     elseif event == "PLAYER_DEAD" then F.Died()
@@ -251,6 +301,10 @@ pfUI:RegisterModule("octoshare-feeds", "vanilla:tbc", function ()
     end
     -- (28 Nov 2026) battleground results: the scoreboard event only fires when someone opens it, so while inside a
     -- battleground the winner is checked every 3 s (one report per match, F.reported)
+    if F.gearDue and now >= F.gearDue and not (UnitAffectingCombat and UnitAffectingCombat("player")) then
+      F.gearDue = nil
+      F.SendGear()
+    end
     if (this.bgAt or 0) <= now then
       this.bgAt = now + 3
       if F.InBattleground() then F.CheckResult() end

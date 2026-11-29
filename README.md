@@ -122,6 +122,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.1
+
+- 🛡️ **Your gear on the realm Armory:** a few seconds after you change gear, pfUI Octo tells your realm's data bot what you wear (item, enchant and random suffix of your 19 equipment slots - never bags or bank), so the boards' Armory shows your real items with enchants. Only when it changed, never in combat; listed on the Data sharing page, and turning the feeds off stops it.
+
 ## 📜 New in 1.3.0
 
 - 👥 **My characters (Data sharing page):** pfUI Octo tells your realm's data bot which characters you play on this account (name, faction, level, class, guild), so the boards' owners can see them as one player. A link only counts once both characters have reported each other. With SuperWoW, other accounts played from the same WoW folder are linked too, marked as found through SuperWoW. Never shown on Discord or the public boards. On by default; switch it off, or leave one character out, on the Data sharing page. Designed by emp.
