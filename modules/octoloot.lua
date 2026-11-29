@@ -7,7 +7,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
   -- Atlas-CFM is GPL-2: none of its code or art is in here. Its boss lists gave the facts of which boss is in which
   -- instance and its number on the map; the drops and chances are the OctoWoW server's own (its AoWoW database), in
   -- modules\octoloot-data.lua (tools\Make-OctoLootData.ps1). The banners are the game's own loading screens. When
-  -- Atlas-CFM is in the AddOns folder (on or off), its map pictures are shown from there - nothing of it is copied.
+  -- (29 Nov 2026) its map pictures are copied into img\octoloot-maps with their GPL-2 licence; no code of it is in here.
   --
   -- Cost: the data is ONE text (pfUI.octolootData). It becomes tables only when the window opens (OL.Load) and they
   -- go again a minute after it closes (OL.Unload), so a session that never opens it pays only the text. No events, no
@@ -23,7 +23,9 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
   local GLUE = "Interface\\Glues\\LoadingScreens\\"
   local ICONS = "Interface\\Icons\\"
   local FONT = "Interface\\AddOns\\pfUI\\fonts\\"
-  local MAPS = "Interface\\AddOns\\Atlas-CFM\\Images\\Maps\\"
+  -- (29 Nov 2026, user: "get all the pictures and put them in ours so it doesn't need this folder") Atlas-CFM's map
+  -- pictures, copied into pfUI with their GPL-2 licence (img\octoloot-maps\README.txt); Atlas-CFM is no longer needed
+  local MAPS = "Interface\\AddOns\\pfUI\\img\\octoloot-maps\\"
 
   C.octoloot = C.octoloot or {}
   local function S(k, d) local v = C.octoloot[k] if v == nil then return d end return v end
@@ -342,13 +344,8 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     return GLUE .. "LoadScreenDungeon"
   end
 
-  -- Atlas-CFM's map pictures, when that add-on's folder is there (it may be switched off)
-  function OL.HasMaps()
-    if OL.mapsKnown ~= nil then return OL.mapsKnown end
-    local name, title, _, _, _, reason = GetAddOnInfo("Atlas-CFM")
-    OL.mapsKnown = (name and title and reason ~= "MISSING") and true or false
-    return OL.mapsKnown
-  end
+  -- the map pictures ship with pfUI now (img\octoloot-maps)
+  function OL.HasMaps() return true end
 
   -- the level colour against yours, as quest colours
   function OL.LevelColor(lo, hi)
@@ -1139,8 +1136,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
       f.views[vk] = b
       prev = b
     end
-    Tip(f.views.map, "Map", "The instance's map with its bosses' numbers. Maps come from Atlas-CFM's pictures when its "
-      .. "folder is in your AddOns (it can stay switched off).")
+    Tip(f.views.map, "Map", "The instance's map with its bosses' numbers (Atlas-CFM's map pictures, built into pfUI).")
     -- Back: out of an item's own page to what was open before it
     f.backBtn = TextButton(ban, "< Back", 76, 24)
     f.backBtn:SetPoint("BOTTOMRIGHT", ban, "BOTTOMRIGHT", -16, 16)

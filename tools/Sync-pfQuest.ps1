@@ -211,10 +211,17 @@ foreach ($rel in (Toc-Files $src $srcToc)) {
   $code = -not $rel.StartsWith("db\")
   Copy-Lua (Join-Path $src $rel) $rel $patches[$rel] $code
 }
+# (29 Nov 2026) the lazy data (tools\pfquest-lazy): turtle-overwrites.lua's items and units fix-ups are applied at
+# build time, so in the game they are skipped while the lazy tables are in (pfDB.octoLazy)
+$lazyOverwrites = { param($t)
+  $t = Must $t "do -- items" "if not pfDB.octoLazy then -- items (pfUI Octo: with the lazy data these are applied at build time by tools/pfquest-lazy/build.lua)"
+  Must $t "do -- units/npcs" "if not pfDB.octoLazy then -- units/npcs (pfUI Octo: as above)"
+}
 foreach ($rel in (Toc-Files $turtle $turtleToc)) {
   if ($rel.StartsWith("db\")) { $to = $rel; $code = $false }
   else { $to = "turtle-" + ($rel -replace '\\', '-'); $code = $true }
-  Copy-Lua (Join-Path $turtle $rel) $to $null $code
+  $p = $(if ($to -eq "turtle-overwrites.lua") { $lazyOverwrites } else { $null })
+  Copy-Lua (Join-Path $turtle $rel) $to $p $code
 }
 
 # art and licences
@@ -490,13 +497,33 @@ if pfUI_LoadMark then pfUI_LoadMark("pfQuest's clean-up") end
 $xml = New-Object Text.StringBuilder
 [void]$xml.Append("<Ui xmlns=`"http://www.blizzard.com/wow/ui/`">`r`n")
 [void]$xml.Append("  <Script file=`"guard.lua`"/>`r`n")
+# (29 Nov 2026) items, units, objects, refloot (+ their -turtle files) are not loaded: db\lazy.lua and the four
+# lazy-*.lua files built from them take their place, right after db\init.lua
+$lazySkip = @("db\items.lua", "db\units.lua", "db\objects.lua", "db\refloot.lua",
+  "db\items-turtle.lua", "db\units-turtle.lua", "db\objects-turtle.lua", "db\refloot-turtle.lua")
 foreach ($rel in $load) {
+  if ($lazySkip -contains $rel) { continue }
   [void]$xml.Append("  <Script file=`"$rel`"/>`r`n")
+  if ($rel -eq "db\init.lua") {
+    foreach ($l in "db\lazy.lua", "db\lazy-items.lua", "db\lazy-units.lua", "db\lazy-objects.lua", "db\lazy-refloot.lua") {
+      [void]$xml.Append("  <Script file=`"$l`"/>`r`n")
+    }
+  }
   if ($rel -eq "db\enUS\professions.lua") { [void]$xml.Append("  <Script file=`"gcmid.lua`"/>`r`n") }
 }
 [void]$xml.Append("  <Script file=`"restore.lua`"/>`r`n")
 [void]$xml.Append("</Ui>`r`n")
 [IO.File]::WriteAllText((Join-Path $dst "pfquest.xml"), $xml.ToString(), $utf8)
+
+# the lazy data: lazy.lua (kept in tools\pfquest-lazy), then the four lazy-*.lua files built from the data just copied
+Copy-Item (Join-Path $pfui "tools\pfquest-lazy\lazy.lua") (Join-Path $dst "db\lazy.lua")
+$luaHost = Join-Path $pfui "..\DmorphOcto\tools\LuaHost\bin\LuaHost.exe"
+if (-not (Test-Path $luaHost)) { throw "LuaHost not built (DmorphOcto\tools\run_tests.ps1): the lazy pfQuest data cannot be made" }
+Push-Location $pfui
+try {
+  & $luaHost "tools\pfquest-lazy\build.lua"
+  if ($LASTEXITCODE -ne 0) { throw "tools\pfquest-lazy\build.lua failed" }
+} finally { Pop-Location }
 
 $size = (Get-ChildItem -Recurse $dst | Measure-Object -Sum Length).Sum
 "pfquest\: {0} files, {1:N1} MB, pfQuest {2}, pfQuest-turtle {3}" -f (Get-ChildItem -Recurse -File $dst).Count, ($size / 1MB), $qv, $tv

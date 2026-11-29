@@ -1,10 +1,13 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
   <Script file="guard.lua"/>
   <Script file="db\init.lua"/>
-  <Script file="db\items.lua"/>
-  <Script file="db\units.lua"/>
-  <Script file="db\objects.lua"/>
-  <Script file="db\refloot.lua"/>
+  <!-- pfUI Octo: items, units, objects and refloot as one text per record, Turtle data merged in (db\lazy.lua;
+       built by tools\pfquest-lazy from db\items.lua, db\items-turtle.lua ..., which are no longer loaded) -->
+  <Script file="db\lazy.lua"/>
+  <Script file="db\lazy-items.lua"/>
+  <Script file="db\lazy-units.lua"/>
+  <Script file="db\lazy-objects.lua"/>
+  <Script file="db\lazy-refloot.lua"/>
   <Script file="db\quests-itemreq.lua"/>
   <Script file="db\quests.lua"/>
   <Script file="db\zones.lua"/>
@@ -37,10 +40,6 @@
   <Script file="journal.lua"/>
   <Script file="menu.lua"/>
   <Script file="updatenotify.lua"/>
-  <Script file="db\items-turtle.lua"/>
-  <Script file="db\units-turtle.lua"/>
-  <Script file="db\objects-turtle.lua"/>
-  <Script file="db\refloot-turtle.lua"/>
   <Script file="db\quests-itemreq-turtle.lua"/>
   <Script file="db\quests-turtle.lua"/>
   <Script file="db\patches-turtle.lua"/>

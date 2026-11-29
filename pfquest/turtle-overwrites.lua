@@ -7,7 +7,7 @@ if pfQuestOctoSkip then return end -- pfUI Octo: the standalone pfQuest is loade
 do -- area trigger
 end
 
-do -- items
+if not pfDB.octoLazy then -- items (pfUI Octo: with the lazy data these are applied at build time by tools/pfquest-lazy/build.lua)
   -- Sara's Comb is obtained by interacting with Sara Flenning.
   pfDB["items"]["data-turtle"][41695]["U"] = { [62490] = 100 }
 
@@ -28,7 +28,7 @@ do -- item use requirements
   pfDB["quests-itemreq"]["data-turtle"][60944] = { [-2010946] = 0 }
 end
 
-do -- units/npcs
+if not pfDB.octoLazy then -- units/npcs (pfUI Octo: as above)
   -- "Stinky" Ignatz and both faction variants of his escort quest were
   -- removed from Turtle WoW.
   pfDB["units"]["data-turtle"][4880] = "_"

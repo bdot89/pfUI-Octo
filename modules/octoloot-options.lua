@@ -27,8 +27,8 @@ pfUI:RegisterModule("octoloot-options", "vanilla:tbc", function ()
         .. "server rolls once a kill come from the OctoWoW database (octowow.st/db), so they include OctoWoW's own bosses "
         .. "and items. Only green and better, and quest drops - never greys.\n\nIt costs nothing in fights: the data is "
         .. "one text that is read into tables only while the window is open, and let go a minute after you close it. No "
-        .. "events, nothing running while it is shut.\n\nMaps: when Atlas-CFM's folder is in your AddOns (it can stay "
-        .. "switched off) its map pictures show on the Map and Entrance buttons." })
+        .. "events, nothing running while it is shut.\n\nMaps: Atlas-CFM's map pictures are built into pfUI and show on the "
+        .. "Map and Entrance buttons - no other add-on needed." })
 
     W.Live(p, function()
       local ol = OL()
@@ -38,7 +38,7 @@ pfUI:RegisterModule("octoloot-options", "vanilla:tbc", function ()
       end
       local i, b, n = Count()
       local loaded = ol.db and "|cff55ff55open now|r" or "|cff9a9ca3asleep (no tables in memory)|r"
-      local maps = ol.HasMaps() and "|cff55ff55maps from Atlas-CFM|r" or "|cff9a9ca3no maps (Atlas-CFM's folder is not there)|r"
+      local maps = "|cff55ff55maps built in|r"
       return string.format("|cffffffff%d|r instances, |cffffffff%d|r bosses, |cffffffff%d|r items  -  %s  -  %s", i, b, n, loaded, maps)
     end)
 

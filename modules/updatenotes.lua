@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.5", {
+    { "pfQuest uses far less memory", "its item, mob, object and drop lists are kept as compact text and only turned into tables when pfQuest needs them. About 40 MB less in total; fewer \"not enough memory\" crashes and freezes. Needs a full game restart." },
+    { "OctoLoot maps built in", "the dungeon and raid maps now ship with pfUI (Atlas-CFM's pictures, with their licence). Atlas-CFM is no longer needed - switch it off to save more memory." },
+  } },
   { "1.3.4", {
     { "XP and reputation bars keep their size when moved", "dragging either bar in layout mode cut it loose from the chat panel it takes its length from, and it shrank to a tiny 55 square that couldn't be made bigger. Moved bars now keep their length (ones already moved get it back by themselves), and layout mode's size box sets their real width and height. (Thanks Raymon)" },
   } },
@@ -177,10 +181,5 @@ pfUI.octoNotes = {
   { "1.2.66", {
     { "Quest auto-complete", "no more turtle-pfquest-questlog.lua:219 errors at quest givers, and picking the finished quest works when a quest giver has several." },
     { "Meters", "after a /reload, meter windows shown in combat stay above the chat instead of having its text over them." },
-  } },
-  { "1.2.65", {
-    { "Find a setting", "no more sct-options.lua:88 errors while typing when combat text is switched off." },
-    { "Auctions, Sell tab", "the deposit is always shown, 0c included." },
-    { "Auctions, Browse", "a \"Bought today\" line shows how many of the listed items you already bought or won today, and what you paid." },
   } },
 }

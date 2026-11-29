@@ -63,7 +63,7 @@ for i = 2, table.getn(files) - 1 do
   end
 end
 ok(table.getn(loose) == 0, "every file using pfQuestCompat keeps its own copy " .. table.concat(loose, ", "))
-local want = { "db/meta.lua", "db/meta-turtle.lua", "db/objects.lua", "db/enUS/objects-turtle.lua", "slashcmd.lua", "database.lua", "turtle-patchtable.lua" }
+local want = { "db/meta.lua", "db/meta-turtle.lua", "db/lazy-objects.lua", "db/enUS/objects-turtle.lua", "slashcmd.lua", "database.lua", "turtle-patchtable.lua" }
 local have = {}
 for i = 1, table.getn(files) do have[files[i]] = true end
 local all = true

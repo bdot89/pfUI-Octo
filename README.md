@@ -122,6 +122,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.5
+
+- 🧠 **pfQuest uses far less memory:** its item, mob, object and drop lists are kept as compact text and only turned into tables when pfQuest needs them. About 40 MB less in total; fewer "not enough memory" crashes and freezes. Needs a full game restart.
+- 🗺️ **OctoLoot maps built in:** the dungeon and raid maps now ship with pfUI (Atlas-CFM's pictures, with their licence). Atlas-CFM is no longer needed - switch it off to save more memory.
+
 ## 📜 New in 1.3.4
 
 - 📏 **XP and reputation bars keep their size when moved:** dragging either bar in layout mode cut it loose from the chat panel it takes its length from, and it shrank to a tiny 5×5 square that couldn't be made bigger. Moved bars now keep their length (ones already moved get it back by themselves), and layout mode's size box sets their real width and height. (Thanks Raymon)
