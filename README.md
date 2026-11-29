@@ -122,6 +122,12 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.2.98
+
+- 🩺 **`/pfui check`:** a short report of what your game has: pfUI Octo's version, your DLLs (ClassicAPI, SuperWoW, nampower, UnitXP), any other quest or loot add-ons in your folder, whether the built-in pfQuest and its database loaded, and what Auto Loot is waiting on. With ClassicAPI it's copied for you, so just paste it on Discord when something isn't working. (Thanks Wolfahrt)
+- 🤫 **OctoLazy: quiet rules:** each loot roll rule has a **Chat / Quiet** button. Quiet rolls without the "OctoLazy Pass [item]" line in chat, but the roll still goes into the history. (Thanks Lurtzimus)
+- 🔨 **OctoLoot: Hunting Spear:** the Survival recipe now shows the right spear, not the rare one that shares its name. (Thanks Andayko)
+
 ## 📜 New in 1.2.97
 
 - 🤫 **Invisible for everyone:** the add-on route to the realm data bot no longer needs a guild. Every pfUI Octo player tries it; if a game can't send it, pfUI quietly falls back to the hidden whisper for that session (the "not in a guild" line is hidden).

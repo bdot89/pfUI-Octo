@@ -12,13 +12,15 @@ $here = $(if ($env:OCTOLOOT_WORK) { $env:OCTOLOOT_WORK } else { Join-Path $env:T
 $enc = New-Object Text.UTF8Encoding($false)
 
 # ---- the database's items
-$items = @{}; $byName = @{}
+$items = @{}; $byName = @{}; $allByName = @{}
 foreach ($l in [IO.File]::ReadAllLines((Join-Path $here "items.tsv"), $enc)) {
   $f = $l -split "`t"
   if ($f.Count -lt 9) { continue }
   $items[[int]$f[0]] = $f
   $k = $f[2].ToLower()
   if (-not $byName.ContainsKey($k) -or [int]$f[1] -gt [int]$byName[$k][1]) { $byName[$k] = $f }
+  if (-not $allByName.ContainsKey($k)) { $allByName[$k] = New-Object System.Collections.ArrayList }
+  [void]$allByName[$k].Add($f)
 }
 # the dungeon builder's items (drops the lists missed)
 if ($LootData -and (Test-Path $LootData)) {
@@ -179,6 +181,19 @@ foreach ($id in ($usedSpells.Keys | Sort-Object)) {
   $r = $recipes[$id]
   $made = ""
   $hit = $byName[$r[2].ToLower()]
+  # (29 Nov 2026, Andayko: Hunting Spear showed the rare 20083 - two items share the name) the one whose item level is
+  # nearest what a recipe of this skill makes (first skill level / 5 + 5: 90 -> 23 = item 42097)
+  $cands = $allByName[$r[2].ToLower()]
+  if ($cands -and $cands.Count -gt 1) {
+    $lv0 = 0
+    foreach ($c in ($r[4] -split ",")) { if ($c -match '^\d+$') { $lv0 = [int]$c; break } }
+    if ($lv0 -gt 0) {
+      $want = $lv0 / 5 + 5
+      $best = $cands | Sort-Object { [math]::Abs([int]$_[4] - $want) }, { -[int]$_[1] } | Select-Object -First 1
+      # only when clearly nearer: copies of one item (same level) keep the old pick
+      if (-not $hit -or [math]::Abs([int]$best[4] - $want) -lt [math]::Abs([int]$hit[4] - $want)) { $hit = $best }
+    }
+  }
   if ($hit) { $made = $hit[0]; $used[[int]$made] = $true }
   $levels = $(if ($usedSpells[$id]) { $usedSpells[$id] } else { $r[4] })
   foreach ($rg in ($r[3] -split ",")) { if ($rg -match '^(\d+)x') { if ($items.ContainsKey([int]$matches[1])) { $used[[int]$matches[1]] = $true } } }

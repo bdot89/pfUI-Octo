@@ -106,7 +106,7 @@ pfUI:RegisterModule("octolazy-options", "vanilla", function ()
     -- name and place: click = edit it
     local name = CreateFrame("Button", nil, row)
     name:SetPoint("LEFT", roll, "RIGHT", 10, 0)
-    name:SetPoint("RIGHT", row, "RIGHT", -96, 0)
+    name:SetPoint("RIGHT", row, "RIGHT", -142, 0)
     name:SetHeight(ROWH)
     local fs = W.Font(name:CreateFontString(nil, "OVERLAY"), 11, K.text[1], K.text[2], K.text[3])
     fs:SetPoint("LEFT", name, "LEFT", 0, 0)
@@ -150,6 +150,20 @@ pfUI:RegisterModule("octolazy-options", "vanilla", function ()
       O:Rebuild("lzrolls")
     end)
     local a2 = W.Arrow(up, 9, "up") a2:SetPoint("CENTER", up, "CENTER", 0, 0)
+    -- (29 Nov 2026, user: "a toggle ... next to each item that could hide it from the chat") its roll line in chat or not
+    local say = W.Button(row, "", 44, 18)
+    say:SetPoint("RIGHT", row, "RIGHT", -96, 0)
+    local function PaintSay()
+      say:SetText((r() and r().quiet == "1") and "|cff888888Quiet|r" or "|cff55ff55Chat|r")
+    end
+    PaintSay()
+    say:SetScript("OnClick", function()
+      if not r() then return end
+      r().quiet = r().quiet == "1" and "0" or "1"
+      PaintSay()
+    end)
+    W.Tip(say, "Chat line", "Chat: an \"OctoLazy Pass [item]\" line in chat when this rule rolls. Quiet: it rolls "
+      .. "without one. Every roll line at once: Roll settings > \"A chat line for each roll\".")
     return row
   end
 

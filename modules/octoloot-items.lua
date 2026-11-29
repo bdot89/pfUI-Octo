@@ -6716,6 +6716,7 @@ N^42093^2^Copper Lantern^INV_Misc_Lantern_01^9^4^4^0^23
 N^42094^1^Makeshift Knife^INV_Weapon_ShortBlade_01^17^12^2^15^0
 N^42095^2^Gardening Gloves^INV_Gauntlets_21^19^13^4^1^10
 N^42096^1^Crude Fishing Rod^INV_Fishingpole_02^19^14^2^20^0
+N^42097^1^Hunting Spear^INV_Spear_05^23^18^2^6^0
 N^42098^2^Gardening Broom^INV_Misc_Flute_01^24^19^2^10^0
 N^42099^2^Oakwood Bow^INV_Weapon_Bow_07^25^20^2^2^0
 N^42100^1^Gardening Pitchfork^INV_Spear_04^29^24^2^6^0

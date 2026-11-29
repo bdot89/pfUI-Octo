@@ -14,10 +14,86 @@ function SlashCmdList.RELOAD(msg, editbox)
   ReloadUI()
 end
 
+-- octo (29 Nov 2026, Wolfahrt: built-in pfQuest and Auto Loot "not working" unless other add-ons were installed - and
+-- nothing in pfUI needs them): /pfui check prints what this client really has, in a few lines a player can paste on
+-- Discord (copied to the clipboard with ClassicAPI). Kept here, not in a module, so it works even when modules failed.
+function pfUIOctoCheck()
+  local G = getfenv(0)
+  local lines = {}
+  local function Add(s) table.insert(lines, s) end
+  local function YN(v) return v and "yes" or "NO" end
+  local cfg = G.pfUI_config or {}
+  local dis = cfg.disabled or {}
+  local octo = G.pfUI and G.pfUI.version and G.pfUI.version.octo or (GetAddOnMetadata and GetAddOnMetadata("pfUI", "X-Octo-Version")) or "?"
+  Add("pfUI Octo check - version " .. tostring(octo) .. ", " .. (date and date("%Y-%m-%d %H:%M") or ""))
+  -- the client's DLLs
+  local capi = G.CLASSIC_API_VERSION or (G.C_UnitAuras and "yes (no version)") or "NO"
+  Add("DLLs: ClassicAPI " .. tostring(capi) .. ", SuperWoW " .. tostring(G.SUPERWOW_VERSION or "NO")
+    .. ", nampower " .. YN(type(G.QueueSpellByName) == "function" or type(G.GetSpellRecField) == "function")
+    .. ", UnitXP " .. YN(type(G.UnitXP) == "function"))
+  -- every other quest / loot add-on in the AddOns folder (name, on / off, loaded)
+  local others = {}
+  if type(GetNumAddOns) == "function" and type(GetAddOnInfo) == "function" then
+    for i = 1, GetNumAddOns() do
+      local name, _, _, enabled, loadable, reason = GetAddOnInfo(i)
+      local n = string.lower(name or "")
+      if n ~= "pfui" and (string.find(n, "quest") or string.find(n, "loot") or string.find(n, "^pf")) then
+        local state = (IsAddOnLoaded and IsAddOnLoaded(name)) and "loaded" or ((enabled and enabled ~= 0) and ("on, not loaded" .. (reason and (" - " .. tostring(reason)) or "")) or "off")
+        table.insert(others, name .. " (" .. state .. ")")
+      end
+    end
+  end
+  Add("Other quest / loot / pf add-ons: " .. (others[1] and table.concat(others, ", ") or "none"))
+  -- built-in pfQuest
+  local qstate = (G.pfUI and G.pfUI.questing and G.pfUI.questing.State and G.pfUI.questing.State())
+    or (G.pfQuestOctoSkip and "standalone") or (G.pfQuestOcto and "builtin") or "none"
+  local db = G.pfDB
+  local quests = 0
+  if type(db) == "table" and type(db.quests) == "table" and type(db.quests.data) == "table" then
+    for _ in pairs(db.quests.data) do quests = quests + 1 end
+  end
+  local cache = G.pfUI_cache or {}
+  Add("pfQuest: " .. qstate .. (cfg.questing and cfg.questing.pfquest == "0" and " (switched off on the Questing page)" or "")
+    .. ", database " .. (type(db) == "table" and (quests .. " quests") or "MISSING")
+    .. ", map " .. YN(G.pfMap ~= nil) .. ", tracker " .. YN(G.pfQuestMapTracker ~= nil or G.pfQuestTracker ~= nil)
+    .. (cache.pfquesterror and (", last load error: " .. tostring(cache.pfquesterror)) or ""))
+  -- Auto Loot
+  local AL = G.pfUI and G.pfUI.autoloot
+  local al = cfg.autoloot or {}
+  local why = AL and AL.Blocked and AL.Blocked()
+  Add("Auto Loot: module " .. (dis.autoloot == "1" and "DISABLED" or (AL and "running" or "NOT STARTED"))
+    .. ", switch " .. (al.enable == "1" and "on" or "OFF (Quality of Life > Auto Loot)")
+    .. ", ClassicAPI loot " .. YN(type(G.C_Loot) == "table" and type(G.C_Loot.LootAllCorpses) == "function")
+    .. ", " .. (why and ("waiting: " .. tostring(why)) or "ready") .. ", passes " .. tostring(AL and AL.state and AL.state.runs or 0))
+  -- modules switched off on this character
+  local off = {}
+  for k, v in pairs(dis) do if v == "1" then table.insert(off, k) end end
+  table.sort(off)
+  Add("Modules switched off: " .. (off[1] and table.concat(off, ", ") or "none"))
+  return lines
+end
+
 SLASH_PFUI1 = '/pfui'
 function SlashCmdList.PFUI(msg, editbox)
   -- octo: "/pfui install" reruns the installer, "/pfui move" is /moveui
   local cmd = string.lower(msg or "")
+  if cmd == "check" or cmd == "doctor" then
+    local lines = pfUIOctoCheck()
+    for _, l in ipairs(lines) do
+      -- the label (up to the first ":" or " - ") in pfUI's colour
+      local _, e = string.find(l, "^[^:]-:")
+      if not e then _, e = string.find(l, "^.- %- ") end
+      if e then DEFAULT_CHAT_FRAME:AddMessage("|cff33ffcc" .. string.sub(l, 1, e) .. "|r" .. string.sub(l, e + 1))
+      else DEFAULT_CHAT_FRAME:AddMessage(l) end
+    end
+    if type(CopyToClipboard) == "function" then
+      pcall(CopyToClipboard, table.concat(lines, "\n"))
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo|r: copied - paste it on Discord (Ctrl+V).")
+    else
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo|r: take a screenshot of these lines for Discord.")
+    end
+    return
+  end
   if cmd == "install" and pfUI.firstrun then
     pfUI.gui:Hide()
     pfUI.firstrun:Restart()

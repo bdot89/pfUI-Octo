@@ -2,6 +2,11 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.2.98", {
+    { "/pfui check", "a short report of what your game has: pfUI Octo's version, your DLLs (ClassicAPI, SuperWoW, nampower, UnitXP), any other quest or loot add-ons in your folder, whether the built-in pfQuest and its database loaded, and what Auto Loot is waiting on. With ClassicAPI it's copied for you, so just paste it on Discord when something isn't working. (Thanks Wolfahrt)" },
+    { "OctoLazy: quiet rules", "each loot roll rule has a Chat / Quiet button. Quiet rolls without the \"OctoLazy Pass [item]\" line in chat, but the roll still goes into the history. (Thanks Lurtzimus)" },
+    { "OctoLoot: Hunting Spear", "the Survival recipe now shows the right spear, not the rare one that shares its name. (Thanks Andayko)" },
+  } },
   { "1.2.97", {
     { "Invisible for everyone", "the add-on route to the realm data bot no longer needs a guild. Every pfUI Octo player tries it; if a game can't send it, pfUI quietly falls back to the hidden whisper for that session (the \"not in a guild\" line is hidden)." },
     { "No more player scanning", "the nameplate, target, mouseover and party scan for the boards is gone. The realm bots' own /who finds everyone online, so pfUI Octo sends nothing about other players and your game does less work." },
@@ -179,9 +184,5 @@ pfUI.octoNotes = {
   { "1.2.59", {
     { "The dungeon run timer asks first", "the first time it would show, a Yes / No box asks whether you want it. No keeps your screen clear (runs are still timed and ranked). Switch it on any time on the OctoRanks page." },
     { "/pfload shows where your loading time goes", "the total from pfUI's first file to the world, each step (pfQuest's data, its clean-ups, files, modules, skins) and the slowest modules. Send us what it prints if your loading screens feel long." },
-  } },
-  { "1.2.58", {
-    { "Swing timer macros work without SP_SwingTimer", "the macro conditions that read the swing timer ([swingtimer], [mhswing], Slam and queue checks, [rangedtimer], [norangedclip]) now see pfUI Octo's own Swing Timer, Flurry and haste included. If SP_SwingTimer is loaded, it still wins." },
-    { "OctoLoot's minimap button goes into the minimap button menu", "like every other add-on's. \"Keep the button on the map's edge\" on the OctoLoot page keeps it where it was." },
   } },
 }

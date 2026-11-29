@@ -150,7 +150,7 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
           local act = r.act or "ask"
           -- never Need what you cannot use (Need is for those who can)
           if act == "need" and On("needsafe") and not R.Match(R.Compile("Usable()"), info) then act = "greed" end
-          return act, r.name or "rule " .. i
+          return act, r.name or "rule " .. i, r
         end
       end
     end
@@ -168,7 +168,7 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
     end
   end
 
-  function LZ.Roll(id, act, why)
+  function LZ.Roll(id, act, why, quiet)
     local n = LZ.ROLL[act]
     if not n then return end
     local link = (_G.GetLootRollItemLink and _G.GetLootRollItemLink(id)) or (LZ.open[id] and LZ.open[id].link) or "?"
@@ -180,7 +180,9 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
     LZ.stats.rolls = LZ.stats.rolls + 1
     table.insert(LZ.history, 1, { t = _G.time and _G.time() or 0, link = link, act = act, why = why })
     while table.getn(LZ.history) > 40 do table.remove(LZ.history) end
-    if On("rollchat") then Say(LZ.ACTCOL[act] .. LZ.ACTNAME[act] .. "|r " .. link .. "  |cff888888(" .. (why or "?") .. ")|r") end
+    -- (29 Nov 2026, Lurtzimus: "How do you hide this?" - three Corrupted Sand passes) a rule with its quiet mark rolls
+    -- without the chat line (the roll still goes into the history)
+    if On("rollchat") and not quiet then Say(LZ.ACTCOL[act] .. LZ.ACTNAME[act] .. "|r " .. link .. "  |cff888888(" .. (why or "?") .. ")|r") end
   end
 
   function LZ.OnRoll(id, secs)
@@ -189,14 +191,15 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
     LZ.open[id] = { link = info.link, quality = info.quality or tonumber(quality) or 0, ends = Now() + (tonumber(secs) or 60000) / 1000 }
     if not On("rolls") then return end
     if On("rollshift") and IsShiftKeyDown() then Note("OctoLazy: this roll is yours (Shift)") return end
-    local act, why = LZ.Decide(info)
+    local act, why, rule = LZ.Decide(info)
+    local quiet = rule and rule.quiet == "1" or nil
     if not act or act == "ask" then return act, why end
     if (info.quality or 0) > Num("rollmax", 4) then
       Say("left to you: " .. (info.link or info.name or "?") .. " |cff888888(over the quality you let it roll)|r")
       return "ask", why
     end
     local wait = Num("rolldelay", 0)
-    if wait <= 0 then LZ.Roll(id, act, why) else LZ.pending[id] = { at = Now() + wait, act = act, why = why } end
+    if wait <= 0 then LZ.Roll(id, act, why, quiet) else LZ.pending[id] = { at = Now() + wait, act = act, why = why, quiet = quiet } end
     return act, why
   end
 
@@ -937,7 +940,7 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
     -- .35 s need no more
     if (this.nextAt or 0) > now then return end
     this.nextAt = now + .05
-    for id, p in pairs(LZ.pending) do if now >= p.at then LZ.Roll(id, p.act, p.why) end end
+    for id, p in pairs(LZ.pending) do if now >= p.at then LZ.Roll(id, p.act, p.why, p.quiet) end end
     for id, o in pairs(LZ.open) do if o.ends and now > o.ends + 5 then LZ.open[id] = nil end end
     if LZ.summonAt and now >= LZ.summonAt then LZ.DoSummon() end
     if LZ.rezAt and now >= LZ.rezAt then LZ.rezAt = nil LZ.OnRez(LZ.pendingRez) end
