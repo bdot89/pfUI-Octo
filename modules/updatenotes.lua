@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.2.96", {
+    { "Data to the realm bot, now invisible", "in a guild, pfUI Octo sends the realm data bot (Errorgchat / Octopfui / Pfuiocto) true add-on messages that only the bot receives (OctoWoW's own TW whisper route). There is no chat line at all, nothing to hide, no AFK wait and no level-5 whisper rule. Without a guild it keeps the hidden whisper as before." },
+    { "Less work for your game", "the realm bots now find who is online and ask for talents themselves, so pfUI Octo no longer scans nameplates for the boards. Nearby players is now its own switch on the Data sharing page, off by default. Turn it on if you want to help fill gaps." },
+  } },
   { "1.2.95", {
     { "New chat designer", "the new chat has a Design tab (Chat & Panels > Design): pick a layout, pick a frame for it, then make it yours. Every choice is a small live picture you click; hover one for what it is." },
     { "Nine layouts", "Top bar, Folder tabs (tabs standing on the window), Under tabs (tabs hanging under it), Chips (floating capsules), Header (a big title with icon buttons and a # channel menu), Side rail, Slim rail (a thin rail fixed to the chat's edge), Sidebar (a labelled list of every channel with its count) and Dock (a floating dock above the chat). Each has its own text style: Normal, CAPITALS or S P A C E D." },
@@ -180,11 +184,5 @@ pfUI.octoNotes = {
     { "Dungeon quests in OctoLoot", "every dungeon and raid has a Quests button (\"Quests 5\" = five still to do). It lists that place's quests for your side: in your log (with your progress), ready to take, needs a quest first, not your level yet, done." },
     { "A guide for every quest", "click one to see what it asks, who gives it and takes it and where they stand, the whole chain step by step (each step done or not), what to bring and the rewards. Click \"Given by\", \"Hand in to\" or \"Everything on the map\" and pfQuest's arrow points the way, inside or outside the dungeon. Alt-click a quest for a waypoint to its giver; /ol clear takes it off." },
     { "Share quests", "sends every quest of that dungeon in your log to your group, and walking into a dungeon tells you in chat how many of its quests you still have to do (/ol quests opens the guide)." },
-  } },
-  { "1.2.56", {
-    { "OctoLoot, our own loot browser", "every boss on OctoWoW and what it drops, with drop chances, from the OctoWoW database (green and better plus quest drops, never greys). Nine sections like Atlas: Dungeons, Raids, World, Events, Collections, Factions, PvP, Crafting (1720 recipes) and your Wishlist. Click any item for its own page: its set, what it swaps for, every boss or vendor it comes from, the recipe that makes it. Dungeon and raid entrances and world bosses are marked on the world map. /octoloot, /ol. It is only loaded while the window is open, so it costs nothing in raids." },
-    { "Stops the white textures + error #132 crash", "with DXVK (a d3d9.dll in your game folder), \"Install pfUI Octo DLLs.bat\" now adds d3d9.textureMemory = 0 to dxvk.conf, the fix Wolfahrt confirmed. Your other lines are kept and the old file is saved as dxvk.conf.pfui-backup. The Octo DLL Installer 1.6.0 does the same." },
-    { "The map icons button stays put", "in 1.2.55 it kept moving up and down; now only other add-ons' buttons push it, never map pins." },
-    { "Nameplates", "\"Nothing\" in the Health text list, to show no health text at all." },
   } },
 }

@@ -973,6 +973,9 @@ function pfUI:LoadConfig()
   -- nobody can change where it goes). Addon whispers are refused by this server, so it is a hidden NORMAL whisper,
   -- always on (1.2.88); turning the feeds off is the way out.
   pfUI:UpdateConfig("octoshare",  nil,           "gap",              "2")         -- seconds between outbound messages (lower = faster, riskier)
+  -- (29 Nov 2026) nearby-player sightings for the realm bot: OFF - the bots' /who sweep covers who is online, and the
+  -- bots ask talents themselves, so pfUI users' games do no scanning for the boards unless they choose to
+  pfUI:UpdateConfig("octoshare",  nil,           "sightings",        "0")
   pfUI:UpdateConfig("auction",    nil,           "dealpct",          "70")
   pfUI:UpdateConfig("auction",    nil,           "suggest",          "1")
   pfUI:UpdateConfig("auction",    nil,           "tree",             "1")

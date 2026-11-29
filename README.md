@@ -122,6 +122,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.2.96
+
+- 🤫 **Data to the realm bot, now invisible:** in a guild, pfUI Octo sends the realm data bot (Errorgchat / Octopfui / Pfuiocto) **true add-on messages** that only the bot receives (OctoWoW's own TW whisper route). There is no chat line at all, nothing to hide, no AFK wait and no level-5 whisper rule. Without a guild it keeps the hidden whisper as before.
+- 🪶 **Less work for your game:** the realm bots now find who is online and **ask for talents themselves**, so pfUI Octo no longer scans nameplates for the boards. **Nearby players** is now its own switch on the Data sharing page, **off** by default. Turn it on if you want to help fill gaps.
+
 ## 📜 New in 1.2.95
 
 - 🎨 **New chat designer:** the new chat has a **Design** tab (Chat & Panels > Design): pick a **layout**, pick a **frame** for it, then make it yours. Every choice is a small live picture you click; hover one for what it is.

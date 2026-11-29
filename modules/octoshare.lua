@@ -157,9 +157,19 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
     if OS.refusedAt and lvl <= OS.refusedAt then return false end
     return true
   end
+  -- (29 Nov 2026, user: "very important we get this changed") THE TW ROUTE: OctoWoW delivers an addon message sent as
+  -- prefix "TW_CHAT_MSG_WHISPER<Name>" on GUILD to that ONE player only (tested 28 Nov: only the target got it - the
+  -- same trick OctoWoW's own addon and pfUI's Chronicle use for talents). So a player in a guild sends the bot TRUE addon
+  -- messages: no chat line at all, nothing to hide, no AFK hold, no level-5 whisper rule. Players without a guild can't
+  -- send on GUILD, so they keep the hidden whisper. Turned off for the session if the server ever refuses it.
+  OS.TW = "TW_CHAT_MSG_WHISPER"
+  OS.twOff = false
+  function OS.TwRoute()
+    return not OS.twOff and type(SendAddonMessage) == "function" and IsInGuild and IsInGuild() and true or false
+  end
   function OS.Master()
     if not OS.ChatWhisperOn() then return nil end
-    if not OS.LevelOk() then return nil end
+    if not OS.LevelOk() and not OS.TwRoute() then return nil end
     -- every switch on the Data sharing page off = nothing to the bot either (the leaderboards have no switch of their own)
     if not OS.AnyFeedOn() then return nil end
     if (GetTime and GetTime() or 0) < OS.masterDownUntil then return nil end   -- offline: paused
@@ -190,6 +200,8 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
   function OS.AddonRefused(text)
     if type(text) ~= "string" or not string.find(text, "Unknown addon chat type", 1, true) then return false end
     local _, _, prefix = string.find(text, "prefix ([^%)%s]+)")
+    -- the TW route refused: back to hidden whispers for this session (the queued lines stay and go that way)
+    if prefix and string.sub(prefix, 1, string.len(OS.TW)) == OS.TW then OS.twOff = true return true end
     if not (prefix and OS.OURS[prefix]) then return false end
     OS.noWhisper = true
     local keep = {}
@@ -208,7 +220,8 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
   -- "}"; no feed uses that sign). One whisper instead of several, so the same data costs far fewer chat lines. A line
   -- with "}" in it, or a lone line, goes the old way ("~OS~prefix~msg") - bots from before still read those.
   OS.BUNDLEMAX = 250
-  function OS.TakeBundle(first)
+  function OS.TakeBundle(first, max)
+    max = max or OS.BUNDLEMAX
     local recs, len = { first[1] .. "~" .. first[2] }, string.len(OS.BUNDLE) + string.len(first[1]) + 1 + string.len(first[2])
     if string.find(first[2], "}", 1, true) then return nil end
     local i = 1
@@ -216,7 +229,7 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
       local it = OS.q[i]
       if it[3] == "WHISPER" and it[4] == first[4] and not string.find(it[2], "}", 1, true) then
         local add = 1 + string.len(it[1]) + 1 + string.len(it[2])
-        if len + add > OS.BUNDLEMAX then break end
+        if len + add > max then break end
         table.insert(recs, it[1] .. "~" .. it[2])
         len = len + add
         table.remove(OS.q, i)
@@ -229,11 +242,15 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
     return OS.BUNDLE .. table.concat(recs, "}")
   end
   -- the text of a data whisper (under the 255 a chat line may hold)
-  function OS.WhisperText(prefix, msg)
+  function OS.WhisperText(prefix, msg, max)
+    max = max or 250
     local t = OS.MARK .. prefix .. "~" .. msg
-    if string.len(t) > 250 then t = string.sub(t, 1, 250) end
+    if string.len(t) > max then t = string.sub(t, 1, max) end
     return t
   end
+  -- the TW route's addon prefix for this bot, and the room left for the text (1.12: prefix + tab + text <= 254)
+  function OS.TwPrefix(bot) return OS.TW .. "<" .. bot .. ">" end
+  function OS.TwRoom(bot) return 254 - string.len(OS.TwPrefix(bot)) - 1 end
   -- the server's "You cannot whisper yet (too low level)" right after one of OUR whispers (within 5 s): no bot whispers
   -- until the next level, the queued ones dropped, the line hidden. After the player's own whisper it stays in chat.
   OS.lastBotWhisper = 0
@@ -386,7 +403,7 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
     if OS.UserBusy(now) then return end
     -- a data whisper waits while you are AFK (talking may clear AFK); guild / raid lines go on as before
     local item = OS.q[1]
-    if item[3] == "WHISPER" and OS.IsAfk() then
+    if item[3] == "WHISPER" and OS.IsAfk() and not OS.TwRoute() then
       for i = 2, OS.qn do
         if OS.q[i][3] ~= "WHISPER" then item = table.remove(OS.q, i) OS.qn = OS.qn - 1 break end
       end
@@ -397,8 +414,13 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
     end
     this.sendAt = now + OS.Gap()
     if item[3] == "WHISPER" then
+      if item[4] and OS.TwRoute() then
+        -- (29 Nov 2026) in a guild: a true addon message to the bot only (the TW route) - no chat line anywhere
+        local room = OS.TwRoom(item[4])
+        local text = OS.TakeBundle(item, room) or OS.WhisperText(item[1], item[2], room)
+        pcall(SendAddonMessage, OS.TwPrefix(item[4]), text, "GUILD")
       -- addon whispers are refused here: a normal whisper the bot understands (hidden on our side)
-      if OS.ChatWhisperOn() and item[4] and SendChatMessage and OS.LevelOk() then
+      elseif OS.ChatWhisperOn() and item[4] and SendChatMessage and OS.LevelOk() then
         OS.lastBotWhisper = now
         local text = OS.TakeBundle(item) or OS.WhisperText(item[1], item[2])
         pcall(SendChatMessage, text, "WHISPER", nil, item[4])

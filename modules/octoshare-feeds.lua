@@ -180,13 +180,18 @@ pfUI:RegisterModule("octoshare-feeds", "vanilla:tbc", function ()
   local function Safe(s) return (string.gsub(s or "", "[%^|,`;%.~}]", " ")) end
   -- a GUID seen lately is skipped before any unit call (UNIT_CASTEVENT fires a lot in a fight)
   function F.SightGUID(guid)
+    if not (C.octoshare and C.octoshare.sightings == "1") then return end   -- F.SightOn (defined just below)
     if type(guid) ~= "string" or guid == "" or guid == "0x0000000000000000" then return end
     local now = GetTime and GetTime() or 0
     if F.seenG[guid] and now - F.seenG[guid] < F.SEEN_AGAIN then return end
     F.seenG[guid] = now
     if F.Sight(guid) == "full" then F.seenG[guid] = nil end   -- the batch was full: look again next sweep
   end
+  -- (29 Nov 2026, user: take the work off pfUI users) sightings are now a choice, OFF by default: the realm bots' own
+  -- /who sweep and channel lists already see who is online, so nobody's game scans nameplates for the boards any more
+  function F.SightOn() return C.octoshare and C.octoshare.sightings == "1" and true or false end
   function F.Sight(unit)
+    if not F.SightOn() then return end
     if not unit or not UnitExists or not UnitExists(unit) or not UnitIsPlayer or not UnitIsPlayer(unit) then return end
     if UnitIsUnit and UnitIsUnit(unit, "player") then return end
     local name = UnitName and (UnitName(unit))
@@ -376,7 +381,7 @@ pfUI:RegisterModule("octoshare-feeds", "vanilla:tbc", function ()
     -- sightings: nameplates every 3 s out of combat, and whatever was collected goes out after 45 s
     if (this.plateAt or 0) <= now then
       this.plateAt = now + 3
-      if not (UnitAffectingCombat and UnitAffectingCombat("player")) then F.ScanPlates() end
+      if F.SightOn() and not (UnitAffectingCombat and UnitAffectingCombat("player")) then F.ScanPlates() end
     end
     if F.sgAt and now - F.sgAt >= F.SG_WAIT then F.FlushSightings() end
     -- (28 Nov 2026) battleground results: the scoreboard event only fires when someone opens it, so while inside a

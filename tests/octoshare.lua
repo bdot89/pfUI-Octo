@@ -169,6 +169,27 @@ b = OS.TakeBundle(first)
 ok(b and string.len(b) <= OS.BUNDLEMAX and OS.qn > 0, "a bundle stops at " .. OS.BUNDLEMAX .. " characters (" .. string.len(b or "") .. "), the rest waits")
 OS.q, OS.qn = {}, 0
 
+-- (29 Nov 2026) the TW route: in a guild, data for the bot is a true addon message "TW_CHAT_MSG_WHISPER<bot>" on GUILD
+local keepGuild = rawget(_G, "IsInGuild")
+_G.IsInGuild = function() return 1 end
+OS.twOff = false
+ok(OS.TwRoute(), "in a guild: the TW route is used")
+ok(OS.TwPrefix("Errorgchat") == "TW_CHAT_MSG_WHISPER<Errorgchat>", "TW prefix names the bot")
+for i = 1, 30 do OS.Send("pfOS", "hb^" .. string.rep("z", 30) .. i, "WHISPER", "Errorgchat") end
+first = table.remove(OS.q, 1) OS.qn = OS.qn - 1
+local room = OS.TwRoom("Errorgchat")
+b = OS.TakeBundle(first, room)
+ok(b and string.len(OS.TwPrefix("Errorgchat")) + 1 + string.len(b) <= 254,
+  "a TW bundle fits the 254 addon-message limit with the prefix (" .. string.len(b or "") .. " + prefix)")
+ok(string.len(OS.WhisperText("pfOS", string.rep("x", 300), room)) <= room, "a lone TW line is cut to the room left")
+OS.q, OS.qn = {}, 0
+ok(OS.AddonRefused("Unknown addon chat type (prefix TW_CHAT_MSG_WHISPER<Errorgchat>)") and OS.twOff and not OS.TwRoute(),
+  "a refused TW message turns the route off for the session (hidden whisper again)")
+OS.twOff = false
+_G.IsInGuild = function() return nil end
+ok(not OS.TwRoute(), "no guild: hidden whisper as before")
+_G.IsInGuild = keepGuild
+
 -- the trim keeps the log under the cap
 S.collect = "1"
 local savedMax = OS.MAXLOG

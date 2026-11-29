@@ -84,6 +84,12 @@ OS.Emit = realEmit
 -- (28 Nov 2026) players seen nearby: the compact line, one sighting per name per 5 min, only players, never yourself
 for _, k in ipairs({ "UnitExists", "UnitIsPlayer", "UnitIsUnit", "UnitName", "UnitLevel", "UnitClass", "UnitRace",
   "GetGuildInfo", "SUPERWOW_VERSION", "GetNampowerVersion", "C_UnitAuras", "C_NamePlate" }) do keep[k] = rawget(_G, k) end
+-- (29 Nov 2026) sightings are off by default: nothing is looked at or recorded
+S.sightings = "0"
+F.seen, F.seenG, F.sg, F.sgAt = {}, {}, {}, nil
+F.SightGUID("0xOFF")
+ok(table.getn(F.sg) == 0 and F.seenG["0xOFF"] == nil, "sightings off (the default): nothing is recorded")
+S.sightings = "1"
 ok(F.SightingsLine("Orgrimmar", { { "Akuula", 60, 5, 8, "HYDRA" }, { "Bob", 12, 1, 2, "" }, { "Cee", 60, 9, 6, "HYDRA" } })
   == "Orgrimmar^HYDRA^Akuula.60.5.8.1,Bob.12.1.2.0,Cee.60.9.6.1", "sightings line: zone, guild table, compact rows")
 local clock = 1000
