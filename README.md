@@ -122,6 +122,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.0
+
+- 👥 **My characters (Data sharing page):** pfUI Octo tells your realm's data bot which characters you play on this account (name, faction, level, class, guild), so the boards' owners can see them as one player. A link only counts once both characters have reported each other. With SuperWoW, other accounts played from the same WoW folder are linked too, marked as found through SuperWoW. Never shown on Discord or the public boards. On by default; switch it off, or leave one character out, on the Data sharing page. Designed by emp.
+
 ## 📜 New in 1.2.99
 
 - 🛠️ **OctoLoot recipes show what they make:** each recipe's item now comes from Atlas-CFM's recipe data instead of a name match. 228 recipes fixed; most showed no item or tooltip before (armor kits, cloaks, cooking and more).

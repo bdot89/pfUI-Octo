@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.0", {
+    { "My characters (Data sharing page)", "pfUI Octo tells your realm's data bot which characters you play on this account (name, faction, level, class, guild), so the boards' owners can see them as one player. A link only counts once both characters have reported each other. With SuperWoW, other accounts played from the same WoW folder are linked too, marked as found through SuperWoW. Never shown on Discord or the public boards. On by default; switch it off, or leave one character out, on the Data sharing page. Designed by emp." },
+  } },
   { "1.2.99", {
     { "OctoLoot recipes show what they make", "each recipe's item now comes from Atlas-CFM's recipe data instead of a name match. 228 recipes fixed; most showed no item or tooltip before (armor kits, cloaks, cooking and more)." },
   } },
@@ -178,10 +181,5 @@ pfUI.octoNotes = {
   } },
   { "1.2.61", {
     { "Smoother in fights", "health and mana bars only redraw when they actually move, the swing timer draws at most 60 times a second (a landing swing still shows at once), and the action bars group their usable / cooldown checks to 20 a second. About 15-20 ms less work every second in a raid." },
-  } },
-  { "1.2.60", {
-    { "Faster logins", "the options pages now start when you first open the options window, and the 40 raid frames and the party frames are made when you first need them (in a raid or party, layout mode, a demo), not at every login. The interface scale is no longer set twice. Check /pfload to see your own times." },
-    { "OctoLoot quests, easier to follow", "each quest chain is its own block (\"Chain: ... 1 / 2 done\") with every step in order, the steps outside the dungeon marked, and one quest per row. Done quests show a proper tick." },
-    { "Run timer fixes", "resetting the instance or a break of more than 15 minutes now starts a new run instead of counting on. Click the timer to shrink it to a slim bar with just the time." },
   } },
 }

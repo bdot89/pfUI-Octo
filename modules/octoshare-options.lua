@@ -57,6 +57,21 @@ pfUI:RegisterModule("octoshare-options", "vanilla", function ()
       .. "machine data) - for the 'who runs pfUI Octo' list and version counts. When the realm bot pings your guild, "
       .. "that heartbeat is sent at once (at most once a minute). pfUI only reports: it never takes commands from anyone.",
       "octoshare", "enable")
+    -- (29 Nov 2026) your characters (octoshare-alts.lua, emp's design): on unless switched off here
+    local function Alts() return pfUI.octoshare and pfUI.octoshare.alts end
+    W.Check(p, "My characters", "Tells your realm's data bot which characters you play on this account (name, faction, "
+      .. "level, class, guild), so they show as one player. A link counts once both characters have reported each other. "
+      .. "Only the board's owners see it - never on Discord or the public boards. Sent only when the list changes.",
+      function() return Alts() and Alts().On() end,
+      function(v) if Alts() then Alts().SetOn(v) end end)
+    W.Check(p, "...and my other accounts on this PC (SuperWoW)", "With SuperWoW, accounts played from this same WoW "
+      .. "folder share a small file (imports\\pfui_octoalts.txt), so their characters are linked too - marked as found "
+      .. "through SuperWoW, because the same PC is not always the same player.",
+      function() return Alts() and Alts().DB().pc ~= false end,
+      function(v) if Alts() then Alts().SetPC(v) end end)
+    W.Check(p, "Leave this character out", "This character is never listed, and the others stop listing it.",
+      function() return Alts() and Alts().Skipped() end,
+      function(v) if Alts() then Alts().SetSkip(v) end end)
 
     -- how it is sent: the throttle-safe governor
     W.Card(p, "How it is sent", { icon = "Interface\\Icons\\Spell_Nature_WispSplode" })
