@@ -38,11 +38,15 @@ pfUI:RegisterModule("movers", "vanilla", function ()
     { "WorldStateCaptureBar1", "Capture Bar" },
   }
   -- (DurabilityFrame is left out: skin.lua pins it with SetPoint = no-op, so a box could not move it)
-  -- the game windows moved with Shift + drag (the ones made later, by Blizzard_*UI add-ons, too)
+  -- the game windows moved by dragging them (the ones made later, by Blizzard_*UI add-ons, too)
+  -- (29 Nov 2026, user: "i had to alt drag and it moved the background fix this it should be just draggable all of
+  -- them should") RaidFrame left this list: it is the Raid tab INSIDE the Friends window, so dragging it on its own
+  -- pulled the raid groups out of the window. MV.INSIDE: tab pages whose drag moves the window they are in.
+  MV.INSIDE = { RaidFrame = "FriendsFrame" }
   MV.WINDOWS = { "CharacterFrame", "SpellBookFrame", "QuestLogFrame", "FriendsFrame", "GossipFrame", "MerchantFrame",
     "QuestFrame", "TradeFrame", "TaxiFrame", "PetStableFrame", "DressUpFrame", "HelpFrame", "BankFrame", "GuildRegistrarFrame",
     "TabardFrame", "PetitionFrame", "ItemTextFrame", "LootFrame", "TalentFrame", "ClassTrainerFrame", "TradeSkillFrame",
-    "CraftFrame", "InspectFrame", "MacroFrame", "KeyBindingFrame", "BattlefieldFrame", "WorldStateScoreFrame", "RaidFrame",
+    "CraftFrame", "InspectFrame", "MacroFrame", "KeyBindingFrame", "BattlefieldFrame", "WorldStateScoreFrame",
     "OptionsFrame", "SoundOptionsFrame", "UIOptionsFrame" }
   MV.LABEL = {}
   for _, b in ipairs(MV.BLIZZ) do MV.LABEL[b[1]] = b[2] end
@@ -242,7 +246,8 @@ pfUI:RegisterModule("movers", "vanilla", function ()
         if f.EnableMouse then f:EnableMouse(true) end
         f:RegisterForDrag("LeftButton")
         f:SetScript("OnDragStart", function()
-          if On("windows") and IsShiftKeyDown() then
+          -- (29 Nov 2026, user) a plain drag moves the window - no Shift needed any more
+          if On("windows") then
             this.octoMoving = true
             pfUI.api.DragStart(this)
           elseif oldStart then
@@ -262,6 +267,47 @@ pfUI:RegisterModule("movers", "vanilla", function ()
           if oldShow then oldShow() end
           MV.PlaceWindow(this, wname)
         end)
+      end
+    end
+    -- tab pages: back inside their window (a spot saved for them before is forgotten), and their drag moves it
+    for page, outer in pairs(MV.INSIDE) do
+      local f, o = _G[page], _G[outer]
+      if f and o then
+        local moved = Tbl("win")[page] or Tbl("picked")[page] or (C.position and C.position[page])
+        if moved then
+          Tbl("win")[page] = nil
+          Tbl("picked")[page] = nil
+          if C.position then C.position[page] = nil end
+          if MV.mine[page] then MV.Unmake(page) end
+        end
+        if moved or not f.octoInside then
+          f:ClearAllPoints()
+          f:SetAllPoints(o)
+        end
+        if not f.octoInside and f.RegisterForDrag and f.SetScript then
+          f.octoInside = true
+          local oname = outer
+          if f.EnableMouse then f:EnableMouse(true) end
+          f:RegisterForDrag("LeftButton")
+          f:SetScript("OnDragStart", function()
+            local w = _G[oname]
+            if On("windows") and w and w:GetScript("OnDragStart") then
+              local keep = _G.this
+              _G.this = w
+              w:GetScript("OnDragStart")()
+              _G.this = keep
+            end
+          end)
+          f:SetScript("OnDragStop", function()
+            local w = _G[oname]
+            if w and w:GetScript("OnDragStop") then
+              local keep = _G.this
+              _G.this = w
+              w:GetScript("OnDragStop")()
+              _G.this = keep
+            end
+          end)
+        end
       end
     end
   end

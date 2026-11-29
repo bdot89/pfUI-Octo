@@ -13,7 +13,7 @@ pfUI:RegisterModule("movers-options", "vanilla", function ()
   local function Build(p)
     W.Heading(p, "Move anything", { about = "Layout mode moves pfUI's frames. With Move anything the game's own frames - "
       .. "quest tracker, battleground score, raid warnings, error text, zone name, item link tooltip - and any frame of "
-      .. "any add-on you pick get boxes too, with the same snapping, sizes and hiding. Game windows move with Shift + drag." })
+      .. "any add-on you pick get boxes too, with the same snapping, sizes and hiding. Game windows move when you drag them." })
 
     W.Card(p, "Layout mode", { icon = ICON .. "INV_Misc_Spyglass_02", tip = "The same switch as in layout mode's top bar." })
     W.Check(p, "Game frames get boxes in layout mode", "Off keeps layout mode tidy. Their places, sizes and opacity stay "
@@ -71,7 +71,7 @@ pfUI:RegisterModule("movers-options", "vanilla", function ()
 
     W.Card(p, "Game windows", { icon = ICON .. "INV_Misc_Book_09", tip = "Character, spellbook, quest log, talents, trainers, "
       .. "vendors, mail and more." })
-    W.Check(p, "Shift + drag moves game windows", "They open where you left them from then on.",
+    W.Check(p, "Drag to move game windows", "They open where you left them from then on.",
       function() return C.movers.windows == "1" end, function(v) C.movers.windows = v and "1" or "0" end)
     local moved = {}
     for name in pairs(C.movers.win or {}) do table.insert(moved, name) end

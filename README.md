@@ -122,6 +122,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.9
+
+- 🖱️ **Game windows move with a plain drag:** no Shift needed any more - grab the character window, spellbook, Friends, trainers and more anywhere and drag. They still open where you left them.
+- 👥 **Raid tab stays in the Friends window:** dragging it pulled the raid groups out on their own; they snap back inside, and dragging the tab moves the whole window.
+
 ## 📜 New in 1.3.8
 
 - 📍 **Chronicle logs with positions:** the built-in Chronicle logger is now version 1.1 (was 0.38), the same as Chronicle's own addon. Your logs now include where everyone stands and moves (with ClassicAPI or SuperWoW), plus health and power over the fight. Needs a full game restart.
@@ -932,7 +937,7 @@ All optional: pfUI Octo works without them.
 
 - 🧲 **Move anything:** a switch in layout mode's top bar gives the game's own frames boxes too - quest tracker, quest timers, battleground score, raid warnings, error text, zone name, item link tooltip, follow text, zone map - with snapping, sizing and hiding. Off by default, so layout mode stays tidy; your places, sizes and opacity stay either way.
 - 🎯 **Pick a frame:** point at any frame of any add-on and press Enter (or `/moveany <FrameName>`) - it gets a box like ours.
-- 🪟 **Game windows:** Shift + drag the character window, spellbook, quest log, talents, trainers, vendors and more; they open there from then on.
+- 🪟 **Game windows:** drag the character window, spellbook, quest log, talents, trainers, vendors and more; they open there from then on.
 - 🧭 **Clearer layout mode bar:** grouped controls with headings, tooltips on everything, and the clicks always shown under it. Settings > Move anything has opacity per frame, your picked frames and moved windows. New files: restart the game fully once.
 
 ## 📜 New in 1.1.62

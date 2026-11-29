@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.9", {
+    { "Game windows move with a plain drag", "no Shift needed any more - grab the character window, spellbook, Friends, trainers and more anywhere and drag. They still open where you left them." },
+    { "Raid tab stays in the Friends window", "dragging it pulled the raid groups out on their own; they snap back inside, and dragging the tab moves the whole window." },
+  } },
   { "1.3.8", {
     { "Chronicle logs with positions", "the built-in Chronicle logger is now version 1.1 (was 0.38), the same as Chronicle's own addon. Your logs now include where everyone stands and moves (with ClassicAPI or SuperWoW), plus health and power over the fight. Needs a full game restart." },
   } },
@@ -172,10 +176,5 @@ pfUI.octoNotes = {
   { "1.2.70", {
     { "Translations, second round", "about 19,500 new texts in German, Spanish, French, Korean, Russian and both Chinese - OctoBoards, the auction and mail windows, OctoLoot, meter breakdowns, the minigames, OctoRinse and CooldownManager options, layout mode and the first-run setup." },
     { "Translated everywhere", "pfUI Octo's own windows, buttons and tooltips now use the translations too, not only the options pages." },
-  } },
-  { "1.2.69", {
-    { "OctoBoards tabs make sense now", "This Week, Realm Boards, Tonight, Guild Boards and Player Cards (were Realm, Community, Awards, Boards, Player). Chronicle's every-realm pages come first, then your own group's. Each tab has a picture, the open one is gold, and the line under the title says what it shows." },
-    { "This Week page", "opens first with every realm's top DPS, healer and parser, the realm war bar, guild of the week and fastest clear. New Top DPS, Top healer and Fastest clears boards. \"Realm Leaderboards\" sits above OctoRanks in the options sidebar." },
-    { "Realm wars bar fixed", "small realms' names and kills no longer print over each other, and the bar reaches the end of its card." },
   } },
 }
