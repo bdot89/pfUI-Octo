@@ -1920,7 +1920,39 @@ function W.PickerExtras()
   end
   box:SetScript("OnEnterPressed", Use)
   box:SetScript("OnEscapePressed", function() this:ClearFocus() s.Sync() end)
-  W.Tip(box, "Hex colour", "Type a colour like #ff8800 (or #f80) and press Enter. Okay keeps it.")
+  -- (29 Nov 2026, Javelin: "trying to apply a chat color by hex ... doesnt apply the color after clicking 'okay'") the
+  -- box only acted on Enter, so a typed colour and then Okay kept the old one. A full colour now shows on the wheel as
+  -- it is typed (6 or 3 signs), and Okay takes what is in the box first.
+  local changed = box:GetScript("OnTextChanged")
+  box:SetScript("OnTextChanged", function()
+    if changed then changed() end
+    if not this.typing then return end
+    local t = string.gsub(string.gsub(this:GetText() or "", "%s", ""), "^#", "")
+    if string.len(t) ~= 6 and string.len(t) ~= 3 then return end
+    local r, g, b = W.FromHex(t)
+    if r then
+      W.PickerSet(r, g, b, nil)
+      this:SetTextColor(C.text[1], C.text[2], C.text[3])
+      note:SetText("")
+    end
+  end)
+  if ColorPickerOkayButton and not ColorPickerOkayButton.octoHex then
+    ColorPickerOkayButton.octoHex = true
+    local okay = ColorPickerOkayButton:GetScript("OnClick")
+    ColorPickerOkayButton:SetScript("OnClick", function()
+      local r, g, b = W.FromHex(box:GetText())
+      if r then
+        local cr, cg, cb = cp:GetColorRGB()
+        if math.abs(r - cr) + math.abs(g - cg) + math.abs(b - cb) > .004 then
+          box.typing = nil
+          W.PickerSet(r, g, b, nil)
+        end
+      end
+      box:ClearFocus()
+      if okay then okay() end
+    end)
+  end
+  W.Tip(box, "Hex colour", "Type a colour like #ff8800 (or #f80): it shows on the wheel at once, and Okay keeps it.")
   def:SetScript("OnClick", function()
     local d = cp.octoDefault
     if not d then return end

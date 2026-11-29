@@ -122,6 +122,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.10
+
+- ⚔️ **Auto Attack no longer switches itself off:** a stun, fear, Gouge, Sap, Blind, Vanish or an evading mob stopped your swing and Auto Attack then left that mob alone. Now only a stop you make yourself (your attack button, a macro, the Attack spell) does that; anything else and the swing starts again.
+- 🎨 **Hex colours stick:** a colour typed in the colour picker's hex box shows at once, and Okay keeps it (it needed Enter before).
+
 ## 📜 New in 1.3.9
 
 - 🖱️ **Game windows move with a plain drag:** no Shift needed any more - grab the character window, spellbook, Friends, trainers and more anywhere and drag. They still open where you left them.

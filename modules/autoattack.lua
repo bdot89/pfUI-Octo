@@ -125,7 +125,13 @@ pfUI:RegisterModule("autoattack", "vanilla", function ()
     elseif event == "PLAYER_LEAVE_COMBAT" then
       AA.attacking = false
       -- you stopped it yourself (the target is still there and fair game): leave this one alone
-      if not AA.autoshot and UnitExists("target") and not UnitIsDead("target") and UnitCanAttack("player", "target") then
+      -- (29 Nov 2026, Lo5t1ncyb3r: "this auto attack seems to work sometimes for me. and it just shuts off at times")
+      -- melee also stops without you - a stun, fear or incapacitate, Gouge / Sap / Blind / Vanish / Feign Death, an
+      -- evading mob - and each of those was taken for "you stopped", leaving the mob alone for the rest of the fight.
+      -- Only a stop YOU made counts now: your attack button, AttackTarget in a macro or the Attack spell, within half a
+      -- second before (AA.UserStop).
+      if not AA.autoshot and AA.userAt and GetTime() - AA.userAt < .5
+        and UnitExists("target") and not UnitIsDead("target") and UnitCanAttack("player", "target") then
         AA.stopped = AA.Key()
         AA.stoppedAt = GetTime()
       end
@@ -135,6 +141,31 @@ pfUI:RegisterModule("autoattack", "vanilla", function ()
     end
   end)
   libclient.Every(f, .1, function() AA.Check() end)
+
+  -- the player toggling melee: their attack action button, AttackTarget() (not ours: AA.calling is that same moment),
+  -- or the Attack spell. Wrapped once, everything passed on as it came.
+  function AA.UserStop() AA.userAt = GetTime() end
+  if type(_G.UseAction) == "function" and not AA.wrapUse then
+    AA.wrapUse = _G.UseAction
+    _G.UseAction = function(slot, a2, a3, a4)
+      if _G.IsAttackAction and slot and _G.IsAttackAction(slot) then AA.UserStop() end
+      return AA.wrapUse(slot, a2, a3, a4)
+    end
+  end
+  if type(_G.AttackTarget) == "function" and not AA.wrapAttack then
+    AA.wrapAttack = _G.AttackTarget
+    _G.AttackTarget = function(a1, a2)
+      if AA.calling ~= GetTime() then AA.UserStop() end
+      return AA.wrapAttack(a1, a2)
+    end
+  end
+  if type(_G.CastSpellByName) == "function" and not AA.wrapCast then
+    AA.wrapCast = _G.CastSpellByName
+    _G.CastSpellByName = function(name, a2, a3, a4)
+      if type(name) == "string" and string.lower(name) == "attack" then AA.UserStop() end
+      return AA.wrapCast(name, a2, a3, a4)
+    end
+  end
 
   function AA.Toggle(on)
     if on == nil then on = G().enable ~= "1" end

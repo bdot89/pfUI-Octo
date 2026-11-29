@@ -7348,8 +7348,17 @@ do
     AA.attacking = true
     AA.Check()
     ok(attacks == 1, "already attacking: not called again (AttackTarget would switch it off)")
-    -- you stop it yourself: that target is left alone
+    -- melee stopped by the game (a stun, Gouge, an evading mob): it starts again (29 Nov 2026, Lo5t1ncyb3r)
     local f = AA.frame
+    AA.userAt = nil
+    _G.event = "PLAYER_LEAVE_COMBAT" f:GetScript("OnEvent")()
+    ok(not AA.stopped, "stopped by the game, not you: the target is not marked")
+    AA.Check()
+    ok(attacks == 2, "stopped by the game: the swing starts again")
+    attacks = 1
+    AA.attacking = true
+    -- you stop it yourself: that target is left alone
+    AA.UserStop()
     _G.event = "PLAYER_LEAVE_COMBAT" f:GetScript("OnEvent")()
     AA.Check()
     ok(attacks == 1 and AA.stopped, "stopped by you: it does not start again on the same target")

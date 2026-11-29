@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.10", {
+    { "Auto Attack no longer switches itself off", "a stun, fear, Gouge, Sap, Blind, Vanish or an evading mob stopped your swing and Auto Attack then left that mob alone. Now only a stop you make yourself (your attack button, a macro, the Attack spell) does that; anything else and the swing starts again." },
+    { "Hex colours stick", "a colour typed in the colour picker's hex box shows at once, and Okay keeps it (it needed Enter before)." },
+  } },
   { "1.3.9", {
     { "Game windows move with a plain drag", "no Shift needed any more - grab the character window, spellbook, Friends, trainers and more anywhere and drag. They still open where you left them." },
     { "Raid tab stays in the Friends window", "dragging it pulled the raid groups out on their own; they snap back inside, and dragging the tab moves the whole window." },
@@ -172,9 +176,5 @@ pfUI.octoNotes = {
     { "OctoBoards' realm boards count raids only", "Guild of the week, Unfinished business, Biggest turnout, Longest raid, Night owls and Realm wars no longer count dungeon runs (BRS, BRD, Black Morass...)." },
     { "Real raid lengths", "a raid now lasts from its first boss pull to its last boss kill. A log left running for days showed Blackrock Spire at 72 hours." },
     { "A raid uploaded twice counts once,", "even when the two uploads start a few seconds apart. Boards rebuilt with the latest uploads." },
-  } },
-  { "1.2.70", {
-    { "Translations, second round", "about 19,500 new texts in German, Spanish, French, Korean, Russian and both Chinese - OctoBoards, the auction and mail windows, OctoLoot, meter breakdowns, the minigames, OctoRinse and CooldownManager options, layout mode and the first-run setup." },
-    { "Translated everywhere", "pfUI Octo's own windows, buttons and tooltips now use the translations too, not only the options pages." },
   } },
 }
