@@ -176,10 +176,31 @@ foreach ($sec in $SECTIONS.Keys) {
 }
 "groups: " + (($stat.Keys | % { "$_=$($stat[$_])" }) -join " ")
 
+# ---- Atlas-CFM's spell -> made item ("[spell] = { ... item = n,")
+$spellItem = @{}
+$spellsLua = "C:\Games\OctoWoW\Interface\AddOns\Atlas-CFM\CFMLoot\Data\Tables\Spells.lua"
+if (Test-Path $spellsLua) {
+  $cur = 0
+  foreach ($l in [IO.File]::ReadAllLines($spellsLua)) {
+    if ($l -match '^\t\t\[(\d+)\] = \{') { $cur = [int]$matches[1] }
+    elseif ($cur -and $l -match '^\t\t\titem = (\d+)') { $spellItem[$cur] = [int]$matches[1] }
+  }
+}
+"Atlas-CFM made items: $($spellItem.Count)"
+
 # ---- recipes used, with the item each makes (by name)
 foreach ($id in ($usedSpells.Keys | Sort-Object)) {
   $r = $recipes[$id]
   $made = ""
+  # (29 Nov 2026, Andayko: "is it possible just to integrate atlasloot database") Atlas-CFM's Spells.lua names the exact
+  # item each recipe makes - used first; the name match below is only for spells it lacks
+  if ($spellItem.ContainsKey([int]$id)) {
+    $made = $spellItem[[int]$id]; $used[[int]$made] = $true
+    $levels = $(if ($usedSpells[$id]) { $usedSpells[$id] } else { $r[4] })
+    foreach ($rg in ($r[3] -split ",")) { if ($rg -match '^(\d+)x') { if ($items.ContainsKey([int]$matches[1])) { $used[[int]$matches[1]] = $true } } }
+    [void]$lines.Add(("R^{0}^{1}^{2}^{3}^{4}^{5}" -f $id, ($r[2] -replace '\^', ' '), $r[1], $made, $levels, $r[3]))
+    continue
+  }
   $hit = $byName[$r[2].ToLower()]
   # (29 Nov 2026, Andayko: Hunting Spear showed the rare 20083 - two items share the name) the one whose item level is
   # nearest what a recipe of this skill makes (first skill level / 5 + 5: 90 -> 23 = item 42097)

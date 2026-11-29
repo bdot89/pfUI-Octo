@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.2.99", {
+    { "OctoLoot recipes show what they make", "each recipe's item now comes from Atlas-CFM's recipe data instead of a name match. 228 recipes fixed; most showed no item or tooltip before (armor kits, cloaks, cooking and more)." },
+  } },
   { "1.2.98", {
     { "/pfui check", "a short report of what your game has: pfUI Octo's version, your DLLs (ClassicAPI, SuperWoW, nampower, UnitXP), any other quest or loot add-ons in your folder, whether the built-in pfQuest and its database loaded, and what Auto Loot is waiting on. With ClassicAPI it's copied for you, so just paste it on Discord when something isn't working. (Thanks Wolfahrt)" },
     { "OctoLazy: quiet rules", "each loot roll rule has a Chat / Quiet button. Quiet rolls without the \"OctoLazy Pass [item]\" line in chat, but the roll still goes into the history. (Thanks Lurtzimus)" },
@@ -180,9 +183,5 @@ pfUI.octoNotes = {
     { "Faster logins", "the options pages now start when you first open the options window, and the 40 raid frames and the party frames are made when you first need them (in a raid or party, layout mode, a demo), not at every login. The interface scale is no longer set twice. Check /pfload to see your own times." },
     { "OctoLoot quests, easier to follow", "each quest chain is its own block (\"Chain: ... 1 / 2 done\") with every step in order, the steps outside the dungeon marked, and one quest per row. Done quests show a proper tick." },
     { "Run timer fixes", "resetting the instance or a break of more than 15 minutes now starts a new run instead of counting on. Click the timer to shrink it to a slim bar with just the time." },
-  } },
-  { "1.2.59", {
-    { "The dungeon run timer asks first", "the first time it would show, a Yes / No box asks whether you want it. No keeps your screen clear (runs are still timed and ranked). Switch it on any time on the OctoRanks page." },
-    { "/pfload shows where your loading time goes", "the total from pfUI's first file to the world, each step (pfQuest's data, its clean-ups, files, modules, skins) and the slowest modules. Send us what it prints if your loading screens feel long." },
   } },
 }

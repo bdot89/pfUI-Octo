@@ -520,6 +520,7 @@ N^4256^2^Guardian Armor^INV_Chest_Leather_08^35^30^4^2^5
 N^4257^2^Green Leather Belt^INV_Belt_17^32^27^4^2^6
 N^4258^3^Guardian Belt^INV_Belt_03^34^29^4^2^6
 N^4259^2^Green Leather Bracers^INV_Bracer_12^36^31^4^2^9
+N^4260^2^Guardian Bracers^INV_Bracer_10^39^34^4^2^9
 N^4262^3^Gem-studded Leather Belt^INV_Belt_01^37^32^4^2^6
 N^4264^3^Barbaric Belt^INV_Belt_09^40^35^4^2^6
 N^4289^1^Salt^INV_Misc_Dust_13^10^0^7^0^0
@@ -626,6 +627,7 @@ N^4397^1^Gnomish Cloaking Device^INV_Gizmo_01^40^0^7^3^0
 N^4398^1^Large Seaforium Charge^INV_Misc_Urn_01^40^0^7^2^0
 N^4399^1^Wooden Stock^INV_Mace_11^10^0^7^1^0
 N^4400^1^Heavy Stock^INV_Mace_11^25^0^7^1^0
+N^4401^1^Mechanical Squirrel Box^INV_Crate_01^15^0^7^3^0
 N^4402^1^Small Flame Sac^INV_Misc_Organ_06^25^0^7^0^0
 N^4403^1^Portable Bronze Mortar^INV_Musket_01^33^0^7^3^0
 N^4404^1^Silver Contact^INV_Ingot_04^18^0^7^1^0
@@ -1132,6 +1134,7 @@ N^7924^2^Mithril Scale Bracers^INV_Bracer_07^43^38^4^3^9
 N^7925^2^Mithril Scale Gloves^INV_Gauntlets_31^44^39^4^3^10
 N^7926^2^Ornate Mithril Pants^INV_Pants_04^44^40^4^4^7
 N^7927^2^Ornate Mithril Gloves^INV_Gauntlets_31^44^40^4^4^10
+N^7928^2^Ornate Mithril Shoulder^INV_Shoulder_09^45^40^4^4^3
 N^7929^2^Orcish War Leggings^INV_Pants_03^42^37^4^3^7
 N^7930^2^Heavy Mithril Breastplate^INV_Chest_Plate10^46^41^4^4^5
 N^7931^2^Mithril Coif^INV_Helmet_35^46^41^4^3^1
@@ -1276,6 +1279,7 @@ N^9036^1^Magic Resistance Potion^INV_Potion_16^42^32^0^3^0
 N^9060^1^Inlaid Mithril Cylinder^INV_Musket_01^42^0^5^0^0
 N^9061^1^Goblin Rocket Fuel^INV_Cask_02^42^0^5^0^0
 N^9144^1^Wildvine Potion^INV_Potion_34^45^35^0^3^0
+N^9149^1^Philosopher's Stone^INV_Misc_Orb_01^45^0^7^0^0
 N^9154^1^Elixir of Detect Undead^INV_Potion_140^46^36^0^3^0
 N^9155^1^Arcane Elixir^INV_Potion_30^47^37^0^3^0
 N^9172^1^Invisibility Potion^INV_Potion_112^47^37^0^3^0
@@ -1574,6 +1578,7 @@ N^10624^3^Stinging Bow^INV_Weapon_Bow_08^47^42^2^2^0
 N^10629^3^Mistwalker Boots^INV_Boots_05^50^45^4^1^8
 N^10630^3^Soulcatcher Halo^INV_Crown_01^51^46^4^1^1
 N^10634^3^Mindseye Circle^INV_Jewelry_Ring_10^46^41^4^0^11
+N^10644^1^Recipe: Goblin Rocket Fuel^INV_Scroll_03^42^0^9^6^0
 N^10645^1^Gnomish Death Ray^INV_Gizmo_08^48^0^7^3^0
 N^10646^1^Goblin Sapper Charge^Spell_Fire_SelfDestruct^41^0^7^2^0
 N^10647^1^Engineer's Ink^INV_Potion_65^50^0^7^0^0
@@ -1585,6 +1590,7 @@ N^10661^1^Second Mosh'aru Tablet^INV_Misc_Rune_08^1^0^12^0^0
 N^10663^1^Essence of Hakkar^Spell_Shadow_DemonBreath^1^0^0^0^0
 N^10710^3^Dragonclaw Ring^INV_Jewelry_Ring_04^38^0^4^0^11
 N^10711^3^Dragon's Blood Necklace^INV_Jewelry_Necklace_02^44^0^4^0^2
+N^10713^1^Plans: Inlaid Mithril Cylinder^INV_Scroll_05^40^0^9^4^0
 N^10716^1^Gnomish Shrink Ray^INV_Gizmo_09^41^0^7^3^0
 N^10720^1^Gnomish Net-o-Matic Projector^INV_Misc_Net_01^42^0^7^3^0
 N^10721^2^Gnomish Harm Prevention Belt^INV_Belt_06^43^0^4^2^6
@@ -1815,6 +1821,7 @@ N^11821^3^Warstrife Leggings^INV_Pants_09^58^53^4^2^7
 N^11822^3^Omnicast Boots^INV_Boots_05^59^54^4^1^8
 N^11823^3^Luminary Kilt^INV_Pants_13^59^54^4^2^7
 N^11824^3^Cyclopean Band^INV_Jewelry_Ring_08^54^49^4^0^11
+N^11825^1^Tiny Walking Bombling^INV_Misc_Bomb_04^41^0^7^3^0
 N^11826^1^Lil' Smoky^INV_Misc_Idol_02^41^0^7^3^0
 N^11832^3^Burst of Knowledge^INV_Jewelry_Amulet_07^58^53^4^0^12
 N^11839^3^Chief Architect's Monocle^INV_Helmet_44^55^50^4^1^1
@@ -2657,6 +2664,7 @@ N^15074^2^Chimeric Gloves^INV_Gauntlets_23^53^48^4^2^10
 N^15075^2^Chimeric Vest^INV_Chest_Leather_07^58^53^4^2^5
 N^15076^2^Heavy Scorpid Vest^INV_Chest_Chain_15^58^53^4^3^5
 N^15077^2^Heavy Scorpid Bracers^INV_Bracer_09^55^50^4^3^9
+N^15078^2^Heavy Scorpid Gauntlet^INV_Gauntlets_24^60^55^4^3^10
 N^15079^2^Heavy Scorpid Leggings^INV_Pants_12^57^52^4^3^7
 N^15080^2^Heavy Scorpid Helm^INV_Helmet_20^59^54^4^3^1
 N^15081^2^Heavy Scorpid Shoulders^INV_Shoulder_07^61^56^4^3^3
@@ -3370,6 +3378,7 @@ N^17757^1^Amulet of Spirits^INV_Jewelry_Amulet_02^1^0^12^0^0
 N^17766^3^Princess Theradras' Scepter^INV_Hammer_10^54^49^2^5^0
 N^17767^3^Bloomsprout Headpiece^INV_Helmet_17^51^46^4^3^1
 N^17770^2^Branchclaw Gauntlets^INV_Gauntlets_30^47^0^4^4^10
+N^17771^5^Elementium Bar^INV_Ingot_Thorium^60^0^7^0^0
 N^17772^2^Zealous Shadowshard Pendant^INV_Jewelry_Necklace_06^42^0^4^0^2
 N^17773^2^Prodigious Shadowshard Pendant^INV_Jewelry_Necklace_06^42^0^4^0^2
 N^17774^2^Mark of the Chosen^INV_Jewelry_Talisman_08^48^0^4^0^12
@@ -3841,6 +3850,7 @@ N^18879^4^Heavy Dark Iron Ring^INV_Jewelry_Ring_14^66^60^4^0^11
 N^18880^1^Darkreaver's Head^INV_Misc_Head_Undead_01^1^0^12^0^0
 N^18948^3^Barbaric Bracers^INV_Bracer_15^32^27^4^2^9
 N^18984^2^Dimensional Ripper - Everlook^INV_Misc_EngGizmos_07^55^0^4^0^12
+N^18986^2^Ultrasafe Transporter: Gadgetzan^INV_Misc_EngGizmos_12^52^0^4^0^12
 N^19002^4^Head of Nefarian (Horde)^INV_Misc_Head_Dragon_Black^60^60^12^0^0
 N^19003^4^Head of Nefarian (Alliance)^INV_Misc_Head_Dragon_Black^60^60^12^0^0
 N^19017^5^Essence of the Firelord^Spell_Fire_SelfDestruct^1^0^12^0^0
@@ -4823,6 +4833,7 @@ N^21128^4^Staff of the Qiraji Prophets^INV_Staff_01^75^60^2^10^0
 N^21134^4^Dark Edge of Insanity^INV_Axe_24^84^60^2^1^0
 N^21138^1^Red Scepter Shard^INV_Misc_Gem_Ruby_03^1^0^12^0^0
 N^21142^1^From the Desk of Lord Victor Nefarius^INV_Misc_Note_02^1^0^15^0^0
+N^21154^1^Festival Dress^INV_Chest_Cloth_56^1^0^4^0^20
 N^21157^1^Festive Green Dress^INV_Chest_Cloth_57^1^0^4^0^20
 N^21176^5^Black Qiraji Resonating Crystal^INV_Misc_QirajiCrystal_05^60^60^15^4^0
 N^21178^3^Gloves of Earthen Power^INV_Gauntlets_18^62^0^4^2^10
@@ -5049,6 +5060,7 @@ N^21538^1^Festive Pink Dress^INV_Chest_Cloth_58^1^0^4^0^20
 N^21539^1^Festive Purple Dress^INV_Chest_Cloth_59^1^0^4^0^20
 N^21540^2^Elune's Lantern^INV_Misc_Lantern_01^40^40^15^0^0
 N^21541^1^Festive Black Pant Suit^INV_Chest_Cloth_53^1^0^4^0^20
+N^21542^1^Festival Suit^INV_Chest_Cloth_55^1^0^4^0^20
 N^21543^1^Festive Teal Pant Suit^INV_Chest_Cloth_54^1^0^4^0^20
 N^21544^1^Festive Blue Pant Suit^INV_Chest_Cloth_52^1^0^4^0^20
 N^21546^1^Elixir of Greater Firepower^INV_Potion_60^50^40^0^3^0
@@ -6013,11 +6025,16 @@ N^33364^3^Bracelet of the Oracle^INV_Bracer_13^73^0^4^1^9
 N^33366^3^Hydracoil Trousers^INV_Pants_12^63^58^4^2^7
 N^33367^3^Hydracoil Gauntlets^INV_Gauntlets_23^60^55^4^2^10
 N^33368^3^Hydracoil Spaulders^INV_Shoulder_30^62^57^4^2^3
+N^33369^1^Simple Herbalist's Backpack^simple_herbalists_backpack_2^45^0^1^2^0
+N^33370^1^Makeshift Ration Bag^INV_Misc_Bag_02^25^0^1^8^0
 N^33371^1^Fishing Bag^INV_Misc_Bag_10_Red^35^0^1^9^0
 N^33372^1^Skinner's Pack^skinners_pack_1^35^0^1^7^0
 N^33373^1^Studded Rations Bag^INV_Misc_Bag_11^45^0^1^8^0
 N^33374^2^Thick Rations Bag^INV_Misc_Bag_19^60^0^1^8^0
+N^33375^2^Miner's Rucksack^miners_rucksack_1^60^0^1^6^0
+N^33376^2^Herbalist's Knapsack^herbalists_knapsack_1^60^0^1^2^0
 N^33377^2^Fisherman's Backpack^fishermans_backpack_1^60^0^1^9^0
+N^33378^2^Skinner's Carryall^skinners_pack_1^60^0^1^7^0
 N^33379^3^Cooling Rations Bag^INV_Misc_Bag_17^60^0^1^8^0
 N^33404^3^Combatant's Plate Helm^INV_Helmet_09^71^60^4^4^1
 N^33405^3^Combatant's Plate Shoulderguards^INV_Shoulder_11^71^60^4^4^3
@@ -7184,6 +7201,7 @@ N^55211^2^Obsidian Brooch^INV_Misc_Gem_Pearl_01^38^33^4^0^12
 N^55212^2^Smoldering Brooch^INV_Misc_Gem_Pearl_04^43^38^4^0^12
 N^55213^2^Vitriol Brooch^INV_Misc_Gem_Sapphire_03^44^39^4^0^12
 N^55228^2^Cinderfall Band^INV_Jewelry_Ring_19^55^50^4^0^11
+N^55241^2^Garnet Guardian Stave^INV_Wand_07^56^51^2^10^0
 N^55242^3^Opaline Illuminator^INV_Staff_13^45^40^2^10^0
 N^55243^3^Gemkeeper's Folio^INV_Wand_11^45^40^4^0^23
 N^55244^3^Gemstone Compendium^INV_Misc_Book_09^58^53^4^0^23
@@ -7205,6 +7223,7 @@ N^55268^2^Quicksilver Whirl^INV_Misc_Orb_01^57^52^4^0^12
 N^55269^2^Glyph Codex^INV_Ore_Arcanite_02^55^50^4^0^23
 N^55271^2^Spellweaver Rod^INV_Staff_13^57^51^2^10^0
 N^55272^2^Arcanum Baton^INV_Staff_28^63^58^2^10^0
+N^55273^2^Crystalweft Braces^INV_Bracer_13^59^54^4^1^9
 N^55274^4^Chain-Cloak of the Rookguard^INV_Misc_Cape_21^88^60^4^1^16
 N^55275^4^Slivers of Nullification^INV_Misc_Gem_Amethyst_03^83^60^4^0^12
 N^55276^4^Forgotten Raven's Mallet^Inv_Mallet^88^60^2^4^0

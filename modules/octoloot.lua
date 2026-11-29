@@ -151,6 +151,17 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     return it
   end
 
+  -- (29 Nov 2026, Andayko) what a recipe makes: OctoLoot's own item line, else the made item by id (its real tooltip and
+  -- icon come from the game: SetItemByID / GetItemInfo), else an enchant's stand-in (it makes no item)
+  function OL.MadeItem(r)
+    local it = r.made and OL.Item(r.made)
+    if it then return it end
+    if r.made and r.made > 0 then
+      local _, _, q = _G.GetItemInfo(r.made)
+      return { id = r.made, q = tonumber(q) or 1, name = r.name }
+    end
+    return { id = 0, q = 1, name = r.name, icon = "Trade_Engraving" }
+  end
   -- a recipe: { id, name, skill, made = item id, levels = "a,b,c,d", reagents = { { id, n } } }
   function OL.Recipe(id)
     local db = OL.Load()
@@ -675,7 +686,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
       for i = 1, math.min(table.getn(used), 40) do
         local r = OL.Recipe(used[i])
         if r then
-          local mi = r.made and OL.Item(r.made) or { id = 0, q = 1, name = r.name, icon = "Trade_Engraving" }
+          local mi = OL.MadeItem(r)
           table.insert(out, { item = mi, recipe = r, view = true })
         end
       end
@@ -1674,7 +1685,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
             -- a recipe: the item it makes (an enchant makes none: its name and the enchanting picture)
             local r = OL.Recipe(e.spell)
             if r then
-              local it = r.made and OL.Item(r.made) or { id = 0, q = 1, name = r.name, icon = "Trade_Engraving" }
+              local it = OL.MadeItem(r)
               table.insert(out, { item = it, recipe = r })
             end
           else
