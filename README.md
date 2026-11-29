@@ -122,6 +122,12 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.3
+
+- 🧯 **Inspect freezes and crashes fixed:** "Other players' gear" is now off for everyone and never inspects anyone in the background. Games close to the client's memory limit froze or closed ("not enough memory") with it on. If you want it back on, find it on the Data sharing page; gear then only comes from Inspect windows you open yourself.
+- 🪟 **Moved windows no longer overlap:** a game window you moved keeps its own spot only while it is the only one open. Open two (Character + Friends) and they sit side by side again.
+- 🧮 **/pfmem:** shows how much Lua memory pfUI's loading steps and your other add-ons use (after a full relog).
+
 ## 📜 New in 1.3.2
 
 - 🛡️ **More gear on the realm Armory:** when you open someone's Inspect window, and for your party / raid members (inspected quietly at most once a day each - only out of combat and in range, never while your own Inspect window is open), pfUI Octo tells your realm's data bot what they wear. Packed small, only what changed, and only one pfUI user sends each person a day.

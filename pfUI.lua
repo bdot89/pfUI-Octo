@@ -5,9 +5,51 @@
 PFUI_LOADCLOCK = { marks = {}, mods = {} }
 function pfUI_LoadMark(name)
   if not debugprofilestop then return end
-  table.insert(PFUI_LOADCLOCK.marks, { name, debugprofilestop() })
+  table.insert(PFUI_LOADCLOCK.marks, { name, debugprofilestop(), gcinfo and gcinfo() or 0 })
 end
 pfUI_LoadMark("pfUI's first file")
+
+-- octo (29 Nov 2026, user's game: 213 MB of Lua kept after a clean-up, then "not enough memory" (lmemPool.cpp) at the
+-- next big load): /pfmem - how much Lua memory each loading step and each add-on loaded after pfUI added, so the big
+-- ones can be found. Memory is read with gcinfo (KB, garbage included), so the numbers are a guide, not exact.
+PFUI_LOADCLOCK.addons = {}
+do
+  local watch = CreateFrame("Frame")
+  local last = gcinfo and gcinfo() or 0
+  watch:RegisterEvent("ADDON_LOADED")
+  watch:RegisterEvent("PLAYER_ENTERING_WORLD")
+  watch:SetScript("OnEvent", function()
+    local now = gcinfo and gcinfo() or 0
+    if event == "ADDON_LOADED" then
+      table.insert(PFUI_LOADCLOCK.addons, { arg1, now - last })
+    else
+      this:UnregisterAllEvents()
+      PFUI_LOADCLOCK.world = now
+    end
+    last = now
+  end)
+end
+SLASH_PFMEM1 = '/pfmem'
+function SlashCmdList.PFMEM()
+  local p = function(s) DEFAULT_CHAT_FRAME:AddMessage(s) end
+  local lc = PFUI_LOADCLOCK
+  local m = lc.marks
+  collectgarbage()
+  p(string.format("|cff33ffccpfUI Octo|r Lua memory now (after a clean-up): |cffffffff%.1f MB|r", (gcinfo() or 0) / 1024))
+  if m[1] then p(string.format("   before pfUI (add-ons that load earlier): %.1f MB", (m[1][3] or 0) / 1024)) end
+  p("|cff33ffccgrowth during pfUI's loading steps:|r")
+  for i = 2, table.getn(m) do
+    local d = (m[i][3] or 0) - (m[i - 1][3] or 0)
+    if d > 1024 then p(string.format("   %6.1f MB  up to: %s", d / 1024, m[i][1])) end
+  end
+  local list = {}
+  for _, a in ipairs(lc.addons) do table.insert(list, a) end
+  table.sort(list, function(a, b) return a[2] > b[2] end)
+  p("|cff33ffccbiggest add-ons loaded after pfUI started:|r")
+  for i = 1, math.min(10, table.getn(list)) do
+    if list[i][2] > 512 then p(string.format("   %6.1f MB  %s", list[i][2] / 1024, tostring(list[i][1]))) end
+  end
+end
 
 SLASH_RELOAD1 = '/rl'
 function SlashCmdList.RELOAD(msg, editbox)

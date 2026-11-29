@@ -59,7 +59,7 @@ pfUI:RegisterModule("octoshare-options", "vanilla", function ()
       .. "of the 19 equipment slots, never bags or bank) goes to the same bot after you change it, for the boards' Armory. "
       .. "pfUI only reports: it never takes commands from anyone.",
       "octoshare", "enable")
-    -- (29 Nov 2026) your characters (octoshare-alts.lua, emp's design): on unless switched off here
+    -- (29 Nov 2026) your characters (octoshare-alts.lua, emp's design): off for everyone since 1.3.3 (memory), on here
     local function Alts() return pfUI.octoshare and pfUI.octoshare.alts end
     W.Check(p, "My characters", "Tells your realm's data bot which characters you play on this account (name, faction, "
       .. "level, class, guild), so they show as one player. A link counts once both characters have reported each other. "
@@ -74,11 +74,10 @@ pfUI:RegisterModule("octoshare-options", "vanilla", function ()
     W.Check(p, "Leave this character out", "This character is never listed, and the others stop listing it.",
       function() return Alts() and Alts().Skipped() end,
       function(v) if Alts() then Alts().SetSkip(v) end end)
-    -- (29 Nov 2026) other players' gear for the Armory (octoshare-groupgear.lua): on unless switched off here
+    -- (29 Nov 2026) other players' gear for the Armory (octoshare-groupgear.lua): off for everyone since 1.3.3 (memory), on here
     local function GG() return pfUI.octoshare and pfUI.octoshare.groupgear end
     W.Check(p, "Other players' gear", "For the boards' Armory: the worn items and enchants of a player whose Inspect window "
-      .. "you open yourself, and of your party / raid members (inspected quietly at most once a day each, only out of "
-      .. "combat and in range, never while your own Inspect window is open). Only to your realm's data bot, only what "
+      .. "you open yourself (nobody is ever inspected for you). Only to your realm's data bot, only what "
       .. "changed, and one pfUI user per person a day. It has its own extra-slow lane: at most one message every 15 s, "
       .. "never while you type or for 20 s after you said anything, never in combat or AFK, and it stops for the session "
       .. "at any chat-speed warning - it can never take your chat away.",

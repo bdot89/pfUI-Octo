@@ -29,7 +29,11 @@ pfUI:RegisterModule("octoshare-groupgear", "vanilla", function ()
   G.QMAX = 15           -- messages' worth waiting, at most (3 players each)
   G.PER = 3             -- players per message, at most
   G.ROOM = 200          -- bytes of entries per message (the TW route leaves about 213)
-  G.INSPECT_GAP = 10    -- seconds between our own inspects
+  G.SCAN = false        -- (29 Nov 2026, user's tests: switching this feature on in a group ran Lua out of memory and froze /
+                        -- crashed the game - lmemPool.cpp - within seconds; our quiet NotifyInspect on group members set
+                        -- off a runaway loop, likely in the client's own inspect code. Off for good: gear comes only from
+                        -- Inspect windows the player opens.) G.ScanGroup stays for tests only.
+  G.INSPECT_GAP = 10   -- seconds between our own inspects
   G.INSPECT_WAIT = 2    -- seconds for the items to arrive after NotifyInspect / the Inspect window opening
   G.RETRY = 600         -- a member whose items did not come is tried again after this
   G.DELTA_MAX = 8       -- more changed slots than this: send the full set
@@ -52,8 +56,10 @@ pfUI:RegisterModule("octoshare-groupgear", "vanilla", function ()
     d.claims = d.claims or {} -- name -> day another pfUI user took them
     return d
   end
-  function G.On() return G.DB().on ~= false end
-  function G.SetOn(v) G.DB().on = v and true or false if not v then G.q = {} end end
+  -- (29 Nov 2026, user: "a quick fix for the crashing") off for everyone until pfUI uses less memory: a game near the
+  -- client's Lua memory limit (pfQuest's data) froze / crashed with this on. A new key, so the old "on" does not count.
+  function G.On() return G.DB().on2 == true end
+  function G.SetOn(v) G.DB().on2 = v and true or false if not v then G.q = {} end end
   local function Realm() return GetRealmName and GetRealmName() or "?" end
   function G.Today() return (date and date("%Y-%m-%d")) or "?" end
   local function Key(name) return Realm() .. "/" .. name end
@@ -263,7 +269,7 @@ pfUI:RegisterModule("octoshare-groupgear", "vanilla", function ()
     if (this.at or 0) > now then return end
     this.at = now + 0.5
     G.Piggyback(now)
-    if now >= G.settleUntil then G.ScanGroup(now) end
+    if G.SCAN and now >= G.settleUntil then G.ScanGroup(now) end
     G.Tick(now)
   end)
 end)

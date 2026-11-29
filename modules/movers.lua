@@ -172,7 +172,7 @@ pfUI:RegisterModule("movers", "vanilla", function ()
   function MV.ReapplyOne(f)
     local name = f and f.GetName and f:GetName()
     local p = name and MV.mine[name] and C.position and C.position[name]
-    if p and p.xpos and not (pfUI.unlock and pfUI.unlock:IsShown()) and not pfUI.api.IsDragging(f) then
+    if p and p.xpos and not (pfUI.unlock and pfUI.unlock:IsShown()) and not pfUI.api.IsDragging(f) and not MV.Shared(f) then
       pcall(pfUI.api.LoadMovable, f)
     end
   end
@@ -205,9 +205,24 @@ pfUI:RegisterModule("movers", "vanilla", function ()
 
   -- ---------------------------------------------------------------- game windows: Shift + drag
 
+  -- (29 Nov 2026, Andayko: "open friend list O and character window C simultaneously - that windows overlap each
+  -- other") a moved game window keeps its own spot only while it is the only one of the game's side-by-side windows
+  -- open; with two or more the game lays them out next to each other as it always does.
+  function MV.Shared(f)
+    local panels = _G.UIPanelWindows
+    if type(panels) ~= "table" then return false end
+    local name = f and f.GetName and f:GetName()
+    if not (name and panels[name]) then return false end
+    for other in pairs(panels) do
+      local o = other ~= name and _G[other]
+      if o and o.IsShown and o:IsShown() then return true end
+    end
+    return false
+  end
   function MV.PlaceWindow(f, name)
     local p = Tbl("win")[name]
     if not p or not On("windows") or pfUI.api.IsDragging(f) then return end
+    if MV.Shared(f) then return end
     f:ClearAllPoints()
     f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", p.x, p.y)
   end

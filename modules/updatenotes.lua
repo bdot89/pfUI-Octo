@@ -2,6 +2,11 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.3", {
+    { "Inspect freezes and crashes fixed", "\"Other players' gear\" is now off for everyone and never inspects anyone in the background. Games close to the client's memory limit froze or closed (\"not enough memory\") with it on. If you want it back on, find it on the Data sharing page; gear then only comes from Inspect windows you open yourself." },
+    { "Moved windows no longer overlap", "a game window you moved keeps its own spot only while it is the only one open. Open two (Character + Friends) and they sit side by side again." },
+    { "/pfmem", "shows how much Lua memory pfUI's loading steps and your other add-ons use (after a full relog)." },
+  } },
   { "1.3.2", {
     { "More gear on the realm Armory", "when you open someone's Inspect window, and for your party / raid members (inspected quietly at most once a day each - only out of combat and in range, never while your own Inspect window is open), pfUI Octo tells your realm's data bot what they wear. Packed small, only what changed, and only one pfUI user sends each person a day." },
     { "It can never take your chat away", "these gear messages have their own extra-slow lane - at most one every 15 s and 4 a minute, never while you type or for 20 s after you said anything, never in combat, AFK or the first minute after a loading screen, and they stop for the session at any chat-speed warning. Its own switch: \"Other players' gear\" on the Data sharing page." },
@@ -178,8 +183,5 @@ pfUI.octoNotes = {
   { "1.2.64", {
     { "Auto Loot works again", "the latest ClassicAPI changed how corpses are opened, which stopped Auto Loot in groups. It now sweeps everything in range in one go again, groups and raids included." },
     { "Master looters", "after the sweep it goes back to the corpses that still hold epics and gives you every one that isn't bind on pickup. BoP is always left on the corpse for you to hand out." },
-  } },
-  { "1.2.63", {
-    { "OctoRinse is much easier to read", "the player's name is now the big top line (larger, thick outline, shadow, brighter class colours), the debuff is a small grey line under it, rows are darker and the school colour is a soft tint instead of a strong block." },
   } },
 }

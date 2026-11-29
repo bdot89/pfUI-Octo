@@ -5,6 +5,8 @@ local OS = pfUI.octoshare
 local G = OS and OS.groupgear
 ok(G and G.Row and G.Entry and G.Tick, "group gear loaded (pfUI.octoshare.groupgear)")
 if not G then return end
+ok(not G.On(), "off for everyone since 1.3.3 (memory) until switched on")
+G.SetOn(true)
 
 local keep = {}
 for _, k in ipairs({ "GetTime", "UnitName", "UnitExists", "UnitIsPlayer", "UnitIsConnected", "GetInventoryItemLink",
@@ -16,7 +18,7 @@ _G.GetTime = function() return clock end
 _G.GetRealmName = function() return "Y'Shaarj" end
 _G.date = function() return "2026-11-29" end
 pfUI_cache = pfUI_cache or {}
-pfUI_cache.octogear = nil
+pfUI_cache.octogear = { on2 = true }
 
 -- the packing
 ok(G.Enc(0, 3) == "000" and G.Enc(63, 2) == "0_" and G.Enc(64, 2) == "10" and G.Dec(G.Enc(16921, 3)) == 16921,
@@ -186,5 +188,5 @@ G.SetOn(true)
 OS.EmitBot, OS.Master, OS.Enabled, OS.UserBusy, OS.IsAfk, OS.Send = realEmit, realMaster, realEnabled, realBusy, realAfk, realSend
 OS.qn, OS.q = 0, {}
 G.q, G.pending, G.piggy, G.stopped = {}, nil, nil, false
-pfUI_cache.octogear = nil
+pfUI_cache.octogear = { on2 = true }
 for k, v in pairs(keep) do _G[k] = v end
