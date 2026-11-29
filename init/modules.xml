@@ -128,6 +128,7 @@
   <Include file="..\modules\octoshare-feeds.lua"/>
   <Include file="..\modules\octoshare-alts.lua"/>
   <Include file="..\modules\octoshare-groupgear.lua"/>
+  <Include file="..\modules\octolink.lua"/>
   <Include file="..\modules\octoshare-options.lua"/>
   <Include file="..\modules\octoloot-data.lua"/>
   <Include file="..\modules\octoloot-items.lua"/>

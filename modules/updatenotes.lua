@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.6", {
+    { "Realm kill-on-sight list", "/octo kos shows the realm's KoS list, kept by the realm data bot for every pfUI Octo player. Report someone with /octo kos add Name reason (withdraw with /octo kos del Name); a name goes on the list once 3 different players report it. Enemy players on the list give a red warning and a sound when you target or mouse over them, and a \"KoS\" line on their tooltip. Needs Data sharing on. Needs a full game restart." },
+    { "/octo status", "asks the realm bot for its ping, players online, server uptime and how many pfUI Octo players are on." },
+  } },
   { "1.3.5", {
     { "pfQuest uses far less memory", "its item, mob, object and drop lists are kept as compact text and only turned into tables when pfQuest needs them. About 40 MB less in total; fewer \"not enough memory\" crashes and freezes. Needs a full game restart." },
     { "OctoLoot maps built in", "the dungeon and raid maps now ship with pfUI (Atlas-CFM's pictures, with their licence). Atlas-CFM is no longer needed - switch it off to save more memory." },
@@ -177,9 +181,5 @@ pfUI.octoNotes = {
     { "Demo mode", "OctoRinse, proc alerts and the threat label now take part." },
     { "Less memory", "pfQuest's leftover Turtle tables are freed after loading, the memory ceiling is 450 MB (was 600), and a chat line warns when add-ons hold over 350 MB." },
     { "Launcher installs", "the launcher's copy now has game files only (28 MB to download instead of 37)." },
-  } },
-  { "1.2.66", {
-    { "Quest auto-complete", "no more turtle-pfquest-questlog.lua:219 errors at quest givers, and picking the finished quest works when a quest giver has several." },
-    { "Meters", "after a /reload, meter windows shown in combat stay above the chat instead of having its text over them." },
   } },
 }
