@@ -1801,6 +1801,9 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("chat",       "bar",         "fade",             "0")
   pfUI:UpdateConfig("chat",       "bar",         "fadealpha",        "0")
   pfUI:UpdateConfig("chat",       "bar",         "fadedelay",        "4")
+  pfUI:UpdateConfig("chat",       "bar",         "lstriptint",       "")       -- (29 Nov 2026) own colour of the left strip ("" = the frame's)
+  pfUI:UpdateConfig("chat",       "bar",         "rstriptint",       "")       -- own colour of the right strip ("" = pfUI's)
+  pfUI:UpdateConfig("chat",       "bar",         "rstripalpha",      "1")      -- the right strip's opacity
   -- each frame's own (icons: glyph = our sharp line icons | game = the game's pictures | 0 = none)
   for _, d in ipairs({
     --            tint                alpha  stripalpha strip  accent        font          size   edge       icons

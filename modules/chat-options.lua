@@ -735,6 +735,42 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     table.insert(p.items, { Refresh = Paint })
   end
 
+  -- (29 Nov 2026, user after Javelin's "all i kinda hope for is for that black background to be transparent": "Make the
+  -- top and bottom bars and even the bottom bar on the right all have background colour changes and faders ! easily
+  -- found") the three bars round the chat, a colour and an opacity each, in one card at the top of Design and Panels
+  local function BarBackgrounds(p)
+    local B = function() return C.chat.bar end
+    local function Strips() if CBm() and CBm().ApplyStrip then CBm().ApplyStrip() end BarUp() end
+    local function ColorOf(s, dr, dg, db)
+      if not s or s == "" then return dr, dg, db, 1 end
+      local r, g, b = GetStringColor(s)
+      return tonumber(r) or dr, tonumber(g) or dg, tonumber(b) or db, 1
+    end
+    local function Hex(r, g, b) return string.format("%.3f,%.3f,%.3f", r, g, b) end
+    W.Card(p, "Bar backgrounds", { tip = "The bar above the chat (its buttons) and the two strips under the chats (Guild / "
+      .. "Armor on the left, time / fps on the right): a colour and an opacity each. 0% = see-through; the buttons and "
+      .. "words stay. Top bar and left strip: for the frame in use (each frame keeps its own)." })
+    W.Color(p, "Top bar colour", nil, function() return ColorOf(DGet("tint"), 0, 0, 0) end,
+      function(r, g, b) DSet("tint", Hex(r, g, b)) end)
+    W.Slider(p, "Top bar opacity", "0% = only the buttons, over the world.", 0, 1, .05,
+      function() return tonumber(DGet("alpha")) or 1 end, function(v) DSet("alpha", tostring(v)) end, O.Pct)
+    W.Color(p, "Bottom-left strip colour", "Guild / Armor / Ammo. Untouched: the frame's colour.",
+      function() return ColorOf(B().lstriptint, 0, 0, 0) end, function(r, g, b) B().lstriptint = Hex(r, g, b) Strips() end)
+    W.Slider(p, "Bottom-left strip opacity", nil, 0, 1, .05,
+      function() return tonumber(DGet("stripalpha")) or 1 end, function(v) DSet("stripalpha", tostring(v)) Strips() end, O.Pct)
+    W.Color(p, "Bottom-right strip colour", "Time / fps / gold. Untouched: pfUI's panel colour.",
+      function() return ColorOf(B().rstriptint, 0, 0, 0) end, function(r, g, b) B().rstriptint = Hex(r, g, b) Strips() end)
+    W.Slider(p, "Bottom-right strip opacity", nil, 0, 1, .05,
+      function() return tonumber(B().rstripalpha) or 1 end, function(v) B().rstripalpha = tostring(v) Strips() end, O.Pct)
+    W.Buttons(p, { { "See-through", function()
+      DSet("alpha", "0") DSet("stripalpha", "0") B().rstripalpha = "0" Strips() O:Refresh()
+    end, 110, "All three bars 0%: only the buttons and words show.", role = "go" },
+      { "As before", function()
+        DSet("alpha", "1") DSet("stripalpha", "1") B().rstripalpha = "1" B().lstriptint = "" B().rstriptint = ""
+        Strips() O:Refresh()
+      end, 100, "Full opacity and the usual colours.", role = "danger" } })
+  end
+
   local function BuildDesign(p)
     local cb = CBm()
     W.Heading(p, "Chat design", { about = "How the NEW chat looks, in three steps: pick a layout (where the buttons are and "
@@ -746,6 +782,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       return "You are on the new chat: |cffffffff" .. (cb and cb.LayoutName() or "") .. "|r with the |cffffffff"
         .. (cb and cb.Name() or "") .. "|r frame."
     end)
+    BarBackgrounds(p)
 
     -- (28 Nov 2026, user: "Make a simple slider aswell which changes the background opacity and colour the one atm doesn't
     -- seem to work") one colour and one opacity for the chat windows, live (the old pair needed "My own colours")
@@ -925,6 +962,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     W.Heading(p, "Panels", { about = "The info strips under the chats (guild, durability, friends, fps, clock, gold) and the "
       .. "minimap's: their words, what each slot shows, their size and when they hide. On the new chat the left strip takes "
       .. "the frame's colours (Design tab)." })
+    BarBackgrounds(p)
 
     W.Card(p, "Text on the strips", { tip = "Both strips' words. Auto: the new chat's frame lettering (pfUI's own on the old chat)." })
     if cb and cb.Preview then

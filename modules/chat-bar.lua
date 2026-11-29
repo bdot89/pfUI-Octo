@@ -845,7 +845,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     elseif mark == "chip" then
       -- every button its own capsule: the frame's colour, the open one the accent
       local r, g, b = RGB(CB.Get("tint", look), .035, .035, .043)
-      local a = math.max(.6, v.base * Clamp(Num("alpha", 1, look)))
+      local a = math.max(.6, v.base) * Clamp(Num("alpha", 1, look))   -- (29 Nov, Javelin) 0% opacity = see-through
       local cr, cg, cb, ca = math.min(1, r + .07), math.min(1, g + .07), math.min(1, b + .08), a
       if lit then cr, cg, cb, ca = ar * .8, ag * .8, ab * .8, .95 end
       for _, t in ipairs({ x.fill, x.capL, x.capR }) do t:SetVertexColor(cr, cg, cb, ca) t:Show() end
@@ -861,7 +861,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
       local own = (mark == "tabdown") or (x.mark ~= v.lit)
       if own then
         -- folder / under tabs: boxes in the frame's own colour over the world
-        local a = math.max(.35, v.base * Clamp(Num("alpha", 1, look)))
+        local a = math.max(.35, v.base) * Clamp(Num("alpha", 1, look))   -- (29 Nov, Javelin) 0% = see-through
         if lit then
           x.box:SetVertexColor(math.min(1, r + .07), math.min(1, g + .07), math.min(1, b + .08), math.max(a, .85))
         else
@@ -2007,10 +2007,35 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     end
     -- the right strip: the words and dividers only
     local rp = pfUI.panel and pfUI.panel.right
-    if rp and (rp.cbTouched or TextsTouched()) then
+    local b = B()
+    local rOwn = (b.rstriptint or "") ~= "" or (tonumber(b.rstripalpha) or 1) < 1
+    if rp and (rp.cbTouched or TextsTouched() or rOwn) then
       rp.cbTouched = true
       CB.SkinStrip(rp, StripTexts(rp), nil, rp.backdrop_shadow)
     end
+    -- (29 Nov 2026, user after Javelin's black bars: "the top and bottom bars and even the bottom bar on the right all
+    -- have background colour changes and faders ... easily found") a colour of their own for either strip, and the
+    -- right strip's opacity (the left's is the frame's "stripalpha"); set in the Design and Panels tabs' "Bar
+    -- backgrounds" card. "" = as before.
+    local function Own(f, tint, alpha)
+      local bd = f and (f.backdrop or f)
+      if not (bd and bd.SetBackdropColor) then return end
+      -- the colour the strip has now (its look), then ours on top: colour, and the fill's opacity
+      local r, g, bb, a = bd:GetBackdropColor()
+      if (tint or "") ~= "" then r, g, bb = RGB(tint, r, g, bb) end
+      if alpha then a = alpha end
+      bd:SetBackdropColor(r or 0, g or 0, bb or 0, a or 1)
+      if alpha then
+        -- the edge and shadow fade with it, so 0% leaves only the words
+        local er, eg, eb, ea = bd:GetBackdropBorderColor()
+        bd:SetBackdropBorderColor(er or 0, eg or 0, eb or 0, math.min(ea or 1, alpha))
+        if f.backdrop_shadow and f.backdrop_shadow.SetBackdropBorderColor then
+          f.backdrop_shadow:SetBackdropBorderColor(0, 0, 0, (tonumber(C.appearance.border.shadow_intensity) or .35) * alpha)
+        end
+      end
+    end
+    if p and (b.lstriptint or "") ~= "" then Own(p, b.lstriptint, nil) end
+    if rp and rOwn then Own(rp, b.rstriptint, tonumber(b.rstripalpha) or 1) end
   end
 
   -- ---------------------------------------------------------------- fade when idle

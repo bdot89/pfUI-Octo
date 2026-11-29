@@ -122,6 +122,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.7
+
+- 🎨 **Bar backgrounds:** a new card at the top of Chat > Design and Chat > Panels gives the top bar, the bottom-left strip and the bottom-right strip a colour and an opacity each, plus a See-through button for all three.
+- 🪟 **0% means see-through:** the top bar's tab boxes no longer stay dark when its opacity is at 0%.
+
 ## 📜 New in 1.3.6
 
 - 🎯 **Realm kill-on-sight list:** `/octo kos` shows the realm's KoS list, kept by the realm data bot for every pfUI Octo player. Report someone with `/octo kos add Name reason` (withdraw with `/octo kos del Name`); a name goes on the list once 3 different players report it. Enemy players on the list give a red warning and a sound when you target or mouse over them, and a "KoS" line on their tooltip. Needs Data sharing on. Needs a full game restart.
