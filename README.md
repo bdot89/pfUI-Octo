@@ -122,6 +122,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.4
+
+- 📏 **XP and reputation bars keep their size when moved:** dragging either bar in layout mode cut it loose from the chat panel it takes its length from, and it shrank to a tiny 5×5 square that couldn't be made bigger. Moved bars now keep their length (ones already moved get it back by themselves), and layout mode's size box sets their real width and height. (Thanks Raymon)
+
 ## 📜 New in 1.3.3
 
 - 🧯 **Inspect freezes and crashes fixed:** "Other players' gear" is now off for everyone and never inspects anyone in the background. Games close to the client's memory limit froze or closed ("not enough memory") with it on. If you want it back on, find it on the Data sharing page; gear then only comes from Inspect windows you open yourself.

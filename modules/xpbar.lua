@@ -262,6 +262,23 @@ end
       b.always = nil
     end
 
+    -- octo (29 Nov 2026, Raymon: the XP and rep bars became "tiny squares" he could not make bigger) a bar takes its
+    -- length from the panel it is tied to, and its own width / height are only 5 x 5 by default. Moved in layout mode
+    -- it is tied to nothing, so it shrank to that 5 x 5 square. A moved bar whose long side is still that tiny now
+    -- gets the length of the panel it came from (200 when there is none), saved, so Width / Height work from there.
+    local pos = C.position and C.position[name]
+    if pos and pos.xpos then
+      local key = t == "XP" and "xp" or "rep"
+      local from = _G[b.anchor]
+      local long = b.mode == "HORIZONTAL" and "width" or "height"
+      if (tonumber(b[long]) or 0) <= 5 then
+        local len = from and (long == "width" and from:GetWidth() or from:GetHeight()) or 0
+        if not len or len < 40 then len = 200 end
+        b[long] = tostring(math.floor(len + .5))
+        C.panel.xp[key .. "_" .. long] = b[long]
+      end
+    end
+
     b:SetWidth(b.width)
     b:SetHeight(b.height)
     b:SetFrameStrata("BACKGROUND")

@@ -260,8 +260,20 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
   end
 
   local function SavePosition(frame)
+    -- octo (29 Nov 2026, Raymon) the XP / rep bar takes its length from the panel it is tied to; dropped somewhere
+    -- else it is tied to nothing, so its size on screen right now becomes its own width / height (it shrank to its
+    -- 5 x 5 default before)
+    local n = frame and frame.GetName and frame:GetName()
+    local xpk = (n == "pfExperienceBar" and "xp") or (n == "pfReputationBar" and "rep")
+    if xpk and C.panel and C.panel.xp then
+      local cfg = C.panel.xp
+      local fw, fh = frame:GetWidth() or 0, frame:GetHeight() or 0
+      if fw > (tonumber(cfg[xpk .. "_width"]) or 0) then cfg[xpk .. "_width"] = tostring(math.floor(fw + .5)) end
+      if fh > (tonumber(cfg[xpk .. "_height"]) or 0) then cfg[xpk .. "_height"] = tostring(math.floor(fh + .5)) end
+    end
     SaveMovable(frame)
     UpdateMovable(frame)
+    if xpk and pfUI.xpbar and pfUI.xpbar.UpdateConfig then pfUI.xpbar:UpdateConfig() end
   end
 
   -- [ grid ]
@@ -1279,7 +1291,25 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     -- the info panels take a width and a height of their own; no scale (the
     -- % box is hidden for them, - / + change the width)
     local side = (name == "pfPanelLeft" and "left") or (name == "pfPanelRight" and "right")
-    if side and pfUI.panel and pfUI.panel.Size then
+    -- octo (29 Nov 2026, Raymon: the XP and rep bars "are tiny squares ... I cannot make them bigger") the XP and
+    -- reputation bars take a width and a height of their own too (xp_ / rep_ width and height), never a scale
+    local xpk = (name == "pfExperienceBar" and "xp") or (name == "pfReputationBar" and "rep")
+    if xpk and C.panel and C.panel.xp then
+      local cfg = C.panel.xp
+      local own = math.max(.01, f:GetScale())
+      local p = s / own                       -- screen units per frame unit at scale 1
+      -- a scale step (wheel, % box) grows both sides instead
+      if scale and not (w or h) then w, h = cw * scale / own, ch * scale / own end
+      KeepPlaces({ f }, function()
+        if math.abs(own - 1) > .001 then
+          f:SetScale(1)
+          if C.position[name] then C.position[name].scale = nil end
+        end
+        if w then cfg[xpk .. "_width"] = tostring(math.max(2, floor(w / p + .5))) end
+        if h then cfg[xpk .. "_height"] = tostring(math.max(2, floor(h / p + .5))) end
+        if pfUI.xpbar and pfUI.xpbar.UpdateConfig then pfUI.xpbar:UpdateConfig() end
+      end)
+    elseif side and pfUI.panel and pfUI.panel.Size then
       local cfg = C.panel[side]
       if scale then return end
       KeepPlaces({ f }, function()

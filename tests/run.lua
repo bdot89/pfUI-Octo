@@ -7630,6 +7630,9 @@ dofile(DIR .. "/tests/octoshare-groupgear.lua")
 -- /pfui check: what this client has, to paste on Discord (29 Nov 2026, Wolfahrt)
 dofile(DIR .. "/tests/check.lua")
 
+-- XP / rep bars moved in layout mode keep a real size (29 Nov 2026, Raymon)
+dofile(DIR .. "/tests/xpbar.lua")
+
 local started, broken = 0, 0
 for _, m in ipairs(pfUI.modules) do
   if failedModules[m] then broken = broken + 1 else started = started + 1 end
