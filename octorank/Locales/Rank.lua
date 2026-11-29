@@ -444,6 +444,7 @@ T("Hero", "Held", "Héros", "Héroe", "Eroe", "Herói", "Герой", "英雄", 
 T("None yet.", "Noch keine.", "Aucun pour l'instant.", "Ninguno aún.", "Ancora nessuno.", "Nenhum ainda.", "Пока нет.", "暂无。", "아직 없음.")
 T("the Chronicle logger", "den Chronicle-Logger", "le journal Chronicle", "el registrador de Chronicle", "il registratore Chronicle", "o registrador do Chronicle", "логгер Chronicle", "Chronicle 记录器", "Chronicle 기록기")
 T("KILL", "KILL", "VICTOIRE", "VICTORIA", "KILL", "VITÓRIA", "ПОБЕДА", "击杀", "처치")
+T("RESET", "RESET", "RESET", "REINICIO", "RESET", "RESET", "СБРОС", "重置", "리셋")
 T("on", "an", "oui", "sí", "sì", "sim", "вкл", "开", "켬")
 T("off", "aus", "non", "no", "no", "não", "выкл", "关", "끔")
 T("ON", "AN", "OUI", "SÍ", "SÌ", "SIM", "ВКЛ", "开", "켬")

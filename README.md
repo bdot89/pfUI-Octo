@@ -122,6 +122,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.8
+
+- 📍 **Chronicle logs with positions:** the built-in Chronicle logger is now version 1.1 (was 0.38), the same as Chronicle's own addon. Your logs now include where everyone stands and moves (with ClassicAPI or SuperWoW), plus health and power over the fight. Needs a full game restart.
+
 ## 📜 New in 1.3.7
 
 - 🎨 **Bar backgrounds:** a new card at the top of Chat > Design and Chat > Panels gives the top bar, the bottom-left strip and the bottom-right strip a colour and an opacity each, plus a See-through button for all three.

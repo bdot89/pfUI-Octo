@@ -15,6 +15,9 @@
   <Script file="Chronicle\advancedlogging\combatant.lua"/>
   <Script file="Chronicle\advancedlogging\talents.lua"/>
   <Script file="Chronicle\advancedlogging\config.lua"/>
+  <Script file="Chronicle\advancedlogging\ursol.lua"/>
+  <Script file="Chronicle\sidekick.lua"/>
+  <Script file="Chronicle\advancedlogging\sidekick_ui.lua"/>
   <Script file="Chronicle\core.lua"/>
   <Script file="Chronicle\debug.lua"/>
   <Script file="Chronicle\slash.lua"/>
