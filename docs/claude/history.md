@@ -1686,3 +1686,21 @@ UF.TogetherBlock (was UF.TogetherRow: CHANGE TOGETHER label, framed chips that w
 note instead), then one help line + "?" tooltip (the accent help band and W.HowTo call are gone here). UF.SectionTabs:
 one framed bar, tabs share the spare width (up to 30 px each), soft accent fill + 2 px line on the open one, faint
 lines between tabs, All frames gold at the right behind a stronger line; the "PLAYER:" label went. Tests pass.
+
+DaddyT's three asks (3 Dec 2026, NOT seen in game; Discord). (1) Mouseover highlight per unit frame: o_hover none |
+line | thick | wash | both + o_hovercolor (default orange); unitframes-octo.lua UO.Hover on layer f.octoHover (level
++19), called from pfUI.uf.OnEnter / OnLeave; Border and background card; copies with "look". (2) Buff filter per
+frame: o_bufflist none | white | black, o_buffwhite / o_buffblack (# , ; separated, any part of a name, case-blind);
+api/unitframes.lua RefreshUnit packs passing buffs from button 1, button.id = real slot (UO.Auras reads b.id);
+names via pfUI.uf.BuffName (ClassicAPI, icon cache, tooltip scan cached by icon). Rows in the Buffs card (a section
+holds at most four cards - tests). (3) Nameplate bar colour per kind: C.nameplates.c_friendplayer / c_friendnpc /
+c_neutral / c_enemynpc / c_enemyplayer (pfUI's colours as defaults), nameplates.lua UnitColor; Plates > "Class and
+name colours" card. Class colours still win for players when their switch is on.
+
+Colour picker panel (3 Dec 2026, NOT seen in game; user: "colour picker needs to be amazing ... clear what you are
+editing"). W.PickerExtras grew from a 30 px strip into a panel under ColorPickerFrame: EDITING <page > card > setting>
+(ColorPickerFrame.octoWhat via W.PickerWhat, W.ColorWhere builds it; gui.lua and sct-options.lua send their captions),
+Was > Now chips (Was = colour when opened, click = back), hex box + Default as before, Class / Common / Recent rows
+(Recent = last 10 colours kept with Okay, pfUI_cache.octopicker.recent, W.PickerRemember). s.Opened refreshes it when
+a swatch is clicked while the picker is open (no OnShow then). W.Color rows: 40 px chip + hex text (ctrlW 100).
+Released with the NEW marks and the nameplate / unit frame work above in 1.3.16.

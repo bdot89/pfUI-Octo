@@ -2142,6 +2142,32 @@ do
         ok(rok, "page " .. pg[1] .. " refreshes: " .. tostring(rerr))
       end
     end
+    -- (3 Dec 2026) the nameplate preview's side columns: every plate's options build, each column holds rows
+    do
+      local PL = pfUI.plates
+      local nok, nerr = pcall(function() O:Select("o:npgeneral") end)
+      ok(nok, "nameplate Look page opens: " .. tostring(nerr))
+      local cols = PL and PL.sideCols
+      ok(cols and table.getn(cols) == 2, "the nameplate preview has a column each side")
+      for i = 1, table.getn(PL and PL.SAMPLES or {}) do
+        for side = 1, 2 do
+          local col = cols and cols[side]
+          -- (every section tab of the column too)
+          local good, err = pcall(function() col.Show(i) end)
+          local n, built = 0, good
+          for s, b in ipairs(good and col.tabs or {}) do
+            if b:IsShown() then
+              n = n + 1
+              local g2, e2 = pcall(function() col.Section(s) end)
+              local body = col.col.bodies[i .. ":" .. s]
+              if not (g2 and body and body.c.last) then built, err = false, e2 or ("section " .. s) end
+            end
+          end
+          ok(built and n > 0, "plate " .. i .. " side " .. side .. " options build (" .. n .. " tabs): " .. tostring(err))
+        end
+      end
+      if cols then for _, col in ipairs(cols) do col.Show(1) end end
+    end
     -- a switch on a page changes the setting
     local wasOn = pfUI_config.sct.enabled
     O:Select("o:ctgeneral")
@@ -3493,6 +3519,33 @@ do
     O:Select("o:ufframes")
     local M = UF.mini
     ok(M and M.sets.player and table.getn(M.sets.player.frames) == 1, "the preview shows the player frame")
+    -- (3 Dec 2026) every frame's tab brings its own options either side of the preview
+    local cols = UF.sideCols
+    ok(UF.Pick and cols and table.getn(cols) == 2, "the unit frame preview has a column each side")
+    if UF.Pick and cols then
+      local secWas = UF.sec
+      for _, u in ipairs(UF.UNITS) do
+        local good, err = pcall(UF.Pick, u[1])
+        ok(good and UF.cur == u[1] and cols[1].key == u[1] and cols[2].key == u[1]
+          and cols[1].bodies[u[1]].c.last and cols[2].bodies[u[1]].c.last,
+          "frame " .. u[1] .. ": its options build beside the preview: " .. tostring(err))
+      end
+      UF.Pick("player")
+      if secWas and UF.sec ~= secWas then UF.SetSection(secWas, true) end
+    end
+    -- (3 Dec 2026) a preview part never takes the mouse from the drag spots over it
+    if M and M.sets.player then
+      local f = M.sets.player.frames[1]
+      local grabbing
+      local function Walk(fr)
+        for _, k in ipairs({ fr:GetChildren() }) do
+          if k.IsMouseEnabled and k:IsMouseEnabled() and not k.octoHotSpot then grabbing = true end
+          Walk(k)
+        end
+      end
+      Walk(f)
+      ok(not grabbing, "no part of the preview frame takes the mouse")
+    end
     -- a text's own colour, over its colour codes
     if M and M.sets.player then
       local pf = M.sets.player.frames[1]
@@ -3624,11 +3677,11 @@ do
       C.unitframes.player.height = h0
       UF.Apply("player")
     end
-    -- tabs: the raid tab shows a grid of raid frames
+    -- tabs: the raid tab shows one raid frame (user, 3 Dec 2026: one preview at a time)
     UF.cur = "raid"
     M.Refresh()
-    ok(M.sets.raid and table.getn(M.sets.raid.frames) == 10 and M.sets.raid:IsShown() and not M.sets.player:IsShown(),
-      "the Raid tab shows ten raid frames instead")
+    ok(M.sets.raid and table.getn(M.sets.raid.frames) == 1 and M.sets.raid:IsShown() and not M.sets.player:IsShown(),
+      "the Raid tab shows one raid frame instead (one preview at a time)")
     -- view controls: Alt + wheel zooms, dragging empty space moves the view,
     -- double-click fits it again
     UF.cur = "player"
@@ -3657,10 +3710,18 @@ do
     if raidHot then
       local pc = pfUI_config.unitframes.player
       local x0 = pc.raidiconoffx
-      Mock.cx, Mock.cy = 100, 100
+      -- (3 Dec 2026) dragged out of the preview box: nothing moves
+      Mock.cx, Mock.cy = 150, 650
       _G.this, _G.arg1 = raidHot, "LeftButton"
       Mock.Run(raidHot, "OnMouseDown", "LeftButton")
-      Mock.cx = 140
+      Mock.cx, Mock.cy = 150, 100
+      Mock.Run(raidHot, "OnUpdate", .05)
+      Mock.Run(raidHot, "OnMouseUp", "LeftButton")
+      ok(pc.raidiconoffx == x0, "a part dragged out of the preview box stays (" .. tostring(pc.raidiconoffx) .. ")")
+      Mock.cx, Mock.cy = 110, 650
+      _G.this, _G.arg1 = raidHot, "LeftButton"
+      Mock.Run(raidHot, "OnMouseDown", "LeftButton")
+      Mock.cx = 150
       Mock.Run(raidHot, "OnUpdate", .05)
       Mock.Run(raidHot, "OnMouseUp", "LeftButton")
       ok(pc.raidiconoffx ~= x0, "dragging the raid mark moves it (" .. tostring(x0) .. " -> " .. tostring(pc.raidiconoffx) .. ")")
@@ -3678,10 +3739,11 @@ do
     if buffHot then
       local pc = pfUI_config.unitframes.player
       pc.o_buffx, pc.o_buffy = "0", "0"
-      Mock.cx, Mock.cy = 150, 140
+      -- (3 Dec 2026: drags count only inside the preview box - the mock's box is x 100-300, y 600-700)
+      Mock.cx, Mock.cy = 150, 670
       _G.this, _G.arg1 = buffHot, "LeftButton"
       Mock.Run(buffHot, "OnMouseDown", "LeftButton")
-      Mock.cx, Mock.cy = 190, 120
+      Mock.cx, Mock.cy = 190, 650
       Mock.Run(buffHot, "OnUpdate", .05)
       Mock.Run(buffHot, "OnMouseUp", "LeftButton")
       ok(tonumber(pc.o_buffx) > 0 and tonumber(pc.o_buffy) < 0, "dragging moves the buffs (" .. tostring(pc.o_buffx) .. ", " .. tostring(pc.o_buffy) .. ")")
@@ -4345,7 +4407,18 @@ do
     box:SetWidth(640)
     box:SetHeight(118)
     local pgood, samples = pcall(P.AttachPreview, box)
-    ok(pgood and type(samples) == "table" and table.getn(samples) == 4, "preview builds four sample plates: " .. tostring(pgood and "" or samples))
+    -- (3 Dec 2026) six samples, one shown at a time (C.plates.previewpick)
+    ok(pgood and type(samples) == "table" and table.getn(samples) == 6, "preview builds six sample plates: " .. tostring(pgood and "" or samples))
+    ok(P.PreviewKind and P.PreviewKind() == "enemynpc", "the preview's first pick is an enemy NPC")
+    -- (3 Dec 2026) target first, enemies, friends, the rare / quest mob last
+    pfUI_config.plates.previewpick = "4"
+    ok(P.PreviewKind() == "friendlynpc", "picking the fourth sample edits friendly NPCs")
+    ok(P.SAMPLES[1].role == "target" and P.SAMPLES[table.getn(P.SAMPLES)].role == "rare", "the target first, the rare last")
+    pfUI_config.plates.previewpick = "99"
+    ok(P.PreviewPick() == 1, "a pick out of range falls back to the first sample")
+    pfUI_config.plates.previewpick = "1"
+    ok(type(pfUI_config.plates.enemyplayer) == "table" and pfUI_config.plates.enemyplayer.colormode == "auto",
+      "every kind has its own settings, as every plate by default")
     if pgood and type(samples) == "table" then
       local first = samples[1]
       for i = 1, 30 do
@@ -4361,6 +4434,36 @@ do
       ok(fp.health.backdrop and fp.health.backdrop:GetFrameLevel() < fp.health:GetFrameLevel()
         and fp.health:GetFrameLevel() > box:GetFrameLevel(),
         "sample bar: above its box, its dark backdrop still under the fill")
+      -- (3 Dec 2026) the kind's own settings reach its plates, and only its own
+      local ek = pfUI_config.plates.enemynpc
+      ek.name, ek.hptext, ek.namesize = "0", "0", "17"
+      Mock.now = Mock.now + .3
+      Mock.Run(first, "OnUpdate", .3)
+      ok(fp.name:GetAlpha() == 0 and fp.health.text:GetAlpha() == 0, "enemy NPCs: name and health text off for their kind")
+      local _, nsz = fp.name:GetFont()
+      ok(nsz == 17, "enemy NPCs: their own name size (" .. tostring(nsz) .. ")")
+      local hb = samples[5].nameplate
+      Mock.Run(samples[5], "OnUpdate", .3)
+      ok(hb.name:GetAlpha() == 1, "a friendly player's name stays on (only enemy NPCs changed)")
+      ek.name, ek.hptext, ek.namesize = "1", "1", "0"
+      Mock.Run(first, "OnUpdate", .3)
+      ok(fp.name:GetAlpha() == 1, "enemy NPCs: name back on")
+      -- (3 Dec 2026) pfUI's cast layout is put back when picked after Plater's (it stayed Plater's until a reload)
+      local layoutWas = pfUI_config.plates.castlayout
+      pfUI_config.plates.castlayout = "plater"
+      P.Refresh()
+      pfUI_config.plates.castlayout = "pfui"
+      P.Refresh()
+      local pt = fp.castbar.spell:GetPoint(1)
+      ok(pt == "CENTER", "pfUI cast layout: the spell name centred again (" .. tostring(pt) .. ")")
+      local ip = fp.castbar.icon:GetPoint(1)
+      ok(ip == "BOTTOMLEFT", "pfUI cast layout: the icon right of the bars (" .. tostring(ip) .. ")")
+      pfUI_config.plates.castlayout = "plater"
+      P.Refresh()
+      local ip2 = fp.castbar.icon:GetPoint(1)
+      ok(ip2 == "TOPRIGHT", "Plater cast layout: the icon left of the bar (" .. tostring(ip2) .. ")")
+      pfUI_config.plates.castlayout = layoutWas
+      P.Refresh()
       pfUI_config.nameplates.cpdisplay = "1"
       -- (24 Nov 2026, combo.lua: an empty slot is the same shape dimmed - the mock keeps no colours, so empty slots off
       -- while lit ones are counted)

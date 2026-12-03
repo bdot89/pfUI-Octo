@@ -879,6 +879,7 @@ local function EventRow(p, key)
       return
     end
     if W.PickerDefault then W.PickerDefault(Def()) end
+    if W.PickerWhat then W.PickerWhat("Combat text  >  " .. W.T(e.label or "Colour")) end
     local r, g, b = s.r, s.g, s.b
     ColorPickerFrame.func = function()
       local nr, ng, nb = ColorPickerFrame:GetColorRGB()

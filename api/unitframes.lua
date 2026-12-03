@@ -273,6 +273,50 @@ function pfUI.uf.glow.UpdateGlowAnimation()
   this:SetAlpha(pfUI.uf.glow.val)
 end
 
+-- (octo, 3 Dec 2026, DaddyT: "buff filtering on frames ... whitelist: Fortitude, Spirit, Shadow Prot only")
+-- A frame's filter list: lower-case words split on # , or ; - any part of a buff's name matches.
+local filtercache = {}
+function pfUI.uf.BuffFilterList(text)
+  if not text or text == "" then return nil end
+  if filtercache[text] then return filtercache[text] end
+  local l = {}
+  for w in string.gfind(text, "[^#,;]+") do
+    w = string.gsub(string.gsub(w, "^%s+", ""), "%s+$", "")
+    if w ~= "" then table.insert(l, string.lower(w)) end
+  end
+  filtercache[text] = l
+  return l
+end
+
+function pfUI.uf.BuffPasses(list, white, name)
+  local hit
+  if name then
+    name = string.lower(name)
+    for _, w in ipairs(list) do if string.find(name, w, 1, true) then hit = true break end end
+  end
+  if white then return hit and true or false end
+  return not hit
+end
+
+-- a buff's name: ClassicAPI, else the icon cache, else a tooltip scan (cached by icon)
+function pfUI.uf.BuffName(unitstr, id, playerIndex)
+  scanner = scanner or libtipscan:GetScanner("unitframes")
+  if playerIndex then
+    scanner:SetPlayerBuff(playerIndex)
+    return scanner:Line(1)
+  end
+  local tex = UnitBuff(unitstr, id)
+  local lc = pfUI.api.libclient
+  local name = lc and lc.Aura and lc.Aura(unitstr, id, nil, tex)
+  if name then return name end
+  pfUI_cache.buff_icons = pfUI_cache.buff_icons or {}
+  if tex and pfUI_cache.buff_icons[tex] then return pfUI_cache.buff_icons[tex] end
+  scanner:SetUnitBuff(unitstr, id)
+  name = scanner:Line(1)
+  if tex and name then pfUI_cache.buff_icons[tex] = name end
+  return name
+end
+
 local detect_icon, detect_name
 function pfUI.uf:DetectBuff(name, id)
   if not name or not id then return end
@@ -1358,6 +1402,8 @@ function pfUI.uf.OnUpdate()
 end
 
 function pfUI.uf.OnEnter()
+  -- (octo) mouseover highlight (unitframes-octo.lua UO.Hover)
+  if pfUI.ufExtras and pfUI.ufExtras.Hover then pfUI.ufExtras.Hover(this, true) end
   if not this.label then return end
   if this.config.showtooltip == "0" then return end
   GameTooltip_SetDefaultAnchor(GameTooltip, this)
@@ -1366,6 +1412,7 @@ function pfUI.uf.OnEnter()
 end
 
 function pfUI.uf.OnLeave()
+  if pfUI.ufExtras and pfUI.ufExtras.Hover then pfUI.ufExtras.Hover(this, false) end
   GameTooltip:FadeOut()
 end
 
@@ -1788,10 +1835,41 @@ function pfUI.uf:RefreshUnit(unit, component)
   unit.namecache = UnitName(unitstr)
 
   -- buffs
-  if unit.buffs and ( component == "all" or component == "aura" ) then
+  local bmode = unit.config.o_bufflist
+  local blist = (bmode == "white" and (pfUI.uf.BuffFilterList(unit.config.o_buffwhite) or {}))
+    or (bmode == "black" and pfUI.uf.BuffFilterList(unit.config.o_buffblack)) or nil
+  if unit.buffs and blist and ( component == "all" or component == "aura" ) then
+    -- (octo) filtered: only the buffs that pass, packed from the first button; each keeps its real slot (id)
+    local texture, stacks
+    local n, slot, limit = 0, 0, tonumber(unit.config.bufflimit) or 0
+    while n < limit and slot < 32 do
+      slot = slot + 1
+      local id, pidx = slot, nil
+      if unit.label == "player" then
+        id = pfUI.api.PlayerBuffIndex(slot, "HELPFUL")
+        pidx = GetPlayerBuff(PLAYER_BUFF_START_ID+id, "HELPFUL")
+        texture = GetPlayerBuffTexture(pidx)
+        stacks = GetPlayerBuffApplications(pidx)
+      else
+        texture, stacks = pfUI.uf:DetectBuff(unitstr, slot)
+      end
+      if not texture then break end
+      if pfUI.uf.BuffPasses(blist, bmode == "white", pfUI.uf.BuffName(unitstr, slot, pidx)) then
+        n = n + 1
+        local b = unit.buffs[n]
+        if not b then break end
+        b.id = id
+        b.texture:SetTexture(texture)
+        if stacks and stacks > 1 then b.stacks:SetText(stacks) else b.stacks:SetText("") end
+        b:Show()
+      end
+    end
+    for i = n + 1, limit do if unit.buffs[i] then unit.buffs[i]:Hide() end end
+  elseif unit.buffs and ( component == "all" or component == "aura" ) then
     local texture, stacks
 
     for i=1, unit.config.bufflimit do
+      if unit.buffs[i] and unit.label ~= "player" then unit.buffs[i].id = i end
       if not unit.buffs[i] then break end
 
       if unit.label == "player" then

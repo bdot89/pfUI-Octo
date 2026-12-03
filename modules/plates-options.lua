@@ -219,18 +219,224 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     table.insert(p.items, { Refresh = Paint })
   end
 
+  -- ---------------------------------------------------------------- the preview's side columns
+  -- (3 Dec 2026, user with a marked-up screenshot: "the orange is the preview, red are options ... colour changes etc
+  -- tabs to change make it AMAZING") the picked sample in a square in the middle; beside it, two columns with that
+  -- plate's own options: its bar and texts on the left, its cast bar, colours, marks and threat stages on the right.
+  -- A column builds its options the first time its plate is picked (nothing built for plates never looked at).
+  local SIDE_W, MID_W, SIDE_GAP, SIDE_H = 250, 256, 6, 292
+  local function KG() return P.KindSet(P.PreviewKind()) or {} end
+  local function Sec(p, text) return W.SideHead(p, text) end
+  local function BarList(first)
+    local out = { { key = "", label = first } }
+    for _, b in ipairs(Bars()) do table.insert(out, b) end
+    return out
+  end
+  local DPS_STAGES = { { "c_aggro", "On you" }, { "c_pulling", "You pull it" }, { "c_safe", "On others" } }
+  local TANK_STAGES = { { "c_tankaggro", "On you" }, { "c_losing", "Losing it" }, { "c_offtank", "Other tank" },
+    { "c_lost", "Lost" }, { "c_taking", "Taking it" } }
+  local function Stages(p, list)
+    for _, st in ipairs(list) do
+      Color(p, st[2], "The bar's colour at this stage.", S, st[1])
+      Drop(p, "  texture", "The bar's texture at this stage (Plate's own = as the plate).", BarList("Plate's own"), S, "tx_" .. st[1])
+    end
+  end
+
+  -- (3 Dec 2026, user: "there should be sub menus for threat or whatever make it simple and CLEAR") each side column
+  -- is a few small sections with a tab each, one section showing at a time. A section: { tab label, build(p, d) }.
+  local function KindName(d) return P.KINDNAME[d.kind] or d.kind end
+  local function LeftBar(p, d)
+    local kind = d.kind
+    Sec(p, KindName(d) .. " - bar")
+    W.Slider(p, "Size", "% of the health bar's width and height for " .. KindName(d) .. ".", 40, 160, 5,
+      function() return tonumber(C.plates["size_" .. kind]) or 100 end,
+      function(v) C.plates["size_" .. kind] = tostring(v) U() end, Pct)
+    Drop(p, "Texture", "A bar texture for this kind only.", BarList("As every plate"), KG, "bar")
+    Drop(p, "Colour", "As every plate: threat / pfUI colours. When none: yours when no threat, NPC or quest colour "
+      .. "applies. Always: yours over everything.", {
+      { key = "auto", label = "As every plate" }, { key = "custom", label = "Mine when none" },
+      { key = "always", label = "Mine always" } }, KG, "colormode")
+    Color(p, "My colour", "Used when Colour above is Mine when none / Mine always.", KG, "color")
+    Sld(p, "Solid", "How solid these plates are when not your target.", 10, 100, 5, KG, "alpha", Pct)
+    W.Buttons(p, {
+      { "Reset this kind", function()
+        local t = KG()
+        t.bar, t.colormode, t.name, t.level, t.hptext, t.cast, t.namesize, t.alpha = "", "auto", "1", "1", "1", "1", "0", "100"
+        U()
+        O:Refresh()
+      end, 150, "Everything for this kind back to as every plate." },
+    })
+  end
+  local function LeftText(p, d)
+    Sec(p, KindName(d) .. " - text")
+    Chk(p, "Name", "The name on these plates.", KG, "name")
+    Sld(p, "Name size", "0 = as every plate.", 0, 24, 1, KG, "namesize", function(v) return v == 0 and "all" or (v .. "px") end)
+    Chk(p, "Level", "The level on these plates.", KG, "level")
+    Chk(p, "Health text", "The health text on these plates.", KG, "hptext")
+    Color(p, "Health text", "The health text's colour (every plate).", S, "hptextcolor")
+    if d.kind == "enemyplayer" then
+      Chk(p, "Class colours", "Enemy players in their class colour.", N, "enemyclassc")
+    elseif d.kind == "friendlyplayer" then
+      Chk(p, "Class colours", "Friendly players in their class colour.", N, "friendclassc")
+      Chk(p, "Guild names", "The guild under a player's name.", N, "showguildname")
+    end
+  end
+  local function RightCast(p, d)
+    Sec(p, "Cast bar")
+    Chk(p, "Show", "Cast bars on this kind.", KG, "cast")
+    if d.kind == "enemynpc" or d.kind == "enemyplayer" then
+      W.Dropdown(p, "Layout", "Plater: icon left, spell name in the bar, time at the right. pfUI: icon right of both "
+        .. "bars, spell name in the middle, time left of the bar.",
+        { { key = "plater", label = "Plater" }, { key = "pfui", label = "pfUI" } },
+        function() return C.plates.castlayout end, function(v) C.plates.castlayout = v; U() end)
+      Sld(p, "Height", nil, 4, 24, 1, S, "castheight", Px)
+      Color(p, "Casting", nil, S, "c_cast")
+      Color(p, "Channelling", nil, S, "c_channel")
+      Color(p, "Done", nil, S, "c_done")
+      Color(p, "Stopped", nil, S, "c_stopped")
+    end
+  end
+  local function RightTarget(p)
+    Sec(p, "Your target")
+    W.Dropdown(p, "Marker", "Beside or around your target's bar.",
+      { { key = "arrows", label = "Arrows" }, { key = "chevrons", label = "Double arrows" }, { key = "corners", label = "Corners" },
+        { key = "underglow", label = "Light under" }, { key = "none", label = "None" } },
+      function() return C.plates.indicator end, function(v) C.plates.indicator = v; U() end)
+    Color(p, "Marker colour", "When the accent colour is off.", S, "targetcolor")
+    Chk(p, "Accent colour", "The marker in pfUI Octo's accent colour.", S, "targetaccent")
+    Sld(p, "Target size", nil, 80, 160, 5, S, "size_target", Pct)
+    Sec(p, "Elite")
+    MarkDrop(p, "Mark", "markelite", "elitecolor")
+    Color(p, "Mark colour", nil, S, "elitecolor")
+  end
+  local function RightThreat(p)
+    Sec(p, "Threat")
+    Chk(p, "Threat colours", "Aggro colours on the bars of mobs fighting you.", S, "threat")
+    Chk(p, "Aggro glow", nil, S, "aggroglow")
+    W.Live(p, function() return "You count as: " .. (P.Role() == "tank" and "|cff55aaffTank|r" or "|cffff7755Damage / healer|r") end)
+    Sec(p, "Damage / healer stages")
+    Stages(p, DPS_STAGES)
+  end
+  local function RightTank(p)
+    Sec(p, "Tank stages")
+    Stages(p, TANK_STAGES)
+  end
+  local function RightRare(p)
+    Sec(p, "Rare")
+    MarkDrop(p, "Mark", "markrare", "rarecolor")
+    Color(p, "Mark colour", nil, S, "rarecolor")
+    Sec(p, "Quest mob")
+    MarkDrop(p, "Mark", "questobjstyle", "questcolor")
+    Color(p, "Mark colour", nil, S, "questcolor")
+    Sec(p, "Execute range")
+    Color(p, "Bar colour", "Once the mob is low enough to execute.", S, "executecolor")
+  end
+  local function LeftSections() return { { "Bar", LeftBar }, { "Text", LeftText } } end
+  local function RightSections(d)
+    local list = { { "Cast bar", RightCast } }
+    if d.role == "target" then table.insert(list, 1, { "Target", RightTarget })
+    elseif d.role == "threat" then
+      table.insert(list, 1, { "Tank", RightTank })
+      table.insert(list, 1, { "Threat", RightThreat })
+    elseif d.role == "rare" then table.insert(list, 1, { "Marks", RightRare }) end
+    return list
+  end
+
+  -- a side column with its section tabs on top: Show(i) shows plate i's first section, Section(s) another one
+  local TAB_H = 24
+  local function SideColumn(p, row, x, sectionsFor)
+    local holder = CreateFrame("Frame", nil, row)
+    holder:SetPoint("TOPLEFT", row, "TOPLEFT", x, 0)
+    holder:SetWidth(SIDE_W)
+    holder:SetHeight(SIDE_H)
+    local tc = { tabs = {} }
+    local col = W.SideColumn(p, holder, 0, SIDE_W, SIDE_H - TAB_H - 4, function(q, key)
+      local _, _, i, s = string.find(key, "^(%d+):(%d+)$")
+      i, s = tonumber(i), tonumber(s)
+      local d = P.SAMPLES[i]
+      sectionsFor(d)[s][2](q, d)
+    end)
+    col.sf:ClearAllPoints()
+    col.sf:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, -(TAB_H + 4))
+    tc.col = col
+    local function Paint()
+      for j, b in ipairs(tc.tabs) do if b:IsShown() then W.Lit(b, j == tc.s) end end
+    end
+    function tc.Section(s)
+      tc.s = s
+      col.Show(tc.i .. ":" .. s)
+      Paint()
+    end
+    function tc.Show(i)
+      tc.i = i
+      local list = sectionsFor(P.SAMPLES[i])
+      local n = table.getn(list)
+      local w = math.floor((SIDE_W - 12 - (n - 1) * 4) / n)
+      for j = 1, math.max(n, table.getn(tc.tabs)) do
+        local b = tc.tabs[j]
+        if j <= n then
+          if not b then
+            b = W.Button(holder, "", w, TAB_H - 2)
+            local jj = j
+            b:SetScript("OnClick", function() tc.Section(jj) end)
+            tc.tabs[j] = b
+          end
+          b.label:SetText(list[j][1])
+          b:SetWidth(w)
+          b:ClearAllPoints()
+          b:SetPoint("TOPLEFT", holder, "TOPLEFT", (j - 1) * (w + 4), 0)
+          b:Show()
+        elseif b then
+          b:Hide()
+        end
+      end
+      tc.Section(1)
+    end
+    return tc
+  end
+
+
   -- (pinned at the top of the page: the options scroll under it)
   local function Preview(p, h)
     if p.pin then return end -- (a merged page: one preview, the first part's)
     W.Pin(p, "Preview", "Click any part to open its settings, drag it to move it, hold Shift and scroll the mouse wheel over it "
       .. "to make it bigger or smaller, right-click it to put it back. "
-      .. "Sample plates drawn by the real nameplate code with your settings: your target "
-      .. "casting (every other cast is interrupted), a mob going through the threat colours, one at low health and "
-      .. "a friendly player. Changes show here at once. Click this bar to fold it away.", function(p)
+      .. "A sample plate drawn by the real nameplate code with your settings; the buttons above it pick which: your "
+      .. "target casting, a mob going through the threat colours, a rare quest mob, an enemy player, a friendly NPC or "
+      .. "a friendly player. The columns beside it hold that plate's own options. Changes show here at once. Click this bar to fold it away.", function(p)
     -- (29 Oct 2026, user: the preview "takes up too much room"): the full one
     -- on General and Look and size; a short box without the legend elsewhere
     local full = not p.key or p.key == "npgeneral" or p.key == "nplook"
-    local box = (W.ZoomBox or W.Box)(p, h or (full and 170 or 110))
+    -- (3 Dec 2026, user: "show one at a time ... you choose which you want to see") the sample to show; its kind is
+    -- the one the side columns edit
+    local cols = {}
+    local picks = {}
+    for i, d in ipairs(P.SAMPLES or {}) do
+      local n = i
+      table.insert(picks, { d.label or d.name, function()
+        C.plates.previewpick = tostring(n)
+        U()
+        for _, col in ipairs(cols) do col.Show(n) end
+        O:Refresh()
+      end, 118, "Show this plate and its own options beside it (" .. (P.KINDNAME[d.kind] or d.kind) .. ").",
+        on = function() return P.PreviewPick() == n end })
+    end
+    W.Buttons(p, picks)
+    -- left column | the square preview | right column
+    local row = W.Row(p, SIDE_H, 0, 6)
+    cols[1] = SideColumn(p, row, 0, LeftSections)
+    local mid = CreateFrame("Frame", nil, row)
+    mid:SetPoint("TOPLEFT", row, "TOPLEFT", SIDE_W + SIDE_GAP, 0)
+    mid:SetWidth(MID_W)
+    mid:SetHeight(SIDE_H)
+    local was = p.cur
+    -- (W.Box puts itself 9 px down: y0 takes it back so the square starts at the row's top)
+    p.cur = { parent = mid, x0 = 0, y0 = -9, lastX = 0, width = MID_W, inPin = true }
+    local box = (W.ZoomBox or W.Box)(p, SIDE_H)
+    p.cur = was
+    cols[2] = SideColumn(p, row, SIDE_W + MID_W + 2 * SIDE_GAP, RightSections)
+    for _, col in ipairs(cols) do col.Show(P.PreviewPick()) end
+    P.sideCols = cols -- (the last built; tests\run.lua builds every plate's columns through it)
     local samples = P.AttachPreview(box)
     -- Shift + wheel anywhere on the box sizes the part under the mouse; the
     -- plain wheel scrolls the page
@@ -543,6 +749,30 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
         .. "pull it, purple = another tank has it, red = it is loose on someone else. Needs SuperWoW for plates "
         .. "other than your target." })
     W.Live(p, function() return "You count as: " .. (P.Role() == "tank" and "|cff55aaffTank|r" or "|cffff7755Damage / healer|r") end)
+    -- (3 Dec 2026, Simpson on Discord: "my nameplate colors ... are just completely different from the original pfui")
+    -- one click: no threat colours or aggro glow, pfUI's own reaction / class colours (and its combat state colours
+    -- with SuperWoW) on the bars. The old values are kept so the second button puts them back.
+    W.Buttons(p, {
+      { "Classic pfUI colours", function()
+        -- kept as one string (config values are strings: profile strings and the installer copy them)
+        local c = C.plates
+        if not c.classic_old or c.classic_old == "" then
+          c.classic_old = (c.threat or "1") .. "^" .. (c.barby or "threat") .. "^" .. (c.aggroglow or "1")
+        end
+        c.threat, c.barby, c.aggroglow = "0", "combat", "0"
+        U()
+        O:Refresh()
+      end, 170, "Bars coloured like the old pfUI: red / yellow / green by reaction, class colours on players. "
+        .. "Turns off the threat colours and the aggro glow. NPC and quest colours stay." },
+      { "Octo threat colours", function()
+        local c = C.plates
+        local _, _, t, b, g = string.find(c.classic_old or "", "^([^%^]*)%^([^%^]*)%^([^%^]*)$")
+        c.threat, c.barby, c.aggroglow = t or "1", (b and b ~= "combat") and b or "threat", g or "1"
+        c.classic_old = ""
+        U()
+        O:Refresh()
+      end, 170, "Back to pfUI Octo's threat colours (as they were before Classic pfUI colours)." },
+    })
     Preview(p)
     -- (24 Nov 2026, Simpson: his "Attacking others" orange, casting and stunned colours never showed - the threat
     -- colours always won) one clear choice of where the bar's colour comes from
@@ -577,7 +807,13 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Edit(p, "Other tanks", "Names separated by #. pfUI's raid frame tank marks count too.", N, "combatofftanks")
     Card(p, "Class and name colours")
     Chk(p, "Class colours on enemies", nil, N, "enemyclassc")
-    Chk(p, "Class colours on friends", nil, N, "friendclassc")
+    Chk(p, "Class colours on friends", "On: friendly players in their class colour (the Friendly players colour below is then not used).", N, "friendclassc")
+    -- (3 Dec 2026, DaddyT) each kind its own bar colour; class colours above win for players when on
+    Color(p, "Friendly players", "Their bar colour when class colours on friends is off.", N, "c_friendplayer")
+    Color(p, "Friendly NPCs", nil, N, "c_friendnpc")
+    Color(p, "Neutral", nil, N, "c_neutral")
+    Color(p, "Enemy NPCs", "Threat and quest colours still win while they apply.", N, "c_enemynpc")
+    Color(p, "Enemy players", "Their bar colour when class colours on enemies is off.", N, "c_enemyplayer")
     Chk(p, "Class coloured friend names", nil, N, "friendclassnamec")
     Chk(p, "Orange name in a fight", "The name turns orange while the unit fights.", N, "namefightcolor")
     Card(p, "Border colours", { folded = true, tip = "pfUI's own colours on the bar's border." })

@@ -10,6 +10,22 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     ["FRIENDLY_PLAYER"] = { .2, .6, 1, .8 }
   }
 
+  -- (octo, 3 Dec 2026, DaddyT: "customise the colour of friendly nameplates") each kind its own colour
+  -- (C.nameplates.c_*); the table above stays the fallback
+  local unitcolorkeys = {
+    ["ENEMY_NPC"] = "c_enemynpc", ["NEUTRAL_NPC"] = "c_neutral", ["FRIENDLY_NPC"] = "c_friendnpc",
+    ["ENEMY_PLAYER"] = "c_enemyplayer", ["FRIENDLY_PLAYER"] = "c_friendplayer",
+  }
+  local function UnitColor(t)
+    local s = unitcolorkeys[t] and C.nameplates[unitcolorkeys[t]]
+    if s and s ~= "" then
+      local r, g, b, a = GetStringColor(s)
+      r, g, b, a = tonumber(r), tonumber(g), tonumber(b), tonumber(a)
+      if r and g and b then return r, g, b, a or 1 end
+    end
+    return unpack(unitcolors[t])
+  end
+
   local offtanks = {}
 
   local combatstate = {
@@ -673,13 +689,13 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     elseif target and C.nameplates.targethighlight == "1" then
       plate.health.backdrop:SetBackdropBorderColor(plate.health.hlr, plate.health.hlg, plate.health.hlb, plate.health.hla)
     elseif C.nameplates.outfriendlynpc == "1" and unittype == "FRIENDLY_NPC" then
-      plate.health.backdrop:SetBackdropBorderColor(unpack(unitcolors[unittype]))
+      plate.health.backdrop:SetBackdropBorderColor(UnitColor(unittype))
     elseif C.nameplates.outfriendly == "1" and unittype == "FRIENDLY_PLAYER" then
-      plate.health.backdrop:SetBackdropBorderColor(unpack(unitcolors[unittype]))
+      plate.health.backdrop:SetBackdropBorderColor(UnitColor(unittype))
     elseif C.nameplates.outneutral == "1" and strfind(unittype, "NEUTRAL") then
-      plate.health.backdrop:SetBackdropBorderColor(unpack(unitcolors[unittype]))
+      plate.health.backdrop:SetBackdropBorderColor(UnitColor(unittype))
     elseif C.nameplates.outenemy == "1" and strfind(unittype, "ENEMY") then
-      plate.health.backdrop:SetBackdropBorderColor(unpack(unitcolors[unittype]))
+      plate.health.backdrop:SetBackdropBorderColor(UnitColor(unittype))
     else
       plate.health.backdrop:SetBackdropBorderColor(er,eg,eb,ea)
     end
@@ -773,7 +789,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
       plate.health.text:SetText()
     end
 
-    local r, g, b, a = unpack(unitcolors[unittype])
+    local r, g, b, a = UnitColor(unittype)
 
     if unittype == "ENEMY_PLAYER" and C.nameplates["enemyclassc"] == "1" and class and RAID_CLASS_COLORS[class] then
       r, g, b, a = RAID_CLASS_COLORS[class].r, RAID_CLASS_COLORS[class].g, RAID_CLASS_COLORS[class].b, 1

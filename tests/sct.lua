@@ -709,4 +709,20 @@ do
   ok(d and d[1] == 0.1 and d[3] == 0.3, "the opener's default goes to the Default button")
   W.PickerDefault(nil)
   ok(ColorPickerFrame.octoDefault == nil, "no default: no button")
+  -- (3 Dec 2026) the picker says what it edits, shows Was / Now, palettes and recent colours
+  local s = W.pickerStrip
+  ok(s.what and s.was and s.now and s.recent and s.Recent and s.Opened, "picker panel has EDITING, Was, Now and Recent")
+  W.PickerWhat("Nameplates > Friendly players")
+  ok(ColorPickerFrame.octoWhat == "Nameplates > Friendly players", "the opener says what is being edited")
+  local where = W.ColorWhere({ title = "Nameplates", cur = { title = "Bar colours" } }, "Friendly players")
+  ok(string.find(where, "Nameplates", 1, true) and string.find(where, "Bar colours", 1, true)
+    and string.find(where, "Friendly players", 1, true), "EDITING reads page > card > setting (" .. where .. ")")
+  local keep = pfUI_cache
+  pfUI_cache = {}
+  for i = 1, 12 do W.PickerRemember(i / 12, 0, 0) end
+  W.PickerRemember(1 / 12, 0, 0)
+  local list = pfUI_cache.octopicker.recent
+  ok(table.getn(list) == 10 and math.abs(list[1][1] - 1 / 12) < 1e-6 and math.abs(list[2][1] - 1) < 1e-6,
+    "Recent keeps the last 10 colours, newest first, no doubles (" .. table.getn(list) .. ")")
+  pfUI_cache = keep
 end

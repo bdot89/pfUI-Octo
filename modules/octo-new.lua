@@ -24,6 +24,14 @@ N.LIST = N.LIST or {}
 local SEED = {
   { id = "newmarks", page = "stgeneral", label = "Mark new options", ver = "1.3.16",
     text = "New options glow and say NEW until you click them; new features start off on characters that already had pfUI." },
+  { id = "npclassic", page = "npthreat", label = "Classic pfUI colours", ver = "1.3.16",
+    text = "One click: nameplate bars coloured like the old pfUI (Octo threat colours puts them back)." },
+  { id = "npperplate", page = "npgeneral", label = "My colour", ver = "1.3.16",
+    text = "Pick a plate above the preview: its own bar, colour, texts and size sit either side of it." },
+  { id = "npstages", page = "npgeneral", label = "Threat colours", ver = "1.3.16",
+    text = "Threat colours tab of the preview: every threat stage its own colour and bar texture." },
+  { id = "ufsides", page = "ufframes", ver = "1.3.16",
+    text = "Unit frames: pick a frame with the tabs; its main settings sit either side of a clipped preview." },
 }
 for _, it in ipairs(SEED) do table.insert(N.LIST, it) end
 

@@ -33,10 +33,10 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     { "ptarget", "Pet target", "pettarget", 1, "pettarget" },
     { "focus", "Focus", "focus", 1, "target" },
     { "focustarget", "Focus target", "focustarget", 1, "targettarget" },
-    { "group", "Party", "group", 4 },
-    { "grouptarget", "Party targets", "group", 4 },
-    { "grouppet", "Party pets", "group", 4, "pet" },
-    { "raid", "Raid", "raid", 10 },
+    { "group", "Party", "group", 1 },
+    { "grouptarget", "Party targets", "group", 1 },
+    { "grouppet", "Party pets", "group", 1, "pet" },
+    { "raid", "Raid", "raid", 1 },
   }
   local BY = {}
   for _, u in ipairs(UF.UNITS) do BY[u[1]] = u end
@@ -73,7 +73,21 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     -- (a change to the frame being edited: the frames ticked under "Change together" too)
     if not key and UF.Mirror then UF.Mirror() end
   end
-  local function Up() UF.Apply() end
+  -- (3 Dec 2026, user: "make sure ... runs SMOOTH") a setting row changed: the real frame and the preview are built
+  -- again once, a moment later - a slider being dragged built them on every step. UF.Apply stays at once.
+  local soon = CreateFrame("Frame")
+  soon:Hide()
+  soon:SetScript("OnUpdate", function()
+    if (this.at or 0) > GetTime() then return end
+    this:Hide()
+    UF.Apply()
+  end)
+  function UF.ApplySoon()
+    if soon:IsShown() then return end
+    soon.at = GetTime() + .05
+    soon:Show()
+  end
+  local function Up() UF.ApplySoon() end
   function UF.ApplyAll()
     for _, u in ipairs(UF.UNITS) do
       local real = pfUI.uf[u[3]]
@@ -288,11 +302,11 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     { "size", "Size and bars", { "^width$", "^height$", "^pheight$", "^pwidth$", "^pspace$", "^panchor$", "^poff",
       "^portrait", "bartexture$", "^invert", "^vertical", "^o_fade", "^overheal", "^healcolor$" } },
     { "text", "Text", { "^txt", "^o_tc", "^healthcolor$", "^powercolor$", "^levelcolor$", "^classcolor$", "^customfont" } },
-    { "auras", "Buffs and debuffs", { "^buff", "^debuff", "^o_buff[xy]$", "^o_debuff[xy]$", "^cooldown_", "^selfdebuff$",
+    { "auras", "Buffs and debuffs", { "^buff", "^debuff", "^o_buff[xy]$", "^o_bufflist$", "^o_buffwhite$", "^o_buffblack$", "^o_debuff[xy]$", "^cooldown_", "^selfdebuff$",
       "^o_purge$", "^o_flashexpire$", "^indicator", "^show_", "^all_" } },
     { "icons", "Icons and status", { "icon", "^showPVP$", "^happiness", "^o_happy", "^o_class", "^o_elite", "^o_crest$", "^o_dragon", "^o_status$",
       "^glow", "^square", "^hitindicator" } },
-    { "look", "Look and colours", { "^o_skin", "^o_grad", "^o_flash$", "^o_selhl$", "^o_debuffhl$", "^o_curable$", "^defcolor$",
+    { "look", "Look and colours", { "^o_skin", "^o_grad", "^o_flash$", "^o_selhl$", "^o_hover", "^o_debuffhl$", "^o_curable$", "^defcolor$",
       "^custom", "color$", "^alpha_", "^faderange$" } },
   }
   -- never copied: where and whether it shows, the raid grid, click casting
@@ -684,19 +698,28 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   end
   -- (3 Dec 2026) a block beside the preview: a small capitals label, then the frames as framed chips that wrap
   -- onto a second line inside `width`. Returns the block (its height set).
-  function UF.TogetherBlock(p, parent, width)
+  -- (3 Dec 2026, user: "The buttons look aweful and un alligned") inline: the label and the chips on one line, every
+  -- chip the height of the Copy from... button beside it, so the row lines up
+  function UF.TogetherBlock(p, parent, width, inline)
     local K = W.C
     local blk = CreateFrame("Frame", nil, parent)
     blk:SetWidth(width)
     local lab = W.Font(blk:CreateFontString(nil, "OVERLAY"), 10, K.label[1], K.label[2], K.label[3])
-    lab:SetPoint("TOPLEFT", blk, "TOPLEFT", 0, 0)
-    lab:SetWidth(width)
     lab:SetJustifyH("LEFT")
     lab:SetText("CHANGE TOGETHER")
     local note = W.Font(blk:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
-    note:SetPoint("TOPLEFT", blk, "TOPLEFT", 0, -16)
-    note:SetWidth(width)
     note:SetJustifyH("LEFT")
+    local x0, y0 = 0, -16
+    if inline then
+      lab:SetPoint("LEFT", blk, "LEFT", 0, 0)
+      x0, y0 = math.floor((lab:GetStringWidth() or 100) + 10), 0
+      note:SetPoint("LEFT", blk, "LEFT", x0, 0)
+    else
+      lab:SetPoint("TOPLEFT", blk, "TOPLEFT", 0, 0)
+      lab:SetWidth(width)
+      note:SetPoint("TOPLEFT", blk, "TOPLEFT", 0, -16)
+      note:SetWidth(width)
+    end
     note:SetText("Every setting on this tab is the same for all frames.")
     note:Hide()
     local chips = {}
@@ -717,7 +740,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
         if b.hover then b.text:SetTextColor(.92, .92, .95) else b.text:SetTextColor(.62, .64, .7) end
       end
     end
-    local x, y, CH = 0, -16, 20
+    local x, y, CH = x0, y0, inline and 22 or 20
     for _, key in ipairs(UF.TOGETHER) do
       local b = CreateFrame("Button", nil, blk)
       b.key = key
@@ -726,9 +749,9 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
       b.text:SetText(BY[key] and BY[key][2] or key)
       local w = math.floor((b.text:GetStringWidth() or 40) + 18)
-      if x > 0 and x + w > width then x, y = 0, y - CH - 4 end
+      if not inline and x > 0 and x + w > width then x, y = 0, y - CH - 4 end
       b:SetWidth(w) b:SetHeight(CH)
-      b:SetPoint("TOPLEFT", blk, "TOPLEFT", x, y)
+      if inline then b:SetPoint("LEFT", blk, "LEFT", x, 0) else b:SetPoint("TOPLEFT", blk, "TOPLEFT", x, y) end
       x = x + w + 4
       b:SetScript("OnClick", function()
         if this.key == UF.cur then return end
@@ -754,7 +777,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       b:SetScript("OnLeave", function() GameTooltip:Hide() this.hover = nil Paint(this) end)
       table.insert(chips, b)
     end
-    blk:SetHeight(-y + CH)
+    blk:SetHeight(inline and CH or (-y + CH))
     UF.togetherChips = chips
     table.insert(p.items, { Refresh = function()
       -- (nothing to share on the All frames tab: every setting there is everyone's already)
@@ -786,8 +809,12 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
 
   -- the preview's frames draw in their own layer (pfUI puts unit frames on
   -- MEDIUM and parts on BACKGROUND, under the options window)
+  -- (3 Dec 2026, user: "cant move the icons and text anymore in there") and none of its parts take the mouse: pfUI's
+  -- buff buttons and bar frames caught the clicks meant for the drag spots (UF.Mini's Hot) over them
   local function Restrata(f)
     if f.SetFrameStrata then f:SetFrameStrata("FULLSCREEN") end
+    if f.EnableMouse and not f.octoHotSpot then f:EnableMouse(false) end
+    if f.EnableMouseWheel and not f.octoHotSpot then f:EnableMouseWheel(false) end
     for _, kid in ipairs({ f:GetChildren() }) do Restrata(kid) end
   end
   -- a preview frame does nothing on its own: no clicks, tooltips or updates
@@ -804,7 +831,17 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   function UF.Mini(box)
     local M = { sets = {} }
     UF.mini = M
-    local holder = CreateFrame("Frame", nil, box)
+    -- (3 Dec 2026, user: frames drawn outside the box, "Shouldnt be able to drag it out the preview box") the
+    -- preview draws inside a clip the size of the box: nothing of it shows outside. No fill on the clip or the
+    -- canvas (bright previews: the dark fill is the box's own backdrop, in the window's layer).
+    local clip = CreateFrame("ScrollFrame", nil, box)
+    clip:SetAllPoints(box)
+    clip:SetFrameStrata("FULLSCREEN")
+    local canvas = CreateFrame("Frame", nil, clip)
+    canvas:SetWidth(box:GetWidth() or 256)
+    canvas:SetHeight(box:GetHeight() or 256)
+    clip:SetScrollChild(canvas)
+    local holder = CreateFrame("Frame", nil, canvas)
     holder:SetAllPoints(box)
     holder:SetFrameStrata("FULLSCREEN")
     holder:SetFrameLevel(1)
@@ -826,12 +863,21 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     -- fits it again. While zoomed in, frames that do not fit wholly in the
     -- box are hidden, so nothing shows outside it.
     M.manual = nil
+    -- (3 Dec 2026) the view can not be moved off the box: the middle of the frames stays inside its inner part
+    local function Clamp()
+      local z = M.zoom or 1
+      local hw, hh = (box:GetWidth() or 256) * .38 / z, (box:GetHeight() or 256) * .38 / z
+      M.dx = math.max(-hw, math.min(hw, M.dx))
+      M.dy = math.max(-hh, math.min(hh, M.dy))
+    end
+    M.Clamp = Clamp
     local function Zoom(step)
       local z1 = M.zoom
-      local z2 = math.max(.35, math.min(4, z1 * (step > 0 and 1.15 or 1 / 1.15)))
+      local z2 = math.max(.5, math.min(3, z1 * (step > 0 and 1.15 or 1 / 1.15)))
       M.manual = true
       M.dx, M.dy = M.dx * z1 / z2, M.dy * z1 / z2
       M.zoom = z2
+      Clamp()
       stage:SetScale(z2)
       stage:ClearAllPoints()
       stage:SetPoint("CENTER", box, "CENTER", M.dx, M.dy)
@@ -856,6 +902,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       fr.moved = true
       M.manual = true
       M.dx, M.dy = p[3] + dx, p[4] + dy
+      Clamp()
       stage:ClearAllPoints()
       stage:SetPoint("CENTER", box, "CENTER", M.dx, M.dy)
     end
@@ -887,7 +934,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
 
     -- "Fit" in the box's corner
     local fitb = CreateFrame("Button", nil, holder)
-    fitb:SetFrameLevel(40)
+    fitb:SetFrameLevel(120) -- (above the drag spots: set + 60 + up to 30)
     fitb:SetWidth(54)
     fitb:SetHeight(16)
     fitb:SetPoint("TOPRIGHT", box, "TOPRIGHT", -6, -4)
@@ -1012,6 +1059,15 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       local k = (h.f and h.f:GetEffectiveScale()) or stage:GetEffectiveScale() or 1
       local dx, dy = (cx - s[1]) / k, (cy - s[2]) / k
       if not h.moved and math.abs(dx) + math.abs(dy) < 3 then return end
+      -- (3 Dec 2026) a part goes no further than the box: outside it the drag waits for the mouse to come back
+      do
+        local bk = box:GetEffectiveScale() or 1
+        local bl, br, bt, bb = box:GetLeft(), box:GetRight(), box:GetTop(), box:GetBottom()
+        if bl and br and bt and bb and br > bl and bt > bb then
+          local mx, my = cx / bk, cy / bk
+          if mx < bl or mx > br or my < bb or my > bt then return end
+        end
+      end
       h.moved = true
       M.dragging = true
       -- a part with set places: the place under the mouse
@@ -1046,7 +1102,9 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     -- a clickable spot over a part
     local function Hot(set, region, what, level, f, drag)
       local h = CreateFrame("Button", nil, set)
-      h:SetFrameLevel((set:GetFrameLevel() or 1) + (level or 30))
+      h.octoHotSpot = true
+      -- (3 Dec 2026) well above every part pfUI builds, so the spot always gets the mouse
+      h:SetFrameLevel((set:GetFrameLevel() or 1) + 60 + (level or 30))
       if region then h:SetAllPoints(region) end
       h.region, h.what, h.f, h.drag = region, what, f, drag
       h.hl = h:CreateTexture(nil, "OVERLAY")
@@ -1441,16 +1499,14 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
           local e = ext[f]
           local out = e and (e[2] < L or e[1] > R or e[4] > T or e[3] < B) or (not e and f.octoOut)
           out = out and true or nil
+          -- (3 Dec 2026, user: "changed this to 3 and everything blanked out") a frame out of the box is no longer
+          -- made see-through - the clip cuts what is outside; only its spots stop taking the mouse
           if out ~= f.octoOut then
             f.octoOut = out
-            f:SetAlpha(out and 0 or 1)
-            if f.octoPrevCast then f.octoPrevCast:SetAlpha(out and 0 or 1) end
             for _, h in ipairs(set.hots) do
               if h.f == f then h.octoHidden = out end
             end
           end
-          -- (a refresh may give it its opacity back)
-          if f.octoOut and f:GetAlpha() > 0 then f:SetAlpha(0) end
         end
         for _, h in ipairs(set.hots) do
           if h.octoHidden and h:IsShown() then h:Hide() end
@@ -1493,7 +1549,6 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       local set = M.sets[UF.cur]
       local cb = set and set.castbar
       if not cb or not cb:IsShown() then return end
-      if set.frames[1].octoOut then cb:SetAlpha(0) return end
       local t = math.mod(now, 3)
       cb:SetValue(math.min(100, t / 2.5 * 100))
       cb:SetAlpha(t < 2.5 and 1 or math.max(0, 1 - (t - 2.5) / .5))
@@ -1518,6 +1573,49 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     return M
   end
 
+  -- ---------------------------------------------------------------- the preview's side columns
+  -- (3 Dec 2026, user: "When i change unit frame none of the options change with it ... make this amazing like we
+  -- just have the other" - the nameplate page) the picked frame in a square in the middle; its own main settings
+  -- in a column each side, headed with its name. Each frame's columns are built the first time it is picked.
+  local UFSIDE_W, UFMID_W, UFGAP, UFH = 250, 256, 6, 270
+  local SHORT = { tttarget = "ToT's target" }
+  local function FrameName(k) return SHORT[k] or (BY[k] and BY[k][2]) or k end
+  local function UFLeft(p, key)
+    W.SideHead(p, (BY[key] and BY[key][2] or key) .. " - size")
+    Chk(p, "Show", "Show this frame.", U, "visible")
+    Sld(p, "Width", "The width of the whole frame.", 20, 400, 1, U, "width", Px)
+    Sld(p, "Height", nil, 2, 100, 1, U, "height", Px)
+    Sld(p, "Power", "The power bar's height; 0 or less hides it.", -1, 40, 1, U, "pheight", Px)
+    Drop(p, "Texture", nil, DD("uf_bartexture", "texture"), U, "bartexture")
+    Drop(p, "Portrait", nil, DD("uf_portrait_position"), U, "portrait")
+    W.SideHead(p, "Name and colour")
+    Chk(p, "Class colour", "The name in its class colour.", U, "classcolor")
+    Chk(p, "All frames colours", "On: this frame takes the colours set on the All frames tab.", U, "defcolor")
+    W.SideHead(p, "Icons")
+    Chk(p, "Raid mark", nil, U, "raidicon")
+    Chk(p, "PvP flag", nil, U, "showPVP")
+    Chk(p, "Leader", nil, U, "leadericon")
+    Chk(p, "Loot master", nil, U, "looticon")
+  end
+  local function UFRight(p, key)
+    W.SideHead(p, "Buffs")
+    Drop(p, "Where", "The corner they start from; drag them in the preview to move them.", DD("uf_buff_position"), U, "buffs")
+    Sld(p, "How many", nil, 0, 32, 1, U, "bufflimit")
+    Sld(p, "Per row", nil, 1, 32, 1, U, "buffperrow")
+    Sld(p, "Size", nil, 6, 50, 1, U, "buffsize", Px)
+    W.SideHead(p, "Debuffs")
+    Drop(p, "Where", "The corner they start from; drag them in the preview to move them.", DD("uf_buff_position"), U, "debuffs")
+    Sld(p, "How many", nil, 0, 32, 1, U, "debufflimit")
+    Sld(p, "Size", nil, 6, 50, 1, U, "debuffsize", Px)
+    W.SideHead(p, "Glow")
+    Chk(p, "With aggro", "A glow round the frame while a mob attacks it.", U, "glowaggro")
+    if key == "player" or key == "target" or key == "focus" then
+      W.SideHead(p, "Cast bar")
+      W.Buttons(p, { { "Cast bar settings", function() O:Open("ufcastbar", key) end, 150,
+        "The Cast bars page, on this frame's cast bar." } })
+    end
+  end
+
   local function Preview(p)
     W.Pin(p, "Preview", "The chosen frame, built by pfUI from its settings. Pick a frame with the tabs. Click any part of it "
       .. "for its settings; drag a text, the raid mark, the PvP flag, the power bar, the buffs, the portrait, the class icon or "
@@ -1528,29 +1626,14 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       -- around it"). One block: the preview in a framed box on the left, beside it the frame drop-down, Copy
       -- from..., Change together and the mouse help. Then the section tabs. It was five full-width rows stacked
       -- (drop-down, 136 px preview, tabs, chips, help band) and left only a few settings showing under them.
+      -- (3 Dec 2026, user: "make this amazing like we just have the other") as the nameplate page: the frames as
+      -- two even rows of tabs, then the frame's options | the square preview | more options, then Copy from... and
+      -- Change together on one aligned line, then the section tabs.
       local K = W.C
-      local TOPH, BOXW, GAP = 132, 400, 18
-      local top = W.Row(p, TOPH, 0, 2)
-      local box = CreateFrame("Frame", nil, top)
-      box:SetPoint("TOPLEFT", top, "TOPLEFT", 0, 0)
-      box:SetWidth(BOXW)
-      box:SetHeight(TOPH)
-      -- (the box's own backdrop, in the window's layer: the preview's FULLSCREEN frames draw over it, bright)
-      W.Flat(box, K.field, .6, K.cardLine)
-      local side = CreateFrame("Frame", nil, top)
-      local SW = W.CW - BOXW - GAP
-      side:SetPoint("TOPLEFT", box, "TOPRIGHT", GAP, 0)
-      side:SetWidth(SW)
-      side:SetHeight(TOPH)
-      -- the frames: one drop-down instead of two rows of twelve tabs (5 Nov 2026, user: "the
-      -- amount of tabs here is so overwhelming")
-      local lab = W.Font(side:CreateFontString(nil, "OVERLAY"), 10, K.label[1], K.label[2], K.label[3])
-      lab:SetPoint("TOPLEFT", side, "TOPLEFT", 0, 0)
-      lab:SetText("FRAME")
-      local list = {}
-      for _, u in ipairs(UF.UNITS) do table.insert(list, { key = u[1], label = u[2] }) end
-      local drop, paint = W.MiniDrop(side, SW - 114 - 8, list, function() return UF.cur end, function(k)
+      local cols = {}
+      local function Pick(k)
         UF.cur = k
+        for _, col in ipairs(cols) do col.Show(k) end
         if UF.mini then
           UF.mini.FitView()
           UF.mini.Refresh()
@@ -1558,32 +1641,54 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
         -- (the raid tab opens on its layout, the rest of its cards a tab away)
         if k == "raid" and UF.sec == "frame" then UF.SetSection("raid", true) return end
         O:Refresh()
-      end)
-      drop:SetPoint("TOPLEFT", side, "TOPLEFT", 0, -14)
-      local copy = UF.CopyButton(side)
-      copy:ClearAllPoints()
-      copy:SetPoint("LEFT", drop, "RIGHT", 8, 0)
-      local together = UF.TogetherBlock(p, side, SW)
-      together:SetPoint("TOPLEFT", side, "TOPLEFT", 0, -50)
-      -- every mouse control: the three most used on one quiet line, "?" lists them all (user: "add how to
-      -- do this so people know on the screens")
+      end
+      UF.Pick = Pick
+      local rows = { {}, {} }
+      local half = math.ceil(table.getn(UF.UNITS) / 2)
+      for i, u in ipairs(UF.UNITS) do
+        local key = u[1]
+        table.insert(rows[i <= half and 1 or 2], { FrameName(key), function() Pick(key) end, 122,
+          "Edit the " .. u[2] .. " frame: its main settings sit beside the preview, everything else in the tabs under it.",
+          on = function() return UF.cur == key end })
+      end
+      W.Buttons(p, rows[1])
+      W.Buttons(p, rows[2])
+      local mid = W.Row(p, UFH, 0, 6)
+      cols[1] = W.SideColumn(p, mid, 0, UFSIDE_W, UFH, UFLeft)
+      local box = CreateFrame("Frame", nil, mid)
+      box:SetPoint("TOPLEFT", mid, "TOPLEFT", UFSIDE_W + UFGAP, 0)
+      box:SetWidth(UFMID_W)
+      box:SetHeight(UFH)
+      -- (the box's own backdrop, in the window's layer: the preview's FULLSCREEN frames draw over it, bright)
+      W.Flat(box, K.field, .6, K.cardLine)
+      cols[2] = W.SideColumn(p, mid, UFSIDE_W + UFMID_W + 2 * UFGAP, UFSIDE_W, UFH, UFRight)
+      for _, col in ipairs(cols) do col.Show(UF.cur) end
+      UF.sideCols = cols
+      -- what the mouse does, quietly along the bottom of the box
       local kc = string.format("|cff%02x%02x%02x", math.floor(K.accent[1] * 255), math.floor(K.accent[2] * 255),
         math.floor(K.accent[3] * 255))
-      local how = W.Font(side:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
-      how:SetPoint("BOTTOMLEFT", side, "BOTTOMLEFT", 0, 2)
-      how:SetText(kc .. "Click|r a part for its settings    " .. kc .. "Drag|r to move it    " .. kc .. "Wheel|r to zoom")
-      local q = CreateFrame("Button", nil, side)
-      q:SetWidth(18) q:SetHeight(18)
-      q:SetPoint("LEFT", how, "RIGHT", 6, 0)
+      local how = W.Font(box:CreateFontString(nil, "OVERLAY"), 10, K.dim[1], K.dim[2], K.dim[3])
+      how:SetPoint("BOTTOM", box, "BOTTOM", 0, 5)
+      how:SetText(kc .. "Click|r settings   " .. kc .. "Drag|r move   " .. kc .. "Wheel|r zoom")
+      -- Copy from... | Change together chips | ?  - one line, one height
+      local tools = W.Row(p, 22, 0, 8)
+      local copy = UF.CopyButton(tools)
+      copy:ClearAllPoints()
+      copy:SetPoint("LEFT", tools, "LEFT", 0, 0)
+      local q = CreateFrame("Button", nil, tools)
+      q:SetWidth(22) q:SetHeight(22)
+      q:SetPoint("RIGHT", tools, "RIGHT", 0, 0)
       W.Flat(q, K.field, 1, K.cardLine)
-      local qt = W.Font(q:CreateFontString(nil, "OVERLAY"), 11, K.accent[1], K.accent[2], K.accent[3])
+      local qt = W.Font(q:CreateFontString(nil, "OVERLAY"), 12, K.accent[1], K.accent[2], K.accent[3])
       qt:SetPoint("CENTER", q, "CENTER", 0, 0)
       qt:SetText("?")
+      local together = UF.TogetherBlock(p, tools, W.CW - 114 - 22 - 24, true)
+      together:SetPoint("LEFT", copy, "RIGHT", 12, 0)
       local HELP = {
         { "Click", "a part: its settings" }, { "Faded parts", "switched off: click to pick" },
-        { "Drag", "a part: move it" }, { "Right-click", "a part: put it back" }, { "Shift + wheel", "a part: its size" },
-        { "Wheel", "zoom in / out" }, { "Drag", "empty space: move the view" }, { "Double-click", "fit the view again" },
-        { "Move frames", "move them on the screen" },
+        { "Drag", "a part: move it (inside the box)" }, { "Right-click", "a part: put it back" },
+        { "Shift + wheel", "a part: its size" }, { "Wheel", "zoom in / out" }, { "Drag", "empty space: move the view" },
+        { "Double-click", "fit the view again" }, { "Move frames", "move them on the screen" },
       }
       q:SetScript("OnEnter", function()
         GameTooltip:SetOwner(this, "ANCHOR_TOP")
@@ -1594,7 +1699,8 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       q:SetScript("OnLeave", function() GameTooltip:Hide() end)
       local mini = UF.Mini(box)
       table.insert(p.items, { Refresh = function()
-        if paint then paint() end
+        -- (a frame picked some other way - the raid section, a link - brings its columns)
+        for _, col in ipairs(cols) do if col.key ~= UF.cur then col.Show(UF.cur) end end
         mini.Refresh()
       end })
       UF.SectionTabs(p)
@@ -1879,6 +1985,15 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       function() return C.unitframes.player end, "o_flashexpire", function() UF.Apply("player") end)
     Chk(p, "Frame enemy buffs you can purge", "Magic buffs on enemies get a blue frame. Needs ClassicAPI (the plain game does not say a buff's type); with it others' buffs also show their time left.", U, "o_purge")
 
+    -- (3 Dec 2026, DaddyT) the buff filter, in the Buffs card (a section holds at most four cards)
+    Drop(p, "Buff filter", "Show only the buffs you care about, or hide the ones you don't. Any part of a name "
+      .. "matches: \"Fortitude\" catches Power Word: Fortitude and Prayer of Fortitude.", { { key = "none", label = "Show every buff" }, { key = "white", label = "Only the white list" },
+      { key = "black", label = "All but the black list" } }, U, "o_bufflist")
+    W.Edit(p, "White list", "Buff names, split by commas or #. Example: Fortitude, Spirit, Shadow Protection",
+      function() return U().o_buffwhite or "" end, function(v) U().o_buffwhite = v Up() end, 420)
+    W.Edit(p, "Black list", "Buff names, split by commas or #.",
+      function() return U().o_buffblack or "" end, function(v) U().o_buffblack = v Up() end, 420)
+
     Card(p, "Debuffs")
     Drop(p, "Where", "The corner they start from; drag them in the preview to move them from there.", DD("uf_buff_position"), U, "debuffs")
     More(p, "Debuffs: nudge", function(q)
@@ -1921,6 +2036,11 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     Color(p, "Shade to", nil, U, "o_gradend")
     Chk(p, "Combat flash", "Red round the frame on a hit, green on a heal.", U, "o_flash")
     Chk(p, "Highlight your target", "A line round this frame while its unit is your target (party, raid, pet).", U, "o_selhl")
+    -- (3 Dec 2026, DaddyT) a highlight while the mouse is on the frame
+    Drop(p, "Mouseover highlight", "Shows while the mouse is over this frame.", { { key = "none", label = "Off" },
+      { key = "line", label = "Line" }, { key = "thick", label = "Thick line" }, { key = "wash", label = "Colour wash" },
+      { key = "both", label = "Line and wash" } }, U, "o_hover")
+    Color(p, "Mouseover highlight colour", nil, U, "o_hovercolor")
     Drop(p, "Debuff highlight", "The frame in the colour of its debuff (magic blue, curse purple, poison green, disease brown).",
       L(X and X.HIGHLIGHTS), U, "o_debuffhl")
     Chk(p, "Only what you can cure", nil, U, "o_curable")

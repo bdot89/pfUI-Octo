@@ -1411,7 +1411,14 @@ function pfUI:LoadConfig()
     pfUI:UpdateConfig("unitframes", unit,      "o_dragon",         "overlay")
     pfUI:UpdateConfig("unitframes", unit,      "o_dragonsize",     "1")
     pfUI:UpdateConfig("unitframes", unit,      "o_status",         "1")
-    pfUI:UpdateConfig("unitframes", unit,      "o_purge",          (unit == "target" or unit == "focus") and "1" or "0")
+    -- (3 Dec 2026, DaddyT) buff filter: none | white (only these) | black (all but these); names by # or comma
+    -- (3 Dec 2026, DaddyT) mouseover highlight: none | line | thick | wash | both
+    pfUI:UpdateConfig("unitframes", unit,      "o_hover",          "none")
+    pfUI:UpdateConfig("unitframes", unit,      "o_hovercolor",     "1,.65,.25,1")
+    pfUI:UpdateConfig("unitframes", unit,      "o_bufflist",       "none")
+    pfUI:UpdateConfig("unitframes", unit,      "o_buffwhite",      "")
+    pfUI:UpdateConfig("unitframes", unit,      "o_buffblack",      "")
+    pfUI:UpdateConfig("unitframes", unit,      "o_purge",         (unit == "target" or unit == "focus") and "1" or "0")
     -- (1 Nov 2026, user: "cast bars show on raid frames of our members")
     pfUI:UpdateConfig("unitframes", unit,      "o_cast",           (unit == "group" or unit == "raid") and "1" or "0")
     -- (9 Nov 2026, unitframes-blizz.lua) Blizzard's round portrait + ring, and the stance icon
@@ -1900,6 +1907,12 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("nameplates", nil,           "clickthreshold",   "0.5")
   pfUI:UpdateConfig("nameplates", nil,           "enemyclassc",      "1")
   pfUI:UpdateConfig("nameplates", nil,           "friendclassc",     "1")
+  -- (3 Dec 2026, DaddyT) each kind of plate its own bar colour (pfUI's colours as the defaults)
+  pfUI:UpdateConfig("nameplates", nil,           "c_friendplayer",   ".2,.6,1,.8")
+  pfUI:UpdateConfig("nameplates", nil,           "c_friendnpc",      ".6,1,0,.8")
+  pfUI:UpdateConfig("nameplates", nil,           "c_neutral",        "1,1,.3,.8")
+  pfUI:UpdateConfig("nameplates", nil,           "c_enemynpc",       ".9,.2,.3,.8")
+  pfUI:UpdateConfig("nameplates", nil,           "c_enemyplayer",    ".9,.2,.3,.8")
   pfUI:UpdateConfig("nameplates", nil,           "friendclassnamec", "0")
   pfUI:UpdateConfig("nameplates", nil,           "raidiconsize",     "16")
   pfUI:UpdateConfig("nameplates", nil,           "raidiconpos",      "CENTER")
@@ -1990,6 +2003,24 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("plates",     nil,           "threat",           "1")
   pfUI:UpdateConfig("plates",     nil,           "barby",            "threat") -- threat | combat (pfUI's combat state colours)
   pfUI:UpdateConfig("plates",     nil,           "role",             "auto")
+  pfUI:UpdateConfig("plates",     nil,           "previewpick",      "1")  -- the sample shown in the preview (3 Dec 2026)
+  pfUI:UpdateConfig("plates",     nil,           "classic_old",      "")   -- Classic pfUI colours: what to put back
+  -- (3 Dec 2026) a bar texture per threat stage, "" = the plate's own
+  for _, k in ipairs({ "c_aggro", "c_pulling", "c_safe", "c_tankaggro", "c_losing", "c_offtank", "c_lost", "c_taking" }) do
+    pfUI:UpdateConfig("plates",   nil,           "tx_" .. k,         "")
+  end
+  -- (3 Dec 2026) each kind of plate its own: "" / "0" = as every plate (the settings on the other cards)
+  for _, kind in ipairs({ "enemynpc", "enemyplayer", "friendlynpc", "friendlyplayer" }) do
+    pfUI:UpdateConfig("plates",   kind,          "bar",              "")      -- a bar texture of its own
+    pfUI:UpdateConfig("plates",   kind,          "colormode",        "auto")  -- auto | custom (when no threat colour) | always
+    pfUI:UpdateConfig("plates",   kind,          "color",            ".8,.3,.9,1")
+    pfUI:UpdateConfig("plates",   kind,          "name",             "1")
+    pfUI:UpdateConfig("plates",   kind,          "level",            "1")
+    pfUI:UpdateConfig("plates",   kind,          "hptext",           "1")
+    pfUI:UpdateConfig("plates",   kind,          "cast",             "1")
+    pfUI:UpdateConfig("plates",   kind,          "namesize",         "0")
+    pfUI:UpdateConfig("plates",   kind,          "alpha",            "100")
+  end
   pfUI:UpdateConfig("plates",     nil,           "pullat",           "90")
   pfUI:UpdateConfig("plates",     nil,           "aggroglow",        "1")
   pfUI:UpdateConfig("plates",     nil,           "safenormal",       "0")

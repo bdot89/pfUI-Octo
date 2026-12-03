@@ -673,7 +673,8 @@ end
 local function Cell(p, h, full)
   local c = Cur(p)
   local f = CreateFrame("Frame", nil, c.parent)
-  f:SetWidth(full and c.width or HALF)
+  -- (3 Dec 2026) a column narrower than half a card (the nameplate preview's side columns) fills its own width
+  f:SetWidth((full or c.width < HALF) and c.width or HALF)
   f:SetHeight(h)
   return f, c
 end
@@ -750,6 +751,72 @@ end
 
 function W.Space(p, h)
   W.Row(p, h or 6, 0, 0)
+end
+
+-- (3 Dec 2026) A scrolling column of options beside a preview (nameplates, unit frames): Show(key) builds key's
+-- options the first time (build(p, key) with the widgets going into the column) and shows them; other keys' hide.
+-- Narrow columns: the rows fill the column's width (Cell / Check / Slider / Dropdown read c.width < HALF).
+W.sideN = 0
+function W.SideColumn(p, parent, x, width, height, build)
+  W.sideN = W.sideN + 1
+  local sf = CreateFrame("ScrollFrame", "pfOctoSide" .. W.sideN, parent, "UIPanelScrollFrameTemplate")
+  sf:SetPoint("TOPLEFT", parent, "TOPLEFT", x, 0)
+  sf:SetWidth(width - 12)
+  sf:SetHeight(height)
+  W.FlatScroll(sf)
+  local col = { sf = sf, bodies = {} }
+  function col.Show(key)
+    local b = col.bodies[key]
+    if not b then
+      b = CreateFrame("Frame", nil, sf)
+      b:SetWidth(width - 14)
+      b:SetHeight(10)
+      local c = { parent = b, x0 = 0, y0 = 0, lastX = 0, width = width - 16, single = true, inPin = true }
+      local was, n0 = p.cur, table.getn(p.items or {})
+      p.cur = c
+      build(p, key)
+      p.cur = was
+      b.c = c
+      col.bodies[key] = b
+      -- the new rows read their settings once
+      for i = n0 + 1, table.getn(p.items or {}) do pcall(p.items[i].Refresh) end
+    end
+    for k, o in pairs(col.bodies) do if k ~= key then o:Hide() end end
+    b:Show()
+    sf:SetScrollChild(b)
+    sf:SetVerticalScroll(0)
+    col.cur, col.key = b, key
+  end
+  -- the column's height follows what is in it (sizes come a frame late); a few times a second is plenty
+  sf:SetScript("OnUpdate", function()
+    if (this.at or 0) > GetTime() then return end
+    this.at = GetTime() + .2
+    local b = col.cur
+    local last = b and b.c.last
+    if not last then return end
+    local t, bt = b:GetTop(), last:GetBottom()
+    if t and bt then
+      local hh = math.max(10, t - bt + 8)
+      if math.abs((b:GetHeight() or 0) - hh) > 1 then
+        b:SetHeight(hh)
+        this:UpdateScrollChildRect()
+      end
+    end
+  end)
+  return col
+end
+
+-- A small accent heading with a line after it, for a side column.
+function W.SideHead(p, text)
+  local r = W.Row(p, 20, 0, 8)
+  local fs = W.Font(r:CreateFontString(nil, "OVERLAY"), 11, C.accent[1], C.accent[2], C.accent[3])
+  fs:SetPoint("LEFT", r, "LEFT", 4, 0)
+  fs:SetText(string.upper(text))
+  local ln = W.Fill(r, C.accent, .35, "ARTWORK")
+  ln:SetHeight(1)
+  ln:SetPoint("LEFT", fs, "RIGHT", 6, 0)
+  ln:SetPoint("RIGHT", r, "RIGHT", -4, 0)
+  return r
 end
 
 -- An empty framed box for a preview; the caller fills it.
@@ -1213,7 +1280,7 @@ end
 function W.Check(p, label, desc, get, set, full)
   local row, c, fs = SettingRow(p, label, full)
   if not full and LabelWidth(fs) > HALF - 68 then full = true end
-  row:SetWidth(full and c.width or HALF)
+  row:SetWidth((full or c.width < HALF) and c.width or HALF)
   local cb = W.CheckPill(row)
   cb:SetPoint("RIGHT", row, "RIGHT", -10, 0)
   local function Click()
@@ -1313,7 +1380,11 @@ function W.Slider(p, label, desc, min, max, step, get, set, fmt)
   local sw = 120
   -- a label too long for half a row takes the whole row
   local full = LabelWidth(lab) > HALF - 96 - sw
-  if full then row:SetWidth(c.width) sw = 220 end
+  if c.width < HALF then
+    -- a narrow column: the slider takes what the label leaves
+    full = false
+    sw = math.max(50, c.width - LabelWidth(lab) - 52 - 44)
+  elseif full then row:SetWidth(c.width) sw = 220 end
   local s = W.SliderBar(row, sw, Name("Slider"))
   s:SetPoint("RIGHT", val, "LEFT", -8, 0)
   s:SetMinMaxValues(min, max)
@@ -1804,7 +1875,11 @@ function W.Dropdown(p, label, desc, options, get, set)
   local row, c, lab = SettingRow(p, label)
   local dw = 180 -- = slider (120) + gap + number box: right-hand controls share one left edge
   local full = LabelWidth(lab) > HALF - 36 - dw
-  if full then row:SetWidth(c.width) dw = 280 end
+  if c.width < HALF then
+    -- a narrow column: the box takes what the label leaves
+    full = false
+    dw = math.max(80, c.width - LabelWidth(lab) - 36)
+  elseif full then row:SetWidth(c.width) dw = 280 end
   RowHit(row, lab, label, desc)
   local f, Refresh, hit = W.MiniDrop(row, dw, options, get, set, math.max(dw, 200))
   f:SetPoint("RIGHT", row, "RIGHT", -10, 0)
@@ -1881,33 +1956,188 @@ function W.PickerSet(r, g, b, a)
   if W.pickerStrip then W.pickerStrip.Sync() end
 end
 
+-- (3 Dec 2026, user: "colour picker needs to be amazing ... it should be clear what you are editing") the strip grew
+-- into a panel: EDITING <page > card > setting> on top, Was -> Now chips (click Was = undo to how it opened), the hex
+-- box and Default, then one-click swatches: class colours, common colours and the last 10 colours you kept (Okay).
+-- Openers say what is edited with W.PickerWhat(text) (ColorPickerFrame.octoWhat, cleared when it closes).
+W.PICKER_COMMON = {
+  { "Hostile red", 1, .25, .25 }, { "Neutral yellow", 1, .85, .1 }, { "Friendly green", .25, 1, .3 },
+  { "Player blue", .2, .6, 1 }, { "White", 1, 1, 1 }, { "Light grey", .7, .7, .7 }, { "Dark grey", .3, .3, .3 },
+  { "Black", 0, 0, 0 }, { "Gold", 1, .82, 0 }, { "Orange", 1, .5, 0 }, { "Purple", .64, .21, .93 },
+  { "Pink", 1, .4, .7 }, { "Cyan", 0, .9, 1 },
+}
+W.PICKER_CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
+
+local function PickerStore()
+  if type(pfUI_cache) ~= "table" then return { recent = {} } end
+  pfUI_cache.octopicker = pfUI_cache.octopicker or {}
+  pfUI_cache.octopicker.recent = pfUI_cache.octopicker.recent or {}
+  return pfUI_cache.octopicker
+end
+
+-- a colour kept with Okay goes first in Recent (same colour twice = moved up, 10 kept)
+function W.PickerRemember(r, g, b)
+  if not r then return end
+  local list = PickerStore().recent
+  local hex = W.Hex(r, g, b)
+  for i = table.getn(list), 1, -1 do
+    if W.Hex(list[i][1], list[i][2], list[i][3]) == hex then table.remove(list, i) end
+  end
+  table.insert(list, 1, { r, g, b })
+  while table.getn(list) > 10 do table.remove(list) end
+  if W.pickerStrip and W.pickerStrip.Recent then W.pickerStrip.Recent() end
+end
+
+function W.PickerWhat(text)
+  if ColorPickerFrame then ColorPickerFrame.octoWhat = text end
+  if W.pickerStrip and W.pickerStrip.what then W.pickerStrip.what:SetText(text or "Pick a colour") end
+end
+
+-- "Page > Card > Setting" for the picker's EDITING line
+function W.ColorWhere(p, label)
+  local parts = {}
+  local page = p and p.title
+  local card = p and p.cur and p.cur.title
+  if page and page ~= "" then table.insert(parts, W.T(page)) end
+  if card and card ~= "" and card ~= page then table.insert(parts, W.T(card)) end
+  table.insert(parts, "|cffffffff" .. W.T(label or "Colour") .. "|r")
+  return "|cffaaaaaa" .. table.concat(parts, "  >  ") .. "|r"
+end
+
 function W.PickerExtras()
   local cp = ColorPickerFrame
   if W.pickerStrip or not cp then return W.pickerStrip end
   local s = CreateFrame("Frame", "pfOctoColorPickerStrip", cp)
   W.pickerStrip = s
-  s:SetHeight(30)
+  s:SetHeight(150)
   s:SetPoint("TOPLEFT", cp, "BOTTOMLEFT", 0, -4)
   s:SetPoint("TOPRIGHT", cp, "BOTTOMRIGHT", 0, -4)
+  s:EnableMouse(true)
   W.Flat(s, C.panel or C.btn, 1, C.line)
-  local label = W.Font(s:CreateFontString(nil, "OVERLAY"), 11, C.dim[1], C.dim[2], C.dim[3])
-  label:SetPoint("LEFT", s, "LEFT", 8, 0)
+
+  -- EDITING: what this colour is for
+  local ed = W.Font(s:CreateFontString(nil, "OVERLAY"), 10, C.accent[1], C.accent[2], C.accent[3])
+  ed:SetPoint("TOPLEFT", s, "TOPLEFT", 10, -9)
+  ed:SetText("EDITING")
+  local what = W.Font(s:CreateFontString(nil, "OVERLAY"), 12, 1, 1, 1)
+  what:SetPoint("LEFT", ed, "RIGHT", 8, 0)
+  what:SetPoint("RIGHT", s, "RIGHT", -10, 0)
+  what:SetJustifyH("LEFT")
+  s.what = what
+  local sep = W.Fill(s, C.line, 1, "ARTWORK")
+  sep:SetHeight(1)
+  sep:SetPoint("TOPLEFT", s, "TOPLEFT", 8, -24)
+  sep:SetPoint("TOPRIGHT", s, "TOPRIGHT", -8, -24)
+
+  -- a clickable colour chip
+  local function Chip(parent, w, h, name, r, g, b)
+    local c = W.Swatch(parent, h)
+    c:SetWidth(w)
+    c.fill:SetVertexColor(r or 1, g or 1, b or 1)
+    c.r, c.g, c.b, c.name = r, g, b, name
+    c:SetScript("OnEnter", function()
+      GameTooltip:SetOwner(this, "ANCHOR_TOP")
+      GameTooltip:AddLine(this.name or "Colour")
+      if this.r then GameTooltip:AddLine(W.Hex(this.r, this.g, this.b) .. "  -  click to use it", 1, 1, 1) end
+      GameTooltip:Show()
+    end)
+    c:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    c:SetScript("OnClick", function() if this.r then W.PickerSet(this.r, this.g, this.b, nil) end end)
+    return c
+  end
+
+  -- Was -> Now, hex, Default
+  local wasL = W.Font(s:CreateFontString(nil, "OVERLAY"), 10, C.dim[1], C.dim[2], C.dim[3])
+  wasL:SetPoint("TOPLEFT", s, "TOPLEFT", 10, -36)
+  wasL:SetText("Was")
+  local was = Chip(s, 34, 20, "Was (how it opened)")
+  was:SetPoint("LEFT", wasL, "RIGHT", 5, 0)
+  s.was = was
+  local arrow = W.Font(s:CreateFontString(nil, "OVERLAY"), 12, C.dim[1], C.dim[2], C.dim[3])
+  arrow:SetPoint("LEFT", was, "RIGHT", 5, 0)
+  arrow:SetText(">")
+  local nowL = W.Font(s:CreateFontString(nil, "OVERLAY"), 10, C.dim[1], C.dim[2], C.dim[3])
+  nowL:SetPoint("LEFT", arrow, "RIGHT", 5, 0)
+  nowL:SetText("Now")
+  local now = W.Swatch(s, 20)
+  now:SetWidth(34)
+  now:SetPoint("LEFT", nowL, "RIGHT", 5, 0)
+  now:EnableMouse(false)
+  s.now = now
+  local label = W.Font(s:CreateFontString(nil, "OVERLAY"), 10, C.dim[1], C.dim[2], C.dim[3])
+  label:SetPoint("LEFT", now, "RIGHT", 10, 0)
   label:SetText("Hex")
-  local box = W.EditBox(s, 82, "pfOctoColorPickerHex")
-  box:SetPoint("LEFT", label, "RIGHT", 6, 0)
+  local box = W.EditBox(s, 74, "pfOctoColorPickerHex")
+  box:SetPoint("LEFT", label, "RIGHT", 5, 0)
   box:SetMaxLetters(9)
   s.box = box
-  local def = W.Button(s, "Default", 70, 20)
-  def:SetPoint("RIGHT", s, "RIGHT", -6, 0)
+  local def = W.Button(s, "Default", 62, 20)
+  def:SetPoint("TOPRIGHT", s, "TOPRIGHT", -8, -32)
   s.def = def
-  local note = W.Font(s:CreateFontString(nil, "OVERLAY"), 10, C.dim[1], C.dim[2], C.dim[3])
-  note:SetPoint("LEFT", box, "RIGHT", 6, 0)
-  note:SetPoint("RIGHT", def, "LEFT", -4, 0)
+  local note = W.Font(s:CreateFontString(nil, "OVERLAY"), 10, 1, .35, .35)
+  note:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 0, -1)
   note:SetJustifyH("LEFT")
   s.note = note
+
+  -- palettes: Class, Common, Recent
+  local y = -62
+  local function Line(title)
+    local t = W.Font(s:CreateFontString(nil, "OVERLAY"), 10, C.dim[1], C.dim[2], C.dim[3])
+    t:SetPoint("TOPLEFT", s, "TOPLEFT", 10, y - 3)
+    t:SetText(title)
+    local top = y
+    y = y - 24
+    return top
+  end
+  local CHIP, GAP, X0 = 18, 4, 62
+  local top = Line("Class")
+  local cc = RAID_CLASS_COLORS or {}
+  for i = 1, table.getn(W.PICKER_CLASSES) do
+    local k = W.PICKER_CLASSES[i]
+    local col = cc[k]
+    if col and col.r then
+      local name = string.upper(string.sub(k, 1, 1)) .. string.lower(string.sub(k, 2))
+      local c = Chip(s, CHIP, CHIP, name, col.r, col.g, col.b)
+      c:SetPoint("TOPLEFT", s, "TOPLEFT", X0 + (i - 1) * (CHIP + GAP), top)
+    end
+  end
+  top = Line("Common")
+  for i = 1, table.getn(W.PICKER_COMMON) do
+    local d = W.PICKER_COMMON[i]
+    local c = Chip(s, CHIP, CHIP, d[1], d[2], d[3], d[4])
+    c:SetPoint("TOPLEFT", s, "TOPLEFT", X0 + (i - 1) * (CHIP + GAP), top)
+  end
+  top = Line("Recent")
+  local recent, none = {}, W.Font(s:CreateFontString(nil, "OVERLAY"), 10, C.dim[1], C.dim[2], C.dim[3])
+  none:SetPoint("TOPLEFT", s, "TOPLEFT", X0, top - 3)
+  none:SetText("colours you keep with Okay show here")
+  for i = 1, 10 do
+    local c = Chip(s, CHIP, CHIP, "Recent colour")
+    c:SetPoint("TOPLEFT", s, "TOPLEFT", X0 + (i - 1) * (CHIP + GAP), top)
+    c:Hide()
+    recent[i] = c
+  end
+  s.recent = recent
+  function s.Recent()
+    local list = PickerStore().recent
+    for i = 1, 10 do
+      local d = list[i]
+      if d then
+        recent[i].r, recent[i].g, recent[i].b = d[1], d[2], d[3]
+        recent[i].fill:SetVertexColor(d[1], d[2], d[3])
+        recent[i]:Show()
+      else
+        recent[i]:Hide()
+      end
+    end
+    if list[1] then none:Hide() else none:Show() end
+  end
+  s:SetHeight(-y + 6)
+
   function s.Sync()
-    if box.typing then return end
     local r, g, b = cp:GetColorRGB()
+    now.fill:SetVertexColor(r, g, b)
+    if box.typing then return end
     box:SetText(W.Hex(r, g, b))
     box:SetTextColor(C.text[1], C.text[2], C.text[3])
     note:SetText("")
@@ -1954,9 +2184,14 @@ function W.PickerExtras()
         end
       end
       box:ClearFocus()
+      W.PickerRemember(cp:GetColorRGB())
       if okay then okay() end
     end)
   end
+  was:SetScript("OnClick", function()
+    if this.r then W.PickerSet(this.r, this.g, this.b, this.a) end
+  end)
+  W.Tip(was, "Was", "How this colour was when the picker opened. Click to go back to it.")
   W.Tip(box, "Hex colour", "Type a colour like #ff8800 (or #f80): it shows on the wheel at once, and Okay keeps it.")
   def:SetScript("OnClick", function()
     local d = cp.octoDefault
@@ -1970,15 +2205,29 @@ function W.PickerExtras()
     s.Sync()
   end)
   local show = cp:GetScript("OnShow")
+  -- also called by openers when the picker was open already (no OnShow then)
+  function s.Opened()
+    if cp.octoDefault then def:Show() else def:Hide() end
+    what:SetText(cp.octoWhat or "Pick a colour")
+    local r, g, b = cp:GetColorRGB()
+    local a
+    if cp.hasOpacity and OpacitySliderFrame and OpacitySliderFrame.GetValue then
+      a = 1 - (OpacitySliderFrame:GetValue() or 0)
+    end
+    was.r, was.g, was.b, was.a = r, g, b, a
+    was.fill:SetVertexColor(r, g, b)
+    s.Recent()
+    s.Sync()
+  end
   cp:SetScript("OnShow", function()
     if show then show() end
-    if cp.octoDefault then def:Show() else def:Hide() end
-    s.Sync()
+    s.Opened()
   end)
   local hide = cp:GetScript("OnHide")
   cp:SetScript("OnHide", function()
     if hide then hide() end
     cp.octoDefault = nil
+    cp.octoWhat = nil
     box:ClearFocus()
   end)
   return s
@@ -2000,8 +2249,11 @@ pcall(W.PickerExtras)
 -- def (optional): the default colour - a function returning a "r,g,b,a" string or r, g, b, a, or such a value.
 -- Right-click the swatch = back to the default at once.
 -- the swatch's clicks: left = the colour wheel, right = the default; returns Apply (repaint) and the tooltip text
-local function BindSwatch(sw, label, desc, get, set, def)
-  local function Apply() sw.fill:SetVertexColor(get()) end
+local function BindSwatch(sw, label, desc, get, set, def, where)
+  local function Apply()
+    sw.fill:SetVertexColor(get())
+    if sw.hex then sw.hex:SetText(string.upper(W.Hex(get()))) end
+  end
   local function Def()
     if type(def) == "function" then return W.ColorOf(def()) end
     return W.ColorOf(def)
@@ -2019,6 +2271,7 @@ local function BindSwatch(sw, label, desc, get, set, def)
       return
     end
     W.PickerDefault(Def())
+    W.PickerWhat(where or W.T(label or "Colour"))
     local r, g, b, a = get()
     ColorPickerFrame.func = function()
       local nr, ng, nb = ColorPickerFrame:GetColorRGB()
@@ -2034,7 +2287,9 @@ local function BindSwatch(sw, label, desc, get, set, def)
     ColorPickerFrame.opacity = 1 - (a or 1)
     ColorPickerFrame:SetColorRGB(r, g, b)
     ColorPickerFrame:SetFrameStrata("FULLSCREEN_DIALOG")
+    local open = ColorPickerFrame:IsShown()
     ShowUIPanel(ColorPickerFrame)
+    if open and W.pickerStrip and W.pickerStrip.Opened then W.pickerStrip.Opened() end
   end)
   W.Tip(sw, label, tip)
   return Apply, tip
@@ -2059,7 +2314,9 @@ function W.AddColor(p, label, desc, get, set, def)
   if not row then return end
   local sw = W.Swatch(row, 18)
   sw:SetPoint("RIGHT", row, "RIGHT", -x, 0)
-  local Apply = BindSwatch(sw, label, desc, get, set, def)
+  local rowName = row.label and row.label:GetText()
+  local where = W.ColorWhere(p, (rowName and rowName ~= "" and rowName ~= label) and (rowName .. ": " .. W.T(label)) or label)
+  local Apply = BindSwatch(sw, label, desc, get, set, def, where)
   if W.ColorMade then W.ColorMade(label, get) end
   Index(p, label, desc, row)
   Track(p, { Refresh = Apply })
@@ -2170,11 +2427,16 @@ end
 function W.Color(p, label, desc, get, set, def)
   -- (8 Nov 2026) label left, the swatch right; the whole row picks
   local row, c, fs = SettingRow(p, label)
+  -- (3 Dec 2026, user: "clean and visible") a wide chip and its hex beside it, so the colour reads at a glance
   local sw = W.Swatch(row, 18)
+  sw:SetWidth(40)
   sw:SetPoint("RIGHT", row, "RIGHT", -10, 0)
-  local Apply, tip = BindSwatch(sw, label, desc, get, set, def)
+  local hex = W.Font(row:CreateFontString(nil, "OVERLAY"), 10, C.dim[1], C.dim[2], C.dim[3])
+  hex:SetPoint("RIGHT", sw, "LEFT", -6, 0)
+  sw.hex = hex
+  local Apply, tip = BindSwatch(sw, label, desc, get, set, def, W.ColorWhere(p, label))
   RowHit(row, fs, label, tip, function() sw:Click() end)
-  c.lastRow, row.ctrlW = row, 18
+  c.lastRow, row.ctrlW = row, 100
   PutHalf(c, row, 1)
   Index(p, label, desc, row)
   Track(p, { Refresh = Apply })

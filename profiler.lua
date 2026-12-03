@@ -136,7 +136,19 @@ function P.Init()
   hello:SetScript("OnEvent", function()
     this:UnregisterAllEvents()
     DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: the profiler is |cffffcc00on|r and measuring. "
-      .. "|cffffffff/pfprof|r = the report, |cffffffff/pfprof off|r = stop (reload).")
+      .. "|cffffffff/pfprof|r = the report, |cffffffff/pfprof save|r = keep it, |cffffffff/pfprof off|r = stop (reload).")
+  end)
+  -- keep the zone while playing (no client calls at logout), save the report at every logout / reload
+  local keep = P.make("Frame")
+  keep:RegisterEvent("PLAYER_ENTERING_WORLD")
+  keep:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+  keep:RegisterEvent("PLAYER_LOGOUT")
+  keep:SetScript("OnEvent", function()
+    if event == "PLAYER_LOGOUT" then
+      pcall(P.Save, "logout")
+    elseif GetRealZoneText then
+      P.zone = GetRealZoneText()
+    end
   end)
 end
 
@@ -198,6 +210,22 @@ function P.Lines(max)
   return out
 end
 
+-- /pfprof save (and every logout / reload while on): keep the report in pfUI_cache.profreports
+-- (WTF\Account\<name>\SavedVariables\pfUI.lua) so it can be read outside the game (3 Dec 2026).
+-- Only Lua work here - no Unit* calls, safe at PLAYER_LOGOUT. The newest 8 are kept.
+function P.Save(why)
+  if not P.on or type(pfUI_cache) ~= "table" then return end
+  pfUI_cache.profreports = pfUI_cache.profreports or {}
+  local zone = GetRealZoneText and GetRealZoneText() or "?"
+  if why == "logout" then zone = P.zone or zone end
+  table.insert(pfUI_cache.profreports, {
+    when = date and date("%Y-%m-%d %H:%M") or "?", why = why, zone = zone,
+    memMB = gcinfo and math.floor(gcinfo() / 102.4) / 10 or 0,
+    lines = P.Lines(60),
+  })
+  while table.getn(pfUI_cache.profreports) > 8 do table.remove(pfUI_cache.profreports, 1) end
+end
+
 -- a box with the whole report, selected, to copy (Ctrl+C) and paste to whoever fixes it
 function P.Show()
   local text = table.concat(P.Lines(40), "\n")
@@ -246,6 +274,11 @@ _G.SlashCmdList["PFPROF"] = function(msg)
   local say = function(s) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. s) end
   if msg == "on" then
     pfUI_cache.profile = true
+    -- the /pfperf HUD wraps every script in the game, so all time lands on perf-window.lua (3 Dec 2026 raid run)
+    if type(pfUI_config) == "table" and type(pfUI_config.perf) == "table" and pfUI_config.perf.hud == "1" then
+      pfUI_config.perf.hud = "0"
+      say("the performance HUD is off now so the numbers show each module (/pfperf turns it back on).")
+    end
     say("profiler on - reloading. Play as normal for a few minutes (a raid or battleground is best), then /pfprof.")
     ReloadUI()
   elseif msg == "off" then
@@ -255,6 +288,10 @@ _G.SlashCmdList["PFPROF"] = function(msg)
   elseif msg == "reset" then
     P.Reset()
     say("profiler counts cleared.")
+  elseif msg == "save" then
+    if not P.on then say("the profiler is off - /pfprof on first.") return end
+    P.Save("by hand")
+    say("report saved (" .. table.getn(pfUI_cache.profreports) .. " kept). It is written to disk at /reload or logout.")
   elseif msg == "chat" then
     local lines = P.Lines(10)
     for i = 1, table.getn(lines) do DEFAULT_CHAT_FRAME:AddMessage(lines[i]) end

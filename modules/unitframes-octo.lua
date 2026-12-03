@@ -204,6 +204,8 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     f.octoFlash:Hide()
     f.octoSel = f.octoSel or Layer(f, 17, 2)
     f.octoSel:Hide()
+    f.octoHover = f.octoHover or Layer(f, 19, 1)
+    f.octoHover:Hide()
     f.octoDebuff = f.octoDebuff or Layer(f, 17, 1)
     f.octoDebuff:Hide()
     f.octoDebuffBg = f.octoDebuffBg or f.hp.bar:CreateTexture(nil, "OVERLAY")
@@ -549,8 +551,9 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     local purge = f.config.o_purge == "1" and UnitCanAttack("player", unit)
     for i, b in ipairs(f.buffs) do
       if b:IsShown() then
-        local tex = UnitBuff(unit, i)
-        local name, duration, left, _, _, dtype = libclient.Aura(unit, i, nil, tex)
+        -- (a filtered row packs its buttons: b.id is the buff's real slot)
+        local tex = UnitBuff(unit, b.id or i)
+        local name, duration, left, _, _, dtype = libclient.Aura(unit, b.id or i, nil, tex)
         if b.cd then
           if duration and left then
             CooldownFrame_SetTimer(b.cd, GetTime() + left - duration, duration, 1)
@@ -571,6 +574,31 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
         end
       end
     end
+  end
+
+  -- ---------------------------------------------------------------- mouseover highlight
+  -- (3 Dec 2026, DaddyT: "a mouseover highlight on any of the frames ... pick a colour") o_hover = none | line |
+  -- thick | wash | both, o_hovercolor. Called from pfUI.uf.OnEnter / OnLeave (api/unitframes.lua).
+  function UO.Hover(f, on)
+    local l = f and f.octoHover
+    local c = f and f.config
+    if not l or not c then return end
+    local mode = c.o_hover or "none"
+    if not on or mode == "none" then l:Hide() return end
+    local r, g, b, a = GetStringColor(c.o_hovercolor or "1,1,1,1")
+    r, g, b, a = tonumber(r) or 1, tonumber(g) or 1, tonumber(b) or 1, tonumber(a) or 1
+    if mode == "wash" then
+      for i = 1, 4 do l.edges[i]:Hide() end
+    else
+      Edges(l, mode == "thick" and 2 or 1, r, g, b, a)
+    end
+    if mode == "wash" or mode == "both" then
+      l.fill:SetVertexColor(r, g, b, a * .2)
+      l.fill:Show()
+    else
+      l.fill:Hide()
+    end
+    l:Show()
   end
 
   -- ---------------------------------------------------------------- combat flash

@@ -40,8 +40,24 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       local r, g, b, a = GetStringColor(S[k] or "1,1,1,1")
       COL[k] = { tonumber(r) or 1, tonumber(g) or 1, tonumber(b) or 1, tonumber(a) or 1 }
     end
+    for _, kind in ipairs(P.KINDLIST) do
+      local t = S[kind]
+      local r, g, b, a = GetStringColor(type(t) == "table" and t.color or "1,1,1,1")
+      COL["k_" .. kind] = { tonumber(r) or 1, tonumber(g) or 1, tonumber(b) or 1, tonumber(a) or 1 }
+    end
   end
   P.COL = COL
+
+  -- (3 Dec 2026, user: "add more custom options per plate you choose to edit ... fully customizable") every kind of
+  -- plate can have its own bar, colour, texts, name size, see-through and cast bar (C.plates.<kind>, api/config.lua);
+  -- the "This kind" card edits the kind shown in the preview.
+  P.KINDLIST = { "enemynpc", "enemyplayer", "friendlynpc", "friendlyplayer" }
+  P.KINDNAME = { enemynpc = "Enemy NPCs", enemyplayer = "Enemy players", friendlynpc = "Friendly NPCs",
+    friendlyplayer = "Friendly players" }
+  function P.KindSet(kind)
+    local t = S[kind or "enemynpc"]
+    return type(t) == "table" and t or nil
+  end
 
   -- other tanks: pfUI's raid tank roles and its off-tank names
   local offtanks = {}
@@ -142,6 +158,13 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     if not key or (key == "c_safe" and S.safenormal == "1") then return end
     return COL[key]
   end
+  -- (3 Dec 2026, user: "even textures per threat if its on you or someone") the bar texture of a threat state,
+  -- nil = the plate's own (C.plates.tx_<colour key>, "" = as the plate)
+  function P.ThreatTexture(state)
+    local key = state and THREATCOL[P.Role()][state]
+    local t = key and S["tx_" .. key]
+    return t and t ~= "" and pfUI.media[t] or nil
+  end
   -- the states that light the aggro glow: a mob on a damage dealer, or off a tank
   function P.Alarming(state)
     if P.Role() == "tank" then return state == "lost" end
@@ -163,6 +186,9 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   -- enemynpc / enemyplayer / friendlynpc / friendlyplayer, from the game's bar
   -- colour (blue = friendly player, green = friendly NPC) and pfUI's cache
   function P.Kind(plate)
+    -- (a preview sample says what it is)
+    local pv = plate.parent and plate.parent.preview
+    if pv and pv.data and pv.data.kind then return pv.data.kind end
     local r, g, b = plate.original.healthbar:GetStatusBarColor()
     local player = plate.cache and plate.cache.player == "PLAYER"
     r, g, b = r or 1, g or 0, b or 0
@@ -351,6 +377,8 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     local tex = (S.bartexture and S.bartexture ~= "") and pfUI.media[S.bartexture] or pfUI.media[C.nameplates.healthtexture]
     h:SetStatusBarTexture(tex)
     o.barPath = tex
+    -- (the kind's own bar and name size go on again in P.Tick)
+    o.kbar, o.basenamesize, o.knsize = tex, namesize, nil
     cb:SetStatusBarTexture(tex)
     o.cend:SetStatusBarTexture(tex)
     o.hl:SetTexture(tex)
@@ -388,6 +416,24 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       cb.text:SetJustifyH("RIGHT")
       cb.text:SetFont(font, tsize, "OUTLINE")
       cb.text:SetTextColor(1, 1, 1, 1)
+    else
+      -- (3 Dec 2026, user: "when i change the layout to pfui or plater nothing in preview changes") pfUI's own
+      -- layout put back as nameplates.lua builds it: the Plater branch above moved the parts and nothing moved them
+      -- back until a reload. Icon to the right of both bars, spell centred, time left of the bar.
+      -- (the page's Height slider sets castheight for both layouts)
+      cb:SetHeight(ch)
+      cb.icon:ClearAllPoints()
+      cb.icon:SetPoint("BOTTOMLEFT", cb, "BOTTOMRIGHT", border * 3, 0)
+      cb.icon:SetPoint("TOPLEFT", h, "TOPRIGHT", border * 3, 0)
+      cb.icon:SetWidth(ch + border * 3 + (tonumber(C.nameplates.heighthealth) or 8))
+      cb.spell:ClearAllPoints()
+      cb.spell:SetPoint("CENTER", cb, "CENTER", 0, 0)
+      cb.spell:SetJustifyH("CENTER")
+      cb.spell:SetFont(font, tsize, "OUTLINE")
+      cb.text:ClearAllPoints()
+      cb.text:SetPoint("RIGHT", cb, "LEFT", -4, 0)
+      cb.text:SetJustifyH("RIGHT")
+      cb.text:SetFont(font, tsize, "OUTLINE")
     end
     o.cend.text:SetFont(font, tsize, "OUTLINE")
     -- pfUI recolours name / level only when the game's colour changes: make it
@@ -691,6 +737,17 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       col = S.barby ~= "combat" and P.ThreatColor(state) or nil
       -- NPC colours (threat wins unless set otherwise), then quest units
       if P.Lists then col = P.Lists.QuestColor(o, P.Lists.BarColor(plate, state, col)) end
+    end
+    -- the kind's own colour: "custom" when nothing above coloured it, "always" over everything
+    local ks = P.KindSet(o.kind)
+    if ks and (ks.colormode == "always" or (ks.colormode == "custom" and not col)) then
+      col = COL["k_" .. o.kind]
+    end
+    -- (3 Dec 2026, user screenshots: Healbot and the Stormwind Guard were red) a sample has no unit, so pfUI's
+    -- combat state colour (SuperWoW) gave friendly samples its red; they keep their own colour
+    if not col and pv and not enemy and pv.data and pv.data.color then
+      local c = pv.data.color
+      col = { c[1], c[2], c[3], 1 }
     end
     if col then
       h:SetStatusBarColor(col[1], col[2], col[3], col[4])
@@ -1058,8 +1115,32 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       plate.level:SetPoint("RIGHT", plate.health, "LEFT", -5 + (tonumber(S.leveloffx) or 0), tonumber(S.leveloffy) or 0)
     end
     -- name / level shown or not (see-through, so the bar under them stays put)
-    plate.name:SetAlpha(S.nameshow == "0" and 0 or 1)
-    plate.level:SetAlpha(S.levelshow == "0" and 0 or 1)
+    local ks = P.KindSet(o.kind)
+    plate.name:SetAlpha((S.nameshow == "0" or (ks and ks.name == "0")) and 0 or 1)
+    plate.level:SetAlpha((S.levelshow == "0" or (ks and ks.level == "0")) and 0 or 1)
+    if ks then
+      plate.health.text:SetAlpha(ks.hptext == "0" and 0 or 1)
+      plate.castbar:SetAlpha(ks.cast == "0" and 0 or 1)
+      if ks.cast == "0" and o.cend:IsShown() then o.cend:Hide() end
+      -- its own bar texture (only when it changes)
+      local bar = (S.threat == "1" and P.ThreatTexture(o.state)) or (ks.bar ~= "" and pfUI.media[ks.bar]) or o.barPath
+      if bar and o.kbar ~= bar then
+        plate.health:SetStatusBarTexture(bar)
+        o.kbar = bar
+        P.Refill(plate.health)
+      end
+      -- its own name size
+      local ns = tonumber(ks.namesize) or 0
+      ns = ns > 0 and ns or o.basenamesize
+      if ns and o.knsize ~= ns then
+        local f, _, fl = plate.name:GetFont()
+        if f then plate.name:SetFont(f, ns, fl) end
+        o.knsize = ns
+      end
+      -- see-through, never on your target
+      local ka = tonumber(ks.alpha) or 100
+      if ka < 100 and not istarget then plate:SetAlpha(plate:GetAlpha() * ka / 100) end
+    end
     -- name / level colours picked by you (pfUI recolours them as units change)
     if S.namecustom == "1" then
       local c = COL.namecolor
@@ -1135,15 +1216,31 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   -- Sample plates in an options box, drawn by pfUI's real nameplate code and
   -- ours: your target casting, a mob going through the threat colours, one in
   -- execute range and a friendly player. They follow every setting at once.
+  -- (3 Dec 2026, user: "i want the preview to show one at a time not all 4 you choose which you want to see") one
+  -- sample shows, picked by C.plates.previewpick; `label` names it in the chooser, `kind` is the kind it edits.
+  -- (3 Dec 2026, user: "why would a rare come in the middle ... it should be clear whats what") your target first,
+  -- then enemies, then friends, the rare / quest mob last; `role` picks the extra options beside the preview
   local SAMPLES = {
     { name = "Defias Pillager", level = "17", hp = 80, color = { 1, 0, 0 }, target = true, class = "elite", state = "aggro",
-      cast = true, auras = "all", caption = "your target - elite - casting" },
+      cast = true, auras = "all", caption = "your target - elite - casting", label = "Target", kind = "enemynpc", role = "target" },
     { name = "Defias Thug", level = "16", hp = 55, color = { 1, 0, 0 }, cycle = true, auras = "few", ghost = true,
-      raidmark = true, far = true },
+      raidmark = true, far = true, label = "Enemy NPC", kind = "enemynpc", role = "threat" },
+    { name = "Gankalot", level = "60", hp = 64, color = { 1, 0, 0 }, cast = true, auras = "few",
+      caption = "enemy player - casting", label = "Enemy player", kind = "enemyplayer" },
+    { name = "Stormwind Guard", level = "55", hp = 100, color = { 0, 1, 0 }, caption = "friendly NPC",
+      label = "Friendly NPC", kind = "friendlynpc" },
+    { name = "Healbot", level = "60", hp = 100, color = { 0, 0, 1 }, caption = "friendly player", guild = "Octo Raiders", hover = true,
+      label = "Friendly player", kind = "friendlyplayer" },
     { name = "Defias Watchman", level = "16", hp = 15, color = { 1, 0, 0 }, state = "safe", quest = "objective", class = "rare",
-      caption = "rare - quest mob - execute range" },
-    { name = "Healbot", level = "60", hp = 100, color = { 0, 0, 1 }, caption = "friendly player", guild = "Octo Raiders", hover = true },
+      caption = "rare - quest mob - execute range", label = "Rare / quest", kind = "enemynpc", role = "rare" },
   }
+  P.SAMPLES = SAMPLES
+  function P.PreviewPick()
+    local i = tonumber(S.previewpick) or 1
+    if i < 1 or i > table.getn(SAMPLES) then i = 1 end
+    return i
+  end
+  function P.PreviewKind() return SAMPLES[P.PreviewPick()].kind end
   local STATEWORDS = { aggro = "on you", pulling = "you are pulling it", safe = "on someone else",
     losing = "someone is pulling it", offtank = "on another tank", lost = "loose on someone else",
     taking = "you are taking it from a tank" }
@@ -1609,15 +1706,11 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     local n = table.getn(SAMPLES)
     -- one row of four in a wide box (compact: the options below keep their
     -- room), two by two in a narrow one
+    -- (3 Dec 2026) one sample at a time, the whole box its cell
     local W, H = box:GetWidth() or 640, box:GetHeight() or 320
-    local cols = (W >= 700) and n or 2
-    local cw, ch = W / cols, H / math.ceil(n / cols)
     local cells = {}
-    for i = 1, n do
-      local cx, cy = math.mod(i - 1, cols) * cw, math.floor((i - 1) / cols) * ch
-      cells[i] = { cx, cy, cw, ch }
-    end
-    box.grid = Grid(box, cells)
+    for i = 1, n do cells[i] = { 0, 0, W, H } end
+    box.grid = Grid(box, { cells[1] })
     -- (8 Nov 2026) the grid under the plates (bar 4, backdrop 3), not over the
     -- bars; the box's dark fill is in the window's layer (W.ZoomBox)
     box.grid:SetFrameLevel((box:GetFrameLevel() or 0) + 1)
@@ -1654,10 +1747,18 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       -- once the box has been out of view for a moment)
       if whole then this.outSince = nil elseif not this.outSince then this.outSince = GetTime() end
       local hide = this.outSince and GetTime() - this.outSince > .25
-      for _, game in ipairs(list) do
-        if not hide and not game:IsShown() then game:Show() elseif hide and game:IsShown() then game:Hide() end
-        if whole then P.Fit(game) end
-        P.Raise(game)
+      local pick = P.PreviewPick()
+      for i, game in ipairs(list) do
+        local off = hide or i ~= pick
+        if off then
+          if game:IsShown() then game:Hide() end
+          if game.caption:IsShown() then game.caption:Hide() end
+        else
+          if not game:IsShown() then game:Show() end
+          if not game.caption:IsShown() then game.caption:Show() end
+          if whole then P.Fit(game) end
+          P.Raise(game)
+        end
       end
     end)
     return list

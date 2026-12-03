@@ -2,6 +2,20 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.16", {
+    { "NEW marks + opt-in features", "new options glow gold and say NEW (on the setting, its card, tab and sidebar section) until you click them. New features now start OFF on characters that already had pfUI - turn them on when you want them. Settings > Scale, profiles and look > Options window; /pfnew lists what's new." },
+    { "Better colour picker", "it says exactly what you are editing (page > card > setting), shows Was > Now (click Was to undo), and has one-click class colours, common colours and your last 10 colours, next to the hex box and Default. Colour rows show a wider chip with its hex code." },
+    { "Nameplate bar colour per kind", "friendly players, friendly NPCs, neutral, enemy NPCs and enemy players each get their own colour (Nameplates > Class and name colours). Untick \"Class colours on friends\" to make friendly bars green or any colour." },
+    { "Nameplate preview, one plate at a time", "pick the plate above the preview (Target, Enemy NPC, Enemy player, Friendly NPC, Friendly player, then Rare / quest). That plate's own bar, colour, texts, size and cast bar sit either side of it, in small tabbed sections (Bar | Text, Threat | Tank | Cast bar...)." },
+    { "Threat colours per stage", "each threat stage its own colour and bar texture." },
+    { "Classic pfUI colours", "one click colours nameplate bars like the old pfUI (and one click puts the Octo threat colours back)." },
+    { "Cast bar layout preview", "switching between Plater and pfUI layouts now changes the preview at once." },
+    { "Unit frame mouseover highlight", "a line, thick line, wash or both in your colour, per frame (Border and background card)." },
+    { "Buff filter per unit frame", "show only listed buffs, or all but listed ones (Buffs card)." },
+    { "Unit Frames page", "pick a frame with the tabs; its main settings sit either side of the preview, and changes redraw smoothly." },
+    { "Minimap tracking icon", "back to pfUI's square look (it had gone back to the Blizzard gold ring)." },
+    { "Profiler", "/pfprof save keeps the report (also saved at every logout while on)." },
+  } },
   { "1.3.15", {
     { "Logs folder notice", "shown once after updating - old combat logs pile up in the game's Logs folder (one player had 2.5 GB). It says which files are safe to delete, shows whether combat logging is on, and can switch it off. /pflogs opens it again." },
     { "OctoLink paused", "the KoS list and /octo status are switched off for now while they are tested." },
@@ -172,9 +186,5 @@ pfUI.octoNotes = {
   { "1.2.77", {
     { "System messages can be turned back on", "logins, logouts, rolls and /played vanished from chat for some, and the game's own menu has no switch for them. Right-click a chat tab > Filters > System Messages now starts with a Show system messages tick box, and the Chat page has a System switch for the main chat." },
     { "Chat settings are back in the new chat bar", "right-click General for the game's own window menu (font size, filters, channels, colours, lock, rename). Left-click it to pick a chat window (General, Combat Log); Whispers has its own button." },
-  } },
-  { "1.2.76", {
-    { "Fixes the \"Unknown addon chat type\" errors", "from 1.2.74/75: this client doesn't carry addon messages over a custom channel, so that's gone. Sharing is back to guild and raid, which work cleanly, with no error spam." },
-    { "Realm-wide, the right way", "set your collector's name as the \"Master character\" on the Data sharing page and every client quietly whispers it (invisible) - off by default until you set it." },
   } },
 }

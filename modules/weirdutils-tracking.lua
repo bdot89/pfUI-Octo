@@ -6,14 +6,21 @@ pfUI:RegisterModule("weirdutils-tracking", "vanilla", function ()
   --   track        map (where the game puts it) | free (a mover: Move Frames)
   --                | bar (in the addon button panel) | hide
   --   track_size   px, 0 = the game's size (33)
-  --   track_border "1" = the gold ring, "0" = a square icon in pfUI's frame
+  --   track_border "1" = the gold ring, "0" = a square icon in pfUI's frame (default)
   local f = MiniMapTrackingFrame
   if not f then return end
   C.weirdutils = C.weirdutils or {}
   local S = C.weirdutils
   if S.track == nil then S.track = "map" end
   if S.track_size == nil then S.track_size = 0 end
-  if S.track_border == nil then S.track_border = "1" end
+  -- (3 Dec 2026, Discord, dennis: "the minimap icon for finding herbs got reverted to the blizzard icon")
+  -- since tracking.lua builds no button of its own with WeirdUtils, this one is the only tracking button:
+  -- it takes pfUI's square look by default. Everyone saved with the old gold-ring default is moved once.
+  if S.track_border == nil then S.track_border = "0" end
+  if not S.track_look2 then
+    S.track_look2 = "1"
+    S.track_border = "0"
+  end
 
   local TB = {}
   pfUI.trackbutton = TB
