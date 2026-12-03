@@ -11,6 +11,8 @@
   <Include file="..\modules\octo-widgets.lua"/>
   <Include file="..\modules\octo-itembox.lua"/>
   <Include file="..\modules\octo-options.lua"/>
+  <!-- right after the options window: NEW marks on new options, opt-in defaults (pfUI:UpdateConfigOptIn) -->
+  <Include file="..\modules\octo-new.lua"/>
   <Include file="..\modules\keymap.lua"/>
   <Include file="..\modules\keybinds.lua"/>
   <Include file="..\modules\unlock.lua"/>

@@ -536,7 +536,10 @@ pfUI:SetScript("OnEvent", function()
     if pfUI.prof then pfUI.prof.Init() end
 
     -- use the "Octo" profile (env/octo.lua) on a fresh install
-    if pfUI.api.isempty(pfUI_init) and pfUI.api.isempty(pfUI_config) then
+    -- (3 Dec 2026) pfUI.freshInstall: a character that never had pfUI. New features start on only there
+    -- (pfUI:UpdateConfigOptIn, modules\octo-new.lua); where pfUI was set up already they start off.
+    pfUI.freshInstall = pfUI.api.isempty(pfUI_init) and pfUI.api.isempty(pfUI_config) and true or nil
+    if pfUI.freshInstall then
       pfUI_config = pfUI.octo.Profile()
     end
 

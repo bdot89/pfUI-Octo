@@ -1,0 +1,346 @@
+-- pfUI Octo :: new options are marked NEW, and new features start OFF on an existing install.
+-- (3 Dec 2026, dennis on Discord: "most new features should be an opt in instead of being turned on by default - at
+-- least on existing installs - since every time i update there is something new i potentially have to turn off";
+-- user: "add a 'New' glow and text over them until they have clicked them even if its in a menu somewhere the new
+-- and glow text will guide you to the new option".)
+--
+-- WHEN YOU ADD A FEATURE OR AN OPTION:
+--   1. Its default: pfUI:UpdateConfigOptIn(group, subgroup, entry, onValue, offValue) instead of pfUI:UpdateConfig.
+--      A new character (or a fresh install) gets onValue; a character that already had pfUI gets offValue, so an
+--      update never switches something new on by itself. "Reset to default" still gives onValue.
+--   2. Its NEW mark: one line in N.LIST below (or pfUI.octonew.Add{...} from the module's file):
+--        { id = "unique", page = "<options page key>", label = "<the setting's label>", card = "<card title>",
+--          ver = "1.3.16", text = "one line on what it is" }
+--      label: the setting's label as written in the options code (a card's title marks the card itself); leave it
+--      out to mark the whole page. card: only when the same label is on that page twice.
+--   The mark shows on the setting (a gold glow and NEW), on its card, its tab and its sidebar section, until the
+--   setting is clicked; it goes by itself 21 days after it was first shown. A fresh install starts with every
+--   mark seen. /pfnew lists them and goes to the first.
+
+pfUI.octonew = pfUI.octonew or {}
+local N = pfUI.octonew
+
+N.LIST = N.LIST or {}
+local SEED = {
+  { id = "newmarks", page = "stgeneral", label = "Mark new options", ver = "1.3.16",
+    text = "New options glow and say NEW until you click them; new features start off on characters that already had pfUI." },
+}
+for _, it in ipairs(SEED) do table.insert(N.LIST, it) end
+
+function N.Add(item)
+  if type(item) == "table" and item.id and item.page then table.insert(N.LIST, item) end
+end
+
+N.DAYS = 21
+N.GOLD = { 1, .82, .25 }
+
+-- per account (pfUI_cache): { seen = { id = true }, shown = { id = first time shown }, off = hide marks, autoon }
+function N.Store()
+  if type(pfUI_cache) ~= "table" then return { seen = {}, shown = {} } end
+  local s = pfUI_cache.octonew
+  if type(s) ~= "table" then
+    s = { seen = {}, shown = {} }
+    pfUI_cache.octonew = s
+    -- a brand-new install: nothing is "new" to someone who never had pfUI
+    if pfUI.freshInstall then
+      for _, it in ipairs(N.LIST) do s.seen[it.id] = true end
+    end
+  end
+  if type(s.seen) ~= "table" then s.seen = {} end
+  if type(s.shown) ~= "table" then s.shown = {} end
+  return s
+end
+
+function N.AutoOn() return type(pfUI_cache) == "table" and type(pfUI_cache.octonew) == "table" and pfUI_cache.octonew.autoon == true end
+
+-- the default of a NEW feature: on for a new character, off where pfUI was already set up (see the top of this file)
+function pfUI:UpdateConfigOptIn(group, subgroup, entry, on, off)
+  local cfg = pfUI_config
+  local t = type(cfg) == "table" and cfg[group]
+  if subgroup and type(t) == "table" then t = t[subgroup] end
+  local have = type(t) == "table" and t[entry] ~= nil
+  if not have and not pfUI.freshInstall and not N.AutoOn() and off ~= nil then
+    -- written first, so UpdateConfig below keeps it but still notes onValue as the default
+    if type(cfg) ~= "table" then cfg = {} _G.pfUI_config = cfg end
+    if type(cfg[group]) ~= "table" then cfg[group] = {} end
+    local dest = cfg[group]
+    if subgroup then
+      if type(dest[subgroup]) ~= "table" then dest[subgroup] = {} end
+      dest = dest[subgroup]
+    end
+    dest[entry] = off
+  end
+  pfUI:UpdateConfig(group, subgroup, entry, on)
+end
+
+-- is a mark still to show?
+function N.Unseen(it)
+  local s = N.Store()
+  if s.off or s.seen[it.id] then return false end
+  local first = s.shown[it.id]
+  if first and time and time() - first > N.DAYS * 86400 then
+    s.seen[it.id] = true
+    return false
+  end
+  return true
+end
+function N.Seen(id)
+  local s = N.Store()
+  if s.seen[id] then return end
+  s.seen[id] = true
+  if N.Paint then N.Paint() end
+end
+function N.SeenAll()
+  for _, it in ipairs(N.LIST) do N.Store().seen[it.id] = true end
+  if N.Paint then N.Paint() end
+end
+-- the marks still to show (on page key, when given)
+function N.Pending(page)
+  local out = {}
+  for _, it in ipairs(N.LIST) do
+    if (not page or it.page == page) and N.Unseen(it) then table.insert(out, it) end
+  end
+  return out
+end
+
+pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
+  local B = pfUI.octoui
+  local W = B and B.W
+  local O = B and B.Options
+  if not W or not O or not O.Page or not O.BuildNav then return end
+  local GOLD = N.GOLD
+
+  -- every visible badge and glow pulses from one timer
+  local live = {}
+  local pulse = CreateFrame("Frame")
+  pulse:SetScript("OnUpdate", function()
+    if (this.at or 0) > GetTime() then return end
+    this.at = GetTime() + .05
+    local a = .45 + .55 * math.abs(math.sin(GetTime() * 3))
+    for f in pairs(live) do
+      if f:IsVisible() then
+        if f.glow then f:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], a) else f:SetAlpha(.55 + .45 * a) end
+      end
+    end
+  end)
+
+  -- a small gold NEW pill
+  local function Badge(parent)
+    local b = CreateFrame("Frame", nil, parent)
+    b:SetFrameLevel(parent:GetFrameLevel() + 3)
+    b:SetWidth(30)
+    b:SetHeight(13)
+    W.Flat(b, W.C.field, 1, GOLD)
+    b.text = W.Font(b:CreateFontString(nil, "OVERLAY"), 9, GOLD[1], GOLD[2], GOLD[3])
+    b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
+    b.text:SetText("NEW")
+    b:EnableMouse(false)
+    b:Hide()
+    live[b] = true
+    return b
+  end
+  local function Glow(region)
+    local f = CreateFrame("Frame", nil, region)
+    f:SetFrameLevel(region:GetFrameLevel() + 2)
+    f:SetPoint("TOPLEFT", region, "TOPLEFT", -2, 2)
+    f:SetPoint("BOTTOMRIGHT", region, "BOTTOMRIGHT", 2, -2)
+    -- (only a border: never a fill over the page - see "Previews must be bright" in CLAUDE.md)
+    f:SetBackdrop({ edgeFile = "Interface\\BUTTONS\\WHITE8X8", edgeSize = 2, insets = { left = 0, right = 0, top = 0, bottom = 0 } })
+    f:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], 1)
+    f:EnableMouse(false)
+    f.glow = true
+    live[f] = true
+    return f
+  end
+
+  -- ---------------------------------------------------------------- the setting itself
+  N.marked = {}   -- { item, region, glow, badge, card }
+
+  -- a click anywhere on the setting (its switch, its label, its dropdown) marks it seen
+  local function HookClicks(frame, id, depth)
+    if not frame or not frame.GetScript or depth > 3 then return end
+    local old = frame:GetScript("OnMouseDown")
+    frame:SetScript("OnMouseDown", function()
+      N.Seen(id)
+      if old then old() end
+    end)
+    if frame.GetChildren then
+      local kids = { frame:GetChildren() }
+      for _, k in ipairs(kids) do HookClicks(k, id, depth + 1) end
+    end
+  end
+
+  local function FrameOf(region)
+    if region and region.CreateTexture and region.SetBackdrop then return region end
+    return region and region.GetParent and region:GetParent() or nil
+  end
+
+  -- the card's own head (W.Card puts it in the index with the card's title)
+  local function CardHead(p, c)
+    if not c then return nil end
+    local want = W.T(c.title)
+    for _, e in ipairs(W.index) do
+      if e.page == p and e.label == want and e.region ~= nil and e.region.GetParent and e.region:GetParent() == c.card then return e.region end
+    end
+    return nil
+  end
+
+  function N.Decorate(p)
+    if not p or p.octoNew then return end
+    p.octoNew = true
+    local items = {}
+    for _, it in ipairs(N.LIST) do if it.page == p.key and it.label then table.insert(items, it) end end
+    if table.getn(items) == 0 then return end
+    for _, e in ipairs(W.index) do
+      if e.page == p then
+        for _, it in ipairs(items) do
+          if e.label == W.T(it.label) and (not it.card or (e.card and e.card.title == it.card)) then
+            local f = FrameOf(e.region)
+            if f then
+              local m = { item = it, region = f, entry = e, card = e.card, page = p }
+              m.glow = Glow(f)
+              m.badge = Badge(f)
+              local lab = f.label or f.text
+              if lab and lab.GetStringWidth then
+                m.badge:SetPoint("LEFT", lab, "LEFT", math.floor(lab:GetStringWidth() or 60) + 8, 0)
+              else
+                m.badge:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 4, -6)
+              end
+              local head = CardHead(p, e.card)
+              if head and head ~= f then
+                m.cardBadge = head.octoNewBadge or Badge(head)
+                head.octoNewBadge = m.cardBadge
+                m.cardBadge:ClearAllPoints()
+                m.cardBadge:SetPoint("RIGHT", head, "RIGHT", -84, 0)
+              end
+              HookClicks(f, it.id, 0)
+              table.insert(N.marked, m)
+            end
+          end
+        end
+      end
+    end
+    N.Paint()
+  end
+
+  -- ---------------------------------------------------------------- tabs and the sidebar
+  local function NavBadge(b, header)
+    if not b.octoNewBadge then
+      b.octoNewBadge = Badge(b)
+      if header then
+        b.octoNewBadge:SetPoint("RIGHT", b, "RIGHT", b.newMark and -40 or -6, 0)
+      else
+        b.octoNewBadge:SetPoint("BOTTOMRIGHT", b, "TOPRIGHT", 4, -7)
+      end
+    end
+    return b.octoNewBadge
+  end
+
+  -- shows or hides every mark from the seen list
+  function N.Paint()
+    -- the settings (and their cards)
+    local cardOn = {}
+    for _, m in ipairs(N.marked) do
+      local on = N.Unseen(m.item)
+      if on then
+        m.glow:Show() m.badge:Show()
+        local s = N.Store()
+        if not s.shown[m.item.id] and m.region:IsVisible() and time then s.shown[m.item.id] = time() end
+      else
+        m.glow:Hide() m.badge:Hide()
+      end
+      if m.cardBadge then cardOn[m.cardBadge] = cardOn[m.cardBadge] or on end
+    end
+    for badge, on in pairs(cardOn) do if on then badge:Show() else badge:Hide() end end
+    -- the tabs (Octo pages) and their sections
+    for _, grp in ipairs(O.groups or {}) do
+      local any = false
+      for _, b in ipairs(grp.buttons or {}) do
+        local key = b.key and string.sub(b.key, 1, 2) == "o:" and string.sub(b.key, 3)
+        local on = key and table.getn(N.Pending(key)) > 0
+        if on then NavBadge(b):Show() any = true elseif b.octoNewBadge then b.octoNewBadge:Hide() end
+      end
+      local h = grp.header
+      if h then
+        if any then NavBadge(h, true):Show() elseif h.octoNewBadge then h.octoNewBadge:Hide() end
+      end
+    end
+  end
+
+  -- ---------------------------------------------------------------- hooks into the options window
+  local oldNav = O.BuildNav
+  O.BuildNav = function(self)
+    oldNav(self)
+    N.Paint()
+  end
+  local oldPage = O.Page
+  O.Page = function(self, key)
+    local p = oldPage(self, key)
+    if p and not p.octoNew then N.Decorate(p) end
+    return p
+  end
+  -- a whole new page (a mark without a label) is seen once it is opened
+  local oldShow = O.Show
+  O.Show = function(self, p)
+    oldShow(self, p)
+    if p and p.key then
+      for _, it in ipairs(N.LIST) do
+        if it.page == p.key and not it.label and N.Unseen(it) then N.Store().seen[it.id] = true end
+      end
+    end
+    N.Paint()
+  end
+  -- a setting changed with the mouse on a marked one (a menu pick, a slider drag) counts as a click too
+  local oldRefresh = O.Refresh
+  O.Refresh = function(self)
+    oldRefresh(self)
+    local focus = GetMouseFocus and GetMouseFocus()
+    if not focus then return end
+    for _, m in ipairs(N.marked) do
+      local f, n = focus, 0
+      while f and n < 6 do
+        if f == m.region then N.Seen(m.item.id) break end
+        f = f.GetParent and f:GetParent() or nil
+        n = n + 1
+      end
+    end
+  end
+
+  -- goes to the first setting still marked NEW; false when there is none
+  function N.ShowNext()
+    local list = N.Pending()
+    local it = list[1]
+    if not it then return false end
+    if O.Open then O:Open(it.page) end
+    local p = O.pages and O.pages[it.page]
+    if p and it.label and O.Reveal then
+      for _, e in ipairs(W.index) do
+        if e.page == p and e.label == W.T(it.label) and (not it.card or (e.card and e.card.title == it.card)) then
+          O:Reveal(e)
+          break
+        end
+      end
+    end
+    return true
+  end
+
+  _G.SLASH_PFNEW1 = "/pfnew"
+  _G.SlashCmdList.PFNEW = function(msg)
+    msg = string.lower(msg or "")
+    if msg == "clear" then
+      N.SeenAll()
+      B:Print("every NEW mark cleared.")
+      return
+    end
+    local list = N.Pending()
+    if table.getn(list) == 0 then
+      B:Print("nothing new to look at - every new option has been seen.")
+      return
+    end
+    B:Print(table.getn(list) .. " new option(s), glowing in the options window until you click them (/pfnew clear hides them all):")
+    for _, it in ipairs(list) do
+      DEFAULT_CHAT_FRAME:AddMessage("  |cffffd140NEW|r " .. (it.label or it.page) .. (it.text and ("|cff999999 - " .. it.text .. "|r") or ""))
+    end
+    N.ShowNext()
+  end
+end)

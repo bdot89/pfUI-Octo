@@ -47,6 +47,12 @@ see "Roadmap" below.
 - Never put `|` in a SendAddonMessage text: the server refuses it ("Invalid escape code in chat message
   (prefix ...)", one red line per message). Separate fields with `^` (15 Nov 2026 nodes / flights, and
   again 16 Nov in the auction price sharing - the tests' fake SendAddonMessage accepts anything).
+- NEW features are opt-in on existing installs, and new options are marked NEW (3 Dec 2026, Discord: "most new
+  features should be an opt in ... at least on existing installs"; user: a "New" glow and text "until they have
+  clicked them"). Every new feature's default goes through `pfUI:UpdateConfigOptIn(group, sub, key, on, off)` (on
+  for a new character, off where pfUI was set up already), and every new option gets a line in `N.LIST` in
+  modules\octo-new.lua (`{ id, page = <page key>, label = <its label>, ver, text }`): a gold glow + NEW on the
+  setting, its card, tab and sidebar section until clicked (21 days at most). /pfnew; tests\octonew.lua.
 - Modules are `pfUI:RegisterModule(name, "vanilla:tbc", fn)` listed in init/modules.xml; they run
   in pfUI's environment (`C` = config, `T` = translations, pfUI.api functions as globals).
   Defaults go in api/config.lua (`pfUI:UpdateConfig(group, sub, key, default)`), options in

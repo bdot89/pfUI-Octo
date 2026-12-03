@@ -2903,6 +2903,24 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       .. "runs a newer pfUI Octo: the OctoLauncher link, what to do, and what is new. /octoupdate shows it any time.",
       function() return C.global.updatepopup ~= "0" end,
       function(v) C.global.updatepopup = v and "1" or "0" end)
+    -- (3 Dec 2026, Discord: new features should be opt-in on existing installs) modules\octo-new.lua
+    local NW = pfUI.octonew
+    if NW and NW.Store then
+      W.Check(p, "Mark new options", "After an update, options that are new glow gold and say NEW - on the setting, its "
+        .. "card, its tab and its section - until you click them (or for 21 days). /pfnew lists them.",
+        function() return not NW.Store().off end,
+        function(v) NW.Store().off = (not v) and true or nil if NW.Paint then NW.Paint() end end)
+      W.Check(p, "New features start on", "Off (the usual): a feature added by an update starts switched off on characters "
+        .. "that already had pfUI, so nothing changes until you turn it on. On: new features start on, as on a new install.",
+        function() return NW.AutoOn() end,
+        function(v) NW.Store().autoon = v and true or nil end)
+      W.Buttons(p, {
+        { "Show me what's new", function()
+          if not NW.ShowNext or not NW.ShowNext() then B:Print("nothing new to look at - every new option has been seen.") end
+        end, 150, "Goes to the first option still marked NEW." },
+        { "Mark all as seen", function() if NW.SeenAll then NW.SeenAll() end end, 130, "Takes every NEW mark away." },
+      })
+    end
     W.Card(p, "UI scale", { icon = "Interface\\Icons\\INV_Misc_Spyglass_02",
       tip = "How big everything on the screen is. Kept per character, and applied at every login." })
     local wait = CreateFrame("Frame")
