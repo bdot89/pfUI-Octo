@@ -85,8 +85,7 @@ pfUI:RegisterModule("gather-options", "vanilla", function ()
     W.Dropdown(p, "Where the button goes", "Top right: under the quest menus, and it steps down past another add-on's button "
       .. "(Softspoken, Atlas...). Or put it in a corner of its own.", GF.MARKSPOTS,
       function() return G().mapbtnpos or "auto" end, function(v) G().mapbtnpos = v if GF.PlaceMarks then GF.PlaceMarks() end end)
-    Chk(p, "Share with other pfUI Octo players", "Nodes you find go to your guild and your group, and theirs come to you, "
-      .. "so one player's walk fills the map for everyone. Hover a pin to see who found it.", "share")
+    -- (3 Dec 2026, no option twice) sharing nodes: Quality of Life > Data sharing
     Sld(p, "Pin size", nil, 6, 24, 1, "pinsize", O.Px, function() GF.pinsDirty = true end)
     W.Live(p, function()
       local nodes, zones = GF.Count()

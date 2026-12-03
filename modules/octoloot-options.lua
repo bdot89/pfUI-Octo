@@ -111,9 +111,14 @@ pfUI:RegisterModule("octoloot-options", "vanilla:tbc", function ()
       .. "(pfQuest's database); turn those off (QoL > Tooltips) and OctoLoot shows the server's drop chances instead.",
       function() return C.octoloot.tip ~= "0" end,
       function(v) C.octoloot.tip = v and "1" or "0" end)
-    W.Check(p, "What it is used to make", "\"Used in Blacksmithing 8, Engineering 4\" on reagents.",
-      function() return C.octoloot.tipreagent ~= "0" end,
-      function(v) C.octoloot.tipreagent = v and "1" or "0" end)
+    -- (3 Dec 2026, no option twice: these three were on QoL > Tooltip extras too; now only here)
+    local SHOWN = { { key = "1", label = "Always" }, { key = "shift", label = "While Shift is held" }, { key = "0", label = "Never" } }
+    local function Part(label, desc, key)
+      W.Dropdown(p, label, desc, SHOWN, function() return C.octoloot[key] or "1" end, function(v) C.octoloot[key] = v end)
+    end
+    Part("Swaps for / Swapped from", "What the item swaps for and what swaps into it.", "tipswap")
+    Part("Faction / PvP / event pages", "The OctoLoot pages the item is on.", "tippages")
+    Part("What it is used to make", "\"Used in Blacksmithing 8, Engineering 4\" on reagents.", "tipreagent")
     W.Check(p, "Only my professions", "\"Used in\" names only the professions this character has.",
       function() return C.octoloot.tipmine == "1" end,
       function(v) C.octoloot.tipmine = v and "1" or "0" end)

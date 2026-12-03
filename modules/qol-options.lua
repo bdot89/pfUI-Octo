@@ -37,7 +37,7 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
   -- ---------------------------------------------------------------- QoL
   local function BuildQoL(p)
     W.Heading(p, "Quality of life", { about = "The small helpers in one place: vendor and loot, the map, tooltips, "
-      .. "screen glows, error messages, and helpers that are whole modules. The same settings are also on their own pages." })
+      .. "screen glows, error messages, and helpers that are whole modules. Each setting is in one place only." })
     -- (19 Nov 2026) Demo mode has its own row in the sidebar (More); a way there from here too
     -- (24 Nov 2026) Frame fade, its own tab (framefade-options.lua): a way there from the top of this page
     local tiles = {}
@@ -59,7 +59,7 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
       WChk("World buff warnings", "A bar with the buff, where it lands and the seconds to it. Takes a reload to switch on or off.", "enable")
       WChk("Popup", "A line in the middle of the screen when a drop starts.", "popup")
       WChk("Sound", "The raid warning sound when a drop starts.", "sound")
-      WChk("Tell my guild and group", "Pass the drops you hear on to guild and group members with pfUI Octo, and see theirs.", "share")
+      -- (3 Dec 2026, no option twice) passing drops on: Quality of Life > Data sharing
       W.Live(p, function()
         local WBm = pfUI.worldbuffs
         if not WBm then return "|cff888888Needs a full restart of the game once (new file).|r" end
@@ -145,6 +145,7 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
     Chk(p, "Never open the battle map", "The game's small zone map (Shift-M) pops up by itself whenever the server "
       .. "shows a battle or world PvP bar. This keeps it shut.", "appearance", "worldmap", "nobattlemap",
       function() if pfUI.context and pfUI.context.ShutBattleMap then pfUI.context.ShutBattleMap() end end)
+    O.Part(p, "Tooltips")
     Chk(p, "Item IDs in tooltips", "The item's number in its tooltip (and the spell's on auras).", "tooltip", nil, "itemid")
     Chk(p, "How many you have", "Bags, bank and worn counts in item tooltips.", "tooltip", nil, "itemcount")
     Chk(p, "Vendor price always", "The sell price in every item tooltip, not only at a vendor.", "tooltip", "vendor", "showalways")
@@ -185,25 +186,13 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
     Drop(p, "Resists shown as", "The resistance itself (75), the share of your spells it takes (20%), or both: "
       .. "Fire 75 (20%).", { { key = "both", label = "Both: 75 (20%)" }, { key = "raw", label = "Resistance: 75" },
       { key = "pct", label = "Spell share: 20%" } }, "tooltip", nil, "x_resistform", Live)
-    -- the other add-on lines in item tooltips, here too so every part is in one place (also on their own pages)
-    if C.octoloot then
-      Drop(p, "OctoLoot lines", "The OctoLoot block: set, swaps, pages, recipe, what it is used in. Never = none of it "
-        .. "(also on the OctoLoot page).", { { key = "1", label = "Always" }, { key = "0", label = "Never" } }, "octoloot", nil, "tip", Live)
-      Drop(p, "  Swaps for / Swapped from", "What the item swaps for and what swaps into it.", SHOWN, "octoloot", nil, "tipswap", Live)
-      Drop(p, "  Faction / PvP / event pages", "The OctoLoot pages the item is on.", SHOWN, "octoloot", nil, "tippages", Live)
-      Drop(p, "  Used in", "\"Used in Alchemy 3, Blacksmithing 11 ...\" on reagents (the long one).", SHOWN, "octoloot", nil, "tipreagent", Live)
-      Chk(p, "  Used in: only my professions", "\"Used in\" names only the professions this character has.", "octoloot", nil, "tipmine", Live)
-    end
-    if C.auction then
-      Chk(p, "Auction price", "\"Auction:\" - the item's usual price at the auction house (also on the Auctions page).", "auction", nil, "tooltip", Live)
-    end
+    -- (3 Dec 2026, no option twice) OctoLoot's tooltip lines are on the OctoLoot page, the auction price on Auctions
 
     W.Card(p, "Screen and messages")
     Chk(p, "Glow: in combat", "A soft glow round the screen's edge while you fight.", "appearance", "infight", "screen")
     Chk(p, "Glow: you have aggro", "The edge glows while a mob is on you.", "appearance", "infight", "aggro")
     Chk(p, "Glow: low health", "The edge glows when your health is low.", "appearance", "infight", "health")
-    Chk(p, "Energy tick", "A spark on your energy bar for the next tick.", "unitframes", "player", "energy")
-    Chk(p, "Mana tick", "A spark on your mana bar for the next tick (5 second rule).", "unitframes", "player", "manatick")
+    -- (3 Dec 2026, no option twice) energy and mana ticks: Unit frames > Frames > All frames: class extras
     Chk(p, "Add-on errors in chat", "Lua errors print in chat instead of a pop-up.", "global", nil, "errors")
     Chk(p, "One line of red errors", "\"Not enough mana\" and friends: one line at a time.", "global", nil, "errors_limit")
     Chk(p, "No red error text", "Hides the red error messages in the middle of the screen.", "global", nil, "errors_hide")

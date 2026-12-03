@@ -168,7 +168,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       end },
     { key = "combat", label = "Combat log tab", tip = "The game's combat log in its own tab.",
       on = function() return Shown(2) and true end,
-      set = function(v) if v then GL().combathide = "0" Open(2) else Close(2) end Refresh() end },
+      set = function(v) GL().combathide = v and "0" or "1" if v then Open(2) else Close(2) end Refresh() end },
     { key = "time", label = "Timestamps", tip = "The time in front of every line.",
       on = function() return TX().time == "1" end, set = function(v) TX().time = v and "1" or "0" end },
     { key = "class", label = "Class colours", tip = "Names in their class colour.",
@@ -880,16 +880,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       local d = pfUI.ConfigDefault(C.chat.bar, (CBm() and CBm().Look() or "hd") .. "_accent")
       if d and d ~= "" then return d end
     end)
-    W.Color(p, "Bar colour", "The bar's and the strip's colour. How see-through: the opacity sliders.", function()
-      local r, g, b = GetStringColor(DGet("tint") or "0,0,0")
-      return tonumber(r) or 0, tonumber(g) or 0, tonumber(b) or 0, 1
-    end, function(r, g, b) DSet("tint", string.format("%.3f,%.3f,%.3f", r, g, b)) end, function()
-      return pfUI.ConfigDefault(C.chat.bar, (CBm() and CBm().Look() or "hd") .. "_tint")
-    end)
-    W.Slider(p, "Bar opacity", "0% = see-through like the chat; the buttons and text stay.", 0, 1, .05,
-      function() return tonumber(DGet("alpha")) or 1 end, function(v) DSet("alpha", tostring(v)) end, O.Pct)
-    W.Slider(p, "Bottom strip opacity", "The Guild / Armor / Ammo strip under the chat. 0% = see-through; the text stays.", 0, 1, .05,
-      function() return tonumber(DGet("stripalpha")) or 1 end, function(v) DSet("stripalpha", tostring(v)) end, O.Pct)
+    -- (3 Dec 2026, no option twice) the bar's colour and the opacities: the Bar backgrounds card at the top
     W.Check(p, "Strip in the frame's colours", "Off: the strip keeps pfUI's own panel colours (its opacity still applies). "
       .. "Its words: Panels tab.", function() return DGet("strip") ~= "0" end, function(v) DSet("strip", v and "1" or "0") end)
     local fonts = {}
@@ -961,8 +952,8 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     local cb = CBm()
     W.Heading(p, "Panels", { about = "The info strips under the chats (guild, durability, friends, fps, clock, gold) and the "
       .. "minimap's: their words, what each slot shows, their size and when they hide. On the new chat the left strip takes "
-      .. "the frame's colours (Design tab)." })
-    BarBackgrounds(p)
+      .. "the frame's colours (Design tab). The strips' colour and opacity: Design tab, Bar backgrounds." })
+    -- (3 Dec 2026, no option twice) Bar backgrounds stays on the Design tab only
 
     W.Card(p, "Text on the strips", { tip = "Both strips' words. Auto: the new chat's frame lettering (pfUI's own on the old chat)." })
     if cb and cb.Preview then
@@ -1052,26 +1043,23 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       .. "of every kind in your real chat." })
     W.Card(p, "Windows", { tip = "Which chat windows and tabs you have, and the quickest look settings. \"Show test lines\" "
       .. "fills your real chat with a line of every kind so you see each change." })
+    -- (3 Dec 2026, no option twice) timestamps, class colours and short channels: the Messages page
+    local ON_MESSAGES = { time = true, class = true, short = true }
     for _, t in ipairs(CH.TOGGLES) do
       local tog = t
-      W.Check(p, tog.label, tog.tip, function() return tog.on() end, function(v) pcall(tog.set, v) Up() end)
+      if not ON_MESSAGES[tog.key] then W.Check(p, tog.label, tog.tip, function() return tog.on() end, function(v) pcall(tog.set, v) Up() end) end
     end
     W.Buttons(p, { { "Show test lines in my chat", CH.TestLines, 200, "A line of every kind in your real chat, so you see "
       .. "the real thing. Only you see them." } })
     W.Card(p, "Looks", { tip = "Timestamps, channel names, colours, background and dock in one click. Some parts take a reload." })
     Looks(p)
-    -- (28 Nov 2026: moved here from the strip at the top, which now only has Old / New)
-    W.Card(p, "Blizzard's own", { tip = "Use the game's own chat or info panels instead of pfUI's. Undo it here." })
-    W.Check(p, "Use Blizzard's chat", "The game's own chat windows in place of pfUI's (old or new).",
-      function() return IsBlizz("chat") end, function(v) UseBlizz("chat", v) end)
-    W.Check(p, "Use Blizzard's panels", "The game's own bars in place of pfUI's info panels under the chats and the XP bar.",
-      function() return IsBlizz("panels") end, function(v) UseBlizz("panels", v) end)
+    -- (3 Dec 2026, no option twice) Blizzard's own chat and panels: the Blizzard UI page
     W.Card(p, "Left window",{ tip = "The main chat panel. Move it with Move frames." })
     Sld(p, "Width", nil, 200, 900, 1, LF, "width", Px)
     Sld(p, "Height", nil, 80, 600, 1, LF, "height", Px)
     -- (28 Nov 2026: picking a colour turns "My own colours" on - before, it did nothing until that was ticked)
     Chk(p, "My own colours", "Off: pfUI's panel colours.", GL, "custombg")
-    Color(p, "Background", "Also on the Design tab, with an opacity slider.", GL, "background", function() GL().custombg = "1" Up() if CBm() then CBm().ApplyChatBG() end end)
+    -- (3 Dec 2026, no option twice) the background colour and its opacity: Design tab > Chat window
     Color(p, "Border", nil, GL, "border", function() GL().custombg = "1" Up() if CBm() then CBm().ApplyChatBG() end end)
     Chk(p, "Shadow", "A soft shadow round the panels. Takes a reload.", GL, "frameshadow", Reload)
     W.Card(p, "Loot & Spam window", { tip = "A second panel on the right for loot, experience, reputation and skills." })
@@ -1085,7 +1073,6 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     Chk(p, "Dock background", "A dark strip behind the tabs. Takes a reload.", GL, "tabdock", Reload)
     Chk(p, "Tabs on mouse-over only", "Takes a reload.", GL, "tabmouse", Reload)
     Chk(p, "Tabs flash on new messages", nil, GL, "chatflash")
-    Chk(p, "Hide the combat log", "Closes any window that mostly shows combat.", GL, "combathide")
     W.Card(p, "Lines", { tip = "How many lines a window keeps, fading and scrolling." })
     Sld(p, "Lines kept", nil, 128, 1000, 1, GL, "maxlines")
     Chk(p, "Fade old lines", nil, GL, "fadeout")

@@ -112,21 +112,17 @@ pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
 
   -- ---------------------------------------------------------------- Quest helpers
   local function BuildHelpers(p)
-    W.Heading(p, "Quest helpers", { about = "pfUI's own quest extras. Most are also on their own pages "
-      .. "(Nameplates, Bags, Tooltip): these are the same settings." })
-    W.Card(p, "Nameplates", { icon = "Ability_Hunter_SniperShot" })
-    Chk(p, "Quest marks", "A mark beside the name of quest mobs, quest givers and hand-ins (from pfQuest when it is on).",
-      "plates", nil, "questmark", function() if pfUI.plates and pfUI.plates.Refresh then pcall(pfUI.plates.Refresh) end end)
-    Chk(p, "Colour quest mobs", "Quest mobs' bars in the objective colour.", "plates", nil, "questbar",
-      function() if pfUI.plates and pfUI.plates.Refresh then pcall(pfUI.plates.Refresh) end end)
-    W.Buttons(p, { { "All quest mark settings", function() O:Open("npquest") end, 170,
-      "Nameplates > Quests, icons and auto: the marks' pictures, colours and size.", role = "open" } })
-
-    W.Card(p, "Bags and tooltips", { icon = "INV_Misc_Bag_08" })
-    Chk(p, "Quest marks in bags", "A ? on quest items and a ! on items that start a quest.", "bagsocto", nil, "quest",
-      function() if pfUI.bagsOcto and pfUI.bagsOcto.Refresh then pcall(pfUI.bagsOcto.Refresh) end end)
-    Chk(p, "Quest of a quest item", "Quest items name their quest in the tooltip.", "tooltip", "questitem", "showquest")
-    Chk(p, "Quest item count", "How many a quest wants, in the item's tooltip.", "tooltip", "questitem", "showcount")
+    -- (3 Dec 2026, no option twice) every quest helper lives on one page of its own; this page shows the way there
+    W.Heading(p, "Quest helpers", { about = "pfUI's own quest extras, each on the page it belongs to: quest marks on "
+      .. "nameplates, ? and ! marks in bags, and the quest lines in item tooltips." })
+    W.Card(p, "Where they are", { icon = "INV_Misc_Note_02" })
+    W.Buttons(p, {
+      { "Nameplate marks", function() O:Open("npquest") end, 150,
+        "Nameplates > Extras: quest marks, quest mob colours, their pictures and size.", role = "open" },
+      { "Bag marks", function() O:Open("bagsocto") end, 130, "Bags: the ? and ! marks on quest items.", role = "open" },
+      { "Item tooltips", function() O:Open("qolgeneral") end, 130,
+        "Quality of Life > Map and tooltips: the quest of a quest item and how many it wants.", role = "open" },
+    })
   end
   O:AddPage("pfQuest", "qsthelpers", "Quest helpers", BuildHelpers)
 end)

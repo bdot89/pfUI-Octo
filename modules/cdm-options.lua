@@ -481,6 +481,7 @@ pfUI:RegisterModule("cdm-options", "vanilla", function ()
     O.PfChk(p, "Centred", "Icons that hide leave no hole: the rest close up round the middle. Off: they close up to the left.", B, "center", Up)
     O.PfSld(p, "Opacity", nil, .1, 1, .05, B, "alpha", Up, Pct)
     O.PfChk(p, "Dark panel behind", nil, B, "bg", Up)
+    O.Part(p, "Clicks")
     O.PfChk(p, "Icons take the mouse", "On: clicks on the icons do what is picked below, and their tooltips show. "
       .. "Off: the bar is only a display and the mouse goes through it.", B, "click", Up)
     W.Dropdown(p, "Left-click an icon", "What a left-click on one of this bar's icons does (with the mouse on, above).", cd.CLICKS,

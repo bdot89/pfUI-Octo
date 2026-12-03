@@ -362,11 +362,7 @@ pfUI:RegisterModule("octolazy-options", "vanilla", function ()
     W.Card(p, "Bags", { icon = "Interface\\Icons\\INV_Misc_Bag_08", tip = "Clicks on bag items." })
     Chk(p, "Right-click puts an item in the trade or the mail", "With the trade or mail window up. (At the auction house: Auctions > Right-click a bag item to sell it.)", "rightclick")
     Chk(p, "Shift + right-click: make stacks of a number", "A small window asks how many in each stack (not at a vendor).", "split")
-    if C.global then
-      O.PfChk(p, "Sell grey items at vendors", "pfUI Octo's own (the same as Quality of Life).", function() return C.global end, "autosell")
-      O.PfChk(p, "Repair at vendors", "pfUI Octo's own (the same as Quality of Life).", function() return C.global end, "autorepair")
-    end
-    if C.loot then O.PfChk(p, "Loot window at the mouse", "pfUI Octo's own (the same as Quality of Life).", function() return C.loot end, "mousecursor") end
+    -- (3 Dec 2026, no option twice) selling greys, repairing and the loot window at the mouse: Quality of Life > Vendor and loot
 
     W.Card(p, "Chat", { icon = "Interface\\Icons\\INV_Letter_15", tip = "Lines you would rather not see." })
     Chk(p, "Hide other players' rolls on green and blue items", "Who won is still shown.", "chatrolls")

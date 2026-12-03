@@ -122,6 +122,12 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.12
+
+- 🧹 **Every option in one place:** about 60 settings that showed on two or three pages now live on one page only (OctoDoTs Raid / Class, Action Bars, Chat, Nameplates, Unit Frames, Minimap, QoL, Data sharing, ItemRack, Meters). Where one moved, the old spot points to it.
+- 📋 **Shorter cards:** 23 long option cards are split into smaller ones, each about one thing (cast bars, incoming heals, buff timers, title bar buttons...). The Swing Timer's text size and fading sit behind the "..." next to Height.
+- ❓ **Quest helpers page:** now three buttons to where each quest helper lives (nameplate marks, bag marks, item tooltips).
+
 ## 📜 New in 1.3.11
 
 - 🎒 **Your alts' items on tooltips:** an item's tooltip lists your other characters on the realm who have it, with how many in their bags and bank. Log on each alt once (and open its bank) to fill it in.

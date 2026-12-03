@@ -76,7 +76,7 @@ pfUI:RegisterModule("flight-options", "vanilla", function ()
     Chk(p, "The picture at the end", nil, "picture")
     Chk(p, "Dark panel behind", "A soft dark panel behind the whole bar, for bright places.", "panel")
     Chk(p, "Flight times on the flight map", "Hovering a flight point on the flight master's map shows how long the flight takes and how many stops it has.", "tooltip")
-    Chk(p, "Share flight times", "The times you fly go to your guild and group, and theirs come to you for routes you have not flown.", "share")
+    -- (3 Dec 2026, no option twice) sharing flight times: Quality of Life > Data sharing
 
     W.Card(p, "Look", { icon = "Interface\\Icons\\INV_Misc_Gem_Variety_01", tip = "Sizes and colours." })
     Sld(p, "Line length", "Also Shift + wheel on the preview.", 200, 900, 10, "width", O.Px)

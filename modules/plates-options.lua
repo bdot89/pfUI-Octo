@@ -373,7 +373,6 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     end
     Chk(p, "Totems as icons", "A totem shows its icon instead of a bar.", N, "totemicons")
     Chk(p, "Guild names", "The guild under a player's name.", N, "showguildname")
-    Chk(p, "Combo points", "Your combo points under the target's plate.", N, "cpdisplay")
     Chk(p, "Elite, rare and boss marks", "A star (gold elite, silver rare) or a skull (boss) by the name.", S, "eliteicon")
     Card(p, "Name only (no bar) on", { tip = "These show just their name and level." })
     Chk(p, "Enemy NPCs", nil, N, "enemynpc")
@@ -423,7 +422,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       { "look", "Look", "INV_Misc_Gem_Variety_01", { "Looks", "Size by kind", "Border" } },
       { "bar", "Health bar", "Spell_Holy_Heal02", { "Health bar", "Health text" } },
       { "text", "Name and level", "INV_Scroll_03", { "Letters", "Name", "Level" } },
-      { "marks", "Marks", "INV_Banner_01", { "Combo points", "Raid mark" } },
+      { "marks", "Marks", "INV_Banner_01", { "Raid mark" } },
     })
     Card(p, "Looks", { tip = "Ready-made styles: bar texture, border skin, sizes, text and target marker in one click." })
     Looks(p)
@@ -520,24 +519,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       Sld(q, "Left / right", "Or drag it in the preview.", -80, 80, 1, S, "hpoffx", Px)
       Sld(q, "Up / down", nil, -30, 30, 1, S, "hpoffy", Px)
     end, "Move the health text (or drag it in the preview).")
-    Card(p, "Combo points", { on = { function() return C.nameplates.cpdisplay == "1" end,
-      function(v) C.nameplates.cpdisplay = v and "1" or "0"; U() end, "Your combo points on your target's plate." } })
-    W.Dropdown(p, "Style", nil, { { key = "orbs", label = "Orbs" }, { key = "gems", label = "Gems" },
-      { key = "squares", label = "Squares" }, { key = "segments", label = "Bar segments" }, { key = "pfui", label = "pfUI's small squares" } },
-      function() return C.plates.cpstyle end, function(v) C.plates.cpstyle = v; U() end)
-    W.Dropdown(p, "Place", nil, { { key = "below", label = "Under the bars" }, { key = "above", label = "Above the name" },
-      { key = "inside", label = "On the health bar" } }, function() return C.plates.cpplace end, function(v) C.plates.cpplace = v; U() end)
-    Sld(p, "Size", nil, 6, 30, 1, S, "cpsize", Px)
-    More(p, "Combo points: spacing and place", function(q)
-      Sld(q, "Gap", nil, 0, 12, 1, S, "cpgap", Px)
-      Sld(q, "Left / right", nil, -80, 80, 1, S, "cpoffx", Px)
-      Sld(q, "Up / down", nil, -40, 40, 1, S, "cpoffy", Px)
-    end, "The gap between points, and moving them.")
-    W.Dropdown(p, "Colour", "The swatch is the one colour.", { { key = "gradient", label = "Yellow to red by count" }, { key = "class", label = "Class colour" },
-      { key = "custom", label = "One colour" } }, function() return C.plates.cpcolor end, function(v) C.plates.cpcolor = v; U() end)
-    InColor(p, "One colour", nil, S, "cpcustom")
-    Chk(p, "Empty slots", "Show the points you do not have yet, dimmed.", S, "cpempty")
-    Chk(p, "Glow at 5", "The points pulse when you have all five.", S, "cpglow")
+    -- (3 Dec 2026, no option twice) combo points have their own page (Nameplates > Combo points)
     Card(p, "Raid mark", { folded = true })
     Drop(p, "Place", nil, DD("positions"), N, "raidiconpos")
     Sld(p, "Size", nil, 8, 48, 1, N, "raidiconsize", Px)
@@ -601,6 +583,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Chk(p, "Friendly NPCs green", nil, N, "outfriendlynpc")
     Chk(p, "Neutral yellow", nil, N, "outneutral")
     Chk(p, "Enemies red", nil, N, "outenemy")
+    O.Part(p, "Combat state colours")
     Chk(p, "Combat state on the border", "SuperWoW: the border shows who the mob attacks (colours below).", N, "outcombatstate")
     Chk(p, "Combat state on the bar", "SuperWoW: the bar takes the colour below for who the mob attacks, casting or "
       .. "stunned - when \"Colour the bars by\" at the top is pfUI combat state.", N, "barcombatstate")
@@ -670,6 +653,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       U()
     end, Px)
     Chk(p, "Only your target", "Other units' casts are not shown.", N, "targetcastbar")
+    O.Part(p, "Cast bar text")
     Chk(p, "Spell icon", nil, S, "casticon")
     Sld(p, "Icon size", "0 = as tall as the bar.", 0, 40, 1, S, "casticonsize", function(v) return v == 0 and "auto" or (v .. " px") end)
     Chk(p, "Time left", nil, S, "casttimer")
@@ -681,6 +665,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       Sld(q, "Up / down", "Minus = lower. Or drag the cast bar in the preview.", -80, 80, 1, S, "castoffy", Px)
     end, "Move the cast bar (or drag it in the preview).")
     Chk(p, "Spell name (pfUI layout)", "The Plater layout always shows it.", N, "spellname")
+    O.Part(p, "Cast bar effects")
     Chk(p, "Spark", "A bright edge where the bar fills.", S, "spark")
     Chk(p, "Flash when it ends", "Green when the cast went off, red when it was stopped.", S, "castend")
     Chk(p, "Who interrupted", "\"Interrupted by NAME\" on the red flash.", S, "kicker")
@@ -717,16 +702,13 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       { "old", "Old debuff row", "INV_Misc_Book_08", { "Old debuff row" } },
     })
     -- (user, 29 Oct 2026: "SHOW ENEMY BUFFS clear somewhere ... all ENEMY NPC AND PLAYERS buffs")
-    Card(p, "Enemy buffs", { tip = "Buffs on enemies - NPCs and players. The same switches are on Unit frames > Frames." })
+    Card(p, "Enemy buffs", { tip = "Buffs on enemies - NPCs and players. Every enemy buff on your target's frame: Unit frames > Frames." })
     W.Dropdown(p, "Enemy buffs on nameplates", "All: every buff an enemy has. Important: big cooldowns only (Ice Block, Shield Wall...).",
       { { key = "all", label = "All of them" }, { key = "important", label = "Important ones" }, { key = "none", label = "None" } },
       function() return C.plates.buffshow end, function(v) C.plates.buffshow = v; U() end)
     -- (18 Nov 2026, Petersen: "important enemy buffs (such as Berserker Rage)")
     ListEdit(p, "Your own important buffs", "More buffs that count as important, separated by #. Already in: the big "
       .. "cooldowns of every class (Berserker Rage, Recklessness, Ice Block, Divine Shield, Evasion, Bestial Wrath...).", "importantauras")
-    W.Check(p, "Show every enemy buff on your target's frame", "Buffs the game hides on enemy players are found too (pfUI's "
-      .. "enemy buff detection). Changes after a reload.", function() return C.unitframes.buffdetect == "1" end,
-      function(v) C.unitframes.buffdetect = v and "1" or "0" if pfUI.gui then pfUI.gui.settingChanged = true end end)
     Card(p, "What shows")
     W.Dropdown(p, "Debuffs", nil, { { key = "mine_cc", label = "Yours and crowd control" }, { key = "mine", label = "Only yours" },
       { key = "all", label = "All" } }, function() return C.plates.debuffshow end, function(v) C.plates.debuffshow = v; U() end)
@@ -742,12 +724,14 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Sld(p, "Rows", nil, 1, 3, 1, S, "aurarows")
     W.Dropdown(p, "Grow", nil, { { key = "center", label = "From the middle" }, { key = "right", label = "To the right" },
       { key = "left", label = "To the left" } }, function() return C.plates.auragrow end, function(v) C.plates.auragrow = v; U() end)
+    O.Part(p, "Icon place")
     Sld(p, "Above the name by", nil, -10, 30, 1, S, "auraoffset", Px)
     More(p, "Icons: spacing and place", function(q)
       Sld(q, "Left / right", "Or drag the icons in the preview.", -100, 100, 1, S, "auraoffx", Px)
       Sld(q, "Gap between icons", nil, 0, 12, 1, S, "auragap", Px)
       Sld(q, "Gap between rows", nil, 0, 12, 1, S, "auragaprow", Px)
     end, "Gaps between icons and rows, and moving them left or right.")
+    O.Part(p, "Timers and stacks")
     Chk(p, "Timers", "Time left on the icon (red under 3 s).", S, "auratimer")
     More(p, "Timers: size", function(q)
       Sld(q, "Timer size", "0 = fits the icon.", 0, 24, 1, S, "auratimersize", function(v) return v == 0 and "auto" or (v .. " px") end)
@@ -973,7 +957,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   local GO = {
     name = { "nplook", "Name" }, guild = { "nplook", "Name" }, hptext = { "nplook", "Health text" },
     level = { "nplook", "Level" }, health = { "nplook", "Health bar" }, raid = { "nplook", "Raid mark" },
-    combo = { "nplook", "Combo points" }, threat = { "npthreat", "Damage and healer colours" },
+    combo = { "npcombo", "Look" }, threat = { "npthreat", "Damage and healer colours" },
     target = { "nptarget", "Target" }, cast = { "npcast", "Bar" }, auras = { "npauras", "Icons" },
     special = { "npauras", "Special auras" }, elite = { "npquest", "Elite, rare and boss marks" }, quest = { "npquest", "Quests" },
     icons = { "npquest", "Class and pet icons" },
@@ -1024,10 +1008,9 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       for _, e in ipairs(src or {}) do table.insert(out, { key = e[1], label = e[2] }) end
       return out
     end
-    Card(p, "Animations", { tip = "A white flash when you crit a unit, or when a plate becomes your target. "
+    Card(p, "Animations", { tip = "A white flash when you crit a unit (when it becomes your target: Target & casts > Target). "
       .. "(Plates no longer grow or wobble: the game draws a plate's health wrong while its size changes.)" })
     Drop(p, "When you crit it", nil, L(Fx and Fx.ANIMS), S, "animcrit")
-    Drop(p, "When it becomes your target", nil, L(Fx and Fx.ANIMS), S, "animtarget")
     W.Buttons(p, { { "Play on the preview", function()
       P.playAt = GetTime()
       for _, game in ipairs(P.previews or {}) do
@@ -1084,7 +1067,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     { "show", "What shows", "Spell_Holy_MagicalSentry", { "Show", "Name only (no bar) on", "Smoothness", "Clicks" } },
     { "bar", "Health bar", "Spell_Holy_Heal02", { "Health bar", "Health text" } },
     { "text", "Name and level", "INV_Scroll_03", { "Letters", "Name", "Level" } },
-    { "marks", "Marks", "INV_Banner_01", { "Combo points", "Raid mark" } },
+    { "marks", "Marks", "INV_Banner_01", { "Raid mark" } },
   })
   local targetcast = Merged("Target and cast bars", { BUILD.nptarget, BUILD.npcast }, {
     { "target", "Target", "Ability_Hunter_SniperShot", { "Target", "More target effects" } },

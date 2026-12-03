@@ -695,9 +695,8 @@ pfUI:RegisterModule("gear-options", "vanilla", function ()
     Chk(p, "Minimap button", nil, "minimap")
 
     W.Card(p, "Swapping")
-    Chk(p, "Weapons change in combat", "1.12 lets weapons change in combat; the rest always waits for combat to end.", "combatweapons")
+    -- (3 Dec 2026, no option twice) weapons in combat and the waiting message: Automatic swaps > Waiting
     Chk(p, "Instant swap (ClassicAPI)", "With ClassicAPI the whole set goes on at once, without the cursor; off = one item at a time, as without it.", "instant")
-    Chk(p, "Say when gear waits for combat", nil, "tellwait")
     Chk(p, "A set's key takes it off again", "Off: the key only puts the set on.", "keytoggle")
     Chk(p, "\"Take it off\" in item menus", nil, "allowempty")
     Sld(p, "Item menu: items per row", nil, 1, 12, 1, "wrap")
@@ -720,7 +719,7 @@ pfUI:RegisterModule("gear-options", "vanilla", function ()
     Chk(p, "Trinket menu", "Your other trinkets: left-click puts one in the top slot, right-click in the bottom one.", "trinketmenu")
     Chk(p, "Menu on right-click", "Off: it opens when the mouse is over a trinket, and right-click opens the trinket queue. The cog in a trinket's corner: left-click = queue on / off, right-click = its queue.", "trinketmenuclick")
     Chk(p, "Menu only with Shift held", nil, "trinketshift")
-    Chk(p, "Cooldown numbers", nil, "cdnumbers")
+    -- (cooldown numbers: Slot buttons > Cooldowns, for the trinket bar too)
     O.TabFilter(p)
   end
 

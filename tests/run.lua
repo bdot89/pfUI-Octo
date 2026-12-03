@@ -1921,6 +1921,7 @@ if dumpFile and pfUI.octoui and pfUI.octoui.W then
   print("strings written: " .. table.getn(list))
 end
 ok(broken == 0, "every options page builds (" .. broken .. " failed)")
+if os.getenv("PFUI_AUDIT_OPTIONS") then dofile("tests/options-audit.lua") end
 
 -- Map Style: a preset button changes the style and the page's controls follow
 do
@@ -5524,7 +5525,8 @@ do
     if p and p.tabs then
       ok(table.getn(Shown()) == 3, "only the Look tab's 3 cards show: " .. table.concat(Shown(), ", "))
       P.OpenSection("nplook", "Raid mark")
-      ok(p.tabs.cur == "marks" and table.getn(Shown()) == 2, "a preview click on the raid mark goes to the Marks tab")
+      -- (3 Dec 2026: combo points left this tab for their own page, so Marks has the raid mark only)
+      ok(p.tabs.cur == "marks" and table.getn(Shown()) == 1, "a preview click on the raid mark goes to the Marks tab")
       O.TabSet(p, "look")
     end
     pfUI.gui:Hide()

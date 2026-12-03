@@ -907,53 +907,31 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
     return f
   end
 
-  -- every colour of the look, four to a row
+  -- the look's parts that only this page has (3 Dec 2026, no option twice: the
+  -- border, slot, hover, press, proc glow and swipe colours, the class colour
+  -- ticks, border thickness and icon zoom are on the Buttons page)
   local function LookColours(p)
-    -- used unless its style is one of two
-    local function Not(key, a, b)
-      return function()
-        local v = C.bars[key]
-        return v ~= a and v ~= b
-      end
-    end
     Grid(p, 4, {
-      Part("Border", "The line round each button.", "edge"),
       Part("Outline", "The thin line round the border (Pixel, Metal, Dark).", "line2"),
-      Part("Glow / shadow", "The soft halo or shadow outside (Neon's halo, Clean's shadow).", "outer"),
       Part("Gloss", "The shine over the top of the icon. Its opacity is how strong it is.", "gloss"),
       Part("Inner shade", "The dark inner edges over the icon.", "shade"),
       Part("Game frame", "The game's own button frame (Game look).", "frame"),
-      KeyColour("Empty slot", "What fills a slot behind the icon. Picking a colour turns the fill on.", G, "slot_color", nil, function()
-        if (C.bars.slot_style or "pfui") == "pfui" then C.bars.slot_style = "solid" end
-        U()
-      end),
       Colour("Bar backdrop", "Behind a whole bar, on bars with Background on (Bars page).", function()
         local v = C.bars.bar_bg
         if not v or v == "" then v = C.appearance.border.background end
         return AB.ParseColor(v)
       end, function(r, g, b, a) C.bars.bar_bg = Str(r, g, b, a) U() end),
-      KeyColour("Hover", "The hover look's colour (Buttons > Hover and press).", G, "hover_color", Not("hover_style", "pfui", "none")),
-      KeyColour("Press", "The press look's colour (Buttons > Hover and press).", G, "press_color", Not("press_style", "pfui", "none")),
-      KeyColour("Proc glow", nil, G, "glow_color"),
-      KeyColour("Cooldown swipe", "The dark part of a draining swipe.", G, "cd_color", Not("cd_style", "clock", "none")),
-    })
-    Grid(p, 4, {
       Tick("Border: class colour", "The border in your class colour.", G, "skin_edge_class"),
       Tick("Glow: class colour", "The halo / shadow in your class colour.", G, "skin_outer_class"),
-      Tick("Slot: class colour", nil, G, "slot_color_class"),
-      Tick("Proc: class colour", nil, G, "glow_color_class", function() AB.GlowRepaint() U() end),
     })
-    W.Slider(p, "Border thickness", "0 = no border line.", 0, 8, 1, function() return AB.PartSize(SK(), "edge") end,
-      function(v) C.bars.skin_edgesize = tostring(v) U() end, Px)
     W.Slider(p, "Glow / shadow size", "0 = none.", 0, 16, 1, function() return AB.PartSize(SK(), "outer") end,
       function(v) C.bars.skin_outersize = tostring(v) U() end, Px)
-    Sld(p, "Icon zoom", "Cuts the icon's edges: 0 = the whole picture.", 0, .25, .01, G, "zoom", Pct)
     W.Slider(p, "Spacing, every bar", "The space between buttons on all bars (one bar: Bars page).", 0, 20, 1,
       function() return tonumber(C.bars.bar1.spacing) or 1 end,
       function(v) for i = 1, 12 do C.bars["bar" .. i].spacing = tostring(v) end U() end, Px)
     W.Buttons(p, {
       { "Reset to the look's own colours", function() AB.ClearColors() U() end, 230,
-        "Every colour and size above back to what the look in use came with." },
+        "Every colour and size of the look back to what the look in use came with." },
     })
   end
 
@@ -1242,6 +1220,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
       KeyColour("Press colour", nil, G, "press_color"),
       Tick("Press: class colour", nil, G, "press_color_class"),
     })
+    O.Part(p, "Press animation")
     Drop(p, "Press animation", "Plays over the icon as the action goes off.", DD("actionbuttonanimations"), G, "animation")
     Drop(p, "Animate on", nil, DD("animationmode"), G, "animmode")
     Grid(p, 4, {

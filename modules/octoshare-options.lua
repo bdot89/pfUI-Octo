@@ -115,10 +115,7 @@ pfUI:RegisterModule("octoshare-options", "vanilla", function ()
       .. "Turn this on only on your own master character.",
       function() return OS() and OS().Collecting() end,
       function(v) if C.octoshare then C.octoshare.collect = v and "1" or "0" end end)
-    W.Check(p, "Send new feeds", "Lets pfUI Octo broadcast the extra records: battleground queues and results, "
-      .. "population pings, deaths (zone, level, last attacker) and new personal crit records.",
-      function() return OS() and OS().Enabled() end,
-      function(v) if C.octoshare then C.octoshare.enable = v and "1" or "0" end end)
+    -- (3 Dec 2026, no option twice) sending the new feeds: the "Battlegrounds, population, deaths & records" tick above
     W.Buttons(p, {
       { "Make this my master", function() if C.octoshare then C.octoshare.collect = "1" end if O.Refresh then pcall(O.Refresh, O) end end, 150,
         "Turns on collecting here. Run tools\\Sync-OctoShare.ps1 to pull it into the database.", role = "go" },

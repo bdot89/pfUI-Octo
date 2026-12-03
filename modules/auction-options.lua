@@ -68,7 +68,7 @@ pfUI:RegisterModule("auction-options", "vanilla", function ()
       tip = "The Ledger tab notes every sale, purchase, expiry and outbid as it happens; the auction house's mail then gives the exact gold." })
     O.PfChk(p, "Tell me when something sells", "A line in the middle of the screen and in chat the moment a buyer is found - also when you are won or outbid on a bid - wherever you are.", G, "salealert")
     O.PfChk(p, "With a coin sound", nil, G, "salesound")
-    O.PfChk(p, "Share prices with guild and group", "The day's lowest prices your searches see go to other pfUI Octo players in your guild and group, and theirs come to you: everyone's price history fills faster.", G, "share")
+    -- (3 Dec 2026, no option twice) sharing prices: Quality of Life > Data sharing
     W.Live(p, function()
       local L = ah.ledger
       if not L then return "|cffffcc00The ledger part is not loaded (restart the game once after updating).|r" end

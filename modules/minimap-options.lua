@@ -737,6 +737,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
     W.Dropdown(p, "Show", nil, {
         { key = "always", label = "Always" }, { key = "combat", label = "Only in combat" }, { key = "ooc", label = "Only out of combat" },
       }, function() return S().glowwhen or "always" end, function(v) S().glowwhen = v U() end)
+    O.Part(p, "Glow in combat")
     W.Check(p, "Own colour in combat", "The glow takes the combat colour while you fight.",
       function() return S().glowcombat == "1" end, function(v) S().glowcombat = v and "1" or "0" U() end)
     Color(p, "Combat colour", nil, function() return "glowcombatcolor" end)
@@ -747,14 +748,9 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
       { "Try a ping", function() MO.glowFlash = GetTime() + 1.2 end, 110, "The preview's glow flashes as when the map is pinged." },
     })
 
-    W.Card(p, "Buttons", { tip = "Where the map's buttons go. Each button's own settings are on Buttons and text." })
-    W.Dropdown(p, "Side bar", "The map's buttons in a row of boxes along one side, each the same size. Off: each on the map.",
-      { { key = "0", label = "Off" }, { key = "left", label = "Left" }, { key = "right", label = "Right" },
-        { key = "top", label = "Top" }, { key = "bottom", label = "Bottom" } },
-      function() return S().dock or "0" end, function(v) S().dock = v Live() end)
-    W.Slider(p, "Button size", nil, 14, 40, 1, function() return tonumber(S().docksize) or 22 end,
-      function(v) S().docksize = tostring(v) U() if MO.Layout then MO.Layout() end end, Px)
-    W.Buttons(p, { { "More button settings", function() if MO.OpenDock then MO.OpenDock() else O:Open("mmparts") end end, 170,
+    -- (3 Dec 2026, no option twice) the side bar and its button size: Buttons and text
+    W.Card(p, "Buttons", { tip = "Where the map's buttons go: the side bar, its size and every button are on Buttons and text." })
+    W.Buttons(p, { { "Button settings", function() if MO.OpenDock then MO.OpenDock() else O:Open("mmparts") end end, 170,
       "Which buttons, gaps, the strip, mouse-over - and every button and text round the map." } })
 
     W.Card(p, "Spell art", { tip = "Up to three layers of the game's spell art round the map (the spell-art looks set these). "

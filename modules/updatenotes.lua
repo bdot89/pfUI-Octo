@@ -2,6 +2,11 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.12", {
+    { "Every option in one place", "about 60 settings that showed on two or three pages now live on one page only (OctoDoTs Raid / Class, Action Bars, Chat, Nameplates, Unit Frames, Minimap, QoL, Data sharing, ItemRack, Meters). Where one moved, the old spot points to it." },
+    { "Shorter cards", "23 long option cards are split into smaller ones, each about one thing (cast bars, incoming heals, buff timers, title bar buttons...). The Swing Timer's text size and fading sit behind the \"...\" next to Height." },
+    { "Quest helpers page", "now three buttons to where each quest helper lives (nameplate marks, bag marks, item tooltips)." },
+  } },
   { "1.3.11", {
     { "Your alts' items on tooltips", "an item's tooltip lists your other characters on the realm who have it, with how many in their bags and bank. Log on each alt once (and open its bank) to fill it in." },
     { "Profiles take everything", "loading a saved profile on another character now brings your frame positions, meters, UI layouts, the second chat panel and which chats and channels each chat window shows. Press Save on your profile once to add the chat setup to it." },
@@ -171,13 +176,5 @@ pfUI.octoNotes = {
   { "1.2.73", {
     { "Fastest clears for every realm", "each realm's tab now shows its own fastest clear of each raid. Before, a realm only showed a raid when it held the record for all realms, so C'Thun and Y'Shaarj were empty." },
     { "Clear times to the second", "times are exact now, and every clear under an hour reads m:ss (a 9 minute Onyxia showed as \"9m\")." },
-  } },
-  { "1.2.72", {
-    { "Onyxia / Nefarian buff no longer hidden", "\"Hide the tracking buff\" hid the dragon head buff along with Track Dragonkin (same icon). Only the tracking buff goes now." },
-    { "Buff and debuff direction", "buffs, debuffs and weapon buffs can grow to the left or to the right, and new rows can go down or up (Buffs > Buffs and debuffs)." },
-    { "Consolidated buffs, like WotLK", "long buffs (raid buffs, world buffs, food) go into one icon with a count. Hover it to see them, click to keep the box open, right-click a buff to cancel it. They come back out when they run low. Off as it comes: Buffs > Consolidated." },
-    { "Map ping on you, in the right place", "the pulse when you open the map now sits right on your arrow at any map size and zoom." },
-    { "Quest dots stay the right size", "taking a quest while the map was zoomed in made the dots tiny." },
-    { "Fullscreen map", "a Fullscreen button next to the map's close button fills the screen (and back). It stays that way between openings." },
   } },
 }

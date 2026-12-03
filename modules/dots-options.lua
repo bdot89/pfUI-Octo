@@ -139,10 +139,12 @@ pfUI:RegisterModule("dots-options", "vanilla", function ()
     Chk(p, "Invert bar layout", "The icons on the left of the bar, the raid mark on its right.", "invert")
     W.Check(p, "Reverse bars upwards", "New rows grow up from the bottom.", function() return C.dots.grow == "UP" end,
       function(v) C.dots.grow = v and "UP" or "DOWN" Up() end)
+    O.Part(p, "Your target")
     Chk(p, "Always show current target", "Your target gets a row even when the filters would hide it.", "alwaystarget")
     Chk(p, "Lock the order in combat", "In a fight every enemy keeps its row and new ones are added at the bottom, so clicking through them never makes the list jump. Sorted again when the fight ends.", "lockorder")
     Chk(p, "Target on top", "Your target's row is always the first (out of combat while the order is locked).", "targettop")
     Chk(p, "Highlight target", "Your target's row has an edge in your accent colour.", "highlight")
+    O.Part(p, "Window and clicks")
     Chk(p, "CC / reflect transparency", "Crowd-controlled enemies (Polymorph, Banish, Sap...) and ones with a spell reflect fade, so you leave them alone.", "ccfade")
     Chk(p, "Out-of-range / line-of-sight stripes", "Stripes over enemies too far away or out of sight to cast at.", "stripes")
     Sld(p, "Stripes from", "How far away an enemy gets its stripes.", 5, 60, 1, "striperange", function(v) return v .. " yd" end)
@@ -408,33 +410,36 @@ pfUI:RegisterModule("dots-options", "vanilla", function ()
   local CLASSICON = { WARRIOR = "INV_Sword_27", ROGUE = "INV_ThrowingKnife_04", HUNTER = "INV_Weapon_Bow_07", MAGE = "INV_Staff_13",
                       WARLOCK = "Spell_Nature_FaerieFire", PRIEST = "INV_Staff_30", DRUID = "Ability_Druid_Maul", SHAMAN = "Spell_Nature_BloodLust",
                       PALADIN = "INV_Hammer_01", ITEM = "INV_Sword_39" }
+  -- (3 Dec 2026, no option twice) the raid debuffs (armour, spell vulnerability, weapon procs) are on the Raid page only
+  local function OnRaidPage(r) return r.cat == "armor" or r.cat == "spellvuln" or r.cat == "weaponproc" end
   local function Class(p)
     W.Heading(p, "Class debuffs", { about = "Every class's debuffs the tracker knows, by class: tick the ones you want to see on enemies "
-      .. "(they show in the raid's group). Your own debuffs always show - by their caster, any class." })
+      .. "(they show in the raid's group). Armour, spell vulnerability and weapon procs are on the Raid page. "
+      .. "Your own debuffs always show - by their caster, any class." })
     if not D then Off(p) return end
     local tabs = {}
     for _, cls in ipairs(CLASSES) do
       local any
-      for _, r in ipairs(D.DATA.raid) do if r.class == cls then any = true end end
+      for _, r in ipairs(D.DATA.raid) do if r.class == cls and not OnRaidPage(r) then any = true end end
       if any then table.insert(tabs, { string.lower(cls), CLASSNAME[cls], CLASSICON[cls], { CLASSNAME[cls] } }) end
     end
     table.insert(tabs, { "never", "Never show", "Spell_Shadow_Teleport", { "Never show" } })
     O.CardTabs(p, tabs)
     for _, cls in ipairs(CLASSES) do
       local has
-      for _, r in ipairs(D.DATA.raid) do if r.class == cls then has = true end end
+      for _, r in ipairs(D.DATA.raid) do if r.class == cls and not OnRaidPage(r) then has = true end end
       if has then
         W.Card(p, CLASSNAME[cls], { icon = ICON .. CLASSICON[cls] })
         for _, r in ipairs(D.DATA.raid) do
-          if r.class == cls then
+          if r.class == cls and not OnRaidPage(r) then
             local rr = r
             W.Check(p, rr.name, rr.cat, function() return D.Watched(rr) end, function(v) D.SetWatched(rr.key, v) Up() end)
           end
         end
         local c = cls
         W.Buttons(p, {
-          { "Enable all", function() SetAll(function(r) return r.class == c end, true) end },
-          { "Disable all", function() SetAll(function(r) return r.class == c end, false) end },
+          { "Enable all", function() SetAll(function(r) return r.class == c and not OnRaidPage(r) end, true) end },
+          { "Disable all", function() SetAll(function(r) return r.class == c and not OnRaidPage(r) end, false) end },
         })
       end
     end

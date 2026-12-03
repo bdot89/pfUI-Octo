@@ -177,13 +177,13 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   -- (shared = true, at the right end) holds every setting that is the same for all frames.
   UF.SECTIONS = {
     { "frame", "Frame", "INV_Misc_Head_Human_01", { "Frame", "Border and background", "Glow and indicators", "Try it on the preview" } },
-    { "health", "Health", "Spell_Holy_Heal02", { "Health bar", "Colours" } },
+    { "health", "Health", "Spell_Holy_Heal02", { "Health bar", "Incoming heals", "Fading bar", "Colours" } },
     { "power", "Power", "INV_Potion_51", { "Power bar" } },
     { "text", "Text", "INV_Misc_Note_01", { "Texts", "Text colours and font" } },
     { "portrait", "Portrait", "INV_Misc_Head_Dragon_01", { "Portrait", "Blizzard look" } },
-    { "auras", "Buffs & debuffs", "Spell_Holy_WordFortitude", { "Buffs", "Debuffs", "Buff and dispel markers" } },
+    { "auras", "Buffs & debuffs", "Spell_Holy_WordFortitude", { "Buffs", "Debuffs", "Buff and dispel markers", "Dispel markers" } },
     { "icons", "Icons & art", "INV_Banner_01", { "Elite, rare and boss art", "Icons", "Class and status", "Stance and form" } },
-    { "raid", "Raid layout", "Spell_Holy_PrayerOfHealing", { "Raid layout" } },
+    { "raid", "Raid layout", "Spell_Holy_PrayerOfHealing", { "Raid layout", "Group labels" } },
     { "all", "All frames", "INV_Misc_Gear_01", { "All frames: basics", "All frames: text", "All frames: colours",
       "All frames: class extras", "All frames: party and raid", "Enemy buffs", "Blizzard's own frames" }, shared = true },
   }
@@ -206,6 +206,9 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     ["Colours"] = "INV_Misc_Gem_Variety_01", ["All frames: colours"] = "INV_Misc_Gem_Ruby_02",
     ["Raid layout"] = "Spell_Holy_PrayerOfHealing", ["All frames: party and raid"] = "Spell_Nature_Rejuvenation",
     ["All frames: basics"] = "INV_Misc_Gear_01", ["All frames: class extras"] = "Ability_Druid_CatForm",
+    -- (3 Dec 2026) cards split out of long ones
+    ["Incoming heals"] = "Spell_Holy_FlashHeal", ["Fading bar"] = "Spell_Shadow_SoulLeech_3",
+    ["Dispel markers"] = "Spell_Holy_DispelMagic", ["Group labels"] = "INV_Misc_Note_02",
   }
   local function Card(p, title, o)
     o = o or {}
@@ -1584,15 +1587,11 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   -- (user, 29 Oct 2026: "an option to SHOW ENEMY BUFFS clear somewhere ... all ENEMY NPC AND PLAYERS
   -- buffs") the same two settings as on Nameplates > Auras, together
   function UF.EnemyBuffsCard(p)
-    Card(p, "Enemy buffs", { tip = "Buffs on enemies - NPCs and players - on your target's frame and on nameplates." })
+    -- (3 Dec 2026, no option twice) where the target's buffs sit: the target's Buffs card; on nameplates: Nameplates > Auras
+    Card(p, "Enemy buffs", { tip = "Buffs on enemies - NPCs and players - on your target's frame. Where they sit: the target's "
+      .. "Buffs card. On nameplates: Nameplates > Auras." })
     Chk(p, "Show every enemy buff (NPCs and players)", "On: buffs the game hides on enemy players are found too (pfUI's enemy buff "
       .. "detection), so your target's frame shows all of them. Changes after a reload.", G, "buffdetect", Reload)
-    Drop(p, "Buffs on the target frame", "Where your target's buffs (and an enemy's) sit. Off: none on the target frame.",
-      DD("uf_buff_position"), function() return C.unitframes.target end, "buffs")
-    W.Dropdown(p, "Enemy buffs on nameplates", "All: every buff an enemy has. Important: big cooldowns only (Ice Block, Shield Wall...).",
-      { { key = "all", label = "All of them" }, { key = "important", label = "Important ones" }, { key = "none", label = "None" } },
-      function() return C.plates and C.plates.buffshow end,
-      function(v) if C.plates then C.plates.buffshow = v end if pfUI.plates and pfUI.plates.Refresh then pcall(pfUI.plates.Refresh) end end)
   end
 
   local function SharedTop(p)
@@ -1697,10 +1696,12 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     Drop(p, "Texture", nil, DD("uf_bartexture", "texture"), U, "bartexture")
     Chk(p, "Fill the other way", "The bar shows health missing.", U, "invert_healthbar")
     Chk(p, "Upright bar", "Fills from the bottom up.", U, "verticalbar")
+    Card(p, "Incoming heals")
     Color(p, "Incoming heals", nil, U, "healcolor")
     Drop(p, "Incoming heals past full", nil, DD("uf_overheal"), U, "overhealperc")
     Chk(p, "Incoming heals as a number", "Shows the heals on their way as \"+1.2k\" at the end of the health bar.", U, "o_healtext")
     Sld(p, "Heal number size", nil, 6, 20, 1, U, "o_healtextsize")
+    Card(p, "Fading bar")
     Chk(p, "Fading bar", "The health just lost stays a moment and fades away.", U, "o_fade")
     Sld(p, "Fade time", nil, .1, 3, .1, U, "o_fadetime", Sec)
     Color(p, "Fading part", nil, U, "o_fadecolor")
@@ -1925,6 +1926,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     Sld(p, "Marker size", nil, 4, 30, 1, U, "indicator_size", Px)
     Drop(p, "Marker spacing", nil, DD("spacing"), U, "indicator_spacing")
     Drop(p, "Markers at", nil, DD("positions"), U, "indicator_pos")
+    Card(p, "Dispel markers")
     Drop(p, "Dispel markers", nil, DD("uf_debuff_indicator"), U, "debuff_indicator")
     Chk(p, "Only what you can dispel", nil, U, "debuff_ind_class")
     Drop(p, "Dispel marker at", nil, DD("positions"), U, "debuff_ind_pos")
@@ -1974,6 +1976,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     Sld(p, "Frame height", "Each raid frame's health bar.", 4, 100, 1, R, "height", Px, UR)
     Sld(p, "Power bar height", "0 or less hides it.", -1, 40, 1, R, "pheight", Px, UR)
     Sld(p, "Gap between frames", nil, 0, 20, 1, R, "raidpadding", Px, UR)
+    Card(p, "Group labels")
     Chk(p, "Group labels", nil, R, "raidgrouplabel", UR)
     Sld(p, "Labels: across", nil, -50, 50, 1, R, "grouplabelxoff", Px, UR)
     Sld(p, "Labels: up / down", nil, -50, 50, 1, R, "grouplabelyoff", Px, UR)

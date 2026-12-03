@@ -2828,6 +2828,15 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     end
   end
 
+  -- (3 Dec 2026, user: "make sure option cards are simple") a long card split in two: the new card goes on the same
+  -- tab as the card it came out of (a card no tab lists would show on every tab)
+  function O.Part(p, title, o)
+    local prev = p.cur and p.cur.title
+    local c = W.Card(p, title, o)
+    if p.tabs and prev and p.tabs.of[prev] then p.tabs.of[title] = p.tabs.of[prev] end
+    return c
+  end
+
   function O.TabFilter(p)
     local t = p and p.tabs
     if not t or not p.cards or not p.tabFirst then return end
