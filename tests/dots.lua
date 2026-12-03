@@ -123,7 +123,14 @@ do
     registered = { e = e, n = n }
     return true
   end
-  gev.UnregisterGUIDEvent = function() end
+  local unregs = 0
+  gev.UnregisterGUIDEvent = function() unregs = unregs + 1 end
+  -- (3 Dec 2026, Big Ouwl: crash #132 in ClassicAPI.dll) an empty bar list never calls UnregisterGUIDEvent
+  if D.WatchAuras then
+    D.WatchAuras({ { guid = "0xEMPTYTEST" } })
+    D.WatchAuras({})
+    ok(unregs == 0, "an empty bar list never calls ClassicAPI's UnregisterGUIDEvent (it crashes the game)")
+  end
   local keepRead = D.Read
   D.Read = function(u, t) reads = reads + 1 return keepRead(u, t) end
   D.Scan()

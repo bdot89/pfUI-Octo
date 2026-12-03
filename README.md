@@ -122,6 +122,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.13
+
+- 💥 **OctoDoTs crash fixed:** turning on the "Has raid mark" filter (or anything that empties the bars) no longer crashes the game with ClassicAPI.
+
 ## 📜 New in 1.3.12
 
 - 🧹 **Every option in one place:** about 60 settings that showed on two or three pages now live on one page only (OctoDoTs Raid / Class, Action Bars, Chat, Nameplates, Unit Frames, Minimap, QoL, Data sharing, ItemRack, Meters). Where one moved, the old spot points to it.

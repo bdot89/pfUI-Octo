@@ -630,13 +630,14 @@ pfUI:RegisterModule("dots", "vanilla", function ()
       end
     end
     if same and n == watchN then return end
+    -- (3 Dec 2026, Big Ouwl on Discord, crash #132 ACCESS_VIOLATION with ClassicAPI.dll on the stack every time the
+    -- "Has raid mark" filter emptied the bars) ClassicAPI's UnregisterGUIDEvent breaks the Lua state - inside the DLL,
+    -- so pcall cannot catch it. Never unregister: with no mobs on the bars the old GUIDs stay registered and their
+    -- events are ignored (OnEvent checks D.units). The list is left as it was, so the next real list re-registers.
+    if n == 0 then return end
     for i = n + 1, watchN do watchList[i] = nil end
     if SETN then SETN(watchList, n) end
     watchN = n
-    if n == 0 then
-      if gev.UnregisterGUIDEvent then pcall(gev.UnregisterGUIDEvent, gev, "UNIT_AURA") end
-      return
-    end
     local ok = pcall(gev.RegisterGUIDEvent, gev, "UNIT_AURA", unpack(watchList))
     D.guidEvents = ok or nil
   end

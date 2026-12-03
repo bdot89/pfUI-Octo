@@ -41,6 +41,9 @@ see "Roadmap" below.
   addon button scan did that at login and the client crashed with #132 ACCESS_VIOLATION in the Lua
   core on every login (Errors\*Crash.txt; Logs\nampower_debug.log times show which reload broke).
   Check name / type first, and only on a small known parent.
+- Never call ClassicAPI's `UnregisterGUIDEvent`: it breaks the Lua state inside the DLL (crash #132, ClassicAPI.dll on
+  the stack; pcall cannot catch it). 3 Dec 2026, OctoDoTs' "Has raid mark" filter emptied the bars and crashed every
+  time. Leave old GUIDs registered and ignore their events. tests\dots.lua guards it.
 - Never put `|` in a SendAddonMessage text: the server refuses it ("Invalid escape code in chat message
   (prefix ...)", one red line per message). Separate fields with `^` (15 Nov 2026 nodes / flights, and
   again 16 Nov in the auction price sharing - the tests' fake SendAddonMessage accepts anything).
