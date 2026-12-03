@@ -383,16 +383,119 @@ pfUI:RegisterModule("tooltip", "vanilla:tbc", function ()
       return bags, bank, worn, total
     end
 
+    -- (2 Dec 2026, Discord: "pfUI had this where it would tell you your account's characters that
+    -- also have it, and the count on the tooltip") every character's bags + bank, per realm, in
+    -- pfUI_cache.altitems[realm][name] = { class, bags = { [id] = n }, bank = { [id] = n } }.
+    -- The bank is read while it is open and kept as last seen.
+    local realm = GetRealmName() or "?"
+    local me
+    local function Mine()
+      if not me or me == UNKNOWNOBJECT then me = (UnitName("player")) end
+      pfUI_cache.altitems = pfUI_cache.altitems or {}
+      pfUI_cache.altitems[realm] = pfUI_cache.altitems[realm] or {}
+      local db = pfUI_cache.altitems[realm]
+      if me and me ~= UNKNOWNOBJECT then
+        db[me] = db[me] or { bags = {}, bank = {} }
+        local _, class = UnitClass("player")
+        db[me].class = class
+        return db, db[me]
+      end
+      return db
+    end
+    local function ScanBags(list, into)
+      for _, bag in ipairs(list) do
+        for slot = 1, GetContainerNumSlots(bag) do
+          local link = GetContainerItemLink(bag, slot)
+          local _, _, id = string.find(link or "", "item:(%d+)")
+          if id then
+            local _, c = GetContainerItemInfo(bag, slot)
+            id = tonumber(id)
+            into[id] = (into[id] or 0) + (c or 1)
+          end
+        end
+      end
+    end
+    local function ScanCarried()
+      local _, mine = Mine()
+      if not mine then return end
+      local t = {}
+      ScanBags({ 0, 1, 2, 3, 4 }, t)
+      for slot = 1, 19 do
+        local _, _, id = string.find(GetInventoryItemLink("player", slot) or "", "item:(%d+)")
+        if id then id = tonumber(id) t[id] = (t[id] or 0) + 1 end
+      end
+      mine.bags = t
+    end
+    local function ScanBank()
+      local _, mine = Mine()
+      if not mine then return end
+      local t = {}
+      ScanBags({ -1, 5, 6, 7, 8, 9, 10 }, t)
+      mine.bank = t
+    end
+    local scanner = CreateFrame("Frame")
+    scanner:RegisterEvent("PLAYER_ENTERING_WORLD")
+    scanner:RegisterEvent("BAG_UPDATE")
+    scanner:RegisterEvent("UNIT_INVENTORY_CHANGED")
+    scanner:RegisterEvent("BANKFRAME_OPENED")
+    scanner:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
+    scanner:SetScript("OnEvent", function()
+      if event == "BANKFRAME_OPENED" or event == "PLAYERBANKSLOTS_CHANGED" then this.bank = true end
+      if event == "BAG_UPDATE" and BankFrame and BankFrame:IsShown() then this.bank = true end
+      -- (bags change in bursts: one scan half a second after the last change)
+      this.wait = .5
+    end)
+    scanner:SetScript("OnUpdate", function()
+      if not this.wait then return end
+      this.wait = this.wait - arg1
+      if this.wait > 0 then return end
+      this.wait = nil
+      pcall(ScanCarried)
+      if this.bank and BankFrame and BankFrame:IsShown() then pcall(ScanBank) end
+      this.bank = nil
+    end)
+
+    local function AddAlts(frame, id, spaced)
+      local db = Mine()
+      local rows = {}
+      for name, data in pairs(db) do
+        if name ~= me and type(data) == "table" then
+          local b = data.bags and data.bags[id] or 0
+          local k = data.bank and data.bank[id] or 0
+          if b + k > 0 then table.insert(rows, { name = name, class = data.class, bags = b, bank = k }) end
+        end
+      end
+      if table.getn(rows) == 0 then return end
+      table.sort(rows, function(a, b) return a.name < b.name end)
+      if not spaced then frame:AddLine(" ") end
+      for _, r in ipairs(rows) do
+        local col = r.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[r.class]
+        local cr, cg, cb = .7, .7, .7
+        if col then cr, cg, cb = col.r, col.g, col.b end
+        local where
+        if r.bags > 0 and r.bank > 0 then
+          where = (r.bags + r.bank) .. "  |cff999999(" .. T["Bags"] .. " " .. r.bags .. ", " .. T["Bank"] .. " " .. r.bank .. ")|r"
+        elseif r.bank > 0 then
+          where = r.bank .. "  |cff999999(" .. T["Bank"] .. ")|r"
+        else
+          where = r.bags .. "  |cff999999(" .. T["Bags"] .. ")|r"
+        end
+        frame:AddDoubleLine(r.name .. ":", where, cr, cg, cb, 1, 1, 1)
+      end
+    end
+
     local function AddCount(frame, id)
       if not id then return end
       local bags, bank, worn, total = Count(id)
-      if total < 1 then return end
-      frame:AddLine(" ")
-      if bags > 0 then frame:AddDoubleLine(T["Bags"] .. ":", bags, .7, .7, .7, 1, 1, 1) end
-      if bank > 0 then frame:AddDoubleLine(T["Bank"] .. ":", bank, .7, .7, .7, 1, 1, 1) end
-      if worn > 0 then frame:AddDoubleLine(T["Equipped"] .. ":", worn, .7, .7, .7, 1, 1, 1) end
-      local kinds = (bags > 0 and 1 or 0) + (bank > 0 and 1 or 0) + (worn > 0 and 1 or 0)
-      if kinds > 1 then frame:AddDoubleLine(T["Total"] .. ":", total, .7, .7, .7, 1, 1, 1) end
+      if total > 0 then
+        frame:AddLine(" ")
+        if bags > 0 then frame:AddDoubleLine(T["Bags"] .. ":", bags, .7, .7, .7, 1, 1, 1) end
+        if bank > 0 then frame:AddDoubleLine(T["Bank"] .. ":", bank, .7, .7, .7, 1, 1, 1) end
+        if worn > 0 then frame:AddDoubleLine(T["Equipped"] .. ":", worn, .7, .7, .7, 1, 1, 1) end
+        local kinds = (bags > 0 and 1 or 0) + (bank > 0 and 1 or 0) + (worn > 0 and 1 or 0)
+        if kinds > 1 then frame:AddDoubleLine(T["Total"] .. ":", total, .7, .7, .7, 1, 1, 1) end
+      end
+      pcall(AddAlts, frame, id, total > 0)
       frame:Show()
     end
 

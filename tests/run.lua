@@ -5651,7 +5651,24 @@ do
       pfUI_config.layouts = pfUI_config.layouts or { current = "Normal" }
       O.ProfileSave("TestProfile")
       local saved = pfUI_profiles.TestProfile
-      ok(saved and saved.layouts == nil and saved.global and saved.global.uiscale ~= nil, "a named profile keeps the settings, not the UI layouts")
+      -- (2 Dec 2026, Discord: a loaded profile moved no frames) it carries the UI layouts and chat windows too
+      ok(saved and type(saved.layouts) == "table" and saved.global and saved.global.uiscale ~= nil, "a named profile keeps the settings and the UI layouts")
+      ok(saved and (saved.chat == nil or saved.chat.restore == nil), "a saved profile holds no pending chat restore")
+      -- a profile saved before 2 Dec has no layouts: loading it clears this character's saved layout spots
+      if O.ProfileLoad then
+        local realReload, realCfg = rawget(_G, "ReloadUI"), pfUI_config
+        _G.ReloadUI = function() end
+        pfUI_profiles.OldProfile = { global = {}, chat = {}, chatwindows = { [1] = { msgs = { "SAY" }, chans = {} } } }
+        pfUI_config.layouts = { current = "Normal", saved = { Normal = { pos = { x = 1 } } } }
+        local oldLayouts = pfUI_config.layouts
+        O.ProfileLoad("OldProfile")
+        ok(pfUI_config.layouts == oldLayouts and next(oldLayouts.saved) == nil, "an old profile clears the saved layout spots")
+        ok(pfUI_config.chat.restore and pfUI_config.chat.restore[1].msgs[1] == "SAY" and pfUI_config.chatwindows == nil,
+          "loading a profile queues its chat windows for after the reload")
+        pfUI_profiles.OldProfile = nil
+        _G.pfUI_config, _G.ReloadUI = realCfg, realReload
+        pfUI:LoadConfig()
+      end
       pfUI_profiles.TestProfile = nil
       pfUI_config.layouts = hadLayouts
     end

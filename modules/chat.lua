@@ -652,6 +652,64 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
     pfUI.chat:RefreshChat()
   end
 
+  -- (2 Dec 2026, Discord) a saved profile carries which chat window shows which chat and channels:
+  -- captured when saved, put back once after a profile load (C.chat.restore, set by O.ProfileLoad)
+  function pfUI.chat.CaptureWindows()
+    local out = {}
+    for i = 1, NUM_CHAT_WINDOWS do
+      local name, _, _, _, _, _, shown, docked = GetChatWindowInfo(i)
+      local w = { name = name, shown = shown and 1 or 0, docked = docked and 1 or 0, msgs = {}, chans = {} }
+      local msgs = { GetChatWindowMessages(i) }
+      for n = 1, table.getn(msgs) do table.insert(w.msgs, msgs[n]) end
+      -- (GetChatWindowChannels gives name, zone, name, zone ...)
+      local chans = { GetChatWindowChannels(i) }
+      for n = 1, table.getn(chans), 2 do
+        if type(chans[n]) == "string" and chans[n] ~= "" then table.insert(w.chans, chans[n]) end
+      end
+      out[i] = w
+    end
+    return out
+  end
+
+  function pfUI.chat.RestoreWindows(saved)
+    if type(saved) ~= "table" then return end
+    if C.chat.right.enable == "1" then pcall(pfUI.chat.SetupPositions) end
+    for i = 1, NUM_CHAT_WINDOWS do
+      local w, frame = saved[i], _G["ChatFrame" .. i]
+      if type(w) == "table" and frame then
+        ChatFrame_RemoveAllMessageGroups(frame)
+        ChatFrame_RemoveAllChannels(frame)
+        for _, group in ipairs(w.msgs or {}) do ChatFrame_AddMessageGroup(frame, group) end
+        for _, chan in ipairs(w.chans or {}) do
+          JoinChannelByName(chan)
+          ChatFrame_AddChannel(frame, chan)
+        end
+        if w.name and w.name ~= "" then FCF_SetWindowName(frame, w.name) end
+      end
+    end
+    pfUI.chat:RefreshChat()
+    FCF_DockUpdate()
+  end
+
+  do
+    local restorer = CreateFrame("Frame")
+    restorer:RegisterEvent("PLAYER_ENTERING_WORLD")
+    restorer:SetScript("OnEvent", function()
+      if type(C.chat.restore) ~= "table" then return this:UnregisterAllEvents() end
+      this:UnregisterAllEvents()
+      -- (the server channels are joined a moment after login: wait 3 s)
+      this.wait = 3
+      this:SetScript("OnUpdate", function()
+        this.wait = this.wait - arg1
+        if this.wait > 0 then return end
+        this:SetScript("OnUpdate", nil)
+        local saved = C.chat.restore
+        C.chat.restore = nil
+        pcall(pfUI.chat.RestoreWindows, saved)
+      end)
+    end)
+  end
+
   pfUI.chat:SetScript("OnEvent", function()
     -- set the default chat
     FCF_SelectDockFrame(SELECTED_CHAT_FRAME)

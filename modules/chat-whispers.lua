@@ -288,6 +288,20 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
     -- (1.12 edit boxes have no HasFocus: the focus is noted here)
     eb:SetScript("OnEditFocusLost", function() this.focused = nil end)
     H.edit = eb
+    -- (3 Dec 2026, Discord) shift-clicking an item, a link or a name pastes into the game's chat box only while it is
+    -- shown: while you type in a whisper, the paste goes into the whisper instead
+    if ChatFrameEditBox and not ChatFrameEditBox.pfWhisperPaste then
+      ChatFrameEditBox.pfWhisperPaste = true
+      local insert, visible = ChatFrameEditBox.Insert, ChatFrameEditBox.IsVisible
+      ChatFrameEditBox.Insert = function(self, text)
+        if H.edit and H.edit.focused and H:IsShown() then return H.edit:Insert(text) end
+        return insert(self, text)
+      end
+      ChatFrameEditBox.IsVisible = function(self)
+        if H.edit and H.edit.focused and H:IsShown() then return 1 end
+        return visible(self)
+      end
+    end
 
     -- the corner grip: drag to size
     local grip = CreateFrame("Button", nil, H)
@@ -405,6 +419,10 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
       return add(self, text, r, g, b, id, hold)
     end
     msg:SetScript("OnMouseDown", function() WH.Seen(WH.windows[WH.active]) end)
+    -- (3 Dec 2026, Discord, Wolfahrt: "can't click on loot and can't shift+click on a loot to put it on the chat
+    -- window") links in a whisper are clickable like in chat: the game's SetItemRef shows them / shift-click pastes
+    msg:EnableMouse(true)
+    msg:SetScript("OnHyperlinkClick", function() SetItemRef(arg1, arg2, arg3) end)
     msg:Hide()
     c.msg = msg
     c.edit = H.edit

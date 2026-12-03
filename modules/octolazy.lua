@@ -185,9 +185,22 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
     if On("rollchat") and not quiet then Say(LZ.ACTCOL[act] .. LZ.ACTNAME[act] .. "|r " .. link .. "  |cff888888(" .. (why or "?") .. ")|r") end
   end
 
+  -- (3 Dec 2026, Discord, Wolfahrt: "sometimes the items in ZG and BM do not respect the rule") an item this client has
+  -- not seen yet comes to the roll without its name / link for a moment: no rule could match it (and Need-safe read it as
+  -- not usable). Asked again every quarter second, for up to 5 s, until the item is known.
+  LZ.retry = LZ.retry or {}
   function LZ.OnRoll(id, secs)
     local _, _, _, quality = _G.GetLootRollItemInfo(id)
     local info = LZ.RollInfo(id)
+    if (not info.name or info.name == "" or not info.link) and On("rolls") then
+      local r = LZ.retry[id] or { n = 0, secs = secs }
+      if r.n < 20 then
+        r.n, r.at = r.n + 1, Now() + .25
+        LZ.retry[id] = r
+        return
+      end
+    end
+    LZ.retry[id] = nil
     LZ.open[id] = { link = info.link, quality = info.quality or tonumber(quality) or 0, ends = Now() + (tonumber(secs) or 60000) / 1000 }
     if not On("rolls") then return end
     if On("rollshift") and IsShiftKeyDown() then Note("OctoLazy: this roll is yours (Shift)") return end
@@ -896,7 +909,7 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
   f:SetScript("OnEvent", function()
     local e = event
     if e == "START_LOOT_ROLL" then LZ.OnRoll(arg1, arg2)
-    elseif e == "CANCEL_LOOT_ROLL" then LZ.open[arg1], LZ.pending[arg1], LZ.mine[arg1] = nil, nil, nil
+    elseif e == "CANCEL_LOOT_ROLL" then LZ.open[arg1], LZ.pending[arg1], LZ.mine[arg1], LZ.retry[arg1] = nil, nil, nil, nil
     elseif e == "CONFIRM_LOOT_ROLL" then LZ.OnConfirmRoll(arg1, arg2)
     elseif e == "LOOT_BIND_CONFIRM" then
       if On("lootbind") and not R.env.InGroup() and _G.ConfirmLootSlot then
@@ -941,6 +954,7 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
     if (this.nextAt or 0) > now then return end
     this.nextAt = now + .05
     for id, p in pairs(LZ.pending) do if now >= p.at then LZ.Roll(id, p.act, p.why, p.quiet) end end
+    for id, r in pairs(LZ.retry) do if now >= r.at then LZ.OnRoll(id, r.secs) end end
     for id, o in pairs(LZ.open) do if o.ends and now > o.ends + 5 then LZ.open[id] = nil end end
     if LZ.summonAt and now >= LZ.summonAt then LZ.DoSummon() end
     if LZ.rezAt and now >= LZ.rezAt then LZ.rezAt = nil LZ.OnRez(LZ.pendingRez) end

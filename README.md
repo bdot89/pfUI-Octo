@@ -122,6 +122,15 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.11
+
+- 🎒 **Your alts' items on tooltips:** an item's tooltip lists your other characters on the realm who have it, with how many in their bags and bank. Log on each alt once (and open its bank) to fill it in.
+- 💾 **Profiles take everything:** loading a saved profile on another character now brings your frame positions, meters, UI layouts, the second chat panel and which chats and channels each chat window shows. Press Save on your profile once to add the chat setup to it.
+- 🧭 **One tracking button:** with WeirdUtils' tracking button on the map, pfUI no longer adds its own second one.
+- 💬 **Links work in whispers:** click an item in a whisper to see it, shift-click to paste it; shift-click an item while typing a whisper pastes it there.
+- 🎲 **OctoLazy rolls on new items:** ZG coins and bijous (and the other rules) roll as set even the first time an item drops.
+- 🔥 **Blizzard's cast bar stays away:** switching UI layout (entering a raid or battleground) no longer brings it back.
+
 ## 📜 New in 1.3.10
 
 - ⚔️ **Auto Attack no longer switches itself off:** a stun, fear, Gouge, Sap, Blind, Vanish or an evading mob stopped your swing and Auto Attack then left that mob alone. Now only a stop you make yourself (your attack button, a macro, the Attack spell) does that; anything else and the swing starts again.

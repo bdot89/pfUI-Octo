@@ -280,7 +280,10 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
   -- ANYTHING"): a copy of pfUI_config, but not what belongs to the character
   -- in every layout - the layouts themselves, gear (sets, specs, queues),
   -- places (kept as .pos) and the version.
-  L.SHARED = { layouts = true, position = true, gear = true, version = true }
+  -- (3 Dec 2026, Discord, Bread: "blizzard castbar coming back randomly") the "pfUI Octo or Blizzard" switches (C.blizz)
+  -- were kept per layout: a layout saved while the cast bar was Blizzard's put it back on every switch into it (by zone:
+  -- a raid, a battleground, at login). One choice for every layout now; older saved layouts still hold it: skipped.
+  L.SHARED = { layouts = true, position = true, gear = true, version = true, blizz = true }
   -- (17 Nov 2026, Barbeque_Squirrel: map resource icons "dissapear after relog and have to turn them back on") single
   -- settings every layout shares: the world map's marks. A layout switch (by zone, at login) put back the marks the layout
   -- was saved with. Never saved with a layout, never put back from one (older saved layouts still hold them: skipped).

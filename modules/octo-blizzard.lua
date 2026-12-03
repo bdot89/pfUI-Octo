@@ -446,12 +446,12 @@ pfUI:RegisterModule("octo-blizzard", "vanilla", function ()
       end
       if MinimapCluster then MinimapCluster:Show() end
       if Minimap_Update then pcall(Minimap_Update) end
-      for _, f in ipairs({ m, pfUI.tracking, pfUI.panel and pfUI.panel.minimap, pfUI.addonbuttons }) do Away(f) end
+      for _, f in pairs({ m, pfUI.tracking or false, pfUI.panel and pfUI.panel.minimap or false, pfUI.addonbuttons or false }) do if f then Away(f) end end
     end,
     octo = function()
       local m = pfUI.minimap
       if not m then return end
-      for _, f in ipairs({ m, pfUI.tracking, pfUI.panel and pfUI.panel.minimap, pfUI.addonbuttons }) do Back(f) end
+      for _, f in pairs({ m, pfUI.tracking or false, pfUI.panel and pfUI.panel.minimap or false, pfUI.addonbuttons or false }) do if f then Back(f) end end
       for _, n in ipairs({ "MinimapBorderTop", "MinimapZoneTextButton", "MinimapZoomIn", "MinimapZoomOut", "GameTimeFrame",
                            "MiniMapWorldMapButton", "MinimapToggleButton", "MiniMapMailBorder", "MiniMapBattlefieldBorder" }) do
         if _G[n] then _G[n]:Hide() end

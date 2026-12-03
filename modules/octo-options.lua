@@ -2920,30 +2920,41 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       .. ": the sharpest borders, but small on big screens.")
   end
   -- named profiles (pfUI_profiles is per account: every character sees them).
-  -- A profile keeps the look and settings, not this character's UI layouts
-  -- (their copies of every setting are this character's screens and large).
+  -- (2 Dec 2026, Discord: loading a main's profile on a lowbie moved no meters, left the second
+  -- chat panel off and kept the lowbie's chat channels) A profile now carries everything: the
+  -- settings, the UI layouts (their saved spots; the old character's layouts put its own
+  -- spots back at the next layout switch) and which chat window shows which chat / channels.
   O.prof = O.prof or {}
   function O.ProfileSave(name)
     if not name or name == "" then return end
+    if pfUI.layouts and pfUI.layouts.SaveCurrent then pcall(pfUI.layouts.SaveCurrent) end
     local copy = CopyTable(C)
-    copy.layouts = nil
+    if pfUI.chat and pfUI.chat.CaptureWindows then
+      local ok, win = pcall(pfUI.chat.CaptureWindows)
+      if ok then copy.chatwindows = win end
+    end
+    if copy.chat then copy.chat.restore = nil end
     pfUI_profiles[name] = copy
   end
   function O.ProfileLoad(name)
     local src = name and pfUI_profiles[name]
     if not src then return end
-    local keep = { layouts = C.layouts, rchat = C.chat and C.chat.right and C.chat.right.enable }
+    local keep = { layouts = C.layouts }
     _G.pfUI_config = CopyTable(src)
-    pfUI_config.layouts = keep.layouts
+    -- (a profile saved before 2 Dec 2026 has no layouts: this character's saved layout spots go,
+    -- so a layout switch cannot put the old frames back; each layout starts from the profile)
+    if type(pfUI_config.layouts) ~= "table" then
+      pfUI_config.layouts = keep.layouts
+      if type(keep.layouts) == "table" then keep.layouts.saved = {} end
+    end
+    -- the chat windows are set after the reload (pfUI.chat reads chat.restore at login)
+    pfUI_config.chat = pfUI_config.chat or {}
+    pfUI_config.chat.restore = pfUI_config.chatwindows
+    pfUI_config.chatwindows = nil
     -- (25 Nov 2026, code review: UpdateConfig only fills a value that is missing, and the copy already holds the
     -- profile's own name - so the old one stayed "current" and Save wrote to it) set them outright
     pfUI_config.global = pfUI_config.global or {}
     pfUI_config.global.profile = name
-    if keep.rchat then
-      pfUI_config.chat = pfUI_config.chat or {}
-      pfUI_config.chat.right = pfUI_config.chat.right or {}
-      pfUI_config.chat.right.enable = keep.rchat
-    end
     pfUI:LoadConfig()
     ReloadUI()
   end

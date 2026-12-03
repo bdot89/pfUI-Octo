@@ -2,6 +2,14 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.11", {
+    { "Your alts' items on tooltips", "an item's tooltip lists your other characters on the realm who have it, with how many in their bags and bank. Log on each alt once (and open its bank) to fill it in." },
+    { "Profiles take everything", "loading a saved profile on another character now brings your frame positions, meters, UI layouts, the second chat panel and which chats and channels each chat window shows. Press Save on your profile once to add the chat setup to it." },
+    { "One tracking button", "with WeirdUtils' tracking button on the map, pfUI no longer adds its own second one." },
+    { "Links work in whispers", "click an item in a whisper to see it, shift-click to paste it; shift-click an item while typing a whisper pastes it there." },
+    { "OctoLazy rolls on new items", "ZG coins and bijous (and the other rules) roll as set even the first time an item drops." },
+    { "Blizzard's cast bar stays away", "switching UI layout (entering a raid or battleground) no longer brings it back." },
+  } },
   { "1.3.10", {
     { "Auto Attack no longer switches itself off", "a stun, fear, Gouge, Sap, Blind, Vanish or an evading mob stopped your swing and Auto Attack then left that mob alone. Now only a stop you make yourself (your attack button, a macro, the Attack spell) does that; anything else and the swing starts again." },
     { "Hex colours stick", "a colour typed in the colour picker's hex box shows at once, and Okay keeps it (it needed Enter before)." },
@@ -171,10 +179,5 @@ pfUI.octoNotes = {
     { "Map ping on you, in the right place", "the pulse when you open the map now sits right on your arrow at any map size and zoom." },
     { "Quest dots stay the right size", "taking a quest while the map was zoomed in made the dots tiny." },
     { "Fullscreen map", "a Fullscreen button next to the map's close button fills the screen (and back). It stays that way between openings." },
-  } },
-  { "1.2.71", {
-    { "OctoBoards' realm boards count raids only", "Guild of the week, Unfinished business, Biggest turnout, Longest raid, Night owls and Realm wars no longer count dungeon runs (BRS, BRD, Black Morass...)." },
-    { "Real raid lengths", "a raid now lasts from its first boss pull to its last boss kill. A log left running for days showed Blackrock Spire at 72 hours." },
-    { "A raid uploaded twice counts once,", "even when the two uploads start a few seconds apart. Boards rebuilt with the latest uploads." },
   } },
 }
