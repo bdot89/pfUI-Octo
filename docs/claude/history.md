@@ -1677,3 +1677,12 @@ change it the model before that fit was good just make the button clickable so u
 default "0" (artv 3 turns it off once for the build that had it on). More channels than spots: the spots show a turning
 window of them (R.chanOff; CB.TurnChannels via the mouse wheel over the column - EnableMouseWheel only then - or a
 right-click on a channel); with 3+ spots the last is # for the full list. Growing stays an opt-in on the Design tab.
+
+Unit Frames page header, compact (3 Dec 2026, NOT seen in game; user with a v1.3.13 screenshot: "this page needs a
+rework ... the preview doesn't need to be this big ... options can go around it ... make the tabs look better").
+unitframes-options.lua Preview(): one 132 px block - the preview in a 400 px framed box (W.Flat on the box itself,
+window layer, so the FULLSCREEN samples stay bright) and beside it FRAME drop-down + Copy from..., then
+UF.TogetherBlock (was UF.TogetherRow: CHANGE TOGETHER label, framed chips that wrap in the column; on All frames a
+note instead), then one help line + "?" tooltip (the accent help band and W.HowTo call are gone here). UF.SectionTabs:
+one framed bar, tabs share the spare width (up to 30 px each), soft accent fill + 2 px line on the open one, faint
+lines between tabs, All frames gold at the right behind a stronger line; the "PLAYER:" label went. Tests pass.

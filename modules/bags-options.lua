@@ -277,6 +277,9 @@ pfUI:RegisterModule("bags-options", "vanilla:tbc", function ()
       holder:SetScript("OnShow", Draw)
       -- the new-item glow breathes as on the real slots
       holder:SetScript("OnUpdate", function()
+        -- (3 Dec 2026, Rag's performance report) a preview: 30 updates a second is smooth enough
+        if (this.fps or 0) > GetTime() then return end
+        this.fps = GetTime() + .033
         local a = .55 + .45 * math.sin(GetTime() * 4)
         for _, f in pairs(slots) do if f.glow:IsShown() then f.glow:SetAlpha(a) end end
       end)

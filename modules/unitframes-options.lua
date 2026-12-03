@@ -526,76 +526,107 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   -- "Raid la..." / "All fra...", next to a gold Copy button). Now plain words as wide as their names, the open one
   -- white with the accent line under it - the same look as the page tabs at the top of the window - under a small
   -- "Settings for <frame>" so it is clear they are this frame's.
+  -- (3 Dec 2026, user with a screenshot: "make the tabs look better neater and better on the eye") One framed bar
+  -- across the page, the tabs sharing out its width with a faint line between them; the open one lit (soft accent
+  -- fill, accent line under it, white words), the rest grey, All frames gold at the right end behind a stronger
+  -- line. The "PLAYER:" label went: the Frame drop-down beside the preview says which frame it is.
   function UF.SectionTabs(p)
-    local row = W.Row(p, 30, 0, 6)
+    local H = 30
+    local row = W.Row(p, H, 0, 8)
     local K = W.C
-    local head = W.Font(row:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
-    head:SetPoint("LEFT", row, "LEFT", 2, 0)
-    local line = row:CreateTexture(nil, "BACKGROUND")
-    line:SetTexture("Interface\\Buttons\\WHITE8X8")
-    line:SetHeight(1)
-    line:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
-    line:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 0)
-    line:SetVertexColor(K.accent[1], K.accent[2], K.accent[3], .35)
-    local tabs = {}
-    -- the shared tab (All frames) at the right end, gold, behind a divider: the others are this frame's
-    local div = W.Font(row:CreateFontString(nil, "OVERLAY"), 13, .35, .36, .4)
-    div:SetText("|")
+    W.Flat(row, K.field, 1, K.cardLine)
+    local tabs, seps = {}, {}
+    -- the line before the shared tab (All frames): the others are this frame's
+    local div = W.Fill(row, K.line, 1, "ARTWORK")
+    div:SetWidth(1)
+    div:SetHeight(H - 2)
     local function Paint(b)
       local on = b.key == UF.sec
-      if on then b.text:SetTextColor(1, 1, 1) b.bar:Show()
-      elseif b.hover then b.text:SetTextColor(.92, .92, .95) b.bar:Hide()
-      elseif b.shared then b.text:SetTextColor(.9, .75, .35) b.bar:Hide()
-      else b.text:SetTextColor(.62, .64, .7) b.bar:Hide() end
+      if on then
+        b.text:SetTextColor(1, 1, 1) b.bar:Show()
+        b.bg:SetVertexColor(K.accent[1], K.accent[2], K.accent[3], .16) b.bg:Show()
+      else
+        b.bar:Hide()
+        if b.hover then b.bg:SetVertexColor(1, 1, 1, .05) b.bg:Show() else b.bg:Hide() end
+        if b.hover then b.text:SetTextColor(.95, .95, .97)
+        elseif b.shared then b.text:SetTextColor(.92, .76, .34)
+        else b.text:SetTextColor(.66, .68, .74) end
+      end
     end
     local function Lay()
-      local label = BY[UF.cur] and BY[UF.cur][2] or UF.cur
-      head:SetText(string.upper(label or "") .. ":")
-      local x = math.floor((head:GetStringWidth() or 60) + 10)
+      local inner = W.CW - 2
       -- the names must fit one row: a size smaller (and tighter) when they would not
-      local size, pad, total = 13, 16, 0
+      local size, pad, total = 12, 22, 0
       for pass = 1, 4 do
-        total = x + 14
+        total = 0
         for _, b in ipairs(tabs) do
           b.text:SetFont(W.UIFont(), size)
           b.w = math.floor((b.text:GetStringWidth() or 50) + pad)
           total = total + b.w
         end
-        if total <= W.CW or size <= 10 then break end
-        size, pad = size - 1, 12
+        if total <= inner or size <= 10 then break end
+        size, pad = size - 1, 14
       end
-      -- (a long frame name, "Target's target's target": the drop-down above says it already)
-      if total > W.CW then head:SetText("") x = 0 end
-      local right = W.CW
+      -- what is left over is shared out between this frame's tabs (some kept as a gap before All frames)
+      local n = 0
+      for _, b in ipairs(tabs) do if not b.shared then n = n + 1 end end
+      local per = 0
+      if n > 0 and total < inner then per = math.min(math.floor((inner - total) / n), 30) end
+      local x, right = 1, W.CW - 1
       for _, b in ipairs(tabs) do
-        b:SetWidth(b.w)
         b:ClearAllPoints()
         if b.shared then
+          b:SetWidth(b.w)
           right = right - b.w
-          b:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", right, 0)
+          b:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", right, 1)
         else
-          b:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", x, 0)
-          x = x + b.w
+          b:SetWidth(b.w + per)
+          b:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", x, 1)
+          x = x + b.w + per
         end
         Paint(b)
       end
+      -- a faint line between this frame's tabs, none next to the lit one
+      local i = 0
+      for _, b in ipairs(tabs) do
+        if not b.shared then
+          i = i + 1
+          local s = seps[i]
+          if s then
+            s:ClearAllPoints()
+            s:SetPoint("LEFT", b, "RIGHT", 0, 0)
+            local nxt = tabs[i + 1]
+            local lit = b.key == UF.sec or (nxt and not nxt.shared and nxt.key == UF.sec)
+            if lit or not nxt or nxt.shared then s:Hide() else s:Show() end
+          end
+        end
+      end
       div:ClearAllPoints()
-      div:SetPoint("RIGHT", row, "BOTTOMLEFT", right - 2, 14)
+      div:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", right - 1, 1)
     end
     for i, s in ipairs(UF.SECTIONS) do
       local b = CreateFrame("Button", nil, row)
-      b:SetHeight(28)
+      b:SetHeight(H - 2)
       b.key = s[1]
       b.shared = s.shared
-      b.text = W.Font(b:CreateFontString(nil, "OVERLAY"), 13, 1, 1, 1)
+      b.bg = W.Fill(b, K.accent, .16, "BACKGROUND")
+      b.bg:SetAllPoints(b)
+      b.bg:Hide()
+      b.text = W.Font(b:CreateFontString(nil, "OVERLAY"), 12, 1, 1, 1)
       b.text:SetPoint("CENTER", b, "CENTER", 0, 1)
       b.text:SetText(s[2])
       b.bar = b:CreateTexture(nil, "ARTWORK")
       b.bar:SetTexture("Interface\\Buttons\\WHITE8X8")
-      b.bar:SetHeight(3)
-      b.bar:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 6, 0)
-      b.bar:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -6, 0)
+      b.bar:SetHeight(2)
+      b.bar:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)
+      b.bar:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 0)
       b.bar:SetVertexColor(K.accent[1], K.accent[2], K.accent[3], 1)
+      if not s.shared then
+        local sep = W.Fill(row, K.cardLine, 1, "ARTWORK")
+        sep:SetWidth(1)
+        sep:SetHeight(14)
+        table.insert(seps, sep)
+      end
       local tip = {}
       for _, t in ipairs(s[4]) do table.insert(tip, t) end
       b:SetScript("OnEnter", function()
@@ -618,7 +649,6 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     UF.secTabs = tabs
     Lay()
     table.insert(p.items, { Refresh = Lay })
-    UF.TogetherRow(p)
     return row
   end
 
@@ -652,39 +682,54 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     for to in pairs(hit) do UF.Apply(to) table.insert(out, to) end
     return out
   end
-  function UF.TogetherRow(p)
-    local row = W.Row(p, 24, 0, 4)
+  -- (3 Dec 2026) a block beside the preview: a small capitals label, then the frames as framed chips that wrap
+  -- onto a second line inside `width`. Returns the block (its height set).
+  function UF.TogetherBlock(p, parent, width)
     local K = W.C
-    local lab = W.Font(row:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
-    lab:SetPoint("LEFT", row, "LEFT", 2, 0)
-    lab:SetText("Change together:")
-    local x = math.floor((lab:GetStringWidth() or 90) + 12)
+    local blk = CreateFrame("Frame", nil, parent)
+    blk:SetWidth(width)
+    local lab = W.Font(blk:CreateFontString(nil, "OVERLAY"), 10, K.label[1], K.label[2], K.label[3])
+    lab:SetPoint("TOPLEFT", blk, "TOPLEFT", 0, 0)
+    lab:SetWidth(width)
+    lab:SetJustifyH("LEFT")
+    lab:SetText("CHANGE TOGETHER")
+    local note = W.Font(blk:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
+    note:SetPoint("TOPLEFT", blk, "TOPLEFT", 0, -16)
+    note:SetWidth(width)
+    note:SetJustifyH("LEFT")
+    note:SetText("Every setting on this tab is the same for all frames.")
+    note:Hide()
     local chips = {}
     local function Paint(b)
       local me = b.key == UF.cur
       local on = me or UF.linked[b.key]
-      b.fill:SetVertexColor(K.accent[1], K.accent[2], K.accent[3], me and .55 or (on and .3 or 0))
-      b.edge:SetVertexColor(K.accent[1], K.accent[2], K.accent[3], on and .9 or .3)
-      if on then b.text:SetTextColor(1, 1, 1) else b.text:SetTextColor(.6, .62, .68) end
+      if me then
+        b:SetBackdropColor(K.accent[1], K.accent[2], K.accent[3], .45)
+        b:SetBackdropBorderColor(K.accent[1], K.accent[2], K.accent[3], 1)
+        b.text:SetTextColor(1, 1, 1)
+      elseif on then
+        b:SetBackdropColor(K.accent[1], K.accent[2], K.accent[3], .2)
+        b:SetBackdropBorderColor(K.accent[1], K.accent[2], K.accent[3], .8)
+        b.text:SetTextColor(.92, .95, 1)
+      else
+        b:SetBackdropColor(K.field[1], K.field[2], K.field[3], 1)
+        b:SetBackdropBorderColor(K.cardLine[1], K.cardLine[2], K.cardLine[3], 1)
+        if b.hover then b.text:SetTextColor(.92, .92, .95) else b.text:SetTextColor(.62, .64, .7) end
+      end
     end
+    local x, y, CH = 0, -16, 20
     for _, key in ipairs(UF.TOGETHER) do
-      local b = CreateFrame("Button", nil, row)
+      local b = CreateFrame("Button", nil, blk)
       b.key = key
+      W.Flat(b, K.field, 1, K.cardLine)
       b.text = W.Font(b:CreateFontString(nil, "OVERLAY"), 11, 1, 1, 1)
       b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
       b.text:SetText(BY[key] and BY[key][2] or key)
-      local w = math.floor((b.text:GetStringWidth() or 40) + 14)
-      b:SetWidth(w) b:SetHeight(18)
-      b:SetPoint("LEFT", row, "LEFT", x, 0)
+      local w = math.floor((b.text:GetStringWidth() or 40) + 18)
+      if x > 0 and x + w > width then x, y = 0, y - CH - 4 end
+      b:SetWidth(w) b:SetHeight(CH)
+      b:SetPoint("TOPLEFT", blk, "TOPLEFT", x, y)
       x = x + w + 4
-      b.fill = b:CreateTexture(nil, "BACKGROUND")
-      b.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
-      b.fill:SetAllPoints(b)
-      b.edge = b:CreateTexture(nil, "BORDER")
-      b.edge:SetTexture("Interface\\Buttons\\WHITE8X8")
-      b.edge:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)
-      b.edge:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 0)
-      b.edge:SetHeight(1)
       b:SetScript("OnClick", function()
         if this.key == UF.cur then return end
         UF.linked[this.key] = (not UF.linked[this.key]) or nil
@@ -703,19 +748,22 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
             .. " from now on (until you log out). Not its place or whether it shows.", 1, 1, 1, 1)
         end
         GameTooltip:Show()
+        this.hover = true
+        Paint(this)
       end)
-      b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+      b:SetScript("OnLeave", function() GameTooltip:Hide() this.hover = nil Paint(this) end)
       table.insert(chips, b)
     end
+    blk:SetHeight(-y + CH)
     UF.togetherChips = chips
     table.insert(p.items, { Refresh = function()
       -- (nothing to share on the All frames tab: every setting there is everyone's already)
       local shared = UF.sec == "all"
       for _, c in ipairs(chips) do if shared then c:Hide() else c:Show() Paint(c) end end
-      if shared then lab:SetText("These settings are the same for every frame.") else lab:SetText("Change together:") end
+      if shared then note:Show() lab:SetText("ALL FRAMES") else note:Hide() lab:SetText("CHANGE TOGETHER") end
       if UF.snapKey ~= UF.cur then TakeSnap() end
     end })
-    return row
+    return blk
   end
 
   function UF.Open(what)
@@ -1452,6 +1500,9 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     end
 
     holder:SetScript("OnUpdate", function()
+      -- (3 Dec 2026, Rag's performance report) a preview: 30 updates a second is smooth enough
+      if (this.fps or 0) > GetTime() then return end
+      this.fps = GetTime() + .033
       local now = GetTime()
       M.CastTick(now)
       if (this.fit or 0) < now then
@@ -1473,15 +1524,32 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       .. "the elite badge to move it (right-click puts it back); "
       .. "hold Shift and scroll over a bar, the buffs or a mark to resize it. Scroll the mouse wheel to zoom, drag empty "
       .. "space to move the view, double-click to fit it again. Click this bar to fold it away.", function(p)
+      -- (3 Dec 2026, user with a screenshot: "the preview doesn't need to be this big ... compact, options can go
+      -- around it"). One block: the preview in a framed box on the left, beside it the frame drop-down, Copy
+      -- from..., Change together and the mouse help. Then the section tabs. It was five full-width rows stacked
+      -- (drop-down, 136 px preview, tabs, chips, help band) and left only a few settings showing under them.
+      local K = W.C
+      local TOPH, BOXW, GAP = 132, 400, 18
+      local top = W.Row(p, TOPH, 0, 2)
+      local box = CreateFrame("Frame", nil, top)
+      box:SetPoint("TOPLEFT", top, "TOPLEFT", 0, 0)
+      box:SetWidth(BOXW)
+      box:SetHeight(TOPH)
+      -- (the box's own backdrop, in the window's layer: the preview's FULLSCREEN frames draw over it, bright)
+      W.Flat(box, K.field, .6, K.cardLine)
+      local side = CreateFrame("Frame", nil, top)
+      local SW = W.CW - BOXW - GAP
+      side:SetPoint("TOPLEFT", box, "TOPRIGHT", GAP, 0)
+      side:SetWidth(SW)
+      side:SetHeight(TOPH)
       -- the frames: one drop-down instead of two rows of twelve tabs (5 Nov 2026, user: "the
       -- amount of tabs here is so overwhelming")
-      local row = W.Row(p, 26, 0, 6)
-      local lab = W.Font(row:CreateFontString(nil, "OVERLAY"), 12, 1, 1, 1)
-      lab:SetPoint("LEFT", row, "LEFT", 2, 0)
-      lab:SetText("Frame")
+      local lab = W.Font(side:CreateFontString(nil, "OVERLAY"), 10, K.label[1], K.label[2], K.label[3])
+      lab:SetPoint("TOPLEFT", side, "TOPLEFT", 0, 0)
+      lab:SetText("FRAME")
       local list = {}
       for _, u in ipairs(UF.UNITS) do table.insert(list, { key = u[1], label = u[2] }) end
-      local drop, paint = W.MiniDrop(row, 220, list, function() return UF.cur end, function(k)
+      local drop, paint = W.MiniDrop(side, SW - 114 - 8, list, function() return UF.cur end, function(k)
         UF.cur = k
         if UF.mini then
           UF.mini.FitView()
@@ -1491,37 +1559,45 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
         if k == "raid" and UF.sec == "frame" then UF.SetSection("raid", true) return end
         O:Refresh()
       end)
-      drop:SetPoint("LEFT", row, "LEFT", 60, 0)
-      UF.CopyButton(row)
-      -- (25 Oct 2026: 170 -> 136 high, so more of the page shows under it)
-      local mini = UF.Mini(W.Box(p, 136))
+      drop:SetPoint("TOPLEFT", side, "TOPLEFT", 0, -14)
+      local copy = UF.CopyButton(side)
+      copy:ClearAllPoints()
+      copy:SetPoint("LEFT", drop, "RIGHT", 8, 0)
+      local together = UF.TogetherBlock(p, side, SW)
+      together:SetPoint("TOPLEFT", side, "TOPLEFT", 0, -50)
+      -- every mouse control: the three most used on one quiet line, "?" lists them all (user: "add how to
+      -- do this so people know on the screens")
+      local kc = string.format("|cff%02x%02x%02x", math.floor(K.accent[1] * 255), math.floor(K.accent[2] * 255),
+        math.floor(K.accent[3] * 255))
+      local how = W.Font(side:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
+      how:SetPoint("BOTTOMLEFT", side, "BOTTOMLEFT", 0, 2)
+      how:SetText(kc .. "Click|r a part for its settings    " .. kc .. "Drag|r to move it    " .. kc .. "Wheel|r to zoom")
+      local q = CreateFrame("Button", nil, side)
+      q:SetWidth(18) q:SetHeight(18)
+      q:SetPoint("LEFT", how, "RIGHT", 6, 0)
+      W.Flat(q, K.field, 1, K.cardLine)
+      local qt = W.Font(q:CreateFontString(nil, "OVERLAY"), 11, K.accent[1], K.accent[2], K.accent[3])
+      qt:SetPoint("CENTER", q, "CENTER", 0, 0)
+      qt:SetText("?")
+      local HELP = {
+        { "Click", "a part: its settings" }, { "Faded parts", "switched off: click to pick" },
+        { "Drag", "a part: move it" }, { "Right-click", "a part: put it back" }, { "Shift + wheel", "a part: its size" },
+        { "Wheel", "zoom in / out" }, { "Drag", "empty space: move the view" }, { "Double-click", "fit the view again" },
+        { "Move frames", "move them on the screen" },
+      }
+      q:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(this, "ANCHOR_TOP")
+        GameTooltip:SetText("Mouse controls", 1, .82, 0)
+        for _, a in ipairs(HELP) do GameTooltip:AddDoubleLine(a[1], a[2], K.accent[1], K.accent[2], K.accent[3], 1, 1, 1) end
+        GameTooltip:Show()
+      end)
+      q:SetScript("OnLeave", function() GameTooltip:Hide() end)
+      local mini = UF.Mini(box)
       table.insert(p.items, { Refresh = function()
         if paint then paint() end
         mini.Refresh()
       end })
       UF.SectionTabs(p)
-      -- every mouse control, spelled out (user: "add how to do this so
-      -- people know on the screens")
-      local band = W.Row(p, 36, 0, 3)
-      local bg = band:CreateTexture(nil, "BACKGROUND")
-      bg:SetAllPoints(band)
-      bg:SetTexture("Interface\\Buttons\\WHITE8X8")
-      local ar, ag, ab = .2, .55, .9
-      if GetAccentColor then ar, ag, ab = GetAccentColor() end
-      bg:SetVertexColor(ar, ag, ab, .22)
-      local k = string.format("|cff%02x%02x%02x", math.floor(ar * 255), math.floor(ag * 255), math.floor(ab * 255))
-      local how = band:CreateFontString(nil, "OVERLAY")
-      how:SetFont(W.UIFont(), 11, "OUTLINE")
-      how:SetPoint("TOPLEFT", band, "TOPLEFT", 12, -4)
-      how:SetText(k .. "Click|r a part  its settings     " .. k .. "Faded|r parts  switched off, click to pick     "
-        .. k .. "Drag|r a part  move it     "
-        .. k .. "Right-click|r it  put it back     " .. k .. "Shift + wheel|r  size")
-      local how2 = band:CreateFontString(nil, "OVERLAY")
-      how2:SetFont(W.UIFont(), 11, "OUTLINE")
-      how2:SetPoint("TOPLEFT", band, "TOPLEFT", 12, -19)
-      how2:SetText(k .. "Wheel|r  zoom     " .. k .. "Drag|r empty space  move the view     " .. k .. "Double-click|r  fit the view     "
-        .. k .. "Move frames|r  move them on screen")
-      W.HowTo(p, band, how:GetText(), how2:GetText())
     end)
   end
 
@@ -1662,8 +1738,8 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   -- ---------------------------------------------------------------- frames
 
   BUILD.ufframes = function(p)
-    W.Heading(p, "Unit frames", { on = { function() return C.unitframes.disable ~= "1" end, function(v) C.unitframes.disable = v and "0" or "1" pfUI.gui.settingChanged = true end, "pfUI's unit frames on or off (takes a reload)." }, about = "Pick a frame with the tabs: its preview shows at the top. Under it, pick what "
-      .. "to change: size and bars, text, buffs, icons, look, the raid layout or what all frames share. Click a part of the "
+    W.Heading(p, "Unit frames", { on = { function() return C.unitframes.disable ~= "1" end, function(v) C.unitframes.disable = v and "0" or "1" pfUI.gui.settingChanged = true end, "pfUI's unit frames on or off (takes a reload)." }, about = "Pick a frame in the drop-down beside the preview. Under them, pick which part "
+      .. "to change: frame, health, power, text, portrait, buffs, icons, the raid layout or what all frames share. Click a part of the "
       .. "preview to jump to its card. The cards named \"All frames\" change every frame." })
     Preview(p)
     -- (the cards start under the heading; UF.Filter chains the shown ones)

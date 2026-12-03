@@ -270,6 +270,8 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     status:SetFont(W.UIFont(), 12, "OUTLINE")
     status:SetPoint("RIGHT", band, "RIGHT", -8, 0)
     band:SetScript("OnUpdate", function()
+      if (this.at or 0) > GetTime() then return end
+      this.at = GetTime() + .25
       if P.Testing() then status:SetText("|cff55ff55Test " .. math.ceil(P.testUntil - GetTime()) .. " s|r") else status:SetText("") end
     end)
     end

@@ -58,6 +58,8 @@ do
   ok(On and On("SuperCleveRoidMacros", 1, nil) and On("SuperCleveRoidMacros", true, true) and not On("SuperCleveRoidMacros", nil, 1)
     and not On("SuperCleveRoidMacros", 1, false) and not On("pfUI", 1, 1) and not On("Cursive", 1, 1),
     "a separate copy counts when enabled, even without a 'loadable' answer")
+  ok(On("CleverMacro", 1, 1) and On("Roid-Macros", 1, 1) and On("CleveRoidMacros", 1, 1) and not On("pfQuest", 1, 1),
+    "CleverMacro and Roid-Macros count too: ours steps aside for them")
   rawset(_G, "CLASSIC_API_VERSION", 11508)
   list = { { "pfUI", 1, 1 }, { "SuperCleveRoidMacros", 1, nil } }
   Run()
@@ -153,20 +155,33 @@ do
     rawset(_G, "SRCM_LOADED", true)
     S.Apply()
     ok(pfUI.bars.skip_macro and (not b or b.spellslot == nil), "with it loaded the bars leave macros to it")
-    -- a separate copy is switched off once, and left alone when turned on again
+    -- (3 Dec 2026) a separate SuperCleveRoidMacros: its settings are copied into pfUI, then it is switched off, once;
+    -- CleverMacro is left running
     local off = 0
-    local keep = { d = _G.DisableAddOn, s = rawget(_G, "pfUIOctoSCRMStandalone"), r = rawget(_G, "pfUIOctoSCRMReady"), t = pfUI_cache.scrmTakeover }
+    local keep = { d = _G.DisableAddOn, s = rawget(_G, "pfUIOctoSCRMStandalone"), r = rawget(_G, "pfUIOctoSCRMReady"),
+                   t = pfUI_cache.scrmTakeover, m = rawget(_G, "CleveRoidMacros"), on = rawget(_G, "pfUIOctoSCRM") }
     _G.DisableAddOn = function() off = off + 1 end
-    rawset(_G, "pfUIOctoSCRMStandalone", "SuperCleveRoidMacros")
     rawset(_G, "pfUIOctoSCRMReady", true)
+    rawset(_G, "pfUIOctoSCRMStandalone", "CleverMacro")
     pfUI_cache.scrmTakeover = nil
     S.Login()
+    ok(off == 0, "CleverMacro is left running")
+    rawset(_G, "pfUIOctoSCRMStandalone", "SuperCleveRoidMacros")
+    rawset(_G, "CleveRoidMacros", { realtime = 1, nested = { a = 2 } })
     S.Login()
-    ok(off == 1 and pfUI_cache.scrmTakeover == "SuperCleveRoidMacros", "the separate copy is switched off once (" .. off .. ")")
-    rawset(_G, "pfUIOctoSCRMReady", false)
-    pfUI_cache.scrmTakeover = nil
     S.Login()
-    ok(off == 1, "never when ours cannot run")
+    local imp = pfUI_cache.scrmImport
+    ok(off == 1 and pfUI_cache.scrmTakeover == "SuperCleveRoidMacros" and imp and imp.macros and imp.macros.nested.a == 2
+      and imp.macros ~= CleveRoidMacros, "their SuperCleveRoidMacros settings are copied, then it is switched off once (" .. off .. ")")
+    -- next login: pfUI's file came up empty - the copy goes back before SCRM reads it
+    rawset(_G, "CleveRoidMacros", nil)
+    pfUIOctoSCRMImport()
+    ok(type(CleveRoidMacros) == "table" and CleveRoidMacros.realtime == 1 and pfUI_cache.scrmImport == nil,
+      "the copied settings are put back when pfUI's saved file has none")
+    pfUI_cache.scrmImport = { macros = { realtime = 9 } }
+    pfUIOctoSCRMImport()
+    ok(CleveRoidMacros.realtime == 1, "settings already there are kept")
+    rawset(_G, "CleveRoidMacros", keep.m)
     _G.DisableAddOn = keep.d
     rawset(_G, "pfUIOctoSCRMStandalone", keep.s)
     rawset(_G, "pfUIOctoSCRMReady", keep.r)
@@ -174,4 +189,14 @@ do
     pfUI.bars.skip_macro = keepSkip
     rawset(_G, "SRCM_LOADED", keepFlag)
   end
+end
+
+-- (3 Dec 2026, Bezz: "[mod:shift,@cursor] Rain of Fire; Shadowburn" never cast Rain of Fire) CleverMacro's @cursor
+-- is SCRM's [cursor] modifier, not a unit; the patch is in Core.lua and in tools\Sync-SCRM.ps1 so a new sync keeps it
+do
+  local core, sync = read("scrm/Core.lua") or "", read("tools/Sync-SCRM.ps1") or ""
+  ok(string.find(core, 'if string.lower(target) == "@cursor" then conditionals.cursor = true', 1, true) ~= nil,
+    "SCRM reads @cursor as [cursor], not as a unit called cursor")
+  ok(string.find(sync, 'if string.lower(target) == "@cursor" then conditionals.cursor = true', 1, true) ~= nil,
+    "Sync-SCRM.ps1 puts the @cursor patch back on every sync")
 end

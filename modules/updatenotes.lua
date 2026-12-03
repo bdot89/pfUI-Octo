@@ -2,6 +2,13 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.14", {
+    { "Your macro add-on carries over", "a separate SuperCleveRoidMacros has its settings copied into pfUI's built-in copy, then is switched off once (tick it again to keep yours). CleverMacro and Roid-Macros are left running and pfUI's copy steps aside for them." },
+    { "@cursor works in macros", "CleverMacro-style /cast [mod:shift,@cursor] Rain of Fire; Shadowburn now casts at the cursor with the built-in SuperCleveRoidMacros (it always fell through to the last spell)." },
+    { "Unit Frames page", "a smaller preview with the frame picker, Copy from and Change together beside it, and a cleaner tab bar - more settings fit on the page." },
+    { "Lighter options window", "its moving previews draw at most 30 times a second and its small timers run less often; the performance window now names the options page a script belongs to." },
+    { "Stress test and Kui_Nameplates", "the raid stress test no longer makes Kui_Nameplates error (its fake casts now carry a cast time)." },
+  } },
   { "1.3.13", {
     { "OctoDoTs crash fixed", "turning on the \"Has raid mark\" filter (or anything that empties the bars) no longer crashes the game with ClassicAPI." },
   } },
@@ -170,10 +177,5 @@ pfUI.octoNotes = {
     { "Battleground queue times", "pfUI Octo now shares how long your BG queues take and who won, so the boards can show which brackets pop fast and how each realm is doing. Opt out on the Data sharing page." },
     { "Where is everyone", "a tiny, occasional note of your zone (never in combat) feeds an activity heatmap. No names, just a head count." },
     { "All of it rides the same throttle-safe, combat-silent sharing from ...", "All of it rides the same throttle-safe, combat-silent sharing from 1.2.74 - you won't notice it." },
-  } },
-  { "1.2.74", {
-    { "Data sharing, one honest place", "a new Data sharing page (Quality of Life) lists everything pfUI Octo shares with other players - prices, flight and transport times, gathering nodes, world buffs, board counts - each with its own switch, and you can turn the lot off. Nothing hidden, nothing personal." },
-    { "Never spams the server", "every share message is now paced onto one slow stream, so all the feeds together can never trip the chat throttle. It goes completely silent while you are in combat and backs off if the server ever complains. You will not notice it." },
-    { "Realm-wide, not just your guild", "the feeds now reach the whole realm over a hidden channel that joins quietly and stays out of your chat windows, so the shared prices and timers are fuller for everyone." },
   } },
 }

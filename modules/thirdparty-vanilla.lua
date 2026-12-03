@@ -947,23 +947,34 @@ pfUI:RegisterModule("thirdparty-vanilla", "vanilla", function()
   pfUI.scrm.Apply()
   function pfUI.scrm.Login()
     pfUI.scrm.Apply()
-    -- "it will fetch over any you had": a separate copy is switched off for the next login, ONCE, when ours can
-    -- run (ClassicAPI 1.15.8+). Turned on again in the add-on list, it is left alone from then on.
-    local other = _G.pfUIOctoSCRMStandalone
+    -- (3 Dec 2026, user: "can we not make a copy function that copys them into our version and turns theirs off on
+    -- first load") a separate SuperCleveRoidMacros runs this session (ours stepped aside, scrm\guard.lua): its
+    -- settings are copied into pfUI, then it is switched off for the next login, ONCE. Both declare the same saved
+    -- variables, so the game also writes theirs into pfUI's file at logout; the copy in pfUI_cache.scrmImport is
+    -- put back by scrm\guard.lua if pfUI's file comes up empty. Ticked again in the add-on list, it is left alone.
+    -- CleverMacro and Roid-Macros keep running as they are: other add-ons, nothing of theirs to copy.
     pfUI_cache = pfUI_cache or {}
-    if other and _G.pfUIOctoSCRMReady and not pfUI_cache.scrmTakeover and type(DisableAddOn) == "function" then
+    local other = _G.pfUIOctoSCRMStandalone
+    local scrmName = other and string.find(string.lower(other), "cleveroid", 1, true)
+    if scrmName and _G.pfUIOctoSCRMReady and not pfUI_cache.scrmTakeover and type(DisableAddOn) == "function" then
+      local function Copy(t)
+        if type(t) ~= "table" then return t end
+        local out = {}
+        for k, v in pairs(t) do out[k] = Copy(v) end
+        return out
+      end
+      pfUI_cache.scrmImport = { macros = Copy(rawget(_G, "CleveRoidMacros")) }
       pfUI_cache.scrmTakeover = other
       pcall(DisableAddOn, other)
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: SuperCleveRoidMacros is now built into pfUI. Your separate copy ("
-        .. other .. ") is switched off from your next login and pfUI's takes over. To keep using yours, tick it again in "
-        .. "the add-on list - pfUI leaves it alone after that.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: SuperCleveRoidMacros is built into pfUI. Your settings from "
+        .. other .. " are copied over, and it is switched off from your next login - your macros carry on with pfUI's. "
+        .. "To keep using yours, tick it again in the add-on list: pfUI leaves it alone after that.")
     end
-    -- (21 Nov 2026, Lobo) both copies loaded after all (scrm\guard.lua's safety net switched the separate one off)
+    -- (21 Nov 2026, Lobo) another macro add-on loaded after ours started (scrm\guard.lua's safety net noted it)
     local clash = _G.pfUIOctoSCRMClash
     if clash then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: two copies of SuperCleveRoidMacros were loaded - pfUI's and your "
-        .. "separate " .. clash .. ". The separate one is now switched off: type |cffffd100/reload|r to finish. (To use yours "
-        .. "instead, switch pfUI's off: tick " .. clash .. " again and pfUI's stays out of the way.)")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: your " .. clash .. " and pfUI's built-in macro support both "
+        .. "loaded. Type |cffffd100/reload|r once: pfUI's steps aside and yours carries on as before.")
     end
   end
   local scrmLogin = CreateFrame("Frame")

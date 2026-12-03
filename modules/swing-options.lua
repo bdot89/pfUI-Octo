@@ -120,6 +120,9 @@ pfUI:RegisterModule("swing-options", "vanilla", function ()
       Layout()
 
       holder:SetScript("OnUpdate", function()
+        -- (3 Dec 2026, Rag's performance report) a preview: 30 updates a second is smooth enough
+        if (this.fps or 0) > GetTime() then return end
+        this.fps = GetTime() + .033
         local t = GetTime()
         -- the fight: swings, a queued Heroic Strike every third swing, shots
         if t - st.mhStart >= st.mhSpeed then

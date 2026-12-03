@@ -667,6 +667,9 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
     end
 
     box:SetScript("OnUpdate", function()
+      -- (3 Dec 2026, Rag's performance report) a preview: 30 updates a second is smooth enough
+      if (this.fps or 0) > GetTime() then return end
+      this.fps = GetTime() + .033
       local now = GetTime()
       M.Animate(now)
       if (this.tick or 0) > now then return end

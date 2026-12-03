@@ -201,7 +201,11 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     if where then return "pfUI " .. where end
     local p = f.GetParent and f:GetParent()
     local depth = 0
-    while p and depth < 6 do
+    while p and depth < 12 do
+      -- (3 Dec 2026, Rag: "pfConfigGUI > Frame" at 73 ms a second) a script inside an options page names the page
+      if p.octoPageKey then
+        return "pfUI options page '" .. p.octoPageKey .. "' > " .. (f.GetObjectType and f:GetObjectType() or "?")
+      end
       local t, n = PF.tags[p], p.GetName and p:GetName()
       if t or n then return (t or n) .. " > " .. (f.GetObjectType and f:GetObjectType() or "?") end
       p = p.GetParent and p:GetParent()
@@ -765,14 +769,16 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     return out, n
   end
   -- hand one event to its listeners as the game would (this / event / arg1-4 set, put back after)
-  local ARGS = { "this", "event", "arg1", "arg2", "arg3", "arg4" }
-  function PF.StressSend(s, e, a1, a2, a3, a4)
+  -- (3 Dec 2026, Rag: Kui_Nameplates "arithmetic on global 'arg5' (a nil value)" during the test) arg5 is passed too:
+  -- SuperWoW's UNIT_CASTEVENT carries the cast time there
+  local ARGS = { "this", "event", "arg1", "arg2", "arg3", "arg4", "arg5" }
+  function PF.StressSend(s, e, a1, a2, a3, a4, a5)
     local list = s.listeners and s.listeners[e]
     s.lines = s.lines + 1
     if not list then return end
     local keep = {}
     for i, k in ipairs(ARGS) do keep[i] = rawget(_G, k) end
-    _G.event, _G.arg1, _G.arg2, _G.arg3, _G.arg4 = e, a1, a2, a3, a4
+    _G.event, _G.arg1, _G.arg2, _G.arg3, _G.arg4, _G.arg5 = e, a1, a2, a3, a4, a5
     for _, l in ipairs(list) do
       _G.this = l.f
       local t0 = Ms()
@@ -833,7 +839,7 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     -- SuperWoW-style casts on the pretend mobs (OctoDoTs and others follow these by GUID)
     if s.listeners and s.listeners.UNIT_CASTEVENT and math.random() < .3 then
       local g = PF.stressGuids[math.random(1, PF.STRESS_MOBS)]
-      PF.StressSend(s, "UNIT_CASTEVENT", "0xF14000000000" .. math.random(10, 49), g, "CAST", 25295)
+      PF.StressSend(s, "UNIT_CASTEVENT", "0xF14000000000" .. math.random(10, 49), g, "CAST", 25295, 0)
     end
   end
   function PF.StressFeed(s, dt)

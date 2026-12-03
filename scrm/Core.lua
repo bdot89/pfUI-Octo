@@ -1979,7 +1979,7 @@ function CleveRoids.ParseMsg(msg)
     local _, _, target = string.find(conditionBlock, "(@[^%s,]+)")
     if target then
         conditionBlock = CleveRoids.Trim(string.gsub(conditionBlock, target, ""))
-        conditionals.target = string.sub(target, 2)
+        if string.lower(target) == "@cursor" then conditionals.cursor = true else conditionals.target = string.sub(target, 2) end -- pfUI Octo: CleverMacro's @cursor = [cursor] (Bezz)
     end
 
     if conditionBlock and conditionals.action then

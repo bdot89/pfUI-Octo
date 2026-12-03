@@ -80,7 +80,11 @@ $patches = @{
     @('pcall(DisableAddOn, addonName)',
       'if not pfUIOctoSCRM then pcall(DisableAddOn, addonName) end -- pfUI Octo: never switch pfUI off'),
     @('if addon == "CleveRoidMacros" or addon == "SuperCleveRoidMacros" then',
-      'if addon == "CleveRoidMacros" or addon == "SuperCleveRoidMacros" or (pfUIOctoSCRM and addon == "pfUI") then -- pfUI Octo')
+      'if addon == "CleveRoidMacros" or addon == "SuperCleveRoidMacros" or (pfUIOctoSCRM and addon == "pfUI") then -- pfUI Octo'),
+    # (3 Dec 2026, Bezz: "[mod:shift,@cursor] Rain of Fire; Shadowburn" always cast Shadowburn) CleverMacro's @cursor
+    # became the unit "cursor", which never exists, so the whole block failed; it means SCRM's [cursor] modifier
+    @('        conditionals.target = string.sub(target, 2)',
+      '        if string.lower(target) == "@cursor" then conditionals.cursor = true else conditionals.target = string.sub(target, 2) end -- pfUI Octo: CleverMacro''s @cursor = [cursor] (Bezz)')
   );
   "Init.lua" = @(
     ,@('and not IsAddOnLoaded("SuperCleveRoidMacros") then',

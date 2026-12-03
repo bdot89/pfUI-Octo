@@ -1701,6 +1701,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       h.newMark = new
       local tick = CreateFrame("Frame", nil, h)
       tick:SetScript("OnUpdate", function()
+        -- (3 Dec 2026, Rag's performance report) 20 times a second is enough for the pulse
+        if (this.at or 0) > GetTime() then return end
+        this.at = GetTime() + .05
         local newer = pfUI.octoUpdate and pfUI.octoUpdate.Newer()
         if not newer then new:Hide() return end
         new:Show()
@@ -2079,6 +2082,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     if p then return p end
     p = W.Page(self.content)
     p.key = key
+    -- (the performance window names a script inside this page by its key)
+    p.frame.octoPageKey = key
     p.frame:SetFrameLevel(self.content:GetFrameLevel() + 2)
     for _, sec in ipairs(self.octo) do
       for _, pg in ipairs(sec[2]) do

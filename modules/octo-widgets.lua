@@ -957,7 +957,12 @@ function W.Underlay(f)
   end
   -- kept in step (pfUI recolours borders: target, threat, settings)
   local watch = CreateFrame("Frame", nil, host)
-  watch:SetScript("OnUpdate", u.Sync)
+  -- (3 Dec 2026, Rag's performance report) ten times a second is enough to follow a recolour
+  watch:SetScript("OnUpdate", function()
+    if (this.at or 0) > GetTime() then return end
+    this.at = GetTime() + .1
+    u.Sync()
+  end)
   u.Sync()
   f.octoUnder = u
   return u

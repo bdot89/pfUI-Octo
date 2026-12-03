@@ -79,6 +79,9 @@ pfUI:RegisterModule("combo-options", "vanilla", function ()
       tag2:SetPoint("BOTTOM", box, "BOTTOM", -110, 8)
       tag2:SetText("On the plate")
       holder:SetScript("OnUpdate", function()
+        -- (3 Dec 2026, Rag's performance report) a preview: 30 updates a second is smooth enough
+        if (this.fps or 0) > GetTime() then return end
+        this.fps = GetTime() + .033
         local now = GetTime()
         local n = DemoN(now)
         local s = S()

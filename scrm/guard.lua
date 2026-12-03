@@ -1,24 +1,32 @@
 -- pfUI Octo: SuperCleveRoidMacros built in (20 Nov 2026, user: "merge the SCRM into this version so it works
 -- across all it will fetch over any you had and just carry on working"). tools\Sync-SCRM.ps1 copies it here with
 -- a guard line on every file. This copy steps aside when:
---   - a separate SuperCleveRoidMacros (any folder name with "cleveroid" in it) is switched on: it loads after
---     pfUI, so both would run. pfUI switches that one off for the next login, once (chat-less way back: turn it
---     on again in the add-on list and it is left alone - modules\thirdparty-vanilla.lua);
+--   - another macro add-on is switched on: a separate SuperCleveRoidMacros (any folder name with "cleveroid"),
+--     CleverMacro or Roid-Macros. It loads after pfUI, so both would run. A separate SuperCleveRoidMacros has its
+--     settings copied into pfUI and is switched off for the next login, once (modules\thirdparty-vanilla.lua);
+--     CleverMacro and Roid-Macros are left running;
 --   - the client has no ClassicAPI 1.15.8 or newer: SuperCleveRoidMacros cannot finish loading without it.
 -- (21 Nov 2026, Lobo: with the separate SuperCleveRoidMacros on, "latest version wont load ... i turned off the
 -- original Supercleveroid and it solved it" - both copies had run, sharing one CleveRoids table.) A copy counts as on
 -- when it is enabled; only a game's outright "cannot load" (loadable false / 0) leaves it out - a missing answer no
 -- longer does. Both the add-on list and the two usual names are asked.
+-- (3 Dec 2026, user: "make sure people with SCRM or other addons their addons just carry over seamlessly") any macro
+-- add-on that reads [conditions] in /cast counts: a separate SuperCleveRoidMacros / CleveRoidMacros, CleverMacro (Bezz:
+-- with both running, Shift never worked) and Roid-Macros. Ours steps aside and theirs runs as it always did.
+function pfUIOctoSCRMMacroAddon(lowerName)
+  local n = string.gsub(lowerName or "", "[%s%-_]", "")
+  return (string.find(n, "cleveroid", 1, true) or string.find(n, "clevermacro", 1, true) or string.find(n, "roidmacro", 1, true)) and true or false
+end
 local function pfUIOctoSCRMOn(name, enabled, loadable)
   if not name or not enabled or enabled == 0 then return false end
   if loadable == false or loadable == 0 then return false end
   local n = string.lower(name)
-  return n ~= "pfui" and string.find(n, "cleveroid", 1, true) and true or false
+  return n ~= "pfui" and pfUIOctoSCRMMacroAddon(n) or false
 end
 pfUIOctoSCRMOn_ = pfUIOctoSCRMOn
 local function pfUIOctoSCRMOther()
   if type(GetAddOnInfo) ~= "function" then return nil end
-  for _, known in ipairs({ "SuperCleveRoidMacros", "CleveRoidMacros" }) do
+  for _, known in ipairs({ "SuperCleveRoidMacros", "CleveRoidMacros", "CleverMacro", "Roid-Macros" }) do
     local ok, name, _, _, enabled, loadable = pcall(GetAddOnInfo, known)
     if ok and pfUIOctoSCRMOn(name, enabled, loadable) then return name end
   end
@@ -31,17 +39,34 @@ local function pfUIOctoSCRMOther()
   end
   return nil
 end
--- (safety net) a separate copy that loads anyway after ours: it is switched off for the next login and chat asks for
--- a /reload (the two must never stay mixed); modules\thirdparty-vanilla.lua says it
+-- (safety net) another macro add-on that loads anyway after ours: chat asks for a /reload, after which ours steps
+-- aside (the two must never stay mixed); modules\thirdparty-vanilla.lua says it
 if type(CreateFrame) == "function" then
   local watch = CreateFrame("Frame")
   watch:RegisterEvent("ADDON_LOADED")
   watch:SetScript("OnEvent", function()
     if not pfUIOctoSCRM or type(arg1) ~= "string" then return end
     local n = string.lower(arg1)
-    if n == "pfui" or not string.find(n, "cleveroid", 1, true) then return end
+    if n == "pfui" or not pfUIOctoSCRMMacroAddon(n) then return end
+    -- (3 Dec 2026) theirs is kept: after a /reload ours sees it switched on and steps aside
     pfUIOctoSCRMClash = arg1
-    if type(DisableAddOn) == "function" then pcall(DisableAddOn, arg1) end
+  end)
+end
+-- (3 Dec 2026) the settings copied from a separate SuperCleveRoidMacros (modules\thirdparty-vanilla.lua) are put
+-- back when pfUI's saved file came up without them - before its own files read them (this frame is made first)
+function pfUIOctoSCRMImport()
+  local imp = type(pfUI_cache) == "table" and pfUI_cache.scrmImport
+  if type(imp) ~= "table" then return end
+  local have = rawget(_G, "CleveRoidMacros")
+  if type(imp.macros) == "table" and (type(have) ~= "table" or next(have) == nil) then CleveRoidMacros = imp.macros end
+  pfUI_cache.scrmImport = nil
+end
+if type(CreateFrame) == "function" then
+  local imp = CreateFrame("Frame")
+  imp:RegisterEvent("ADDON_LOADED")
+  imp:SetScript("OnEvent", function()
+    if arg1 ~= "pfUI" or not pfUIOctoSCRM then return end
+    pfUIOctoSCRMImport()
   end)
 end
 pfUIOctoSCRMStandalone = pfUIOctoSCRMOther()

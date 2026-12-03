@@ -122,6 +122,14 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.14
+
+- 🧩 **Your macro add-on carries over:** a separate SuperCleveRoidMacros has its settings copied into pfUI's built-in copy, then is switched off once (tick it again to keep yours). CleverMacro and Roid-Macros are left running and pfUI's copy steps aside for them.
+- 🎯 **@cursor works in macros:** CleverMacro-style `/cast [mod:shift,@cursor] Rain of Fire; Shadowburn` now casts at the cursor with the built-in SuperCleveRoidMacros (it always fell through to the last spell).
+- 🖼️ **Unit Frames page:** a smaller preview with the frame picker, Copy from and Change together beside it, and a cleaner tab bar - more settings fit on the page.
+- ⚡ **Lighter options window:** its moving previews draw at most 30 times a second and its small timers run less often; the performance window now names the options page a script belongs to.
+- 🧪 **Stress test and Kui_Nameplates:** the raid stress test no longer makes Kui_Nameplates error (its fake casts now carry a cast time).
+
 ## 📜 New in 1.3.13
 
 - 💥 **OctoDoTs crash fixed:** turning on the "Has raid mark" filter (or anything that empties the bars) no longer crashes the game with ClassicAPI.
