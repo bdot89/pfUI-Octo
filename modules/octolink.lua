@@ -12,6 +12,12 @@ pfUI:RegisterModule("octolink", "vanilla:tbc", function ()
   -- per name per 5 min), and a "KoS" line on their tooltip. Server side: LinkDesk.scala (bot), worker.py (kos_list).
   local OS = pfUI.octoshare
   if not OS or not OS.EmitBot then return end
+  -- (3 Dec 2026, user: "octolink should be for me only until tested") starts only on the owner's characters
+  local OWNER = { "Upsi", "Upsy", "Upsis", "Upsilon", "Upsillon", "Upsilonii", "Upsirogue", "Downsilon", "Pfuiocto",
+    "Octopfui", "Cameraman", "Augur", "Augura", "Augurpve", "Augurhc", "Errorbank", "Errorgchat" }
+  local me, mine = UnitName("player"), false
+  for _, n in ipairs(OWNER) do if n == me then mine = true end end
+  if not mine then return end
 
   local L = { MARK = "~LK~", parts = {}, warned = {}, asked = 0 }
   pfUI.octolink = L

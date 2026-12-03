@@ -122,6 +122,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.15
+
+- 🗂️ **Logs folder notice:** shown once after updating - old combat logs pile up in the game's Logs folder (one player had 2.5 GB). It says which files are safe to delete, shows whether combat logging is on, and can switch it off. `/pflogs` opens it again.
+- 🔒 **OctoLink paused:** the KoS list and `/octo` status are switched off for now while they are tested.
+
 ## 📜 New in 1.3.14
 
 - 🧩 **Your macro add-on carries over:** a separate SuperCleveRoidMacros has its settings copied into pfUI's built-in copy, then is switched off once (tick it again to keep yours). CleverMacro and Roid-Macros are left running and pfUI's copy steps aside for them.

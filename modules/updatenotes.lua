@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.15", {
+    { "Logs folder notice", "shown once after updating - old combat logs pile up in the game's Logs folder (one player had 2.5 GB). It says which files are safe to delete, shows whether combat logging is on, and can switch it off. /pflogs opens it again." },
+    { "OctoLink paused", "the KoS list and /octo status are switched off for now while they are tested." },
+  } },
   { "1.3.14", {
     { "Your macro add-on carries over", "a separate SuperCleveRoidMacros has its settings copied into pfUI's built-in copy, then is switched off once (tick it again to keep yours). CleverMacro and Roid-Macros are left running and pfUI's copy steps aside for them." },
     { "@cursor works in macros", "CleverMacro-style /cast [mod:shift,@cursor] Rain of Fire; Shadowburn now casts at the cursor with the built-in SuperCleveRoidMacros (it always fell through to the last spell)." },
@@ -172,10 +176,5 @@ pfUI.octoNotes = {
   { "1.2.76", {
     { "Fixes the \"Unknown addon chat type\" errors", "from 1.2.74/75: this client doesn't carry addon messages over a custom channel, so that's gone. Sharing is back to guild and raid, which work cleanly, with no error spam." },
     { "Realm-wide, the right way", "set your collector's name as the \"Master character\" on the Data sharing page and every client quietly whispers it (invisible) - off by default until you set it." },
-  } },
-  { "1.2.75", {
-    { "Battleground queue times", "pfUI Octo now shares how long your BG queues take and who won, so the boards can show which brackets pop fast and how each realm is doing. Opt out on the Data sharing page." },
-    { "Where is everyone", "a tiny, occasional note of your zone (never in combat) feeds an activity heatmap. No names, just a head count." },
-    { "All of it rides the same throttle-safe, combat-silent sharing from ...", "All of it rides the same throttle-safe, combat-silent sharing from 1.2.74 - you won't notice it." },
   } },
 }
