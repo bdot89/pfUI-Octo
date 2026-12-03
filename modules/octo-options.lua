@@ -2899,8 +2899,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       function() return B.Store().mark ~= false end,
       function(v) B.Store().mark = v and true or false if O.PaintMark then O.PaintMark() end end)
     -- (17 Nov 2026) the update window (updatenotify.lua) is optional like everything else
-    W.Check(p, "Tell me when a new version is out", "A small window at login when someone in your guild or group "
-      .. "runs a newer pfUI Octo: the OctoLauncher link, what to do, and what is new. /octoupdate shows it any time.",
+    W.Check(p, "Tell me when a new version is out", "A small window at every login while a newer pfUI Octo is out "
+      .. "(heard in your guild, group or on the realm): the OctoLauncher link, what to do, and what is new. Off: once a "
+      .. "day while you are out of date. /octoupdate shows it any time.",
       function() return C.global.updatepopup ~= "0" end,
       function(v) C.global.updatepopup = v and "1" or "0" end)
     -- (3 Dec 2026, Discord: new features should be opt-in on existing installs) modules\octo-new.lua

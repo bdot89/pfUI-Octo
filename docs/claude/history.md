@@ -1704,3 +1704,14 @@ Was > Now chips (Was = colour when opened, click = back), hex box + Default as b
 (Recent = last 10 colours kept with Okay, pfUI_cache.octopicker.recent, W.PickerRemember). s.Opened refreshes it when
 a swatch is clicked while the picker is open (no OnShow then). W.Color rows: 40 px chip + hex text (ctrlW 100).
 Released with the NEW marks and the nameplate / unit frame work above in 1.3.16.
+
+Update reminder + launcher link (3 Dec 2026, 1.3.17, NOT seen in game; user: "people without the newest version get a
+popup at least once a day to remind them to update. make sure launcher link is working as it should perfectly with any
+link we put in"). updatenotify.lua: UP.Wanted = every login while newer; skip ("Quiet for a day", pfUI_init.octoupdateskip)
+or C.global.updatepopup "0" only quiet it until UP.DayDue (pfUI_init.octoupdatelast, time(), 24 h); the updater checks
+every 10 min so a long session gets it daily too. UP.OWNERS (octolink's name list) vouch alone, still UP.Likely only -
+the author was first on every new version, never reached 3 vouches, so nobody got the window. Launcher link: read from
+OctoLauncher's app.asar (toGitUrl / isAllowedGitUrl / checkGitUrl): https only, hosts github/gitlab/gitea/codeberg/
+octowow.st, folder = the link's LAST path part (".../pfUI-Octo" = a dead "pfUI-Octo" folder - gui.lua's About fallback
+was exactly that). UP.LauncherLink normalises to https://host/owner/pfUI (drops .git, /tree/.., ?#, www, http) or nil;
+the link comes from pfUI.toc ## X-Octo-Launcher (needs a client restart; default otherwise). tests\updatepopup.lua.

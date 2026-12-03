@@ -122,6 +122,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.17
+
+- 🔔 **Update reminder once a day:** while your pfUI Octo is out of date, the update window opens at every login and at least once a day - "Quiet for a day" (was "Don't show for this version") and switching the window off only quiet it for a day. A newer version now shows as soon as the author is on it, not only once three players are.
+- 🔗 **OctoLauncher link checked:** every launcher link pfUI shows is now the one exact form OctoLauncher installs into a folder called pfUI (the About page's backup link would have made a "pfUI-Octo" folder that never loads).
+
 ## 📜 New in 1.3.16
 
 - ✨ **NEW marks + opt-in features:** new options glow gold and say NEW (on the setting, its card, tab and sidebar section) until you click them. New features now start OFF on characters that already had pfUI - turn them on when you want them. Settings > Scale, profiles and look > Options window; `/pfnew` lists what's new.

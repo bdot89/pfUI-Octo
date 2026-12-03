@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.17", {
+    { "Update reminder once a day", "while your pfUI Octo is out of date, the update window opens at every login and at least once a day - \"Quiet for a day\" (was \"Don't show for this version\") and switching the window off only quiet it for a day. A newer version now shows as soon as the author is on it, not only once three players are." },
+    { "OctoLauncher link checked", "every launcher link pfUI shows is now the one exact form OctoLauncher installs into a folder called pfUI (the About page's backup link would have made a \"pfUI-Octo\" folder that never loads)." },
+  } },
   { "1.3.16", {
     { "NEW marks + opt-in features", "new options glow gold and say NEW (on the setting, its card, tab and sidebar section) until you click them. New features now start OFF on characters that already had pfUI - turn them on when you want them. Settings > Scale, profiles and look > Options window; /pfnew lists what's new." },
     { "Better colour picker", "it says exactly what you are editing (page > card > setting), shows Was > Now (click Was to undo), and has one-click class colours, common colours and your last 10 colours, next to the hex box and Default. Colour rows show a wider chip with its hex code." },
@@ -182,9 +186,5 @@ pfUI.octoNotes = {
   } },
   { "1.2.78", {
     { "Shorter tooltips, your way", "every extra tooltip part now has its own switch on one card (Quality of Life > Tooltips > Tooltip extras). Mob hits, armor and resists each on their own (resists off, armor kept), how many creatures \"Drops from\" lists, and OctoLoot's Swaps, pages and the long \"Used in\" line - each Always, only while Shift is held, or Never. The auction price is there too." },
-  } },
-  { "1.2.77", {
-    { "System messages can be turned back on", "logins, logouts, rolls and /played vanished from chat for some, and the game's own menu has no switch for them. Right-click a chat tab > Filters > System Messages now starts with a Show system messages tick box, and the Chat page has a System switch for the main chat." },
-    { "Chat settings are back in the new chat bar", "right-click General for the game's own window menu (font size, filters, channels, colours, lock, rename). Left-click it to pick a chat window (General, Combat Log); Whispers has its own button." },
   } },
 }

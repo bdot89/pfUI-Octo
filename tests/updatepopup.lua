@@ -7,6 +7,30 @@ if not (UP and UP.Build and pfUI.updater) then return end
 ok(pfUI.octoNotes and pfUI.octoNotes[1] and pfUI.octoNotes[1][1] == pfUI.version.octo,
   "updatenotes.lua is made for this version (run tools\\Make-UpdateNotes.ps1): " .. tostring(pfUI.octoNotes and pfUI.octoNotes[1] and pfUI.octoNotes[1][1]))
 ok(UP.url == "https://github.com/bdot89/pfUI", "the link is the OctoLauncher one")
+-- (3 Dec 2026) any link we put in becomes the one form OctoLauncher installs into a folder called pfUI
+local LL = UP.LauncherLink
+for _, c in ipairs({
+  { "https://github.com/bdot89/pfUI", "https://github.com/bdot89/pfUI" },
+  { "  https://github.com/bdot89/pfUI/  ", "https://github.com/bdot89/pfUI" },
+  { "https://github.com/bdot89/pfUI.git", "https://github.com/bdot89/pfUI" },
+  { "github.com/bdot89/pfUI", "https://github.com/bdot89/pfUI" },
+  { "http://www.github.com/bdot89/pfUI", "https://github.com/bdot89/pfUI" },
+  { "https://github.com/bdot89/pfUI/tree/octo", "https://github.com/bdot89/pfUI" },
+  { "https://github.com/bdot89/pfUI/releases/latest?x=1#top", "https://github.com/bdot89/pfUI" },
+  { "https://github.com/bdot89/pfui", "https://github.com/bdot89/pfUI" },
+  { "git+https://github.com/bdot89/pfUI.git", "https://github.com/bdot89/pfUI" },
+  { "https://codeberg.org/someone/pfUI", "https://codeberg.org/someone/pfUI" },
+  { "https://octowow.st/git/someone/pfUI", "https://octowow.st/git/someone/pfUI" },
+  { "https://github.com/bdot89/pfUI-Octo", nil },
+  { "https://github.com/bdot89", nil },
+  { "https://evil.example.com/bdot89/pfUI", nil },
+  { "https://notgithub.com/bdot89/pfUI", nil },
+  { "ftp://github.com/bdot89/pfUI", nil },
+  { "https://github.com/bdot89/pf UI", nil },
+  { "", nil },
+}) do
+  ok(LL(c[1]) == c[2], "launcher link " .. string.format("%q", c[1]) .. " -> " .. tostring(LL(c[1])))
+end
 for _, e in ipairs(pfUI.octoNotes or {}) do
   for _, it in ipairs(e[2]) do
     if string.find(it[1] .. (it[2] or ""), "[^\32-\126]") then ok(false, "plain text only in the notes: " .. e[1]) end
@@ -67,6 +91,8 @@ ok(table.getn(sent) == 0, "someone else answered first: no second answer")
 -- the older side: pretend we run 1.1.30 and hear 1.2.0
 pfUI.version.octo = "1.1.30"
 pfUI_init.octoupdate, pfUI_init.octoupdateskip = nil, nil
+local keepLast = pfUI_init.octoupdatelast
+pfUI_init.octoupdatelast = nil
 pfUI_config.global.updatepopup = "1"
 UP.shownThis = nil
 UP.heard = {}
@@ -120,17 +146,39 @@ local lines = 0
 for _, l in ipairs(UP.frame.lines) do if l:IsShown() then lines = lines + 1 end end
 ok(lines >= 4, "what's new lines shown: " .. lines)
 ok((UP.frame:GetHeight() or 0) > 200 and (UP.frame:GetHeight() or 0) < 600, "window height " .. tostring(UP.frame:GetHeight()))
--- Don't show for this version
+ok(pfUI_init.octoupdatelast and math.abs(pfUI_init.octoupdatelast - time()) < 5, "time shown is kept")
+ok(not UP.Wanted(), "not twice in a session within a day")
+-- Quiet for a day
 UP.frame.skip:GetScript("OnClick")()
 ok(pfUI_init.octoupdateskip == "1.2.0" and not UP.frame:IsShown(), "skip hides it for this version")
 UP.shownThis = nil
-ok(not UP.Wanted(), "skipped version stays quiet")
-pfUI_init.octoupdate = "1.9.41"
+ok(not UP.Wanted(), "skipped version stays quiet at the next login that day")
+pfUI_init.octoupdatelast = time() - UP.DAY - 1
+ok(UP.Wanted(), "skipped, but a day later it reminds again (still out of date)")
+pfUI_init.octoupdatelast = time()
+pfUI_init.octoupdate = "1.2.41"
 ok(UP.Wanted(), "an even newer version shows again")
 pfUI_config.global.updatepopup = "0"
-ok(not UP.Wanted(), "switched off in the options")
+ok(not UP.Wanted(), "switched off in the options: quiet that day")
+pfUI_init.octoupdatelast = time() - UP.DAY - 1
+ok(UP.Wanted(), "switched off: still once a day while out of date")
+-- a long session: shown at login, then again a day later
+pfUI_config.global.updatepopup = "1"
+UP.shownThis = true
+pfUI_init.octoupdatelast = time() - 3600
+ok(not UP.Wanted(), "long session: not again within the day")
+pfUI_init.octoupdatelast = time() - UP.DAY - 1
+ok(UP.Wanted(), "long session: again after a day")
+-- the author alone on a new version is enough (realm bots / own characters), still only a likely next version
+UP.vouch = {}
+pfUI_init.octoupdate = nil
+ok(not UP.Vouch("1.9.0", "Upsilon"), "the author's name can't make up a far jump")
+ok(UP.Vouch("1.2.5", "Upsilon"), "the author alone vouches for the next version")
+ok(not UP.Vouch("1.2.6", "Stranger"), "anyone else alone does not")
 
 pfUI.version.octo, pfUI_init.octoupdate, pfUI_init.octoupdateskip, pfUI_config.global.updatepopup = keepVersion, keepSeen, keepSkip, keepPop
+pfUI_init.octoupdatelast = keepLast
+UP.vouch = {}
 UP.heard = {}
 UP.shownThis = nil
 if UP.frame then UP.frame:Hide() end

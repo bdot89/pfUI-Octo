@@ -14,10 +14,60 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
     if not a then return 0 end
     return tonumber(a) * 1000000 + (tonumber(b) or 0) * 1000 + (tonumber(c) or 0)
   end
+  -- (3 Dec 2026, user: "make sure launcher link is working as it should perfectly with any link we put in")
+  -- OctoLauncher's Add custom git addon (read from its app.asar: toGitUrl / isAllowedGitUrl / checkGitUrl) takes
+  -- https only, on github.com, gitlab.com, gitea.com, codeberg.org or octowow.st (and their subdomains), adds .git,
+  -- and names the addon FOLDER after the link's last part. So ".../pfUI-Octo" or ".../pfUI/tree/octo" installs into a
+  -- wrong folder that never loads, and "http://" or a missing "https://" is refused. LauncherLink turns whatever link
+  -- we put in (the toc's X-Octo-Launcher, or the default) into the one form that works, or nil.
+  local LAUNCHER_HOSTS = { "github.com", "gitlab.com", "gitea.com", "codeberg.org", "octowow.st" }
+  local LAUNCHER_DEFAULT = "https://github.com/bdot89/pfUI"
+  local function LauncherLink(raw, folder)
+    folder = folder or "pfUI"
+    local s = string.gsub(tostring(raw or ""), "^%s+", "")
+    s = string.gsub(s, "%s+$", "")
+    if s == "" or string.find(s, "%s") then return nil end
+    s = string.gsub(s, "^[gG][iI][tT]%+", "")
+    s = string.gsub(s, "[?#].*$", "")
+    local _, _, scheme, rest = string.find(s, "^(%a+)://(.*)$")
+    if scheme then
+      scheme = string.lower(scheme)
+      if scheme ~= "https" and scheme ~= "http" then return nil end
+      s = rest
+    end
+    local _, _, host, path = string.find(s, "^([^/]+)(.*)$")
+    if not host then return nil end
+    host = string.lower(string.gsub(host, "^[wW][wW][wW]%.", ""))
+    if string.find(host, "[@:]") then return nil end
+    local allowed
+    for _, h in ipairs(LAUNCHER_HOSTS) do
+      if host == h or (string.len(host) > string.len(h) and string.sub(host, -string.len(h) - 1) == "." .. h) then allowed = true end
+    end
+    if not allowed then return nil end
+    local parts = {}
+    for p in string.gfind(path, "[^/]+") do table.insert(parts, p) end
+    local owner, repo
+    if string.find(host, "octowow%.st$") then
+      -- octowow.st/git/<owner>/<repo> pages; the launcher clones them from git.octowow.st
+      if parts[1] ~= "git" or not parts[3] then return nil end
+      owner, repo = parts[2], string.gsub(parts[3], "%.[gG][iI][tT]$", "")
+      if string.lower(repo) ~= string.lower(folder) then return nil end
+      return "https://octowow.st/git/" .. owner .. "/" .. folder
+    end
+    -- owner/repo only: "/tree/<branch>", "/releases/...", "/-/..." after them would become the folder name
+    owner, repo = parts[1], parts[2]
+    if not owner or not repo then return nil end
+    repo = string.gsub(repo, "%.[gG][iI][tT]$", "")
+    if string.lower(repo) ~= string.lower(folder) then return nil end
+    -- (GitHub, GitLab, Codeberg and Gitea clone a repo name in any case; the folder must be exactly pfUI)
+    return "https://" .. host .. "/" .. owner .. "/" .. folder
+  end
+  local tocLink = GetAddOnMetadata and GetAddOnMetadata("pfUI", "X-Octo-Launcher")
   pfUI.octoUpdate = {
-    -- the link OctoLauncher takes (Addons > Add custom git addon); the About page's
-    -- "OctoLauncher link" is the same one
-    url = "https://github.com/bdot89/pfUI",
+    -- the link OctoLauncher takes (Addons > Add custom git addon); every pfUI Octo link to the launcher
+    -- (this window, the About page) is this one. Change it in pfUI.toc: ## X-Octo-Launcher
+    url = LauncherLink(tocLink) or LAUNCHER_DEFAULT,
+    LauncherLink = LauncherLink,
     Num = OctoNum,
     -- the newer version seen, or nil
     Newer = function()
@@ -327,9 +377,18 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
     if not (a and oa) then return false end
     return tonumber(a) == tonumber(oa) and tonumber(b) <= tonumber(ob) + 1
   end
+  -- (3 Dec 2026, user: "when i update or login ... people without the newest version get a popup") the first one on a
+  -- new version is the author, alone: three players never said it, so nobody was told. The author's own characters and
+  -- realm bots (as in octolink.lua) count as enough by themselves. Still only a likely next version (UP.Likely), so a
+  -- player with one of these names on another realm can't make up 99.0.0.
+  UP.OWNERS = {}
+  for _, n in ipairs({ "Upsi", "Upsy", "Upsis", "Upsilon", "Upsillon", "Upsilonii", "Upsirogue", "Downsilon", "Pfuiocto",
+    "Octopfui", "Cameraman", "Augur", "Augura", "Augurpve", "Augurhc", "Errorbank", "Errorgchat" }) do UP.OWNERS[n] = true end
   -- true once enough different players said this newer version
   function UP.Vouch(v, from)
     if not v or not from or UP.Num(v) <= UP.Num(pfUI.version.octo) or not UP.Likely(v) then return false end
+    local _, _, short = string.find(from, "^([^%-]+)")
+    if UP.OWNERS[short or from] then return true end
     local by = UP.vouch[v]
     if not by then by = { n = 0 } UP.vouch[v] = by end
     if not by[from] then by[from] = true by.n = by.n + 1 end
@@ -353,6 +412,7 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
         local who = by[line] or { n = 0 }
         by[line] = who
         if from and not who[from] then who[from] = true who.n = who.n + 1 end
+        if from and UP.OWNERS[from] then who.n = math.max(who.n, UP.LINE_VOUCH) end
         local known
         for _, t in ipairs(list) do if t == line then known = true end end
         if not known and who.n >= UP.LINE_VOUCH and table.getn(list) < 20 then table.insert(list, line) end
@@ -566,7 +626,7 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
       GameTooltip:SetText(T["Shows again at your next login."], 1, 1, 1)
       GameTooltip:Show()
     end)
-    f.skip = Button(f, T["Don't show for this version"], 190, .9, .3, .3)
+    f.skip = Button(f, T["Quiet for a day"], 190, .9, .3, .3)
     f.skip:SetPoint("BOTTOMRIGHT", -14, 12)
     f.skip:SetScript("OnClick", function()
       pfUI_init.octoupdateskip = UP.Newer()
@@ -575,8 +635,8 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
     f.skip:SetScript("OnEnter", function()
       this:SetBackdropColor(.9 * .35, .3 * .35, .3 * .35, 1)
       GameTooltip:SetOwner(this, "ANCHOR_TOP")
-      GameTooltip:SetText(T["Quiet until an even newer version is out."], 1, 1, 1)
-      GameTooltip:AddLine(T["The About page still shows the link. Switch the window off: Settings > Scale, profiles and look."], .8, .82, .86, 1)
+      GameTooltip:SetText(T["Quiet for a day."], 1, 1, 1)
+      GameTooltip:AddLine(T["While pfUI Octo is out of date, this reminder still comes once a day. An even newer version shows at once."], .8, .82, .86, 1)
       GameTooltip:Show()
     end)
     f:Hide()
@@ -637,7 +697,7 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
     if stepsH < 30 or stepsH > 120 then stepsH = 42 end
     if moreH < 10 or moreH > 60 then moreH = 14 end
     f:SetHeight(math.floor(54 + 18 + stepsH + 8 + 22 + 16 + 11 + 22 + shown * 15 + 4 + moreH + 46))
-    f.skip.text:SetText(string.format(T["Don't show for %s"], tostring(newer)))
+    f.skip.text:SetText(T["Quiet for a day"])
   end
 
   function UP.Show()
@@ -646,17 +706,29 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
   end
 
   -- may the window open by itself now?
+  -- (3 Dec 2026, user: "people without the newest version get a popup at least once a day to remind them to update")
+  -- Normally once every login. Quiet for this version (the skip button) or the window switched off in the options only
+  -- quiets it for a day: an outdated pfUI Octo still opens it once every 24 h (pfUI_init.octoupdatelast, real time),
+  -- also in a session that runs for days.
+  UP.DAY = 86400
+  function UP.DayDue()
+    local last = tonumber(pfUI_init.octoupdatelast)
+    return not last or time() - last >= UP.DAY or time() < last
+  end
   function UP.Wanted()
-    if C.global and C.global.updatepopup == "0" then return end
     local newer = UP.Newer()
-    if not newer or UP.shownThis then return end
-    if pfUI_init.octoupdateskip and UP.Num(pfUI_init.octoupdateskip) >= UP.Num(newer) then return end
+    if not newer then return end
+    local quiet = (C.global and C.global.updatepopup == "0")
+      or (pfUI_init.octoupdateskip and UP.Num(pfUI_init.octoupdateskip) >= UP.Num(newer))
+    if UP.shownThis or quiet then return UP.DayDue() end
     return true
   end
   function UP.Check()
     if not UP.Wanted() then return end
     if UnitAffectingCombat and UnitAffectingCombat("player") then return end
+    if UP.frame and UP.frame:IsShown() then return end
     UP.shownThis = true
+    pfUI_init.octoupdatelast = time()
     UP.Show()
   end
 
@@ -695,10 +767,15 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
       this.rcTick = now + .25
       RC.Tick(now)
     end
-    -- the update window: first look 6 s after the first loading screen, then whenever a newer one is heard
+    -- the update window: first look 6 s after the first loading screen, then whenever a newer one is heard,
+    -- and every 10 minutes for the once-a-day reminder in a long session
     if this.popAt and GetTime() >= this.popAt then
       this.popAt = nil
       UP.Check()
+    end
+    if this.loginAt and GetTime() >= (this.dayAt or 0) then
+      this.dayAt = GetTime() + 600
+      if this.dayAt - 600 > this.loginAt + 60 and UP.Newer() then UP.Check() end
     end
     for chan, at in pairs(answer) do
       if GetTime() >= at then

@@ -2002,7 +2002,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
         "pfUI Octo's home page: every feature with pictures, the add-ons you can drop, how to install.")
       Link("Download (ZIP)", "https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip", LW + GAP, true,
         "The newest version as a ZIP. Unzip it into Interface\\AddOns: the folder must be called pfUI.")
-      Link("OctoLauncher link", "https://github.com/bdot89/pfUI", 2 * (LW + GAP), true,
+      Link("OctoLauncher link", pfUI.octoUpdate and pfUI.octoUpdate.url or "https://github.com/bdot89/pfUI", 2 * (LW + GAP), true,
         "For OctoLauncher: Addons > Add custom git addon, paste this. It installs and updates pfUI Octo for you.")
       Link(T["Original pfUI"], "https://github.com/shagu/pfUI", 3 * (LW + GAP), nil,
         "Shagu's pfUI, which pfUI Octo is built on.")
@@ -2104,7 +2104,9 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       box:SetBackdrop({ bgFile = "Interface\\BUTTONS\\WHITE8X8", edgeFile = "Interface\\BUTTONS\\WHITE8X8", edgeSize = 1 })
       box:SetBackdropColor(0, 0, 0, .6)
       box:SetBackdropBorderColor(.35, .7, 1, 1)
-      local url = pfUI.octoUpdate and pfUI.octoUpdate.url or "https://github.com/bdot89/pfUI-Octo"
+      -- (the fallback was ".../pfUI-Octo": the launcher names the folder after the link's last part, so that
+      -- installed into a "pfUI-Octo" folder that never loads)
+      local url = pfUI.octoUpdate and pfUI.octoUpdate.url or "https://github.com/bdot89/pfUI"
       box:SetText(url)
       -- always the link; click selects it all for Ctrl+C
       box:SetScript("OnTextChanged", function() if this:GetText() ~= url then this:SetText(url) this:HighlightText() end end)
