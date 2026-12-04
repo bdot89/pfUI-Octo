@@ -29,7 +29,9 @@ pfUI:RegisterModule("professions-profit", "vanilla", function ()
     return (lo + hi) / 2
   end
   T.selected = function() return GetTradeSkillSelectionIndex and GetTradeSkillSelectionIndex() end
-  T.reqLabel = { "TradeSkillRequirementLabel", "TradeSkillSkillName" }
+  T.headLines = { "TradeSkillSkillName", "TradeSkillRequirementLabel", "TradeSkillRequirementText", "TradeSkillSkillCooldown",
+    "TradeSkillDescription" }
+  T.reagentLabel = "TradeSkillReagentLabel"
   Cr.itemLink = function(i) return GetCraftItemLink and GetCraftItemLink(i) end
   Cr.numReagents = function(i) return GetCraftNumReagents and GetCraftNumReagents(i) or 0 end
   Cr.reagent = function(i, r)
@@ -38,7 +40,8 @@ pfUI:RegisterModule("professions-profit", "vanilla", function ()
   end
   Cr.made = function() return 1 end
   Cr.selected = function() return GetCraftSelectionIndex and GetCraftSelectionIndex() end
-  Cr.reqLabel = { "CraftRequirementsLabel", "CraftName" }
+  Cr.headLines = { "CraftName", "CraftRequirementsLabel", "CraftRequirements", "CraftCost", "CraftDescription" }
+  Cr.reagentLabel = "CraftReagentLabel"
 
   -- one item's price each: the auction house's usual price, else the vendor's (buy for a reagent, sell for a product)
   function PP.Price(link, buying)
@@ -103,23 +106,63 @@ pfUI:RegisterModule("professions-profit", "vanilla", function ()
   end
 
   -- the picked recipe's line
+  -- (4 Dec 2026, user with Enchanting: "the cost is under neath ... make sure no overlaps are happening anywhere") it hung
+  -- under one fixed line (Craft has no "CraftRequirementsLabel", so under the name) and sat on "Requires: <tool>". Now it
+  -- goes under the LOWEST shown line of the recipe's head (name, requires, cost, description), and the reagents label -
+  -- with the reagents hanging from it - moves down under it when it would touch, back to its own place when hidden.
+  function PP.Blocked(k)
+    local reagent = k.reagentLabel and _G[k.reagentLabel]
+    if reagent and reagent.octoHome then
+      reagent:ClearAllPoints()
+      local h = reagent.octoHome
+      reagent:SetPoint(h[1], h[2], h[3], h[4], h[5])
+      reagent.octoMoved = nil
+    end
+  end
   function PP.Detail(k)
     local f = _G[k.frame]
     if not f or not f.octoProf then return end
+    local name = _G[k.headLines[1]]
+    if not name then return end
     if not f.octoProfit then
-      local fs = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+      local fs = (name:GetParent() or f):CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
       fs:SetJustifyH("LEFT")
       f.octoProfit = fs
     end
     local fs = f.octoProfit
     local i = k.selected()
-    local anchor
-    for _, n in ipairs(k.reqLabel) do if not anchor and _G[n] then anchor = _G[n] end end
-    if not On() or not i or i < 1 or not anchor or (k.info and k.info(i) == "header") then fs:Hide() return end
-    fs:ClearAllPoints()
-    fs:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -4)
+    if not On() or not i or i < 1 or (k.info and k.info(i) == "header") then fs:Hide() PP.Blocked(k) return end
     local c = PP.Craft(k, i)
-    if not c then fs:Hide() return end
+    if not c then fs:Hide() PP.Blocked(k) return end
+
+    -- the lowest shown line of the head
+    -- (a long "Requires: Blacksmith Hammer, Arclight Spanner, Anvil" wraps past its box's height: the box's bottom is not
+    -- the text's - count the wrapped lines from the text's width as well, and take the lower)
+    local function Bottom(r)
+      local b, top = r:GetBottom(), r:GetTop()
+      local w, sw = r.GetWidth and r:GetWidth(), r.GetStringWidth and r:GetStringWidth()
+      if top and w and sw and w > 1 then
+        local _, size = r:GetFont()
+        local lines = math.ceil(sw / w)
+        local est = top - lines * ((tonumber(size) or 12) + 2)
+        if not b or est < b then b = est end
+      end
+      return b
+    end
+    local low, lowB = name, Bottom(name)
+    for n = 2, table.getn(k.headLines) do
+      local r = _G[k.headLines[n]]
+      local t = r and r.IsShown and r:IsShown() and r.GetText and r:GetText()
+      local b = t and string.find(t, "%S") and Bottom(r)
+      if b and lowB and b < lowB then low, lowB = r, b end
+    end
+    local nameB = name:GetBottom()
+    fs:ClearAllPoints()
+    if lowB and nameB then
+      fs:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, (lowB - nameB) - 4)
+    else
+      fs:SetPoint("TOPLEFT", low, "BOTTOMLEFT", 0, -4)
+    end
     local parts = {}
     table.insert(parts, "|cffaaaaaaCost|r " .. (c.missing > 0 and ("|cff888888?|r") or PP.Short(c.cost)))
     if c.value then table.insert(parts, "|cffaaaaaaSells|r " .. PP.Short(c.value) .. (c.from == "vendor" and " |cff888888(vendor)|r" or "")) end
@@ -128,6 +171,22 @@ pfUI:RegisterModule("professions-profit", "vanilla", function ()
     end
     fs:SetText(table.concat(parts, "    "))
     fs:Show()
+
+    -- the reagents label (and the reagents under it) moves down when it would touch the line
+    local reagent = k.reagentLabel and _G[k.reagentLabel]
+    if reagent and reagent.GetPoint then
+      if not reagent.octoHome then
+        local p1, rel, p2, x, y = reagent:GetPoint(1)
+        if p1 then reagent.octoHome = { p1, rel, p2, x or 0, y or 0 } end
+      end
+      if reagent.octoMoved then PP.Blocked(k) end
+      local top, fsB = reagent:GetTop(), (lowB and (lowB - 4 - (fs:GetHeight() or 12)))
+      if top and fsB and top > fsB - 4 then
+        reagent:ClearAllPoints()
+        reagent:SetPoint("TOPLEFT", fs, "BOTTOMLEFT", 0, -10)
+        reagent.octoMoved = true
+      end
+    end
   end
 
   -- every shown recipe row: its profit at the right end

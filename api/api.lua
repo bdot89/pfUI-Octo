@@ -1483,6 +1483,91 @@ function pfUI.api.SetTimeText(fs, remaining)
   fs:SetText(remaining and pfUI.api.GetColoredTimeString(remaining) or "")
 end
 
+-- [ AuraTimeText ] -- (octo, 4 Dec 2026; user: "more options to our buff / debuff timers styles in how they show time
+-- left") one aura's time left as text in a chosen style. s = a settings table (C.buffs):
+--   timefmt     pfui (59m / 45) | clock (59:12) | clock10 (12m, then 9:59) | blizz (59 m / 45 s) | exact (6m 12s)
+--   timecolor   pfui (pfUI's cooldown colours) | white | fade (green > yellow > red as it runs out) | custom (timecolorc)
+--   timelong    minutes: no text while more is left (0 = always text)
+--   timelow     seconds: the last ones in pfUI's "low" colour (0 = off)
+-- len = the aura's full length when known (for fade). Returns text (no colour codes), r, g, b.
+local function TimeColor(key)
+  local r, g, b = pfUI.api.GetStringColor(C.appearance.cd[key] or "1,1,1,1")
+  return tonumber(r) or 1, tonumber(g) or 1, tonumber(b) or 1
+end
+local function Clock(t)
+  t = math.ceil(t)
+  local h = math.floor(t / 3600)
+  local m = math.floor((t - h * 3600) / 60)
+  local sec = t - h * 3600 - m * 60
+  if h > 0 then return string.format("%d:%02d:%02d", h, m, sec) end
+  return string.format("%d:%02d", m, sec)
+end
+pfUI.api.AURA_TIME_FORMATS = {
+  pfui = function(t)
+    if t > 356400 then return round(t / 86400) .. "d" end
+    if t > 5940 then return round(t / 3600) .. "h" end
+    if t > 99 then return round(t / 60) .. "m" end
+    if t <= 5 and pfUI_config.appearance.cd.milliseconds == "1" then return string.format("%.1f", t) end
+    return tostring(round(t))
+  end,
+  clock = Clock,
+  clock10 = function(t)
+    if t > 5940 then return round(t / 3600) .. "h" end
+    if t >= 600 then return round(t / 60) .. "m" end
+    if t < 60 then return tostring(math.ceil(t)) end
+    return Clock(t)
+  end,
+  blizz = function(t)
+    if t >= 86400 then return math.ceil(t / 86400) .. " d" end
+    if t >= 3600 then return math.ceil(t / 3600) .. " h" end
+    if t >= 60 then return math.ceil(t / 60) .. " m" end
+    return math.ceil(t) .. " s"
+  end,
+  exact = function(t)
+    t = math.ceil(t)
+    if t >= 3600 then
+      local h = math.floor(t / 3600)
+      return h .. "h " .. math.floor((t - h * 3600) / 60) .. "m"
+    end
+    if t >= 60 then
+      local m = math.floor(t / 60)
+      return m .. "m " .. (t - m * 60) .. "s"
+    end
+    return t .. "s"
+  end,
+}
+function pfUI.api.AuraTimeText(t, len, s)
+  if not t or t <= 0 then return "" end
+  s = s or {}
+  local long = tonumber(s.timelong) or 0
+  if long > 0 and t > long * 60 then return "" end
+  local fmt = pfUI.api.AURA_TIME_FORMATS[s.timefmt or "pfui"] or pfUI.api.AURA_TIME_FORMATS.pfui
+  local text = fmt(t)
+  local low = tonumber(s.timelow) or 0
+  local mode = s.timecolor or "pfui"
+  local r, g, b
+  if (low > 0 and t <= low) or (mode == "pfui" and t <= 5) then
+    r, g, b = TimeColor("lowcolor")
+  elseif mode == "white" then
+    r, g, b = 1, 1, 1
+  elseif mode == "fade" then
+    local perc = (len and len > 0) and (t / len) or 1
+    r, g, b = pfUI.api.GetColorGradient(perc)
+  elseif mode == "custom" then
+    local cr, cg, cb = pfUI.api.GetStringColor(s.timecolorc or "1,1,1,1")
+    r, g, b = tonumber(cr) or 1, tonumber(cg) or 1, tonumber(cb) or 1
+  elseif t > 356400 then
+    r, g, b = TimeColor("daycolor")
+  elseif t > 5940 then
+    r, g, b = TimeColor("hourcolor")
+  elseif t > 99 then
+    r, g, b = TimeColor("minutecolor")
+  else
+    r, g, b = TimeColor("normalcolor")
+  end
+  return text, r, g, b
+end
+
 -- [ GetColorGradient ] --
 -- 'perc'     percentage (0-1)
 -- return r,g,b and hexcolor

@@ -307,14 +307,57 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
     local f = _G[k.frame]
     if not f or not f.octoProf then return end
     local name = k.line()
-    if f.octoArt then f.octoArt.mark:SetTexture(PO.Icon(name)) end
+    -- (4 Dec 2026, user: "remove the ... artwork and old looks ... make them SHARP") with octo-windows.lua's clean look
+    -- on, no faint profession picture and no wooden skill bar: a flat bar in the accent colour
+    local sharp = C.appearance and C.appearance.octowin ~= "0"
+    if f.octoArt then
+      f.octoArt.mark:SetTexture(PO.Icon(name))
+      if sharp then f.octoArt.mark:Hide() else f.octoArt.mark:Show() end
+    end
     PO.Buttons(k)
     -- the skill bar: the client paints it dark blue on every update - gold here, after it
     local rank = _G[k.rank]
     if rank and rank.SetStatusBarColor then
-      rank:SetStatusBarColor(.85, .6, .15, 1)
       local bg = _G[k.rank .. "Background"]
-      if bg and bg.SetVertexColor then bg:SetVertexColor(.08, .06, .03, .9) end
+      if sharp then
+        -- (4 Dec 2026, user: "the enchanting skill you can hardly read") a full-strength accent fill (white for a priest)
+        -- under the game's gold label was unreadable: the fill is the accent at 40% on near-black, the words white
+        local r, g, b = 1, .82, 0
+        if GetAccentColor then r, g, b = GetAccentColor() end
+        if rank.SetStatusBarTexture then rank:SetStatusBarTexture(pfUI.media["img:bar"]) end
+        rank:SetStatusBarColor(r * .4, g * .4, b * .4, 1)
+        -- clear of the window's header bar (octo-windows.lua, 30 px + its rule), above the search box at -56
+        rank:ClearAllPoints()
+        rank:SetPoint("TOPLEFT", f, "TOPLEFT", 140, -36)
+        rank:SetPoint("TOPRIGHT", f, "TOPRIGHT", -140, -36)
+        rank:SetHeight(16)
+        if bg and bg.SetVertexColor then bg:SetVertexColor(.04, .04, .045, 1) end
+        for _, part in ipairs({ "SkillName", "SkillRank" }) do
+          local t = _G[k.rank .. part]
+          if t and t.SetTextColor then
+            t:SetTextColor(1, 1, 1)
+            if t.SetFont then t:SetFont(pfUI.font_default, (tonumber(C.global.font_size) or 12), "OUTLINE") end
+          end
+        end
+      else
+        if rank.SetStatusBarTexture then rank:SetStatusBarTexture(pfUI.media["img:honor\\bar"]) end
+        rank:SetStatusBarColor(.85, .6, .15, 1)
+        rank:ClearAllPoints()
+        rank:SetPoint("TOPLEFT", f, "TOPLEFT", 140, -30)
+        rank:SetPoint("TOPRIGHT", f, "TOPRIGHT", -140, -30)
+        rank:SetHeight(18)
+        if bg and bg.SetVertexColor then bg:SetVertexColor(.08, .06, .03, .9) end
+      end
+    end
+    -- the picked recipe's light: the game tints it in the recipe's difficulty colour on every update (a solid bright
+    -- green bar under white words); with the sharp look a soft accent light, fading right, in our colour
+    local ar, ag, ab = 1, .82, 0
+    if GetAccentColor then ar, ag, ab = GetAccentColor() end
+    local hl = _G[k.highlight]
+    if hl and hl.SetVertexColor then
+      hl:SetVertexColor(1, 1, 1, 1)
+      if sharp then hl:SetGradientAlpha("HORIZONTAL", ar, ag, ab, .3, ar, ag, ab, .03)
+      else hl:SetGradientAlpha("HORIZONTAL", GOLD[1], GOLD[2], GOLD[3], .35, GOLD[1], GOLD[2], GOLD[3], 0) end
     end
     for i = 1, (_G[k.displayed] or 0) do
       local b = _G[k.row .. i]
@@ -338,7 +381,16 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
           b.octoBar:Show()
           b.octoLine:Show()
           local fs = b.GetFontString and b:GetFontString()
-          if fs then fs:SetTextColor(GOLD[1], GOLD[2], GOLD[3]) end
+          if sharp then
+            -- the options window's tones: a slate bar, an accent line fading out, white words
+            b.octoBar:SetGradientAlpha("HORIZONTAL", .17, .18, .2, 1, .1, .105, .12, .5)
+            b.octoLine:SetGradientAlpha("HORIZONTAL", ar, ag, ab, .9, ar, ag, ab, 0)
+            if fs then fs:SetTextColor(1, 1, 1) end
+          else
+            b.octoBar:SetGradientAlpha("HORIZONTAL", .55, .36, .08, .55, .25, .16, .04, .15)
+            b.octoLine:SetGradientAlpha("HORIZONTAL", GOLD[1], GOLD[2], GOLD[3], .7, GOLD[1], GOLD[2], GOLD[3], 0)
+            if fs then fs:SetTextColor(GOLD[1], GOLD[2], GOLD[3]) end
+          end
         else
           b.octoBar:Hide()
           b.octoLine:Hide()

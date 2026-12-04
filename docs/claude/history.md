@@ -1715,3 +1715,44 @@ OctoLauncher's app.asar (toGitUrl / isAllowedGitUrl / checkGitUrl): https only, 
 octowow.st, folder = the link's LAST path part (".../pfUI-Octo" = a dead "pfUI-Octo" folder - gui.lua's About fallback
 was exactly that). UP.LauncherLink normalises to https://host/owner/pfUI (drops .git, /tree/.., ?#, www, http) or nil;
 the link comes from pfUI.toc ## X-Octo-Launcher (needs a client restart; default otherwise). tests\updatepopup.lua.
+
+Talent planner (4 Dec 2026, NOT seen in game; NEW FILES modules\talentplan.lua + talentplan-options.lua = full client
+restart; Lo5t1ncyb3r on Discord, idea from KrekoG/SpecialTalentUI - no licence, none of its code used; user: merge it
+into "our talent changer"). Part of gear-specs: GS.plan = pfUI.talentplan. Plans are octowow.st calculator codes:
+C.gear.plan (main) and C.gear.specs[n].plan; the spec on now (specnow) with a plan is learned, else main. Code read from
+the site's JS (page chunk module 8106): ?points=<t1>-<t2>-<t3>, 28 places a tree (place = (tier-1)*4+col-1), 3 bits
+each, bytes (last 4 bits as their own byte), base64, "=" and trailing A cut; older one-piece code ends in "=".
+Learning: one LearnTalent, wait for the rank to rise (4 s), never resent; main tree first, low tiers first; out of
+combat; waits while GS.Busy() (device menu / switch). C.gear.planauto (opt-in), planask (>5 points asks), plantell.
+Window pfTalentPlan (/plan, /plan <link>, /plan learn); specs window: Talent planner button, shift-click a spec
+picture. Page ItemRack > talentplan. tests\talentplan.lua.
+
+Buff time-left styles (4 Dec 2026, NOT seen in game; user: "more options to our buff / debuff timers styles in how they
+show time left"). pfUI.api.AuraTimeText(t, len, s) in api/api.lua (formats in pfUI.api.AURA_TIME_FORMATS: pfui, clock,
+clock10, blizz, exact; colours pfui | white | fade | custom; timelong hides long ones; timelow = low colour). buff.lua
+uses it (own TimeKey cache, cleared in UpdateConfigBuffButton), blinks in the last timelow s (timeblink), timeanchor
+center|top|bottom inside, timeoutline OUTLINE|THICKOUTLINE|none. Buffs page: new "Time left" tab (card) with all timer
+settings; the preview draws its samples with AuraTimeText. Defaults = the old look. 5 N.LIST lines (ver 1.3.24);
+tests in tests/perf.lua. Unit frame aura timers (cooldown.lua) not changed yet.
+
+Sharp window look, second pass (4 Dec 2026, NOT seen in game; user on the first pass - swirly slate tga, 32% header,
+2 px corners - "remove the ... artwork and old looks ... HIGH QUALITY ALL WINDOWS", then "make a new look that matches
+our UI for all and make them SHARP"). modules\octo-windows.lua: no tga art any more (img\octo\win-*.tga deleted), only
+WHITE8X8 shapes in the options window's tones (OW.Tones = octo-widgets W.C bg / panel / line): panel, 30 px header bar
+(windows >= OW.SMALL 220 px tall) + 2 px accent rule + shadow, 1 px line-grey outline, 18x3 accent corners, emblem in a
+1 px accent frame. 50+ windows (every CreateBackdrop'd window in skins\blizzard). Spellbook: rows behind spells,
+accent bar on the checked side tab (hooks SpellButton_UpdateButton). While on (C.appearance.octowin), charframe.lua's
+worn finish (grime / scratch / burn / bronze lines, CF.Sharp) and professions-octo.lua's faint profession picture +
+wooden honor-bar skill bar are off (flat img:bar in the accent colour). OW.Refresh repaints those too.
+
+Craft cost line overlap (4 Dec 2026, NOT seen in game; user, Enchanting "Requires: Runed Truesilver Rod" under the Cost
+line, then Engineering's wrapped "Requires: Blacksmith Hammer, Arclight Spanner, / Anvil"). professions-profit.lua:
+k.headLines (T / Cr) - the line goes under the LOWEST shown one (wrapped lines counted from GetStringWidth / GetWidth,
+a wrapped FontString's box bottom is not its text's); Craft has no CraftRequirementsLabel (it fell back to CraftName).
+k.reagentLabel is moved under the line when it would touch (home point saved in .octoHome, put back by PP.Blocked).
+The line is now made on the detail scroll child (scrolls with the recipe).
+Third pass (same day, user: "the enchanting skill you can hardly read ... what are the white corners about ... poor"):
+corner brackets removed (white accent = stray marks), header rule 1 px. professions-octo.lua with the sharp look: skill
+bar fill = accent * .4, its SkillName / SkillRank white OUTLINE, bar at -36 / 16 px (clear of the header bar);
+category rows slate gradient + accent line, white text; the picked-row highlight re-tinted after every update (the
+game paints it the difficulty colour - a solid green bar) to an accent light .3 -> .03.

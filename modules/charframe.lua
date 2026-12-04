@@ -11,6 +11,8 @@ pfUI:RegisterModule("charframe", "vanilla", function ()
   local CF = {}
   pfUI.charframe = CF
   local function G() return C.charframe end
+  -- octo-windows.lua's clean window look replaces the worn finish while it is on
+  function CF.Sharp() return C.appearance and C.appearance.octowin ~= "0" end
   local ART = "img:honor\\"
   local BRONZE = { .86, .68, .38 }
   local SLOTS = { "HeadSlot", "NeckSlot", "ShoulderSlot", "BackSlot", "ChestSlot", "ShirtSlot", "TabardSlot", "WristSlot",
@@ -130,8 +132,11 @@ pfUI:RegisterModule("charframe", "vanilla", function ()
     if not w then return end
     local on = G().enable ~= "0"
     local function Vis(t, v) if t then if v then t:Show() else t:Hide() end end end
-    Vis(w.shade, on) Vis(w.grime, on) Vis(w.scratch, on) Vis(w.burn, on)
-    for _, t in ipairs(w.lines) do Vis(t, on) end
+    -- (4 Dec 2026, user: "remove the ... artwork and old looks ... make them SHARP") the grime / scratches / burnt edges
+    -- give way to octo-windows.lua's clean look while that is on (Settings > "Sharp window look")
+    local worn = on and not CF.Sharp()
+    Vis(w.shade, worn) Vis(w.grime, worn) Vis(w.scratch, worn) Vis(w.burn, worn)
+    for _, t in ipairs(w.lines) do Vis(t, worn) end
     w.shade:SetVertexColor(.03, .02, .015, tonumber(G().dark) or .55)
     -- model backdrop
     local faction = UnitFactionGroup("player") or "Horde"
@@ -235,7 +240,7 @@ pfUI:RegisterModule("charframe", "vanilla", function ()
   function CF.PaintFrame(f)
     local w = f and f.pfWorn
     if not w then return end
-    local on = G().enable ~= "0" and G().others ~= "0"
+    local on = G().enable ~= "0" and G().others ~= "0" and not CF.Sharp()
     for _, t in ipairs({ w.shade, w.grime, w.scratch, w.burn }) do if on then t:Show() else t:Hide() end end
     for _, t in ipairs(w.lines) do if on then t:Show() else t:Hide() end end
     w.shade:SetVertexColor(.03, .02, .015, tonumber(G().dark) or .55)
@@ -248,7 +253,7 @@ pfUI:RegisterModule("charframe", "vanilla", function ()
     if not f or f.pfWornHook or not HookScript then return end
     f.pfWornHook = true
     HookScript(f, "OnShow", function()
-      if G().enable == "0" or G().others == "0" then if this.pfWorn then CF.PaintFrame(this) end return end
+      if G().enable == "0" or G().others == "0" or CF.Sharp() then if this.pfWorn then CF.PaintFrame(this) end return end
       CF.DressFrame(this)
       CF.PaintFrame(this)
     end)

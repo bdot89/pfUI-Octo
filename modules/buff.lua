@@ -173,7 +173,37 @@ pfUI:RegisterModule("buff", "vanilla:tbc", function ()
       end
 
       -- (octo, 22 Nov 2026: the texts only when they change - this runs 10 times a second for every buff)
-      pfUI.api.SetTimeText(this.timer, timeleft > 0 and timeleft or nil)
+      -- (octo, 4 Dec 2026) the time in the chosen style (buffs.timefmt / timecolor / timelong / timelow), the
+      -- text only rebuilt when it can have changed (UpdateConfigBuffButton clears the key)
+      if C.buffs.timecolor == "fade" and timeleft > 0 then
+        -- the full length for the colour: the time left when first seen or renewed (as the sweep does)
+        local id = this.mode .. ":" .. tostring(this.mode == this.btype and GetPlayerBuffTexture(this.bid) or "")
+        if this.lenId ~= id or not this.fullLen or timeleft > (this.lenLeft or 0) + .5 then
+          this.lenId, this.fullLen = id, timeleft
+        end
+        this.lenLeft = timeleft
+      end
+      local key = timeleft > 0 and pfUI.api.TimeKey(timeleft) or -1
+      if this.timer.pfTimeKey ~= key then
+        this.timer.pfTimeKey = key
+        if timeleft > 0 then
+          local len = this.fullLen
+          local text, r, g, b = pfUI.api.AuraTimeText(timeleft, len, C.buffs)
+          this.timer:SetText(text)
+          if r then this.timer:SetTextColor(r, g, b, 1) end
+        else
+          this.timer:SetText("")
+        end
+      end
+      -- running out: the icon blinks in the last buffs.timelow seconds (buffs.timeblink)
+      local low = tonumber(C.buffs.timelow) or 0
+      if C.buffs.timeblink == "1" and low > 0 and timeleft > 0 and timeleft <= low then
+        this:SetAlpha(.35 + .65 * math.abs(math.sin(GetTime() * 4)))
+        this.blinking = true
+      elseif this.blinking then
+        this:SetAlpha(1)
+        this.blinking = nil
+      end
       if this.lastStacks ~= stacks then
         this.lastStacks = stacks
         this.stacks:SetText(stacks > 1 and stacks or "")
@@ -519,14 +549,31 @@ pfUI:RegisterModule("buff", "vanilla:tbc", function ()
       buff:SetPoint(point, relFrame, point, offsetX, offsetY)
     end
 
-    buff.timer:SetFont(pfUI.font_default, fontsize, "OUTLINE")
+    -- (octo, 4 Dec 2026) buffs.timeoutline: OUTLINE | THICKOUTLINE | none (a shadow instead)
+    local outline = C.buffs.timeoutline or "OUTLINE"
+    buff.timer:SetFont(pfUI.font_default, fontsize, outline == "none" and "" or outline)
+    if outline == "none" then
+      buff.timer:SetShadowColor(0, 0, 0, 1)
+      buff.timer:SetShadowOffset(1, -1)
+    else
+      buff.timer:SetShadowOffset(0, 0)
+    end
     buff.stacks:SetFont(pfUI.font_default, fontsize+1, "OUTLINE")
 
     buff.timer:SetHeight(fontsize * 1.3)
+    buff.timer.pfTimeKey = nil
 
+    -- inside: buffs.timeanchor middle | top | bottom (the icon's edge)
     buff.timer:ClearAllPoints()
     if C.buffs.textinside == "1" then
-      buff.timer:SetAllPoints(buff)
+      local a = C.buffs.timeanchor or "center"
+      if a == "top" then
+        buff.timer:SetPoint("TOP", buff, "TOP", 0, 1)
+      elseif a == "bottom" then
+        buff.timer:SetPoint("BOTTOM", buff, "BOTTOM", 0, -1)
+      else
+        buff.timer:SetAllPoints(buff)
+      end
     else
       buff.timer:SetPoint("TOP", buff, "BOTTOM", 0, -3)
     end

@@ -50,6 +50,8 @@ if mark then
   if nav then ok(nav.octoNewBadge and nav.octoNewBadge:IsShown(), "its tab says NEW") end
   local grp = O.groupOf and O.groupOf["o:stgeneral"]
   if grp and grp.header then ok(grp.header.octoNewBadge and grp.header.octoNewBadge:IsShown(), "its sidebar section says NEW") end
+  -- (the page's other new options seen first: the tab's NEW stays while any is left)
+  for _, it in ipairs(N.LIST) do if it.page == "stgeneral" and it.id ~= "newmarks" then N.Store().seen[it.id] = true end end
   -- a click on the setting (its switch) marks it seen
   local kids = { mark.region:GetChildren() }
   local clicked = false

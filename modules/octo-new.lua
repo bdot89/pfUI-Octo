@@ -32,8 +32,22 @@ local SEED = {
     text = "Threat colours tab of the preview: every threat stage its own colour and bar texture." },
   { id = "scrmtab", page = "scrmmain", ver = "1.3.23",
     text = "SCRM tab: the built-in SuperCleveRoidMacros' settings, learned data and checks, no chat commands needed." },
+  { id = "talentplan", page = "talentplan", ver = "1.3.24",
+    text = "Talent planner: plan each spec's talents (or paste an octowow.st link) and they are learned as you level." },
+  { id = "talentplanauto", page = "talentplan", label = "Learn planned talents by itself", ver = "1.3.24",
+    text = "Free talent points go into your plan by themselves." },
   { id = "ufsides", page = "ufframes", ver = "1.3.16",
     text = "Unit frames: pick a frame with the tabs; its main settings sit either side of a clipped preview." },
+  { id = "bftimestyle", page = "bfbuffs", label = "Time style", ver = "1.3.24",
+    text = "Buff timers: pfUI, clock (59:12), clock under 10 minutes, Blizzard (59 m) or exact (6m 12s)." },
+  { id = "bftimecolor", page = "bfbuffs", label = "Time colour", ver = "1.3.24",
+    text = "Buff timers in pfUI's colours, white, your own colour, or fading green to red as they run out." },
+  { id = "bftimepos", page = "bfbuffs", label = "Time position", ver = "1.3.24",
+    text = "Buff timers under the icon or inside it: middle, top or bottom." },
+  { id = "bftimelong", page = "bfbuffs", label = "No time above", ver = "1.3.24",
+    text = "Hide the time on long buffs until they get close to the end." },
+  { id = "bftimelow", page = "bfbuffs", label = "Running out at", ver = "1.3.24",
+    text = "The last seconds of a buff in the warning colour, and the icon can blink." },
 }
 for _, it in ipairs(SEED) do table.insert(N.LIST, it) end
 
@@ -58,6 +72,8 @@ function N.Store()
   end
   if type(s.seen) ~= "table" then s.seen = {} end
   if type(s.shown) ~= "table" then s.shown = {} end
+  if type(s.tab) ~= "table" then s.tab = {} end   -- its tab was opened
+  if type(s.hdr) ~= "table" then s.hdr = {} end   -- its sidebar section was opened
   return s
 end
 
@@ -263,12 +279,22 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
     end
     for badge, on in pairs(cardOn) do if on then badge:Show() else badge:Hide() end end
     -- the tabs (Octo pages) and their sections
+    -- (4 Dec 2026, user: "once you have clicked on this part where the new is it removes the new from this part
+    -- only") a tab's NEW goes once its page was opened, a section's once the section was; the settings keep theirs
+    local s = N.Store()
     for _, grp in ipairs(O.groups or {}) do
       local any = false
       for _, b in ipairs(grp.buttons or {}) do
         local key = b.key and string.sub(b.key, 1, 2) == "o:" and string.sub(b.key, 3)
-        local on = key and table.getn(N.Pending(key)) > 0
-        if on then NavBadge(b):Show() any = true elseif b.octoNewBadge then b.octoNewBadge:Hide() end
+        local tab, hdr = false, false
+        if key then
+          for _, it in ipairs(N.Pending(key)) do
+            if not s.tab[it.id] then tab = true end
+            if not s.hdr[it.id] then hdr = true end
+          end
+        end
+        if tab then NavBadge(b):Show() elseif b.octoNewBadge then b.octoNewBadge:Hide() end
+        if hdr then any = true end
       end
       local h = grp.header
       if h then
@@ -294,8 +320,18 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
   O.Show = function(self, p)
     oldShow(self, p)
     if p and p.key then
+      local s = N.Store()
       for _, it in ipairs(N.LIST) do
-        if it.page == p.key and not it.label and N.Unseen(it) then N.Store().seen[it.id] = true end
+        if it.page == p.key and not it.label and N.Unseen(it) then s.seen[it.id] = true end
+        if it.page == p.key then s.tab[it.id] = true end
+      end
+      -- the section it is in counts as opened: every NEW of its tabs leaves the sidebar row
+      local grp = O.groupOf and O.groupOf["o:" .. p.key]
+      for _, b in ipairs(grp and grp.buttons or {}) do
+        local key = b.key and string.sub(b.key, 1, 2) == "o:" and string.sub(b.key, 3)
+        if key then
+          for _, it in ipairs(N.LIST) do if it.page == key then s.hdr[it.id] = true end end
+        end
       end
     end
     N.Paint()

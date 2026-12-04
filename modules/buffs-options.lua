@@ -65,6 +65,16 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
                  bar = "Buff bars", totems = "Totems", cons = "Consolidated buffs" }
   local GROW = { { key = "left", label = "To the left" }, { key = "right", label = "To the right" } }
   local ROWS = { { key = "down", label = "Down" }, { key = "up", label = "Up" } }
+  CARD.time = "Time left"
+  local TIMEFMT = { { key = "pfui", label = "pfUI (59m, 45)" }, { key = "clock", label = "Clock (59:12, 0:45)" },
+    { key = "clock10", label = "Clock under 10 min (12m, 9:59, 45)" }, { key = "blizz", label = "Blizzard (59 m, 45 s)" },
+    { key = "exact", label = "Exact (6m 12s)" } }
+  local TIMECOLOR = { { key = "pfui", label = "pfUI colours" }, { key = "white", label = "White" },
+    { key = "fade", label = "Fade (green to red)" }, { key = "custom", label = "My colour" } }
+  local TIMEPOS = { { key = "under", label = "Under the icon" }, { key = "center", label = "Middle of the icon" },
+    { key = "top", label = "Top of the icon" }, { key = "bottom", label = "Bottom of the icon" } }
+  local OUTLINES = { { key = "OUTLINE", label = "Outline" }, { key = "THICKOUTLINE", label = "Thick outline" },
+    { key = "none", label = "Shadow only" } }
   function BO.Open(card)
     if pfUI.plates and pfUI.plates.OpenSection then pfUI.plates.OpenSection("bfbuffs", card) else O:Open("bfbuffs") end
   end
@@ -78,7 +88,9 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
   local WEAPONS = { "INV_Potion_99", "INV_Stone_02" }
   local TOTEMS = { "Spell_Nature_StoneSkinTotem", "Spell_Fire_SearingTotem", "Spell_Frost_SummonWaterElemental",
     "Spell_Nature_InvisibilityTotem" }
-  local TIMES = { "58m", "29m", "12m", "9m", "4m", "2m", "55s", "30s", "12s", "4s" }
+  -- seconds left and full length of each sample (4 Dec 2026: drawn in the chosen time style)
+  local TIMES = { { 3480, 3600 }, { 1740, 1800 }, { 720, 1800 }, { 540, 600 }, { 252, 600 }, { 125, 300 }, { 55, 120 },
+    { 30, 120 }, { 12, 30 }, { 4.2, 30 } }
   local function Icon(n) return "Interface\\Icons\\" .. n end
 
   -- ---------------------------------------------------------------- preview
@@ -111,7 +123,7 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
           ic.edge:SetPoint("BOTTOMRIGHT", ic, "BOTTOMRIGHT", 1, -1)
           ic.timer = ic:CreateFontString(nil, "OVERLAY")
           ic.timer:SetFont(pfUI.font_default, 10, "OUTLINE")
-          ic.timer:SetText(TIMES[i] or "1h")
+          ic.sample = TIMES[i] or { 3700, 3700 }
           g.icons[i] = ic
         end
         g:RegisterForClicks("LeftButtonUp")
@@ -231,10 +243,23 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
             local right, up = grow == "right", s.rowgrow == "up"
             local pt = (up and "BOTTOM" or "TOP") .. (right and "LEFT" or "RIGHT")
             ic:SetPoint(pt, g, pt, (right and 1 or -1) * col * cell, up and (row * rowh + (inside and 0 or fontsize * 1.5)) or -row * rowh)
-            ic.timer:SetFont(pfUI.font_default, fontsize, "OUTLINE")
+            local outline = s.timeoutline or "OUTLINE"
+            ic.timer:SetFont(pfUI.font_default, fontsize, outline == "none" and "" or outline)
+            ic.timer:SetShadowOffset(outline == "none" and 1 or 0, outline == "none" and -1 or 0)
             ic.timer:ClearAllPoints()
-            if inside then ic.timer:SetPoint("CENTER", ic, "CENTER", 0, 0)
+            if inside then
+              local a = s.timeanchor or "center"
+              if a == "top" then ic.timer:SetPoint("TOP", ic, "TOP", 0, 1)
+              elseif a == "bottom" then ic.timer:SetPoint("BOTTOM", ic, "BOTTOM", 0, -1)
+              else ic.timer:SetPoint("CENTER", ic, "CENTER", 0, 0) end
             else ic.timer:SetPoint("TOP", ic, "BOTTOM", 0, -3) end
+            -- the sample's time in the chosen style (pfUI.api.AuraTimeText, as buff.lua draws it)
+            local text, r, g, b = "", 1, 1, 1
+            if pfUI.api.AuraTimeText then text, r, g, b = pfUI.api.AuraTimeText(ic.sample[1], ic.sample[2], s) end
+            ic.timer:SetText(text or "")
+            ic.timer:SetTextColor(r or 1, g or 1, b or 1, 1)
+            local low = tonumber(s.timelow) or 0
+            ic:SetAlpha((s.timeblink == "1" and low > 0 and ic.sample[1] <= low) and .55 or 1)
           end
           g:SetAlpha(shown and 1 or .25)
           return top - h * scale - 6
@@ -346,6 +371,7 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
     -- (31 Oct 2026, user: menus "overwhelming": one card per tab)
     O.CardTabs(p, {
       { "buffs", "Buffs and debuffs", "Spell_Holy_WordFortitude", { CARD.buffs } },
+      { "time", "Time left", "INV_Misc_PocketWatch_02", { CARD.time } },
       { "weapons", "Weapon buffs", "INV_Stone_SharpeningStone_01", { CARD.weapons } },
       { "cons", "Consolidated", "INV_Misc_Bag_10", { CARD.cons } },
       { "bar", "Buff bars", "INV_Misc_PocketWatch_01", { CARD.bar } },
@@ -362,13 +388,38 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
     Drop(p, "Buffs grow", "Which way a row of buffs fills from its first icon.", GROW, B, "buffgrow", UB)
     Drop(p, "Debuffs grow", nil, GROW, B, "debuffgrow", UB)
     Drop(p, "New rows go", "Under the first row, or above it (for buffs at the bottom of the screen).", ROWS, B, "rowgrow", UB)
-    O.Part(p, "Buff timers")
-    Chk(p, "Time inside the icon", "Off: under it.", B, "textinside", UB)
     Chk(p, "Hide the tracking buff", "Find Herbs, Find Minerals, Track Beasts... count as buffs on 1.12. On: they stay off the buff bar and your player frame (the tracking button by the map still shows them).", B, "hidetracking", function() UB() if pfUI.uf and pfUI.uf.player and pfUI.uf.player.UpdateConfig then pfUI.uf.player:UpdateConfig() end end)
-    Chk(p, "Time left as a sweep", "A clock wipe over each buff as it runs out.", B, "cooldown_anim", UB)
-    Chk(p, "Sweep the other way", "The dark part grows as the time runs out (with ClassicAPI).", B, "cooldown_reverse", UB)
+
+    -- (4 Dec 2026, user: "more options to our buff / debuff timers styles in how they show time left") the timer
+    -- settings on a tab of their own: style, colour, place, outline, hiding long ones, a warning near the end
+    W.Card(p, CARD.time, { tip = "How the time left shows on your buffs, debuffs and weapon buffs. The preview shows each change." })
+    W.Dropdown(p, "Time style", "How the time left is written.", TIMEFMT, function() return B().timefmt or "pfui" end,
+      function(v) B().timefmt = v UB() end)
+    W.Dropdown(p, "Time colour", "pfUI colours: the colours of Settings > Cooldowns (minutes, hours, the last seconds). "
+      .. "Fade: green when fresh, yellow at half, red at the end.", TIMECOLOR,
+      function() return B().timecolor or "pfui" end, function(v) B().timecolor = v UB() end)
+    Color(p, "My time colour", "Used with Time colour: My colour.", B, "timecolorc", UB)
+    W.Dropdown(p, "Time position", "Under the icon, or inside it: in the middle, along its top or along its bottom edge.",
+      TIMEPOS, function()
+        local s = B()
+        if s.textinside ~= "1" then return "under" end
+        return s.timeanchor or "center"
+      end, function(v)
+        local s = B()
+        if v == "under" then s.textinside = "0" else s.textinside = "1" s.timeanchor = v end
+        UB()
+      end)
+    W.Dropdown(p, "Text outline", "A black edge round the numbers, a thick one, or only a soft shadow.", OUTLINES,
+      function() return B().timeoutline or "OUTLINE" end, function(v) B().timeoutline = v UB() end)
     Sld(p, "Text size", "-1 = pfUI's own text size.", -1, 24, 1, B, "fontsize", UB,
       function(v) return v == -1 and "Default" or (v .. " px") end)
+    Sld(p, "No time above", "Long buffs (an hour of Fortitude) show no time until they are this close to the end. 0 = always show the time.",
+      0, 120, 5, B, "timelong", UB, function(v) return v == 0 and "Always show" or (v .. " min") end)
+    Sld(p, "Running out at", "The last seconds of a buff: the time turns pfUI's \"low\" colour (and the icon can blink). 0 = off.",
+      0, 60, 1, B, "timelow", UB, function(v) return v == 0 and "Off" or (v .. " s") end)
+    Chk(p, "Blink when running out", "The icon blinks in the last seconds set just above.", B, "timeblink", UB)
+    Chk(p, "Time left as a sweep", "A clock wipe over each buff as it runs out.", B, "cooldown_anim", UB)
+    Chk(p, "Sweep the other way", "The dark part grows as the time runs out (with ClassicAPI).", B, "cooldown_reverse", UB)
 
     W.Card(p, CARD.weapons, { tip = "Poisons, oils and sharpening stones on your weapons." })
     Chk(p, "Show weapon buffs", nil, B, "weapons", UB)

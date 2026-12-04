@@ -603,6 +603,30 @@ do
   local before = sets
   pfUI.api.SetTimeText(fs, nil)
   ok(sets == before, "SetTimeText: an empty timer is set once")
+  -- (4 Dec 2026) buff time styles
+  local A = pfUI.api.AuraTimeText
+  ok(A(3540, nil, { timefmt = "pfui" }) == "59m" and A(45, nil, { timefmt = "pfui" }) == "45",
+    "time style pfUI: 59m, 45 (" .. A(3540, nil, {}) .. ")")
+  ok(A(3552, nil, { timefmt = "clock" }) == "59:12" and A(45, nil, { timefmt = "clock" }) == "0:45"
+    and A(3723, nil, { timefmt = "clock" }) == "1:02:03", "time style clock: 59:12, 0:45, 1:02:03")
+  ok(A(720, nil, { timefmt = "clock10" }) == "12m" and A(599, nil, { timefmt = "clock10" }) == "9:59"
+    and A(45, nil, { timefmt = "clock10" }) == "45", "time style clock under 10 min: 12m, 9:59, 45")
+  ok(A(3540, nil, { timefmt = "blizz" }) == "59 m" and A(44.2, nil, { timefmt = "blizz" }) == "45 s",
+    "time style Blizzard: 59 m, 45 s")
+  ok(A(372, nil, { timefmt = "exact" }) == "6m 12s" and A(3723, nil, { timefmt = "exact" }) == "1h 2m",
+    "time style exact: 6m 12s, 1h 2m (" .. A(372, nil, { timefmt = "exact" }) .. ")")
+  ok(A(3600, nil, { timelong = "30" }) == "" and A(1700, nil, { timelong = "30" }) ~= "",
+    "no time above 30 min: an hour shows nothing, 28 min shows")
+  local _, r, g, b = A(10, 100, { timecolor = "fade" })
+  ok(r == 1 and g < .5 and b == 0, "fade colour: 10% left is red-orange")
+  _, r, g, b = A(100, 100, { timecolor = "fade" })
+  ok(r == 0 and g == 1, "fade colour: fresh is green")
+  _, r, g, b = A(30, 100, { timecolor = "custom", timecolorc = "0.2,0.4,0.6,1" })
+  ok(r == .2 and b == .6, "my own time colour")
+  local _, lr = A(8, 100, { timecolor = "white", timelow = "10" })
+  local _, wr, wg = A(20, 100, { timecolor = "white", timelow = "10" })
+  ok(wr == 1 and wg == 1 and lr ~= nil, "running out at 10 s: before it white")
+  ok(A(0, nil, {}) == "" and A(nil, nil, {}) == "", "no time left: no text")
   -- the raid sorter sleeps out of a raid (it asked UnitInRaid every frame)
   local raid = pfUI.uf and pfUI.uf.raid
   if raid and raid.GetScript and raid:GetScript("OnUpdate") then

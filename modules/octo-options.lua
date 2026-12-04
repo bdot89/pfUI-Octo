@@ -2901,6 +2901,12 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     W.Check(p, "Octo mark behind the pages", "The faint octopus emblem behind every page.",
       function() return B.Store().mark ~= false end,
       function(v) B.Store().mark = v and true or false if O.PaintMark then O.PaintMark() end end)
+    -- (4 Dec 2026) modules\octo-windows.lua
+    W.Check(p, "Sharp window look", "The game's windows (spellbook, talents, character, quests, mail, vendors...) get a "
+      .. "solid panel instead of a see-through one, a header with an emblem for each window, and sharp accent corners. "
+      .. "Talents show the tree's painting and its name in the header. Off: pfUI's plain see-through panel.",
+      function() return C.appearance.octowin ~= "0" end,
+      function(v) C.appearance.octowin = v and "1" or "0" if pfUI.octowin then pfUI.octowin.Refresh() end end)
     -- (17 Nov 2026) the update window (updatenotify.lua) is optional like everything else
     W.Check(p, "Tell me when a new version is out", "A small window at every login while a newer pfUI Octo is out "
       .. "(heard in your guild, group or on the realm): the OctoLauncher link, what to do, and what is new. Off: once a "

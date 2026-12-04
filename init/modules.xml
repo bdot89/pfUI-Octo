@@ -13,6 +13,8 @@
   <Include file="..\modules\octo-options.lua"/>
   <!-- right after the options window: NEW marks on new options, opt-in defaults (pfUI:UpdateConfigOptIn) -->
   <Include file="..\modules\octo-new.lua"/>
+  <!-- the sharp window look on pfUI's skinned game windows (panel, header, emblem, corners) -->
+  <Include file="..\modules\octo-windows.lua"/>
   <Include file="..\modules\keymap.lua"/>
   <Include file="..\modules\keybinds.lua"/>
   <Include file="..\modules\unlock.lua"/>
@@ -150,6 +152,8 @@
   <Include file="..\modules\range-options.lua"/>
   <Include file="..\modules\custommedia.lua"/>
   <Include file="..\modules\gear-specs.lua"/>
+  <Include file="..\modules\talentplan.lua"/>
+  <Include file="..\modules\talentplan-options.lua"/>
   <Include file="..\modules\chat-options.lua"/>
   <Include file="..\modules\loot.lua"/>
   <Include file="..\modules\roll.lua"/>

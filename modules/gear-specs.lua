@@ -380,6 +380,8 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
     watch = { slot = slot, before = { a, b, c }, deadline = GetTime() + TIMEOUT }
   end
   GS.Watch = Watch
+  -- a switch at the device is under way (the talent planner waits for it: talentplan.lua)
+  function GS.Busy() return watch ~= nil or menu ~= nil end
 
   -- the talents on now went into this slot
   function GS.Saved(slot)
@@ -547,7 +549,7 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
     end
   end
 
-  local WIDTH, ROWH, TOP = 740, 54, 112
+  local WIDTH, ROWH, TOP, GUIDE = 860, 54, 112, 92
   local f = CreateFrame("Frame", "pfGearSpecs", UIParent)
   GS.frame = f
   f:SetWidth(WIDTH)
@@ -715,7 +717,9 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
     hl:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
     hl:SetBlendMode("ADD")
     ib:SetScript("OnClick", function()
-      if arg1 == "RightButton" then GS.PickIcon(slot, this) else GS.Activate(slot) end
+      if arg1 == "RightButton" then GS.PickIcon(slot, this)
+      elseif IsShiftKeyDown() and GS.plan then GS.plan.Open("spec" .. slot)
+      else GS.Activate(slot) end
     end)
     ib:SetScript("OnEnter", function() GS.Tip(slot, this) end)
     ib:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -750,7 +754,7 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
     end
 
     r.go = Button(r, "Activate", 66, GREEN)
-    r.go:SetPoint("LEFT", r, "LEFT", 520, 0)
+    r.go:SetPoint("LEFT", r, "LEFT", 546, 0)
     r.go:SetScript("OnClick", function() GS.Activate(slot) end)
     Tip(r.go, "Activate", "Switch to this spec. Asks first; the device gives a debuff.")
     r.save = Button(r, "Save here", 66, GOLD)
@@ -763,6 +767,12 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
     r.edit:SetScript("OnClick", function() GS.AskRename(slot) end)
     Tip(r.edit, "Rename", "Give this spec your own name (Shadow PvE, Holy raid...): the window, the questions and the "
       .. "chat messages all use it. Right-click its picture to change the picture.")
+    -- its talent plan (talentplan.lua): the label shows the planned split
+    r.plan = Button(r, "Plan", 96, { .3, .85, 1 })
+    r.plan:SetPoint("LEFT", r.edit, "RIGHT", 4, 0)
+    r.plan:SetScript("OnClick", function() if GS.plan then GS.plan.Open("spec" .. slot) end end)
+    Tip(r.plan, "Talent plan", "Open the talent planner on this spec: click talents to plan them, or paste an "
+      .. "octowow.st build link. While this spec is on, its free points are learned into the plan.")
     rows[slot] = r
     return r
   end
@@ -792,6 +802,14 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
       GameTooltip:AddLine("Own spells: " .. ((s.bars and s.bars[LayoutNow()]) and "kept" or "kept once you leave it"), .8, .8, .8)
     end
     if menu then GameTooltip:AddLine("Click: activate it (asks first)", .4, 1, .5) else GameTooltip:AddLine("Switch at a Goblin Brainwashing Device", .6, .6, .6) end
+    if GS.plan then
+      local tr = GS.plan.Trees("spec" .. slot)
+      if tr then
+        local pa, pb, pc = GS.plan.Split(tr)
+        GameTooltip:AddLine("Talent plan: " .. pa .. "/" .. pb .. "/" .. pc .. " (learned by itself while it is on)", .3, .85, 1)
+      end
+      GameTooltip:AddLine("Shift-click: plan its talents", .3, .85, 1)
+    end
     GameTooltip:AddLine("Right-click: pick a picture", .6, .8, 1)
     GameTooltip:Show()
   end
@@ -829,6 +847,32 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
   gearBtn:SetPoint("RIGHT", layBtn, "LEFT", -4, 0)
   gearBtn:SetScript("OnClick", function() if pfUI.gearOcto and pfUI.gearOcto.Open then pfUI.gearOcto.Open() end end)
   Tip(gearBtn, "Gear sets", "Make or change the gear sets picked here.")
+  local planBtn = Button(f, "Talent planner", 104, { .3, .85, 1 })
+  planBtn:SetPoint("RIGHT", gearBtn, "LEFT", -4, 0)
+  planBtn:SetScript("OnClick", function() if GS.plan then GS.plan.Open() end end)
+  Tip(planBtn, "Talent planner", "Plan each spec's talents (or paste an octowow.st link): the spec on now learns its "
+    .. "plan by itself. Shift-click a spec's picture to plan that one.")
+  -- how the planner works, above the buttons (user, 4 Dec 2026: "give instructions how the planner works and what you
+  -- need to have ready to import a plan")
+  local guide = CreateFrame("Frame", nil, f)
+  guide:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 8, 38)
+  guide:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -8, 38)
+  guide:SetHeight(GUIDE - 8)
+  Flat(guide, P.card, 1)
+  guide:SetBackdropBorderColor(.3, .85, 1, 1)
+  local gt = Font(guide:CreateFontString(nil, "OVERLAY"), 11, P.text)
+  gt:SetPoint("TOPLEFT", guide, "TOPLEFT", 10, -7)
+  gt:SetPoint("BOTTOMRIGHT", guide, "BOTTOMRIGHT", -10, 6)
+  gt:SetJustifyH("LEFT")
+  gt:SetJustifyV("TOP")
+  gt:SetText("|cff4dd9ffTalent planner|r - every spec above has its own plan: press its |cff4dd9ffPlan|r button. "
+    .. "Click talents to plan them (right-click takes one off), or import a build.\n"
+    .. "|cffffd100To import, have ready:|r the build's link from |cffffffffoctowow.st/talents|r - pick your class, "
+    .. "spend the points, press |cffffffffShare|r and copy the link (or just the code after points=). Paste it into the "
+    .. "planner's box and press Enter. It must be your class.\n"
+    .. "|cff55ff77Learning:|r while a spec is on, its free points go into its plan by themselves (tick |cffffffffLearn by "
+    .. "itself|r) - as you level and after a switch or reset here. |cffffffffUse my talents|r copies what you have now.")
+  f.guide = guide
   f.reset, f.original = reset, original
 
   function GS.Paint()
@@ -913,6 +957,18 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
         end
         if menu and menu.save[slot] then r.save:Show() else r.save:Hide() end
         if links then r.edit:Show() else r.edit:Hide() end
+        if links and GS.plan then
+          local tr = GS.plan.Trees("spec" .. slot)
+          if tr then
+            local pa, pb, pc = GS.plan.Split(tr)
+            r.plan:SetText("Plan " .. pa .. "/" .. pb .. "/" .. pc)
+          else
+            r.plan:SetText("Plan talents")
+          end
+          r.plan:Show()
+        else
+          r.plan:Hide()
+        end
         r:Show()
       elseif r then
         r:Hide()
@@ -928,7 +984,7 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
     if count == 0 then
       f.help:SetText("No talent specs yet: talk to a Goblin Brainwashing Device.")
     end
-    f:SetHeight(TOP + math.max(count, 1) * ROWH + 38)
+    f:SetHeight(TOP + math.max(count, 1) * ROWH + 38 + GUIDE)
   end
 
   -- the device's own window stays open (closing it ends the talk) but is
@@ -971,12 +1027,40 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
     C.gear.specwindow = "1"
     C.gear.specwinOn = "1"
   end
+  -- (4 Dec 2026, user: "when i click brainwasher old screen is there MAKE THIS STOP": the switch was off on that
+  -- character. On again once for everyone, now that the window holds the talent planner.)
+  if C.gear.specwinOn2 ~= "1" then
+    C.gear.specwindow = "1"
+    C.gear.specwinOn2 = "1"
+  end
 
-  function GS.OnGossip()
+  -- a way back from the device's own menu (user, 4 Dec 2026: "there should be a button on the original page to take
+  -- us to our page"): shown on its menu only while it is the device
+  local back
+  local function BackButton(show)
+    if not GossipFrame then return end
+    if not back then
+      back = Button(GossipFrame, "pfUI specs window", 150, { .3, .85, 1 })
+      back:SetPoint("TOP", GossipFrame, "TOP", 0, -36)
+      back:SetFrameLevel(GossipFrame:GetFrameLevel() + 10)
+      back:SetScript("OnClick", function()
+        local was = C.gear.specwindow
+        C.gear.specwindow = "1"
+        GS.OnGossip()
+        if was == "0" then C.gear.specwindow = was end
+      end)
+      Tip(back, "pfUI specs window", "Back to pfUI's window: your specs, their gear, layouts and talent plans.")
+    end
+    if show then back:Show() else back:Hide() end
+  end
+  GS.BackButton = BackButton
+
+  local function OnGossipReal()
     if f:IsShown() then f:Hide() end
-    if C.gear.specwindow == "0" then return end
     local m = GS.Read(GS.Options())
+    BackButton(m and true)
     if not m then return end
+    if C.gear.specwindow == "0" then return end
     -- (Brainwasher Pro, if still on, opens its own: this one takes its place)
     local bwp = _G["BrainwasherProFrame"]
     if bwp and bwp:IsShown() then bwp:Hide() end
@@ -988,9 +1072,19 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
       GS.Ensure(slot)
     end
     if new and OU and OU.Options and OU.Options.Rebuild then OU.Options:Rebuild("gearspecs") end
-    HideGossip()
+    -- (built and painted before the device's menu is hidden: if anything fails, its own menu stays usable)
     f:Show()
     GS.Paint()
+    HideGossip()
+  end
+  function GS.OnGossip()
+    local ok, err = pcall(OnGossipReal)
+    if not ok then
+      RestoreGossip()
+      menu = nil
+      if f:IsShown() then f:Hide() end
+      Say("the specs window could not open (" .. tostring(err) .. "), so the device's own menu is shown.")
+    end
   end
 
   -- ---------------------------------------------------------------- events

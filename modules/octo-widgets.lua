@@ -610,10 +610,55 @@ function W.Pin(p, title, tip, build)
       fold.t:SetText("Show " .. string.lower(title))
     end
     pin:SetHeight(h)
-    -- the scrolling part starts under the strip
+    -- (4 Dec 2026, user with the nameplate page: "look how small the options are at the bottom ... stop this on all
+    -- pages ... all options should be easily seen") a strip taller than ~45% of the page no longer stays put: it
+    -- scrolls away with the options (wrap = a scroll child holding the strip, then the page body), so the options
+    -- get the whole height. Short strips stay pinned as before.
+    local ph = panel.GetHeight and panel:GetHeight() or 0
+    local tall = open and ph > 0 and h > ph * .45
     sf:ClearAllPoints()
-    sf:SetPoint("TOPLEFT", panel, "TOPLEFT", 8, -8 - h - 6)
+    if tall then
+      if not pin.wrap then
+        local wrap = CreateFrame("Frame", nil, sf)
+        wrap:SetWidth(W.WIDTH)
+        wrap:SetHeight(20)
+        pin.wrap = wrap
+        local body = p.body
+        local function Fit()
+          if pin.inWrap and body then wrap:SetHeight((pin:GetHeight() or 0) + 6 + (body:GetHeight() or 0)) end
+          if sf.UpdateScrollChildRect then sf:UpdateScrollChildRect() end
+        end
+        pin.Fit = Fit
+        if body and body.SetScript then
+          local old = body:GetScript("OnSizeChanged")
+          body:SetScript("OnSizeChanged", function() if old then old() end Fit() end)
+        end
+      end
+      local wrap, body = pin.wrap, p.body
+      pin:SetParent(wrap)
+      pin:ClearAllPoints()
+      pin:SetPoint("TOPLEFT", wrap, "TOPLEFT", 0, 0)
+      if body then
+        body:SetParent(wrap)
+        body:ClearAllPoints()
+        body:SetPoint("TOPLEFT", wrap, "TOPLEFT", 0, -h - 6)
+      end
+      pin.inWrap = true
+      sf:SetScrollChild(wrap)
+      sf:SetPoint("TOPLEFT", panel, "TOPLEFT", 8, -8)
+    else
+      if pin.inWrap then
+        pin:SetParent(sf)
+        pin:ClearAllPoints()
+        pin:SetPoint("TOPLEFT", panel, "TOPLEFT", 8, -8)
+        if p.body then p.body:SetParent(sf) sf:SetScrollChild(p.body) end
+        pin.inWrap = nil
+      end
+      -- the scrolling part starts under the strip
+      sf:SetPoint("TOPLEFT", panel, "TOPLEFT", 8, -8 - h - 6)
+    end
     sf:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -24, 8)
+    if pin.inWrap and pin.Fit then pin.Fit() end
   end
   fold:SetScript("OnClick", function()
     Store()[key] = not Store()[key] or nil
