@@ -246,26 +246,40 @@ pfUI:RegisterModule("tooltip", "vanilla:tbc", function ()
       local pvptitle = gsub(gsub(pvpname or name, name, "", 1), "^%s*(.-)%s*$", "%1")
       local hp = UnitHealth(unit)
       local hpm = UnitHealthMax(unit)
+      -- (4 Dec 2026, Tooltip page > Units) each part on its own: C.tooltip.u_*
+      local CT = C.tooltip
+      GameTooltipStatusBar:SetAlpha(CT.u_hpbar == "0" and 0 or 1)
+      if pfUI.tooltipStatusBar.text then pfUI.tooltipStatusBar.text:SetAlpha((CT.u_hpbar == "0" or CT.u_hptext == "0") and 0 or 1) end
 
       if name then
+        local color
         if UnitIsPlayer(unit) and class then
-          local color = RAID_CLASS_COLORS[class]
-          GameTooltipStatusBar:SetStatusBarColor_orig(color.r, color.g, color.b)
-          GameTooltip:SetBackdropBorderColor(color.r, color.g, color.b)
-          if color and color.r then
+          color = RAID_CLASS_COLORS[class]
+          if color and color.r and CT.u_classname ~= "0" then
             GameTooltipTextLeft1:SetText(rgbhex(color.r, color.g, color.b, color.a) .. name)
-          else
+          elseif CT.u_classname ~= "0" then
             GameTooltipTextLeft1:SetText("|cff999999" .. name)
           end
         elseif reaction then
-          local color = UnitReactionColor[reaction]
-          GameTooltipStatusBar:SetStatusBarColor_orig(color.r, color.g, color.b)
-          GameTooltip:SetBackdropBorderColor(color.r, color.g, color.b)
+          color = UnitReactionColor[reaction]
         end
-        if pvptitle ~= name and pvptitle ~= "" then
+        if color and color.r then
+          GameTooltipStatusBar:SetStatusBarColor_orig(color.r, color.g, color.b)
+          if CT.u_border ~= "0" then
+            GameTooltip:SetBackdropBorderColor(color.r, color.g, color.b)
+          else
+            local br, bg, bb = GetStringColor(C.appearance.border.color)
+            GameTooltip:SetBackdropBorderColor(tonumber(br) or .2, tonumber(bg) or .2, tonumber(bb) or .2)
+          end
+        end
+        if pvptitle ~= name and pvptitle ~= "" and CT.u_pvptitle ~= "0" then
           GameTooltip:AppendText(" |cff666666["..pvptitle.."]|r")
         end
       end
+
+      if CT.u_guild == "0" then guild = nil end
+      if CT.u_target == "0" then target = nil end
+      local tpre = CT.u_target == "prefix" and "|cff8c8c8cTarget:|r " or ""
 
       if guild then
         local rank = ""
@@ -281,13 +295,13 @@ pfUI:RegisterModule("tooltip", "vanilla:tbc", function ()
       if target then
         if UnitIsPlayer(unit .. "target") and targetClass then
           local color = RAID_CLASS_COLORS[targetClass]
-          GameTooltip:AddLine(target, color.r, color.g, color.b)
+          GameTooltip:AddLine(tpre .. target, color.r, color.g, color.b)
         elseif targetReaction then
           local color = UnitReactionColor[targetReaction]
           if color then
-            GameTooltip:AddLine(target, color.r, color.g, color.b)
+            GameTooltip:AddLine(tpre .. target, color.r, color.g, color.b)
           else
-            GameTooltip:AddLine(target, .5, .5, .5)
+            GameTooltip:AddLine(tpre .. target, .5, .5, .5)
           end
         end
       end

@@ -1718,6 +1718,26 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("tooltip",    nil,           "x_mobarmor",       "1")
   pfUI:UpdateConfig("tooltip",    nil,           "x_mobresist",      "1")
   pfUI:UpdateConfig("tooltip",    nil,           "x_srcrows",        "3")   -- drops listed before "N more - hold Shift"
+  -- (4 Dec 2026, dennis: "certain tooltip elements go over the frame", user: "make tooltip a lot neater all in box
+  -- give FULL options ... edit how each bit looks") modules/tooltip-extras.lua, the Tooltip page (tooltip-options.lua)
+  pfUI:UpdateConfig("tooltip",    nil,           "x_fit",            "1")   -- the box grows so no line runs out of it
+  pfUI:UpdateConfigOptIn("tooltip", nil,         "x_hitsform",       "short", "full") -- full | short | range | dps
+  pfUI:UpdateConfigOptIn("tooltip", nil,         "x_armorform",      "short", "full") -- full | short | raw | pct
+  pfUI:UpdateConfig("tooltip",    nil,           "x_skinform",       "full")  -- full | short
+  pfUI:UpdateConfig("tooltip",    nil,           "x_gap",            "1")   -- a blank line above the extras
+  pfUI:UpdateConfig("tooltip",    nil,           "x_chance",         "1")   -- drop chances coloured
+  pfUI:UpdateConfig("tooltip",    nil,           "x_labelcolor",     ".55,.75,1,1")
+  pfUI:UpdateConfig("tooltip",    nil,           "x_valuecolor",     "1,1,1,1")
+  pfUI:UpdateConfig("tooltip",    nil,           "x_namecolor",      "1,1,1,1")
+  pfUI:UpdateConfig("tooltip",    nil,           "x_notecolor",      ".55,.55,.55,1")
+  -- the unit lines (modules/tooltip.lua)
+  pfUI:UpdateConfig("tooltip",    nil,           "u_hpbar",          "1")
+  pfUI:UpdateConfig("tooltip",    nil,           "u_hptext",         "1")
+  pfUI:UpdateConfig("tooltip",    nil,           "u_classname",      "1")
+  pfUI:UpdateConfig("tooltip",    nil,           "u_border",         "1")
+  pfUI:UpdateConfig("tooltip",    nil,           "u_guild",          "1")
+  pfUI:UpdateConfig("tooltip",    nil,           "u_target",         "1")   -- 1 name | prefix "Target: name" | 0
+  pfUI:UpdateConfig("tooltip",    nil,           "u_pvptitle",       "1")
   -- OctoLoot's item tooltip lines (octoloot.lua OL.Tooltip): "1" always, "shift" with Shift, "0" never
   pfUI:UpdateConfig("octoloot",   nil,           "tip",              "1")
   pfUI:UpdateConfig("octoloot",   nil,           "tipswap",          "1")

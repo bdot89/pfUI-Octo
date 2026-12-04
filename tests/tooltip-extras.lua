@@ -146,3 +146,53 @@ do
   CT.x_mobhits, CT.x_mobarmor, CT.x_mobresist = "1", "1", "1"
   for k, v in pairs(keep) do _G[k] = v end
 end
+
+-- (4 Dec 2026, dennis: lines "go over the frame"; user: full control of the tooltip)
+do
+  ok(CT.x_fit == "1" and CT.u_hpbar == "1" and CT.u_target == "1", "fit and unit parts on by default")
+  ok(TX.HitsText(20, 27, 2, "full") and string.find(TX.HitsText(20, 27, 2, "full"), "every 2.0s", 1, true), "hits in full")
+  ok(TX.HitsText(20, 27, 2, "range") == "20-27" and TX.HitsText(20, 27, 2, "dps") == "12 dps", "hits: range only, dps only")
+  ok(not string.find(TX.HitsText(20, 27, 2, "short"), "every", 1, true), "hits short: no 'every'")
+  ok(TX.ArmorText(625, 14, "raw") == "625" and string.find(TX.ArmorText(625, 14, "pct"), "%", 1, true), "armor raw / share")
+  ok(not string.find(TX.ArmorText(625, 14, "short"), "physical", 1, true), "armor short: no sentence")
+  -- a sample mob with four schools: the resists go over two lines, three a line
+  local d = { plevel = 60, mlevel = 60, lo = 100, hi = 120, speed = 2, maxhp = 4000, armor = 3000,
+              res = { [1] = 0, [2] = 75, [3] = 75, [4] = 50, [5] = 25, [6] = 0 } }
+  local t = Tip()
+  ok(TX.WriteMob(t, d) and t:Has("Resists"), "WriteMob from a table")
+  local n = 0
+  for _, l in ipairs(t.lines) do if string.find(l, "Fire") or string.find(l, "Shadow") then n = n + 1 end end
+  ok(n == 2, "four schools: Fire on the first line, Shadow on the second")
+  -- the box grows to its widest double line
+  local tip = { w = 100, lines = 2 }
+  function tip:GetName() return "FitTip" end
+  function tip:NumLines() return self.lines end
+  function tip:GetWidth() return self.w end
+  function tip:SetWidth(w) self.w = w end
+  local function FS(w, text) return { IsShown = function() return true end, GetStringWidth = function() return w end,
+    GetText = function() return text end } end
+  _G.FitTipTextLeft1, _G.FitTipTextRight1 = FS(60, "Hits"), FS(180, "20-27 every 2.0s")
+  _G.FitTipTextLeft2, _G.FitTipTextRight2 = FS(400, "a long wrapped line"), FS(0, "")
+  TX.Fit(tip)
+  ok(tip.w == 60 + TX.FIT_GAP + 180 + TX.FIT_PAD, "the box grows to the widest line with a right text (wrapped lines ignored)")
+  CT.x_fit = "0"
+  tip.w = 100
+  TX.Fit(tip)
+  ok(tip.w == 100, "fit off: the box is left alone")
+  CT.x_fit = "1"
+  _G.FitTipTextLeft1, _G.FitTipTextRight1, _G.FitTipTextLeft2, _G.FitTipTextRight2 = nil, nil, nil, nil
+  -- the Tooltip page's looks
+  local TO = pfUI.tooltipOcto
+  ok(TO and TO.Look, "Tooltip page loaded (pfUI.tooltipOcto)")
+  if TO then
+    local keep = {}
+    for k, v in pairs(CT) do keep[k] = v end
+    TO.Look("plain")
+    ok(TO.LookIs("plain") and CT.x_mobstats == "0" and CT.x_sources == "0", "Plain: every extra off")
+    TO.Look("neat")
+    ok(TO.LookIs("neat") and CT.x_hitsform == "short", "Neat: short values")
+    TO.Look("full")
+    ok(TO.LookIs("full") and CT.x_armorform == "full", "Everything: full values")
+    for k, v in pairs(keep) do CT[k] = v end
+  end
+end

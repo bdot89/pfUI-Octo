@@ -233,6 +233,7 @@
   <Include file="..\modules\octolazy-options.lua"/>
   <Include file="..\modules\minimap-options.lua"/>
   <Include file="..\modules\buffs-options.lua"/>
+  <Include file="..\modules\tooltip-options.lua"/>
   <Include file="..\modules\afkcam.lua"/>
   <Include file="..\modules\screenshot.lua"/>
   <Include file="..\modules\addoncompat.lua"/>

@@ -145,47 +145,9 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
     Chk(p, "Never open the battle map", "The game's small zone map (Shift-M) pops up by itself whenever the server "
       .. "shows a battle or world PvP bar. This keeps it shut.", "appearance", "worldmap", "nobattlemap",
       function() if pfUI.context and pfUI.context.ShutBattleMap then pfUI.context.ShutBattleMap() end end)
-    O.Part(p, "Tooltips")
-    Chk(p, "Item IDs in tooltips", "The item's number in its tooltip (and the spell's on auras).", "tooltip", nil, "itemid")
-    Chk(p, "How many you have", "Bags, bank and worn counts in item tooltips.", "tooltip", nil, "itemcount")
-    Chk(p, "Vendor price always", "The sell price in every item tooltip, not only at a vendor.", "tooltip", "vendor", "showalways")
-    Chk(p, "Always compare items", "The item you wear shows next to every item tooltip.", "tooltip", "compare", "showalways")
-    Chk(p, "Compare base stats", "The comparison lists the base stats too.", "tooltip", "compare", "basestats")
-    Chk(p, "Who cast a buff", "\"Cast by\" on buff and debuff tooltips.", "tooltip", nil, "auracaster")
-    Chk(p, "Quest of a quest item", "Quest items name their quest in the tooltip.", "tooltip", "questitem", "showquest")
-    Chk(p, "Quest item count", "How many a quest wants, in the item's tooltip.", "tooltip", "questitem", "showcount")
-
-    -- (17 Nov 2026) modules/tooltip-extras.lua: read each time a tooltip shows, so no reload
-    local SHOWN = { { key = "1", label = "Always" }, { key = "shift", label = "While Shift is held" }, { key = "0", label = "Never" } }
-    local DE = { { key = "auto", label = "Always for enchanters, Shift for others" }, { key = "1", label = "Always" },
-                 { key = "shift", label = "While Shift is held" }, { key = "0", label = "Never" } }
-    local PROF = { { key = "1", label = "Only if I have the profession" }, { key = "all", label = "Always" },
-                   { key = "shift", label = "While Shift is held" }, { key = "0", label = "Never" } }
-    local Live = function() end
-    W.Card(p, "Tooltip extras")
-    Drop(p, "Item level", "An item's level beside its name (ClassicAPI).", SHOWN, "tooltip", nil, "x_ilvl", Live)
-    Drop(p, "Where it drops", "Who drops the item and how often, where it is found, who sells it (pfQuest's "
-      .. "database). Hold Shift for more of them.", SHOWN, "tooltip", nil, "x_sources", Live)
-    -- (27 Nov 2026, Lobo: "some mobs take almost the whole screen long with how much info they get in there")
-    Drop(p, "Drops listed", "How many creatures \"Drops from\" names before \"N more - hold Shift\".",
-      { { key = "1", label = "1" }, { key = "2", label = "2" }, { key = "3", label = "3" }, { key = "5", label = "5" }, { key = "8", label = "8" } },
-      "tooltip", nil, "x_srcrows", Live)
-    Drop(p, "Disenchants into", "What the item turns into, the Enchanting it needs and what that is worth at the "
-      .. "auction house.", DE, "tooltip", nil, "x_disenchant", Live)
-    Drop(p, "Herbs and ore", "On a herb or ore node: the skill it needs against yours (red can't, orange / yellow / "
-      .. "green how often it teaches you) and what it gives.", PROF, "tooltip", nil, "x_gather", Live)
-    Drop(p, "Skinning", "On a creature you can skin: the Skinning it needs and, once it is dead, what it gives.",
-      PROF, "tooltip", nil, "x_skin", Live)
-    Drop(p, "Mob stats (all three)", "An enemy's melee hits, armor and resistances (MobStats' formulas; MobStats' own "
-      .. "lines are hidden while these are on). Never = none of the three below.", SHOWN, "tooltip", nil, "x_mobstats", Live)
-    Drop(p, "  Mob hits", "Its melee hit, how often and its damage per second, coloured by how hard it hits you.",
-      SHOWN, "tooltip", nil, "x_mobhits", Live)
-    Drop(p, "  Mob armor", "Its armor and how much of your physical damage that takes off.", SHOWN, "tooltip", nil, "x_mobarmor", Live)
-    Drop(p, "  Mob resists", "How much of your spells each school's resistance takes on average.", SHOWN, "tooltip", nil, "x_mobresist", Live)
-    -- (20 Nov 2026, Wolfahrt: resistances in % "and not raw values. I did not find where to configure it")
-    Drop(p, "Resists shown as", "The resistance itself (75), the share of your spells it takes (20%), or both: "
-      .. "Fire 75 (20%).", { { key = "both", label = "Both: 75 (20%)" }, { key = "raw", label = "Resistance: 75" },
-      { key = "pct", label = "Spell share: 20%" } }, "tooltip", nil, "x_resistform", Live)
+    -- (4 Dec 2026, no option twice) every tooltip setting is on the Tooltip page (tooltip-options.lua)
+    W.Buttons(p, { { "Tooltip settings", function() O:Open("tttips") end, nil,
+      "What every tooltip shows and how it looks, with a live preview: the Tooltip page." } })
     -- (3 Dec 2026, no option twice) OctoLoot's tooltip lines are on the OctoLoot page, the auction price on Auctions
 
     W.Card(p, "Screen and messages")

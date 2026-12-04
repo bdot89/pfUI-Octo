@@ -10,21 +10,41 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
   -- Data: modules/tooltip-data.lua (PrettyOctoTooltip, MIT). Disenchant bands as in PrettyOctoTooltip's
   -- Data/Disenchant.lua (Warcraft Wiki's tables). Everything is worked out when a tooltip shows and kept
   -- per item / name / creature, so a tooltip costs a table lookup after the first time.
-  -- Settings C.tooltip.x_* : "1" always, "shift" only while Shift is held, "0" off. QoL > Tooltips.
+  -- Settings C.tooltip.x_* : "1" always, "shift" only while Shift is held, "0" off. The Tooltip page
+  -- (tooltip-options.lua, 4 Dec 2026): what shows, each value's form, the colours, the box fit (TX.Fit).
   local TX = {}
   pfUI.tipExtras = TX
   local D = pfUI.tipData or {}
   local lc = pfUI.api and pfUI.api.libclient
 
+  -- TX.preview: the options page's sample tooltip, where "while Shift is held" counts as shown
   local function Want(key)
     local v = C.tooltip[key]
-    return v == "1" or (v == "shift" and IsShiftKeyDown())
+    return v == "1" or (v == "shift" and (TX.preview or IsShiftKeyDown()))
   end
   TX.Want = Want
 
-  -- the look: soft grey headings, white names, the numbers right in their own colour
+  -- the look (4 Dec 2026: every colour is a setting, Tooltip page > Look): labels, values, names, notes
   local HEAD = { .55, .75, 1 }
+  local VAL = { 1, 1, 1 }
+  local NAME = { 1, 1, 1 }
   local DIM = "|cff8c8c8c"
+  local function Col(str, d)
+    local r, g, b = GetStringColor and GetStringColor(str or "")
+    r, g, b = tonumber(r), tonumber(g), tonumber(b)
+    if not (r and g and b) then return d end
+    return { r, g, b }
+  end
+  function TX.Style()
+    local c = C.tooltip
+    HEAD = Col(c.x_labelcolor, { .55, .75, 1 })
+    VAL = Col(c.x_valuecolor, { 1, 1, 1 })
+    NAME = Col(c.x_namecolor, { 1, 1, 1 })
+    local n = Col(c.x_notecolor, { .55, .55, .55 })
+    DIM = string.format("|cff%02x%02x%02x", math.floor(n[1] * 255 + .5), math.floor(n[2] * 255 + .5), math.floor(n[3] * 255 + .5))
+    TX.HEAD, TX.VAL, TX.NAME, TX.DIM = HEAD, VAL, NAME, DIM
+  end
+  TX.Style()
   local function Head(tt, text, right, rr, rg, rb)
     if right then
       tt:AddDoubleLine(text, right, HEAD[1], HEAD[2], HEAD[3], rr or .8, rg or .8, rb or .8)
@@ -33,7 +53,7 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
     end
   end
   local function Row(tt, left, right, rr, rg, rb)
-    tt:AddDoubleLine("  " .. left, right or "", 1, 1, 1, rr or .8, rg or .8, rb or .8)
+    tt:AddDoubleLine("  " .. left, right or "", NAME[1], NAME[2], NAME[3], rr or VAL[1], rg or VAL[2], rb or VAL[3])
   end
   local function Count(a, b)
     if not a then return "" end
@@ -48,6 +68,7 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
   end
   -- drop chance colours: likely green, fair white, rare grey
   local function ChanceColor(p)
+    if C.tooltip.x_chance == "0" then return VAL[1], VAL[2], VAL[3] end
     if not p then return .8, .8, .8 end
     if p >= 25 then return .35, .95, .45 end
     if p >= 5 then return 1, 1, 1 end
@@ -77,12 +98,17 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
     if have < need + 100 then return .3, .9, .35 end
     return .55, .55, .55
   end
-  local function SkillLine(tt, prof, need)
-    local have = TX.Skill(prof)
+  -- x_skinform: full "40  you 123", short "40" (the colour still says how it goes)
+  local function SkillLine(tt, prof, need, have)
+    if have == nil then have = TX.Skill(prof) end
     local r, g, b = TX.SkillColor(have, need)
-    local right = need .. (have and (DIM .. "  you " .. have .. "|r") or (DIM .. "  you don't have it|r"))
+    local right = tostring(need)
+    if C.tooltip.x_skinform ~= "short" then
+      right = right .. (have and (DIM .. "  you " .. have .. "|r") or (DIM .. "  you don't have it|r"))
+    end
     tt:AddDoubleLine(prof, right, HEAD[1], HEAD[2], HEAD[3], r, g, b)
   end
+  TX.SkillLine = SkillLine
 
   -- ---------------------------------------------------------------- item level
   local ilvl = {}
@@ -157,7 +183,10 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
   end
   function TX.AddSources(tt, id)
     local s = TX.Sources(id)
-    if not s then return end
+    if s then TX.WriteSources(tt, s) end
+  end
+  -- s as TX.Sources gives it (the options page's preview passes its own)
+  function TX.WriteSources(tt, s)
     local more = IsShiftKeyDown()
     local max = more and 8 or math.max(1, tonumber(C.tooltip.x_srcrows) or 3)
     local top = s.drops[1]
@@ -185,7 +214,7 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
       end
     end
     local mf = _G.MerchantFrame
-    if s.vendors[1] and not (mf and mf.IsShown and mf:IsShown()) then
+    if s.vendors[1] and (TX.preview or not (mf and mf.IsShown and mf:IsShown())) then
       local n = table.getn(s.vendors)
       Head(tt, "Sold by", n > 1 and (n .. " vendors") or nil, .6, .6, .6)
       for i = 1, math.min(more and 5 or 1, n) do
@@ -312,7 +341,9 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
     if not level or level < 1 then return end
     local de = TX.Disenchant(id, quality, level, equipLoc)
     if not de then return end
-    local have = TX.Skill("Enchanting")
+    TX.WriteDisenchant(tt, de, TX.Skill("Enchanting"))
+  end
+  function TX.WriteDisenchant(tt, de, have)
     local r, g, b = 1, .25, .2
     if have and have >= de.skill then r, g, b = .3, .9, .35 end
     tt:AddDoubleLine("Disenchants into", "Enchanting " .. de.skill, HEAD[1], HEAD[2], HEAD[3], r, g, b)
@@ -322,7 +353,7 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
       Row(tt, Count(row.count[1], row.count[2]) .. " x " .. name, Pct(row.chance), cr, cg, cb)
     end
     local worth = Worth(de.rows)
-    if worth and CreateGoldString then tt:AddDoubleLine("  Worth about", CreateGoldString(worth), .6, .6, .6, 1, 1, 1) end
+    if worth and CreateGoldString then tt:AddDoubleLine("  Worth about", CreateGoldString(worth), NAME[1], NAME[2], NAME[3], 1, 1, 1) end
   end
 
   -- ---------------------------------------------------------------- items
@@ -345,7 +376,7 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
     local buf = TX.Buffer(tt)
     if Want("x_sources") and pfDB then TX.AddSources(buf, id) end
     if C.tooltip.x_disenchant ~= "0" then TX.AddDisenchant(buf, id) end
-    if buf.Flush(n0 > 1) then added = true end
+    if buf.Flush(n0 > 1 and C.tooltip.x_gap ~= "0") then added = true end
     if added then tt:Show() end
   end
   -- a stand-in tooltip that keeps AddLine / AddDoubleLine calls; Flush(gap) writes them out
@@ -497,67 +528,100 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
   -- (17 Nov 2026, user: "the mob info is alot more important can we make it clearer and better looking"):
   -- three short lines, a soft label left, the number in white right with its meaning in grey after it;
   -- the mob's hit as a share of your health, coloured by how hard it hits you; no "Resists: None" line
-  function TX.MobStats(tt, unit)
-    if not Want("x_mobstats") then return end
-    TX.MuteMobStats()
-    if not (UnitCanAttack("player", unit) and not UnitIsFriend("player", unit) and not UnitIsPlayer(unit)) then return end
-    if not UnitResistance then return end
-    local plevel = UnitLevel("player") or 60
-    local mlevel = UnitLevel(unit) or 0
-    if mlevel <= 0 then
-      mlevel = UnitClassification(unit) == "worldboss" and 63 or math.min(plevel + 10, 60)
+  -- (4 Dec 2026, dennis: "certain tooltip elements go over the frame") the unit's numbers are read into a table
+  -- (TX.MobData) and written by TX.WriteMob, so the Tooltip page's preview draws the same lines from a sample;
+  -- each line has its own form (x_hitsform, x_armorform, x_resistform) so the box can stay narrow
+  function TX.MobData(unit)
+    if not UnitResistance then return nil end
+    local d = { plevel = UnitLevel("player") or 60, mlevel = UnitLevel(unit) or 0, res = {} }
+    if d.mlevel <= 0 then
+      d.mlevel = UnitClassification(unit) == "worldboss" and 63 or math.min(d.plevel + 10, 60)
     end
-    local shown = false
-    if Want("x_mobhits") and UnitDamage and UnitAttackSpeed then
+    if UnitDamage and UnitAttackSpeed then
       local lo, hi = UnitDamage(unit)
-      local speed = UnitAttackSpeed(unit)
-      lo, hi, speed = tonumber(lo), tonumber(hi), tonumber(speed)
-      if lo and hi and speed and lo > 0 and speed > 0 then
-        local dps = (lo + hi) / 2 / speed
-        local maxhp = UnitHealthMax("player") or 0
-        local share = maxhp > 0 and (lo + hi) / 2 / maxhp * 100 or nil
-        local r, g, b = 1, 1, 1
-        if share then
-          if share >= 20 then r, g, b = 1, .3, .25 elseif share >= 8 then r, g, b = 1, .8, .25 end
-        end
-        tt:AddDoubleLine("Hits", Thousands(lo) .. "-" .. Thousands(hi) .. DIM .. "  every " .. string.format("%.1f", speed)
-          .. "s  " .. Thousands(dps) .. " dps|r", HEAD[1], HEAD[2], HEAD[3], r, g, b)
-        shown = true
+      d.lo, d.hi, d.speed = tonumber(lo), tonumber(hi), tonumber((UnitAttackSpeed(unit)))
+    end
+    d.maxhp = UnitHealthMax("player") or 0
+    local _, a = UnitResistance(unit, 0)
+    d.armor = tonumber(a)
+    for _, s in ipairs(SCHOOLS) do
+      local _, eff = UnitResistance(unit, s[1])
+      d.res[s[1]] = tonumber(eff) or 0
+    end
+    return d
+  end
+  -- the right side of each line in the form asked
+  function TX.HitsText(lo, hi, speed, form)
+    local dps = (lo + hi) / 2 / speed
+    local range = Thousands(lo) .. "-" .. Thousands(hi)
+    if form == "range" then return range end
+    if form == "dps" then return Thousands(dps) .. " dps" end
+    if form == "short" then return range .. DIM .. "  " .. Thousands(dps) .. " dps|r" end
+    return range .. DIM .. "  every " .. string.format("%.1f", speed) .. "s  " .. Thousands(dps) .. " dps|r"
+  end
+  function TX.ArmorText(armor, plevel, form)
+    if armor == 0 then return DIM .. "none|r" end
+    local cut = math.floor(TX.ArmorCut(armor, plevel) + .5)
+    if form == "raw" then return Thousands(armor) end
+    if form == "pct" then return "-" .. cut .. "% physical" end
+    if form == "short" then return Thousands(armor) .. DIM .. "  -" .. cut .. "%|r" end
+    return Thousands(armor) .. DIM .. "  stops " .. cut .. "% of physical|r"
+  end
+  function TX.WriteMob(tt, d)
+    if not d then return false end
+    local c = C.tooltip
+    local shown = false
+    local plevel, mlevel = d.plevel, d.mlevel
+    if Want("x_mobhits") and d.lo and d.hi and d.speed and d.lo > 0 and d.speed > 0 then
+      local share = (d.maxhp or 0) > 0 and (d.lo + d.hi) / 2 / d.maxhp * 100 or nil
+      local r, g, b = VAL[1], VAL[2], VAL[3]
+      if share then
+        if share >= 20 then r, g, b = 1, .3, .25 elseif share >= 8 then r, g, b = 1, .8, .25 end
       end
+      tt:AddDoubleLine("Hits", TX.HitsText(d.lo, d.hi, d.speed, c.x_hitsform), HEAD[1], HEAD[2], HEAD[3], r, g, b)
+      shown = true
     end
-    local armor
-    if Want("x_mobarmor") then
-      local _, a = UnitResistance(unit, 0)
-      armor = tonumber(a)
-    end
-    if armor then
-      armor = math.max(0, armor)
-      local right = armor == 0 and (DIM .. "none|r") or (Thousands(armor) .. DIM .. "  stops " .. math.floor(TX.ArmorCut(armor, plevel) + .5) .. "% of physical|r")
-      tt:AddDoubleLine("Armor", right, HEAD[1], HEAD[2], HEAD[3], 1, 1, 1)
+    if Want("x_mobarmor") and d.armor then
+      tt:AddDoubleLine("Armor", TX.ArmorText(math.max(0, d.armor), plevel, c.x_armorform), HEAD[1], HEAD[2], HEAD[3], VAL[1], VAL[2], VAL[3])
       shown = true
     end
     -- resistances: only the ones that take something; all the same = "All x%"
     -- (20 Nov 2026, Wolfahrt: "it shows Target resistance with % and not raw values") C.tooltip.x_resistform:
     -- pct = the share your spells lose (as before), raw = the resistance itself, both = "Fire 75 (20%)"
-    local form = C.tooltip.x_resistform or "both"
+    local form = c.x_resistform or "both"
     local list, same, first, firstRaw = {}, true, nil, nil
     for _, s in ipairs(Want("x_mobresist") and SCHOOLS or {}) do
-      local _, eff = UnitResistance(unit, s[1])
-      local raw = math.max(0, math.floor(tonumber(eff) or 0))
+      local raw = math.max(0, math.floor((d.res and d.res[s[1]]) or 0))
       local p = math.floor(TX.Resist(raw, plevel, mlevel, s[1]) + .5)
       local key = p .. ":" .. raw
       if first == nil then first, firstRaw = key, raw elseif key ~= first then same = false end
       local text = TX.ResistText(raw, p, form)
       if (p > 0 or (form ~= "pct" and raw > 0)) and text then table.insert(list, "|cff" .. s[3] .. s[2] .. " " .. text .. "|r") end
     end
-    if table.getn(list) > 0 then
+    local n = table.getn(list)
+    if n > 0 then
       local _, _, fp = string.find(first or "", "^(%d+)")
-      local right = (same and table.getn(list) == 6) and ("All " .. TX.ResistText(firstRaw or 0, tonumber(fp) or 0, form))
-        or table.concat(list, DIM .. ", |r")
-      tt:AddDoubleLine("Resists", right, HEAD[1], HEAD[2], HEAD[3], 1, 1, 1)
+      if same and n == 6 then
+        tt:AddDoubleLine("Resists", "All " .. TX.ResistText(firstRaw or 0, tonumber(fp) or 0, form), HEAD[1], HEAD[2], HEAD[3], VAL[1], VAL[2], VAL[3])
+      else
+        -- (4 Dec 2026) more than three schools: three a line, so the box stays narrow
+        local i = 1
+        while i <= n do
+          local part = {}
+          for k = i, math.min(n, i + 2) do table.insert(part, list[k]) end
+          tt:AddDoubleLine(i == 1 and "Resists" or " ", table.concat(part, DIM .. ", |r"), HEAD[1], HEAD[2], HEAD[3], VAL[1], VAL[2], VAL[3])
+          i = i + 3
+        end
+      end
       shown = true
     end
     return shown
+  end
+  function TX.MobStats(tt, unit)
+    if not Want("x_mobstats") then return end
+    TX.MuteMobStats()
+    if not (UnitCanAttack("player", unit) and not UnitIsFriend("player", unit) and not UnitIsPlayer(unit)) then return end
+    return TX.WriteMob(tt, TX.MobData(unit))
   end
 
   function TX.Unit(tt, unit)
@@ -590,8 +654,46 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
     if line and (tt:NumLines() or 0) <= 3 then TX.Node(tt, line) end
   end
   f:SetScript("OnShow", function()
+    TX.Style()
     local ok, err = pcall(TX.OnShow)
     if not ok and DEFAULT_CHAT_FRAME and C.global.errors == "1" then DEFAULT_CHAT_FRAME:AddMessage("|cffff5555pfUI tooltip extras: " .. tostring(err)) end
+    this.fitLeft, this.fitN, this.fitW = 3, nil, nil
+  end)
+
+  -- ---------------------------------------------------------------- everything inside the box
+  -- (4 Dec 2026, dennis: "certain tooltip elements go over the frame" - a mob's Hits / Armor lines ran past the
+  -- tooltip's right edge once other add-ons had added lines) Each line with a right-hand text is measured (left +
+  -- gap + right) and the box is made wide enough. Lines without a right text are left alone: the game wraps those
+  -- and GetStringWidth would give their unwrapped width. Runs for a few frames after a tooltip shows and again
+  -- whenever its line count or width changes (another add-on's lines), so it costs nothing while a tooltip stands.
+  TX.FIT_GAP, TX.FIT_PAD = 16, 22
+  function TX.Fit(tt)
+    if C.tooltip.x_fit == "0" or not tt then return end
+    local name = tt:GetName()
+    if not name then return end
+    local need = 0
+    for i = 1, (tt:NumLines() or 0) do
+      local r = _G[name .. "TextRight" .. i]
+      if r and r:IsShown() and (r:GetText() or "") ~= "" then
+        local l = _G[name .. "TextLeft" .. i]
+        local w = (l and l:IsShown() and l:GetStringWidth() or 0) + TX.FIT_GAP + (r:GetStringWidth() or 0)
+        if w > need then need = w end
+      end
+    end
+    need = math.ceil(need + TX.FIT_PAD)
+    if need > TX.FIT_PAD + TX.FIT_GAP and need > (tt:GetWidth() or 0) + .5 then
+      tt:SetWidth(need)
+      return need
+    end
+  end
+  f:SetScript("OnUpdate", function()
+    local tt = GameTooltip
+    local n, w = tt:NumLines(), tt:GetWidth()
+    if (this.fitLeft or 0) > 0 or n ~= this.fitN or w ~= this.fitW then
+      this.fitLeft = (this.fitLeft or 0) - 1
+      pcall(TX.Fit, tt)
+      this.fitN, this.fitW = n, tt:GetWidth()
+    end
   end)
   -- unit frames: their tooltips are owned by the frame, not UIParent
   local hookUnit = GameTooltip.SetUnit
