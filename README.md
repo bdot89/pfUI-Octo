@@ -122,10 +122,14 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.19
+
+- 🟦 **Square minimap button:** the pfUI Octo minimap button is a pfUI square again - pfUI's border, the gear icon filling it - wherever it sits.
+
 ## 📜 New in 1.3.18
 
 - 🙈 **No more "Unknown unit" at the top of the screen:** pfUI's quick target checks (range, focus, mouseover, totems) could make the game show it; that line is now kept off the screen.
-- 🔘 **Round minimap button:** the pfUI Octo button on the minimap has the normal round look again (dark back, gear icon, the game's ring), not a bare square.
+- 🔘 **Minimap button:** a new look for the pfUI Octo minimap button (made square again in 1.3.19).
 - 🔒 **Player names private:** the About page still counts everyone running pfUI Octo and their versions, but no longer lists anyone by name.
 
 ## 📜 New in 1.3.17

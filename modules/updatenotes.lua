@@ -2,9 +2,12 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.19", {
+    { "Square minimap button", "the pfUI Octo minimap button is a pfUI square again - pfUI's border, the gear icon filling it - wherever it sits." },
+  } },
   { "1.3.18", {
     { "No more \"Unknown unit\" at the top of the screen", "pfUI's quick target checks (range, focus, mouseover, totems) could make the game show it; that line is now kept off the screen." },
-    { "Round minimap button", "the pfUI Octo button on the minimap has the normal round look again (dark back, gear icon, the game's ring), not a bare square." },
+    { "Minimap button", "a new look for the pfUI Octo minimap button (made square again in 1.3.19)." },
     { "Player names private", "the About page still counts everyone running pfUI Octo and their versions, but no longer lists anyone by name." },
   } },
   { "1.3.17", {
@@ -182,11 +185,5 @@ pfUI.octoNotes = {
   } },
   { "1.2.80", {
     { "Realm-wide boards through the realm's data bot", "the feeds you already share with your guild (prices, flights, nodes, world buffs, boards, BG queues...) now also go to your realm's OctoWoW data bot as an invisible addon whisper - no chat line, no reply - so the realm-wide boards and Discord stats get everyone, not just one guild. Only your own faction's bot. If the bot is offline, the \"No player named\" line is hidden and pfUI waits 10 minutes before trying again. Off with one switch: Quality of Life > Data sharing > \"Share with the realm's data bot\"." },
-  } },
-  { "1.2.79", {
-    { "OctoLoot trash drops (thanks Lobo)", "every dungeon and raid with trash loot now has a \"Trash mobs\" entry - Dragonmaw Retreat shows the Dragonmaw Bulwark and the Dragonmaw set pieces." },
-    { "Nameplate combat text (thanks tuki)", "the combat text pages now say plainly when nampower is missing - your hits come from it, so without it only Test shows." },
-    { "pfQuest missing its database", "instead of an error to report, pfUI says the files are missing and to reinstall pfUI." },
-    { "Data sharing: deaths and crit records", "with \"Send new feeds\" on, pfUI also shares where you died, your level and what hit you last, and a new personal best crit or crit heal (amount and spell) - for death and record boards. Paced and silent in combat like every feed; listed on the Data sharing page, and off with that one switch." },
   } },
 }
