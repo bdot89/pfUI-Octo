@@ -2547,10 +2547,19 @@ function API.GetModifiedDuration(spellId, baseDuration)
     -- Nampower returns percent as final multiplier (90 = 90% of original, not -10% change)
     local modified = baseDuration + flat
     if percent ~= 0 then
-        modified = modified * (percent / 100)
+        modified = modified * API.PercentFactor(percent)
     end
 
     return modified
+end
+
+-- (pfUI Octo, 4 Dec 2026) nampower 5 returns GetSpellModifiers' percent as a change from 0 (-20, 10); 4.x gave the
+-- final multiplier (80, 110). Returns the factor to multiply by for either.
+function API.PercentFactor(percent)
+    if not percent or percent == 0 then return 1 end
+    local major = API.GetVersion()
+    if major and major >= 5 then return 1 + percent / 100 end
+    return percent / 100
 end
 
 -- Get damage modifier for a spell
@@ -2956,6 +2965,9 @@ function API.IsSpellInRange(spellIdentifier, unit)
         local success, result = pcall(IsSpellInRange, checkValue, unit)
         if success then
             nativeResult = result
+            -- (pfUI Octo, 4 Dec 2026) nampower 5 answers nil where 4.x answered -1 (a spell it can't check: self,
+            -- pet or ground-targeted). Treat both the same so those spells still count as in range.
+            if nativeResult == nil then nativeResult = -1 end
             -- result == 1 (in range), 0 (out of range), -1 (invalid/non-unit-targeted), nil (error)
             if nativeResult == 0 or nativeResult == 1 then
                 return nativeResult

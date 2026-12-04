@@ -122,6 +122,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.32
+
+- ⚡ **Ready for nampower 5.0.0:** pfUI Octo, its built-in SuperCleveRoidMacros and OctoRinse work with the new nampower (and still with the old one). Nampower 5 fixes several game crashes, stops wasting work on events no add-on listens to, and closes the game at once.
+- 🔔 **Update your DLLs:** with an older nampower you get a pop-up at login telling you to close the game and run **Octo Installer.bat** (Install / update), with the installer's link to copy. pfUI Octo's own DLL installer now puts in nampower 5.0.0.
+
 ## 📜 New in 1.3.31
 
 - 🖼️ **Unit frame preview no longer dark:** with the portrait on the health bar ("Healthbar Embedded"), the preview showed a black bar; it now shows the flat portrait picture so the bar keeps its colour. Hovering or clicking a part (the buffs too) only brightens it now and never leaves it tinted.

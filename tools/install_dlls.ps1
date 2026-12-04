@@ -68,8 +68,8 @@ $DLLS = @(
      Sha256 = "6E79A2862602CF9212319292EBFB9B6D555FB62ACD0F2EA5EE9F5ACC490AABC4" },
   @{ Name = "SuperWoW";    Repo = "balakethelock/SuperWoW";   File = "SuperWoWhook.dll"; Tag = "Release"
      Sha256 = "BD214B32C878649E94CE654835946BD05E0CE7710E8F01BAE10D8AB50A89351D" },
-  @{ Name = "nampower";    Repo = "brues-code/nampower";      File = "nampower.dll"; Tag = "v4.6.1"
-     Sha256 = "304BDB35BC00B18EE092B3BC01195319F717C37D9C6BABE6775E8FE278229D22" },
+  @{ Name = "nampower";    Repo = "brues-code/nampower";      File = "nampower.dll"; Tag = "v5.0.0"
+     Sha256 = "2CB9D86D312554C7EE2F790CC6FE6C4368081E4B5543624E2594730D0F53A3F6" },
   @{ Name = "UnitXP_SP3";  Repo = "brues-code/UnitXP_SP3";    File = "UnitXP_SP3.dll"; Tag = "v90"
      Sha256 = "1D1A622FC4FD74864BDD5AA29D8C4ED2DD5CBB0340F978CBF4DACA815235D10A" },
   # (on Codeberg, whose release API answers like GitHub's. The noperf build: the full one hung this

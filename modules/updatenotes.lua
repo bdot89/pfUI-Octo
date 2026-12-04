@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.32", {
+    { "Ready for nampower 5.0.0", "pfUI Octo, its built-in SuperCleveRoidMacros and OctoRinse work with the new nampower (and still with the old one). Nampower 5 fixes several game crashes, stops wasting work on events no add-on listens to, and closes the game at once." },
+    { "Update your DLLs", "with an older nampower you get a pop-up at login telling you to close the game and run Octo Installer.bat (Install / update), with the installer's link to copy. pfUI Octo's own DLL installer now puts in nampower 5.0.0." },
+  } },
   { "1.3.31", {
     { "Unit frame preview no longer dark", "with the portrait on the health bar (\"Healthbar Embedded\"), the preview showed a black bar; it now shows the flat portrait picture so the bar keeps its colour. Hovering or clicking a part (the buffs too) only brightens it now and never leaves it tinted." },
     { "Neater Change together bar", "Copy from..., the frame chips and the help button sit in one framed strip, every chip the same size, edge to edge." },
@@ -186,8 +190,5 @@ pfUI.octoNotes = {
   } },
   { "1.2.93", {
     { "Battleground queue times reach the boards", "not one queue time was arriving although BGs popped all day - this client reports 0 waited the moment a queue pops, so pfUI Octo now remembers the wait while you are queued (or times it itself). Battleground results are also caught while you are still inside, not only when someone opens the scoreboard." },
-  } },
-  { "1.2.92", {
-    { "Auto Attack works with Auto Shot", "starting Auto Shot switches melee off, and Auto Attack took that as you stopping on purpose and left the mob alone. Now a mob that runs into melee range gets your swing while Auto Shot is on. Stopping melee yourself still leaves that mob alone. /autoattack why also says when Auto Shot is on." },
   } },
 }

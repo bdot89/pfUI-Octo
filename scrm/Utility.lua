@@ -5738,7 +5738,8 @@ function CleveRoids.ApplyNampowerDurationModifier(spellID, baseDuration)
     -- Nampower returns percent as final multiplier (90 = 90% of original, not -10% change)
     local modified = baseDuration + (flat or 0)
     if percent and percent ~= 0 then
-        modified = modified * (percent / 100)
+        -- (pfUI Octo, 4 Dec 2026) nampower 5 gives the percent as a change from 0: API.PercentFactor handles both
+        modified = modified * (API.PercentFactor and API.PercentFactor(percent) or (percent / 100))
     end
 
     if CleveRoids.debug then
@@ -6718,8 +6719,15 @@ local function IsKidneyShotSpell(spellID)
     -- Vanilla Rogue family bit 21 (0x00200000) is Kidney Shot. Prefer the
     -- family mask so custom ranks that preserve DBC family data also classify correctly.
     if GetSpellRecField then
-        local familyName = GetSpellRecField(spellID, "spellFamilyName")
-        local familyFlags = GetSpellRecField(spellID, "spellFamilyFlags")
+        local okName, familyName = pcall(GetSpellRecField, spellID, "spellFamilyName")
+        -- (pfUI Octo, 4 Dec 2026) nampower 5 split spellFamilyFlags into spellFamilyFlagsLow / High (bit 21 is in
+        -- Low); asking for the old name there fails, so try the new one first
+        local okFlags, familyFlags = pcall(GetSpellRecField, spellID, "spellFamilyFlagsLow")
+        if not okFlags or familyFlags == nil then
+            okFlags, familyFlags = pcall(GetSpellRecField, spellID, "spellFamilyFlags")
+        end
+        if not okName then familyName = nil end
+        if not okFlags then familyFlags = nil end
         if familyName == 8 and familyFlags then -- SPELLFAMILY_ROGUE
             local kidneyBit = 2097152 -- 0x00200000
             if math.mod(math.floor(familyFlags / kidneyBit), 2) == 1 then

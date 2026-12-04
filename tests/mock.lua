@@ -341,8 +341,17 @@ Mock.scores = {}
 Mock.cvars = { realmName = "Y'Shaarj", NP_EnableSpellGoEvents = "0", NP_EnableSpellStartEvents = "1",
                NP_EnableAutoAttackEvents = "1", NP_EnableAuraCastEvents = "0", farclip = "500",
                horizonfarclip = "2112", unitDrawDist = "300" }
-function GetCVar(n) return Mock.cvars[n] end
-function SetCVar(n, v) Mock.cvars[n] = tostring(v) end
+-- Mock.np5 = true acts like nampower 5.0.0: GetCVar / SetCVar on the six event CVars it removed raise an error
+Mock.NP5_GONE = { NP_EnableAuraCastEvents = true, NP_EnableAutoAttackEvents = true, NP_EnableSpellStartEvents = true,
+  NP_EnableSpellGoEvents = true, NP_EnableSpellHealEvents = true, NP_EnableSpellEnergizeEvents = true }
+function GetCVar(n)
+  if Mock.np5 and Mock.NP5_GONE[n] then error("Couldn't find CVar named '" .. n .. "'") end
+  return Mock.cvars[n]
+end
+function SetCVar(n, v)
+  if Mock.np5 and Mock.NP5_GONE[n] then error("Couldn't find CVar named '" .. n .. "'") end
+  Mock.cvars[n] = tostring(v)
+end
 function GetRealZoneText() return Mock.zone end
 function GetZoneText() return Mock.zone end
 function GetSubZoneText() return Mock.sub end

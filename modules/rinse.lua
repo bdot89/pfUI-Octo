@@ -1919,7 +1919,8 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
     local casting = true
     if GetCurrentCastingInfo then
       local _, _, _, c, ch = GetCurrentCastingInfo()
-      if c == 0 and ch == 0 then casting = false end
+      -- nampower 4.x answers 1/0, 5.x answers 1/nil
+      if c ~= 1 and ch ~= 1 then casting = false end
     end
     if casting and GetTime() > stopAt then
       SpellStopCasting()

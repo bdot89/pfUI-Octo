@@ -29,6 +29,79 @@ do
     last = now
   end)
 end
+
+-- octo (4 Dec 2026, getting ready for nampower 5.0.0): nampower 5 removed six event CVars (since 4.5.0 registering
+-- the event switches it on) and GetCVar / SetCVar on those names now raise an error. pfUI's macro module, the Chronicle
+-- logger and other add-ons still set them, so calls on those six names can't fail any more: SetCVar does nothing,
+-- GetCVar answers "1" (the events are on). Every other CVar, and nampower 4.x, behave exactly as before.
+-- WhoDidIt and OctoRank carry the same lines (NP_CVAR_SHIM: whichever loads first puts it in).
+if not NP_CVAR_SHIM and GetCVar and SetCVar then
+  NP_CVAR_SHIM = true
+  local gone = { NP_EnableAuraCastEvents = true, NP_EnableAutoAttackEvents = true, NP_EnableSpellStartEvents = true,
+    NP_EnableSpellGoEvents = true, NP_EnableSpellHealEvents = true, NP_EnableSpellEnergizeEvents = true }
+  local get, set = GetCVar, SetCVar
+  GetCVar = function(name)
+    if name and gone[name] then
+      local ok, v = pcall(get, name)
+      if ok then return v end
+      return "1"
+    end
+    return get(name)
+  end
+  SetCVar = function(name, value, extra)
+    if name and gone[name] then pcall(set, name, value) return end
+    if extra ~= nil then return set(name, value, extra) end
+    return set(name, value)
+  end
+end
+
+-- octo (4 Dec 2026, user: "MAKE PEOPLE KNOW WHEN UPDATING TO UPDATE DLLS TO NEW NAMPOWER POPUP IN GAME ALSO") pfUI Octo
+-- is made for nampower 5: a client with an older nampower gets a pop-up at every login (once a session) saying how
+-- to update, with the installer's link to copy. No nampower at all: nothing (pfUI runs without it). Kept here, not in
+-- a module, so it shows even after a plain /reload of an older install.
+NP_WANT_MAJOR = 5
+function pfUIOctoNampowerOld()
+  if type(GetNampowerVersion) ~= "function" then return nil end
+  local ok, major, minor, patch = pcall(GetNampowerVersion)
+  -- (older builds may answer one "4.6.1" string)
+  if ok and type(major) == "string" and not tonumber(major) then
+    local _, _, a, b, c = string.find(major, "(%d+)%.?(%d*)%.?(%d*)")
+    major, minor, patch = a, b, c
+  end
+  major = ok and tonumber(major) or nil
+  if not major or major >= NP_WANT_MAJOR then return nil end
+  return major .. "." .. (tonumber(minor) or 0) .. "." .. (tonumber(patch) or 0)
+end
+do
+  local URL = "https://github.com/bdot89/OctoDLLInstaller/releases/latest"
+  local f = CreateFrame("Frame")
+  f:RegisterEvent("PLAYER_ENTERING_WORLD")
+  f:SetScript("OnEvent", function()
+    this:UnregisterAllEvents()
+    local old = pfUIOctoNampowerOld()
+    if not old or not StaticPopupDialogs or not StaticPopup_Show then return end
+    StaticPopupDialogs["PFUI_OCTO_NAMPOWER"] = {
+      text = "|cff33ccffpfUI Octo|r\n\nPlease update your DLLs.\n\nYou have |cffff6060nampower " .. old .. "|r. "
+        .. "pfUI Octo now needs |cff40ff60nampower 5.0.0|r.\n\nClose the game, then run |cffffffffOcto Installer.bat|r "
+        .. "and click Install / update. No installer yet? Copy the link below.",
+      button1 = OKAY or "OK",
+      hasEditBox = 1,
+      hasWideEditBox = 1,
+      OnShow = function()
+        local eb = getglobal(this:GetName() .. "WideEditBox") or getglobal(this:GetName() .. "EditBox")
+        if eb then eb:SetText(URL) eb:HighlightText() end
+      end,
+      EditBoxOnEscapePressed = function() this:GetParent():Hide() end,
+      timeout = 0, whileDead = 1, hideOnEscape = 1,
+    }
+    StaticPopup_Show("PFUI_OCTO_NAMPOWER")
+    if DEFAULT_CHAT_FRAME then
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: you have nampower " .. old .. " - please update your DLLs to "
+        .. "nampower 5.0.0 with the Octo Installer: " .. URL)
+    end
+  end)
+end
+
 SLASH_PFMEM1 = '/pfmem'
 function SlashCmdList.PFMEM()
   local p = function(s) DEFAULT_CHAT_FRAME:AddMessage(s) end
