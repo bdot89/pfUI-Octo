@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.31", {
+    { "Unit frame preview no longer dark", "with the portrait on the health bar (\"Healthbar Embedded\"), the preview showed a black bar; it now shows the flat portrait picture so the bar keeps its colour. Hovering or clicking a part (the buffs too) only brightens it now and never leaves it tinted." },
+    { "Neater Change together bar", "Copy from..., the frame chips and the help button sit in one framed strip, every chip the same size, edge to edge." },
+  } },
   { "1.3.30", {
     { "Bright previews on every page", "big previews at the top of a page (Nameplates, Tooltip and others) were drawn dimmed since they started scrolling away with the options. Now they always draw at full brightness: the preview shows while the page is at the top and gets out of the way as soon as you scroll down to the options, then comes back when you scroll up again." },
   } },
@@ -185,12 +189,5 @@ pfUI.octoNotes = {
   } },
   { "1.2.92", {
     { "Auto Attack works with Auto Shot", "starting Auto Shot switches melee off, and Auto Attack took that as you stopping on purpose and left the mob alone. Now a mob that runs into melee range gets your swing while Auto Shot is on. Stopping melee yourself still leaves that mob alone. /autoattack why also says when Auto Shot is on." },
-  } },
-  { "1.2.91", {
-    { "No more \"You cannot whisper yet (too low level)\"", "pfUI Octo sends nothing to the realm data bot below level 5, and if the server still refuses, it hides the line and waits until your next level." },
-    { "Everything off means nothing sent", "with every switch on the Data sharing page off, nothing goes to the data bot (the leaderboards included)." },
-    { "Your chat comes first", "sharing pauses while a chat box is open and for 10 seconds after you say anything, so it never uses the server's chat speed you need." },
-    { "Threat window Hide works", "the Hide choice on Meters > Threat window now saves for any window showing threat (it was stuck on Always shown)." },
-    { "Nearby players found faster", "players around you are picked up as their nameplates appear or as they cast, sent in capped batches." },
   } },
 }

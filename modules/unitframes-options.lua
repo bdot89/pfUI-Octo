@@ -741,6 +741,9 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       end
     end
     local x, y, CH = x0, y0, inline and 22 or 20
+    -- (4 Dec 2026, user: "this bar should be better look neater all square") inline: every chip the same width,
+    -- the row filled edge to edge
+    local even = inline and math.floor((width - x0 - (table.getn(UF.TOGETHER) - 1) * 4) / table.getn(UF.TOGETHER)) or nil
     for _, key in ipairs(UF.TOGETHER) do
       local b = CreateFrame("Button", nil, blk)
       b.key = key
@@ -749,6 +752,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
       b.text:SetText(BY[key] and BY[key][2] or key)
       local w = math.floor((b.text:GetStringWidth() or 40) + 18)
+      if even and even >= w - 6 then w = even end
       if not inline and x > 0 and x + w > width then x, y = 0, y - CH - 4 end
       b:SetWidth(w) b:SetHeight(CH)
       if inline then b:SetPoint("LEFT", blk, "LEFT", x, 0) else b:SetPoint("TOPLEFT", blk, "TOPLEFT", x, y) end
@@ -1112,8 +1116,12 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       h.hl:SetTexture("Interface\\Buttons\\WHITE8X8")
       local ar, ag, ab = .2, .55, .9
       if GetAccentColor then ar, ag, ab = GetAccentColor() end
-      h.hl:SetVertexColor(ar, ag, ab, .3)
+      -- (4 Dec 2026, user: buffs "when i click they go dark") the hover mark ADDS light, never a tint over the part,
+      -- and goes whenever the mouse is not on it (a click rebuilds the page, so OnLeave did not always come)
+      h.hl:SetBlendMode("ADD")
+      h.hl:SetVertexColor(ar, ag, ab, .22)
       h.hl:Hide()
+      h:SetScript("OnHide", function() this.hl:Hide() end)
       h:SetScript("OnEnter", function()
         this.hl:Show()
         GameTooltip:SetOwner(this, "ANCHOR_TOP")
@@ -1246,6 +1254,16 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
         f.octoForceStance = cfg.o_stance == "1" and "Interface\\Icons\\Ability_Warrior_DefensiveStance" or nil
         if f.bz and f.bz.on then BZ.Update(f) end
         BZ.StanceUpdate(f)
+      end
+      -- (4 Dec 2026, user: "look how dark the preview is ... should never happen") a 3D model inside the preview's
+      -- clip (a ScrollFrame) draws as a black block, and "Healthbar Embedded" laid it over the whole bar: the preview
+      -- shows the flat picture instead, at the real frame's place and strength
+      if f.portrait and f.portrait.model and f.portrait.tex then
+        f.portrait.model:Hide()
+        if cfg.portrait and cfg.portrait ~= "off" then
+          f.portrait.tex:Show()
+          if SetPortraitTexture then SetPortraitTexture(f.portrait.tex, "player") end
+        end
       end
       Ghost(f.leaderIcon, cfg.leadericon == "1")
       Ghost(f.lootIcon, cfg.looticon == "1")
@@ -1419,6 +1437,9 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       for k, set in pairs(M.sets) do if k ~= key then set:Hide() end end
       local set = Set(key)
       set:Show()
+      for _, h in ipairs(set.hots or {}) do
+        if h.hl and not (MouseIsOver and h:IsVisible() and MouseIsOver(h)) then h.hl:Hide() end
+      end
       local cfg = C.unitframes[key]
       for _, f in ipairs(set.frames) do
         f.label, f.id = DataUnit(key), ""
@@ -1671,19 +1692,27 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       how:SetPoint("BOTTOM", box, "BOTTOM", 0, 5)
       how:SetText(kc .. "Click|r settings   " .. kc .. "Drag|r move   " .. kc .. "Wheel|r zoom")
       -- Copy from... | Change together chips | ?  - one line, one height
-      local tools = W.Row(p, 22, 0, 8)
+      -- (4 Dec 2026, user: "this bar should be better look neater all square") one framed strip, everything inside
+      -- it the same height, square corners, even chips
+      local tools = W.Row(p, 32, 0, 8)
+      local strip = CreateFrame("Frame", nil, tools)
+      strip:SetAllPoints(tools)
+      W.Flat(strip, K.field, .55, K.cardLine)
       local copy = UF.CopyButton(tools)
       copy:ClearAllPoints()
-      copy:SetPoint("LEFT", tools, "LEFT", 0, 0)
+      copy:SetPoint("LEFT", tools, "LEFT", 5, 0)
+      if copy.SetFrameLevel then copy:SetFrameLevel(strip:GetFrameLevel() + 2) end
       local q = CreateFrame("Button", nil, tools)
       q:SetWidth(22) q:SetHeight(22)
-      q:SetPoint("RIGHT", tools, "RIGHT", 0, 0)
+      q:SetPoint("RIGHT", tools, "RIGHT", -5, 0)
+      q:SetFrameLevel(strip:GetFrameLevel() + 2)
       W.Flat(q, K.field, 1, K.cardLine)
       local qt = W.Font(q:CreateFontString(nil, "OVERLAY"), 12, K.accent[1], K.accent[2], K.accent[3])
       qt:SetPoint("CENTER", q, "CENTER", 0, 0)
       qt:SetText("?")
-      local together = UF.TogetherBlock(p, tools, W.CW - 114 - 22 - 24, true)
+      local together = UF.TogetherBlock(p, tools, W.CW - 114 - 22 - 24 - 10, true)
       together:SetPoint("LEFT", copy, "RIGHT", 12, 0)
+      together:SetFrameLevel(strip:GetFrameLevel() + 2)
       local HELP = {
         { "Click", "a part: its settings" }, { "Faded parts", "switched off: click to pick" },
         { "Drag", "a part: move it (inside the box)" }, { "Right-click", "a part: put it back" },

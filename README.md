@@ -122,6 +122,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.31
+
+- 🖼️ **Unit frame preview no longer dark:** with the portrait on the health bar ("Healthbar Embedded"), the preview showed a black bar; it now shows the flat portrait picture so the bar keeps its colour. Hovering or clicking a part (the buffs too) only brightens it now and never leaves it tinted.
+- 🟦 **Neater Change together bar:** Copy from..., the frame chips and the help button sit in one framed strip, every chip the same size, edge to edge.
+
 ## 📜 New in 1.3.30
 
 - 💡 **Bright previews on every page:** big previews at the top of a page (Nameplates, Tooltip and others) were drawn dimmed since they started scrolling away with the options. Now they always draw at full brightness: the preview shows while the page is at the top and gets out of the way as soon as you scroll down to the options, then comes back when you scroll up again.
