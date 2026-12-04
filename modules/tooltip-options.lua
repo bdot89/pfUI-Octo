@@ -206,7 +206,13 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
       .. "shows here at once. Click this bar to fold it away.", function(pp)
       local BOXH = 300
       local box = W.Box(pp, BOXH)
-      local holder = CreateFrame("Frame", nil, box)
+      -- (4 Dec 2026, user, twice: "DARK STILL") A tall strip is moved into the page's scroll frame (W.Pin, 1.3.24),
+      -- and in the 1.12 client what draws inside a scroll frame comes out dimmed. So the samples are not children of
+      -- the box: they hang on the page panel (outside the scroll frame), pinned over the box, and show only while the
+      -- box is wholly in view (scrolled away or another page: hidden).
+      local sf = p.frame
+      local panel = sf and sf.GetParent and sf:GetParent() or box
+      local holder = CreateFrame("Frame", nil, panel)
       holder:SetAllPoints(box)
       holder:SetFrameStrata("FULLSCREEN")
       TO.holder = holder
@@ -309,7 +315,20 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
       end
       Draw()
       if p.items then table.insert(p.items, { Refresh = Draw }) end
-      holder:SetScript("OnShow", Draw)
+      stage:SetScript("OnShow", Draw)
+      -- shown only while the box is on screen and wholly inside the page panel
+      local function InView()
+        if not box:IsVisible() then return false end
+        local pt, pb, bt, bb = panel:GetTop(), panel:GetBottom(), box:GetTop(), box:GetBottom()
+        if not (pt and pb and bt and bb) then return false end
+        return bt <= pt + 2 and bb >= pb - 2
+      end
+      TO.InView = InView
+      holder:SetScript("OnUpdate", function()
+        local v = InView()
+        if v and not stage:IsShown() then stage:Show() elseif not v and stage:IsShown() then stage:Hide() end
+      end)
+      stage:Hide()
 
       W.Buttons(pp, {
         { "Plain", function() TO.Look("plain") end, nil, "Only what the game and pfQuest put there: name, level, quest "

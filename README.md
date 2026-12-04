@@ -122,6 +122,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.29
+
+- 💡 **Tooltip preview at full brightness:** the sample mob and item on the Tooltip page were still drawn dimmed, because the preview sits inside the page's scrolling area and the game darkens what is drawn there. They are now drawn above the page instead, sharp and bright, and they hide while you scroll the preview out of view.
+
 ## 📜 New in 1.3.28
 
 - 💬 **Tooltip preview, bright and tidy:** the sample mob and item on the Tooltip page are now drawn at full brightness in your tooltip font (they looked dim before), side by side and level, and they always fit inside the preview instead of running down behind the Plain / Neat / Everything buttons.

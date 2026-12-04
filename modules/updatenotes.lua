@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.29", {
+    { "Tooltip preview at full brightness", "the sample mob and item on the Tooltip page were still drawn dimmed, because the preview sits inside the page's scrolling area and the game darkens what is drawn there. They are now drawn above the page instead, sharp and bright, and they hide while you scroll the preview out of view." },
+  } },
   { "1.3.28", {
     { "Tooltip preview, bright and tidy", "the sample mob and item on the Tooltip page are now drawn at full brightness in your tooltip font (they looked dim before), side by side and level, and they always fit inside the preview instead of running down behind the Plain / Neat / Everything buttons." },
   } },
@@ -191,10 +194,5 @@ pfUI.octoNotes = {
     { "The realm boards miss nobody", "pfUI Octo now tells your realm's data bot about the other players your game sees around you (target, mouseover, party, and nameplates with SuperWoW) - only what /who shows anyway: name, level, class, race, guild and your zone, never positions or gear, each name at most once per 10 minutes. Listed on the Data sharing page; turn the feeds off there to stop it." },
     { "emp's ping, merged with the heartbeat", "when your realm's bot pings the guild, pfUI answers with its heartbeat right away (only that bot, at most once a minute, report only - pfUI never takes commands). The heartbeat now also says which client DLLs you run (SuperWoW, nampower, ClassicAPI, UnitXP)." },
     { "Fewer whispers", "the hidden lines to the data bot are packed together, several in one whisper, so the same data costs far fewer chat lines." },
-  } },
-  { "1.2.89", {
-    { "Action bar errors fixed", "when something cleared the action bar page, every button errored non-stop (ActionButton.lua:460 / :68). pfUI Octo now puts the page back to 1 on its own." },
-    { "Hide the threat window out of combat", "Meters > Threat window has a Hide choice (always shown, hide out of combat, hide in combat)." },
-    { "Find a box in layout mode", "General > Move Anything lists every movable frame (cooldown manager bars too). Pick one and layout mode opens with that box on top and its nudge box ready." },
   } },
 }
