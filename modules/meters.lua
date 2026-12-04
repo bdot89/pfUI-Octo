@@ -55,7 +55,11 @@ pfUI:RegisterModule("meters", "vanilla", function ()
 
   -- string.find aware of up to 5 capture indexes
   local ra, rb, rc, rd, re, ca, cb, cc, cd, ce, match, num, va, vb, vc, vd, ve
+  local Needle = pfUI.api.PatternNeedle
   local function cfind(str, pat)
+    -- (4 Dec 2026) the template's fixed text missing from the line: no match, without running the pattern
+    local needle = Needle and Needle(pat)
+    if needle and not string.find(str, needle, 1, true) then return nil end
     ca, cb, cc, cd, ce = captures(pat)
     match, num, va, vb, vc, vd, ve = string.find(str, sanitize(pat))
     ra = ce == 1 and ve or cd == 1 and vd or cc == 1 and vc or cb == 1 and vb or va
@@ -612,11 +616,14 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     local ring = M.recent[name]
     if not ring then ring = { n = 0 } M.recent[name] = ring end
     ring.n = ring.n + 1
-    ring[math.mod(ring.n - 1, 15) + 1] = { t = GetTime(), kind = kind, amount = amount, spell = spell, who = other,
-                                           crit = crit, hp = nil }
+    -- (4 Dec 2026) the ring's 15 slots are reused (a death log takes the whole ring and drops it - DeathLog)
+    local slot = math.mod(ring.n - 1, 15) + 1
+    local entry = ring[slot]
+    if not entry then entry = {} ring[slot] = entry end
+    entry.t, entry.kind, entry.amount, entry.spell, entry.who, entry.crit = GetTime(), kind, amount, spell, other, crit
+    entry.hp, entry.hpmax = nil, nil
     local unit = UnitByName(name)
     if unit then
-      local entry = ring[math.mod(ring.n - 1, 15) + 1]
       entry.hp, entry.hpmax = UnitHealth(unit), UnitHealthMax(unit)
     end
   end
@@ -679,6 +686,19 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   local function Each(fn)
     fn(M.overall)
     if M.current then fn(M.current) end
+  end
+  -- (4 Dec 2026, "superoptimize": the fight replay showed ~1.5 KB of garbage per combat log line, mostly the
+  -- closures Each(function(seg) ... end) made on every line) `for seg in NextSeg, nil, nil do` walks the same two
+  -- segments, overall then the running fight, without making anything
+  local function NextSeg(_, prev)
+    if prev == nil then return M.overall end
+    if prev == M.overall then return M.current end
+  end
+  -- "who / what last, and when" lists (lastSpell, lastHit, lastCaster): the entry is reused, not made anew per line
+  -- (they are only ever read at once, never kept)
+  local function Stamp(list, key, k, v, now)
+    local e = list[key]
+    if e then e[k], e.t = v, now else list[key] = { [k] = v, t = now } end
   end
 
   -- ---------------------------------------------------------------- avoidable damage
@@ -787,7 +807,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     local from = (last and now - last.t <= 1.5 and last.spell ~= spell) and last.spell or T["Unknown"]
     local item = name == player and M.ProcItem(spell)
     local label = spell .. " <- " .. from .. (item and ("  (" .. item .. ")") or "")
-    Each(function(seg)
+    for seg in NextSeg, nil, nil do
       local a = Actor(seg, name, Who(name))
       if not same then
         a.nprocs = (a.nprocs or 0) + 1
@@ -800,7 +820,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
         a.procdmg = a.procdmg or {}
         a.procdmg[spell] = (a.procdmg[spell] or 0) + dmg
       end
-    end)
+    end
     procAt[key] = now
   end
   -- a buff on one of your group: a proc from its second time in a fight, not right after someone cast it
@@ -849,7 +869,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     if srcpet then label = label .. " (" .. srcpet .. ")" end
     -- what each unit last used (an interrupt names the spell it stopped, not the kick)
     local with = r.with or (r.kind == "interrupt" and r.src and lastSpell[r.src] and now - lastSpell[r.src].t < 1.5 and lastSpell[r.src].spell)
-    if r.src and r.spl and r.kind ~= "interrupt" and r.kind ~= "start" then lastSpell[r.src] = { spell = r.spl, t = now } end
+    if r.src and r.spl and r.kind ~= "interrupt" and r.kind ~= "start" then Stamp(lastSpell, r.src, "spell", r.spl, now) end
 
     if r.kind == "dmg" then
       if not r.amt or r.src == r.tgt then return end
@@ -858,7 +878,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       -- are tracked too, and are not friends)
       local sw, tw = srcname and Who(srcname), tgtname and Who(tgtname)
       if sw and tw and sw.kind ~= "OTHER" and tw.kind ~= "OTHER" and srcname ~= tgtname then
-        Each(function(seg)
+        for seg in NextSeg, nil, nil do
           local a = Actor(seg, srcname, sw)
           a.ff = a.ff + r.amt
           local s = Spell(a.ffspells, label)
@@ -869,26 +889,26 @@ pfUI:RegisterModule("meters", "vanilla", function ()
           local t = Actor(seg, tgtname, tw)
           t.taken = t.taken + r.amt
           t.sources[r.src] = (t.sources[r.src] or 0) + r.amt
-        end)
+        end
         Remember(tgtname, "dmg", r.amt, label, r.src, r.crit)
         M.Changed()
         return
       end
       -- enemies in detail, what hit your group by spell, who hit last
       if srcname and r.tgt and not tgtname then
-        lastHit[r.tgt] = { name = srcname, t = now }
-        if r.spl and r.spl ~= MELEE then lastCaster[r.spl] = { name = srcname, t = now } end
+        Stamp(lastHit, r.tgt, "name", srcname, now)
+        if r.spl and r.spl ~= MELEE then Stamp(lastCaster, r.spl, "name", srcname, now) end
         if M.current and not M.current.boss and M.IsBoss(r.tgt) then M.current.boss = r.tgt end
-        Each(function(seg)
+        for seg in NextSeg, nil, nil do
           local f = Foe(seg, r.tgt)
           f.taken = f.taken + r.amt
           f.from[srcname] = (f.from[srcname] or 0) + r.amt
           local s = Spell(f.tspells, label .. " - " .. srcname)
           s.total = s.total + r.amt
           s.hits = s.hits + 1
-        end)
+        end
       elseif tgtname and r.src and not srcname then
-        Each(function(seg)
+        for seg in NextSeg, nil, nil do
           local f = Foe(seg, r.src)
           f.done = f.done + r.amt
           f.to[tgtname] = (f.to[tgtname] or 0) + r.amt
@@ -903,11 +923,11 @@ pfUI:RegisterModule("meters", "vanilla", function ()
           if r.amt > b.max then b.max = r.amt end
           b.targets[tgtname] = (b.targets[tgtname] or 0) + r.amt
           b.from[r.src] = (b.from[r.src] or 0) + r.amt
-        end)
+        end
         if M.current and not M.current.boss and M.IsBoss(r.src) then M.current.boss = r.src end
       end
       if srcname then
-        Each(function(seg)
+        for seg in NextSeg, nil, nil do
           local a = Actor(seg, srcname, Who(srcname))
           a.damage = a.damage + r.amt
           Active(a, now)
@@ -937,7 +957,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
             s.targets[r.tgt] = (s.targets[r.tgt] or 0) + r.amt
           end
           if not tgtname and r.tgt then seg.enemies[r.tgt] = (seg.enemies[r.tgt] or 0) + r.amt end
-        end)
+        end
         if not srcpet then ProcOrOwn(srcname, r.spl or MELEE, now, r.amt, r.dot) end
         -- a direct hit of a spell that began casting counts as its cast
         if not r.dot and r.spl and r.spl ~= MELEE then
@@ -946,7 +966,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
         end
       end
       if tgtname then
-        Each(function(seg)
+        for seg in NextSeg, nil, nil do
           local a = Actor(seg, tgtname, Who(tgtname))
           a.taken = a.taken + r.amt
           local who = r.src or "?"
@@ -963,7 +983,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
             av.hits = av.hits + 1
             if r.amt > av.max then av.max = r.amt end
           end
-        end)
+        end
         if tgtname == UnitName("player") and r.spl then M.lastHitSpell = r.spl end
         Remember(tgtname, "dmg", r.amt, label, r.src, r.crit)
       end
@@ -977,7 +997,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       elseif r.over then effective = max(0, r.amt - r.over) end
       if srcname and not srcpet and r.spl then ProcOrOwn(srcname, r.spl, now, effective, r.dot) end
       if srcname then
-        Each(function(seg)
+        for seg in NextSeg, nil, nil do
           local a = Actor(seg, srcname, Who(srcname))
           a.heal = a.heal + effective
           a.overheal = a.overheal + (r.amt - effective)
@@ -1004,8 +1024,8 @@ pfUI:RegisterModule("meters", "vanilla", function ()
             s.targets = s.targets or {}
             s.targets[r.tgt] = (s.targets[r.tgt] or 0) + effective
           end
-        end)
-        if r.spl then lastCaster[r.spl] = { name = srcname, t = now } end
+        end
+        if r.spl then Stamp(lastCaster, r.spl, "name", srcname, now) end
         if not r.dot and r.spl then
           local key = r.src .. "\031" .. r.spl
           if pendingStart[key] then pendingStart[key] = nil elseif not r.nocast then M.Cast(srcname, r.spl, r.tgt, true) end
@@ -1014,45 +1034,45 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       if tgtname then
         Remember(tgtname, "heal", effective, label, r.src, r.crit)
         -- healing taken, and from whom
-        Each(function(seg)
+        for seg in NextSeg, nil, nil do
           local t = Actor(seg, tgtname, Who(tgtname))
           t.htaken = t.htaken + effective
           local from = r.src or "?"
           t.hsources[from] = (t.hsources[from] or 0) + effective
-        end)
+        end
       end
 
     elseif r.kind == "miss" then
       if srcname then
-        Each(function(seg)
+        for seg in NextSeg, nil, nil do
           local a = Actor(seg, srcname, Who(srcname))
           Active(a, now)
           local s = Spell(a.spells, label)
           s.misses = s.misses + 1
           s.how[r.how or "miss"] = (s.how[r.how or "miss"] or 0) + 1
-        end)
+        end
       end
       if tgtname then
-        Each(function(seg)
+        for seg in NextSeg, nil, nil do
           local a = Actor(seg, tgtname, Who(tgtname))
           a.avoid[r.how or "miss"] = (a.avoid[r.how or "miss"] or 0) + 1
-        end)
+        end
       end
 
     elseif r.kind == "interrupt" then
       if with == r.spl then with = nil end
       if srcname then
-        Each(function(seg)
+        for seg in NextSeg, nil, nil do
           local a = Actor(seg, srcname, Who(srcname))
           a.interrupts = a.interrupts + 1
           table.insert(a.ilist, { t = now, spell = r.spl, target = r.tgt, with = with })
-        end)
+        end
       end
       if tgtname then
-        Each(function(seg)
+        for seg in NextSeg, nil, nil do
           local a = Actor(seg, tgtname, Who(tgtname))
           a.interrupted = a.interrupted + 1
-        end)
+        end
       end
 
     elseif r.kind == "start" then
@@ -1071,11 +1091,11 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       -- (ClassicAPI's combat log names the dispeller itself)
       if r.src and srcname then p = { src = srcname, t = now } end
       if p and p.src and now - p.t < 2 then
-        Each(function(seg)
+        for seg in NextSeg, nil, nil do
           local a = Actor(seg, p.src, Who(p.src))
           a.dispels = a.dispels + 1
           table.insert(a.dlist, { t = now, aura = r.aura, target = r.tgt, with = p.spell })
-        end)
+        end
       end
 
     elseif r.kind == "death" then
@@ -1083,11 +1103,11 @@ pfUI:RegisterModule("meters", "vanilla", function ()
         local w = Who(r.tgt)
         if w and w.kind ~= "PET" then
           local log = DeathLog(tgtname)
-          Each(function(seg)
+          for seg in NextSeg, nil, nil do
             local a = Actor(seg, tgtname, w)
             a.deaths = a.deaths + 1
             table.insert(a.deathlogs, { t = now, killer = r.src, log = log })
-          end)
+          end
         end
       end
       if r.tgt and M.current then M.current.enemies[r.tgt] = M.current.enemies[r.tgt] or 0 end
@@ -1097,11 +1117,11 @@ pfUI:RegisterModule("meters", "vanilla", function ()
         local killer = srcname
         if not killer and lastHit[r.tgt] and now - lastHit[r.tgt].t < 10 then killer = lastHit[r.tgt].name end
         if killer then
-          Each(function(seg)
+          for seg in NextSeg, nil, nil do
             local a = Actor(seg, killer, Who(killer))
             a.frags = a.frags + 1
             table.insert(a.fraglist, { t = now, target = r.tgt })
-          end)
+          end
         end
         lastHit[r.tgt] = nil
       end
@@ -1113,12 +1133,12 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       if tgtname and r.amt and r.pow then
         local from = r.spl or "?"
         if r.src and r.src ~= r.tgt then from = from .. " (" .. r.src .. ")" end
-        Each(function(seg)
+        for seg in NextSeg, nil, nil do
           local a = Actor(seg, tgtname, Who(tgtname))
           a.power[r.pow] = (a.power[r.pow] or 0) + r.amt
           a.psources[r.pow] = a.psources[r.pow] or {}
           a.psources[r.pow][from] = (a.psources[r.pow][from] or 0) + r.amt
-        end)
+        end
       end
 
     elseif r.kind == "aura" then
@@ -1210,11 +1230,11 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     local key = name .. "\031" .. spell
     if cdSeen[key] and now - cdSeen[key] < 3 then return end
     cdSeen[key] = now
-    Each(function(seg)
+    for seg in NextSeg, nil, nil do
       local a = Actor(seg, name, Who(name))
       a.cds = a.cds + 1
       table.insert(a.cdlist, { t = now, spell = spell, target = target })
-    end)
+    end
     M.Changed()
   end
 
@@ -1244,7 +1264,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       return
     end
     castSeen[key] = { t = now, event = fromCastEvent }
-    Each(function(seg)
+    for seg in NextSeg, nil, nil do
       local a = Actor(seg, name, Who(name))
       a.casts[spell] = (a.casts[spell] or 0) + 1
       a.ncasts = a.ncasts + 1
@@ -1252,8 +1272,8 @@ pfUI:RegisterModule("meters", "vanilla", function ()
         a.ress = a.ress + 1
         table.insert(a.resslist, { t = now, spell = spell, target = target })
       end
-    end)
-    lastCaster[spell] = { name = name, t = now }
+    end
+    Stamp(lastCaster, spell, "name", name, now)
     if COOLDOWNS[spell] then M.Cooldown(name, spell, target, now) end
   end
 

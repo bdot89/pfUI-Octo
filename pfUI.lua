@@ -409,6 +409,12 @@ function pfUI:GetEnvironment()
       return value
     end})
     translations = true
+    -- octo (4 Dec 2026, "superoptimize"): every language's tables load (~11 MB of the ~256 MB Lua ceiling) but a
+    -- session only ever reads one: the chosen language, the client's own (L, game text) and English (fallback).
+    -- The language is fixed until a reload, so the rest are dropped here for the collector.
+    local keep = { [lang] = true, [GetLocale()] = true, enUS = true }
+    for k in pairs(pfUI_translation) do if not keep[k] then pfUI_translation[k] = nil end end
+    for k in pairs(pfUI_locale) do if not keep[k] then pfUI_locale[k] = nil end end
   end
 
   pfUI.env._G = getfenv(0)

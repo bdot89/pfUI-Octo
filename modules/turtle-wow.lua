@@ -228,7 +228,7 @@ pfUI:RegisterModule("turtle-wow", "vanilla", function ()
 
     -- add locales
     pfUI_locale["enUS"]["customcast"]["TRUESHOT"] = "Steady Shot"
-    pfUI_locale["zhCN"]["customcast"]["TRUESHOT"] = "稳固射击"
+    if pfUI_locale["zhCN"] then pfUI_locale["zhCN"]["customcast"]["TRUESHOT"] = "稳固射击" end
     local trueshot = L["customcast"]["TRUESHOT"] or ""
 
     libcast.customcast[strlower(trueshot)] = function(begin, duration)

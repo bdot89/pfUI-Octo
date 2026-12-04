@@ -242,7 +242,16 @@ function pfUI:LoadSkin(s)
 end
 
 local memStart = MEMPROF and MemNow()
+-- (4 Dec 2026) the languages not in use are dropped at login (pfUI.lua GetEnvironment): kept here for the
+-- translation tests further down, put back after the check
+local allTranslations, allLocales = {}, {}
+for k, v in pairs(pfUI_translation) do allTranslations[k] = v end
+for k, v in pairs(pfUI_locale) do allLocales[k] = v end
 Mock.Fire("ADDON_LOADED", "pfUI")
+ok(pfUI_translation.ruRU == nil and pfUI_translation.zhTW == nil and pfUI_locale.frFR == nil and pfUI_locale.enUS
+  and allTranslations.ruRU and allLocales.frFR, "unused languages dropped at login (client enUS)")
+for k, v in pairs(allTranslations) do pfUI_translation[k] = v end
+for k, v in pairs(allLocales) do pfUI_locale[k] = v end
 if MEMPROF then
   table.sort(MEMPROF, function(a, b) return a[2] > b[2] end)
   local total = 0
@@ -277,6 +286,120 @@ seterrorhandler(pfErrorHandler)
 ok(Mock.errorhandler == pfErrorHandler, "pfUI's error handler back")
 ok(pfUI.bootup == nil, "bootup finished")
 ok(pfUI.version.string == "5.5.4", "upstream version read from the toc (" .. tostring(pfUI.version.string) .. ")")
+
+-- (4 Dec 2026, "superoptimize") PFUI_FRAMEPROF=1: every OnUpdate script that runs at login, run 600 frames at 60 fps;
+-- the garbage (KB) and time each makes, worst first. Garbage per frame = the collector's pauses (hitches) in game.
+if os.getenv("PFUI_FRAMEPROF") then
+  rawset(_G, "VIEWABLE_ACTION_BAR_PAGES", { 1, 1, 1, 1, 1, 1 })
+  pcall(Mock.Fire, "PLAYER_ENTERING_WORLD")
+  pcall(Mock.Tick, 1, 1 / 60)
+  local rows = {}
+  local list = {}
+  for _, f in ipairs(Mock.frames) do
+    if f.scripts.OnUpdate and f:IsVisible() then table.insert(list, f) end
+  end
+  -- action button full updates per script (a queue refilled every frame shows here)
+  if os.getenv("PFUI_FRAMEPROF_NORANGE") then C = pfUI_config C.bars.glowrange = "0" end
+  local fulls = 0
+  if pfUI.bars and pfUI.bars.ButtonFullUpdate then
+    local full = pfUI.bars.ButtonFullUpdate
+    pfUI.bars.ButtonFullUpdate = function(b) fulls = fulls + 1 return full(b) end
+  end
+  for _, f in ipairs(list) do
+    fulls = 0
+    local fn = f.scripts.OnUpdate
+    local info = debug.getinfo(fn, "S")
+    local where = (info and info.short_src or "?") .. ":" .. tostring(info and info.linedefined)
+    -- warm-up: first runs build things (textures, caches) - kept memory, not garbage
+    for _ = 1, 60 do
+      Mock.now = Mock.now + 1 / 60
+      Mock.clock = Mock.clock + 1 / 60
+      if not f:IsVisible() or f.scripts.OnUpdate ~= fn then break end
+      if not pcall(Mock.Run, f, "OnUpdate", 1 / 60) then break end
+    end
+    collectgarbage("collect")
+    collectgarbage("stop")
+    local m0, c0 = collectgarbage("count"), os.clock()
+    for _ = 1, 600 do
+      Mock.now = Mock.now + 1 / 60
+      Mock.clock = Mock.clock + 1 / 60
+      if not f:IsVisible() or f.scripts.OnUpdate ~= fn then break end
+      local good = pcall(Mock.Run, f, "OnUpdate", 1 / 60)
+      if not good then break end
+    end
+    local kb, ms = collectgarbage("count") - m0, (os.clock() - c0) * 1000
+    collectgarbage("restart")
+    table.insert(rows, { where = where, name = (f.name or (f.GetName and f:GetName()) or "?") .. (fulls > 0 and (" full=" .. fulls) or ""), kb = kb, ms = ms })
+  end
+  table.sort(rows, function(a, b) return a.kb > b.kb end)
+  local tkb, tms = 0, 0
+  for _, r in ipairs(rows) do tkb = tkb + r.kb tms = tms + r.ms end
+  print(string.format("FRAMEPROF %d OnUpdate scripts, 600 frames: %.0f KB garbage, %.0f ms", table.getn(rows), tkb, tms))
+  for i = 1, math.min(35, table.getn(rows)) do
+    local r = rows[i]
+    print(string.format("FRAMEPROF %8.1f KB %7.1f ms  %-28s %s", r.kb, r.ms, tostring(r.name), r.where))
+  end
+  table.sort(rows, function(a, b) return a.ms > b.ms end)
+  for i = 1, math.min(15, table.getn(rows)) do
+    local r = rows[i]
+    print(string.format("FRAMEPROF-T %7.1f ms %8.1f KB  %-28s %s", r.ms, r.kb, tostring(r.name), r.where))
+  end
+
+  -- a fight: common combat events, each through every handler on its own (300 rounds); garbage and time per handler
+  local FIGHT = {
+    { "CHAT_MSG_COMBAT_SELF_HITS", "You hit Defias Thug for 45." },
+    { "CHAT_MSG_SPELL_SELF_DAMAGE", "Your Fireball hits Defias Thug for 312." },
+    { "CHAT_MSG_COMBAT_CREATURE_VS_SELF_HITS", "Defias Thug hits you for 12." },
+    { "CHAT_MSG_SPELL_PERIODIC_CREATURE_DAMAGE", "Defias Thug suffers 30 Fire damage from your Immolate." },
+    { "CHAT_MSG_COMBAT_PARTY_HITS", "Lobo hits Defias Thug for 88." },
+    { "CHAT_MSG_SPELL_PARTY_DAMAGE", "Lobo's Sinister Strike hits Defias Thug for 140." },
+    { "CHAT_MSG_SPELL_SELF_BUFF", "Your Flash Heal heals Lobo for 400." },
+    { "CHAT_MSG_SPELL_PERIODIC_SELF_BUFFS", "You gain Renew." },
+    { "UNIT_HEALTH", "target" }, { "UNIT_HEALTH", "player" }, { "UNIT_HEALTH", "party1" },
+    { "UNIT_MANA", "player" }, { "UNIT_AURA", "player" }, { "UNIT_AURA", "target" },
+    { "UNIT_COMBAT", "target", "WOUND", "", 45, 1 },
+    { "ACTIONBAR_UPDATE_COOLDOWN" }, { "ACTIONBAR_UPDATE_USABLE" }, { "SPELL_UPDATE_COOLDOWN" },
+    { "PLAYER_TARGET_CHANGED" },
+  }
+  local erows = {}
+  for _, e in ipairs(FIGHT) do
+    local ev = e[1]
+    for _, f in ipairs(Mock.frames) do
+      local fn = f.events[ev] and f.scripts.OnEvent
+      if fn then
+        local function Once()
+          this, event, arg1, arg2, arg3, arg4, arg5 = f, ev, e[2], e[3], e[4], e[5], e[6]
+          local good = pcall(fn)
+          this, event, arg1, arg2, arg3, arg4, arg5 = nil, nil, nil, nil, nil, nil, nil
+          return good
+        end
+        for _ = 1, 20 do Once() end
+        collectgarbage("collect")
+        collectgarbage("stop")
+        local m0, c0 = collectgarbage("count"), os.clock()
+        for _ = 1, 300 do if not Once() then break end end
+        local kb, ms = collectgarbage("count") - m0, (os.clock() - c0) * 1000
+        collectgarbage("restart")
+        local info = debug.getinfo(fn, "S")
+        table.insert(erows, { ev = ev, kb = kb, ms = ms,
+          name = tostring(f.name or "?"), where = (info and info.short_src or "?") .. ":" .. tostring(info and info.linedefined) })
+      end
+    end
+  end
+  table.sort(erows, function(a, b) return a.kb > b.kb end)
+  local ekb, ems = 0, 0
+  for _, r in ipairs(erows) do ekb = ekb + r.kb ems = ems + r.ms end
+  print(string.format("EVENTPROF %d handler runs x300: %.0f KB garbage, %.0f ms", table.getn(erows), ekb, ems))
+  for i = 1, math.min(40, table.getn(erows)) do
+    local r = erows[i]
+    print(string.format("EVENTPROF %8.1f KB %7.1f ms  %-38s %-24s %s", r.kb, r.ms, r.ev, r.name, r.where))
+  end
+  table.sort(erows, function(a, b) return a.ms > b.ms end)
+  for i = 1, math.min(20, table.getn(erows)) do
+    local r = erows[i]
+    print(string.format("EVENTPROF-T %7.1f ms %8.1f KB  %-38s %-24s %s", r.ms, r.kb, r.ev, r.name, r.where))
+  end
+end
 ok(string.find(tostring(pfUI.version.octo), "^%d+%.%d+%.%d+$") and pfUI.version.octo ~= "0.0.0","octo version read from X-Octo-Version (" .. tostring(pfUI.version.octo) .. ")")
 ok(pfUI_config and pfUI_config.appearance, "config built")
 
@@ -7289,6 +7412,7 @@ dofile(DIR .. "/tests/gather.lua")
 -- pfQuest built in (9 Nov 2026)
 dofile(DIR .. "/tests/pfquest.lua")
 dofile(DIR .. "/tests/pfquest-lazy.lua")
+dofile(DIR .. "/tests/needle.lua")
 
 -- add-ons pfUI Octo already does (11 Nov 2026): found by any folder name, asked about, "No" remembered
 do

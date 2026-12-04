@@ -122,6 +122,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.20
+
+- 🧠 **About 11 MB less memory:** pfUI loaded the text of all 8 languages; now it keeps only the ones in use (your chosen language, your game's and English). More room before the game's memory limit.
+- ⚡ **Lighter in fights:** the damage meter no longer makes throwaway data on every combat line (about 95% less clean-up work, so fewer freezes in big raids), and combat lines are sorted out far faster (about 80% less time spent on them). The numbers are exactly the same as before.
+
 ## 📜 New in 1.3.19
 
 - 🟦 **Square minimap button:** the pfUI Octo minimap button is a pfUI square again - pfUI's border, the gear icon filling it - wherever it sits.

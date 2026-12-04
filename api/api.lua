@@ -259,6 +259,30 @@ function pfUI.api.SanitizePattern(pattern)
   return sanitize_cache[pattern]
 end
 
+-- [ PatternNeedle ]
+-- octo (4 Dec 2026, "superoptimize"): the longest fixed piece of a game text template ("%s begins to cast %s." ->
+-- " begins to cast "), or false when it has none of 3+ characters. Any text the template matches holds that piece
+-- word for word, so a plain search for it (far cheaper than the capture pattern) rules most combat log lines out
+-- before the pattern runs. Placeholders, '.', '$' and '%' are never part of a piece ('.' is "any character" in the
+-- sanitized pattern).
+-- 'pat'        [string]         unformatted pattern (a global string)
+-- returns:     [string|false]   the piece
+local needle_cache = {}
+function pfUI.api.PatternNeedle(pat)
+  local n = needle_cache[pat]
+  if n == nil then
+    local best = ""
+    local text = gsub(pat, "%%[%d%$%.]*%a", ".")
+    for chunk in string.gfind(text, "[^%.%$%%]+") do
+      if string.len(chunk) > string.len(best) then best = chunk end
+    end
+    n = string.len(best) >= 3 and best or false
+    needle_cache[pat] = n
+  end
+  return n
+end
+local PatternNeedle = pfUI.api.PatternNeedle
+
 -- [ cmatch ]
 -- Same as string.match but aware of capture indexes (up to 5)
 -- 'str'        [string]         input string that should be matched
@@ -268,6 +292,9 @@ local a, b, c, d, e
 local _, va, vb, vc, vd, ve
 local ra, rb, rc, rd, re
 function pfUI.api.cmatch(str, pat)
+  -- (octo) no fixed piece of the template in the text: it cannot match
+  local needle = PatternNeedle(pat)
+  if needle and not string.find(str, needle, 1, true) then return nil end
   -- read capture indexes
   a, b, c, d, e = GetCaptures(pat)
   _, _, va, vb, vc, vd, ve = string.find(str, pfUI.api.SanitizePattern(pat))
