@@ -30,6 +30,8 @@ local SEED = {
     text = "Pick a plate above the preview: its own bar, colour, texts and size sit either side of it." },
   { id = "npstages", page = "npgeneral", label = "Threat colours", ver = "1.3.16",
     text = "Threat colours tab of the preview: every threat stage its own colour and bar texture." },
+  { id = "scrmtab", page = "scrmmain", ver = "1.3.23",
+    text = "SCRM tab: the built-in SuperCleveRoidMacros' settings, learned data and checks, no chat commands needed." },
   { id = "ufsides", page = "ufframes", ver = "1.3.16",
     text = "Unit frames: pick a frame with the tabs; its main settings sit either side of a clipped preview." },
 }

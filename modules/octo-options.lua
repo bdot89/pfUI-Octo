@@ -42,6 +42,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     { "Auctions", { "Auctions", "Mail" } },
     -- (16 Nov 2026, user: _LazyPig "call it octolazy in our tabs make it user friendly") octolazy-options.lua
     { "OctoLazy", { "OctoLazy" } },
+    -- (4 Dec 2026, user: "make it more obvious SCRM is in the addon give it its own tab") scrm-options.lua
+    { "SCRM", { "SCRM" } },
     -- (8 Nov 2026, user: "a QoL section ... raid markers auto loot everything
     -- in here") qol-options.lua's pages, then Auto Loot's
     { "Quality of Life", { "Quality of Life", "Auto Loot", "Loot Filter", "Gathering", "Flight Timer", "Frame Fade", "Honor" } },
@@ -110,13 +112,13 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- (16 Nov 2026, user: "getting very full ... make the important ones be top of order dots are high up the
     -- combat list ... make important ones stand out") most used first in each group; O.FEATURED stand out
     -- (16 Nov 2026, user: "move ui layouts to the top of its section. Move cooldown manager to the top of its section")
-    { "General", { "UI layouts", "Settings", "Auctions", "OctoLazy", "Quality of Life", "pfQuest", "Blizzard UI" } },
+    { "General", { "UI layouts", "Settings", "Auctions", "OctoLazy", "SCRM", "Quality of Life", "pfQuest", "Blizzard UI" } },
     { "Interface", { "CoolDownManager", "Unit Frames", "Nameplates", "Action Bars", "Chat & Panels", "Minimap & Buffs", "Art & Extras" } },
     { "Combat & Items", { "OctoRinse", "OctoDoTs", "OctoTotems", "Meters", "ItemRack", "OctoConsumes", "Combat Text", "Swing Timer", "Bags & Loot", "Tooltip" } },
     { "More", { "Demo Mode", "Add-ons", "About" } },
   }
   -- pfUI Octo's own big features: bright, with an accent mark; the rest softer
-  O.FEATURED = { ["Settings"] = true, ["Auctions"] = true, ["OctoLazy"] = true, ["Unit Frames"] = true, ["Nameplates"] = true,
+  O.FEATURED = { ["Settings"] = true, ["Auctions"] = true, ["OctoLazy"] = true, ["SCRM"] = true, ["Unit Frames"] = true, ["Nameplates"] = true,
     ["OctoRinse"] = true, ["OctoDoTs"] = true, ["OctoTotems"] = true, ["Meters"] = true, ["ItemRack"] = true, ["pfQuest"] = true, ["UI layouts"] = true, ["CoolDownManager"] = true, ["OctoProcs"] = true, ["Demo Mode"] = true }
   -- (16 Nov 2026, user: "Put quality of life in the Top under install with its own logo") sections opened
   -- from a big entry at the sidebar's top (BuildSideTop) in place of a row in the list
@@ -150,6 +152,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     ["Quality of Life"] = "Small helpers in one place: vendor, loot, raid tools, screenshots and auto loot.",
     ["pfQuest"] = "pfQuest's map pins, tracker and database, and the quest helpers.",
     ["OctoLazy"] = "Rolls by your rules, invites, summons, battlegrounds, NPCs and bags - done for you.",
+    ["SCRM"] = "SuperCleveRoidMacros, built in: [@mouseover] [mod] [harm] in every macro.",
     ["Combat Text"] = "Numbers over heads and around your character.",
     ["Meters"] = "Damage, healing, threat and every cast, Details!-deep.",
     ["Swing Timer"] = "Your melee and ranged swings as bars.",

@@ -4743,7 +4743,7 @@ do
     -- (16 Nov 2026, user: "make the important ones be top of order dots are high up the combat list")
     -- (20 Nov 2026, user: OctoProcs "its own tab ... under cooldown manager")
     -- (17 Nov 2026, user: OctoRinse "top of the combat list")
-    ok(heads[1] == "UI layouts" and heads[2] == "Settings" and heads[3] == "Auctions" and heads[4] == "OctoLazy" and heads[5] == "Quality of Life" and heads[8] == "CoolDownManager" and heads[9] == "Unit Frames" and heads[15] == "OctoRinse" and heads[16] == "OctoDoTs" and heads[17] == "OctoTotems" and heads[18] == "Meters" and heads[table.getn(heads)] == "About",
+    ok(heads[1] == "UI layouts" and heads[2] == "Settings" and heads[3] == "Auctions" and heads[4] == "OctoLazy" and heads[5] == "SCRM" and heads[6] == "Quality of Life" and heads[9] == "CoolDownManager" and heads[10] == "Unit Frames" and heads[16] == "OctoRinse" and heads[17] == "OctoDoTs" and heads[18] == "OctoTotems" and heads[19] == "Meters" and heads[table.getn(heads)] == "About",
       "topic list in order of importance (" .. table.concat(heads, ", ") .. ")")
     local castTopic
     for _, grp in ipairs(O.groups) do

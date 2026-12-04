@@ -122,6 +122,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.23
+
+- 🧩 **SCRM tab:** SuperCleveRoidMacros is built into pfUI Octo, and now it has its own page in the options (General > SCRM): whether it is on, update speed, the macro syntax checker, learning messages, the overflow buff frame, and buttons to list or clear what it has learned. No more /cleveroid commands needed. New file: restart the game fully once.
+
 ## 📜 New in 1.3.22
 
 - 💬 **The right chat window stays:** on a new setup, the first reload (for example after switching an addon on or off) no longer switches off the right chat window the setup made.

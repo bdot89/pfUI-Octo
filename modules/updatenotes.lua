@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.23", {
+    { "SCRM tab", "SuperCleveRoidMacros is built into pfUI Octo, and now it has its own page in the options (General > SCRM): whether it is on, update speed, the macro syntax checker, learning messages, the overflow buff frame, and buttons to list or clear what it has learned. No more /cleveroid commands needed. New file: restart the game fully once." },
+  } },
   { "1.3.22", {
     { "The right chat window stays", "on a new setup, the first reload (for example after switching an addon on or off) no longer switches off the right chat window the setup made." },
     { "No more black square on the tracking button", "with WeirdUtils, the square tracking button (Find Herbs, Track Beasts and the rest) draws its icon above its frame again instead of a black box." },
@@ -185,8 +188,5 @@ pfUI.octoNotes = {
   } },
   { "1.2.84", {
     { "Heartbeat to the realm data bot", "with the zone ping every few minutes, pfUI Octo tells your realm's data bot your zone, level, class, latency, pfUI Octo version and whether you are AFK, DND, queued for a battleground or in an instance. It goes to the bot only, never to guild or raid, is held in combat like all sharing, and switches off with \"Battlegrounds, population, deaths & records\" on the Data sharing page. pfUI only reports; it never takes commands." },
-  } },
-  { "1.2.83", {
-    { "Realm data bots are fixed", "pfUI Octo now picks the data bot by realm and faction (Y'Shaarj Horde = Errorgchat, Y'Shaarj Alliance = Octopfui, N'Zoth = Pfuiocto), and nothing can change it. The \"Master character\" box and the bot on/off switch are gone; the Data sharing page shows your realm's bot. To share nothing, turn the feeds off." },
   } },
 }

@@ -125,6 +125,7 @@
   <Include file="..\modules\octorank.lua"/>
   <Include file="..\modules\octorank-timer.lua"/>
   <Include file="..\modules\octorank-options.lua"/>
+  <Include file="..\modules\scrm-options.lua"/>
   <Include file="..\modules\idtimer.lua"/>
   <Include file="..\modules\idtimer-options.lua"/>
   <Include file="..\modules\octoshare.lua"/>
