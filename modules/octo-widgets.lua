@@ -635,9 +635,37 @@ function W.Pin(p, title, tip, build)
         end
       end
       local wrap, body = pin.wrap, p.body
-      pin:SetParent(wrap)
+      -- (4 Dec 2026, user on the Tooltip page, twice: "DARK STILL") previews drawn inside the scroll frame come out
+      -- dimmed in the 1.12 client. So the strip itself never goes into it: an empty spacer of its height scrolls in
+      -- its place, the strip (a child of the page panel, outside the scroll frame) sits on the spacer while the page
+      -- is at the top and hides once it scrolls (pin.watch below), so it never draws over the window's header.
+      if not pin.spacer then
+        pin.spacer = CreateFrame("Frame", nil, wrap)
+        pin.spacer:SetWidth(W.WIDTH)
+        pin.spacer:SetPoint("TOPLEFT", wrap, "TOPLEFT", 0, 0)
+        local watch = CreateFrame("Frame", nil, sf)
+        pin.watch = watch
+        local function Want()
+          if not pin.inWrap then return true end
+          return (sf.GetVerticalScroll and sf:GetVerticalScroll() or 0) <= .5
+        end
+        watch:SetScript("OnUpdate", function()
+          local want = Want()
+          if want and not pin:IsShown() then pin:Show() elseif not want and pin:IsShown() then pin:Hide() end
+        end)
+        -- another page: the strip (no longer under the scroll frame) goes with it
+        watch:SetScript("OnHide", function() if pin.inWrap then pin:Hide() end end)
+        watch:SetScript("OnShow", function() if Want() then pin:Show() end end)
+      end
+      pin.spacer:SetHeight(h)
+      if pin:GetParent() ~= panel then
+        pin:SetParent(panel)
+        -- (1.12: a frame moved from one parent to another shows again only after Hide + Show)
+        pin:Hide()
+        pin:Show()
+      end
       pin:ClearAllPoints()
-      pin:SetPoint("TOPLEFT", wrap, "TOPLEFT", 0, 0)
+      pin:SetPoint("TOPLEFT", pin.spacer, "TOPLEFT", 0, 0)
       if body then
         body:SetParent(wrap)
         body:ClearAllPoints()
@@ -648,7 +676,12 @@ function W.Pin(p, title, tip, build)
       sf:SetPoint("TOPLEFT", panel, "TOPLEFT", 8, -8)
     else
       if pin.inWrap then
-        pin:SetParent(sf)
+        pin.inWrap = nil
+        if pin:GetParent() ~= sf then
+          pin:SetParent(sf)
+          pin:Hide()
+        end
+        pin:Show()
         pin:ClearAllPoints()
         pin:SetPoint("TOPLEFT", panel, "TOPLEFT", 8, -8)
         if p.body then p.body:SetParent(sf) sf:SetScrollChild(p.body) end
