@@ -36,7 +36,7 @@ end
 
 function Chronicle:OnEvent(event, arg1)
 	if event == "ADDON_LOADED" then
-		if arg1 == "OctoRank" then
+		if arg1 == "pfUI" then
 			self.chronicleCompanionLoaded = true
 			self:Init()
 			ChronicleMinimapButton:SetShown(ChronicleLog:GetSetting("showMinimapIcon") == true)

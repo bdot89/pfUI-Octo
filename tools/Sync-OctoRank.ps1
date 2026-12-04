@@ -88,6 +88,13 @@ ORANK_PFUI = not ORANK_SKIP
     }
     if ($rel -eq "Chronicle\core.lua") {
       $t = Must $t 'ChronicleMinimapButton:SetShown(ChronicleLog:GetSetting("showMinimapIcon") ~= false)' 'ChronicleMinimapButton:SetShown(ChronicleLog:GetSetting("showMinimapIcon") == true)' $rel
+      # (4 Dec 2026, Snijah) built into pfUI the add-on that loads is "pfUI": with "OctoRank" the logger never started
+      $t = Must $t 'if arg1 == "OctoRank" then' 'if arg1 == "pfUI" then' $rel
+    }
+    if ($rel -eq "Chronicle\advancedlogging\core.lua") {
+      # (4 Dec 2026, Snijah: core.lua:224 'frame' nil) Enable before Init starts it instead of failing
+      $t = Must $t "function ChronicleLog:Enable()" ("function ChronicleLog:Enable()`n" +
+        "    if not self.frame then if Chronicle and Chronicle.Init then Chronicle:Init() end if not self.frame then self:Init() end end") $rel
     }
   }
   [IO.File]::WriteAllText($to, $t, $utf8)

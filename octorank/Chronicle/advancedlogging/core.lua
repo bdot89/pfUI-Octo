@@ -209,6 +209,12 @@ end
 --- Does nothing if already enabled.
 function ChronicleLog:Enable()
     if self.enabled then return end
+    -- (pfUI Octo, 4 Dec 2026, Snijah: "core.lua:224: attempt to index field 'frame' (a nil value)" recording MC)
+    -- started before Init ran: start it now instead of failing
+    if not self.frame then
+        if Chronicle and Chronicle.Init then Chronicle:Init() end
+        if not self.frame then self:Init() end
+    end
     self.enabled = true
     self:SetSetting("enabled", true)
 

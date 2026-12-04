@@ -191,3 +191,22 @@ do
     if not had then pfUI_translation.ruRU["Realm Leaderboards"] = nil end
   end
 end
+
+-- (4 Dec 2026, Snijah: "Chronicle\advancedlogging\core.lua:224: attempt to index field 'frame' (a nil value)" when
+-- recording) built into pfUI the logger starts on pfUI's ADDON_LOADED (it waited for "OctoRank", which never loads
+-- here), and Enable before Init starts it instead of failing
+do
+  local function rd(p) local h = io.open(p, "rb") or io.open((rawget(_G, "DIR") or ".") .. "/" .. p, "rb") if not h then return "" end local s = h:read("*a") h:close() return s end
+  local core, adv = rd("octorank/Chronicle/core.lua"), rd("octorank/Chronicle/advancedlogging/core.lua")
+  ok(string.find(core, 'if arg1 == "pfUI" then', 1, true) ~= nil and string.find(core, 'arg1 == "OctoRank"', 1, true) == nil,
+    "the built-in Chronicle logger starts when pfUI loads")
+  ok(string.find(adv, "if not self.frame then", 1, true) ~= nil, "Chronicle's Enable starts the logger if it was not started")
+  if type(ChronicleLog) == "table" and ChronicleLog.Enable then
+    local keepF, keepE = ChronicleLog.frame, ChronicleLog.enabled
+    ChronicleLog.frame, ChronicleLog.enabled = nil, nil
+    local fine, err = pcall(ChronicleLog.Enable, ChronicleLog)
+    ok(fine and ChronicleLog.frame ~= nil, "Enable before Init does not fail (" .. tostring(err) .. ")")
+    if not keepE and ChronicleLog.enabled then ChronicleLog.enabled = keepE end
+    if keepF then ChronicleLog.frame = keepF end
+  end
+end

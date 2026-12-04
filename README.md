@@ -122,6 +122,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.27
+
+- 🎥 **Raid recording works again:** the built-in Chronicle logger (OctoRanks) now starts when you log in. Before, it never started, and turning recording on gave "core.lua:224: attempt to index field 'frame'", so MC / BM runs could not be recorded.
+
 ## 📜 New in 1.3.26
 
 - 💬 **Tooltip page:** the tooltip has its own page now (Combat & Items > Tooltip), with a live preview of a mob and an item that changes as you click. One click picks a look: **Plain** (only the game's lines and your quest progress), **Neat** (everything, short values) or **Everything** (everything, in full). Or set each part yourself: the health bar and its numbers, class-coloured names, the coloured border, PvP title, guild and rank, their target, mob hits / armor / resists, item level, where it drops, disenchanting, herbs, ore and skinning: always, only while Shift is held, or never.

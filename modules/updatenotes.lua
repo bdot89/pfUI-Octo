@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.27", {
+    { "Raid recording works again", "the built-in Chronicle logger (OctoRanks) now starts when you log in. Before, it never started, and turning recording on gave \"core.lua:224: attempt to index field 'frame'\", so MC / BM runs could not be recorded." },
+  } },
   { "1.3.26", {
     { "Tooltip page", "the tooltip has its own page now (Combat & Items > Tooltip), with a live preview of a mob and an item that changes as you click. One click picks a look: Plain (only the game's lines and your quest progress), Neat (everything, short values) or Everything (everything, in full). Or set each part yourself: the health bar and its numbers, class-coloured names, the coloured border, PvP title, guild and rank, their target, mob hits / armor / resists, item level, where it drops, disenchanting, herbs, ore and skinning: always, only while Shift is held, or never." },
     { "Each value your way", "mob hits in full, short, hit only or dps only; armor in full, short, armor only or the share it stops; resists as the number, the % or both; skills with or without \"you 123\". Pick your own colours for the labels, values, names and notes, the font, the text size and how solid the background is (those show at once, no reload)." },
@@ -193,8 +196,5 @@ pfUI.octoNotes = {
   } },
   { "1.2.88", {
     { "Realm data bots on for everyone", "your shared feeds now also reach your realm's OctoWoW data bot (Y'Shaarj Horde = Errorgchat, Y'Shaarj Alliance = Octopfui, N'Zoth = Pfuiocto) as a short whisper that pfUI hides - no chat line, nothing in your whisper windows or chat history, and your own whispers are never touched. Tried out in 1.2.87; the trial command is gone. Never in combat, held while you are AFK; turn the feeds off on the Data sharing page to share nothing." },
-  } },
-  { "1.2.87", {
-    { "Realm data bot trial", "/octoshare bottest on sends this character's shared data to the realm's data bot as a normal whisper that pfUI hides (no chat line, nothing in pfUI's whisper windows or chat history). Off by default while it is tried out; /octoshare bottest off stops it. It waits while you are AFK and never sends in combat." },
   } },
 }
