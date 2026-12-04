@@ -127,7 +127,11 @@ function B:LoadChronicle(lazy)
 	local f = OctoRankDB and OctoRankDB.feed
 	if f and B.FeedSynced() > 0 and not (OctoRankDB.opts and OctoRankDB.opts.noFeed) then
 		local _, _, a = string.find(s or "", "^WDICHRON|%d+|(%d+)")
-		if not s or B.FeedSynced() > (tonumber(a) or 0) then s, fromFile = B.FeedText(), false end
+		if not s or B.FeedSynced() > (tonumber(a) or 0) then
+			-- (4 Dec 2026) the feed read last time and nothing changed since: no rebuild (its text is not kept)
+			if B.chronFeed and chronHead and not f.dirty and B.chronFeedAt == B.FeedSynced() then return false end
+			s, fromFile = B.FeedText(), false
+		end
 	end
 	if not s then
 		local had = B.chron ~= nil
@@ -142,9 +146,12 @@ function B:LoadChronicle(lazy)
 	if head == chronHead then return false end
 	chronHead = head
 	-- the master sends what's in its own file
-	B.chronRaw = s
+	-- (4 Dec 2026) only a file's text is kept (the master's buildStream / IsMaster read it); the feed's would be a
+	-- second 1.3 MB copy of the saved lines
+	B.chronRaw = fromFile and s or nil
 	B.chronRawL = {}
 	B.chronFeed = not fromFile
+	B.chronFeedAt = (not fromFile) and B.FeedSynced() or nil
 	B.chronFrom = (not fromFile) and f and f.from or nil
 	B.chronLines = 0
 
@@ -1539,6 +1546,7 @@ W:On("PLAYER_ENTERING_WORLD", function()
 	B:PurgeShared()
 	B:SplitEra()
 	B:SeedSnapshot()
+	B:TrimSnapshot()
 	B:LoadChronicle()
 	B.rivalsDirty = true
 	B:OnZone()
@@ -1748,7 +1756,7 @@ end
 -- even with the master offline, and the master feed only sends what's newer.
 function B:SeedSnapshot()
 	local s = WDI_RAIDTIMES
-	if type(s) ~= "table" or type(s.text) ~= "string" or not tonumber(s.synced) then return end
+	if type(s) ~= "table" or type(s.text) ~= "string" or not tonumber(s.synced) or s.trimmed then return end
 	if not OctoRankDB or B.FeedSynced() >= s.synced then return end
 	local f = store()
 	f.logAt = f.logAt or {}
@@ -1787,6 +1795,25 @@ function B:SeedSnapshot()
 	B.seeded = n
 end
 
+-- (4 Dec 2026, memory) once the download's times are in the saved feed (or the feed is newer), its text keeps only
+-- what is still read from it later: P / X (a raid's players and deaths, B:RaidStats) and R5 / W5 (5-man runs,
+-- Dungeons.lua R:Seed). The C / K / L lines (about 1 MB) are copies of the saved feed by then.
+function B:TrimSnapshot()
+	local s = WDI_RAIDTIMES
+	if type(s) ~= "table" or type(s.text) ~= "string" or s.trimmed or not tonumber(s.synced) then return end
+	if not OctoRankDB or B.FeedSynced() < s.synced then return end
+	local keep = {}
+	for line in string.gfind(s.text, "[^\r\n]+") do
+		local t2, t3 = string.sub(line, 1, 2), string.sub(line, 1, 3)
+		if t2 == "P|" or t2 == "X|" or t3 == "R5|" or t3 == "W5|" then
+			tinsert(keep, line)
+		end
+	end
+	-- (a leading line end: B:RaidStats looks for "\n" .. kind .. "|" .. slug)
+	s.text = "\n" .. table.concat(keep, "\n") .. "\n"
+	s.trimmed = true
+end
+
 -- how fresh the saved feed is (a stream that missed a message still counts)
 function B.FeedSynced()
 	local f = OctoRankDB and OctoRankDB.feed
@@ -1796,7 +1823,6 @@ end
 
 -- the feed as the same text the sync file has, for LoadChronicle (built when
 -- it changes, kept in memory only: the lines themselves are what's saved)
-local feedText
 function B.FeedText()
 	local f = OctoRankDB and OctoRankDB.feed
 	local synced = B.FeedSynced()
@@ -1810,13 +1836,13 @@ function B.FeedText()
 		f.dirty = true
 	end
 	f.text = nil   -- older versions saved this copy too
-	if feedText and not f.dirty then return feedText end
+	-- (4 Dec 2026, memory: this text is 1.3 MB+ and was kept for the whole session next to the lines it is made of)
+	-- built when asked and not kept: LoadChronicle only asks when the feed changed (B.chronFeedAt / f.dirty)
 	local out = { "WDICHRON|2|" .. synced .. "|" .. (f.server or "?") .. "|90|ok" }
 	for _, line in pairs(f.lines) do tinsert(out, line) end
 	for _, line in pairs(f.logs) do tinsert(out, line) end
-	feedText = table.concat(out, "\n") .. "\n"
 	f.dirty = nil
-	return feedText
+	return table.concat(out, "\n") .. "\n"
 end
 
 ------------------------------------------------------------------ master side

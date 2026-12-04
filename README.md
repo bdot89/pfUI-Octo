@@ -122,6 +122,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.21
+
+- 🧠 **About 3 MB less memory for everyone:** the OctoRanks rankings keep only the lines they use once the live data has arrived, and no longer hold a second copy of it; item sell prices are loaded once instead of twice (the auction house and profession profits now use the same prices).
+- 🏅 **Smaller honor log:** each honor record takes about a quarter of the memory it did. Your saved history is converted the first time you log in and shows exactly as before.
+
 ## 📜 New in 1.3.20
 
 - 🧠 **About 11 MB less memory:** pfUI loaded the text of all 8 languages; now it keeps only the ones in use (your chosen language, your game's and English). More room before the game's memory limit.

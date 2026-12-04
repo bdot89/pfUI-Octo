@@ -22,7 +22,9 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
   pfUI.octoshare = OS
 
   OS.PREFIX = "pfOS"                       -- OctoShare's own new-feed channel
-  OS.MAXLOG = 20000                        -- oldest entries drop past this
+  -- (4 Dec 2026, memory: 13,570 lines = ~2 MB in the account-wide cache, loaded on every character of the account;
+  -- the realm bots read the server now) 5000, and trimmed at login too
+  OS.MAXLOG = 5000                         -- oldest entries drop past this
   OS.SEP = "`"                             -- log field separator (a backtick never appears in a share payload)
 
   -- the feeds already shared by other modules, by addon prefix: { prefix, label, config group/key for its switch }
@@ -58,11 +60,16 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
     local log = d.log
     local n = table.getn(log)
     if n <= OS.MAXLOG then return end
-    local drop = math.floor(OS.MAXLOG / 4)
+    -- (down to three quarters of the cap in one pass, however far over it is)
+    local drop = n - math.floor(OS.MAXLOG * 3 / 4)
     local keep = {}
     for i = drop + 1, n do table.insert(keep, log[i]) end
     d.log = keep
     if table and table.setn then table.setn(keep, table.getn(keep)) end
+  end
+  -- (4 Dec 2026) a log saved under the old 20,000 cap is cut down at login (only where one exists)
+  if type(pfUI_cache) == "table" and type(pfUI_cache.octoshare) == "table" and type(pfUI_cache.octoshare.log) == "table" then
+    Trim(pfUI_cache.octoshare)
   end
 
   function OS.Log(prefix, msg, chan, who)

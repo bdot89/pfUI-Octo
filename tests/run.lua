@@ -250,6 +250,7 @@ for k, v in pairs(pfUI_locale) do allLocales[k] = v end
 Mock.Fire("ADDON_LOADED", "pfUI")
 ok(pfUI_translation.ruRU == nil and pfUI_translation.zhTW == nil and pfUI_locale.frFR == nil and pfUI_locale.enUS
   and allTranslations.ruRU and allLocales.frFR, "unused languages dropped at login (client enUS)")
+if os.getenv("PFUI_MEMWALK") then octo_dir = DIR dofile(DIR .. "/tests/memwalk.lua") os.exit(0) end
 for k, v in pairs(allTranslations) do pfUI_translation[k] = v end
 for k, v in pairs(allLocales) do pfUI_locale[k] = v end
 if MEMPROF then

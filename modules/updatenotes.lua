@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.21", {
+    { "About 3 MB less memory for everyone", "the OctoRanks rankings keep only the lines they use once the live data has arrived, and no longer hold a second copy of it; item sell prices are loaded once instead of twice (the auction house and profession profits now use the same prices)." },
+    { "Smaller honor log", "each honor record takes about a quarter of the memory it did. Your saved history is converted the first time you log in and shows exactly as before." },
+  } },
   { "1.3.20", {
     { "About 11 MB less memory", "pfUI loaded the text of all 8 languages; now it keeps only the ones in use (your chosen language, your game's and English). More room before the game's memory limit." },
     { "Lighter in fights", "the damage meter no longer makes throwaway data on every combat line (about 95% less clean-up work, so fewer freezes in big raids), and combat lines are sorted out far faster (about 80% less time spent on them). The numbers are exactly the same as before." },
@@ -183,8 +187,5 @@ pfUI.octoNotes = {
   } },
   { "1.2.82", {
     { "N'Zoth data bot", "players on N'Zoth, Horde and Alliance alike, now share with the realm's data bot, Pfuiocto. It is invisible and has the same off switch on the Data sharing page." },
-  } },
-  { "1.2.81", {
-    { "Y'Shaarj Alliance data bot", "Alliance players on Y'Shaarj now share with their own faction's data bot, Octopfui, the same way Horde players share with Errorgchat. It is invisible and has the same off switch on the Data sharing page." },
   } },
 }

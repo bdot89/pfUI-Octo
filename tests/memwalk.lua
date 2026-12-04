@@ -1,0 +1,112 @@
+-- pfUI Octo (4 Dec 2026, "could we save mem anywhere else look deep"): PFUI_MEMWALK=1 - after login (as in game: the
+-- unused languages already dropped, options pages not built), every table, string and function reachable from each
+-- owner is counted once, by the first owner that reaches it, with an estimate of its size in Lua 5.0 terms:
+-- table 40 B + 16 B per array slot + 40 B per hash entry, string 24 B + its length, closure 40 B + 8 B per upvalue.
+-- Owners: pfQuest's tables, the language tables, each pfUI.<key>, each pfUI module's frames and locals (through the
+-- frames' scripts and upvalues), then every other global. Prints the biggest owners, and inside the biggest the
+-- biggest keys.
+local seen = {}
+local WMETA = getmetatable(Mock.New("Frame"))
+local MOCKFIELD = {}
+for _, k in ipairs({ "_disabled", "_level", "_movable", "_parent", "_scale", "_strata", "alpha", "barColor", "barTex", "checked",
+  "color", "events", "font", "fontstring", "h", "kind", "lines", "max", "owner", "point", "points", "shown", "text", "texture",
+  "thumb", "value", "vscroll", "w", "model", "name", "scripts", "_kids" }) do MOCKFIELD[k] = true end
+local function Size(root, depthCap)
+  local bytes, tables, strings = 0, 0, 0
+  local stack, n = { root }, 1
+  while n > 0 do
+    local v = stack[n]
+    stack[n] = nil
+    n = n - 1
+    local t = type(v)
+    if (t == "table" or t == "function" or t == "string") and not seen[v] then
+      seen[v] = true
+      if t == "string" then
+        bytes = bytes + 24 + string.len(v)
+        strings = strings + 1
+      elseif t == "table" then
+        tables = tables + 1
+        local arr, hash = 0, 0
+        local alen = table.getn(v)
+        local widget = getmetatable(v) == WMETA
+        for k, x in pairs(v) do
+          if widget and MOCKFIELD[k] then
+            -- the test mock's own bookkeeping (the game keeps it in C): only the scripts are followed
+            if k == "scripts" then for _, fn in pairs(x) do n = n + 1 stack[n] = fn end end
+          else
+          if type(k) == "number" and k >= 1 and k <= alen and math.floor(k) == k then arr = arr + 1 else hash = hash + 1 end
+          n = n + 1 stack[n] = k
+          n = n + 1 stack[n] = x
+          end
+        end
+        bytes = bytes + 40 + arr * 16 + hash * 40
+        local mt = getmetatable(v)
+        if type(mt) == "table" and not widget then n = n + 1 stack[n] = mt end
+      else
+        local nups = 0
+        for i = 1, 255 do
+          local name, up = debug.getupvalue(v, i)
+          if not name then break end
+          nups = nups + 1
+          n = n + 1 stack[n] = up
+        end
+        bytes = bytes + 40 + 8 * nups
+      end
+    end
+  end
+  return bytes, tables, strings
+end
+
+-- never counted (shared, or the test's own)
+for _, v in ipairs({ _G, pfUI, pfUI.env, Mock, string, table, math, os, io, debug, coroutine }) do if v then seen[v] = true end end
+local G = getfenv(0)
+
+local rows = {}
+local function Root(name, v)
+  if v == nil then return end
+  local b, t, s = Size(v)
+  if b > 0 then table.insert(rows, { name = name, b = b, t = t, s = s }) end
+end
+
+-- pfQuest first: its parts one by one
+if type(pfDB) == "table" then
+  for k, v in pairs(pfDB) do
+    if type(v) == "table" then
+      for k2, v2 in pairs(v) do Root("pfDB." .. tostring(k) .. "." .. tostring(k2), v2) end
+    end
+    Root("pfDB." .. tostring(k), v)
+  end
+end
+Root("pfQuestOctoRaw", rawget(G, "pfQuestOctoRaw"))
+Root("pfUI_translation", rawget(G, "pfUI_translation"))
+Root("pfUI_locale", rawget(G, "pfUI_locale"))
+-- saved variables
+for _, k in ipairs({ "pfUI_config", "pfUI_cache", "pfUI_init", "pfUI_profiles", "pfUI_playerDB", "pfUI_addon_profiles" }) do
+  Root(k, rawget(G, k))
+end
+-- pfUI's own keys
+local keys = {}
+for k in pairs(pfUI) do table.insert(keys, k) end
+table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+for _, k in ipairs(keys) do Root("pfUI." .. tostring(k), pfUI[k]) end
+-- every other global (frames named pf..., OctoRank, scrm...)
+local gk = {}
+for k in pairs(G) do table.insert(gk, k) end
+table.sort(gk, function(a, b) return tostring(a) < tostring(b) end)
+for _, k in ipairs(gk) do Root(tostring(k), rawget(G, k)) end
+-- what only the environment holds (pfUI.api copies, module globals)
+if pfUI.env then
+  local ek = {}
+  for k in pairs(pfUI.env) do table.insert(ek, k) end
+  table.sort(ek, function(a, b) return tostring(a) < tostring(b) end)
+  for _, k in ipairs(ek) do Root("env." .. tostring(k), pfUI.env[k]) end
+end
+
+table.sort(rows, function(a, b) return a.b > b.b end)
+local total = 0
+for _, r in ipairs(rows) do total = total + r.b end
+print(string.format("MEMWALK total %.1f MB estimated (Lua 5.0 sizes), %d owners", total / 1048576, table.getn(rows)))
+for i = 1, math.min(tonumber(os.getenv("PFUI_MEMWALK_N") or "") or 60, table.getn(rows)) do
+  local r = rows[i]
+  print(string.format("MEMWALK %8.0f KB  %7d tables %7d strings  %s", r.b / 1024, r.t, r.s, r.name))
+end

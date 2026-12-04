@@ -83,6 +83,27 @@ pfUI:RegisterModule("honor", "vanilla", function ()
   -- entry: t, k = kill | award | turnin | bg | tick, h = honor, n = victim, vr = victim's rank, z = zone,
   --        r = your rank id, p = rank % (0..1), w = 1 won / 0 lost (bg)
   function HN.Key() return (GetRealmName() or "?") .. "^" .. (UnitName("player") or "?") end
+
+  -- (4 Dec 2026, memory: 3,365 entries = ~1.8 MB on one character, up to 8000 kept) an entry is a 10-slot array, not
+  -- a table of named fields: Lua 5.0 gives 9-10 named fields a 16-node hash (~680 B), the array is ~200 B. A shared
+  -- metatable maps the names to the slots, so e.t / e.h / e.w = 1 read and write as before. Saved files bring the
+  -- arrays back as hash tables (and older versions saved named fields): HN.Store packs the log once per session.
+  local FIELDS = { "t", "k", "h", "n", "vr", "z", "r", "p", "w", "bg" }
+  local SLOT = {}
+  for i, f in ipairs(FIELDS) do SLOT[f] = i end
+  local EMETA = {
+    __index = function(e, key) local i = SLOT[key] if i then return rawget(e, i) end end,
+    __newindex = function(e, key, v) rawset(e, SLOT[key] or key, v) end,
+  }
+  HN.EMETA = EMETA
+  -- a packed copy of e (named fields, numbered slots or both); one constructor = an array part of exactly 10
+  function HN.Pack(e)
+    if getmetatable(e) == EMETA then return e end
+    local function F(i) local v = rawget(e, i) if v == nil then v = rawget(e, FIELDS[i]) end return v end
+    local p = { F(1), F(2), F(3), F(4), F(5), F(6), F(7), F(8), F(9), (F(10)) }
+    return setmetatable(p, EMETA)
+  end
+  local packed = {}
   function HN.Store()
     pfUI_cache.honor = pfUI_cache.honor or {}
     local k = HN.Key()
@@ -93,6 +114,11 @@ pfUI:RegisterModule("honor", "vanilla", function ()
     end
     s.log = s.log or {}
     s.weeks = s.weeks or {}
+    if packed[s] ~= s.log then
+      local log = s.log
+      for i = 1, table.getn(log) do log[i] = HN.Pack(log[i]) end
+      packed[s] = log
+    end
     return s
   end
   function HN.Rank()
@@ -105,6 +131,7 @@ pfUI:RegisterModule("honor", "vanilla", function ()
     e.t = e.t or time()
     if not e.r then e.r, e.p = HN.Rank() end
     if not e.z and e.k ~= "tick" then e.z = GetRealZoneText and GetRealZoneText() or nil end
+    e = HN.Pack(e)
     table.insert(s.log, e)
     HN.Prune(s)
     if HN.onAdd then HN.onAdd(e) end
@@ -337,7 +364,7 @@ pfUI:RegisterModule("honor", "vanilla", function ()
         if not have[id] then have[id] = true table.insert(add, e) end
       end
     end
-    for _, e in ipairs(add) do table.insert(s.log, e) end
+    for _, e in ipairs(add) do table.insert(s.log, HN.Pack(e)) end
     table.sort(s.log, function(a, b) return (a.t or 0) < (b.t or 0) end)
     if type(hs.weekApiHonor) == "table" then
       for w, h in pairs(hs.weekApiHonor) do

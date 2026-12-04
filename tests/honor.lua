@@ -97,6 +97,29 @@ local sorted = true
 for i = 2, table.getn(HN.Store().log) do if HN.Store().log[i].t < HN.Store().log[i - 1].t then sorted = false end end
 ok(sorted, "records stay in time order")
 
+-- (4 Dec 2026, memory) entries are packed 10-slot arrays; saved logs (named fields, or the arrays a save brings back
+-- without their metatable) are packed on the next HN.Store and read the same
+local allPacked = true
+for _, e in ipairs(HN.Store().log) do if getmetatable(e) ~= HN.EMETA or rawget(e, "t") then allPacked = false end end
+ok(allPacked, "honor entries are stored packed")
+do
+  local key = HN.Key()
+  local keep = pfUI_cache.honor[key]
+  pfUI_cache.honor[key] = { weeks = {}, log = {
+    { t = 100, k = "kill", h = 12, n = "Old", vr = 5, z = "Arathi Basin", r = 9, p = .5 },
+    { 200, "bg", 0, nil, nil, "Warsong Gulch", 9, .6, 1 },
+    { 300, "award", 40, nil, nil, nil, 9, .7, nil, 1 },
+  } }
+  local log = HN.Store().log
+  ok(getmetatable(log[1]) == HN.EMETA and log[1].n == "Old" and log[1].vr == 5 and log[1].z == "Arathi Basin"
+    and log[1].p == .5 and rawget(log[1], "n") == nil, "a saved named-field entry is packed")
+  ok(log[2].k == "bg" and log[2].w == 1 and log[2].z == "Warsong Gulch" and log[3].bg == 1 and log[3].h == 40,
+    "a saved array entry reads back by name")
+  log[3].h = 41
+  ok(rawget(log[3], 3) == 41 and rawget(log[3], "h") == nil, "writing a field goes to its slot")
+  pfUI_cache.honor[key] = keep
+end
+
 -- the page, on a stand-in Honor tab
 local hf = CreateFrame("Frame", nil, UIParent)
 hf:SetWidth(384) hf:SetHeight(512)

@@ -1161,7 +1161,9 @@ pfUI:RegisterModule("turtle-wow", "vanilla", function ()
   }
 
   -- add turtle-wow sell values
-  pfSellData = {
+  -- (octo, 4 Dec 2026, memory) _G: as a module global this made a second table in pfUI's environment, the vanilla
+  -- one stayed loaded too (~0.5 MB) and auction / profession profit (rawget(_G)) kept reading the vanilla prices
+  _G.pfSellData = {
     [1]="0,7922", [7]="0,7922", [8]="1584,7922", [9]="0,7922", [10]="46,230", [11]="0,7922",
     [13]="5,20", [14]="0,7922", [16]="22500,180000", [17]="32,162", [18]="32,162", [19]="32,162",
     [20]="2,14", [21]="2,14", [22]="0,7922", [24]="2300,9200", [25]="7,35", [26]="9,47",
