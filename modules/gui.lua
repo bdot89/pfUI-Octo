@@ -2054,7 +2054,9 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
             GameTooltip:AddDoubleLine(v, vs[i].n, 1, 1, 1, 1, 1, 1)
           end
         end
-        if c.list[1] then
+        -- (4 Dec 2026, dennis asked not to be listed by name; user: "names available to me nobody else")
+        -- everyone sees the counts and versions, only the owner's characters see who
+        if c.list[1] and pfUI.IsOctoOwner and pfUI.IsOctoOwner() then
           GameTooltip:AddLine(" ")
           for i = 1, math.min(20, table.getn(c.list)) do
             local e = c.list[i]

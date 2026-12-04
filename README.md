@@ -122,6 +122,12 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.18
+
+- 🙈 **No more "Unknown unit" at the top of the screen:** pfUI's quick target checks (range, focus, mouseover, totems) could make the game show it; that line is now kept off the screen.
+- 🔘 **Round minimap button:** the pfUI Octo button on the minimap has the normal round look again (dark back, gear icon, the game's ring), not a bare square.
+- 🔒 **Player names private:** the About page still counts everyone running pfUI Octo and their versions, but no longer lists anyone by name.
+
 ## 📜 New in 1.3.17
 
 - 🔔 **Update reminder once a day:** while your pfUI Octo is out of date, the update window opens at every login and at least once a day - "Quiet for a day" (was "Don't show for this version") and switching the window off only quiet it for a day. A newer version now shows as soon as the author is on it, not only once three players are.

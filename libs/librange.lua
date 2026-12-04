@@ -308,3 +308,15 @@ end
 
 -- add librange to pfUI API
 pfUI.api.librange = librange
+
+-- (octo, 4 Dec 2026, dennis again: "Unknown unit" at the top of the screen) pfUI's quick target
+-- swaps (range scan, focus, mouseover, totems) can make the client say it; it never helps the
+-- player, so that one line is kept off the error frame
+if UIErrorsFrame and UIErrorsFrame.AddMessage and not UIErrorsFrame.pfUnknownUnit then
+  local orig = UIErrorsFrame.AddMessage
+  UIErrorsFrame.pfUnknownUnit = true
+  UIErrorsFrame.AddMessage = function(self, text, a, b, c, d, e)
+    if text and (text == _G.ERR_UNKNOWN_UNIT or text == "Unknown unit." or text == "Unknown unit") then return end
+    return orig(self, text, a, b, c, d, e)
+  end
+end

@@ -2,6 +2,11 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.18", {
+    { "No more \"Unknown unit\" at the top of the screen", "pfUI's quick target checks (range, focus, mouseover, totems) could make the game show it; that line is now kept off the screen." },
+    { "Round minimap button", "the pfUI Octo button on the minimap has the normal round look again (dark back, gear icon, the game's ring), not a bare square." },
+    { "Player names private", "the About page still counts everyone running pfUI Octo and their versions, but no longer lists anyone by name." },
+  } },
   { "1.3.17", {
     { "Update reminder once a day", "while your pfUI Octo is out of date, the update window opens at every login and at least once a day - \"Quiet for a day\" (was \"Don't show for this version\") and switching the window off only quiet it for a day. A newer version now shows as soon as the author is on it, not only once three players are." },
     { "OctoLauncher link checked", "every launcher link pfUI shows is now the one exact form OctoLauncher installs into a folder called pfUI (the About page's backup link would have made a \"pfUI-Octo\" folder that never loads)." },
@@ -183,8 +188,5 @@ pfUI.octoNotes = {
     { "Nameplate combat text (thanks tuki)", "the combat text pages now say plainly when nampower is missing - your hits come from it, so without it only Test shows." },
     { "pfQuest missing its database", "instead of an error to report, pfUI says the files are missing and to reinstall pfUI." },
     { "Data sharing: deaths and crit records", "with \"Send new feeds\" on, pfUI also shares where you died, your level and what hit you last, and a new personal best crit or crit heal (amount and spell) - for death and record boards. Paced and silent in combat like every feed; listed on the Data sharing page, and off with that one switch." },
-  } },
-  { "1.2.78", {
-    { "Shorter tooltips, your way", "every extra tooltip part now has its own switch on one card (Quality of Life > Tooltips > Tooltip extras). Mob hits, armor and resists each on their own (resists off, armor kept), how many creatures \"Drops from\" lists, and OctoLoot's Swaps, pages and the long \"Used in\" line - each Always, only while Shift is held, or Never. The auction price is there too." },
   } },
 }
