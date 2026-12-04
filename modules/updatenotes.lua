@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.28", {
+    { "Tooltip preview, bright and tidy", "the sample mob and item on the Tooltip page are now drawn at full brightness in your tooltip font (they looked dim before), side by side and level, and they always fit inside the preview instead of running down behind the Plain / Neat / Everything buttons." },
+  } },
   { "1.3.27", {
     { "Raid recording works again", "the built-in Chronicle logger (OctoRanks) now starts when you log in. Before, it never started, and turning recording on gave \"core.lua:224: attempt to index field 'frame'\", so MC / BM runs could not be recorded." },
   } },
@@ -193,8 +196,5 @@ pfUI.octoNotes = {
     { "Action bar errors fixed", "when something cleared the action bar page, every button errored non-stop (ActionButton.lua:460 / :68). pfUI Octo now puts the page back to 1 on its own." },
     { "Hide the threat window out of combat", "Meters > Threat window has a Hide choice (always shown, hide out of combat, hide in combat)." },
     { "Find a box in layout mode", "General > Move Anything lists every movable frame (cooldown manager bars too). Pick one and layout mode opens with that box on top and its nudge box ready." },
-  } },
-  { "1.2.88", {
-    { "Realm data bots on for everyone", "your shared feeds now also reach your realm's OctoWoW data bot (Y'Shaarj Horde = Errorgchat, Y'Shaarj Alliance = Octopfui, N'Zoth = Pfuiocto) as a short whisper that pfUI hides - no chat line, nothing in your whisper windows or chat history, and your own whispers are never touched. Tried out in 1.2.87; the trial command is gone. Never in combat, held while you are AFK; turn the feeds off on the Data sharing page to share nothing." },
   } },
 }

@@ -130,27 +130,98 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
   local DESAMPLE = { skill = 25, rows = { { id = 10940, count = { 2, 3 }, chance = 75 }, { id = 10939, count = { 1, 2 }, chance = 20 },
                                          { id = 10978, count = { 1, 1 }, chance = 5 } } }
 
-  local function NewTip(parent, name)
-    local t = CreateFrame("GameTooltip", name, parent, "GameTooltipTemplate")
+  -- (4 Dec 2026, user: the first preview was "dark like there is something over it ... falls behind the buttons")
+  -- The samples were real GameTooltips: dim text and a size the game picked. Now our own sample box: a frame with
+  -- the same AddLine / AddDoubleLine the writers use, full-bright font strings in the tooltip font, laid out and
+  -- measured here (left text, 16 px gap, right text, 10 px padding like the game's), so it is sharp and its size known.
+  local PAD, GAP = 10, 16
+  local function NewTip(parent)
+    local t = CreateFrame("Frame", nil, parent)
     t:SetFrameStrata("FULLSCREEN")
-    if CreateBackdrop then CreateBackdrop(t, nil, nil, tonumber(CT().alpha) or .8) end
+    t:SetFrameLevel(parent:GetFrameLevel() + 3)
     t:EnableMouse(false)
+    if CreateBackdrop then CreateBackdrop(t, nil, nil, tonumber(CT().alpha) or .8) end
+    t.L, t.R, t.n = {}, {}, 0
+    function t:Line()
+      self.n = self.n + 1
+      local i = self.n
+      if not self.L[i] then
+        self.L[i] = self:CreateFontString(nil, "OVERLAY")
+        self.R[i] = self:CreateFontString(nil, "OVERLAY")
+        self.L[i]:SetJustifyH("LEFT")
+        self.R[i]:SetJustifyH("RIGHT")
+      end
+      local font = pfUI.media and pfUI.media[CT().font_tooltip] or CT().font_tooltip
+      local size = (tonumber(CT().font_tooltip_size) or 12) + (i == 1 and 1 or 0)
+      self.L[i]:SetFont(font, size)
+      self.R[i]:SetFont(font, size)
+      self.L[i]:SetShadowOffset(1, -1)
+      self.R[i]:SetShadowOffset(1, -1)
+      self.L[i]:Show()
+      self.R[i]:Show()
+      return self.L[i], self.R[i]
+    end
+    function t:ClearLines()
+      for i = 1, table.getn(self.L) do self.L[i]:Hide() self.R[i]:Hide() end
+      self.n = 0
+    end
+    function t:AddLine(text, r, g, b)
+      local l, rt = self:Line()
+      l:SetText(text or " ")
+      l:SetTextColor(r or 1, g or .82, b or 0, 1)
+      rt:SetText("")
+    end
+    function t:AddDoubleLine(lt, rt, lr, lg, lb, rr, rg, rb)
+      local l, r = self:Line()
+      l:SetText(lt or " ")
+      l:SetTextColor(lr or 1, lg or .82, lb or 0, 1)
+      r:SetText(rt or "")
+      r:SetTextColor(rr or 1, rg or .82, rb or 0, 1)
+    end
+    function t:NumLines() return self.n end
+    function t:GetName() return nil end
+    -- stack the lines and size the box round them
+    function t:Layout()
+      local size = tonumber(CT().font_tooltip_size) or 12
+      local w, y = 0, -PAD
+      for i = 1, self.n do
+        local l, r = self.L[i], self.R[i]
+        local lw, rw = l:GetStringWidth() or 0, r:GetStringWidth() or 0
+        local lw2 = lw + ((r:GetText() or "") ~= "" and (GAP + rw) or 0)
+        if lw2 > w then w = lw2 end
+        l:ClearAllPoints()
+        l:SetPoint("TOPLEFT", self, "TOPLEFT", PAD, y)
+        r:ClearAllPoints()
+        r:SetPoint("TOPRIGHT", self, "TOPRIGHT", -PAD, y)
+        y = y - (size + (i == 1 and 1 or 0)) - 3
+      end
+      self:SetWidth(math.ceil(w + PAD * 2))
+      self:SetHeight(math.ceil(-y + PAD - 3))
+    end
     return t
   end
 
   local function Preview(p)
     W.Pin(p, "Preview", "A mob and an item as your tooltips show them now, with sample numbers. Every change below "
       .. "shows here at once. Click this bar to fold it away.", function(pp)
-      local box = W.Box(pp, 250)
+      local BOXH = 300
+      local box = W.Box(pp, BOXH)
       local holder = CreateFrame("Frame", nil, box)
       holder:SetAllPoints(box)
+      holder:SetFrameStrata("FULLSCREEN")
       TO.holder = holder
-      local mob = NewTip(holder, "pfTooltipPreviewMob")
-      local item = NewTip(holder, "pfTooltipPreviewItem")
+      -- both samples sit on one stage that is scaled to fit inside the box (never under the buttons)
+      local stage = CreateFrame("Frame", nil, holder)
+      stage:SetFrameStrata("FULLSCREEN")
+      stage:SetWidth(10)
+      stage:SetHeight(10)
+      local mob = NewTip(stage)
+      local item = NewTip(stage)
       TO.mob, TO.item = mob, item
       -- the health bar above the mob (tooltip.lua's look)
-      local bar = CreateFrame("StatusBar", nil, holder)
+      local bar = CreateFrame("StatusBar", nil, stage)
       bar:SetFrameStrata("FULLSCREEN")
+      bar:SetFrameLevel(stage:GetFrameLevel() + 3)
       bar:SetHeight(8)
       bar:SetMinMaxValues(0, 1)
       bar:SetValue(1)
@@ -164,11 +235,8 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
         local c = CT()
         TX.Style()
         TX.preview = true
-        local HEAD, DIM = TX.HEAD, TX.DIM
         -- the mob
-        mob:SetOwner(holder, "ANCHOR_NONE")
-        mob:ClearAllPoints()
-        mob:SetPoint("TOPLEFT", holder, "TOPLEFT", 40, -34)
+        mob:ClearLines()
         mob:AddLine("Zhevra Runner", 1, .82, 0)
         mob:AddLine("Level 14 Beast", 1, 1, 1)
         if c.u_target ~= "0" then
@@ -178,8 +246,7 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
         TX.WriteMob(mob, MOB)
         if c.x_skin ~= "0" then TX.SkillLine(mob, "Skinning", 40, 123) end
         mob:AddLine("Zhevra Hooves: 3/4", 1, 1, 1)
-        mob:Show()
-        TX.Fit(mob)
+        mob:Layout()
         if mob.backdrop then
           if c.u_border ~= "0" then
             mob.backdrop:SetBackdropBorderColor(1, .82, 0, 1)
@@ -201,9 +268,7 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
         if c.u_hptext == "0" then bar.text:Hide() else bar.text:Show() end
 
         -- the item
-        item:SetOwner(holder, "ANCHOR_NONE")
-        item:ClearAllPoints()
-        item:SetPoint("TOPLEFT", mob, "TOPRIGHT", 24, 22)
+        item:ClearLines()
         if c.x_ilvl ~= "0" then
           item:AddDoubleLine("Sentinel Belt", "|cffd8b45aItem Level 22|r", .12, 1, 0, 1, 1, 1)
         else
@@ -217,17 +282,30 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
         if c.x_gap ~= "0" and (TX.Want("x_sources") or c.x_disenchant ~= "0") then item:AddLine(" ") end
         if TX.Want("x_sources") then TX.WriteSources(item, SRC) end
         if c.x_disenchant ~= "0" then TX.WriteDisenchant(item, DESAMPLE, 30) end
-        item:Show()
-        TX.Fit(item)
+        item:Layout()
         if item.backdrop then
           local er, eg, eb = GetStringColor(C.appearance.border.color)
           item.backdrop:SetBackdropBorderColor(tonumber(er) or .2, tonumber(eg) or .2, tonumber(eb) or .2, 1)
         end
         TX.preview = nil
-        -- (both tooltips fit in the box: shrink them if the user's font is big)
-        local w = (mob:GetWidth() or 0) + (item:GetWidth() or 0) + 24 + 80
-        local s = math.min(1, (box:GetWidth() or 760) / math.max(1, w))
-        mob:SetScale(s) item:SetScale(s) bar:SetScale(s)
+
+        -- the layout: the mob (with its bar above) and the item side by side, tops level, on the stage; the
+        -- stage is centred in the box and scaled down until it fits inside it with a margin
+        local SPACE, BARH = 28, (c.u_hpbar == "0") and 0 or 16
+        local mw, mh = mob:GetWidth() or 0, mob:GetHeight() or 0
+        local iw, ih = item:GetWidth() or 0, item:GetHeight() or 0
+        local sw, sh = mw + SPACE + iw, math.max(mh + BARH, ih)
+        stage:SetWidth(sw)
+        stage:SetHeight(sh)
+        mob:ClearAllPoints()
+        mob:SetPoint("TOPLEFT", stage, "TOPLEFT", 0, -BARH)
+        item:ClearAllPoints()
+        item:SetPoint("TOPLEFT", stage, "TOPLEFT", mw + SPACE, 0)
+        local bw, bh = (box:GetWidth() or 760) - 40, BOXH - 30
+        local s = math.min(1.15, bw / math.max(1, sw), bh / math.max(1, sh))
+        stage:SetScale(s)
+        stage:ClearAllPoints()
+        stage:SetPoint("CENTER", holder, "CENTER", 0, 0)
       end
       Draw()
       if p.items then table.insert(p.items, { Refresh = Draw }) end

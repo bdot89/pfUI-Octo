@@ -175,8 +175,10 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
   -- a line already in the tooltip that names this (another add-on, e.g. Atlas, said it)
   local function Said(tt, text)
     local n = tt:NumLines() or 0
+    local name = tt:GetName()
+    if not name then return end
     for i = 2, n do
-      local l = _G[tt:GetName() .. "TextLeft" .. i]
+      local l = _G[name .. "TextLeft" .. i]
       local t = l and l:GetText()
       if t and string.find(t, text, 1, true) then return true end
     end

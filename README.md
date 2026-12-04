@@ -122,6 +122,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.28
+
+- 💬 **Tooltip preview, bright and tidy:** the sample mob and item on the Tooltip page are now drawn at full brightness in your tooltip font (they looked dim before), side by side and level, and they always fit inside the preview instead of running down behind the Plain / Neat / Everything buttons.
+
 ## 📜 New in 1.3.27
 
 - 🎥 **Raid recording works again:** the built-in Chronicle logger (OctoRanks) now starts when you log in. Before, it never started, and turning recording on gave "core.lua:224: attempt to index field 'frame'", so MC / BM runs could not be recorded.

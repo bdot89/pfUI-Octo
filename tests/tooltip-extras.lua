@@ -196,3 +196,15 @@ do
     for k, v in pairs(keep) do CT[k] = v end
   end
 end
+
+-- (4 Dec 2026, user: the preview was dark and ran under the buttons) our own sample boxes draw and know their size
+do
+  local TO = pfUI.tooltipOcto
+  if TO and TO.Draw and TO.mob then
+    local okd, err = pcall(TO.Draw)
+    ok(okd, "the Tooltip preview draws: " .. tostring(err))
+    ok(TO.mob:NumLines() >= 4 and TO.item:NumLines() >= 5, "preview: mob and item lines written")
+  else
+    ok(true, "Tooltip preview not built in this run")
+  end
+end
