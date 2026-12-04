@@ -4,7 +4,13 @@
 -- If a part it cannot run without is missing, it is switched off - no error flood - and one chat line at login says
 -- what is missing and the first error seen while its files loaded (scrm\guard.lua notes it), to be sent to us.
 if pfUIOctoSCRMSkip then return end
-pfUIOctoSCRMNEED = { "IndexActionSlot", "IndexActionBars", "ClearAction", "GetAction", "RegisterExtension", "TestForActiveAction" }
+pfUIOctoSCRMNEED = { "IndexActionSlot", "IndexActionBars", "ClearAction", "GetAction", "RegisterExtension", "TestForActiveAction",
+  -- (4 Dec 2026, Javelin: "Core.lua:5219: attempt to call field 'ClearResistState' (a nil value)" on every target
+  -- change) Utility.lua stopped part way and the six above were all defined before the break. Now the LAST function
+  -- of every file is checked too, so a file cut short anywhere switches the copy off instead of flooding chat.
+  -- After tools\Sync-SCRM.ps1, check these are still each file's last function (tests\scrm.lua does).
+  "IsToggledBuffAbility", "CheckResistState", "ClearResistState", "DoApply", "ResolveMultiscanTarget", "DoQuickHeal",
+  "UnregisterEvent", "ShowComboTracking", "PrintAllMacroErrors" }
 function pfUIOctoSCRMCheck(CR)
   local missing = {}
   for _, n in ipairs(pfUIOctoSCRMNEED) do

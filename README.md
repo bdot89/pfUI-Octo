@@ -122,6 +122,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.25
+
+- 🛠️ **No more SCRM error flood:** if one of the built-in SuperCleveRoidMacros files stops part way while loading, it now switches itself off and says once in chat what went wrong, instead of an error ("ClearResistState") every time you click a target. Please send that chat line to the pfUI Octo Discord.
+
 ## 📜 New in 1.3.24
 
 - 🌳 **Talent planner:** paste a talent link from the octowow.st calculator (`/plan <link>`, or the Talent planner button in the specs window) and pfUI Octo learns the points for you, one at a time, out of combat. Each saved spec can have its own plan. Auto-learn on level-up is opt-in, and it asks before spending more than 5 points. `/plan` opens it, `/plan learn` learns now. New files: restart the game fully once.

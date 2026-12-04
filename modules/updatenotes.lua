@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.25", {
+    { "No more SCRM error flood", "if one of the built-in SuperCleveRoidMacros files stops part way while loading, it now switches itself off and says once in chat what went wrong, instead of an error (\"ClearResistState\") every time you click a target. Please send that chat line to the pfUI Octo Discord." },
+  } },
   { "1.3.24", {
     { "Talent planner", "paste a talent link from the octowow.st calculator (/plan <link>, or the Talent planner button in the specs window) and pfUI Octo learns the points for you, one at a time, out of combat. Each saved spec can have its own plan. Auto-learn on level-up is opt-in, and it asks before spending more than 5 points. /plan opens it, /plan learn learns now. New files: restart the game fully once." },
     { "Buff timer styles", "the Buffs page has a new Time left tab. Pick how the time reads (pfUI, clock 59:12, clock under 10 minutes, Blizzard \"59 m\", exact \"6m 12s\"), its colour (pfUI, white, your own colour, or fade green to red), where it sits (under the icon, or inside it at the middle, top or bottom), the outline, hide the time on long buffs until they get close, and a red, blinking warning in the last seconds. Everything starts at the old look." },
@@ -190,9 +193,5 @@ pfUI.octoNotes = {
   } },
   { "1.2.86", {
     { "No more red \"Unknown addon chat type\" lines", "since 1.2.80 pfUI Octo sent its shared data to the realm's data bot as an add-on whisper, and this server refuses those - one red line every few seconds. Sending to the bot is paused (guild and raid sharing carry on as before), and if the server ever refuses one of pfUI's messages again, the line is hidden and pfUI stops trying for that session." },
-  } },
-  { "1.2.85", {
-    { "OctoLoot scroll bars", "the instance, boss and loot lists show a thin bar on the right when there is more to scroll. Drag it or click it to jump." },
-    { "Enchant tooltips in OctoLoot", "hovering an enchant recipe shows what the enchant does, as an enchant link does, above the skill levels and reagents." },
   } },
 }

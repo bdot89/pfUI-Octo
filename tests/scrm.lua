@@ -200,3 +200,15 @@ do
   ok(string.find(sync, 'if string.lower(target) == "@cursor" then conditionals.cursor = true', 1, true) ~= nil,
     "Sync-SCRM.ps1 puts the @cursor patch back on every sync")
 end
+
+-- (4 Dec 2026, Javelin: ClearResistState nil on every target change - Utility.lua cut short in his client) check.lua
+-- names every file's LAST function, so a file stopped anywhere switches the copy off instead of flooding chat
+do
+  local chk = read("scrm/check.lua") or ""
+  for _, f in ipairs({ "Init", "Utility", "Core", "Conditionals", "Console", "ExtensionsManager", "ComboPointTracker", "MacroErrorChecker" }) do
+    local src, last = read("scrm/" .. f .. ".lua") or "", nil
+    for name in string.gfind(src, "\nfunction CleveRoids%.([%w_]+)") do last = name end
+    ok(last ~= nil and string.find(chk, '"' .. last .. '"', 1, true) ~= nil,
+      "check.lua checks " .. f .. ".lua's last function (" .. tostring(last) .. ")")
+  end
+end
