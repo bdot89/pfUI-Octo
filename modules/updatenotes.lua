@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.22", {
+    { "The right chat window stays", "on a new setup, the first reload (for example after switching an addon on or off) no longer switches off the right chat window the setup made." },
+    { "No more black square on the tracking button", "with WeirdUtils, the square tracking button (Find Herbs, Track Beasts and the rest) draws its icon above its frame again instead of a black box." },
+  } },
   { "1.3.21", {
     { "About 3 MB less memory for everyone", "the OctoRanks rankings keep only the lines they use once the live data has arrived, and no longer hold a second copy of it; item sell prices are loaded once instead of twice (the auction house and profession profits now use the same prices)." },
     { "Smaller honor log", "each honor record takes about a quarter of the memory it did. Your saved history is converted the first time you log in and shows exactly as before." },
@@ -184,8 +188,5 @@ pfUI.octoNotes = {
   } },
   { "1.2.83", {
     { "Realm data bots are fixed", "pfUI Octo now picks the data bot by realm and faction (Y'Shaarj Horde = Errorgchat, Y'Shaarj Alliance = Octopfui, N'Zoth = Pfuiocto), and nothing can change it. The \"Master character\" box and the bot on/off switch are gone; the Data sharing page shows your realm's bot. To share nothing, turn the feeds off." },
-  } },
-  { "1.2.82", {
-    { "N'Zoth data bot", "players on N'Zoth, Horde and Alliance alike, now share with the realm's data bot, Pfuiocto. It is invisible and has the same off switch on the Data sharing page." },
   } },
 }

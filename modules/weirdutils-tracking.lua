@@ -32,27 +32,70 @@ pfUI:RegisterModule("weirdutils-tracking", "vanilla", function ()
     home = { parent = f:GetParent(), a = a, rel = rel, rp = rp, x = x, y = y }
   end
 
+  -- (4 Dec 2026, Discord, Лев: "a black square when searching for animals, near the mini map") the square look
+  -- put pfUI's dark backdrop on the tracking frame itself, and the game's icon could draw under it: a black
+  -- square. Now the frame gets no backdrop of its own; the square look is a frame of its own under the button
+  -- (TB.bg) with a copy of the icon on top (TB.face), which follows every texture the game or WeirdUtils sets.
+  local function Face()
+    if TB.face then return TB.face end
+    local face = CreateFrame("Frame", nil, f)
+    face:SetAllPoints(f)
+    face:SetFrameLevel(f:GetFrameLevel() + 2)
+    face:EnableMouse(false)
+    local tex = face:CreateTexture(nil, "ARTWORK")
+    tex:SetAllPoints(face)
+    tex:SetTexCoord(.08, .92, .08, .92)
+    face.tex = tex
+    local bg = CreateFrame("Frame", nil, f)
+    bg:SetAllPoints(f)
+    bg:SetFrameLevel(f:GetFrameLevel() + 1)
+    bg:EnableMouse(false)
+    CreateBackdrop(bg, nil, true)
+    TB.face, TB.bg = face, bg
+    -- the game's icon tells us every new texture (WeirdUtils' menu and the game's own tracking both set it)
+    local icon = MiniMapTrackingIcon
+    if icon and icon.SetTexture and not TB.hooked then
+      TB.hooked = true
+      local set = icon.SetTexture
+      icon.SetTexture = function(self, a1, a2, a3, a4)
+        set(self, a1, a2, a3, a4)
+        if TB.face then TB.Paint() end
+      end
+    end
+    return face
+  end
+
+  function TB.Paint()
+    local face = TB.face
+    if not face then return end
+    local icon = MiniMapTrackingIcon
+    local t = icon and icon.GetTexture and icon:GetTexture()
+    if not t and GetTrackingTexture then t = GetTrackingTexture() end
+    face.tex:SetTexture(t or "Interface\\Icons\\INV_Misc_QuestionMark")
+  end
+
   local function Border()
     local ring, icon = MiniMapTrackingBorder, MiniMapTrackingIcon
+    -- (the 1.3.16 look drew its backdrop on the frame itself: taken off again)
+    if f.GetBackdrop and f:GetBackdrop() then f:SetBackdrop(nil) end
     if S.track_border == "0" then
       if ring then ring:Hide() end
-      if icon then
-        icon:SetTexCoord(.08, .92, .08, .92)
-        icon:ClearAllPoints()
-        icon:SetAllPoints(f)
-      end
-      if not f.backdrop then CreateBackdrop(f, nil, true) end
-      if f.backdrop then f.backdrop:Show() end
+      if icon then icon:SetAlpha(0) end
+      Face()
+      TB.face:Show()
+      TB.bg:Show()
+      TB.Paint()
     else
       if ring then ring:Show() end
       if icon then
+        icon:SetAlpha(1)
         icon:SetTexCoord(0, 1, 0, 1)
         icon:ClearAllPoints()
         icon:SetPoint("TOPLEFT", f, "TOPLEFT", 6, -5)
         icon:SetWidth(20)
         icon:SetHeight(20)
       end
-      if f.backdrop then f.backdrop:Hide() end
+      if TB.face then TB.face:Hide() TB.bg:Hide() end
     end
   end
 

@@ -2860,24 +2860,13 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
   if C.meters.togglebtn == "0" then tb:Hide() end
   if C.meters.hidden == "1" then M.ShowAll(false) else M.PaintToggle() end
 
-  -- the right chat window stood empty once the meters left it (user, 24 Oct
-  -- 2026: "the black window is there remove it completely"): switched off
-  -- once; its Loot & Spam tab goes into the left chat. Chat settings can
-  -- switch it back on.
-  if C.meters.rightchatoff ~= "1" and pfUI.chat and pfUI.chat.SetupRightChat and C.chat.right.enable == "1" then
-    C.meters.rightchatoff = "1"
-    pcall(function()
-      pfUI.chat.SetupRightChat(false)
-      if ChatFrame3 then
-        ChatFrame3:SetParent(UIParent)
-        local tab = _G["ChatFrame3Tab"]
-        if tab then tab:SetParent(UIParent) end
-        if FCF_DockFrame then FCF_DockFrame(ChatFrame3) end
-        if FCF_DockUpdate then FCF_DockUpdate() end
-      end
-    end)
-  end
-
+  -- the right chat window stood empty once the meters left it (user, 24 Oct 2026: "the black window is there
+  -- remove it completely"): it used to be switched off once, at the first load where it was on.
+  -- (4 Dec 2026, Discord, R-Fish: "the right chat window that is created during initial UI setup disappears"
+  -- whenever an addon is switched on or off) on a new install that first load was the first reload AFTER the
+  -- setup turned the window on, so it vanished. Every install from before the meters has had the move by now:
+  -- it is only marked done, and the right chat stays as the setup or the Chat page left it.
+  C.meters.rightchatoff = "1"
   -- ---------------------------------------------------------------- old addons, instances
 
   local events = CreateFrame("Frame")

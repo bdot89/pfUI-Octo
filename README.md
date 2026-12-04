@@ -122,6 +122,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.22
+
+- 💬 **The right chat window stays:** on a new setup, the first reload (for example after switching an addon on or off) no longer switches off the right chat window the setup made.
+- 🧭 **No more black square on the tracking button:** with WeirdUtils, the square tracking button (Find Herbs, Track Beasts and the rest) draws its icon above its frame again instead of a black box.
+
 ## 📜 New in 1.3.21
 
 - 🧠 **About 3 MB less memory for everyone:** the OctoRanks rankings keep only the lines they use once the live data has arrived, and no longer hold a second copy of it; item sell prices are loaded once instead of twice (the auction house and profession profits now use the same prices).
