@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.2
+
+- 💬 **Same bar on the right chat:** Chat > Design > "Same bar on the right chat" gives the right chat the left chat's top bar, same look and buttons. Its Chat button is the right chat's window (right-click: its settings). Off unless you tick it.
+- 🧭 **Move Frames fixed:** a box hidden in the middle of a drag (the gryphons) no longer floods "unlock.lua:543" errors or stops other boxes from moving.
+
 ## 📜 New in 1.4.1
 
 - 🧭 **Tracking button back to how it was:** pfUI Octo's own square tracking button is on the minimap again for everyone, also with WeirdUtils (its button never sat right on pfUI's map and is now always hidden). Right-click it for the tracking menu, left-click to stop tracking.

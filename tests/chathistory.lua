@@ -133,6 +133,28 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
   if started and CB then
     CB.Apply()
     ok(CB.bar:IsShown() and WH.embedded, "NEW STYLE: the bar is on the chat and the whisper window sits inside it")
+    -- (5 Dec 2026) the same bar on the right chat, every layout
+    do
+      local hadRight, rightWas = pfUI.chat.right, pfUI_config.chat.right and pfUI_config.chat.right.enable
+      pfUI.chat.right = pfUI.chat.right or CreateFrame("Frame", "pfChatRightTest", UIParent)
+      pfUI_config.chat.right = pfUI_config.chat.right or {}
+      pfUI_config.chat.right.enable = "1"
+      pfUI_config.chat.bar.right = "1"
+      local layoutWas = pfUI_config.chat.bar.layout
+      local rok, rerr = true, nil
+      for _, l in ipairs(CB.LAYOUTS or {}) do
+        pfUI_config.chat.bar.layout = l.key
+        local p, e = pcall(CB.Paint)
+        if not p then rok, rerr = false, l.key .. ": " .. tostring(e) end
+      end
+      ok(rok and CB.RR and CB.RR.bar:IsShown(), "the right chat gets the same bar in every layout" .. (rerr and (" - " .. rerr) or ""))
+      pfUI_config.chat.bar.right = "0"
+      CB.Paint()
+      ok(not CB.RR.bar:IsShown(), "switched off, the right chat's bar goes")
+      pfUI_config.chat.bar.layout = layoutWas
+      if pfUI_config.chat.right then pfUI_config.chat.right.enable = rightWas end
+      pfUI.chat.right = hadRight
+    end
     -- (28 Nov 2026) every design at full and no opacity, with fade on, on the bar, the strip and the previews
     local bw = pfUI_config.chat.bar
     local lookWas, fadeWas = bw.look, bw.fade

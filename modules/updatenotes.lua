@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.2", {
+    { "Same bar on the right chat", "Chat > Design > \"Same bar on the right chat\" gives the right chat the left chat's top bar, same look and buttons. Its Chat button is the right chat's window (right-click: its settings). Off unless you tick it." },
+    { "Move Frames fixed", "a box hidden in the middle of a drag (the gryphons) no longer floods \"unlock.lua:543\" errors or stops other boxes from moving." },
+  } },
   { "1.4.1", {
     { "Tracking button back to how it was", "pfUI Octo's own square tracking button is on the minimap again for everyone, also with WeirdUtils (its button never sat right on pfUI's map and is now always hidden). Right-click it for the tracking menu, left-click to stop tracking." },
     { "Hide tracking buff works", "with it on, Find Minerals / Find Herbs no longer show in the buff row (and no longer twice)." },
@@ -177,9 +181,5 @@ pfUI.octoNotes = {
   { "1.2.97", {
     { "Invisible for everyone", "the add-on route to the realm data bot no longer needs a guild. Every pfUI Octo player tries it; if a game can't send it, pfUI quietly falls back to the hidden whisper for that session (the \"not in a guild\" line is hidden)." },
     { "No more player scanning", "the nameplate, target, mouseover and party scan for the boards is gone. The realm bots' own /who finds everyone online, so pfUI Octo sends nothing about other players and your game does less work." },
-  } },
-  { "1.2.96", {
-    { "Data to the realm bot, now invisible", "in a guild, pfUI Octo sends the realm data bot (Errorgchat / Octopfui / Pfuiocto) true add-on messages that only the bot receives (OctoWoW's own TW whisper route). There is no chat line at all, nothing to hide, no AFK wait and no level-5 whisper rule. Without a guild it keeps the hidden whisper as before." },
-    { "Less work for your game", "the realm bots now find who is online and ask for talents themselves, so pfUI Octo no longer scans nameplates for the boards. Nearby players is now its own switch on the Data sharing page, off by default. Turn it on if you want to help fill gaps." },
   } },
 }

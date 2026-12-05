@@ -825,6 +825,8 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       function() return C.chat.bar.chanlabels or "letter" end, function(v) C.chat.bar.chanlabels = v BarUp() end)
     W.Check(p, "Channels in a # menu", "This layout: one # button lists the channels - tidier. Off: a button each (any that do not fit still go in the menu).",
       function() return CBm() and CBm().LGet("chanmenu") == "1" end, function(v) if CBm() then CBm().LSet("chanmenu", v and "1" or "0") end BarUp() end)
+    W.Check(p, "Same bar on the right chat", "The right chat gets this bar too, in the same look, with the same buttons. Its Chat button is the right chat's window (right-click: its settings). Side columns and the dock stay on the left; the right one is a top row.",
+      function() return C.chat.bar.right == "1" end, function(v) C.chat.bar.right = v and "1" or "0" BarUp() if CBm() and CBm().PaintRight then CBm().PaintRight() end end)
     W.Check(p, "Click the title for a menu", "The small title (and the Header's big one) lists your chat windows, Whispers, every channel and the raid chat.",
       function() return C.chat.bar.titlemenu ~= "0" end, function(v) C.chat.bar.titlemenu = v and "1" or "0" BarUp() end)
     W.Check(p, "Columns grow past a short chat", "Side rail, Slim rail, Sidebar. Off (as it comes): as tall as the chat - more channels than spots turn with the mouse wheel or a right-click, and # lists them all. On: the column reaches up past the chat so every button shows.",

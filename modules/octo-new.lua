@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "rightchatbar", page = "chdesign", label = "Same bar on the right chat", ver = "1.4.2",
+    text = "The left chat's top bar on the right chat too, same look and buttons." },
   { id = "bigwigs", page = "bigwigs", ver = "1.3.34",
     text = "BigWigs in pfUI's menu: its plugins, boss modules and extras, plus pfUI-look timer bars." },
   { id = "newmarks", page = "stgeneral", label = "Mark new options", ver = "1.3.16",

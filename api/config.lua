@@ -1890,6 +1890,7 @@ function pfUI:LoadConfig()
   end
   pfUI:UpdateConfig("chat",       "bar",         "chanlabels",       "letter")
   pfUI:UpdateConfig("chat",       "bar",         "titlemenu",        "1")
+  pfUI:UpdateConfig("chat",       "bar",         "right",            "0")
   pfUI:UpdateConfig("chat",       "bar",         "railgrow",         "0")
   for _, l in ipairs({ "bar", "folder", "under", "chips", "header", "rail", "slim", "sidebar", "dock" }) do
     pfUI:UpdateConfig("chat",     "bar",         l .. "_chanmenu",   "0")

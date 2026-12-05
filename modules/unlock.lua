@@ -538,6 +538,13 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
   end
 
   local function DragOnUpdate()
+    -- (5 Dec 2026, Rcee: "unlock.lua:543: attempt to index field 'boxes'" spam after hiding the gryphon)
+    -- a box hidden mid-drag never gets its drag stop, so its OnUpdate outlived the drag: end it here
+    if not (drag.boxes and drag.boxes[1]) or drag.owner ~= this then
+      this:SetScript("OnUpdate", nil)
+      if drag.owner == this then ShowGuides(nil, nil) end
+      return
+    end
     local cx, cy = Cursor()
     local dx, dy = cx - drag.cx, cy - drag.cy
     local lead = drag.boxes[1]
@@ -1080,6 +1087,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     drag.cx, drag.cy = Cursor()
     drag.dx, drag.dy = 0, 0
     PlaceBoxes(0, 0)
+    drag.owner = this
     this:SetScript("OnUpdate", DragOnUpdate)
 
     if frame.OnMove then frame:OnMove() end
@@ -1129,6 +1137,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
       if f.OnMove then f:OnMove() end
     end
     drag.boxes = nil
+    drag.owner = nil
     this.justDragged = true
 
     Paint(this, "hover")
@@ -1735,6 +1744,8 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     d:SetScript("OnMouseWheel", DraggerOnMouseWheel)
     d:SetScript("OnDragStart", DraggerOnDragStart)
     d:SetScript("OnDragStop", DraggerOnDragStop)
+    -- (5 Dec 2026) a box hidden mid-drag gets no drag stop: drop it where it is, so the next box can move
+    d:SetScript("OnHide", function() if drag.owner == this then DraggerOnDragStop() end end)
     d:SetScript("OnClick", DraggerOnClick)
     d:SetScript("OnMouseDown", function() this.justDragged = nil end)
     d:SetScript("OnEnter", DraggerOnEnter)

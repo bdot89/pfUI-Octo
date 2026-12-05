@@ -2175,6 +2175,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     else
       bar:Hide()
       R.room:Hide()
+      if CB.PaintRight then CB.PaintRight() end
       SetFaded(1)
     end
     CB.ApplyFade()
@@ -2190,6 +2191,94 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
   end)
   -- (a picked chat window changes the Chat button's name)
   if _G.FCF_SelectDockFrame and hooksecurefunc then hooksecurefunc("FCF_SelectDockFrame", function() if bar:IsShown() then CB.Paint() end end) end
+
+  -- ---------------------------------------------------------------- the right chat's copy
+  -- (5 Dec 2026, Rcee on Discord: "is there a way to get the right chat bar to mirror the left?") C.chat.bar.right:
+  -- the same bar, same frame and buttons, on the right chat. Its buttons do what the left ones do (conversations
+  -- and histories open in the left chat); its Chat button is the right chat's own window (ChatFrame3): left-click
+  -- shows it, right-click its settings. Columns and the dock stay on the left: the right one is then a top row.
+  local rightState = {}
+  for k, v in pairs(CB.realState) do rightState[k] = v end
+  rightState.Showing = function() return nil end
+  rightState.ChatName = function()
+    local name = GetChatWindowInfo and GetChatWindowInfo(3)
+    return (name and name ~= "") and name or "Chat"
+  end
+  local RR
+  function CB.RightOn()
+    return CB.On() and B().right == "1" and C.chat.right and C.chat.right.enable == "1"
+      and pfUI.chat and pfUI.chat.right and true or false
+  end
+  local function RightBuild()
+    if RR then return RR end
+    RR = CB.New(pfUI.chat.right, { name = "pfChatTopBarRight", st = rightState })
+    CB.RR = RR
+    for kk, xx in pairs(RR.btns) do
+      local k, x = kk, xx
+      local left = btns[k]
+      x.label = left and left.label or x.label
+      x.tip = left and left.tip
+      if k == "chat" then
+        x.tip = "The right chat's window. Right-click: its settings (font size, filters, channels, colours)."
+        x:SetScript("OnClick", function()
+          local f = _G.ChatFrame3
+          if arg1 == "RightButton" then
+            local dd = _G.ChatFrame3TabDropDown
+            if dd and _G.ToggleDropDownMenu then ToggleDropDownMenu(1, nil, dd, "cursor", 0, 0) end
+          elseif f and f.ScrollToBottom then
+            f:ScrollToBottom()
+          end
+        end)
+      elseif k == "fold" then
+        x:SetScript("OnClick", function()
+          S().rbarfolded = S().rbarfolded == "1" and "0" or "1"
+          CB.Paint()
+        end)
+      elseif left then
+        x:SetScript("OnClick", function()
+          local fn = left:GetScript("OnClick")
+          if fn then fn() end
+          CB.Paint()
+        end)
+      end
+      x:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+      x:SetScript("OnEnter", function()
+        this.hovered = true
+        GameTooltip:SetOwner(this, "ANCHOR_TOP")
+        GameTooltip:SetText(this.label or "", 1, 1, 1)
+        if this.tip then GameTooltip:AddLine(type(this.tip) == "function" and this.tip() or this.tip, .75, .75, .75, 1) end
+        GameTooltip:Show()
+      end)
+      x:SetScript("OnLeave", function() this.hovered = nil this.hl:SetVertexColor(1, 1, 1, 0) GameTooltip:Hide() end)
+    end
+    rightState.Folded = function() return S().rbarfolded == "1" end
+    RR.titleBtn:SetScript("OnClick", function() RR.btns.chat:GetScript("OnClick")() end)
+    if HookScript then HookScript(pfUI.chat.right, "OnSizeChanged", function() if RR.bar:IsShown() then CB.Paint() end end) end
+    return RR
+  end
+  function CB.PaintRight()
+    if not CB.RightOn() then
+      if RR then RR.bar:Hide() RR.room:Hide() end
+      return
+    end
+    RightBuild()
+    local layout = CB.LayoutKey()
+    local L = CB.L[layout]
+    RR.o.layout = (L.vertical or L.place == "column" or L.place == "dock") and "bar" or nil
+    RR.bar:Show()
+    RR.room:Show()
+    CB.Draw(RR)
+  end
+  local paintLeft = CB.Paint
+  CB.Paint = function()
+    paintLeft()
+    CB.PaintRight()
+  end
+  local layoutLeft = CB.Layout
+  CB.Layout = function()
+    layoutLeft()
+    CB.PaintRight()
+  end
 
   -- switch from the options: "old" | "new", at once
   function CB.SetStyle(style)
