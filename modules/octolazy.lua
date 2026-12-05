@@ -433,9 +433,58 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
   end
 
   -- ================================================================ npcs and quests
+  -- (5 Dec 2026, Iso on Discord: the old pfUI let you "hold ALT and also pick which zanza u wanted ... to complete the
+  -- quest fast"; ours stopped at the Zanza choice) Alt works as the key too, and "remember" takes the reward you picked
+  -- by hand the last time you handed in that quest
   function LZ.QuestOn()
     local m = G().quests
-    return m == "always" or (m == "shift" and IsShiftKeyDown())
+    return m == "always" or (m == "shift" and IsShiftKeyDown()) or (m == "alt" and IsAltKeyDown())
+  end
+
+  -- the rewards you picked, per quest title (pfUI_cache.octolazy.rewards[title] = item name), for every character
+  function LZ.Rewards()
+    if type(_G.pfUI_cache) ~= "table" then _G.pfUI_cache = {} end
+    local c = _G.pfUI_cache
+    if type(c.octolazy) ~= "table" then c.octolazy = {} end
+    if type(c.octolazy.rewards) ~= "table" then c.octolazy.rewards = {} end
+    return c.octolazy.rewards
+  end
+  local function ChoiceName(i)
+    local name = _G.GetQuestItemInfo and _G.GetQuestItemInfo("choice", i)
+    return name
+  end
+  -- a reward picked (by you or by us) with a choice on offer: remembered for that quest
+  function LZ.NoteReward(choice)
+    if G().questchoice ~= "remember" then return end
+    local n = _G.GetNumQuestChoices and _G.GetNumQuestChoices() or 0
+    choice = tonumber(choice)
+    if n <= 1 or not choice or choice < 1 or choice > n then return end
+    local title = _G.GetTitleText and _G.GetTitleText()
+    local name = ChoiceName(choice)
+    if not title or title == "" or not name then return end
+    local R2 = LZ.Rewards()
+    if R2[title] ~= name then
+      R2[title] = name
+      Note("OctoLazy: " .. title .. " - |cffffd100" .. name .. "|r from now on (OctoLazy > NPCs & quests to forget it)")
+    end
+  end
+  -- the remembered reward's place in today's list, or nil
+  function LZ.RememberedChoice()
+    local title = _G.GetTitleText and _G.GetTitleText()
+    local want = title and LZ.Rewards()[title]
+    if not want then return nil end
+    for i = 1, (_G.GetNumQuestChoices and _G.GetNumQuestChoices() or 0) do
+      if ChoiceName(i) == want then return i end
+    end
+  end
+  -- (the game's Complete Quest button calls the global GetQuestReward(choice): every hand-in passes here)
+  if not LZ.rewardHooked and type(_G.GetQuestReward) == "function" then
+    LZ.rewardHooked = true
+    local orig = _G.GetQuestReward
+    _G.GetQuestReward = function(choice)
+      pcall(LZ.NoteReward, choice)
+      return orig(choice)
+    end
   end
   local function Completed(title)
     if not title or not _G.GetNumQuestLogEntries then return false end
@@ -547,6 +596,15 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
     local choice
     if n <= 1 then
       choice = n
+    elseif G().questchoice == "remember" then
+      choice = LZ.RememberedChoice()
+      if not choice then
+        local title = _G.GetTitleText and _G.GetTitleText() or "?"
+        if LZ.askedFor ~= title then
+          LZ.askedFor = title
+          Note("OctoLazy: pick your reward for " .. title .. " - next time it is taken by itself.")
+        end
+      end
     elseif G().questchoice == "value" then
       local best, at = -1, nil
       for i = 1, n do

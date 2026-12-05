@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.14
+
+- ⚡ **OctoLazy quests with Alt, like the old pfUI:** NPCs & quests > Quest help has a new choice, **While I hold Alt**. Hold Alt as you talk to the quest giver and the quest is accepted and handed in for you. Shift still works as before.
+- 🎁 **Pick a reward once and it is remembered:** NPCs & quests > With a choice of rewards has a new choice, **Let me pick once, then remember it**. The first time, pick the reward yourself, for example the Zanza you want. After that, the quest is handed in with that reward every time. **List them** shows the rewards it remembers and **Forget them all** clears them. New characters start with this on. Thanks to Iso for the idea.
+
 ## 📜 New in 1.4.13
 
 - 🔁 **DucielPerf no longer loads twice:** if your dlls.txt had both `ducielperf.dll` (a copy put in by hand) and `dll\ducielperf.dll`, the game loaded DucielPerf twice. **Install pfUI Octo DLLs.bat** now takes the extra line out and says so. `dll\ducielperf.dll` is the right one: it is the line DucielPerf's own install guide gives. The extra file stays in your folder. The Octo Installer 2.4.2 does the same. Thanks to Rag for spotting it.

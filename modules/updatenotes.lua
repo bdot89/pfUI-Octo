@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.14", {
+    { "OctoLazy quests with Alt, like the old pfUI", "NPCs & quests > Quest help has a new choice, While I hold Alt. Hold Alt as you talk to the quest giver and the quest is accepted and handed in for you. Shift still works as before." },
+    { "Pick a reward once and it is remembered", "NPCs & quests > With a choice of rewards has a new choice, Let me pick once, then remember it. The first time, pick the reward yourself, for example the Zanza you want. After that, the quest is handed in with that reward every time. List them shows the rewards it remembers and Forget them all clears them. New characters start with this on. Thanks to Iso for the idea." },
+  } },
   { "1.4.13", {
     { "DucielPerf no longer loads twice", "if your dlls.txt had both ducielperf.dll (a copy put in by hand) and dll\\ducielperf.dll, the game loaded DucielPerf twice. Install pfUI Octo DLLs.bat now takes the extra line out and says so. dll\\ducielperf.dll is the right one: it is the line DucielPerf's own install guide gives. The extra file stays in your folder. The Octo Installer 2.4.2 does the same. Thanks to Rag for spotting it." },
   } },
@@ -183,8 +187,5 @@ pfUI.octoNotes = {
   { "1.3.9", {
     { "Game windows move with a plain drag", "no Shift needed any more - grab the character window, spellbook, Friends, trainers and more anywhere and drag. They still open where you left them." },
     { "Raid tab stays in the Friends window", "dragging it pulled the raid groups out on their own; they snap back inside, and dragging the tab moves the whole window." },
-  } },
-  { "1.3.8", {
-    { "Chronicle logs with positions", "the built-in Chronicle logger is now version 1.1 (was 0.38), the same as Chronicle's own addon. Your logs now include where everyone stands and moves (with ClassicAPI or SuperWoW), plus health and power over the fight. Needs a full game restart." },
   } },
 }

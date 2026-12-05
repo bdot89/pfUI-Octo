@@ -350,3 +350,66 @@ if O and O.Select then
   good, err = pcall(function() O:Rebuild("lzrolls") end)
   ok(good, "and with none open (" .. tostring(err) .. ")")
 end
+
+-- (5 Dec 2026, Iso: hold Alt and "pick which zanza u wanted ... to complete the quest fast") Alt as the key, and a
+-- reward picked by hand once is taken again at the next hand-in of that quest
+do
+  local names = { "IsShiftKeyDown", "IsAltKeyDown", "GetNumQuestChoices", "GetQuestItemInfo", "GetTitleText", "GetQuestReward", "UnitName" }
+  local was = {}
+  for _, k in ipairs(names) do was[k] = rawget(_G, k) end
+  local wasCache = rawget(_G, "pfUI_cache")
+  _G.pfUI_cache = {}
+  local shiftDown, altDown = false, false
+  _G.IsShiftKeyDown = function() return shiftDown end
+  _G.IsAltKeyDown = function() return altDown end
+  local S2 = pfUI_config.octolazy
+  local keepQ, keepC = S2.quests, S2.questchoice
+  S2.quests = "alt"
+  ok(not LZ.QuestOn(), "quest help on Alt: off while Alt is up")
+  altDown = true
+  ok(LZ.QuestOn(), "quest help on Alt: on while Alt is held")
+  shiftDown, altDown = true, false
+  ok(not LZ.QuestOn(), "quest help on Alt: Shift alone does nothing")
+  shiftDown, altDown = false, true
+
+  local ZANZA = { "Spirit of Zanza", "Swiftness of Zanza", "Sheen of Zanza" }
+  local offer = ZANZA
+  local given
+  _G.GetNumQuestChoices = function() return table.getn(offer) end
+  _G.GetQuestItemInfo = function(kind, i) if kind == "choice" then return offer[i] end end
+  _G.GetTitleText = function() return "Zanza's Potent Potables" end
+  _G.GetQuestReward = function(c) given = c LZ.NoteReward(c) end
+  _G.UnitName = function() return "Vinchaxa" end
+
+  S2.questchoice = "remember"
+  given = nil
+  ok(not LZ.OnQuestComplete() and given == nil, "remember: nothing picked yet - the window stays for you to pick")
+  -- you pick Swiftness yourself (the game's Complete Quest button calls GetQuestReward(2))
+  _G.GetQuestReward(2)
+  ok(LZ.Rewards()["Zanza's Potent Potables"] == "Swiftness of Zanza", "your own pick is remembered for that quest")
+  given = nil
+  ok(LZ.OnQuestComplete() and given == 2, "next hand-in: Swiftness taken by itself")
+  -- the list in another order: found by name, not by place
+  offer = { "Sheen of Zanza", "Swiftness of Zanza", "Spirit of Zanza" }
+  given = nil
+  LZ.OnQuestComplete()
+  ok(given == 2, "found by its name when the list is in another order")
+  offer = { "Sheen of Zanza", "Spirit of Zanza" }
+  given = nil
+  ok(not LZ.OnQuestComplete() and given == nil, "the remembered reward not offered: it stops for you to pick")
+  offer = ZANZA
+  S2.questchoice = "ask"
+  given = nil
+  ok(not LZ.OnQuestComplete() and given == nil, "Let me pick: still stops every time")
+  _G.GetQuestReward(1)
+  ok(LZ.Rewards()["Zanza's Potent Potables"] == "Swiftness of Zanza", "Let me pick: nothing remembered")
+  -- the options page with the new choices builds
+  if O and O.Rebuild then
+    local good, err = pcall(function() O:Select("o:lznpc") O:Rebuild("lznpc") end)
+    ok(good, "NPCs & quests tab builds with the reward memory (" .. tostring(err) .. ")")
+  end
+
+  S2.quests, S2.questchoice = keepQ, keepC
+  for _, k in ipairs(names) do _G[k] = was[k] end
+  _G.pfUI_cache = wasCache
+end

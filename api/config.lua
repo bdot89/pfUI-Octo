@@ -1008,7 +1008,7 @@ function pfUI:LoadConfig()
     bgenter = "0", bgentermode = "late", bgwait = "5", bgafk = "1", bgleave = "0", bgleavewait = "5", bgrelease = "0",
     bgqueue = "0", bgannounce = "0", bgquest = "1",
     gossip = "0", gtaxi = "1", gvendor = "1", gbank = "1", gbattle = "1", gtrainer = "0", gtext = "Teleport me to the Molten Core",
-    quests = "shift", questaccept = "1", questchoice = "ask", questrepeat = "1",
+    quests = "shift", questaccept = "1", questrepeat = "1",
     rightclick = "1", split = "1", splitsize = "1",
     chatrolls = "0", chatjunk = "0", chatmoney = "0",
     worldmute = "0", worldname = "World", worldraid = "1", worlddungeon = "1", worldbg = "1", worldalways = "0",
@@ -1017,6 +1017,8 @@ function pfUI:LoadConfig()
   }) do
     pfUI:UpdateConfig("octolazy", nil, k, v)
   end
+  -- (5 Dec 2026, Iso) a reward picked by hand is remembered per quest: on for new characters, "Let me pick" kept elsewhere
+  pfUI:UpdateConfigOptIn("octolazy", nil, "questchoice", "remember", "ask")
   pfUI:UpdateConfig("bagsocto",   nil,           "enable",           "1")
   pfUI:UpdateConfig("bagsocto",   nil,           "columns",          "10")
   pfUI:UpdateConfig("bagsocto",   nil,           "bankcolumns",      "14")

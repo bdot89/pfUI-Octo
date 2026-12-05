@@ -349,10 +349,35 @@ pfUI:RegisterModule("octolazy-options", "vanilla", function ()
     W.Edit(p, "Always pick these lines", "Menu lines picked at once, split by commas.", function() return G().gtext end, function(v) G().gtext = v or "" end, 420)
 
     W.Card(p, "Quests", { icon = "Interface\\GossipFrame\\AvailableQuestIcon", tip = "Taking and handing in quests." })
-    Drop(p, "Quest help", nil, { { key = "off", label = "Off" }, { key = "shift", label = "While I hold Shift" }, { key = "always", label = "Always" } }, "quests")
+    Drop(p, "Quest help", nil, { { key = "off", label = "Off" }, { key = "shift", label = "While I hold Shift" },
+      { key = "alt", label = "While I hold Alt" }, { key = "always", label = "Always" } }, "quests")
     Chk(p, "Take new quests", "Also accepts the quest text.", "questaccept")
     Chk(p, "Repeat the last quest at the same person", "Token and repeat quests (scourge stones, marks, coins) go round fast.", "questrepeat")
-    Drop(p, "With a choice of rewards", nil, { { key = "ask", label = "Let me pick" }, { key = "value", label = "Take the one that sells best" } }, "questchoice")
+    -- (5 Dec 2026, Iso: pick "which zanza u wanted ... to complete the quest fast")
+    Drop(p, "With a choice of rewards", "\"Remember\": pick the reward yourself once (a Zanza, a token reward), and from then on that quest is handed in with the same one.",
+      { { key = "ask", label = "Let me pick" }, { key = "remember", label = "Let me pick once, then remember it" },
+        { key = "value", label = "Take the one that sells best" } }, "questchoice")
+    local lzq = LZ()
+    W.Live(p, function()
+      local n = 0
+      for _ in pairs(lzq.Rewards and lzq.Rewards() or {}) do n = n + 1 end
+      if n == 0 then return "|cff999999No rewards remembered yet.|r" end
+      return n .. " quest reward" .. (n == 1 and "" or "s") .. " remembered (for all your characters)."
+    end)
+    W.Buttons(p, {
+      { "List them", function()
+        local list = {}
+        for t, item in pairs(lzq.Rewards and lzq.Rewards() or {}) do table.insert(list, t .. ": " .. item) end
+        table.sort(list)
+        if table.getn(list) == 0 then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffOctoLazy|r: no rewards remembered yet.") end
+        for _, l in ipairs(list) do DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffOctoLazy|r: " .. l) end
+      end, 110, "Every remembered quest and its reward, in chat." },
+      { "Forget them all", function()
+        local r = lzq.Rewards and lzq.Rewards()
+        if r then for k in pairs(r) do r[k] = nil end end
+        O:Refresh()
+      end, 130, "The next hand-in of each quest asks again." },
+    })
   end
 
   -- ================================================================ Bags, chat & more
