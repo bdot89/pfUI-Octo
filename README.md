@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.6
+
+- ⚡ **DucielPerf is the priority DLL:** "Install pfUI Octo DLLs.bat" puts it in first and now says what it does for speed (loading, freezes, add-ons, fights, crash fixes) as well as for BigWigs. It also takes PerfBoost out of dlls.txt if you still had it.
+
 ## 📜 New in 1.4.5
 
 - 🧹 **Neater "Best FPS" cards:** Your PC, What slows your game, One-click setup, your graphics card's settings and Windows, each its own card with clear label / value lines.

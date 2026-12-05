@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.6", {
+    { "DucielPerf is the priority DLL", "\"Install pfUI Octo DLLs.bat\" puts it in first and now says what it does for speed (loading, freezes, add-ons, fights, crash fixes) as well as for BigWigs. It also takes PerfBoost out of dlls.txt if you still had it." },
+  } },
   { "1.4.5", {
     { "Neater \"Best FPS\" cards", "Your PC, What slows your game, One-click setup, your graphics card's settings and Windows, each its own card with clear label / value lines." },
     { "Before and after", "One-click setup lists what it would change (now -> after) before you press it. Afterwards it shows what it changed (before -> now) with a Go back to before button that works any time later." },
@@ -180,8 +183,5 @@ pfUI.octoNotes = {
   } },
   { "1.3.1", {
     { "Your gear on the realm Armory", "a few seconds after you change gear, pfUI Octo tells your realm's data bot what you wear (item, enchant and random suffix of your 19 equipment slots - never bags or bank), so the boards' Armory shows your real items with enchants. Only when it changed, never in combat; listed on the Data sharing page, and turning the feeds off stops it." },
-  } },
-  { "1.3.0", {
-    { "My characters (Data sharing page)", "pfUI Octo tells your realm's data bot which characters you play on this account (name, faction, level, class, guild), so the boards' owners can see them as one player. A link only counts once both characters have reported each other. With SuperWoW, other accounts played from the same WoW folder are linked too, marked as found through SuperWoW. Never shown on Discord or the public boards. On by default; switch it off, or leave one character out, on the Data sharing page. Designed by emp." },
   } },
 }
