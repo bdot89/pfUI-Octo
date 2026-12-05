@@ -935,6 +935,37 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("crosshair",  nil,           "c_out",            "1,0.25,0.25,1")
   pfUI:UpdateConfig("crosshair",  nil,           "meleeyd",          "5")
   pfUI:UpdateConfig("crosshair",  nil,           "rangeyd",          "30")
+  -- GCD bar (5 Dec 2026, modules/gcdbar.lua): off until picked
+  pfUI:UpdateConfig("gcdbar",     nil,           "enable",           "0")
+  pfUI:UpdateConfig("gcdbar",     nil,           "anchor",           "castbar") -- castbar | free (Move Frames)
+  pfUI:UpdateConfig("gcdbar",     nil,           "side",             "below")   -- below | above the cast bar
+  pfUI:UpdateConfig("gcdbar",     nil,           "gap",              "4")
+  pfUI:UpdateConfig("gcdbar",     nil,           "matchwidth",       "1")
+  pfUI:UpdateConfig("gcdbar",     nil,           "x",                "0")
+  pfUI:UpdateConfig("gcdbar",     nil,           "y",                "-160")
+  pfUI:UpdateConfig("gcdbar",     nil,           "width",            "200")
+  pfUI:UpdateConfig("gcdbar",     nil,           "height",           "6")
+  pfUI:UpdateConfig("gcdbar",     nil,           "dir",              "right")   -- right | left | up | down
+  pfUI:UpdateConfig("gcdbar",     nil,           "fill",             "fill")    -- fill | drain
+  pfUI:UpdateConfig("gcdbar",     nil,           "texture",          "Interface\\AddOns\\pfUI\\img\\bar")
+  pfUI:UpdateConfig("gcdbar",     nil,           "colormode",        "class")   -- class | custom
+  pfUI:UpdateConfig("gcdbar",     nil,           "color",            "1,0.82,0.2,1")
+  pfUI:UpdateConfig("gcdbar",     nil,           "bg",               "0,0,0,0.6")
+  pfUI:UpdateConfig("gcdbar",     nil,           "border",           "1")
+  pfUI:UpdateConfig("gcdbar",     nil,           "spark",            "1")
+  pfUI:UpdateConfig("gcdbar",     nil,           "sparkcolor",       "1,1,1,0.9")
+  pfUI:UpdateConfig("gcdbar",     nil,           "text",             "0")
+  pfUI:UpdateConfig("gcdbar",     nil,           "textpos",          "center")  -- center | end
+  pfUI:UpdateConfig("gcdbar",     nil,           "textsize",         "10")
+  pfUI:UpdateConfig("gcdbar",     nil,           "textcolor",        "1,1,1,1")
+  pfUI:UpdateConfig("gcdbar",     nil,           "decimals",         "1")
+  pfUI:UpdateConfig("gcdbar",     nil,           "icon",             "0")
+  pfUI:UpdateConfig("gcdbar",     nil,           "iconsize",         "16")
+  pfUI:UpdateConfig("gcdbar",     nil,           "flash",            "1")
+  pfUI:UpdateConfig("gcdbar",     nil,           "show",             "busy")    -- busy | combat | always
+  pfUI:UpdateConfig("gcdbar",     nil,           "hidecast",         "0")
+  pfUI:UpdateConfig("gcdbar",     nil,           "fade",             "0.25")
+  pfUI:UpdateConfig("gcdbar",     nil,           "alpha",            "1")
   -- Frame fade (24 Nov 2026, modules/framefade.lua): parts of the screen fade away while nothing is going on
   pfUI:UpdateConfig("framefade",  nil,           "enable",           "0")
   pfUI:UpdateConfig("framefade",  nil,           "g_player",         "1")

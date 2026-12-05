@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "gcdbar", page = "gcdbar", ver = "1.4.20",
+    text = "A bar for the global cooldown, under your cast bar or anywhere, read straight from nampower or ClassicAPI when you have them." },
   { id = "cursorring", page = "qolcursor", label = "Cursor ring", card = "Cursor ring", ver = "1.4.18",
     text = "A ring round your mouse pointer with your casts and the global cooldown running round it. Shake the mouse to find it." },
   { id = "crosshair", page = "qolcursor", label = "Crosshair", card = "Crosshair", ver = "1.4.18",

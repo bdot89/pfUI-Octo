@@ -229,10 +229,67 @@ pfUI:RegisterModule("cursor", "vanilla:tbc", function ()
     local ok, s, d = pcall(GetSpellCooldown, i, BOOKTYPE_SPELL or "spell")
     if ok and s and s > 0 and d and d > .5 and d <= 1.6 then return s, d end
   end
+  -- (5 Dec 2026, user: "let it use any dlls it needs ... or classic api") the DLLs know the GCD itself:
+  --   nampower GetSpellIdCooldown(id) -> gcdCategoryStartS / gcdCategoryDurationMs (any spell on the GCD will do),
+  --   ClassicAPI C_Spell.GetSpellCooldown(id) -> { startTime, duration, isOnGCD } (61304 = the GCD's own spell on
+  --   later clients, then our spell). The spellbook scan stays the fallback. CR.gcdSource says which answered.
+  local function NpId(i)
+    if not _G.GetSpellIdForName then return end
+    local name = GetSpellName(i, BOOKTYPE_SPELL or "spell")
+    if not name then return end
+    local ok, id = pcall(_G.GetSpellIdForName, name)
+    if ok and type(id) == "number" and id > 0 then return id end
+  end
+  -- a spell that shares the GCD, found once from the spellbook (nampower says which spells have a GCD category)
+  function CR.DllProbe()
+    if CR.dllProbe ~= nil then return CR.dllProbe end
+    CR.dllProbe = false
+    if not _G.GetSpellIdCooldown then return false end
+    for i = 1, 40 do
+      local id = NpId(i)
+      if id then
+        local ok, cd = pcall(_G.GetSpellIdCooldown, id)
+        if ok and type(cd) == "table" and (tonumber(cd.gcdCategoryId) or 0) > 0 then CR.dllProbe = id break end
+      end
+    end
+    return CR.dllProbe
+  end
+  local function Sane(s, d, now)
+    return s and d and d > .3 and d <= 2 and s <= now + .05 and s > now - 5
+  end
+  function CR.FromDLL()
+    local now = GetTime()
+    if _G.GetSpellIdCooldown then
+      local id = CR.DllProbe()
+      if id then
+        local ok, cd = pcall(_G.GetSpellIdCooldown, id)
+        if ok and type(cd) == "table" and (tonumber(cd.gcdCategoryRemainingMs) or 0) > 0 then
+          local s, d = tonumber(cd.gcdCategoryStartS), (tonumber(cd.gcdCategoryDurationMs) or 0) / 1000
+          if Sane(s, d, now) then return s, d, "nampower" end
+        end
+      end
+    end
+    if C_Spell and C_Spell.GetSpellCooldown then
+      local ids = { 61304 }
+      if CR.probe then
+        local name = GetSpellName(CR.probe, BOOKTYPE_SPELL or "spell")
+        if name then table.insert(ids, name) end
+      end
+      for k = 1, table.getn(ids) do
+        local ok, info = pcall(C_Spell.GetSpellCooldown, ids[k])
+        if ok and type(info) == "table" and (k == 1 or info.isOnGCD) then
+          local s, d = tonumber(info.startTime), tonumber(info.duration)
+          if Sane(s, d, now) and s + d > now then return s, d, "ClassicAPI" end
+        end
+      end
+    end
+  end
   function CR.ScanGCD()
+    local ds, dd, src = CR.FromDLL()
+    if ds then CR.gcdStart, CR.gcdDur, CR.gcdSource = ds, dd, src return true end
     if CR.probe then
       local s, d = GcdOf(CR.probe)
-      if s then CR.gcdStart, CR.gcdDur = s, d return true end
+      if s then CR.gcdStart, CR.gcdDur, CR.gcdSource = s, d, "spellbook" return true end
     end
     local n = 0
     for t = 1, (GetNumSpellTabs and GetNumSpellTabs() or 0) do
@@ -241,8 +298,15 @@ pfUI:RegisterModule("cursor", "vanilla:tbc", function ()
     end
     for i = 1, math.min(n, 250) do
       local s, d = GcdOf(i)
-      if s then CR.probe, CR.gcdStart, CR.gcdDur = i, s, d return true end
+      if s then CR.probe, CR.gcdStart, CR.gcdDur, CR.gcdSource = i, s, d, "spellbook" return true end
     end
+  end
+  -- anything that shows the GCD (the ring, the GCD bar in modules\gcdbar.lua) keeps the scan going
+  CR.gcdUsers = CR.gcdUsers or {}
+  function CR.NeedGCD()
+    if G().enable == "1" and G().gcd == "1" then return true end
+    for _, f in pairs(CR.gcdUsers) do if f() then return true end end
+    return false
   end
   function CR.GCD(now)
     local e = CR.gcdStart + CR.gcdDur
@@ -328,9 +392,9 @@ pfUI:RegisterModule("cursor", "vanilla:tbc", function ()
   ev:RegisterEvent("PLAYER_ENTERING_WORLD")
   ev:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
   ev:SetScript("OnEvent", function()
-    if event == "SPELLS_CHANGED" or event == "LEARNED_SPELL_IN_TAB" then CR.probe = nil end
+    if event == "SPELLS_CHANGED" or event == "LEARNED_SPELL_IN_TAB" then CR.probe, CR.dllProbe = nil, nil end
     if event == "PLAYER_ENTERING_WORLD" or event == "ACTIONBAR_SLOT_CHANGED" then CH.attack = nil end
-    if G().enable == "1" and G().gcd == "1" and (event == "SPELL_UPDATE_COOLDOWN" or event == "ACTIONBAR_UPDATE_COOLDOWN") then
+    if CR.NeedGCD() and (event == "SPELL_UPDATE_COOLDOWN" or event == "ACTIONBAR_UPDATE_COOLDOWN") then
       CR.ScanGCD()
     end
   end)

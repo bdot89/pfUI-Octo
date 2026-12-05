@@ -100,6 +100,7 @@ pfUI:RegisterModule("cursor-options", "vanilla:tbc", function ()
     Chk(p, "Global cooldown ring", "The global cooldown runs round a smaller ring inside.", G, "gcd")
     Color(p, "Global cooldown colour", nil, G, "gcdcolor")
     Chk(p, "Hide the GCD while casting", "Only the cast shows while a cast runs; the GCD comes back if any is left after it.", G, "gcdcast")
+    W.Buttons(p, { { "GCD bar too", function() O:Open("gcdbar") end, 120, "The global cooldown as a bar, under your cast bar or anywhere (Swing Timer > GCD bar)." } })
 
     W.Card(p, "Finding your mouse", { icon = "Interface\\Icons\\INV_Misc_Spyglass_02", tip = "Extras that help you keep track of the pointer." })
     Chk(p, "Shake to find", "Shake the mouse and the ring grows big for a moment, so you can see where the pointer is.", G, "shake")

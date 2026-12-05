@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.20", {
+    { "GCD bar", "a new tab beside the swing bars, Swing Timer > GCD bar (or /pfgcd). A bar for the global cooldown, so you can press your next spell the moment it is ready. It reads the global cooldown straight from nampower or ClassicAPI when you have them, else from your spellbook. Put it under or above your cast bar (as wide as it, if you like) or anywhere with Move Frames. Fill or empty, four directions, any bar texture, class or your own colour, spark, border, time left, the icon of the spell that started it, a flash when it is ready, and when it shows (only while it runs, in combat, or always). Live preview on the page. Off until you tick it. Thanks Lo5t1ncyb3r." },
+    { "The cursor ring's global cooldown", "now comes from nampower or ClassicAPI too, when you have them." },
+  } },
   { "1.4.19", {
     { "World marker bar options", "right-click the bar in Move Frames (or Settings > WeirdUtils > Marker bar). Show it always, on mouse-over (faded until the mouse is on it), only in a group, or only when you lead or assist. Mark size, spacing, scale, a column instead of a row, the backdrop and the remove-all button are all yours to set." },
     { "Threat % on the target frame", "a new option in Unit Frames > Frames, \"Threat % on the health bar (target)\". Your threat on your target shows at the left of its health bar: red at 100%, orange from 80%. Off until you tick it. Thanks Simpson." },
@@ -183,12 +187,5 @@ pfUI.octoNotes = {
   { "1.3.15", {
     { "Logs folder notice", "shown once after updating - old combat logs pile up in the game's Logs folder (one player had 2.5 GB). It says which files are safe to delete, shows whether combat logging is on, and can switch it off. /pflogs opens it again." },
     { "OctoLink paused", "the KoS list and /octo status are switched off for now while they are tested." },
-  } },
-  { "1.3.14", {
-    { "Your macro add-on carries over", "a separate SuperCleveRoidMacros has its settings copied into pfUI's built-in copy, then is switched off once (tick it again to keep yours). CleverMacro and Roid-Macros are left running and pfUI's copy steps aside for them." },
-    { "@cursor works in macros", "CleverMacro-style /cast [mod:shift,@cursor] Rain of Fire; Shadowburn now casts at the cursor with the built-in SuperCleveRoidMacros (it always fell through to the last spell)." },
-    { "Unit Frames page", "a smaller preview with the frame picker, Copy from and Change together beside it, and a cleaner tab bar - more settings fit on the page." },
-    { "Lighter options window", "its moving previews draw at most 30 times a second and its small timers run less often; the performance window now names the options page a script belongs to." },
-    { "Stress test and Kui_Nameplates", "the raid stress test no longer makes Kui_Nameplates error (its fake casts now carry a cast time)." },
   } },
 }

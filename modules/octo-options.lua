@@ -86,7 +86,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- (16 Nov 2026, user: "Consumables renamed to OctoConsumes")
     { "OctoConsumes", { "OctoConsumes" } },
     { "Combat Text", { "Combat Text" } },
-    { "Swing Timer", { "Swing Timer" } },
+    -- (5 Dec 2026, GCD bar) gcdbar-options.lua: a tab beside the swing bars
+    { "Swing Timer", { "Swing Timer", "GCD Bar" } },
     { "Bags & Loot", { "Bags", "Bags & Bank", "Loot" } },
     { "Tooltip", { "Tooltip" } },
     -- (19 Nov 2026, user: "add a demo button on the UI at the bottom on the top of addons make it stand out like the rest")
@@ -202,7 +203,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     ["SCRM"] = "SuperCleveRoidMacros, built in: [@mouseover] [mod] [harm] in every macro.",
     ["Combat Text"] = "Numbers over heads and around your character.",
     ["Meters"] = "Damage, healing, threat and every cast, Details!-deep.",
-    ["Swing Timer"] = "Your melee and ranged swings as bars.",
+    ["Swing Timer"] = "Your melee and ranged swings as bars, and the GCD bar.",
     ["OctoRinse"] = "One key cures your group's debuffs, with boss lists of what to skip, hide or cure first.",
     ["OctoTotems"] = "Shaman totems: bars, timers, one-key sets, alerts, smart heals and your earthen bulwark.",
     ["OctoDoTs"] = "Every enemy and its debuffs: your DoTs and the raid's, real timers (Cursive Raid built in).",

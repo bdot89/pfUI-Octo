@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.20
+
+- ⏱️ **GCD bar:** a new tab beside the swing bars, Swing Timer > GCD bar (or `/pfgcd`). A bar for the global cooldown, so you can press your next spell the moment it is ready. It reads the global cooldown straight from nampower or ClassicAPI when you have them, else from your spellbook. Put it under or above your cast bar (as wide as it, if you like) or anywhere with Move Frames. Fill or empty, four directions, any bar texture, class or your own colour, spark, border, time left, the icon of the spell that started it, a flash when it is ready, and when it shows (only while it runs, in combat, or always). Live preview on the page. Off until you tick it. Thanks Lo5t1ncyb3r.
+- 🎯 **The cursor ring's global cooldown** now comes from nampower or ClassicAPI too, when you have them.
+
 ## 📜 New in 1.4.19
 
 - 📍 **World marker bar options:** right-click the bar in Move Frames (or Settings > WeirdUtils > Marker bar). Show it always, on mouse-over (faded until the mouse is on it), only in a group, or only when you lead or assist. Mark size, spacing, scale, a column instead of a row, the backdrop and the remove-all button are all yours to set.
