@@ -8059,6 +8059,8 @@ do
     rawset(_G, "IsAddOnLoaded", wasIA)
   end
 end
+-- (5 Dec 2026) last: Find a setting builds every page afresh; none may stay on screen
+dofile(DIR .. "/tests/searchleak.lua")
 -- (27 Nov 2026) PFUI_DUMP_ALL=<file>: every text shown anywhere in the run, tab-separated: file, text
 if os.getenv("PFUI_DUMP_ALL") and Mock.texts then
   local out = io.open(os.getenv("PFUI_DUMP_ALL"), "w")

@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.10", {
+    { "Find a setting no longer covers the window", "typing in the \"Find a setting\" box drew the preview of every page on top of the window (unit frames, nameplates, the tooltip sample, Move Frames boxes and their buttons). The search reads every page to find your setting, and those pages' previews were never put away. Now they are, and you only see the list of matches. Thanks to Andayko for the picture." },
+  } },
   { "1.4.9", {
     { "Every BigWigs raid tool has a Test", "on BigWigs > Raid tools each tile has a Test button that shows the tool right away, just for you: the orange danger circle around you (Raid visuals), the Resist check window, a 10 s pull bar, your raid icon over your head, the Proximity window, a respawn bar, your boss records in chat and a world marker under you. The chat says what you see and what it still needs." },
     { "Switches that stick", "outside a raid BigWigs rests and showed every tool as off, so the switches looked red and did nothing that lasted. Each switch is now the tool's own BigWigs setting (kept between sessions). Pull timer, Resist check and Combat log range have no on/off in BigWigs, so their tile only has the Test." },
@@ -182,8 +185,5 @@ pfUI.octoNotes = {
   { "1.3.5", {
     { "pfQuest uses far less memory", "its item, mob, object and drop lists are kept as compact text and only turned into tables when pfQuest needs them. About 40 MB less in total; fewer \"not enough memory\" crashes and freezes. Needs a full game restart." },
     { "OctoLoot maps built in", "the dungeon and raid maps now ship with pfUI (Atlas-CFM's pictures, with their licence). Atlas-CFM is no longer needed - switch it off to save more memory." },
-  } },
-  { "1.3.4", {
-    { "XP and reputation bars keep their size when moved", "dragging either bar in layout mode cut it loose from the chat panel it takes its length from, and it shrank to a tiny 55 square that couldn't be made bigger. Moved bars now keep their length (ones already moved get it back by themselves), and layout mode's size box sets their real width and height. (Thanks Raymon)" },
   } },
 }

@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.10
+
+- 🔎 **Find a setting no longer covers the window:** typing in the "Find a setting" box drew the preview of every page on top of the window (unit frames, nameplates, the tooltip sample, Move Frames boxes and their buttons). The search reads every page to find your setting, and those pages' previews were never put away. Now they are, and you only see the list of matches. Thanks to Andayko for the picture.
+
 ## 📜 New in 1.4.9
 
 - 🧪 **Every BigWigs raid tool has a Test:** on BigWigs > Raid tools each tile has a **Test** button that shows the tool right away, just for you: the orange danger circle around you (Raid visuals), the Resist check window, a 10 s pull bar, your raid icon over your head, the Proximity window, a respawn bar, your boss records in chat and a world marker under you. The chat says what you see and what it still needs.

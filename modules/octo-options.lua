@@ -2171,6 +2171,15 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     self.BUILD[key](p)
     W.Done(p)
     self.pages[key] = p
+    -- (5 Dec 2026, Andayko on Discord: typing in Find a setting drew pieces of every page over the window - unit
+    -- frames, nameplates, Move Frames boxes, the tooltip sample) A page is built hidden. Previews that put real frames
+    -- on it (moved onto the page, or kept above it and hidden by the page's OnHide) are only put away when the page
+    -- is shown and hidden once: the 1.12 client does not hide a frame moved into a hidden parent, and a page never
+    -- shown never fires OnHide. Find a setting builds every page and shows none, so each is settled here.
+    if not p.frame:IsShown() then
+      p.frame:Show()
+      p.frame:Hide()
+    end
     return p
   end
 
