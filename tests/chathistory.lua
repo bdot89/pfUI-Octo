@@ -357,8 +357,14 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
     -- (28 Nov 2026: in words, or on a count badge when the row is squeezed - the mock measures labels wide)
     ok(string.find(CB.btns.whispers.text:GetText() or "", "66ff661", 1, true) or CB.btns.whispers.count:GetText() == "1", "the Whispers button counts it")
     -- Whispers: the oldest new one opens in the chat; Chat: back; Chat again: the same conversation (quick toggle)
+    -- (5 Dec 2026) Whispers brings up the Whispers page: the new one on top, flagged; its row opens it
     CB.btns.whispers:GetScript("OnClick")()
-    ok(WH.hub:IsShown() and WH.active == "Quietguy", "Whispers opens the new one inside the chat")
+    local pg = _G.pfWhisperPage
+    ok(pg and pg:IsShown() and pg.rows[1].who == "Quietguy" and pg.rows[1].unread, "Whispers shows the page, the new one on top and flagged")
+    _G.arg1 = "LeftButton"
+    _G.this = pg.rows[1]
+    pg.rows[1]:GetScript("OnClick")()
+    ok(not pg:IsShown() and WH.hub:IsShown() and WH.active == "Quietguy", "its row opens the new one inside the chat")
     -- (24 Nov 2026, in game: every line faint) the view's own backdrop never above its text: what is in it sits higher
     local hl = WH.hub:GetFrameLevel() or 0
     local ml = WH.windows.Quietguy.msg:GetFrameLevel() or 0

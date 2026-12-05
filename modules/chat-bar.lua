@@ -1342,6 +1342,12 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     local hash = menu or (over and fit <= 0)
     if over and fit >= 3 then fit = fit - 1 hash = true end
     fit = math.max(0, math.min(n, fit))
+    -- (5 Dec 2026, Discord: # and History overlapped on a short chat) No room left for #: History gives up its spot,
+    -- so # never draws on top of it (a taller chat brings History back).
+    if hash and fit == 0 and bottom == 2 and (room - used - 4) < (step + sp) then
+      b.history:Hide()
+      bottom = 1
+    end
     I.chanFit, I.chanN = fit, n
     local off = 0
     if fit > 0 and fit < n then off = math.mod(math.mod(I.chanOff or 0, n) + n, n) end
@@ -1630,14 +1636,15 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     local w = WH()
     local total, people = 0, 0
     if w and w.Unread then total, people = w.Unread() end
-    if total > 0 then return total .. " new from " .. people .. (people == 1 and " person" or " people") .. ". Click: the oldest first." end
-    return "Your conversations, here in the chat. Click again: back to chat."
+    if total > 0 then return total .. " new from " .. people .. (people == 1 and " person" or " people") .. ". Click: the Whispers page, new ones on top." end
+    return "The Whispers page: everyone you talk to, and a box to whisper someone new. Right-click it to close."
   end, function()
     local w = WH()
     if not w then return end
+    -- (5 Dec 2026, user: clicking Whispers brings up the whispers page) a conversation showing: back to chat first
     local showing = w.Showing()
-    if showing and not w.windows[showing].chan and (w.Unread() == 0) then CB.ShowChat() return end
-    if not w.ShowWhispers() then w.HistoryMenu(btns.history) end
+    if showing and not (w.PageShown and w.PageShown()) then CB.ShowChat() end
+    if w.TogglePage then w.TogglePage(R.host) elseif not w.ShowWhispers() then w.HistoryMenu(btns.history) end
     CB.Paint()
   end)
   for _, xx in ipairs(R.chans) do

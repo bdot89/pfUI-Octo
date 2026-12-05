@@ -926,8 +926,10 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
       WH.Seen(c)
     end
     if unread then WH.Mark(c, text) end
+    WH.lastT[name] = t
     WH.Paint(c)
     WH.Layout()
+    if WH.PaintPage then WH.PaintPage() end
     return c
   end
 
@@ -1176,6 +1178,272 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
       if o then WH.Select(o) end
     end
     WH.Layout()
+  end
+
+  -- ---------------------------------------------------------------- the Whispers page
+  -- (5 Dec 2026, user: "when i click whispers it should bring up the whispers page and make it easy to add people to
+  -- it. New whispers will go to the top and be flagged ... Scrollable if many and easy to close with a right click the
+  -- window should be NEAT and easy to read") Everyone you talk to in one list over the chat: new ones on top with a
+  -- green flag and count, then the rest newest first. The box on top finds a name or starts a new whisper (Enter).
+  -- Left-click a row: that conversation. Right-click anywhere, Esc or x: shut.
+  local PROW, PROWS = 26, 9
+  WH.lastT = {}
+  local P
+  local function PageRows()
+    local CHH = pfUI.chatHistory
+    local seen, out = {}, {}
+    local function Put(name, t, n)
+      if not name or seen[name] or string.sub(name, 1, 1) == "#" then return end
+      seen[name] = true
+      local c = WH.windows[name]
+      table.insert(out, { name = name, t = math.max(t or 0, WH.lastT[name] or 0), n = n or 0,
+        unread = c and (c.unread or 0) or 0, since = c and c.since or 0, last = c and c.last })
+    end
+    if CHH and CHH.People then for _, p in ipairs(CHH.People()) do Put(p.name, p.t, p.n) end end
+    for _, n in ipairs(WH.order) do Put(n, 0, 0) end
+    local filter = P and P.box:GetText() or ""
+    if filter ~= "" then
+      local f, kept = string.lower(filter), {}
+      for _, e in ipairs(out) do if string.find(string.lower(e.name), f, 1, true) then table.insert(kept, e) end end
+      out = kept
+    end
+    -- new ones first (the newest new on top), then the rest by last time
+    table.sort(out, function(a, b)
+      if (a.unread > 0) ~= (b.unread > 0) then return a.unread > 0 end
+      if a.unread > 0 then return a.since > b.since end
+      return a.t > b.t
+    end)
+    return out
+  end
+
+  local function PageWhen(t)
+    if not t or t == 0 then return "" end
+    if date("%Y-%m-%d", t) == date("%Y-%m-%d", time()) then return date("%H:%M", t) end
+    return date("%d %b", t)
+  end
+
+  local function BuildPage()
+    if P then return P end
+    P = CreateFrame("Frame", "pfWhisperPage", UIParent)
+    table.insert(UISpecialFrames, "pfWhisperPage")
+    P:SetFrameStrata("DIALOG")
+    P:SetClampedToScreen(true)
+    P:EnableMouse(true)
+    P:EnableMouseWheel(true)
+    P:SetHeight(34 + 28 + PROWS * PROW + 22)
+    P:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    P:SetBackdropColor(.06, .07, .08, .97)
+    P:SetBackdropBorderColor(.22, .24, .27, 1)
+    P.off = 0
+    P:SetScript("OnMouseUp", function() if arg1 == "RightButton" then P:Hide() end end)
+    P:SetScript("OnMouseWheel", function()
+      P.off = P.off - (arg1 or 0) * 3
+      WH.PaintPage()
+    end)
+    P:SetScript("OnHide", function() P.box:ClearFocus() if WH.onChange then WH.onChange() end end)
+
+    local r, g, b = Accent()
+    P.title = P:CreateFontString(nil, "OVERLAY")
+    P.title:SetFont(pfUI.font_default, 14, "OUTLINE")
+    P.title:SetPoint("TOPLEFT", P, "TOPLEFT", 10, -10)
+    P.title:SetText("Whispers")
+    P.title:SetTextColor(1, 1, 1)
+    P.sub = P:CreateFontString(nil, "OVERLAY")
+    P.sub:SetFont(pfUI.font_default, 11, "")
+    P.sub:SetPoint("LEFT", P.title, "RIGHT", 8, -1)
+    P.close = Btn(P, "x", "Close (or right-click anywhere)", function() P:Hide() end)
+    P.close:SetPoint("TOPRIGHT", P, "TOPRIGHT", -6, -7)
+    P.rule = P:CreateTexture(nil, "ARTWORK")
+    P.rule:SetTexture(r, g, b, .6)
+    P.rule:SetHeight(1)
+    P.rule:SetPoint("TOPLEFT", P, "TOPLEFT", 8, -31)
+    P.rule:SetPoint("TOPRIGHT", P, "TOPRIGHT", -8, -31)
+
+    -- find / add someone
+    local box = CreateFrame("EditBox", "pfWhisperPageBox", P)
+    box:SetHeight(22)
+    box:SetPoint("TOPLEFT", P, "TOPLEFT", 8, -37)
+    box:SetPoint("TOPRIGHT", P, "TOPRIGHT", -8, -37)
+    box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    box:SetBackdropColor(.1, .11, .13, 1)
+    box:SetBackdropBorderColor(.25, .25, .28, 1)
+    box:SetTextInsets(8, 8, 0, 0)
+    box:SetFont(pfUI.font_default, 12, "")
+    box:SetTextColor(1, 1, 1)
+    box:SetAutoFocus(false)
+    box:SetMaxLetters(24)
+    box.hint = box:CreateFontString(nil, "OVERLAY")
+    box.hint:SetFont(pfUI.font_default, 11, "")
+    box.hint:SetTextColor(.5, .5, .55)
+    box.hint:SetPoint("LEFT", box, "LEFT", 8, 0)
+    box.hint:SetText("+  Type a name to find or whisper someone new, then Enter")
+    box:SetScript("OnTextChanged", function()
+      if this:GetText() == "" then this.hint:Show() else this.hint:Hide() end
+      P.off = 0
+      WH.PaintPage()
+    end)
+    box:SetScript("OnEnterPressed", function()
+      local name = this:GetText()
+      name = string.gsub(name or "", "%s", "")
+      if name == "" then this:ClearFocus() return end
+      name = string.upper(string.sub(name, 1, 1)) .. string.lower(string.sub(name, 2))
+      this:SetText("")
+      this:ClearFocus()
+      P:Hide()
+      WH.Open(name)
+    end)
+    box:SetScript("OnEscapePressed", function()
+      if this:GetText() ~= "" then this:SetText("") else this:ClearFocus() P:Hide() end
+    end)
+    box:SetScript("OnEditFocusGained", function() local ar, ag, ab = Accent() this:SetBackdropBorderColor(ar, ag, ab, 1) end)
+    box:SetScript("OnEditFocusLost", function() this:SetBackdropBorderColor(.25, .25, .28, 1) end)
+    P.box = box
+
+    P.rows = {}
+    for i = 1, PROWS do
+      local row = CreateFrame("Button", nil, P)
+      row:SetHeight(PROW - 2)
+      row:SetPoint("TOPLEFT", P, "TOPLEFT", 8, -64 - (i - 1) * PROW)
+      row:SetPoint("TOPRIGHT", P, "TOPRIGHT", -16, -64 - (i - 1) * PROW)
+      row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+      row.bg = row:CreateTexture(nil, "BACKGROUND")
+      row.bg:SetAllPoints(row)
+      row.flag = row:CreateTexture(nil, "ARTWORK")
+      row.flag:SetTexture(.3, 1, .4, 1)
+      row.flag:SetWidth(3)
+      row.flag:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
+      row.flag:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
+      row.icon = row:CreateTexture(nil, "ARTWORK")
+      row.icon:SetWidth(16)
+      row.icon:SetHeight(16)
+      row.icon:SetPoint("LEFT", row, "LEFT", 8, 0)
+      row.name = row:CreateFontString(nil, "OVERLAY")
+      row.name:SetFont(pfUI.font_default, 12, "")
+      row.name:SetPoint("LEFT", row, "LEFT", 30, 0)
+      row.pill = row:CreateFontString(nil, "OVERLAY")
+      row.pill:SetFont(pfUI.font_default, 10, "OUTLINE")
+      row.pill:SetPoint("LEFT", row.name, "RIGHT", 8, 0)
+      row.pill:SetTextColor(.4, 1, .5)
+      row.when = row:CreateFontString(nil, "OVERLAY")
+      row.when:SetFont(pfUI.font_default, 11, "")
+      row.when:SetTextColor(.55, .55, .6)
+      row.when:SetPoint("RIGHT", row, "RIGHT", -6, 0)
+      row.last = row:CreateFontString(nil, "OVERLAY")
+      row.last:SetFont(pfUI.font_default, 11, "")
+      row.last:SetTextColor(.62, .62, .66)
+      row.last:SetJustifyH("LEFT")
+      row.last:SetPoint("LEFT", row.pill, "RIGHT", 8, 0)
+      row.last:SetPoint("RIGHT", row.when, "LEFT", -8, 0)
+      row:SetScript("OnEnter", function() this.bg:SetTexture(1, 1, 1, .07) end)
+      row:SetScript("OnLeave", function() WH.PaintRowBg(this) end)
+      row:SetScript("OnClick", function()
+        if arg1 == "RightButton" then P:Hide() return end
+        local name = this.who
+        P:Hide()
+        if name then WH.Open(name, true) end
+      end)
+      P.rows[i] = row
+    end
+
+    -- a slim scroll thumb
+    P.track = P:CreateTexture(nil, "ARTWORK")
+    P.track:SetTexture(1, 1, 1, .05)
+    P.track:SetWidth(4)
+    P.track:SetPoint("TOPRIGHT", P, "TOPRIGHT", -7, -64)
+    P.track:SetHeight(PROWS * PROW - 2)
+    P.thumb = P:CreateTexture(nil, "OVERLAY")
+    P.thumb:SetTexture(r, g, b, .9)
+    P.thumb:SetWidth(4)
+
+    P.foot = P:CreateFontString(nil, "OVERLAY")
+    P.foot:SetFont(pfUI.font_default, 10, "")
+    P.foot:SetTextColor(.5, .5, .55)
+    P.foot:SetPoint("BOTTOMLEFT", P, "BOTTOMLEFT", 10, 7)
+    P.foot:SetText("Click: open    Right-click: close    Wheel: scroll")
+    P.empty = P:CreateFontString(nil, "OVERLAY")
+    P.empty:SetFont(pfUI.font_default, 12, "")
+    P.empty:SetTextColor(.55, .55, .6)
+    P.empty:SetPoint("TOP", P, "TOP", 0, -100)
+    P:Hide()
+    return P
+  end
+
+  function WH.PaintRowBg(row)
+    if row.unread then row.bg:SetTexture(.3, 1, .4, .09)
+    elseif row.odd then row.bg:SetTexture(1, 1, 1, .025)
+    else row.bg:SetTexture(0, 0, 0, 0) end
+  end
+
+  function WH.PaintPage()
+    if not (P and P:IsShown()) then return end
+    local list = PageRows()
+    local n = table.getn(list)
+    local maxOff = math.max(0, n - PROWS)
+    P.off = math.max(0, math.min(maxOff, math.floor(P.off or 0)))
+    local total, people = WH.Unread()
+    if total > 0 then
+      P.sub:SetText("|cff66ff66" .. total .. " new|r  |cff888888from " .. people .. (people == 1 and " person" or " people") .. "|r")
+    else
+      P.sub:SetText("|cff888888" .. n .. (n == 1 and " person" or " people") .. "|r")
+    end
+    for i = 1, PROWS do
+      local row, e = P.rows[i], list[i + P.off]
+      if e then
+        local class = Who(e.name)
+        SetIcon(row.icon, class)
+        row.who = e.name
+        row.name:SetText((Hex(class) or "|cffffffff") .. e.name .. "|r")
+        row.unread = e.unread > 0
+        row.odd = math.mod(i + P.off, 2) == 0
+        if row.unread then
+          row.flag:Show()
+          row.pill:SetText("NEW " .. e.unread)
+          row.last:SetText(e.last or "")
+        else
+          row.flag:Hide()
+          row.pill:SetText("")
+          row.last:SetText(e.n > 0 and (e.n .. " lines") or "")
+        end
+        row.when:SetText(PageWhen(e.t))
+        WH.PaintRowBg(row)
+        row:Show()
+      else
+        row.who = nil
+        row:Hide()
+      end
+    end
+    if n == 0 then
+      P.empty:SetText(P.box:GetText() ~= "" and "Nobody by that name yet - press Enter to whisper them" or "No whispers yet")
+      P.empty:Show()
+    else
+      P.empty:Hide()
+    end
+    if maxOff > 0 then
+      local h = PROWS * PROW - 2
+      local th = math.max(16, h * PROWS / n)
+      P.thumb:SetHeight(th)
+      P.thumb:ClearAllPoints()
+      P.thumb:SetPoint("TOP", P.track, "TOP", 0, -(h - th) * P.off / maxOff)
+      P.track:Show() P.thumb:Show()
+    else
+      P.track:Hide() P.thumb:Hide()
+    end
+  end
+
+  function WH.PageShown() return P and P:IsShown() end
+  -- show / shut the page over the chat (host = the chat window it sits on)
+  function WH.TogglePage(host)
+    BuildPage()
+    if P:IsShown() then P:Hide() return end
+    if H and H:IsShown() then WH.HideView() end
+    P:ClearAllPoints()
+    host = host or DEFAULT_CHAT_FRAME
+    P:SetWidth(math.max(320, math.min(460, host:GetWidth() or 360)))
+    P:SetPoint("BOTTOMLEFT", host, "TOPLEFT", 0, 6)
+    P.off = 0
+    P.box:SetText("")
+    P:Show()
+    WH.PaintPage()
   end
 
   -- close someone's tab (the conversation is kept); the window goes with the last one

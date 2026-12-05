@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.3.33", {
+    { "Whispers page", "the chat's Whispers button opens a neat page with everyone you talk to. New whispers go to the top with a green flag and a NEW count; the rest follow newest first. Type a name in the box to find someone, or press Enter to whisper someone new. Scroll with the mouse wheel, click a row to open the conversation, right-click anywhere (or Esc) to close." },
+    { "Side rail fix", "on a short chat the # channels button no longer lies on top of History." },
+  } },
   { "1.3.32", {
     { "Ready for nampower 5.0.0", "pfUI Octo, its built-in SuperCleveRoidMacros and OctoRinse work with the new nampower (and still with the old one). Nampower 5 fixes several game crashes, stops wasting work on events no add-on listens to, and closes the game at once." },
     { "Update your DLLs", "with an older nampower you get a pop-up at login telling you to close the game and run Octo Installer.bat (Install / update), with the installer's link to copy. pfUI Octo's own DLL installer now puts in nampower 5.0.0." },
@@ -187,8 +191,5 @@ pfUI.octoNotes = {
   } },
   { "1.2.94", {
     { "Update popup reaches everyone", "an outdated pfUI Octo asking the realm for the newest version now gets enough answers for its update window to open (it needed three players and only one answered)." },
-  } },
-  { "1.2.93", {
-    { "Battleground queue times reach the boards", "not one queue time was arriving although BGs popped all day - this client reports 0 waited the moment a queue pops, so pfUI Octo now remembers the wait while you are queued (or times it itself). Battleground results are also caught while you are still inside, not only when someone opens the scoreboard." },
   } },
 }

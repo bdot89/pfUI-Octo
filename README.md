@@ -122,6 +122,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.3.33
+
+- 💬 **Whispers page:** the chat's Whispers button opens a neat page with everyone you talk to. New whispers go to the top with a green flag and a NEW count; the rest follow newest first. Type a name in the box to find someone, or press Enter to whisper someone new. Scroll with the mouse wheel, click a row to open the conversation, right-click anywhere (or Esc) to close.
+- 🛠️ **Side rail fix:** on a short chat the # channels button no longer lies on top of History.
+
 ## 📜 New in 1.3.32
 
 - ⚡ **Ready for nampower 5.0.0:** pfUI Octo, its built-in SuperCleveRoidMacros and OctoRinse work with the new nampower (and still with the old one). Nampower 5 fixes several game crashes, stops wasting work on events no add-on listens to, and closes the game at once.
