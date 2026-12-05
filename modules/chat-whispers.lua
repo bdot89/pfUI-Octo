@@ -949,6 +949,11 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
     -- a "new" line where the unread part starts
     if not fresh and unread and (c.unread or 0) == 0 then c.msg:AddMessage("|cff33ff33--------  new  --------|r") end
     if fresh and dir == "in" and unread then c.msg:AddMessage("|cff33ff33--------  new  --------|r") end
+    -- (5 Dec 2026, user: "If a player whispers you naturally they go to the top of the list")
+    if dir == "in" then
+      for i, n in ipairs(WH.order) do if n == name then table.remove(WH.order, i) break end end
+      table.insert(WH.order, 1, name)
+    end
     DayLine(c, t)
     Line(c, dir, text, t)
     -- (inside the chat - NEW STYLE - and not open: it waits on the top bar, your chat stays in view)
@@ -1120,6 +1125,14 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
   -- the button: at the top right of the page, left of + T ? on a whisper's page; only with more than one day
   function WH.PaintDays()
     if not H or not H.days then return end
+    -- (5 Dec 2026, user: move them "to top bar give them the layouts style you have picked for your chat frame") inside
+    -- the chat, the chat's own top bar carries Days / Invite / Target / Who (chat-bar.lua CB.PaintConvo)
+    if WH.embedded and WH.barButtons then
+      for _, b in ipairs({ H.days, H.whob, H.target, H.invite }) do b:Hide() end
+      if WH.onChange then WH.onChange() end
+      return
+    end
+    for _, b in ipairs({ H.whob, H.target, H.invite }) do b:Show() end
     local c = WH.active and WH.windows[WH.active]
     if not c or H.folded or table.getn(c.days or {}) < 1 then H.days:Hide() return end
     H.days:ClearAllPoints()
@@ -1475,7 +1488,9 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
   function WH.TogglePage(host)
     BuildPage()
     if P:IsShown() then P:Hide() return end
-    if H and H:IsShown() then WH.HideView() end
+    -- (5 Dec 2026, user: "clicking whisper again shouldnt close it should just bring up the whisper list") inside the chat
+    -- the conversation stays open under the list
+    if H and H:IsShown() and not WH.embedded then WH.HideView() end
     P:ClearAllPoints()
     host = host or DEFAULT_CHAT_FRAME
     P:SetWidth(math.max(320, math.min(460, host:GetWidth() or 360)))
@@ -1484,6 +1499,12 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
     P.box:SetText("")
     P:Show()
     WH.PaintPage()
+  end
+  -- (5 Dec 2026, user: "a quick add player ... a + with add player") the Whispers list with its name box ready to type in
+  function WH.AddPlayer(host)
+    BuildPage()
+    if not P:IsShown() then WH.TogglePage(host) end
+    P.box:SetFocus()
   end
 
   -- close someone's tab (the conversation is kept); the window goes with the last one

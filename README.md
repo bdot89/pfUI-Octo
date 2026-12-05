@@ -151,6 +151,13 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.12
+
+- 💬 **Whispers button keeps your conversation:** while you are talking to someone, clicking Whispers opens the list over the conversation instead of closing it.
+- 🔝 **Conversation buttons on the chat's top bar:** Days, Invite, Target and Who now sit in the chat's own top bar, in the look of your chat layout. Hover any of them for a short tip.
+- ➕ **+ Add player:** next to the name at the top, it opens the Whispers list with the name box ready: type a name, press Enter.
+- ⬆️ **Newest on top:** someone who whispers you moves to the top of the name list.
+
 ## 📜 New in 1.4.11
 
 - 💬 **Whisper list fits 6 names:** the names down the side of the whisper window now show at least 6 (rows shrink a little when needed), and the "more (scroll)" line only takes room when some are hidden.

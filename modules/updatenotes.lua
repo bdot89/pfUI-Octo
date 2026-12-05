@@ -2,6 +2,12 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.12", {
+    { "Whispers button keeps your conversation", "while you are talking to someone, clicking Whispers opens the list over the conversation instead of closing it." },
+    { "Conversation buttons on the chat's top bar", "Days, Invite, Target and Who now sit in the chat's own top bar, in the look of your chat layout. Hover any of them for a short tip." },
+    { "+ Add player", "next to the name at the top, it opens the Whispers list with the name box ready: type a name, press Enter." },
+    { "Newest on top", "someone who whispers you moves to the top of the name list." },
+  } },
   { "1.4.11", {
     { "Whisper list fits 6 names", "the names down the side of the whisper window now show at least 6 (rows shrink a little when needed), and the \"more (scroll)\" line only takes room when some are hidden." },
     { "Red x to close", "every name has a small red x at its end that closes it (the conversation is kept in History). Right-click to close works again." },
@@ -181,9 +187,5 @@ pfUI.octoNotes = {
   { "1.3.7", {
     { "Bar backgrounds", "a new card at the top of Chat > Design and Chat > Panels gives the top bar, the bottom-left strip and the bottom-right strip a colour and an opacity each, plus a See-through button for all three." },
     { "0% means see-through", "the top bar's tab boxes no longer stay dark when its opacity is at 0%." },
-  } },
-  { "1.3.6", {
-    { "Realm kill-on-sight list", "/octo kos shows the realm's KoS list, kept by the realm data bot for every pfUI Octo player. Report someone with /octo kos add Name reason (withdraw with /octo kos del Name); a name goes on the list once 3 different players report it. Enemy players on the list give a red warning and a sound when you target or mouse over them, and a \"KoS\" line on their tooltip. Needs Data sharing on. Needs a full game restart." },
-    { "/octo status", "asks the realm bot for its ping, players online, server uptime and how many pfUI Octo players are on." },
   } },
 }

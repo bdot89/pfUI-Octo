@@ -1637,13 +1637,13 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     local total, people = 0, 0
     if w and w.Unread then total, people = w.Unread() end
     if total > 0 then return total .. " new from " .. people .. (people == 1 and " person" or " people") .. ". Click: the Whispers page, new ones on top." end
-    return "The Whispers page: everyone you talk to, and a box to whisper someone new. Right-click it to close."
+    return "The Whispers page: everyone you talk to, and a box to whisper someone new. Click again while talking to someone: the list opens over the conversation."
   end, function()
     local w = WH()
     if not w then return end
     -- (5 Dec 2026, user: clicking Whispers brings up the whispers page) a conversation showing: back to chat first
-    local showing = w.Showing()
-    if showing and not (w.PageShown and w.PageShown()) then CB.ShowChat() end
+    -- (5 Dec 2026, user: "Once you have a live whisper window clicking whisper again shouldnt close it should just bring
+    -- up the whisper list") the conversation stays open; the list opens over it
     if w.TogglePage then w.TogglePage(R.host) elseif not w.ShowWhispers() then w.HistoryMenu(btns.history) end
     CB.Paint()
   end)
@@ -1673,6 +1673,58 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     R.chanOff = (R.chanOff or 0) + d
     CB.Paint()
   end
+  -- (5 Dec 2026, user: the conversation's Days / + / T / ? "to top bar give them the layouts style you have picked for
+  -- your chat frame", and "a quick add player ... a + with add player") while a whisper conversation shows inside the
+  -- chat, its buttons sit in the chat's top room, made and skinned like the bar's own buttons
+  R.cv = {}
+  local function Conv(key, label, tip, fn)
+    local x = CB.MakeButton(R.room, label, .85, .85, .88)
+    x.label = label
+    x:SetFrameLevel(R.room:GetFrameLevel() + 4)
+    Wire(x, tip, fn)
+    x:Hide()
+    R.cv[key] = x
+    return x
+  end
+  local function Them() local w = WH() return w and w.Showing() end
+  Conv("add", "+ Add player", "Whisper someone new: the Whispers list opens with its name box ready. Type a name, then Enter.",
+    function() local w = WH() if w and w.AddPlayer then w.AddPlayer(R.host) end end)
+  Conv("days", "Days v", "Jump to a day in this conversation.\nShift + wheel down on the lines: back to now.",
+    function(self) local w = WH() if w and w.DaysMenu then w.DaysMenu(self) end end)
+  Conv("invite", "Invite", "Invite them to your group.", function() local n = Them() if n then InviteByName(n) end end)
+  Conv("target", "Target", "Target them (when they are near).", function() local n = Them() if n then TargetByName(n, true) end end)
+  Conv("who", "Who", "/who: their level, guild and zone.", function() local n = Them() if n then SendWho("n-" .. n) end end)
+  function CB.PaintConvo()
+    local w = WH()
+    if w then w.barButtons = true end
+    local name = w and w.embedded and w.Showing()
+    local c = name and w.windows and w.windows[name]
+    local on = c and not c.chan and R.room:IsShown()
+    for _, x in pairs(R.cv) do x:Hide() end
+    if not on then return end
+    local look = CB.Look()
+    local h = math.max(14, CB.H - 4)
+    local left = (R.title and R.title:IsShown()) and R.title or nil
+    local add = R.cv.add
+    CB.SkinButton(add, look, "text", h)
+    add:SetLabel("+ Add player")
+    add:ClearAllPoints()
+    if left then add:SetPoint("LEFT", left, "RIGHT", 10, 0) else add:SetPoint("LEFT", R.room, "LEFT", 4, 0) end
+    add:Show()
+    local prev
+    for _, k in ipairs({ "who", "target", "invite", "days" }) do
+      local x = R.cv[k]
+      if k ~= "days" or table.getn(c.days or {}) > 0 then
+        CB.SkinButton(x, look, "text", h)
+        x:SetLabel(x.label == "Days v" and "Days v" or x.label)
+        x:ClearAllPoints()
+        if prev then x:SetPoint("RIGHT", prev, "LEFT", -2, 0) else x:SetPoint("RIGHT", R.room, "RIGHT", -4, 0) end
+        x:Show()
+        prev = x
+      end
+    end
+  end
+
   local function Wheel() CB.TurnChannels(arg1 > 0 and -1 or 1) end
   bar:SetScript("OnMouseWheel", Wheel)
   for _, x in pairs(btns) do x:SetScript("OnMouseWheel", Wheel) end
@@ -1776,6 +1828,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
   function CB.Paint()
     if not bar:IsShown() then return end
     CB.Draw(R)
+    if CB.PaintConvo then CB.PaintConvo() end
     CB.pulse = R.alerting
     bar:SetScript("OnUpdate", CB.Tick)
     -- (the wheel turns a column's channels when it has more than spots; anywhere else the wheel is left alone)
