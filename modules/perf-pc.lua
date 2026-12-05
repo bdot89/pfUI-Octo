@@ -470,8 +470,16 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
     -- 5. Windows / Linux
     if PC.OnLinux() then
       W.Card(p, "Linux", { icon = "Interface\\Icons\\INV_Misc_Gear_01" })
-      W.Note(p, Rows({ { "DXVK", "On (not WineD3D)" }, { "Esync / Fsync", "On (Lutris and Proton do it)" },
-        { "GameMode", "Start with gamemoderun" }, { "In the game", "The Playing on Linux card below" } }), 0, true)
+      -- (5 Dec 2026, Iso) these rows are what to have, not what pfUI found: the game can't see Wine's settings,
+      -- and the old "On (Lutris and Proton do it)" read as if pfUI had checked them
+      local s = PC.Report() or {}
+      local gm = "Start the game with gamemoderun (if you have the gamemode package)"
+      if s.gamemodeinstalled == true then gm = "Installed - start the game with gamemoderun"
+      elseif s.gamemodeinstalled == false then gm = "Not installed - add the gamemode package, then start with gamemoderun" end
+      W.Note(p, WHITE .. "What to have on - set outside the game; pfUI can't see these from inside it:|r", 0, true)
+      W.Note(p, Rows({ { "DXVK", "Use it, not WineD3D" },
+        { "Esync / Fsync", "Lutris and Proton turn them on. Plain Wine: start with WINEESYNC=1 WINEFSYNC=1" },
+        { "GameMode", gm }, { "In the game", "The Playing on Linux card below" } }), 10, true)
     else
       W.Card(p, "Windows", { icon = "Interface\\Icons\\INV_Misc_Gear_01",
         tip = "The Octo Installer's Set up Windows button does Game Mode, recording, graphics chip and power for you - it asks first and can put them back." })

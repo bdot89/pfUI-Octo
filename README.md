@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.16
+
+- 🐧 **Clearer Linux box in Best FPS for your PC:** the box is a list of what to have on, not something pfUI checked. The game can't see Wine's settings, so "Esync / Fsync: On" looked as if pfUI had found them on. It now says so plainly and gives the plain-Wine way: start with `WINEESYNC=1 WINEFSYNC=1`. The GameMode line shows whether the Octo Installer found the gamemode package. Thanks to Iso for spotting it.
+
 ## 📜 New in 1.4.15
 
 - 📬 **Taking one mail takes one:** clicking one of several identical auction mails (say 9 potions bought together) took all of them. Now it takes only the one you clicked. Collect all also goes at a calmer pace (about two mails a second), so the server no longer drops you for going too fast. Thanks to Lobo.

@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.16", {
+    { "Clearer Linux box in Best FPS for your PC", "the box is a list of what to have on, not something pfUI checked. The game can't see Wine's settings, so \"Esync / Fsync: On\" looked as if pfUI had found them on. It now says so plainly and gives the plain-Wine way: start with WINEESYNC=1 WINEFSYNC=1. The GameMode line shows whether the Octo Installer found the gamemode package. Thanks to Iso for spotting it." },
+  } },
   { "1.4.15", {
     { "Taking one mail takes one", "clicking one of several identical auction mails (say 9 potions bought together) took all of them. Now it takes only the one you clicked. Collect all also goes at a calmer pace (about two mails a second), so the server no longer drops you for going too fast. Thanks to Lobo." },
     { "WeirdUtils is optional again, beside DucielPerf", "Install pfUI Octo DLLs.bat asks whether you want it. Its settings are a gold WeirdUtils tab right after DucielPerf in Settings, which lists everything it brings (minimap tracking, big cursor, PNG screenshots, per-day logs, the heal text fix). With both installed you pick which one runs world markers, smart clicking and the transmog fix, so they never clash." },
@@ -187,9 +190,5 @@ pfUI.octoNotes = {
     { "Links work in whispers", "click an item in a whisper to see it, shift-click to paste it; shift-click an item while typing a whisper pastes it there." },
     { "OctoLazy rolls on new items", "ZG coins and bijous (and the other rules) roll as set even the first time an item drops." },
     { "Blizzard's cast bar stays away", "switching UI layout (entering a raid or battleground) no longer brings it back." },
-  } },
-  { "1.3.10", {
-    { "Auto Attack no longer switches itself off", "a stun, fear, Gouge, Sap, Blind, Vanish or an evading mob stopped your swing and Auto Attack then left that mob alone. Now only a stop you make yourself (your attack button, a macro, the Attack spell) does that; anything else and the swing starts again." },
-    { "Hex colours stick", "a colour typed in the colour picker's hex box shows at once, and Okay keeps it (it needed Enter before)." },
   } },
 }
