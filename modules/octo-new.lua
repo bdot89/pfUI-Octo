@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "pcsetup", page = "stperf", label = "Best FPS for your PC", ver = "1.4.4",
+    text = "Your graphics card, Windows and game settings checked, with what to change for the most FPS." },
   { id = "rightchatbar", page = "chdesign", label = "Same bar on the right chat", ver = "1.4.2",
     text = "The left chat's top bar on the right chat too, same look and buttons." },
   { id = "bigwigs", page = "bigwigs", ver = "1.3.34",

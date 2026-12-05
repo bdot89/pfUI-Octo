@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.4", {
+    { "Best FPS for your PC", "Settings > Performance has a new card. It shows your graphics card, driver, processor and screen, checks what slows the game down (started without the DLLs, laptop on battery, game on the slow graphics chip, power saving, background recording, old driver, screen Hz not used, heavy settings for your card and more) and says how to fix each one. Set up everything for my PC sets the game's side in one click (15 s to keep it or it goes back by itself). Then step-by-step lists for the NVIDIA, AMD or Intel app and for Windows or Linux. Your PC is read by the Octo Installer 2.3.0 (open it once, then restart the game)." },
+    { "A message at login", "when something red or yellow turns up (only again when something new does). Off with the switch at the bottom of the card. /pfperf pc opens it." },
+  } },
   { "1.4.3", {
     { "About page", "a small change to the player count line (for the author's characters only; everyone else sees it as before)." },
   } },
@@ -175,10 +179,5 @@ pfUI.octoNotes = {
   } },
   { "1.2.99", {
     { "OctoLoot recipes show what they make", "each recipe's item now comes from Atlas-CFM's recipe data instead of a name match. 228 recipes fixed; most showed no item or tooltip before (armor kits, cloaks, cooking and more)." },
-  } },
-  { "1.2.98", {
-    { "/pfui check", "a short report of what your game has: pfUI Octo's version, your DLLs (ClassicAPI, SuperWoW, nampower, UnitXP), any other quest or loot add-ons in your folder, whether the built-in pfQuest and its database loaded, and what Auto Loot is waiting on. With ClassicAPI it's copied for you, so just paste it on Discord when something isn't working. (Thanks Wolfahrt)" },
-    { "OctoLazy: quiet rules", "each loot roll rule has a Chat / Quiet button. Quiet rolls without the \"OctoLazy Pass [item]\" line in chat, but the roll still goes into the history. (Thanks Lurtzimus)" },
-    { "OctoLoot: Hunting Spear", "the Survival recipe now shows the right spear, not the rare one that shares its name. (Thanks Andayko)" },
   } },
 }

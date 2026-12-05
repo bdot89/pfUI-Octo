@@ -14,7 +14,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       .. "costly screen effects lowered in raids, and a way to measure what takes the time." })
     p.items = p.items or {}
     W.Live(p, function()
-      local fps = GetFramerate and math.floor(GetFramerate() + .5) or 0
+      local fps = GetFramerate and math.floor((GetFramerate() or 0) + .5) or 0
       local mb = PF.kb and string.format("%.1f", PF.kb / 1024) or "?"
       local rate = PF.rate and string.format("%.0f", PF.rate) or "?"
       local s = "FPS |cffffffff" .. fps .. "|r    Lua memory |cffffffff" .. mb .. " MB|r    growing |cffffffff" .. rate .. " KB/s|r"
@@ -32,6 +32,9 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     Chk(p, "Performance HUD", "A small click-through text in a corner: FPS, latency, memory and the 5 busiest scripts right now, "
       .. "updated once a second. Move it in layout mode. Also /pfperf hud.", "hud", function() if PF.win then PF.win.SetHUD(G().hud == "1") end end)
 
+    -- (5 Dec 2026) your PC: what it has, what slows the game, what to set (perf-pc.lua)
+    if pfUI.perfpc then pfUI.perfpc.Build(p, W, O) end
+
     -- (20 Nov 2026) the monitor's refresh rate and what follows from it
     local lc = pfUI.api.libclient
     local function Copy(text, what)
@@ -48,7 +51,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     W.Live(p, function()
       local hz = PF.CurrentHz()
       local s = "The game draws at |cffffffff" .. (hz and (hz .. " Hz") or "?") .. "|r, vsync |cffffffff" ..
-        (PF.CVar("gxVSync") == "1" and "on" or "off") .. "|r, now |cffffffff" .. (GetFramerate and math.floor(GetFramerate() + .5) or 0) .. " FPS|r."
+        (PF.CVar("gxVSync") == "1" and "on" or "off") .. "|r, now |cffffffff" .. (GetFramerate and math.floor((GetFramerate() or 0) + .5) or 0) .. " FPS|r."
       if PF.Windowed() then s = s .. "\n|cffffcc00Windowed mode: the desktop's own rate is used, the setting below counts in full screen.|r" end
       if not PF.ratesFromGame then s = s .. "\n|cff999999The game did not list your screen's rates: the usual ones are offered.|r" end
       return s

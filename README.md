@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.4
+
+- 🚀 **Best FPS for your PC:** Settings > Performance has a new card. It shows your graphics card, driver, processor and screen, checks what slows the game down (started without the DLLs, laptop on battery, game on the slow graphics chip, power saving, background recording, old driver, screen Hz not used, heavy settings for your card and more) and says how to fix each one. **Set up everything for my PC** sets the game's side in one click (15 s to keep it or it goes back by itself). Then step-by-step lists for the NVIDIA, AMD or Intel app and for Windows or Linux. Your PC is read by the Octo Installer 2.3.0 (open it once, then restart the game).
+- 🔔 **A message at login** when something red or yellow turns up (only again when something new does). Off with the switch at the bottom of the card. `/pfperf pc` opens it.
+
 ## 📜 New in 1.4.3
 
 - 📋 **About page:** a small change to the player count line (for the author's characters only; everyone else sees it as before).
