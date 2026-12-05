@@ -151,6 +151,12 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.18
+
+- 🎒 **Swapping bags is easy now:** right-click a bag on the bag window's bag bar to empty it into your other bags (and the bank when it is open). Or just drop a new bag on a full one: it is emptied and the new bag goes in by itself. Special bags that refuse an item are skipped, and it tells you when there is no room left.
+- 🐙 **Our own logos:** the pfUI-Octo wordmark now tops the options sidebar, and the octopus crest sits in a glowing frame at the top middle of the options window.
+- 🎯 **Cursor ring and crosshair:** a new Quality of Life tab, Cursor & crosshair. A ring round your mouse pointer shows your casts and the global cooldown (shake the mouse to find it), and a crosshair over your character turns green, yellow or red with your target's range. Live preview on the page.
+
 ## 📜 New in 1.4.17
 
 - 🏰 **Raid Settings!** A new gold tab, first in Settings. Everything that helps a 40-man run is in one place, and it is all set by itself when you go into a raid:

@@ -129,7 +129,7 @@ CHAT_FRAME_TEXTURES = { "Background", "TopLeftTexture", "BottomLeftTexture", "To
 ChatTypeInfo = setmetatable({}, { __index = function(t, k) local v = { r = 1, g = 1, b = 1, id = 0 } rawset(t, k, v) return v end })
 
 -- modules that must start cleanly (the octo ones, as they are added)
-local MUST_LOAD = { "octolink", "octoboards", "octoboards-window", "transports", "tooltip-extras", "tooltip-options", "unitframes-blizz", "unlock", "gui", "qol-options", "firstrun", "share", "meters", "meters-clog", "meters-threat", "meters-window", "minigames", "minigames-options", "meters-capi", "sct", "octo-options", "octo-new", "sct-options", "keymap", "keybinds",
+local MUST_LOAD = { "cursor", "cursor-options", "octolink", "octoboards", "octoboards-window", "transports", "tooltip-extras", "tooltip-options", "unitframes-blizz", "unlock", "gui", "qol-options", "firstrun", "share", "meters", "meters-clog", "meters-threat", "meters-window", "minigames", "minigames-options", "meters-capi", "sct", "octo-options", "octo-new", "sct-options", "keymap", "keybinds",
   "nameplates", "plates", "plates-options", "sct-preview", "actionbar", "actionbar-octo", "actionbar-options",
   "unitframes-options", "unitframes-octo", "castbar-options", "meters-options", "meters-breakdown", "meters-test", "plates-fx", "combo", "combo-options", "professions-octo", "professions-missing", "professions-profit", "octorank", "octorank-timer", "octorank-options", "octoloot", "octoloot-options", "chat-options", "chat-plus", "chat-history", "chat-whispers", "chat-bar", "chat-raid", "swing", "swing-options",
   "minimap", "minimap-style", "minimap-options", "buffs-options", "gear", "gear-sheet", "gear-slots", "gear-options", "gear-events", "gear-queue", "gear-specs", "talentplan", "talentplan-options", "octo-context", "octo-layouts", "bags-octo", "bags-options", "bagcategories", "bagcategories-options", "raidtools", "consumes", "consumes-options", "cdm", "cdm-options", "dots", "dots-target", "dots-options", "rinse", "rinse-options", "octototems", "octototems-options", "bulwark", "bulwark-options", "flight", "flight-options", "framefade", "framefade-options", "honor", "charframe", "honor-options", "auction", "auction-ledger", "auction-window", "auction-options", "octolazy", "octolazy-options", "perf", "perf-options", "movers", "movers-options", "perf-window", "autoattack", "escapefix", "octoshare", "octoshare-feeds", "octoshare-alts", "octoshare-groupgear", "octoshare-options" }
@@ -4812,7 +4812,7 @@ do
       for _, b in ipairs(qgrp and qgrp.buttons or {}) do table.insert(labels, b.text:GetText() or "") end
       -- (26 Nov 2026) ID Timer after Screenshots
       ok(qgrp and qgrp.name == "Quality of Life" and labels[1] == "QoL" and labels[2] == "Raid Tools" and labels[3] == "Screenshots"
-        and labels[4] == "ID Timer" and labels[5] == "Data sharing" and labels[6] == "Minigames" and labels[7] == "Auto Loot", "Quality of Life tabs: " .. table.concat(labels, ", "))
+        and labels[4] == "ID Timer" and labels[5] == "Data sharing" and labels[6] == "Minigames" and labels[7] == "Cursor & crosshair" and labels[8] == "Auto Loot", "Quality of Life tabs: " .. table.concat(labels, ", "))
       for _, k in ipairs({ "qolgeneral", "qolraid", "qolshots" }) do
         local okq, errq = pcall(function() O:Select("o:" .. k) end)
         ok(okq and O.pages[k], "QoL page " .. k .. " builds: " .. tostring(errq))
@@ -7396,6 +7396,8 @@ dofile(DIR .. "/tests/octonew.lua")
 dofile(DIR .. "/tests/perfpc.lua")
 -- (5 Dec 2026) Raid Settings!: pfQuest put away in raids, its data freed, the gold first Settings tab
 dofile(DIR .. "/tests/raidsettings.lua")
+-- (5 Dec 2026) cursor ring + crosshair
+dofile(DIR .. "/tests/cursor.lua")
 -- dofile(DIR .. "/tests/procs.lua") -- OctoProcs parked 21 Nov 2026 (init\modules.xml)
 dofile(DIR .. "/tests/review.lua")
 dofile(DIR .. "/tests/challenges.lua")

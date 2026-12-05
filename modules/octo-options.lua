@@ -47,7 +47,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     { "SCRM", { "SCRM" } },
     -- (8 Nov 2026, user: "a QoL section ... raid markers auto loot everything
     -- in here") qol-options.lua's pages, then Auto Loot's
-    { "Quality of Life", { "Quality of Life", "Auto Loot", "Loot Filter", "Gathering", "Flight Timer", "Frame Fade", "Honor" } },
+    -- (5 Dec 2026, cursor ring + crosshair, user: "make them easy to find") cursor-options.lua, second tab
+    { "Quality of Life", { "Quality of Life", "Cursor", "Auto Loot", "Loot Filter", "Gathering", "Flight Timer", "Frame Fade", "Honor" } },
     -- (9 Nov 2026, user: "a tab at the side for questing and pfquest should be in
     -- there with an option to turn it off") questing-options.lua
     -- (16 Nov 2026, user: "Call Questing pfQuest")
@@ -1116,6 +1117,35 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     end
     O.PaintMark()
 
+    -- (5 Dec 2026, user: "PUT THE FIRST ONE IN THE MIDDLE AT THE TOP IN A FRAME MAKE THEM LOOK AMAZING") the crest
+    -- (img\octo\logo-crest.tga, 512x256, picture at x 71-441) in a framed badge sitting on the window's top edge,
+    -- mostly above it so the page titles under it stay clear; a soft purple glow of itself behind it
+    local badge = CreateFrame("Frame", nil, f)
+    badge:SetWidth(186)
+    badge:SetHeight(118)
+    badge:SetPoint("BOTTOM", f, "TOP", 0, -16)
+    badge:SetFrameLevel(f:GetFrameLevel() + 8)
+    W.Flat(badge, K.bg, 1, K.accent)
+    local edge = CreateFrame("Frame", nil, badge)
+    edge:SetPoint("TOPLEFT", badge, "TOPLEFT", 3, -3)
+    edge:SetPoint("BOTTOMRIGHT", badge, "BOTTOMRIGHT", -3, 3)
+    W.Flat(edge, K.panel, 1, K.lineHi)
+    local glow = edge:CreateTexture(nil, "ARTWORK")
+    glow:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\logo-crest")
+    glow:SetTexCoord(71 / 512, 441 / 512, 0, 1)
+    glow:SetBlendMode("ADD")
+    glow:SetVertexColor(.55, .25, 1, .45)
+    glow:SetWidth(170)
+    glow:SetHeight(116)
+    glow:SetPoint("CENTER", edge, "CENTER", 0, 0)
+    local crest = edge:CreateTexture(nil, "OVERLAY")
+    crest:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\logo-crest")
+    crest:SetTexCoord(71 / 512, 441 / 512, 0, 1)
+    crest:SetWidth(150)
+    crest:SetHeight(150 * 256 / 370)
+    crest:SetPoint("CENTER", edge, "CENTER", 0, 0)
+    self.badge = badge
+
     self:BuildSideTop(nav)
     self:BuildTabs(f)
     self:BuildFooter(f)
@@ -1289,12 +1319,14 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
 
   -- The sidebar's top: the name, the version, then the big entries.
   function O:BuildSideTop(nav)
-    local logo = W.Font(nav:CreateFontString(nil, "OVERLAY"), 24, K.text[1], K.text[2], K.text[3])
-    logo:SetPoint("TOPLEFT", nav, "TOPLEFT", 14, -14)
-    logo:SetText("|cff33ccffpfUI|r Octo")
-    local tag = W.Font(nav:CreateFontString(nil, "OVERLAY"), 10, K.dim[1], K.dim[2], K.dim[3])
-    tag:SetPoint("TOPLEFT", logo, "BOTTOMLEFT", 1, -3)
-    tag:SetText("your whole interface")
+    -- (5 Dec 2026, user: "PUT THESE 2 LOGOS INTO OUR PFUI") the user's own wordmark (octopus + pfUI-Octo + bdot89),
+    -- img\octo\logo-wordmark.tga: 512x128, the picture at x 34-477, y 2-126 (made by the scratch logo.ps1 converter)
+    local logo = nav:CreateTexture(nil, "OVERLAY")
+    logo:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\logo-wordmark")
+    logo:SetTexCoord(34 / 512, 477 / 512, 2 / 128, 126 / 128)
+    logo:SetHeight(44)
+    logo:SetWidth(44 * 443 / 124)
+    logo:SetPoint("TOP", nav, "TOP", 0, -6)
     -- the version sits at the sidebar's foot (8 Nov 2026)
     local ver = W.Font(nav:CreateFontString(nil, "OVERLAY"), 10, K.dim[1], K.dim[2], K.dim[3])
     ver:SetPoint("BOTTOMLEFT", nav, "BOTTOMLEFT", 10, 6)

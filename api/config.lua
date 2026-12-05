@@ -901,6 +901,40 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("charframe",  nil,           "prof",             "1")      -- the new professions window (professions-octo.lua)
   pfUI:UpdateConfig("charframe",  nil,           "missing",          "1")      -- the Missing recipes button (professions-missing.lua)
   pfUI:UpdateConfig("charframe",  nil,           "profit",           "1")      -- craft cost vs sell price (professions-profit.lua)
+  -- Cursor ring + crosshair (5 Dec 2026, modules/cursor.lua): both off until picked (they draw on the whole screen)
+  pfUI:UpdateConfig("cursor",     nil,           "enable",           "0")
+  pfUI:UpdateConfig("cursor",     nil,           "size",             "26")     -- outer radius
+  pfUI:UpdateConfig("cursor",     nil,           "thick",            "2")      -- 1 thin, 2 normal, 3 thick
+  pfUI:UpdateConfig("cursor",     nil,           "colormode",        "class")  -- class | custom
+  pfUI:UpdateConfig("cursor",     nil,           "color",            "1,1,1,0.8")
+  pfUI:UpdateConfig("cursor",     nil,           "show",             "always") -- always | combat | busy
+  pfUI:UpdateConfig("cursor",     nil,           "dot",              "0")
+  pfUI:UpdateConfig("cursor",     nil,           "dotsize",          "4")
+  pfUI:UpdateConfig("cursor",     nil,           "cast",             "1")
+  pfUI:UpdateConfig("cursor",     nil,           "castcolor",        "0.35,0.8,1,1")
+  pfUI:UpdateConfig("cursor",     nil,           "flash",            "1")
+  pfUI:UpdateConfig("cursor",     nil,           "gcd",              "1")
+  pfUI:UpdateConfig("cursor",     nil,           "gcdcolor",         "1,1,1,0.9")
+  pfUI:UpdateConfig("cursor",     nil,           "gcdcast",          "1")      -- GCD ring hidden while a cast runs
+  pfUI:UpdateConfig("cursor",     nil,           "shake",            "1")      -- grows when you shake the mouse
+  pfUI:UpdateConfig("cursor",     nil,           "look",             "1")      -- hidden while turning the camera
+  pfUI:UpdateConfig("crosshair",  nil,           "enable",           "0")
+  pfUI:UpdateConfig("crosshair",  nil,           "shape",            "crossdot")
+  pfUI:UpdateConfig("crosshair",  nil,           "size",             "22")
+  pfUI:UpdateConfig("crosshair",  nil,           "thick",            "2")
+  pfUI:UpdateConfig("crosshair",  nil,           "gap",              "5")
+  pfUI:UpdateConfig("crosshair",  nil,           "x",                "0")
+  pfUI:UpdateConfig("crosshair",  nil,           "y",                "0")
+  pfUI:UpdateConfig("crosshair",  nil,           "alpha",            "0.9")
+  pfUI:UpdateConfig("crosshair",  nil,           "outline",          "1")
+  pfUI:UpdateConfig("crosshair",  nil,           "show",             "either") -- always | combat | target | either
+  pfUI:UpdateConfig("crosshair",  nil,           "range",            "1")
+  pfUI:UpdateConfig("crosshair",  nil,           "c_none",           "1,1,1,1")
+  pfUI:UpdateConfig("crosshair",  nil,           "c_melee",          "0.3,1,0.35,1")
+  pfUI:UpdateConfig("crosshair",  nil,           "c_ranged",         "1,0.82,0.2,1")
+  pfUI:UpdateConfig("crosshair",  nil,           "c_out",            "1,0.25,0.25,1")
+  pfUI:UpdateConfig("crosshair",  nil,           "meleeyd",          "5")
+  pfUI:UpdateConfig("crosshair",  nil,           "rangeyd",          "30")
   -- Frame fade (24 Nov 2026, modules/framefade.lua): parts of the screen fade away while nothing is going on
   pfUI:UpdateConfig("framefade",  nil,           "enable",           "0")
   pfUI:UpdateConfig("framefade",  nil,           "g_player",         "1")

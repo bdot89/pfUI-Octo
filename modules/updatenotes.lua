@@ -2,6 +2,11 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.18", {
+    { "Swapping bags is easy now", "right-click a bag on the bag window's bag bar to empty it into your other bags (and the bank when it is open). Or just drop a new bag on a full one: it is emptied and the new bag goes in by itself. Special bags that refuse an item are skipped, and it tells you when there is no room left." },
+    { "Our own logos", "the pfUI-Octo wordmark now tops the options sidebar, and the octopus crest sits in a glowing frame at the top middle of the options window." },
+    { "Cursor ring and crosshair", "a new Quality of Life tab, Cursor & crosshair. A ring round your mouse pointer shows your casts and the global cooldown (shake the mouse to find it), and a crosshair over your character turns green, yellow or red with your target's range. Live preview on the page." },
+  } },
   { "1.4.17", {
     { "Raid Settings!", "A new gold tab, first in Settings. Everything that helps a 40-man run is in one place, and it is all set by itself when you go into a raid:" },
     { "Tabs in a new order", "Raid Settings!, DucielPerf and WeirdUtils first, then Performance. In the sidebar, Settings now sits above UI layouts." },
@@ -184,10 +189,5 @@ pfUI.octoNotes = {
   } },
   { "1.3.13", {
     { "OctoDoTs crash fixed", "turning on the \"Has raid mark\" filter (or anything that empties the bars) no longer crashes the game with ClassicAPI." },
-  } },
-  { "1.3.12", {
-    { "Every option in one place", "about 60 settings that showed on two or three pages now live on one page only (OctoDoTs Raid / Class, Action Bars, Chat, Nameplates, Unit Frames, Minimap, QoL, Data sharing, ItemRack, Meters). Where one moved, the old spot points to it." },
-    { "Shorter cards", "23 long option cards are split into smaller ones, each about one thing (cast bars, incoming heals, buff timers, title bar buttons...). The Swing Timer's text size and fading sit behind the \"...\" next to Height." },
-    { "Quest helpers page", "now three buttons to where each quest helper lives (nameplate marks, bag marks, item tooltips)." },
   } },
 }

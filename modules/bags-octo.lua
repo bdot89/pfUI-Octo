@@ -296,13 +296,130 @@ pfUI:RegisterModule("bags-octo", "vanilla:tbc", function ()
       else
         GameTooltip:AddLine("Click: show its slots", .25, .85, .4)
       end
-      if bag >= 1 then GameTooltip:AddLine("Drag: pick the bag up", .6, .61, .65) end
+      if bag >= 1 then
+        GameTooltip:AddLine("Right-click: empty it into your other bags" .. ((bag >= 5) and "" or " (and the bank when open)"), 1, .82, .2)
+        GameTooltip:AddLine("Drop a new bag on it: emptied and swapped for you", .25, .85, .4)
+        GameTooltip:AddLine("Drag: pick the bag up", .6, .61, .65)
+      end
     end
     GameTooltip:Show()
   end
 
+  -- (5 Dec 2026, user: "make it easy to put new bags into a slot ... maybe an empty bag button that clears that bag into
+  -- either other bags or your bank if you have it open") Right-click a bag = empty it: every item goes to a free slot in
+  -- the other bags of that side, then the other side (bank <-> bags) when the bank is open. Dropping a new bag on a full
+  -- bag does the same, then puts the new bag in. One move at a time, waiting out the server's item locks.
+  local EM = CreateFrame("Frame")
+  BO.empty = EM
+  EM:Hide()
+  local function Say(msg, r, g, b) UIErrorsFrame:AddMessage(msg, r or 1, g or .82, b or 0) end
+  local function Used(bag)
+    local n = 0
+    for s = 1, GetContainerNumSlots(bag) or 0 do if GetContainerItemInfo(bag, s) then n = n + 1 end end
+    return n
+  end
+  BO.BagUsed = Used
+  local function BankOpen() return BankFrame and BankFrame:IsVisible() end
+  local function Targets(bag)
+    local mine, other = { 0, 1, 2, 3, 4 }, { -1, 5, 6, 7, 8, 9, 10 }
+    if bag == -1 or bag >= 5 then mine, other = other, mine end
+    local list = {}
+    for _, b in ipairs(mine) do if b ~= bag then table.insert(list, b) end end
+    if BankOpen() then for _, b in ipairs(other) do table.insert(list, b) end end
+    return list
+  end
+  local function AnyLocked(bag)
+    for s = 1, GetContainerNumSlots(bag) or 0 do
+      local _, _, locked = GetContainerItemInfo(bag, s)
+      if locked then return true end
+    end
+  end
+  -- the next free slot not already refused (special bags refuse most items)
+  local function FreeSlot()
+    for _, b in ipairs(EM.targets) do
+      for s = 1, GetContainerNumSlots(b) or 0 do
+        if not GetContainerItemInfo(b, s) and not EM.bad[b .. ":" .. s] then return b, s end
+      end
+    end
+  end
+  function BO.EmptyBag(bag, after)
+    if EM.bag then Say("Already emptying a bag.") return end
+    if CursorHasItem() then Say("Put down the item you are holding first.") return end
+    if Used(bag) == 0 then if after then after() end return end
+    EM.bag, EM.after, EM.bad, EM.wait, EM.tries = bag, after, {}, 0, 0
+    EM.targets = Targets(bag)
+    EM:Show()
+  end
+  local function Finish(ok, msg)
+    local after = EM.after
+    EM.bag, EM.after = nil, nil
+    EM:Hide()
+    if ok and after then after() return end
+    if msg then Say(msg, ok and .3 or 1, ok and 1 or .3, ok and .4 or .3) end
+  end
+  EM:SetScript("OnUpdate", function()
+    EM.wait = EM.wait - arg1
+    if EM.wait > 0 then return end
+    EM.wait = .12
+    local bag = EM.bag
+    if not bag then this:Hide() return end
+    -- a drop a special bag refused leaves the item on the cursor: put it back, never try that slot again
+    if CursorHasItem() then
+      if EM.last then EM.bad[EM.last] = true end
+      ClearCursor()
+      return
+    end
+    if AnyLocked(bag) then
+      EM.tries = EM.tries + 1
+      if EM.tries > 40 then Finish(false, "Bag emptying stopped: the items stayed locked.") end
+      return
+    end
+    EM.tries = 0
+    local from
+    for s = 1, GetContainerNumSlots(bag) or 0 do if GetContainerItemInfo(bag, s) then from = s break end end
+    if not from then Finish(true, BO.BagName(bag) .. " is empty - drop a new bag on it.") return end
+    local tb, ts = FreeSlot()
+    if not tb then
+      Finish(false, "No room left for " .. Used(bag) .. " item(s)" .. (BankOpen() and "." or " - open your bank for more room."))
+      return
+    end
+    EM.last = tb .. ":" .. ts
+    PickupContainerItem(bag, from)
+    PickupContainerItem(tb, ts)
+  end)
+  -- the bag sitting on the cursor (its slot is the locked one), if what is held is a bag
+  local function HeldBag()
+    for _, b in ipairs({ 0, 1, 2, 3, 4, -1, 5, 6, 7, 8, 9, 10 }) do
+      for s = 1, GetContainerNumSlots(b) or 0 do
+        local _, _, locked = GetContainerItemInfo(b, s)
+        if locked then
+          local link = GetContainerItemLink(b, s)
+          local _, _, id = string.find(link or "", "item:(%d+)")
+          if id then
+            local _, _, _, _, _, _, _, equip = GetItemInfo(tonumber(id))
+            if equip == "INVTYPE_BAG" or equip == "INVTYPE_QUIVER" then return b, s end
+          end
+          return
+        end
+      end
+    end
+  end
+
   local function BagPut(bag)
     if not CursorHasItem() then return end
+    -- a new bag dropped on a bag that still holds items: empty that one, then swap
+    local inv0 = bag >= 1 and InvSlot(bag)
+    if inv0 and Used(bag) > 0 then
+      local hb, hs = HeldBag()
+      if hb and hb ~= bag then
+        ClearCursor()
+        BO.EmptyBag(bag, function()
+          PickupContainerItem(hb, hs)
+          if CursorHasItem() then PutItemInBag(inv0) end
+        end)
+        return true
+      end
+    end
     if bag == 0 then PutItemInBackpack() return true end
     local inv = bag >= 1 and InvSlot(bag)
     if inv then PutItemInBag(inv) return true end
@@ -311,6 +428,11 @@ pfUI:RegisterModule("bags-octo", "vanilla:tbc", function ()
   local function BagClick()
     local bag = this.bag
     if BagPut(bag) then return end
+    if arg1 == "RightButton" and bag >= 1 and not BO.Locked(bag) then
+      if (bag >= 5) and not (BankFrame and BankFrame:IsVisible()) then Say("Open your bank to empty a bank bag.") return end
+      BO.EmptyBag(bag)
+      return
+    end
     if BO.Locked(bag) then
       if BankFrame and BankFrame:IsVisible() and bag - 4 == GetNumBankSlots() + 1 then
         StaticPopup_Show("CONFIRM_BUY_BANK_SLOT")

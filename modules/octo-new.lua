@@ -22,6 +22,10 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "cursorring", page = "qolcursor", label = "Cursor ring", card = "Cursor ring", ver = "1.4.18",
+    text = "A ring round your mouse pointer with your casts and the global cooldown running round it. Shake the mouse to find it." },
+  { id = "crosshair", page = "qolcursor", label = "Crosshair", card = "Crosshair", ver = "1.4.18",
+    text = "A crosshair over your character that turns green, yellow or red with your target's range." },
   { id = "raidsettings", page = "straid", label = "When I go into a raid", card = "pfQuest in raids", ver = "1.4.17",
     text = "Raid Settings!: lighter graphics, pfQuest put away (its memory freed) and the fight settings, set by themselves when you go into a raid." },
   { id = "pfqfreeoff", page = "qstpfquest", label = "Off also frees its memory", ver = "1.4.17",
