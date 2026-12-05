@@ -1,0 +1,37 @@
+-- pfUI Octo: Settings > Performance, your PC (modules/perf-pc.lua), run by tests\run.lua
+local ok = octo_ok
+local PC, PF = pfUI.perfpc, pfUI.perf
+ok(PC and PC.Check and PC.SetupAll and PC.GoBack, "perf-pc loaded")
+if not PC or not PF then return end
+
+-- a fake game: CVars in a table, graphics changes applied at once
+local cv = { gxMultisample = "8", anisotropic = "16", farclip = "777", weatherDensity = "3", particleDensity = "1",
+  specular = "1", gxFixLag = "1", gxRefresh = "60", gxVSync = "1", gxWindow = "1", gxCursor = "0" }
+local oldCVar, oldGx = PF.CVar, PF.GxChange
+PF.CVar = function(n) return cv[n] end
+PF.GxChange = function(list, what, after)
+  local changed = false
+  for _, c in ipairs(list) do if cv[c[1]] ~= nil and cv[c[1]] ~= tostring(c[2]) then cv[c[1]] = tostring(c[2]) changed = true end end
+  if after then after(changed) end
+  return changed
+end
+-- perf-pc took PF.CVar as a local when it started: run its checks through a fresh copy is not possible, so test via
+-- the pieces that read PF.* at call time
+_G.OCTO_PC = { os = "Windows", made = 0, gpu = { { name = "Intel(R) UHD Graphics", maker = "intel", vram = 1024, date = "2020-01-01" } } }
+ok(PC.Tier() == "low", "Intel graphics = the low settings")
+ok(PC.DriverText({ maker = "nvidia", driver = "32.0.16.1692" }) == "616.92", "NVIDIA's own driver number")
+_G.OCTO_PC = { os = "Windows", made = 0, onbattery = true, gpupref = 1,
+  gpu = { { name = "NVIDIA GeForce RTX 4060", maker = "nvidia", vram = 8192 }, { name = "Intel(R) UHD", maker = "intel", vram = 128 } } }
+ok(PC.Hybrid(), "NVIDIA + Intel = two chips")
+local ids = {}
+for _, f in ipairs(PC.Check()) do ids[f.id] = f.lvl end
+ok(ids.battery == 3 and ids.gpupref == 3, "on battery and the slow chip are red")
+ok(ids.cursor == nil, "no hardware cursor tip")
+ok(ids.perfboost == nil, "no PerfBoost nag")
+_G.OCTO_PC = nil
+PF.CVar, PF.GxChange = oldCVar, oldGx
+
+-- before / after / go back, with the record kept in pfUI_cache
+pfUI_cache.perfpcundo = { when = "x", rows = { { "zzTestCVar", "1", "2" } } }
+ok(PC.Undo() == nil, "a record whose settings are no longer at their new value is dropped")
+ok(pfUI_cache.perfpcundo == nil, "and cleared")

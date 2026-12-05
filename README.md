@@ -151,6 +151,14 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.5
+
+- 🧹 **Neater "Best FPS" cards:** Your PC, What slows your game, One-click setup, your graphics card's settings and Windows, each its own card with clear label / value lines.
+- ↩️ **Before and after:** One-click setup lists what it would change (now -> after) before you press it. Afterwards it shows what it changed (before -> now) with a **Go back to before** button that works any time later.
+- ⚡ **DucielPerf in place of PerfBoost:** the PerfBoost card is gone (an old archived DLL nobody tried on OctoWoW). The new **DucielPerf (faster game)** card says what DucielPerf does, switches its seven speed groups (loading, add-ons, interface, raids, view distance, Windows scheduling, bug fixes), opens its own window and says how to get it when it's missing. With DucielPerf holding the memory clean-up during fights (for your whole group), pfUI's own fight hold steps aside so the two don't stack.
+- 🌑 **One-click setup also turns off blob shadows** (`shadowLOD 0`, DucielPerf's tip: 1-2 ms a frame back in cities). Go back to before brings them back.
+- 🖱️ **No more hardware cursor tip** (it often makes the pointer lag).
+
 ## 📜 New in 1.4.4
 
 - 🚀 **Best FPS for your PC:** Settings > Performance has a new card. It shows your graphics card, driver, processor and screen, checks what slows the game down (started without the DLLs, laptop on battery, game on the slow graphics chip, power saving, background recording, old driver, screen Hz not used, heavy settings for your card and more) and says how to fix each one. **Set up everything for my PC** sets the game's side in one click (15 s to keep it or it goes back by itself). Then step-by-step lists for the NVIDIA, AMD or Intel app and for Windows or Linux. Your PC is read by the Octo Installer 2.3.0 (open it once, then restart the game).

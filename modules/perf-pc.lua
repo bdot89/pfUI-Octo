@@ -93,12 +93,12 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
   -- the game's graphics that suit each kind of card { cvar, value, what }
   PC.LOOKS = {
     high = { { "gxMultisample", "4", "Multisampling 4x" }, { "anisotropic", "16", "Texture filtering 16x" }, { "farclip", "777", "Full view distance" },
-      { "gxFixLag", "0", "No forced wait for the card" } },
+      { "gxFixLag", "0", "No forced wait for the card" }, { "shadowLOD", "0", "No blob shadows (DucielPerf's tip)" } },
     mid = { { "gxMultisample", "2", "Multisampling 2x" }, { "anisotropic", "8", "Texture filtering 8x" }, { "farclip", "500", "View distance 500" },
-      { "weatherDensity", "1", "Light weather" }, { "gxFixLag", "0", "No forced wait for the card" } },
+      { "weatherDensity", "1", "Light weather" }, { "gxFixLag", "0", "No forced wait for the card" }, { "shadowLOD", "0", "No blob shadows (DucielPerf's tip)" } },
     low = { { "gxMultisample", "1", "No multisampling" }, { "anisotropic", "4", "Texture filtering 4x" }, { "farclip", "350", "View distance 350" },
       { "weatherDensity", "0", "No weather" }, { "particleDensity", "0.5", "Half the spell particles" }, { "specular", "0", "No shine on surfaces" },
-      { "gxFixLag", "0", "No forced wait for the card" } },
+      { "gxFixLag", "0", "No forced wait for the card" }, { "shadowLOD", "0", "No blob shadows (DucielPerf's tip)" } },
   }
   function PC.LookFor() return PC.Tier() or "mid" end
   function PC.LookDiffs(tier)
@@ -129,7 +129,7 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
     for _, d in ipairs(PF.DLLs()) do if d[2] then dlls = dlls + 1 end end
     if dlls == 0 then
       Add(out, 3, "nodlls", "The game was started without its DLLs.",
-        "Start it with OctoLauncher's Play (its vanillaFixes mod on) or the \"Play OctoWoW\" desktop shortcut - never WoW.exe itself. Without them there is no PerfBoost, no nampower and no memory fixes.")
+        "Start it with OctoLauncher's Play (its vanillaFixes mod on) or the \"Play OctoWoW\" desktop shortcut - never WoW.exe itself. Without them there is no DucielPerf, no nampower and no memory fixes.")
     end
     if PF.profiling then
       Add(out, 3, "profiling", "Measuring (the game's profiler) is on - it costs frames all the time.",
@@ -149,16 +149,13 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
       end
     elseif maxhz > hz + 1 then
       Add(out, 2, "gamehz", "The game draws at " .. hz .. " Hz in full screen, your screen can do " .. maxhz .. " Hz.",
-        "Set the refresh rate to " .. maxhz .. " Hz (the Your monitor card below, or this button).", { cvars = { { "gxRefresh", tostring(maxhz) } } })
+        "Set the refresh rate to " .. maxhz .. " Hz (One-click setup does it, or the Your monitor card).", { cvars = { { "gxRefresh", tostring(maxhz) } } })
     end
     if CVar("gxVSync") == "0" and not (s and Num(s.dxvkcap) > 0) then
       Add(out, 1, "nocap", "Vsync is off and there is no frame cap: the card runs flat out (heat, fan noise, battery).",
         "Turn vsync on, or put a frame cap in dxvk.conf (the \"Copy frame cap (dxvk.conf)\" button in Your monitor).")
     end
-    if CVar("gxCursor") == "0" then
-      Add(out, 1, "cursor", "The mouse pointer is drawn by the game, so it stutters when the frame rate drops.",
-        "Hardware cursor on: Windows draws it, always smooth.", { cvars = { { "gxCursor", "1" } } })
-    end
+    -- (no hardware-cursor tip: user 5 Dec 2026, "this makes people lag usually")
     -- the game's graphics against the card
     if tier == "low" or tier == "mid" then
       local d = PC.LookDiffs(tier)
@@ -175,8 +172,11 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
       Add(out, 2, "luamem", "Add-ons hold " .. string.format("%.0f", PF.kb / 1024) .. " MB of Lua memory.",
         "The 32-bit game has 4 GB for everything. /pfperf shows which add-on holds it; turn off what you don't use.")
     end
-    if not PF.HasPB() and dlls > 0 then
-      Add(out, 1, "perfboost", "PerfBoost isn't loaded.", "The biggest gain in raids and cities: tick it under Optional extras in the Octo Installer.")
+    -- (user: "why is perfboost not on our install?" - it is an old archived copy, an optional extra; DucielPerf is the
+    -- speed DLL in our standard set, so only say something when neither is there)
+    if dlls > 0 and not PF.HasDuciel() then
+      Add(out, 2, "duciel", "DucielPerf isn't loaded.", "The speed and crash-fix DLL in our standard set (BigWigs' danger areas need it too): "
+        .. "tick DucielPerf on the Octo Installer's DLLs tab, press Install / update and restart the game.")
     end
     -- Linux
     if s and s.os == "Linux" and G().linux ~= "1" then
@@ -238,157 +238,249 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
     table.sort(out, function(a, b) if a.lvl ~= b.lvl then return a.lvl > b.lvl end return a.id < b.id end)
     return out
   end
+  function PC.HasDuciel() return PF.HasDuciel() end
 
-  -- every in-game setting the checks and the card's look want, as one keep-or-undo change
-  function PC.SetupAll(after)
+  -- ---------------------------------------------------------------- one-click setup with before / after
+  -- (user 5 Dec 2026: "if you press the setup buttons that do settings for you it should show before and after and
+  -- able to go back to before".) What it would change is listed before the click; what it did is kept in
+  -- pfUI_cache.perfpcundo = { when, rows = { { cvar, before, after } } } until "Go back to before" (or until none of
+  -- them is still at its new value - the 15 s keep box put them back, or they were changed by hand).
+  local function OnOff(v) return tostring(v) == "1" and "on" or "off" end
+  PC.NAMES = {
+    gxMultisample = { "Multisampling", function(v) return tonumber(v) and tonumber(v) > 1 and (v .. "x") or "off" end },
+    anisotropic = { "Texture filtering", function(v) return v .. "x" end },
+    farclip = { "View distance", function(v) return string.format("%d", tonumber(v) or 0) .. " yd" end },
+    gxFixLag = { "Wait for the graphics card", OnOff },
+    weatherDensity = { "Weather", function(v) return ({ ["0"] = "off", ["1"] = "low", ["2"] = "medium", ["3"] = "high" })[string.format("%d", tonumber(v) or 0)] or v end },
+    particleDensity = { "Spell particles", function(v) return string.format("%d", (tonumber(v) or 0) * 100 + .5) .. " %" end },
+    specular = { "Surface shine", OnOff },
+    shadowLOD = { "Blob shadows under units", OnOff },
+    gxRefresh = { "Refresh rate", function(v) return v .. " Hz" end },
+  }
+  function PC.Pretty(cv, v)
+    local n = PC.NAMES[cv]
+    if v == nil then return n and n[1] or cv, "?" end
+    if n then return n[1], n[2](tostring(v)) end
+    return cv, tostring(v)
+  end
+  -- what "Set up everything" would change: { { cvar, wanted } }
+  function PC.Planned()
     local list, seen = {}, {}
-    local function Want(cv, v) if not seen[cv] then seen[cv] = true table.insert(list, { cv, v }) end end
+    local function Want(cv, v)
+      if seen[cv] then return end
+      local cur = CVar(cv)
+      if cur == nil or tonumber(cur) == tonumber(v) then return end
+      seen[cv] = true
+      table.insert(list, { cv, tostring(v) })
+    end
     for _, f in ipairs(PC.Check()) do
       if f.cvars then for _, c in ipairs(f.cvars) do Want(c[1], c[2]) end end
     end
     for _, c in ipairs(PC.LookDiffs(PC.LookFor())) do Want(c[1], c[2]) end
-    local s = PC.Report()
-    if s and s.os == "Linux" and G().linux ~= "1" then G().linux = "1" PF.ApplyLinux(true) end
-    if PF.HasPB() and PF.PBLook() ~= "balanced" and PF.PBLook() ~= "raid" then PF.SetPBLook("balanced") end
-    if table.getn(list) == 0 or not PF.GxChange(list, "Everything set up for your PC.", after) then
-      Say("the game's settings already suit your PC.")
-      if after then after(false) end
+    return list
+  end
+  local function Store()
+    _G.pfUI_cache = _G.pfUI_cache or {}
+    return _G.pfUI_cache
+  end
+  -- the last setup, while at least one of its settings still has the value it set
+  function PC.Undo()
+    local u = Store().perfpcundo
+    if type(u) ~= "table" or type(u.rows) ~= "table" then return end
+    for _, r in ipairs(u.rows) do
+      if tostring(CVar(r[1])) == tostring(r[3]) then return u end
     end
+    Store().perfpcundo = nil
+  end
+  function PC.SetupAll(after)
+    local plan = PC.Planned()
+    if table.getn(plan) == 0 then Say("the game's settings already suit your PC.") if after then after(false) end return end
+    local rows = {}
+    for _, c in ipairs(plan) do table.insert(rows, { c[1], tostring(CVar(c[1])), c[2] }) end
+    local when = type(_G.date) == "function" and _G.date("%d %b %H:%M") or ""
+    -- (an earlier setup's "before" is kept for the settings it already changed)
+    local prev = Store().perfpcundo
+    local old = PC.Undo()
+    if old then
+      local have = {}
+      for _, r in ipairs(old.rows) do have[r[1]] = r end
+      for _, r in ipairs(rows) do if have[r[1]] then r[2] = have[r[1]][2] end end
+      for _, r in ipairs(old.rows) do
+        local again = false
+        for _, n in ipairs(rows) do if n[1] == r[1] then again = true end end
+        if not again then table.insert(rows, r) end
+      end
+    end
+    -- saved BEFORE the change: GxChange calls after (the page rebuild) right away, and the page shows this
+    Store().perfpcundo = { when = when, rows = rows }
+    if not PF.GxChange(plan, "Set up for your PC: " .. table.getn(plan) .. " setting(s) changed.", after) then Store().perfpcundo = prev end
+  end
+  function PC.GoBack(after)
+    local u = PC.Undo()
+    if not u then Say("nothing to put back.") return end
+    local list = {}
+    for _, r in ipairs(u.rows) do table.insert(list, { r[1], r[2] }) end
+    -- (the record stays: PC.Undo drops it once nothing is at its new value - and if the 15 s box puts the setup back,
+    -- "Go back to before" is still there)
+    if not PF.GxChange(list, "Your settings from before the setup are back.", after) and after then after(false) end
   end
 
   -- ---------------------------------------------------------------- what to set, by card maker
   PC.GUIDE = {
-    nvidia = { "NVIDIA Control Panel (right-click the desktop) > Manage 3D settings > Program settings > Add > WoW.exe:",
-      "Power management mode: Prefer maximum performance",
-      "Low latency mode: On",
-      "Vertical sync: Use the 3D application setting (pfUI's Your monitor card sets it)",
-      "Texture filtering - Quality: High performance",
-      "Shader cache size: Driver default (or 10 GB)",
-      "Preferred graphics processor (laptops): High-performance NVIDIA processor",
-      "NVIDIA app: Instant Replay off unless you use it." },
-    amd = { "AMD Software: Adrenalin (right-click the desktop) > Gaming > Games > WoW.exe (Add a game if it is missing):",
-      "Radeon Anti-Lag: On",
-      "Radeon Chill: Off",
-      "Radeon Boost: Off",
-      "Wait for Vertical Refresh: Off, unless application specifies",
-      "Texture Filtering Quality: Performance",
-      "Record & Stream: Instant Replay off unless you use it." },
-    intel = { "Intel graphics: the chip shares the processor's power, so the game's own settings matter most:",
-      "Press \"Set the game's graphics for my PC\" below (lower multisampling, view distance, weather)",
-      "PerfBoost distances on \"Most FPS in raids\" (below)",
-      "Plug the laptop in, and Windows' power mode on Best performance",
-      "Keep the driver new: Intel Driver & Support Assistant." },
+    nvidia = { title = "NVIDIA settings", icon = "Interface\\Icons\\INV_Misc_Gear_02",
+      where = "NVIDIA Control Panel (right-click the desktop) > Manage 3D settings > Program settings > Add > WoW.exe",
+      { "Power management mode", "Prefer maximum performance" },
+      { "Low latency mode", "On" },
+      { "Vertical sync", "Use the 3D application setting" },
+      { "Texture filtering - Quality", "High performance" },
+      { "Shader cache size", "Driver default (or 10 GB)" },
+      { "Preferred graphics processor", "High-performance NVIDIA processor" },
+      { "NVIDIA app > Instant Replay", "Off, unless you use it" } },
+    amd = { title = "AMD settings", icon = "Interface\\Icons\\INV_Misc_Gear_02",
+      where = "AMD Software: Adrenalin (right-click the desktop) > Gaming > Games > WoW.exe (Add a game if it is missing)",
+      { "Radeon Anti-Lag", "On" },
+      { "Radeon Chill", "Off" },
+      { "Radeon Boost", "Off" },
+      { "Wait for Vertical Refresh", "Off, unless application specifies" },
+      { "Texture Filtering Quality", "Performance" },
+      { "Record & Stream > Instant Replay", "Off, unless you use it" } },
+    intel = { title = "Intel graphics", icon = "Interface\\Icons\\INV_Misc_Gear_02",
+      where = "The chip shares the processor's power, so the game's own settings matter most",
+      { "One-click setup (above)", "Lower multisampling, view distance and weather" },
+      { "Power", "Plugged in, power mode Best performance" },
+      { "Driver", "Intel Driver & Support Assistant keeps it new" } },
   }
   PC.WINDOWS = {
-    "Start the game with OctoLauncher's Play (vanillaFixes on) or the \"Play OctoWoW\" shortcut - never WoW.exe.",
-    "Settings > Gaming > Game Mode: On.",
-    "Settings > Gaming > Captures: \"Record what happened\" Off.",
-    "Settings > System > Power & battery > Power mode: Best performance (laptops: plugged in).",
-    "Settings > System > Display > Advanced display: the highest refresh rate your screen offers.",
-    "In the game's Video options: Windowed + Maximized is fine and alt-tabs at once; full screen can feel a touch quicker.",
-    "Close what you don't need while playing: video in a browser, overlays, recording tools.",
+    { "Starting the game", "OctoLauncher's Play (vanillaFixes on) or the \"Play OctoWoW\" shortcut - never WoW.exe" },
+    { "Game Mode", "On (Settings > Gaming)" },
+    { "Record what happened", "Off (Settings > Gaming > Captures)" },
+    { "Power mode", "Best performance (Settings > System > Power & battery)" },
+    { "Refresh rate", "The highest (Settings > System > Display > Advanced display)" },
+    { "While playing", "Close videos, overlays and recording tools you don't need" },
   }
-  PC.HYBRID = "Two graphics chips: Settings > System > Display > Graphics > Add desktop app > WoW.exe and VanillaFixes.exe > Options > High performance."
+  PC.HYBRID = { "Graphics chip", "High performance for WoW.exe and VanillaFixes.exe (Settings > System > Display > Graphics)" }
 
-  -- ---------------------------------------------------------------- the card on the Performance page
-  local COL = { [3] = "|cffff5555", [2] = "|cffffcc00", [1] = "|cff66bbff" }
-  local MARK = { [3] = "Fix this: ", [2] = "Could be better: ", [1] = "Tip: " }
+  -- ---------------------------------------------------------------- the cards on the Performance page
+  local LVL = { [3] = { "|cffff5555", "Needs fixing" }, [2] = { "|cffffcc00", "Could be better" }, [1] = { "|cff66bbff", "Tips" } }
+  local DIM, WHITE = "|cff999999", "|cffffffff"
+  -- "label   value" lines, the label dim
+  local function Rows(list)
+    local t = {}
+    for _, r in ipairs(list) do table.insert(t, DIM .. r[1] .. ":|r  " .. r[2]) end
+    return table.concat(t, "\n")
+  end
   function PC.Build(p, W, O)
     local function Again() if O and O.Rebuild then O:Rebuild("stperf") end end
-    W.Card(p, "Best FPS for your PC", { icon = "Interface\\Icons\\INV_Misc_Gear_08",
-      tip = "What your PC has, what slows the game down, and what to set - in the game, in Windows and in your graphics card's own app." })
     local s = PC.Report()
     local g = PC.MainGPU()
-    -- what the PC is
+
+    -- 1. what the PC is
+    W.Card(p, "Your PC", { icon = "Interface\\Icons\\INV_Misc_Spyglass_03",
+      tip = "Read by the Octo Installer each time it opens (the game itself can't see your graphics card or Windows)." })
     if s then
-      local l = {}
-      table.insert(l, (s.osname or s.os or "?") .. (s.kernel and (" (" .. s.kernel .. ")") or ""))
+      local r = {}
+      table.insert(r, { "System", (s.osname or s.os or "?") .. (s.kernel and (" (" .. s.kernel .. ")") or "") })
       if g then
-        table.insert(l, "Graphics: |cffffffff" .. (g.name or "?") .. "|r" .. (Num(g.vram) > 0 and (", " .. string.format("%.0f", Num(g.vram) / 1024) .. " GB") or "")
-          .. ", driver " .. PC.DriverText(g) .. (g.date and g.date ~= "" and (" (" .. g.date .. ")") or ""))
+        table.insert(r, { "Graphics", WHITE .. (g.name or "?") .. "|r" .. (Num(g.vram) > 0 and ("  " .. string.format("%.0f", Num(g.vram) / 1024) .. " GB") or "") })
+        table.insert(r, { "Driver", PC.DriverText(g) .. (g.date and g.date ~= "" and ("  (" .. g.date .. ")") or "") })
       end
       if PC.Hybrid() then
-        for _, o in ipairs(s.gpu) do if o ~= g then table.insert(l, "Also: " .. (o.name or "?") .. " (the slower chip)") end end
+        for _, o in ipairs(s.gpu) do if o ~= g then table.insert(r, { "Second chip", (o.name or "?") .. "  (slower, built into the processor)" }) end end
       end
-      if s.cpu then table.insert(l, "Processor: " .. s.cpu .. (s.ram and (", " .. s.ram .. " GB memory") or "")) end
-      local scr = {}
-      if Num(s.maxhz) > 0 then table.insert(scr, "screen up to " .. s.maxhz .. " Hz" .. (Num(s.hz) > 0 and Num(s.hz) ~= Num(s.maxhz) and (" (now " .. s.hz .. ")") or "")) end
-      if s.dxvk ~= nil then table.insert(scr, s.dxvk and "DXVK on" or "no DXVK") end
-      if s.laptop then table.insert(scr, s.onbattery and "laptop on battery" or "laptop, plugged in") end
-      if s.disk then table.insert(scr, "game on " .. s.disk) end
-      if table.getn(scr) > 0 then table.insert(l, table.concat(scr, ", ")) end
+      if s.cpu then table.insert(r, { "Processor", s.cpu .. (s.ram and ("  " .. s.ram .. " GB memory") or "") }) end
+      if Num(s.maxhz) > 0 then table.insert(r, { "Screen", "up to " .. s.maxhz .. " Hz" .. (Num(s.hz) > 0 and Num(s.hz) ~= Num(s.maxhz) and (", Windows has it at " .. s.hz .. " Hz") or "") }) end
+      local more = {}
+      if s.dxvk ~= nil then table.insert(more, s.dxvk and "DXVK on" or "no DXVK") end
+      if s.laptop then table.insert(more, s.onbattery and "laptop on battery" or "laptop, plugged in") end
+      if s.disk then table.insert(more, "game on " .. s.disk) end
+      if table.getn(more) > 0 then table.insert(r, { "Also", table.concat(more, ", ") }) end
+      W.Note(p, Rows(r), 0, true)
       local age = PC.Age()
-      table.insert(l, "|cff999999Checked by " .. (s.by or "the Octo Installer") .. (age and (age == 0 and " today" or (" " .. age .. " days ago")) or "") .. ".|r")
-      W.Note(p, table.concat(l, "\n"), 0, true)
+      W.Note(p, "Checked by " .. (s.by or "the Octo Installer") .. (age and (age == 0 and " today" or (" " .. age .. " days ago")) or "") .. ". Open the Installer again to update it.")
     else
-      W.Note(p, "|cffffcc00Your graphics card and Windows settings aren't known yet.|r The game can't see them: open the Octo Installer "
-        .. "once (github.com/bdot89/OctoInstaller - Linux: install-linux.sh) and it writes them for this page (it only reads, changes "
-        .. "nothing). Then /reload. Until then only the game's own settings are checked.", 0, true)
+      W.Note(p, "|cffffcc00Not known yet.|r The game can't see your graphics card or Windows. Open the Octo Installer once "
+        .. "(github.com/bdot89/OctoInstaller - Linux: install-linux.sh): it reads them for this page and changes nothing. Then /reload.", 0, true)
     end
-    -- what is wrong
+
+    -- 2. what slows the game
     local list = PC.Check()
-    local gx = {}
+    W.Card(p, "What slows your game", { icon = "Interface\\Icons\\Spell_Holy_BorrowedTime",
+      tip = "Checked each time this page opens: the game's settings, the DLLs, memory, and your PC (when the Installer has read it)." })
     if table.getn(list) == 0 then
-      W.Note(p, "|cff55ff55Nothing found that slows the game down.|r", 0, true)
+      W.Note(p, "|cff55ff55All good - nothing found that slows the game down.|r", 0, true)
     end
+    local shown = {}
     for _, f in ipairs(list) do
-      W.Note(p, COL[f.lvl] .. MARK[f.lvl] .. "|r" .. f.text, 0, true)
-      if f.how then W.Note(p, f.how, 14) end
-      if f.cvars then for _, c in ipairs(f.cvars) do table.insert(gx, c) end end
+      local l = LVL[f.lvl]
+      if not shown[f.lvl] then shown[f.lvl] = true W.Note(p, l[1] .. l[2] .. "|r", 0, true) end
+      W.Note(p, WHITE .. f.text .. "|r", 10, true)
+      if f.how then W.Note(p, f.how, 10) end
       if f.fix then
         local fn = f.fix
         W.Buttons(p, { { f.fixlabel or "Fix it", function() fn() Again() end, 170 } })
       end
     end
-    -- (user: "add a setup to your system button ... that changes all settings") everything the game can set, at once
-    W.Buttons(p, { { "Set up everything for my PC", function() PC.SetupAll(Again) end, 230,
-      "In one go: the game's graphics for your card, the fixes marked above, your screen's fastest refresh rate, "
-      .. "PerfBoost on Balanced (if loaded) and the Linux settings on Linux. Restarts the graphics (a second of black) and "
-      .. "asks to keep it - not kept within 15 s = all put back. Windows and graphics-card settings stay yours (the steps below).", role = "go" } })
-    local btns = {}
-    if table.getn(gx) > 0 then
-      table.insert(btns, { "Fix the game's settings (" .. table.getn(gx) .. ")", function()
-        PF.GxChange(gx, "pfUI Octo set the game's settings for your PC.", function() Again() end)
-      end, 210, "Sets the ones marked above and restarts the graphics (a second of black). Not kept within 15 s = put back by itself.", role = "go" })
-    end
-    table.insert(btns, { "Check again", Again, 120, "Looks at everything again." })
-    W.Buttons(p, btns)
-    -- the game's graphics for this card
-    local tier = PC.LookFor()
-    local looks = {}
-    for _, c in ipairs(PC.LOOKS[tier]) do table.insert(looks, c[3]) end
-    W.Note(p, "|cffffffffThe game's graphics for " .. (PC.Tier() and ((g and g.name) or "your card") or "a card we don't know (middle settings)") .. ":|r "
-      .. table.concat(looks, ", ") .. ".", 0, true)
-    W.Buttons(p, { { "Set the game's graphics for my PC", function()
-      local d = PC.LookDiffs(tier)
-      local cv = {}
-      for _, c in ipairs(d) do table.insert(cv, { c[1], c[2] }) end
-      if table.getn(cv) == 0 or not PF.GxChange(cv, "Graphics set for your PC.", function() Again() end) then Say("the graphics are already set like that.") end
-    end, 240, "Restarts the graphics (a second of black) and asks to keep it; not kept within 15 s = put back by itself.", role = "go" } })
-    -- the graphics card's own app
-    local maker = g and g.maker
-    if maker == "nvidia" or maker == "amd" or maker == "intel" then
-      local gl = PC.GUIDE[maker]
-      local t = { "|cffffffff" .. gl[1] .. "|r" }
-      for i = 2, table.getn(gl) do table.insert(t, "  - " .. gl[i]) end
-      W.Note(p, table.concat(t, "\n"), 0, true)
-    elseif not s then
-      W.Note(p, "|cffffffffIn your graphics card's app|r (NVIDIA Control Panel / AMD Adrenalin) for WoW.exe: maximum performance, "
-        .. "low latency / Anti-Lag on, vsync left to the game, texture filtering on performance.", 0, true)
-    end
-    -- Windows / Linux
-    if PC.OnLinux() then
-      W.Note(p, "|cffffffffOn Linux:|r keep DXVK on (not WineD3D), Esync / Fsync on (Lutris, Proton do it), start with gamemoderun, "
-        .. "and use the Playing on Linux card below.", 0, true)
-    else
-      local t = { "|cffffffffIn Windows|r (the Octo Installer's |cff33ccffSet up Windows|r button does the Game Mode, recording, "
-        .. "graphics card and power steps for you, asks first, and can put them back):" }
-      for _, w in ipairs(PC.WINDOWS) do table.insert(t, "  - " .. w) end
-      if PC.Hybrid() then table.insert(t, "  - " .. PC.HYBRID) end
-      W.Note(p, table.concat(t, "\n"), 0, true)
-    end
-    W.Check(p, "Tell me at login when something slows the game", "One message after you log in when a check above is red or yellow - "
+    W.Buttons(p, { { "Check again", Again, 120, "Looks at everything again." } })
+    W.Check(p, "Tell me at login when something slows the game", "One message after you log in when something here is red or yellow - "
       .. "again only when something new turns up.", function() return G().pcalert == "1" end, function(v) G().pcalert = v and "1" or "0" end)
+
+    -- 3. one click, with before / after
+    W.Card(p, "One-click setup", { icon = "Interface\\Icons\\INV_Gizmo_01",
+      tip = "Sets the game's side for your PC: graphics for your card, the fixes above, your screen's fastest rate, no blob shadows. Windows and your graphics card's app stay yours (the cards below)." })
+    local plan = PC.Planned()
+    if table.getn(plan) == 0 then
+      W.Note(p, "|cff55ff55The game's settings already suit your PC.|r", 0, true)
+    else
+      local r = {}
+      for _, c in ipairs(plan) do
+        local name, now = PC.Pretty(c[1], CVar(c[1]))
+        local _, want = PC.Pretty(c[1], c[2])
+        table.insert(r, { name, now .. "  " .. DIM .. "->|r  " .. WHITE .. want .. "|r" })
+      end
+      W.Note(p, WHITE .. "It would change (now -> after):|r", 0, true)
+      W.Note(p, Rows(r), 10, true)
+      W.Buttons(p, { { "Set up everything for my PC", function() PC.SetupAll(Again) end, 230,
+        "Changes the settings listed and restarts the graphics (a second of black). Keep it within 15 s or it all goes back by itself; "
+        .. "\"Go back to before\" puts them back any time later.", role = "go" } })
+    end
+    local u = PC.Undo()
+    if u then
+      local r = {}
+      for _, row in ipairs(u.rows) do
+        local name, before = PC.Pretty(row[1], row[2])
+        local _, now = PC.Pretty(row[1], CVar(row[1]))
+        table.insert(r, { name, before .. "  " .. DIM .. "->|r  " .. WHITE .. now .. "|r" })
+      end
+      W.Note(p, WHITE .. "Changed by the setup" .. (u.when ~= "" and (" on " .. u.when) or "") .. " (before -> now):|r", 0, true)
+      W.Note(p, Rows(r), 10, true)
+      W.Buttons(p, { { "Go back to before", function() PC.GoBack(Again) end, 170,
+        "Every setting above back to what it was before the setup (graphics restart, 15 s to keep it).", role = "danger" } })
+    end
+
+    -- 4. the graphics card's own app
+    local gl = g and PC.GUIDE[g.maker]
+    if gl then
+      W.Card(p, gl.title, { icon = gl.icon, tip = "Settings in your graphics card's own app - pfUI can't change these, so set them once by hand." })
+      W.Note(p, gl.where, 0, true)
+      local r = {}
+      for i = 1, table.getn(gl) do table.insert(r, gl[i]) end
+      W.Note(p, Rows(r), 10, true)
+    end
+
+    -- 5. Windows / Linux
+    if PC.OnLinux() then
+      W.Card(p, "Linux", { icon = "Interface\\Icons\\INV_Misc_Gear_01" })
+      W.Note(p, Rows({ { "DXVK", "On (not WineD3D)" }, { "Esync / Fsync", "On (Lutris and Proton do it)" },
+        { "GameMode", "Start with gamemoderun" }, { "In the game", "The Playing on Linux card below" } }), 0, true)
+    else
+      W.Card(p, "Windows", { icon = "Interface\\Icons\\INV_Misc_Gear_01",
+        tip = "The Octo Installer's Set up Windows button does Game Mode, recording, graphics chip and power for you - it asks first and can put them back." })
+      W.Note(p, "The Octo Installer's " .. "|cff33ccffSet up Windows|r button does most of these for you (it asks first and can put them back).", 0, true)
+      local r = {}
+      for _, w in ipairs(PC.WINDOWS) do table.insert(r, w) end
+      if PC.Hybrid() then table.insert(r, 2, PC.HYBRID) end
+      W.Note(p, Rows(r), 10, true)
+    end
   end
 
   -- ---------------------------------------------------------------- the login alert
@@ -433,7 +525,7 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
     local first = list[1]
     local more = table.getn(list) - 1
     b.text:SetText("|cff33ccffpfUI Octo|r: something slows your game down\n|cffffcc00" .. first.text .. "|r"
-      .. (more > 0 and ("\n+ " .. more .. " more") or "") .. "\nSettings > Performance > Best FPS for your PC")
+      .. (more > 0 and ("\n+ " .. more .. " more") or "") .. "\nSettings > Performance > What slows your game")
     b.till = GetTime() + 40
     b:Show()
   end

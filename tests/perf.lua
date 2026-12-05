@@ -375,9 +375,7 @@ end
 
 -- (20 Nov 2026) monitor Hz, Linux mode, PerfBoost
 if PF.SetDisplay then
-  local cv = { gxRefresh = "60", gxVSync = "1", gxTripleBuffer = "0", gxWindow = "0", gxFixLag = "1", gxCursor = "0",
-    PB_Enabled = "0", PB_PlayerRenderDist = "-1", PB_PlayerRenderDistInCombat = "-1", PB_PlayerRenderDistInCities = "-1",
-    PB_PetRenderDistInCombat = "-1", PB_TrashUnitRenderDistInCombat = "-1" }
+  local cv = { gxRefresh = "60", gxVSync = "1", gxTripleBuffer = "0", gxWindow = "0", gxFixLag = "1", gxCursor = "0" }
   local restarts, anim = 0, nil
   local keepRG, keepRR, keepAnim = rawget(_G, "RestartGx"), rawget(_G, "GetRefreshRates"), rawget(_G, "SetMaxAnimFramerate")
   _G.GetCVar = function(n) if cv[n] == nil then error("no such cvar") end return cv[n] end
@@ -437,25 +435,40 @@ if PF.SetDisplay then
   PF.ApplyLinux()
   PF.KeepGx()
 
-  -- PerfBoost looks
-  ok(PF.HasPB(), "PerfBoost seen from its CVars")
-  PF.SetPBLook("raid")
-  ok(cv.PB_Enabled == "1" and cv.PB_PlayerRenderDistInCombat == "30" and PF.PBLook() == "raid", "PerfBoost: Most FPS in raids set and recognised")
-  PF.SetPBLook("all")
-  ok(cv.PB_PlayerRenderDist == "-1" and PF.PBLook() == "all", "PerfBoost: Show everything")
-  cv.PB_Enabled = nil
-  ok(not PF.HasPB(), "no PerfBoost CVars: not installed")
+  -- (5 Dec 2026) DucielPerf in place of PerfBoost: its groups read and set through DucielPerf_Get/SetSetting
+  ok(PF.PB == nil and PF.HasPB == nil and PF.SetPBLook == nil, "PerfBoost is gone from pfUI")
+  ok(not PF.HasDuciel(), "no DucielPerf functions: not loaded")
   local dl = PF.DLLs()
-  ok(table.getn(dl) == 5, "the DLL list has 5 entries")
-
-  -- the page builds with and without PerfBoost
+  ok(table.getn(dl) == 5 and dl[5][1] == "DucielPerf", "the DLL list names DucielPerf")
   if O and O.BUILD and O.BUILD.stperf then
     local okb, err = pcall(function() O:Page("stperf") O:Rebuild("stperf") end)
-    ok(okb, "Performance page builds without PerfBoost: " .. tostring(err))
-    cv.PB_Enabled = "1"
-    okb, err = pcall(function() O:Rebuild("stperf") end)
-    ok(okb, "Performance page builds with PerfBoost: " .. tostring(err))
+    ok(okb, "Performance page builds without DucielPerf: " .. tostring(err))
   end
+  local dp = { gcdefer = 1, os_pcores = 1, os_nothrottle = 0, uimerge = -1 }
+  for _, g in ipairs(PF.DUCIEL) do for _, k in ipairs(g[4]) do if dp[k] == nil then dp[k] = 1 end end end
+  _G.DucielPerf_GetVersion = function() return 0, 9, 67 end
+  _G.DucielPerf_GetSetting = function(k) return dp[k] end
+  _G.DucielPerf_SetSetting = function(k, v) dp[k] = v end
+  ok(PF.HasDuciel() and PF.DucielVersion() == "0.9.67", "DucielPerf seen, version 0.9.67")
+  local win, ifc
+  for _, g in ipairs(PF.DUCIEL) do if g[1] == "windows" then win = g elseif g[1] == "interface" then ifc = g end end
+  ok(PF.DucielGroup(win) == "custom", "a group with some settings off is custom")
+  ok(PF.DucielGroup(ifc) == "on", "a setting that isn't installed (-1) doesn't count against its group")
+  PF.SetDucielGroup(win, true)
+  ok(dp.os_nothrottle == 1 and PF.DucielGroup(win) == "on", "switching a group on sets all of its settings")
+  PF.SetDucielGroup(ifc, false)
+  ok(dp.framelevel == 0 and dp.uimerge == -1, "off: every installed setting off, an uninstalled one left alone")
+  ok(PF.DucielGC(), "DucielPerf's fight hold seen (gcdefer)")
+  S.gc = "1"
+  PF.held = false
+  PF.Hold()
+  ok(not PF.held, "with DucielPerf holding the clean-up, pfUI's own fight hold steps aside")
+  if O and O.BUILD and O.BUILD.stperf then
+    local okb, err = pcall(function() O:Rebuild("stperf") end)
+    ok(okb, "Performance page builds with DucielPerf: " .. tostring(err))
+  end
+  _G.DucielPerf_GetVersion, _G.DucielPerf_GetSetting, _G.DucielPerf_SetSetting = nil, nil, nil
+
   if PF.keepBox then PF.keepBox:Hide() end
   PF.keepOld = nil
   pfUI_cache.perflinux = nil

@@ -107,37 +107,53 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       .. "keep DXVK on (not WineD3D), Fsync / Esync on in Lutris, GameMode on. A short stutter the first time you see a new "
       .. "spell or zone is DXVK building its shader cache - it goes away.")
 
-    -- (20 Nov 2026) PerfBoost: far-away players, pets and trash drawn less
-    W.Card(p, "Fewer far-away players (PerfBoost)", { icon = "Interface\\Icons\\INV_Gizmo_02",
-      tip = "The biggest gain in raids and cities: drawing forty players costs far more than any add-on." })
-    if not PF.HasPB() then
-      W.Note(p, "|cffffcc00PerfBoost isn't loaded.|r Tick it under Optional extras in the Octo Installer (Linux: install-linux.sh), "
-        .. "then start the game through VanillaFixes. In the game's own video options: lower Spell Detail and Terrain Distance.")
+    -- (5 Dec 2026) DucielPerf, the speed DLL (PerfBoost's card is gone: an archived DLL never tried on OctoWoW)
+    W.Card(p, "DucielPerf (faster game)", { icon = "Interface\\Icons\\INV_Gizmo_02",
+      tip = "Hapto's DLL for OctoWoW: makes the game itself faster - loading, add-ons, the interface, raids, view distance - "
+        .. "and fixes crashes. BigWigs needs it for its danger areas on the ground." })
+    if not PF.HasDuciel() then
+      W.Note(p, "|cffffcc00DucielPerf isn't loaded.|r What it does: loading screens and /reload in about a second, no freezes "
+        .. "when panels open, faster nameplates and add-ons, no memory clean-up stops in a fight, a long view distance for "
+        .. "a third of the cost, crash fixes - and BigWigs' danger areas on the ground.", 0, true)
+      W.Note(p, "How to get it: open the Octo Installer, DLLs tab, tick |cffffffffDucielPerf|r (it is in the list our "
+        .. "addons use), press Install / update, then start the game with OctoLauncher's Play or the Play OctoWoW shortcut. "
+        .. "Linux: install-linux.sh. Its page: octowow.st/git/Hapto/DucielPerf")
     else
-      if IsAddOnLoaded and IsAddOnLoaded("PerfBoostSettings") then
-        W.Note(p, "|cffffcc00PerfBoostSettings is on:|r it sets these again at login from its own profile. Change them there, or turn it off to set them here.")
+      W.Live(p, function()
+        local v = PF.DucielVersion()
+        local on = 0
+        for _, g in ipairs(PF.DUCIEL) do if PF.DucielGroup(g) == "on" then on = on + 1 end end
+        return "DucielPerf" .. (v and (" " .. v) or "") .. " is loaded: |cff55ff55" .. on .. " of " .. table.getn(PF.DUCIEL)
+          .. "|r speed groups fully on." .. (PF.DucielGC() and "\nIt holds the memory clean-up while your group fights (Smooth fights below steps aside)." or "")
+      end, 2)
+      W.Note(p, "Each switch is one of DucielPerf's groups (several of its settings). They are saved in ducielperf.cfg for "
+        .. "every character; most work at once. All on is what DucielPerf ships with and what we recommend.")
+      for _, gg in ipairs(PF.DUCIEL) do
+        local g = gg
+        if PF.DucielGroup(g) then
+          W.Check(p, g[2], g[3] .. (g[5] and " Takes effect at the next game start." or ""),
+            function() return PF.DucielGroup(g) == "on" end, function(v) PF.SetDucielGroup(g, v) end)
+        end
       end
-      local looks = {}
-      for _, k in ipairs({ "all", "balanced", "raid" }) do
-        local key = k
-        table.insert(looks, { PF.PBLOOKS[key].label, function() PF.SetPBLook(key) end, 150, "Sets the five distances below.", role = "pick",
-          on = function() return PF.PBLook() == key end })
-      end
-      W.Buttons(p, looks)
-      for _, e in ipairs(PF.PB) do
-        local cv = e.cvar
-        W.Slider(p, e.label, e.tip .. " -1 = no limit.", -1, 100, 1, function() return tonumber(PF.CVar(cv)) or -1 end,
-          function(v) pcall(SetCVar, cv, tostring(v)) end, function(v) return (tonumber(v) or -1) < 0 and "all" or (v .. " yd") end)
-      end
-      W.Check(p, "Always draw players flagged for PvP", "Enemy players stay drawn however far: never hidden in world PvP.",
-        function() return PF.CVar("PB_AlwaysRenderPVP") == "1" end, function(v) pcall(SetCVar, "PB_AlwaysRenderPVP", v and "1" or "0") end)
-      W.Check(p, "Always draw raid-marked ones", "Anyone with a raid mark stays drawn.",
-        function() return PF.CVar("PB_AlwaysRenderRaidMarks") == "1" end, function(v) pcall(SetCVar, "PB_AlwaysRenderRaidMarks", v and "1" or "0") end)
+      W.Buttons(p, {
+        { "All on (recommended)", function() for _, g in ipairs(PF.DUCIEL) do PF.SetDucielGroup(g, true) end end, 170,
+          "Every group above on, as DucielPerf ships.", role = "go" },
+        { "Open DucielPerf's window", function()
+          if not PF.OpenDuciel() then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: type /dperf to open DucielPerf's window.") end
+        end, 190, "All of its settings one by one (Expert mode), damage numbers, world markers, its status and diagnostics. Also /dperf or its minimap button." },
+      })
+      W.Note(p, "Its own tips: |cffffffff/dperf report|r lists the log files to send when something is wrong; the One-click "
+        .. "setup above also sets the game's shadowLOD 0 (no blob shadows, 1-2 ms a frame back in cities), as DucielPerf recommends.")
     end
 
     W.Card(p, "Smooth fights", { icon = "Interface\\Icons\\Spell_Nature_TimeStop",
       tip = "The game cleans its Lua memory all at once and the picture stops while it does: kept out of fights here." })
-    Chk(p, "No memory clean-up during fights", "The clean-up waits until the fight is over instead of hitching in the middle of a pull.", "gc")
+    if PF.HasDuciel() and PF.DucielGC() then
+      W.Note(p, "|cff55ff55DucielPerf holds the clean-up during fights|r (until your whole group is out of combat, with a 400 MB "
+        .. "safety limit), so pfUI's own hold below waits. The memory ceiling still works.", 0, true)
+    end
+    Chk(p, "No memory clean-up during fights", "The clean-up waits until the fight is over instead of hitching in the middle of a pull. "
+      .. "With DucielPerf's \"Raids and big pulls\" on, DucielPerf does this instead (it also waits for your group).", "gc")
     O.PfSld(p, "Room for it", "How much more memory a fight may use before the clean-up runs anyway.", 50, 400, 10, G, "gcextra", nil, function(v) return v .. " MB" end)
     -- (18 Nov 2026: out-of-memory crashes, #132 in d3d9.dll) the ceiling
     Chk(p, "Memory ceiling (stops out-of-memory crashes)", "Lua lets its garbage pile up until memory doubles before "

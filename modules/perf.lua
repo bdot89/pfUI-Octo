@@ -95,6 +95,8 @@ pfUI:RegisterModule("perf", "vanilla", function ()
   end
   function PF.Hold()
     if not On("gc") or not PF.CanGC() then return end
+    -- (5 Dec 2026) DucielPerf already holds it, for the whole group's fight: two holds would only stack the room
+    if PF.DucielGC and PF.DucielGC() then return end
     PF.held = true
     local kb, th = gcinfo()
     local want = math.min(kb + Num("gcextra", 150) * 1024, PF.Ceiling())
@@ -527,45 +529,90 @@ pfUI:RegisterModule("perf", "vanilla", function ()
 
   -- the DLLs this client loaded (VanillaFixes is what loads them, so any of them = it runs)
   function PF.DLLs()
-    local pb = CVar("PB_Enabled") ~= nil
     return {
       { "SuperWoW", _G.SUPERWOW_VERSION ~= nil },
       { "ClassicAPI", _G.C_UnitAuras ~= nil or type(_G.CopyToClipboard) == "function" },
       { "nampower", type(_G.QueueSpellByName) == "function" or type(_G.GetSpellRecField) == "function" },
       { "UnitXP_SP3", type(_G.UnitXP) == "function" },
-      { "PerfBoost", pb },
+      { "DucielPerf", PF.HasDuciel() },
     }
   end
 
-  -- PerfBoost (perf_boost.dll): draws far-away players, pets and trash less - the biggest FPS gain in raids.
-  -- Its settings are CVars (PB_*, -1 = no limit, in yards up to 100); PerfBoostSettings (the add-on) sets them at login
-  -- from its own profile when it is on.
-  function PF.HasPB() return CVar("PB_Enabled") ~= nil end
-  PF.PB = {
-    { cvar = "PB_PlayerRenderDist", label = "Players", tip = "How far away other players are still drawn, out of combat." },
-    { cvar = "PB_PlayerRenderDistInCombat", label = "Players in combat", tip = "The same in a fight: the setting that saves the most frames in raids." },
-    { cvar = "PB_PlayerRenderDistInCities", label = "Players in cities", tip = "Cities are full of players: drawing only the near ones helps a lot." },
-    { cvar = "PB_PetRenderDistInCombat", label = "Pets in combat", tip = "Other players' pets in a fight. Your own pet is always drawn." },
-    { cvar = "PB_TrashUnitRenderDistInCombat", label = "Trash in combat", tip = "Small enemies in a fight. Bosses and named ones are always drawn." },
-  }
-  PF.PBLOOKS = {
-    all = { label = "Show everything", vals = { -1, -1, -1, -1, -1 } },
-    balanced = { label = "Balanced", vals = { 80, 60, 40, 40, 60 } },
-    raid = { label = "Most FPS in raids", vals = { 60, 30, 30, 20, 45 } },
-  }
-  function PF.SetPBLook(key)
-    local l = PF.PBLOOKS[key]
-    if not l or not PF.HasPB() then return end
-    pcall(SetCVar, "PB_Enabled", "1")
-    for i, e in ipairs(PF.PB) do pcall(SetCVar, e.cvar, tostring(l.vals[i])) end
+  -- ---------------------------------------------------------------- DucielPerf (5 Dec 2026)
+  -- (user: "change anything in our addon that uses perfboost ... to use the new one ... Anything on the old one can
+  -- go".) PerfBoost (an archived perf_boost.dll, never tried on OctoWoW) is gone from pfUI; Hapto's DucielPerf
+  -- (dll\ducielperf.dll, in the Octo Installer's standard set, octowow.st/git/Hapto/DucielPerf) is the speed DLL.
+  -- It has no "far-away players" distances; it makes the game itself faster: loading, addon code, the interface,
+  -- raids, long view distance, Windows scheduling, bug fixes. Its settings live in <WoW>\ducielperf.cfg (every
+  -- character), read and set with DucielPerf_GetSetting(key) / DucielPerf_SetSetting(key, value) (its wiki, Settings).
+  -- Its window: minimap button or /dperf.
+  function PF.HasDuciel() return type(_G.DucielPerf_GetSetting) == "function" or type(_G.DucielPerf_GetVersion) == "function" end
+  function PF.DucielVersion()
+    if type(_G.DucielPerf_GetVersion) ~= "function" then return end
+    local ok, a, b, c = pcall(_G.DucielPerf_GetVersion)
+    if not ok or a == nil then return end
+    if b then return a .. "." .. b .. (c and ("." .. c) or "") end
+    return tostring(a)
   end
-  function PF.PBLook()
-    for k, l in pairs(PF.PBLOOKS) do
-      local same = true
-      for i, e in ipairs(PF.PB) do if tonumber(CVar(e.cvar)) ~= l.vals[i] then same = false end end
-      if same then return k end
+  function PF.DucielGet(key)
+    if type(_G.DucielPerf_GetSetting) ~= "function" then return end
+    local ok, v = pcall(_G.DucielPerf_GetSetting, key)
+    if ok then return v end
+  end
+  function PF.DucielSet(key, v)
+    if type(_G.DucielPerf_SetSetting) ~= "function" then return end
+    pcall(_G.DucielPerf_SetSetting, key, v)
+  end
+  local function DOn(v) return v == true or (tonumber(v) or 0) > 0 end
+  -- its switch groups (DucielPerf's own simple view): { key, label, what it does, members, needs a restart }
+  PF.DUCIEL = {
+    { "loading", "Faster loading", "Loading screens, logins and /reload much quicker: faster game files, a compiled Lua cache, quick saving of add-on data.",
+      { "inflate", "filecache", "walkskip", "loadbar", "loadsleep", "luacache", "svwrite", "gcload" } },
+    { "addons", "Faster add-ons", "Add-on code runs faster and makes less garbage (strings, frame calls, memory frees).",
+      { "luastrings", "strlit", "strbuf", "methodcache", "allocidx" } },
+    { "interface", "Smoother interface", "No freezes when panels open, faster nameplates and unit frames, UI drawn in far fewer draw calls.",
+      { "framelevel", "layoutqueue", "uimerge", "hiddenunitevents" } },
+    { "raids", "Raids and big pulls", "No memory clean-up stops while your group fights, others' gear swaps no longer refresh your bags. Merging group updates is its own choice in DucielPerf's window.",
+      { "visibleitem_skipui", "gcdefer" } },
+    { "view", "Long view distance", "Only the map in view is updated and far-away models animate less: a long view distance costs about a third.",
+      { "chunkcull", "chunkcull_3d", "m2animlod" } },
+    { "windows", "Windows scheduling", "The game kept on the fast processor cores and never power-throttled by Windows (from the next start).",
+      { "os_pcores", "os_nothrottle" }, true },
+    { "fixes", "Game bug fixes", "Crash and freeze fixes: big textures, the exit error, text freezes, the transmog stutter, a Lua memory leak.",
+      { "exitfix", "hangfix", "texguard", "transmogfix", "weakfix", "uifixes", "glyphcache" }, true },
+  }
+  -- "on", "off" or "custom" (some on), nil when DucielPerf doesn't know any of them
+  function PF.DucielGroup(g)
+    local on, n = 0, 0
+    for _, k in ipairs(g[4]) do
+      local v = PF.DucielGet(k)
+      if v ~= nil and tonumber(v) ~= -1 then n = n + 1 if DOn(v) then on = on + 1 end end
+    end
+    if n == 0 then return end
+    if on == n then return "on" elseif on == 0 then return "off" end
+    return "custom"
+  end
+  function PF.SetDucielGroup(g, on)
+    for _, k in ipairs(g[4]) do
+      local v = PF.DucielGet(k)
+      if v ~= nil and tonumber(v) ~= -1 then PF.DucielSet(k, on and 1 or 0) end
     end
   end
+  -- DucielPerf holds the clean-up while the group fights: pfUI's own fight hold then steps aside
+  function PF.DucielGC()
+    if type(_G.DucielPerf_GCDefer) == "function" then
+      local ok, v = pcall(_G.DucielPerf_GCDefer)
+      if ok then return DOn(v) end
+    end
+    return PF.HasDuciel() and DOn(PF.DucielGet("gcdefer"))
+  end
+  -- its window (/dperf)
+  function PF.OpenDuciel()
+    for k, fn in pairs(_G.SlashCmdList or {}) do
+      if _G["SLASH_" .. k .. "1"] == "/dperf" or _G["SLASH_" .. k .. "1"] == "/ducielperf" then fn("") return true end
+    end
+  end
+
 
   -- ---------------------------------------------------------------- events
   local f = CreateFrame("Frame", "pfOctoPerf")
