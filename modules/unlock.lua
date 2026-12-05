@@ -20,6 +20,8 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
 
   -- frame labels and their config section relation
   local frame_configs = {
+    -- (5 Dec 2026) the world marker bar: Settings > WeirdUtils, its Marker bar card
+    ["WorldMarkerBar"]     = { "weirdutils", nil, "Marker bar" },
     -- unitframes
     -- (octo: the Unit Frames section's Frames page, on the frame's tab)
     ["Player"]             = { "ufframes", "player" },

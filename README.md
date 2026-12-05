@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.19
+
+- 📍 **World marker bar options:** right-click the bar in Move Frames (or Settings > WeirdUtils > Marker bar). Show it always, on mouse-over (faded until the mouse is on it), only in a group, or only when you lead or assist. Mark size, spacing, scale, a column instead of a row, the backdrop and the remove-all button are all yours to set.
+- 🔥 **Threat % on the target frame:** a new option in Unit Frames > Frames, "Threat % on the health bar (target)". Your threat on your target shows at the left of its health bar: red at 100%, orange from 80%. Off until you tick it. Thanks Simpson.
+
 ## 📜 New in 1.4.18
 
 - 🎒 **Swapping bags is easy now:** right-click a bag on the bag window's bag bar to empty it into your other bags (and the bank when it is open). Or just drop a new bag on a full one: it is emptied and the new bag goes in by itself. Special bags that refuse an item are skipped, and it tells you when there is no room left.

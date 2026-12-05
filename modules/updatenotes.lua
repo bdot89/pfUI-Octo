@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.19", {
+    { "World marker bar options", "right-click the bar in Move Frames (or Settings > WeirdUtils > Marker bar). Show it always, on mouse-over (faded until the mouse is on it), only in a group, or only when you lead or assist. Mark size, spacing, scale, a column instead of a row, the backdrop and the remove-all button are all yours to set." },
+    { "Threat % on the target frame", "a new option in Unit Frames > Frames, \"Threat % on the health bar (target)\". Your threat on your target shows at the left of its health bar: red at 100%, orange from 80%. Off until you tick it. Thanks Simpson." },
+  } },
   { "1.4.18", {
     { "Swapping bags is easy now", "right-click a bag on the bag window's bag bar to empty it into your other bags (and the bank when it is open). Or just drop a new bag on a full one: it is emptied and the new bag goes in by itself. Special bags that refuse an item are skipped, and it tells you when there is no room left." },
     { "Our own logos", "the pfUI-Octo wordmark now tops the options sidebar, and the octopus crest sits in a glowing frame at the top middle of the options window." },
@@ -186,8 +190,5 @@ pfUI.octoNotes = {
     { "Unit Frames page", "a smaller preview with the frame picker, Copy from and Change together beside it, and a cleaner tab bar - more settings fit on the page." },
     { "Lighter options window", "its moving previews draw at most 30 times a second and its small timers run less often; the performance window now names the options page a script belongs to." },
     { "Stress test and Kui_Nameplates", "the raid stress test no longer makes Kui_Nameplates error (its fake casts now carry a cast time)." },
-  } },
-  { "1.3.13", {
-    { "OctoDoTs crash fixed", "turning on the \"Has raid mark\" filter (or anything that empties the bars) no longer crashes the game with ClassicAPI." },
   } },
 }

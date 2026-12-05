@@ -859,4 +859,39 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
       end)
     end
   end
+
+  -- (5 Dec 2026, Simpson with EllesmereUI on Forever: "this is how i would like to have the threat percent") your threat on
+  -- your target as a percent at the left of the target frame's health bar, from the server's threat list (meters' threat,
+  -- pfUI.meters.threat: entries name / perc, fresh for 2 s). Red at 100 % (you have it), orange from 80 %, white below.
+  -- Only in a fight; nothing when the list does not have you. C.unitframes.target.o_threatpct.
+  local tp = CreateFrame("Frame")
+  tp.t = 0
+  UO.threatText = nil
+  tp:SetScript("OnUpdate", function()
+    tp.t = tp.t - arg1
+    if tp.t > 0 then return end
+    tp.t = .2
+    local f = _G.pfTarget
+    if not (f and f.hp and f.hp.bar and f.config) then return end
+    if not f.octoThreat then
+      local fs = f.hp.bar:CreateFontString(nil, "OVERLAY")
+      fs:SetFont(pfUI.font_unit or pfUI.font_default, math.max(9, (tonumber(C.global.font_unit_size) or 12)), "OUTLINE")
+      fs:SetPoint("LEFT", f.hp.bar, "LEFT", 4, 0)
+      fs:SetJustifyH("LEFT")
+      f.octoThreat = fs
+      UO.threatText = fs
+    end
+    local fs = f.octoThreat
+    if f.config.o_threatpct ~= "1" or not UnitExists("target") or not UnitAffectingCombat("player") then fs:Hide() return end
+    local TH = pfUI.meters and pfUI.meters.threat
+    local list = TH and TH.list
+    if not list or GetTime() - (TH.at or 0) > 2 then fs:Hide() return end
+    local me, perc = UnitName("player")
+    for _, e in ipairs(list) do if e.name == me then perc = e.perc end end
+    if not perc then fs:Hide() return end
+    perc = math.floor(perc + .5)
+    if perc >= 100 then fs:SetTextColor(1, .15, .15) elseif perc >= 80 then fs:SetTextColor(1, .6, .1) else fs:SetTextColor(1, 1, 1) end
+    fs:SetText(perc .. "%")
+    fs:Show()
+  end)
 end)

@@ -295,6 +295,30 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
         function() return C.weirdutils.bar == "1" end, function(v) C.weirdutils.bar = v and "1" or "0" MB.Apply() end)
       W.Check(p, "Lock the bar", "It stays where it is (Move Frames still moves it).",
         function() return C.weirdutils.lock == "1" end, function(v) C.weirdutils.lock = v and "1" or "0" end)
+      -- (5 Dec 2026) the bar's look and when it shows; Move Frames' right-click on the bar opens this card
+      W.Card(p, "Marker bar", { icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8",
+        tip = "How the marker bar looks and when it shows. Right-click it in Move Frames to come here." })
+      local function Set(k) return function(v) C.weirdutils[k] = v MB.Apply() end end
+      local function Num(k, d) return function() return tonumber(C.weirdutils[k]) or d end end
+      local function Flag(k) return function(v) C.weirdutils[k] = v and "1" or "0" MB.Apply() end end
+      W.Dropdown(p, "Show", "Hover: faded out until the mouse is on it. In a group / Leading: hidden otherwise (Move Frames still shows it).",
+        { { key = "always", label = "Always" }, { key = "hover", label = "On mouse-over" },
+          { key = "group", label = "In a group" }, { key = "lead", label = "When I lead or assist" } },
+        function() return C.weirdutils.show end, Set("show"))
+      W.Slider(p, "Faded to", "On mouse-over: how much shows while the mouse is away. 0 = gone.", 0, 1, .05,
+        Num("barfade", 0), function(v) C.weirdutils.barfade = tostring(v) MB.Apply() end)
+      W.Slider(p, "Mark size", "Each mark's size in pixels.", 12, 64, 1, Num("size", 24),
+        function(v) C.weirdutils.size = tostring(v) MB.Apply() end)
+      W.Slider(p, "Spacing", "The gap between marks.", 0, 20, 1, Num("gap", 3),
+        function(v) C.weirdutils.gap = tostring(v) MB.Apply() end)
+      W.Slider(p, "Scale", "The whole bar.", .5, 2, .05, Num("barscale", 1),
+        function(v) C.weirdutils.barscale = tostring(v) MB.Apply() end)
+      W.Check(p, "Up and down", "The marks in a column instead of a row.",
+        function() return C.weirdutils.vertical == "1" end, Flag("vertical"))
+      W.Check(p, "Backdrop", "The dark box behind the marks.",
+        function() return C.weirdutils.barbg == "1" end, Flag("barbg"))
+      W.Check(p, "Remove-all button", "The red button at the end that takes every marker away.",
+        function() return C.weirdutils.clearbtn == "1" end, Flag("clearbtn"))
       W.Live(p, function()
         local why = MB.Why and MB.Why()
         if not why then return GREEN .. "The bar is on screen.|r" end

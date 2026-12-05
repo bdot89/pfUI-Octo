@@ -2012,6 +2012,10 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     Chk(p, "Sweep the other way", "The dark part grows as the time runs out (with ClassicAPI).", U, "cooldown_reverse")
     Chk(p, "Flash in the last 30 seconds (player)", "Your own buffs pulse before they run out.",
       function() return C.unitframes.player end, "o_flashexpire", function() UF.Apply("player") end)
+    -- (5 Dec 2026, Simpson: threat percent like EllesmereUI's) the target frame only: its threat list is the target's
+    Chk(p, "Threat % on the health bar (target)", "Your threat on your target, at the left of the target frame's health bar: "
+      .. "red at 100% (you have it), orange from 80%. Uses the threat meter's numbers, so only in a fight. Target frame only.",
+      function() return C.unitframes.target end, "o_threatpct")
     Chk(p, "Frame enemy buffs you can purge", "Magic buffs on enemies get a blue frame. Needs ClassicAPI (the plain game does not say a buff's type); with it others' buffs also show their time left.", U, "o_purge")
 
     -- (3 Dec 2026, DaddyT) the buff filter, in the Buffs card (a section holds at most four cards)

@@ -11,6 +11,17 @@ pfUI:RegisterModule("weirdutils-bar", "vanilla", function ()
   local S = C.weirdutils
   if S.bar == nil then S.bar = "0" end
   if S.lock == nil then S.lock = "0" end
+  -- (5 Dec 2026, user: "add options to make this bar show on hover etc bigger smaller all the stuff ... right click in
+  -- move frames to find options") the look: mark size, gap, vertical, backdrop, the remove-all button, and when it shows
+  -- (always / hover = faded to barfade until the mouse is on it / group = in a party or raid / lead = leader or assist)
+  if S.size == nil then S.size = "24" end
+  if S.gap == nil then S.gap = "3" end
+  if S.vertical == nil then S.vertical = "0" end
+  if S.barbg == nil then S.barbg = "1" end
+  if S.clearbtn == nil then S.clearbtn = "1" end
+  if S.show == nil then S.show = "always" end
+  if S.barfade == nil then S.barfade = "0" end
+  if S.barscale == nil then S.barscale = "1" end
 
   local MB = {}
   pfUI.markbar = MB
@@ -135,6 +146,7 @@ pfUI:RegisterModule("weirdutils-bar", "vanilla", function ()
   end
 
   local clear = Button(6, 4 + 5 * (SIZE + GAP))
+  MB.clear = clear
   clear.icon:SetTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
   clear:SetScript("OnClick", function() MB.armed = nil Paint() MB.Clear() end)
   clear:SetScript("OnEnter", function()
@@ -182,10 +194,55 @@ pfUI:RegisterModule("weirdutils-bar", "vanilla", function ()
     if U and U.Back then U.Back(f) end
     if f:GetParent() ~= UIParent then f:SetParent(UIParent) end
   end
+  -- size, gap, direction, backdrop and the remove-all button
+  function MB.Layout()
+    local size = math.max(12, math.min(64, tonumber(S.size) or 24))
+    local gap = math.max(0, math.min(20, tonumber(S.gap) or 3))
+    local pad = S.barbg == "1" and 4 or 0
+    local list = {}
+    for _, b in ipairs(MB.buttons) do table.insert(list, b) end
+    if S.clearbtn == "1" then table.insert(list, clear) clear:Show() else clear:Hide() end
+    local n = table.getn(list)
+    for i, b in ipairs(list) do
+      b:SetWidth(size) b:SetHeight(size)
+      b.glow:SetWidth(size * 1.8) b.glow:SetHeight(size * 1.8)
+      b:ClearAllPoints()
+      local o = pad + (i - 1) * (size + gap)
+      if S.vertical == "1" then b:SetPoint("TOP", f, "TOP", 0, -o) else b:SetPoint("LEFT", f, "LEFT", o, 0) end
+    end
+    local long = n * size + (n - 1) * gap + 2 * pad
+    if S.vertical == "1" then f:SetWidth(size + 2 * pad) f:SetHeight(long) else f:SetWidth(long) f:SetHeight(size + 2 * pad) end
+    local bd = f.backdrop or f
+    if S.barbg == "1" then bd:SetAlpha(1) else bd:SetAlpha(0) end
+    f:SetScale(math.max(.5, math.min(2, tonumber(S.barscale) or 1)))
+  end
+  -- when it shows: group / lead hide it outside a group / without the lead; hover fades it until the mouse is on it
+  local function Wanted()
+    if S.show == "group" then return (GetNumRaidMembers() or 0) > 0 or (GetNumPartyMembers() or 0) > 0 end
+    if S.show == "lead" then
+      if (GetNumRaidMembers() or 0) > 0 then return IsRaidLeader() or IsRaidOfficer() end
+      return (GetNumPartyMembers() or 0) > 0 and IsPartyLeader()
+    end
+    return true
+  end
+  MB.Wanted = Wanted
+  local fader = CreateFrame("Frame", nil, f)
+  fader:SetScript("OnUpdate", function()
+    if S.show ~= "hover" or (pfUI.unlock and pfUI.unlock:IsShown()) then
+      if f:GetAlpha() ~= 1 then f:SetAlpha(1) end
+      return
+    end
+    local want = (MouseIsOver(f) or MB.armed) and 1 or math.max(0, math.min(1, tonumber(S.barfade) or 0))
+    local a = f:GetAlpha()
+    if math.abs(a - want) > .02 then f:SetAlpha(a + (want - a) * math.min(1, arg1 * 10)) end
+  end)
+
   function MB.Apply()
-    if S.bar == "1" and MB.Available() then
+    MB.Layout()
+    local moving = pfUI.unlock and pfUI.unlock:IsShown()
+    if S.bar == "1" and MB.Available() and (moving or Wanted()) then
       Unpark()
-      f:SetAlpha(1)
+      f:SetAlpha(S.show == "hover" and not moving and (tonumber(S.barfade) or 0) or 1)
       f:Hide() f:Show()   -- (1.12: out of a hidden parent it is seen again only after hide + show)
       MB.OnScreen()
     else
@@ -196,6 +253,7 @@ pfUI:RegisterModule("weirdutils-bar", "vanilla", function ()
   function MB.Why()
     if S.bar ~= "1" then return "switched off" end
     if not MB.Available() then return "no world markers: DucielPerf or WeirdUtils with world markers on is needed" end
+    if not Wanted() then return S.show == "lead" and "set to show only when you lead or assist" or "set to show only in a group" end
     if C.unlock and C.unlock.hidden and C.unlock.hidden.pfWorldMarkerBar == "1" then return "hidden with Hide in Move Frames" end
     if not f:IsVisible() then return "hidden by another frame or layout" end
   end
@@ -215,6 +273,15 @@ pfUI:RegisterModule("weirdutils-bar", "vanilla", function ()
   ev:RegisterEvent("PLAYER_ENTERING_WORLD")
   -- (the DLL's marker calls can come after this file: look again once the world is up)
   ev:RegisterEvent("PLAYER_LOGIN")
+  -- (show only in a group / when leading)
+  ev:RegisterEvent("PARTY_MEMBERS_CHANGED")
+  ev:RegisterEvent("RAID_ROSTER_UPDATE")
+  ev:RegisterEvent("PARTY_LEADER_CHANGED")
   ev:SetScript("OnEvent", function() MB.Apply() end)
+  -- Move Frames opening / closing: a bar set to show only in a group still shows while frames are being moved
+  ev:SetScript("OnUpdate", function()
+    local m = (pfUI.unlock and pfUI.unlock:IsShown()) and true or false
+    if m ~= ev.moving then ev.moving = m if S.show ~= "always" then MB.Apply() end end
+  end)
   MB.Apply()
 end)
