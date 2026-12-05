@@ -2,6 +2,11 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.8", {
+    { "Settings first, in gold", "Settings is now at the top of the General list in the options sidebar, in gold." },
+    { "On / off for SCRM, pfQuest and BigWigs", "each has the power button beside it in the sidebar, like the other sections. Each change takes a reload, offered when you close the options." },
+    { "BigWigs warnings in the sidebar", "a short red word beside BigWigs when it is not installed, needs a new version, or needs DucielPerf for the new raid vis (danger areas on the ground). Hover the power button for what to do." },
+  } },
   { "1.4.7", {
     { "DucielPerf tab", "a gold DucielPerf tab right after Performance in Settings. Clicking it opens DucielPerf's own window; the tab's page has the same DucielPerf card as Performance (what it does, its speed groups, All on, Open its window) and a button back to Performance." },
   } },
@@ -178,10 +183,5 @@ pfUI.octoNotes = {
     { "Inspect freezes and crashes fixed", "\"Other players' gear\" is now off for everyone and never inspects anyone in the background. Games close to the client's memory limit froze or closed (\"not enough memory\") with it on. If you want it back on, find it on the Data sharing page; gear then only comes from Inspect windows you open yourself." },
     { "Moved windows no longer overlap", "a game window you moved keeps its own spot only while it is the only one open. Open two (Character + Friends) and they sit side by side again." },
     { "/pfmem", "shows how much Lua memory pfUI's loading steps and your other add-ons use (after a full relog)." },
-  } },
-  { "1.3.2", {
-    { "More gear on the realm Armory", "when you open someone's Inspect window, and for your party / raid members (inspected quietly at most once a day each - only out of combat and in range, never while your own Inspect window is open), pfUI Octo tells your realm's data bot what they wear. Packed small, only what changed, and only one pfUI user sends each person a day." },
-    { "It can never take your chat away", "these gear messages have their own extra-slow lane - at most one every 15 s and 4 a minute, never while you type or for 20 s after you said anything, never in combat, AFK or the first minute after a loading screen, and they stop for the session at any chat-speed warning. Its own switch: \"Other players' gear\" on the Data sharing page." },
-    { "New file: restart the game fully (not just /reload) after updating.", "New file: restart the game fully (not just /reload) after updating." },
   } },
 }

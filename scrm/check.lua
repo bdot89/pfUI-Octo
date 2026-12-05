@@ -69,5 +69,26 @@ if pfUIOctoSCRMBroken then
       .. ". Please send this line to the pfUI Octo Discord.")
   end)
 end
--- what guard.lua noted is only needed above
-pfUIOctoSCRMBefore, pfUIOctoSCRMSlashBefore, pfUIOctoSCRMFrames = nil, nil, nil
+-- (5 Dec 2026, user: "add on off toggles to SCRM") switched off in the options sidebar (C.disabled.scrm = "1"): pfUI's
+-- settings only exist once its saved file has loaded, after these files ran, so the copy is taken out then, the same
+-- way as a broken one. What guard.lua noted is kept until that moment.
+if not pfUIOctoSCRMBroken and type(CreateFrame) == "function" then
+  local off = CreateFrame("Frame")
+  off:RegisterEvent("ADDON_LOADED")
+  off:SetScript("OnEvent", function()
+    if arg1 ~= "pfUI" then return end
+    this:UnregisterAllEvents()
+    local cfg = rawget(_G, "pfUI_config")
+    if type(cfg) == "table" and type(cfg.disabled) == "table" and cfg.disabled.scrm == "1" then
+      local CR = rawget(_G, "CleveRoids")
+      if type(CR) == "table" and type(CR.Frame) == "table" and CR.Frame.UnregisterAllEvents then CR.Frame:UnregisterAllEvents() end
+      pfUIOctoSCRMUndo()
+      SRCM_LOADED = nil
+      pfUIOctoSCRM, pfUIOctoSCRMSkip = false, true
+      pfUIOctoSCRMWhy = "switched off in the options (power button beside SCRM)"
+    end
+    pfUIOctoSCRMBefore, pfUIOctoSCRMSlashBefore, pfUIOctoSCRMFrames = nil, nil, nil
+  end)
+else
+  pfUIOctoSCRMBefore, pfUIOctoSCRMSlashBefore, pfUIOctoSCRMFrames = nil, nil, nil
+end

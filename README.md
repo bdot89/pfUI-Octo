@@ -151,6 +151,12 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.8
+
+- ⚙️ **Settings first, in gold:** Settings is now at the top of the General list in the options sidebar, in gold.
+- 🔌 **On / off for SCRM, pfQuest and BigWigs:** each has the power button beside it in the sidebar, like the other sections. Each change takes a reload, offered when you close the options.
+- 🛑 **BigWigs warnings in the sidebar:** a short red word beside BigWigs when it is **not installed**, needs a **new version**, or needs DucielPerf for the **new raid vis** (danger areas on the ground). Hover the power button for what to do.
+
 ## 📜 New in 1.4.7
 
 - ⚡ **DucielPerf tab:** a gold **DucielPerf** tab right after Performance in Settings. Clicking it opens DucielPerf's own window; the tab's page has the same DucielPerf card as Performance (what it does, its speed groups, All on, Open its window) and a button back to Performance.

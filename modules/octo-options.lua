@@ -115,7 +115,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- (16 Nov 2026, user: "getting very full ... make the important ones be top of order dots are high up the
     -- combat list ... make important ones stand out") most used first in each group; O.FEATURED stand out
     -- (16 Nov 2026, user: "move ui layouts to the top of its section. Move cooldown manager to the top of its section")
-    { "General", { "UI layouts", "Settings", "Auctions", "OctoLazy", "SCRM", "Quality of Life", "pfQuest", "Blizzard UI" } },
+    { "General", { "Settings", "UI layouts", "Auctions", "OctoLazy", "SCRM", "Quality of Life", "pfQuest", "Blizzard UI" } },
     { "Interface", { "BigWigs", "CoolDownManager", "Unit Frames", "Nameplates", "Action Bars", "Chat & Panels", "Minimap & Buffs", "Art & Extras" } },
     { "Combat & Items", { "OctoRinse", "OctoDoTs", "OctoTotems", "Meters", "ItemRack", "OctoConsumes", "Combat Text", "Swing Timer", "Bags & Loot", "Tooltip" } },
     { "More", { "Demo Mode", "Add-ons", "About" } },
@@ -129,16 +129,58 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- (26 Nov 2026, user: Atlas-CFM as our own, "We call this OctoLoot") a seventh entry, under OctoRanks
   O.TOPENTRY = { ["Quality of Life"] = true, ["OctoRanks"] = true, ["OctoLoot"] = true }
   function O.NavColor(name)
+    if name == "Settings" then return 1, .82, .3 end -- (5 Dec 2026, user: "Move settings to the top of its list and make it gold")
     if O.FEATURED[name] then return 1, 1, 1 end
     return .6, .62, .66
   end
   -- the power dot beside a section: its parts pfUI Octo's (green) or the
   -- game's (red), from octo-blizzard's BZ.GROUPS; Gear = its module
-  O.POWERMOD = { ["ItemRack"] = { "gear", "ItemRack" }, ["OctoConsumes"] = { "consumes", "OctoConsumes" }, ["CoolDownManager"] = { "cdm", "CoolDownManager" }, ["OctoDoTs"] = { "dots", "OctoDoTs" }, ["OctoRinse"] = { "rinse", "OctoRinse" }, ["OctoTotems"] = { "octototems", "OctoTotems" }, ["Auctions"] = { "auction", "The auction house" }, ["OctoLazy"] = { "octolazy", "OctoLazy" },
+  O.POWERMOD = { ["ItemRack"] = { "gear", "ItemRack" }, ["OctoConsumes"] = { "consumes", "OctoConsumes" }, ["CoolDownManager"] = { "cdm", "CoolDownManager" }, ["OctoDoTs"] = { "dots", "OctoDoTs" }, ["OctoRinse"] = { "rinse", "OctoRinse" }, ["OctoTotems"] = { "octototems", "OctoTotems" }, ["Auctions"] = { "auction", "The auction house" }, ["OctoLazy"] = { "octolazy", "OctoLazy" }, ["SCRM"] = { "scrm", "SCRM (SuperCleveRoidMacros)" },
     -- (20 Nov 2026, user: "add on off switches here like the rest anything that can be turned off should be able to
     -- be done here") every section with a module of its own; pfQuest is built in and loads before any setting can
-    -- stop it, and Blizzard UI, UI layouts, Settings, Add-ons and About are not things to switch off
+    -- stop it (its switch is O.POWERCUSTOM below), and Blizzard UI, UI layouts, Settings, Add-ons and About are not things to switch off
     ["Swing Timer"] = { "swing", "Swing Timer" }, ["Demo Mode"] = { "demo", "Demo mode" }, ["Art & Extras"] = { "art", "Art" } }
+  -- (5 Dec 2026, user: "add on off toggles to SCRM and pfquest. big wigs also") switches that are not a pfUI module:
+  -- { get, set, tip }. pfQuest = the Questing page's own off switch; BigWigs = its own add-on, on / off in the
+  -- add-on list. Both take a reload, offered when the window closes.
+  local function Reload(what, v)
+    pfUI.gui.settingChanged = true
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. what .. (v and " on" or " off") .. " after a reload - close the options to reload.")
+  end
+  function O.BigWigsInstalled()
+    if type(GetAddOnInfo) ~= "function" then return false end
+    local name = GetAddOnInfo("BigWigs")
+    return name ~= nil
+  end
+  function O.BigWigsEnabled()
+    if type(GetAddOnInfo) ~= "function" then return false end
+    local name, _, _, enabled = GetAddOnInfo("BigWigs")
+    return name ~= nil and enabled and enabled ~= 0 and true or false
+  end
+  O.POWERCUSTOM = {
+    ["pfQuest"] = { function() return not (C.questing and C.questing.pfquest == "0") end, function(v)
+      C.questing = C.questing or {}
+      C.questing.pfquest = v and "1" or "0"
+      Reload("pfQuest", v)
+    end },
+    ["BigWigs"] = { function() return O.BigWigsEnabled() end, function(v)
+      if not O.BigWigsInstalled() then return end
+      if v then EnableAddOn("BigWigs") else DisableAddOn("BigWigs") end
+      Reload("BigWigs", v)
+    end },
+  }
+  -- (5 Dec 2026, user: "If big wigs isn't installed it says in red next to it or if wrong version. short says need new
+  -- version and new raid vis") a short red word beside BigWigs in the sidebar; nil when all is well
+  function O.BigWigsTag()
+    if not O.BigWigsInstalled() then return "not installed" end
+    if not O.BigWigsEnabled() then return nil end
+    local BW = pfUI.bigwigs
+    local s = BW and BW.State and BW.State()
+    if not s or not s.bw then return nil end
+    if not s.new or s.behind then return "new version" end
+    if not s.dll then return "new raid vis" end
+    return nil
+  end
   -- one grey line under the big title for each section
   O.SUBTITLE = {
     ["Settings"] = "Scale, profiles, fonts and the look of everything.",
@@ -877,6 +919,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- { "procs", "OctoProcs", "procs", "Procs", "OctoProcs" }, (parked 21 Nov 2026)
     { "octolazy", "OctoLazy", "lzrolls", "Loot rolls", "OctoLazy" },
     { "auction", "Auctions", "auction", "Auction house", "The auction house" },
+    { "scrm", "SCRM", "scrmmain", "Settings", "SCRM (SuperCleveRoidMacros)" },
   }
   function O:AddStandIns()
     for _, s in ipairs(O.STANDIN) do
@@ -1901,6 +1944,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     end
     local m = O.POWERMOD[grp.name]
     if m then return O.ModuleSwitch(m[1], m[2])[1]() and true or false end
+    local c = O.POWERCUSTOM[grp.name]
+    if c then return c[1]() and true or false end
   end
   function O:PaintPower()
     for _, grp in ipairs(self.groups or {}) do
@@ -1913,7 +1958,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     end
   end
   function O:PowerFor(grp)
-    if grp.power or not (self:PowerParts(grp) or O.POWERMOD[grp.name]) then return end
+    if grp.power or not (self:PowerParts(grp) or O.POWERMOD[grp.name] or O.POWERCUSTOM[grp.name]) then return end
     local h = grp.header
     local d = CreateFrame("Button", nil, h)
     d:SetWidth(18)
@@ -1936,8 +1981,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
         for _, id in ipairs(ids) do (BZ.Pick or BZ.Set)(id, on and "blizz" or "octo") end
         O:PaintSwap()
       else
-        local m = O.POWERMOD[gr.name]
-        O.ModuleSwitch(m[1], m[2])[2](not on)
+        local m, c = O.POWERMOD[gr.name], O.POWERCUSTOM[gr.name]
+        if m then O.ModuleSwitch(m[1], m[2])[2](not on) elseif c then c[2](not on) end
+        O:PaintTags()
       end
       O:PaintPower()
       if MouseIsOver(this) then this:GetScript("OnEnter")() end
@@ -1952,12 +1998,36 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
           or "Click: pfUI Octo's frames again for this whole section, at once.", 1, 1, 1, 1)
       else
         GameTooltip:AddLine("Click to switch it " .. (on and "off" or "on") .. " (takes a reload: the options window offers it when you close it).", 1, 1, 1, 1)
+        local t = gr.name == "BigWigs" and O.BigWigsTag()
+        if t == "not installed" then GameTooltip:AddLine("BigWigs is not installed: get it from the OctoLauncher or the BigWigs page.", 1, .4, .4, 1)
+        elseif t == "new version" then GameTooltip:AddLine("Your BigWigs is old: update it (BigWigs page).", 1, .4, .4, 1)
+        elseif t == "new raid vis" then GameTooltip:AddLine("Raid visuals need DucielPerf: install it (BigWigs page).", 1, .4, .4, 1) end
       end
       GameTooltip:Show()
     end)
     d:SetScript("OnLeave", function() GameTooltip:Hide() end)
     grp.power = d
+    -- (5 Dec 2026) BigWigs: a short red word left of the power button when it is missing or out of date
+    if grp.name == "BigWigs" then
+      grp.tag = W.Font(h:CreateFontString(nil, "OVERLAY"), 10, 1, .3, .3)
+      grp.tag:SetPoint("RIGHT", d, "LEFT", -2, 0)
+      grp.tag:SetJustifyH("RIGHT")
+    end
+    self:PaintTags()
     self:PaintPower()
+  end
+  function O:PaintTags()
+    for _, grp in ipairs(self.groups or {}) do
+      if grp.tag then
+        local ok, t = pcall(O.BigWigsTag)
+        t = ok and t or nil
+        grp.tag:SetText(t or "")
+        -- the name gives way to the tag
+        if grp.header and grp.header.text then
+          grp.header.text:SetPoint("RIGHT", grp.header, "RIGHT", t and -(30 + (grp.tag:GetStringWidth() or 60)) or -26, 0)
+        end
+      end
+    end
   end
 
   -- pfUI's categories and pages (the list is rebuilt when this changes)
@@ -2302,7 +2372,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     for _, gr in ipairs(self.groups or {}) do
       local h = gr.header
       if gr == grp then
-        h.sel:Show() h.bar:Show() h.text:SetTextColor(1, 1, 1)
+        h.sel:Show() h.bar:Show() if (h.label or gr.name) == "Settings" then h.text:SetTextColor(O.NavColor("Settings")) else h.text:SetTextColor(1, 1, 1) end
       else
         h.sel:Hide() h.bar:Hide() h.text:SetTextColor(O.NavColor(h.label or gr.name))
       end
