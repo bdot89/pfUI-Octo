@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.11
+
+- 💬 **Whisper list fits 6 names:** the names down the side of the whisper window now show at least 6 (rows shrink a little when needed), and the "more (scroll)" line only takes room when some are hidden.
+- ❌ **Red x to close:** every name has a small red x at its end that closes it (the conversation is kept in History). Right-click to close works again.
+
 ## 📜 New in 1.4.10
 
 - 🔎 **Find a setting no longer covers the window:** typing in the "Find a setting" box drew the preview of every page on top of the window (unit frames, nameplates, the tooltip sample, Move Frames boxes and their buttons). The search reads every page to find your setting, and those pages' previews were never put away. Now they are, and you only see the list of matches. Thanks to Andayko for the picture.

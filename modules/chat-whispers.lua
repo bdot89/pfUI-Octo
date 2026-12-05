@@ -181,6 +181,8 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
       WH.Layout()
     end)
     H.list = list
+    -- (5 Dec 2026) the list can change height on its own (inside the chat): fit the names again
+    list:SetScript("OnSizeChanged", function() if WH.Layout then WH.Layout() end end)
     list.more = list:CreateFontString(nil, "OVERLAY")
     list.more:SetFont(pfUI.font_default, 10, "OUTLINE")
     list.more:SetPoint("BOTTOM", list, "BOTTOM", 0, 0)
@@ -364,13 +366,38 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
     tab:SetHeight(TABH)
     tab:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
     tab:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    tab:EnableMouse(true)
+    tab:SetFrameLevel(H.list:GetFrameLevel() + 3)
     tab.icon = tab:CreateTexture(nil, "ARTWORK")
     tab.icon:SetWidth(14)
     tab.icon:SetHeight(14)
+    -- (5 Dec 2026, user: "add a red x at the end square to all to remove them") a small red square with an x closes it
+    tab.x = CreateFrame("Button", nil, tab)
+    tab.x:SetWidth(14)
+    tab.x:SetHeight(14)
+    tab.x:SetPoint("RIGHT", tab, "RIGHT", -3, 0)
+    tab.x:SetFrameLevel(tab:GetFrameLevel() + 2)
+    tab.x:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    tab.x:SetBackdropColor(.55, .08, .08, .9)
+    tab.x:SetBackdropBorderColor(.9, .2, .2, 1)
+    tab.x.t = tab.x:CreateFontString(nil, "OVERLAY")
+    tab.x.t:SetFont(pfUI.font_default, 10, "OUTLINE")
+    tab.x.t:SetPoint("CENTER", tab.x, "CENTER", 1, 0)
+    tab.x.t:SetText("x")
+    tab.x.who = name
+    tab.x:SetScript("OnClick", function() WH.Close(this.who) end)
+    tab.x:SetScript("OnEnter", function()
+      this:SetBackdropColor(.85, .12, .12, 1)
+      GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
+      GameTooltip:SetText("Close " .. this.who, 1, .4, .4)
+      GameTooltip:AddLine("The conversation is kept (History).", .7, .7, .7)
+      GameTooltip:Show()
+    end)
+    tab.x:SetScript("OnLeave", function() this:SetBackdropColor(.55, .08, .08, .9) GameTooltip:Hide() end)
     tab.icon:SetPoint("LEFT", tab, "LEFT", 3, 0)
     tab.count = tab:CreateFontString(nil, "OVERLAY")
     tab.count:SetFont(pfUI.font_default, 10, "OUTLINE")
-    tab.count:SetPoint("RIGHT", tab, "RIGHT", -4, 0)
+    tab.count:SetPoint("RIGHT", tab, "RIGHT", -20, 0)
     tab.count:SetTextColor(.4, 1, .5)
     tab.text = tab:CreateFontString(nil, "OVERLAY")
     tab.text:SetFont(pfUI.font_default, 11, "OUTLINE")
@@ -384,7 +411,7 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
     tab:SetScript("OnEnter", function()
       GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
       GameTooltip:SetText(this.who, 1, 1, 1)
-      GameTooltip:AddLine("Click: show   Right-click: close (it is kept)", .7, .7, .7)
+      GameTooltip:AddLine("Click: show   Right-click or the red x: close (it is kept)", .7, .7, .7)
       GameTooltip:Show()
     end)
     tab:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -498,8 +525,20 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
     local below = WH.ChanRow()
     H.list.more:ClearAllPoints()
     H.list.more:SetPoint("BOTTOM", H.list, "BOTTOM", 0, below)
-    local fit = math.max(1, math.floor(((H.list:GetHeight() or 0) - 12 - (WH.embedded and 0 or 20) - below) / (TABH + 1)))
-    if table.getn(open) <= fit then fit = table.getn(open) end
+    -- (5 Dec 2026, user: "make this show 6 names not only 3 make them fit nice") rows shrink (down to 15 px) so at least
+    -- 6 names fit; the "more" line only takes room when some are scrolled away
+    local room = (H.list:GetHeight() or 0) - (WH.embedded and 0 or 20) - below
+    local n = table.getn(open)
+    local rowh = TABH
+    local fit = math.floor(room / (rowh + 1))
+    if n > fit then
+      room = room - 12
+      local want = math.min(n, 6)
+      if math.floor(room / (rowh + 1)) < want then rowh = math.max(15, math.floor(room / want) - 1) end
+      fit = math.floor(room / (rowh + 1))
+    end
+    fit = math.max(1, fit)
+    if n <= fit then fit = n end
     WH.fit = fit
     local most = math.max(0, table.getn(open) - fit)
     if WH.scroll > most then WH.scroll = most end
@@ -512,8 +551,9 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
       if i > WH.scroll and i <= WH.scroll + fit then
         tab:SetPoint("TOPLEFT", H.list, "TOPLEFT", 0, -y)
         tab:SetPoint("TOPRIGHT", H.list, "TOPRIGHT", 0, -y)
+        tab:SetHeight(rowh)
         tab:Show()
-        y = y + TABH + 1
+        y = y + rowh + 1
       else
         tab:Hide()
       end
