@@ -306,8 +306,9 @@ pfUI:RegisterModule("bigwigs-options", "vanilla:tbc", function ()
       dd:SetText(t.text)
       -- what is missing (a DLL, a group), in orange at the bottom
       local nd = W.Font(f:CreateFontString(nil, "OVERLAY"), 10, 1, .6, .2)
-      nd:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 51, 7)
-      nd:SetWidth(w - 8 - 51 - 56)
+      -- (5 Dec 2026, user: "overlap again") it takes the description's place: a 3-line description ran into it
+      nd:SetPoint("TOPLEFT", tt, "BOTTOMLEFT", 0, -3)
+      nd:SetWidth(w - 8 - 34 - 24 - 30)
       nd:SetJustifyH("LEFT")
       -- every tool has a Test: it shows the tool's window, bar or circle
       local tb = W.Button(f, "Test", 46, 18)
@@ -332,6 +333,7 @@ pfUI:RegisterModule("bigwigs-options", "vanilla:tbc", function ()
         end
         local need = t.need and t.need()
         nd:SetText(need or "")
+        if need then dd:Hide() else dd:Show() end
         if on and not need then wash:SetTexture(.35, .85, .45, .07) ic:SetDesaturated(nil) ic:SetAlpha(1)
         elseif on then wash:SetTexture(1, .75, .2, .06) ic:SetDesaturated(nil) ic:SetAlpha(.85)
         else wash:SetTexture(1, 1, 1, .025) ic:SetDesaturated(1) ic:SetAlpha(.6) end

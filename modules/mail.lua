@@ -292,11 +292,15 @@ pfUI:RegisterModule("mail", "vanilla", function ()
         elseif p.what == "item" then j.items = j.items + (p.count or 1)
         elseif p.what == "delete" then j.deleted = j.deleted + 1 end
         M.pending = nil
-        M.waitUntil = now + .1
+        -- (5 Dec 2026, Lobo disconnected taking 9 mails back to back at .1 s) a calmer pace the server never minds:
+        -- about two mails a second, with a little spread so it is not a fixed beat
+        M.waitUntil = now + (tonumber(S().gap) or .45) + math.random() * .15
+        if j.kind == "one" and (p.what == "item" or p.what == "delete") then M.Stop() return end
       elseif now > p.limit then
         -- (the game never answered: put it aside, the rest still goes)
         Skip(p.mail, p.what == "item" and "it would not come out" or "no answer")
         M.pending = nil
+        if j.kind == "one" then M.Stop() end
       end
       return
     end
@@ -304,7 +308,8 @@ pfUI:RegisterModule("mail", "vanilla", function ()
     local n = GetInboxNumItems() or 0
     for i = 1, n do
       local m = M.Header(i)
-      if m and not M.skip[m.sig] then
+      -- (take one: only its own place in the list)
+      if m and not M.skip[m.sig] and (not j.only or i == j.only) then
         if m.cod > 0 then Skip(m, "cash on delivery")
         elseif m.gm then Skip(m, "from a GM")
         elseif Wanted(m, j.kind) then
@@ -359,12 +364,11 @@ pfUI:RegisterModule("mail", "vanilla", function ()
     local m = M.Header(i)
     if not m then return end
     if m.cod > 0 then return M.PayCOD(i) end
-    M.job = { kind = "one", sig = m.sig, gold = 0, items = 0, deleted = 0, skipped = 0, why = {} }
+    -- (5 Dec 2026, Lobo: "bought 9 GFPP ... clicked to grab one, the mail automatically grabs them all" then a
+    -- disconnect) nine auction mails of one item have the same sig, so picking "the one" by sig took all nine. Now by
+    -- its place in the list: only mail i, and the job ends once its item (or the empty letter) is done.
+    M.job = { kind = "one", only = i, gold = 0, items = 0, deleted = 0, skipped = 0, why = {} }
     M.skip = {}
-    for k = 1, (GetInboxNumItems() or 0) do
-      local o = M.Header(k)
-      if o and o.sig ~= m.sig then M.skip[o.sig] = "other" end
-    end
   end
 
   -- ---------------------------------------------------------------- send

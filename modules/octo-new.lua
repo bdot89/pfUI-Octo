@@ -22,6 +22,12 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "weirdmerge", page = "weirdutils", label = "DucielPerf + WeirdUtils together", card = "DucielPerf + WeirdUtils together", ver = "1.4.15",
+    text = "WeirdUtils is optional again, beside DucielPerf: pick which DLL runs world markers, smart clicking and the transmog fix." },
+  { id = "bwmarkbar", page = "bigwigs", label = "World marker bar", card = "World marker bar", ver = "1.4.15",
+    text = "The world marker bar on the BigWigs page, working with DucielPerf's markers too." },
+  { id = "logswitch", page = "qolgeneral", label = "Combat logging", card = "Combat logging", ver = "1.4.15",
+    text = "Combat logging always off, raids only or left alone, and a red LOG button while it is on." },
   { id = "pcsetup", page = "stperf", label = "What slows your game", ver = "1.4.4",
     text = "Your graphics card, Windows and game settings checked, with what to change for the most FPS." },
   { id = "rightchatbar", page = "chdesign", label = "Same bar on the right chat", ver = "1.4.2",

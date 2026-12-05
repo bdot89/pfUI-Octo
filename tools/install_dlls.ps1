@@ -1,10 +1,10 @@
-param(
+﻿param(
   [string]$GameDir = "",
   [switch]$Check,
   [switch]$Force,
   # (29 Oct 2026: the official weirdutils.dll stopped this client at a quarter of the loading bar;
   # the installer takes weirdutils_noperf.dll - every module but weirdperformance - instead)
-  [switch]$WeirdUtils,  # (no longer needed: WeirdUtils installs by default again)
+  [switch]$WeirdUtils,  # optional since 5 Dec 2026: install it without the question
   # (25 Nov 2026, code review) AuctionQueryThrottle lifts the client's 5 s wait between auction house searches: your
   # call, so it is only installed when asked (or kept up to date when it is already in dlls.txt)
   [switch]$AuctionQueryThrottle,
@@ -71,7 +71,8 @@ $DLLS = @(
   # Its Install page: the file goes in <game>\dll\, the dlls.txt line is dll\ducielperf.dll.
   @{ Name = "DucielPerf";  Repo = "Hapto/DucielPerf";         File = "dll\ducielperf.dll"; Api = "https://octowow.st/git/api/v1/repos/"; Site = "octowow.st/git/"
      Tag = "v0.9.67"; Sha256 = "B937B5CB046B262D83BCB4C5A59C057ABC0D1F1C66DCBE119B729583355F13C7"
-     Replaces = @("weirdutils.dll", "weirdutils_octo.dll", "weirdutils_noperf.dll", "dll\weirdutils.dll", "worldmarkers.dll", "dll\worldmarkers.dll", "transmogfix.dll", "interact.dll", "dll\interact.dll", "perf_boost.dll") },
+     # (5 Dec 2026, user: "i want to keep weird utils ... just optional": weirdutils_noperf.dll is no longer taken out)
+     Replaces = @("weirdutils.dll", "weirdutils_octo.dll", "dll\weirdutils.dll", "worldmarkers.dll", "dll\worldmarkers.dll", "transmogfix.dll", "interact.dll", "dll\interact.dll", "perf_boost.dll") },
   @{ Name = "ClassicAPI";  Repo = "brues-code/ClassicAPI";    File = "ClassicAPI.dll"; Tag = "v1.23.9"
      Sha256 = "6E79A2862602CF9212319292EBFB9B6D555FB62ACD0F2EA5EE9F5ACC490AABC4" },
   @{ Name = "SuperWoW";    Repo = "balakethelock/SuperWoW";   File = "SuperWoWhook.dll"; Tag = "Release"
@@ -83,7 +84,7 @@ $DLLS = @(
   # (on Codeberg, whose release API answers like GitHub's. The noperf build: the full one hung this
   # client at the loading bar. v0.7.1 has no interact module; our build of newer source crashed, 29 Oct)
   @{ Name = "WeirdUtils";  Repo = "MarcelineVQ/WeirdUtils";   File = "weirdutils_noperf.dll"; Api = "https://codeberg.org/api/v1/repos/"; Site = "codeberg.org/"
-     Tag = "v0.7.1"; Sha256 = "29FB2573C899AC378A41FF52CD652AB26494D7911CE5C524EA1F49273F492E76" },
+     Tag = "v0.7.1"; Sha256 = "29FB2573C899AC378A41FF52CD652AB26494D7911CE5C524EA1F49273F492E76"; Optional = "WeirdUtils"; Ask = $true },
   # (15 Nov 2026, the auction house: lifts the client's 5 s wait between searches, so a search of
   # every page runs as fast as the server answers. GPL-3, taken from its author's release as it is)
   @{ Name = "AuctionQueryThrottle"; Repo = "brues-code/AuctionQueryThrottle"; File = "AuctionQueryThrottle.dll"; Tag = "v1.2.0"
@@ -162,13 +163,14 @@ $changed = 0
 $want = @()
 foreach ($d in $DLLS) {
   $inList = @($lines | Where-Object { $_.Trim() -ieq $d.File }).Count -gt 0
-  # (DucielPerf replaces WeirdUtils: never both)
-  if ($d.Name -eq "WeirdUtils") {
-    "  WeirdUtils: not needed - DucielPerf replaces it."
-    continue
-  }
   if ($d.Optional -and -not $inList) {
     $asked = (Get-Variable -Name $d.Optional -ValueOnly -ErrorAction SilentlyContinue)
+    # (5 Dec 2026) WeirdUtils is optional: asked about here (minimap tracking, big cursor, PNG screenshots, log
+    # sessions, heal text fix, loose Data files - things DucielPerf doesn't do)
+    if (-not $asked -and $d.Ask -and -not $Check -and -not $Yes) {
+      $a = Read-Host ("Also install {0}? Optional: minimap tracking icons, a big cursor, PNG screenshots, per-day logs, the heal text fix (Y/N)" -f $d.Name)
+      $asked = $a -match '^\s*[yY]'
+    }
     if (-not $asked) {
       "  {0}: not installed (optional - run with -{1} to install it)." -f $d.Name, $d.Optional
       continue
@@ -350,6 +352,29 @@ try {
       $lines = $keep
       $listChanged = $true
       "  an old WeirdUtils DLL: taken out of dlls.txt (weirdutils_noperf.dll replaces it)."
+    }
+  }
+
+  # (5 Dec 2026, user: "make sure their world markers dont clash ... use both together") DucielPerf and WeirdUtils share
+  # three parts (world markers, smart clicking, transmog fix). Each part takes a lock per game (Local\WeirdUtils_<part>_
+  # <pid>, both DLLs use it): the DLL that loads FIRST runs it and the other skips it - never both. DucielPerf's copies
+  # are newer (markers on top of the world, markers alone), so its line goes before WeirdUtils'. Everything else
+  # WeirdUtils does (tracking, cursor, PNG, logs, heal text fix) runs beside it.
+  $dpAt, $wuAt = -1, -1
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    $t = ($lines[$i].Trim() -replace '/', '\').ToLower()
+    if ($t -eq "dll\ducielperf.dll" -and $dpAt -lt 0) { $dpAt = $i }
+    if ($t -eq "weirdutils_noperf.dll" -and $wuAt -lt 0) { $wuAt = $i }
+  }
+  if ($dpAt -ge 0 -and $wuAt -ge 0 -and $wuAt -lt $dpAt) {
+    if ($Check) {
+      "  WeirdUtils loads before DucielPerf: its line would move after DucielPerf's (DucielPerf runs the shared parts)."
+    } else {
+      $wl = $lines[$wuAt]
+      $lines.RemoveAt($wuAt)
+      $lines.Insert($dpAt, $wl)   # (DucielPerf moved up one when WeirdUtils' line left, so this is right after it)
+      $listChanged = $true
+      "  WeirdUtils' line moved after DucielPerf's: DucielPerf runs world markers, smart clicking and the transmog fix, WeirdUtils the rest."
     }
   }
 

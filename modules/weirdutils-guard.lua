@@ -52,4 +52,26 @@ pfUI:RegisterModule("weirdutils-guard", "vanilla", function ()
   ev:RegisterEvent("PLAYER_LOGIN")
   ev:SetScript("OnEvent", function() Install() end)
   G.Install = Install
+
+  -- (5 Dec 2026, user: "make sure their world markers dont clash ... i want no issues") DucielPerf carries WeirdUtils'
+  -- own world-marker addon. The two DLLs share a lock so only one runs it, but should both ever run it, each wraps
+  -- WorldMarker in turn and every marker goes to the group twice. The same "WMark" message twice in one frame is
+  -- that: the copy is dropped here and G.clash is set (the WeirdUtils page then says what to switch off).
+  G.clash, G.dropped = nil, 0
+  local rawSend = _G.SendAddonMessage
+  if type(rawSend) == "function" then
+    local lastAt, lastKey
+    _G.SendAddonMessage = function(prefix, msg, chan, a4, a5)
+      if prefix == "WMark" then
+        local now, key = GetTime(), tostring(msg) .. "\1" .. tostring(chan) .. "\1" .. tostring(a4)
+        if lastAt == now and lastKey == key then
+          G.clash = true
+          G.dropped = G.dropped + 1
+          return
+        end
+        lastAt, lastKey = now, key
+      end
+      return rawSend(prefix, msg, chan, a4, a5)
+    end
+  end
 end)

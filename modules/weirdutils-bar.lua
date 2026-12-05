@@ -23,12 +23,22 @@ pfUI:RegisterModule("weirdutils-bar", "vanilla", function ()
     { "Yellow star", 1, 1, .9, .1 },
   }
 
-  function MB.Available()
-    return type(_G.WorldMarkers) == "table" and type(_G.WorldMarkers.UI_WorldMarker) == "function"
+  -- WeirdUtils' Lua helpers when there, else the DLL's plain WorldMarker / ClearWorldMarker globals
+  -- (5 Dec 2026, user: "where is the world marker bar for bigwigs" - DucielPerf gives only the globals,
+  -- so with WeirdUtils gone the bar never showed)
+  local function UI() return type(_G.WorldMarkers) == "table" and type(_G.WorldMarkers.UI_WorldMarker) == "function" end
+  local function Raw() return type(_G.WorldMarker) == "function" and type(_G.ClearWorldMarker) == "function" end
+  function MB.Available() return UI() or Raw() end
+  function MB.Place(i, unit)
+    if UI() then _G.WorldMarkers.UI_WorldMarker(i, unit) return end
+    if not Raw() then return end
+    local x
+    if unit then x = _G.WorldMarker(i, unit) else x = _G.WorldMarker(i) end
+    if x == nil then UIErrorsFrame:AddMessage("World markers: you must be the group leader or an assistant.", 1, .4, .2) end
   end
-  function MB.Place(i, unit) if MB.Available() then _G.WorldMarkers.UI_WorldMarker(i, unit) end end
   function MB.Clear(i)
-    if type(_G.WorldMarkers) == "table" and _G.WorldMarkers.UI_ClearWorldMarker then _G.WorldMarkers.UI_ClearWorldMarker(i) end
+    if type(_G.WorldMarkers) == "table" and _G.WorldMarkers.UI_ClearWorldMarker then _G.WorldMarkers.UI_ClearWorldMarker(i)
+    elseif Raw() then if i then _G.ClearWorldMarker(i) else _G.ClearWorldMarker() end end
   end
 
   local SIZE, GAP = 24, 3

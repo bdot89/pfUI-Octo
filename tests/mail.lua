@@ -260,6 +260,41 @@ do
   for k, v in pairs(k2) do _G[k] = v end
 end
 
+-- (5 Dec 2026, Lobo) 9 auction mails of the same item: taking one takes ONE, and Collect all paces itself
+do
+  local k2 = {}
+  for _, k in ipairs({ "GetInboxHeaderInfo", "GetInboxItem", "GetInboxNumItems", "GetInboxText", "TakeInboxItem", "GetTime" }) do k2[k] = rawget(_G, k) end
+  local box, took, now = {}, 0, 100
+  for n = 1, 9 do box[n] = true end
+  _G.GetTime = function() return now end
+  _G.GetInboxNumItems = function() return table.getn(box) end
+  _G.GetInboxHeaderInfo = function(i)
+    if not box[i] then return end
+    return "pack", "stat", "Stormwind Auction House", "Auction won: Greater Fire Protection Potion", 0, 0, 29.5, 1, 1, nil, 1, nil, nil
+  end
+  _G.GetInboxItem = function() return "Greater Fire Protection Potion", "tex", 1, 1 end
+  _G.GetInboxText = function() return "" end
+  -- (the server answers a moment later, as in the game; an auction mail goes once emptied)
+  local due
+  _G.TakeInboxItem = function(i) took = took + 1 due = i end
+  local function Server() if due then table.remove(box, due) due = nil end end
+  local oldOpen, oldFree, oldStop = M.open, M.FreeSlots, M.Stop
+  M.open = true
+  M.FreeSlots = function() return 50 end
+  M.TakeOne(4)
+  for s = 1, 40 do now = now + .1 Server() M.Step() end
+  ok(took == 1 and table.getn(box) == 8 and M.job == nil, "9 same auction mails: taking one takes one (took " .. took .. ")")
+  took = 0
+  M.Collect("all")
+  local t0 = now
+  for s = 1, 200 do now = now + .05 Server() M.Step() if not M.job then break end end
+  ok(took == 8, "Collect all still takes them all (" .. took .. ")")
+  ok(now - t0 >= 8 * .4, "Collect all goes at a calm pace (" .. string.format("%.1f", now - t0) .. " s for 8)")
+  M.open, M.FreeSlots, M.Stop = oldOpen, oldFree, oldStop
+  M.job, M.pending, M.waitUntil = nil, nil, nil
+  for k, v in pairs(k2) do _G[k] = v end
+end
+
 -- (20 Nov 2026, Wolfahrt: right-click in the bags on the Send tab did nothing) the bag button's own click
 -- attaches the item even when another add-on has replaced UseContainerItem without calling ours
 do

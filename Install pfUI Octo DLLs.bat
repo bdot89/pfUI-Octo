@@ -7,8 +7,9 @@ echo PRIORITY: DucielPerf, installed first. It is the speed DLL for OctoWoW: loa
 echo a second, no freezes when panels open, faster add-ons and nameplates, no memory clean-up stops in
 echo fights, crash fixes (pfUI Octo: Settings - Performance - DucielPerf). It also goes hand in hand
 echo with BigWigs: it draws BigWigs' danger areas on the ground - without it BigWigs draws nothing.
-echo It replaces WeirdUtils, world markers, the transmog fix, Interact and PerfBoost, so those leave
+echo It replaces the old world markers, transmog fix, Interact and PerfBoost DLLs, so those leave
 echo dlls.txt (the files stay in the folder).
+echo WeirdUtils is optional: it asks (minimap tracking, big cursor, PNG screenshots, per-day logs...).
 echo.
 echo It lists them and asks before changing anything. pfUI Octo works without them - they make it better.
 echo With DXVK it also adds d3d9.textureMemory = 0 to dxvk.conf: stops the white textures + error #132 crash.

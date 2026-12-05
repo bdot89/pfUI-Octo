@@ -458,6 +458,23 @@ pfUI:RegisterModule("bigwigs", "vanilla:tbc", function ()
         if not ok then Say("World markers failed: " .. tostring(err)) return end
         Say("a blue square under you for 5 s, shown to the whole group.")
       end },
+    -- (5 Dec 2026, user: "shouldn't it have one like we have in weird utils") the same bar, here too
+    { g = "BigWigsWorldMarkers", icon = "Ability_Hunter_MarkedForDeath", title = "World marker bar",
+      text = "A movable bar of the five markers: click = on you, right-click then the ground, Shift = remove.",
+      get = function() return C.weirdutils and C.weirdutils.bar == "1" end,
+      set = function(v)
+        C.weirdutils = C.weirdutils or {}
+        C.weirdutils.bar = v and "1" or "0"
+        if pfUI.markbar then pfUI.markbar.Apply() end
+      end,
+      need = function() if not MarkerDll() then return "Needs DucielPerf (world markers on)" end end,
+      test = function()
+        if not MarkerDll() then Say("the bar needs world markers from the |cffffd100DucielPerf|r DLL.") return end
+        C.weirdutils = C.weirdutils or {}
+        C.weirdutils.bar = "1"
+        if pfUI.markbar then pfUI.markbar.Apply() end
+        Say("the marker bar is on (drag it to move it; lock it in Quality of Life). Markers need you to lead or assist.")
+      end },
   }
 
   -- ---------------------------------------------------------------- the demo runs the raid tools too

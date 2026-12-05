@@ -2,6 +2,14 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.15", {
+    { "Taking one mail takes one", "clicking one of several identical auction mails (say 9 potions bought together) took all of them. Now it takes only the one you clicked. Collect all also goes at a calmer pace (about two mails a second), so the server no longer drops you for going too fast. Thanks to Lobo." },
+    { "WeirdUtils is optional again, beside DucielPerf", "Install pfUI Octo DLLs.bat asks whether you want it. Its settings are a gold WeirdUtils tab right after DucielPerf in Settings, which lists everything it brings (minimap tracking, big cursor, PNG screenshots, per-day logs, the heal text fix). With both installed you pick which one runs world markers, smart clicking and the transmog fix, so they never clash." },
+    { "World marker bar on the BigWigs page", "the movable bar with the five markers now works with DucielPerf's markers too, and has its own card on the BigWigs page." },
+    { "Combat log switch", "choose Leave it, Always off or Raids only, with a small red LOG button while logging is on. The log folder grows by hundreds of MB without it. Thanks to Rag." },
+    { "Spellbook header shows the open tab", "it showed the tab opened before (Companions over your spells). The accent line no longer cuts through the character, inspect and friends window text. Thanks to Anasterian." },
+    { "Raid tool cards", "a \"needs\" line no longer overlaps the description. The reagents box in profession windows no longer jumps up and down. Thanks to Lobo." },
+  } },
   { "1.4.14", {
     { "OctoLazy quests with Alt, like the old pfUI", "NPCs & quests > Quest help has a new choice, While I hold Alt. Hold Alt as you talk to the quest giver and the quest is accepted and handed in for you. Shift still works as before." },
     { "Pick a reward once and it is remembered", "NPCs & quests > With a choice of rewards has a new choice, Let me pick once, then remember it. The first time, pick the reward yourself, for example the Zanza you want. After that, the quest is handed in with that reward every time. List them shows the rewards it remembers and Forget them all clears them. New characters start with this on. Thanks to Iso for the idea." },
@@ -183,9 +191,5 @@ pfUI.octoNotes = {
   { "1.3.10", {
     { "Auto Attack no longer switches itself off", "a stun, fear, Gouge, Sap, Blind, Vanish or an evading mob stopped your swing and Auto Attack then left that mob alone. Now only a stop you make yourself (your attack button, a macro, the Attack spell) does that; anything else and the swing starts again." },
     { "Hex colours stick", "a colour typed in the colour picker's hex box shows at once, and Okay keeps it (it needed Enter before)." },
-  } },
-  { "1.3.9", {
-    { "Game windows move with a plain drag", "no Shift needed any more - grab the character window, spellbook, Friends, trainers and more anywhere and drag. They still open where you left them." },
-    { "Raid tab stays in the Friends window", "dragging it pulled the raid groups out on their own; they snap back inside, and dragging the tab moves the whole window." },
   } },
 }

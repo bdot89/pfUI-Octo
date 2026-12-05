@@ -173,20 +173,50 @@ pfUI:RegisterModule("professions-profit", "vanilla", function ()
     fs:Show()
 
     -- the reagents label (and the reagents under it) moves down when it would touch the line
+    -- (5 Dec 2026, Lobo: "this square area moves around every 15s or so, it just like jumps up ... and then goes back".
+    -- It was put home and then measured with GetTop - but a frame moved this very call still reports where it WAS until
+    -- the next redraw, so every other window refresh read the moved spot, saw no overlap and left it home: up, down, up.
+    -- Now where home is gets worked out from its anchor frame, which we never move, and it is only moved on a change.)
     local reagent = k.reagentLabel and _G[k.reagentLabel]
     if reagent and reagent.GetPoint then
       if not reagent.octoHome then
         local p1, rel, p2, x, y = reagent:GetPoint(1)
         if p1 then reagent.octoHome = { p1, rel, p2, x or 0, y or 0 } end
       end
-      if reagent.octoMoved then PP.Blocked(k) end
-      local top, fsB = reagent:GetTop(), (lowB and (lowB - 4 - (fs:GetHeight() or 12)))
-      if top and fsB and top > fsB - 4 then
+      local top = PP.HomeTop(reagent)
+      local fsB = lowB and (lowB - 4 - (fs:GetHeight() or 12))
+      local move = top and fsB and top > fsB - 4 and true or false
+      if move and not reagent.octoMoved then
         reagent:ClearAllPoints()
         reagent:SetPoint("TOPLEFT", fs, "BOTTOMLEFT", 0, -10)
         reagent.octoMoved = true
+      elseif not move and reagent.octoMoved then
+        PP.Blocked(k)
       end
     end
+  end
+
+  -- the reagents label's top at its own (home) place, from the frame it hangs on - never from its own rect, which is stale
+  -- for a frame right after it moved. Nil when that cannot be told (then it stays where it is).
+  function PP.HomeTop(reagent)
+    local h = reagent.octoHome
+    if not h then return nil end
+    local p1, rel, p2, y = h[1], h[2], h[3], h[5]
+    if type(rel) == "string" then rel = _G[rel] end
+    if not rel or not rel.GetTop then return nil end
+    local relY
+    if string.find(p2, "TOP") then relY = rel:GetTop()
+    elseif string.find(p2, "BOTTOM") then relY = rel:GetBottom()
+    else
+      local t, b = rel:GetTop(), rel:GetBottom()
+      relY = t and b and (t + b) / 2
+    end
+    if not relY then return nil end
+    local hgt = reagent:GetHeight() or 0
+    local at = relY + (y or 0)
+    if string.find(p1, "TOP") then return at end
+    if string.find(p1, "BOTTOM") then return at + hgt end
+    return at + hgt / 2
   end
 
   -- every shown recipe row: its profit at the right end

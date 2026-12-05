@@ -1,4 +1,4 @@
--- pfUI Octo: the BigWigs pages (modules/bigwigs-options.lua) drawn from a BigWigs-shaped options tree, run by tests\run.lua
+﻿-- pfUI Octo: the BigWigs pages (modules/bigwigs-options.lua) drawn from a BigWigs-shaped options tree, run by tests\run.lua
 local ok = octo_ok
 local O = pfUI.octoui and pfUI.octoui.Options
 ok(O and O.BUILD and O.BUILD.bigwigs and O.BUILD.bigwigsboss and O.BUILD.bigwigsextra, "BigWigs pages registered")
@@ -144,7 +144,7 @@ do
 
   local T = {}
   for _, t in ipairs(BWm.TOOLS or {}) do T[t.title] = t end
-  ok(table.getn(BWm.TOOLS or {}) == 9, "nine raid tools")
+  ok(table.getn(BWm.TOOLS or {}) == 10, "ten raid tools (with the marker bar)")
   for _, t in ipairs(BWm.TOOLS or {}) do
     ok(type(t.test) == "function", t.title .. " has a Test")
     ok(t.icon ~= "INV_Misc_Flag_01", t.title .. ": an icon the 1.12 client has")

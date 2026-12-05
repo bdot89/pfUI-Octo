@@ -160,6 +160,22 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
     Chk(p, "No red error text", "Hides the red error messages in the middle of the screen.", "global", nil, "errors_hide")
     Chk(p, "\"Screen Captured\" message", "The game's message after a screenshot.", "global", nil, "screenshotmsg")
 
+    -- (5 Dec 2026, Rag: the Logs folder back to 226 MB) the combat log switch, modules/logsnotice.lua
+    if C.logs and pfUI.logsnotice then
+      local LN = pfUI.logsnotice
+      W.Card(p, "Combat logging", { icon = "Interface\\Icons\\INV_Misc_Note_02", tip = "While combat logging is on every "
+        .. "fight is written to the Logs folder three times (the game, SuperWoW and ClassicAPI), and nothing cleans it up. "
+        .. "You only need it to upload raid logs. /pflogs off | raids | keep." })
+      local opts = {}
+      for _, m in ipairs(LN.MODES) do table.insert(opts, { key = m.key, label = m.label }) end
+      Drop(p, "Combat logging", "Leave it: as you or your add-ons set it. Always off: switched off at every login and "
+        .. "loading screen. Raids only: on inside raids, off everywhere else. With OctoLink on, its raid logging wins.",
+        opts, "logs", nil, "mode", function() LN.Apply() LN.Refresh() end)
+      Chk(p, "LOG button while logging", "A small red LOG button under the map while combat logging is on: click "
+        .. "switches it off, right-click opens the Logs window.", "logs", nil, "button", function() LN.Refresh() end)
+      W.Buttons(p, { { "Logs window", function() LN.Show() end, 120, "What fills the Logs folder, and how big ClassicAPI's logs are." } })
+    end
+
     -- (11 Nov 2026, user / Origummy on Discord) auto attack on the target you pick, once in reach
     if C.autoattack and pfUI.autoattack then
       local AA = pfUI.autoattack
@@ -233,7 +249,7 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
       { "Move it", function() if pfUI.unlock then pfUI.unlock:Show() end end, 100, "Layout mode: drag its box." },
     })
     if C.weirdutils then
-      W.Card(p, "World markers (WeirdUtils)", { tip = "Needs the WeirdUtils DLL. All of its settings: Art & Extras > WeirdUtils." })
+      W.Card(p, "World markers", { tip = "Needs DucielPerf or WeirdUtils (world markers on). WeirdUtils' settings: Settings > WeirdUtils." })
       O.PfChk(p, "World marker bar", "A bar of the world markers: left-click on you, right-click then click the ground, Shift-click removes.",
         Group("weirdutils"), "bar", Reload)
       O.PfChk(p, "Lock the marker bar", "It cannot be dragged.", Group("weirdutils"), "lock", Reload)

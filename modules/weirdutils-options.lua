@@ -18,25 +18,71 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
   pfUI.weirdutils = WU
 
   local function Has(fn) return type(_G[fn]) == "function" end
-  function WU.Loaded() return Has("GetWeirdUtilsVersion") end
+  -- (5 Dec 2026) DucielPerf registers GetWeirdUtilsVersion too (for the four parts it carries), so that alone does
+  -- not mean WeirdUtils is in the game. Only the real WeirdUtils has WeirdUtils_IsModuleActive, the cursor calls and
+  -- the tracking table.
+  function WU.Loaded()
+    return Has("WeirdUtils_IsModuleActive") or Has("SetCursorScale") or type(_G.WeirdUtils_MinimapIconsSettings) == "table"
+  end
+  function WU.Duciel()
+    return Has("DucielPerf_IsDllLoaded") or (pfUI.perf and pfUI.perf.HasDuciel and pfUI.perf.HasDuciel()) or false
+  end
+  -- DucielPerf's own switch for a part it carries (ducielperf.cfg, read at the game's start): true / false / nil
+  function WU.DucielWants(mod)
+    local PF = pfUI.perf
+    local v = PF and PF.DucielGet and PF.DucielGet(mod)
+    if v == nil or tonumber(v) == -1 then return nil end
+    return v == true or (tonumber(v) or 0) > 0
+  end
   function WU.Version(mod)
-    if not WU.Loaded() then return nil end
+    if not Has("GetWeirdUtilsVersion") then return nil end
     -- (never through pcall: WeirdUtils functions crashed the client when called that way, 29 Oct 2026)
     return _G.GetWeirdUtilsVersion(mod)
   end
+  -- WeirdUtils itself runs this part (nil = not known: an older WeirdUtils without the call)
+  function WU.Runs(mod)
+    if not WU.Loaded() then return false end
+    if Has("WeirdUtils_IsModuleActive") then
+      local r = _G.WeirdUtils_IsModuleActive(mod)
+      return r and r ~= 0 and true or false
+    end
+    return nil
+  end
 
-  -- what each module does, in the order the page lists them
+  -- what each part does, in the order the page lists them; shared = DucielPerf has its own copy of it
   WU.MODULES = {
-    { "worldmarkers", "World markers", "Five coloured markers on the ground, shared with your group." },
-    { "minimapicons", "Minimap tracking", "Bankers, mailboxes, trainers, vendors and more on the minimap." },
-    { "bigcursor", "Big cursor", "A larger, still sharp mouse cursor." },
-    { "pngscreenshots", "PNG screenshots", "Screenshots saved as small PNG files instead of TGA." },
+    { "minimapicons", "Minimap tracking", "Bankers, mailboxes, trainers, vendors, flight masters and more on the minimap." },
+    { "bigcursor", "Big cursor", "A larger, still sharp mouse cursor (1x to 4x)." },
+    { "pngscreenshots", "PNG screenshots", "Screenshots saved as small PNG files instead of huge TGA ones." },
     { "logsessions", "Log sessions", "Combat and chat logs split per character and day." },
-    { "clickthrough", "Smart clicking", "Clicks pick loot, objects and NPCs behind other units (not in battlegrounds)." },
-    { "transmogfix", "Transmog fix", "Stops the frame drops when transmogged gear loses durability." },
     { "healtextfix", "Heal text fix", "Stops SuperWoW's doubled floating heal numbers." },
     { "customassets", "Loose Data files", "Models and textures from the Data folder without repacking MPQs." },
+    { "worldmarkers", "World markers", "Five coloured markers on the ground, shared with your group.", shared = true },
+    { "clickthrough", "Smart clicking", "Clicks pick loot, objects and NPCs behind other units (not in battlegrounds).", shared = true },
+    { "transmogfix", "Transmog fix", "Stops the frame drops when transmogged gear loses durability.", shared = true },
   }
+
+  -- who runs a shared part: "WeirdUtils", "DucielPerf", or nil (neither). Both DLLs take a lock per part, so the one
+  -- loaded first (higher in dlls.txt) runs it and the other skips it.
+  function WU.Owner(mod)
+    local wu = WU.Runs(mod)
+    if wu then return "WeirdUtils" end
+    if WU.Duciel() and WU.DucielWants(mod) ~= false then return "DucielPerf" end
+    if wu == nil and WU.Version(mod) then return "WeirdUtils" end
+    return nil
+  end
+  -- the merge choice: which DLL should run a shared part from the next start. DucielPerf's switch decides it: on =
+  -- DucielPerf (it loads first and takes the part), off = it leaves the part for WeirdUtils.
+  function WU.Choose(mod, who)
+    local PF = pfUI.perf
+    if PF and PF.DucielSet then PF.DucielSet(mod, who == "DucielPerf" and 1 or 0) end
+  end
+  function WU.Chosen(mod)
+    local w = WU.DucielWants(mod)
+    if w == false then return "WeirdUtils" end
+    return "DucielPerf"
+  end
+  local GOLD, GREY, GREEN, RED = "|cffffd24d", "|cff9a9ca5", "|cff55ff55", "|cffff5555"
 
   -- ---------------------------------------------------------- world markers
   WU.MARKS = {
@@ -119,25 +165,94 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
 
   -- ------------------------------------------------------------------- page
   local function Build(p)
-    W.Heading(p, "WeirdUtils", { about = "WeirdUtils is a client DLL (codeberg.org/MarcelineVQ/WeirdUtils) with world markers, "
-      .. "minimap tracking, a big cursor, PNG screenshots, per-day logs and several fixes. This page controls all of it." })
+    -- (5 Dec 2026, user: "keep weird utils ... just optional ... next to duciperf ... tidy and direct") an optional
+    -- DLL beside DucielPerf: it adds what DucielPerf doesn't (tracking, cursor, PNG, per-day logs, heal text fix)
+    W.Heading(p, "WeirdUtils", { about = "Optional DLL (codeberg.org/MarcelineVQ/WeirdUtils), beside DucielPerf: minimap tracking, "
+      .. "a big cursor, PNG screenshots, per-day logs, the heal text fix and world markers. Everything it does is set here." })
+    W.Buttons(p, { { "Back to Performance", function() O:Open("stperf") end, 170, "The rest of the Performance settings." },
+                   { "DucielPerf", function() O:Open("stdperf") end, 120, "DucielPerf's page." } })
 
-    if not WU.Loaded() then
-      W.Card(p, "Not installed", { tip = "WeirdUtils is not running in this game." })
-      W.Note(p, "Close the game and run |cffffd100Install pfUI Octo DLLs.bat|r in the pfUI folder: it installs WeirdUtils "
-        .. "(weirdutils_noperf.dll) and adds it to dlls.txt. Then start the game again.", 0, true)
-      return
-    end
-
-    W.Card(p, "What is running", { tip = "Each part of WeirdUtils and whether this game loaded it." })
+    -- what it brings: always shown, installed or not - its own parts first, then the three DucielPerf also has
+    local loaded = WU.Loaded()
+    W.Card(p, "What WeirdUtils brings", { icon = "Interface\\Icons\\INV_Gizmo_02",
+      tip = loaded and "Each part and whether this game runs it." or "WeirdUtils is not in this game: this is what it would add." })
     W.Live(p, function()
-      local lines = {}
+      local lines = { GOLD .. "Only in WeirdUtils|r" }
+      local sharedHead
       for _, m in ipairs(WU.MODULES) do
-        local v = WU.Version(m[1])
-        table.insert(lines, (v and "|cff55ff55ON|r  " or "|cffff5555OFF|r  ") .. m[2] .. (v and (" |cff888888v" .. v .. "|r") or "") .. " - |cffaaaaaa" .. m[3] .. "|r")
+        if m.shared and not sharedHead then
+          sharedHead = true
+          table.insert(lines, " ")
+          table.insert(lines, GOLD .. "Also in DucielPerf|r " .. GREY .. "(one DLL runs each, never both)|r")
+        end
+        local state
+        if not loaded then state = GREY .. "-|r  "
+        elseif m.shared then
+          local who = WU.Owner(m[1])
+          state = who and (GREEN .. who .. "|r  ") or (RED .. "OFF|r  ")
+        else
+          local on = WU.Runs(m[1])
+          if on == nil then on = WU.Version(m[1]) and true or false end
+          state = on and (GREEN .. "ON|r  ") or (RED .. "OFF|r  ")
+        end
+        table.insert(lines, state .. "|cffffffff" .. m[2] .. "|r " .. GREY .. "- " .. m[3] .. "|r")
       end
       return table.concat(lines, "\n")
     end)
+
+    if not loaded then
+      W.Card(p, "Add it", { tip = "WeirdUtils is optional. It runs beside DucielPerf without clashing." })
+      W.Note(p, "Close the game, run |cffffd100Install pfUI Octo DLLs.bat|r in the pfUI folder and answer |cffffd100Y|r "
+        .. "when it asks about WeirdUtils. Then start the game again. DucielPerf keeps running world markers, smart "
+        .. "clicking and the transmog fix; WeirdUtils adds the rest.", 0, true)
+      return
+    end
+
+    -- both in the game: who runs each shared part, and a warning if both ever do
+    if WU.Duciel() then
+      local G = pfUI.wuguard
+      W.Card(p, "DucielPerf + WeirdUtils together", { icon = "Interface\\Icons\\Spell_Holy_PrayerOfSpirit",
+        tip = "Both work at once. The three parts they share are run by ONE of them: the DLL higher in dlls.txt. "
+          .. "The pfUI installer puts DucielPerf first (its copies are newer: markers drawn on top, markers when alone)." })
+      W.Live(p, function()
+        local out = {}
+        for _, m in ipairs(WU.MODULES) do
+          if m.shared then
+            local who = WU.Owner(m[1])
+            table.insert(out, "|cffffffff" .. m[2] .. "|r: " .. (who and (GREEN .. who .. "|r") or (RED .. "off|r")))
+          end
+        end
+        if G and G.clash then
+          table.insert(out, RED .. "Both DLLs sent the same world marker (" .. G.dropped .. " copies stopped by pfUI)."
+            .. " Fix it: choose one below for World markers, then restart the game.|r")
+        else
+          table.insert(out, GREEN .. "No clash: every marker goes to the group once.|r")
+        end
+        return table.concat(out, "\n")
+      end)
+      -- the merge: pick who runs each shared part (DucielPerf's own switch, so it can never be both)
+      local WHO = { { key = "DucielPerf", label = "DucielPerf (recommended)" }, { key = "WeirdUtils", label = "WeirdUtils" } }
+      for _, m in ipairs(WU.MODULES) do
+        if m.shared then
+          local mod = m[1]
+          W.Dropdown(p, m[2] .. " run by", "One DLL runs it, the other leaves it alone. Applies at the next game start.",
+            WHO, function() return WU.Chosen(mod) end, function(v) WU.Choose(mod, v) end)
+        end
+      end
+      W.Live(p, function()
+        for _, m in ipairs(WU.MODULES) do
+          if m.shared and WU.Owner(m[1]) ~= WU.Chosen(m[1]) then
+            -- DucielPerf chosen and switched on, yet WeirdUtils took it: WeirdUtils is higher in dlls.txt
+            if WU.Chosen(m[1]) == "DucielPerf" and WU.Runs(m[1]) and WU.DucielWants(m[1]) then
+              return GOLD .. "WeirdUtils loads before DucielPerf, so it took " .. m[2] .. ". Run Install pfUI Octo DLLs.bat "
+                .. "(it puts DucielPerf first) or choose WeirdUtils here.|r"
+            end
+            return GOLD .. "Restart the game (not /reload) to apply your choice.|r"
+          end
+        end
+        return GREY .. "Each shared part runs where you chose.|r"
+      end)
+    end
 
     W.Card(p, "World markers", { icon = "Interface\\Icons\\Ability_Hunter_MarkedForDeath",
       tip = "Leader or assistant: place a marker at your target, or bind keys to place one where the mouse points. Everyone in the group with WeirdUtils sees them." })
@@ -226,5 +341,6 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
     end)
   end
 
-  O:AddPage("WeirdUtils", "weirdutils", "WeirdUtils", Build)
+  -- the page itself is added by perf-options.lua, right after the DucielPerf tab
+  WU.Build = Build
 end)

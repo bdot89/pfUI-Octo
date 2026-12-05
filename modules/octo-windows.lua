@@ -43,7 +43,14 @@ pfUI:RegisterModule("octo-windows", "vanilla:tbc", function ()
     return icon, nil, name and (name .. "   |cffaaaaaa" .. (points or 0) .. " points|r")
   end
   local function SpellTab()
-    local i = SpellBookFrame and SpellBookFrame.selectedSkillLine or 1
+    -- the checked side tab first (Anasterian, 5 Dec 2026: the header showed the tab opened before -
+    -- "Companions" over paladin spells); selectedSkillLine only as the fallback
+    local i
+    for n = 1, 8 do
+      local tab = _G["SpellBookSkillLineTab" .. n]
+      if tab and tab:IsShown() and tab.GetChecked and tab:GetChecked() then i = n break end
+    end
+    i = i or (SpellBookFrame and SpellBookFrame.selectedSkillLine) or 1
     if not GetSpellTabInfo then return end
     local name, icon = GetSpellTabInfo(i)
     if not icon then return "Interface\\Icons\\INV_Misc_Book_09" end
@@ -106,6 +113,8 @@ pfUI:RegisterModule("octo-windows", "vanilla:tbc", function ()
     ColorPickerFrame = I .. "INV_Misc_Gem_Variety_01",
     ReadyCheckFrame = I .. "INV_Misc_Note_01",
   }
+
+  OW.NORULE = { CharacterFrame = true, FriendsFrame = true, InspectFrame = true }
 
   function OW.On() return C.appearance.octowin ~= "0" end
 
@@ -367,6 +376,11 @@ pfUI:RegisterModule("octo-windows", "vanilla:tbc", function ()
           bar:SetPoint("BOTTOMLEFT", tab, "BOTTOMLEFT", -3, 0)
           bar:SetWidth(3)
           tab.octobar = bar
+          local click = tab:GetScript("OnClick")
+          tab:SetScript("OnClick", function(a1, a2, a3)
+            if click then click(a1, a2, a3) end
+            if OW.On() then OW.Paint(SpellBookFrame) end
+          end)
         end
         tab.octobar:SetVertexColor(r, g, b, 1)
         if on and tab:IsShown() and tab.GetChecked and tab:GetChecked() then tab.octobar:Show() else tab.octobar:Hide() end
@@ -408,6 +422,9 @@ pfUI:RegisterModule("octo-windows", "vanilla:tbc", function ()
       art.shade:SetGradientAlpha("VERTICAL", 0, 0, 0, 0, 0, 0, 0, .5)
     end
     for _, t in ipairs(art.accent) do t:SetVertexColor(r, g, b, 1) end
+    -- windows whose own text sits on the header's lower edge (character title + level line, the
+    -- friends window's Raid tab header): no accent rule through it (Anasterian, 5 Dec 2026)
+    if art.rule and OW.NORULE[frame:GetName() or ""] then art.rule:Hide() end
     for _, t in ipairs(art.outline or {}) do t:SetVertexColor(K.line[1], K.line[2], K.line[3], 1) end
 
     if art.icon then

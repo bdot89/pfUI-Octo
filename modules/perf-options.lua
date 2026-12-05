@@ -227,6 +227,10 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     DucielCard(p)
     W.Buttons(p, { { "Back to Performance", function() O:Open("stperf") end, 170, "The rest of the Performance settings." } })
   end)
+  -- (5 Dec 2026, user: "the same for weirdutils") its page next to DucielPerf's (weirdutils-options.lua builds it)
+  if pfUI.weirdutils and pfUI.weirdutils.Build then
+    O:AddPage("Settings", "weirdutils", "|cffffd24dWeirdUtils|r", pfUI.weirdutils.Build)
+  end
   local oldSelect = O.Select
   O.Select = function(self, key)
     oldSelect(self, key)
