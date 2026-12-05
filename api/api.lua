@@ -753,6 +753,14 @@ function pfUI.api.PlayerBuffIndex(n, btype)
   if btype ~= "HELPFUL" or not C.buffs or C.buffs.hidetracking ~= "1" or not GetTrackingTexture then return n end
   local track = GetTrackingTexture()
   if not track then return n end
+  -- (5 Dec 2026, Javelin: Find Minerals still shown with "hide tracking" on) the tracking texture and the
+  -- buff texture can differ in case or path: compare the file names only
+  local function Base(t)
+    t = string.lower(tostring(t or ""))
+    local _, _, b = string.find(t, "([^\\/]+)$")
+    return b or t
+  end
+  track = Base(track)
   local seen, skipped = 0, nil
   for k = 1, 32 do
     local bid = GetPlayerBuff(PLAYER_BUFF_START_ID + k, "HELPFUL")
@@ -761,7 +769,7 @@ function pfUI.api.PlayerBuffIndex(n, btype)
     -- Nefarian head buff, which was hidden too.) A tracking buff never runs out:
     -- only skip a same-icon buff with no time left, and only one of them.
     local tl = GetPlayerBuffTimeLeft and GetPlayerBuffTimeLeft(bid) or 0
-    local istrack = not skipped and GetPlayerBuffTexture(bid) == track and (not tl or tl <= 0)
+    local istrack = not skipped and Base(GetPlayerBuffTexture(bid)) == track and (not tl or tl <= 0)
     if istrack then skipped = true end
     if not istrack then
       seen = seen + 1

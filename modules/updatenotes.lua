@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.1", {
+    { "Tracking button back to how it was", "pfUI Octo's own square tracking button is on the minimap again for everyone, also with WeirdUtils (its button never sat right on pfUI's map and is now always hidden). Right-click it for the tracking menu, left-click to stop tracking." },
+    { "Hide tracking buff works", "with it on, Find Minerals / Find Herbs no longer show in the buff row (and no longer twice)." },
+  } },
   { "1.4.0", {
     { "The December re-release", "a new banner, home page and guide with fresh pictures, after over 550 updates since November. See the top of this page for everything new." },
     { "BigWigs in the menu", "/pfui > BigWigs shows if BigWigs is installed and up to date, one-click profiles per role, raid tools, boss modules and every BigWigs setting; its bars can take pfUI Octo's look." },
@@ -177,24 +181,5 @@ pfUI.octoNotes = {
   { "1.2.96", {
     { "Data to the realm bot, now invisible", "in a guild, pfUI Octo sends the realm data bot (Errorgchat / Octopfui / Pfuiocto) true add-on messages that only the bot receives (OctoWoW's own TW whisper route). There is no chat line at all, nothing to hide, no AFK wait and no level-5 whisper rule. Without a guild it keeps the hidden whisper as before." },
     { "Less work for your game", "the realm bots now find who is online and ask for talents themselves, so pfUI Octo no longer scans nameplates for the boards. Nearby players is now its own switch on the Data sharing page, off by default. Turn it on if you want to help fill gaps." },
-  } },
-  { "1.2.95", {
-    { "New chat designer", "the new chat has a Design tab (Chat & Panels > Design): pick a layout, pick a frame for it, then make it yours. Every choice is a small live picture you click; hover one for what it is." },
-    { "Nine layouts", "Top bar, Folder tabs (tabs standing on the window), Under tabs (tabs hanging under it), Chips (floating capsules), Header (a big title with icon buttons and a # channel menu), Side rail, Slim rail (a thin rail fixed to the chat's edge), Sidebar (a labelled list of every channel with its count) and Dock (a floating dock above the chat). Each has its own text style: Normal, CAPITALS or S P A C E D." },
-    { "Ten frames for each layout", "HD, Glass (frosted, round pills), Minimal, Boxed, Royal (gold gems and a soft glow), Classic, Neon (glowing lines and words), Aurora (a wash of your accent colour), Elevated (a raised card with a shadow) and Stone (the game's own marble and gold). Each layout remembers its own frame." },
-    { "Make it yours", "accent colour, bar colour, opacity, font (pfUI's clean fonts or the game's), text size, text edge and icons for every frame, with a live preview. Reset this frame puts one back." },
-    { "Raid chat on the bar", "a button (crossed swords) opens and shuts our raid chat window, lit while it shows." },
-    { "What the chat shows", "tick each button on or off (Whispers, History, Raid chat, Guild, Officer, Party, Raid, Battleground, Say), channel names as letters or full words, or tidy all channels into one # menu." },
-    { "Click the title", "the chat's title opens a menu of everything to read: your chat windows, Whispers, every channel and the raid chat." },
-    { "Rails as tall as the chat", "more channels than room? Turn through them with the mouse wheel or a right-click, or open # for the full list. Growing past the chat is an option." },
-    { "Alerts and glow", "a new whisper or channel line can pulse, glow, shine or flash in your colour and speed, and words can glow (the open button, new messages, or both)." },
-    { "Tidy at any width", "when the chat is narrow the buttons squeeze (icons, count badges, a shorter name) instead of running into each other." },
-    { "Chat background that works", "one colour and one opacity slider (Design tab) change the chat windows at once, and an open conversation follows them." },
-    { "See-through bars", "the buttons' bar and the Guild / Armor / Ammo strip each go from solid down to 0%. (Thanks Javelin)" },
-    { "Fade when idle", "the buttons and the strip fade while you are not using the chat and come back when you point at it, type or get a whisper." },
-    { "Panels tab", "the strips' font, size, edge, colour, CAPITALS, label and value colours, a glow on the words and dividers between slots, with a live preview; plus what each slot shows, sizes, the clock, hiding and the panel arrow." },
-    { "Simpler switch", "the top of Chat & Panels has just Chat: Old | New; Blizzard's own chat or panels moved to a card on the Windows tab." },
-    { "OctoLoot: Survival recipes", "the server's own Survival profession (Apprentice to Artisan), campfires and the Frostfire Vestments set pieces are in the loot browser. (Thanks Andayko)" },
-    { "New art files", "restart the game fully (not just /reload) after updating." },
   } },
 }

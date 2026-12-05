@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.1
+
+- 🧭 **Tracking button back to how it was:** pfUI Octo's own square tracking button is on the minimap again for everyone, also with WeirdUtils (its button never sat right on pfUI's map and is now always hidden). Right-click it for the tracking menu, left-click to stop tracking.
+- 🪨 **Hide tracking buff works:** with it on, Find Minerals / Find Herbs no longer show in the buff row (and no longer twice).
+
 ## 📜 New in 1.4.0
 
 - 🎉 **The December re-release:** a new banner, home page and guide with fresh pictures, after over 550 updates since November. See the top of this page for everything new.

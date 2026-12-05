@@ -1,8 +1,6 @@
 pfUI:RegisterModule("tracking", "vanilla", function ()
-  -- (2 Dec 2026, Discord, Cariad / Javelin: two tracking buttons; ours only offered Find Herbs, the
-  -- right one is WeirdUtils' full tracking menu, added by the DLL Installer) weirdutils.dll brings
-  -- its own tracking button on the game's MiniMapTrackingFrame: then pfUI builds none and leaves it be
-  if _G.GetWeirdUtilsVersion then return end
+  -- (5 Dec 2026) this is the only tracking button, also with weirdutils.dll: its button on the game's
+  -- MiniMapTrackingFrame is kept hidden by weirdutils-tracking.lua (it never sat right on pfUI's map)
 
   MINIMAP_TRACKING_FRAME:UnregisterAllEvents()
   MINIMAP_TRACKING_FRAME:Hide()
