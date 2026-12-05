@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "bigwigs", page = "bigwigs", ver = "1.3.34",
+    text = "BigWigs in pfUI's menu: its plugins, boss modules and extras, plus pfUI-look timer bars." },
   { id = "newmarks", page = "stgeneral", label = "Mark new options", ver = "1.3.16",
     text = "New options glow and say NEW until you click them; new features start off on characters that already had pfUI." },
   { id = "npclassic", page = "npthreat", label = "Classic pfUI colours", ver = "1.3.16",

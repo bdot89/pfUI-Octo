@@ -9,15 +9,18 @@
   <Script file="db\lazy-objects.lua"/>
   <Script file="db\lazy-refloot.lua"/>
   <Script file="db\quests-itemreq.lua"/>
-  <Script file="db\quests.lua"/>
+  <!-- pfUI Octo (5 Dec 2026): quests.lua + quests-turtle.lua merged at build time (tools\pfquest-lazy\merge-quests.lua) -->
+  <Script file="db\merged-quests-data.lua"/>
   <Script file="db\zones.lua"/>
   <Script file="db\minimap.lua"/>
   <Script file="db\areatrigger.lua"/>
   <Script file="db\meta.lua"/>
-  <Script file="db\enUS\items.lua"/>
-  <Script file="db\enUS\units.lua"/>
-  <Script file="db\enUS\objects.lua"/>
-  <Script file="db\enUS\quests.lua"/>
+  <!-- pfUI Octo (5 Dec 2026): English names + quest texts already merged with the Turtle files
+       (tools\pfquest-lazy\merge-names.lua) - one read at login instead of two plus a copy -->
+  <Script file="db\enUS\merged-items.lua"/>
+  <Script file="db\enUS\merged-units.lua"/>
+  <Script file="db\enUS\merged-objects.lua"/>
+  <Script file="db\enUS\merged-quests.lua"/>
   <Script file="db\enUS\zones.lua"/>
   <Script file="db\enUS\professions.lua"/>
   <Script file="gcmid.lua"/>
@@ -41,17 +44,12 @@
   <Script file="menu.lua"/>
   <Script file="updatenotify.lua"/>
   <Script file="db\quests-itemreq-turtle.lua"/>
-  <Script file="db\quests-turtle.lua"/>
   <Script file="db\patches-turtle.lua"/>
   <Script file="db\feature-compat.lua"/>
   <Script file="db\zones-turtle.lua"/>
   <Script file="db\minimap-turtle.lua"/>
   <Script file="db\areatrigger-turtle.lua"/>
   <Script file="db\meta-turtle.lua"/>
-  <Script file="db\enUS\items-turtle.lua"/>
-  <Script file="db\enUS\units-turtle.lua"/>
-  <Script file="db\enUS\objects-turtle.lua"/>
-  <Script file="db\enUS\quests-turtle.lua"/>
   <Script file="db\enUS\zones-turtle.lua"/>
   <Script file="db\enUS\professions-turtle.lua"/>
   <Script file="turtle-overwrites.lua"/>

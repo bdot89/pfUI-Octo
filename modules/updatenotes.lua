@@ -2,6 +2,14 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.0", {
+    { "The December re-release", "a new banner, home page and guide with fresh pictures, after over 550 updates since November. See the top of this page for everything new." },
+    { "BigWigs in the menu", "/pfui > BigWigs shows if BigWigs is installed and up to date, one-click profiles per role, raid tools, boss modules and every BigWigs setting; its bars can take pfUI Octo's look." },
+    { "Raid visuals", "with Hapto's BigWigs and the DucielPerf DLL, boss danger areas (fire, cones, bomb circles) are drawn on the ground. Install pfUI Octo DLLs.bat now puts DucielPerf in (it replaces WeirdUtils, world markers, the transmog fix and Interact); the BigWigs page tells you what is missing and how to get it." },
+    { "BigWigs menu, the new look", "BigWigs has its own section at the top of Interface: lights for BigWigs, its raid packs and the raid visuals, Raid tools as tiles with on/off switches (Resist check, Pull timer, Raid icons, Proximity...), their settings open below, and button rows that fit." },
+    { "pfQuest lighter still", "the Turtle and OctoWoW quest data is merged into one copy, read only when needed." },
+    { "DLL installer", "nampower 5 and every DLL checked before it goes in." },
+  } },
   { "1.3.33", {
     { "Whispers page", "the chat's Whispers button opens a neat page with everyone you talk to. New whispers go to the top with a green flag and a NEW count; the rest follow newest first. Type a name in the box to find someone, or press Enter to whisper someone new. Scroll with the mouse wheel, click a row to open the conversation, right-click anywhere (or Esc) to close." },
     { "Side rail fix", "on a short chat the # channels button no longer lies on top of History." },
@@ -188,8 +196,5 @@ pfUI.octoNotes = {
     { "Simpler switch", "the top of Chat & Panels has just Chat: Old | New; Blizzard's own chat or panels moved to a card on the Windows tab." },
     { "OctoLoot: Survival recipes", "the server's own Survival profession (Apprentice to Artisan), campfires and the Frostfire Vestments set pieces are in the loot browser. (Thanks Andayko)" },
     { "New art files", "restart the game fully (not just /reload) after updating." },
-  } },
-  { "1.2.94", {
-    { "Update popup reaches everyone", "an outdated pfUI Octo asking the realm for the newest version now gets enough answers for its update window to open (it needed three players and only one answered)." },
   } },
 }

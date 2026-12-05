@@ -1,3 +1,5 @@
+-- octo (5 Dec 2026): game text of the ruRU client only; other clients skip building it (pfUI.lua drops it anyway)
+if GetLocale() ~= "ruRU" and not PFUI_ALL_LOCALES then return end
 pfUI_locale["ruRU"] = {}
 
 pfUI_locale["ruRU"]["class"] = {

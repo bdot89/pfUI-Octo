@@ -145,10 +145,41 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
       line:SetPoint("BOTTOMRIGHT", t, "TOPRIGHT", 0, 0)
       line:SetHeight(1)
       line:SetGradientAlpha("HORIZONTAL", .86, .68, .38, .6, .86, .68, .38, .1)
+      t.line = line
+      -- (4 Dec 2026, sharp look) a 1 px grey outline instead of the bronze line, shown by PO.Paint
+      t.edges = {}
+      for _, s in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
+                           { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+        local e = art:CreateTexture(nil, "BORDER")
+        e:SetTexture(WHITE)
+        e:SetPoint(s[1], t, s[1], 0, 0)
+        e:SetPoint(s[2], t, s[2], 0, 0)
+        if s[3] then e:SetHeight(1) else e:SetWidth(1) end
+        e:Hide()
+        table.insert(t.edges, e)
+      end
       return t
     end
     art.left = Well(10, -100, LEFTW, H0 - 100 - 12)
     art.right = Well(LEFTW + 22, -84, W0 - LEFTW - 34, H0 - 84 - 46)
+    -- (4 Dec 2026, sharp look) a footer bar under the recipe for Create all / how many / Create / Exit
+    art.foot = art:CreateTexture(nil, "BACKGROUND")
+    art.foot:SetTexture(WHITE)
+    art.foot:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", LEFTW + 22, 8)
+    art.foot:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -12, 8)
+    art.foot:SetHeight(32)
+    art.foot:Hide()
+    -- a thin accent line after "Reagents:" across the recipe
+    local detail = _G[k.detail]
+    local reagent = _G[k.frame == "CraftFrame" and "CraftReagentLabel" or "TradeSkillReagentLabel"]
+    if reagent and detail then
+      art.reagentLine = (reagent:GetParent() or art):CreateTexture(nil, "ARTWORK")
+      art.reagentLine:SetTexture(WHITE)
+      art.reagentLine:SetPoint("LEFT", reagent, "RIGHT", 8, 0)
+      art.reagentLine:SetWidth(W0 - LEFTW - 140)
+      art.reagentLine:SetHeight(1)
+      art.reagentLine:Hide()
+    end
 
     -- the skill bar across the top
     local rank = _G[k.rank]
@@ -311,8 +342,41 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
     -- on, no faint profession picture and no wooden skill bar: a flat bar in the accent colour
     local sharp = C.appearance and C.appearance.octowin ~= "0"
     if f.octoArt then
-      f.octoArt.mark:SetTexture(PO.Icon(name))
-      if sharp then f.octoArt.mark:Hide() else f.octoArt.mark:Show() end
+      local art = f.octoArt
+      art.mark:SetTexture(PO.Icon(name))
+      if sharp then art.mark:Hide() else art.mark:Show() end
+      -- sharp: flat dark wells with a grey outline (the options window's page well), a footer bar, a heading line
+      local ar0, ag0, ab0 = 1, .82, 0
+      if GetAccentColor then ar0, ag0, ab0 = GetAccentColor() end
+      for _, wl in ipairs({ art.left, art.right }) do
+        if sharp then
+          wl:SetGradientAlpha("VERTICAL", .05, .053, .058, 1, .06, .064, .07, 1)
+          if wl.line then wl.line:Hide() end
+          for _, e in ipairs(wl.edges or {}) do e:SetVertexColor(.23, .24, .27, 1) e:Show() end
+        else
+          wl:SetGradientAlpha("VERTICAL", 0, 0, 0, .45, .06, .05, .04, .45)
+          if wl.line then wl.line:Show() end
+          for _, e in ipairs(wl.edges or {}) do e:Hide() end
+        end
+      end
+      if art.foot then
+        if sharp then art.foot:SetVertexColor(.094, .098, .11, 1) art.foot:Show() else art.foot:Hide() end
+      end
+      if art.reagentLine then
+        local rl = _G[k.frame == "CraftFrame" and "CraftReagentLabel" or "TradeSkillReagentLabel"]
+        if sharp and rl and rl:IsShown() then
+          art.reagentLine:SetGradientAlpha("HORIZONTAL", ar0, ag0, ab0, .8, ar0, ag0, ab0, 0)
+          art.reagentLine:Show()
+          if rl.SetTextColor then rl:SetTextColor(1, 1, 1) end
+        else
+          art.reagentLine:Hide()
+        end
+      end
+      -- the recipe's name a size larger, white words for "Requires"
+      local nm = _G[k.frame == "CraftFrame" and "CraftName" or "TradeSkillSkillName"]
+      if nm and nm.SetFont and sharp then
+        nm:SetFont(pfUI.font_default, (tonumber(C.global.font_size) or 12) + 3, "OUTLINE")
+      end
     end
     PO.Buttons(k)
     -- the skill bar: the client paints it dark blue on every update - gold here, after it

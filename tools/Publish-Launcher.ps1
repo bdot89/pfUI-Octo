@@ -15,7 +15,14 @@ $ErrorActionPreference = "Continue"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $url = "https://github.com/bdot89/pfUI.git"
 # what the game never loads
-$drop = @("docs", "tests", "tools", ".github", "CLAUDE.md", "TODO.md")
+$drop = @("docs", "tests", "tools", ".github", "CLAUDE.md", "TODO.md",
+  # (5 Dec 2026) pfQuest's source data, 30 MB the game never reads: tools\pfquest-lazy turns it into db\lazy-*.lua and
+  # db\enUS\merged-*.lua, which are what pfquest.xml loads
+  "pfquest/db/items.lua", "pfquest/db/units.lua", "pfquest/db/objects.lua", "pfquest/db/refloot.lua",
+  "pfquest/db/items-turtle.lua", "pfquest/db/units-turtle.lua", "pfquest/db/objects-turtle.lua", "pfquest/db/refloot-turtle.lua",
+  "pfquest/db/enUS/items.lua", "pfquest/db/enUS/units.lua", "pfquest/db/enUS/objects.lua", "pfquest/db/enUS/quests.lua",
+  "pfquest/db/enUS/items-turtle.lua", "pfquest/db/enUS/units-turtle.lua", "pfquest/db/enUS/objects-turtle.lua",
+  "pfquest/db/enUS/quests-turtle.lua", "pfquest/db/quests.lua", "pfquest/db/quests-turtle.lua")
 $keep = @("tools/install_dlls.ps1")
 
 Push-Location $repo

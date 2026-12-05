@@ -18,7 +18,8 @@ param(
 #   SuperWoW      GUIDs, cast events, the focus frame, mouseover casts
 #   nampower      spell events for combat text and meters
 #   UnitXP_SP3    distances and line of sight
-#   WeirdUtils    world markers, minimap icons, transmog fix, bigger cursor... (Codeberg)
+#   DucielPerf    BigWigs danger areas on the ground, crash fixes; replaces WeirdUtils, world markers, transmogfix, Interact (Hapto, octowow.st)
+#   WeirdUtils    world markers, minimap icons, transmog fix, bigger cursor... (Codeberg; not put in beside DucielPerf)
 #   Interact      one key to right-click the nearest NPC, object, herb, vein or corpse
 #
 #   AuctionQueryThrottle  no 5 s wait between auction house searches (only with -AuctionQueryThrottle)
@@ -64,6 +65,13 @@ trap {
 # and the release file it is in (a .dll, or a .zip holding it)
 # (pins checked 25 Nov 2026: each is the release in the game here, byte for byte)
 $DLLS = @(
+  # (5 Dec 2026, user: DucielPerf "needs to be a prio DLL ... goes hand in hand with bigwigs" and in this installer too)
+  # Hapto's DLL on octowow.st: BigWigs draws its danger areas with it; it also takes over WeirdUtils, world markers,
+  # the transmog fix and Interact (Replaces: those lines leave dlls.txt, so WeirdUtils is not put in beside it).
+  # Its Install page: the file goes in <game>\dll\, the dlls.txt line is dll\ducielperf.dll.
+  @{ Name = "DucielPerf";  Repo = "Hapto/DucielPerf";         File = "dll\ducielperf.dll"; Api = "https://octowow.st/git/api/v1/repos/"; Site = "octowow.st/git/"
+     Tag = "v0.9.67"; Sha256 = "B937B5CB046B262D83BCB4C5A59C057ABC0D1F1C66DCBE119B729583355F13C7"
+     Replaces = @("weirdutils.dll", "weirdutils_octo.dll", "weirdutils_noperf.dll", "dll\weirdutils.dll", "worldmarkers.dll", "dll\worldmarkers.dll", "transmogfix.dll", "interact.dll", "dll\interact.dll") },
   @{ Name = "ClassicAPI";  Repo = "brues-code/ClassicAPI";    File = "ClassicAPI.dll"; Tag = "v1.23.9"
      Sha256 = "6E79A2862602CF9212319292EBFB9B6D555FB62ACD0F2EA5EE9F5ACC490AABC4" },
   @{ Name = "SuperWoW";    Repo = "balakethelock/SuperWoW";   File = "SuperWoWhook.dll"; Tag = "Release"
@@ -154,6 +162,11 @@ $changed = 0
 $want = @()
 foreach ($d in $DLLS) {
   $inList = @($lines | Where-Object { $_.Trim() -ieq $d.File }).Count -gt 0
+  # (DucielPerf replaces WeirdUtils: never both)
+  if ($d.Name -eq "WeirdUtils") {
+    "  WeirdUtils: not needed - DucielPerf replaces it."
+    continue
+  }
   if ($d.Optional -and -not $inList) {
     $asked = (Get-Variable -Name $d.Optional -ValueOnly -ErrorAction SilentlyContinue)
     if (-not $asked) {
@@ -179,6 +192,8 @@ if (-not $Check -and -not $Yes) {
 try {
   foreach ($d in $want) {
     $name, $file = $d.Name, $d.File
+    # (DucielPerf: dll\ducielperf.dll - the release file is named by the leaf)
+    $leaf = Split-Path $file -Leaf
     try {
       $api = if ($d.Api) { $d.Api } else { "https://api.github.com/repos/" }
       # (the pinned release, by its tag - never "the newest")
@@ -191,14 +206,14 @@ try {
     # (a release tagged "Release" says its version in its name: "SuperWoW 2.2")
     if ($tag -notmatch '\d' -and $rel.name) { $tag = ($rel.name -replace ("^" + $name + "\s*"), "") }
     # the DLL itself, else a zip with it inside
-    $asset = $rel.assets | Where-Object { $_.name -ieq $file } | Select-Object -First 1
+    $asset = $rel.assets | Where-Object { $_.name -ieq $leaf } | Select-Object -First 1
     $zip = $null
     if (-not $asset) { $zip = $rel.assets | Where-Object { $_.name -like "*.zip" -and $_.name -notlike "*Symbol*" } | Select-Object -First 1 }
     if (-not $asset -and -not $zip) {
       Write-Host ("  {0} {1}: no {2} in the release - left as it is." -f $name, $tag, $file) -ForegroundColor Yellow
       continue
     }
-    $got = Join-Path $temp $file
+    $got = Join-Path $temp $leaf
     $inside = $true
     try {
       if ($asset) {
@@ -208,7 +223,7 @@ try {
         Invoke-WebRequest -Uri $zip.browser_download_url -OutFile $zpath -Headers $headers -UseBasicParsing -TimeoutSec 120
         $zdir = Join-Path $temp $name
         Expand-Archive -Path $zpath -DestinationPath $zdir -Force
-        $inside = Get-ChildItem -Path $zdir -Recurse -Filter $file | Select-Object -First 1
+        $inside = Get-ChildItem -Path $zdir -Recurse -Filter $leaf | Select-Object -First 1
         if ($inside) { Copy-Item $inside.FullName $got -Force }
         # (a release that brings its own addon - Interact: its key bindings - puts it in Interface\AddOns)
         if ($d.Addon -and -not $Check) {
@@ -270,12 +285,14 @@ try {
     } else {
       if (Test-Path $target) {
         if (-not (Test-Path $backups)) { New-Item -ItemType Directory -Path $backups | Out-Null }
-        Copy-Item $target (Join-Path $backups ("{0}.{1}.bak" -f $file, $stamp)) -Force
+        Copy-Item $target (Join-Path $backups ("{0}.{1}.bak" -f $leaf, $stamp)) -Force
       }
+      $tdir = Split-Path $target -Parent
+      if (-not (Test-Path $tdir)) { New-Item -ItemType Directory -Path $tdir | Out-Null }
       try { Copy-Item $got $target -Force } catch { throw "Couldn't copy $file into $GameDir. Close the game first, then run this again." }
       try { Unblock-File $target } catch { }
       $changed++
-      "  {0} {1}: {2}." -f $name, $tag, $(if (Test-Path (Join-Path $backups ("{0}.{1}.bak" -f $file, $stamp))) { "updated (old one in DLL-backups)" } else { "installed" })
+      "  {0} {1}: {2}." -f $name, $tag, $(if (Test-Path (Join-Path $backups ("{0}.{1}.bak" -f $leaf, $stamp))) { "updated (old one in DLL-backups)" } else { "installed" })
     }
     if (-not $listed) {
       if ($Check) {
@@ -288,6 +305,18 @@ try {
     }
   }
 
+  # (DucielPerf) the DLLs it replaces leave dlls.txt (the files stay, so putting a line back undoes it)
+  foreach ($d in @($want | Where-Object { $_.Replaces })) {
+    $gone = @($d.Replaces | ForEach-Object { $_.ToLower() })
+    $hit = @($lines | Where-Object { $gone -contains $_.Trim().ToLower() } | ForEach-Object { $_.Trim() })
+    if ($hit.Count -eq 0) { continue }
+    if ($Check) { "  {0} replaces {1}: would be taken out of dlls.txt." -f $d.Name, ($hit -join ", "); continue }
+    $keep = New-Object System.Collections.ArrayList
+    foreach ($l in $lines) { if ($gone -notcontains $l.Trim().ToLower()) { [void]$keep.Add($l) } }
+    $lines = $keep
+    $listChanged = $true
+    "  {0} replaces {1}: taken out of dlls.txt (the files stay in the folder)." -f $d.Name, ($hit -join ", ")
+  }
   # the full weirdutils.dll and our own (crashing) weirdutils_octo.dll never load beside the noperf build
   $old = @("weirdutils.dll", "weirdutils_octo.dll")
   $full = @($lines | Where-Object { $old -contains $_.Trim().ToLower() })

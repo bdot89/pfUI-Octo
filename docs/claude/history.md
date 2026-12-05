@@ -1756,3 +1756,11 @@ corner brackets removed (white accent = stray marks), header rule 1 px. professi
 bar fill = accent * .4, its SkillName / SkillRank white OUTLINE, bar at -36 / 16 px (clear of the header bar);
 category rows slate gradient + accent line, white text; the picked-row highlight re-tinted after every update (the
 game paints it the difficulty colour - a solid green bar) to an accent light .3 -> .03.
+
+Spellbook + profession redesign (4 Dec 2026, after 1.3.24; NOT seen in game; user: "Yes, redesign them"). octo-windows.lua
+OW.SpellLayout (sharp look only, every moved part's points saved in .octoHome and put back when off): spell grid right
+under the header (OW.SPELL top 14 / left 14 / colw 160 / gap 14), each spell a card (panel tone +.02, 1 px grey edge,
+accent strip), footer bar (30 px, panel tone + line) holding Prev / page text / Next, SpellBookTitleText to the header's
+right in K.dim. professions-octo.lua (sharp): wells flat dark with a 1 px grey outline (bronze line hidden), footer bar
+under the recipe for the buttons, accent line after "Reagents:" (white), recipe name font +3 OUTLINE (not put back
+when switched off until a reload).

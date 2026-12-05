@@ -1,0 +1,27 @@
+# pfUI Octo (5 Dec 2026): the release zip (git archive --prefix=pfUI/ -o pfUI.zip octo) holds only what the game
+# loads - the same list tools\Publish-Launcher.ps1 leaves out of the launcher copy. Keep the two lists the same.
+docs export-ignore
+tests export-ignore
+tools/** export-ignore
+tools/install_dlls.ps1 -export-ignore
+.github export-ignore
+CLAUDE.md export-ignore
+TODO.md export-ignore
+pfquest/db/items.lua export-ignore
+pfquest/db/units.lua export-ignore
+pfquest/db/objects.lua export-ignore
+pfquest/db/refloot.lua export-ignore
+pfquest/db/items-turtle.lua export-ignore
+pfquest/db/units-turtle.lua export-ignore
+pfquest/db/objects-turtle.lua export-ignore
+pfquest/db/refloot-turtle.lua export-ignore
+pfquest/db/enUS/items.lua export-ignore
+pfquest/db/enUS/units.lua export-ignore
+pfquest/db/enUS/objects.lua export-ignore
+pfquest/db/enUS/quests.lua export-ignore
+pfquest/db/enUS/items-turtle.lua export-ignore
+pfquest/db/enUS/units-turtle.lua export-ignore
+pfquest/db/enUS/objects-turtle.lua export-ignore
+pfquest/db/enUS/quests-turtle.lua export-ignore
+pfquest/db/quests.lua export-ignore
+pfquest/db/quests-turtle.lua export-ignore

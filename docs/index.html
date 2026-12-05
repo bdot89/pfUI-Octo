@@ -4,40 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pfUI Octo for OctoWoW</title>
-<meta name="description" content="Your whole WoW 1.12 interface in one addon: roll rules, auto loot, gathering arrows, boats and zeppelins, auctions, mail, DoT timers, meters, nameplates and more. Free.">
-<!-- What Discord (and other sites) show when the link is posted. Keep the description under about 350 characters.
-     Change ?v= on the image after a new banner, so Discord fetches it again.
+<meta name="description" content="pfUI Octo 1.4: your whole WoW 1.12 interface in one addon. BigWigs built in, nampower 5 ready, ~50 MB less memory, faster logins, meters, nameplates, pfQuest and more. Free.">
+<!-- What Discord shows when the link is posted. Change ?v= on the image after a new banner.
      This page follows README.md section by section, with the same words: change both together. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Free addon for WoW 1.12 · OctoWoW">
-<meta property="og:title" content="🐙 pfUI Octo v1.3.4: one addon, everything ✨">
-<meta property="og:description" content="🎲 Need / Greed / Pass by your own rules&#10;💰 Auto Loot + gathering arrows&#10;🚢 Boats &amp; zeppelins on the map&#10;🏦 Auctions &amp; Mail, collect all&#10;🩸 DoT timers, cooldown bars, consumables&#10;📊 Meters, threat, nameplates, pfQuest built in&#10;⚡ No stutter in raids">
+<meta property="og:title" content="🐙 pfUI Octo 1.4: the December re-release ✨">
+<meta property="og:description" content="🐲 BigWigs built into the menu&#10;🚀 nampower 5 ready&#10;🧠 ~50 MB less memory, faster logins&#10;🧭 pfQuest loads only what it needs&#10;🏆 OctoBoards, OctoArcade, OctoLoot&#10;🗑️ 26 add-ons in one window">
 <meta property="og:url" content="https://bdot89.github.io/pfUI-Octo/">
-<meta property="og:image" content="https://bdot89.github.io/pfUI-Octo/banner.png?v=1125">
+<meta property="og:image" content="https://bdot89.github.io/pfUI-Octo/banner.png?v=1205">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="pfUI Octo: one addon for your whole interface, with roll rules, gathering arrows and DoT timers">
+<meta property="og:image:alt" content="pfUI Octo 1.4: BigWigs built in, nampower 5 ready, less memory">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://bdot89.github.io/pfUI-Octo/banner.png?v=1125">
+<meta name="twitter:image" content="https://bdot89.github.io/pfUI-Octo/banner.png?v=1205">
 <meta name="theme-color" content="#22e0ff">
 <style>
 :root{--bg:#090a12;--panel:#12131f;--panel2:#191b2b;--line:#262a40;--text:#f2f5fb;--dim:#aab1c8;
- --cy:#22e0ff;--cy2:#9cf3ff;--pk:#ff4fb8;--pk2:#ff9bd6;--gold:#ffcc40;--gold2:#ffe39a}
+ --cy:#22e0ff;--cy2:#9cf3ff;--pk:#ff4fb8;--pk2:#ff9bd6;--gold:#ffcc40;--gold2:#ffe39a;--grn:#5dfc9a}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:
   radial-gradient(ellipse 900px 520px at 88% 0%,rgba(255,79,184,.20),transparent 70%),
   radial-gradient(ellipse 760px 520px at 0% 0%,rgba(34,224,255,.16),transparent 70%),var(--bg);
  color:var(--text);font:17px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:28px 16px 48px}
+main{max-width:1140px;margin:0 auto;padding:28px 16px 48px}
 a{color:var(--cy2)}
-.grad{border:2px solid transparent;background:linear-gradient(var(--panel2),var(--panel2)) padding-box,linear-gradient(90deg,var(--cy),var(--pk) 60%,var(--gold)) border-box}
-.banner{display:block;width:100%;height:auto;border-radius:10px;border:2px solid transparent;
+.banner{display:block;width:100%;height:auto;border-radius:12px;border:2px solid transparent;
  background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,var(--cy),var(--pk) 60%,var(--gold)) border-box;
  box-shadow:-12px 0 30px -10px rgba(34,224,255,.5),12px 0 30px -10px rgba(255,79,184,.6),0 18px 40px rgba(0,0,0,.6)}
-h1{font:900 42px/1.15 "Segoe UI Black","Segoe UI",sans-serif;margin:26px 0 2px;letter-spacing:-.5px}
+h1{font:900 44px/1.12 "Segoe UI Black","Segoe UI",sans-serif;margin:26px 0 2px;letter-spacing:-.5px}
 .c{color:var(--cy);text-shadow:0 0 18px rgba(34,224,255,.6)}.p{color:var(--pk);text-shadow:0 0 18px rgba(255,79,184,.7)}
-.slogan{font-size:23px;font-weight:700;color:#fff}
+.tag{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:99px;font-weight:800;font-size:14px;letter-spacing:1.5px;color:#090a12;background:linear-gradient(90deg,var(--cy),var(--pk) 60%,var(--gold))}
+.slogan{font-size:24px;font-weight:700;color:#fff;margin-top:6px}
 .lead{margin-top:8px;color:#e3e8f7}
 .warn{margin-top:12px;padding:10px 14px;border-left:3px solid var(--gold);background:rgba(255,204,64,.07);border-radius:0 6px 6px 0;color:#ffeab0}
 .buttons{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 6px}
@@ -47,13 +46,17 @@ h1{font:900 42px/1.15 "Segoe UI Black","Segoe UI",sans-serif;margin:26px 0 2px;l
  box-shadow:-8px 0 20px -6px rgba(34,224,255,.6),8px 0 20px -6px rgba(255,79,184,.7)}
 .btn.discord{background:linear-gradient(#5865f2,#4752c4) padding-box,linear-gradient(90deg,#8ea1ff,#5865f2) border-box}
 .under{font-size:15px;color:var(--dim)}
-h2{font:800 27px/1.2 "Segoe UI",sans-serif;margin:40px 0 14px;color:#fff}
+h2{font:800 28px/1.2 "Segoe UI",sans-serif;margin:46px 0 14px;color:#fff}
 h2 .hl{background:linear-gradient(90deg,var(--cy2),var(--cy) 25%,var(--pk) 65%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 h3{font-size:19px;margin:0 0 6px;color:#fff}
 .intro{color:#e3e8f7;margin-bottom:16px}
-.nums{display:flex;flex-wrap:wrap;gap:8px 26px;margin:18px 0 4px}
-.nums div b{display:block;font:900 32px/1 "Segoe UI Black","Segoe UI",sans-serif;color:var(--gold);text-shadow:0 0 12px rgba(255,204,64,.45)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0 4px}
+.nums div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.nums div b{display:block;font:900 34px/1 "Segoe UI Black","Segoe UI",sans-serif;color:var(--gold);text-shadow:0 0 12px rgba(255,204,64,.45)}
 .nums div span{font-size:15px;color:#dfe5f5}
+.nums div.g b{color:var(--grn);text-shadow:0 0 12px rgba(93,252,154,.4)}
+.nums div.c2 b{color:var(--cy);text-shadow:0 0 12px rgba(34,224,255,.45)}
+.nums div.p2 b{color:var(--pk);text-shadow:0 0 12px rgba(255,79,184,.45)}
 table{width:100%;border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15.5px}
 th{background:var(--panel2);color:var(--cy2);font-size:14px;letter-spacing:1px;text-transform:uppercase}
@@ -62,15 +65,17 @@ td b{color:#fff}
 td.r{color:var(--pk2);font-weight:600}
 td code{white-space:nowrap}
 .links td:first-child{white-space:nowrap}
+.scroll{overflow-x:auto}
 .features{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 18px}
 .features li{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 14px}
 .features li>b{display:block;color:#fff;font-size:17px}
 .features li span{color:var(--dim);font-size:15.5px}
-.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:18px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:18px}
 .tab{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .tab img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
 .tab div{padding:12px 15px 14px}
 .tab p{color:var(--dim);font-size:15.5px}
+.tab.hot{border:2px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(90deg,var(--cy),var(--pk) 60%,var(--gold)) border-box}
 .wide img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
 .wide p{margin-top:8px;color:var(--dim)}
 .perf{padding:18px 22px;border-radius:12px;border:2px solid transparent;margin-top:10px;
@@ -78,6 +83,7 @@ td code{white-space:nowrap}
             linear-gradient(90deg,var(--cy),var(--pk) 60%,var(--gold)) border-box;
  box-shadow:-12px 0 28px -10px rgba(34,224,255,.5),12px 0 28px -10px rgba(255,79,184,.6)}
 .perf ul{margin:6px 0 0 20px;color:#e6ebf8}
+.perf li{margin:5px 0}
 .steps{counter-reset:s;list-style:none;display:grid;gap:12px}
 .steps>li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px 14px 62px;position:relative}
 .steps>li:before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:13px;width:32px;height:32px;border-radius:8px;
@@ -88,121 +94,154 @@ td code{white-space:nowrap}
 code{background:#1e2236;padding:1px 6px;border-radius:4px;font-size:15px;color:#fff}
 .note{margin-top:12px;color:var(--dim);font-size:15.5px}
 footer{margin-top:40px;color:var(--dim);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:600px){h1{font-size:32px}.steps>li{padding-left:56px}}
 </style>
 </head>
 <body>
 <main>
-<img class="banner" src="banner.png?v=1125" alt="pfUI Octo: one addon for your whole interface">
+<img class="banner" src="banner.png?v=1205" alt="pfUI Octo 1.4: the December re-release">
 
 <h1>🐙 <span class="c">pfUI</span> <span class="p">Octo</span> for OctoWoW</h1>
-<p class="slogan">One addon. Everything. ✨</p>
-<p class="lead"><b>pfUI Octo</b> is a free all-in-one interface for WoW 1.12 (OctoWoW), <b>version 1.3.4</b>, made by <b>Bdot89</b>. It rolls on loot by your rules 🎲, loots every corpse around you 💰, points you to the nearest herbs and ore ⛏️, shows every boat and zeppelin on the map 🚢, runs your auctions and mail 🏦, tracks every DoT 🩸, cures your raid by boss 💧 - and replaces <b>26 add-ons</b> with one options window, a live preview on every page and no stutter in raids. ⚡</p>
+<span class="tag">1.4 · THE DECEMBER RE-RELEASE</span>
+<p class="slogan">One addon. Everything. Now lighter, faster and raid-ready. ✨</p>
+<p class="lead"><b>pfUI Octo</b> is a free all-in-one interface for WoW 1.12 (OctoWoW), made by <b>Bdot89</b>. This month it got <b>over 550 updates</b>: <b>BigWigs built into the menu</b> 🐲, <b>nampower 5 support</b> 🚀, <b>about 50 MB less memory</b> 🧠, <b>faster logins</b> ⚡, a pfQuest database that loads only what it needs 🧭, realm leaderboards 🏆, minigames 🎮, a loot browser 📖 and a new look for nearly every page. It replaces <b>26 add-ons</b> with one options window.</p>
 <div class="nums">
-  <div><b>25</b><span>add-ons you can drop</span></div><div><b>24</b><span>sections, one window</span></div>
-  <div><b>106</b><span>elite crests</span></div><div><b>1</b><span>click DLL installer</span></div>
+  <div class="g"><b>~50 MB</b><span>less memory than before</span></div>
+  <div class="c2"><b>−40 MB</b><span>pfQuest database, read only when needed</span></div>
+  <div class="p2"><b>−95%</b><span>meter garbage in a raid fight</span></div>
+  <div><b>550+</b><span>updates since November</span></div>
+  <div><b>26</b><span>add-ons you can drop</span></div>
+  <div><b>7</b><span>languages, ~19,500 texts</span></div>
 </div>
 <div class="buttons">
   <a class="btn main" href="https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip">⬇️ Download pfUI Octo (ZIP)</a>
-  <a class="btn" href="#install">🚀 Install with OctoLauncher</a>
+  <a class="btn" href="#install">🚀 Fresh install, step by step</a>
   <a class="btn discord" href="https://discord.com/users/637439763040960564">💬 benito9295 on Discord</a>
   <a class="btn" href="https://github.com/bdot89/pfUI-Octo/releases">📜 What's new</a>
 </div>
 <p class="warn">📁 <b>The folder must be called <code>pfUI</code></b>, nothing else: <code>Interface\AddOns\pfUI</code>. GitHub's green Code → Download ZIP names it <code>pfUI-Octo-octo</code>: rename it, or the game won't load it. The ZIP above is already right.</p>
 
-<h2>🔗 <span class="hl">Which link is which</span></h2>
-<table class="links">
-  <tr><th></th><th>Link</th><th>What it's for</th></tr>
-  <tr><td>⬇️ <b>Download (ZIP)</b></td><td><a href="https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip">pfUI.zip</a></td><td>The newest version. Unzip, put the <b>pfUI</b> folder in <code>Interface\AddOns</code>.</td></tr>
-  <tr><td>🚀 <b>OctoLauncher link</b></td><td><code>https://github.com/bdot89/pfUI</code></td><td>Paste it in OctoLauncher: <b>Addons → Add custom git addon</b>. It installs <b>and updates</b> pfUI Octo for you.</td></tr>
-  <tr><td>🏠 <b>Home page</b></td><td><a href="https://bdot89.github.io/pfUI-Octo/">bdot89.github.io/pfUI-Octo</a></td><td>This page. Also on the <b>About</b> page in game.</td></tr>
-  <tr><td>📜 <b>What's new</b></td><td><a href="https://github.com/bdot89/pfUI-Octo/releases">Releases</a></td><td>Every version and what changed.</td></tr>
-  <tr><td>🐙 <b>GitHub</b></td><td><a href="https://github.com/bdot89/pfUI-Octo">github.com/bdot89/pfUI-Octo</a></td><td>The full guide, the source code.</td></tr>
-  <tr><td>🧩 <b>Original pfUI</b></td><td><a href="https://github.com/shagu/pfUI">github.com/shagu/pfUI</a></td><td>Shagu's pfUI, which pfUI Octo is built on. Your pfUI settings keep working.</td></tr>
-</table>
-
-<h2>🗑️ <span class="hl">Drop these add-ons</span></h2>
-<p class="intro">Fewer add-ons, fewer clashes, more frames. All of this is built in, every part with an on/off switch - switched off, it isn't even loaded. The <b>About</b> page in game shows which of these you still have on, with a "turn off" beside each.</p>
-<table>
-  <tr><th>pfUI Octo part</th><th>Replaces</th><th>What you get</th></tr>
-  <tr><td>🎲 <b>OctoLazy</b></td><td class="r">_LazyPig</td><td>Need / Greed / Pass <b>by your own rules</b>, per item and dungeon; invites, summons, battlegrounds, NPC chat skipped</td></tr>
-  <tr><td>💰 <b>Auto Loot + filter</b></td><td class="r">AutoAreaLoot</td><td>Every corpse around you, the moment the fight ends; keep what you want, leave the junk</td></tr>
-  <tr><td>⛏️ <b>Gathering</b></td><td class="r">gathering finders</td><td>The nearest herbs, ore, fish and chests with <b>arrows and distances</b>, shared with your group</td></tr>
-  <tr><td>🚢 <b>Boats &amp; zeppelins</b></td><td class="r">transport timers</td><td>Every boat, zeppelin and the tram <b>on the world map</b>, with arrival times</td></tr>
-  <tr><td>🦅 <b>Flight timer</b></td><td class="r">flight timer add-ons</td><td>Every flight's time, learned and shared, a bar with every stop</td></tr>
-  <tr><td>🏦 <b>Auctions</b></td><td class="r">aux, Auctionator</td><td>Every page at once, sell at the going price, price history, deals, a ledger</td></tr>
-  <tr><td>📬 <b>Mail</b></td><td class="r">TurtleMail, Postal</td><td>The whole inbox in one list, <b>Collect all</b> that never stalls, send many items at once</td></tr>
-  <tr><td>🩸 <b>OctoDoTs</b></td><td class="r">Cursive</td><td>Every enemy and its debuffs with real timers, multi-DoT macros</td></tr>
-  <tr><td>💧 <b>OctoRinse</b></td><td class="r">UpsiRinse, Rinse, Decursive</td><td>One-key decursing with per-boss lists and a quick class / group / player menu</td></tr>
-  <tr><td>⏳ <b>CoolDownManager</b></td><td class="r">cooldown bars</td><td>Bars that fill themselves from your spell book, glows when ready</td></tr>
-  <tr><td>🧪 <b>OctoConsumes</b></td><td class="r">consume trackers</td><td>What's missing or running out, one key to put the next one on</td></tr>
-  <tr><td>🧭 <b>pfQuest built in</b></td><td class="r">pfQuest, Questie</td><td>Quest givers and objectives on the map, tracker, <code>/db</code> search</td></tr>
-  <tr><td>📊 <b>Meters + Threat</b></td><td class="r">Details!, DPSMate, ShaguDPS, KTM, TWThreat</td><td>Up to 6 windows, every spell, target and death; a pull warning</td></tr>
-  <tr><td>💥 <b>Combat Text</b></td><td class="r">SCT, MSBT</td><td>Five areas you place yourself, crits, sounds, alerts</td></tr>
-  <tr><td>🎯 <b>Nameplates</b></td><td class="r">ShaguPlates</td><td>Plater-style: auras, casts, threat colours, quest marks</td></tr>
-  <tr><td>🛡️ <b>ItemRack</b></td><td class="r">ItemRack, Outfitter</td><td>Instant gear swaps, trinket queue, talent specs</td></tr>
-  <tr><td>⏱️ <b>Swing Timer</b></td><td class="r">SP_SwingTimer</td><td>Main hand, off hand, ranged, parry haste</td></tr>
-  <tr><td>🎒 <b>Bags</b></td><td class="r">Bagnon, OneBag, Bagshui</td><td>One window, categories, one-click sorting</td></tr>
-  <tr><td>📈 <b>Character stats</b></td><td class="r">BetterCharacterStats</td><td>Every stat on the character window</td></tr>
-  <tr><td>🎨 <b>Custom media</b></td><td class="r">pfUI-CustomMedia</td><td>400+ bar textures, 70+ fonts, gryphons, button backgrounds</td></tr>
-</table>
-
-<h2>📸 <span class="hl">Everything inside</span></h2>
-<div class="wide"><img src="s-layoutmode.jpg" alt="Layout mode" loading="lazy"><p>🧭 <b>Layout mode (<code>/moveui</code>)</b>: every frame gets a labelled box. Drag and snap, resize with the wheel, lock frames together, right-click a box for its options.</p></div>
-<div class="tabs" style="margin-top:18px">
-  <div class="tab"><img src="s-octolazy.jpg" alt="OctoLazy" loading="lazy"><div><h3>🎲 OctoLazy: rolls your way</h3><p>One rule per item and dungeon: Zul'Gurub bijous and coins, Black Morass sand, Necrotic Runes, Ahn'Qiraj idols. Click a roll to change it, click a name to edit it; Need never goes on what you can't use.</p></div></div>
-  <div class="tab"><img src="s-autoloot.jpg" alt="Auto Loot" loading="lazy"><div><h3>💰 Auto Loot</h3><p>Every corpse within reach, looted the moment the fight ends, with a filter for what you take and what stays.</p></div></div>
-  <div class="tab"><img src="s-gathering.jpg" alt="Gathering" loading="lazy"><div><h3>⛏️ Gathering arrows</h3><p>The nearest herbs, ore, fish and chests with arrows and yards, shared with your group.</p></div></div>
-  <div class="tab"><img src="s-flight.jpg" alt="Flight timer" loading="lazy"><div><h3>🦅 Flight timer</h3><p>A bar with every stop and the time left, learned once, shared with guild and group. 🚢 Boats, zeppelins and the tram show on the world map with arrival times too.</p></div></div>
-  <div class="tab"><img src="s-auctions.jpg" alt="Auctions" loading="lazy"><div><h3>🏦 Auctions</h3><p>Our own auction window: every page at once, prices from what's up now, shopping lists, deals and a gold ledger.</p></div></div>
-  <div class="tab"><img src="s-mail.jpg" alt="Mail" loading="lazy"><div><h3>📬 Mail</h3><p>The whole inbox in one list. Collect all goes through it in order and never stalls on marks, full bags or COD.</p></div></div>
-  <div class="tab"><img src="s-octodots.jpg" alt="OctoDoTs" loading="lazy"><div><h3>🩸 OctoDoTs</h3><p>Every enemy with its debuffs, yours and the raid's, with real timers; a macro maker for multi-DoTting.</p></div></div>
-  <div class="tab"><img src="s-octorinse.jpg" alt="OctoRinse" loading="lazy"><div><h3>💧 OctoRinse</h3><p>UpsiRinse built in: one key cures the most important debuff with the right spell, in range. Every raid and dungeon has a boss list - skip, hide or cure first - that counts only in that fight, never in PvP. The 👥 quick menu changes who is cured first or never by class, raid group or player, even in combat. Shaman cleansing totems included.</p></div></div>
-  <div class="tab"><img src="s-octorinse-bar.jpg" alt="OctoRinse bar" loading="lazy"><div><h3>💧 The OctoRinse bar</h3><p>A slim title that can hide until you mouse over it, with the boss lists, the 👥 quick menu and the options one click away. Drag it and size it in layout mode - it stays exactly where and how you put it.</p></div></div>
-  <div class="tab"><img src="s-cooldowns.jpg" alt="CoolDownManager" loading="lazy"><div><h3>⏳ CoolDownManager</h3><p>Your cooldowns fill the bars by themselves, with talents counted and a dozen glows when they come ready. Right-click any icon for its own glows, states, sounds and animations.</p></div></div>
-  <div class="tab"><img src="s-consumes.jpg" alt="OctoConsumes" loading="lazy"><div><h3>🧪 OctoConsumes</h3><p>Lists per character and raid: warns before a flask runs out, one key puts the next one on.</p></div></div>
-  <div class="tab"><img src="s-questing.jpg" alt="pfQuest" loading="lazy"><div><h3>🧭 pfQuest built in</h3><p>Quest givers and objectives on the map, the tracker, the <code>/db</code> database with OctoWoW's own quests.</p></div></div>
-  <div class="tab"><img src="s-unitframes.jpg" alt="Unit frames" loading="lazy"><div><h3>🧍 Unit frames</h3><p>Player to raid with a live preview; click casting and cast bars on their own tabs.</p></div></div>
-  <div class="tab"><img src="s-nameplates.jpg" alt="Nameplates" loading="lazy"><div><h3>🎯 Nameplates</h3><p>Sample plates you click to change: auras, casts, threat colours, quest marks, range fading.</p></div></div>
-  <div class="tab"><img src="s-actionbars.jpg" alt="Action bars" loading="lazy"><div><h3>⚔️ Action bars</h3><p>Button looks, proc glows, cooldown swipes, fading and end-cap art.</p></div></div>
-  <div class="tab"><img src="s-meters.jpg" alt="Meters" loading="lazy"><div><h3>📊 Meters &amp; threat</h3><p>Details!-deep breakdowns of every spell, target and death, plus threat on your target.</p></div></div>
-  <div class="tab"><img src="s-combattext.jpg" alt="Combat text" loading="lazy"><div><h3>💥 Combat text</h3><p>Five areas you place yourself, with looks, crits, sounds and alerts.</p></div></div>
-  <div class="tab"><img src="s-itemrack.jpg" alt="ItemRack" loading="lazy"><div><h3>🛡️ ItemRack</h3><p>Gear sets that swap at once, a trinket queue and talent specs.</p></div></div>
-  <div class="tab"><img src="s-swing.jpg" alt="Swing timer" loading="lazy"><div><h3>⏱️ Swing timer</h3><p>Main hand, off hand and ranged, parry haste, queued attacks.</p></div></div>
-  <div class="tab"><img src="s-bags.jpg" alt="Bags" loading="lazy"><div><h3>🎒 Bags</h3><p>One window with categories, new-item glows and one-click sorting.</p></div></div>
-  <div class="tab"><img src="s-minimap.jpg" alt="Minimap" loading="lazy"><div><h3>🗺️ Minimap &amp; buffs</h3><p>Shapes, buttons gathered up, buff timers.</p></div></div>
-  <div class="tab"><img src="s-layouts.jpg" alt="UI layouts" loading="lazy"><div><h3>🗺️ UI layouts</h3><p>Normal, Raid, PvP or your own, switching by zone.</p></div></div>
-  <div class="tab"><img src="s-blizzard.jpg" alt="Blizzard UI" loading="lazy"><div><h3>🔁 Octo or Blizzard</h3><p>A switch for every part: back to the game's own frames at once.</p></div></div>
-  <div class="tab"><img src="s-qol.jpg" alt="Quality of Life" loading="lazy"><div><h3>🛠️ Quality of Life</h3><p>Raid tools, vendor helpers, screenshots, everything small in one place.</p></div></div>
-</div>
-<ul class="features" style="margin-top:18px">
-  <li><b>🎨 106 elite crests &amp; 7 raid mark sets</b><span>Skulls, crowns, dragons, wings in gold, silver and red, on frames and nameplates</span></li>
-  <li><b>⌨️ Key Map</b><span>Your keyboard on screen: drag any spell, item or macro onto a key</span></li>
-  <li><b>💬 Chat</b><span>Whisper windows, class colours, a Loot &amp; Spam window</span></li>
-  <li><b>🌍 Map</b><span>Revealed, coloured, with toggles for every kind of pin</span></li>
+<h2>🔥 <span class="hl">What's new this month</span></h2>
+<ul class="features">
+  <li><b>🐲 BigWigs, built into the menu</b><span>BigWigs gets its own page in <code>/pfui</code>: status, profiles (Default, Healer, Tank, Damage dealer, Raid leader), raid tools, boss modules and every BigWigs setting. Bars in pfUI Octo's look. BigWigs stays its own add-on, so its updates reach you at once.</span></li>
+  <li><b>🚀 nampower 5 ready</b><span>pfUI Octo, its built-in SuperCleveRoidMacros and OctoRinse work with nampower 5.0 (fewer crashes, faster closing). An old nampower? A pop-up tells you how to update.</span></li>
+  <li><b>🧠 About 50 MB less memory</b><span>pfQuest's database stays packed until a quest needs it (~40 MB), unused languages are freed (~11 MB), rankings and sell prices trimmed.</span></li>
+  <li><b>⚡ Faster logins</b><span>Options pages, raid and party frames are built when you first need them, not at login. <code>/pfload</code> shows where the loading time goes.</span></li>
+  <li><b>📊 Lighter meters &amp; combat log</b><span>Combat log lines only try their own event's patterns: −95% garbage from the meters in a raid fight.</span></li>
+  <li><b>🛡️ Memory ceiling</b><span>The clean-up waits until a fight is over and never lets the game run out of memory. A chat warning if memory gets high.</span></li>
+  <li><b>🏆 OctoBoards</b><span>Realm leaderboards: top DPS, healer and parser of the week, realm wars, guild and player cards.</span></li>
+  <li><b>🎮 OctoArcade</b><span>Minigames for flights: a 660-question WoW quiz (Normal, Heroic, Mythic) and an aim trainer, scores shared with the realm.</span></li>
+  <li><b>📖 OctoLoot</b><span>Every OctoWoW boss and what it drops, dungeon quests with chains, a wishlist. Loads only when opened.</span></li>
+  <li><b>💬 New chat</b><span>New chat designs, a raid chat, a Whispers page with everyone you talk to.</span></li>
+  <li><b>🪟 New tooltip page</b><span>Plain, Neat or Everything, every part on or off, colours, a live preview.</span></li>
+  <li><b>✨ NEW marks</b><span>New options glow gold until you've seen them. New features are opt-in on existing installs.</span></li>
+  <li><b>🗿 OctoTotems, OctoLazy, OctoRinse, SCRM</b><span>Our own Call of Elements, _LazyPig, UpsiRinse and SuperCleveRoidMacros, built in.</span></li>
+  <li><b>🎬 Demo mode</b><span>Fake raid, dungeon and PvP groups on screen to set up every frame without a group.</span></li>
+  <li><b>🌍 7 languages</b><span>~19,500 texts translated: German, Spanish, French, Korean, Russian, Chinese.</span></li>
 </ul>
 
-<h2>⚡ <span class="hl">Smooth in every raid</span></h2>
+<h2>📸 <span class="hl">Take a look</span></h2>
+<div class="wide"><img src="n-layoutmode.jpg" alt="Layout mode" loading="lazy"><p>🧭 <b>Layout mode (<code>/moveui</code>)</b>: every frame gets a labelled box on a grid. Drag and snap, resize with the wheel, lock frames together, right-click a box for its options.</p></div>
+<div class="tabs" style="margin-top:18px">
+  <div class="tab hot"><img src="n-bigwigs.jpg" alt="BigWigs page" loading="lazy"><div><h3>🐲 BigWigs, in the menu <span class="under">NEW</span></h3><p>Is it installed and up to date, boss packs, raid visuals. One-click profiles per role, raid tools (raid check, pull timer, range check, proximity, respawn timers, world markers), and BigWigs' own settings tree.</p></div></div>
+  <div class="tab hot"><img src="n-bigwigs-ground.jpg" alt="Danger area on the ground" loading="lazy"><div><h3>⭕ Danger areas on the ground <span class="under">NEW</span></h3><p>Raid visuals draw where not to stand right on the ground.</p></div></div>
+  <div class="tab hot"><img src="n-boards.jpg" alt="OctoBoards" loading="lazy"><div><h3>🏆 OctoBoards <span class="under">NEW</span></h3><p>The best of every realm this week: top DPS, top healer, top parser, realm wars by boss kills, guild of the week.</p></div></div>
+  <div class="tab hot"><img src="n-playercard.jpg" alt="Player card" loading="lazy"><div><h3>🪪 Player cards <span class="under">NEW</span></h3><p>Your own numbers: kills, deaths, gold, quests, fish, flights, time played.</p></div></div>
+  <div class="tab hot"><img src="n-arcade.jpg" alt="OctoArcade" loading="lazy"><div><h3>🎮 OctoArcade <span class="under">NEW</span></h3><p>Something to do on long flights: the quiz in three difficulties, an aim trainer, practice mode.</p></div></div>
+  <div class="tab hot"><img src="n-quiz.jpg" alt="Quiz scores" loading="lazy"><div><h3>🥇 Realm scores <span class="under">NEW</span></h3><p>Every mode has its leaderboard, shared across the realm.</p></div></div>
+  <div class="tab hot"><img src="n-perf.jpg" alt="Performance settings" loading="lazy"><div><h3>⚡ Performance page</h3><p>Memory ceiling, fight-safe clean-up, your monitor's Hz, a Linux mode, nampower's settings.</p></div></div>
+  <div class="tab hot"><img src="n-tooltip.jpg" alt="Tooltip page" loading="lazy"><div><h3>🪟 Tooltip page <span class="under">NEW</span></h3><p>Plain, Neat or Everything; every part on or off; live preview.</p></div></div>
+  <div class="tab"><img src="n-pfquest.jpg" alt="pfQuest" loading="lazy"><div><h3>🧭 pfQuest built in</h3><p>Quest givers and objectives on the map, the tracker, <code>/db</code>. Now ~40 MB lighter: each record is read only when a quest needs it.</p></div></div>
+  <div class="tab"><img src="n-worldmap.jpg" alt="World map" loading="lazy"><div><h3>🌍 World map</h3><p>Revealed, with quest pins, boats and zeppelins, gathering nodes and a pin toggle for each kind.</p></div></div>
+  <div class="tab"><img src="n-scrm.jpg" alt="SCRM" loading="lazy"><div><h3>🧩 SuperCleveRoidMacros built in</h3><p>Conditional macros (<code>[@mouseover]</code>, <code>[mod:shift]</code>) in every macro, nampower 5 ready.</p></div></div>
+  <div class="tab"><img src="n-octolazy.jpg" alt="OctoLazy" loading="lazy"><div><h3>🎲 OctoLazy</h3><p>Need / Greed / Pass by your own rules, per item and dungeon; invites, summons, battlegrounds.</p></div></div>
+  <div class="tab"><img src="n-octodots.jpg" alt="OctoDoTs" loading="lazy"><div><h3>🩸 OctoDoTs</h3><p>Every enemy with its debuffs and real timers, a target bar, multi-DoT macros.</p></div></div>
+  <div class="tab"><img src="n-cdm.jpg" alt="CoolDownManager" loading="lazy"><div><h3>⏳ CoolDownManager</h3><p>Bars that fill themselves from your spell book, glows when ready.</p></div></div>
+  <div class="tab"><img src="n-octototems.jpg" alt="OctoTotems" loading="lazy"><div><h3>🗿 OctoTotems</h3><p>Totem bars, sets, timers, smart totems and Earthen Bulwark for shamans.</p></div></div>
+  <div class="tab"><img src="n-consumes.jpg" alt="OctoConsumes" loading="lazy"><div><h3>🧪 OctoConsumes</h3><p>Flasks, elixirs, food: what's missing or running out, one key to put the next one on.</p></div></div>
+  <div class="tab"><img src="n-nameplates.jpg" alt="Nameplates" loading="lazy"><div><h3>🎯 Nameplates</h3><p>Plater-style plates you click to change: auras, casts, threat colours, combo points.</p></div></div>
+  <div class="tab"><img src="n-actionbars.jpg" alt="Action bars" loading="lazy"><div><h3>⚔️ Action bars</h3><p>Button looks, proc glows, cooldown swipes, paging, gryphons.</p></div></div>
+  <div class="tab"><img src="n-chat.jpg" alt="Chat" loading="lazy"><div><h3>💬 Chat &amp; panels</h3><p>Designs, windows, messages, whispers, raid chat and the XP bar in one section.</p></div></div>
+  <div class="tab"><img src="n-combattext.jpg" alt="Combat text" loading="lazy"><div><h3>💥 Combat text</h3><p>Five areas you place yourself, crits, procs, nampower's auto-attack events.</p></div></div>
+  <div class="tab"><img src="n-itemrack.jpg" alt="ItemRack" loading="lazy"><div><h3>🛡️ ItemRack</h3><p>Gear sets that swap at once, a trinket queue, talent specs.</p></div></div>
+  <div class="tab"><img src="n-swing.jpg" alt="Swing timer" loading="lazy"><div><h3>⏱️ Swing timer</h3><p>Main hand, off hand and ranged, parry haste, queued attacks.</p></div></div>
+  <div class="tab"><img src="n-bags.jpg" alt="Bags" loading="lazy"><div><h3>🎒 Bags &amp; loot</h3><p>One window, categories, one-click sorting, Auto Loot.</p></div></div>
+  <div class="tab"><img src="n-demo.jpg" alt="Demo mode" loading="lazy"><div><h3>🎬 Demo mode</h3><p>A fake raid, dungeon or PvP group with your settings running, to set everything up alone.</p></div></div>
+</div>
+
+<h2>⚡ <span class="hl">Lighter, faster, smoother</span></h2>
 <div class="perf"><ul>
-  <li>🧹 <b>No hitch mid-pull:</b> the game's memory clean-up waits until the fight is over (Settings → Performance).</li>
-  <li>🎆 <b>Raid graphics:</b> full-screen glow, weather and particles go down inside raids, and come back when you leave.</li>
-  <li>📉 <b>See it yourself:</b> <code>/pfperf</code> shows the CPU time of every add-on and the busiest frames.</li>
+  <li>🧠 <b>~50 MB less memory:</b> pfQuest's quests, units, objects and items stay packed text and are read one record at a time (204 → 164 MB in our test), unused languages freed (~11 MB), rankings, sell prices and the honor log packed.</li>
+  <li>⚡ <b>Faster logins:</b> options pages, raid and party frames are built when first wanted. <code>/pfload</code> shows exactly where the loading time goes.</li>
+  <li>📊 <b>−95% meter garbage:</b> each combat log line only tries its own event's patterns, no tables per line.</li>
+  <li>🧹 <b>No hitch mid-pull:</b> the memory clean-up waits until the fight is over, under a ceiling that stops out-of-memory crashes.</li>
+  <li>🧬 <b>DLLs do the heavy lifting:</b> ClassicAPI timers and events, SuperWoW GUIDs and nampower 5's events take work off every frame.</li>
+  <li>🎆 <b>Raid graphics:</b> glow, weather and particles go down inside raids and come back when you leave.</li>
+  <li>📉 <b>See it yourself:</b> <code>/pfperf</code>, <code>/pfmem</code>, <code>/pfload</code>, <code>/pfstress</code> (a 40-player raid's combat log, simulated).</li>
   <li>🔇 Anything you switch off isn't loaded at all.</li>
 </ul></div>
 
-<h2 id="install">🛠️ <span class="hl">How to install</span></h2>
+<h2>🔌 <span class="hl">Works with</span></h2>
+<div class="scroll"><table>
+  <tr><th>Add-on / DLL</th><th>What pfUI Octo does with it</th></tr>
+  <tr><td>🐲 <b>BigWigs</b></td><td>Its own page in <code>/pfui</code>, role profiles, raid tools, every setting, bars in our look</td></tr>
+  <tr><td>🚀 <b>nampower 5</b></td><td>Queued spells, casts for combat text, meters and OctoRinse; a pop-up when yours is old</td></tr>
+  <tr><td>🧬 <b>ClassicAPI</b></td><td>Instant gear swaps, real focus, aura timers, its damage meter, Auto Loot, profiler</td></tr>
+  <tr><td>🦸 <b>SuperWoW</b></td><td>GUID focus, mouseover casting, enemy cast bars, real casts for meters</td></tr>
+  <tr><td>📏 <b>UnitXP_SP3</b></td><td>Exact distances and line of sight for range fading</td></tr>
+  <tr><td>🧭 <b>pfQuest</b></td><td>Built in. A standalone copy? The built-in one steps aside on its own</td></tr>
+</table></div>
+
+<h2>🗑️ <span class="hl">Drop these add-ons</span></h2>
+<p class="intro">All of this is built in, every part with an on/off switch - switched off, it isn't even loaded. The <b>About</b> page in game shows which of these you still have on.</p>
+<div class="scroll"><table>
+  <tr><th>pfUI Octo part</th><th>Replaces</th><th>What you get</th></tr>
+  <tr><td>🎲 <b>OctoLazy</b></td><td class="r">_LazyPig</td><td>Need / Greed / Pass by your own rules</td></tr>
+  <tr><td>💰 <b>Auto Loot</b></td><td class="r">AutoAreaLoot</td><td>Every corpse around you, with a filter</td></tr>
+  <tr><td>⛏️ <b>Gathering</b></td><td class="r">gathering finders</td><td>Nearest herbs, ore, fish, chests with arrows</td></tr>
+  <tr><td>🦅 <b>Flights, boats &amp; zeppelins</b></td><td class="r">transport and flight timers</td><td>Every flight timed, every boat on the map</td></tr>
+  <tr><td>🏦 <b>Auctions &amp; Mail</b></td><td class="r">aux, Auctionator, Postal, TurtleMail</td><td>Every page at once, Collect all that never stalls</td></tr>
+  <tr><td>🩸 <b>OctoDoTs</b></td><td class="r">Cursive</td><td>Every enemy, every DoT, real timers</td></tr>
+  <tr><td>💧 <b>OctoRinse</b></td><td class="r">UpsiRinse, Decursive</td><td>One-key decursing, per-boss lists</td></tr>
+  <tr><td>🗿 <b>OctoTotems</b></td><td class="r">Call of Elements</td><td>Totem bars, sets and timers</td></tr>
+  <tr><td>🧩 <b>SCRM</b></td><td class="r">SuperCleveRoidMacros</td><td>Conditional macros</td></tr>
+  <tr><td>⏳ <b>CoolDownManager</b> / 🧪 <b>OctoConsumes</b></td><td class="r">cooldown bars, consume trackers</td><td>Cooldowns and consumables at a glance</td></tr>
+  <tr><td>🧭 <b>pfQuest</b> / 📖 <b>OctoLoot</b></td><td class="r">pfQuest, Questie, Atlas</td><td>Quests on the map, every boss's loot</td></tr>
+  <tr><td>📊 <b>Meters + Threat</b></td><td class="r">Details!, DPSMate, ShaguDPS, KTM, TWThreat</td><td>Up to 6 windows, every spell, target and death</td></tr>
+  <tr><td>💥 <b>Combat Text</b></td><td class="r">SCT, MSBT</td><td>Five areas, crits, sounds, alerts</td></tr>
+  <tr><td>🎯 <b>Nameplates</b></td><td class="r">ShaguPlates</td><td>Auras, casts, threat colours</td></tr>
+  <tr><td>🛡️ <b>ItemRack</b> / ⏱️ <b>Swing Timer</b></td><td class="r">ItemRack, Outfitter, SP_SwingTimer</td><td>Gear swaps, trinkets, specs, swings</td></tr>
+  <tr><td>🎒 <b>Bags</b> / 📈 <b>Stats</b> / 🎨 <b>Media</b></td><td class="r">Bagnon, BetterCharacterStats, pfUI-CustomMedia</td><td>One bag window, every stat, 400+ textures</td></tr>
+</table></div>
+
+<h2 id="install">🛠️ <span class="hl">Fresh install, step by step</span></h2>
+<p class="intro">Coming from an older pfUI Octo? A fresh install is the cleanest way onto 1.4. Your settings are kept.</p>
 <ol class="steps">
   <li><h3>Close the game ⏹️</h3><p>Add-ons and DLLs are only read when the game starts.</p></li>
+  <li><h3>Remove the old pfUI 🧹</h3><p>Delete the folder <code>OctoWoW\Interface\AddOns\pfUI</code> (or remove it from OctoLauncher's Addons list). Your settings live in <code>WTF</code> and stay. Also remove a separate <b>pfQuest</b> folder if you don't want two copies (the built-in one steps aside for it anyway).</p></li>
   <li><h3>Get pfUI Octo 📁</h3><ul>
     <li>🚀 <b>OctoLauncher (easiest, updates itself):</b> <b>Addons → Add custom git addon</b> → paste <code>https://github.com/bdot89/pfUI</code>. <b>Check for updates</b> keeps it current.</li>
-    <li>⬇️ <b>ZIP:</b> <a href="https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip">download pfUI.zip</a>, <b>Extract All</b>, put the <b>pfUI</b> folder in <code>OctoWoW\Interface\AddOns</code>. Replace an old pfUI: your settings stay.</li></ul>
-    <p class="warn">❗ Remove an old pfUI first (OctoLauncher's Addons list, or delete <code>Interface\AddOns\pfUI</code>; your settings live in <code>WTF</code> and stay). OctoLauncher's own list has a different pfUI under the same name: don't press <b>Update</b> on a ZIP install.</p></li>
-  <li><h3>Run the DLL installer 🪄 <span class="under">(optional)</span></h3><p>In the pfUI folder double-click <b>Install pfUI Octo DLLs.bat</b> ("Windows protected your PC": <b>More info</b>, then <b>Run anyway</b>). It fetches the newest <b>ClassicAPI, SuperWoW, nampower and UnitXP_SP3</b> from their authors, backs up the old ones and updates <code>dlls.txt</code>. Everything works without them.</p></li>
-  <li><h3>Play! 🎮</h3><p>Start the game from <b>OctoLauncher</b>. A short wizard picks your look; <code>/pfui</code> opens the options, <code>/moveui</code> moves frames.</p></li>
+    <li>⬇️ <b>ZIP:</b> <a href="https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip">download pfUI.zip</a>, right-click → <b>Extract All</b>, put the <b>pfUI</b> folder in <code>OctoWoW\Interface\AddOns</code>.</li></ul>
+    <p class="warn">❗ OctoLauncher's own list has a <i>different</i> pfUI under the same name: don't press <b>Update</b> on a ZIP install.</p></li>
+  <li><h3>Install or update your DLLs 🪄</h3><p>Use <a href="https://github.com/bdot89/OctoInstaller">Octo Installer</a> (or <b>Install pfUI Octo DLLs.bat</b> in the pfUI folder). It fetches <b>ClassicAPI, SuperWoW, nampower 5 and UnitXP_SP3</b> from their authors, checks each one, backs up the old ones and updates <code>dlls.txt</code>. "Windows protected your PC": <b>More info → Run anyway</b>. Everything works without DLLs, but you get more with them.</p></li>
+  <li><h3>Want boss timers? Add BigWigs 🐲 <span class="under">(optional)</span></h3><p>Install BigWigs for OctoWoW the usual way. pfUI Octo finds it and puts it in <code>/pfui → BigWigs</code>: pick a profile for your role and you're done.</p></li>
+  <li><h3>Play! 🎮</h3><p>Start the game from <b>OctoLauncher</b>. A short wizard picks your look. <code>/pfui</code> opens the options, <code>/moveui</code> moves frames. Gold <b>NEW</b> marks show what's new.</p></li>
 </ol>
-<p class="note">Commands, the DLLs and what they add, and every release: <a href="https://github.com/bdot89/pfUI-Octo#readme">the full guide on GitHub</a>.</p>
+<p class="note">Commands, the DLLs and every release: <a href="https://github.com/bdot89/pfUI-Octo#readme">the full guide on GitHub</a>.</p>
+
+<h2>🔗 <span class="hl">Which link is which</span></h2>
+<div class="scroll"><table class="links">
+  <tr><th></th><th>Link</th><th>What it's for</th></tr>
+  <tr><td>⬇️ <b>Download (ZIP)</b></td><td><a href="https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip">pfUI.zip</a></td><td>The newest version.</td></tr>
+  <tr><td>🚀 <b>OctoLauncher link</b></td><td><code>https://github.com/bdot89/pfUI</code></td><td>Paste in OctoLauncher: <b>Addons → Add custom git addon</b>. Installs and updates.</td></tr>
+  <tr><td>🪄 <b>Octo Installer</b></td><td><a href="https://github.com/bdot89/OctoInstaller">github.com/bdot89/OctoInstaller</a></td><td>DLLs and add-ons, installed and updated.</td></tr>
+  <tr><td>📜 <b>What's new</b></td><td><a href="https://github.com/bdot89/pfUI-Octo/releases">Releases</a></td><td>Every version and what changed.</td></tr>
+  <tr><td>🐙 <b>GitHub</b></td><td><a href="https://github.com/bdot89/pfUI-Octo">github.com/bdot89/pfUI-Octo</a></td><td>The full guide, the source code.</td></tr>
+  <tr><td>🧩 <b>Original pfUI</b></td><td><a href="https://github.com/shagu/pfUI">github.com/shagu/pfUI</a></td><td>Shagu's pfUI, which pfUI Octo is built on.</td></tr>
+</table></div>
 
 <footer>Made with 💙 for the OctoWoW community by <b>Bdot89</b> (aka Upsi) · <a href="https://github.com/bdot89/pfUI-Octo">GitHub</a> · Discord: <a href="https://discord.com/users/637439763040960564">benito9295</a><br>
-Built on <a href="https://github.com/shagu/pfUI">pfUI</a> by Shagu (MIT). Built in: pfQuest by Shagu, pfUI-CustomMedia by Mr_Rosh (MIT), Cursive-Raid's spell lists (MIT). Crest and mark icons from <a href="https://game-icons.net">game-icons.net</a> (CC BY 3.0) by Lorc, Delapouite, Skoll, sbed, Faithtoken, DarkZaitzev, Caro Asercion and Carl Olsen. Made for the OctoWoW 1.12.1 client. Not affiliated with Blizzard Entertainment.</footer>
+Built on <a href="https://github.com/shagu/pfUI">pfUI</a> by Shagu (MIT). Built in: pfQuest by Shagu, pfUI-CustomMedia by Mr_Rosh (MIT), Cursive-Raid's spell lists (MIT). BigWigs is its own add-on by its authors; pfUI Octo only adds a page for it. Crest and mark icons from <a href="https://game-icons.net">game-icons.net</a> (CC BY 3.0) by Lorc, Delapouite, Skoll, sbed, Faithtoken, DarkZaitzev, Caro Asercion and Carl Olsen. Made for the OctoWoW 1.12.1 client. Not affiliated with Blizzard Entertainment.</footer>
 </main>
 </body>
 </html>

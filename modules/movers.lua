@@ -115,6 +115,8 @@ pfUI:RegisterModule("movers", "vanilla", function ()
   end
   function MV.ApplyView()
     if not (pfUI.unlock and pfUI.unlock:IsShown()) then return end
+    -- (5 Dec 2026) layout mode's layers 1-5 decide too: unlock.lua's ApplyView asks InView and the layer
+    if pfUI.unlock.ApplyView then return pfUI.unlock.ApplyView() end
     for name, f in pairs(pfUI.movables) do
       if type(f) == "table" and f.drag then
         if MV.InView(name) then f.drag:Show() else f.drag:Hide() end

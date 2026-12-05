@@ -207,6 +207,8 @@
   <Include file="..\modules\flight-options.lua"/>
   <Include file="..\modules\framefade.lua"/>
   <Include file="..\modules\framefade-options.lua"/>
+  <Include file="..\modules\bigwigs.lua"/>
+  <Include file="..\modules\bigwigs-options.lua"/>
   <Include file="..\modules\honor.lua"/>
   <Include file="..\modules\charframe.lua"/>
   <Include file="..\modules\professions-octo.lua"/>

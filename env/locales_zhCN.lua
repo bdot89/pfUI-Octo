@@ -1,3 +1,5 @@
+-- octo (5 Dec 2026): game text of the zhCN client only; other clients skip building it (pfUI.lua drops it anyway)
+if GetLocale() ~= "zhCN" and not PFUI_ALL_LOCALES then return end
 pfUI_locale["zhCN"] = {}
 
 pfUI_locale["zhCN"]["class"] = {

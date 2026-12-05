@@ -228,32 +228,132 @@ pfUI:RegisterModule("octo-windows", "vanilla:tbc", function ()
     return art
   end
 
-  -- spellbook: a quiet row behind each spell and an accent bar on the open side tab
+  -- (4 Dec 2026, user: "Yes, redesign them") the spellbook laid out again while the look is on: the spell grid starts
+  -- right under the header bar (no empty band), every spell is a card (the options window's raised tone, a 1 px grey
+  -- edge, an accent strip on the left), Prev / page / Next sit on a footer bar, the window's "Spellbook" title moves
+  -- to the header's right in grey (the header's left shows the open tab). Every moved part's own points are saved first
+  -- and put back when the look is switched off.
+  OW.SPELL = { top = 14, left = 14, colw = 160, gap = 14, cardw = 154, foot = 30 }
+  local function SavePoints(r)
+    if not r or r.octoHome or not r.GetNumPoints then return end
+    local home = {}
+    for n = 1, r:GetNumPoints() do
+      local p1, rel, p2, x, y = r:GetPoint(n)
+      if p1 then table.insert(home, { p1, rel, p2, x or 0, y or 0 }) end
+    end
+    r.octoHome = home
+  end
+  local function RestorePoints(r)
+    if not r or not r.octoHome or not r.octoMoved then return end
+    r:ClearAllPoints()
+    for _, h in ipairs(r.octoHome) do r:SetPoint(h[1], h[2], h[3], h[4], h[5]) end
+    r.octoMoved = nil
+  end
+  local function Move(r, p1, rel, p2, x, y)
+    if not r then return end
+    SavePoints(r)
+    r:ClearAllPoints()
+    r:SetPoint(p1, rel, p2, x, y)
+    r.octoMoved = true
+  end
+
+  function OW.SpellLayout(on)
+    local f, bd = _G.SpellBookFrame, _G.SpellBookFrame and _G.SpellBookFrame.backdrop
+    local art = bd and bd.octowin
+    if not art then return end
+    local S = OW.SPELL
+    local K = OW.Tones()
+    -- the footer bar (made once)
+    if not art.foot then
+      art.foot = Flat(bd, "BORDER")
+      art.foot:SetPoint("BOTTOMLEFT", bd, "BOTTOMLEFT", 1, 1)
+      art.foot:SetPoint("BOTTOMRIGHT", bd, "BOTTOMRIGHT", -1, 1)
+      art.foot:SetHeight(S.foot)
+      art.footLine = Flat(bd, "ARTWORK")
+      art.footLine:SetPoint("BOTTOMLEFT", art.foot, "TOPLEFT", 0, 0)
+      art.footLine:SetPoint("BOTTOMRIGHT", art.foot, "TOPRIGHT", 0, 0)
+      art.footLine:SetHeight(1)
+    end
+    local title, prev, nxt, page = _G.SpellBookTitleText, _G.SpellBookPrevPageButton, _G.SpellBookNextPageButton,
+      _G.SpellBookPageText
+    local buttons = {}
+    for i = 1, 12 do buttons[i] = _G["SpellButton" .. i] end
+    if not on then
+      art.foot:Hide() art.footLine:Hide()
+      for _, r in ipairs({ title, prev, nxt, page }) do RestorePoints(r) end
+      for i = 1, 12 do RestorePoints(buttons[i]) end
+      if title and title.SetTextColor then title:SetTextColor(1, .82, 0) end
+      return
+    end
+    art.foot:SetVertexColor(K.panel[1], K.panel[2], K.panel[3], 1)
+    art.footLine:SetVertexColor(K.line[1], K.line[2], K.line[3], 1)
+    art.foot:Show() art.footLine:Show()
+
+    -- the grid: odd buttons the left column, even ones beside them (the game's own pairing; its ids run down columns)
+    local top = (art.head and (OW.HEAD + 1) or 0) + S.top
+    for i = 1, 12 do
+      local b = buttons[i]
+      if b then
+        if i == 1 then
+          Move(b, "TOPLEFT", bd, "TOPLEFT", S.left + 6, -top - 6)
+        elseif i - math.floor(i / 2) * 2 == 0 then
+          Move(b, "TOPLEFT", buttons[i - 1], "TOPLEFT", S.colw, 0)
+        else
+          Move(b, "TOPLEFT", buttons[i - 2], "BOTTOMLEFT", 0, -S.gap)
+        end
+      end
+    end
+    -- the header's right: the window's title, small and grey; the footer: Prev, the page, Next
+    if title then
+      Move(title, "RIGHT", bd, "TOPRIGHT", -34, -(OW.HEAD / 2) - 1)
+      if title.SetTextColor then title:SetTextColor(K.dim and K.dim[1] or .6, K.dim and K.dim[2] or .61, K.dim and K.dim[3] or .65) end
+    end
+    if page then Move(page, "CENTER", art.foot, "CENTER", 0, 0) end
+    if prev then Move(prev, "LEFT", art.foot, "LEFT", 8, 0) end
+    if nxt then Move(nxt, "RIGHT", art.foot, "RIGHT", -8, 0) end
+  end
+
+  -- spellbook: a card behind each spell and an accent bar on the open side tab
   local function SpellExtras(on, r, g, b)
+    OW.SpellLayout(on)
+    local K = OW.Tones()
+    local S = OW.SPELL
     for i = 1, 12 do
       local btn = _G["SpellButton" .. i]
       if btn then
         if not btn.octorow then
           local row = btn:CreateTexture(nil, "BACKGROUND")
           row:SetTexture(FLAT)
-          row:SetPoint("TOPLEFT", btn, "TOPLEFT", -4, 4)
-          row:SetPoint("BOTTOMLEFT", btn, "BOTTOMLEFT", -4, -4)
-          row:SetWidth(150)
+          row:SetPoint("TOPLEFT", btn, "TOPLEFT", -6, 6)
+          row:SetPoint("BOTTOMLEFT", btn, "BOTTOMLEFT", -6, -6)
+          row:SetWidth(S.cardw)
           local line = btn:CreateTexture(nil, "BACKGROUND")
           line:SetTexture(FLAT)
           line:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
           line:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
           line:SetWidth(2)
+          btn.octoedge = {}
+          for _, s in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
+                               { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+            local e = btn:CreateTexture(nil, "BACKGROUND")
+            e:SetTexture(FLAT)
+            e:SetPoint(s[1], row, s[1], 0, 0)
+            e:SetPoint(s[2], row, s[2], 0, 0)
+            if s[3] then e:SetHeight(1) else e:SetWidth(1) end
+            table.insert(btn.octoedge, e)
+          end
           btn.octorow, btn.octoline = row, line
         end
         local icon = _G["SpellButton" .. i .. "IconTexture"]
         local has = icon and icon:IsShown() and icon:GetTexture()
         if on and has then
-          btn.octorow:SetVertexColor(1, 1, 1, .045)
-          btn.octoline:SetVertexColor(r, g, b, .7)
+          btn.octorow:SetVertexColor(K.panel[1] + .02, K.panel[2] + .02, K.panel[3] + .025, 1)
+          btn.octoline:SetVertexColor(r, g, b, 1)
           btn.octorow:Show() btn.octoline:Show()
+          for _, e in ipairs(btn.octoedge) do e:SetVertexColor(K.line[1], K.line[2], K.line[3], .8) e:Show() end
         else
           btn.octorow:Hide() btn.octoline:Hide()
+          for _, e in ipairs(btn.octoedge) do e:Hide() end
         end
       end
     end

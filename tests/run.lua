@@ -138,6 +138,8 @@ local MUST_LOAD = { "octolink", "octoboards", "octoboards-window", "transports",
 
 -- pfquest\ (pfQuest built in, 9 Nov 2026): its biggest data files pass the
 -- game's Lua 5.0 but not this Lua's constant limit; tests\pfquest.lua checks it
+-- (5 Dec 2026) env\locales_<xx>.lua build only the client's own game text; the tests check every language
+PFUI_ALL_LOCALES = true
 local files = Mock.Files(DIR, "pfUI.toc", function(p) return string.find(p, "^pfquest/") end)
 ok(table.getn(files) > 100, "toc lists pfUI's files (got " .. table.getn(files) .. ")")
 -- Lua 5.0 reads an unknown escape like "\+" as "+"; LuaJIT refuses it
@@ -4743,7 +4745,8 @@ do
     -- (16 Nov 2026, user: "make the important ones be top of order dots are high up the combat list")
     -- (20 Nov 2026, user: OctoProcs "its own tab ... under cooldown manager")
     -- (17 Nov 2026, user: OctoRinse "top of the combat list")
-    ok(heads[1] == "UI layouts" and heads[2] == "Settings" and heads[3] == "Auctions" and heads[4] == "OctoLazy" and heads[5] == "SCRM" and heads[6] == "Quality of Life" and heads[9] == "CoolDownManager" and heads[10] == "Unit Frames" and heads[16] == "OctoRinse" and heads[17] == "OctoDoTs" and heads[18] == "OctoTotems" and heads[19] == "Meters" and heads[table.getn(heads)] == "About",
+    -- (5 Dec 2026, user: "Move Bigwigs to the top of the Interface list")
+    ok(heads[1] == "UI layouts" and heads[2] == "Settings" and heads[3] == "Auctions" and heads[4] == "OctoLazy" and heads[5] == "SCRM" and heads[6] == "Quality of Life" and heads[9] == "BigWigs" and heads[10] == "CoolDownManager" and heads[11] == "Unit Frames" and heads[17] == "OctoRinse" and heads[18] == "OctoDoTs" and heads[19] == "OctoTotems" and heads[20] == "Meters" and heads[table.getn(heads)] == "About",
       "topic list in order of importance (" .. table.concat(heads, ", ") .. ")")
     local castTopic
     for _, grp in ipairs(O.groups) do
@@ -7342,6 +7345,7 @@ dofile(DIR .. "/tests/bagcats.lua")
 -- the consumables tracker (11 Nov 2026)
 dofile(DIR .. "/tests/consumes.lua")
 dofile(DIR .. "/tests/cdm.lua")
+dofile(DIR .. "/tests/bigwigs.lua")
 dofile(DIR .. "/tests/dots.lua")
 dofile(DIR .. "/tests/dots-target.lua")
 dofile(DIR .. "/tests/octoboards.lua")
@@ -7359,6 +7363,7 @@ dofile(DIR .. "/tests/octorank.lua")
 dofile(DIR .. "/tests/challenges.lua")
 dofile(DIR .. "/tests/rinse.lua")
 dofile(DIR .. "/tests/movers.lua")
+dofile(DIR .. "/tests/layers.lua")
 dofile(DIR .. "/tests/mapmarks.lua")
 dofile(DIR .. "/tests/minigames.lua")
 dofile(DIR .. "/tests/meterscapi.lua")

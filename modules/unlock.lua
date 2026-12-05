@@ -1815,7 +1815,8 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
       C.unlock.helpseen = "1"
     end
     -- (Move anything's Show: All / pfUI / Game)
-    if pfUI.movers and pfUI.movers.ApplyView then pfUI.movers.ApplyView() end
+    -- (and the layers 1-5)
+    if pfUI.unlock.ApplyView then pfUI.unlock.ApplyView() end
     pfUI.gui:Hide()
   end)
 
@@ -1985,6 +1986,9 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
       .. L(T["[Alt] while dragging"], T["no snapping"])
       .. L(T["[Orange tabs]"], T["drag the mirror lines: a pair moves the same way either side of the middle, frames snap to them"])
       .. L(T["[Shift] on the arrows"], T["move 10 pixels"])
+      .. "\n"
+      .. L(T["[Layers 1-5]"], T["show only some boxes: unit frames, action bars, combat, chat & info, other (Shift-click: only that one)"])
+      .. L(T["[UI scale]"], T["the size of the whole interface (Right-click: pixel perfect)"])
       .. "\n"
       .. L(T["[Esc]"], T["or a click on an empty spot: done"])
     CreateInfoBox(txt, 15, pfUI.unlock, 250)
@@ -2388,7 +2392,326 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
   bar:SetScript("OnLeave", function() GameTooltip:Hide() end)
   bar:Place()
 
+  -- (5 Dec 2026, user with a friend's screenshot: layout mode "is overwhelming ... maybe with layers ? more buttons on
+  -- the bar 1-5 with layers you can turn on one at a time or have them all on put things into groups that make sense
+  -- into each layer. Also a scale slider on the bar ? make the bar super neat and clean and explain on it") A second row
+  -- under the controls: five layer buttons (click = show / hide its boxes, Shift-click = only that one, All = every one),
+  -- each box gets its layer's colour on its left edge, and a UI scale slider (Settings > General's exact scale,
+  -- pfUI.pixelperfect.Set) with Right-click = pixel perfect. C.unlock.layers = "11111", one digit a layer.
+  local LAYERS = {
+    { T["Unit frames"], { .35, .75, 1 },  T["Player, target, focus, pet, party, raid frames, their cast bars and the buffs on them."] },
+    { T["Action bars"], { 1, .82, .3 },   T["Action bars, pet and stance bars, bags, micro menu, gryphons."] },
+    { T["Combat"],      { 1, .42, .38 },  T["Combat text, cooldowns, DoTs, totems, Rinse, meters, threat, swing timers, consumables, combo points."] },
+    { T["Chat & info"], { .45, .9, .5 },  T["Chat, panels, minimap, the buff frame, tooltip, loot rolls, quest timers, durability, raid tools, gear."] },
+    { T["Other"],       { .78, .6, 1 },   T["Everything else, and the game's frames from Move anything."] },
+  }
+  -- first match wins: combat before unit frames ("Swing Player", "Dot Target Bar"), bars before pets ("PetBar"),
+  -- info before raid ("RaidTools")
+  local LAYER_RULES = {
+    { 3, { "combattext", "cdm", "cooldown", "dot", "totem", "rinse", "consum", "threat", "meter", "swing", "mirrortimer",
+           "rank", "kick", "combo", "bulwark" } },
+    { 2, { "actionbar", "bar%d", "gryphon", "stance", "shapeshift", "petbar", "micro", "bag", "keyring" } },
+    { 4, { "chat", "panel", "minimap", "durab", "quest", "tooltip", "loot", "buff", "raidtools", "gear", "clock", "xp",
+           "experience", "reputation", "map", "tracking", "timer", "flight", "dock", "info", "mail", "zone" } },
+    { 1, { "player", "target", "focus", "party", "raid", "group", "pet", "castbar", "unit", "arena" } },
+  }
+  -- (5 Dec 2026, user: hiding a layer "removes the top of my unit frames") frames that sit on a unit frame go with it
+  local LAYER_NAMES = { pfPlayerBuffBar = 1, pfPlayerDebuffBar = 1, pfTargetDebuffBar = 1, pfTargetBuffBar = 1,
+                        pfTargetRange = 1, pfDruidMana = 1, pfLayoutButton = 4, pfWorldMarkerBar = 4, pfBulwark = 3 }
+  local layerCache = {}
+  function pfUI.unlock.LayerOf(name)
+    if not name then return 5 end
+    if pfUI.movers and pfUI.movers.mine and pfUI.movers.mine[name] then return 5 end
+    if LAYER_NAMES[name] then return LAYER_NAMES[name] end
+    if layerCache[name] then return layerCache[name] end
+    local n = string.lower(name)
+    local found = 5
+    for _, rule in ipairs(LAYER_RULES) do
+      for _, pat in ipairs(rule[2]) do
+        if string.find(n, pat) then found = rule[1] break end
+      end
+      if found ~= 5 then break end
+    end
+    layerCache[name] = found
+    return found
+  end
+  function pfUI.unlock.LayerOn(i)
+    local s = C.unlock.layers or "11111"
+    return string.sub(s, i, i) ~= "0"
+  end
+  local function SetLayers(s)
+    C.unlock.layers = s
+    pfUI.unlock.ApplyView()
+    if bar.layers then bar.layers:Paint() end
+  end
+  -- (5 Dec 2026, user: "make the squares just as big as they need to be for example buff frame and dot tracker are
+  -- huge") a frame that keeps room for its most (32 buff slots, every DoT row) gets a box around what shows in it now:
+  -- the union of its shown children, never bigger than the frame. Dragging it still moves the whole frame.
+  local function Tighten(d)
+    local f = d and d.frame
+    if not f or not f.GetChildren then return end
+    local ok, fl, fb, fr, ft = pcall(function() return f:GetLeft(), f:GetBottom(), f:GetRight(), f:GetTop() end)
+    if not ok or not fl or not ft then return end
+    local fs = f:GetEffectiveScale()
+    local l, b, r, t
+    local kids = { f:GetChildren() }
+    for _, c in ipairs(kids) do
+      if c ~= d and c.IsShown and c:IsShown() and c.GetLeft and c:GetLeft() then
+        local k = c:GetEffectiveScale() / fs
+        local cl, cb, cr, ct = c:GetLeft() * k, c:GetBottom() * k, c:GetRight() * k, c:GetTop() * k
+        if (cr - cl) > 1 and (ct - cb) > 1 then
+          l = l and math.min(l, cl) or cl
+          b = b and math.min(b, cb) or cb
+          r = r and math.max(r, cr) or cr
+          t = t and math.max(t, ct) or ct
+        end
+      end
+    end
+    d:ClearAllPoints()
+    local fw, fh = fr - fl, ft - fb
+    if l then
+      l, b, r, t = math.max(l, fl), math.max(b, fb), math.min(r, fr), math.min(t, ft)
+      local w, h = r - l, t - b
+      -- only when it saves real room, and never smaller than a readable box
+      if w > 0 and h > 0 and (w * h) < (fw * fh) * .6 then
+        if w < 60 then local cx = (l + r) / 2 l, r = math.max(fl, cx - 30), math.min(fr, cx + 30) end
+        if h < 24 then local cy = (b + t) / 2 b, t = math.max(fb, cy - 12), math.min(ft, cy + 12) end
+        d:SetPoint("TOPLEFT", f, "BOTTOMLEFT", l - fl, t - fb)
+        d:SetPoint("BOTTOMRIGHT", f, "BOTTOMLEFT", r - fl, b - fb)
+        d.tight = true
+        return
+      end
+    end
+    d.tight = nil
+    d:SetAllPoints(f)
+  end
+  pfUI.unlock.Tighten = Tighten
+  -- once more a moment after layout mode opens: frames shown for it fill their buttons / rows on their next update
+  local retight = CreateFrame("Frame", nil, pfUI.unlock)
+  retight:SetScript("OnShow", function() this.at = GetTime() + .4 end)
+  retight:SetScript("OnUpdate", function()
+    if not this.at or GetTime() < this.at then return end
+    this.at = nil
+    if pfUI.unlock.ApplyView then pfUI.unlock.ApplyView() end
+  end)
+
+  function pfUI.unlock.ApplyView()
+    if not pfUI.unlock:IsShown() then return end
+    local MV = pfUI.movers
+    for name, f in pairs(pfUI.movables) do
+      if type(f) == "table" and f.drag then
+        local d = f.drag
+        local li = pfUI.unlock.LayerOf(name)
+        -- the layer's colour on the box's left edge
+        if not d.layerbar then
+          d.layerbar = d:CreateTexture(nil, "OVERLAY")
+          d.layerbar:SetTexture("Interface\\Buttons\\WHITE8X8")
+          d.layerbar:SetWidth(3)
+          d.layerbar:SetPoint("TOPLEFT", d, "TOPLEFT", 0, 0)
+          d.layerbar:SetPoint("BOTTOMLEFT", d, "BOTTOMLEFT", 0, 0)
+        end
+        local c = LAYERS[li][2]
+        d.layerbar:SetVertexColor(c[1], c[2], c[3], .9)
+        local show = pfUI.unlock.LayerOn(li) and (not (MV and MV.InView) or MV.InView(name))
+        if show then d:Show() else d:Hide() end
+        if show then pcall(Tighten, d) end
+        -- a frame that only shows for layout mode (empty party / raid frames) goes away with its layer and comes back
+        -- with it, so a hidden layer leaves no empty bars behind
+        if f.hideLater == true then
+          if show then f:Show() else f:Hide() end
+        end
+      end
+    end
+  end
+
+  local lr = CreateFrame("Frame", "pfUnlockBarLayers", bar)
+  lr:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, 1)
+  lr:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", 0, 1)
+  lr:SetHeight(40)
+  lr:EnableMouse(true)
+  CreateBackdrop(lr)
+  Solid(lr, .055, .06, .07, .98)
+  bar.layers = lr
+  bar.foot:ClearAllPoints()
+  bar.foot:SetPoint("TOPLEFT", lr, "BOTTOMLEFT", 0, 1)
+  bar.foot:SetPoint("TOPRIGHT", lr, "BOTTOMRIGHT", 0, 1)
+  local function LHead(text, x)
+    local h = lr:CreateFontString(nil, "OVERLAY")
+    h:SetFont(pfUI.font_default, C.global.font_size - 2, "OUTLINE")
+    h:SetTextColor(.55, .57, .62)
+    h:SetPoint("TOPLEFT", lr, "TOPLEFT", x, -4)
+    h:SetText(string.upper(text))
+    return h
+  end
+  local function LSep(x)
+    local t = lr:CreateTexture(nil, "ARTWORK")
+    t:SetTexture("Interface\\Buttons\\WHITE8X8")
+    t:SetVertexColor(1, 1, 1, .12)
+    t:SetWidth(1)
+    t:SetPoint("TOPLEFT", lr, "TOPLEFT", x, -6)
+    t:SetPoint("BOTTOMLEFT", lr, "BOTTOMLEFT", x, 6)
+  end
+  LHead(T["Layers"] .. "  -  " .. T["click: show / hide   Shift-click: only this one"], 10)
+  lr.buttons = {}
+  for ii = 1, 5 do
+    local i = ii
+    local L = LAYERS[i]
+    local b = CreateFrame("Button", "pfUnlockBarLayer" .. i, lr)
+    b:SetWidth(124)
+    b:SetHeight(18)
+    b:SetPoint("LEFT", lr, "LEFT", 10 + (i - 1) * 128, ROW)
+    b.bg = b:CreateTexture(nil, "ARTWORK")
+    b.bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+    b.bg:SetAllPoints(b)
+    b.edge = b:CreateTexture(nil, "OVERLAY")
+    b.edge:SetTexture("Interface\\Buttons\\WHITE8X8")
+    b.edge:SetHeight(2)
+    b.edge:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)
+    b.edge:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 0)
+    b.edge:SetVertexColor(L[2][1], L[2][2], L[2][3], 1)
+    b.num = b:CreateFontString(nil, "OVERLAY")
+    b.num:SetFont(pfUI.font_default, C.global.font_size + 1, "OUTLINE")
+    b.num:SetPoint("LEFT", b, "LEFT", 6, 0)
+    b.num:SetTextColor(L[2][1], L[2][2], L[2][3])
+    b.num:SetText(i)
+    b.text = b:CreateFontString(nil, "OVERLAY")
+    b.text:SetFont(pfUI.font_default, C.global.font_size, "OUTLINE")
+    b.text:SetPoint("LEFT", b.num, "RIGHT", 6, 0)
+    b.text:SetPoint("RIGHT", b, "RIGHT", -4, 0)
+    b.text:SetJustifyH("LEFT")
+    b:SetScript("OnClick", function()
+      local s = C.unlock.layers or "11111"
+      if IsShiftKeyDown() then
+        s = string.rep("0", i - 1) .. "1" .. string.rep("0", 5 - i)
+      else
+        local on = string.sub(s, i, i) ~= "0"
+        s = string.sub(s, 1, i - 1) .. (on and "0" or "1") .. string.sub(s, i + 1)
+      end
+      SetLayers(s)
+    end)
+    b:SetScript("OnEnter", function()
+      GameTooltip:SetOwner(this, "ANCHOR_BOTTOM")
+      GameTooltip:SetText(i .. "  " .. L[1], L[2][1], L[2][2], L[2][3])
+      GameTooltip:AddLine(L[3], .8, .82, .86, 1)
+      GameTooltip:AddLine(T["Click: show / hide these boxes. Shift-click: only this layer. Hidden boxes keep their frames where they are."], .6, .62, .66, 1)
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    lr.buttons[i] = b
+  end
+  local all = CreateFrame("Button", "pfUnlockBarLayerAll", lr)
+  all:SetWidth(44)
+  all:SetHeight(18)
+  all:SetPoint("LEFT", lr, "LEFT", 10 + 5 * 128, ROW)
+  all.bg = all:CreateTexture(nil, "ARTWORK")
+  all.bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+  all.bg:SetAllPoints(all)
+  all.bg:SetVertexColor(.12, .12, .14, 1)
+  all.text = all:CreateFontString(nil, "OVERLAY")
+  all.text:SetFont(pfUI.font_default, C.global.font_size, "OUTLINE")
+  all.text:SetAllPoints(all)
+  all.text:SetText(T["All"])
+  all:SetScript("OnClick", function() SetLayers("11111") end)
+  Tip(all, T["All layers"], T["Show every box again."])
+  lr.all = all
+
+  function lr:Paint()
+    local counts = { 0, 0, 0, 0, 0 }
+    for name in pairs(pfUI.movables) do
+      local li = pfUI.unlock.LayerOf(name)
+      counts[li] = counts[li] + 1
+    end
+    for i, b in ipairs(lr.buttons) do
+      local c = LAYERS[i][2]
+      if pfUI.unlock.LayerOn(i) then
+        b.bg:SetVertexColor(c[1] * .28, c[2] * .28, c[3] * .28, 1)
+        b.edge:Show()
+        b.text:SetText("|cffffffff" .. LAYERS[i][1] .. "|r |cff9a9ca4" .. counts[i] .. "|r")
+        b.num:SetAlpha(1)
+      else
+        b.bg:SetVertexColor(.09, .09, .1, 1)
+        b.edge:Hide()
+        b.text:SetText("|cff5c5e66" .. LAYERS[i][1] .. " " .. counts[i] .. "|r")
+        b.num:SetAlpha(.4)
+      end
+    end
+    local s = C.unlock.layers or "11111"
+    if s == "11111" then all.text:SetTextColor(.5, .52, .56) else all.text:SetTextColor(1, 1, 1) end
+  end
+
+  -- UI scale
+  LSep(708)
+  LHead(T["UI scale"], 718)
+  local sl = CreateFrame("Slider", "pfUnlockBarScale", lr)
+  sl:SetOrientation("HORIZONTAL")
+  sl:SetWidth(220)
+  sl:SetHeight(12)
+  sl:SetPoint("LEFT", lr, "LEFT", 718, ROW)
+  sl:SetMinMaxValues(.4, 1.4)
+  sl:SetValueStep(.01)
+  sl:EnableMouse(true)
+  sl.bg = sl:CreateTexture(nil, "BACKGROUND")
+  sl.bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+  sl.bg:SetVertexColor(.12, .12, .14, 1)
+  sl.bg:SetPoint("LEFT", sl, "LEFT", 0, 0)
+  sl.bg:SetPoint("RIGHT", sl, "RIGHT", 0, 0)
+  sl.bg:SetHeight(4)
+  sl:SetThumbTexture("Interface\\Buttons\\WHITE8X8")
+  sl.thumb = sl:GetThumbTexture()
+  if sl.thumb then sl.thumb:SetWidth(8) sl.thumb:SetHeight(14) end
+  sl.readout = lr:CreateFontString(nil, "OVERLAY")
+  sl.readout:SetFont(pfUI.font_default, C.global.font_size, "OUTLINE")
+  sl.readout:SetPoint("LEFT", sl, "RIGHT", 8, 0)
+  sl.readout:SetWidth(60)
+  sl.readout:SetJustifyH("LEFT")
+  sl.apply = CreateFrame("Button", "pfUnlockBarScaleApply", lr)
+  -- the scale goes on when the mouse lets go: every frame is laid out again on a new scale, too slow to do per step
+  local function ApplyScale(v)
+    if not (pfUI.pixelperfect and pfUI.pixelperfect.Set) then return end
+    pfUI.pixelperfect.Set(v)
+    pfUI.unlock.grid = DrawGrid()
+    bar:Place()
+    if pfUI.unlock.mirror then pfUI.unlock.mirror:Place() end
+  end
+  sl:SetScript("OnValueChanged", function()
+    local v = this:GetValue()
+    sl.readout:SetText(string.format("%.2f", v))
+    if this.ignore then return end
+    this.pending = v
+  end)
+  sl:SetScript("OnMouseUp", function()
+    if arg1 == "RightButton" then
+      local p = pfUI.pixelperfect and pfUI.pixelperfect.Perfect and pfUI.pixelperfect.Perfect()
+      if p then this.ignore = true this:SetValue(p) this.ignore = nil ApplyScale(p) end
+      this.pending = nil
+      return
+    end
+    if this.pending then ApplyScale(this.pending) this.pending = nil end
+  end)
+  sl:SetScript("OnEnter", function()
+    GameTooltip:SetOwner(this, "ANCHOR_BOTTOM")
+    GameTooltip:SetText(T["UI scale"], 1, 1, 1)
+    GameTooltip:AddLine(T["The size of the whole interface. Drag and let go: it is set when the mouse lets go. Too big and everything overlaps; too small and it is hard to read."], .8, .82, .86, 1)
+    GameTooltip:AddLine(T["Right-click: pixel perfect for your screen (sharpest lines). Settings > General has the same scale."], .6, .62, .66, 1)
+    GameTooltip:Show()
+  end)
+  sl:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  function sl:Refresh()
+    sl.ignore = true
+    sl:SetValue(UIParent:GetScale() or 1)
+    sl.ignore = nil
+    sl.readout:SetText(string.format("%.2f", UIParent:GetScale() or 1))
+    local ar, ag, ab = GetAccentColor()
+    if sl.thumb then sl.thumb:SetVertexColor(ar, ag, ab, 1) end
+  end
+  bar.scale = sl
+
   function bar:Update()
+    if bar.layers then
+      Solid(bar.layers, .055, .06, .07, .98)
+      bar.layers:Paint()
+      bar.scale:Refresh()
+    end
     local ar, ag, ab = GetAccentColor()
     bar.title:SetTextColor(ar, ag, ab, 1)
     bar.accent:SetVertexColor(ar, ag, ab, 1)

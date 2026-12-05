@@ -54,6 +54,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     { "Blizzard UI", { "Blizzard UI" } },
     -- (15 Nov 2026, user: EllesmereUI's Cooldown Manager, "yes build it") cdm-options.lua;
     -- same day: named CoolDownManager, under Interface
+    -- (5 Dec 2026, user: "Move Bigwigs to the top of the Interface list") bigwigs-options.lua
+    { "BigWigs", { "BigWigs" } },
     { "CoolDownManager", { "CoolDownManager" } },
     -- (20 Nov 2026, user: ProcDoc "our own version ... its own tab on the right under cooldown manager highlighted the
     -- same as" it) procs-options.lua. Parked 21 Nov 2026 until it is ready (init\modules.xml)
@@ -91,6 +93,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     { "OctoRanks", { "OctoRanks" } },
     -- (26 Nov 2026) octoloot-options.lua; its big entry at the sidebar's top opens the OctoLoot window itself
     { "OctoLoot", { "OctoLoot" } },
+    -- (5 Dec 2026, user: BigWigs "full support and intergration for it in our menu"; the sidebar is full) bigwigs-options.lua
     { "Add-ons", { "Thirdparty", "Components" } },
     { "About", { "About" } },
   }
@@ -113,13 +116,13 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- combat list ... make important ones stand out") most used first in each group; O.FEATURED stand out
     -- (16 Nov 2026, user: "move ui layouts to the top of its section. Move cooldown manager to the top of its section")
     { "General", { "UI layouts", "Settings", "Auctions", "OctoLazy", "SCRM", "Quality of Life", "pfQuest", "Blizzard UI" } },
-    { "Interface", { "CoolDownManager", "Unit Frames", "Nameplates", "Action Bars", "Chat & Panels", "Minimap & Buffs", "Art & Extras" } },
+    { "Interface", { "BigWigs", "CoolDownManager", "Unit Frames", "Nameplates", "Action Bars", "Chat & Panels", "Minimap & Buffs", "Art & Extras" } },
     { "Combat & Items", { "OctoRinse", "OctoDoTs", "OctoTotems", "Meters", "ItemRack", "OctoConsumes", "Combat Text", "Swing Timer", "Bags & Loot", "Tooltip" } },
     { "More", { "Demo Mode", "Add-ons", "About" } },
   }
   -- pfUI Octo's own big features: bright, with an accent mark; the rest softer
   O.FEATURED = { ["Settings"] = true, ["Auctions"] = true, ["OctoLazy"] = true, ["SCRM"] = true, ["Unit Frames"] = true, ["Nameplates"] = true,
-    ["OctoRinse"] = true, ["OctoDoTs"] = true, ["OctoTotems"] = true, ["Meters"] = true, ["ItemRack"] = true, ["pfQuest"] = true, ["UI layouts"] = true, ["CoolDownManager"] = true, ["OctoProcs"] = true, ["Demo Mode"] = true }
+    ["OctoRinse"] = true, ["OctoDoTs"] = true, ["OctoTotems"] = true, ["Meters"] = true, ["ItemRack"] = true, ["pfQuest"] = true, ["UI layouts"] = true, ["CoolDownManager"] = true, ["BigWigs"] = true, ["OctoProcs"] = true, ["Demo Mode"] = true }
   -- (16 Nov 2026, user: "Put quality of life in the Top under install with its own logo") sections opened
   -- from a big entry at the sidebar's top (BuildSideTop) in place of a row in the list
   -- (24 Nov 2026, user: OctoRank "a big feature ... put above move frames under pfUI in its own section saying OctoRanks")
@@ -162,6 +165,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     ["ItemRack"] = "Gear sets, talent specs and swaps that happen by themselves.",
     ["OctoConsumes"] = "Flasks, elixirs, food and oils: what is missing, what runs out, one click to put it on.",
     ["Auctions"] = "Our own auction window and mailbox: search every page, sell at the going price, collect mail.",
+    ["BigWigs"] = "Boss timers, warnings and raid tools - and danger areas drawn on the ground.",
     ["CoolDownManager"] = "Bars of your cooldowns that fill by themselves: ready, on cooldown, active.",
     ["OctoProcs"] = "Big pulsing alerts round your character the moment a proc is up, with timers and stacks.",
     ["Tooltip"] = "What the tooltip shows and where.",
@@ -1636,7 +1640,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- letters only.
   local ICON = "Interface\\Icons\\"
   O.ICONS = {
-    combattext = "Spell_Fire_FlameBolt", settings = "INV_Misc_Gear_01", unitframes = "INV_Misc_Head_Human_01",
+    bigwigs = "INV_Misc_Head_Dragon_01", combattext = "Spell_Fire_FlameBolt", settings = "INV_Misc_Gear_01", unitframes = "INV_Misc_Head_Human_01",
     bagsbank = "INV_Misc_Bag_08", bags = "INV_Misc_Bag_08", loot = "INV_Misc_Coin_01", minimap = "INV_Misc_Map_01",
     buffs = "Spell_Holy_WordFortitude", actionbar = "Ability_DualWield", panel = "INV_Misc_Note_01",
     xpbar = "INV_Misc_Book_11", tooltip = "INV_Letter_15", castbar = "Spell_Nature_Lightning",
@@ -1994,7 +1998,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- 15 Nov 2026: 22 sections no longer fitted a 600 px window at 15)
     -- (17 Nov 2026: OctoRinse made 24 rows - 12 px, 11 px text, keeps them all on a 600 px window)
     -- (19 Nov 2026: Demo Mode made 27 rows - 11 px at the smallest window)
-    rh = math.max(11, math.min(32, rh))
+    -- (5 Dec 2026: BigWigs made 28 rows - 10 px at the smallest window)
+    rh = math.max(10, math.min(32, rh))
     local rows, y = {}, NAV_TOP
     for _, grp in ipairs(self.groups) do
       -- (a section with a big entry at the top - Quality of Life - is opened from there, not a row here)

@@ -1,11 +1,12 @@
-<p align="center"><img src="docs/banner.png" alt="pfUI Octo by Bdot89: one addon for your whole interface" width="100%"></p>
+<p align="center"><img src="docs/banner.png" alt="pfUI Octo 1.4: the December re-release" width="100%"></p>
 
 <h1 align="center">🐙 pfUI Octo for OctoWoW</h1>
-<p align="center"><b>One addon. Everything.</b> Your whole interface, 26 add-ons' worth, in one window that runs smooth in every raid. ✨</p>
+<p align="center"><b>1.4 · THE DECEMBER RE-RELEASE</b><br><b>One addon. Everything.</b> Now lighter, faster and raid-ready. ✨</p>
 
 <p align="center">
 <a href="https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip"><b>⬇️ Download pfUI Octo (ZIP)</b></a> &nbsp;·&nbsp;
 <a href="https://bdot89.github.io/pfUI-Octo/"><b>🏠 Home page with pictures</b></a> &nbsp;·&nbsp;
+<a href="#%EF%B8%8F-fresh-install-step-by-step"><b>🛠️ Fresh install</b></a> &nbsp;·&nbsp;
 <a href="https://github.com/bdot89/pfUI-Octo/releases"><b>📜 What's new</b></a> &nbsp;·&nbsp;
 💬 Discord: <b>benito9295</b>
 </p>
@@ -15,85 +16,113 @@
 > ✅ `Interface\AddOns\pfUI` &nbsp;&nbsp; ❌ `Interface\AddOns\pfUI-Octo-octo` / `pfUI-master`
 > GitHub's green **Code → Download ZIP** names it `pfUI-Octo-octo`: rename it to **`pfUI`**, or the game won't load it (OctoLauncher says "Missing .toc file"). The ZIP from **Releases** is already right.
 
+## 🔥 A month of hard work
+
+**Over 550 updates since November.** pfUI Octo got BigWigs in its menu, nampower 5 support, about 50 MB less memory, faster logins, realm leaderboards, minigames, a loot browser and a new look for nearly every page.
+
+| 🧠 **~50 MB** | 🧭 **−40 MB** | 📊 **−95%** | 🛠️ **550+** | 🗑️ **26** | 🌍 **7** |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| less memory | pfQuest database, read only when needed | meter garbage in a raid fight | updates since November | add-ons you can drop | languages, ~19,500 texts |
+
+- 🐲 **BigWigs, built into the menu:** its own page in `/pfui` - is it installed and up to date, boss packs, raid visuals, one-click profiles (Default, Healer, Tank, Damage dealer, Raid leader), raid tools (raid check, pull timer, range check, proximity, respawn timers, world markers) and BigWigs' **whole settings tree**. Bars in pfUI Octo's look. BigWigs stays its own add-on, so its updates reach you at once.
+- 🚀 **nampower 5 ready:** pfUI Octo, its built-in SuperCleveRoidMacros and OctoRinse work with nampower 5.0 (fewer game crashes, faster closing). An old nampower? A pop-up at login tells you how to update.
+- 🧠 **About 50 MB less memory:** pfQuest's quests, units, objects and items stay packed text and are read one record at a time (**204 → 164 MB** in our test, ~40 MB), unused languages freed (~11 MB), rankings, sell prices and the honor log packed.
+- ⚡ **Faster logins:** options pages, raid and party frames are built when first wanted, not at login. `/pfload` shows where the loading time goes.
+- 📊 **Lighter meters:** each combat log line only tries its own event's patterns: **−95% garbage** from the meters in a raid fight.
+- 🛡️ **Memory ceiling:** the clean-up waits until the fight is over and the game never runs out of memory; a chat warning when it gets high.
+- 🏆 **OctoBoards:** realm leaderboards - top DPS, healer and parser of the week, realm wars, guild and player cards.
+- 🎮 **OctoArcade:** minigames for long flights - a 660-question quiz (Normal, Heroic, Mythic) and an aim trainer, scores shared with the realm.
+- 📖 **OctoLoot:** every OctoWoW boss and its drops, dungeon quests with chains, a wishlist - loaded only when opened.
+- 💬 **New chat:** chat designs, a raid chat, a Whispers page with everyone you talk to.
+- 🪟 **Tooltip page:** Plain, Neat or Everything, every part on or off, live preview.
+- 🗿 **Built in:** OctoTotems (Call of Elements), OctoLazy (_LazyPig), OctoRinse (UpsiRinse), SuperCleveRoidMacros.
+- 🎬 **Demo mode:** a fake raid, dungeon or PvP group to set up every frame alone.
+- ✨ **NEW marks:** new options glow gold until you've seen them; new features are opt-in on existing installs.
+
 ## 🔗 Which link is which
 
-> **Two repos, one add-on:** `bdot89/pfUI` and `bdot89/pfUI-Octo` hold the very same code and update together. `bdot89/pfUI` only exists so OctoLauncher puts it in a folder called `pfUI`: **use that one in the launcher.** The zip, the notes and the home page live on `bdot89/pfUI-Octo`.
+> **Two repos, one add-on:** `bdot89/pfUI` is what OctoLauncher installs (a folder called `pfUI`, game files only). The zip, the notes and the home page live on `bdot89/pfUI-Octo`.
 
 | | Link | What it's for |
 |---|---|---|
 | ⬇️ **Download (ZIP)** | [pfUI.zip](https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip) | The newest version. Unzip, put the **pfUI** folder in `Interface\AddOns`. |
-| 🚀 **OctoLauncher link** | `https://github.com/bdot89/pfUI` | Paste it in OctoLauncher: **Addons → Add custom git addon**. It installs **and updates** pfUI Octo for you. |
-| 🏠 **Home page** | [bdot89.github.io/pfUI-Octo](https://bdot89.github.io/pfUI-Octo/) | Every feature with pictures. Also on the **About** page in game. |
+| 🚀 **OctoLauncher link** | `https://github.com/bdot89/pfUI` | Paste it in OctoLauncher: **Addons → Add custom git addon**. It installs **and updates** pfUI Octo. |
+| 🪄 **Octo Installer** | [github.com/bdot89/OctoInstaller](https://github.com/bdot89/OctoInstaller) | DLLs and add-ons, installed and updated. |
+| 🏠 **Home page** | [bdot89.github.io/pfUI-Octo](https://bdot89.github.io/pfUI-Octo/) | Every feature with pictures. |
 | 📜 **What's new** | [Releases](https://github.com/bdot89/pfUI-Octo/releases) | Every version and what changed. |
-| 🐙 **This page** | [github.com/bdot89/pfUI-Octo](https://github.com/bdot89/pfUI-Octo) | Source code and this guide. |
 | 🧩 **Original pfUI** | [github.com/shagu/pfUI](https://github.com/shagu/pfUI) | Shagu's pfUI, which pfUI Octo is built on. Your pfUI settings keep working. |
+
+## 🛠️ Fresh install, step by step
+
+Coming from an older pfUI Octo? A fresh install is the cleanest way onto 1.4. **Your settings are kept.**
+
+1. **Close the game.** Add-ons and DLLs are only read when the game starts.
+2. **Remove the old pfUI:** delete `OctoWoW\Interface\AddOns\pfUI` (or remove it from OctoLauncher's Addons list). Your settings live in `WTF` and stay.
+3. **Get pfUI Octo**, one of two ways:
+   - 🚀 **OctoLauncher (easiest, updates itself):** **Addons → Add custom git addon** → paste `https://github.com/bdot89/pfUI` → **Check for updates** keeps it current.
+   - ⬇️ **ZIP:** [download pfUI.zip](https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip), right-click → **Extract All**, put the **pfUI** folder in `OctoWoW\Interface\AddOns`.
+     > ❗ OctoLauncher's own list has a *different* pfUI under the same name: don't press **Update** on a ZIP install.
+4. **Install or update your DLLs:** run [Octo Installer](https://github.com/bdot89/OctoInstaller) (or **`Install pfUI Octo DLLs.bat`** in the pfUI folder). It fetches **ClassicAPI, SuperWoW, nampower 5 and UnitXP_SP3** from their authors, checks each one, backs up the old ones and updates `dlls.txt`. "Windows protected your PC": **More info → Run anyway**. Everything works without DLLs; you just get more with them.
+5. **Want boss timers? Add BigWigs** *(optional)*: install BigWigs for OctoWoW the usual way. pfUI Octo finds it: `/pfui` → **BigWigs**, pick a profile for your role, done.
+6. **Play!** 🎮 Start the game from **OctoLauncher**. A short wizard picks your look; `/pfui` opens the options, `/moveui` moves frames. Gold **NEW** marks show what's new.
 
 ## 🗑️ Drop these add-ons: pfUI Octo does it all
 
-Fewer add-ons = fewer clashes and more frames. Everything below is **built in**, in one options window (`/pfui`), and each part has an **on/off switch** - switched off, it isn't even loaded. The **About** page in game lists the ones you still have on, with a "turn off" link beside each.
+Everything below is **built in**, in one options window (`/pfui`), and each part has an **on/off switch** - switched off, it isn't even loaded. The **About** page in game lists the ones you still have on.
 
 | pfUI Octo part | Replaces | |
 |---|---|---|
-| 🎲 **OctoLazy** | _LazyPig | Need / Greed / Pass **by your own rules**, invites, summons, battlegrounds, NPC chat skipped |
-| 💰 **Auto Loot + Loot filter** | AutoAreaLoot | Loots every corpse around you, takes what you want, leaves the junk |
+| 🎲 **OctoLazy** | _LazyPig | Need / Greed / Pass **by your own rules**, invites, summons, battlegrounds |
+| 💰 **Auto Loot + Loot filter** | AutoAreaLoot | Loots every corpse around you, takes what you want |
 | ⛏️ **Gathering** | gathering finders | The nearest herbs, ore, fish and chests with **arrows and distances** |
-| 🚢 **Boats & zeppelins** | transport timers | Every boat, zeppelin and the tram **on the world map**, with arrival times |
-| 🦅 **Flight timer** | flight timer add-ons | How long every flight takes, learned and shared |
-| 🏦 **Auctions** | aux, Auctionator | Search every page at once, sell at the going price, price history, deals, ledger |
-| 📬 **Mail** | TurtleMail, Postal | Whole inbox in one list, **Collect all** that never stalls, send many items at once |
-| 🩸 **OctoDoTs** | Cursive | Every enemy with its DoTs and real timers, multi-DoT macros |
-| 💧 **OctoRinse** | UpsiRinse / Rinse / Decursive | One-key decursing, per-boss lists, quick class / group / player rules |
-| ⏳ **CoolDownManager** | cooldown bars | Your cooldowns fill the bars by themselves, glows when ready |
-| 🧪 **OctoConsumes** | consume trackers | Flasks, elixirs, food: what's missing, one key to put it on |
-| 🧭 **pfQuest built in** | pfQuest, Questie | Quest givers and objectives on the map, tracker, `/db` search |
+| 🦅 **Flights, boats & zeppelins** | flight and transport timers | Every flight timed, every boat and zeppelin on the map |
+| 🏦 **Auctions & Mail** | aux, Auctionator, Postal, TurtleMail | Every page at once, **Collect all** that never stalls |
+| 🩸 **OctoDoTs** | Cursive | Every enemy with its DoTs and real timers |
+| 💧 **OctoRinse** | UpsiRinse / Rinse / Decursive | One-key decursing, per-boss lists |
+| 🗿 **OctoTotems** | Call of Elements | Totem bars, sets, timers |
+| 🧩 **SCRM** | SuperCleveRoidMacros | Conditional macros |
+| ⏳ **CoolDownManager** | cooldown bars | Bars that fill themselves, glows when ready |
+| 🧪 **OctoConsumes** | consume trackers | What's missing, one key to put it on |
+| 🧭 **pfQuest** / 📖 **OctoLoot** | pfQuest, Questie, Atlas | Quests on the map, every boss's loot |
 | 📊 **Meters + Threat** | Details!, DPSMate, ShaguDPS, KTM, TWThreat | Up to 6 windows, every spell, target and death |
-| 💥 **Combat Text** | SCT, MSBT | Five areas you place yourself, crits, sounds, alerts |
-| 🎯 **Nameplates** | ShaguPlates | Plater-style plates: auras, casts, threat colours, quest marks |
+| 💥 **Combat Text** | SCT, MSBT | Five areas you place yourself |
+| 🎯 **Nameplates** | ShaguPlates | Plater-style plates: auras, casts, threat colours |
 | 🛡️ **ItemRack** | ItemRack, Outfitter | Instant gear swaps, trinket queue, talent specs |
 | ⏱️ **Swing Timer** | SP_SwingTimer | Main hand, off hand, ranged, parry haste |
 | 🎒 **Bags** | Bagnon, OneBag, Bagshui | One window, categories, one-click sorting |
 | 📈 **Character stats** | BetterCharacterStats | Every stat on the character window |
-| 🎨 **Custom media** | pfUI-CustomMedia | 400+ bar textures, 70+ fonts, gryphons, button backgrounds |
+| 🎨 **Custom media** | pfUI-CustomMedia | 400+ bar textures, 70+ fonts, gryphons |
 
-## 🌟 Everything inside
+## 🌟 Take a look
 
-<img src="docs/s-layoutmode.jpg" alt="Layout mode" width="100%">
+<img src="docs/n-layoutmode.jpg" alt="Layout mode" width="100%">
 
-**🧭 Layout mode (`/moveui`):** every frame gets a labelled box. Drag and snap, resize with the wheel, lock frames together, **right-click a box for its options**.
+**🧭 Layout mode (`/moveui`):** every frame gets a labelled box on a grid. Drag and snap, resize with the wheel, **right-click a box for its options**.
 
 | | |
 |---|---|
-| <img src="docs/s-octolazy.jpg" alt="OctoLazy"><br>🎲 **OctoLazy**: one rule per item and dungeon - Zul'Gurub bijous, Black Morass sand, Necrotic Runes. Click a roll to change it | <img src="docs/s-autoloot.jpg" alt="Auto Loot"><br>💰 **Auto Loot**: every corpse around you, the moment the fight ends |
-| <img src="docs/s-gathering.jpg" alt="Gathering"><br>⛏️ **Gathering**: the nearest nodes with arrows, shared with your group | <img src="docs/s-flight.jpg" alt="Flight timer"><br>🦅 **Flight timer**: a bar with every stop, how long is left |
-| <img src="docs/s-auctions.jpg" alt="Auctions"><br>🏦 **Auctions**: our own auction window, every page at once | <img src="docs/s-mail.jpg" alt="Mail"><br>📬 **Mail**: the whole inbox in one list, Collect all |
-| <img src="docs/s-octodots.jpg" alt="OctoDoTs"><br>🩸 **OctoDoTs**: every enemy and its debuffs, real timers | <img src="docs/s-cooldowns.jpg" alt="CoolDownManager"><br>⏳ **CoolDownManager**: bars that fill themselves |
-| <img src="docs/s-consumes.jpg" alt="OctoConsumes"><br>🧪 **OctoConsumes**: never pull without your flask | <img src="docs/s-questing.jpg" alt="pfQuest"><br>🧭 **pfQuest built in**: map pins, tracker, database |
-| <img src="docs/s-unitframes.jpg" alt="Unit frames"><br>🧍 **Unit frames**: player to raid, live preview | <img src="docs/s-clickcast.jpg" alt="Click casting"><br>🖱️ **Click casting** on every frame |
-| <img src="docs/s-nameplates.jpg" alt="Nameplates"><br>🎯 **Nameplates**: sample plates you click to change | <img src="docs/s-actionbars.jpg" alt="Action bars"><br>⚔️ **Action bars**: button looks, proc glows, fading |
-| <img src="docs/s-meters.jpg" alt="Meters"><br>📊 **Meters & threat**: Details!-deep breakdowns | <img src="docs/s-combattext.jpg" alt="Combat text"><br>💥 **Combat text**: place every area yourself |
-| <img src="docs/s-itemrack.jpg" alt="ItemRack"><br>🛡️ **ItemRack**: gear sets, trinkets, specs | <img src="docs/s-swing.jpg" alt="Swing timer"><br>⏱️ **Swing timer**: every hand, every haste |
-| <img src="docs/s-bags.jpg" alt="Bags"><br>🎒 **Bags**: categories inside one window | <img src="docs/s-minimap.jpg" alt="Minimap"><br>🗺️ **Minimap & buffs**: shapes, buttons, timers |
-| <img src="docs/s-layouts.jpg" alt="UI layouts"><br>🗺️ **UI layouts**: Normal, Raid, PvP - switch by zone | <img src="docs/s-blizzard.jpg" alt="Blizzard UI"><br>🔁 **Octo or Blizzard**: a switch for every part |
-| <img src="docs/s-qol.jpg" alt="Quality of Life"><br>🛠️ **Quality of Life**: raid tools, vendor, screenshots | <img src="docs/s-about.jpg" alt="About"><br>📋 **About**: your client mods and the add-ons you can drop |
+| <img src="docs/n-bigwigs.jpg" alt="BigWigs"><br>🐲 **BigWigs** in the menu: status, profiles, raid tools | <img src="docs/n-bigwigs-ground.jpg" alt="Danger area"><br>⭕ **Danger areas** drawn on the ground |
+| <img src="docs/n-boards.jpg" alt="OctoBoards"><br>🏆 **OctoBoards**: the realm's best this week | <img src="docs/n-playercard.jpg" alt="Player card"><br>🪪 **Player cards**: your own numbers |
+| <img src="docs/n-arcade.jpg" alt="OctoArcade"><br>🎮 **OctoArcade**: quiz and aim trainer | <img src="docs/n-quiz.jpg" alt="Quiz scores"><br>🥇 **Realm scores** for every mode |
+| <img src="docs/n-perf.jpg" alt="Performance"><br>⚡ **Performance**: memory ceiling, Hz, Linux mode | <img src="docs/n-tooltip.jpg" alt="Tooltip"><br>🪟 **Tooltip page** with live preview |
+| <img src="docs/n-pfquest.jpg" alt="pfQuest"><br>🧭 **pfQuest built in**, 40 MB lighter | <img src="docs/n-worldmap.jpg" alt="World map"><br>🌍 **World map**: revealed, every pin |
+| <img src="docs/n-scrm.jpg" alt="SCRM"><br>🧩 **SuperCleveRoidMacros** built in | <img src="docs/n-octolazy.jpg" alt="OctoLazy"><br>🎲 **OctoLazy**: rolls your way |
+| <img src="docs/n-octodots.jpg" alt="OctoDoTs"><br>🩸 **OctoDoTs**: every enemy, real timers | <img src="docs/n-cdm.jpg" alt="CoolDownManager"><br>⏳ **CoolDownManager** |
+| <img src="docs/n-octototems.jpg" alt="OctoTotems"><br>🗿 **OctoTotems** for shamans | <img src="docs/n-consumes.jpg" alt="OctoConsumes"><br>🧪 **OctoConsumes**: never pull without your flask |
+| <img src="docs/n-nameplates.jpg" alt="Nameplates"><br>🎯 **Nameplates**: click a part to change it | <img src="docs/n-actionbars.jpg" alt="Action bars"><br>⚔️ **Action bars**: looks, glows, paging |
+| <img src="docs/n-chat.jpg" alt="Chat"><br>💬 **Chat & panels** | <img src="docs/n-combattext.jpg" alt="Combat text"><br>💥 **Combat text** |
+| <img src="docs/n-itemrack.jpg" alt="ItemRack"><br>🛡️ **ItemRack**: sets, trinkets, specs | <img src="docs/n-swing.jpg" alt="Swing timer"><br>⏱️ **Swing timer** |
+| <img src="docs/n-bags.jpg" alt="Bags"><br>🎒 **Bags & loot** | <img src="docs/n-demo.jpg" alt="Demo mode"><br>🎬 **Demo mode** |
 
-And more: 🚢 boats, zeppelins and the tram on the world map with arrival times, 🎨 106 elite crests and 7 raid mark sets, ⌨️ a Key Map of your keyboard, 💬 whisper windows, 🌍 the map revealed, 🔔 sale alerts and a gold ledger.
+## ⚡ Lighter, faster, smoother
 
-## ⚡ Smooth in every raid
-
-- 🧹 **No hitch mid-pull:** the game's memory clean-up is held until the fight is over (**Settings → Performance**).
-- 🎆 **Raid graphics:** inside raids the costliest effects (full-screen glow, weather, particles) go down, and your own settings come back when you leave.
-- 📉 **Measure it yourself:** `/pfperf` shows the CPU time of every add-on and the busiest frames (with ClassicAPI).
+- 🧠 **~50 MB less memory** (pfQuest packed, languages freed, data trimmed).
+- ⚡ **Faster logins:** pages and frames built when first wanted.
+- 📊 **−95% meter garbage** in raid fights.
+- 🧹 **No hitch mid-pull:** the clean-up waits until the fight is over (**Settings → Performance**).
+- 🎆 **Raid graphics:** the costliest effects go down inside raids and come back when you leave.
+- 📉 **Measure it yourself:** `/pfperf`, `/pfmem`, `/pfload`, `/pfstress`.
 - 🔇 Everything you switch off isn't loaded at all.
-
-## 🛠️ Install in 4 steps
-
-1. **Close the game.** Add-ons and DLLs are only read when the game starts.
-2. **Get pfUI Octo**, one of two ways:
-   - 🚀 **OctoLauncher (easiest, updates itself):** **Addons → Add custom git addon** → paste `https://github.com/bdot89/pfUI` → **Check for updates** keeps it current.
-     > ❗ Remove an old pfUI first (OctoLauncher's Addons list, or delete `Interface\AddOns\pfUI`; your settings live in `WTF` and stay). OctoLauncher's own list has a *different* pfUI under the same name: don't press **Update** on a ZIP install.
-   - ⬇️ **ZIP:** [download pfUI.zip](https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip), **Extract All**, put the **pfUI** folder in `OctoWoW\Interface\AddOns` (replace the old one: your settings stay).
-3. **Run the DLL installer** *(optional)*: in the pfUI folder double-click **`Install pfUI Octo DLLs.bat`**. "Windows protected your PC": **More info → Run anyway**. It fetches the newest ClassicAPI, SuperWoW, nampower and UnitXP_SP3 from their authors, backs up the old ones and updates `dlls.txt`.
-4. **Play!** 🎮 Start the game from **OctoLauncher**. A short wizard picks your look; `/pfui` opens the options, `/moveui` moves frames.
 
 ## 🔌 The DLLs: what they add
 
@@ -121,6 +150,15 @@ All optional: pfUI Octo works without them.
 | `/keymap`, `/sct` | the Key Map, combat text |
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
+
+## 📜 New in 1.4.0
+
+- 🎉 **The December re-release:** a new banner, home page and guide with fresh pictures, after over 550 updates since November. See the top of this page for everything new.
+- 🐲 **BigWigs in the menu:** /pfui > BigWigs shows if BigWigs is installed and up to date, one-click profiles per role, raid tools, boss modules and every BigWigs setting; its bars can take pfUI Octo's look.
+- 🔥 **Raid visuals:** with Hapto's BigWigs and the DucielPerf DLL, boss danger areas (fire, cones, bomb circles) are drawn on the ground. **Install pfUI Octo DLLs.bat** now puts DucielPerf in (it replaces WeirdUtils, world markers, the transmog fix and Interact); the BigWigs page tells you what is missing and how to get it.
+- 💬 **BigWigs menu, the new look:** BigWigs has its own section at the top of Interface: lights for BigWigs, its raid packs and the raid visuals, Raid tools as tiles with on/off switches (Resist check, Pull timer, Raid icons, Proximity...), their settings open below, and button rows that fit.
+- 🧭 **pfQuest lighter still:** the Turtle and OctoWoW quest data is merged into one copy, read only when needed.
+- 🪄 **DLL installer:** nampower 5 and every DLL checked before it goes in.
 
 ## 📜 New in 1.3.33
 

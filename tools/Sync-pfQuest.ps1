@@ -500,9 +500,16 @@ $xml = New-Object Text.StringBuilder
 # (29 Nov 2026) items, units, objects, refloot (+ their -turtle files) are not loaded: db\lazy.lua and the four
 # lazy-*.lua files built from them take their place, right after db\init.lua
 $lazySkip = @("db\items.lua", "db\units.lua", "db\objects.lua", "db\refloot.lua",
-  "db\items-turtle.lua", "db\units-turtle.lua", "db\objects-turtle.lua", "db\refloot-turtle.lua")
+  "db\items-turtle.lua", "db\units-turtle.lua", "db\objects-turtle.lua", "db\refloot-turtle.lua",
+  # (5 Dec 2026) English names + quest texts: one merged file each (tools\pfquest-lazy\merge-names.lua, run below)
+  "db\enUS\items-turtle.lua", "db\enUS\units-turtle.lua", "db\enUS\objects-turtle.lua", "db\enUS\quests-turtle.lua",
+  # (5 Dec 2026) quest data: one merged file (tools\pfquest-lazy\merge-quests.lua, run below)
+  "db\quests-turtle.lua")
+$mergedNames = @{ "db\quests.lua" = "db\merged-quests-data.lua";"db\enUS\items.lua" = "db\enUS\merged-items.lua"; "db\enUS\units.lua" = "db\enUS\merged-units.lua";
+  "db\enUS\objects.lua" = "db\enUS\merged-objects.lua"; "db\enUS\quests.lua" = "db\enUS\merged-quests.lua" }
 foreach ($rel in $load) {
   if ($lazySkip -contains $rel) { continue }
+  if ($mergedNames.ContainsKey($rel)) { [void]$xml.Append("  <Script file=`"$($mergedNames[$rel])`"/>`r`n"); continue }
   [void]$xml.Append("  <Script file=`"$rel`"/>`r`n")
   if ($rel -eq "db\init.lua") {
     foreach ($l in "db\lazy.lua", "db\lazy-items.lua", "db\lazy-units.lua", "db\lazy-objects.lua", "db\lazy-refloot.lua") {
@@ -523,6 +530,10 @@ Push-Location $pfui
 try {
   & $luaHost "tools\pfquest-lazy\build.lua"
   if ($LASTEXITCODE -ne 0) { throw "tools\pfquest-lazy\build.lua failed" }
+  & $luaHost "tools\pfquest-lazy\merge-names.lua"
+  if ($LASTEXITCODE -ne 0) { throw "tools\pfquest-lazy\merge-names.lua failed" }
+  & $luaHost "tools\pfquest-lazy\merge-quests.lua"
+  if ($LASTEXITCODE -ne 0) { throw "tools\pfquest-lazy\merge-quests.lua failed" }
 } finally { Pop-Location }
 
 $size = (Get-ChildItem -Recurse $dst | Measure-Object -Sum Length).Sum

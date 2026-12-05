@@ -1,3 +1,5 @@
+-- octo (5 Dec 2026): game text of the esES client only; other clients skip building it (pfUI.lua drops it anyway)
+if GetLocale() ~= "esES" and not PFUI_ALL_LOCALES then return end
 pfUI_locale["esES"] = {}
 
 pfUI_locale["esES"]["class"] = {
