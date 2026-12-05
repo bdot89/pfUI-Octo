@@ -62,6 +62,15 @@ pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
           DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: pfQuest " .. (v and "on" or "off")
             .. " after a reload - close the options to reload.")
         end)
+      -- (5 Dec 2026) switched off, its data can be emptied too; only in raids = the Raid Settings! tab
+      W.Check(p, "Off also frees its memory", "With pfQuest off, its quest and mob data is emptied too (about 15-25 MB). "
+        .. "Gathering, auctions and item names keep working; \"dropped by\" on tooltips and OctoLoot's quest pages go. (Takes a reload.)",
+        function() return C.questing.freeoff == "1" end,
+        function(v) C.questing.freeoff = v and "1" or "0" Reload() end)
+      W.Buttons(p, { { "Only off in raids: Raid Settings!", function()
+        local O = pfUI.octoui and pfUI.octoui.Options
+        if O and O.Open then O:Open("straid") end
+      end, 230, "pfQuest put away by itself when you go into a raid, with lighter graphics and the fight settings.", role = "open" } })
     end
     local live = State() == "builtin" or State() == "standalone"
     if live then

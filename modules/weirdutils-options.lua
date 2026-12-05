@@ -73,14 +73,24 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
   end
   -- the merge choice: which DLL should run a shared part from the next start. DucielPerf's switch decides it: on =
   -- DucielPerf (it loads first and takes the part), off = it leaves the part for WeirdUtils.
+  -- (5 Dec 2026, user: "it wont let me change to weird utils in the drop downs") the choice was read back from
+  -- DucielPerf's setting, which did not take it, so the box snapped back. pfUI keeps the choice itself now
+  -- (C.weirdutils.own_<part>) and still tells DucielPerf; the page says when DucielPerf has not followed it.
   function WU.Choose(mod, who)
+    C.weirdutils = C.weirdutils or {}
+    C.weirdutils["own_" .. mod] = who
     local PF = pfUI.perf
     if PF and PF.DucielSet then PF.DucielSet(mod, who == "DucielPerf" and 1 or 0) end
   end
   function WU.Chosen(mod)
-    local w = WU.DucielWants(mod)
-    if w == false then return "WeirdUtils" end
+    local own = C.weirdutils and C.weirdutils["own_" .. mod]
+    if own == "WeirdUtils" or own == "DucielPerf" then return own end
+    if WU.DucielWants(mod) == false then return "WeirdUtils" end
     return "DucielPerf"
+  end
+  -- DucielPerf was told to leave a part but still holds its switch on: its own window has to do it
+  function WU.DucielIgnored(mod)
+    return WU.Chosen(mod) == "WeirdUtils" and WU.DucielWants(mod) ~= false
   end
   local GOLD, GREY, GREEN, RED = "|cffffd24d", "|cff9a9ca5", "|cff55ff55", "|cffff5555"
 
@@ -240,6 +250,14 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
         end
       end
       W.Live(p, function()
+        local ign = {}
+        for _, m in ipairs(WU.MODULES) do
+          if m.shared and WU.DucielIgnored(m[1]) and WU.Owner(m[1]) == "DucielPerf" then table.insert(ign, m[2]) end
+        end
+        if table.getn(ign) > 0 then
+          return GOLD .. "DucielPerf keeps " .. table.concat(ign, ", ") .. " switched on itself: untick "
+            .. (table.getn(ign) == 1 and "it" or "them") .. " in DucielPerf's Features tab (button below), then restart the game.|r"
+        end
         for _, m in ipairs(WU.MODULES) do
           if m.shared and WU.Owner(m[1]) ~= WU.Chosen(m[1]) then
             -- DucielPerf chosen and switched on, yet WeirdUtils took it: WeirdUtils is higher in dlls.txt
@@ -252,6 +270,10 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
         end
         return GREY .. "Each shared part runs where you chose.|r"
       end)
+      W.Buttons(p, { { "Open DucielPerf's window", function()
+        local PF = pfUI.perf
+        if PF and PF.OpenDuciel then PF.OpenDuciel() end
+      end, 200, "Its Features tab switches its own world markers, smart clicking and transmog fix (next game start)." } })
     end
 
     W.Card(p, "World markers", { icon = "Interface\\Icons\\Ability_Hunter_MarkedForDeath",
@@ -273,6 +295,13 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
         function() return C.weirdutils.bar == "1" end, function(v) C.weirdutils.bar = v and "1" or "0" MB.Apply() end)
       W.Check(p, "Lock the bar", "It stays where it is (Move Frames still moves it).",
         function() return C.weirdutils.lock == "1" end, function(v) C.weirdutils.lock = v and "1" or "0" end)
+      W.Live(p, function()
+        local why = MB.Why and MB.Why()
+        if not why then return GREEN .. "The bar is on screen.|r" end
+        return RED .. "The bar is not shown: " .. why .. ".|r"
+      end)
+      W.Buttons(p, { { "Bring the bar back", function() C.weirdutils.bar = "1" MB.Apply() MB.Reset() end, 170,
+        "Switches it on and puts it at the top middle of the screen (or type /pfmarkbar reset)." } })
     end
     for _, m in ipairs(WU.MARKS) do
       W.KeyBind(p, m[1] .. " at the mouse", "Press the key with the mouse over the ground. Right-click the box to clear the key.", m[2])

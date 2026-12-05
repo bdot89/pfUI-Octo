@@ -2260,6 +2260,9 @@ function pfUI:LoadConfig()
   -- the pfQuest built into pfUI (modules\questing.lua): "0" = put away at login
   pfUI:UpdateConfig("questing",   nil,           "pfquest",          "1")
   pfUI:UpdateConfig("questing",   nil,           "turtleplates",     "0") -- "1" = pfQuest's own nameplate icons were dealt with once (questing.lua)
+  -- (5 Dec 2026, Raid Settings!) pfQuest put away inside raids: keep | ask | auto; freeoff = switched off also frees its data
+  pfUI:UpdateConfigOptIn("questing", nil,        "raid",             "auto", "keep")
+  pfUI:UpdateConfigOptIn("questing", nil,        "freeoff",          "1", "0")
   pfUI:UpdateConfig("thirdparty", nil,           "chatbg",           "1")
   pfUI:UpdateConfig("thirdparty", nil,           "showmeter",        "0")
   pfUI:UpdateConfig("thirdparty", "pfmeter",     "dock",             "1")

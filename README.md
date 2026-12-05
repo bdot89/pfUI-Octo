@@ -151,6 +151,19 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.17
+
+- 🏰 **Raid Settings!** A new gold tab, first in Settings. Everything that helps a 40-man run is in one place, and it is all set by itself when you go into a raid:
+  - **Lighter graphics:** glow, weather, spell particles, footstep dust and view distance are lowered while you are inside, for more frames when 40 players cast at once. Your own settings come back when you leave. This used to be the Raid graphics card on the Performance page.
+  - **pfQuest put away:** 5 seconds after you go in, the game reloads without pfQuest and frees its quest and mob data, about 15-25 MB of add-on memory. You can press "Not this time", it never reloads during a fight, and you can pick "Ask me first" instead. When you leave, a box offers a reload to bring pfQuest back; it doesn't ask on a corpse run. Gathering, auctions and item names keep working in the raid.
+  - **Smooth fights:** no memory clean-up in the middle of a pull, and the memory ceiling.
+  - One button sets the recommended raid settings, and the page says what each part saves. After the first raid it shows how much memory was really freed on your PC.
+  - New characters start with it on. On an existing setup, turn it on from the tab.
+- 🧭 **Tabs in a new order:** Raid Settings!, DucielPerf and WeirdUtils first, then Performance. In the sidebar, Settings now sits above UI layouts.
+- 📕 **pfQuest off frees its memory too:** a new switch on the pfQuest page. With pfQuest switched off, its quest and mob data is emptied as well. Thanks to Iso.
+- 📍 **World marker bar shows again:** switching the bar on now brings it back after Move Frames' Hide, and a bar saved off the screen is moved back to the top middle. `/pfmarkbar` shows it and says why it was not shown (`/pfmarkbar reset` puts it back in the middle).
+- 🔧 **WeirdUtils: the DucielPerf / WeirdUtils choice sticks.** Picking WeirdUtils in the drop-downs no longer snaps back. The page says when DucielPerf's own window still needs the part turned off.
+
 ## 📜 New in 1.4.16
 
 - 🐧 **Clearer Linux box in Best FPS for your PC:** the box is a list of what to have on, not something pfUI checked. The game can't see Wine's settings, so "Esync / Fsync: On" looked as if pfUI had found them on. It now says so plainly and gives the plain-Wine way: start with `WINEESYNC=1 WINEFSYNC=1`. The GameMode line shows whether the Octo Installer found the gamemode package. Thanks to Iso for spotting it.

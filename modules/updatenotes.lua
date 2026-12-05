@@ -2,6 +2,13 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.17", {
+    { "Raid Settings!", "A new gold tab, first in Settings. Everything that helps a 40-man run is in one place, and it is all set by itself when you go into a raid:" },
+    { "Tabs in a new order", "Raid Settings!, DucielPerf and WeirdUtils first, then Performance. In the sidebar, Settings now sits above UI layouts." },
+    { "pfQuest off frees its memory too", "a new switch on the pfQuest page. With pfQuest switched off, its quest and mob data is emptied as well. Thanks to Iso." },
+    { "World marker bar shows again", "switching the bar on now brings it back after Move Frames' Hide, and a bar saved off the screen is moved back to the top middle. /pfmarkbar shows it and says why it was not shown (/pfmarkbar reset puts it back in the middle)." },
+    { "WeirdUtils: the DucielPerf / WeirdUtils choice sticks", "Picking WeirdUtils in the drop-downs no longer snaps back. The page says when DucielPerf's own window still needs the part turned off." },
+  } },
   { "1.4.16", {
     { "Clearer Linux box in Best FPS for your PC", "the box is a list of what to have on, not something pfUI checked. The game can't see Wine's settings, so \"Esync / Fsync: On\" looked as if pfUI had found them on. It now says so plainly and gives the plain-Wine way: start with WINEESYNC=1 WINEFSYNC=1. The GameMode line shows whether the Octo Installer found the gamemode package. Thanks to Iso for spotting it." },
   } },
@@ -182,13 +189,5 @@ pfUI.octoNotes = {
     { "Every option in one place", "about 60 settings that showed on two or three pages now live on one page only (OctoDoTs Raid / Class, Action Bars, Chat, Nameplates, Unit Frames, Minimap, QoL, Data sharing, ItemRack, Meters). Where one moved, the old spot points to it." },
     { "Shorter cards", "23 long option cards are split into smaller ones, each about one thing (cast bars, incoming heals, buff timers, title bar buttons...). The Swing Timer's text size and fading sit behind the \"...\" next to Height." },
     { "Quest helpers page", "now three buttons to where each quest helper lives (nameplate marks, bag marks, item tooltips)." },
-  } },
-  { "1.3.11", {
-    { "Your alts' items on tooltips", "an item's tooltip lists your other characters on the realm who have it, with how many in their bags and bank. Log on each alt once (and open its bank) to fill it in." },
-    { "Profiles take everything", "loading a saved profile on another character now brings your frame positions, meters, UI layouts, the second chat panel and which chats and channels each chat window shows. Press Save on your profile once to add the chat setup to it." },
-    { "One tracking button", "with WeirdUtils' tracking button on the map, pfUI no longer adds its own second one." },
-    { "Links work in whispers", "click an item in a whisper to see it, shift-click to paste it; shift-click an item while typing a whisper pastes it there." },
-    { "OctoLazy rolls on new items", "ZG coins and bijous (and the other rules) roll as set even the first time an item drops." },
-    { "Blizzard's cast bar stays away", "switching UI layout (entering a raid or battleground) no longer brings it back." },
   } },
 }

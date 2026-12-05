@@ -22,6 +22,10 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "raidsettings", page = "straid", label = "When I go into a raid", card = "pfQuest in raids", ver = "1.4.17",
+    text = "Raid Settings!: lighter graphics, pfQuest put away (its memory freed) and the fight settings, set by themselves when you go into a raid." },
+  { id = "pfqfreeoff", page = "qstpfquest", label = "Off also frees its memory", ver = "1.4.17",
+    text = "pfQuest switched off now empties its quest and mob data too (about 15-25 MB)." },
   { id = "weirdmerge", page = "weirdutils", label = "DucielPerf + WeirdUtils together", card = "DucielPerf + WeirdUtils together", ver = "1.4.15",
     text = "WeirdUtils is optional again, beside DucielPerf: pick which DLL runs world markers, smart clicking and the transmog fix." },
   { id = "bwmarkbar", page = "bigwigs", label = "World marker bar", card = "World marker bar", ver = "1.4.15",

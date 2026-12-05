@@ -242,3 +242,24 @@ _G.BigWigs, _G.AceLibrary = keepBW, keepAce
 local BWv = pfUI.bigwigs
 ok(BWv.Older("2.0.5", "2.0.7") and not BWv.Older("2.0.7", "2.0.7") and not BWv.Older("2.1", "2.0.7") and BWv.Older("2.0", "2.0.7"),
   "BigWigs versions compare (older / same / newer)")
+
+-- (5 Dec 2026, user: "it wont let me change to weird utils in the drop downs") the merge choice sticks even when
+-- DucielPerf does not take the setting, and the page then says to untick it in DucielPerf's own window
+do
+  local WU = pfUI.weirdutils
+  local PF = pfUI.perf
+  local keepSet, keepGet = PF and PF.DucielSet, PF and PF.DucielGet
+  if WU and WU.Choose and PF then
+    PF.DucielSet = function() end            -- DucielPerf ignores it
+    PF.DucielGet = function() return 1 end   -- and keeps its own switch on
+    WU.Choose("worldmarkers", "WeirdUtils")
+    ok(WU.Chosen("worldmarkers") == "WeirdUtils", "merge: choosing WeirdUtils sticks")
+    ok(WU.DucielIgnored("worldmarkers"), "merge: DucielPerf still holding it is noticed")
+    WU.Choose("worldmarkers", "DucielPerf")
+    ok(WU.Chosen("worldmarkers") == "DucielPerf" and not WU.DucielIgnored("worldmarkers"), "merge: back to DucielPerf")
+    PF.DucielSet, PF.DucielGet = keepSet, keepGet
+    if type(_G.pfUI_config) == "table" and _G.pfUI_config.weirdutils then _G.pfUI_config.weirdutils.own_worldmarkers = nil end
+  end
+  local MB = pfUI.markbar
+  ok(MB and MB.Reset and MB.OnScreen and MB.Why and _G.SlashCmdList.PFMARKBAR, "marker bar: reset, on-screen check, why and /pfmarkbar exist")
+end

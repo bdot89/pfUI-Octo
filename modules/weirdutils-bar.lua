@@ -157,13 +157,64 @@ pfUI:RegisterModule("weirdutils-bar", "vanilla", function ()
     if oldDown then oldDown() end
   end)
 
+  -- back to the top middle of the screen (saved, so Move Frames and the next login agree)
+  function MB.Reset()
+    f:ClearAllPoints()
+    f:SetPoint("TOP", UIParent, "TOP", 0, -120)
+    if SaveMovable then SaveMovable(f) end
+  end
+  -- (5 Dec 2026, user: "The world marker bar isnt showing") a bar switched on but placed off the screen (an old saved
+  -- spot, a layout from a bigger screen) is shown yet unseen: put it back where it can be seen
+  function MB.OnScreen()
+    local l, r, t, b = f:GetLeft(), f:GetRight(), f:GetTop(), f:GetBottom()
+    local sw, sh = UIParent:GetWidth() or 0, UIParent:GetHeight() or 0
+    local fs, us = f:GetEffectiveScale() or 1, UIParent:GetEffectiveScale() or 1
+    if l and us > 0 then l, r, t, b = l * fs / us, r * fs / us, t * fs / us, b * fs / us end
+    if not l or r < 20 or l > sw - 20 or t < 20 or b > sh - 20 then MB.Reset() return false end
+    return true
+  end
+  -- (5 Dec 2026, user: "its there when i do move frames but not when i turn it off") Move Frames' Hide parks a frame
+  -- under a hidden holder (C.unlock.hidden), and shows everything again while Move Frames is open. The bar's own
+  -- switch is the one control: on = that Hide is cleared.
+  local function Unpark()
+    local U = pfUI.unlockHidden
+    if C.unlock and C.unlock.hidden and C.unlock.hidden.pfWorldMarkerBar then C.unlock.hidden.pfWorldMarkerBar = nil end
+    if U and U.Back then U.Back(f) end
+    if f:GetParent() ~= UIParent then f:SetParent(UIParent) end
+  end
   function MB.Apply()
-    if S.bar == "1" and MB.Available() then f:Show() else f:Hide() MB.armed = nil Paint() end
+    if S.bar == "1" and MB.Available() then
+      Unpark()
+      f:SetAlpha(1)
+      f:Hide() f:Show()   -- (1.12: out of a hidden parent it is seen again only after hide + show)
+      MB.OnScreen()
+    else
+      f:Hide() MB.armed = nil Paint()
+    end
+  end
+  -- why it is not there, in words (nil = it is showing)
+  function MB.Why()
+    if S.bar ~= "1" then return "switched off" end
+    if not MB.Available() then return "no world markers: DucielPerf or WeirdUtils with world markers on is needed" end
+    if C.unlock and C.unlock.hidden and C.unlock.hidden.pfWorldMarkerBar == "1" then return "hidden with Hide in Move Frames" end
+    if not f:IsVisible() then return "hidden by another frame or layout" end
+  end
+  _G.SLASH_PFMARKBAR1 = "/pfmarkbar"
+  _G.SlashCmdList.PFMARKBAR = function(msg)
+    msg = string.lower(msg or "")
+    if msg == "reset" then S.bar = "1" MB.Apply() MB.Reset()
+    elseif msg == "off" then S.bar = "0" MB.Apply()
+    else S.bar = "1" MB.Apply() end
+    local why = MB.Why()
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r world marker bar: " .. (why and ("|cffff5555not shown|r - " .. why) or "|cff55ff55on screen|r (top middle after a reset; drag it to move it)")
+      .. ". /pfmarkbar reset | off")
   end
 
   UpdateMovable(f)
   local ev = CreateFrame("Frame")
   ev:RegisterEvent("PLAYER_ENTERING_WORLD")
+  -- (the DLL's marker calls can come after this file: look again once the world is up)
+  ev:RegisterEvent("PLAYER_LOGIN")
   ev:SetScript("OnEvent", function() MB.Apply() end)
   MB.Apply()
 end)

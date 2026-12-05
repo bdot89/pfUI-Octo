@@ -34,8 +34,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- (8 Nov 2026, user: "re order these by importance Gear for example should be at the top of combat and
   -- items"): most used first within each sidebar heading
   O.NAV = {
-    { "UI layouts", { "UI layouts" } },
+    -- (5 Dec 2026, user: "move settings above ui layouts")
     { "Settings", { "Settings" } },
+    { "UI layouts", { "UI layouts" } },
     -- (16 Nov 2026, user: Auctions "mixed in the middle ... at the top under settings")
     -- (16 Nov 2026, user: TurtleMail "make it our own ... add mail tab") mail-options.lua: a tab beside the
     -- auction house (a 25th section would not fit the sidebar of a 600 px window)
@@ -934,6 +935,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     end
   end
 
+  -- the gold tabs first, then Performance (see O:AddPage)
+  O.TABFIRST = { ["Settings"] = { "straid", "stdperf", "weirdutils", "stperf" } }
+
   -- a page of the Octo kind; group = the topic list section it goes under
   function O:AddPage(group, key, label, build)
     local sec
@@ -943,6 +947,21 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       table.insert(self.octo, sec)
     end
     table.insert(sec[2], { key, label })
+    -- (5 Dec 2026, user: "Make a Raid settings tab at the top ... move all of gold titles to the start performance just
+    -- after") tabs named in O.TABFIRST go first, in its order; the rest keep the order they were added in
+    local rank = O.TABFIRST[group]
+    if rank then
+      local list, out = sec[2], {}
+      for r = 1, table.getn(rank) do
+        for _, t in ipairs(list) do if t[1] == rank[r] then table.insert(out, t) end end
+      end
+      for _, t in ipairs(list) do
+        local named = false
+        for r = 1, table.getn(rank) do if t[1] == rank[r] then named = true end end
+        if not named then table.insert(out, t) end
+      end
+      sec[2] = out
+    end
     self.BUILD[key] = build
     if self.frame then self:BuildNav() end
   end

@@ -3064,6 +3064,15 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     if not n then return end
     C.unlock.hidden = C.unlock.hidden or {}
     if C.unlock.hidden[n] == "1" then C.unlock.hidden[n] = nil else C.unlock.hidden[n] = "1" end
+    -- (5 Dec 2026) the world marker bar has its own on / off switch: Hide / Show here moves that switch too, so the
+    -- two never disagree (it was "on" yet unseen once Move Frames closed)
+    if n == "pfWorldMarkerBar" and C.weirdutils then
+      local off = C.unlock.hidden[n] == "1"
+      C.weirdutils.bar = off and "0" or "1"
+      if pfUI.markbar and pfUI.markbar.Apply then pfUI.markbar.Apply() end
+      C.unlock.hidden[n] = off and "1" or nil   -- (red box = off, as for every other frame)
+      f:Show()   -- (stays in view while Move Frames is open; the switch decides once it closes)
+    end
     UpdateDockValues()
   end)
   dock.hide:SetHeight(18)

@@ -132,7 +132,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     Chk(p, "I play on Linux (Wine / Proton)", "Sets the parts ticked below and keeps your own values to put back when switched off.",
       "linux", function() PF.ApplyLinux() end)
     for _, e in ipairs(PF.LINUX) do Chk(p, e.label, e.tip, e.key, function() if G().linux == "1" then PF.ApplyLinux() end end) end
-    Chk(p, "Lower effects in dungeons too, memory ceiling on", "Raid graphics (below) also in 5-mans, and the memory ceiling: "
+    Chk(p, "Lower effects in dungeons too, memory ceiling on", "Raid graphics (Raid Settings! tab) also in 5-mans, and the memory ceiling: "
       .. "Wine and DXVK share the 32-bit game's room, so running out comes sooner.", "lxfx", function() if G().linux == "1" then PF.ApplyLinux() end end)
     W.Live(p, function()
       local have, miss = {}, {}
@@ -182,18 +182,12 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       .. "only matters while the interface is hidden (Alt+Z, the map). On: only then. Off = as the game does.", "wftick")
     if not PF.CanGC() then W.Note(p, "|cffffcc00This client does not let add-ons steer the clean-up.|r") end
 
+    -- (5 Dec 2026, user: "bring the raid settings ... over and merge it in") raid graphics are on the Raid Settings! tab
     W.Card(p, "Raid graphics", { icon = "Interface\\Icons\\Spell_Holy_PrayerOfHealing02",
-      tip = "Forty players casting at once: these effects cost the most frames. Your own settings come back when you leave." })
-    Chk(p, "Lower effects in raids", "Only while you are inside; leaving puts your own settings back.", "raidfx", FX)
-    W.Dropdown(p, "Where", "Nowhere: never lowered, your own settings everywhere.", { { key = "off", label = "Nowhere (off)" }, { key = "raid", label = "Raids" }, { key = "group", label = "Raids and dungeons" },
-      { key = "all", label = "Every instance (battlegrounds too)" } }, function() return G().raidfxwhere end, function(v) G().raidfxwhere = v FX() end)
-    for _, fx in ipairs(PF.FX) do Chk(p, fx.label, fx.tip, fx.key, FX) end
-    O.PfSld(p, "View distance in raids", "With \"Shorter view distance\".", 177, 777, 10, G, "farclip", FX, function(v) return v .. " yd" end)
-    W.Live(p, function()
-      local on = PF.fxOn or {}
-      if table.getn(on) == 0 then return PF.WantFX() and "Nothing lowered." or "Not lowered here (only in the places picked above)." end
-      return "|cff55ff55Lowered now:|r " .. table.concat(on, ", ")
-    end)
+      tip = "Lighter graphics in raids are on the Raid Settings! tab now, with pfQuest put away in raids." })
+    W.Note(p, "Lighter graphics in raids, pfQuest put away in raids and the fight settings are together on the "
+      .. "|cffffd24dRaid Settings!|r tab.", 0, true)
+    W.Buttons(p, { { "Open Raid Settings!", function() O:Open("straid") end, 170, "Everything that is set by itself when you go into a raid.", role = "open" } })
 
     W.Card(p, "Measure", { icon = "Interface\\Icons\\INV_Misc_PocketWatch_02",
       tip = "ClassicAPI's profiler: CPU time of each add-on and of the busiest frames. Measuring itself costs a little, so switch it off after." })
@@ -217,6 +211,136 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
   end
 
   O:AddPage("Settings", "stperf", "Performance", Build)
+
+  -- ---------------------------------------------------------------- Raid Settings! (5 Dec 2026)
+  -- (user: "Make a Raid settings tab at the top make it gold with a ! ... Make it clear what raid settings does and how
+  -- much it saves make it easy to use", after Iso: "I usually disabled [pfQuest] for 40man") one page for everything
+  -- that is set by itself when you go into a raid: lighter graphics (perf.lua, live, no reload), pfQuest put away and
+  -- its data freed (questing.lua, takes a reload) and the fight memory settings. First of the Settings tabs.
+  local QS = function() return pfUI.questing end
+  local function QG() return C.questing end
+  local GOLD, WH = "|cffffd24d", "|cffffffff"
+  local function Tick(on) return on and "|cff55ff55ON |r " or "|cff777777off|r " end
+  local function PfqState()
+    local q = QS()
+    local st = q and q.State and q.State() or "none"
+    if st == "standalone" then return "standalone" end
+    if st == "none" then return "none" end
+    if QG().pfquest == "0" then return "alloff" end
+    return q.RaidMode and q.RaidMode() or "keep"
+  end
+  local function FreedMB()
+    local q = QS()
+    local kb = q and (q.freedKB or (q.Cache and q.Cache().freed))
+    if kb and kb > 0 then return math.floor(kb / 1024 + .5) end
+  end
+  local function Refresh() if O.Rebuild then O:Rebuild("straid") end end
+
+  local function BuildRaid(p)
+    W.Heading(p, "Raid Settings!", { about = "Everything that makes a 40-man run better, in one place. Pick what you want "
+      .. "once: it is all set by itself when you go into a raid, and your own settings come back when you leave." })
+
+    -- what happens, in plain words, and where you are now
+    W.Card(p, "When you go into a raid", { icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
+      tip = "What Raid Settings! does for you inside a raid, and what each part saves." })
+    W.Live(p, function()
+      local mb = FreedMB()
+      local st = PfqState()
+      local lines = {}
+      table.insert(lines, Tick(G().raidfx == "1" and (G().raidfxwhere or "raid") ~= "off") .. WH ..
+        "Lighter graphics|r - glow, weather, spell particles, footstep dust, view distance. More frames when 40 players cast at once.")
+      local pq
+      if st == "auto" or st == "ask" then pq = Tick(true) .. WH .. "pfQuest put away|r - frees "
+        .. (mb and ("about " .. mb .. " MB (measured on your PC)") or "about 15-25 MB") .. " of the game's add-on memory"
+        .. (st == "auto" and " (reloads by itself)" or " (asks first)") .. "."
+      elseif st == "alloff" then pq = Tick(true) .. WH .. "pfQuest|r is switched off everywhere (pfQuest page)."
+      elseif st == "standalone" then pq = Tick(false) .. WH .. "pfQuest|r is the separate add-on: turn it off in the add-on list for raids."
+      elseif st == "none" then pq = nil
+      else pq = Tick(false) .. WH .. "pfQuest put away|r - would free about " .. (mb and (mb .. " MB") or "15-25 MB") .. " of memory." end
+      if pq then table.insert(lines, pq) end
+      table.insert(lines, Tick(G().gc == "1") .. WH .. "No memory clean-up mid-fight|r - no freeze in the middle of a pull.")
+      table.insert(lines, Tick(G().gccap == "1") .. WH .. "Memory ceiling|r - stops out-of-memory crashes on long raid nights.")
+      local q = QS()
+      local inraid = q and q.InRaidZone and q.InRaidZone()
+      local mem = type(gcinfo) == "function" and math.floor((gcinfo() or 0) / 1024) or nil
+      table.insert(lines, "")
+      table.insert(lines, (inraid and (GOLD .. "You are in a raid now.|r") or "|cff999999You are not in a raid now.|r")
+        .. (mem and ("  Add-on memory: |cffffffff" .. mem .. " MB|r") or "")
+        .. ((q and q.raidOff) and "  |cff55ff55pfQuest is put away.|r" or ""))
+      local on = PF.fxOn or {}
+      if table.getn(on) > 0 then table.insert(lines, "|cff55ff55Lowered now:|r " .. table.concat(on, ", ")) end
+      return table.concat(lines, "\n")
+    end, 2)
+    W.Buttons(p, {
+      { "Use the recommended raid settings", function()
+        G().raidfx = "1"
+        if (G().raidfxwhere or "off") == "off" then G().raidfxwhere = "raid" end
+        for _, fx in ipairs(PF.FX) do G()[fx.key] = "1" end
+        G().gc, G().gccap = "1", "1"
+        if PfqState() == "keep" or PfqState() == "ask" then QG().raid = "auto" end
+        FX()
+        if PF.Steer then PF.Steer() end
+        Refresh()
+      end, 250, "Every part above on: lighter graphics in raids, pfQuest put away by itself, no clean-up mid-fight, the memory ceiling.", role = "go" },
+      { "Nothing in raids", function()
+        G().raidfx = "0"
+        QG().raid = "keep"
+        FX()
+        Refresh()
+      end, 150, "Raids look and load like everywhere else: no lighter graphics, pfQuest stays (the fight memory settings stay as they are).", role = "danger" },
+    })
+    W.Buttons(p, { { "Raid stress test (60 s)", function() PF.Stress(60) end, 190,
+      "See what it does for you: a pretend 40-man fight for a minute, then your FPS and memory in chat. Run it with the raid settings on and off." } })
+
+    -- 1. graphics
+    W.Card(p, "Lighter graphics", { icon = "Interface\\Icons\\Spell_Holy_PrayerOfHealing02",
+      tip = "Forty players casting at once: these effects cost the most frames. Set the moment you go in, no reload; your own settings come back when you leave." })
+    W.Note(p, "Saves: frames in big fights - the most on the full screen glow and spell particles. How many depends on your PC "
+      .. "(the stress test above shows it).", 0, true)
+    Chk(p, "Lower effects in raids", "Only while you are inside; leaving puts your own settings back.", "raidfx", FX)
+    W.Dropdown(p, "Where", "Nowhere: never lowered, your own settings everywhere.", { { key = "off", label = "Nowhere (off)" }, { key = "raid", label = "Raids" }, { key = "group", label = "Raids and dungeons" },
+      { key = "all", label = "Every instance (battlegrounds too)" } }, function() return G().raidfxwhere end, function(v) G().raidfxwhere = v FX() end)
+    for _, fx in ipairs(PF.FX) do Chk(p, fx.label, fx.tip, fx.key, FX) end
+    O.PfSld(p, "View distance in raids", "With \"Shorter view distance\".", 177, 777, 10, G, "farclip", FX, function(v) return v .. " yd" end)
+
+    -- 2. pfQuest
+    W.Card(p, "pfQuest in raids", { icon = "Interface\\Icons\\INV_Misc_Book_08",
+      tip = "pfQuest's quest database is the biggest part of pfUI's memory, and a raid never needs it." })
+    local st = PfqState()
+    if st == "standalone" then
+      W.Note(p, "|cffffcc00The separate pfQuest add-on is loaded|r, so pfUI's switch can't reach it: turn it off in the "
+        .. "add-on list (character screen) before a raid.", 0, true)
+    elseif st == "none" then
+      W.Note(p, "pfQuest isn't loaded.", 0, true)
+    elseif st == "alloff" then
+      W.Note(p, "pfQuest is switched off everywhere (pfQuest page), so there is nothing to put away in raids.", 0, true)
+      W.Check(p, "Free its memory too", "With pfQuest switched off, its quest and mob data is emptied as well (needs a reload).",
+        function() return QG().freeoff == "1" end, function(v) QG().freeoff = v and "1" or "0" pfUI.gui.settingChanged = true end)
+    else
+      local mb = FreedMB()
+      W.Note(p, "Saves: " .. (mb and ("|cffffffffabout " .. mb .. " MB|r, measured the last time it ran on your PC")
+          or "|cffffffffabout 15-25 MB|r of the game's add-on memory (the real number shows here after the first time)")
+        .. ". Less memory means fewer and shorter clean-up stops and no \"not enough memory\" crash late in a raid night.", 0, true)
+      W.Dropdown(p, "When I go into a raid", "pfQuest can only be put away by a reload (its files load before any setting). "
+        .. "Inside, its quest and mob data is emptied too. It comes back when you leave and reload.",
+        { { key = "auto", label = "Put pfQuest away by itself" }, { key = "ask", label = "Ask me first" },
+          { key = "keep", label = "Keep pfQuest on" } },
+        function() local m = QS() and QS().RaidMode and QS().RaidMode() or "keep" return m end,
+        function(v) QG().raid = v Refresh() end)
+      W.Note(p, "|cff999999By itself: 5 seconds after you go in the game reloads (with DucielPerf about a second), with a "
+        .. "\"Not this time\" button; never during a fight. Away in the raid: quest map pins, the quest tracker, /db and "
+        .. "\"dropped by\" on tooltips. Gathering, auctions and item names keep working.|r", 0, true)
+    end
+
+    -- 3. fights
+    W.Card(p, "Smooth fights", { icon = "Interface\\Icons\\Spell_Nature_TimeStop",
+      tip = "The game stops for a moment while it cleans its memory: these keep that out of pulls and cap how big it gets." })
+    Chk(p, "No memory clean-up during fights", "Saves: the short freeze in the middle of a pull - the clean-up waits until the fight is over.", "gc")
+    Chk(p, "Memory ceiling (stops out-of-memory crashes)", "Saves: crashes late in a raid night. Memory never grows past the ceiling "
+      .. "(Performance tab), in a fight too.", "gccap", function() if PF.Steer then PF.Steer() end end)
+    W.Buttons(p, { { "More on the Performance tab", function() O:Open("stperf") end, 200, "Memory room, the ceiling, the clean-up timing, your PC and monitor.", role = "open" } })
+  end
+  O:AddPage("Settings", "straid", GOLD .. "Raid Settings!|r", BuildRaid)
 
   -- (5 Dec 2026, user: "add a tab at the top next to performance that opens this perf window it should be important and
   -- connected to the performance tab as an extra easy to see") a gold DucielPerf tab right after Performance: clicking

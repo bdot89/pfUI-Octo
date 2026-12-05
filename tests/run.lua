@@ -4746,7 +4746,8 @@ do
     -- (20 Nov 2026, user: OctoProcs "its own tab ... under cooldown manager")
     -- (17 Nov 2026, user: OctoRinse "top of the combat list")
     -- (5 Dec 2026, user: "Move Bigwigs to the top of the Interface list")
-    ok(heads[1] == "UI layouts" and heads[2] == "Settings" and heads[3] == "Auctions" and heads[4] == "OctoLazy" and heads[5] == "SCRM" and heads[6] == "Quality of Life" and heads[9] == "BigWigs" and heads[10] == "CoolDownManager" and heads[11] == "Unit Frames" and heads[17] == "OctoRinse" and heads[18] == "OctoDoTs" and heads[19] == "OctoTotems" and heads[20] == "Meters" and heads[table.getn(heads)] == "About",
+    -- (5 Dec 2026, user: "move settings above ui layouts")
+    ok(heads[1] == "Settings" and heads[2] == "UI layouts" and heads[3] == "Auctions" and heads[4] == "OctoLazy" and heads[5] == "SCRM" and heads[6] == "Quality of Life" and heads[9] == "BigWigs" and heads[10] == "CoolDownManager" and heads[11] == "Unit Frames" and heads[17] == "OctoRinse" and heads[18] == "OctoDoTs" and heads[19] == "OctoTotems" and heads[20] == "Meters" and heads[table.getn(heads)] == "About",
       "topic list in order of importance (" .. table.concat(heads, ", ") .. ")")
     local castTopic
     for _, grp in ipairs(O.groups) do
@@ -7393,6 +7394,8 @@ dofile(DIR .. "/tests/talentplan.lua")
 -- NEW marks on new options, opt-in defaults (modules/octo-new.lua, 3 Dec 2026)
 dofile(DIR .. "/tests/octonew.lua")
 dofile(DIR .. "/tests/perfpc.lua")
+-- (5 Dec 2026) Raid Settings!: pfQuest put away in raids, its data freed, the gold first Settings tab
+dofile(DIR .. "/tests/raidsettings.lua")
 -- dofile(DIR .. "/tests/procs.lua") -- OctoProcs parked 21 Nov 2026 (init\modules.xml)
 dofile(DIR .. "/tests/review.lua")
 dofile(DIR .. "/tests/challenges.lua")

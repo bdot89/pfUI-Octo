@@ -66,7 +66,158 @@ pfUI:RegisterModule("questing", "vanilla:tbc", function ()
     Q.off = true
   end
 
-  if C.questing.pfquest == "0" then Q.TurnOff() end
+  -- ---------------------------------------------------------------- freeing pfQuest's data (5 Dec 2026)
+  -- (Iso on Discord: "I usually disabled [pfQuest] for 40man"; user: "Raid Settings!") TurnOff only silences pfQuest:
+  -- its data was read with the files and stays. FreeData empties the parts nothing else in pfUI needs - quests, mobs,
+  -- drop lists, quest item needs, area triggers (about 15 MB measured in the test host, more in the game's Lua 5.0) -
+  -- IN PLACE: pfQuest's own files keep references to these tables (database.lua, browser.lua), so swapping in new
+  -- tables would free nothing. Kept: items (names, vendors: Auctions, tooltips, professions, librules), objects + meta
+  -- (Gathering's node lists), zones and professions. Measured with a clean-up before and after; the result is kept in
+  -- pfUI_cache.raidset (freed KB) for the Raid Settings! page. pfQuest comes back at the next reload with it on.
+  local function Cache()
+    _G.pfUI_cache = _G.pfUI_cache or {}
+    _G.pfUI_cache.raidset = _G.pfUI_cache.raidset or {}
+    return _G.pfUI_cache.raidset
+  end
+  Q.Cache = Cache
+  local function Wipe(t) if type(t) == "table" then for k in pairs(t) do t[k] = nil end end end
+  Q.FREE = { "quests", "units", "refloot", "quests-itemreq", "areatrigger" }
+  function Q.FreeData(why)
+    local db = _G.pfDB
+    if Q.freed or type(db) ~= "table" then return end
+    Q.freed = why or true
+    local gc = type(collectgarbage) == "function" and type(gcinfo) == "function"
+    if gc then collectgarbage() end
+    local before = gc and gcinfo()
+    for _, kind in ipairs(Q.FREE) do
+      local t = db[kind]
+      if type(t) == "table" then
+        for _, sub in pairs(t) do Wipe(sub) end
+      end
+      -- pfQuest's records kept as text (pfquest\db\lazy.lua)
+      local raw = type(_G.pfQuestOctoRaw) == "table" and _G.pfQuestOctoRaw[kind]
+      Wipe(raw)
+    end
+    if gc then
+      collectgarbage()
+      local kb = math.max(0, (before or 0) - gcinfo())
+      Q.freedKB = kb
+      Cache().freed = kb
+    end
+  end
+
+  -- ---------------------------------------------------------------- pfQuest in raids (5 Dec 2026)
+  -- C.questing.raid: "keep" = pfQuest everywhere | "ask" = a question when you go into a raid | "auto" = it reloads by
+  -- itself 5 s after you go in (a "Not this time" button; waits for the end of a fight). pfQuest's files load before any
+  -- setting exists, so being without it takes a reload: at the reload inside a raid this module puts it away before it
+  -- starts and frees its data. IsInInstance can't be read yet at a fresh login: pfUI_cache.raidset.inraid (noted at
+  -- every loading screen) says where you logged out.
+  function Q.InRaidZone()
+    if type(_G.IsInInstance) ~= "function" then return false end
+    local ok, inside, kind = pcall(_G.IsInInstance)
+    return ok and inside and kind == "raid" and true or false
+  end
+  function Q.RaidMode()
+    local m = C.questing.raid
+    if m == "ask" or m == "auto" then return m end
+    return "keep"
+  end
+  function Q.WantRaidOff() return Q.RaidMode() ~= "keep" and C.questing.pfquest ~= "0" end
+
+  if C.questing.pfquest == "0" then
+    Q.TurnOff()
+    if C.questing.freeoff == "1" and Q.off then Q.FreeData("off") end
+  elseif Q.WantRaidOff() and Q.State() == "builtin" and (Q.InRaidZone() or Cache().inraid) then
+    Q.TurnOff()
+    if Q.off then
+      Q.raidOff = true
+      Q.FreeData("raid")
+    end
+  end
+
+  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cffffd24dRaid Settings!|r " .. msg) end
+  local function Reload() if type(_G.ReloadUI) == "function" then _G.ReloadUI() end end
+  local function InFight() return UnitAffectingCombat and UnitAffectingCombat("player") end
+
+  -- the auto mode's box: counts down, waits while you fight, "Reload now" / "Not this time"
+  function Q.Countdown(secs)
+    local f = Q.cd
+    if not f then
+      f = CreateFrame("Frame", "pfRaidSettingsCountdown", UIParent)
+      f:SetFrameStrata("DIALOG")
+      f:SetWidth(380)
+      f:SetHeight(96)
+      f:SetPoint("TOP", UIParent, "TOP", 0, -150)
+      f:EnableMouse(true)
+      CreateBackdrop(f, nil, true, .92)
+      f.text = f:CreateFontString(nil, "OVERLAY", "GameFontWhite")
+      f.text:SetPoint("TOP", f, "TOP", 0, -12)
+      f.text:SetWidth(350)
+      local function Btn(label, x, fn)
+        local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+        b:SetWidth(150)
+        b:SetHeight(22)
+        b:SetPoint("BOTTOM", f, "BOTTOM", x, 10)
+        b:SetText(label)
+        if SkinButton then pcall(SkinButton, b) end
+        b:SetScript("OnClick", fn)
+        return b
+      end
+      Btn("Reload now", -80, function() f:Hide() Reload() end)
+      Btn("Not this time", 80, function()
+        f:Hide()
+        Say("pfQuest stays on for this visit. It is put away the next time you go into a raid.")
+      end)
+      f:SetScript("OnUpdate", function()
+        if InFight() then
+          this.text:SetText("|cffffd24dRaid Settings!|r\nAfter the fight the game reloads to put pfQuest away for the raid.")
+          return
+        end
+        this.left = this.left - arg1
+        if this.left <= 0 then this:Hide() Reload() return end
+        this.text:SetText("|cffffd24dRaid Settings!|r\nReloading in " .. math.ceil(this.left)
+          .. " s to put pfQuest away for the raid" .. (Q.LastFreedText() or "") .. ".")
+      end)
+      Q.cd = f
+    end
+    f.left = secs or 5
+    f:Show()
+  end
+  -- " (frees about 18 MB)" from the last time it ran, nil before it ever did
+  function Q.LastFreedText()
+    local kb = Q.freedKB or Cache().freed
+    if not kb or kb <= 0 then return nil end
+    return " (frees about " .. math.floor(kb / 1024 + .5) .. " MB)"
+  end
+  function Q.EnterRaid()
+    if Q.RaidMode() == "auto" then
+      Q.Countdown(5)
+    else
+      CreateQuestionDialog("|cffffd24dRaid Settings!|r\n\nReload now to put pfQuest away for this raid"
+        .. (Q.LastFreedText() or " and free its memory") .. "?\nIt comes back when you leave and reload.",
+        { "Reload now", Reload },
+        { "Not now", function() end })
+    end
+  end
+  function Q.LeaveRaid()
+    Say("you left the raid: pfQuest comes back at your next reload or login.")
+    if UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") then return end
+    CreateQuestionDialog("|cffffd24dRaid Settings!|r\n\nYou left the raid. Reload now to have pfQuest back?",
+      { "Reload now", Reload },
+      { "Later", function() end })
+  end
+  local watch = CreateFrame("Frame")
+  watch:RegisterEvent("PLAYER_ENTERING_WORLD")
+  watch:SetScript("OnEvent", function()
+    local now = Q.InRaidZone()
+    Cache().inraid = now
+    -- both act only when where you are and pfQuest's state disagree (after a reload in a raid they agree)
+    if now and not Q.off and Q.WantRaidOff() and Q.State() == "builtin" then
+      Q.EnterRaid()
+    elseif not now and Q.raidOff and Q.RaidMode() ~= "keep" then
+      Q.LeaveRaid()
+    end
+  end)
 
   -- (11 Nov 2026, user) lightblade's pfQuest-turtle puts its own quest icons on nameplates
   -- ("nameplatesEnabled"); pfUI Octo's nameplates already mark quest mobs (C.plates.questmark),
