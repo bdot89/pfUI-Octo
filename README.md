@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.13
+
+- 🔁 **DucielPerf no longer loads twice:** if your dlls.txt had both `ducielperf.dll` (a copy put in by hand) and `dll\ducielperf.dll`, the game loaded DucielPerf twice. **Install pfUI Octo DLLs.bat** now takes the extra line out and says so. `dll\ducielperf.dll` is the right one: it is the line DucielPerf's own install guide gives. The extra file stays in your folder. The Octo Installer 2.4.2 does the same. Thanks to Rag for spotting it.
+
 ## 📜 New in 1.4.12
 
 - 💬 **Whispers button keeps your conversation:** while you are talking to someone, clicking Whispers opens the list over the conversation instead of closing it.

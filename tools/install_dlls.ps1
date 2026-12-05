@@ -317,6 +317,27 @@ try {
     $listChanged = $true
     "  {0} replaces {1}: taken out of dlls.txt (the files stay in the folder)." -f $d.Name, ($hit -join ", ")
   }
+  # (5 Dec 2026, Rag on Discord: "dll\ducielperf.dll ??? dafuq" - his dlls.txt had ducielperf.dll AND
+  # dll\ducielperf.dll, so DucielPerf loaded twice) a DLL we keep in a sub-folder is listed once: another line with the
+  # same file name (a copy put in the game folder by hand) leaves dlls.txt, once our own line is there. The sub-folder
+  # line is the one DucielPerf's own install guide gives. (Same as the Octo Installer's Remove-DoubleLines.)
+  foreach ($d in @($DLLS | Where-Object { $_.File -match '\\' })) {
+    $own = $d.File.ToLower()
+    $leaf = $own -replace '^.*\\', ''
+    if (@($lines | Where-Object { ($_.Trim() -replace '/', '\').ToLower() -eq $own }).Count -eq 0) { continue }
+    $extra = @($lines | Where-Object {
+      $t = ($_.Trim() -replace '/', '\').ToLower() -replace '^\.\\', ''
+      $t -and $t -ne $own -and ($t -replace '^.*\\', '') -eq $leaf
+    })
+    if ($extra.Count -eq 0) { continue }
+    $shown = ($extra | ForEach-Object { $_.Trim() }) -join ", "
+    if ($Check) { "  {0} is in dlls.txt twice ({1} and {2}): the {1} line would be taken out." -f $d.Name, $shown, $d.File; continue }
+    $keep = New-Object System.Collections.ArrayList
+    foreach ($l in $lines) { if ($extra -notcontains $l) { [void]$keep.Add($l) } }
+    $lines = $keep
+    $listChanged = $true
+    "  {0} was in dlls.txt twice ({1} and {2}), so it loaded twice: the {1} line is taken out (the file stays; {2} is the one that loads, as its install guide says)." -f $d.Name, $shown, $d.File
+  }
   # the full weirdutils.dll and our own (crashing) weirdutils_octo.dll never load beside the noperf build
   $old = @("weirdutils.dll", "weirdutils_octo.dll")
   $full = @($lines | Where-Object { $old -contains $_.Trim().ToLower() })

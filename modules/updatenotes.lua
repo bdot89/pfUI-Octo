@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.13", {
+    { "DucielPerf no longer loads twice", "if your dlls.txt had both ducielperf.dll (a copy put in by hand) and dll\\ducielperf.dll, the game loaded DucielPerf twice. Install pfUI Octo DLLs.bat now takes the extra line out and says so. dll\\ducielperf.dll is the right one: it is the line DucielPerf's own install guide gives. The extra file stays in your folder. The Octo Installer 2.4.2 does the same. Thanks to Rag for spotting it." },
+  } },
   { "1.4.12", {
     { "Whispers button keeps your conversation", "while you are talking to someone, clicking Whispers opens the list over the conversation instead of closing it." },
     { "Conversation buttons on the chat's top bar", "Days, Invite, Target and Who now sit in the chat's own top bar, in the look of your chat layout. Hover any of them for a short tip." },
@@ -183,9 +186,5 @@ pfUI.octoNotes = {
   } },
   { "1.3.8", {
     { "Chronicle logs with positions", "the built-in Chronicle logger is now version 1.1 (was 0.38), the same as Chronicle's own addon. Your logs now include where everyone stands and moves (with ClassicAPI or SuperWoW), plus health and power over the fight. Needs a full game restart." },
-  } },
-  { "1.3.7", {
-    { "Bar backgrounds", "a new card at the top of Chat > Design and Chat > Panels gives the top bar, the bottom-left strip and the bottom-right strip a colour and an opacity each, plus a See-through button for all three." },
-    { "0% means see-through", "the top bar's tab boxes no longer stay dark when its opacity is at 0%." },
   } },
 }
