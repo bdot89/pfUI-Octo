@@ -912,6 +912,10 @@ pfUI:RegisterModule("demo", "vanilla", function ()
     DM.dirty, DM.adirty = true, true
     DM.Touch(true)
     if DM.onPhase then pcall(DM.onPhase, ph) end
+    -- (5 Dec 2026, user: "our demo should run everything also") BigWigs' raid tools join in: pull bar, its test fight,
+    -- the danger circle, your raid icon, respawn bars, a boss time (modules\bigwigs.lua BW.Demo)
+    local BWm = pfUI.bigwigs
+    if BWm and BWm.Demo then pcall(BWm.Demo, ph, DM.kind, DM.boss and DM.boss.name) end
   end
 
   -- what comes after a fight ended / a rest
@@ -1825,6 +1829,7 @@ pfUI:RegisterModule("demo", "vanilla", function ()
     Try(DM.Cycle, .01)
     Try(DM.YourDots, false)
     Try(DM.OwnAfk, false)
+    Try(pfUI.bigwigs and pfUI.bigwigs.DemoStop)
     local wasKind = DM.kind
     DM.on, DM.boss, DM.fight, DM.pack, DM.caption = false, nil, false, nil, nil
     Try(DM.Uninstall)

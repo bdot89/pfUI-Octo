@@ -88,6 +88,153 @@ ok(_G.BigWigsBars.db.profile.scale == 1 and _G.BigWigsBars.db.profile.emphasizeF
 _G.BigWigsBars, _G.BigWigsWarningSign = nil, nil
 pfUI_config.bigwigs.profile = ""
 
+-- (5 Dec 2026, user: "make sure all of these work ... bring up the UI they need in test") the raid tools: BigWigs
+-- on standby (as outside a raid), plugins shaped like Hapto's BigWigs 2.0.7; every switch flips the plugin's own
+-- setting, every Test wakes BigWigs and calls the plugin's own window / bar / circle, the chat says what happened
+do
+  local calls = {}
+  local function Hit(name) calls[name] = (calls[name] or 0) + 1 end
+  local standby = true
+  function BigWigs:IsActive() return not standby end
+  function BigWigs:ToggleActive(on) standby = not on Hit("wake") end
+  local function Plug(g, profile, extra)
+    local m = { db = { profile = profile } }
+    for k, v in pairs(extra or {}) do m[k] = v end
+    m.TriggerEvent = function(self, ev, a, b, c) Hit(ev) end
+    _G[g] = m
+    active[g] = true
+    return m
+  end
+  -- (modules are looked up by table too)
+  local IsMA = BigWigs.IsModuleActive
+  function BigWigs:IsModuleActive(n) if type(n) == "table" then return not standby end return IsMA(self, n) end
+  function BigWigs:ToggleModuleActive(n, on) if type(n) ~= "table" then active[n] = on end end
+  Plug("BigWigsAreas", { draw = false }, { Draw = function(self, owner, key, who, spec, dur)
+    if self.db.profile.draw then Hit("circle") return 1 end end, RemoveDrawn = function() Hit("undraw") end })
+  Plug("BigWigsResistCheck", { threshold = 222 }, { QueryResistance = function(self, t) Hit("resist" .. t) end })
+  Plug("BigWigsPulltimer", { enable = true }, { BigWigs_Pulltimer = function(self, d, who) Hit("pull" .. d) end,
+    BigWigs_StopPulltimer = function() Hit("pullstop") end })
+  Plug("BigWigsRaidIcon", { place = true, icon = "skull" }, { icontonumber = { skull = 8, star = 1 } })
+  Plug("BigWigsProximity", { disabled = nil }, { OpenProximity = function(self)
+    if self.db.profile.disabled then return end Hit("proxopen") end, CloseProximity = function() Hit("proxclose") end })
+  Plug("BigWigsRange", {})
+  Plug("BigWigsRespawnTimers", { bars = false, messages = false })
+  Plug("BigWigsBossRecords", { enable = true, Ragnaros = { 3, 125, 140 } }, { FormatTime = function(self, t) return t .. "s" end })
+  Plug("BigWigsWorldMarkers", { place = true, placer = "leader" }, { Test = function() Hit("marker") end,
+    CanPlace = function() return true end, PlaceTimed = function() Hit("markerdemo") end })
+  Plug("BigWigsTest", {}, { BigWigs_StartTest = function(self) self.testRunning = true Hit("testfight") end,
+    BigWigs_StopTest = function(self) self.testRunning = false Hit("testend") end })
+
+  local said = {}
+  local keepChat = _G.DEFAULT_CHAT_FRAME
+  _G.DEFAULT_CHAT_FRAME = { AddMessage = function(_, t) table.insert(said, tostring(t)) end }
+  local function Said(pat) for _, t in ipairs(said) do if string.find(t, pat) then return true end end end
+  local keep = {}
+  for _, n in ipairs({ "DP_SpawnModel", "DP_ShapeModelPath", "WorldMarker", "ClearWorldMarker", "CanSetWorldMarker",
+    "SetRaidTarget", "GetRaidTargetIndex", "GetNumRaidMembers", "GetNumPartyMembers", "GetCVar", "SetCVar" }) do keep[n] = rawget(_G, n) end
+  local cvars = { CombatLogRangeCreature = "50" }
+  _G.GetCVar = function(n) return cvars[n] or "200" end
+  _G.SetCVar = function(n, v) cvars[n] = tostring(v) end
+  local mark = 0
+  _G.SetRaidTarget = function(u, n) mark = n end
+  _G.GetRaidTargetIndex = function() return mark end
+  _G.GetNumRaidMembers = function() return 0 end
+  _G.GetNumPartyMembers = function() return 0 end
+  _G.DP_SpawnModel, _G.DP_ShapeModelPath, _G.WorldMarker, _G.ClearWorldMarker, _G.CanSetWorldMarker = nil, nil, nil, nil, nil
+
+  local T = {}
+  for _, t in ipairs(BWm.TOOLS or {}) do T[t.title] = t end
+  ok(table.getn(BWm.TOOLS or {}) == 9, "nine raid tools")
+  for _, t in ipairs(BWm.TOOLS or {}) do
+    ok(type(t.test) == "function", t.title .. " has a Test")
+    ok(t.icon ~= "INV_Misc_Flag_01", t.title .. ": an icon the 1.12 client has")
+  end
+  ok(not T["Pull timer"].get and not T["Resist check"].get and not T["Combat log range"].get,
+    "Pull timer, Resist check and Combat log range have no switch (BigWigs has none that does anything)")
+
+  -- the switches are the plugins' own settings, and they last (not the standby state)
+  local p = _G.BigWigsAreas.db.profile
+  T["Raid visuals"].set(true) ok(p.draw == true and T["Raid visuals"].get(), "Raid visuals' switch = Areas draw")
+  T["Proximity"].set(false) ok(_G.BigWigsProximity.db.profile.disabled == true and not T["Proximity"].get() and calls.proxclose,
+    "Proximity off = its disabled setting, window closed")
+  T["Proximity"].set(true) ok(_G.BigWigsProximity.db.profile.disabled == nil and T["Proximity"].get(), "Proximity on again")
+  T["Respawn timers"].set(true) ok(_G.BigWigsRespawnTimers.db.profile.bars and _G.BigWigsRespawnTimers.db.profile.messages,
+    "Respawn timers on = bars and warnings")
+  T["Raid icons"].set(false) ok(_G.BigWigsRaidIcon.db.profile.place == false, "Raid icons' switch = place")
+  T["Raid icons"].set(true)
+  T["World markers"].set(false) ok(_G.BigWigsWorldMarkers.db.profile.place == false, "World markers' switch = place")
+  T["World markers"].set(true)
+  T["Boss records"].set(false) ok(_G.BigWigsBossRecords.db.profile.enable == false, "Boss records' switch = enable")
+  T["Boss records"].set(true)
+
+  -- tests without the DLLs and alone: they say what is missing, nothing breaks
+  ok(T["Raid visuals"].need() and T["World markers"].need(), "without DucielPerf both say what they need")
+  T["Raid visuals"].test() ok(Said("DucielPerf") and not calls.circle, "Raid visuals Test without the DLL: says DucielPerf")
+  T["World markers"].test() ok(Said("DucielPerf") and not calls.marker, "World markers Test without the DLL: says DucielPerf")
+  -- with the DLLs
+  _G.DP_SpawnModel, _G.DP_ShapeModelPath = function() end, function() end
+  _G.WorldMarker, _G.ClearWorldMarker, _G.CanSetWorldMarker = function() end, function() end, function() return 1 end
+  p.draw = false
+  said = {}
+  T["Raid visuals"].test()
+  ok(calls.circle == 1 and p.draw == false and Said("orange circle") and Said("off"),
+    "Raid visuals Test draws the circle even with the switch off (and says it is off), switch left as it was")
+  ok(calls.wake, "a Test wakes BigWigs from standby")
+  said = {}
+  T["World markers"].test()
+  ok(not calls.marker and Said("only work in a group") and T["World markers"].need(),
+    "World markers Test alone: explains leader / assist in a group (the user's 'I can't see it')")
+  _G.GetNumPartyMembers = function() return 2 end
+  T["World markers"].test()
+  ok(calls.marker == 1 and not T["World markers"].need(), "World markers Test in a group as leader: places the test marker")
+  _G.GetNumPartyMembers = function() return 0 end
+
+  said = {}
+  T["Resist check"].test() ok(calls.resist2 == 1 and Said("Resist check window"), "Resist check Test opens its window (fire)")
+  T["Pull timer"].test() ok(calls.pull10 == 1 and Said("/pull 10"), "Pull timer Test: a 10 s bar for you, says /pull for the raid")
+  T["Raid icons"].test() ok(mark == 8 and Said("skull"), "Raid icons Test puts your icon (skull) on you")
+  T["Proximity"].test() ok(calls.proxopen == 1 and Said("Proximity window"), "Proximity Test opens the window")
+  _G.BigWigsProximity.db.profile.disabled = true
+  T["Proximity"].test() ok(calls.proxopen == 2 and _G.BigWigsProximity.db.profile.disabled == true,
+    "Proximity Test opens it even when switched off, setting kept")
+  _G.BigWigsProximity.db.profile.disabled = nil
+  ok(T["Combat log range"].need(), "Combat log range below 200 shows on the tile")
+  T["Combat log range"].test() ok(cvars.CombatLogRangeCreature == "200" and not T["Combat log range"].need(),
+    "Combat log range Test sets 200 yards")
+  T["Respawn timers"].test() ok(calls.BigWigs_StartBar == 1, "Respawn timers Test starts a respawn bar")
+  said = {}
+  T["Boss records"].test() ok(Said("Ragnaros") and Said("best 125s") and Said("3 kills"), "Boss records Test lists your records")
+
+  -- the main page's tiles build with the tools (Test buttons, switches)
+  O.pages.bigwigs = nil
+  local fine, err = pcall(O.Page, O, "bigwigs")
+  ok(fine, "the BigWigs page builds with the raid tools" .. (fine and "" or (": " .. tostring(err))))
+
+  -- the demo runs them: pull bar on trash, BigWigs' test fight on the boss, a respawn bar after trash, all stopped after
+  calls = {}
+  standby = true
+  BWm.Demo("trash", "raid")
+  ok(calls.pull3 == 1 and calls.resist2 == 1, "demo trash: a 3 s pull bar and the resist window once")
+  BWm.Demo("ended", "raid", "Molten Giant")
+  ok(calls.BigWigs_StartBar == 1, "demo after trash: a respawn bar")
+  BWm.Demo("rest", "raid")
+  BWm.Demo("boss", "raid", "Lucifron")
+  ok(calls.testfight == 1, "demo boss: BigWigs' own test fight (bars, messages, warning sign, proximity)")
+  said = {}
+  BWm.Demo("ended", "raid", "Lucifron")
+  ok(calls.testend == 1 and Said("Lucifron") and Said("not saved"), "demo kill: test fight stopped, a boss time (not saved)")
+  BWm.Demo("trash", "pvp")
+  ok(calls.pull3 == 1, "the PvP demo leaves BigWigs alone")
+  BWm.DemoStop()
+  ok(calls.pullstop and calls.proxclose and standby, "demo stop: bars, proximity cleaned up, BigWigs back on standby")
+
+  for n, v in pairs(keep) do _G[n] = v end
+  _G.DEFAULT_CHAT_FRAME = keepChat
+  for _, g in ipairs({ "BigWigsAreas", "BigWigsResistCheck", "BigWigsPulltimer", "BigWigsRaidIcon", "BigWigsProximity",
+    "BigWigsRange", "BigWigsRespawnTimers", "BigWigsBossRecords", "BigWigsWorldMarkers", "BigWigsTest" }) do _G[g] = nil end
+  BWm.Cancel("markme")
+end
+
 O.pages.bigwigs, O.pages.bigwigsboss = nil, nil
 _G.BigWigs, _G.AceLibrary = keepBW, keepAce
 

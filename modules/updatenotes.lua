@@ -2,6 +2,13 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.9", {
+    { "Every BigWigs raid tool has a Test", "on BigWigs > Raid tools each tile has a Test button that shows the tool right away, just for you: the orange danger circle around you (Raid visuals), the Resist check window, a 10 s pull bar, your raid icon over your head, the Proximity window, a respawn bar, your boss records in chat and a world marker under you. The chat says what you see and what it still needs." },
+    { "Switches that stick", "outside a raid BigWigs rests and showed every tool as off, so the switches looked red and did nothing that lasted. Each switch is now the tool's own BigWigs setting (kept between sessions). Pull timer, Resist check and Combat log range have no on/off in BigWigs, so their tile only has the Test." },
+    { "World markers explained", "they come from DucielPerf and only work in a group, for the leader or an assist. The tile now says so in orange, and its Test tells you why nothing showed. It also has a proper icon now." },
+    { "Combat log range", "(was \"Range check\"): the tile now says what it really is, how far away BigWigs hears fights, and its Test sets it to 200 yards." },
+    { "The demo runs BigWigs too", "raid and dungeon demos now show a pull bar before each pull, BigWigs' test fight on each boss (bars, messages, warning sign, proximity), the danger circle and your raid icon, respawn bars after trash, a boss time after a kill and the resist window once. Stopping the demo puts BigWigs back the way it was." },
+  } },
   { "1.4.8", {
     { "Settings first, in gold", "Settings is now at the top of the General list in the options sidebar, in gold." },
     { "On / off for SCRM, pfQuest and BigWigs", "each has the power button beside it in the sidebar, like the other sections. Each change takes a reload, offered when you close the options." },
@@ -178,10 +185,5 @@ pfUI.octoNotes = {
   } },
   { "1.3.4", {
     { "XP and reputation bars keep their size when moved", "dragging either bar in layout mode cut it loose from the chat panel it takes its length from, and it shrank to a tiny 55 square that couldn't be made bigger. Moved bars now keep their length (ones already moved get it back by themselves), and layout mode's size box sets their real width and height. (Thanks Raymon)" },
-  } },
-  { "1.3.3", {
-    { "Inspect freezes and crashes fixed", "\"Other players' gear\" is now off for everyone and never inspects anyone in the background. Games close to the client's memory limit froze or closed (\"not enough memory\") with it on. If you want it back on, find it on the Data sharing page; gear then only comes from Inspect windows you open yourself." },
-    { "Moved windows no longer overlap", "a game window you moved keeps its own spot only while it is the only one open. Open two (Character + Friends) and they sit side by side again." },
-    { "/pfmem", "shows how much Lua memory pfUI's loading steps and your other add-ons use (after a full relog)." },
   } },
 }

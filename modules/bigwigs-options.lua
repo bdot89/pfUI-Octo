@@ -139,7 +139,7 @@ pfUI:RegisterModule("bigwigs-options", "vanilla:tbc", function ()
   -- new raid visuals and make them install it") three lights at the top of the page: BigWigs, its boss packs, the
   -- ground visuals (DucielPerf)
   local LINK_BW = "https://octowow.st/git/Hapto/Bigwigs"
-  local LINK_INST = "https://github.com/bdot89/OctoDLLInstaller/releases/latest"
+  local LINK_INST = "https://github.com/bdot89/OctoInstaller/releases/latest"
   local LINK_DP = "https://octowow.st/git/Hapto/DucielPerf"
 
   local function State()
@@ -270,40 +270,24 @@ pfUI:RegisterModule("bigwigs-options", "vanilla:tbc", function ()
   -- (5 Dec 2026, user: "resistant checks etc are important could be setup alot better than this to showcase everything
   -- it offers not hidden in menus") the tools as tiles: picture, what it does, its own switch; their settings follow as
   -- open cards in the same order
-  local TOOLS = {
-    { g = "BigWigsAreas", icon = "Spell_Fire_SelfDestruct", title = "Raid visuals", text = "Danger areas drawn on the ground (needs DucielPerf)." },
-    { g = "BigWigsResistCheck", icon = "Spell_Frost_WizardMark", title = "Resist check", text = "Everyone's fire, frost, nature, shadow resists in one list." },
-    { g = "BigWigsPulltimer", icon = "INV_Misc_PocketWatch_01", title = "Pull timer", text = "A countdown bar for the whole raid before the pull." },
-    { g = "BigWigsRaidIcon", icon = "INV_Misc_Gem_Variety_02", title = "Raid icons", text = "Marks the player a boss picks (bombs, curses) by itself." },
-    { g = "BigWigsProximity", icon = "Ability_Hunter_SniperShot", title = "Proximity", text = "Who stands too close to you when the fight wants you spread." },
-    { g = "BigWigsRange", icon = "Ability_Rogue_Sprint", title = "Range check", text = "Who is out of healing or spell range." },
-    { g = "BigWigsRespawnTimers", icon = "Spell_Holy_Resurrection", title = "Respawn timers", text = "Bars until trash comes back." },
-    { g = "BigWigsBossRecords", icon = "INV_Misc_Book_11", title = "Boss records", text = "Your fastest kills and how long each fight took." },
-    { g = "BigWigsWorldMarkers", icon = "INV_Misc_Flag_01", title = "World markers", text = "Raid markers placed on the ground." },
-  }
+  -- (the tools, their real switches and their Tests live in modules\bigwigs.lua: the demo uses them too)
+  local TOOLS = BW.TOOLS or {}
   local function Mod(g) return _G[g] end
-  local function ModOn(m)
-    local bw = _G.BigWigs
-    if not (m and bw and bw.IsModuleActive) then return false end
-    local ok, r = pcall(bw.IsModuleActive, bw, m)
-    return ok and r and true or false
-  end
   local function Tiles(p)
     local have = {}
     for _, t in ipairs(TOOLS) do if Mod(t.g) then table.insert(have, t) end end
     if table.getn(have) == 0 then return end
     local cols = 3
     local rows = math.ceil(table.getn(have) / cols)
-    local box = W.Box(p, rows * 66 + 10)
+    local box = W.Box(p, rows * 80 + 10)
     local w = math.floor(((box:GetWidth() or 600) - 10) / cols)
     for i = 1, table.getn(have) do
       local t = have[i]
-      local m = Mod(t.g)
       local col, row = math.mod(i - 1, cols), math.floor((i - 1) / cols)
       local f = CreateFrame("Button", nil, box)
       f:SetWidth(w - 8)
-      f:SetHeight(58)
-      f:SetPoint("TOPLEFT", box, "TOPLEFT", 5 + col * w, -5 - row * 66)
+      f:SetHeight(72)
+      f:SetPoint("TOPLEFT", box, "TOPLEFT", 5 + col * w, -5 - row * 80)
       local wash = f:CreateTexture(nil, "BACKGROUND")
       wash:SetAllPoints(f)
       local ic = f:CreateTexture(nil, "ARTWORK")
@@ -311,7 +295,7 @@ pfUI:RegisterModule("bigwigs-options", "vanilla:tbc", function ()
       ic:SetTexCoord(.08, .92, .08, .92)
       ic:SetWidth(34)
       ic:SetHeight(34)
-      ic:SetPoint("LEFT", f, "LEFT", 8, 0)
+      ic:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -10)
       local tt = W.Font(f:CreateFontString(nil, "OVERLAY"), 13, 1, 1, 1)
       tt:SetPoint("TOPLEFT", ic, "TOPRIGHT", 9, 1)
       tt:SetText(t.title)
@@ -320,22 +304,52 @@ pfUI:RegisterModule("bigwigs-options", "vanilla:tbc", function ()
       dd:SetWidth(w - 8 - 34 - 24 - 30)
       dd:SetJustifyH("LEFT")
       dd:SetText(t.text)
-      local tg = W.Toggle(f)
-      tg:SetPoint("TOPRIGHT", f, "TOPRIGHT", -6, -6)
+      -- what is missing (a DLL, a group), in orange at the bottom
+      local nd = W.Font(f:CreateFontString(nil, "OVERLAY"), 10, 1, .6, .2)
+      nd:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 51, 7)
+      nd:SetWidth(w - 8 - 51 - 56)
+      nd:SetJustifyH("LEFT")
+      -- every tool has a Test: it shows the tool's window, bar or circle
+      local tb = W.Button(f, "Test", 46, 18)
+      tb:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -6, 5)
+      tb:SetScript("OnClick", function()
+        local ok, err = pcall(t.test)
+        if not ok then BW.Say("Test failed: " .. tostring(err)) end
+      end)
+      W.Tip(tb, t.title .. ": Test", "Shows it now, for you only: its window, bar, circle or list. The chat says what you see and what it needs.")
+      -- the switch: the tool's own BigWigs setting (only tools that have one)
+      local tg
+      if t.get then
+        tg = W.Toggle(f)
+        tg:SetPoint("TOPRIGHT", f, "TOPRIGHT", -6, -6)
+      end
       local function Paint()
-        local on = ModOn(m)
-        tg.Set(on)
-        if on then wash:SetTexture(.35, .85, .45, .07) ic:SetDesaturated(nil) ic:SetAlpha(1)
+        local on = true
+        if t.get then
+          local ok, r = pcall(t.get)
+          on = ok and r and true or false
+          tg.Set(on)
+        end
+        local need = t.need and t.need()
+        nd:SetText(need or "")
+        if on and not need then wash:SetTexture(.35, .85, .45, .07) ic:SetDesaturated(nil) ic:SetAlpha(1)
+        elseif on then wash:SetTexture(1, .75, .2, .06) ic:SetDesaturated(nil) ic:SetAlpha(.85)
         else wash:SetTexture(1, 1, 1, .025) ic:SetDesaturated(1) ic:SetAlpha(.6) end
       end
       local function Flip()
-        local bw = _G.BigWigs
-        pcall(bw.ToggleModuleActive, bw, m, not ModOn(m))
-        Paint()
+        if t.get then
+          local ok, r = pcall(t.get)
+          pcall(t.set, not (ok and r))
+          Paint()
+        else
+          pcall(t.test)
+        end
       end
       f:SetScript("OnClick", Flip)
-      if tg.SetScript then tg:SetScript("OnClick", Flip) end
-      W.Tip(f, t.title, t.text .. "\n\nClick to turn it " .. "on or off. Its settings are on the card further down.")
+      if tg and tg.SetScript then tg:SetScript("OnClick", Flip) end
+      W.Tip(f, t.title, t.text .. (t.get and "\n\nClick to turn it on or off (BigWigs' own setting, kept between sessions). Test shows it now."
+        or "\n\nIt has no on/off of its own: it works whenever it's used. Click (or Test) to try it now.")
+        .. " Its settings are on the card further down.")
       Paint()
       if p.items then table.insert(p.items, { Refresh = Paint }) end
     end

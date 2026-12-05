@@ -151,6 +151,14 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.9
+
+- 🧪 **Every BigWigs raid tool has a Test:** on BigWigs > Raid tools each tile has a **Test** button that shows the tool right away, just for you: the orange danger circle around you (Raid visuals), the Resist check window, a 10 s pull bar, your raid icon over your head, the Proximity window, a respawn bar, your boss records in chat and a world marker under you. The chat says what you see and what it still needs.
+- 🔘 **Switches that stick:** outside a raid BigWigs rests and showed every tool as off, so the switches looked red and did nothing that lasted. Each switch is now the tool's own BigWigs setting (kept between sessions). Pull timer, Resist check and Combat log range have no on/off in BigWigs, so their tile only has the Test.
+- 🎯 **World markers explained:** they come from DucielPerf and only work in a group, for the leader or an assist. The tile now says so in orange, and its Test tells you why nothing showed. It also has a proper icon now.
+- 📡 **Combat log range** (was "Range check"): the tile now says what it really is, how far away BigWigs hears fights, and its Test sets it to 200 yards.
+- 🎬 **The demo runs BigWigs too:** raid and dungeon demos now show a pull bar before each pull, BigWigs' test fight on each boss (bars, messages, warning sign, proximity), the danger circle and your raid icon, respawn bars after trash, a boss time after a kill and the resist window once. Stopping the demo puts BigWigs back the way it was.
+
 ## 📜 New in 1.4.8
 
 - ⚙️ **Settings first, in gold:** Settings is now at the top of the General list in the options sidebar, in gold.
