@@ -445,7 +445,7 @@ end
 function CT.NeedsNampower()
   if rawget(_G, "GetNampowerVersion") then return "" end
   return "|cffff6a55nampower is not installed|r - your hits, heals and misses come from it, so only Test, messages and "
-    .. "alerts show. Install it with the pfUI Octo DLL installer (or the Octo DLL Installer), then restart the game."
+    .. "alerts show. Install it with the pfUI Octo DLL installer (or the Octo Installer), then restart the game."
 end
 
 BUILD.ctgeneral = function(p)

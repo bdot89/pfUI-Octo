@@ -100,7 +100,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     end, 3)
     W.Buttons(p, { { "Copy launch option", function() Copy("DXVK_FRAME_RATE=" .. PF.CapFor(Picked()) .. " gamemoderun %command%", "the Steam launch option") end, 160,
       "Steam's Launch Options: the frame cap + Feral GameMode (only if you have gamemode installed; else take gamemoderun out)." } })
-    W.Note(p, "Get the DLLs with the Octo DLL Installer's install-linux.sh (github.com/bdot89/OctoDLLInstaller). Outside the game: "
+    W.Note(p, "Get the DLLs with the Octo Installer's install-linux.sh (github.com/bdot89/OctoInstaller). Outside the game: "
       .. "keep DXVK on (not WineD3D), Fsync / Esync on in Lutris, GameMode on. A short stutter the first time you see a new "
       .. "spell or zone is DXVK building its shader cache - it goes away.")
 
@@ -108,7 +108,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     W.Card(p, "Fewer far-away players (PerfBoost)", { icon = "Interface\\Icons\\INV_Gizmo_02",
       tip = "The biggest gain in raids and cities: drawing forty players costs far more than any add-on." })
     if not PF.HasPB() then
-      W.Note(p, "|cffffcc00PerfBoost isn't loaded.|r Tick it under Optional extras in the Octo DLL Installer (Linux: install-linux.sh), "
+      W.Note(p, "|cffffcc00PerfBoost isn't loaded.|r Tick it under Optional extras in the Octo Installer (Linux: install-linux.sh), "
         .. "then start the game through VanillaFixes. In the game's own video options: lower Spell Detail and Terrain Distance.")
     else
       if IsAddOnLoaded and IsAddOnLoaded("PerfBoostSettings") then
@@ -283,7 +283,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     W.Heading(p, "nampower", { about = "The settings of nampower.dll: spell queueing (your next spell goes off with no gap "
       .. "from your ping), channels, ground spells, safety and chat bubbles. Saved by the game for all your characters." })
     if not NP.Loaded() then
-      W.Note(p, "|cffffcc00nampower isn't loaded.|r Get it with the Octo DLL Installer (Linux: install-linux.sh) and start the "
+      W.Note(p, "|cffffcc00nampower isn't loaded.|r Get it with the Octo Installer (Linux: install-linux.sh) and start the "
         .. "game through VanillaFixes.exe (OctoLauncher's Play with vanillaFixes on). Then come back here.")
       return
     end

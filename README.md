@@ -553,7 +553,7 @@ All optional: pfUI Octo works without them.
 ## 📜 New in 1.2.56
 
 - 📖 **OctoLoot, our own loot browser:** every boss on OctoWoW and what it drops, with drop chances, from the OctoWoW database (green and better plus quest drops, never greys). Nine sections like Atlas: Dungeons, Raids, World, Events, Collections, Factions, PvP, Crafting (1720 recipes) and your Wishlist. Click any item for its own page: its set, what it swaps for, every boss or vendor it comes from, the recipe that makes it. Dungeon and raid entrances and world bosses are marked on the world map. `/octoloot`, `/ol`. It is only loaded while the window is open, so it costs nothing in raids.
-- 🖼️ **Stops the white textures + error #132 crash:** with DXVK (a d3d9.dll in your game folder), "Install pfUI Octo DLLs.bat" now adds `d3d9.textureMemory = 0` to dxvk.conf, the fix Wolfahrt confirmed. Your other lines are kept and the old file is saved as dxvk.conf.pfui-backup. The Octo DLL Installer 1.6.0 does the same.
+- 🖼️ **Stops the white textures + error #132 crash:** with DXVK (a d3d9.dll in your game folder), "Install pfUI Octo DLLs.bat" now adds `d3d9.textureMemory = 0` to dxvk.conf, the fix Wolfahrt confirmed. Your other lines are kept and the old file is saved as dxvk.conf.pfui-backup. The Octo Installer 1.6.0 does the same.
 - 🗺️ **The map icons button stays put:** in 1.2.55 it kept moving up and down; now only other add-ons' buttons push it, never map pins.
 - 🏷️ **Nameplates:** "Nothing" in the Health text list, to show no health text at all.
 
@@ -868,7 +868,7 @@ All optional: pfUI Octo works without them.
 
 ## 📜 New in 1.1.99
 
-- 🧩 **SuperCleveRoidMacros built in:** the newest SuperCleveRoidMacros now comes inside pfUI, nothing else to install. It needs ClassicAPI 1.15.8 or newer (the Octo DLL Installer puts it in). Your SCRM settings carry over.
+- 🧩 **SuperCleveRoidMacros built in:** the newest SuperCleveRoidMacros now comes inside pfUI, nothing else to install. It needs ClassicAPI 1.15.8 or newer (the Octo Installer puts it in). Your SCRM settings carry over.
 - 🔁 **Takes over your separate copy:** if you had SuperCleveRoidMacros installed, pfUI switches it off for your next login and says so in chat. Tick it again in the add-on list to keep yours - pfUI leaves it alone after that.
 - 🎯 **Conditional macros show right on the bars:** pfUI's action bars now leave macros to SuperCleveRoidMacros, so a button shows the spell, icon and cooldown it will really cast instead of the macro's first spell.
 
@@ -999,7 +999,7 @@ All optional: pfUI Octo works without them.
 
 ## 📜 New in 1.1.77
 
-- 🧬 **Old ClassicAPI? You'll be told.** OctoLauncher installs an older ClassicAPI (v1.15) with no damage meter. If that's yours, you get one chat line per character on how to get the newest: close the game, run **Install pfUI Octo DLLs.bat** in your pfUI folder (or the Octo DLL Installer), then start from OctoLauncher - it keeps your new ClassicAPI and doesn't swap it back.
+- 🧬 **Old ClassicAPI? You'll be told.** OctoLauncher installs an older ClassicAPI (v1.15) with no damage meter. If that's yours, you get one chat line per character on how to get the newest: close the game, run **Install pfUI Octo DLLs.bat** in your pfUI folder (or the Octo Installer), then start from OctoLauncher - it keeps your new ClassicAPI and doesn't swap it back.
 
 ## 📜 New in 1.1.76
 

@@ -73,7 +73,7 @@ function pfUIOctoNampowerOld()
   return major .. "." .. (tonumber(minor) or 0) .. "." .. (tonumber(patch) or 0)
 end
 do
-  local URL = "https://github.com/bdot89/OctoDLLInstaller/releases/latest"
+  local URL = "https://github.com/bdot89/OctoInstaller/releases/latest"
   local f = CreateFrame("Frame")
   f:RegisterEvent("PLAYER_ENTERING_WORLD")
   f:SetScript("OnEvent", function()

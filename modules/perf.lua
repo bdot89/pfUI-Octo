@@ -125,7 +125,7 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     PF.warnedAt = mb
     Say("|cffffaa33add-ons are holding " .. mb .. " MB of memory|r (the game has 4 GB for everything: world, textures, "
       .. "graphics and add-ons). If the game ever says \"Not enough memory\": turn off add-ons you do not use, check "
-      .. "d3d9.textureMemory = 0 in dxvk.conf (Octo DLL Installer 1.6.0+), and switch off overlays (Discord, AMD, Steam). "
+      .. "d3d9.textureMemory = 0 in dxvk.conf (Octo Installer 1.6.0+), and switch off overlays (Discord, AMD, Steam). "
       .. "/pfperf shows what uses it.")
   end
 

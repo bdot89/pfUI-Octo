@@ -281,7 +281,7 @@ pfUI:RegisterModule("meters-capi", "vanilla", function ()
     C.meters.capioldtold = "1"
     DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: your ClassicAPI is an older one (OctoLauncher installs v1.15). The newest "
       .. "has a damage meter and more. Close the game and run |cffffd24dInstall pfUI Octo DLLs.bat|r in your pfUI folder (or the "
-      .. "Octo DLL Installer), then start from OctoLauncher - it keeps your new ClassicAPI.")
+      .. "Octo Installer), then start from OctoLauncher - it keeps your new ClassicAPI.")
   end
   function CA.Tell()
     CA.TellOld()
