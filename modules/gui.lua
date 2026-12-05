@@ -2137,8 +2137,13 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
         if pfUI.octoUsers then
           local ok, c = pcall(pfUI.octoUsers.Counts)
           if ok and c then
+            -- (5 Dec 2026, user: all-time logins too, "for me only") the owner's characters also see everyone ever heard
+            local ever = ""
+            if pfUI.IsOctoOwner and pfUI.IsOctoOwner() and c.ever then
+              ever = "  |cff666e7a-|r  |cffffcc40" .. c.ever .. "|r all time"
+            end
             usersText:SetText("|cff40d977" .. c.online .. "|r players running pfUI Octo online now  |cff666e7a-|r  "
-              .. c.week .. " heard this week  |cff666e7a(hover for who)|r")
+              .. c.week .. " heard this week" .. ever .. "  |cff666e7a(hover for who)|r")
             if users.hover then UsersTip() end
           end
           -- the guild list's online marks are only as fresh as the last roster update

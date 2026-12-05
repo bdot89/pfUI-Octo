@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.3", {
+    { "About page", "a small change to the player count line (for the author's characters only; everyone else sees it as before)." },
+  } },
   { "1.4.2", {
     { "Same bar on the right chat", "Chat > Design > \"Same bar on the right chat\" gives the right chat the left chat's top bar, same look and buttons. Its Chat button is the right chat's window (right-click: its settings). Off unless you tick it." },
     { "Move Frames fixed", "a box hidden in the middle of a drag (the gryphons) no longer floods \"unlock.lua:543\" errors or stops other boxes from moving." },
@@ -177,9 +180,5 @@ pfUI.octoNotes = {
     { "/pfui check", "a short report of what your game has: pfUI Octo's version, your DLLs (ClassicAPI, SuperWoW, nampower, UnitXP), any other quest or loot add-ons in your folder, whether the built-in pfQuest and its database loaded, and what Auto Loot is waiting on. With ClassicAPI it's copied for you, so just paste it on Discord when something isn't working. (Thanks Wolfahrt)" },
     { "OctoLazy: quiet rules", "each loot roll rule has a Chat / Quiet button. Quiet rolls without the \"OctoLazy Pass [item]\" line in chat, but the roll still goes into the history. (Thanks Lurtzimus)" },
     { "OctoLoot: Hunting Spear", "the Survival recipe now shows the right spear, not the rare one that shares its name. (Thanks Andayko)" },
-  } },
-  { "1.2.97", {
-    { "Invisible for everyone", "the add-on route to the realm data bot no longer needs a guild. Every pfUI Octo player tries it; if a game can't send it, pfUI quietly falls back to the hidden whisper for that session (the \"not in a guild\" line is hidden)." },
-    { "No more player scanning", "the nameplate, target, mouseover and party scan for the boards is gone. The realm bots' own /who finds everyone online, so pfUI Octo sends nothing about other players and your game does less work." },
   } },
 }

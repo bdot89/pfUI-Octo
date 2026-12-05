@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.3
+
+- 📋 **About page:** a small change to the player count line (for the author's characters only; everyone else sees it as before).
+
 ## 📜 New in 1.4.2
 
 - 💬 **Same bar on the right chat:** Chat > Design > "Same bar on the right chat" gives the right chat the left chat's top bar, same look and buttons. Its Chat button is the right chat's window (right-click: its settings). Off unless you tick it.
