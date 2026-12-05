@@ -35,3 +35,21 @@ PF.CVar, PF.GxChange = oldCVar, oldGx
 pfUI_cache.perfpcundo = { when = "x", rows = { { "zzTestCVar", "1", "2" } } }
 ok(PC.Undo() == nil, "a record whose settings are no longer at their new value is dropped")
 ok(pfUI_cache.perfpcundo == nil, "and cleared")
+
+-- (5 Dec 2026) the gold DucielPerf tab next to Performance: builds, and opens DucielPerf's window when picked
+local O = pfUI.octoui and pfUI.octoui.Options
+ok(O and O.BUILD and O.BUILD.stdperf, "DucielPerf tab registered")
+if O and O.BUILD and O.BUILD.stdperf then
+  local okb, err = pcall(function() O:Page("stdperf") end)
+  ok(okb, "DucielPerf tab builds: " .. tostring(err))
+  local order = {}
+  for _, s in ipairs(O.octo) do if s[1] == "Settings" then for i, pg in ipairs(s[2]) do order[pg[1]] = i end end end
+  ok(order.stdperf == (order.stperf or 0) + 1, "the DucielPerf tab sits right after Performance")
+  local opened = 0
+  _G.SlashCmdList.DPERFTEST = function() opened = opened + 1 end
+  _G.SLASH_DPERFTEST1 = "/dperf"
+  _G.DucielPerf_GetVersion = function() return 0, 9, 67 end
+  pcall(function() O:Select("o:stdperf") end)
+  ok(opened == 1, "picking the tab opens DucielPerf's window")
+  _G.SlashCmdList.DPERFTEST, _G.SLASH_DPERFTEST1, _G.DucielPerf_GetVersion = nil, nil, nil
+end

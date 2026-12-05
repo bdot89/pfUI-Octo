@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.7", {
+    { "DucielPerf tab", "a gold DucielPerf tab right after Performance in Settings. Clicking it opens DucielPerf's own window; the tab's page has the same DucielPerf card as Performance (what it does, its speed groups, All on, Open its window) and a button back to Performance." },
+  } },
   { "1.4.6", {
     { "DucielPerf is the priority DLL", "\"Install pfUI Octo DLLs.bat\" puts it in first and now says what it does for speed (loading, freezes, add-ons, fights, crash fixes) as well as for BigWigs. It also takes PerfBoost out of dlls.txt if you still had it." },
   } },
@@ -180,8 +183,5 @@ pfUI.octoNotes = {
     { "More gear on the realm Armory", "when you open someone's Inspect window, and for your party / raid members (inspected quietly at most once a day each - only out of combat and in range, never while your own Inspect window is open), pfUI Octo tells your realm's data bot what they wear. Packed small, only what changed, and only one pfUI user sends each person a day." },
     { "It can never take your chat away", "these gear messages have their own extra-slow lane - at most one every 15 s and 4 a minute, never while you type or for 20 s after you said anything, never in combat, AFK or the first minute after a loading screen, and they stop for the session at any chat-speed warning. Its own switch: \"Other players' gear\" on the Data sharing page." },
     { "New file: restart the game fully (not just /reload) after updating.", "New file: restart the game fully (not just /reload) after updating." },
-  } },
-  { "1.3.1", {
-    { "Your gear on the realm Armory", "a few seconds after you change gear, pfUI Octo tells your realm's data bot what you wear (item, enchant and random suffix of your 19 equipment slots - never bags or bank), so the boards' Armory shows your real items with enchants. Only when it changed, never in combat; listed on the Data sharing page, and turning the feeds off stops it." },
   } },
 }

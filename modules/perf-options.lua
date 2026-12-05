@@ -9,6 +9,47 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
   local function Chk(p, label, desc, key, after) return O.PfChk(p, label, desc, G, key, after) end
   local function FX() if PF.ApplyFX then PF.ApplyFX() end end
 
+  -- (5 Dec 2026) the DucielPerf card: on the Performance page and on its own DucielPerf tab next to it
+  local function DucielCard(p)
+    W.Card(p, "DucielPerf (faster game)", { icon = "Interface\\Icons\\INV_Gizmo_02",
+      tip = "Hapto's DLL for OctoWoW: makes the game itself faster - loading, add-ons, the interface, raids, view distance - "
+        .. "and fixes crashes. BigWigs needs it for its danger areas on the ground." })
+    if not PF.HasDuciel() then
+      W.Note(p, "|cffffcc00DucielPerf isn't loaded.|r What it does: loading screens and /reload in about a second, no freezes "
+        .. "when panels open, faster nameplates and add-ons, no memory clean-up stops in a fight, a long view distance for "
+        .. "a third of the cost, crash fixes - and BigWigs' danger areas on the ground.", 0, true)
+      W.Note(p, "How to get it: open the Octo Installer, DLLs tab, tick |cffffffffDucielPerf|r (it is in the list our "
+        .. "addons use), press Install / update, then start the game with OctoLauncher's Play or the Play OctoWoW shortcut. "
+        .. "Linux: install-linux.sh. Its page: octowow.st/git/Hapto/DucielPerf")
+    else
+      W.Live(p, function()
+        local v = PF.DucielVersion()
+        local on = 0
+        for _, g in ipairs(PF.DUCIEL) do if PF.DucielGroup(g) == "on" then on = on + 1 end end
+        return "DucielPerf" .. (v and (" " .. v) or "") .. " is loaded: |cff55ff55" .. on .. " of " .. table.getn(PF.DUCIEL)
+          .. "|r speed groups fully on." .. (PF.DucielGC() and "\nIt holds the memory clean-up while your group fights (Smooth fights below steps aside)." or "")
+      end, 2)
+      W.Note(p, "Each switch is one of DucielPerf's groups (several of its settings). They are saved in ducielperf.cfg for "
+        .. "every character; most work at once. All on is what DucielPerf ships with and what we recommend.")
+      for _, gg in ipairs(PF.DUCIEL) do
+        local g = gg
+        if PF.DucielGroup(g) then
+          W.Check(p, g[2], g[3] .. (g[5] and " Takes effect at the next game start." or ""),
+            function() return PF.DucielGroup(g) == "on" end, function(v) PF.SetDucielGroup(g, v) end)
+        end
+      end
+      W.Buttons(p, {
+        { "All on (recommended)", function() for _, g in ipairs(PF.DUCIEL) do PF.SetDucielGroup(g, true) end end, 170,
+          "Every group above on, as DucielPerf ships.", role = "go" },
+        { "Open DucielPerf's window", function()
+          if not PF.OpenDuciel() then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: type /dperf to open DucielPerf's window.") end
+        end, 190, "All of its settings one by one (Expert mode), damage numbers, world markers, its status and diagnostics. Also /dperf or its minimap button." },
+      })
+      W.Note(p, "Its own tips: |cffffffff/dperf report|r lists the log files to send when something is wrong; the One-click "
+        .. "setup above also sets the game's shadowLOD 0 (no blob shadows, 1-2 ms a frame back in cities), as DucielPerf recommends.")
+    end
+  end
+
   local function Build(p)
     W.Heading(p, "Performance", { about = "Smoother fights and more frames: the game's memory clean-up kept out of fights, "
       .. "costly screen effects lowered in raids, and a way to measure what takes the time." })
@@ -108,43 +149,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       .. "spell or zone is DXVK building its shader cache - it goes away.")
 
     -- (5 Dec 2026) DucielPerf, the speed DLL (PerfBoost's card is gone: an archived DLL never tried on OctoWoW)
-    W.Card(p, "DucielPerf (faster game)", { icon = "Interface\\Icons\\INV_Gizmo_02",
-      tip = "Hapto's DLL for OctoWoW: makes the game itself faster - loading, add-ons, the interface, raids, view distance - "
-        .. "and fixes crashes. BigWigs needs it for its danger areas on the ground." })
-    if not PF.HasDuciel() then
-      W.Note(p, "|cffffcc00DucielPerf isn't loaded.|r What it does: loading screens and /reload in about a second, no freezes "
-        .. "when panels open, faster nameplates and add-ons, no memory clean-up stops in a fight, a long view distance for "
-        .. "a third of the cost, crash fixes - and BigWigs' danger areas on the ground.", 0, true)
-      W.Note(p, "How to get it: open the Octo Installer, DLLs tab, tick |cffffffffDucielPerf|r (it is in the list our "
-        .. "addons use), press Install / update, then start the game with OctoLauncher's Play or the Play OctoWoW shortcut. "
-        .. "Linux: install-linux.sh. Its page: octowow.st/git/Hapto/DucielPerf")
-    else
-      W.Live(p, function()
-        local v = PF.DucielVersion()
-        local on = 0
-        for _, g in ipairs(PF.DUCIEL) do if PF.DucielGroup(g) == "on" then on = on + 1 end end
-        return "DucielPerf" .. (v and (" " .. v) or "") .. " is loaded: |cff55ff55" .. on .. " of " .. table.getn(PF.DUCIEL)
-          .. "|r speed groups fully on." .. (PF.DucielGC() and "\nIt holds the memory clean-up while your group fights (Smooth fights below steps aside)." or "")
-      end, 2)
-      W.Note(p, "Each switch is one of DucielPerf's groups (several of its settings). They are saved in ducielperf.cfg for "
-        .. "every character; most work at once. All on is what DucielPerf ships with and what we recommend.")
-      for _, gg in ipairs(PF.DUCIEL) do
-        local g = gg
-        if PF.DucielGroup(g) then
-          W.Check(p, g[2], g[3] .. (g[5] and " Takes effect at the next game start." or ""),
-            function() return PF.DucielGroup(g) == "on" end, function(v) PF.SetDucielGroup(g, v) end)
-        end
-      end
-      W.Buttons(p, {
-        { "All on (recommended)", function() for _, g in ipairs(PF.DUCIEL) do PF.SetDucielGroup(g, true) end end, 170,
-          "Every group above on, as DucielPerf ships.", role = "go" },
-        { "Open DucielPerf's window", function()
-          if not PF.OpenDuciel() then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: type /dperf to open DucielPerf's window.") end
-        end, 190, "All of its settings one by one (Expert mode), damage numbers, world markers, its status and diagnostics. Also /dperf or its minimap button." },
-      })
-      W.Note(p, "Its own tips: |cffffffff/dperf report|r lists the log files to send when something is wrong; the One-click "
-        .. "setup above also sets the game's shadowLOD 0 (no blob shadows, 1-2 ms a frame back in cities), as DucielPerf recommends.")
-    end
+    DucielCard(p)
 
     W.Card(p, "Smooth fights", { icon = "Interface\\Icons\\Spell_Nature_TimeStop",
       tip = "The game cleans its Lua memory all at once and the picture stops while it does: kept out of fights here." })
@@ -212,6 +217,21 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
   end
 
   O:AddPage("Settings", "stperf", "Performance", Build)
+
+  -- (5 Dec 2026, user: "add a tab at the top next to performance that opens this perf window it should be important and
+  -- connected to the performance tab as an extra easy to see") a gold DucielPerf tab right after Performance: clicking
+  -- it opens DucielPerf's own window, and its page holds the same card as the Performance page.
+  O:AddPage("Settings", "stdperf", "|cffffd24dDucielPerf|r", function(p)
+    W.Heading(p, "DucielPerf", { about = "Hapto's speed DLL for OctoWoW, part of Performance: its window opens with this "
+      .. "tab (its minimap button or /dperf open it too). Below: what it does, its speed groups and buttons." })
+    DucielCard(p)
+    W.Buttons(p, { { "Back to Performance", function() O:Open("stperf") end, 170, "The rest of the Performance settings." } })
+  end)
+  local oldSelect = O.Select
+  O.Select = function(self, key)
+    oldSelect(self, key)
+    if key == "o:stdperf" and self.current == "o:stdperf" and PF.HasDuciel() then PF.OpenDuciel() end
+  end
 
   -- ---------------------------------------------------------------- nampower's own settings (20 Nov 2026)
   -- (user: "can we not bring the settings into our pfui ?") nampower.dll keeps its settings as NP_* CVars (saved by the
