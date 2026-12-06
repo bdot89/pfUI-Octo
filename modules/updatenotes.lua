@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.24", {
+    { "Raid marks over heads", "\"Install pfUI Octo DLLs.bat\" now also puts pfUI Octo's raid marks in (Data\\patch-!.mpq), so the marks the game draws over heads with nameplates off are ours too, as the Octo Installer 2.6.0 does. Restart the game fully afterwards; delete that file to get the game's own marks back." },
+  } },
   { "1.4.23", {
     { "Painted Friends List window", "runes and tentacles round the friends and ignore lists. The painted buttons (Add Friend, Send Message, Remove Friend, Group Invite), the Friends / Ignore tabs, the Friends / Who / Guild / Raid tabs and the red X all work; drag it by the stone. Who, Guild and Raid keep the plain window. Switch on Art > Frames." },
     { "33 painted outlines on both bars", "13 new ones (Fel spikes, Orrery, Blood heart, Sun disc, Stained copper, Rune forge, Wild root, Void eye, Gearworks and more), and every power outline now fits the health bar too." },
@@ -186,10 +189,5 @@ pfUI.octoNotes = {
   } },
   { "1.3.19", {
     { "Square minimap button", "the pfUI Octo minimap button is a pfUI square again - pfUI's border, the gear icon filling it - wherever it sits." },
-  } },
-  { "1.3.18", {
-    { "No more \"Unknown unit\" at the top of the screen", "pfUI's quick target checks (range, focus, mouseover, totems) could make the game show it; that line is now kept off the screen." },
-    { "Minimap button", "a new look for the pfUI Octo minimap button (made square again in 1.3.19)." },
-    { "Player names private", "the About page still counts everyone running pfUI Octo and their versions, but no longer lists anyone by name." },
   } },
 }

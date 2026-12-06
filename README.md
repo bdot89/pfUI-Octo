@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.24
+
+- 🎯 **Raid marks over heads:** "Install pfUI Octo DLLs.bat" now also puts pfUI Octo's raid marks in (Data\patch-!.mpq), so the marks the game draws over heads with nameplates off are ours too, as the Octo Installer 2.6.0 does. Restart the game fully afterwards; delete that file to get the game's own marks back.
+
 ## 📜 New in 1.4.23
 
 (New pictures: needs a **full restart of the game**, not just a /reload.)
