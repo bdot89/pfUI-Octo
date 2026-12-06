@@ -663,6 +663,78 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
     return false
   end
 
+  -- (6 Dec 2026, user: "Add automatic quiver filling") the ammo in your ammo slot, lying in your normal bags, moves into
+  -- free room in your quiver / ammo pouch: topping up a part stack of it first, else an empty slot. One move at a time
+  -- (the next once the bags settle), never with something on the cursor or a slot locked. A move the bag refuses
+  -- (arrows into an ammo pouch) goes back and stops it until your bags or ammo change.
+  function LZ.QuiverMove()
+    if not On("quiverfill") then return end
+    if _G.CursorHasItem and _G.CursorHasItem() then return end
+    local _, _, ammo = string.find(_G.GetInventoryItemLink("player", 0) or "", "item:(%d+)")
+    if not ammo or LZ.quiverStuck == ammo then return end
+    local family = pfUI.api and pfUI.api.GetBagFamily
+    if not family then return end
+    local stack = 200
+    local _, _, _, _, _, _, st = _G.GetItemInfo(tonumber(ammo))
+    if tonumber(st) and tonumber(st) > 0 then stack = tonumber(st) end
+    local function Id(b, s)
+      local _, _, id = string.find(_G.GetContainerItemLink(b, s) or "", "item:(%d+)")
+      return id
+    end
+    local dst, src, empty
+    for b = 1, 4 do
+      if family(b) == "QUIVER" then
+        for s = 1, (_G.GetContainerNumSlots(b) or 0) do
+          local id = Id(b, s)
+          local _, count, locked = _G.GetContainerItemInfo(b, s)
+          if locked then return end
+          if not id then empty = empty or { b, s }
+          elseif id == ammo and (tonumber(count) or 0) < stack then dst = dst or { b, s } end
+        end
+      end
+    end
+    dst = dst or empty
+    if not dst then return end
+    for b = 0, 4 do
+      if family(b) == "BAG" then
+        for s = 1, (_G.GetContainerNumSlots(b) or 0) do
+          if Id(b, s) == ammo then
+            local _, _, locked = _G.GetContainerItemInfo(b, s)
+            if not locked then src = { b, s } break end
+          end
+        end
+      end
+      if src then break end
+    end
+    if not src then return end
+    _G.PickupContainerItem(src[1], src[2])
+    _G.PickupContainerItem(dst[1], dst[2])
+    if _G.CursorHasItem and _G.CursorHasItem() then
+      _G.PickupContainerItem(src[1], src[2])
+      if _G.CursorHasItem() then _G.ClearCursor() end
+      LZ.quiverStuck = ammo
+    end
+  end
+  do
+    local q = CreateFrame("Frame")
+    q:Hide()
+    q:RegisterEvent("BAG_UPDATE")
+    q:RegisterEvent("UNIT_INVENTORY_CHANGED")
+    q:RegisterEvent("PLAYER_ENTERING_WORLD")
+    q:SetScript("OnEvent", function()
+      if event == "UNIT_INVENTORY_CHANGED" and arg1 ~= "player" then return end
+      if event ~= "BAG_UPDATE" then LZ.quiverStuck = nil end
+      this.due = GetTime() + .4
+      this:Show()
+    end)
+    q:SetScript("OnUpdate", function()
+      if not this.due or GetTime() < this.due then return end
+      this.due = nil
+      this:Hide()
+      LZ.QuiverMove()
+    end)
+  end
+
   -- make stacks of N: each split waits until the stack is free again
   -- (25 Nov 2026, code review: quiver, soul and herb bag slots were listed, so a split stack bounced back onto the
   -- cursor) normal bags only (pfUI.api.GetBagFamily: "BAG")

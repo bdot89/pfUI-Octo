@@ -573,6 +573,8 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     seg.trash = not seg.boss
     local took = M.Duration(seg)
     M.overall.dur = (M.overall.dur or 0) + took
+    -- (6 Dec 2026) "Current" shows this fight alone once it ends, even when it is merged into the "Trash" fight below
+    M.lastFight = seg
     -- trash fights in a row become one "Trash" fight (Details' "merge trash")
     local prev = M.history[2]
     if seg.trash and C.meters.mergetrash == "1" and prev and prev.trash and M.history[1] == seg then
@@ -597,6 +599,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     M.overall = NewSegment(T["Overall"])
     M.history = {}
     M.current = nil
+    M.lastFight = nil
     M.Changed()
   end
 
@@ -604,7 +607,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   -- last), or a history index
   function M.Segment(key)
     if key == "overall" then return M.overall end
-    if key == "current" then return M.current or M.history[1] end
+    if key == "current" then return M.current or M.lastFight or M.history[1] end
     return M.history[tonumber(key) or 1]
   end
 
@@ -863,7 +866,13 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     if not M.current and (srcname or tgtname) and (r.kind == "dmg" or r.kind == "heal" or r.kind == "miss") then
       if GroupInCombat() or M.forceCombat then M.StartFight() end
     end
-    if M.current then M.current.last = now end
+    if M.current then
+      M.current.last = now
+      -- (6 Dec 2026, user: "the DPS shouldnt carry over pack to pack when you have current on it should end then
+      -- restart") the last damage done or taken by the group: no damage for a few seconds ends the fight even while
+      -- someone is still flagged in combat, so the next pack starts a fight of its own
+      if r.kind == "dmg" and (srcname or tgtname) then M.current.lastdmg = now end
+    end
 
     local label = r.spl or MELEE
     if srcpet then label = label .. " (" .. srcpet .. ")" end
@@ -1374,7 +1383,12 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     -- the fight ends a second after the whole group left combat
     if (this.check or 0) <= GetTime() then
       this.check = GetTime() + 1
-      if M.current and not GroupInCombat() and not M.forceCombat then M.EndFight() end
+      if M.current and not GroupInCombat() and not M.forceCombat then M.EndFight()
+      -- (pack to pack: no damage for C.meters.packgap seconds, 0 = off; never in a boss fight, where phases go quiet)
+      elseif M.current and not M.current.boss and not M.forceCombat and (tonumber(C.meters.packgap) or 0) > 0
+        and M.current.lastdmg and GetTime() - M.current.lastdmg >= tonumber(C.meters.packgap) then
+        M.EndFight()
+      end
     end
     -- forget stale cast starts / dispel casts / last spells
     if (this.clean or 0) <= GetTime() then

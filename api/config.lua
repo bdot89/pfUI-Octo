@@ -283,6 +283,8 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("meters",     nil,           "migrated",         "0")
   -- octo phase 2: how fights are kept and timed
   pfUI:UpdateConfig("meters",     nil,           "mergetrash",       "1")
+  -- (6 Dec 2026, user: DPS carried over pack to pack) seconds without group damage that end a trash fight; on for everyone
+  pfUI:UpdateConfig("meters",     nil,           "packgap",          "5")
   pfUI:UpdateConfig("meters",     nil,           "autocurrent",      "1")
   pfUI:UpdateConfig("meters",     nil,           "timemeasure",      "active")
   -- octo nameplates phase 4: animations and rules (plates-fx.lua)
@@ -1110,6 +1112,8 @@ function pfUI:LoadConfig()
   end
   -- (5 Dec 2026, Iso) a reward picked by hand is remembered per quest: on for new characters, "Let me pick" kept elsewhere
   pfUI:UpdateConfigOptIn("octolazy", nil, "questchoice", "remember", "ask")
+  -- (6 Dec 2026, user: "Add automatic quiver filling") your ammo moves from your bags into the quiver / ammo pouch
+  pfUI:UpdateConfigOptIn("octolazy", nil, "quiverfill", "1", "0")
   pfUI:UpdateConfig("bagsocto",   nil,           "enable",           "1")
   pfUI:UpdateConfig("bagsocto",   nil,           "columns",          "10")
   pfUI:UpdateConfig("bagsocto",   nil,           "bankcolumns",      "14")

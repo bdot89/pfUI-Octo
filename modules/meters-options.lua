@@ -1009,7 +1009,10 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
 
     W.Card(p, "Fights", { tip = "How fights are kept and timed, as in Details!." })
     Chk(p, "Merge trash", "Trash fights in a row become one \"Trash\" fight; boss fights stay apart.", G, "mergetrash", function() end)
-    Chk(p, "Switch to the new fight", "When a fight starts, windows showing an earlier one show it.", G, "autocurrent", function() end)
+    Sld(p, "New fight after a pause of", "Pack to pack: when nobody in your group deals or takes damage for this long, the "
+      .. "fight ends and the next pack is a new one, even if you never left combat. Boss fights never split. 0 = only when "
+      .. "the whole group leaves combat.", 0, 15, 1, G, "packgap", function(v) return v == 0 and "off" or (v .. " s") end)
+    Chk(p, "Switch to the new fight","When a fight starts, windows showing an earlier one show it.", G, "autocurrent", function() end)
     Drop(p, "Per second over", "Active: each player's own active time (Details' activity). Whole fight: the fight's length "
       .. "(Details' effective time).", List({ { "active", "Active time" }, { "effective", "Whole fight" } }), G, "timemeasure", Up)
     Chk(p, "Do not keep trash fights", "Only boss fights stay in the list (the overall still counts the trash).", G, "erasetrash", function() end)

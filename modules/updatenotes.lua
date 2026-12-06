@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.28", {
+    { "Meters, pack to pack", "when nobody in your group deals or takes damage for 5 seconds the fight ends, even if you never left combat, so the next pack starts at 0 (Meters > Data > Fights, \"New fight after a pause of\"; boss fights never split). \"Current\" shows the last pack alone, even with Merge trash on." },
+    { "Fill my quiver (OctoLazy > Bags, chat & more)", "the ammo in your ammo slot moves from your bags into your quiver or ammo pouch by itself whenever there is room. Off on existing installs: tick it." },
+  } },
   { "1.4.27", {
     { "Profession search", "the x in the search box clears it again (and shows every recipe)." },
     { "OctoRanks 5-man timer", "one boss kill seen twice (the \"dies\" and \"You have slain\" lines) no longer resets the run as \"died twice - a new instance?\"." },
@@ -186,9 +190,5 @@ pfUI.octoNotes = {
   } },
   { "1.3.23", {
     { "SCRM tab", "SuperCleveRoidMacros is built into pfUI Octo, and now it has its own page in the options (General > SCRM): whether it is on, update speed, the macro syntax checker, learning messages, the overflow buff frame, and buttons to list or clear what it has learned. No more /cleveroid commands needed. New file: restart the game fully once." },
-  } },
-  { "1.3.22", {
-    { "The right chat window stays", "on a new setup, the first reload (for example after switching an addon on or off) no longer switches off the right chat window the setup made." },
-    { "No more black square on the tracking button", "with WeirdUtils, the square tracking button (Find Herbs, Track Beasts and the rest) draws its icon above its frame again instead of a black box." },
   } },
 }

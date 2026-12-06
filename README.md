@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.28
+
+- 📊 **Meters, pack to pack:** when nobody in your group deals or takes damage for 5 seconds the fight ends, even if you never left combat, so the next pack starts at 0 (Meters > Data > Fights, "New fight after a pause of"; boss fights never split). "Current" shows the last pack alone, even with Merge trash on.
+- 🏹 **Fill my quiver (OctoLazy > Bags, chat & more):** the ammo in your ammo slot moves from your bags into your quiver or ammo pouch by itself whenever there is room. Off on existing installs: tick it.
+
 ## 📜 New in 1.4.27
 
 - 🔍 **Profession search:** the x in the search box clears it again (and shows every recipe).

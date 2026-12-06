@@ -22,6 +22,10 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "quiverfill", page = "lzmore", label = "Fill my quiver", ver = "1.4.28",
+    text = "OctoLazy > Bags, chat & more: your ammo moves from your bags into your quiver or ammo pouch by itself." },
+  { id = "packgap", page = "mtdata", label = "New fight after a pause of", ver = "1.4.28",
+    text = "Meters > Data: pack to pack, the fight ends after a few seconds without damage and the next pack starts fresh." },
   { id = "friendart", page = "artframes", label = "Picture frame on the friends list", ver = "1.4.23",
     text = "Art > Frames: the painted frame round the friends and ignore lists, its buttons and tabs working." },
   { id = "artframes", page = "artframes", ver = "1.4.21",
