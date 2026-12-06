@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.29
+
+- 🏹 **Fill my quiver, fixed:** it now finds quivers and ammo pouches with ClassicAPI too, checks again every 5 seconds, and **/lazy quiver** fills one stack at once and says what it found (no ammo equipped, no quiver, quiver full, nothing left in your bags...).
+
 ## 📜 New in 1.4.28
 
 - 📊 **Meters, pack to pack:** when nobody in your group deals or takes damage for 5 seconds the fight ends, even if you never left combat, so the next pack starts at 0 (Meters > Data > Fights, "New fight after a pause of"; boss fights never split). "Current" shows the last pack alone, even with Merge trash on.

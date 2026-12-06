@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.29", {
+    { "Fill my quiver, fixed", "it now finds quivers and ammo pouches with ClassicAPI too, checks again every 5 seconds, and /lazy quiver fills one stack at once and says what it found (no ammo equipped, no quiver, quiver full, nothing left in your bags...)." },
+  } },
   { "1.4.28", {
     { "Meters, pack to pack", "when nobody in your group deals or takes damage for 5 seconds the fight ends, even if you never left combat, so the next pack starts at 0 (Meters > Data > Fights, \"New fight after a pause of\"; boss fights never split). \"Current\" shows the last pack alone, even with Merge trash on." },
     { "Fill my quiver (OctoLazy > Bags, chat & more)", "the ammo in your ammo slot moves from your bags into your quiver or ammo pouch by itself whenever there is room. Off on existing installs: tick it." },
@@ -187,8 +190,5 @@ pfUI.octoNotes = {
     { "Options easier to see", "on pages with a tall preview at the top, the preview now scrolls away with the options, so the options get the whole height." },
     { "Goblin Brainwashing Device", "it opens pfUI Octo's specs window again instead of the old gossip window (switched back on once for everyone). Each spec row has a Plan button, the window explains the planner and what to have ready to import, and the device's own menu has a \"pfUI specs window\" button to bring ours back." },
     { "NEW marks clear where you click", "opening a sidebar section or a tab removes its NEW badge; each new setting keeps its own glow until you click it." },
-  } },
-  { "1.3.23", {
-    { "SCRM tab", "SuperCleveRoidMacros is built into pfUI Octo, and now it has its own page in the options (General > SCRM): whether it is on, update speed, the macro syntax checker, learning messages, the overflow buff frame, and buttons to list or clear what it has learned. No more /cleveroid commands needed. New file: restart the game fully once." },
   } },
 }

@@ -668,12 +668,13 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
   -- (the next once the bags settle), never with something on the cursor or a slot locked. A move the bag refuses
   -- (arrows into an ammo pouch) goes back and stops it until your bags or ammo change.
   function LZ.QuiverMove()
-    if not On("quiverfill") then return end
-    if _G.CursorHasItem and _G.CursorHasItem() then return end
+    if not On("quiverfill") then return "switched off (OctoLazy > Bags, chat & more)" end
+    if _G.CursorHasItem and _G.CursorHasItem() then return "something is on the cursor" end
     local _, _, ammo = string.find(_G.GetInventoryItemLink("player", 0) or "", "item:(%d+)")
-    if not ammo or LZ.quiverStuck == ammo then return end
+    if not ammo then return "no ammo in your ammo slot" end
+    if LZ.quiverStuck == ammo then return "your quiver refused this ammo last time (it starts again when your ammo changes)" end
     local family = pfUI.api and pfUI.api.GetBagFamily
-    if not family then return end
+    if not family then return "no bag check" end
     local stack = 200
     local _, _, _, _, _, _, st = _G.GetItemInfo(tonumber(ammo))
     if tonumber(st) and tonumber(st) > 0 then stack = tonumber(st) end
@@ -681,20 +682,36 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
       local _, _, id = string.find(_G.GetContainerItemLink(b, s) or "", "item:(%d+)")
       return id
     end
-    local dst, src, empty
+    -- a quiver / ammo pouch: pfUI's bag check, or the bag's own item info naming it (the position of the sub-type in
+    -- GetItemInfo differs with ClassicAPI, so every return is looked at)
+    local function IsQuiver(b)
+      if family(b) == "QUIVER" then return true end
+      local _, _, id = string.find(_G.GetInventoryItemLink("player", _G.ContainerIDToInventoryID(b)) or "", "item:(%d+)")
+      if not id then return false end
+      local info = { _G.GetItemInfo(tonumber(id)) }
+      for i = 5, 8 do
+        local v = info[i]
+        if v == "Quiver" or v == "Ammo Pouch" or (type(L) == "table" and L["bagtypes"] and L["bagtypes"][v] == "QUIVER") then return true end
+      end
+      return false
+    end
+    local dst, src, empty, quivers, kinds = nil, nil, nil, 0, {}
     for b = 1, 4 do
-      if family(b) == "QUIVER" then
+      table.insert(kinds, tostring(family(b)))
+      if IsQuiver(b) then
+        quivers = quivers + 1
         for s = 1, (_G.GetContainerNumSlots(b) or 0) do
           local id = Id(b, s)
           local _, count, locked = _G.GetContainerItemInfo(b, s)
-          if locked then return end
+          if locked then return "a quiver slot is busy" end
           if not id then empty = empty or { b, s }
           elseif id == ammo and (tonumber(count) or 0) < stack then dst = dst or { b, s } end
         end
       end
     end
+    if quivers == 0 then return "no quiver or ammo pouch found (bags 1-4: " .. table.concat(kinds, ", ") .. ")" end
     dst = dst or empty
-    if not dst then return end
+    if not dst then return "your quiver is full" end
     for b = 0, 4 do
       if family(b) == "BAG" then
         for s = 1, (_G.GetContainerNumSlots(b) or 0) do
@@ -706,14 +723,16 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
       end
       if src then break end
     end
-    if not src then return end
+    if not src then return "none of your ammo (item " .. ammo .. ") is left in your normal bags" end
     _G.PickupContainerItem(src[1], src[2])
     _G.PickupContainerItem(dst[1], dst[2])
     if _G.CursorHasItem and _G.CursorHasItem() then
       _G.PickupContainerItem(src[1], src[2])
       if _G.CursorHasItem() then _G.ClearCursor() end
       LZ.quiverStuck = ammo
+      return "the quiver would not take it - put back"
     end
+    return "moved a stack from bag " .. src[1] .. " slot " .. src[2] .. " into bag " .. dst[1] .. " slot " .. dst[2]
   end
   do
     local q = CreateFrame("Frame")
@@ -730,8 +749,9 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
     q:SetScript("OnUpdate", function()
       if not this.due or GetTime() < this.due then return end
       this.due = nil
-      this:Hide()
       LZ.QuiverMove()
+      -- (and again every 5 s while it is on: a bag that settled late, or the switch just ticked)
+      if On("quiverfill") then this.due = GetTime() + 5 else this:Hide() end
     end)
   end
 
@@ -1106,7 +1126,12 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
   _G.SLASH_PFOCTOLAZY1 = "/lazy"
   _G.SLASH_PFOCTOLAZY2 = "/octolazy"
   if not _G.SLASH_LAZYPIG1 then _G.SLASH_PFOCTOLAZY3 = "/lp" end
-  _G.SlashCmdList.PFOCTOLAZY = function()
+  _G.SlashCmdList.PFOCTOLAZY = function(msg)
+    -- /lazy quiver: one fill step now, and what it found
+    if string.lower(msg or "") == "quiver" then
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccOctoLazy|r quiver: " .. tostring(LZ.QuiverMove() or "nothing to do"))
+      return
+    end
     local O = pfUI.octoui and pfUI.octoui.Options
     if O and O.Open then O:Open("lzrolls") end
   end
