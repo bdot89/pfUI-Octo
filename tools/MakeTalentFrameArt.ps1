@@ -375,6 +375,80 @@ if ($Kind -eq "bars2") {
   return
 }
 
+# -Kind bars3: the third set (6 Dec 2026, user: "more health frames"), "top power frames.png" (1376 x 768, see-through
+# background, painted full). Half of the sheet is the second set again (arcane, crimson, circuit, clockwork, temple); the
+# five new designs are cut here as outlines: their painted middle (measured on the picture, band-relative l, t, r, b)
+# is cleared so the bar shows through -> frame-x-<key>.tga
+if ($Kind -eq "bars3") {
+  $dl = "$env:USERPROFILE\Downloads"
+  $bo = Join-Path $PSScriptRoot "..\img\bars"
+  $px = [CFArt]::Load((Join-Path $dl "top power frames.png")); $w = [CFArt]::W; $h = [CFArt]::H
+  $set = @(
+    @{ key = "wildroot"; band = @(688, 10, 1375, 107); op = @(56, 28, 632, 72) },
+    @{ key = "felspike"; band = @(0, 164, 687, 309); op = @(52, 70, 640, 102) },
+    @{ key = "voideye"; band = @(688, 187, 1375, 290); op = @(56, 32, 632, 81) },
+    @{ key = "gearworks"; band = @(688, 389, 1375, 486); op = @(54, 32, 634, 69) },
+    @{ key = "runeforge"; band = @(0, 674, 687, 766); op = @(64, 21, 626, 65) }
+  )
+  foreach ($s in $set) {
+    $b = $s.band; $o = $s.op
+    $l = $b[0] + $o[0]; $t = $b[1] + $o[1]; $r = $b[0] + $o[2] - 1; $bt = $b[1] + $o[3] - 1
+    [CFArt]::Clear($px, $w, $l, $r, $t, $bt)
+    $box = [CFArt]::BoxIn($px, $w, $b[0], $b[1], $b[2], $b[3])
+    $bw = $box[2] - $box[0] + 1; $bh = $box[3] - $box[1] + 1
+    Write-Host "      $($s.key) = { w = $bw, h = $bh, l = $($l - $box[0]), t = $($t - $box[1]), r = $($r - $box[0] + 1), b = $($bt - $box[1] + 1), tex = `"frame-x-$($s.key)`" },"
+    $bm = [CFArt]::ToBitmap($px, $w, $h)
+    [CFArt]::SaveTga($bm, $box[0], $box[1], $bw, $bh, 1024, 128, (Join-Path $bo "frame-x-$($s.key).tga"))
+    $bm.Dispose()
+  }
+  $bm = [CFArt]::ToBitmap($px, $w, $h)
+  $bm.Save((Join-Path $env:TEMP "bars3-check.png"))
+  $bm.Dispose()
+  return
+}
+
+# -Kind bars4: the last set (6 Dec 2026, user: "last lot for now do what you can with them"), "frames more.png"
+# (1376 x 768, see-through): 8 solid painted plates with no window. Each is cut to its rim: the plain middle is cleared
+# either side of the centre ornament (kept whole, drawn over the bar's middle) and of any end pieces (the copper plate's
+# stained-glass windows). Measured on the picture, band-relative: op = opening l, t, r, b; c = centre x and the width
+# kept; e = end pieces kept inside the opening (left, right). -> frame-x-<key>.tga + its numbers for UO.BARFRAMES
+# (mid / cx / capl / capr: the centre and ends LayBarFrame must not stretch).
+if ($Kind -eq "bars4") {
+  $dl = "$env:USERPROFILE\Downloads"
+  $bo = Join-Path $PSScriptRoot "..\img\bars"
+  $px = [CFArt]::Load((Join-Path $dl "frames more.png")); $w = [CFArt]::W; $h = [CFArt]::H
+  # the two corner webs at the top of the sheet are not part of any plate
+  [CFArt]::Clear($px, $w, 0, 37, 0, 200); [CFArt]::Clear($px, $w, 0, 110, 0, 47)
+  [CFArt]::Clear($px, $w, 1337, $w - 1, 0, 200); [CFArt]::Clear($px, $w, 1270, $w - 1, 0, 45)
+  $set = @(
+    @{ key = "greenvine"; band = @(0, 40, 687, 165); op = @(48, 22, 652, 104); c = @(342, 150); e = @(0, 0) },
+    @{ key = "stainedcopper"; band = @(0, 220, 687, 338); op = @(48, 18, 652, 100); c = @(342, 170); e = @(90, 90) },
+    @{ key = "bronzespike"; band = @(0, 400, 687, 540); op = @(70, 45, 622, 100); c = @(338, 110); e = @(0, 0) },
+    @{ key = "orrery"; band = @(0, 592, 687, 718); op = @(52, 22, 646, 104); c = @(343, 140); e = @(0, 0) },
+    @{ key = "amethystgear"; band = @(688, 40, 1375, 165); op = @(40, 30, 630, 96); c = @(337, 210); e = @(0, 0) },
+    @{ key = "arcpipes"; band = @(688, 210, 1375, 348); op = @(30, 26, 635, 112); c = @(322, 260); e = @(0, 0) },
+    @{ key = "bloodheart"; band = @(688, 378, 1375, 552); op = @(40, 55, 630, 120); c = @(338, 160); e = @(0, 0) },
+    @{ key = "sundisc"; band = @(688, 582, 1375, 725); op = @(32, 32, 648, 110); c = @(338, 150); e = @(0, 0) }
+  )
+  foreach ($s in $set) {
+    $b = $s.band; $o = $s.op
+    $l = $b[0] + $o[0]; $t = $b[1] + $o[1]; $r = $b[0] + $o[2] - 1; $bt = $b[1] + $o[3] - 1
+    $c0 = $b[0] + $s.c[0] - [int]($s.c[1] / 2); $c1 = $b[0] + $s.c[0] + [int]($s.c[1] / 2)
+    [CFArt]::Clear($px, $w, $l + $s.e[0], $c0 - 1, $t, $bt)
+    [CFArt]::Clear($px, $w, $c1 + 1, $r - $s.e[1], $t, $bt)
+    $box = [CFArt]::BoxIn($px, $w, $b[0], $b[1], $b[2], $b[3])
+    $bw = $box[2] - $box[0] + 1; $bh = $box[3] - $box[1] + 1
+    $capl = ""; if ($s.e[0] -gt 0) { $capl = ", capl = $($l - $box[0] + $s.e[0])" }
+    $capr = ""; if ($s.e[1] -gt 0) { $capr = ", capr = $($box[2] - $r + $s.e[1])" }
+    Write-Host "      $($s.key) = { w = $bw, h = $bh, l = $($l - $box[0]), t = $($t - $box[1]), r = $($r - $box[0] + 1), b = $($bt - $box[1] + 1), mid = $($c1 - $c0 + 1), cx = $($b[0] + $s.c[0] - $box[0])$capl$capr, tex = `"frame-x-$($s.key)`" },"
+    $bm = [CFArt]::ToBitmap($px, $w, $h)
+    [CFArt]::SaveTga($bm, $box[0], $box[1], $bw, $bh, 1024, 128, (Join-Path $bo "frame-x-$($s.key).tga"))
+    $bm.Save((Join-Path $env:TEMP "bars4-check.png"))
+    $bm.Dispose()
+  }
+  return
+}
+
 # -Kind spellbook: "newmainprof.png" (1024 x 1024, a green-screen opening with a black Prev / Next bar under it).
 # spellframe.tga (512 x 512): "General" wiped off the top bar, the 8 side-tab icons blanked (the real tabs sit in the
 # slots), the green AND the black bar cleared (the window's own grid and footer fill them), the bottom tab cut off;

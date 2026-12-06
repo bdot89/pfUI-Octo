@@ -3866,6 +3866,16 @@ do
     M.Refresh()
     ok(M.sets.raid and table.getn(M.sets.raid.frames) == 1 and M.sets.raid:IsShown() and not M.sets.player:IsShown(),
       "the Raid tab shows one raid frame instead (one preview at a time)")
+    -- (6 Dec 2026, user: "FOCUS IS STILL DROPPING AFTER MY FIRST ONE") the built-in macros' /focus wrapper must never
+    -- wipe the focus frame's unit (pfUI's ClassicAPI / GUID focus sets no unitname)
+    do
+      local fh = io.open("scrm\\Core.lua", "rb")
+      local src = fh and fh:read("*a") or ""
+      if fh then fh:close() end
+      ok(src ~= "" and not string.find(src, "pfUI.uf.focus.label = nil", 1, true)
+        and string.find(src, "if found_label then pfUI.uf.focus.label = found_label end", 1, true),
+        "the macros' /focus wrapper leaves pfUI's own focus alone")
+    end
     -- (6 Dec 2026, user: "dragon size should be individual on each frame") each frame's own dragon size
     do
       local rf = M.sets.raid and M.sets.raid.frames[1]

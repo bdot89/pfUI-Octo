@@ -499,6 +499,14 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
     O.PfSld(p, "Spellbook size", "The framed spellbook, frame and all, bigger or smaller.", .7, 1.6, .05,
       function() return C.charframe end, "spellscale", SPaint,
       function(v) return math.floor(v * 100 + .5) .. "%" end)
+
+    W.Card(p, "Friends list", { icon = "Interface\\Icons\\Spell_Holy_PrayerOfSpirit",
+      tip = "Runes and tentacles round the friends and ignore lists, the painted buttons and tabs work, its red X "
+      .. "closes it. Who, Guild and Raid keep the plain window." })
+    Preview(p, "friendframe", 115, 150)
+    local function FPaint() if pfUI.friendart and pfUI.friendart.Paint then pfUI.friendart.Paint() end end
+    O.PfChk(p, "Picture frame on the friends list", "Off: pfUI's plain friends window.",
+      function() return C.charframe end, "friendart", FPaint)
   end
   O:AddPage("Art", "artframes", "Frames", BuildFrames)
 end)

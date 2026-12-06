@@ -308,7 +308,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       "^o_purge$", "^o_flashexpire$", "^indicator", "^show_", "^all_" } },
     { "icons", "Icons and status", { "icon", "^showPVP$", "^happiness", "^o_happy", "^o_class", "^o_elite", "^o_crest$", "^o_dragon", "^o_status$",
       "^glow", "^square", "^hitindicator" } },
-    { "look", "Look and colours", { "^o_border$", "^o_skin", "^o_grad", "^o_flash$", "^o_selhl$", "^o_hover", "^o_debuffhl$", "^o_curable$", "^defcolor$",
+    { "look", "Look and colours", { "^o_border$", "^o_borderflip$", "^o_skin", "^o_grad", "^o_flash$", "^o_selhl$", "^o_hover", "^o_debuffhl$", "^o_curable$", "^defcolor$",
       "^custom", "color$", "^alpha_", "^faderange$" } },
   }
   -- never copied: where and whether it shows, the raid grid, click casting
@@ -616,6 +616,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       local b = cells[U().o_border or ""]
       if b then sel:ClearAllPoints() sel:SetAllPoints(b) sel:Show() else sel:Hide() end
     end })
+    Chk(p, "Mirror the border", "Flip this frame's border left to right, so its ornament sits on the other side. Each frame keeps its own.", U, "o_borderflip")
   end
 
   -- the tabs, in the pinned strip under the preview
@@ -888,8 +889,18 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     return blk
   end
 
+  -- (6 Dec 2026, user: "when you click on the power bar it should take you to the current setup it is skipping the art
+  -- work style") a bar wearing painted art opens the Bar art card, the rest their own card
+  function UF.HasBarArt(what)
+    local c = U()
+    if not c then return false end
+    if what == "hp" then return (c.o_hpframe or "none") ~= "none" or (c.o_hpfill or "none") ~= "none" end
+    if what == "power" then return (c.o_pwframe or "none") ~= "none" or (c.o_pwfill or "none") ~= "none" end
+    return false
+  end
   function UF.Open(what)
     local title = UF.GO[what] or "Frame"
+    if UF.HasBarArt(what) then title = "Bar art" end
     if title == "Texts" then
       UF.text = what
       if O.Refresh then O:Refresh() end
@@ -1266,7 +1277,8 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
         if this.region and this.region.octoGhost then
           GameTooltip:AddLine("Switched off: click to pick it", .4, 1, .4)
         end
-        GameTooltip:AddLine("Click: its settings", 1, 1, 1)
+        if UF.HasBarArt(this.what) then GameTooltip:AddLine("Click: its painted art (outline and fill)", 1, 1, 1)
+        else GameTooltip:AddLine("Click: its settings", 1, 1, 1) end
         if this.drag then
           GameTooltip:AddLine("Drag: move it", 1, 1, 1)
           GameTooltip:AddLine("Right-click: put it back", 1, 1, 1)
@@ -2138,19 +2150,25 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       local function Pics(src, kind)
         local out = {}
         for _, s in ipairs(src or {}) do
-          local tex = s.tex and BX.ART .. (kind and string.gsub(s.tex, "frame%-hp%-", "frame-" .. kind .. "-") or s.tex) or nil
+          local tex = s.tex and (BX.ART .. s.tex) or nil
           table.insert(out, { key = s.key, label = s.label, texture = tex })
         end
         return out
       end
       Card(p, "Bar art", { tip = "Painted outlines round the health and power bars and painted fills inside them. A fill "
         .. "keeps its own colours and empties like a gauge: the part you have lost shows the rest of the picture, darker." })
-      Drop(p, "Health bar outline", "Gold, steel, frost or lava, sized to the bar's height.", Pics(BX and BX.BARSTYLES, "hp"), U, "o_hpframe")
+      Drop(p, "Health bar outline", "33 painted outlines, sized to the bar's height.", Pics(BX and BX.BARSTYLES, "hp"), U, "o_hpframe")
       Drop(p, "Health bar fill", "Off: the bar texture above, in the health colours.", Pics(BX and BX.BARFILLS), U, "o_hpfill")
-      Drop(p, "Power bar outline", "16 styles: the four shared with health, then vines, void, copper, holy and more.", Pics(BX and BX.PWSTYLES, "pw"), U, "o_pwframe")
+      Drop(p, "Power bar outline", "33 painted outlines: gold, steel, frost and lava in two cuts, vines, void, holy, fel spikes, orrery, blood heart, sun disc and more.", Pics(BX and BX.PWSTYLES, "pw"), U, "o_pwframe")
       Drop(p, "Power bar fill", "Off: the power bar texture, in the power colours.", Pics(BX and BX.BARFILLS), U, "o_pwfill")
       W.Note(p, "A taller bar shows more of the outline's detail; give the frame a little gap between the bars "
         .. "(Power bar > Gap to the health bar) so the two outlines do not overlap.")
+      -- (6 Dec 2026, user: "can we make this more simple") the same choices as pictures, on the art editor
+      W.Buttons(p, { { "Pick with pictures...", function()
+        local AM = pfUI.artManager
+        if AM then AM.unit = UF.cur AM.tab = "hpframe" end
+        O:Open("artunits")
+      end, 160, "Art > Unit frames: this frame with a live preview and every outline and fill as a picture." } })
     end
 
     Card(p, "Portrait")

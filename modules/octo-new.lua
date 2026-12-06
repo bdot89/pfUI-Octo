@@ -22,12 +22,18 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "friendart", page = "artframes", label = "Picture frame on the friends list", ver = "1.4.23",
+    text = "Art > Frames: the painted frame round the friends and ignore lists, its buttons and tabs working." },
   { id = "artframes", page = "artframes", ver = "1.4.21",
     text = "Art > Frames: the painted frames round the options, talent, character and profession windows, each with a switch." },
   { id = "artoverview", page = "artoverview", ver = "1.4.21",
     text = "Art > Overview: every family of art in one place - how many, what you use, Open to change it - and every unit frame's art in one table." },
   { id = "artunits", page = "artunits", ver = "1.4.21",
     text = "Art > Unit frames: pick a frame, watch it live, then click pictures for its border, bar outlines, fills and dragon." },
+  { id = "outlines33", page = "artunits", ver = "1.4.23",
+    text = "33 painted outlines on both bars now - 13 new ones (Fel spikes, Orrery, Blood heart, Sun disc, Stained copper...) and every power outline on the health bar too." },
+  { id = "borderflip", page = "artunits", label = "Mirror the border", ver = "1.4.23",
+    text = "Flip a frame's painted border left to right, so its ornament sits on the other side - each frame keeps its own." },
   { id = "relicmarks", page = "art", card = "Raid marks", ver = "1.4.21",
     text = "21 painted HD raid mark sets - Relics, UpsiClear, Wax Seals, Cyber HUD, Stained Glass and more - in a new picture gallery." },
   { id = "platecrests", page = "npquest", label = "Crest set", card = "Elite, rare and boss marks", ver = "1.4.21",

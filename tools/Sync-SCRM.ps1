@@ -84,7 +84,13 @@ $patches = @{
     # (3 Dec 2026, Bezz: "[mod:shift,@cursor] Rain of Fire; Shadowburn" always cast Shadowburn) CleverMacro's @cursor
     # became the unit "cursor", which never exists, so the whole block failed; it means SCRM's [cursor] modifier
     @('        conditionals.target = string.sub(target, 2)',
-      '        if string.lower(target) == "@cursor" then conditionals.cursor = true else conditionals.target = string.sub(target, 2) end -- pfUI Octo: CleverMacro''s @cursor = [cursor] (Bezz)')
+      '        if string.lower(target) == "@cursor" then conditionals.cursor = true else conditionals.target = string.sub(target, 2) end -- pfUI Octo: CleverMacro''s @cursor = [cursor] (Bezz)'),
+    # (6 Dec 2026, user: "FOCUS IS STILL DROPPING AFTER MY FIRST ONE") its /focus wrapper wiped the focus frame's unit
+    # whenever pfUI set no unitname - always, with ClassicAPI / SuperWoW - so the frame vanished until a /reload
+    @('pfUI.uf.focus.label = found_label', 'if found_label then pfUI.uf.focus.label = found_label end -- pfUI Octo'),
+    @('pfUI.uf.focus.id = found_id', 'if found_label then pfUI.uf.focus.id = found_id end -- pfUI Octo'),
+    @('pfUI.uf.focus.label = nil', '-- pfUI Octo: keeps pfUI''s own focus (label)'),
+    @('pfUI.uf.focus.id = nil', '-- pfUI Octo: keeps pfUI''s own focus (id)')
   );
   "Init.lua" = @(
     ,@('and not IsAddOnLoaded("SuperCleveRoidMacros") then',

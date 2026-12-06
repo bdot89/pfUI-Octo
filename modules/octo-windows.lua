@@ -447,6 +447,7 @@ pfUI:RegisterModule("octo-windows", "vanilla:tbc", function ()
     if pfUI.charart and pfUI.charart.Cover then pfUI.charart.Cover(frame) end
     if pfUI.profart and pfUI.profart.Cover then pfUI.profart.Cover(frame) end
     if pfUI.spellart and pfUI.spellart.Cover then pfUI.spellart.Cover(frame) end
+    if pfUI.friendart and pfUI.friendart.Cover then pfUI.friendart.Cover(frame) end
   end
 
   function OW.Decorate(frame)

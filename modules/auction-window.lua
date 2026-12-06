@@ -857,7 +857,29 @@ pfUI:RegisterModule("auction-window", "vanilla", function ()
   B.class:SetPoint("LEFT", B.quality, "RIGHT", 6, 0)
   B.usable = Btn(B, "Usable", 62, function(b) UI.q.usable = not UI.q.usable b.Lit(UI.q.usable) end, "Only what this character can use.")
   B.usable:SetPoint("LEFT", B.class, "RIGHT", 6, 0)
-  B.exact = Btn(B, "Exact", 54, function(b) UI.q.exact = not UI.q.exact b.Lit(UI.q.exact) end, "Only the item with exactly this name.")
+  -- (6 Dec 2026, exotico on Discord: "Button Exact is not working - you have to type /exact". It only
+  -- counted at the NEXT search; clicked after one, nothing changed. Now on = the list is cut to the exact
+  -- names at once, off = the search runs again to bring the rest back.)
+  B.exact = Btn(B, "Exact", 54, function(b)
+    UI.q.exact = not UI.q.exact
+    b.Lit(UI.q.exact)
+    if AH.Searching() then return end
+    if UI.q.exact then
+      local keep = {}
+      for _, row in ipairs(AH.rows) do
+        local want = row.q and row.q.name
+        if not want or want == "" or string.lower(row.name or "") == string.lower(want) then table.insert(keep, row) end
+      end
+      -- (the same table is kept: the list may hold it)
+      for i = table.getn(AH.rows), 1, -1 do AH.rows[i] = nil end
+      table.setn(AH.rows, 0)
+      for _, row in ipairs(keep) do table.insert(AH.rows, row) end
+      if AH.onChange then AH.onChange() end
+      UI.Status()
+    elseif (B.name:GetText() or "") ~= "" and table.getn(AH.rows) > 0 then
+      Search()
+    end
+  end, "Only the item with exactly this name.")
   B.exact:SetPoint("LEFT", B.usable, "RIGHT", 6, 0)
   B.go = Role(Btn(B, "Search", 66, function() if AH.Searching() then AH.Stop() else Search() end end, "Every page of the search. Click again to stop."), "go")
   B.go:SetPoint("LEFT", B.exact, "RIGHT", 6, 0)
@@ -1434,6 +1456,7 @@ pfUI:RegisterModule("auction-window", "vanilla", function ()
   local P = UI.pages.sell
   P.items = NewList(P, { { "In your bags", 250, "LEFT", "name", "total" } }, 24, function(r, d)
     ItemCell(r, d, d.total)
+    if r.SetAlpha then r:SetAlpha(d.hidden and .45 or 1) end
   end, function(d) UI.PickSell(d) end)
   P.items:SetPoint("TOPLEFT", P, "TOPLEFT", 0, 0)
   P.items:SetWidth(270)
@@ -1546,6 +1569,52 @@ pfUI:RegisterModule("auction-window", "vanilla", function ()
   P.sum:SetWidth(580)
   P.post = Role(Btn(P.box, "Post", 160, function() UI.Post() end), "go")
   P.post:SetPoint("TOPLEFT", P.box, "TOPLEFT", 4, -262)
+  -- (6 Dec 2026, exotico on Discord: "Add ability to hide some of your items from selling page (and show all
+  -- button to see them again) - I'm tired searching items to sell") Hidden items = item keys in
+  -- C.auction.sellhide, joined by "^" (config values are text). "Show hidden" lists them again, greyed.
+  function UI.SellHidden()
+    local set = {}
+    for k in string.gfind((S().sellhide or "") .. "^", "(.-)%^") do if k ~= "" then set[k] = true end end
+    return set
+  end
+  local function SaveHidden(set)
+    local out = {}
+    for k in pairs(set) do table.insert(out, k) end
+    table.sort(out)
+    S().sellhide = table.concat(out, "^")
+  end
+  function UI.FillSellList()
+    local hidden, list, n = UI.SellHidden(), {}, 0
+    for _, e in ipairs(UI.bagList or {}) do
+      e.hidden = hidden[e.key] or nil
+      if e.hidden then n = n + 1 end
+      if not e.hidden or UI.showHidden then table.insert(list, e) end
+    end
+    P.items.Set(list, true)
+    P.items.sel = UI.sell
+    P.items.Paint()
+    P.showhid.text:SetText((UI.showHidden and "Hide hidden" or "Show hidden") .. " (" .. n .. ")")
+    P.showhid.Lit(UI.showHidden)
+    P.hide.text:SetText(UI.sell and UI.sell.hidden and "Unhide item" or "Hide item")
+  end
+  P.hide = Btn(P.box, "Hide item", 90, function()
+    local d = UI.sell
+    if not d or not d.key then return end
+    local set = UI.SellHidden()
+    if set[d.key] then set[d.key] = nil else set[d.key] = true end
+    SaveHidden(set)
+    if set[d.key] and not UI.showHidden then
+      UI.sell = nil
+      P.head:SetText("Pick an item on the left")
+    end
+    UI.FillSellList()
+  end, "Takes this item off the list on the left (it stays in your bags). \"Show hidden\" brings it back.")
+  P.hide:SetPoint("LEFT", P.post, "RIGHT", 6, 0)
+  P.showhid = Btn(P.box, "Show hidden (0)", 120, function()
+    UI.showHidden = not UI.showHidden
+    UI.FillSellList()
+  end, "Lists the items you hid too (greyed); pick one and click \"Unhide item\" to keep it.")
+  P.showhid:SetPoint("LEFT", P.hide, "RIGHT", 6, 0)
   -- (24 Nov 2026, Wolfahrt: "Can't see the % of value") the Sell tab's list shows each price against the usual one too,
   -- as Browse does
   P.rivals = NewList(P.box, { { "On the auction house now", 236, "LEFT", "name", "count" }, { "Seller", 104, "LEFT", "owner" }, { "Time left", 80, "LEFT", "left" },
@@ -1566,6 +1635,7 @@ pfUI:RegisterModule("auction-window", "vanilla", function ()
   local function SetMoney(e, copper) e:SetText(copper and copper > 0 and AH.Money(copper, true) or "") end
   function UI.PickSell(d)
     UI.sell = d
+    if P.hide then P.hide.text:SetText(d.hidden and "Unhide item" or "Hide item") end
     P.head:SetText((d.color and ("|c" .. d.color) or "") .. d.name .. "|r   |cff9a9aa0" .. d.total .. " in your bags|r")
     local sug = AH.Suggest(d.key, d.name)
     local biggest = 1
@@ -2215,9 +2285,7 @@ pfUI:RegisterModule("auction-window", "vanilla", function ()
         local keep
         for _, e in ipairs(UI.bagList) do if UI.sell and e.key == UI.sell.key then keep = e end end
         UI.sell = keep
-        P.items.Set(UI.bagList, true)
-        P.items.sel = keep
-        P.items.Paint()
+        UI.FillSellList()
         if not keep then P.head:SetText("Pick an item on the left") end
       end
       -- (24 Nov 2026, Wolfahrt: 24 to sell in stacks of 20 - after the 20 went up the 4 left could not be posted until

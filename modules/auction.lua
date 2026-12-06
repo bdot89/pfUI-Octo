@@ -43,6 +43,17 @@ pfUI:RegisterModule("auction", "vanilla", function ()
     c = math.floor((tonumber(c) or 0) + .5)
     if c <= 0 then return plain and "0c" or "|cff8080800c|r" end
     local g, s, k = math.floor(c / 10000), math.floor(math.mod(c, 10000) / 100), math.mod(c, 100)
+    -- (6 Dec 2026, exotico on Discord: "don't truncate price if it has 0s or 0c - show full price including
+    -- 00 copper - it will look aligned". The coloured form (lists, tooltips) shows every unit below the
+    -- first, two digits each: "14g 10s 00c" lines up under "13g 99s 94c". Plain text stays short.)
+    if not plain then
+      if g > 0 then
+        return g .. "|cffffd700g|r " .. string.format("%02d", s) .. "|cffc7c7cfs|r " .. string.format("%02d", k) .. "|cffeda55fc|r"
+      elseif s > 0 then
+        return s .. "|cffc7c7cfs|r " .. string.format("%02d", k) .. "|cffeda55fc|r"
+      end
+      return k .. "|cffeda55fc|r"
+    end
     local out = ""
     if g > 0 then out = g .. (plain and "g" or "|cffffd700g|r") end
     if s > 0 then out = out .. (out ~= "" and " " or "") .. s .. (plain and "s" or "|cffc7c7cfs|r") end

@@ -433,14 +433,21 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     Add((1 - s.s2) * wn * sx, s.s2, 1)
     return out, h
   end
-  function UO.Border(f, key)
+  -- (6 Dec 2026, user: "a flip option so the frame can be on the left or right mirroring the other side ... saves to
+  -- each frame individually") the art mirrored left to right: the opening, the stretch columns and the picture all swap
+  -- sides (c.o_borderflip per frame)
+  function UO.MirrorStyle(s)
+    return { tex = s.tex, r = 1, b = s.b, aspect = s.aspect, it = s.it, ib = s.ib,
+      il = 1 - s.ir, ir = 1 - s.il, s1 = 1 - s.s2, s2 = 1 - s.s1 }
+  end
+  function UO.Border(f, key, flip)
     local b = f and f.octoBorder
     if not b then return end
     local s = UO.BorderStyle(key)
     if not s then b:Hide() return end
     local fw, fh = f:GetWidth() or 0, f:GetHeight() or 0
     if fw < 4 or fh < 4 then b:Hide() return end
-    local slices, h = UO.BorderSlices(s, fw, fh)
+    local slices, h = UO.BorderSlices(flip and UO.MirrorStyle(s) or s, fw, fh)
     local top = s.it * h
     for i, sl in ipairs(slices) do
       local t = f.octoBorderPart[i]
@@ -448,7 +455,9 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
         t:Hide()
       else
         t:SetTexture(s.tex)
-        t:SetTexCoord(sl[3], sl[4], 0, s.b)
+        -- mirrored: u in the flipped picture is 1 - u in the real one, drawn right to left
+        if flip then t:SetTexCoord((1 - sl[3]) * s.r, (1 - sl[4]) * s.r, 0, s.b)
+        else t:SetTexCoord(sl[3], sl[4], 0, s.b) end
         t:ClearAllPoints()
         t:SetPoint("TOPLEFT", f, "TOPLEFT", sl[1], top)
         t:SetWidth(sl[2])
@@ -493,7 +502,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
       pfUI.uf:RefreshUnit(f, "portrait")
     end
 
-    UO.Border(f, c.o_border)
+    UO.Border(f, c.o_border, c.o_borderflip == "1")
 
     -- elite / rare / boss badge
     local kind = exists and UnitClassification and UnitClassification(unit) or "normal"
@@ -842,6 +851,22 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
       clockwork = { w = 661, h = 96, l = 55, t = 23, r = 612, b = 73, tex = "frame-x-clockwork" },
       crimson = { w = 652, h = 98, l = 32, t = 24, r = 620, b = 72, tex = "frame-x-crimson" },
       circuit = { w = 650, h = 89, l = 30, t = 19, r = 621, b = 64, tex = "frame-x-circuit" },
+      -- (6 Dec 2026, user: "more health frames", "last lot for now do what you can with them") toolsMakeTalentFrameArt.ps1
+      -- -Kind bars3 (top power frames.png) and -Kind bars4 (frames more.png: solid plates cut to their rim; mid / cx = the
+      -- centre ornament kept whole over the bar, capl / capr = end pieces kept, see UO.LayBarFrame)
+      wildroot = { w = 651, h = 98, l = 37, t = 28, r = 613, b = 72, tex = "frame-x-wildroot" },
+      felspike = { w = 649, h = 146, l = 31, t = 70, r = 619, b = 102, tex = "frame-x-felspike" },
+      voideye = { w = 644, h = 104, l = 33, t = 32, r = 609, b = 81, tex = "frame-x-voideye" },
+      gearworks = { w = 663, h = 98, l = 42, t = 32, r = 622, b = 69, tex = "frame-x-gearworks" },
+      runeforge = { w = 651, h = 93, l = 44, t = 21, r = 606, b = 65, tex = "frame-x-runeforge" },
+      greenvine = { w = 627, h = 126, l = 10, t = 22, r = 614, b = 104, mid = 151, cx = 304, tex = "frame-x-greenvine" },
+      stainedcopper = { w = 628, h = 107, l = 11, t = 12, r = 615, b = 94, mid = 171, cx = 305, capl = 101, capr = 103, tex = "frame-x-stainedcopper" },
+      bronzespike = { w = 651, h = 139, l = 46, t = 45, r = 598, b = 100, mid = 111, cx = 314, tex = "frame-x-bronzespike" },
+      orrery = { w = 621, h = 124, l = 13, t = 20, r = 607, b = 102, mid = 141, cx = 304, tex = "frame-x-orrery" },
+      amethystgear = { w = 627, h = 120, l = 19, t = 30, r = 609, b = 96, mid = 211, cx = 316, tex = "frame-x-amethystgear" },
+      arcpipes = { w = 639, h = 128, l = 20, t = 21, r = 625, b = 107, mid = 261, cx = 312, tex = "frame-x-arcpipes" },
+      bloodheart = { w = 642, h = 166, l = 23, t = 49, r = 613, b = 114, mid = 161, cx = 321, tex = "frame-x-bloodheart" },
+      sundisc = { w = 641, h = 144, l = 14, t = 32, r = 630, b = 110, mid = 151, cx = 320, tex = "frame-x-sundisc" },
     },
   }
   -- the power bar's outline list: the four shared styles, then the power-only set
@@ -855,7 +880,32 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     { key = "fel", label = "Fel thorns" }, { key = "shadow", label = "Shadow crystals" },
     { key = "temple", label = "Sun temple" }, { key = "clockwork", label = "Clockwork" },
     { key = "crimson", label = "Crimson" }, { key = "circuit", label = "Circuit" },
+    { key = "wildroot", label = "Rootbound" }, { key = "felspike", label = "Fel spikes" },
+    { key = "voideye", label = "Void eye" }, { key = "gearworks", label = "Gearworks" },
+    { key = "runeforge", label = "Runeforge" }, { key = "greenvine", label = "Emerald vines" },
+    { key = "stainedcopper", label = "Stained copper" }, { key = "bronzespike", label = "Bronze thorns" },
+    { key = "orrery", label = "Orrery" }, { key = "amethystgear", label = "Amethyst gears" },
+    { key = "arcpipes", label = "Arc pipes" }, { key = "bloodheart", label = "Blood heart" },
+    { key = "sundisc", label = "Sun disc" },
   }
+  -- (6 Dec 2026, user: "we only have 4 options for our top frame to change would like more options than this") every
+  -- outline on both bars: each bar gets the other bar's cut of gold / steel / frost / lava as "II", and the health bar
+  -- the twelve power-set outlines too - 20 a bar. The opening is measured per picture, so any of them fits any bar.
+  local SHARED = { { "gold", "Gold" }, { "steel", "Steel" }, { "frost", "Frost" }, { "lava", "Lava" } }
+  for _, d in ipairs(SHARED) do
+    local hp, pw = UO.BARFRAMES.hp[d[1]], UO.BARFRAMES.pw[d[1]]
+    UO.BARFRAMES.hp[d[1] .. "2"] = { w = pw.w, h = pw.h, l = pw.l, t = pw.t, r = pw.r, b = pw.b, tex = "frame-pw-" .. d[1] }
+    UO.BARFRAMES.pw[d[1] .. "2"] = { w = hp.w, h = hp.h, l = hp.l, t = hp.t, r = hp.r, b = hp.b, tex = "frame-hp-" .. d[1] }
+    table.insert(UO.BARSTYLES, { key = d[1] .. "2", label = d[2] .. " II" })
+  end
+  for i = 6, table.getn(UO.PWSTYLES) do
+    local e = UO.PWSTYLES[i]
+    UO.BARFRAMES.hp[e.key] = UO.BARFRAMES.pw[e.key]
+    table.insert(UO.BARSTYLES, { key = e.key, label = e.label })
+  end
+  for i, d in ipairs(SHARED) do
+    table.insert(UO.PWSTYLES, 5 + i, { key = d[1] .. "2", label = d[2] .. " II" })
+  end
   for _, e in ipairs(UO.PWSTYLES) do
     local m = UO.BARFRAMES.pw[e.key]
     if m then e.tex = m.tex or ("frame-pw-" .. e.key) end
@@ -884,7 +934,10 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
   -- empty part is the drained picture - the bar's own panel where it has one (drain-<n>.tga), else nothing (dark) -
   -- not a darkened copy of the fill
   UO.DRAINED = { ["25"] = "", ["26"] = "", ["27"] = "", ["28"] = "", ["29"] = "drain-29", ["30"] = "", ["31"] = "drain-31", ["32"] = "" }
-  for _, e in ipairs(UO.BARSTYLES) do if e.key ~= "none" then e.tex = "frame-hp-" .. e.key end end
+  for _, e in ipairs(UO.BARSTYLES) do
+    local m = UO.BARFRAMES.hp[e.key]
+    if m then e.tex = m.tex or ("frame-hp-" .. e.key) end
+  end
   -- (ends: the bit past the opening + 1.2 x the opening's height; the middle ornament: 1.6 x it)
   UO.BARCAP, UO.BARMID = 1.2, 1.6
   local function Coord(t, a, b, w) t:SetTexCoord(a / w, b / w, 0, 1) end
@@ -901,7 +954,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     o:SetPoint("TOPLEFT", bar, "TOPLEFT", -m.l * k, (m.t) * k)
     o:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", (m.w - m.r) * k, -(m.h - m.b) * k)
     local oh = m.b - m.t
-    local capL, capR, mid = m.l + UO.BARCAP * oh, (m.w - m.r) + UO.BARCAP * oh, UO.BARMID * oh
+    local capL, capR, mid = m.capl or (m.l + UO.BARCAP * oh), m.capr or ((m.w - m.r) + UO.BARCAP * oh), m.mid or (UO.BARMID * oh)
     -- a short bar: the middle ornament goes first, then the ends shrink to fit
     local total = bw + (m.l + m.w - m.r) * k
     local room = total - (capL + capR) * k
@@ -913,7 +966,8 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     Coord(s[1], 0, capL, m.w)
     s[5]:SetWidth(capR * k * cs)
     Coord(s[5], m.w - capR, m.w, m.w)
-    local c0, c1 = m.w / 2 - mid / 2, m.w / 2 + mid / 2
+    local cx = m.cx or m.w / 2
+    local c0, c1 = cx - mid / 2, cx + mid / 2
     s[3]:SetWidth(math.max(.01, mid * k))
     Coord(s[3], c0, c1, m.w)
     Coord(s[2], capL, c0, m.w)

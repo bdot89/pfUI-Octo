@@ -150,6 +150,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
     { key = "charart", group = "charframe", label = "Character window" },
     { key = "profart", group = "charframe", label = "Profession windows" },
     { key = "spellart", group = "charframe", label = "Spellbook" },
+    { key = "friendart", group = "charframe", label = "Friends list" },
   }
   function AM.WindowsOn()
     local n = 0
@@ -165,7 +166,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       if g then g[w.key] = on and "1" or "0" end
     end
     if O.PaintFrameArt then pcall(O.PaintFrameArt) end
-    for _, m in ipairs({ "talentart", "charart", "spellart" }) do
+    for _, m in ipairs({ "talentart", "charart", "spellart", "friendart" }) do
       local M = pfUI[m]
       if M and M.Paint then pcall(M.Paint) end
     end
@@ -217,7 +218,8 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       using = function() return string.format(L("%d of %d on"), AM.WindowsOn(), table.getn(WINDOWS)) end,
       pics = function()
         return { { OCTO .. "window-frame", nil, 40, 40 }, { OCTO .. "talentframe", nil, 31, 40 },
-          { OCTO .. "charframe", nil, 33, 40 }, { OCTO .. "profframe", nil, 42, 40 }, { OCTO .. "spellframe", nil, 40, 40 } }
+          { OCTO .. "charframe", nil, 33, 40 }, { OCTO .. "profframe", nil, 42, 40 }, { OCTO .. "spellframe", nil, 40, 40 },
+          { OCTO .. "friendframe", nil, 31, 40 } }
       end },
     { key = "borders", title = "Frame borders", page = "artunits", tab = "border", icon = "INV_Misc_Gem_Emerald_02",
       count = function() return table.getn(UO() and UO().BORDERS or {}), "borders" end,
@@ -236,7 +238,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
     { key = "outlines", title = "Bar outlines", page = "artunits", tab = "hpframe", icon = "INV_Misc_Gem_Topaz_02",
       count = function()
         local X = UO()
-        return X and (table.getn(X.BARSTYLES) - 1 + table.getn(X.PWSTYLES) - 1) or 0, "outlines"
+        return X and (table.getn(X.PWSTYLES) - 1) or 0, "outlines"
       end,
       using = function()
         local n = CountUnits(function(c) return c.o_hpframe ~= "none" or c.o_pwframe ~= "none" end)
@@ -609,6 +611,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       b:SetScript("OnClick", function()
         AM.unit = this.unit
         if AM.Refresh then AM.Refresh() end
+        if W.Changed then W.Changed() end
       end)
       table.insert(chips, b)
     end
@@ -626,6 +629,14 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
     end
     LayChips()
     chipBox:SetScript("OnSizeChanged", function() LayChips() end)
+    -- (6 Dec 2026, user: "a flip option so the frame can be on the left or right mirroring the other side ... saves to
+    -- each frame individually") the picked frame's own switch
+    O.PfChk(p, "Mirror the border", "Flip this frame's border left to right, so its ornament sits on the other side. "
+      .. "Each frame keeps its own: mirror the target and keep the player as it is.",
+      function() return C.unitframes[AM.unit] end, "o_borderflip", function()
+        Apply(AM.unit)
+        if AM.PaintPreview then AM.PaintPreview() end
+      end)
 
     -- ----------------------------------------------------- live preview
     W.Card(p, "Preview", { icon = "Interface\\Icons\\INV_Misc_Spyglass_02",
@@ -702,7 +713,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
         d[1].lastQ_ = nil
         d[1]:DisplayValue(d[2])
       end
-      X.Border(mock, c.o_border)
+      X.Border(mock, c.o_border, c.o_borderflip == "1")
       if c.o_elite == "dragon" and X.Dragon then
         X.Dragon(mock, "elite", c.o_elitepos == "TOPLEFT" and "LEFT" or "RIGHT", c.o_dragon, c.o_dragonsize)
       else

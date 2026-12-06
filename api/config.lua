@@ -918,6 +918,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("charframe",  nil,           "profscale",        "0.85")   -- the framed profession windows' size (Art > Frames)
   pfUI:UpdateConfig("charframe",  nil,           "spellart",         "1")      -- the picture frame round the spellbook (spellframe-art.lua)
   pfUI:UpdateConfig("charframe",  nil,           "spellscale",       "1")      -- the framed spellbook's size (Art > Frames)
+  pfUI:UpdateConfig("charframe",  nil,           "friendart",        "1")      -- the picture frame round the friends list (friendsframe-art.lua)
   pfUI:UpdateConfig("charframe",  nil,           "talentartfix",     "0")
   if pfUI_config.charframe.talentartfix ~= "1" then
     pfUI_config.charframe.talentart = "1"
@@ -1528,6 +1529,8 @@ function pfUI:LoadConfig()
     pfUI:UpdateConfig("unitframes", unit,      "o_dragonsize",     "1")
     pfUI:UpdateConfig("unitframes", unit,      "o_dragoncol",      "")
     pfUI:UpdateConfig("unitframes", unit,      "o_border",         "")
+    -- (6 Dec 2026, user: "a flip option so the frame can be on the left or right mirroring the other side") per frame
+    pfUI:UpdateConfig("unitframes", unit,      "o_borderflip",     "0")
     pfUI:UpdateConfig("unitframes", unit,      "o_status",         "1")
     -- (3 Dec 2026, DaddyT) buff filter: none | white (only these) | black (all but these); names by # or comma
     -- (3 Dec 2026, DaddyT) mouseover highlight: none | line | thick | wash | both

@@ -2,6 +2,14 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.23", {
+    { "Painted Friends List window", "runes and tentacles round the friends and ignore lists. The painted buttons (Add Friend, Send Message, Remove Friend, Group Invite), the Friends / Ignore tabs, the Friends / Who / Guild / Raid tabs and the red X all work; drag it by the stone. Who, Guild and Raid keep the plain window. Switch on Art > Frames." },
+    { "33 painted outlines on both bars", "13 new ones (Fel spikes, Orrery, Blood heart, Sun disc, Stained copper, Rune forge, Wild root, Void eye, Gearworks and more), and every power outline now fits the health bar too." },
+    { "Mirror the border", "flip a frame's painted border left to right, each frame on its own." },
+    { "Clicking a bar wearing painted art in the Unit frames preview opens...", "Clicking a bar wearing painted art in the Unit frames preview opens its Bar art card." },
+    { "Focus fixed", "/focus shows the frame at once (no more /reload), it no longer drops after the first focus, and /focus on your focus (or with no target) clears it." },
+    { "Auction house", "the Exact button works the moment you click it; hide items from the selling page (Show hidden brings them back); prices show every unit, \"14g 10s 00c\", so they line up." },
+  } },
   { "1.4.22", {
     { "The Art Pack in Russian", "Art > Overview, Art > Unit frames, every gallery tab, button and tip, all 28 painted border names, and the picture counts (\"28 \", \" 3 \") now read in Russian on a Russian client." },
   } },
@@ -183,9 +191,5 @@ pfUI.octoNotes = {
     { "No more \"Unknown unit\" at the top of the screen", "pfUI's quick target checks (range, focus, mouseover, totems) could make the game show it; that line is now kept off the screen." },
     { "Minimap button", "a new look for the pfUI Octo minimap button (made square again in 1.3.19)." },
     { "Player names private", "the About page still counts everyone running pfUI Octo and their versions, but no longer lists anyone by name." },
-  } },
-  { "1.3.17", {
-    { "Update reminder once a day", "while your pfUI Octo is out of date, the update window opens at every login and at least once a day - \"Quiet for a day\" (was \"Don't show for this version\") and switching the window off only quiet it for a day. A newer version now shows as soon as the author is on it, not only once three players are." },
-    { "OctoLauncher link checked", "every launcher link pfUI shows is now the one exact form OctoLauncher installs into a folder called pfUI (the About page's backup link would have made a \"pfUI-Octo\" folder that never loads)." },
   } },
 }

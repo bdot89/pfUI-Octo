@@ -52,13 +52,30 @@ do
     ok(c.o_elite == "dragon" and c.o_dragon == "overlay", "a dragon pick turns the badge to Dragon")
     AM.TABS.dragon.set(c, "")
     ok(c.o_elite == "graphic", "Off goes back to the crest")
-    ok(table.getn(AM.TABS.hpframe.list()) == 5 and table.getn(AM.TABS.pwframe.list()) == 17
+    ok(table.getn(AM.TABS.hpframe.list()) == 34 and table.getn(AM.TABS.pwframe.list()) == 34
       and table.getn(AM.TABS.hpfill.list()) == 33, "galleries list every picture")
+    -- the border mirror: same slice widths in the opposite order, the picture read right to left
+    local X = pfUI.ufExtras
+    local s = X and X.BORDERS and X.BORDERS[1]
+    if s then
+      local a = X.BorderSlices(s, 200, 40)
+      local m = X.BorderSlices(X.MirrorStyle(s), 200, 40)
+      local same = table.getn(a) == table.getn(m)
+      for i = 1, table.getn(a) do
+        if math.abs(a[i][2] - m[table.getn(m) + 1 - i][2]) > .01 then same = false end
+      end
+      ok(same, "a mirrored border has the same slices in the opposite order")
+      ok(math.abs((a[1][1]) - (200 - (m[table.getn(m)][1] + m[table.getn(m)][2]))) < .01, "and its overhang on the other side")
+    end
+    ok(pfUI_config.unitframes.player.o_borderflip == "0", "border mirror off by default, per frame")
     AM.unit = "target"
+    c.o_border = s and s.key or ""
+    c.o_borderflip = "1"
     if AM.PaintPreview then
       local g6, e6 = pcall(AM.PaintPreview)
       ok(g6, "the preview paints with art on" .. (g6 and "" or (": " .. tostring(e6))))
     end
+    c.o_borderflip = "0"
     for _, k in ipairs(AM.KEYS) do c[k] = keep[k] end
     c.o_elite = keepElite
     AM.unit = "player"
@@ -96,8 +113,41 @@ do
     ok(good, "spellbook frame paints" .. (good and "" or (": " .. tostring(e))))
   end
 end
+-- the friends list frame: on by default, one scale both ways (no stretch), every painted spot inside the picture,
+-- paints with the friends list up and with it switched off
+do
+  local FA = pfUI.friendart
+  ok(FA and FA.Paint and pfUI_config.charframe.friendart == "1", "friends list frame loaded and on by default")
+  if FA then
+    local A = FA.ART
+    ok(math.abs(FA.Scale() * (A.r - A.l) - FA.W) < .01, "the friends opening is " .. FA.W .. " wide")
+    local inside = true
+    for _, k in ipairs({ "addfriend", "sendmsg", "removefr", "invite", "tabfriends", "tabignore", "btfriends", "btwho",
+        "btguild", "btraid", "close" }) do
+      local s = A[k]
+      if not s or s[1] < 0 or s[2] < 0 or s[3] > A.w or s[4] > A.h or s[3] <= s[1] or s[4] <= s[2] then inside = false end
+    end
+    ok(inside, "every painted friends spot lies inside the picture")
+    local oh = (A.b - A.t) * FA.Scale() - 2 * FA.PAD
+    ok(oh / (FRIENDS_TO_DISPLAY or 10) >= 28, "friend rows fill the opening: " .. string.format("%.1f", oh / 10))
+    local gb, eb = pcall(function() FA.Build() FA.Layout() FA.Texts("ignore") end)
+    ok(gb and FA.art, "friends frame builds and lays out" .. (gb and "" or (": " .. tostring(eb))))
+    local keep = FA.View
+    FA.View = function() return "friends" end
+    local good, e = pcall(FA.Paint)
+    ok(good, "friends frame paints" .. (good and "" or (": " .. tostring(e))))
+    FA.View = function() return "ignore" end
+    good, e = pcall(FA.Paint)
+    ok(good, "friends frame paints the ignore list" .. (good and "" or (": " .. tostring(e))))
+    pfUI_config.charframe.friendart = "0"
+    good, e = pcall(FA.Paint)
+    ok(good, "friends frame switches off" .. (good and "" or (": " .. tostring(e))))
+    pfUI_config.charframe.friendart = "1"
+    FA.View = keep
+  end
+end
 for _, n in ipairs({ "window-frame", "talentframe", "talenttab", "charframe", "chartab", "charglow", "profframe", "profbutton",
-    "spellframe", "spelltab", "spellslot" }) do
+    "spellframe", "spelltab", "spellslot", "friendframe", "friendbutton", "friendtab-on", "friendtab-off" }) do
   local f = io.open(octo_dir .. "/img/octo/" .. n .. ".tga", "rb")
   if f then f:close() end
   ok(f ~= nil, "frame picture exists: " .. n)
@@ -216,7 +266,14 @@ do
         if f then f:close() else table.insert(missing, d) end
       end
     end
-    ok(table.getn(UO.PWSTYLES or {}) == 17 and table.getn(UO.BARFILLS) == 33, "16 power outlines and 32 fills in the menus")
+    local function BarPic(t) local f = io.open(octo_dir .. "/img/bars/" .. t .. ".tga", "rb") if f then f:close() return true end end
+    ok(table.getn(UO.PWSTYLES or {}) == 34 and table.getn(UO.BARSTYLES or {}) == 34 and table.getn(UO.BARFILLS) == 33, "33 outlines on each bar and 32 fills in the menus")
+    for _, e in ipairs(UO.BARSTYLES) do
+      if e.key ~= "none" then ok(UO.BARFRAMES.hp[e.key] and e.tex and BarPic(e.tex), "health outline " .. e.key .. " has its picture") end
+    end
+    for _, e in ipairs(UO.PWSTYLES) do
+      if e.key ~= "none" then ok(UO.BARFRAMES.pw[e.key] and e.tex and BarPic(e.tex), "power outline " .. e.key .. " has its picture") end
+    end
     ok(table.getn(missing) == 0, "bar art pictures and openings" .. (table.getn(missing) > 0 and (": " .. table.concat(missing, ", ")) or ""))
     ok(pfUI_config.unitframes.player.o_hpframe == "none" and pfUI_config.unitframes.player.o_hpfill == "none", "bar art off by default")
     local fr = pfUI.uf and pfUI.uf.frames and pfUI.uf.frames[1]

@@ -225,6 +225,7 @@
   <Include file="..\modules\professions-octo.lua"/>
   <Include file="..\modules\profframe-art.lua"/>
   <Include file="..\modules\spellframe-art.lua"/>
+  <Include file="..\modules\friendsframe-art.lua"/>
   <Include file="..\modules\professions-data.lua"/>
   <Include file="..\modules\professions-missing.lua"/>
   <Include file="..\modules\professions-profit.lua"/>

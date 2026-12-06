@@ -151,6 +151,17 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.23
+
+(New pictures: needs a **full restart of the game**, not just a /reload.)
+
+- 👥 **Painted Friends List window:** runes and tentacles round the friends and ignore lists. The painted buttons (Add Friend, Send Message, Remove Friend, Group Invite), the Friends / Ignore tabs, the Friends / Who / Guild / Raid tabs and the red X all work; drag it by the stone. Who, Guild and Raid keep the plain window. Switch on Art > Frames.
+- ❤️ **33 painted outlines on both bars:** 13 new ones (Fel spikes, Orrery, Blood heart, Sun disc, Stained copper, Rune forge, Wild root, Void eye, Gearworks and more), and every power outline now fits the health bar too.
+- 🪞 **Mirror the border:** flip a frame's painted border left to right, each frame on its own.
+- 🖱️ Clicking a bar wearing painted art in the Unit frames preview opens its Bar art card.
+- 🎯 **Focus fixed:** /focus shows the frame at once (no more /reload), it no longer drops after the first focus, and /focus on your focus (or with no target) clears it.
+- 💰 **Auction house:** the Exact button works the moment you click it; hide items from the selling page (Show hidden brings them back); prices show every unit, "14g 10s 00c", so they line up.
+
 ## 📜 New in 1.4.22
 
 - 🇷🇺 **The Art Pack in Russian:** Art > Overview, Art > Unit frames, every gallery tab, button and tip, all 28 painted border names, and the picture counts ("28 обводок", "на 3 рамках") now read in Russian on a Russian client.

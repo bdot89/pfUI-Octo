@@ -35,10 +35,26 @@ pfUI:RegisterModule("focus", "vanilla:tbc", function ()
       pfUI.uf:RefreshUnit(f, "all")
       pfUI.uf:RefreshUnit(ft, "all")
     end
+    -- (6 Dec 2026, Discord exotico: "/focus ... the frame doesn't show up at all ... after /rl the focus appears")
+    -- PLAYER_FOCUS_CHANGED did not reach this frame when /focus was typed, so the frame only caught up at the next
+    -- loading screen. Now /focus and /clearfocus call Follow themselves, and a light watcher (5 times a second,
+    -- one UnitExists) catches a focus set or lost any other way (ClassicAPI's own /focus, the unit going away).
+    pfUI.uf.focus.octoFollow = Follow
     local follow = CreateFrame("Frame")
-    follow:RegisterEvent("PLAYER_FOCUS_CHANGED")
+    pcall(follow.RegisterEvent, follow, "PLAYER_FOCUS_CHANGED")
     follow:RegisterEvent("PLAYER_ENTERING_WORLD")
     follow:SetScript("OnEvent", Follow)
+    local had, wait = nil, 0
+    follow:SetScript("OnUpdate", function()
+      wait = wait - (arg1 or 0)
+      if wait > 0 then return end
+      wait = .2
+      local has = UnitExists("focus") and true or false
+      if has ~= had then
+        had = has
+        Follow()
+      end
+    end)
   end
 end)
 
@@ -48,9 +64,49 @@ SLASH_PFFOCUS1, SLASH_PFFOCUS2 = '/focus', '/pffocus'
 function SlashCmdList.PFFOCUS(msg)
   if not pfUI.uf or not pfUI.uf.focus then return end
 
-  -- ClassicAPI: the real focus (the frames follow PLAYER_FOCUS_CHANGED)
-  if msg == "" and C_UnitAuras and _G.FocusUnit and UnitExists("target") then
-    _G.FocusUnit("target")
+  -- ClassicAPI: the real focus. (6 Dec 2026) The frame is updated at once; /focus with no target, or on the unit
+  -- that is already the focus, takes the focus away (as the player expected: "you can't remove it by typing /focus
+  -- again").
+  -- (6 Dec 2026, user: "worked once ... when i tryed to change to another focus it vanished") The same-unit check
+  -- no longer asks UnitIsUnit("target", "focus") and the frame no longer waits for ClassicAPI to report the new focus:
+  -- it compares what the frame shows (GUIDs with SuperWoW, else names) and points the frame at the target itself -
+  -- ClassicAPI's "focus" when that already is the target, else the target's GUID (SuperWoW), else its name.
+  if msg == "" and C_UnitAuras and _G.FocusUnit then
+    local f, ft = pfUI.uf.focus, pfUI.uf.focustarget
+    if not UnitExists("target") then
+      SlashCmdList.PFCLEARFOCUS("")
+      return
+    end
+    local _, tguid = UnitExists("target")
+    local shown = f:IsShown() and (f.label or f.unitname) and (f.label and (f.label .. (f.id or "")) or nil)
+    local same = false
+    if shown then
+      local _, fguid = UnitExists(shown)
+      if tguid and fguid then same = tguid == fguid
+      else same = UnitName(shown) ~= nil and UnitName(shown) == UnitName("target") end
+    elseif f:IsShown() and f.unitname then
+      same = strlower(UnitName("target") or "") == f.unitname
+    end
+    if same then
+      SlashCmdList.PFCLEARFOCUS("")
+      return
+    end
+    pcall(_G.FocusUnit, "target")
+    local _, fguid = UnitExists("focus")
+    if UnitExists("focus") and (not tguid or not fguid or fguid == tguid) then
+      f.unitname, f.label, f.id = nil, "focus", ""
+      ft.unitname, ft.label, ft.id = nil, "focustarget", ""
+    elseif tguid then
+      f.unitname, f.label, f.id = nil, tguid, ""
+      ft.unitname, ft.label, ft.id = nil, tguid .. "target", ""
+    else
+      f.label, f.id = nil, nil
+      ft.label, ft.id = nil, nil
+      f.unitname = strlower(UnitName("target"))
+    end
+    f.instantRefresh, ft.instantRefresh = true, true
+    pfUI.uf:RefreshUnit(f, "all")
+    pfUI.uf:RefreshUnit(ft, "all")
     return
   end
 
@@ -78,6 +134,9 @@ function SlashCmdList.PFCLEARFOCUS(msg)
     pfUI.uf.focustarget.label = nil
     pfUI.uf.focustarget.id = nil
   end
+  -- (6 Dec 2026) hide them now, not at the next refresh
+  if pfUI.uf and pfUI.uf.focus then pfUI.uf.focus:Hide() end
+  if pfUI.uf and pfUI.uf.focustarget then pfUI.uf.focustarget:Hide() end
 end
 
 SLASH_PFCASTFOCUS1, SLASH_PFCASTFOCUS2 = '/castfocus', '/pfcastfocus'

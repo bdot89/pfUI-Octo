@@ -5695,12 +5695,14 @@ do
 
                         -- Store the found label and ID. CleveRoids' Core.lua will use this
                         -- for a direct, reliable cast without needing to change your target.
-                        pfUI.uf.focus.label = found_label
-                        pfUI.uf.focus.id = found_id
+                        -- (octo, 6 Dec 2026) only when it found one: a name it cannot place keeps pfUI's own
+                        if found_label then pfUI.uf.focus.label = found_label end -- pfUI Octo
+                        if found_label then pfUI.uf.focus.id = found_id end -- pfUI Octo
                     else
-                        -- Focus was cleared (e.g., via /clearfocus), so ensure our cached data is cleared too.
-                        pfUI.uf.focus.label = nil
-                        pfUI.uf.focus.id = nil
+                        -- (octo, 6 Dec 2026, user: "FOCUS IS STILL DROPPING AFTER MY FIRST ONE") pfUI Octo's /focus
+                        -- with ClassicAPI / SuperWoW sets no unitname: the frame's unit is ClassicAPI's "focus" or the
+                        -- target's GUID. This used to wipe that after every /focus, so the frame vanished until a
+                        -- /reload. Leave a focus pfUI set; /clearfocus clears the frame itself (focus.lua).
                     end
                 end
             end
