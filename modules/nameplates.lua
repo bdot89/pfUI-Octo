@@ -575,7 +575,12 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     nameplate.glow:SetVertexColor(glowr, glowg, glowb, glowa)
 
     nameplate.raidicon:ClearAllPoints()
-    nameplate.raidicon:SetPoint(C.nameplates.raidiconpos, nameplate.health, C.nameplates.raidiconpos, C.nameplates.raidiconoffx, C.nameplates.raidiconoffy)
+    if C.nameplates.raidiconpos == "ABOVE" then
+      -- octo (6 Dec 2026): over the name, where the game puts its own mark when plates are off
+      nameplate.raidicon:SetPoint("BOTTOM", nameplate.name, "TOP", C.nameplates.raidiconoffx, C.nameplates.raidiconoffy)
+    else
+      nameplate.raidicon:SetPoint(C.nameplates.raidiconpos, nameplate.health, C.nameplates.raidiconpos, C.nameplates.raidiconoffx, C.nameplates.raidiconoffy)
+    end
     nameplate.level:SetFont(font, font_size, font_style)
     nameplate.raidicon:SetWidth(C.nameplates.raidiconsize)
     nameplate.raidicon:SetHeight(C.nameplates.raidiconsize)

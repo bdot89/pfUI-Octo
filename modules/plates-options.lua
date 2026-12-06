@@ -501,7 +501,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
           "nameoffx", "nameoffy", "leveloffx", "leveloffy", "hpoffx", "hpoffy", "markoffx", "markoffy",
           "questoffx", "questoffy", "ciconoffx", "ciconoffy", "targetgap" }) do C.plates[k] = "0" end
         C.plates.auraoffset = "2"
-        C.nameplates.raidiconoffx, C.nameplates.raidiconoffy = "0", "-5"
+        C.nameplates.raidiconoffx, C.nameplates.raidiconoffy = "0", "0"
         U()
         W.Refresh(p)
       end, 120, "Everything you dragged goes back to its first place." },
@@ -729,7 +729,10 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     end, "Move the health text (or drag it in the preview).")
     -- (3 Dec 2026, no option twice) combo points have their own page (Nameplates > Combo points)
     Card(p, "Raid mark", { folded = true })
-    Drop(p, "Place", nil, DD("positions"), N, "raidiconpos")
+    -- (6 Dec 2026) "Above the name" first: where the game draws its own mark when plates are off
+    local markPlaces = { { key = "ABOVE", label = "Above the name (like the game's)" } }
+    for _, e in ipairs(DD("positions")) do table.insert(markPlaces, e) end
+    Drop(p, "Place", nil, markPlaces, N, "raidiconpos")
     Sld(p, "Size", nil, 8, 48, 1, N, "raidiconsize", Px)
     More(p, "Raid mark: nudge", function(q)
       Sld(q, "Left / right", nil, -60, 60, 1, N, "raidiconoffx", Px)

@@ -1313,7 +1313,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   P.PUTBACK = {
     namesize = "0", hpsize = "0", castheight = "12", cpsize = "12", aurawidth = "20", auraheight = "16",
     specialsize = "32", marksize = "0", questsize = "0", ciconsize = "0", targetsize = "0", auraoffset = "2",
-    raidiconsize = "16", heighthealth = "12", raidiconoffy = "-5",
+    raidiconsize = "64", heighthealth = "12", raidiconoffy = "0",
   }
   function P.Hot(game, region, what, level)
     if not region or not game or not game.preview then return end

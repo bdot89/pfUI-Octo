@@ -2025,10 +2025,23 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("nameplates", nil,           "c_enemynpc",       ".9,.2,.3,.8")
   pfUI:UpdateConfig("nameplates", nil,           "c_enemyplayer",    ".9,.2,.3,.8")
   pfUI:UpdateConfig("nameplates", nil,           "friendclassnamec", "0")
-  pfUI:UpdateConfig("nameplates", nil,           "raidiconsize",     "16")
-  pfUI:UpdateConfig("nameplates", nil,           "raidiconpos",      "CENTER")
+  -- (6 Dec 2026, user: the mark on the plate was "tiny" and in the health bar, the game's own one sits big above
+  -- the head) "ABOVE" = over the name, like the game's; plates still on pfUI's old place (CENTER, 0, -5, 16) move once
+  pfUI:UpdateConfig("nameplates", nil,           "raidiconsize",     "64")
+  pfUI:UpdateConfig("nameplates", nil,           "raidiconpos",      "ABOVE")
   pfUI:UpdateConfig("nameplates", nil,           "raidiconoffx",     "0")
-  pfUI:UpdateConfig("nameplates", nil,           "raidiconoffy",     "-5")
+  pfUI:UpdateConfig("nameplates", nil,           "raidiconoffy",     "0")
+  pfUI:UpdateConfig("nameplates", nil,           "raidiconabove",    "0")
+  do
+    local np = pfUI_config.nameplates
+    if np.raidiconabove ~= "1" then
+      if np.raidiconpos == "CENTER" and np.raidiconoffx == "0" and np.raidiconoffy == "-5" then
+        np.raidiconpos, np.raidiconoffy = "ABOVE", "0"
+        if np.raidiconsize == "16" then np.raidiconsize = "64" end
+      end
+      np.raidiconabove = "1"
+    end
+  end
   pfUI:UpdateConfig("nameplates", nil,           "fullhealth",       "1")
   pfUI:UpdateConfig("nameplates", nil,           "target",           "1")
   pfUI:UpdateConfig("nameplates", nil,           "namefightcolor",   "1")
