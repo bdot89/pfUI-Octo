@@ -151,6 +151,14 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.26
+
+(New file: needs a **full restart of the game**, not just a /reload.)
+
+- 💬 **General and World chat back in raids:** "Quiet chat in raids" hid every channel while you were in a raid and was on by default. It now starts off for everyone; switch it on in the raid chat options or with /pfraid quiet.
+- 🖱️ **/pfclick:** if clicks on the world stop working (only nameplates take them), point at the ground and type /pfclick to see what is in the way, then /pfclick fix to clear it - no relog.
+- 👥 **Friends List window:** every tab and button now sits on its painted spot.
+
 ## 📜 New in 1.4.25
 
 - 🎯 **Raid marks over heads follow your pick:** the set you pick on Art > Raid marks now also shows over heads with nameplates off. All 38 sets ship as small game patches; the "Play OctoWoW" shortcut (Octo Installer 2.7.0) and "Install pfUI Octo DLLs.bat" put in the one your last-played character picked before the game starts. Picking a set opens a pop-up that says what to do: reload for frames and nameplates, full restart through the shortcut for over heads.

@@ -1328,7 +1328,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     Chk(p, "Open in a raid", "Shows the window when you join a raid.", RS, "auto")
     Chk(p, "Hide when you leave", nil, RS, "autohide")
     Chk(p, "Quiet the other chat in raids", "No General / Trade / LFG / World channels in your chat windows while you are in a raid. "
-      .. "Back the moment you leave (or click Q on the window).", RS, "quiet", Up)
+      .. "Back the moment you leave (or click Q on the window).", RS, "quietch", Up)
     Chk(p, "Also say, yell and emotes", "Quiet those too while in a raid.", RS, "quietsay", Up)
     W.Card(p, "What it shows", { tip = "Only what matters in a fight." })
     Chk(p, "Everyone's raid chat", "Off: only the leader's and assists' calls, raid warnings and the master looter's links.", RS, "raid")

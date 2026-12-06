@@ -37,7 +37,7 @@ pfUI:RegisterModule("friendsframe-art", "vanilla:tbc", function ()
   local function SavePoint(r)
     if not r or r.faHome or not r.GetPoint then return end
     local p, rel, rp, x, y = r:GetPoint()
-    if p then r.faHome = { p, rel, rp, x, y, r:GetHeight() } end
+    if p then r.faHome = { p, rel, rp, x, y, r:GetHeight(), r:GetWidth() } end
   end
   local function RestorePoint(r)
     local h = r and r.faHome
@@ -45,6 +45,7 @@ pfUI:RegisterModule("friendsframe-art", "vanilla:tbc", function ()
     r:ClearAllPoints()
     r:SetPoint(h[1], h[2], h[3], h[4], h[5])
     if h[6] and h[6] > 0 then r:SetHeight(h[6]) end
+    if h[7] and h[7] > 0 then r:SetWidth(h[7]) end
   end
   local function Enabled(b)
     if not b then return false end
@@ -90,7 +91,8 @@ pfUI:RegisterModule("friendsframe-art", "vanilla:tbc", function ()
     local tex = art:CreateTexture(nil, "ARTWORK")
     tex:SetTexture(PATH .. "friendframe")
     tex:SetAllPoints(art)
-    FA.art = art
+    -- hidden, and FA.art only set once the build is complete: a half-built frame never gets painted
+    art:Hide()
 
     local function Drag(script)
       local s = f:GetScript(script)
@@ -128,6 +130,9 @@ pfUI:RegisterModule("friendsframe-art", "vanilla:tbc", function ()
       local t = art.cover:CreateTexture(nil, "ARTWORK")
       t:SetTexture(PATH .. file)
       local fs = art.cover:CreateFontString(nil, "OVERLAY")
+      -- 1.12 refuses SetText on a font string with no font ("Font not set"): that stopped the build here and every
+      -- paint after it failed on art.dim (6 Dec 2026, friendsframe-art.lua:287 in game). Layout sets the real size.
+      fs:SetFont(pfUI.font_default or STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 14, "OUTLINE")
       fs:SetJustifyH("CENTER")
       fs:SetText(text or "")
       art.cv[key] = { t = t, fs = fs }
@@ -205,6 +210,7 @@ pfUI:RegisterModule("friendsframe-art", "vanilla:tbc", function ()
         if _G[fn] then hooksecurefunc(fn, function() pcall(FA.Paint) end) end
       end
     end
+    FA.art = art
     return art
   end
 
@@ -233,6 +239,18 @@ pfUI:RegisterModule("friendsframe-art", "vanilla:tbc", function ()
       c.fs:SetPoint("CENTER", c.t, "CENTER", 0, 0)
     end
     for k, d in pairs(art.dim) do Place(d, A[k], sc, art) end
+    -- (6 Dec 2026, user's screenshot: "fix the friends frame to fit" - the real Friends / Ignore tabs showed on the
+    -- frame's top-left stone and the Friends / Who / Guild / Raid tabs hung below the picture) every real tab and
+    -- button sits exactly on its painted spot too, invisible, so nothing can show off the art
+    local function OnSpot(n, key)
+      local r = _G[n]
+      if not r or not A[key] then return end
+      Place(r, A[key], sc, art)
+      r:SetFrameLevel(art:GetFrameLevel() + 2)
+    end
+    for _, v in pairs(FA.TABS) do for key, n in pairs(v) do OnSpot(n, key) end end
+    for _, v in pairs(FA.BUTTONS) do for key, n in pairs(v) do OnSpot(n, key) end end
+    for key, i in pairs(BOTTOM) do OnSpot("FriendsFrameTab" .. i, key) end
     -- the lists in the opening
     local ox, oy = A.l * sc + FA.PAD, -(A.t * sc + FA.PAD)
     local oh = (A.b - A.t) * sc - 2 * FA.PAD
@@ -300,8 +318,15 @@ pfUI:RegisterModule("friendsframe-art", "vanilla:tbc", function ()
   end
 
   local painting
+  local Paint
+  -- an error inside must not leave `painting` set, or the frame would never paint again
   function FA.Paint()
     if painting then return end
+    local good, e = pcall(Paint)
+    painting = nil
+    if not good then error(e, 0) end
+  end
+  Paint = function()
     local f = _G.FriendsFrame
     if not f then return end
     local view = FA.On() and f:IsShown() and FA.View() or nil
@@ -316,6 +341,13 @@ pfUI:RegisterModule("friendsframe-art", "vanilla:tbc", function ()
       if r then
         r:SetAlpha(on and 0 or 1)
         if r.EnableMouse then r:EnableMouse(not on) end
+        if not on and f.faPainted then RestorePoint(r) end
+        -- shown again by the game (tab switches): stays invisible while the picture is up
+        if not r.faWatch then
+          r.faWatch = true
+          local rr = r
+          HookScript(rr, "OnShow", function() if FA.art and FA.art:IsShown() then rr:SetAlpha(0) end end)
+        end
       end
     end
     if not on and f.faPainted then

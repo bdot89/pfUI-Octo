@@ -106,10 +106,10 @@ pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
     F.clear = Btn(bar, "C", "Clear the window", function() RC.Clear() end)
     F.clear:SetPoint("RIGHT", F.fold, "LEFT", -8, 0)
     F.quiet = Btn(bar, "Q", function()
-      return (On("quiet") and "|cff40d966Quiet chat: on|r" or "|cfff24d4dQuiet chat: off|r")
+      return (On("quietch") and "|cff40d966Quiet chat: on|r" or "|cfff24d4dQuiet chat: off|r")
         .. "\nIn a raid, the other chat windows show no General / Trade / LFG channels.\nClick to switch it."
     end, function()
-      S().quiet = On("quiet") and "0" or "1"
+      S().quietch = On("quietch") and "0" or "1"
       RC.ApplyQuiet()
       this.Paint()
       if MouseIsOver(this) then this:GetScript("OnEnter")() end
@@ -117,7 +117,7 @@ pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
     F.quiet:SetPoint("RIGHT", F.clear, "LEFT", -2, 0)
     F.quiet.Paint = function()
       local q = F.quiet
-      if On("quiet") then
+      if On("quietch") then
         q:SetBackdropBorderColor(.25, .85, .4, 1) q.text:SetTextColor(.4, 1, .5)
       else
         q:SetBackdropBorderColor(.25, .25, .28, 1) q.text:SetTextColor(.7, .7, .7)
@@ -479,7 +479,7 @@ pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
   RC.QUIET = { CHAT_MSG_CHANNEL = true }
   RC.QUIETSAY = { CHAT_MSG_SAY = true, CHAT_MSG_YELL = true, CHAT_MSG_EMOTE = true, CHAT_MSG_TEXT_EMOTE = true }
   function RC.ApplyQuiet()
-    RC.quieted = RC.inRaid and On("quiet") and true or false
+    RC.quieted = RC.inRaid and On("quietch") and true or false
   end
   -- (1.12: each chat window's OnEvent calls ChatFrame_OnEvent(event) by name, so this one wrap covers all of them)
   if type(_G.ChatFrame_OnEvent) == "function" then
@@ -594,8 +594,8 @@ pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
     if msg == "test" then RC.Test()
     elseif msg == "hide" then RC.Hide()
     elseif msg == "clear" then RC.Clear()
-    elseif msg == "quiet" then S().quiet = On("quiet") and "0" or "1" RC.ApplyQuiet() RC.Paint()
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: quiet chat in raids " .. (On("quiet") and "on" or "off"))
+    elseif msg == "quiet" then S().quietch = On("quietch") and "0" or "1" RC.ApplyQuiet() RC.Paint()
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: quiet chat in raids " .. (On("quietch") and "on" or "off"))
     elseif F and F:IsShown() then RC.Hide()
     else RC.Show() end
   end

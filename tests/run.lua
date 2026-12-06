@@ -3034,7 +3034,8 @@ do
       -- the other chat goes quiet in a raid, and comes back
       local rs = pfUI_config.chat.raidchat
       RCm.inRaid = true
-      rs.quiet = "1"
+      ok(rs.quietch == "0", "quiet chat in raids starts off (General and World stay)")
+      rs.quietch = "1"
       RCm.ApplyQuiet()
       local shown
       local rawFrame = _G.ChatFrame1 and _G.ChatFrame1.AddMessage
