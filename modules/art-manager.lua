@@ -25,6 +25,9 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
   local function UF() return pfUI.ufOcto end
   local function Clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
   local function Dim(fs) fs:SetTextColor(W.C.dim[1], W.C.dim[2], W.C.dim[3]) return fs end
+  -- a translated word (ruRU and the rest: envocto*_<lang>.lua); texts with a number in them are built from these
+  local function L(s) local v = T and T[s] return v or s end
+  local Tr = L
 
   -- the art settings a frame has, and the words for each choice
   AM.KEYS = { "o_border", "o_hpframe", "o_hpfill", "o_pwframe", "o_pwfill", "o_dragon", "o_dragoncol" }
@@ -103,7 +106,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       b.key = d.key
       b.text = W.Font(b:CreateFontString(nil, "OVERLAY"), 11, 1, 1, 1)
       b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
-      b.text:SetText(d.label .. (d.count and ("  |cff888888" .. d.count .. "|r") or ""))
+      b.text:SetText(L(d.label) .. (d.count and ("  |cff888888" .. d.count .. "|r") or ""))
       b:SetWidth((b.text:GetStringWidth() or 80) + 22)
       b:SetPoint("LEFT", box, "LEFT", x, 0)
       x = x + b:GetWidth() + 4
@@ -211,7 +214,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       end },
     { key = "windows", title = "Window frames", page = "artframes", icon = "INV_Misc_Gem_Pearl_04",
       count = function() return table.getn(WINDOWS), "frames" end,
-      using = function() return AM.WindowsOn() .. " of " .. table.getn(WINDOWS) .. " on" end,
+      using = function() return string.format(L("%d of %d on"), AM.WindowsOn(), table.getn(WINDOWS)) end,
       pics = function()
         return { { OCTO .. "window-frame", nil, 40, 40 }, { OCTO .. "talentframe", nil, 31, 40 },
           { OCTO .. "charframe", nil, 33, 40 }, { OCTO .. "profframe", nil, 42, 40 }, { OCTO .. "spellframe", nil, 40, 40 } }
@@ -220,7 +223,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       count = function() return table.getn(UO() and UO().BORDERS or {}), "borders" end,
       using = function()
         local n = CountUnits(function(c) return (c.o_border or "") ~= "" end)
-        return n > 0 and ("on " .. n .. " frames") or nil
+        return n > 0 and string.format(L("on %d frames"), n) or nil
       end,
       pics = function()
         local out = {}
@@ -237,7 +240,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       end,
       using = function()
         local n = CountUnits(function(c) return c.o_hpframe ~= "none" or c.o_pwframe ~= "none" end)
-        return n > 0 and ("on " .. n .. " frames") or nil
+        return n > 0 and string.format(L("on %d frames"), n) or nil
       end,
       pics = function()
         return { { BARS .. "frame-hp-gold", nil, 150, 15 }, { BARS .. "frame-x-void", nil, 150, 15 } }
@@ -246,7 +249,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       count = function() return UO() and (table.getn(UO().BARFILLS) - 1) or 0, "fills" end,
       using = function()
         local n = CountUnits(function(c) return c.o_hpfill ~= "none" or c.o_pwfill ~= "none" end)
-        return n > 0 and ("on " .. n .. " frames") or nil
+        return n > 0 and string.format(L("on %d frames"), n) or nil
       end,
       pics = function()
         return { { BARS .. "fill-1", nil, 150, 9 }, { BARS .. "fill-13", nil, 150, 9 }, { BARS .. "fill-25", nil, 150, 9 } }
@@ -255,7 +258,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       count = function() return table.getn(UO() and UO().DRAGONS or {}), "dragons" end,
       using = function()
         local n = CountUnits(function(c) return c.o_elite == "dragon" end)
-        return n > 0 and ("on " .. n .. " frames") or nil
+        return n > 0 and string.format(L("on %d frames"), n) or nil
       end,
       pics = function()
         local X, out = UO(), {}
@@ -293,7 +296,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
         local CM = pfUI.custommedia
         local L = CM and CM.list
         if not L then return nil end
-        return table.getn(L.bars or {}) .. " bar textures, " .. table.getn(L.fonts or {}) .. " fonts"
+        return table.getn(L.bars or {}) .. " " .. Tr("bar textures") .. ", " .. table.getn(L.fonts or {}) .. " " .. Tr("fonts")
       end,
       pics = function() return {} end },
   }
@@ -474,9 +477,9 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       for _, t in ipairs(tiles) do
         local fam = t.fam
         local n, word = fam.count()
-        t.count:SetText(n .. " " .. word)
+        t.count:SetText(n .. " " .. L(word))
         local u = fam.using()
-        t.using:SetText(u and ("In use: |cffffffff" .. u .. "|r") or "Not in use")
+        t.using:SetText(u and (L("In use:") .. " |cffffffff" .. u .. "|r") or L("Not in use"))
         for _, pic in ipairs(t.pics) do pic:Hide() end
         local x, y = 10, -54
         for i, d in ipairs(fam.pics()) do
@@ -531,7 +534,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
     for ci, col in ipairs(COLS) do
       local h = Dim(W.Font(tbl:CreateFontString(nil, "OVERLAY"), 10))
       h:SetPoint("TOPLEFT", tbl, "TOPLEFT", 10 + NW + (ci - 1) * CWD, -8)
-      h:SetText(string.upper(col[2]))
+      h:SetText(L(string.upper(col[2])))
     end
     local rows = {}
     for ri, u in ipairs(units) do
@@ -705,7 +708,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       else
         mock.octoDragon:Hide()
       end
-      cap:SetText(UnitLabel(AM.unit) .. "  |cffffffff" .. AM.hp .. "%|r health  |cffffffff" .. AM.pw .. "%|r power")
+      cap:SetText(UnitLabel(AM.unit) .. "  |cffffffff" .. AM.hp .. "%|r " .. L("health") .. "  |cffffffff" .. AM.pw .. "%|r " .. L("power"))
       nopw:SetText(showPw and "" or "This frame has no power bar (Unit Frames > Power bar > Height).")
     end
     AM.PaintPreview = PaintPreview

@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.22
+
+- 🇷🇺 **The Art Pack in Russian:** Art > Overview, Art > Unit frames, every gallery tab, button and tip, all 28 painted border names, and the picture counts ("28 обводок", "на 3 рамках") now read in Russian on a Russian client.
+
 ## 📜 New in 1.4.21 - 🎨 The Art Pack
 
 The art pack we promised is here: hundreds of hand-painted HD pictures for your marks, crests, unit frames, bars and windows, and one place to manage them all. Open **Art & Extras > Art** and start clicking. (New pictures need a **full restart of the game** the first time, not just a /reload.)

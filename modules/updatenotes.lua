@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.22", {
+    { "The Art Pack in Russian", "Art > Overview, Art > Unit frames, every gallery tab, button and tip, all 28 painted border names, and the picture counts (\"28 \", \" 3 \") now read in Russian on a Russian client." },
+  } },
   { "1.4.21", {
     { "Art > Overview, your whole art collection on one page", "a card for every kind of art (raid marks, elite crests, window frames, frame borders, bar outlines, bar fills, elite dragons, bar end art, custom media) showing how many there are, what you use right now, and Open to change it. Under it, a table of every unit frame's art with an Edit button, and one switch for all window frames at once." },
     { "Art > Unit frames, a full art editor", "pick a frame (Player, Target, Party, Raid...), watch it live, and click pictures for its border, health outline, health fill, power outline, power fill and elite dragon. Two sliders fill and drain the preview so you see exactly how it empties. \"Use on every frame\" copies the look everywhere in one click." },
@@ -184,19 +187,5 @@ pfUI.octoNotes = {
   { "1.3.17", {
     { "Update reminder once a day", "while your pfUI Octo is out of date, the update window opens at every login and at least once a day - \"Quiet for a day\" (was \"Don't show for this version\") and switching the window off only quiet it for a day. A newer version now shows as soon as the author is on it, not only once three players are." },
     { "OctoLauncher link checked", "every launcher link pfUI shows is now the one exact form OctoLauncher installs into a folder called pfUI (the About page's backup link would have made a \"pfUI-Octo\" folder that never loads)." },
-  } },
-  { "1.3.16", {
-    { "NEW marks + opt-in features", "new options glow gold and say NEW (on the setting, its card, tab and sidebar section) until you click them. New features now start OFF on characters that already had pfUI - turn them on when you want them. Settings > Scale, profiles and look > Options window; /pfnew lists what's new." },
-    { "Better colour picker", "it says exactly what you are editing (page > card > setting), shows Was > Now (click Was to undo), and has one-click class colours, common colours and your last 10 colours, next to the hex box and Default. Colour rows show a wider chip with its hex code." },
-    { "Nameplate bar colour per kind", "friendly players, friendly NPCs, neutral, enemy NPCs and enemy players each get their own colour (Nameplates > Class and name colours). Untick \"Class colours on friends\" to make friendly bars green or any colour." },
-    { "Nameplate preview, one plate at a time", "pick the plate above the preview (Target, Enemy NPC, Enemy player, Friendly NPC, Friendly player, then Rare / quest). That plate's own bar, colour, texts, size and cast bar sit either side of it, in small tabbed sections (Bar | Text, Threat | Tank | Cast bar...)." },
-    { "Threat colours per stage", "each threat stage its own colour and bar texture." },
-    { "Classic pfUI colours", "one click colours nameplate bars like the old pfUI (and one click puts the Octo threat colours back)." },
-    { "Cast bar layout preview", "switching between Plater and pfUI layouts now changes the preview at once." },
-    { "Unit frame mouseover highlight", "a line, thick line, wash or both in your colour, per frame (Border and background card)." },
-    { "Buff filter per unit frame", "show only listed buffs, or all but listed ones (Buffs card)." },
-    { "Unit Frames page", "pick a frame with the tabs; its main settings sit either side of the preview, and changes redraw smoothly." },
-    { "Minimap tracking icon", "back to pfUI's square look (it had gone back to the Blizzard gold ring)." },
-    { "Profiler", "/pfprof save keeps the report (also saved at every logout while on)." },
   } },
 }
