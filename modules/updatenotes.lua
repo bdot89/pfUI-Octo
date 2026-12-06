@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.27", {
+    { "Profession search", "the x in the search box clears it again (and shows every recipe)." },
+    { "OctoRanks 5-man timer", "one boss kill seen twice (the \"dies\" and \"You have slain\" lines) no longer resets the run as \"died twice - a new instance?\"." },
+  } },
   { "1.4.26", {
     { "General and World chat back in raids", "\"Quiet chat in raids\" hid every channel while you were in a raid and was on by default. It now starts off for everyone; switch it on in the raid chat options or with /pfraid quiet." },
     { "/pfclick", "if clicks on the world stop working (only nameplates take them), point at the ground and type /pfclick to see what is in the way, then /pfclick fix to clear it - no relog." },
@@ -186,9 +190,5 @@ pfUI.octoNotes = {
   { "1.3.22", {
     { "The right chat window stays", "on a new setup, the first reload (for example after switching an addon on or off) no longer switches off the right chat window the setup made." },
     { "No more black square on the tracking button", "with WeirdUtils, the square tracking button (Find Herbs, Track Beasts and the rest) draws its icon above its frame again instead of a black box." },
-  } },
-  { "1.3.21", {
-    { "About 3 MB less memory for everyone", "the OctoRanks rankings keep only the lines they use once the live data has arrived, and no longer hold a second copy of it; item sell prices are loaded once instead of twice (the auction house and profession profits now use the same prices)." },
-    { "Smaller honor log", "each honor record takes about a quarter of the memory it did. Your saved history is converted the first time you log in and shows exactly as before." },
   } },
 }

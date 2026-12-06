@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.27
+
+- 🔍 **Profession search:** the x in the search box clears it again (and shows every recipe).
+- ⏱️ **OctoRanks 5-man timer:** one boss kill seen twice (the "dies" and "You have slain" lines) no longer resets the run as "died twice - a new instance?".
+
 ## 📜 New in 1.4.26
 
 (New file: needs a **full restart of the game**, not just a /reload.)

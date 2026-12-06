@@ -255,6 +255,39 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
       search:SetWidth(LEFTW - 8)
       search:SetHeight(20)
       if search:GetFrameLevel() < f:GetFrameLevel() + 3 then search:SetFrameLevel(f:GetFrameLevel() + 3) end
+      -- (6 Dec 2026, Lobo on Discord: "the (x) button on the Search option for professions do not work ... if you type
+      -- something in there, and then press it, it doesnt clear it") the client's own clear button is hidden and our own
+      -- takes its place: empties the box, drops the focus and runs the box's own text-changed script so the list
+      -- shows every recipe again
+      if not search.pfoClear then
+        for _, c in ipairs({ search:GetChildren() }) do
+          if c and c.GetObjectType and c:GetObjectType() == "Button" then c:Hide() c:EnableMouse(false) end
+        end
+        local x = CreateFrame("Button", nil, search)
+        search.pfoClear = x
+        x:SetWidth(16) x:SetHeight(16)
+        x:SetPoint("RIGHT", search, "RIGHT", -2, 0)
+        x:SetFrameLevel(search:GetFrameLevel() + 2)
+        x.text = x:CreateFontString(nil, "OVERLAY")
+        x.text:SetFont(pfUI.font_default, 12, "OUTLINE")
+        x.text:SetPoint("CENTER", x, "CENTER", 0, 0)
+        x.text:SetText("x")
+        x.text:SetTextColor(.75, .75, .8)
+        x:SetScript("OnEnter", function() this.text:SetTextColor(1, .3, .3) end)
+        x:SetScript("OnLeave", function() this.text:SetTextColor(.75, .75, .8) end)
+        x:SetScript("OnClick", function()
+          local box = this:GetParent()
+          box:SetText("")
+          box:ClearFocus()
+          local changed = box:GetScript("OnTextChanged")
+          if changed then
+            local was = _G.this
+            _G.this = box
+            pcall(changed)
+            _G.this = was
+          end
+        end)
+      end
     end
     -- (24 Nov 2026, in game: on Engineering the ticks ran into "All Subclasses" / "All Slots") the ticks get a row of
     -- their own under the search box, in the list's column; the menus keep the top right to themselves.
