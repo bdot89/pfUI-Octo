@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.25", {
+    { "Raid marks over heads follow your pick", "the set you pick on Art > Raid marks now also shows over heads with nameplates off. All 38 sets ship as small game patches; the \"Play OctoWoW\" shortcut (Octo Installer 2.7.0) and \"Install pfUI Octo DLLs.bat\" put in the one your last-played character picked before the game starts. Picking a set opens a pop-up that says what to do: reload for frames and nameplates, full restart through the shortcut for over heads." },
+  } },
   { "1.4.24", {
     { "Raid marks over heads", "\"Install pfUI Octo DLLs.bat\" now also puts pfUI Octo's raid marks in (Data\\patch-!.mpq), so the marks the game draws over heads with nameplates off are ours too, as the Octo Installer 2.6.0 does. Restart the game fully afterwards; delete that file to get the game's own marks back." },
   } },
@@ -186,8 +189,5 @@ pfUI.octoNotes = {
   { "1.3.20", {
     { "About 11 MB less memory", "pfUI loaded the text of all 8 languages; now it keeps only the ones in use (your chosen language, your game's and English). More room before the game's memory limit." },
     { "Lighter in fights", "the damage meter no longer makes throwaway data on every combat line (about 95% less clean-up work, so fewer freezes in big raids), and combat lines are sorted out far faster (about 80% less time spent on them). The numbers are exactly the same as before." },
-  } },
-  { "1.3.19", {
-    { "Square minimap button", "the pfUI Octo minimap button is a pfUI square again - pfUI's border, the gear icon filling it - wherever it sits." },
   } },
 }

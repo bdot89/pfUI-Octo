@@ -179,6 +179,19 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
                 Changed()
                 PaintHero()
                 msel.On(this)
+                -- (6 Dec 2026, user: "make sure they know what to do with a popup when they set them") marks on frames
+                -- and nameplates change at a reload; the mark the GAME draws over a head (nameplates off) comes from
+                -- Data\patch-!.mpq, which tools\Sync-RaidMarks.ps1 swaps before the game starts
+                local name = this.key
+                for _, mm in ipairs(A.MARKS) do if mm.key == this.key then name = mm.label end end
+                local over = (this.key == "blizzard" or this.key == "pfui") and "the game's own marks come back over heads"
+                  or "they show over heads too (nameplates off)"
+                CreateQuestionDialog("|cffffd24d" .. name .. "|r raid marks picked.\n\n"
+                  .. "|cffffffff1.|r Frames and nameplates: they change after a |cff33ffccreload|r.\n\n"
+                  .. "|cffffffff2.|r Over heads: |cff33ffccclose the game fully|r (log out first, so the pick is saved), then start it"
+                  .. " with the |cff33ffcc\"Play OctoWoW\"|r desktop shortcut, or run |cff33ffcc\"Install pfUI Octo DLLs.bat\"|r"
+                  .. " in the pfUI folder once before you start it - " .. over .. ".\n\nReload now?",
+                  function() ReloadUI() end)
               end)
               mtiles[m.key] = b
             end
@@ -205,7 +218,8 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
           if pfUI.plates and pfUI.plates.Refresh then pfUI.plates.Refresh() end
         end, function(v) return v .. " px" end)
     end
-    W.Note(p, "A new set shows after a reload (close the options window to be asked).")
+    W.Note(p, "A new set shows on frames and nameplates after a reload. Over heads (nameplates off) after a full game restart,"
+      .. " started with the \"Play OctoWoW\" shortcut or after running \"Install pfUI Octo DLLs.bat\".")
 
     -- ======================================================================== elite crests
     W.Card(p, "Elite crests", { icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01",

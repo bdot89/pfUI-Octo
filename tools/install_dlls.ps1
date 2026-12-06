@@ -1,4 +1,4 @@
-﻿param(
+param(
   [string]$GameDir = "",
   [switch]$Check,
   [switch]$Force,
@@ -424,38 +424,12 @@ try {
   Write-Host ("  dxvk.conf: could not change it ({0})." -f $_.Exception.Message) -ForegroundColor Yellow
 }
 
-# (6 Dec 2026, user: "make this install it also") pfUI Octo's raid marks over heads, as the Octo Installer 2.6.0 does:
-# the game draws the mark over a head itself (nameplates off) from UI-RaidTargetingIcons.blp, which the Art page can't
-# reach. tools\RaidMarks.mpq (made by tools\MakeMarkMpq from the Relics sheet) goes in as Data\patch-!.mpq. Pinned by
-# SHA-256 (the same file and hash as the Octo Installer's); a patch-!.mpq that isn't ours is left alone. Deleting it
-# gives the game's own marks back. The game reads Data only when it starts.
+# (6 Dec 2026) pfUI Octo's raid marks over heads: the set picked on Settings > Art > Raid marks goes in as
+# Data\patch-!.mpq (tools\Sync-RaidMarks.ps1 - the game draws that mark itself and reads Data only when it starts).
 try {
-  $marksSha = "A5651211D20D69267223FA35332966DA827F03147F461BFE9152A981C6695BEA"
-  $marksOld = @()   # earlier shipped versions' hashes (replaced without asking)
-  $src = Join-Path $PSScriptRoot "RaidMarks.mpq"
-  $data = Join-Path $GameDir "Data"
-  $dst = Join-Path $data "patch-!.mpq"
-  if (-not (Test-Path -LiteralPath $src)) {
-    "  Raid marks over heads: tools\RaidMarks.mpq is missing - skipped."
-  } elseif ((Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash -ne $marksSha) {
-    Write-Host "  Raid marks over heads: tools\RaidMarks.mpq is not the tested file - REFUSED, not put in." -ForegroundColor Yellow
-  } elseif (-not (Test-Path -LiteralPath $data)) {
-    "  Raid marks over heads: no Data folder in the game folder - skipped."
-  } else {
-    $have = $null
-    if (Test-Path -LiteralPath $dst) { $have = (Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash }
-    if ($have -eq $marksSha) {
-      # already in
-    } elseif ($have -and ($marksOld -notcontains $have)) {
-      Write-Host "  Raid marks over heads: Data\patch-!.mpq is there but isn't ours - left alone." -ForegroundColor Yellow
-    } elseif ($Check) {
-      "  Raid marks over heads: pfUI Octo's marks (Data\patch-!.mpq) would be put in, so they show without nameplates too."
-    } else {
-      Copy-Item -LiteralPath $src -Destination $dst -Force
-      $changed++
-      "  Raid marks over heads: pfUI Octo's marks put in (Data\patch-!.mpq) - the game shows them from its next start. Delete that file to get the game's own marks back."
-    }
-  }
+  $syncArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $PSScriptRoot "Sync-RaidMarks.ps1"), "-GameDir", $GameDir)
+  if ($Check) { $syncArgs += "-Check" }
+  & powershell @syncArgs
 } catch {
   Write-Host ("  Raid marks over heads: could not put them in ({0})." -f $_.Exception.Message) -ForegroundColor Yellow
 }
