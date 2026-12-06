@@ -102,7 +102,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   }
 
   -- (wider and taller since 22 Oct 2026; it shrinks itself to fit the screen)
-  local WIDTH, HEIGHT, NAV_W, NAV_ROW = 1080, 740, 210, 20
+  -- (6 Dec 2026, user: "make our window fit into this!") HEIGHT 740 -> 911: the window takes the shape of the picture
+  -- frame's opening (851 x 718 at 1080 wide), see FRAME below
+  local WIDTH, HEIGHT, NAV_W, NAV_ROW = 1080, 911, 210, 20
   -- (8 Nov 2026, the EllesmereUI-like shell) where the section list starts in
   -- the sidebar (under the name and the big entries), where the page tabs
   -- sit, and the footer's height
@@ -132,7 +134,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- (26 Nov 2026, user: Atlas-CFM as our own, "We call this OctoLoot") a seventh entry, under OctoRanks
   O.TOPENTRY = { ["Quality of Life"] = true, ["OctoRanks"] = true, ["OctoLoot"] = true }
   function O.NavColor(name)
-    if name == "Settings" then return 1, .82, .3 end -- (5 Dec 2026, user: "Move settings to the top of its list and make it gold")
+    if name == "Settings" then return K.title[1], K.title[2], K.title[3] end -- (5 Dec 2026, user: "Move settings to the top of its list and make it gold")
     if O.FEATURED[name] then return 1, 1, 1 end
     return .6, .62, .66
   end
@@ -349,7 +351,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
         this.text:SetTextColor(1, 1, 1)
         if tipText then
           GameTooltip:SetOwner(this, "ANCHOR_TOP")
-          GameTooltip:AddLine(W.T(tipTitle))
+          GameTooltip:AddLine(W.T(tipTitle), K.title[1], K.title[2], K.title[3])
           GameTooltip:AddLine(W.T(tipText), 1, 1, 1, 1)
           GameTooltip:Show()
         end
@@ -754,7 +756,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     qt:SetText("?")
     q:SetScript("OnEnter", function()
       GameTooltip:SetOwner(this, "ANCHOR_TOP")
-      GameTooltip:SetText("Mouse controls", 1, .82, 0)
+      GameTooltip:SetText("Mouse controls", K.title[1], K.title[2], K.title[3])
       for _, a in ipairs(all) do GameTooltip:AddDoubleLine(a[1], a[2], W.C.accent[1], W.C.accent[2], W.C.accent[3], 1, 1, 1) end
       GameTooltip:Show()
     end)
@@ -973,11 +975,45 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   local function QuickTip(frame, title, text)
     frame:SetScript("OnEnter", function()
       GameTooltip:SetOwner(this, "ANCHOR_BOTTOMRIGHT")
-      GameTooltip:AddLine(title)
+      GameTooltip:AddLine(title, K.title[1], K.title[2], K.title[3])
       GameTooltip:AddLine(text, 1, 1, 1, 1)
       GameTooltip:Show()
     end)
     frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  end
+
+  -- (6 Dec 2026, user's button sheet: "here are some buttons for us to choose from") picture buttons that match the
+  -- window frame: the plain look and, on mouse-over, its glowing twin (HIGHLIGHT layer, shown by the client itself).
+  -- Cut by scratch f9.ps1 into img\octo\btn-*.tga; ART_BTN: file, canvas w, h, used w, h, glow's used w, h.
+  local ART_BTN = {
+    reload = { "btn-reload", 512, 256, 512, 175, 512, 173 },
+    close = { "btn-close", 512, 256, 402, 194, 428, 221 },
+    x = { "btn-x", 256, 256, 201, 208, 209, 205 },
+  }
+  function O.ArtButton(b, kind, w)
+    local a = ART_BTN[kind]
+    local h = w * a[5] / a[4]
+    b:SetWidth(w)
+    b:SetHeight(h)
+    b:SetBackdrop(nil)
+    b:SetText("")
+    for _, r in ipairs({ b:GetRegions() }) do
+      if r.GetDrawLayer and r:GetDrawLayer() == "HIGHLIGHT" then r:SetAlpha(0) end
+    end
+    b:SetScript("OnMouseDown", nil)
+    b:SetScript("OnMouseUp", nil)
+    local t = b:CreateTexture(nil, "ARTWORK")
+    t:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\" .. a[1])
+    t:SetTexCoord(0, a[4] / a[2], 0, a[5] / a[3])
+    t:SetAllPoints(b)
+    local k = w / a[4]
+    local hi = b:CreateTexture(nil, "HIGHLIGHT")
+    hi:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\" .. a[1] .. "-hi")
+    hi:SetTexCoord(0, a[6] / a[2], 0, a[7] / a[3])
+    hi:SetWidth(a[6] * k)
+    hi:SetHeight(a[7] * k)
+    hi:SetPoint("CENTER", b, "CENTER", 0, 0)
+    b.art, b.artHi = t, hi
   end
 
   local hidden = CreateFrame("Frame", nil, g)
@@ -1008,7 +1044,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- window's one tone, split from the page by thin accent lines; the page
     -- itself is a darker well. Title 28 px, a grey line under it.
     f.title:ClearAllPoints()
-    f.title:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 34, -16)
+    f.title:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 34, -24) -- (6 Dec 2026: 8 lower, under the frame logo)
     W.Font(f.title, 34, K.text[1], K.text[2], K.text[3])
     -- (8 Nov 2026, user: "the header shows in BIG what page you are on")
     -- a bold face for the big title, where the language has its letters
@@ -1028,7 +1064,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     W.Tip(close, "Close", "Escape closes it too.")
     -- Window scale, top right (the corner grip still works too)
     local ws = W.SliderBar(f, 110, "pfOctoWinScale")
-    ws:SetPoint("RIGHT", close, "LEFT", -64, 0)
+    ws:SetPoint("TOPRIGHT", f, "TOPRIGHT", -64, -30) -- (6 Dec 2026: lower, clear of the frame logo; the X moved onto the frame)
     ws:SetMinMaxValues(.6, 1.6)
     ws:SetValueStep(.05)
     local wsl = W.Font(f:CreateFontString(nil, "OVERLAY"), 12, K.dim[1], K.dim[2], K.dim[3])
@@ -1120,7 +1156,71 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
 
     -- (5 Dec 2026, user: "PUT THE FIRST ONE IN THE MIDDLE AT THE TOP IN A FRAME MAKE THEM LOOK AMAZING") the crest
     -- (img\octo\logo-crest.tga, 512x256, picture at x 71-441) in a framed badge sitting on the window's top edge,
-    -- mostly above it so the page titles under it stay clear; a soft purple glow of itself behind it
+    -- mostly above it so the page titles under it stay clear; a soft purple glow of itself behind it.
+    -- (5 Dec 2026: three picture borders round the window were tried and taken out again - user: "it looks aweful remove
+    -- it all for now i will make a new border")
+    -- FRAME (6 Dec 2026, user's frame with the logo header: "this is the one ... make our window fit into this!"): the
+    -- whole 1024x1024 remove.bg picture, uncut and unscaled in the file, img\octo\window-frame.tga. Its inner opening
+    -- is x 87-938, y 226-944 and the window (WIDTH x HEIGHT, the same shape) fills it exactly.
+    local FS = WIDTH / 851
+    local art = CreateFrame("Frame", nil, f)
+    art:SetFrameLevel(f:GetFrameLevel() + 8)
+    art:SetWidth(1024 * FS)
+    art:SetHeight(1024 * FS)
+    art:SetPoint("TOPLEFT", f, "TOPLEFT", -87 * FS, 226 * FS)
+    local artTex = art:CreateTexture(nil, "OVERLAY")
+    artTex:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\window-frame")
+    artTex:SetAllPoints(art)
+    self.frameArt = art
+    -- (6 Dec 2026, user: "a slither of background showing under the top bar") the bar's lower edge is not straight:
+    -- a strip in the window's colour fills the few pixels between it and the window's top
+    local seam = W.Fill(art, K.bg, 1, "BACKGROUND")
+    seam:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 0, -1)
+    seam:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", 0, -1)
+    seam:SetHeight(8 * FS)
+    -- (6 Dec 2026, user: "make the frame apart of the UI so i can drag it on any part of the frame its all interactable
+    -- not click through i want to start moving some stuff onto it later") The art itself stays mouse-free (it covers
+    -- the pages too); solid parts made of catchers over where the picture is painted (measured from window-frame.tga's
+    -- alpha: header bar x 63-961 y 64-226, the crest's top y 20-64 at x 330-700, sides x 67-87 / 938-957, bottom
+    -- y 944-968). They take every click (nothing under the frame gets it) and drag the window. O.frameParts.top /
+    -- .crest / .left / .right / .bottom are frames to put things on later (above the art, under the close X).
+    O.frameParts = {}
+    local function Part(key, x1, y1, x2, y2)
+      local p = CreateFrame("Frame", nil, art)
+      p:SetFrameLevel(art:GetFrameLevel() + 1)
+      p:SetPoint("TOPLEFT", art, "TOPLEFT", x1 * FS, -y1 * FS)
+      p:SetWidth((x2 - x1) * FS)
+      p:SetHeight((y2 - y1) * FS)
+      p:EnableMouse(true)
+      p:RegisterForDrag("LeftButton")
+      p:SetScript("OnDragStart", function() g:StartMoving() end)
+      p:SetScript("OnDragStop", function() g:StopMovingOrSizing() end)
+      p:SetScript("OnHide", function() g:StopMovingOrSizing() end)
+      O.frameParts[key] = p
+      return p
+    end
+    Part("top", 63, 64, 961, 226)
+    Part("crest", 330, 20, 700, 64)
+    Part("left", 63, 226, 87, 944)
+    Part("right", 938, 226, 961, 944)
+    Part("bottom", 63, 944, 961, 968)
+    -- the close X sits on the frame's header bar, right end, below the corner gem
+    close:SetFrameLevel(f:GetFrameLevel() + 20)
+    O.ArtButton(close, "x", 34)
+    -- (6 Dec 2026, user: "make our a new tab in artwork for frames") Art > Frames switches the picture off and on live
+    -- (C.art.optframe); without it the X goes back to the window's own top right corner
+    function O.PaintFrameArt()
+      close:ClearAllPoints()
+      if C.art and C.art.optframe == "0" then
+        art:Hide()
+        close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -8, -10)
+      else
+        art:Show()
+        close:SetPoint("CENTER", f, "TOPRIGHT", (905 - 938) * FS, (226 - 196) * FS)
+      end
+    end
+    O.PaintFrameArt()
+
     local badge = CreateFrame("Frame", nil, f)
     badge:SetWidth(186)
     badge:SetHeight(118)
@@ -1146,6 +1246,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     crest:SetHeight(150 * 256 / 370)
     crest:SetPoint("CENTER", edge, "CENTER", 0, 0)
     self.badge = badge
+    badge:Hide()
 
     self:BuildSideTop(nav)
     self:BuildTabs(f)
@@ -1273,7 +1374,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     grip:SetScript("OnEnter", function()
       glow:SetVertexColor(1, 1, 1, .9)
       GameTooltip:SetOwner(this, "ANCHOR_TOPLEFT")
-      GameTooltip:AddLine("Window size")
+      GameTooltip:AddLine("Window size", K.title[1], K.title[2], K.title[3])
       GameTooltip:AddLine("Drag: bigger or smaller", 1, 1, 1)
       GameTooltip:AddLine("Right-click: normal size", 1, 1, 1)
       GameTooltip:Show()
@@ -1308,7 +1409,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     else
       -- never bigger than the screen the first time it opens
       local sw, sh = UIParent:GetWidth() or WIDTH, UIParent:GetHeight() or HEIGHT
-      local fit = math.min(1, (sw - 40) / WIDTH, (sh - 40) / HEIGHT)
+      -- (the picture frame adds about 290 above and 30 below the window)
+      local fit = math.min(1, (sw - 40) / WIDTH, (sh - 40) / (HEIGHT + 320))
       if fit > .5 and fit < 1 then f:SetScale(fit) end
     end
   end
@@ -1338,11 +1440,16 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       l:SetHeight(1)
       l:SetPoint("TOPLEFT", nav, "TOPLEFT", 8, y)
       l:SetPoint("TOPRIGHT", nav, "TOPRIGHT", -8, y)
+      return l
     end
     Rule(-54)
     local y = -58
+    -- (6 Dec 2026, user: "space the side bar out a little better making the most of all the room perfect central and
+    -- spaced") O:LayoutNav spaces these entries out (16 px, up to 22 when the window has room)
+    self.sideEntries = {}
     local function Entry(text, icon, tip, fn)
       local b = CreateFrame("Button", nil, nav)
+      table.insert(O.sideEntries, b)
       -- (26 Nov 2026: 18 px apart, was 20 - seven entries in the room of six, so a 600 px window keeps every row)
       b:SetHeight(16)
       b:SetPoint("TOPLEFT", nav, "TOPLEFT", 6, y)
@@ -1380,21 +1487,21 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       .. "Chronicle's uploaded logs - plus your guild's boards and tonight's awards. Also /boards.", function()
       if pfUI.boards and pfUI.boards.Show then g:Hide() pfUI.boards.Show("realm") end
     end)
-    lbe.pic:SetVertexColor(1, .82, .2, 1)
-    lbe.text:SetTextColor(1, .82, .2)
+    lbe.pic:SetVertexColor(K.title[1], K.title[2], K.title[3], 1)
+    lbe.text:SetTextColor(K.title[1], K.title[2], K.title[3])
     self.leaderboards = lbe
     -- (24 Nov 2026, user: "a big feature ... above move frames ... in its own section saying OctoRanks") gold, first
     local rk = Entry("OctoRanks", "rank", "Your 5-man runs timed and ranked by themselves - from the first pull to the last boss - "
       .. "and shared with the realm, plus every guild's raid times. Works as one with WhoDidIt.", function() OpenGroup("OctoRanks") end)
-    rk.pic:SetVertexColor(1, .82, .2, 1)
-    rk.text:SetTextColor(1, .82, .2)
+    rk.pic:SetVertexColor(K.title[1], K.title[2], K.title[3], 1)
+    rk.text:SetTextColor(K.title[1], K.title[2], K.title[3])
     -- (26 Nov 2026) OctoLoot: the window itself (its Options button comes back to the page); gold like OctoRanks
     local ol = Entry("OctoLoot", "loot", "Every dungeon, raid and world boss on OctoWoW and what it drops - the server's own "
       .. "drop chances, with each instance's loading screen art. Costs nothing in fights (/ol).", function()
       if pfUI.octoloot then g:Hide() pfUI.octoloot.Show() else OpenGroup("OctoLoot") end
     end)
-    ol.pic:SetVertexColor(1, .82, .2, 1)
-    ol.text:SetTextColor(1, .82, .2)
+    ol.pic:SetVertexColor(K.title[1], K.title[2], K.title[3], 1)
+    ol.text:SetTextColor(K.title[1], K.title[2], K.title[3])
     Entry(T["Move Frames"], "move", "Every frame gets a box you can drag. Boxes snap to each other and to the grid. "
       .. "Alt-click two boxes to give the second the first one's size; right-click a box for its options.", function()
       -- layout mode closes this window and opens it again when done
@@ -1438,7 +1545,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     Entry(T["Quality of Life"], "qol", "Small helpers in one place: vendor, loot, raid tools, screenshots, auto loot, gathering, flight times and frame fade.", function()
       OpenGroup("Quality of Life")
     end)
-    Rule(y - 2)
+    self.sideRule = Rule(y - 2)
   end
 
   -- the line under the big title, cut at a word with "..." so it never runs under Find (19 Nov 2026)
@@ -1473,7 +1580,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
 
     -- find a setting
     local find = W.EditBox(f, 230, "pfOctoQuickFind")
-    find:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, -50) -- (in the header, under Window Scale)
+    find:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, -60) -- (in the header, under Window Scale; 6 Dec 2026 lower, under the frame logo)
     local hint = W.Font(find:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
     hint:SetPoint("LEFT", find, "LEFT", 7, 0)
     hint:SetText("Find a setting")
@@ -1574,6 +1681,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
 
     -- Reload UI: gold while a change waits for a reload
     local rl = W.Button(bar, "Reload UI", 120, 26)
+    O.ArtButton(rl, "reload", 120)
     rl:SetPoint("LEFT", bar, "LEFT", 0, 0)
     rl:SetScript("OnClick", function() ReloadUI() end)
     QuickTip(rl, "Reload UI", "Reloads the interface. Turns gold when a change you made only takes effect after a reload.")
@@ -1645,6 +1753,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     O.PaintFlags()
 
     local close = W.Button(bar, "Close", 120, 26)
+    O.ArtButton(close, "close", 86)
     close:SetPoint("RIGHT", bar, "RIGHT", -28, 0)
     close:SetScript("OnClick", function() g:Hide() end)
     QuickTip(close, "Close", "Escape closes it too. If a change needs a reload, you are asked.")
@@ -2044,7 +2153,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       local gr = this.grp
       local on = O:PowerOn(gr)
       GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
-      GameTooltip:AddLine(gr.name .. ": " .. (on and "|cff40d966on|r" or "|cfff24d4doff|r"))
+      GameTooltip:AddLine(gr.name .. ": " .. (on and "|cff40d966on|r" or "|cfff24d4doff|r"), K.title[1], K.title[2], K.title[3])
       if O:PowerParts(gr) then
         GameTooltip:AddLine(on and "Click: the game's own frames for this whole section, at once (click again for pfUI Octo's)."
           or "Click: pfUI Octo's frames again for this whole section, at once.", 1, 1, 1, 1)
@@ -2110,43 +2219,92 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       if grp.top then grp.header:Hide() else n = n + 1 end
       if grp.headFrame then m = m + 1 end
     end
+    -- (6 Dec 2026, user: "space the side bar out a little better making the most of all the room perfect central and
+    -- spaced no more options will go in") Every pixel of the column is shared out: rows are placed at exact (not
+    -- rounded-down) steps, so the list ends right above the version instead of up to a row's worth short; the big
+    -- entries at the top grow from 16 to 22 px with the room; room left when the rows reach their largest goes to the
+    -- gaps between the headings, and what is left after that is split above and below, so the list sits in the middle.
+    local ents = self.sideEntries or {}
+    local ne = table.getn(ents)
+    -- the list starts under the logo (58), the entries, and the rule under them (16 = 2 to the rule + 14 under it)
+    local function TopFor(es) return (ne > 0) and (58 + ne * es + 16) or NAV_TOP end
     local hh, gap = 20, 10
-    local rh = math.floor((fit - NAV_TOP - m * hh - math.max(0, m - 1) * gap) / math.max(n, 1))
-    if rh < 24 then
+    local function Rows(top) return (fit - top - m * hh - math.max(0, m - 1) * gap) / math.max(n, 1) end
+    local es = 16
+    local rx = Rows(TopFor(es))
+    if rx < 24 then
       hh, gap = 15, 2
-      rh = math.floor((fit - NAV_TOP - m * hh - math.max(0, m - 1) * gap) / math.max(n, 1))
+      rx = Rows(TopFor(es))
     end
+    if rx > 20 then
+      es = math.max(16, math.min(22, math.floor(rx * .8)))
+      rx = Rows(TopFor(es))
+    end
+    local navTop = TopFor(es)
     -- rows fill the column (bigger in a tall window), never below 13 (15 until the Auctions section,
     -- 15 Nov 2026: 22 sections no longer fitted a 600 px window at 15)
     -- (17 Nov 2026: OctoRinse made 24 rows - 12 px, 11 px text, keeps them all on a 600 px window)
     -- (19 Nov 2026: Demo Mode made 27 rows - 11 px at the smallest window)
     -- (5 Dec 2026: BigWigs made 28 rows - 10 px at the smallest window)
-    rh = math.max(10, math.min(32, rh))
-    local rows, y = {}, NAV_TOP
+    local rh = math.max(10, math.min(32, rx))
+    -- what the rows could not take: to the gaps between headings (up to 24 px each), the rest half above, half below
+    local start = navTop
+    local spare = (rx - rh) * n
+    if spare > 0 then
+      if m > 1 then
+        local add = math.min(spare / (m - 1), 24 - gap)
+        if add > 0 then gap = gap + add spare = spare - add * (m - 1) end
+      end
+      start = start + spare / 2
+    end
+    -- the big entries: evenly spaced, the rule under them
+    if ne > 0 and self.navEs ~= es then
+      self.navEs = es
+      for i, b in ipairs(ents) do
+        local ty = -(58 + (i - 1) * es)
+        b:SetHeight(es)
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", nav, "TOPLEFT", 6, ty)
+        b:SetPoint("TOPRIGHT", nav, "TOPRIGHT", -6, ty)
+      end
+      if self.sideRule then
+        local ry = -(58 + ne * es + 2)
+        self.sideRule:ClearAllPoints()
+        self.sideRule:SetPoint("TOPLEFT", nav, "TOPLEFT", 8, ry)
+        self.sideRule:SetPoint("TOPRIGHT", nav, "TOPRIGHT", -8, ry)
+      end
+      if nav.up then
+        nav.up:ClearAllPoints()
+        nav.up:SetPoint("TOP", nav, "TOP", 0, -navTop + 8)
+      end
+    end
+    local rhi = math.floor(rh + .5)
+    local rows, y = {}, start
     for _, grp in ipairs(self.groups) do
       -- (a section with a big entry at the top - Quality of Life - is opened from there, not a row here)
       if not grp.top then
       if grp.headFrame then
-        y = y + ((y > NAV_TOP) and gap or 0)
+        y = y + ((y > start) and gap or 0)
         grp.headFrame:SetHeight(hh)
-        table.insert(rows, { grp.headFrame, 0, y, hh })
+        table.insert(rows, { grp.headFrame, 0, math.floor(y + .5), hh })
         y = y + hh
       end
       local h = grp.header
-      if h.rowH ~= rh then
-        h.rowH = rh
-        h:SetHeight(rh - 1)
+      if h.rowH ~= rhi then
+        h.rowH = rhi
+        h:SetHeight(rhi - 1)
         -- (8 Nov 2026) plain words under the headings, no pictures
         h.text:ClearAllPoints()
         h.text:SetPoint("LEFT", h, "LEFT", 20, 0)
         h.text:SetPoint("RIGHT", h, "RIGHT", -26, 0)
-        W.Font(h.text, (rh >= 26) and 14 or ((rh >= 21) and 13 or ((rh >= 13) and 12 or 11)))
+        W.Font(h.text, (rhi >= 26) and 14 or ((rhi >= 21) and 13 or ((rhi >= 13) and 12 or 11)))
       end
-      table.insert(rows, { h, 0, y, rh - 1 })
+      table.insert(rows, { h, 0, math.floor(y + .5), rhi - 1 })
       y = y + rh
       self:PowerFor(grp)
       end
     end
+    y = math.floor(y + .5)
     local room = known
     if room >= 100 then nav.laidH = room + 10 end
     if room < 100 then
@@ -2165,7 +2323,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     if self.reveal then
       for _, r in ipairs(rows) do
         if r[1] == self.reveal then
-          if r[3] - (self.navOffset or 0) < NAV_TOP then self.navOffset = r[3] - NAV_TOP end
+          if r[3] - (self.navOffset or 0) < navTop then self.navOffset = r[3] - navTop end
           if r[3] + r[4] - (self.navOffset or 0) > room then self.navOffset = r[3] + r[4] - room end
         end
       end
@@ -2175,7 +2333,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     self.navOffset = off
     for _, r in ipairs(rows) do
       local b, top = r[1], r[3] - off
-      if top < NAV_TOP - 2 or top + r[4] > room + 6 then
+      if top < navTop - 2 or top + r[4] > room + 6 then
         b:Hide()
       else
         b:ClearAllPoints()
@@ -3305,7 +3463,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     end)
     mm:SetScript("OnEnter", function()
       GameTooltip:SetOwner(this, "ANCHOR_LEFT")
-      GameTooltip:AddLine("pfUI Octo")
+      GameTooltip:AddLine("pfUI Octo", K.title[1], K.title[2], K.title[3])
       GameTooltip:AddLine("Click: options", 1, 1, 1)
       GameTooltip:AddLine("Right-click: move frames", 1, 1, 1)
       GameTooltip:AddLine("Drag: move this button", .7, .7, .7)

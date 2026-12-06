@@ -445,25 +445,34 @@ pfUI:RegisterModule("gear-sheet", "vanilla", function ()
   function GR.UpdateSheet()
     if C.gear.sheetpanel == "0" or not PaperDollFrame then panel:Hide() return end
     panel:ClearAllPoints()
-    if C.gear.sheetside == "left" then
+    -- (6 Dec 2026, user: "our gear selector ... is buried now") beside the character window's picture frame
+    -- (charframe-art.lua) while it is on - the frame's sides lie over the backdrop's edge
+    local CA = pfUI.charart
+    local edge, ep, ex, ey
+    if CA and CA.Edge then edge, ep, ex, ey = CA.Edge(C.gear.sheetside == "left" and "left" or "right") end
+    local ench = _G.BCSEnchantFrame
+    if edge and C.gear.sheetside == "left" then
+      panel:SetPoint("TOPRIGHT", edge, ep, ex, ey)
+    elseif edge and not (ench and ench:IsShown()) then
+      panel:SetPoint("TOPLEFT", edge, ep, ex, ey)
+    elseif C.gear.sheetside == "left" then
       panel:SetPoint("TOPRIGHT", CharacterFrame or PaperDollFrame, "TOPLEFT", 8, -12)
     else
       -- EvenBetterCharacterStats' enchant panel takes this spot: go beside it
       -- (user, 31 Oct 2026: the Gear sets list lay over the enchant list)
-      local ench = _G.BCSEnchantFrame
       if ench and ench:IsShown() then
         panel:SetPoint("TOPLEFT", ench, "TOPRIGHT", 4, 0)
       else
         -- (pfUI's character window backdrop ends 30 px in from its right edge)
         panel:SetPoint("TOPLEFT", CharacterFrame or PaperDollFrame, "TOPRIGHT", -28, -12)
       end
-      -- (the enchant panel shown / hidden later: follow it)
-      if ench and not ench.pfGearHooked then
-        ench.pfGearHooked = true
-        local show, hide = ench:GetScript("OnShow"), ench:GetScript("OnHide")
-        ench:SetScript("OnShow", function() if show then show() end GR.UpdateSheet() end)
-        ench:SetScript("OnHide", function() if hide then hide() end GR.UpdateSheet() end)
-      end
+    end
+    -- (the enchant panel shown / hidden later: follow it)
+    if ench and C.gear.sheetside ~= "left" and not ench.pfGearHooked then
+      ench.pfGearHooked = true
+      local show, hide = ench:GetScript("OnShow"), ench:GetScript("OnHide")
+      ench:SetScript("OnShow", function() if show then show() end GR.UpdateSheet() end)
+      ench:SetScript("OnHide", function() if hide then hide() end GR.UpdateSheet() end)
     end
     local ar, ag, ab = Accent()
     local cur = GR.Current()

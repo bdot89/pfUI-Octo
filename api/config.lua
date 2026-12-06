@@ -672,6 +672,11 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("art",        nil,           "marks",            "pfui")
   pfUI:UpdateConfig("art",        nil,           "elite",            "classic")
   pfUI:UpdateConfig("art",        nil,           "elitesize",        "1")
+  -- (6 Dec 2026) the crest colour per unit kind (Art page): "" = elite gold, rare silver, rare elite ice blue, boss red
+  for _, kind in ipairs({ "elite", "rare", "rareelite", "boss" }) do
+    pfUI:UpdateConfig("art",      nil,           "tier_" .. kind,    "")
+  end
+  pfUI:UpdateConfig("art",        nil,           "optframe",         "1")      -- the picture frame round the options window (Art > Frames; on for every install)
   -- (18 Nov 2026) Move anything (modules/movers.lua): boxes for the game's / picked frames, Shift-drag game windows
   pfUI:UpdateConfig("movers",     nil,           "show",             "0")
   pfUI:UpdateConfig("movers",     nil,           "windows",          "1")
@@ -901,6 +906,23 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("charframe",  nil,           "prof",             "1")      -- the new professions window (professions-octo.lua)
   pfUI:UpdateConfig("charframe",  nil,           "missing",          "1")      -- the Missing recipes button (professions-missing.lua)
   pfUI:UpdateConfig("charframe",  nil,           "profit",           "1")      -- craft cost vs sell price (professions-profit.lua)
+  -- the picture frame round the talent window (talentframe-art.lua). (6 Dec 2026, user: "All these frames we are
+  -- putting on should be on as standard for all installs") - picture frames are NOT opt-in: on for every install
+  pfUI:UpdateConfig("charframe",  nil,           "talentart",        "1")
+  -- (6 Dec 2026) it was opt-in for a few minutes and saved "0" on existing installs then (user: "talent frame still
+  -- not"): switched on once for everyone; the switch on Art > Frames works as usual afterwards
+  pfUI:UpdateConfig("charframe",  nil,           "talentscale",      "1")      -- the framed talent window's size (Art > Frames)
+  pfUI:UpdateConfig("charframe",  nil,           "charart",          "1")      -- the picture frame round the character window (charframe-art.lua)
+  pfUI:UpdateConfig("charframe",  nil,           "charscale",        "1")      -- the framed character window's size (Art > Frames)
+  pfUI:UpdateConfig("charframe",  nil,           "profart",          "1")      -- the picture frame round the profession windows (profframe-art.lua)
+  pfUI:UpdateConfig("charframe",  nil,           "profscale",        "0.85")   -- the framed profession windows' size (Art > Frames)
+  pfUI:UpdateConfig("charframe",  nil,           "spellart",         "1")      -- the picture frame round the spellbook (spellframe-art.lua)
+  pfUI:UpdateConfig("charframe",  nil,           "spellscale",       "1")      -- the framed spellbook's size (Art > Frames)
+  pfUI:UpdateConfig("charframe",  nil,           "talentartfix",     "0")
+  if pfUI_config.charframe.talentartfix ~= "1" then
+    pfUI_config.charframe.talentart = "1"
+    pfUI_config.charframe.talentartfix = "1"
+  end
   -- Cursor ring + crosshair (5 Dec 2026, modules/cursor.lua): both off until picked (they draw on the whole screen)
   pfUI:UpdateConfig("cursor",     nil,           "enable",           "0")
   pfUI:UpdateConfig("cursor",     nil,           "size",             "26")     -- outer radius
@@ -1468,6 +1490,11 @@ function pfUI:LoadConfig()
     pfUI:UpdateConfig("unitframes", unit,      "customfont_style", "OUTLINE")
     -- octo (unitframes-octo.lua): TPerl's ideas on pfUI's frames
     pfUI:UpdateConfig("unitframes", unit,      "o_skin",           "pfui")
+    -- (6 Dec 2026) painted bar outlines and fills (unitframes-octo.lua UO.BarArt): off until picked
+    pfUI:UpdateConfig("unitframes", unit,      "o_hpframe",        "none")
+    pfUI:UpdateConfig("unitframes", unit,      "o_pwframe",        "none")
+    pfUI:UpdateConfig("unitframes", unit,      "o_hpfill",         "none")
+    pfUI:UpdateConfig("unitframes", unit,      "o_pwfill",         "none")
     for _, k in pairs({ "o_buffx", "o_buffy", "o_debuffx", "o_debuffy" }) do
       pfUI:UpdateConfig("unitframes", unit,    k,                  "0")
     end
@@ -1499,6 +1526,8 @@ function pfUI:LoadConfig()
     pfUI:UpdateConfig("unitframes", unit,      "o_crest",          "")
     pfUI:UpdateConfig("unitframes", unit,      "o_dragon",         "overlay")
     pfUI:UpdateConfig("unitframes", unit,      "o_dragonsize",     "1")
+    pfUI:UpdateConfig("unitframes", unit,      "o_dragoncol",      "")
+    pfUI:UpdateConfig("unitframes", unit,      "o_border",         "")
     pfUI:UpdateConfig("unitframes", unit,      "o_status",         "1")
     -- (3 Dec 2026, DaddyT) buff filter: none | white (only these) | black (all but these); names by # or comma
     -- (3 Dec 2026, DaddyT) mouseover highlight: none | line | thick | wash | both

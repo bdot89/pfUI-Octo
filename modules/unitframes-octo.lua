@@ -250,6 +250,16 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     f.octoDragonSide = f.octoDragonSide or f.octoDragon:CreateTexture(nil, "OVERLAY")
     f.octoDragon:Hide()
 
+    -- (6 Dec 2026) painted frame border round the whole frame, 5 slices (UO.Border)
+    f.octoBorder = f.octoBorder or CreateFrame("Frame", nil, f)
+    f.octoBorder:SetAllPoints(f)
+    f.octoBorder:SetFrameLevel((f:GetFrameLevel() or 0) + 7)
+    if not f.octoBorderPart then
+      f.octoBorderPart = {}
+      for i = 1, 5 do f.octoBorderPart[i] = f.octoBorder:CreateTexture(nil, "ARTWORK") end
+    end
+    f.octoBorder:Hide()
+
     f.octoStatus = f.octoStatus or top:CreateTexture(nil, "OVERLAY")
     f.octoStatus:SetWidth(18)
     f.octoStatus:SetHeight(18)
@@ -317,38 +327,42 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
   -- pair plus the client's own dragon pictures (the same ones the bar end art offers, gryphons.lua) sitting beside
   -- the frame. Those are drawn facing right as stored: a frame's left side shows them as they are, the right side
   -- mirrored. rare = the picture for rare units (else the same one tinted grey).
-  local DLG = "Interface\\DialogFrame\\"
-  local TGT = "Interface\\TargetingFrame\\"
-  UO.DRAGONS = {
-    { key = "overlay", label = "Elite Overlay", by = "Shagu's pfUI-eliteoverlay, art by GaMu-ChAn" },
-    { key = "golddragon", label = "Gold dragon", by = "The game's own", tex = DLG .. "UI-DialogBox-Gold-Dragon", coords = { 0, 1, 0, 1 } },
-    { key = "risingdragon", label = "Rising dragon", by = "The game's own", tex = DLG .. "UI-DialogBox-Gold-Dragon2", coords = { 0, .87, 0, .78 } },
-    { key = "targetdragon", label = "Target frame dragon", by = "The game's own", tex = TGT .. "UI-TargetingFrame-Elite",
-      rare = TGT .. "UI-TargetingFrame-Rare", coords = { .56, 1, 0, .85 } },
-  }
+  -- (6 Dec 2026, user's painted sheet) the painted dragons replace the game's ones: each wraps the frame's side flush,
+  -- its spine on the frame's edge and the head-to-tail gap exactly the frame's height (tools\MakeDragonArt.ps1
+  -- measures them). Colours per kind: gold elite, silver rare, ice rare elite, red boss.
+  UO.DRAGONDIR = "Interface\\AddOns\\pfUI\\img\\dragons\\"
+  UO.DRAGONTIER = { elite = "elite", rare = "rare", rareelite = "rareelite", worldboss = "boss" }
+  UO.DRAGONS = { { key = "overlay", label = "Elite Overlay", by = "Shagu's pfUI-eliteoverlay, art by GaMu-ChAn" } }
+  for _, d in ipairs(pfUI.artDragons or {}) do
+    table.insert(UO.DRAGONS, { key = d[1], label = d[2], by = "Painted: " .. d[3], tex = UO.DRAGONDIR .. d[1],
+      r = d[4], b = d[5], s = d[6], ot = d[7], ob = d[8], group = d[9] or "Dragons" })
+  end
   function UO.DragonStyle(key)
     for _, d in ipairs(UO.DRAGONS) do if d.key == key then return d end end
-    return UO.DRAGONS[1]
+    -- old picks (the game's dragons, gone) become the first painted one
+    return UO.DRAGONS[2] or UO.DRAGONS[1]
   end
-  -- one of the game's dragons beside frame f (style s, see UO.DRAGONS)
+  function UO.DragonTex(s, kind) return s.tex .. "-" .. (UO.DRAGONTIER[kind] or "elite") end
+  -- a painted dragon flush on frame f's side
   local function SideDragon(f, kind, side, s, scale)
     local t = f.octoDragonSide
-    local h = math.max(20, (f:GetHeight() or 30) * 1.9 * scale)
-    local c = s.coords
-    local w = h * (c[2] - c[1]) / math.max(.01, c[4] - c[3])
-    t:SetTexture((kind == "rare" and s.rare) or s.tex)
-    if side == "LEFT" then t:SetTexCoord(c[1], c[2], c[3], c[4]) else t:SetTexCoord(c[2], c[1], c[3], c[4]) end
+    local fh = math.max(8, f:GetHeight() or 30)
+    local h = fh / math.max(.1, s.ob - s.ot) * scale
+    local w = h * s.r / s.b
+    local col = f.config and f.config.o_dragoncol
+    t:SetTexture((col and col ~= "") and (s.tex .. "-" .. col) or UO.DragonTex(s, kind))
+    if side == "LEFT" then t:SetTexCoord(s.r, 0, 0, s.b) else t:SetTexCoord(0, s.r, 0, s.b) end
     t:SetWidth(w)
     t:SetHeight(h)
     t:ClearAllPoints()
+    -- the gap's top at the frame's top (centred when scaled), the spine's inner edge on the frame's edge
+    local oy = s.ot * h - (h * (s.ob - s.ot) - fh) / 2
     if side == "LEFT" then
-      t:SetPoint("BOTTOMRIGHT", f, "BOTTOMLEFT", w * .35, -h * .15)
+      t:SetPoint("TOPRIGHT", f, "TOPLEFT", s.s * w, oy)
     else
-      t:SetPoint("BOTTOMLEFT", f, "BOTTOMRIGHT", -w * .35, -h * .15)
+      t:SetPoint("TOPLEFT", f, "TOPRIGHT", -s.s * w, oy)
     end
-    if kind == "worldboss" then t:SetVertexColor(1, .4, .35)
-    elseif kind == "rare" and not s.rare then t:SetVertexColor(.75, .78, .85)
-    else t:SetVertexColor(1, 1, 1) end
+    t:SetVertexColor(1, 1, 1)
     t:Show()
   end
   function UO.Dragon(f, kind, side, style, scale)
@@ -385,6 +399,66 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     d:Show()
   end
 
+  -- (6 Dec 2026, user's painted sheets) frame borders: the opening fits the frame exactly; the art is as tall as it
+  -- needs to be for that, and wider frames are made by stretching two thin plain columns (s1, s2), so corners and
+  -- the centre ornament keep their shape. A frame narrower than the art squeezes it a little instead.
+  UO.BORDERDIR = "Interface\\AddOns\\pfUI\\img\\borders\\"
+  UO.BORDERS = {}
+  for _, d in ipairs(pfUI.artBorders or {}) do
+    table.insert(UO.BORDERS, { key = d[1], label = d[2], by = d[3], tex = UO.BORDERDIR .. d[1], r = d[4], b = d[5],
+      aspect = d[6], il = d[7], ir = d[8], it = d[9], ib = d[10], s1 = d[11], s2 = d[12], group = d[13] })
+  end
+  function UO.BorderStyle(key)
+    if not key or key == "" then return nil end
+    for _, d in ipairs(UO.BORDERS) do if d.key == key then return d end end
+  end
+  -- the 5 slices' widths for an art of height h on a frame fw wide: { x, width, u0, u1 } each, x from the frame's left
+  function UO.BorderSlices(s, fw, fh)
+    local h = fh / math.max(.05, s.ib - s.it)
+    local wn = h * s.aspect
+    local open = (s.ir - s.il) * wn
+    local sx, extra = 1, fw - open
+    if extra < 0 then sx, extra = fw / open, 0 end
+    local onepx = 1 / 512
+    local x = -s.il * wn * sx
+    local out = {}
+    local function Add(w, u0, u1)
+      table.insert(out, { x, w, u0 * s.r, u1 * s.r })
+      x = x + w
+    end
+    Add(s.s1 * wn * sx, 0, s.s1)
+    Add(extra / 2, s.s1, s.s1 + onepx)
+    Add((s.s2 - s.s1) * wn * sx, s.s1, s.s2)
+    Add(extra / 2, s.s2, s.s2 + onepx)
+    Add((1 - s.s2) * wn * sx, s.s2, 1)
+    return out, h
+  end
+  function UO.Border(f, key)
+    local b = f and f.octoBorder
+    if not b then return end
+    local s = UO.BorderStyle(key)
+    if not s then b:Hide() return end
+    local fw, fh = f:GetWidth() or 0, f:GetHeight() or 0
+    if fw < 4 or fh < 4 then b:Hide() return end
+    local slices, h = UO.BorderSlices(s, fw, fh)
+    local top = s.it * h
+    for i, sl in ipairs(slices) do
+      local t = f.octoBorderPart[i]
+      if sl[2] < .01 then
+        t:Hide()
+      else
+        t:SetTexture(s.tex)
+        t:SetTexCoord(sl[3], sl[4], 0, s.b)
+        t:ClearAllPoints()
+        t:SetPoint("TOPLEFT", f, "TOPLEFT", sl[1], top)
+        t:SetWidth(sl[2])
+        t:SetHeight(h)
+        t:Show()
+      end
+    end
+    b:Show()
+  end
+
   -- after pfUI refreshes a frame: what the unit is now
   function UO.Update(f)
     local c = f and f.config
@@ -419,6 +493,8 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
       pfUI.uf:RefreshUnit(f, "portrait")
     end
 
+    UO.Border(f, c.o_border)
+
     -- elite / rare / boss badge
     local kind = exists and UnitClassification and UnitClassification(unit) or "normal"
     if f.octoForceElite then kind = f.octoForceElite end
@@ -444,18 +520,20 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
       local crest, cw, ch
       -- (19 Nov 2026) a frame may pick its own crest (o_crest); "" = the Art page's
       local own = c.o_crest ~= "" and c.o_crest or nil
-      if pfUI.art then crest, cw, ch = pfUI.art.Crest(own, kind == "worldboss" and "boss" or (rare and "rare" or "elite")) end
+      if pfUI.art then crest, cw, ch = pfUI.art.Crest(own, kind) end
       if crest then
         f.octoElite:SetTexture(crest)
         f.octoElite:SetVertexColor(1, 1, 1)
         -- (16 Nov 2026) the game-icons crests are square; the Art page's size slider scales either
-        local k = tonumber(C.art and C.art.elitesize) or 1
+        -- (6 Dec 2026, user: size per frame) times this frame's own badge size
+        local k = (tonumber(C.art and C.art.elitesize) or 1) * (tonumber(c.o_dragonsize) or 1)
         f.octoElite:SetWidth((cw or 46) * k)
         f.octoElite:SetHeight((ch or 23) * k)
       else
         f.octoElite:SetTexture(ART .. (rare and "uf-rare" or "uf-elite"))
-        f.octoElite:SetWidth(36)
-        f.octoElite:SetHeight(18)
+        local k = tonumber(c.o_dragonsize) or 1
+        f.octoElite:SetWidth(36 * k)
+        f.octoElite:SetHeight(18 * k)
         if kind == "worldboss" then f.octoElite:SetVertexColor(1, .35, .3)
         elseif rare then f.octoElite:SetVertexColor(.8, .85, .95)
         else f.octoElite:SetVertexColor(1, .82, .3) end
@@ -722,18 +800,213 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     this.next = busy and now + 1 / 30 or now + .1
   end)
 
+  -- ---------------------------------------------------------------- bar art
+  -- (6 Dec 2026; user, with three pictures: "the first is health bar outline the second is power bar outline the 3rd is
+  -- the bars / textures that will fill and empty ... can we make this happen ?") painted outlines round the health and
+  -- power bars and painted fills inside them, per frame (Unit Frames > the frame's page > Bar art). Made by
+  -- tools\MakeTalentFrameArt.ps1 -Kind bars from the user's pictures:
+  --   img\bars\frame-hp-<style>.tga / frame-pw-<style>.tga  an outline cropped to its picture; UO.BARFRAMES holds that
+  --     picture's size and its opening (l, t, r, b) in the source pixels. The opening is laid exactly on the bar, the
+  --     outline scaled by the bar's height. It is drawn in 5 slices - the two ends and the middle ornament keep their
+  --     shape, the plain runs between them stretch - so it fits any bar length.
+  --   img\bars\fill-<n>.tga  a bar's inner channel. The filled part shows the picture's left part at its own size, the
+  --     empty part the rest of it, darkened (ui-widgets.lua DisplayValue crops; bar.octoEmpty): it fills and empties
+  --     like a gauge instead of squashing. The picture keeps its own colours (health colouring is not laid over it).
+  UO.BARSTYLES = {
+    { key = "none", label = "Off" },
+    { key = "gold", label = "Gold" }, { key = "steel", label = "Steel" },
+    { key = "frost", label = "Frost" }, { key = "lava", label = "Lava" },
+  }
+  UO.BARFRAMES = {
+    hp = {
+      gold = { w = 1334, h = 133, l = 33, t = 19, r = 1301, b = 113 },
+      steel = { w = 1322, h = 153, l = 33, t = 32, r = 1289, b = 121 },
+      frost = { w = 1340, h = 190, l = 44, t = 50, r = 1295, b = 126 },
+      lava = { w = 1356, h = 174, l = 47, t = 44, r = 1309, b = 129 },
+    },
+    pw = {
+      gold = { w = 1320, h = 169, l = 33, t = 38, r = 1287, b = 132 },
+      steel = { w = 1298, h = 141, l = 24, t = 24, r = 1274, b = 117 },
+      frost = { w = 1310, h = 159, l = 31, t = 33, r = 1279, b = 126 },
+      lava = { w = 1302, h = 147, l = 25, t = 27, r = 1277, b = 121 },
+      -- (6 Dec 2026, user's second set: "they are for the power bars to go in") tools\MakeTalentFrameArt.ps1 -Kind bars2
+      vine = { w = 1344, h = 188, l = 82, t = 57, r = 1265, b = 135, tex = "frame-x-vine" },
+      void = { w = 1354, h = 186, l = 70, t = 53, r = 1285, b = 130, tex = "frame-x-void" },
+      copper = { w = 1350, h = 184, l = 68, t = 54, r = 1283, b = 132, tex = "frame-x-copper" },
+      holy = { w = 1350, h = 193, l = 61, t = 58, r = 1288, b = 136, tex = "frame-x-holy" },
+      arcane = { w = 650, h = 101, l = 33, t = 31, r = 619, b = 75, tex = "frame-x-arcane" },
+      wildwood = { w = 651, h = 93, l = 95, t = 26, r = 552, b = 68, tex = "frame-x-wildwood" },
+      fel = { w = 636, h = 92, l = 25, t = 25, r = 613, b = 70, tex = "frame-x-fel" },
+      shadow = { w = 640, h = 95, l = 46, t = 30, r = 609, b = 75, tex = "frame-x-shadow" },
+      temple = { w = 663, h = 95, l = 51, t = 34, r = 612, b = 73, tex = "frame-x-temple" },
+      clockwork = { w = 661, h = 96, l = 55, t = 23, r = 612, b = 73, tex = "frame-x-clockwork" },
+      crimson = { w = 652, h = 98, l = 32, t = 24, r = 620, b = 72, tex = "frame-x-crimson" },
+      circuit = { w = 650, h = 89, l = 30, t = 19, r = 621, b = 64, tex = "frame-x-circuit" },
+    },
+  }
+  -- the power bar's outline list: the four shared styles, then the power-only set
+  UO.PWSTYLES = {
+    { key = "none", label = "Off" },
+    { key = "gold", label = "Gold" }, { key = "steel", label = "Steel" },
+    { key = "frost", label = "Frost" }, { key = "lava", label = "Lava" },
+    { key = "vine", label = "Vines" }, { key = "void", label = "Void crystals" },
+    { key = "copper", label = "Copper gears" }, { key = "holy", label = "Holy wings" },
+    { key = "arcane", label = "Arcane silver" }, { key = "wildwood", label = "Wildwood" },
+    { key = "fel", label = "Fel thorns" }, { key = "shadow", label = "Shadow crystals" },
+    { key = "temple", label = "Sun temple" }, { key = "clockwork", label = "Clockwork" },
+    { key = "crimson", label = "Crimson" }, { key = "circuit", label = "Circuit" },
+  }
+  for _, e in ipairs(UO.PWSTYLES) do
+    local m = UO.BARFRAMES.pw[e.key]
+    if m then e.tex = m.tex or ("frame-pw-" .. e.key) end
+  end
+  UO.BARFILLS = {
+    { key = "none", label = "Off (the bar texture)" },
+    { key = "1", label = "Gold runes" }, { key = "2", label = "Gold runes II" },
+    { key = "3", label = "Crimson runes" }, { key = "4", label = "Crimson runes II" },
+    { key = "5", label = "Steel gears" }, { key = "6", label = "Steel gears II" },
+    { key = "7", label = "Violet gears" }, { key = "8", label = "Violet gears II" },
+    { key = "9", label = "Frost runes" }, { key = "10", label = "Frost runes II" },
+    { key = "11", label = "Deep frost" }, { key = "12", label = "Deep frost II" },
+    { key = "13", label = "Lava" }, { key = "14", label = "Lava II" },
+    { key = "15", label = "Blood runes" }, { key = "16", label = "Blood runes II" },
+    { key = "17", label = "Nature glow" }, { key = "18", label = "Nature dark" },
+    { key = "19", label = "Void storm" }, { key = "20", label = "Void dark" },
+    { key = "21", label = "Clockwork spark" }, { key = "22", label = "Clockwork dark" },
+    { key = "23", label = "Holy light" }, { key = "24", label = "Holy dark" },
+    { key = "25", label = "Arcane runes" }, { key = "26", label = "Wildwood" },
+    { key = "27", label = "Fel lightning" }, { key = "28", label = "Void eye" },
+    { key = "29", label = "Sun temple" }, { key = "30", label = "Clockwork core" },
+    { key = "31", label = "Crimson script" }, { key = "32", label = "Circuit" },
+  }
+  for _, e in ipairs(UO.BARFILLS) do if e.key ~= "none" then e.tex = "fill-" .. e.key end end
+  -- (6 Dec 2026, user: "left is with power right is without (drained)") fills 25-32 come from full / drained pairs: their
+  -- empty part is the drained picture - the bar's own panel where it has one (drain-<n>.tga), else nothing (dark) -
+  -- not a darkened copy of the fill
+  UO.DRAINED = { ["25"] = "", ["26"] = "", ["27"] = "", ["28"] = "", ["29"] = "drain-29", ["30"] = "", ["31"] = "drain-31", ["32"] = "" }
+  for _, e in ipairs(UO.BARSTYLES) do if e.key ~= "none" then e.tex = "frame-hp-" .. e.key end end
+  -- (ends: the bit past the opening + 1.2 x the opening's height; the middle ornament: 1.6 x it)
+  UO.BARCAP, UO.BARMID = 1.2, 1.6
+  local function Coord(t, a, b, w) t:SetTexCoord(a / w, b / w, 0, 1) end
+
+  -- the outline's slices for the bar's current size (on every size change)
+  function UO.LayBarFrame(o)
+    local m, bar = o.m, o.bar
+    if not m or not bar then return end
+    local bh = bar:GetHeight() or 0
+    local bw = bar:GetWidth() or 0
+    if bh <= 0 or bw <= 0 then return end
+    local k = bh / (m.b - m.t)
+    o:ClearAllPoints()
+    o:SetPoint("TOPLEFT", bar, "TOPLEFT", -m.l * k, (m.t) * k)
+    o:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", (m.w - m.r) * k, -(m.h - m.b) * k)
+    local oh = m.b - m.t
+    local capL, capR, mid = m.l + UO.BARCAP * oh, (m.w - m.r) + UO.BARCAP * oh, UO.BARMID * oh
+    -- a short bar: the middle ornament goes first, then the ends shrink to fit
+    local total = bw + (m.l + m.w - m.r) * k
+    local room = total - (capL + capR) * k
+    if room < mid * k then mid = math.max(0, room / k) end
+    local cs = 1
+    if room < 0 then cs = total / ((capL + capR) * k) end
+    local s = o.s
+    s[1]:SetWidth(capL * k * cs)
+    Coord(s[1], 0, capL, m.w)
+    s[5]:SetWidth(capR * k * cs)
+    Coord(s[5], m.w - capR, m.w, m.w)
+    local c0, c1 = m.w / 2 - mid / 2, m.w / 2 + mid / 2
+    s[3]:SetWidth(math.max(.01, mid * k))
+    Coord(s[3], c0, c1, m.w)
+    Coord(s[2], capL, c0, m.w)
+    Coord(s[4], c1, m.w - capR, m.w)
+  end
+
+  function UO.BarArt(f)
+    local c = f and f.config
+    if not c or not f.hp then return end
+    for _, part in ipairs({ { holder = f.hp, kind = "hp", frame = c.o_hpframe, fill = c.o_hpfill },
+                            { holder = f.power, kind = "pw", frame = c.o_pwframe, fill = c.o_pwfill } }) do
+      local holder = part.holder
+      local sb = holder and holder.bar
+      if sb then
+        -- the fill
+        local fill = part.fill and part.fill ~= "none" and (ART .. "fill-" .. part.fill)
+        if fill then
+          if not sb.octoEmpty then
+            sb.octoEmpty = sb:CreateTexture(nil, "BORDER")
+            sb.octoEmpty:SetAllPoints(sb.bg)
+            sb.octoSetColor = sb.SetStatusBarColor
+            -- the picture keeps its colours: pfUI's health / power colouring only sets the alpha
+            sb.SetStatusBarColor = function(self, r, g, b, a)
+              if self.octoCrop then self.bar:SetVertexColor(1, 1, 1, a or 1)
+              else self.octoSetColor(self, r, g, b, a) end
+            end
+          end
+          sb.bar:SetTexture(fill)
+          sb.bar:SetVertexColor(1, 1, 1, 1)
+          local drained = UO.DRAINED[part.fill]
+          if drained == "" then
+            sb.octoEmpty:Hide()
+          else
+            sb.octoEmpty:SetTexture(drained and (ART .. drained) or fill)
+            if drained then sb.octoEmpty:SetVertexColor(1, 1, 1, 1) else sb.octoEmpty:SetVertexColor(.28, .28, .3, 1) end
+            sb.octoEmpty:Show()
+          end
+          sb.octoCrop = true
+        elseif sb.octoCrop then
+          -- back to the bar texture pfUI's UpdateConfig has just set (whole picture again)
+          sb.octoCrop = nil
+          sb.bar:SetTexCoord(0, 1, 0, 1)
+          if sb.octoEmpty then sb.octoEmpty:Hide() end
+        end
+        sb.lastQ_ = nil
+        if sb.DisplayValue then pcall(sb.DisplayValue, sb, sb.val_ or sb.val or 0) end
+
+        -- the outline (horizontal bars only)
+        local m = part.frame and UO.BARFRAMES[part.kind][part.frame]
+        if c.verticalbar == "1" then m = nil end
+        if m and holder:IsShown() then
+          local o = holder.octoBarFrame
+          if not o then
+            o = CreateFrame("Frame", nil, holder)
+            o.bar = holder
+            o.s = {}
+            for i = 1, 5 do o.s[i] = o:CreateTexture(nil, "OVERLAY") end
+            o.s[1]:SetPoint("TOPLEFT", o, "TOPLEFT") o.s[1]:SetPoint("BOTTOMLEFT", o, "BOTTOMLEFT")
+            o.s[5]:SetPoint("TOPRIGHT", o, "TOPRIGHT") o.s[5]:SetPoint("BOTTOMRIGHT", o, "BOTTOMRIGHT")
+            o.s[3]:SetPoint("TOP", o, "TOP") o.s[3]:SetPoint("BOTTOM", o, "BOTTOM")
+            o.s[2]:SetPoint("TOPLEFT", o.s[1], "TOPRIGHT") o.s[2]:SetPoint("BOTTOMRIGHT", o.s[3], "BOTTOMLEFT")
+            o.s[4]:SetPoint("TOPLEFT", o.s[3], "TOPRIGHT") o.s[4]:SetPoint("BOTTOMRIGHT", o.s[5], "BOTTOMLEFT")
+            local function Resize() if o:IsShown() then UO.LayBarFrame(o) end end
+            if HookScript then HookScript(holder, "OnSizeChanged", Resize) else holder:SetScript("OnSizeChanged", Resize) end
+            holder.octoBarFrame = o
+          end
+          o:SetFrameLevel((sb:GetFrameLevel() or 1) + 3)
+          o.m = m
+          local tex = ART .. (m.tex or ("frame-" .. part.kind .. "-" .. part.frame))
+          for i = 1, 5 do o.s[i]:SetTexture(tex) end
+          o:Show()
+          UO.LayBarFrame(o)
+        elseif holder.octoBarFrame then
+          holder.octoBarFrame:Hide()
+        end
+      end
+    end
+  end
+
   -- ---------------------------------------------------------------- hook pfUI
 
   local UpdateConfig = pfUI.uf.UpdateConfig
   local function OctoUpdateConfig(self)
     UpdateConfig(self)
     UO.Configure(self)
+    UO.BarArt(self)
   end
   pfUI.uf.UpdateConfig = OctoUpdateConfig
   -- (frames made before this module carry pfUI's own function)
   for _, f in ipairs(pfUI.uf.frames) do
     f.UpdateConfig = OctoUpdateConfig
     UO.Configure(f)
+    UO.BarArt(f)
   end
 
   -- each text's own colour (user, 23 Oct 2026: "EVERYTHING that can change

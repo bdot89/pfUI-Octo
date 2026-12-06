@@ -60,8 +60,8 @@ W.CW = 768         -- width inside a card
 local HALF = 376   -- a cell of the two-column grid
 local COL2 = 390   -- where the right-hand column starts
 local CTRL = 196   -- whole-row controls start here, after their label
-local CARD_HEAD = 22 -- the card's capitals label line
-local CARD_TOP = 28 -- card top to its first control
+local CARD_HEAD = 30 -- the card's capitals label line (22 until 6 Dec 2026: the stone plate behind it)
+local CARD_TOP = 36 -- card top to its first control (28 until 6 Dec 2026)
 local PIN_HEAD = 16 -- (24 Nov 2026) the pinned preview's top line: only a quiet "Hide preview" at the right
 local ROW = 32      -- (8 Nov 2026) every setting row: label left, control right (32: more air, EllesmereUI-like)
 
@@ -80,12 +80,16 @@ local C = {
   lineHi = { 0.36, 0.38, 0.43 },
   text = { 0.92, 0.92, 0.93 },
   dim = { 0.6, 0.61, 0.65 },
-  accent = { 0.2, 0.7, 1 },         -- OctoBG blue
+  accent = { 0.68, 0.36, 1 },       -- tentacle-frame purple (5 Dec 2026, user: "rehighlight our UI with purple"; was OctoBG blue .2,.7,1)
   on = { 0.22, 0.72, 0.42 },
   off = { 0.3, 0.31, 0.35 },
   label = { 0.52, 0.53, 0.57 },     -- the capitals card labels
   cardLine = { 0.17, 0.175, 0.195 },-- card panels and the line beside a label
   rowLine = { 0.16, 0.165, 0.185 }, -- the faint line under each setting row
+  -- (6 Dec 2026, user: "change all the gold titles to the light blue like on bdot") the "bdot89" lettering in the
+  -- window frame (window-frame.tga, measured 120,194,207, a touch brighter for small text); titleHex for |c codes
+  title = { 0.5, 0.82, 0.88 },
+  titleHex = "|cff7fd0e0",
 }
 W.C = C
 
@@ -376,16 +380,25 @@ function W.CheckBox(parent, size)
   local cb = CreateFrame("CheckButton", nil, parent)
   cb:SetWidth(size or 16)
   cb:SetHeight(size or 16)
-  W.Flat(cb, C.field, 1, C.lineHi)
-  cb:SetCheckedTexture(U.WHITE)
+  -- (6 Dec 2026, user's button sheet, "1 and 2") the stone tick box from the frame's art: empty, and ticked purple
+  -- (img\octo\tick-off / tick-on, 60x64 / 62x64 in 64x64), drawn a bit bigger than the box so the tick reads
+  local big = (size or 16) * 1.5
+  local off = cb:CreateTexture(nil, "ARTWORK")
+  off:SetTexture(MEDIA .. "tick-off")
+  off:SetTexCoord(0, 60 / 64, 0, 1)
+  off:SetWidth(big * 60 / 64)
+  off:SetHeight(big)
+  off:SetPoint("CENTER", cb, "CENTER", 0, 0)
+  cb:SetCheckedTexture(MEDIA .. "tick-on")
   local t = cb:GetCheckedTexture()
   if t then
     t:ClearAllPoints()
-    t:SetPoint("TOPLEFT", cb, "TOPLEFT", 3, -3)
-    t:SetPoint("BOTTOMRIGHT", cb, "BOTTOMRIGHT", -3, 3)
-    t:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 1)
+    t:SetTexCoord(0, 62 / 64, 0, 1)
+    t:SetWidth(big * 62 / 64)
+    t:SetHeight(big)
+    t:SetPoint("CENTER", cb, "CENTER", 0, 0)
+    t:SetDrawLayer("OVERLAY")
   end
-  Hover(cb, 0.12)
   return cb
 end
 
@@ -418,8 +431,23 @@ function W.Toggle(parent)
     m:SetVertexColor(col[1], col[2], col[3], 1)
     knob:ClearAllPoints()
     if on then knob:SetPoint("RIGHT", b, "RIGHT", -1, 0) else knob:SetPoint("LEFT", b, "LEFT", 1, 0) end
+    -- (6 Dec 2026, user's button sheet, "1 and 2") the switch shows as the frame's stone tick box
+    l:Hide() r:Hide() m:Hide() knob:Hide()
+    b.tickOff:SetShown(not on)
+    b.tickOn:SetShown(on)
     b.on = on
   end
+  local function Tick(file, used)
+    local t = b:CreateTexture(nil, "OVERLAY")
+    t:SetTexture(MEDIA .. file)
+    t:SetTexCoord(0, used / 64, 0, 1)
+    t:SetWidth(24 * used / 64)
+    t:SetHeight(24)
+    t:SetPoint("RIGHT", b, "RIGHT", 0, 0)
+    t.SetShown = function(self, show) if show then self:Show() else self:Hide() end end
+    return t
+  end
+  b.tickOff, b.tickOn = Tick("tick-off", 60), Tick("tick-on", 62)
   b.Set(false)
   return b
 end
@@ -616,6 +644,14 @@ function W.Pin(p, title, tip, build)
     -- get the whole height. Short strips stay pinned as before.
     local ph = panel.GetHeight and panel:GetHeight() or 0
     local tall = open and ph > 0 and h > ph * .45
+    -- (6 Dec 2026, user: "it is glitching when i scroll") only when the options under it fill the window: with a short
+    -- page (cards folded) the page could not scroll past the strip, and the snap below bounced top <-> bottom
+    local bh = p.body and p.body.GetHeight and p.body:GetHeight() or 0
+    if tall and bh < ph - 16 then tall = false end
+    -- (6 Dec 2026, user: "You cant scroll down and keep the preview") the preview stays put on every page again; only
+    -- the options scroll under it (fold it with "Hide preview" for more room). The scroll-away code stays for later.
+    tall = false
+    pin.wasTall = tall
     sf:ClearAllPoints()
     if tall then
       if not pin.wrap then
@@ -649,7 +685,24 @@ function W.Pin(p, title, tip, build)
           if not pin.inWrap then return true end
           return (sf.GetVerticalScroll and sf:GetVerticalScroll() or 0) <= .5
         end
+        -- (6 Dec 2026, user: "when i scroll down ... it blanks the top STOP THIS HAPPENING ANYWHERE") the strip hides
+        -- as soon as the page leaves the top, so a scroll that stopped inside its spacer showed an empty band. Never
+        -- rest there: scrolling down from the top jumps past the spacer, scrolling up into it goes back to the top.
+        local last = 0
         watch:SetScript("OnUpdate", function()
+          if pin.inWrap and sf.GetVerticalScroll and sf.SetVerticalScroll then
+            local s = sf:GetVerticalScroll() or 0
+            local past = (pin.spacer:GetHeight() or 0) + 6
+            local max = sf.GetVerticalScrollRange and sf:GetVerticalScrollRange() or past
+            local stop = math.min(past, max)
+            if s > .5 and s < stop - .5 then
+              local to = (s > last) and stop or 0
+              local sb = sf.GetName and sf:GetName() and getglobal(sf:GetName() .. "ScrollBar")
+              if sb and sb.SetValue then sb:SetValue(to) else sf:SetVerticalScroll(to) end
+              s = to
+            end
+            last = s
+          end
           local want = Want()
           if want and not pin:IsShown() then pin:Show() elseif not want and pin:IsShown() then pin:Hide() end
         end)
@@ -706,6 +759,31 @@ function W.Pin(p, title, tip, build)
     Layout()
   end)
   pin.measure = 2
+  -- (6 Dec 2026, user: "glitching when i scroll where my mouse is") the wheel over the strip's empty parts scrolls the
+  -- page like everywhere else (the strip lies outside the scroll frame); its own lists / zoom keep their wheel
+  if pin.EnableMouseWheel then
+    pin:EnableMouseWheel(true)
+    pin:SetScript("OnMouseWheel", function()
+      local f = sf:GetScript("OnMouseWheel")
+      if not f then return end
+      local old = _G.this
+      _G.this = sf
+      f()
+      _G.this = old
+    end)
+  end
+  -- (6 Dec 2026) a card opening or folding changes the page's height: lay out again when that decides scroll-away
+  -- vs pinned (Layout reads the body's height)
+  local body = p.body
+  if body and body.SetScript and body.GetScript then
+    local old = body:GetScript("OnSizeChanged")
+    body:SetScript("OnSizeChanged", function()
+      if old then old() end
+      local ph = panel.GetHeight and panel:GetHeight() or 0
+      local want = not Store()[key] and ph > 0 and (pin:GetHeight() or 0) > ph * .45 and (body:GetHeight() or 0) >= ph - 16
+      if (want and true or false) ~= (pin.wasTall and true or false) then pin.measure = 1 end
+    end)
+  end
   Layout()
   p.pin = pin
   return pin
@@ -1137,8 +1215,26 @@ function W.Card(p, title, o)
   head:SetPoint("TOPLEFT", card, "TOPLEFT", 0, 0)
   head:SetPoint("TOPRIGHT", card, "TOPRIGHT", 0, 0)
   head:SetHeight(CARD_HEAD)
+  -- (6 Dec 2026, user's button sheet, "1 and 2") the empty stone plate behind the label line, in three slices (gem
+  -- ends kept, middle stretched): img\octo\plate.tga, 421x63 used in 512x64, ends 64 px of it
+  local ph = CARD_HEAD
+  local pk = ph / 63
+  local function Slice(x0, x1)
+    local s = head:CreateTexture(nil, "BACKGROUND")
+    s:SetTexture(MEDIA .. "plate")
+    s:SetTexCoord(x0 / 512, x1 / 512, 0, 63 / 64)
+    s:SetHeight(ph)
+    return s
+  end
+  local pl, pm, pr = Slice(0, 64), Slice(64, 357), Slice(357, 421)
+  pl:SetWidth(64 * pk)
+  pr:SetWidth(64 * pk)
+  pl:SetPoint("LEFT", head, "LEFT", 0, 0)
+  pr:SetPoint("RIGHT", head, "RIGHT", 0, 0)
+  pm:SetPoint("LEFT", pl, "RIGHT", 0, 0)
+  pm:SetPoint("RIGHT", pr, "LEFT", 0, 0)
   local icon = W.Arrow(head, 8, "down")
-  icon:SetPoint("LEFT", head, "LEFT", 2, 0)
+  icon:SetPoint("LEFT", head, "LEFT", 22, 0)
   local t = W.Font(head:CreateFontString(nil, "OVERLAY"), 11, C.label[1], C.label[2], C.label[3])
   t:SetPoint("LEFT", icon, "RIGHT", 6, 0)
   -- (25 Oct 2026) o.icon: a picture before the title, a game icon path (small now)
@@ -1158,6 +1254,7 @@ function W.Card(p, title, o)
   rule:SetHeight(1)
   rule:SetPoint("LEFT", t, "RIGHT", 10, 0)
   rule:SetPoint("RIGHT", head, "RIGHT", o.on and -76 or -2, 0)
+  rule:Hide() -- (6 Dec 2026: the stone plate is the line now)
   -- hover: the label turns white
   head:SetScript("OnEnter", function()
     t:SetTextColor(C.text[1], C.text[2], C.text[3])
@@ -1181,7 +1278,7 @@ function W.Card(p, title, o)
               panel = panel }
   if o.on then
     local sw = W.Switch(head, o.on[1], o.on[2], o.on[3])
-    sw:SetPoint("RIGHT", head, "RIGHT", -2, 0)
+    sw:SetPoint("RIGHT", head, "RIGHT", -26, 0) -- (clear of the plate's gem end)
     Track(p, { Refresh = sw.Refresh })
   end
   -- (octo, user 20 Oct: "get rid of so much text") the card's line of
@@ -1769,7 +1866,7 @@ function W.Menu(anchor, options, width, onPick)
       e:SetScript("OnEnter", function()
         GameTooltip:SetOwner(menu, "ANCHOR_NONE")
         GameTooltip:SetPoint("TOPLEFT", menu, "TOPRIGHT", 4, 0)
-        GameTooltip:SetText(this.tipTitle, 1, .82, 0)
+        GameTooltip:SetText(this.tipTitle, C.title[1], C.title[2], C.title[3])
         GameTooltip:AddLine(this.tipText, 1, 1, 1, 1)
         GameTooltip:Show()
       end)
@@ -2115,7 +2212,7 @@ function W.PickerExtras()
     c.r, c.g, c.b, c.name = r, g, b, name
     c:SetScript("OnEnter", function()
       GameTooltip:SetOwner(this, "ANCHOR_TOP")
-      GameTooltip:AddLine(this.name or "Colour")
+      GameTooltip:AddLine(this.name or "Colour", C.title[1], C.title[2], C.title[3])
       if this.r then GameTooltip:AddLine(W.Hex(this.r, this.g, this.b) .. "  -  click to use it", 1, 1, 1) end
       GameTooltip:Show()
     end)
@@ -2484,7 +2581,7 @@ function W.More(p, title, build, tip)
   b:SetScript("OnEnter", function()
     Paint(true)
     GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
-    GameTooltip:AddLine(W.T(title))
+    GameTooltip:AddLine(W.T(title), C.title[1], C.title[2], C.title[3])
     GameTooltip:AddLine(W.T(tip or "More settings for this line."), 1, 1, 1, 1)
     GameTooltip:Show()
   end)

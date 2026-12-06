@@ -527,7 +527,14 @@ end
 
 local function Anchor(p)
 	p.frame:ClearAllPoints()
-	if p.host.backdrop then
+	-- (6 Dec 2026) beside pfUI Octo's picture frame round the character window when it is on (its sides lie
+	-- over the backdrop's edge)
+	local CA = pfUI and pfUI.charart
+	local edge, ep, ex, ey
+	if CA and CA.Edge and p.host == CharacterFrame then edge, ep, ex, ey = CA.Edge("right") end
+	if edge then
+		p.frame:SetPoint("TOPLEFT", edge, ep, ex, ey)
+	elseif p.host.backdrop then
 		p.frame:SetPoint("TOPLEFT", p.host.backdrop, "TOPRIGHT", 3, 0)
 	else
 		-- the default frame art ends about 32 px inside the frame's right edge

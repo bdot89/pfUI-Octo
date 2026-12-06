@@ -6,6 +6,9 @@
   <Include file="..\modules\perf.lua"/>
   <Include file="..\modules\escapefix.lua"/>
   <Include file="..\modules\art-icons.lua"/>
+  <Include file="..\modules\art-sets.lua"/>
+  <Include file="..\modules\art-dragons.lua"/>
+  <Include file="..\modules\art-borders.lua"/>
   <Include file="..\modules\art.lua"/>
   <Include file="..\modules\gui.lua"/>
   <Include file="..\modules\octo-widgets.lua"/>
@@ -148,6 +151,7 @@
   <Include file="..\modules\perf-window.lua"/>
   <Include file="..\modules\questing-options.lua"/>
   <Include file="..\modules\art-options.lua"/>
+  <Include file="..\modules\art-manager.lua"/>
   <Include file="..\modules\range.lua"/>
   <Include file="..\modules\autoattack.lua"/>
   <Include file="..\modules\range-options.lua"/>
@@ -216,7 +220,11 @@
   <Include file="..\modules\bigwigs-options.lua"/>
   <Include file="..\modules\honor.lua"/>
   <Include file="..\modules\charframe.lua"/>
+  <Include file="..\modules\talentframe-art.lua"/>
+  <Include file="..\modules\charframe-art.lua"/>
   <Include file="..\modules\professions-octo.lua"/>
+  <Include file="..\modules\profframe-art.lua"/>
+  <Include file="..\modules\spellframe-art.lua"/>
   <Include file="..\modules\professions-data.lua"/>
   <Include file="..\modules\professions-missing.lua"/>
   <Include file="..\modules\professions-profit.lua"/>

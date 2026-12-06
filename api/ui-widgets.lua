@@ -94,6 +94,14 @@ do -- statusbars
         if self.lastQ_ == q and self.lastLen_ == width and self.lastMode_ == "h" then return end
         self.lastQ_, self.lastLen_, self.lastMode_ = q, width, "h"
 
+        -- (octo, 6 Dec 2026) a picture fill (unitframes-octo.lua's bar art): the filled part shows the picture's left
+        -- part at its own size and the empty part the rest of it, so runes and gears never squash as the bar moves
+        if self.octoCrop and width > 0 then
+          local f = point / width
+          self.bar:SetTexCoord(0, f, 0, 1)
+          if self.octoEmpty then self.octoEmpty:SetTexCoord(f, 1, 0, 1) end
+        end
+
         -- set status bar position/size
         self.bar:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0)
         self.bar:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", - width + point, 0)
@@ -101,6 +109,10 @@ do -- statusbars
         -- set background bar position/size
         self.bg:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, 0)
         self.bg:SetPoint("TOPLEFT", self, "TOPLEFT", point, 0)
+        if self.octoEmpty then
+          self.octoEmpty:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, 0)
+          self.octoEmpty:SetPoint("TOPLEFT", self, "TOPLEFT", point, 0)
+        end
       end
     end,
 

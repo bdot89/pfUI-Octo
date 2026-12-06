@@ -113,6 +113,61 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
     f:SetPoint(point, rel, relPoint, x, y)
   end
 
+  -- (6 Dec 2026) the window's height: 490, or taller inside the picture frame (profframe-art.lua), whose opening is
+  -- drawn for a taller window; with the buttons on the frame's bottom bar the recipe runs down to the bottom too
+  function PO.Height()
+    local PA = pfUI.profart
+    local h = PA and PA.Height and PA.Height()
+    return h or H0, h ~= nil
+  end
+  function PO.Size(k)
+    local f = _G[k.frame]
+    if not f or not f.octoProf then return end
+    local H, framed = PO.Height()
+    f:SetHeight(H)
+    local art = f.octoArt
+    if art then
+      art.left:SetHeight(H - 100 - 12)
+      art.right:SetHeight(H - 84 - (framed and 12 or 46))
+    end
+    -- the recipe list, filling its well
+    local list = _G[k.list]
+    local rows = math.floor((H - 100 - 12 - 8) / ROWH)
+    local before = f.octoRows or rows
+    f.octoRows = rows
+    _G[k.displayed] = rows
+    if list then
+      list:ClearAllPoints()
+      list:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -104)
+      list:SetWidth(LEFTW - 30)
+      list:SetHeight(rows * ROWH)
+      if list.backdrop then list.backdrop:SetAlpha(0) end
+    end
+    local first = _G[k.row .. 1]
+    if first and list then Place(first, "TOPLEFT", list, "TOPLEFT", 0, 0) end
+    for i = 2, math.max(rows, before) + 4 do
+      local b = _G[k.row .. i]
+      if not b and i <= rows then b = CreateFrame("Button", k.row .. i, f, k.row .. "ButtonTemplate") end
+      if b then
+        if i <= rows then Place(b, "TOPLEFT", _G[k.row .. (i - 1)], "BOTTOMLEFT", 0, 0) else b:Hide() end
+      end
+    end
+    local collapse = _G[k.collapse]
+    if collapse and list then Place(collapse, "BOTTOMLEFT", list, "TOPLEFT", -4, 2) collapse:Hide() end
+
+    -- the recipe on the right
+    local detail = _G[k.detail]
+    if detail then
+      detail:ClearAllPoints()
+      detail:SetPoint("TOPLEFT", f, "TOPLEFT", LEFTW + 28, -90)
+      detail:SetWidth(W0 - LEFTW - 70)
+      detail:SetHeight(H - 90 - (framed and 16 or 54))
+      if detail.backdrop then detail.backdrop:SetAlpha(0) end
+    end
+    -- the list again at its new length (the client draws only _G[k.displayed] rows)
+    if before ~= rows and f:IsShown() and _G[k.update] then pcall(_G[k.update]) end
+  end
+
   -- once per window, the first time it shows (pfUI's skin has run by then)
   function PO.Setup(k)
     local f = _G[k.frame]
@@ -162,6 +217,7 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
     end
     art.left = Well(10, -100, LEFTW, H0 - 100 - 12)
     art.right = Well(LEFTW + 22, -84, W0 - LEFTW - 34, H0 - 84 - 46)
+    f.octoH = H0
     -- (4 Dec 2026, sharp look) a footer bar under the recipe for Create all / how many / Create / Exit
     art.foot = art:CreateTexture(nil, "BACKGROUND")
     art.foot:SetTexture(WHITE)
@@ -220,38 +276,8 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
     if inv then Place(inv, "TOPRIGHT", f, "TOPRIGHT", 8, -50) end
     if sub and inv then Place(sub, "RIGHT", inv, "LEFT", 26, 0) end
 
-    -- the recipe list, filling its well
-    local list = _G[k.list]
-    local rows = math.floor((H0 - 100 - 12 - 8) / ROWH)
-    _G[k.displayed] = rows
-    if list then
-      list:ClearAllPoints()
-      list:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -104)
-      list:SetWidth(LEFTW - 30)
-      list:SetHeight(rows * ROWH)
-      if list.backdrop then list.backdrop:SetAlpha(0) end
-    end
-    local first = _G[k.row .. 1]
-    if first and list then Place(first, "TOPLEFT", list, "TOPLEFT", 0, 0) end
-    for i = 2, rows + 4 do
-      local b = _G[k.row .. i]
-      if not b and i <= rows then b = CreateFrame("Button", k.row .. i, f, k.row .. "ButtonTemplate") end
-      if b then
-        if i <= rows then Place(b, "TOPLEFT", _G[k.row .. (i - 1)], "BOTTOMLEFT", 0, 0) else b:Hide() end
-      end
-    end
-    local collapse = _G[k.collapse]
-    if collapse and list then Place(collapse, "BOTTOMLEFT", list, "TOPLEFT", -4, 2) collapse:Hide() end
-
-    -- the recipe on the right
-    local detail = _G[k.detail]
-    if detail then
-      detail:ClearAllPoints()
-      detail:SetPoint("TOPLEFT", f, "TOPLEFT", LEFTW + 28, -90)
-      detail:SetWidth(W0 - LEFTW - 70)
-      detail:SetHeight(H0 - 90 - 54)
-      if detail.backdrop then detail.backdrop:SetAlpha(0) end
-    end
+    -- the recipe list and the recipe: sized to the window's height (PO.Size, again on every open)
+    PO.Size(k)
     -- the buttons along the bottom right (each pinned to the window itself; PO.Paint keeps them above the art)
     PO.Buttons(k)
 
@@ -310,6 +336,9 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
   function PO.Buttons(k)
     local f = _G[k.frame]
     if not f then return end
+    -- (6 Dec 2026) inside the picture frame the buttons sit on its bottom bar (profframe-art.lua)
+    local PA = pfUI.profart
+    if PA and PA.Buttons and PA.Buttons(k) then return end
     local lvl = (f:GetFrameLevel() or 1) + 6
     local cancel, create, createall = _G[k.cancel], _G[k.create], k.createall and _G[k.createall]
     if cancel then
@@ -360,7 +389,8 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
         end
       end
       if art.foot then
-        if sharp then art.foot:SetVertexColor(.094, .098, .11, 1) art.foot:Show() else art.foot:Hide() end
+        local _, framed = PO.Height()
+        if sharp and not framed then art.foot:SetVertexColor(.094, .098, .11, 1) art.foot:Show() else art.foot:Hide() end
       end
       if art.reagentLine then
         local rl = _G[k.frame == "CraftFrame" and "CraftReagentLabel" or "TradeSkillReagentLabel"]
@@ -469,7 +499,12 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
       local f = _G[kind.frame]
       if not f or f.octoHook or not HookScript then return end
       f.octoHook = true
-      HookScript(f, "OnShow", function() PO.Setup(kind) PO.Paint(kind) end)
+      HookScript(f, "OnShow", function()
+        PO.Setup(kind)
+        PO.Size(kind)
+        if pfUI.profart and pfUI.profart.Paint then pfUI.profart.Paint(kind) end
+        PO.Paint(kind)
+      end)
     end
     if HookAddonOrVariable then HookAddonOrVariable(kind.addon, Hook) else Hook() end
   end

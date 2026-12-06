@@ -1764,3 +1764,48 @@ accent strip), footer bar (30 px, panel tone + line) holding Prev / page text / 
 right in K.dim. professions-octo.lua (sharp): wells flat dark with a 1 px grey outline (bronze line hidden), footer bar
 under the recipe for the buttons, accent line after "Reagents:" (white), recipe name font +3 OUTLINE (not put back
 when switched off until a reload).
+
+Talent window picture frame (6 Dec 2026, NOT seen in game; NEW FILES = full client restart; user with their framed
+talent mock-up "Character frame.png": "fit this around our ... window like you did the UI frame", then "talent frame").
+modules\talentframe-art.lua, img\octo\talentframe.tga + talenttab.tga from tools\MakeTalentFrameArt.ps1 (wipes the
+baked title / tab text, cuts the baked tabs off, prints the TA.ART numbers). Opening 655 x 825 of the 861 x 1091 crop =
+the talent backdrop (342 x 430). Title "<tree>  N points  Talents" on the plate, the picture's red X closes, frame
+parts drag the window, tree tabs in the tab art under the bottom bar. octo-windows.lua's header strip / crest / outline
+hidden under it (OW.Paint calls pfUI.talentart.Cover). C.charframe.talentart, opt-in (Honor page, Character window
+card, NEW mark).
+
+Profession window picture frame (6 Dec 2026, NOT seen in game; NEW FILES modules\profframe-art.lua + img\octo\profframe.tga,
+profbutton.tga = full client restart; user with "prof window.png": "Profession window time make them all fit snug").
+Same fixed-numbers method as the talent / character frames. Both TradeSkillFrame and CraftFrame. The opening is the
+window's full 720 width from 26 px below its top; professions-octo.lua's PO.Height() makes the window PA.TOP + PA.BH
+(572) tall inside the frame (490 without) and PO.Size() resizes list rows / wells / recipe on every open. PO.Buttons
+hands Create / Create all / Exit and the count box to PA.Buttons (the frame's bottom bar, profbutton art). Plate =
+profession name, red X closes, glow = charglow. C.charframe.profart "1", profscale "0.85" (the frame at 1.0 is ~766 UI
+units tall). Picture made by tools\MakeTalentFrameArt.ps1 -Kind profession (the painted buttons cloned over with the
+bar's stone, CFArt.Clone).
+
+Spellbook picture frame (6 Dec 2026, NOT seen in game; NEW FILES modules\spellframe-art.lua + img\octo\spellframe.tga,
+spelltab.tga = full client restart; user with "newmainprof.png", a green-screen mock-up: "make sure it fits and covers
+the WHOLE green background!"). Opening = the green AND the black Prev/Next bar under it (both cleared), mapped onto the
+spellbook backdrop (342 x 428) below its 31 px header, so octo-windows.lua's spell grid fills the green and its footer
+sits where the painted bar was (picture stretched ~11 % taller). "General" wiped off the top bar: the open tab's name
+(octo-windows' header label) drawn there; the 8 side-slot icons blanked, SpellBookSkillLineTab1-8 placed in the slots
+(SA.ART.slots, scale 1 while framed); bottom tab cut off as spelltab.tga for SpellBookFrameTabButton1-3. Header strip,
+title, close hidden (SA.Cover from OW.Paint). C.charframe.spellart "1", spellscale "1".
+
+Bar art (6 Dec 2026, NOT seen in game; NEW TEXTURES img\bars\frame-hp|pw-<gold|steel|frost|lava>.tga + fill-1..16.tga
+= full client restart; user's "Frames 1.png" (health outlines), "Framepwoer.png" (power outlines), "infillpower.png"
+(16 fills): "merge these 3"). unitframes-octo.lua UO.BarArt (after UO.Configure): per frame o_hpframe / o_pwframe
+(outline style) and o_hpfill / o_pwfill (fill 1-16), all "none" by default. Outline: the picture's opening laid on the
+bar, scaled by bar height (UO.BARFRAMES source px), drawn in 5 slices (ends 1.2 x opening height past the opening,
+middle ornament 1.6 x, plain runs stretch; UO.LayBarFrame on OnSizeChanged); horizontal bars only. Fill: the bar
+channel crop; ui-widgets.lua DisplayValue crops texcoords when bar.octoCrop (filled = left part, bar.octoEmpty = the
+rest at .28) and the bar's SetStatusBarColor is wrapped to keep white. Options: frame page > Power tab > "Bar art".
+Made by tools\MakeTalentFrameArt.ps1 -Kind bars.
+Bar art, second set (6 Dec 2026; "Frames 3.png", "power 3.png", "one full power and frames.png"; user: "they are for the
+power bars to go in", "left is with power right is without (drained)", "USE ALL IVE UPLOADED"): 12 power-only outlines
+(frame-x-<key>.tga, UO.BARFRAMES.pw with tex, menu UO.PWSTYLES), fills 17-32. Fills 25-32 are the paired sheet's full
+bars; their empty part is the drained picture (UO.DRAINED: drain-29 / drain-31 solid panels, the rest see-through).
+Temple / crimson outlines had solid middles: cleared in the outline, kept as drain-29 / drain-31. -Kind bars2.
+
+Art manager (6 Dec 2026, NOT seen in game; NEW FILE modules\art-manager.lua = full client restart; user: "the art section should now host a full inventory of all our art and frames and power bars with FULL edit layout"). Two Art tabs: Overview (first, via O.TABFIRST["Art"]) = a tile per art family (marks, crests, window frames, borders, outlines, fills, dragons, bar end art, custom media) with count / in use / Open, All window frames on/off, and a table of every unit frame's art with Edit; Unit frames (artunits) = frame chips, live mock frame (pfUI.api.CreateStatusBar holders + octoBorder / octoDragon parts, UO.BarArt / Border / Dragon on it, health / power % sliders), tabbed picture galleries (border, health outline, health fill, power outline, power fill, dragon) setting the frame's own o_* keys, Use on every frame / Clear this frame. pfUI.artManager; tests\art.lua.

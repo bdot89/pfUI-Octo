@@ -682,11 +682,21 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   for _, ic in ipairs(pfUI.artIcons or {}) do
     table.insert(P.MARKART, { key = "gi-" .. ic[1], label = ic[2] .. " (" .. ic[3] .. ")", art = "gi\\" .. ic[1] })
   end
+  -- (6 Dec 2026, user: "should be options on this page for our elite crests also for quick changing") the Art page's
+  -- crest set on the plate, in its own colours (not tinted): each kind gets its own piece / colour
+  table.insert(P.MARKART, { key = "crest", label = "Our crest (Art page)" })
   table.insert(P.MARKART, none)
   local MARKBY = {}
   P.MARKWIDE = {}
   for _, m in ipairs(P.MARKART) do MARKBY[m.key] = m.art P.MARKWIDE[m.key] = m.wide end
-  function P.MarkArt(key) return MARKBY[key or ""] and Art(MARKBY[key]) end
+  function P.MarkArt(key, kind)
+    if key == "crest" then
+      local A = pfUI.art
+      if not A then return nil end
+      return A.Crest(nil, kind or "elite") or A.Crest(A.FALLBACK, kind or "elite")
+    end
+    return MARKBY[key or ""] and Art(MARKBY[key])
+  end
   -- unit kind -> its style and colour settings
   local MARKS = {
     elite = { "markelite", "elitecolor" }, rareelite = { "markrareelite", "rarecolor" }, rare = { "markrare", "rarecolor" },
@@ -804,9 +814,10 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       if pv then cls = pv.class end
       mark = cls and MARKS[cls]
     end
-    local tex = mark and P.MarkArt(S[mark[1]])
+    local tex = mark and P.MarkArt(S[mark[1]], cls)
     if tex then
       local c = COL[mark[2]]
+      if S[mark[1]] == "crest" then c = { 1, 1, 1, 1 } end
       o.mark:SetTexture(tex)
       -- (a 3D crest is twice as wide as tall)
       local mh = o.mark:GetHeight() or 0
@@ -1516,7 +1527,8 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       was[k] = t[k]
       local cur = tonumber(t[k]) or 0
       if cur <= 0 and region then cur = math.floor((region:GetHeight() or 10) + .5) end
-      t[k] = tostring(math.max(2, math.min(80, cur + step)))
+      -- (6 Dec 2026) raid marks may grow to 160 like their slider; the rest stop at 80
+      t[k] = tostring(math.max(2, math.min(k == "raidiconsize" and 160 or 80, cur + step)))
     end
     P.Refresh()
   end

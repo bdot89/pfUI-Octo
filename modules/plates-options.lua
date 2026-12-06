@@ -140,13 +140,25 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
 
   local function Auto(v) return v == 0 and "auto" or (v .. " px") end
 
+  -- (6 Dec 2026, user: "When changing crest set nothing changes all of them should change to the set we have picked")
+  -- the set goes on the Art page (unit frames) and on all four plate marks, plates and preview redrawn
+  function P.UseCrestSet(v)
+    C.art.elite = v
+    for _, k in ipairs({ "markelite", "markrare", "markrareelite", "markboss" }) do C.plates[k] = "crest" end
+    U()
+    local UF = pfUI.ufOcto
+    if UF and UF.ApplyAll then UF.ApplyAll() end
+  end
+
   -- a mark's art, each choice shown as its icon in its colour
   local function MarkDrop(p, label, key, colorKey)
     local list = {}
     local r, g, b = GetStringColor(C.plates[colorKey] or "1,1,1,1")
+    local kind = (key == "markrare" and "rare") or (key == "markrareelite" and "rareelite") or (key == "markboss" and "boss") or "elite"
     for _, m in ipairs(P.MARKART) do
-      table.insert(list, { key = m.key, label = m.label, icon = P.MarkArt(m.key),
-        iconColor = { tonumber(r) or 1, tonumber(g) or 1, tonumber(b) or 1 } })
+      local crest = m.key == "crest"
+      table.insert(list, { key = m.key, label = m.label, icon = P.MarkArt(m.key, kind),
+        iconColor = crest and { 1, 1, 1 } or { tonumber(r) or 1, tonumber(g) or 1, tonumber(b) or 1 } })
     end
     return W.Dropdown(p, label, "The art of this mark; None = no mark.", list,
       function() return C.plates[key] end, function(v) C.plates[key] = v; U() end)
@@ -160,9 +172,9 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   local LEGEND = {
     { "Target", function() return P.ART(C.plates.indicator == "chevrons" and "chevron" or "arrow") end, "targetcolor" },
     { "Elite", function() return P.MarkArt(C.plates.markelite) end, "elitecolor" },
-    { "Rare", function() return P.MarkArt(C.plates.markrare) end, "rarecolor" },
-    { "Rare elite", function() return P.MarkArt(C.plates.markrareelite) end, "rarecolor" },
-    { "Boss", function() return P.MarkArt(C.plates.markboss) end, "bosscolor" },
+    { "Rare", function() return P.MarkArt(C.plates.markrare, "rare") end, "rarecolor" },
+    { "Rare elite", function() return P.MarkArt(C.plates.markrareelite, "rareelite") end, "rarecolor" },
+    { "Boss", function() return P.MarkArt(C.plates.markboss, "boss") end, "bosscolor" },
     { "Quest mob", function() return P.MarkArt(C.plates.questobjstyle) end, "questcolor" },
     { "Quest", function() return P.MarkArt(C.plates.queststartstyle) end, "questgivercolor" },
     { "Hand in", function() return P.MarkArt(C.plates.questendstyle) end, "questgivercolor" },
@@ -733,7 +745,8 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     local markPlaces = { { key = "ABOVE", label = "Above the name (like the game's)" } }
     for _, e in ipairs(DD("positions")) do table.insert(markPlaces, e) end
     Drop(p, "Place", nil, markPlaces, N, "raidiconpos")
-    Sld(p, "Size", nil, 8, 48, 1, N, "raidiconsize", Px)
+    -- (6 Dec 2026, user with the new Relics marks: "give us the option to make them as big as we want") up to 160
+    Sld(p, "Size", "Or Shift + mouse wheel on the mark in the preview.", 8, 160, 1, N, "raidiconsize", Px)
     More(p, "Raid mark: nudge", function(q)
       Sld(q, "Left / right", nil, -60, 60, 1, N, "raidiconoffx", Px)
       Sld(q, "Up / down", nil, -60, 60, 1, N, "raidiconoffy", Px)
@@ -1110,6 +1123,44 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     MarkDrop(p, "Rare elite", "markrareelite", "rarecolor")
     MarkDrop(p, "Boss", "markboss", "bosscolor")
     InColor(p, "Boss colour", nil, S, "bosscolor")
+    -- (6 Dec 2026) our crests here too: pick the set, or put it on all four marks at once
+    local A = pfUI.art
+    if A and A.ELITE then
+      local sets = {}
+      for _, e in ipairs(A.ELITE) do
+        if e.key ~= "classic" then
+          table.insert(sets, { key = e.key, label = e.label .. "  |cff888888" .. (e.group or "") .. "|r", icon = A.Crest(e.key, "elite") })
+        end
+      end
+      W.Dropdown(p, "Crest set", "The crest set from the Art page (also on unit frames). Marks set to \"Our crest\" show it, each kind its own piece.",
+        sets, function() return C.art.elite end, function(v)
+          P.UseCrestSet(v)
+          -- (6 Dec 2026, user: "when i change crest set the other options dont change") the four menus above and the
+          -- crest row below show the new picks: build the page again, a frame later (the menu is still closing)
+          local Opt = pfUI.octoui and pfUI.octoui.Options
+          if Opt and Opt.Rebuild then
+            local t = CreateFrame("Frame")
+            t:SetScript("OnUpdate", function() this:SetScript("OnUpdate", nil) Opt:Rebuild("npquest") end)
+          end
+        end)
+      -- (6 Dec 2026, user: "its hard to see the crest sets ... make sure they can see to go to art page") the set in use,
+      -- big, as each kind shows it, and the way to the Art page's gallery
+      local row = W.Box(p, 70)
+      for i, k in ipairs({ { "elite", "Elite" }, { "rare", "Rare" }, { "rareelite", "Rare elite" }, { "boss", "Boss" } }) do
+        local t = row:CreateTexture(nil, "ARTWORK")
+        t:SetWidth(40) t:SetHeight(40)
+        t:SetPoint("TOPLEFT", row, "TOPLEFT", 20 + (i - 1) * 90, -6)
+        t:SetTexture(A.Crest(nil, k[1]) or A.Crest(A.FALLBACK, k[1]))
+        local fs = W.Font(row:CreateFontString(nil, "OVERLAY"), 10, .85, .85, .85)
+        fs:SetPoint("TOP", t, "BOTTOM", 0, -3)
+        local pieces = A.PIECES and A.PIECES[C.art.elite]
+        fs:SetText(k[2] .. (pieces and ("|cff888888  " .. (pieces[A.Tier(k[1])] or "") .. "|r") or ""))
+      end
+      W.Buttons(p, { { "All crest sets on the Art page  >", function()
+        local Opt = pfUI.octoui and pfUI.octoui.Options
+        if Opt and Opt.Select then Opt:Select("o:art") end
+      end, 240, "Every crest set in a big picture gallery, the colour per kind, and the crest size on unit frames." } })
+    end
     Sld(p, "Size", "0 = as big as the name.", 0, 40, 1, S, "marksize", Auto)
     More(p, "Elite marks: where they sit", function(q)
       Sld(q, "Left / right", "Or drag the mark in the preview.", -80, 80, 1, S, "markoffx", Px)

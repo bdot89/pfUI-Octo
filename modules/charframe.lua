@@ -159,7 +159,9 @@ pfUI:RegisterModule("charframe", "vanilla", function ()
       local _, num = nil, 0
       if GetPVPRankInfo then _, num = GetPVPRankInfo(rank) end
       num = tonumber(num) or 0
-      if on and G().badge ~= "0" and num > 0 then
+      -- (not under the picture frame: charframe-art.lua hides the name it sits beside)
+      local framed = pfUI.charart and pfUI.charart.Shown and pfUI.charart.Shown()
+      if on and G().badge ~= "0" and num > 0 and not framed then
         w.badge:SetTexture(string.format("Interface\\PvPRankBadges\\PvPRank%02d", num))
         w.badge:Show()
       else

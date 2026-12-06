@@ -186,7 +186,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     W.Card(p, "Raid graphics", { icon = "Interface\\Icons\\Spell_Holy_PrayerOfHealing02",
       tip = "Lighter graphics in raids are on the Raid Settings! tab now, with pfQuest put away in raids." })
     W.Note(p, "Lighter graphics in raids, pfQuest put away in raids and the fight settings are together on the "
-      .. "|cffffd24dRaid Settings!|r tab.", 0, true)
+      .. W.C.titleHex .. "Raid Settings!|r tab.", 0, true)
     W.Buttons(p, { { "Open Raid Settings!", function() O:Open("straid") end, 170, "Everything that is set by itself when you go into a raid.", role = "open" } })
 
     W.Card(p, "Measure", { icon = "Interface\\Icons\\INV_Misc_PocketWatch_02",
@@ -340,12 +340,12 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       .. "(Performance tab), in a fight too.", "gccap", function() if PF.Steer then PF.Steer() end end)
     W.Buttons(p, { { "More on the Performance tab", function() O:Open("stperf") end, 200, "Memory room, the ceiling, the clean-up timing, your PC and monitor.", role = "open" } })
   end
-  O:AddPage("Settings", "straid", GOLD .. "Raid Settings!|r", BuildRaid)
+  O:AddPage("Settings", "straid", W.C.titleHex .. "Raid Settings!|r", BuildRaid)
 
   -- (5 Dec 2026, user: "add a tab at the top next to performance that opens this perf window it should be important and
   -- connected to the performance tab as an extra easy to see") a gold DucielPerf tab right after Performance: clicking
   -- it opens DucielPerf's own window, and its page holds the same card as the Performance page.
-  O:AddPage("Settings", "stdperf", "|cffffd24dDucielPerf|r", function(p)
+  O:AddPage("Settings", "stdperf", W.C.titleHex .. "DucielPerf|r", function(p)
     W.Heading(p, "DucielPerf", { about = "Hapto's speed DLL for OctoWoW, part of Performance: its window opens with this "
       .. "tab (its minimap button or /dperf open it too). Below: what it does, its speed groups and buttons." })
     DucielCard(p)
@@ -353,7 +353,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
   end)
   -- (5 Dec 2026, user: "the same for weirdutils") its page next to DucielPerf's (weirdutils-options.lua builds it)
   if pfUI.weirdutils and pfUI.weirdutils.Build then
-    O:AddPage("Settings", "weirdutils", "|cffffd24dWeirdUtils|r", pfUI.weirdutils.Build)
+    O:AddPage("Settings", "weirdutils", W.C.titleHex .. "WeirdUtils|r", pfUI.weirdutils.Build)
   end
   local oldSelect = O.Select
   O.Select = function(self, key)

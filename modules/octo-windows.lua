@@ -308,7 +308,9 @@ pfUI:RegisterModule("octo-windows", "vanilla:tbc", function ()
         elseif i - math.floor(i / 2) * 2 == 0 then
           Move(b, "TOPLEFT", buttons[i - 1], "TOPLEFT", S.colw, 0)
         else
-          Move(b, "TOPLEFT", buttons[i - 2], "BOTTOMLEFT", 0, -S.gap)
+          -- (6 Dec 2026) inside the spellbook's picture frame the rows spread to fill it down to the footer
+          local SA = pfUI.spellart
+          Move(b, "TOPLEFT", buttons[i - 2], "BOTTOMLEFT", 0, -((SA and SA.Gap and SA.Gap()) or S.gap))
         end
       end
     end
@@ -440,6 +442,11 @@ pfUI:RegisterModule("octo-windows", "vanilla:tbc", function ()
       local tex = t.src and t.src:GetTexture()
       if tex then t:SetTexture(tex) t:Show() else t:Hide() end
     end
+    -- the talent window's picture frame (talentframe-art.lua) has its own title: no header strip under it
+    if pfUI.talentart and pfUI.talentart.Cover then pfUI.talentart.Cover(frame) end
+    if pfUI.charart and pfUI.charart.Cover then pfUI.charart.Cover(frame) end
+    if pfUI.profart and pfUI.profart.Cover then pfUI.profart.Cover(frame) end
+    if pfUI.spellart and pfUI.spellart.Cover then pfUI.spellart.Cover(frame) end
   end
 
   function OW.Decorate(frame)

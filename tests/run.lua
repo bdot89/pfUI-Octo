@@ -2045,6 +2045,24 @@ if dumpFile and pfUI.octoui and pfUI.octoui.W then
   end
   h:close()
   print("strings written: " .. table.getn(list))
+  -- PFUI_DUMP_MISSING=<lang>: the same list, only the texts that language has no entry for (<file>.<lang>)
+  local lang = os.getenv("PFUI_DUMP_MISSING")
+  local tt = lang and pfUI_translation and pfUI_translation[lang]
+  if tt then
+    local m = io.open(dumpFile .. "." .. lang, "w")
+    local miss = 0
+    for _, s in ipairs(list) do
+      if rawget(tt, s) == nil then
+        miss = miss + 1
+        local e = string.gsub(s, "\\", "\\\\")
+        e = string.gsub(e, '"', '\\"')
+        e = string.gsub(e, "\n", "\\n")
+        m:write(e, "\n")
+      end
+    end
+    m:close()
+    print("missing " .. lang .. ": " .. miss)
+  end
 end
 ok(broken == 0, "every options page builds (" .. broken .. " failed)")
 if os.getenv("PFUI_AUDIT_OPTIONS") then dofile("tests/options-audit.lua") end
@@ -3702,19 +3720,59 @@ do
       for k in pairs(cells) do
         if string.find(k, "^dragon:") then nd = nd + 1 elseif string.find(k, "^crest:") then ncr = ncr + 1 end
       end
-      ok(cells.none and cells.text and nd == 4 and ncr == table.getn(pfUI.art.ELITE) + 1,
+      ok(cells.none and cells.text and nd == 41 and cells["dragon:bonewyrm:boss"] and cells["dragon:lionguard:rare"] and ncr == table.getn(pfUI.art.ELITE) + 1,
         "elite art card: off, word, 4 dragons and every crest (" .. nd .. " / " .. ncr .. ")")
       local function Click(b) _G.this = b b:GetScript("OnClick")() end
-      if cells["dragon:golddragon"] then Click(cells["dragon:golddragon"]) end
+      if cells["dragon:wyrmcoil"] then Click(cells["dragon:wyrmcoil"]) end
       pc.o_elitepos = "TOPRIGHT"
       M.Refresh()
-      ok(pc.o_elite == "dragon" and pc.o_dragon == "golddragon" and pf.octoDragonSide:IsShown() and not pf.octoDragonTop:IsShown()
-        and pf.octoDragonSide.texture == "Interface\\DialogFrame\\UI-DialogBox-Gold-Dragon", "gold dragon tile: the game's dragon beside the frame")
-      local gi
-      for k in pairs(cells) do if string.find(k, "^crest:gi%-") then gi = k end end
-      if gi then Click(cells[gi]) end
+      ok(pc.o_elite == "dragon" and pc.o_dragon == "wyrmcoil" and pf.octoDragonSide:IsShown() and not pf.octoDragonTop:IsShown()
+        and string.find(pf.octoDragonSide.texture or "", "dragons\\wyrmcoil-", 1, true), "painted dragon tile: flush on the frame")
+      -- (6 Dec 2026) every painted dragon in every colour exists; old picks fall back to a painted one
+      local allDr = true
+      for _, d in ipairs(pfUI.artDragons or {}) do
+        for _, t in ipairs({ "elite", "rare", "rareelite", "boss" }) do
+          local fh = io.open("img\\dragons\\" .. d[1] .. "-" .. t .. ".tga", "rb")
+          if fh then fh:close() else allDr = false end
+        end
+      end
+      ok(table.getn(pfUI.artDragons or {}) == 8 and allDr, "32 painted dragon and corner pictures")
+      ok(pfUI.ufExtras.DragonStyle("golddragon").key == "wyrmcoil", "an old dragon pick shows the first painted one")
+      -- (6 Dec 2026) painted frame borders: every picture exists, the opening fits the frame, a tile sets it
+      local XB = pfUI.ufExtras
+      local allB = table.getn(pfUI.artBorders or {}) == 28
+      for _, d in ipairs(pfUI.artBorders or {}) do
+        local fh = io.open("img\\borders\\" .. d[1] .. ".tga", "rb")
+        if fh then fh:close() else allB = false end
+      end
+      ok(allB, "28 painted frame border pictures")
+      local fitOk = true
+      for _, s in ipairs(XB.BORDERS) do
+        for _, size in ipairs({ { 197, 36 }, { 120, 30 }, { 300, 50 } }) do
+          local sl, bh = XB.BorderSlices(s, size[1], size[2])
+          local x0 = sl[1][1] + s.il * (sl[1][2] / math.max(.0001, s.s1))
+          local w = 0
+          for _, p in ipairs(sl) do w = w + p[2] end
+          -- the opening's left edge on the frame's left, its height the frame's
+          if math.abs(bh * (s.ib - s.it) - size[2]) > .01 or math.abs(x0) > .5 then fitOk = false end
+        end
+      end
+      ok(fitOk, "every border's opening is the frame's size")
+      UF.SetSection("icons")
+      local bc = UF.borderCells or {}
+      ok(bc[""] and bc.phoenix and bc.railgold, "frame border card: off + every border")
+      if bc.phoenix then Click(bc.phoenix) end
       M.Refresh()
-      ok(gi and pc.o_elite == "graphic" and pc.o_crest == string.sub(gi, 7) and string.find(pf.octoElite.texture or "", "elite\\gi\\", 1, true),
+      ok(pc.o_border == "phoenix" and pf.octoBorder:IsShown() and string.find(pf.octoBorderPart[1].texture or "", "borders\\phoenix", 1, true),
+        "a border tile puts the border on the frame")
+      if bc[""] then Click(bc[""]) end
+      M.Refresh()
+      ok(pc.o_border == "" and not pf.octoBorder:IsShown(), "and off takes it away")
+      local gi
+      -- (6 Dec 2026) the painted crests replaced the game-icons ones
+      if cells["crest:arachnid_widow"] then gi = "crest:arachnid_widow" Click(cells[gi]) end
+      M.Refresh()
+      ok(gi and pc.o_elite == "graphic" and pc.o_crest == string.sub(gi, 7) and string.find(pf.octoElite.texture or "", "crests\\", 1, true),
         "a crest tile gives this frame its own crest")
       pc.o_elite, pc.raidicon, pc.o_dragon, pc.o_crest = oe, ori, od, oc
       M.Refresh()
@@ -3808,6 +3866,37 @@ do
     M.Refresh()
     ok(M.sets.raid and table.getn(M.sets.raid.frames) == 1 and M.sets.raid:IsShown() and not M.sets.player:IsShown(),
       "the Raid tab shows one raid frame instead (one preview at a time)")
+    -- (6 Dec 2026, user: "dragon size should be individual on each frame") each frame's own dragon size
+    do
+      local rf = M.sets.raid and M.sets.raid.frames[1]
+      if rf and rf.octoDragonSide then
+        local rc = rf.config
+        local was = { rc.o_elite, rc.o_dragon, rc.o_dragonsize, pfUI_config.unitframes.player.o_dragonsize }
+        rc.o_elite, rc.o_dragon = "dragon", "wyrmcoil"
+        rf.octoForceElite = "elite"
+        pfUI_config.unitframes.player.o_dragonsize = "2"
+        rc.o_dragonsize = "1"
+        pfUI.ufExtras.Update(rf)
+        local h1 = rf.octoDragonSide:GetHeight()
+        rc.o_dragonsize = ".5"
+        pfUI.ufExtras.Update(rf)
+        local h2 = rf.octoDragonSide:GetHeight()
+        ok(rc == pfUI_config.unitframes.raid and h2 < h1 * .6, "the raid frame's dragon takes the raid frame's own size ("
+          .. tostring(h1) .. " / " .. tostring(h2) .. ")")
+        -- and a crest (or the faded switched-off one) by the same slider
+        rc.o_elite, rc.o_dragonsize = "graphic", "1"
+        pfUI.ufExtras.Update(rf)
+        local c1 = rf.octoElite:GetWidth()
+        rc.o_dragonsize = "2"
+        pfUI.ufExtras.Update(rf)
+        ok(rf.octoElite:GetWidth() > c1 * 1.9, "the crest takes the frame's own badge size too")
+        rf.octoForceElite = nil
+        rc.o_elite, rc.o_dragon, rc.o_dragonsize, pfUI_config.unitframes.player.o_dragonsize = was[1], was[2], was[3], was[4]
+        pfUI.ufExtras.Update(rf)
+      else
+        ok(false, "raid preview frame has dragons")
+      end
+    end
     -- view controls: Alt + wheel zooms, dragging empty space moves the view,
     -- double-click fits it again
     UF.cur = "player"
