@@ -2988,6 +2988,58 @@ do
       WHm.CloseAll()
       ws.mode, ws.combat = keepMode, keepCombat
     end
+    -- (6 Dec 2026, user: Fill my quiver said "no ammo in your ammo slot" with arrows equipped) the ammo slot gives no link
+    -- on this client, only its picture: a stack from the backpack must go into the empty quiver
+    do
+      local LZq = pfUI.octolazy
+      local keep = {}
+      for _, n in ipairs({ "GetContainerNumSlots", "GetContainerItemInfo", "GetContainerItemLink", "GetInventoryItemLink",
+        "GetInventoryItemTexture", "GetItemInfo", "PickupContainerItem", "CursorHasItem", "ClearCursor", "ContainerIDToInventoryID",
+        "UnitAffectingCombat", "SplitContainerItem" }) do keep[n] = _G[n] end
+      local bags = {
+        [0] = { { id = "2512", n = 200, tex = "arrowtex" }, { id = "2512", n = 150, tex = "arrowtex" }, { id = "2512", n = 120, tex = "arrowtex" } },
+        [1] = { {}, {} },   -- the quiver
+      }
+      local cursor
+      _G.GetContainerNumSlots = function(b) return bags[b] and table.getn(bags[b]) or 0 end
+      _G.GetContainerItemInfo = function(b, s) local e = bags[b] and bags[b][s] if e and e.id then return e.tex, e.n, nil end end
+      _G.GetContainerItemLink = function(b, s) local e = bags[b] and bags[b][s] if e and e.id then return "|Hitem:" .. e.id .. ":0:0:0|h[x]|h" end end
+      _G.ContainerIDToInventoryID = function(b) return 19 + b end
+      _G.GetInventoryItemLink = function(u, slot) if slot == 20 then return "|Hitem:7371:0:0:0|h[Quiver]|h" end end
+      _G.GetInventoryItemTexture = function(u, slot) if slot == 0 then return "arrowtex" end end
+      _G.GetItemInfo = function(id)
+        if tonumber(id) == 7371 then return "Heavy Quiver", "x", 1, 30, "Quiver", "Quiver", 1, "INVTYPE_BAG", "t" end
+        if tonumber(id) == 2512 then return "Rough Arrow", "x", 1, 5, "Projectile", "Arrow", 200, "INVTYPE_AMMO", "t" end
+      end
+      _G.CursorHasItem = function() return cursor ~= nil end
+      _G.ClearCursor = function() cursor = nil end
+      _G.UnitAffectingCombat = function() return false end
+      _G.SplitContainerItem = function(b, s, n)
+        local e = bags[b][s]
+        e.n = e.n - n
+        cursor = { id = e.id, n = n, tex = e.tex }
+      end
+      _G.PickupContainerItem = function(b, s)
+        local e = bags[b][s]
+        if cursor and e and e.id == cursor.id and e.n + cursor.n <= 200 then e.n = e.n + cursor.n cursor = nil
+        elseif cursor then bags[b][s] = cursor cursor = (e and e.id) and e or nil
+        else cursor = (e and e.id) and e or nil bags[b][s] = {} end
+      end
+      local lz = pfUI_config.octolazy
+      local was = { lz.quiverfill, lz.quiverammo, lz.quivertell }
+      lz.quiverfill, lz.quiverammo, lz.quivertell = "1", "equipped", "0"
+      local r = LZq and LZq.QuiverMove and LZq.QuiverMove()
+      ok(bags[1][1].id == "2512" and bags[1][1].n == 120 and not cursor, "quiver: a stack goes from the backpack into the empty quiver, ammo known by its picture (" .. tostring(r) .. ")")
+      LZq.QuiverMove()
+      ok(bags[1][2].id == "2512" and bags[1][2].n == 150 and not cursor, "quiver: the next stack fills the next empty slot")
+      LZq.QuiverMove()
+      ok(bags[1][1].n == 200 and bags[0][1].n == 120 and not cursor, "quiver: a part stack is topped up with just what fits")
+      LZq.QuiverMove()
+      ok(bags[1][2].n == 200 and bags[0][1].n == 70 and not cursor, "quiver: and the other")
+      ok(LZq.QuiverMove() == "your quiver is full", "quiver: full is said")
+      lz.quiverfill, lz.quiverammo, lz.quivertell = was[1], was[2], was[3]
+      for n, f in pairs(keep) do _G[n] = f end
+    end
     -- (20 Nov 2026, user: "a raid chat window that enables when you enter a raid ... Shows Taunts, Overaggros, Healer %
     -- of mana ... Loot that is linked from the masterlooter ... a raider puts + to show they have heard him")
     local RCm = pfUI.raidchat

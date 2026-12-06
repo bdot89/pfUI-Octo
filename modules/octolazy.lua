@@ -663,68 +663,123 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
     return false
   end
 
-  -- (6 Dec 2026, user: "Add automatic quiver filling") the ammo in your ammo slot, lying in your normal bags, moves into
-  -- free room in your quiver / ammo pouch: topping up a part stack of it first, else an empty slot. One move at a time
-  -- (the next once the bags settle), never with something on the cursor or a slot locked. A move the bag refuses
-  -- (arrows into an ammo pouch) goes back and stops it until your bags or ammo change.
-  function LZ.QuiverMove()
-    if not On("quiverfill") then return "switched off (OctoLazy > Bags, chat & more)" end
-    if _G.CursorHasItem and _G.CursorHasItem() then return "something is on the cursor" end
-    local _, _, ammo = string.find(_G.GetInventoryItemLink("player", 0) or "", "item:(%d+)")
-    if not ammo then return "no ammo in your ammo slot" end
-    if LZ.quiverStuck == ammo then return "your quiver refused this ammo last time (it starts again when your ammo changes)" end
+  -- Fill my quiver (6 Dec 2026, user: "Add automatic quiver filling"; then, with a screenshot of it saying "no ammo in
+  -- your ammo slot" while arrows WERE equipped: "when the quiver is empty it puts a stack in give it some options in
+  -- the UI in QoL"). On this client GetInventoryItemLink("player", 0) gives nothing for the ammo slot, so the ammo is
+  -- known by the slot's picture (GetInventoryItemTexture, which does work there) and, failing that, by what you carry.
+  -- Settings (C.octolazy): quiverfill on/off, quiverammo "equipped" (the ammo you wear, else the most you carry) /
+  -- "most" (the projectile you carry most of) / "any", quivercombat "1" = also in combat, quivertell "1" = a chat line
+  -- per stack moved. One stack per step (the next when the bags settle, and a check every 3 s); never with something
+  -- on the cursor or a slot locked. A stack the bag refuses goes back and stops it until your ammo or bags change.
+  local function ItemId(link)
+    local _, _, id = string.find(link or "", "item:(%d+)")
+    return id
+  end
+  -- a projectile (arrow / bullet): GetItemInfo's type or sub-type names it (their place differs with ClassicAPI)
+  local PROJ = { Projectile = true, Arrow = true, Bullet = true, Arrows = true, Bullets = true }
+  function LZ.IsAmmo(id)
+    if not id then return false end
+    local info = { _G.GetItemInfo(tonumber(id)) }
+    for i = 5, 8 do
+      if info[i] and (PROJ[info[i]] or info[i] == "INVTYPE_AMMO") then return true end
+    end
+    return false
+  end
+  function LZ.IsQuiver(b)
     local family = pfUI.api and pfUI.api.GetBagFamily
-    if not family then return "no bag check" end
-    local stack = 200
-    local _, _, _, _, _, _, st = _G.GetItemInfo(tonumber(ammo))
-    if tonumber(st) and tonumber(st) > 0 then stack = tonumber(st) end
-    local function Id(b, s)
-      local _, _, id = string.find(_G.GetContainerItemLink(b, s) or "", "item:(%d+)")
-      return id
-    end
-    -- a quiver / ammo pouch: pfUI's bag check, or the bag's own item info naming it (the position of the sub-type in
-    -- GetItemInfo differs with ClassicAPI, so every return is looked at)
-    local function IsQuiver(b)
-      if family(b) == "QUIVER" then return true end
-      local _, _, id = string.find(_G.GetInventoryItemLink("player", _G.ContainerIDToInventoryID(b)) or "", "item:(%d+)")
-      if not id then return false end
-      local info = { _G.GetItemInfo(tonumber(id)) }
-      for i = 5, 8 do
-        local v = info[i]
-        if v == "Quiver" or v == "Ammo Pouch" or (type(L) == "table" and L["bagtypes"] and L["bagtypes"][v] == "QUIVER") then return true end
-      end
-      return false
-    end
-    local dst, src, empty, quivers, kinds = nil, nil, nil, 0, {}
-    for b = 1, 4 do
-      table.insert(kinds, tostring(family(b)))
-      if IsQuiver(b) then
-        quivers = quivers + 1
-        for s = 1, (_G.GetContainerNumSlots(b) or 0) do
-          local id = Id(b, s)
-          local _, count, locked = _G.GetContainerItemInfo(b, s)
-          if locked then return "a quiver slot is busy" end
-          if not id then empty = empty or { b, s }
-          elseif id == ammo and (tonumber(count) or 0) < stack then dst = dst or { b, s } end
-        end
+    if family and family(b) == "QUIVER" then return true end
+    local id = ItemId(_G.GetInventoryItemLink("player", _G.ContainerIDToInventoryID(b)))
+    if not id then return false end
+    local info = { _G.GetItemInfo(tonumber(id)) }
+    for i = 5, 8 do
+      local v = info[i]
+      if v == "Quiver" or v == "Ammo Pouch" or (type(L) == "table" and L["bagtypes"] and L["bagtypes"][v] == "QUIVER") then
+        return true
       end
     end
-    if quivers == 0 then return "no quiver or ammo pouch found (bags 1-4: " .. table.concat(kinds, ", ") .. ")" end
-    dst = dst or empty
-    if not dst then return "your quiver is full" end
+    return false
+  end
+  -- every slot of bags 0-4: { bag, slot, id, count, tex, locked, quiver }
+  local function Slots()
+    local out, quivers = {}, {}
     for b = 0, 4 do
-      if family(b) == "BAG" then
-        for s = 1, (_G.GetContainerNumSlots(b) or 0) do
-          if Id(b, s) == ammo then
-            local _, _, locked = _G.GetContainerItemInfo(b, s)
-            if not locked then src = { b, s } break end
-          end
+      local q = b > 0 and LZ.IsQuiver(b)
+      if q then table.insert(quivers, b) end
+      for s = 1, (_G.GetContainerNumSlots(b) or 0) do
+        local tex, count, locked = _G.GetContainerItemInfo(b, s)
+        table.insert(out, { b, s, ItemId(_G.GetContainerItemLink(b, s)), tonumber(count) or 0, tex, locked, q })
+      end
+    end
+    return out, quivers
+  end
+  -- the ammo to fill with: an item id, and why
+  function LZ.QuiverAmmo(slots)
+    local how = G().quiverammo or "equipped"
+    local worn = _G.GetInventoryItemTexture and _G.GetInventoryItemTexture("player", 0)
+    local wornId = ItemId(_G.GetInventoryItemLink("player", 0))
+    if how == "equipped" then
+      if wornId then return wornId, "your equipped ammo" end
+      if worn then
+        -- the equipped ammo by its picture: the stack in your bags with that picture
+        for _, e in ipairs(slots) do
+          if e[3] and e[5] == worn and LZ.IsAmmo(e[3]) then return e[3], "your equipped ammo" end
         end
       end
-      if src then break end
     end
-    if not src then return "none of your ammo (item " .. ammo .. ") is left in your normal bags" end
-    _G.PickupContainerItem(src[1], src[2])
+    -- the projectile you carry most of in your normal bags
+    local sum, best, bestn = {}, nil, 0
+    for _, e in ipairs(slots) do
+      if e[3] and not e[7] and LZ.IsAmmo(e[3]) then
+        sum[e[3]] = (sum[e[3]] or 0) + e[4]
+        if sum[e[3]] > bestn then best, bestn = e[3], sum[e[3]] end
+      end
+    end
+    if how == "any" then return "any", "any ammo" end
+    return best, "the ammo you carry most of"
+  end
+  local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccOctoLazy|r quiver: " .. t) end
+  function LZ.QuiverMove()
+    if not On("quiverfill") then return "switched off (Quality of Life > QoL > Quiver)" end
+    if G().quivercombat ~= "1" and _G.UnitAffectingCombat and _G.UnitAffectingCombat("player") then return "waiting until you leave combat" end
+    if _G.CursorHasItem and _G.CursorHasItem() then return "something is on the cursor" end
+    local slots, quivers = Slots()
+    if table.getn(quivers) == 0 then return "no quiver or ammo pouch in your bags" end
+    local ammo, why = LZ.QuiverAmmo(slots)
+    if not ammo then return "no arrows or bullets in your normal bags" end
+    if LZ.quiverStuck == ammo then return "your quiver refused that ammo (it tries again when your bags or ammo change)" end
+    local function Fits(id) return id and (ammo == "any" and LZ.IsAmmo(id) or id == ammo) end
+    -- where it goes: a part stack of it in the quiver, else an empty quiver slot
+    local dst, empty, full = nil, nil, true
+    for _, e in ipairs(slots) do
+      if e[7] then
+        if e[6] then return "a quiver slot is busy" end
+        if not e[3] then empty = empty or e full = false
+        elseif Fits(e[3]) then
+          local _, _, _, _, _, _, st = _G.GetItemInfo(tonumber(e[3]))
+          local max = tonumber(st) or 200
+          if max < 2 then max = 200 end
+          if e[4] < max then dst = dst or e e.need = max - e[4] full = false end
+        end
+      end
+    end
+    -- an empty slot first (a whole stack goes in); else top up a part stack with just what fits
+    dst = empty or dst
+    if not dst then return full and "your quiver is full" or "no room for that ammo in your quiver" end
+    -- what goes in: a stack of it in your normal bags (the smallest first, so part stacks are used up)
+    local src
+    for _, e in ipairs(slots) do
+      if not e[7] and not e[6] and Fits(e[3]) and (dst[3] == nil or e[3] == dst[3]) then
+        if not src or e[4] < src[4] then src = e end
+      end
+    end
+    if not src then return "none of " .. why .. " is left in your normal bags" end
+    local moved = src[4]
+    if dst[3] and dst.need and src[4] > dst.need and _G.SplitContainerItem then
+      moved = dst.need
+      _G.SplitContainerItem(src[1], src[2], moved)
+    else
+      _G.PickupContainerItem(src[1], src[2])
+    end
     _G.PickupContainerItem(dst[1], dst[2])
     if _G.CursorHasItem and _G.CursorHasItem() then
       _G.PickupContainerItem(src[1], src[2])
@@ -732,26 +787,27 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
       LZ.quiverStuck = ammo
       return "the quiver would not take it - put back"
     end
-    return "moved a stack from bag " .. src[1] .. " slot " .. src[2] .. " into bag " .. dst[1] .. " slot " .. dst[2]
+    local text = "moved " .. moved .. " " .. (_G.GetContainerItemLink(dst[1], dst[2]) or "ammo") .. " into your quiver"
+    if G().quivertell == "1" then Say(text) end
+    return text
   end
   do
     local q = CreateFrame("Frame")
-    q:Hide()
     q:RegisterEvent("BAG_UPDATE")
     q:RegisterEvent("UNIT_INVENTORY_CHANGED")
     q:RegisterEvent("PLAYER_ENTERING_WORLD")
+    q:RegisterEvent("PLAYER_REGEN_ENABLED")
     q:SetScript("OnEvent", function()
       if event == "UNIT_INVENTORY_CHANGED" and arg1 ~= "player" then return end
       if event ~= "BAG_UPDATE" then LZ.quiverStuck = nil end
       this.due = GetTime() + .4
-      this:Show()
     end)
+    q.due = GetTime() + 3
     q:SetScript("OnUpdate", function()
       if not this.due or GetTime() < this.due then return end
-      this.due = nil
-      LZ.QuiverMove()
-      -- (and again every 5 s while it is on: a bag that settled late, or the switch just ticked)
-      if On("quiverfill") then this.due = GetTime() + 5 else this:Hide() end
+      -- (again every 3 s while it is on: a bag that settled late, or the switch just ticked)
+      this.due = GetTime() + 3
+      if On("quiverfill") then LZ.QuiverMove() end
     end)
   end
 

@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.30", {
+    { "Fill my quiver, really fixed", "it said \"no ammo in your ammo slot\" with arrows equipped - this client gives no link for the ammo slot, so the ammo is now known by its picture (or the ammo you carry most). An empty quiver slot gets a whole stack, part stacks are topped up with just what fits, and a chat line says what moved." },
+    { "Quality of Life > QoL > Quiver", "on/off, which ammo (equipped / carried most / any), also in combat, the chat line, and a Fill now button." },
+  } },
   { "1.4.29", {
     { "Fill my quiver, fixed", "it now finds quivers and ammo pouches with ClassicAPI too, checks again every 5 seconds, and /lazy quiver fills one stack at once and says what it found (no ammo equipped, no quiver, quiver full, nothing left in your bags...)." },
   } },
@@ -181,14 +185,5 @@ pfUI.octoNotes = {
   } },
   { "1.3.25", {
     { "No more SCRM error flood", "if one of the built-in SuperCleveRoidMacros files stops part way while loading, it now switches itself off and says once in chat what went wrong, instead of an error (\"ClearResistState\") every time you click a target. Please send that chat line to the pfUI Octo Discord." },
-  } },
-  { "1.3.24", {
-    { "Talent planner", "paste a talent link from the octowow.st calculator (/plan <link>, or the Talent planner button in the specs window) and pfUI Octo learns the points for you, one at a time, out of combat. Each saved spec can have its own plan. Auto-learn on level-up is opt-in, and it asks before spending more than 5 points. /plan opens it, /plan learn learns now. New files: restart the game fully once." },
-    { "Buff timer styles", "the Buffs page has a new Time left tab. Pick how the time reads (pfUI, clock 59:12, clock under 10 minutes, Blizzard \"59 m\", exact \"6m 12s\"), its colour (pfUI, white, your own colour, or fade green to red), where it sits (under the icon, or inside it at the middle, top or bottom), the outline, hide the time on long buffs until they get close, and a red, blinking warning in the last seconds. Everything starts at the old look." },
-    { "Sharp window look", "every game window pfUI skins (spellbook, talents, character, professions, quests, mail, vendors, options and more) now matches the options window: a solid dark panel, a header bar with an emblem for the window and a thin accent line under it, and a clean outline. In the profession windows the skill bar reads clearly (white words on a dark bar), categories are slate bars with an accent line, and the picked recipe gets a soft accent light instead of a solid green bar. The old grime, scratches and burnt edges are gone, and so are the wooden skill bar and the faded picture in the profession windows. The spellbook gets a row behind each spell and marks the open tab. Switch it off under Settings > Scale, profiles and look." },
-    { "Craft cost line fixed", "in the profession windows the \"Cost / Sells / Profit\" line no longer sits on top of the \"Requires\" line (Enchanting rods, or a long list of tools that runs onto two lines). It now goes under the last line of the recipe, and the reagents move down to make room." },
-    { "Options easier to see", "on pages with a tall preview at the top, the preview now scrolls away with the options, so the options get the whole height." },
-    { "Goblin Brainwashing Device", "it opens pfUI Octo's specs window again instead of the old gossip window (switched back on once for everyone). Each spec row has a Plan button, the window explains the planner and what to have ready to import, and the device's own menu has a \"pfUI specs window\" button to bring ours back." },
-    { "NEW marks clear where you click", "opening a sidebar section or a tab removes its NEW badge; each new setting keeps its own glow until you click it." },
   } },
 }

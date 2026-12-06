@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.30
+
+- 🏹 **Fill my quiver, really fixed:** it said "no ammo in your ammo slot" with arrows equipped - this client gives no link for the ammo slot, so the ammo is now known by its picture (or the ammo you carry most). An empty quiver slot gets a whole stack, part stacks are topped up with just what fits, and a chat line says what moved.
+- ⚙️ **Quality of Life > QoL > Quiver:** on/off, which ammo (equipped / carried most / any), also in combat, the chat line, and a Fill now button.
+
 ## 📜 New in 1.4.29
 
 - 🏹 **Fill my quiver, fixed:** it now finds quivers and ammo pouches with ClassicAPI too, checks again every 5 seconds, and **/lazy quiver** fills one stack at once and says what it found (no ammo equipped, no quiver, quiver full, nothing left in your bags...).

@@ -50,6 +50,24 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
       table.insert(tiles, { "Frame fade", "A clean screen while nothing is going on", "Interface\\Icons\\Spell_Nature_Invisibilty", function() O:Open("framefade") end, "open" })
     end
     if W.Tiles and table.getn(tiles) > 0 then W.Tiles(p, tiles) end
+    -- (6 Dec 2026, user: "give it some options in the UI in QoL") Fill my quiver (octolazy.lua LZ.QuiverMove)
+    if C.octolazy then
+      W.Card(p, "Quiver", { icon = "Interface\\Icons\\INV_Misc_Quiver_09", tip = "Keeps your quiver or ammo pouch topped up "
+        .. "from your bags by itself: an empty quiver slot gets a stack, a part stack is filled up." })
+      local function QChk(label, desc, key) return Chk(p, label, desc, "octolazy", nil, key, function() end) end
+      QChk("Fill my quiver", "Moves ammo from your normal bags into your quiver or ammo pouch whenever there is room.", "quiverfill")
+      Drop(p, "Which ammo", nil, { { key = "equipped", label = "The ammo I have equipped" }, { key = "most", label = "The ammo I carry most of" },
+        { key = "any", label = "Any arrows or bullets" } }, "octolazy", nil, "quiverammo", function() end)
+      QChk("Also in combat", "Off: it waits until you leave combat.", "quivercombat")
+      QChk("Say it in chat", "A line in your chat for each stack moved.", "quivertell")
+      if W.Buttons then
+        W.Buttons(p, { { "Fill now", function()
+          local LZ = pfUI.octolazy
+          local r = LZ and LZ.QuiverMove and LZ.QuiverMove() or "OctoLazy is not loaded"
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccOctoLazy|r quiver: " .. tostring(r))
+        end, 120, "One step now, and what it found (also /lazy quiver)." } })
+      end
+    end
     -- (21 Nov 2026, Bread: "keeps track of when world buffs are going to go off and what buff it is")
     if C.worldbuffs then
       W.Card(p, "World buffs", { icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01", tip = "When a head is handed in (Onyxia, Nefarian, "

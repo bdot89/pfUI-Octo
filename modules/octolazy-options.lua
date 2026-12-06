@@ -388,7 +388,7 @@ pfUI:RegisterModule("octolazy-options", "vanilla", function ()
     Chk(p, "Right-click puts an item in the trade or the mail", "With the trade or mail window up. (At the auction house: Auctions > Right-click a bag item to sell it.)", "rightclick")
     Chk(p, "Shift + right-click: make stacks of a number", "A small window asks how many in each stack (not at a vendor).", "split")
     Chk(p, "Fill my quiver", "The ammo in your ammo slot moves from your bags into your quiver or ammo pouch by itself, "
-      .. "whenever there is room.", "quiverfill")
+      .. "whenever there is room. More options: Quality of Life > QoL > Quiver.", "quiverfill")
     -- (3 Dec 2026, no option twice) selling greys, repairing and the loot window at the mouse: Quality of Life > Vendor and loot
 
     W.Card(p, "Chat", { icon = "Interface\\Icons\\INV_Letter_15", tip = "Lines you would rather not see." })
