@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.31", {
+    { "Meters that hide in or out of combat really hide", "they were only see-through and still caught the mouse, so the chat under them would not scroll (Lo5t1ncyb3r)." },
+    { "Right chat bottom bar", "it now takes the same chat design as the left one (Rcee)." },
+  } },
   { "1.4.30", {
     { "Fill my quiver, really fixed", "it said \"no ammo in your ammo slot\" with arrows equipped - this client gives no link for the ammo slot, so the ammo is now known by its picture (or the ammo you carry most). An empty quiver slot gets a whole stack, part stacks are topped up with just what fits, and a chat line says what moved." },
     { "Quality of Life > QoL > Quiver", "on/off, which ammo (equipped / carried most / any), also in combat, the chat line, and a Fill now button." },
@@ -182,8 +186,5 @@ pfUI.octoNotes = {
     { "Each value your way", "mob hits in full, short, hit only or dps only; armor in full, short, armor only or the share it stops; resists as the number, the % or both; skills with or without \"you 123\". Pick your own colours for the labels, values, names and notes, the font, the text size and how solid the background is (those show at once, no reload)." },
     { "Everything stays in the box", "mob lines (Hits, Armor) no longer run past the tooltip's edge. The tooltip now grows to hold every line, other add-ons' lines too, and more than three resist schools go on two lines." },
     { "Restart once", "a new file, so restart the game fully once. New characters start with the short values; characters that already had pfUI keep the full ones until you pick Neat." },
-  } },
-  { "1.3.25", {
-    { "No more SCRM error flood", "if one of the built-in SuperCleveRoidMacros files stops part way while loading, it now switches itself off and says once in chat what went wrong, instead of an error (\"ClearResistState\") every time you click a target. Please send that chat line to the pfUI Octo Discord." },
   } },
 }

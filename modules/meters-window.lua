@@ -2774,6 +2774,17 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
       w:SetAlpha(a)
       -- (a hidden window lets clicks through)
       if w.free then w:EnableMouse(not hide) end
+      -- (7 Dec 2026, Lo5t1ncyb3r: meters set to hide out of combat over the right chat - "while its hidden it still acts
+      -- as though its on top and i cant scroll through my chat log") alpha 0 left its bars, header and scroll area
+      -- catching the mouse (and a docked window never switched its mouse off): an auto-hidden window is really hidden
+      -- now, and shown again by this only if this hid it
+      if hide and w:IsShown() then
+        w.autoHidden = true
+        w:Hide()
+      elseif not hide and w.autoHidden then
+        w.autoHidden = nil
+        w:Show()
+      end
     end
   end
   local combat = CreateFrame("Frame")

@@ -2065,13 +2065,14 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
       p.cbTouched = true
       CB.SkinStrip(p, StripTexts(p), on and CB.Look() or nil, p.backdrop_shadow)
     end
-    -- the right strip: the words and dividers only
+    -- the right strip: the same look as the left one (7 Dec 2026, Rcee on Discord: "the right chat bottom bar does not
+    -- change to match the left chat bottom bar" - it used to get the words and dividers only)
     local rp = pfUI.panel and pfUI.panel.right
     local b = B()
     local rOwn = (b.rstriptint or "") ~= "" or (tonumber(b.rstripalpha) or 1) < 1
-    if rp and (rp.cbTouched or TextsTouched() or rOwn) then
+    if rp and (on or rp.cbTouched or TextsTouched() or rOwn) then
       rp.cbTouched = true
-      CB.SkinStrip(rp, StripTexts(rp), nil, rp.backdrop_shadow)
+      CB.SkinStrip(rp, StripTexts(rp), on and CB.Look() or nil, rp.backdrop_shadow)
     end
     -- (29 Nov 2026, user after Javelin's black bars: "the top and bottom bars and even the bottom bar on the right all
     -- have background colour changes and faders ... easily found") a colour of their own for either strip, and the

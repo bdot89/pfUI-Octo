@@ -977,6 +977,12 @@ pfUI:RegisterModule("panel", "vanilla:tbc", function()
     if C.panel.arrowmode == "meters" then
       C.panel.arrowopen = open and "1" or "0"
       MetersIn(open)
+      -- (7 Dec 2026) windows set to hide out of / in combat stay hidden (meters-window.lua M.CombatLook)
+      -- (closed by the arrow: no auto-hide may bring them back)
+      if not open and pfUI.meters and pfUI.meters.windows then
+        for _, w in ipairs(pfUI.meters.windows) do w.autoHidden = nil end
+      end
+      if pfUI.meters and pfUI.meters.CombatLook then pfUI.meters.CombatLook() end
     else
       LootRight(open)
     end

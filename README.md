@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.31
+
+- 📊 **Meters that hide in or out of combat really hide:** they were only see-through and still caught the mouse, so the chat under them would not scroll (Lo5t1ncyb3r).
+- 💬 **Right chat bottom bar:** it now takes the same chat design as the left one (Rcee).
+
 ## 📜 New in 1.4.30
 
 - 🏹 **Fill my quiver, really fixed:** it said "no ammo in your ammo slot" with arrows equipped - this client gives no link for the ammo slot, so the ammo is now known by its picture (or the ammo you carry most). An empty quiver slot gets a whole stack, part stacks are topped up with just what fits, and a chat line says what moved.
