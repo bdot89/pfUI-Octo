@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.32
+
+- 🌿 **584 herb spots the quest database lacks:** Moonwhisper Coast (222) and gaps in 30+ other zones, now pins on the world map (English clients; full client restart).
+
 ## 📜 New in 1.4.31
 
 - 📊 **Meters that hide in or out of combat really hide:** they were only see-through and still caught the mouse, so the chat under them would not scroll (Lo5t1ncyb3r).

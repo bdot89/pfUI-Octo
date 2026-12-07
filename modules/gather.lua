@@ -769,6 +769,27 @@ pfUI:RegisterModule("gather", "vanilla", function ()
     GF.pinsDirty = true
   end
 
+  -- (7 Dec 2026; user: "import all the herb locations we miss") herbs from modules\gather-nodes.lua, walked by a
+  -- friend, added once per data version; nodes already kept are not doubled (Remember checks)
+  function GF.AddKnown()
+    local k = _G.pfUI_gather_known
+    if type(k) ~= "table" or type(k.zones) ~= "table" then return 0 end
+    if (GetLocale and GetLocale() or "enUS") ~= k.locale then return 0 end
+    if pfUI_cache.gathernodes_known == k.ver then return 0 end
+    local added = 0
+    for key, data in pairs(k.zones) do
+      local z = Zone(key)
+      if not z.fit and data.fit then z.fit = data.fit end
+      for _, n in ipairs(data.nodes) do
+        if GF.Remember(key, n[1], HERB, n[2], n[3], "OctoWoW herb map") then added = added + 1 end
+      end
+    end
+    pfUI_cache.gathernodes_known = k.ver
+    _G.pfUI_gather_known = nil
+    return added
+  end
+  if pfUI_cache then GF.AddKnown() end
+
   -- the pins on the world map (the zone it is showing)
   local PINICON = { [HERB] = "Interface\\Icons\\INV_Misc_Flower_02", [ORE] = "Interface\\Icons\\Trade_Mining" }
   local pinHost = WorldMapButton and CreateFrame("Frame", "pfGatherPins", WorldMapButton)

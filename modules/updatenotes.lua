@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.32", {
+    { "584 herb spots the quest database lacks", "Moonwhisper Coast (222) and gaps in 30+ other zones, now pins on the world map (English clients; full client restart)." },
+  } },
   { "1.4.31", {
     { "Meters that hide in or out of combat really hide", "they were only see-through and still caught the mouse, so the chat under them would not scroll (Lo5t1ncyb3r)." },
     { "Right chat bottom bar", "it now takes the same chat design as the left one (Rcee)." },
@@ -180,11 +183,5 @@ pfUI.octoNotes = {
   } },
   { "1.3.27", {
     { "Raid recording works again", "the built-in Chronicle logger (OctoRanks) now starts when you log in. Before, it never started, and turning recording on gave \"core.lua:224: attempt to index field 'frame'\", so MC / BM runs could not be recorded." },
-  } },
-  { "1.3.26", {
-    { "Tooltip page", "the tooltip has its own page now (Combat & Items > Tooltip), with a live preview of a mob and an item that changes as you click. One click picks a look: Plain (only the game's lines and your quest progress), Neat (everything, short values) or Everything (everything, in full). Or set each part yourself: the health bar and its numbers, class-coloured names, the coloured border, PvP title, guild and rank, their target, mob hits / armor / resists, item level, where it drops, disenchanting, herbs, ore and skinning: always, only while Shift is held, or never." },
-    { "Each value your way", "mob hits in full, short, hit only or dps only; armor in full, short, armor only or the share it stops; resists as the number, the % or both; skills with or without \"you 123\". Pick your own colours for the labels, values, names and notes, the font, the text size and how solid the background is (those show at once, no reload)." },
-    { "Everything stays in the box", "mob lines (Hits, Armor) no longer run past the tooltip's edge. The tooltip now grows to hold every line, other add-ons' lines too, and more than three resist schools go on two lines." },
-    { "Restart once", "a new file, so restart the game fully once. New characters start with the short values; characters that already had pfUI keep the full ones until you pick Neat." },
   } },
 }

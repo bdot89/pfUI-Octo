@@ -125,6 +125,7 @@
   <Include file="..\modules\lootfilter-options.lua"/>
   <Include file="..\modules\transports-data.lua"/>
   <Include file="..\modules\transports.lua"/>
+  <Script file="..\modules\gather-nodes.lua"/>
   <Include file="..\modules\gather.lua"/>
   <Include file="..\modules\gather-options.lua"/>
   <Include file="..\modules\qol-options.lua"/>
