@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.33", {
+    { "Fewer crashes (#132 at 0x007A2452)", "pfUI no longer asks the game where other addons' frames and minimap buttons are anchored (that can crash when the anchor is gone); it reads their place on screen instead (Ric)." },
+  } },
   { "1.4.32", {
     { "584 herb spots the quest database lacks", "Moonwhisper Coast (222) and gaps in 30+ other zones, now pins on the world map (English clients; full client restart)." },
   } },
@@ -180,8 +183,5 @@ pfUI.octoNotes = {
   } },
   { "1.3.28", {
     { "Tooltip preview, bright and tidy", "the sample mob and item on the Tooltip page are now drawn at full brightness in your tooltip font (they looked dim before), side by side and level, and they always fit inside the preview instead of running down behind the Plain / Neat / Everything buttons." },
-  } },
-  { "1.3.27", {
-    { "Raid recording works again", "the built-in Chronicle logger (OctoRanks) now starts when you log in. Before, it never started, and turning recording on gave \"core.lua:224: attempt to index field 'frame'\", so MC / BM runs could not be recorded." },
   } },
 }

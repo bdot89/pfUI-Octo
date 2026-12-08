@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.33
+
+- 🛡️ **Fewer crashes (#132 at 0x007A2452):** pfUI no longer asks the game where other addons' frames and minimap buttons are anchored (that can crash when the anchor is gone); it reads their place on screen instead (Ric).
+
 ## 📜 New in 1.4.32
 
 - 🌿 **584 herb spots the quest database lacks:** Moonwhisper Coast (222) and gaps in 30+ other zones, now pins on the world map (English clients; full client restart).

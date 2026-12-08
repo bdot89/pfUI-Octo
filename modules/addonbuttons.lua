@@ -259,7 +259,8 @@ pfUI:RegisterModule("addonbuttons", "vanilla:tbc", function ()
       frame.backup.parent = GetTopFrame(frame):GetParent()
       frame.backup.is_clamped_to_screen = frame:IsClampedToScreen()
       frame.backup.is_movable = frame:IsMovable()
-      frame.backup.point = {frame:GetPoint()}
+      -- (octo 8 Dec 2026: never GetPoint on another addon's button - a freed anchor crashes, see api SafePoint)
+      frame.backup.point = { pfUI.api.SafePoint(frame, UIParent) }
       frame.backup.size = {frame:GetHeight(), frame:GetWidth()}
       frame.backup.scale = frame:GetScale()
       if frame:HasScript("OnDragStart") then

@@ -668,6 +668,37 @@ function pfUI.api.wipe(src)
   return src
 end
 
+-- [ Safe Point ]
+-- (8 Dec 2026, Ric: #132 at 0x007A2452; user: "people SHOULD NEVER CRASH with or without dlls") The game's
+-- GetPoint reads the frame its anchor points at; when that frame was freed the client crashes and Lua
+-- cannot catch it. For frames pfUI did not make, read the place from the frame's own rect instead
+-- (GetLeft / GetBottom never touch the anchor): BOTTOMLEFT on 'rel' (its parent if not given), or nil
+-- when the frame has no place yet.
+function pfUI.api.SafePoint(frame, rel)
+  if not frame or not frame.GetLeft then return nil end
+  local l, b = frame:GetLeft(), frame:GetBottom()
+  if not l or not b then return nil end
+  rel = rel or (frame.GetParent and frame:GetParent()) or UIParent
+  local rl, rb = 0, 0
+  if rel ~= UIParent and rel.GetLeft then
+    rl, rb = rel:GetLeft(), rel:GetBottom()
+    if not rl or not rb then rel, rl, rb = UIParent, 0, 0 end
+  end
+  -- (rect values are in each frame's own scale; offsets go in the frame's)
+  -- (a texture has no scale of its own: it uses its frame's, the same as rel's when rel is its frame)
+  local rs = rel.GetEffectiveScale and rel:GetEffectiveScale() or 1
+  local fs = frame.GetEffectiveScale and frame:GetEffectiveScale() or rs
+  if not fs or fs == 0 then fs = 1 end
+  if not rs or rs == 0 then rs = fs end
+  return "BOTTOMLEFT", rel, "BOTTOMLEFT", l - rl * rs / fs, b - rb * rs / fs
+end
+
+-- frames pfUI made itself (never freed by the game): GetPoint on them is safe
+function pfUI.api.IsOwnFrame(frame)
+  local name = frame and frame.GetName and frame:GetName()
+  return type(name) == "string" and string.sub(name, 1, 2) == "pf"
+end
+
 -- [ Load Movable ]
 -- Loads the positions of a Frame.
 -- 'frame'      [frame]        the frame that should be positioned.
@@ -676,8 +707,14 @@ function pfUI.api.LoadMovable(frame, init)
   -- update position data
   if not frame.posdata or init then
     frame.posdata = { scale = frame:GetScale(), pos = {} }
-    for i=1,frame:GetNumPoints() do
-      frame.posdata.pos[i] = { frame:GetPoint(i) }
+    if pfUI.api.IsOwnFrame(frame) then
+      for i=1,frame:GetNumPoints() do
+        frame.posdata.pos[i] = { frame:GetPoint(i) }
+      end
+    else
+      -- (another addon's or the game's frame: its anchor may point at a freed frame, see SafePoint)
+      local a, r, rp, x, y = pfUI.api.SafePoint(frame, UIParent)
+      if a then frame.posdata.pos[1] = { a, r, rp, x, y } end
     end
   end
 

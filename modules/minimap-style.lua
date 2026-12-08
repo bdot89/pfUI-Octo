@@ -902,10 +902,9 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
     local icon = ICONOF[key] and ICONOF[key]()
     if icon then
       local pts = {}
-      for i = 1, (icon.GetNumPoints and icon:GetNumPoints() or 0) do
-        local a, rel, b, x, y = icon:GetPoint(i)
-        table.insert(pts, { a, rel, b, x, y })
-      end
+      -- (8 Dec 2026: no GetPoint on another addon's icon - a freed anchor crashes; its place on its button)
+      local a, rel, b, x, y = pfUI.api.SafePoint(icon, f)
+      if a then table.insert(pts, { a, rel, b, x, y }) end
       f.octoDockKept.icon = { w = icon:GetWidth(), h = icon:GetHeight(), pts = pts }
     end
   end
