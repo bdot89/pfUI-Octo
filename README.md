@@ -151,6 +151,16 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.41
+
+- 💰 **Auto Loot with the loot filter, rebuilt:** each corpse is opened once, emptied by your filter and shut. A corpse you click always comes first, so its window no longer closes on you with nothing taken.
+- 🚶 **Clicking a corpse a few steps away:** you walk up and its loot window opens and stays, instead of kneeling for a blink.
+- 🔓 **Looting that got stuck:** when the server never answered, the game could refuse all loot after that. pfUI now frees it and tries the corpse again.
+- 🪄 **Your casts:** with the loot filter on, Auto Loot waits for your cast to finish instead of breaking it.
+- 🦴 **Missed corpses:** while you stand still, pfUI finds corpses that became lootable late. The loot key also tells you why something was left.
+- 🏷️ **Clean names and marks over friends:** Nameplates > Look. Friends show only a class-coloured name with the raid mark above it, always one size and never cut off behind walls or weapons. Off until you switch it on.
+- 🎯 **Raid marks on name-only plates:** the mark no longer disappears with the health bar, and class-coloured names cost far less work.
+
 ## 📜 New in 1.4.40
 
 - 🔤 **Names that showed only "...":** with the UI scale on 0.711, the game could think a name didn't fit and cut all of it, in the reputation window for example. pfUI now uses the exact pixel perfect scale, so you can keep your setting (dennis).

@@ -857,6 +857,9 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
       UIDropDownMenu_Refresh(GroupLootDropDown)
     end
 
+    -- (a corpse Auto Loot empties by itself is never shown)
+    if event == "LOOT_OPENED" and pfUI.autoloot and pfUI.autoloot.Unseen() then return end
+
     if event == "LOOT_OPENED" then
       ShowUIPanel(this)
 
@@ -934,8 +937,8 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
           end
           StaticPopup_Hide("LOOT_BIND")
         end)
-      elseif event == "LOOT_OPENED" and pfUI.client <= 11200 and not (pfUI.autoloot and pfUI.autoloot.state.opening) then
-        -- (not a corpse Auto Loot opened: its loot filter decides there)
+      elseif event == "LOOT_OPENED" and pfUI.client <= 11200 then
+        -- (not a corpse Auto Loot opened: its loot filter decides there, see above)
         for i=1,GetNumLootItems() do
           LootSlot(i)
         end

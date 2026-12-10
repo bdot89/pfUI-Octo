@@ -1074,6 +1074,8 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     local want = (tonumber(S["size_" .. (o.kind or "enemynpc")]) or 100) / 100
     if not fighting then want = want * (tonumber(S.size_ooc) or 100) / 100 end
     if istarget then want = want * (tonumber(S.size_target) or 100) / 100 end
+    -- (10 Dec 2026) a clean friend's name and mark: always one size
+    if plate.octoClean then want = (tonumber(S.cleansize) or 100) / 100 end
     -- (11 Nov 2026, user, confirmed by switching them off: while a plate's scale changed every frame -
     -- easing to the target size, pop - the client gave its health bar no layout and drew the fill
     -- full (targeting) or empty (untargeting) for ~300 ms; nothing we did to the fill held. So sizes
@@ -1129,7 +1131,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     -- name / level shown or not (see-through, so the bar under them stays put)
     local ks = P.KindSet(o.kind)
     plate.name:SetAlpha((S.nameshow == "0" or (ks and ks.name == "0")) and 0 or 1)
-    plate.level:SetAlpha((S.levelshow == "0" or (ks and ks.level == "0")) and 0 or 1)
+    plate.level:SetAlpha((S.levelshow == "0" or plate.octoClean or (ks and ks.level == "0")) and 0 or 1)
     if ks then
       plate.health.text:SetAlpha(ks.hptext == "0" and 0 or 1)
       plate.castbar:SetAlpha(ks.cast == "0" and 0 or 1)
@@ -2077,6 +2079,19 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       NP.OnConfigChange(game)
       local box = game:GetParent()
       if box and box.grid then box.grid.Apply() end
+    end
+  end
+  -- (10 Dec 2026) clean names and marks over friends on / off: friendly plates go with it, enemy plates stay as they are
+  function P.SetClean(on)
+    S.cleanfriends = on and "1" or "0"
+    P.Refresh()
+    if S.enable ~= "1" then return end
+    if on or C.nameplates.showfriendly == "1" then
+      _G.FRIENDNAMEPLATES_ON = true
+      ShowFriendNameplates()
+    else
+      _G.FRIENDNAMEPLATES_ON = nil
+      HideFriendNameplates()
     end
   end
   function P.ApplyShow()

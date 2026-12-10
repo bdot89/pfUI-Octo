@@ -585,6 +585,26 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       return table.concat(s, "    ")
     end)
     Preview(p)
+    -- (10 Dec 2026, user: "our markers over our heads ... are out of scale and hiding behind stuff")
+    Card(p, "Names and marks over friends", { tip = "The game draws names and raid marks inside the 3D world: huge up "
+      .. "close, cut off by walls and weapons. These are drawn by pfUI instead, for everyone in nameplate range." })
+    W.Check(p, "Clean names and marks", "Friends show only a class-coloured name with the raid mark above it: always one "
+      .. "size, always in front. No bar, and clicks go to the character as before.",
+      function() return S().cleanfriends == "1" end, P.SetClean)
+    Sld(p, "Mark size", nil, 12, 80, 1, S, "cleanmark", Px)
+    Sld(p, "Name size", nil, 60, 160, 5, S, "cleansize", Pct)
+    -- everyone without a plate (you, and people out of range) keeps the game's own mark; DucielPerf hides that one
+    -- behind walls unless told otherwise
+    local PF = pfUI.perf
+    local walls = PF and PF.DucielGet and PF.DucielGet("raid_icons_walls")
+    if walls ~= nil and tonumber(walls) ~= -1 then
+      W.Check(p, "The game's own marks through walls", "You and people out of nameplate range keep the mark the game draws. "
+        .. "On: it shows through walls. Off: hidden while they are out of sight (DucielPerf).",
+        function()
+          local v = PF.DucielGet("raid_icons_walls")
+          return v == true or (tonumber(v) or 0) > 0
+        end, function(v) PF.DucielSet("raid_icons_walls", v and 1 or 0) end)
+    end
     Card(p, "Show")
     PfChk(p, "Enemies", "Nameplates on hostile units at login (V turns them on and off in game).", N, "showhostile", P.ApplyShow)
     PfChk(p, "Friends", "Nameplates on friendly units at login (Shift-V in game).", N, "showfriendly", P.ApplyShow)
@@ -639,7 +659,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       .. "about it in one place: shown or not, letters, size, colour and where it sits. Click a part in the preview to jump to its card." })
     Preview(p)
     Tabs(p, {
-      { "look", "Look", "INV_Misc_Gem_Variety_01", { "Looks", "Size by kind", "Border" } },
+      { "look", "Look", "INV_Misc_Gem_Variety_01", { "Names and marks over friends", "Looks", "Size by kind", "Border" } },
       { "bar", "Health bar", "Spell_Holy_Heal02", { "Health bar", "Health text" } },
       { "text", "Name and level", "INV_Scroll_03", { "Letters", "Name", "Level" } },
       { "marks", "Marks", "INV_Banner_01", { "Raid mark" } },
@@ -1355,7 +1375,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   end
   -- (24 Nov 2026) five tabs, EllesmereUI-like; each merged page sorts its cards with small tabs of its own
   local style = Merged(nil, { BUILD.npgeneral, BUILD.nplook }, {
-    { "look", "Look", "INV_Misc_Gem_Variety_01", { "Looks", "Size by kind", "Border" } },
+    { "look", "Look", "INV_Misc_Gem_Variety_01", { "Names and marks over friends", "Looks", "Size by kind", "Border" } },
     { "show", "What shows", "Spell_Holy_MagicalSentry", { "Show", "Name only (no bar) on", "Smoothness", "Clicks" } },
     { "bar", "Health bar", "Spell_Holy_Heal02", { "Health bar", "Health text" } },
     { "text", "Name and level", "INV_Scroll_03", { "Letters", "Name", "Level" } },

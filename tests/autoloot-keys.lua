@@ -10,7 +10,7 @@ ok(S.key == "1" and S.click == "1" and S.mlleave == "4" and S.mlopen ~= nil and 
 local saved, names = {}, { "C_Loot", "GetUnitSpeed", "UnitIsDeadOrGhost", "UnitAffectingCombat", "GetNetStats", "GetLootMethod",
   "GetLootThreshold", "GetNumRaidMembers", "GetNumPartyMembers", "UnitIsUnit", "GetNumLootItems", "LootSlot", "LootSlotIsCoin",
   "GetLootSlotInfo", "GetLootSlotLink", "GiveMasterLoot", "GetMasterLootCandidate", "CloseLoot", "LootAllCorpses", "WhoDidIt",
-  "GetContainerNumSlots", "GetContainerItemLink", "UnitExists", "UnitGUID", "C_UnitAuras", "event", "arg1", "GetItemInfo" }
+  "GetContainerNumSlots", "GetContainerItemLink", "UnitExists", "UnitIsDead", "UnitGUID", "C_UnitAuras", "event", "arg1", "GetItemInfo" }
 for _, k in ipairs(names) do saved[k] = rawget(_G, k) end
 local set = {}
 for k, v in pairs(S) do set[k] = v end
@@ -18,6 +18,8 @@ local LF = pfUI.lootfilter
 local lfActive, slotBoP = LF.Active, AL.SlotBoP
 
 local LAT = .2
+local looks = 0
+local mute, freeing = 0, nil
 local now, corpses, held, answer, open, scan, log, master, speed, combat, bag, drop
 local function Fire(e, a)
   _G.event, _G.arg1 = e, a
@@ -25,7 +27,7 @@ local function Fire(e, a)
 end
 local function Near()
   local out = {}
-  for _, c in ipairs(corpses) do if c.n > 0 then table.insert(out, { guid = c.guid }) end end
+  for _, c in ipairs(corpses) do if (c.n > 0 or c.others) and not c.far then table.insert(out, { guid = c.guid }) end end
   return out
 end
 local function Find(g) for _, c in ipairs(corpses) do if c.guid == g then return c end end end
@@ -54,15 +56,19 @@ end
 local function World(o)
   now, corpses, held, answer, open, scan, log = 1000, {}, nil, nil, nil, nil, {}
   master, speed, combat, bag, drop = o and o.master, 0, false, 10, 0
+  mute, freeing = 0, nil
   Mock.now = now
   Fire("PLAYER_LEAVING_WORLD") Fire("PLAYER_ENTERING_WORLD")
   st.manual, st.settleUntil, st.stopAt, st.want, st.due = false, 0, nil, nil, nil
   st.runs, st.nextAt, st.recordUntil = 0, 0, 0
 end
 local function StartScan(take, max)
-  if scan or held then return false end
+  if scan then return false end
+  looks = looks + 1
+  -- as ClassicAPI does: the corpse the game has just asked for itself is taken for the walk's own, its window is hidden
+  if held then held, answer = nil, nil end
   local list = {}
-  for _, c in ipairs(corpses) do if c.n > 0 and (not max or table.getn(list) < max) then table.insert(list, c) end end
+  for _, c in ipairs(corpses) do if (c.n > 0 or c.others) and not c.far and (not max or table.getn(list) < max) then table.insert(list, c) end end
   scan = { list = list, take = take, at = now, res = {} }
   return true
 end
@@ -76,9 +82,20 @@ _G.C_Loot = {
     if held or scan or speed > 0 then return end
     if open then _G.CloseLoot() end
     if drop > 0 then drop = drop - 1 return end -- the client swallowed it
+    looks = looks + 1
     held, answer = g, now + LAT
+    if mute > 0 then mute, answer = mute - 1, nil end -- the server never answers: held for good
   end,
+  -- as ClassicAPI does: with its window open the item is taken at once; else the corpse is asked for, and a request
+  -- that goes unanswered is let go after a while
   LootUnitItem = function(g, id)
+    if not (open and open.guid == g) then
+      if freeing then return false end
+      if not held then _G.C_Loot.LootUnit(g) end
+      if held ~= g then return false end
+      freeing = { guid = g, at = now + 1 }
+      return true
+    end
     local c = Find(g)
     for _, it in ipairs(c.items) do if it.id == id and not it.gone then Take(c, it) return true end end
     return false
@@ -105,8 +122,8 @@ _G.LootSlot = function(i) if open then Take(open, open.items[i]) end end
 _G.GiveMasterLoot = function(i, c) if open and c == 4 then Take(open, open.items[i], "give") bag = bag - 1 end end
 _G.GetMasterLootCandidate = function(c) if c == 4 then return (UnitName("player")) end return c < 8 and "Raider" .. c or nil end
 _G.CloseLoot = function()
-  held, answer = nil, nil
-  if open then open = nil Fire("LOOT_CLOSED") end
+  -- (with no window open a held request stays held)
+  if open then held, answer, open = nil, nil, nil Fire("LOOT_CLOSED") end
 end
 _G.GetContainerNumSlots = function(b) return b == 0 and 16 or 0 end
 _G.GetContainerItemLink = function(b, s) return s > bag and "item" or nil end
@@ -138,6 +155,10 @@ local function Run(sec, moving)
         Fire("LOOT_SCAN_COMPLETED")
       end
     end
+    if freeing and (open or now >= freeing.at) then
+      if not open and held == freeing.guid and not answer then held = nil end
+      freeing = nil
+    end
     if held and answer and now >= answer then
       open, answer = Find(held), nil
       held = nil
@@ -147,7 +168,8 @@ local function Run(sec, moving)
   end
 end
 -- a right-click on a corpse: the client asks, when it can
-local function Click(g)
+local function Click(g, dead)
+  _G.UnitIsDead = function() return dead and true or false end
   _G.UnitExists = function() return true end
   _G.C_UnitAuras = rawget(_G, "C_UnitAuras") or {}
   _G.UnitGUID = function() return g end
@@ -156,7 +178,7 @@ local function Click(g)
   lib.GUID = function() return g end
   Fire("GLOBAL_MOUSE_DOWN", "RightButton") Fire("GLOBAL_MOUSE_UP", "RightButton")
   lib.GUID = real
-  _G.C_Loot.LootUnit(g)
+  if not (Find(g) and Find(g).far) then _G.C_Loot.LootUnit(g) end
 end
 local function Log() return table.concat(log, " ") end
 
@@ -316,6 +338,109 @@ Click("0xA") Run(1) Click("0xB") Run(2)
 ok(open and open.guid == "0xB", "from one open corpse to the next")
 _G.CloseLoot() Run(3)
 ok(not open, "closed: it stays closed")
+-- a corpse a few steps away: the game walks you there and asks by itself; a pass must not come in between
+for _, filter in ipairs({ false, true }) do
+  LF.Active = function() return filter end
+  LF.Keep = function() return not filter, "grey" end
+  for _, lag in ipairs({ 0, .1, .15 }) do
+    World({ master = "other" })
+    Corpse("0xA", Item(7, 0), Item(40, 4))
+    corpses[1].far = true
+    Click("0xA", true)
+    speed = 7 Run(1, true)
+    ok(st.click and st.click.far, "a corpse out of reach: the click is remembered on the way")
+    corpses[1].far, speed = nil, 0
+    Run(lag) _G.C_Loot.LootUnit("0xA") Run(2)
+    ok(open and open.guid == "0xA" and st.manual, "walked up to a corpse: its window opens and stays (filter " .. tostring(filter) .. ", " .. lag .. " s)")
+    _G.CloseLoot()
+  end
+end
+World({ master = "other" }) Corpse("0xA", Item(1, 1)) corpses[1].far = true
+Click("0xA", true) speed = 7 Run(1, true) speed = 0 Run(2)
+ok(not st.click, "you stopped somewhere else: the click is forgotten")
+World({ master = "other" }) Click("0xZ") ok(not st.click, "a living mob out of reach: not remembered")
+-- a corpse whose loot is someone else's stays lootable: not knelt at again at every stop
+LF.Active = function() return true end
+World({ master = "other" }) Corpse("0xA") corpses[1].others = true
+AL.Want("stop", .05) Run(1)
+do
+  local n = looks
+  for i = 1, 4 do AL.Want("stop", .05) Run(2) end
+  ok(n > 0 and looks == n, "a corpse with nothing for you is looked at once, not at every stop")
+end
+-- (10 Dec 2026) the loot filter's pass: one look at each corpse, no scan before it, and you always come first
+do
+  local scans = 0
+  local sc = _G.C_Loot.ScanNearbyLoot
+  _G.C_Loot.ScanNearbyLoot = function() scans = scans + 1 return sc() end
+  LF.Keep = function(it) if it.id == 7 then return false, "grey" end return true end
+  World({ master = "other" })
+  for i = 1, 5 do Corpse("0xT" .. i, Coin(), Item(i, 1), Item(7, 0)) end
+  looks = 0
+  AL.Want("death", .1) Run(4)
+  ok(looks == 5 and scans == 0 and table.getn(log) == 10, "filter: each corpse opened once, no scan first (" .. looks .. " looks, " .. Log() .. ")")
+  -- clicked at any moment of the pass, whichever corpse: it ends open, and stays
+  for t = 0, 24 do
+    for _, g in ipairs({ "0xT1", "0xT3", "0xT5" }) do
+      World({ master = "other" })
+      for i = 1, 5 do Corpse("0xT" .. i, Item(i, 1), Item(40, 4)) end
+      AL.Want("stop", .05) Run(.1 + t * .05)
+      Click(g) Run(3)
+      if not (open and open.guid == g and st.manual) then ok(false, "filter: " .. g .. " clicked " .. t * .05 .. " s into a pass opens") end
+      _G.CloseLoot()
+    end
+  end
+  ok(true, "filter: a corpse clicked at any moment of a pass opens")
+  -- a cast begun during the pass is not broken by the next corpse
+  World({ master = "other" }) for i = 1, 5 do Corpse("0xT" .. i, Item(i, 1)) end
+  AL.Want("death", .05) Run(.2) Fire("SPELLCAST_START") Run(.4)
+  local n = looks
+  Run(2)
+  ok(looks == n, "a cast begun during a pass: no corpse is asked for meanwhile")
+  Fire("SPELLCAST_STOP") Run(4)
+  ok(table.getn(log) == 5, "...and the rest after it (" .. Log() .. ")")
+  -- the server never answers: looting is not stuck for good
+  World({ master = "other" }) Corpse("0xA", Item(1, 1)) Corpse("0xB", Item(2, 1)) mute = 1
+  AL.Want("death", .05) Run(16)
+  ok(table.getn(log) == 2 and not held, "an unanswered request is let go and the corpse tried again (" .. Log() .. ")")
+  World({ master = "other" }) Corpse("0xA", Item(40, 4)) mute = 1
+  Click("0xA") Run(6)
+  ok(open and open.guid == "0xA", "your click the server never answered: it opens in the end")
+  -- a corpse that becomes lootable while you stand there, with no event
+  World({ master = "other" }) Corpse("0xA", Item(1, 1)) Run(2)
+  ok(Log() == "1", "a corpse nobody told us about is found by itself")
+  World({ master = "other" }) bag = 10 Corpse("0xA", Item(1, 1)) drop = 99 looks = 0 Run(60)
+  ok(st.tried["0xa"].n <= 3, "...and not asked for for ever (" .. st.tried["0xa"].n .. ")")
+  ok(not AL.Unseen(), "no window of ours about")
+  local tr = pfUI_cache and pfUI_cache.loottrace
+  ok(type(tr) == "table" and table.getn(tr) > 10 and table.getn(tr) <= 300, "the last steps are written down")
+  _G.C_Loot.ScanNearbyLoot = sc
+  LF.Keep = function() return false, "grey" end
+end
+-- the key says what it left
+World({ master = "other" }) Corpse("0xA", Item(7, 0), Item(40, 4))
+do
+  local said
+  local say = AL.SayLeft
+  AL.SayLeft = function(a, b, c) said = say(a, b, c) return said end
+  S.mlopen = "0"
+  _G.LootAllCorpses() Run(2)
+  AL.SayLeft = say
+  ok(said and string.find(said, "1x grey", 1, true) and string.find(said, "1x for the group", 1, true), "the key took nothing: it says why (" .. tostring(said) .. ")")
+end
+LF.Active, LF.Keep = function() return false end, keep
+-- master looter in a fight: not opened and shut again and again
+S.mlopen, S.enable = "1", "1"
+World({ master = "me" }) combat = true Corpse("0xA", Item(40, 4, true))
+AL.Want("death", .1) Run(2)
+do
+  local n = looks
+  for i = 1, 4 do AL.Want("stop", .05) Run(2) end
+  ok(looks == n and not open, "in a fight: loot to hand out is left alone")
+end
+combat = false Fire("PLAYER_REGEN_ENABLED") Run(3)
+ok(open and open.guid == "0xA", "...and opened when the fight is over")
+S.mlopen = "0"
 World({ master = "me" }) Click("0xZ") Run(2)
 ok(not open and not st.click, "a corpse with nothing in it, or a living mob: left alone")
 World({ master = "me" }) Corpse("0xA", Item(40, 4, true)) drop = 9

@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "cleanfriends", page = "npgeneral", card = "Names and marks over friends", label = "Clean names and marks", ver = "1.4.41",
+    text = "Nameplates: names and raid marks over friends at one size, never huge up close or cut off behind walls and weapons." },
   { id = "ufoneplace", page = "ufframes", label = "Pick a look", ver = "1.4.39",
     text = "Unit Frames: everything on one page now - eight clean looks, portraits, all painted art, and Reset... back to a standard frame." },
   { id = "lootkey", page = "autoloot", card = "Loot key", label = "Loot key", ver = "1.4.39",

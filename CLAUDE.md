@@ -203,3 +203,6 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L1864: Clean unit frame looks + reset (10 Dec 2026, NOT seen in game; NEW FILES = full client restart; Unit Frames > Looks)
 - L1871: Unit frames on ONE page (10 Dec 2026, NOT seen in game; looks + painted art + settings on Unit Frames > Frames, nothing twice)
 - L1878: Names cut to "..." at UI scale .711 (10 Dec 2026, NOT seen in game; WoW.exe text fitting, exact pixel perfect scale)
+- L1882: Corpse you walk up to: window swallowed by an auto pass (10 Dec 2026, NOT seen in game; AL.OnClick far)
+- L1885: Clean names and marks over friends (10 Dec 2026, NOT seen in game; Nameplates > Look)
+- L1888: Filtered loot without a scan, stuck loot requests, loot trace (10 Dec 2026, NOT seen in game; /autoloot trace)

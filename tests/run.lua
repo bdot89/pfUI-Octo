@@ -4426,6 +4426,55 @@ do
       ok(not o.glow:IsShown() and not o.left:IsShown() and not o.cend:IsShown(), "switched off: nothing of ours shows")
       S.enable = "1"
       P.Configure(plate)
+      -- (10 Dec 2026) clean friends: only a name and the mark, one size, in front of the world
+      do
+        local hbc, cn = hb.GetStatusBarColor, pfUI_config.nameplates
+        local size0, pos0, fp0 = cn.raidiconsize, cn.raidiconpos, cn.friendlyplayer
+        cn.raidiconsize, cn.raidiconpos, cn.friendlyplayer = "121", "CENTER", "0"
+        hb.GetStatusBarColor = function() return 0, 0, 1 end
+        local shown = 0
+        local sf, hf = rawget(_G, "ShowFriendNameplates"), rawget(_G, "HideFriendNameplates")
+        local esf, ehf = rawget(pfUI.env, "ShowFriendNameplates"), rawget(pfUI.env, "HideFriendNameplates")
+        local function Sh() shown = 1 end
+        local function Hi() shown = 0 end
+        _G.ShowFriendNameplates, _G.HideFriendNameplates = Sh, Hi
+        pfUI.env.ShowFriendNameplates, pfUI.env.HideFriendNameplates = Sh, Hi
+        P.SetClean(true)
+        NP.OnConfigChange(game)
+        P.Tick(plate)
+        ok(shown == 1, "clean names: friendly plates go on")
+        ok(not plate.health:IsShown() and plate.name:IsShown(), "clean names: no bar, only the name (hurt or not)")
+        ok(plate.raidicon._parent == plate, "clean names: the mark does not go away with the bar")
+        ok(tonumber(plate.raidicon:GetWidth()) == 32, "clean names: the mark has its own size (" .. tostring(plate.raidicon:GetWidth()) .. ")")
+        local s1 = plate:GetScale()
+        plate.istarget = true
+        P.Tick(plate)
+        plate.istarget = nil
+        ok(plate:GetScale() == s1, "clean names: one size, target or not")
+        ok(plate.level:GetAlpha() == 0, "clean names: no level number")
+        game:SetWidth(120)
+        local this0 = _G.this
+        _G.this = game
+        NP.OnUpdate(game)
+        _G.this = this0
+        ok(not game:IsMouseEnabled() and not plate:IsMouseEnabled(), "clean names take no clicks")
+        ok(game:GetWidth() == 1, "clean names do not push each other away")
+        -- an enemy on the same plate afterwards: all as it was
+        hb.GetStatusBarColor = hbc
+        NP:OnDataChanged(plate)
+        ok(plate.health:IsShown() and plate.raidicon._parent == plate.health, "an enemy on it next: bar and mark are back")
+        ok(tonumber(plate.raidicon:GetWidth()) == 121, "enemies keep the mark size you set")
+        hb.GetStatusBarColor = function() return 0, 0, 1 end
+        P.SetClean(false)
+        NP.OnConfigChange(game)
+        ok(shown == 0 and plate.health:IsShown(), "switched off: friendly plates as they were")
+        hb.GetStatusBarColor = hbc
+        cn.raidiconsize, cn.raidiconpos, cn.friendlyplayer = size0, pos0, fp0
+        _G.ShowFriendNameplates, _G.HideFriendNameplates = sf, hf
+        pfUI.env.ShowFriendNameplates, pfUI.env.HideFriendNameplates = esf, ehf
+        NP.OnConfigChange(game)
+        P.Tick(plate)
+      end
       -- border skins
       S.skin = "shadow"
       P.Configure(plate)
@@ -5925,7 +5974,7 @@ do
       return out
     end
     if p and p.tabs then
-      ok(table.getn(Shown()) == 3, "only the Look tab's 3 cards show: " .. table.concat(Shown(), ", "))
+      ok(table.getn(Shown()) == 4, "only the Look tab's 4 cards show: " .. table.concat(Shown(), ", "))
       P.OpenSection("nplook", "Raid mark")
       -- (3 Dec 2026: combo points left this tab for their own page, so Marks has the raid mark only)
       ok(p.tabs.cur == "marks" and table.getn(Shown()) == 1, "a preview click on the raid mark goes to the Marks tab")

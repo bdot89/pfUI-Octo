@@ -122,7 +122,18 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     end
   end
 
+  -- (10 Dec 2026, user: "our markers over our heads ... are out of scale and hiding behind stuff") the game draws names
+  -- and raid marks over heads inside the 3D world: huge up close, cut off by walls and weapons. With C.plates.cleanfriends
+  -- friends get a plate that is only a name (class colour) and the mark: one size, always in front.
+  local function Clean(unittype)
+    local s = C.plates
+    return s and s.enable == "1" and s.cleanfriends == "1"
+      and (unittype == "FRIENDLY_PLAYER" or unittype == "FRIENDLY_NPC") or nil
+  end
+
   local function HidePlate(unittype, name, fullhp, target)
+    if Clean(unittype) then return true end
+
     -- keep some plates always visible according to config
     if C.nameplates.fullhealth == "1" and not fullhp then return nil end
     if C.nameplates.target == "1" and target then return nil end
@@ -553,6 +564,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     nameplate:SetWidth(plate_width)
     nameplate:SetHeight(plate_height)
     nameplate:SetPoint("TOP", parent, "TOP", 0, 0)
+    nameplate.octoClean = nil -- octo: OnDataChanged puts a clean name back in its place
 
     nameplate.name:SetFont(font, font_size, font_style)
 
@@ -705,6 +717,29 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
       plate.health.backdrop:SetBackdropBorderColor(er,eg,eb,ea)
     end
 
+    -- octo: clean friends (see Clean above): the name stands on the spot over the head
+    local clean = Clean(unittype)
+    if clean ~= plate.octoClean then
+      plate.octoClean = clean
+      if not plate.parent.preview then
+        local up = tonumber(C.nameplates["vertical_offset"]) or 0
+        if clean then
+          local _, fs = plate.name:GetFont()
+          up = up + (tonumber(fs) or 12) + 4
+        end
+        plate:SetPoint("TOP", plate.parent, "TOP", 0, up)
+      end
+      plate.raidicon:ClearAllPoints()
+      if clean or C.nameplates.raidiconpos == "ABOVE" then
+        plate.raidicon:SetPoint("BOTTOM", plate.name, "TOP", clean and 0 or C.nameplates.raidiconoffx, clean and 2 or C.nameplates.raidiconoffy)
+      else
+        plate.raidicon:SetPoint(C.nameplates.raidiconpos, plate.health, C.nameplates.raidiconpos, C.nameplates.raidiconoffx, C.nameplates.raidiconoffy)
+      end
+      local size = clean and tonumber(C.plates.cleanmark) or C.nameplates.raidiconsize
+      plate.raidicon:SetWidth(size)
+      plate.raidicon:SetHeight(size)
+    end
+
     -- hide frames according to the configuration
     local TotemIcon = TotemPlate(name)
 
@@ -721,6 +756,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     elseif HidePlate(unittype, name, (hpmax-hp == hpmin), target) then
       plate.level:SetPoint("RIGHT", plate.name, "LEFT", -3, 0)
       plate.name:SetParent(plate)
+      plate.raidicon:SetParent(plate) -- octo: it went away with the hidden bar
       plate.guild:SetPoint("BOTTOM", plate.name, "BOTTOM", -2, -(font_size + 2))
 
       plate.level:Show()
@@ -735,6 +771,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     else
       plate.level:SetPoint("RIGHT", plate.health, "LEFT", -5, 0)
       plate.name:SetParent(plate.health)
+      plate.raidicon:SetParent(plate.health)
       plate.guild:SetPoint("BOTTOM", plate.health, "BOTTOM", 0, -(font_size + 4))
 
       plate.level:Show()
@@ -820,9 +857,15 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
       plate.cache.r, plate.cache.g, plate.cache.b = r, g, b
     end
 
-    if r + g + b ~= plate.cache.namecolor and unittype == "FRIENDLY_PLAYER" and C.nameplates["friendclassnamec"] == "1" and class and RAID_CLASS_COLORS[class] then
-      plate.name:SetTextColor(r, g, b, a)
-      plate.cache.namecolor = r + g + b
+    -- octo (10 Dec 2026): the class colour no longer goes into cache.namecolor - OnUpdate compares that with the game's
+    -- own colour, so every such plate turned white and did a full update on every frame
+    if unittype == "FRIENDLY_PLAYER" and (clean or C.nameplates["friendclassnamec"] == "1") and class and RAID_CLASS_COLORS[class] then
+      local cc = RAID_CLASS_COLORS[class]
+      plate.name:SetTextColor(cc.r, cc.g, cc.b, 1)
+      plate.cache.classname = true
+    elseif plate.cache.classname then
+      plate.cache.classname = nil
+      plate.cache.namecolor = nil -- the next OnUpdate puts the usual colour back
     end
 
     -- update combopoints
@@ -1094,7 +1137,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     end
 
     -- update visibility (hostile)
-    if C.nameplates["showfriendly"] == "1" then
+    if C.nameplates["showfriendly"] == "1" or Clean("FRIENDLY_PLAYER") then
       _G.FRIENDNAMEPLATES_ON = true
       ShowFriendNameplates()
     else
@@ -1134,7 +1177,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
       nameplate:EnableMouse(false)
 
       -- adjust vertical offset
-      if C.nameplates["vertical_offset"] ~= "0" then
+      if C.nameplates["vertical_offset"] ~= "0" and not nameplate.octoClean then
         nameplate:SetPoint("TOP", parent, "TOP", 0, tonumber(C.nameplates["vertical_offset"]))
       end
 
@@ -1167,15 +1210,18 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
       local plate = (C.nameplates["overlap"] == "1" or C.nameplates["vertical_offset"] ~= "0") and this.nameplate or this
       local clickable = C.nameplates["clickthrough"] ~= "1" and true or false
 
+      -- octo: clean names take no clicks (the character under them does), so a raid's names never get in the way
+      local clean = this.nameplate.octoClean and not this.preview
+
       -- disable all click events
-      if not clickable then
+      if not clickable or clean then
         this:EnableMouse(false)
         this.nameplate:EnableMouse(false)
       else
         plate:EnableMouse(clickable)
       end
 
-      if C.nameplates["overlap"] == "1" then
+      if C.nameplates["overlap"] == "1" or clean then
         if this:GetWidth() > 1 then
           -- set parent to 1 pixel to have them overlap each other
           this:SetWidth(1)
@@ -1196,7 +1242,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
 
       -- disable click events while spell is targeting
       local mouseEnabled = this.nameplate:IsMouseEnabled()
-      if C.nameplates["clickthrough"] == "0" and C.nameplates["overlap"] == "1" and SpellIsTargeting() == mouseEnabled then
+      if C.nameplates["clickthrough"] == "0" and C.nameplates["overlap"] == "1" and not clean and SpellIsTargeting() == mouseEnabled then
         this.nameplate:EnableMouse(not mouseEnabled)
       end
 

@@ -2,6 +2,15 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.41", {
+    { "Auto Loot with the loot filter, rebuilt", "each corpse is opened once, emptied by your filter and shut. A corpse you click always comes first, so its window no longer closes on you with nothing taken." },
+    { "Clicking a corpse a few steps away", "you walk up and its loot window opens and stays, instead of kneeling for a blink." },
+    { "Looting that got stuck", "when the server never answered, the game could refuse all loot after that. pfUI now frees it and tries the corpse again." },
+    { "Your casts", "with the loot filter on, Auto Loot waits for your cast to finish instead of breaking it." },
+    { "Missed corpses", "while you stand still, pfUI finds corpses that became lootable late. The loot key also tells you why something was left." },
+    { "Clean names and marks over friends", "Nameplates > Look. Friends show only a class-coloured name with the raid mark above it, always one size and never cut off behind walls or weapons. Off until you switch it on." },
+    { "Raid marks on name-only plates", "the mark no longer disappears with the health bar, and class-coloured names cost far less work." },
+  } },
   { "1.4.40", {
     { "Names that showed only \"...\"", "with the UI scale on 0.711, the game could think a name didn't fit and cut all of it, in the reputation window for example. pfUI now uses the exact pixel perfect scale, so you can keep your setting (dennis)." },
     { "Reputation window", "names and headings have more room, so a rounding difference can't blank them at other scales either." },
@@ -193,9 +202,5 @@ pfUI.octoNotes = {
   { "1.4.2", {
     { "Same bar on the right chat", "Chat > Design > \"Same bar on the right chat\" gives the right chat the left chat's top bar, same look and buttons. Its Chat button is the right chat's window (right-click: its settings). Off unless you tick it." },
     { "Move Frames fixed", "a box hidden in the middle of a drag (the gryphons) no longer floods \"unlock.lua:543\" errors or stops other boxes from moving." },
-  } },
-  { "1.4.1", {
-    { "Tracking button back to how it was", "pfUI Octo's own square tracking button is on the minimap again for everyone, also with WeirdUtils (its button never sat right on pfUI's map and is now always hidden). Right-click it for the tracking menu, left-click to stop tracking." },
-    { "Hide tracking buff works", "with it on, Find Minerals / Find Herbs no longer show in the buff row (and no longer twice)." },
   } },
 }

@@ -165,6 +165,24 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
   end
   -- a GUID as a table key (the DLLs do not agree on capital letters)
   local function Key(g) return type(g) == "string" and string.lower(g) or g end
+  -- (10 Dec 2026) what the looting did, the last 300 steps: pfUI_cache.loottrace (kept over a /reload), /autoloot trace
+  local function Trace(what, guid, more)
+    local c = rawget(_G, "pfUI_cache")
+    if type(c) ~= "table" then return end
+    c.loottrace = c.loottrace or {}
+    local t = c.loottrace
+    table.insert(t, string.format("%.2f %s %s %s", GetTime(), what, guid and string.sub(tostring(guid), -6) or "-", tostring(more or "")))
+    while table.getn(t) > 300 do table.remove(t, 1) end
+  end
+  -- A loot request the server never answers stays held by the client: with no window open CloseLoot does not free it, and
+  -- it refuses every later loot (ClassicAPI issue #113). ClassicAPI's LootUnitItem frees it: asked for an item that is
+  -- not there it waits, then releases what went unanswered.
+  local function Unstick(guid)
+    local c = _G.C_Loot
+    if not guid or type(c) ~= "table" or type(c.LootUnitItem) ~= "function" then return end
+    Trace("unstick", guid)
+    pcall(c.LootUnitItem, guid, 0)
+  end
 
   -- Want: ask for a pass; the strongest reason is kept, and the wait is how
   -- long after the trigger it may start
@@ -183,6 +201,7 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     if not AL.Available() then return "no ClassicAPI" end
     if Dead() then return "dead" end
     if Busy(now) or st.lost then return "casting" end
+    if type(_G.IsMounted) == "function" and _G.IsMounted() then return "mounted" end
     if st.manual then return "your loot window is open" end
     if st.click then return "opening the corpse you clicked" end
     if st.walking or st.opening or Scanning() then return "a scan is running" end
@@ -360,29 +379,38 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     return free
   end
 
-  -- (26 Nov 2026) ClassicAPI's update of 25 Nov: C_Loot.LootUnit now only OPENS a corpse's loot window (as a
-  -- right-click), and LootUnitItem refuses while another request is pending - the old item-by-item pass opened the
-  -- window, our LOOT_OPENED closed it at once, and nothing was taken. Now the scan only picks which corpses to open;
-  -- each is opened in turn (st.queue) and its slots are taken here by the normal rules (AL.TakeWindow).
-  function AL.TakeItems(res)
-    local items, units = AL.Normalize(res)
-    local threshold, master = AL.Threshold(), AL.IAmMaster()
-    local worth = {}
-    for i = 1, table.getn(items) do
-      local it = items[i]
-      -- at or over the threshold: the master looter's own round (AL.MasterQueue) opens it
-      local over = threshold and it.quality and it.quality >= threshold
-      if not over and AL.Decide(it, threshold, master) then worth[it.guid] = true end
-    end
-    st.queue = {}
-    for g, u in pairs(units) do
-      -- coins, anything we may take, or a corpse whose coins the scan did not tell
-      if (worth[g] or (u.money or 0) > 0 or (u.n == 0 and not u.money)) and (not st.max or table.getn(st.queue) < st.max) then
-        table.insert(st.queue, g)
+  -- (10 Dec 2026, user: "recheck the looting its still iffy") Item by item used to scan first (C_Loot.ScanNearbyLoot:
+  -- every corpse opened and shut unseen), then open the corpses again. A corpse you clicked while that scan ran or
+  -- waited had its window hidden and shut with nothing taken, the scan could not be stopped, and a cast begun
+  -- meanwhile was broken. Now there is no scan: each corpse is opened once (st.queue), read (AL.ReadWindow), emptied by
+  -- the rules (AL.TakeWindow) and shut, and between two corpses your click, your cast or your feet come first.
+  function AL.ReadWindow(guid)
+    local e = { guid = guid, coin = 0, items = {} }
+    for i = 1, (_G.GetNumLootItems and _G.GetNumLootItems() or 0) do
+      if _G.LootSlotIsCoin and _G.LootSlotIsCoin(i) then e.coin = 1
+      else
+        local tex, _, count, quality = _G.GetLootSlotInfo(i)
+        local link = _G.GetLootSlotLink and _G.GetLootSlotLink(i)
+        if tex or link then
+          local id
+          if type(link) == "string" then
+            local _, _, x = string.find(link, "item:(%d+)")
+            id = tonumber(x)
+          end
+          -- (an item the client has never seen has no link yet)
+          quality = link and tonumber(quality) or nil
+          if quality and quality < 0 then quality = nil end
+          table.insert(e.items, { itemID = id or 0, count = tonumber(count) or 1, link = link, quality = quality })
+        end
       end
     end
-    st.itemCalls = (st.itemCalls or 0) + table.getn(st.queue)
-    return table.getn(st.queue)
+    return e
+  end
+  -- a window pfUI opened for itself and shuts at once: the loot window (modules/loot.lua) stays away from it,
+  -- whichever of the two hears of it first
+  function AL.Unseen()
+    return (st.opening and st.openKind == "take" and not (st.click and Key(st.click.guid) == Key(st.opening)))
+      or st.shutAt == GetTime()
   end
   -- corpses still holding something at or over the threshold -> how many are in st.hand. An item the client has
   -- never seen has no quality yet: that corpse is looked at too. all: also the ones handed out before. mine: only
@@ -414,6 +442,7 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
       if kind == "hand" then st.handNo = (st.handNo or 0) + 1 end
       if (not near or near[Key(g)]) and pcall(_G.C_Loot.LootUnit, g) then
         st.opening, st.openAt, st.openKind = g, now or GetTime(), kind or "take"
+        Trace("ask", g, st.openKind)
         return true
       end
     end
@@ -581,18 +610,41 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
   -- loot request while another one is out, so a click during a pass did nothing. Now the corpse you right-clicked is
   -- remembered (ClassicAPI's GLOBAL_MOUSE events), and if its window is not there after a moment it is asked for
   -- again - until it opens, is empty or you walk off.
-  function AL.OnClick(guid, now)
+  -- A corpse a few steps away (dead: it is one): the game walks you up to it and asks for its loot by itself. Our pass
+  -- for "you stopped moving" came at that very moment, and ClassicAPI's walk took the answer for its own: the window
+  -- was hidden and shut, you only knelt for a blink (10 Dec 2026, user: "it just glitches down and loots nothing opens
+  -- no window"). So that click is remembered as well (far) and no pass starts until its window is there.
+  function AL.OnClick(guid, now, dead)
     if not On("click") or type(guid) ~= "string" or not AL.Available() or type(_G.C_Loot.LootUnit) ~= "function" then return end
     local near = AL.Near()
-    if not near or not near[Key(guid)] then return end
-    if st.manual and Key(st.winGuid) == Key(guid) then return end
+    if not near then return end
     now = now or GetTime()
+    Trace("click", guid, near[Key(guid)] and "near" or (dead and "far" or "not lootable"))
+    if not near[Key(guid)] then
+      if dead then
+        st.late, st.hand = nil, nil -- the window that comes is yours
+        st.click = { guid = guid, from = now, next = now, tries = 0, far = now, old = st.manual and true or nil }
+      end
+      return
+    end
+    if st.manual and Key(st.winGuid) == Key(guid) then return end
     st.hand = nil
     st.click = { guid = guid, from = now, next = now + .3 + 2 * Lag(), tries = 0, old = st.manual and true or nil }
   end
   local function StepClick(now, moving)
     local c = st.click
     if not c then return end
+    if c.far then
+      -- on the way there: given up when you stand still somewhere else, or after 10 seconds
+      if st.manual and not c.old then st.click = nil return end
+      if moving then c.far = now end
+      local near = AL.Near()
+      if near and near[Key(c.guid)] then
+        -- there: the game's own request goes first, ours only when no window came of it
+        if not moving then c.far, c.from, c.next = nil, now, now + .3 + 2 * Lag() end
+      elseif now - c.far > 1 or now - c.from > 10 then st.click = nil end
+      return
+    end
     if (st.manual and not c.old) or now - c.from > 3 or c.tries >= 5 then st.click = nil return end
     if Scanning() or st.opening then
       -- a pass is at it: the moment it lets go
@@ -603,9 +655,12 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     local near = AL.Near()
     if near and not near[Key(c.guid)] then st.click = nil return end
     -- an old window that did not go, or a request the server never answered, holds everything up
-    if st.manual or c.tries == 3 then Close() end
+    if st.manual then Close() end
     c.old = nil
     c.tries, c.next = c.tries + 1, now + .3 + 2 * Lag()
+    Trace("click ask", c.guid, c.tries)
+    if c.tries == 2 then Unstick(st.lastAsk or c.guid)
+    elseif c.tries == 3 and st.lastAsk and Key(st.lastAsk) ~= Key(c.guid) then Unstick(c.guid) end
     pcall(_G.C_Loot.LootUnit, c.guid)
   end
 
@@ -614,7 +669,7 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     now = now or GetTime()
     local reason = st.want
     local key = reason == "key"
-    st.want, st.due, st.queue = nil, nil, nil
+    st.want, st.due, st.queue, st.took = nil, nil, nil, nil
     if not key then st.max = nil end
     -- nothing there, or only what was left for the group before: no need to ask the server again
     local near, count = AL.Near()
@@ -638,40 +693,53 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     st.walkItems, st.walkMoney = 0, 0
     local C_Loot = _G.C_Loot
     local ok, started
-    if AL.ItemMode() and type(C_Loot.ScanNearbyLoot) == "function" and type(C_Loot.LootUnit) == "function" then
-      st.itemScan = true
-      ok, started = pcall(C_Loot.ScanNearbyLoot)
-      if ok and started == nil then started = true end
+    Trace("pass", nil, tostring(reason) .. " " .. tostring(count))
+    for g in pairs(near or {}) do AL.Tried(g, now) end
+    if near and AL.ItemMode() and type(C_Loot.LootUnit) == "function" then
+      st.itemPass, st.queue, st.seen = true, {}, {}
+      for k, g in pairs(near) do
+        if (key or not st.known[k] or st.known[k] <= now) and (not st.max or table.getn(st.queue) < st.max) then
+          table.insert(st.queue, g)
+        end
+      end
+      ok, started = true, AL.OpenNext(now, st.queue, "take")
     else
-      st.itemScan = nil
       ok, started = pcall(Sweep, st.max)
     end
     if not (ok and started) then
-      st.walking, st.itemScan, st.passKey = false, nil, nil
+      st.walking, st.itemPass, st.queue, st.passKey = false, nil, nil, nil
       if key then Say("You can't loot right now.") end
     end
     st.runs = (st.runs or 0) + 1
     return ok and started and true or false
   end
 
+  -- the key took nothing: say why
+  function AL.SayLeft(items, threshold, master)
+    local why, s = {}, ""
+    for i = 1, table.getn(items) do
+      local it = items[i]
+      local _, w = AL.Decide(it, AL.Threshold(), master)
+      if threshold and it.quality and it.quality >= threshold then w = "for the group" end
+      if w == "group" then w = "for the group" end
+      if w then why[w] = (why[w] or 0) + 1 end
+    end
+    for w, c in pairs(why) do s = s .. (s ~= "" and ", " or "") .. c .. "x " .. w end
+    if s ~= "" then Say("Left on the corpses: " .. s .. ". Right-click a corpse to open it.") end
+    return s
+  end
   local function Done(now, res)
     now = now or GetTime()
+    if st.itemPass then res, st.seen = st.seen or {}, nil end
+    Trace("done", nil, st.itemPass and (table.getn(res) .. " opened, took " .. (st.took or 0)) or "sweep")
     if res == nil and type(_G.C_Loot) == "table" and type(_G.C_Loot.GetLastScanResults) == "function" then
       local ok, r = pcall(_G.C_Loot.GetLastScanResults)
       if ok then res = r end
     end
     st.lastScan = res
-    if st.itemScan then
-      -- the scan is in: take what may and should be taken, then wait for it
-      st.itemScan = nil
-      st.itemPass = true
-      if not st.click and AL.TakeItems(res) > 0 and AL.OpenNext(now, st.queue, "take") then
-        st.walkAt = now
-        return
-      end
-    end
     local key, threshold, master = st.passKey, AL.Threshold(), AL.IAmMaster()
-    local itemPass = st.itemPass
+    local itemPass, took = st.itemPass, st.took or 0
+    local later = master and not key and On("mlopen") and Combat()
     st.walking, st.queue, st.passKey, st.itemPass, st.max = false, nil, nil, nil, nil
     st.settleUntil = now + SettleTime()
     st.recordUntil = now + 3
@@ -679,13 +747,21 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     -- master looter: what is at or over the threshold is handed out, corpse by corpse (StepHand)
     st.hand = nil
     if threshold and master and not st.click and not st.manual then
-      AL.MasterQueue(res, key, now, not (key or On("mlopen") or AL.HandTool()))
+      -- (in a fight nothing is opened for you to hand out: it was opened and shut again and again)
+      if later then st.later = true end
+      AL.MasterQueue(res, key, now, not (key or (On("mlopen") and not later) or AL.HandTool()))
       st.handKey = key
     end
     if threshold and master then threshold = math.min(threshold, AL.LeaveQ(threshold)) end
     -- what was left for the group (or by the filter) is not looked at again for a minute; full bags: it is
     if (AL.FreeSlots() or 1) > 0 then
-      local items = AL.Normalize(res)
+      local items, units = AL.Normalize(res)
+      -- a corpse with nothing in it for you stays lootable (its loot is someone else's): every look at it is a kneel
+      for u, what in pairs(units) do
+        local g = Key(u)
+        if what.n == 0 and (what.money or 0) == 0 and (not st.known[g] or st.known[g] < now + 60) then st.known[g] = now + 60 end
+      end
+      if key and itemPass and took == 0 and not st.hand then AL.SayLeft(items, threshold, master) end
       for i = 1, table.getn(items) do
         local it = items[i]
         if itemPass or (threshold and (not it.quality or it.quality >= threshold)) then
@@ -713,7 +789,7 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
       st.manual, st.winGuid = true, guid
       st.handWin = { guid = guid, at = now, till = now + .5 + 2 * Lag() }
     else
-      if open then st.known[Key(guid)] = nil end -- in combat: again when the fight is over
+      if open then st.later = true end -- in combat: again when the fight is over
       Close()
     end
   end
@@ -732,6 +808,26 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     if now - (st.handAt or now) > 30 then st.hand = nil return end
     if moving or now < (st.nextAt or 0) or Dead() or Busy(now) or Scanning() then return end
     if not AL.OpenNext(now, st.hand, "hand") then st.hand = nil end
+  end
+
+  -- (10 Dec 2026) twice a second, standing still: is there a corpse nobody asked about yet? One that became lootable
+  -- late, or fell to your feet while a pass ran, waited for your next step before. Three tries each, ten seconds apart.
+  function AL.Tried(guid, now)
+    st.tried = st.tried or {}
+    local t = st.tried[Key(guid)]
+    if not t then t = { n = 0 } st.tried[Key(guid)] = t end
+    t.n, t.till = t.n + 1, now + 10
+  end
+  function AL.Look(now, moving)
+    if now < (st.lookAt or 0) then return end
+    st.lookAt = now + .5
+    if moving or st.want or st.walking or not (On("death") and On("stop")) or AL.Blocked(now) then return end
+    local near, n = AL.Near()
+    if not near or n == 0 then return end
+    for k in pairs(near) do
+      local t = st.tried and st.tried[k]
+      if (not st.known[k] or st.known[k] <= now) and (not t or (t.n < 3 and t.till <= now)) then AL.Want("retry", .1) return end
+    end
   end
 
   -- the heart: called every .05 s (and by the tests with a time)
@@ -762,14 +858,18 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     -- a corpse that did not open in time (its window may still come: st.late)
     if st.opening and now - st.openAt > 1 + 2 * Lag() then
       st.late = { guid = st.opening, kind = st.openKind, till = now + 2 }
-      st.opening = nil
+      Trace("no answer", st.opening)
+      st.lastAsk, st.opening = st.opening, nil
+      Unstick(st.lastAsk)
     end
     StepClick(now, moving)
+    AL.Look(now, moving)
     if st.walking and (st.opening or st.queue) then
       -- corpses being opened one by one: the next when this one is done
       if not st.opening and (st.click or st.manual) then
         Done(now) -- you took over
-      elseif not st.opening and moving then
+      elseif not st.opening and (moving or Busy(now) or Dead()) then
+        -- (a loot request breaks a cast: it waits; after a while the rest is for the next pass)
         if now - st.walkAt > WALK_TIMEOUT then Done(now) end
       elseif not st.opening and now >= (st.nextAt or 0) then
         st.walkAt = now
@@ -791,7 +891,10 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
 
   -- a death near you: only mobs within loot range count
   function AL.OnDeath(guid)
-    if type(guid) == "string" then st.known[Key(guid)] = nil end -- up again and dead again: new loot
+    if type(guid) == "string" then -- up again and dead again: new loot
+      st.known[Key(guid)] = nil
+      if st.tried then st.tried[Key(guid)] = nil end
+    end
     if not On("death") then return end
     if type(guid) == "string" then
       local d
@@ -816,14 +919,24 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     local guid, kind = st.opening, st.openKind
     if not guid and not st.click and st.late and now < st.late.till then guid, kind = st.late.guid, st.late.kind end
     st.late = nil
+    Trace("window", guid or (st.click and st.click.guid), (guid and kind or "yours") .. ", " .. tostring(_G.GetNumLootItems and _G.GetNumLootItems()) .. " slots")
+    -- the very corpse you clicked meanwhile: yours
+    if guid and st.click and Key(st.click.guid) == Key(guid) then guid, st.opening = nil, nil end
     if guid then
       st.opening, st.nextAt = nil, now + .15
       if kind == "hand" then
         AL.HandWindow(guid, now)
+        if not st.manual then st.shutAt = GetTime() end
       else
-        -- take it by the rules, shut it, then the next
-        AL.TakeWindow(true, guid)
+        -- take it by the rules, shut it, then the next (the server takes them in the order they are sent)
+        local e = AL.ReadWindow(guid)
+        if st.seen then table.insert(st.seen, e) end
+        st.shutAt = GetTime()
+        local n = AL.TakeWindow(true, guid)
+        st.took = (st.took or 0) + n
+        Trace("took", guid, n .. " of " .. (table.getn(e.items) + e.coin))
         Close()
+        st.nextAt = now
       end
       return
     end
@@ -864,16 +977,18 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
       if _G.arg1 == "RightButton" and On("click") and _G.UnitExists("mouseover") then
         local lib = pfUI.api and pfUI.api.libclient
         local guid = lib and lib.GUID and lib.GUID("mouseover")
-        if guid then st.down = { guid = guid, at = GetTime() } end
+        if guid then
+          st.down = { guid = guid, at = GetTime(), dead = _G.UnitIsDead and _G.UnitIsDead("mouseover") and true or false }
+        end
       end
     elseif e == "GLOBAL_MOUSE_UP" then
       if _G.arg1 == "RightButton" and st.down then
         local d = st.down
         st.down = nil
-        if GetTime() - d.at < .4 then AL.OnClick(d.guid, GetTime()) end
+        if GetTime() - d.at < .4 then AL.OnClick(d.guid, GetTime(), d.dead) end
       end
     elseif e == "LOOT_SCAN_COMPLETED" then
-      if st.walking and not st.queue then Done(nil, type(_G.arg1) == "table" and _G.arg1 or nil) end
+      if st.walking and not st.itemPass then Done(nil, type(_G.arg1) == "table" and _G.arg1 or nil) end
     elseif e == "CHAT_MSG_LOOT" then
       if On("log") and (st.walking or GetTime() < st.recordUntil) then AL.OnLootMessage(_G.arg1) end
     elseif e == "PLAYER_MONEY" then
@@ -889,13 +1004,14 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     elseif e == "PLAYER_CONTROL_GAINED" then st.lost = nil
     elseif e == "PARTY_LOOT_METHOD_CHANGED" then st.known = {}
     elseif e == "PLAYER_REGEN_ENABLED" then
-      -- one last pass after the fight
+      -- one last pass after the fight; what had to wait for its end is looked at again
+      if st.later then st.later, st.known = nil, {} end
       if st.want or On("death") then AL.Want("retry", .5) end
     elseif e == "PLAYER_LEAVING_WORLD" then
       st.want, st.due, st.walking, st.manual, st.cast, st.lost, st.wasMoving = nil, nil, nil, nil, nil, nil, nil
       st.queue, st.opening, st.hand, st.handWin, st.click, st.late, st.down = nil, nil, nil, nil, nil, nil, nil
-      st.itemScan, st.itemPass, st.passKey, st.max, st.winGuid = nil, nil, nil, nil, nil
-      st.known = {}
+      st.seen, st.itemPass, st.passKey, st.max, st.winGuid = nil, nil, nil, nil, nil
+      st.known, st.tried, st.lastAsk, st.lookAt, st.shutAt = {}, {}, nil, nil, nil
     elseif e == "PLAYER_ENTERING_WORLD" then
       AL.Hook()
       st.moneyBase = _G.GetMoney and _G.GetMoney() or 0
@@ -943,6 +1059,9 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
       DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccAuto loot:|r " .. msg)
     elseif msg == "log" then
       if AL.ShowLog then AL.ShowLog() end
+    elseif msg == "trace" then
+      local t = pfUI_cache and pfUI_cache.loottrace or {}
+      for i = math.max(1, table.getn(t) - 24), table.getn(t) do DEFAULT_CHAT_FRAME:AddMessage(t[i]) end
     elseif msg == "scan" then
       -- the raw shape of the last scan (ClassicAPI does not document it)
       local out = DEFAULT_CHAT_FRAME

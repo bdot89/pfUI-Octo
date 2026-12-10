@@ -3,7 +3,7 @@
 local ok = octo_ok
 local LF, AL = pfUI.lootfilter, pfUI.autoloot
 ok(LF and LF.Keep and LF.Active, "loot filter loaded (pfUI.lootfilter)")
-ok(AL and AL.TakeItems and AL.Normalize and AL.Threshold, "Auto Loot can loot item by item")
+ok(AL and AL.ReadWindow and AL.Normalize and AL.Threshold, "Auto Loot can loot item by item")
 if not LF or not AL then return end
 local O = pfUI.octoui and pfUI.octoui.Options
 ok(O and O.BUILD and O.BUILD.lootfilter, "options page Loot Filter registered")
@@ -118,7 +118,7 @@ local c, u = AL.Normalize({ ["0xC"] = { { id = 2589 }, { id = 4865 } } })
 ok(table.getn(c) == 2 and u["0xC"].n == 2, "a map of corpses")
 ok(table.getn(AL.Normalize(nil)) == 0 and table.getn(AL.Normalize("x")) == 0, "nothing / nonsense: no items, no error")
 
--- picking corpses: ClassicAPI's LootUnit only opens a corpse now (25 Nov 2026); the scan picks which to open
+-- ClassicAPI's LootUnit only opens a corpse now (25 Nov 2026)
 local whole, single = {}, {}
 _G.C_Loot = {
   LootAllCorpses = function() return true end, IsScanInProgress = function() return false end,
@@ -128,17 +128,7 @@ _G.C_Loot = {
 }
 _G.GetNumRaidMembers = function() return 0 end
 _G.GetNumPartyMembers = function() return 0 end
-local res = {
-  { guid = "0x1", items = { { itemID = 2589 }, { itemID = 5000 } }, money = 50 },
-  { guid = "0x2", items = { { itemID = 2589 }, { itemID = 4865 } } },
-  { guid = "0x3", items = { { itemID = 4865 } } },
-  { guid = "0x4", items = {} },
-}
-local picked = {}
-AL.TakeItems(res)
-for _, g in ipairs(AL.state.queue) do picked[g] = true end
-ok(picked["0x1"] and picked["0x2"] and picked["0x4"] and not picked["0x3"], "corpses with something to take (or coins only) are opened, trash-only ones not")
-AL.state.queue, AL.state.hand = nil, nil
+
 
 -- the open window: slots taken by the rules
 local keep = {}
@@ -207,20 +197,18 @@ ok(AL.Threshold() == nil, "free for all: no threshold")
 _G.GetLootMethod = function() return "group" end
 ok(AL.Threshold() == 2, "group loot: the roll gets them")
 
--- a pass in item mode: scan, then open the corpses one by one
+-- a pass in item mode: the corpses are opened one by one, with no scan first (10 Dec 2026)
 local scans = 0
 local lfOn = LF.Active
 LF.Active = function() return true end
 _G.C_Loot.ScanNearbyLoot = function() scans = scans + 1 return true end
-_G.C_Loot.GetLastScanResults = function() return { { guid = "0x7", items = { { itemID = 2589 } } } } end
+_G.C_Loot.GetNearbyLootableUnits = function() return { { guid = "0x7" } } end
 whole, single = {}, {}
 local st = AL.state
 st.walking, st.want, st.due, st.settleUntil = nil, nil, nil, 0
 pfUI_config.autoloot.enable = "1"
 AL.Run(1000)
-ok(scans == 1 and st.itemScan, "a pass in a group starts with a scan")
-AL.Step(1000.5, false)
-ok(table.getn(whole) == 1 and whole[1] == "0x7" and st.opening == "0x7", "when the scan is in, the corpse is opened")
+ok(scans == 0 and table.getn(whole) == 1 and whole[1] == "0x7" and st.opening == "0x7", "a filtered pass opens the corpse at once, no scan")
 AL.Step(1002.5, false)
 AL.Step(1003, false)
 ok(not st.walking, "...and the pass ends (a window that never opened is given up)")
