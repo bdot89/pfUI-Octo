@@ -20,14 +20,14 @@ ok(not O.BUILD.artframes, "no Frames tab any more")
 -- (6 Dec 2026) the art manager: Overview first in the Art tabs, the Unit frames tab edits a frame's art
 do
   local AM = pfUI.artManager
-  ok(AM and O.BUILD.artoverview and O.BUILD.artunits, "art manager pages registered")
+  ok(AM and O.BUILD.artoverview and not O.BUILD.artunits and O.ALIAS.artunits == "ufframes", "the art overview; unit frame art is on the Unit Frames page")
   local first
   for _, s in ipairs(O.octo or {}) do if s[1] == "Art" then first = s[2][1] and s[2][1][1] end end
   ok(first == "artoverview", "Overview is the first Art tab (" .. tostring(first) .. ")")
   local g1, e1 = pcall(function() O:Page("artoverview") end)
   ok(g1, "the Overview page builds" .. (g1 and "" or (": " .. tostring(e1))))
-  local g2, e2 = pcall(function() O:Page("artunits") end)
-  ok(g2, "the Unit frames art page builds" .. (g2 and "" or (": " .. tostring(e2))))
+  local g2, e2 = pcall(function() AM.Open("border", "target") end)
+  ok(g2, "the Overview opens a frame's painted art" .. (g2 and "" or (": " .. tostring(e2))))
   if AM and AM.TABS then
     ok(table.getn(AM.FAMILIES) >= 8, "eight art families in the inventory")
     for _, f in ipairs(AM.FAMILIES) do
@@ -86,17 +86,16 @@ do
       ok(math.abs((a[1][1]) - (200 - (m[table.getn(m)][1] + m[table.getn(m)][2]))) < .01, "and its overhang on the other side")
     end
     ok(pfUI_config.unitframes.player.o_borderflip == "0", "border mirror off by default, per frame")
-    AM.unit = "target"
     c.o_border = s and s.key or ""
     c.o_borderflip = "1"
-    if AM.PaintPreview then
-      local g6, e6 = pcall(AM.PaintPreview)
-      ok(g6, "the preview paints with art on" .. (g6 and "" or (": " .. tostring(e6))))
-    end
+    ok(pfUI.ufOcto.cur == "target" and pfUI.ufOcto.sec == "art" and AM.tab == "border", "...on that frame, at its borders")
+    local g6, e6 = pcall(pfUI.ufOcto.Apply, "target")
+    ok(g6, "the preview paints with art on" .. (g6 and "" or (": " .. tostring(e6))))
     c.o_borderflip = "0"
     for _, k in ipairs(AM.KEYS) do c[k] = keep[k] end
     c.o_elite = keepElite
-    AM.unit = "player"
+    pfUI.ufOcto.Pick("player")
+    pfUI.ufOcto.SetSection("looks")
   end
 end
 ok(not (pfUI.charart or pfUI.talentart or pfUI.profart or pfUI.spellart or pfUI.friendart), "no old window frame runs")

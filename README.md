@@ -151,6 +151,18 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.39
+
+- 🖼️ **Unit frames on one page:** the Frames page now holds every setting and all the art. Pick a frame, see it live, and use the tabs under it: Looks, Painted art, Bars, Text and so on.
+- ✨ **Clean looks:** eight plain frames to pick from (split, slim power, inset power, name strip, bold line, card, rounded, floating). Click one and it is on your frame.
+- 🙂 **Portrait if you want one:** beside the bars or on the health bar, as a 3D model, a photo or your class icon.
+- ↩️ **Back to standard frames:** Reset... under the preview takes the painted art off, or puts a frame (or all of them) back to standard. It can be undone.
+- 💰 **One click opens a corpse:** Auto Loot could close a loot window you had just opened, or swallow your right-click while it was busy, so a master looter had to click a few times. Now one click opens it and it stays open. Works with Auto Loot off too.
+- 🔑 **Loot key:** DucielPerf's Loot All Corpses key loots everything around you at once, without opening windows or changing your target, and follows your loot filter. No key yet? Set one under Auto Loot > Loot key. It works with Auto Loot off.
+- 👑 **Master looter:** press the loot key and the normal loot is taken; then corpses with loot to hand out open one after the other and stay open. Press it again for the next one. Auto Loot > Master looter can open them by itself after a fight.
+- 💎 **Master looter, what to leave:** epics that don't bind now stay on the corpse for you to hand out. Auto Loot > Master looter > Items that don't bind: leave epics, blues and epics, everything, or nothing.
+- 🧺 **Loot filter:** coins and quest items that bind are no longer left on the corpse.
+
 ## 📜 New in 1.4.38
 
 - 🔤 **Missing letters:** letters gone from texts, or names cut to "..."? Type `/fixtext`, or press Fix missing letters under Settings > General > UI scale. It draws all text again (dennis).

@@ -49,7 +49,29 @@ pfUI:RegisterModule("autoloot-options", "vanilla", function ()
     Chk(p, "A mob dies near you", "Loots right after a kill. Only mobs inside loot range count.", "death")
     Chk(p, "You stop moving", "Loots whatever is around you each time you come to a stop.", "stop")
     Chk(p, "During combat", "Off: waits until the fight is over, then does one pass.", "combat")
-    Chk(p, "Hide the loot window", "The game's own loot window flashes up for each corpse; this closes it. Off: a window that opens is left for you.", "closewin")
+
+    -- (10 Dec 2026) the key of DucielPerf / WeirdUtils when one of them is there, else our own
+    W.Card(p, "Loot key", { icon = "Interface\\Icons\\INV_Misc_Key_03",
+      tip = "One key loots every corpse around you, also with Auto Loot off." })
+    W.KeyBind(p, "Loot everything around me", "Loots all corpses in reach without opening a window or changing your target. "
+      .. "As master looter it then opens the corpses with loot to hand out; press it again for the next one.",
+      AL.origGlobal and "Loot All Corpses" or "PFLOOTALL")
+    Chk(p, "Improve the DLL's loot keys", "DucielPerf's, WeirdUtils' and ClassicAPI's loot keys run Auto Loot: your target stays and the loot filter "
+      .. "and master loot rules count. Off: the keys work as their DLL made them.", "key")
+    Chk(p, "One click opens a corpse", "A corpse you right-click always opens, also while Auto Loot is busy: if the game ignored the click it is asked again.", "click")
+
+    W.Card(p, "Master looter", { icon = "Interface\\Icons\\INV_Misc_Coin_02",
+      tip = "Only while you are the master looter. Everything under the loot threshold is looted as usual; these are for the rest." })
+    O.Drop(p, "Items that don't bind", "Bind on equip items at or over the loot threshold: which ones stay on the corpse for you to hand out. "
+      .. "The rest goes straight to you while you have bag space. Bind on pickup always stays. "
+      .. "WhoDidIt's auto master looting, when on, gives them out instead.", {
+      { key = "4", label = "Leave epics" },
+      { key = "3", label = "Leave blues and epics" },
+      { key = "all", label = "Leave everything" },
+      { key = "0", label = "Give me everything" },
+    }, G, "mlleave")
+    Chk(p, "Open what's left to hand out", "After a kill or a stop, corpses with loot to hand out open one after the other and stay open until you close them; "
+      .. "never in a fight. Off: only the loot key does this.", "mlopen")
 
     W.Card(p, "Timing", { icon = "Interface\\Icons\\INV_Misc_PocketWatch_01", tip = "The defaults suit most people." })
     Sld(p, "Kill range", "A death further away than this is ignored.", 3, 20, 1, "deathdist", Yd)

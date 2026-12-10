@@ -138,7 +138,7 @@ local picked = {}
 AL.TakeItems(res)
 for _, g in ipairs(AL.state.queue) do picked[g] = true end
 ok(picked["0x1"] and picked["0x2"] and picked["0x4"] and not picked["0x3"], "corpses with something to take (or coins only) are opened, trash-only ones not")
-AL.state.queue = nil
+AL.state.queue, AL.state.hand = nil, nil
 
 -- the open window: slots taken by the rules
 local keep = {}
@@ -162,10 +162,15 @@ AL.SlotBoP = function(i) return slots[i].bop and true or false end
 _G.GetNumRaidMembers = function() return 10 end
 _G.GetLootThreshold = function() return 2 end
 _G.GetLootMethod = function() return "master", 0 end
+pfUI_config.autoloot.mlleave = "0"
 AL.TakeWindow()
 table.sort(taken)
 ok(table.getn(taken) == 2 and taken[1] == 1 and taken[2] == 2, "master looter: coins and cloth taken")
-ok(table.getn(given) == 1 and given[1] == "4:3", "master looter: the BoE epic given to yourself, the BoP epic left")
+ok(table.getn(given) == 1 and given[1] == "4:3", "master looter, give me everything: the BoE epic given to yourself, the BoP epic left")
+pfUI_config.autoloot.mlleave = "4"
+taken, given = {}, {}
+local _, hand = AL.TakeWindow()
+ok(table.getn(given) == 0 and hand == 2, "master looter, leave epics: both epics left to hand out")
 taken, given = {}, {}
 _G.GetLootMethod = function() return "master", 1 end
 AL.TakeWindow()
@@ -195,8 +200,8 @@ _G.GetLootMethod = function() return "master", 0 end
 _G.GetLootThreshold = function() return 2 end
 do local a = LF.Active LF.Active = function() return false end _G.__im = AL.ItemMode() LF.Active = a end
 ok(AL.Threshold() == 2 and not _G.__im, "master loot in a raid: one sweep, threshold green")
-ok(AL.MasterQueue({ { guid = "0xE", items = { { itemID = 2589, quality = 1 }, { itemID = 19020, quality = 4 } } }, { guid = "0xF", items = { { itemID = 2589, quality = 1 } } } }) == 1 and AL.state.queue[1] == "0xE", "master looter: only corpses with epics are opened after the sweep")
-AL.state.queue = nil
+ok(AL.MasterQueue({ { guid = "0xE", items = { { itemID = 2589, quality = 1 }, { itemID = 19020, quality = 4 } } }, { guid = "0xF", items = { { itemID = 2589, quality = 1 } } } }) == 1 and AL.state.hand[1] == "0xE", "master looter: only corpses with epics are opened after the sweep")
+AL.state.queue, AL.state.hand = nil, nil
 _G.GetLootMethod = function() return "freeforall" end
 ok(AL.Threshold() == nil, "free for all: no threshold")
 _G.GetLootMethod = function() return "group" end

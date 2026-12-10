@@ -645,6 +645,10 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
       for i=1, items do
         local texture, item, quantity, quality, locked = GetLootSlotInfo(i)
         if texture then real = real + 1 end
+        -- (10 Dec 2026, "i have to right click loot a few times to get it to show up") an item the client has never
+        -- seen has no name and no quality yet: that was an error here and an empty window until the second click.
+        -- It is drawn as it is and again (OnUpdate below) as soon as the server has told the rest.
+        if texture and (not item or item == "" or not quality or quality < 0) then pfUI.loot.waiting = GetTime() end
       end
 
       local slotid = 1
@@ -652,6 +656,9 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
         if GetLootSlotInfo(id) then
           local slot = pfUI.loot.slots[slotid] or pfUI.loot:CreateSlot(slotid)
           local texture, item, quantity, quality, locked = GetLootSlotInfo(id)
+          quantity = quantity or 1
+          if not quality or not ITEM_QUALITY_COLORS[quality] then quality = 1 end
+          if not item or item == "" then item = _G.RETRIEVING_ITEM_INFO or "..." end
           local color = ITEM_QUALITY_COLORS[quality]
 
           if(LootSlotIsCoin(id)) then
@@ -827,14 +834,23 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
     return frame
   end
 
+  pfUI.loot:SetScript("OnUpdate", function()
+    if not this.waiting or GetTime() - this.waiting < .1 then return end
+    this.waiting = nil -- set again while something is still missing
+    pfUI.loot:UpdateLootFrame()
+  end)
+
   pfUI.loot:SetScript("OnHide", function()
+    this.waiting = nil
     StaticPopup_Hide("CONFIRM_LOOT_DISTRIBUTION")
     CloseLoot()
   end)
 
   pfUI.loot:SetScript("OnEvent", function()
     if event == "OPEN_MASTER_LOOT_LIST" then
-      ToggleDropDownMenu(1, nil, GroupLootDropDown, pfUI.loot.slots[pfUI.loot.selectedSlot], 0, 0)
+      -- at the item you clicked: a slot's number and its row are not the same once something above it is gone
+      local row = pfUI.loot.selectedLootButton and _G[pfUI.loot.selectedLootButton] or pfUI.loot.slots[pfUI.loot.selectedSlot]
+      ToggleDropDownMenu(1, nil, GroupLootDropDown, row, 0, 0)
     end
 
     if event == "UPDATE_MASTER_LOOT_LIST" then
@@ -862,8 +878,9 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
 
     if event == "LOOT_SLOT_CLEARED" and arg1 then
       if not this:IsShown() then return end
-      if not pfUI.loot.slots[arg1] then return end
-      pfUI.loot.slots[arg1]:Hide()
+      for _, v in pairs(pfUI.loot.slots) do
+        if v:IsShown() and v:GetID() == arg1 then v:Hide() end
+      end
     end
 
     if event == "LOOT_CLOSED" then
@@ -917,7 +934,8 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
           end
           StaticPopup_Hide("LOOT_BIND")
         end)
-      elseif event == "LOOT_OPENED" and pfUI.client <= 11200 then
+      elseif event == "LOOT_OPENED" and pfUI.client <= 11200 and not (pfUI.autoloot and pfUI.autoloot.state.opening) then
+        -- (not a corpse Auto Loot opened: its loot filter decides there)
         for i=1,GetNumLootItems() do
           LootSlot(i)
         end

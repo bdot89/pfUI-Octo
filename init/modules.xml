@@ -56,6 +56,7 @@
   <Include file="..\modules\raid.lua"/>
   <Include file="..\modules\unitframes-octo.lua"/>
   <Include file="..\modules\unitframes-blizz.lua"/>
+  <Include file="..\modules\unitframes-clean.lua"/>
   <Include file="..\modules\mouseover.lua"/>
   <Include file="..\modules\castbar.lua"/>
   <Include file="..\modules\skin.lua"/>
@@ -106,6 +107,7 @@
   <Include file="..\modules\plates-options.lua"/>
   <Include file="..\modules\combo-options.lua"/>
   <Include file="..\modules\unitframes-options.lua"/>
+  <Include file="..\modules\unitframes-looks.lua"/>
   <Include file="..\modules\castbar-options.lua"/>
   <Include file="..\modules\swing.lua"/>
   <Include file="..\modules\swing-options.lua"/>

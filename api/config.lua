@@ -709,7 +709,12 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("autoloot",   nil,           "death",            "1")
   pfUI:UpdateConfig("autoloot",   nil,           "stop",             "1")
   pfUI:UpdateConfig("autoloot",   nil,           "combat",           "1")
-  pfUI:UpdateConfig("autoloot",   nil,           "closewin",         "1")
+  -- (10 Dec 2026) the loot keys, one click, master looting (closewin is gone: it only ever shut your own window).
+  -- key and click do nothing until you press / click, so they are on for everyone
+  pfUI:UpdateConfig("autoloot",   nil,           "key",              "1")
+  pfUI:UpdateConfig("autoloot",   nil,           "click",            "1")
+  pfUI:UpdateConfig("autoloot",   nil,           "mlleave",          "4") -- 0 none | 4 epics | 3 blues and epics | all
+  pfUI:UpdateConfigOptIn("autoloot", nil, "mlopen", "1", "0")
   pfUI:UpdateConfig("autoloot",   nil,           "deathdist",        "8")
   pfUI:UpdateConfig("autoloot",   nil,           "deathdelay",       "0.25")
   pfUI:UpdateConfig("autoloot",   nil,           "stopdelay",        "0.15")
@@ -1522,6 +1527,9 @@ function pfUI:LoadConfig()
     pfUI:UpdateConfig("unitframes", unit,      "o_border",         "")
     -- (6 Dec 2026, user: "a flip option so the frame can be on the left or right mirroring the other side") per frame
     pfUI:UpdateConfig("unitframes", unit,      "o_borderflip",     "0")
+    -- (10 Dec 2026) clean looks (unitframes-clean.lua): "" = pfUI's own frame; o_port2d = this frame's portrait flat
+    pfUI:UpdateConfig("unitframes", unit,      "o_clean",          "")
+    pfUI:UpdateConfig("unitframes", unit,      "o_port2d",         "0")
     pfUI:UpdateConfig("unitframes", unit,      "o_status",         "1")
     -- (3 Dec 2026, DaddyT) buff filter: none | white (only these) | black (all but these); names by # or comma
     -- (3 Dec 2026, DaddyT) mouseover highlight: none | line | thick | wash | both

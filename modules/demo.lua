@@ -1640,7 +1640,7 @@ pfUI:RegisterModule("demo", "vanilla", function ()
     return out
   end
   function DM.Why(f, c)
-    if c and c.visible == "0" then return "it is switched off (Unit Frames > Frame: Show this frame)" end
+    if c and c.visible == "0" then return "it is switched off (Unit Frames: Show this frame, beside the preview)" end
     if f.label and string.sub(f.label, 1, 5) == "party" and C.unitframes.group.hide_in_raid == "1" and DM.roster == "raid" then
       return "party frames hide in raids (Unit Frames > All frames: Hide party frames in a raid)"
     end

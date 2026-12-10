@@ -132,7 +132,7 @@ ChatTypeInfo = setmetatable({}, { __index = function(t, k) local v = { r = 1, g 
 -- modules that must start cleanly (the octo ones, as they are added)
 local MUST_LOAD = { "cursor", "cursor-options", "gcdbar", "gcdbar-options", "octolink", "octoboards", "octoboards-window", "transports", "tooltip-extras", "tooltip-options", "unitframes-blizz", "unlock", "gui", "qol-options", "firstrun", "share", "meters", "meters-clog", "meters-threat", "meters-window", "minigames", "minigames-options", "meters-capi", "sct", "octo-options", "octo-new", "sct-options", "keymap", "keybinds",
   "nameplates", "plates", "plates-options", "sct-preview", "actionbar", "actionbar-octo", "actionbar-options",
-  "unitframes-options", "unitframes-octo", "castbar-options", "meters-options", "meters-breakdown", "meters-test", "plates-fx", "combo", "combo-options", "professions-octo", "professions-missing", "professions-profit", "octorank", "octorank-timer", "octorank-options", "octoloot", "octoloot-options", "chat-options", "chat-plus", "chat-history", "chat-whispers", "chat-bar", "chat-raid", "swing", "swing-options",
+  "unitframes-options", "unitframes-clean", "unitframes-looks", "unitframes-octo", "castbar-options", "meters-options", "meters-breakdown", "meters-test", "plates-fx", "combo", "combo-options", "professions-octo", "professions-missing", "professions-profit", "octorank", "octorank-timer", "octorank-options", "octoloot", "octoloot-options", "chat-options", "chat-plus", "chat-history", "chat-whispers", "chat-bar", "chat-raid", "swing", "swing-options",
   "minimap", "minimap-style", "minimap-options", "buffs-options", "gear", "gear-sheet", "gear-slots", "gear-options", "gear-events", "gear-queue", "gear-specs", "talentplan", "talentplan-options", "octo-context", "octo-layouts", "bags-octo", "bags-options", "bagcategories", "bagcategories-options", "raidtools", "consumes", "consumes-options", "cdm", "cdm-options", "dots", "dots-target", "dots-options", "rinse", "rinse-options", "octototems", "octototems-options", "bulwark", "bulwark-options", "flight", "flight-options", "framefade", "framefade-options", "honor", "charframe", "honor-options", "auction", "auction-ledger", "auction-window", "auction-options", "octolazy", "octolazy-options", "perf", "perf-options", "movers", "movers-options", "perf-window", "autoattack", "escapefix", "octoshare", "octoshare-feeds", "octoshare-alts", "octoshare-groupgear", "octoshare-options" }
 
 -- ---------------------------------------------------------------- load
@@ -3761,18 +3761,30 @@ do
       M.Refresh()
       ok(pf.octoElite:IsShown() and pf.octoElite.octoGhost and pf.octoElite:GetAlpha() < .5
         and pf.raidIcon:IsShown() and pf.raidIcon.octoGhost, "switched-off elite badge and raid mark show faded")
-      ok(UF.GO.elite == "Elite, rare and boss art", "a click on the faded badge opens the elite art card")
+      ok(UF.GO.elite == "Painted art", "a click on the faded badge opens the painted art")
+      UF.Open("elite")
+      ok(UF.sec == "art" and pfUI.artManager.tab == "crest", "...on its crests")
       pc.o_elite, pc.raidicon = "dragon", "1"
       M.Refresh()
       ok(pf.octoDragon:IsShown() and not pf.octoElite.octoGhost and not pf.raidIcon.octoGhost and pf.raidIcon:GetAlpha() == 1,
         "switched on: dragons on the preview, nothing faded")
       -- (19 Nov 2026) the elite art card: a tile for every dragon and crest; a click sets this frame's own
       local od, oc = pc.o_dragon, pc.o_crest
-      UF.SetSection("icons")
-      local cells = UF.eliteCells or {}
+      UF.SetSection("art")
+      local AM, cells = pfUI.artManager, {}
       local nd, ncr = 0, 0
-      for k in pairs(cells) do
-        if string.find(k, "^dragon:") then nd = nd + 1 elseif string.find(k, "^crest:") then ncr = ncr + 1 end
+      for _, tab in ipairs({ "crest", "dragon", "border" }) do
+        AM.tab = tab
+        AM.Refresh()
+        for k, b in pairs(AM.tiles[tab] or {}) do
+          if tab == "dragon" then
+            cells["dragon:" .. k] = b
+            if k ~= "" then nd = nd + 1 end
+          elseif tab == "crest" then
+            cells[k] = b
+            if string.find(k, "^crest:") then ncr = ncr + 1 end
+          end
+        end
       end
       ok(cells.none and cells.text and nd == 1 + 8 * (1 + table.getn(pfUI.ufExtras.DRAGONCOLOURS)) and cells["dragon:skullking:jade"] and cells["dragon:bonewyrm:boss"] and cells["dragon:lionguard:rare"] and ncr == table.getn(pfUI.art.ELITE) + 1,
         "elite art card: off, word, 4 dragons and every crest (" .. nd .. " / " .. ncr .. ")")
@@ -3812,8 +3824,7 @@ do
         end
       end
       ok(fitOk, "every border's opening is the frame's size")
-      UF.SetSection("icons")
-      local bc = UF.borderCells or {}
+      local bc = AM.tiles.border or {}
       ok(bc[""] and bc.phoenix and bc.railgold, "frame border card: off + every border")
       if bc.phoenix then Click(bc.phoenix) end
       M.Refresh()
@@ -7583,6 +7594,7 @@ end
 
 -- automatic area looting (4 Nov 2026)
 dofile(DIR .. "/tests/autoloot.lua")
+dofile(DIR .. "/tests/autoloot-keys.lua")
 
 -- nearest herb and ore nodes (9 Nov 2026)
 dofile(DIR .. "/tests/gather.lua")
@@ -8023,6 +8035,7 @@ dofile(DIR .. "/tests/translate.lua")
 
 -- art sets (5 Nov 2026)
 dofile(DIR .. "/tests/art.lua")
+dofile(DIR .. "/tests/unitlooks.lua")
 dofile(DIR .. "/tests/xmas.lua")
 
 -- threat between the answers (6 Nov 2026)

@@ -1,12 +1,11 @@
 pfUI:RegisterModule("art-manager", "vanilla", function ()
   -- pfUI Octo :: the art manager (6 Dec 2026; user: "the art section should now host a full inventory of all our art and
   -- frames and power bars with FULL edit layout to make it easy for them to manage all art in one area make it amazing
-  -- please and easy to use"). Two more tabs in Art & Extras > Art:
+  -- please and easy to use"). One more tab in Art & Extras > Art:
   --   Overview     (first tab) every family of art there is - a picture strip, how many, what is in use, Open - then
   --                every unit frame's art in one table with an Edit button, and one switch for all window frames.
-  --   Unit frames  one place for a frame's painted art: pick the frame, see it live (health / power sliders fill and
-  --                drain it), then click pictures - frame border, health / power outline, health / power fill, elite
-  --                dragon. "Use on every frame" copies the lot.
+  -- and the gallery of a unit frame's painted art, a card of the Unit Frames page (10 Dec 2026; before: a tab here):
+  -- click pictures - frame border, health / power outline and fill, elite crest, elite dragon.
   -- The settings are the frames' own (C.unitframes[unit].o_border, o_hpframe, o_hpfill, o_pwframe, o_pwfill, o_dragon):
   -- the Unit Frames pages show the same choices.
   local OU = pfUI.octoui
@@ -14,15 +13,13 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
   local O = OU and OU.Options
   if not W or not O or not O.AddPage then return end
 
-  local AM = { unit = "player", hp = 75, pw = 45 }
+  local AM = {}
   pfUI.artManager = AM
 
   local WHITE = "Interface\\BUTTONS\\WHITE8X8"
-  local BARTEX = "Interface\\AddOns\\pfUI\\img\\bar"
   local BARS = "Interface\\AddOns\\pfUI\\img\\bars\\"
   local function UO() return pfUI.ufExtras end
   local function UF() return pfUI.ufOcto end
-  local function Clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
   local function Dim(fs) fs:SetTextColor(W.C.dim[1], W.C.dim[2], W.C.dim[3]) return fs end
   -- a translated word (ruRU and the rest: envocto*_<lang>.lua); texts with a number in them are built from these
   local function L(s) local v = T and T[s] return v or s end
@@ -63,16 +60,6 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
   -- a painted dragon's colours (the picture's file ends -<key>), same as Unit frames > Elite card
   local OLDCOLS = { { "elite", "Gold" }, { "rare", "Silver" }, { "rareelite", "Ice" }, { "boss", "Red" } }
   function AM.Colours() return UO() and UO().DRAGONCOLOURS or OLDCOLS end
-  local function UnitLabel(key)
-    local U = UF()
-    if U and U.BY and U.BY[key] then return U.BY[key][2] end
-    return key
-  end
-  -- after a change to one frame: the real frame (and the Unit Frames page's preview)
-  local function Apply(key)
-    local U = UF()
-    if U and U.Apply then U.Apply(key) elseif U and U.ApplyAll then U.ApplyAll() end
-  end
   local function ApplyAll()
     local U = UF()
     if U and U.ApplyAll then U.ApplyAll() end
@@ -294,7 +281,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
     return out
   end
   AM.TABS = {
-    { key = "border", label = "Frame border", w = 140, h = 64,
+    { key = "border", label = "Border", w = 140, h = 64,
       tip = "A painted border round the whole frame: the opening fits the frame, the art stretches to its width.",
       list = function()
         local out = { { key = "", label = "Off" } }
@@ -325,8 +312,32 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       list = Fills,
       get = function(c) return c.o_pwfill or "none" end,
       set = function(c, k) c.o_pwfill = k end },
-    { key = "dragon", label = "Elite dragon", w = 112, h = 74,
-      tip = "A dragon on the frame's side for elite, rare and boss units. Picking one turns the badge to Dragon; Off goes back to the crest.",
+    -- (19 Nov 2026, user: "where are all the dragons i can only select one there should be easier menus") the badge:
+    -- nothing, a word, the Art page's crest or one of this frame's own
+    { key = "crest", label = "Crest", w = 66, h = 62,
+      tip = "The badge on elite, rare and boss units: none, a word, or a crest. Its side and size are under the pictures.",
+      list = function()
+        local out = { { key = "none", label = "Off", look = "No badge on this frame." },
+          { key = "text", label = "Word", word = true, look = "Elite, Rare elite, Rare or Boss written on the frame." },
+          { key = "crest:", label = "As on Art", crest = "", look = "The crest picked for every frame on the Art page." } }
+        for _, e in ipairs(pfUI.art and pfUI.art.ELITE or {}) do
+          table.insert(out, { key = "crest:" .. e.key, label = e.label, crest = e.key, look = (e.group or "pfUI Octo") .. " crest." })
+        end
+        return out
+      end,
+      get = function(c)
+        if c.o_elite == "graphic" then return "crest:" .. (c.o_crest or "") end
+        return c.o_elite or "none"
+      end,
+      set = function(c, k)
+        if string.sub(k, 1, 6) == "crest:" then
+          c.o_elite, c.o_crest = "graphic", string.sub(k, 7)
+        else
+          c.o_elite = k
+        end
+      end },
+    { key = "dragon", label = "Dragon", w = 112, h = 74,
+      tip = "A dragon on the frame's side for elite, rare and boss units. Picking one takes the place of the crest; Off brings the crest back.",
       -- (6 Dec 2026, user: "these dragons should have all colour options here ... put on the end") first each dragon
       -- coloured by unit kind, then every painted dragon in each colour on its own (key "<dragon>:<colour>")
       list = function()
@@ -374,6 +385,18 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       pic:SetWidth(20) pic:SetHeight(20)
       pic:SetPoint("CENTER", b, "CENTER", 0, 6)
       pic:SetVertexColor(.8, .35, .35)
+    elseif e.word then
+      local word = W.Font(b:CreateFontString(nil, "OVERLAY"), 13, 1, .82, .3)
+      word:SetPoint("CENTER", b, "CENTER", 0, 6)
+      word:SetText("Elite")
+    elseif e.crest then
+      local tex, tw, th = nil, nil, nil
+      if pfUI.art and pfUI.art.Crest then tex, tw, th = pfUI.art.Crest(e.crest ~= "" and e.crest or nil, "elite") end
+      local pic = b:CreateTexture(nil, "ARTWORK")
+      pic:SetTexture(tex or (BARS .. "uf-elite"))
+      if not tex then pic:SetVertexColor(1, .82, .3) end
+      if tex and tw == th then pic:SetWidth(38) pic:SetHeight(38) else pic:SetWidth(44) pic:SetHeight(22) end
+      pic:SetPoint("CENTER", b, "CENTER", 0, 7)
     elseif t.key == "border" then
       local pw, ph = t.w - 12, (t.w - 12) / (e.aspect or 2)
       if ph > t.h - 20 then ph = t.h - 20 pw = ph * (e.aspect or 2) end
@@ -454,8 +477,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       open.fam = fam
       t.fam = fam
       local function Go(f)
-        if f.tab then AM.tab = f.tab end
-        O:Open(f.page)
+        if f.tab then AM.Open(f.tab) else O:Open(f.page) end
       end
       open:SetScript("OnClick", function() Go(this.fam) end)
       t:SetScript("OnClick", function() Go(this.fam) end)
@@ -501,7 +523,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
 
     -- the unit frames' art in one table
     W.Card(p, "Your unit frames", { icon = "Interface\\Icons\\INV_Misc_Head_Human_01",
-      tip = "The painted art every unit frame uses. Edit opens it on the Unit frames tab." })
+      tip = "The painted art every unit frame uses. Edit opens it on the Unit Frames page." })
     local U = UF()
     local units = U and U.UNITS or {}
     local COLS = { { "border", "Border" }, { "hpframe", "Health outline" }, { "hpfill", "Health fill" },
@@ -543,11 +565,9 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       ed:SetPoint("TOPRIGHT", tbl, "TOPRIGHT", -8, y + 2)
       ed.unit = u[1]
       ed:SetScript("OnClick", function()
-        AM.unit = this.unit
-        O:Open("artunits")
-        if AM.Refresh then AM.Refresh() end
+        AM.Open(nil, this.unit)
       end)
-      W.Tip(ed, u[2], "Change this frame's art on the Unit frames tab.")
+      W.Tip(ed, u[2], "Change this frame's art: Unit Frames > Painted art.")
       rows[ri] = r
     end
     local function PaintTable()
@@ -566,152 +586,19 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
     if p.items then table.insert(p.items, { Refresh = PaintAll }) end
   end
 
-  -- ======================================================================== Unit frames
-  local function BuildUnits(p)
-    W.Heading(p, "Unit frame art", { about = "Pick a frame, then click pictures: border, outlines and fills for the "
-      .. "health and power bars, and the elite dragon. The preview shows it live; the sliders under it fill and drain the bars." })
-
-    -- ----------------------------------------------------- which frame
-    W.Card(p, "Frame", { icon = "Interface\\Icons\\INV_Misc_Head_Human_01",
-      tip = "The frame whose art you change. Everything below is that frame's own." })
+  -- ======================================================================== the gallery (Unit Frames > Painted art)
+  -- (10 Dec 2026, user: "all the options and art for them should be in ONE PLACE AND EASY TO USE") it was a page of its
+  -- own with its own frame picker and preview (Art > Unit frames). Now one card of the Unit Frames page: it changes the
+  -- frame picked there (and the ones lit under "Also change"), and that page's preview shows it.
+  function AM.Card(p)
     local U = UF()
-    local units = U and U.UNITS or {}
-    local chipBox = W.Box(p, 64)
-    local chips = {}
-    for _, u in ipairs(units) do
-      local b = W.Button(chipBox, u[2], 60, 22)
-      b:SetFrameLevel(chipBox:GetFrameLevel() + 2)
-      local tw = b.label.GetStringWidth and b.label:GetStringWidth()
-      b:SetWidth(math.floor((tw or 60) + 20))
-      b.unit = u[1]
-      b:SetScript("OnClick", function()
-        AM.unit = this.unit
-        if AM.Refresh then AM.Refresh() end
-        if W.Changed then W.Changed() end
-      end)
-      table.insert(chips, b)
-    end
-    local function LayChips()
-      local maxw = (chipBox:GetWidth() or 740) - 16
-      local x, y = 8, -8
-      for _, b in ipairs(chips) do
-        local w = b:GetWidth()
-        if x + w > maxw + 8 and x > 8 then x, y = 8, y - 26 end
-        b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", chipBox, "TOPLEFT", x, y)
-        x = x + w + 4
-      end
-      chipBox:SetHeight(-y + 30)
-    end
-    LayChips()
-    chipBox:SetScript("OnSizeChanged", function() LayChips() end)
-    -- (6 Dec 2026, user: "a flip option so the frame can be on the left or right mirroring the other side ... saves to
-    -- each frame individually") the picked frame's own switch
-    O.PfChk(p, "Mirror the border", "Flip this frame's border left to right, so its ornament sits on the other side. "
-      .. "Each frame keeps its own: mirror the target and keep the player as it is.",
-      function() return C.unitframes[AM.unit] end, "o_borderflip", function()
-        Apply(AM.unit)
-        if AM.PaintPreview then AM.PaintPreview() end
-      end)
-
-    -- ----------------------------------------------------- live preview
-    W.Card(p, "Preview", { icon = "Interface\\Icons\\INV_Misc_Spyglass_02",
-      tip = "The frame at its own width and bar heights (made bigger when it is small), with this frame's art." })
-    local pv = W.Box(p, 190)
-    local mock = CreateFrame("Frame", nil, pv)
-    mock:SetPoint("CENTER", pv, "CENTER", 0, 0)
-    local hp = CreateFrame("Frame", nil, mock)
-    hp.bar = pfUI.api.CreateStatusBar(nil, hp)
-    hp.bar:SetAllPoints(hp)
-    local pw = CreateFrame("Frame", nil, mock)
-    pw.bar = pfUI.api.CreateStatusBar(nil, pw)
-    pw.bar:SetAllPoints(pw)
-    for _, h in ipairs({ hp, pw }) do
-      h.bar:SetFrameLevel(h:GetFrameLevel() + 1)
-      h.bar.bg:SetTexture(WHITE)
-      h.bar.bg:SetVertexColor(.08, .08, .09, .9)
-    end
-    mock.hp, mock.power = hp, pw
-    -- the border and the dragon, as unitframes-octo.lua's Configure makes them
-    mock.octoBorder = CreateFrame("Frame", nil, mock)
-    mock.octoBorder:SetAllPoints(mock)
-    mock.octoBorderPart = {}
-    for i = 1, 5 do mock.octoBorderPart[i] = mock.octoBorder:CreateTexture(nil, "ARTWORK") end
-    mock.octoBorder:Hide()
-    mock.octoDragon = CreateFrame("Frame", nil, mock)
-    mock.octoDragon:SetAllPoints(mock)
-    mock.octoDragonTop = mock.octoDragon:CreateTexture(nil, "OVERLAY")
-    mock.octoDragonBottom = mock.octoDragon:CreateTexture(nil, "OVERLAY")
-    mock.octoDragonSide = mock.octoDragon:CreateTexture(nil, "OVERLAY")
-    mock.octoDragon:Hide()
-    local cap = Dim(W.Font(pv:CreateFontString(nil, "OVERLAY"), 10))
-    cap:SetPoint("BOTTOMLEFT", pv, "BOTTOMLEFT", 10, 7)
-    local nopw = Dim(W.Font(pv:CreateFontString(nil, "OVERLAY"), 10))
-    nopw:SetPoint("BOTTOMRIGHT", pv, "BOTTOMRIGHT", -10, 7)
-
-    local function PaintPreview()
-      local X = UO()
-      local c = C.unitframes[AM.unit]
-      if not X or not c then return end
-      mock.config = c
-      local w = Clamp(tonumber(c.width) or 200, 80, 320)
-      local hh = Clamp(tonumber(c.height) or 30, 6, 80)
-      local ph = tonumber(c.pheight) or 8
-      local gap = Clamp(tonumber(c.pspace) or 2, -10, 20)
-      local showPw = ph > 0
-      ph = Clamp(showPw and ph or 0, 0, 40)
-      -- small frames drawn bigger so the art can be seen
-      local s = Clamp(28 / hh, 1, 2.4)
-      s = math.min(s, 430 / w)
-      mock:SetScale(s)
-      mock:SetWidth(w)
-      mock:SetHeight(hh + (showPw and (gap + ph) or 0))
-      hp:ClearAllPoints()
-      hp:SetPoint("TOPLEFT", mock, "TOPLEFT", 0, 0)
-      hp:SetPoint("TOPRIGHT", mock, "TOPRIGHT", 0, 0)
-      hp:SetHeight(hh)
-      pw:ClearAllPoints()
-      pw:SetPoint("TOPLEFT", hp, "BOTTOMLEFT", 0, -gap)
-      pw:SetPoint("TOPRIGHT", hp, "BOTTOMRIGHT", 0, -gap)
-      pw:SetHeight(math.max(1, ph))
-      if showPw then pw:Show() else pw:Hide() end
-      -- the plain look first; the art takes over where this frame has some
-      hp.bar:SetStatusBarTexture(BARTEX)
-      hp.bar:SetStatusBarColor(.2, .8, .25, 1)
-      pw.bar:SetStatusBarTexture(BARTEX)
-      pw.bar:SetStatusBarColor(.2, .45, 1, 1)
-      for _, d in ipairs({ { hp.bar, AM.hp }, { pw.bar, AM.pw } }) do
-        d[1].min, d[1].max = 0, 100
-        d[1].val, d[1].val_ = d[2], d[2]
-      end
-      X.BarArt(mock)
-      for _, d in ipairs({ { hp.bar, AM.hp }, { pw.bar, AM.pw } }) do
-        d[1].lastQ_ = nil
-        d[1]:DisplayValue(d[2])
-      end
-      X.Border(mock, c.o_border, c.o_borderflip == "1")
-      if c.o_elite == "dragon" and X.Dragon then
-        X.Dragon(mock, "elite", c.o_elitepos == "TOPLEFT" and "LEFT" or "RIGHT", c.o_dragon, c.o_dragonsize)
-      else
-        mock.octoDragon:Hide()
-      end
-      cap:SetText(UnitLabel(AM.unit) .. "  |cffffffff" .. AM.hp .. "%|r " .. L("health") .. "  |cffffffff" .. AM.pw .. "%|r " .. L("power"))
-      nopw:SetText(showPw and "" or "This frame has no power bar (Unit Frames > Power bar > Height).")
-    end
-    AM.PaintPreview = PaintPreview
-
-    W.Slider(p, "Health in the preview", "Only the preview: see the fill drain.", 0, 100, 5,
-      function() return AM.hp end, function(v) AM.hp = v PaintPreview() end, function(v) return v .. "%" end)
-    W.Slider(p, "Power in the preview", "Only the preview.", 0, 100, 5,
-      function() return AM.pw end, function(v) AM.pw = v PaintPreview() end, function(v) return v .. "%" end)
-
-    -- ----------------------------------------------------- pictures
-    W.Card(p, "Pictures", { icon = "Interface\\Icons\\INV_Misc_Gem_Ruby_01",
-      tip = "Click a picture: the frame picked above uses it at once. Off takes that part away." })
+    local function Cfg() return C.unitframes[U.cur] end
+    local card = W.Card(p, "Painted art", { icon = "Interface\\Icons\\INV_Misc_Gem_Ruby_01",
+      tip = "Pick a kind of art, then click a picture: the frame wears it at once. Off takes that part away." })
     local tabsBox = W.Box(p, 30)
     -- (6 Dec 2026, user: "it needs a scroller please to show them all") a fixed-height box with its own scroll bar:
     -- the page's cards are placed once, so a gallery that grew ran over the card under it
-    local GALLERY_H = 370
+    local GALLERY_H = 236
     local box = W.Box(p, GALLERY_H)
     AM.gscrollN = (AM.gscrollN or 0) + 1
     local gsf = CreateFrame("ScrollFrame", "pfOctoArtGallery" .. AM.gscrollN, box, "UIPanelScrollFrameTemplate")
@@ -731,6 +618,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
     AM.galleryScroll = gsf
     local sel = Picker(grid)
     local tiles = {}  -- [tab][key] = tile
+    AM.tiles = tiles
     local LayGallery, PaintTabs
     local tabList = {}
     for _, t in ipairs(AM.TABS) do
@@ -752,7 +640,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       tipLine:SetText(t.tip)
       tiles[t.key] = tiles[t.key] or {}
       local set = tiles[t.key]
-      local c = C.unitframes[AM.unit]
+      local c = Cfg()
       local cur = c and t.get(c)
       local per = math.max(2, math.floor(((grid:GetWidth() or 740) - 16) / (t.w + 6)))
       local n = 0
@@ -762,15 +650,14 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
           b = Tile(grid, t.w, t.h)
           b.key, b.tab = e.key, t.key
           DrawTile(b, t, e)
-          W.Tip(b, e.label, (e.look and (e.look .. "\n") or "") .. "Click: the frame picked above uses it.")
+          W.Tip(b, e.label, e.look or "Click: this frame uses it.")
           b:SetScript("OnClick", function()
-            local cc = C.unitframes[AM.unit]
-            local tt = AM.TABS[this.tab]
+            local cc, tt = Cfg(), AM.TABS[this.tab]
             if not cc or not tt then return end
             tt.set(cc, this.key)
             sel.On(this)
-            Apply(AM.unit)
-            PaintPreview()
+            -- (no key: the frames lit under "Also change" take it too)
+            U.Apply()
           end)
           set[e.key] = b
         end
@@ -787,17 +674,15 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
     end
     box:SetScript("OnSizeChanged", function()
       grid:SetWidth((box:GetWidth() or 740) - 18)
-      LayGallery()
+      if U.sec == "art" then LayGallery() end
     end)
 
-    -- ----------------------------------------------------- whole-frame actions
-    W.Card(p, "This frame's art", { icon = "Interface\\Icons\\INV_Misc_Gear_01",
-      tip = "Copy it to every frame, or take it all away." })
+    -- ----------------------------------------------------- what goes with the pictures
     W.Buttons(p, {
-      { "Use on every frame", function()
-        local c = C.unitframes[AM.unit]
+      { "Use this art on every frame", function()
+        local c = Cfg()
         if not c then return end
-        for _, u in ipairs(units) do
+        for _, u in ipairs(U.UNITS) do
           local d = C.unitframes[u[1]]
           if d and d ~= c then
             for _, k in ipairs(AM.KEYS) do d[k] = c[k] end
@@ -805,34 +690,51 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
           end
         end
         ApplyAll()
-      end, 150, "Every unit frame gets this frame's border, outlines, fills and dragon." },
-      { "Clear this frame", function()
-        local c = C.unitframes[AM.unit]
-        if not c then return end
-        c.o_border = ""
-        c.o_hpframe, c.o_hpfill, c.o_pwframe, c.o_pwfill = "none", "none", "none", "none"
-        Apply(AM.unit)
-        if AM.Refresh then AM.Refresh() end
-      end, 130, "Border, outlines and fills off on this frame (its dragon stays)." },
-      { "More settings...", function() O:Open("ufframes") end, 130,
-        "The Unit Frames pages: sizes, the power bar's gap and the rest of this frame." },
+      end, 190, "Every unit frame gets this frame's border, outlines, fills and dragon." },
+      { "No painted art", function()
+        if pfUI.ufClean then pfUI.ufClean.ClearArt(U.Picked(), U.AfterLook) end
+        LayGallery()
+      end, 130, "Border, outlines, fills and dragon off this frame. Reset... > Undo brings them back." },
     })
-    W.Note(p, "Give a frame a small gap between its bars (Unit Frames > Power bar > Gap to the health bar) so the two "
-      .. "outlines do not overlap. Outlines show on horizontal bars only.")
+    local function Group() return Cfg() end
+    -- (6 Dec 2026, user: "a flip option so the frame can be on the left or right mirroring the other side ... saves to
+    -- each frame individually")
+    O.PfChk(p, "Mirror the border", "Flip this frame's border left to right, so its ornament sits on the other side. Each frame keeps its own.",
+      Group, "o_borderflip", U.ApplySoon)
+    W.Dropdown(p, "Crest or dragon side", "Which side or top corner of the frame the crest, word or dragon goes on.",
+      { { key = "TOPRIGHT", label = "Right" }, { key = "TOPLEFT", label = "Left" } },
+      function() return Cfg().o_elitepos end, function(v) Cfg().o_elitepos = v U.ApplySoon() end)
+    O.PfSld(p, "Crest or dragon size", "This frame's own size for its dragon or crest (the word keeps its font size).", .5, 2, .05,
+      Group, "o_dragonsize", U.ApplySoon, function(v) return math.floor((tonumber(v) or 1) * 100 + .5) .. "%" end)
+    W.Slider(p, "Fill in the preview", "Only the preview: see how the painted fills drain.", 0, 100, 5,
+      function() return math.floor((U.previewFill or .85) * 100 + .5) end,
+      function(v) U.previewFill = v / 100 if U.mini then U.mini.Refresh() end end, function(v) return v .. "%" end)
+    W.Note(p, "Outlines show on horizontal bars only. If two outlines overlap, give the bars a small gap: Bars > Power bar.")
 
-    function AM.Refresh()
-      for _, b in ipairs(chips) do W.Pick(b, b.unit == AM.unit) end
-      PaintPreview()
-      LayGallery()
+    -- (its pictures are made when the section is first opened)
+    function AM.Refresh() if U.sec == "art" then LayGallery() end end
+    table.insert(p.items, { Refresh = AM.Refresh })
+    return card
+  end
+  -- the Unit Frames page on a frame's art: from the Overview
+  function AM.Open(tab, unit)
+    local U = UF()
+    if not U then return end
+    if tab then AM.tab = tab end
+    if unit then U.cur = unit end
+    if pfUI.plates and pfUI.plates.OpenSection then
+      pfUI.plates.OpenSection("ufframes", "Painted art")
+    else
+      U.sec = "art"
+      O:Open("ufframes")
     end
-    AM.Refresh()
-    pv:SetScript("OnShow", function() AM.Refresh() end)
-    if p.items then table.insert(p.items, { Refresh = AM.Refresh }) end
   end
 
-  -- Overview goes first in the Art tabs, Unit frames after Frames
+  -- Overview goes first in the Art tabs
   O.TABFIRST = O.TABFIRST or {}
   O.TABFIRST["Art"] = { "artoverview" }
-  O:AddPage("Art", "artunits", "Unit frames", BuildUnits)
+  -- (10 Dec 2026) part of the Unit Frames page now
+  O.ALIAS = O.ALIAS or {}
+  O.ALIAS.artunits = "ufframes"
   O:AddPage("Art", "artoverview", "Overview", BuildOverview)
 end)

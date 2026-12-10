@@ -119,6 +119,7 @@
   <Binding name="PFRINSEOPTIONS">if pfUI and pfUI.rinse then pfUI.rinse.OpenOptions("rinsegeneral") end</Binding>
   <Binding name="PFRINSEQUICK">if pfUI and pfUI.rinse then pfUI.rinse.ToggleQuick() end</Binding>
   <Binding name="PFAUTOATTACK" header="PFAUTOATTACK">if pfUI and pfUI.autoattack then pfUI.autoattack.Toggle() end</Binding>
+  <Binding name="PFLOOTALL" header="PFAUTOLOOT">if pfUI and pfUI.autoloot then pfUI.autoloot.OwnKey() end</Binding>
   <Binding name="PFLAZYEFC" header="PFLAZY">if pfUI and pfUI.octolazy then pfUI.octolazy.Bind("efc") end</Binding>
   <Binding name="PFLAZYDROP">if pfUI and pfUI.octolazy then pfUI.octolazy.Bind("drop") end</Binding>
   <Binding name="PFLAZYDUEL">if pfUI and pfUI.octolazy then pfUI.octolazy.Bind("duel") end</Binding>

@@ -139,8 +139,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     frame = "Frame", hp = "Health bar", power = "Power bar", portrait = "Portrait",
     buffs = "Buffs", debuffs = "Debuffs",
     icons = "Icons", glow = "Glow and indicators", class = "Class and status", border = "Border and background",
-    blizz = "Blizzard look", stance = "Stance and form", elite = "Elite, rare and boss art",
-    paintborder = "Frame border",
+    blizz = "Blizzard look", stance = "Stance and form", elite = "Painted art", paintborder = "Painted art",
   }
   -- each of the six texts opens the Texts card on its own tab (user, 23 Oct
   -- 2026: "Both called health text when clicked take to same menu")
@@ -190,19 +189,22 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   -- keep what every frame shares apart from one frame's own. Ours mixed both: "All frames: ..." cards sat in five
   -- of eight tabs and "Look" / "Blizzard" held parts of everything. Now the tabs are the frame's parts; the last one
   -- (shared = true, at the right end) holds every setting that is the same for all frames.
+  -- (10 Dec 2026, user: "all the options and art for them should be in ONE PLACE AND EASY TO USE") the Looks page and
+  -- Art > Unit frames are sections of this page now (cards: unitframes-looks.lua, art-manager.lua), and nothing is on
+  -- it twice: size, icons on / off and buffs sit beside the preview, the rest on its one card below.
   UF.SECTIONS = {
-    { "frame", "Frame", "INV_Misc_Head_Human_01", { "Frame", "Border and background", "Glow and indicators", "Try it on the preview" } },
-    { "health", "Health", "Spell_Holy_Heal02", { "Health bar", "Incoming heals", "Fading bar", "Colours" } },
-    { "power", "Power", "INV_Potion_51", { "Power bar", "Bar art" } },
+    { "looks", "Looks", "INV_Misc_Gem_Diamond_01", { "Pick a look", "Portrait", "Health bar colour", "Blizzard look" }, open = 3 },
+    { "art", "Painted art", "INV_Misc_Gem_Ruby_01", { "Painted art" } },
+    { "bars", "Bars", "Spell_Holy_Heal02", { "Health bar", "Power bar", "Colours", "Heals and fading bar" } },
     { "text", "Text", "INV_Misc_Note_01", { "Texts", "Text colours and font" } },
-    { "portrait", "Portrait", "INV_Misc_Head_Dragon_01", { "Portrait", "Blizzard look", "Frame border" } },
     { "auras", "Buffs & debuffs", "Spell_Holy_WordFortitude", { "Buffs", "Debuffs", "Buff and dispel markers", "Dispel markers" } },
-    { "icons", "Icons & art", "INV_Banner_01", { "Elite, rare and boss art", "Icons", "Class and status", "Stance and form" } },
+    { "icons", "Icons", "INV_Banner_01", { "Icons", "Class and status", "Stance and form" } },
+    { "frame", "Fade & glow", "INV_Misc_Head_Human_01", { "Frame", "Border and background", "Glow and indicators", "Try it on the preview" } },
     { "raid", "Raid layout", "Spell_Holy_PrayerOfHealing", { "Raid layout", "Group labels" } },
     { "all", "All frames", "INV_Misc_Gear_01", { "All frames: basics", "All frames: text", "All frames: colours",
-      "All frames: class extras", "All frames: party and raid", "Enemy buffs", "Blizzard's own frames" }, shared = true },
+      "All frames: class extras", "All frames: party and raid", "Enemy buffs" }, shared = true },
   }
-  UF.sec = "frame"
+  UF.sec = "looks"
   UF.SECTION_OF = {}
   for _, s in ipairs(UF.SECTIONS) do
     for _, title in ipairs(s[4]) do UF.SECTION_OF[title] = s[1] end
@@ -210,19 +212,18 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
 
   -- every card with a game picture (the UI rule: a picture on each card)
   UF.CARDICON = {
-    ["Frame"] = "INV_Misc_Head_Human_01", ["Health bar"] = "Spell_Holy_Heal02", ["Bar art"] = "INV_Misc_Gem_Ruby_01", ["Power bar"] = "INV_Potion_51",
+    ["Frame"] = "INV_Misc_Head_Human_01", ["Health bar"] = "Spell_Holy_Heal02", ["Painted art"] = "INV_Misc_Gem_Ruby_01", ["Pick a look"] = "INV_Misc_Gem_Diamond_01", ["Health bar colour"] = "INV_Misc_Gem_Emerald_02", ["Power bar"] = "INV_Potion_51",
     ["Portrait"] = "INV_Misc_Head_Dragon_01", ["All frames: text"] = "INV_Letter_15", ["Texts"] = "INV_Misc_Note_01",
     ["Text colours and font"] = "INV_Fabric_Silk_02", ["Buffs"] = "Spell_Holy_WordFortitude", ["Enemy buffs"] = "Spell_Holy_PowerWordShield",
     ["Debuffs"] = "Spell_Shadow_ShadowWordPain", ["Buff and dispel markers"] = "Spell_Holy_DispelMagic",
-    ["Elite, rare and boss art"] = "INV_Misc_Head_Dragon_01", ["Frame border"] = "INV_Misc_Gem_Variety_02", ["Icons"] = "INV_Banner_01", ["Class and status"] = "INV_Misc_Bone_HumanSkull_01",
+    ["Icons"] = "INV_Banner_01", ["Class and status"] = "INV_Misc_Bone_HumanSkull_01",
     ["Stance and form"] = "Ability_Warrior_DefensiveStance", ["Blizzard look"] = "INV_Misc_Head_Dragon_01",
-    ["Blizzard's own frames"] = "INV_Misc_Head_Human_02",
     ["Glow and indicators"] = "Spell_Nature_WispSplode", ["Border and background"] = "INV_Misc_StoneTablet_05",
     ["Colours"] = "INV_Misc_Gem_Variety_01", ["All frames: colours"] = "INV_Misc_Gem_Ruby_02",
     ["Raid layout"] = "Spell_Holy_PrayerOfHealing", ["All frames: party and raid"] = "Spell_Nature_Rejuvenation",
     ["All frames: basics"] = "INV_Misc_Gear_01", ["All frames: class extras"] = "Ability_Druid_CatForm",
     -- (3 Dec 2026) cards split out of long ones
-    ["Incoming heals"] = "Spell_Holy_FlashHeal", ["Fading bar"] = "Spell_Shadow_SoulLeech_3",
+    ["Heals and fading bar"] = "Spell_Holy_FlashHeal",
     ["Dispel markers"] = "Spell_Holy_DispelMagic", ["Group labels"] = "INV_Misc_Note_02",
   }
   local function Card(p, title, o)
@@ -264,21 +265,25 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     return {}
   end
 
+  function UF.OpenFirst(p, key)
+    local n, want = 1, {}
+    for _, s in ipairs(UF.SECTIONS) do if s[1] == key then n = s.open or 1 end end
+    for i, title in ipairs(UF.SectionCards(key)) do if i <= n then want[title] = true end end
+    for _, c in ipairs(p.cards) do
+      if want[c.title] and not W.IsOpen(c) then W.SetOpen(c, true) end
+    end
+  end
   -- a section's cards, opened, from the top of the page
   function UF.SetSection(key, keepFolds)
     UF.sec = key
+    UF.previewFill = nil
     local p = O.pages.ufframes
     if p then
       if not keepFolds then
         -- (only the first card opens: a whole section open at once was a wall
-        -- of settings - user, 31 Oct 2026; the others stay as you left them)
-        local first = UF.SectionCards(key)[1]
-        for _, c in ipairs(p.cards) do
-          if c.title == first then
-            if not W.IsOpen(c) then W.SetOpen(c, true) end
-            break
-          end
-        end
+        -- of settings - user, 31 Oct 2026; the others stay as you left them.
+        -- The short Looks cards open together: open = how many)
+        UF.OpenFirst(p, key)
       end
       UF.Filter(p)
       local sb = getglobal((p.frame:GetName() or "") .. "ScrollBar")
@@ -302,7 +307,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     { "all", "Everything" },
     { "size", "Size and bars", { "^width$", "^height$", "^pheight$", "^pwidth$", "^pspace$", "^panchor$", "^poff",
       "^portrait", "bartexture$", "^invert", "^vertical", "^o_fade", "^overheal", "^healcolor$",
-      "^o_hpframe$", "^o_pwframe$", "^o_hpfill$", "^o_pwfill$" } },
+      "^o_hpframe$", "^o_pwframe$", "^o_hpfill$", "^o_pwfill$", "^o_clean$", "^o_port2d$" } },
     { "text", "Text", { "^txt", "^o_tc", "^healthcolor$", "^powercolor$", "^levelcolor$", "^classcolor$", "^customfont" } },
     { "auras", "Buffs and debuffs", { "^buff", "^debuff", "^o_buff[xy]$", "^o_bufflist$", "^o_buffwhite$", "^o_buffblack$", "^o_debuff[xy]$", "^cooldown_", "^selfdebuff$",
       "^o_purge$", "^o_flashexpire$", "^indicator", "^show_", "^all_" } },
@@ -394,235 +399,48 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     return m
   end
 
-  -- ---------------------------------------------------------------- elite art
-  -- (19 Nov 2026, user: "where are all the dragons i can only select one there should be easier menus to navigate
-  -- and see all the artwork") one card with every picture the elite / rare / boss badge can be, as tiles: off, the
-  -- word, the four dragons, the Art page's crest and every crest of its own. Click = this frame uses it.
-  UF.ELITECARD = "Elite, rare and boss art"
-  -- what a tile does to the frame's settings, and whether it is the one in use
-  UF.DRAGONCOLS = { { "elite", "Gold" }, { "rare", "Silver" }, { "rareelite", "Ice" }, { "boss", "Red" } }
-  function UF.EliteTiles()
-    local X, A = pfUI.ufExtras, pfUI.art
-    local out = {
-      { group = "Off or a word", key = "none", label = "Off", hint = "No badge on this frame.", set = { o_elite = "none" } },
-      { group = "Off or a word", key = "text", label = "Word", hint = "Elite, Rare elite, Rare or Boss written on the frame.", set = { o_elite = "text" } },
-    }
-    for _, d in ipairs(X and X.DRAGONS or {}) do
-      local grp = d.tex and ((d.group or "Dragons") .. ": " .. d.label) or "Dragons"
-      table.insert(out, { group = grp, key = "dragon:" .. d.key, label = d.label .. (d.tex and ", colour by kind" or ""), hint = d.by .. ". Wraps the side of the frame "
-        .. "picked by Side; gold for elites, silver for rares, ice for rare elites, red for bosses.", set = { o_elite = "dragon", o_dragon = d.key, o_dragoncol = "" }, dragon = d })
-      -- (6 Dec 2026) every colour of a painted dragon can be picked on its own
-      if d.tex then
-        for _, col in ipairs(X.DRAGONCOLOURS or UF.DRAGONCOLS) do
-          table.insert(out, { group = grp, key = "dragon:" .. d.key .. ":" .. col[1], label = d.label .. ", " .. col[2], hint = d.by
-            .. ". " .. col[2] .. " on every unit kind.", set = { o_elite = "dragon", o_dragon = d.key, o_dragoncol = col[1] }, dragon = d, col = col[1] })
-        end
-      end
-    end
-    table.insert(out, { group = "Crests", key = "crest:", label = "The Art page's crest", hint = "Whatever crest Settings > Art has "
-      .. "picked for every frame.", set = { o_elite = "graphic", o_crest = "" }, crest = "" })
-    for _, e in ipairs(A and A.ELITE or {}) do
-      table.insert(out, { group = "Crests: " .. (e.group or "pfUI Octo"), key = "crest:" .. e.key, label = e.label,
-        hint = (e.group or "pfUI Octo") .. " crest.", set = { o_elite = "graphic", o_crest = e.key }, crest = e.key })
-    end
-    return out
+  -- "Reset...": the art off, or everything standard; one frame or all of them (unitframes-clean.lua does it)
+  function UF.AfterLook(u)
+    UF.Apply(u)
+    if u == UF.cur and UF.TakeSnap then UF.TakeSnap() end
   end
-  function UF.EliteKey(c)
-    local m = c.o_elite or "none"
-    if m == "dragon" then
-      local col = c.o_dragoncol or ""
-      return "dragon:" .. (c.o_dragon or "overlay") .. (col ~= "" and (":" .. col) or "")
+  function UF.KeepOnReset(key) return UF.PartOf(key) == nil end
+  function UF.ResetMenu(anchor)
+    local CL = pfUI.ufClean
+    if not CL then return end
+    W.CloseMenus()
+    local all = {}
+    for _, u in ipairs(UF.UNITS) do table.insert(all, u[1]) end
+    local name = Label(UF.cur)
+    local opts = {}
+    if table.getn(CL.undo) > 0 then
+      table.insert(opts, { key = "undo", label = "Undo the last change", icon = ICON .. "Spell_Nature_TimeStop" })
     end
-    if m == "graphic" then return "crest:" .. (c.o_crest or "") end
+    table.insert(opts, { label = name, group = true })
+    table.insert(opts, { key = "art", label = "Take the painted art off" })
+    table.insert(opts, { key = "std", label = "Everything back to standard" })
+    table.insert(opts, { label = "All frames", group = true })
+    table.insert(opts, { key = "artall", label = "Take the painted art off" })
+    table.insert(opts, { key = "stdall", label = "Everything back to standard" })
+    local m = W.Menu(anchor, opts, 230, function(k)
+      local what
+      if k == "undo" then CL.Undo(UF.AfterLook) what = "The last change is undone."
+      elseif k == "art" then CL.ClearArt({ UF.cur }, UF.AfterLook) what = name .. ": painted art off."
+      elseif k == "std" then CL.Reset({ UF.cur }, UF.KeepOnReset, UF.AfterLook) what = name .. " is a standard frame again."
+      elseif k == "artall" then CL.ClearArt(all, UF.AfterLook) what = "Painted art off on every frame."
+      elseif k == "stdall" then CL.Reset(all, UF.KeepOnReset, UF.AfterLook) what = "Every frame is standard again." end
+      if what then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. what .. (k ~= "undo" and " Reset... > Undo puts it back." or "")) end
+      if O.Refresh then O:Refresh() end
+    end)
+    m:Show()
+    UF.resetMenu = m
     return m
-  end
-  function UF.EliteCard(p)
-    local X = pfUI.ufExtras
-    Card(p, UF.ELITECARD, { tip = "The picture on elite, rare and boss frames. Every tile is one you can pick; the lit one "
-      .. "is this frame's. Hover a tile for its name." })
-    Drop(p, "Side", "Which side or top corner of the frame the badge or dragons go on.", {
-      { key = "TOPRIGHT", label = "Right" }, { key = "TOPLEFT", label = "Left" } }, U, "o_elitepos")
-    Sld(p, "Badge size", "This frame's own size for its dragon or crest (the word keeps its font size).", .5, 2, .05, U, "o_dragonsize", function(v) return math.floor((tonumber(v) or 1) * 100 + .5) .. "%" end)
-    local tiles = UF.EliteTiles()
-    local CELL, HEAD = 42, 16
-    local per = math.max(6, math.floor((W.CW - 40) / CELL))
-    -- measure first: a heading per group, then its rows of tiles
-    local h, last, n = 8, nil, 0
-    for _, t in ipairs(tiles) do
-      if t.group ~= last then
-        if last then h = h + math.ceil(n / per) * CELL + 6 end
-        h, last, n = h + HEAD, t.group, 0
-      end
-      n = n + 1
-    end
-    h = h + math.ceil(n / per) * CELL + 8
-    local box = W.Box(p, h)
-    local sel = CreateFrame("Frame", nil, box)
-    sel:SetWidth(CELL - 2) sel:SetHeight(CELL - 2)
-    W.Flat(sel, W.C.accent, .25, W.C.accent)
-    sel:SetFrameLevel(box:GetFrameLevel() + 1)
-    local cells = {}
-    local y, x
-    last = nil
-    for _, t in ipairs(tiles) do
-      if t.group ~= last then
-        if last then y = y - (x > 0 and CELL or 0) - 6 else y = -8 end
-        local head = W.Font(box:CreateFontString(nil, "OVERLAY"), 10, W.C.dim[1], W.C.dim[2], W.C.dim[3])
-        head:SetText(string.upper(t.group))
-        head:SetPoint("TOPLEFT", box, "TOPLEFT", 10, y)
-        y, x, last = y - HEAD, 0, t.group
-      end
-      local b = CreateFrame("Button", nil, box)
-      b:SetWidth(CELL - 2) b:SetHeight(CELL - 2)
-      b:SetFrameLevel(box:GetFrameLevel() + 2)
-      b:SetPoint("TOPLEFT", box, "TOPLEFT", 8 + x * CELL, y)
-      b.tile = t
-      local function Pic(tex, w, ht, point, ox, oy)
-        local pic = b:CreateTexture(nil, "ARTWORK")
-        pic:SetTexture(tex)
-        pic:SetWidth(w) pic:SetHeight(ht)
-        pic:SetPoint(point or "CENTER", b, point or "CENTER", ox or 0, oy or 0)
-        return pic
-      end
-      if t.key == "none" then
-        local pic = Pic("Interface\\Buttons\\UI-GroupLoot-Pass-Up", 24, 24)
-        pic:SetVertexColor(.8, .3, .3)
-      elseif t.key == "text" then
-        local fs = W.Font(b:CreateFontString(nil, "OVERLAY"), 11, 1, .82, .3)
-        fs:SetPoint("CENTER", b, "CENTER", 0, 0)
-        fs:SetText("Elite")
-      elseif t.dragon then
-        local d = t.dragon
-        if d.tex then
-          local pic = Pic(t.col and (d.tex .. "-" .. t.col) or X.DragonTex(d, "elite"), 34 * d.r / math.max(d.r, d.b), 34 * d.b / math.max(d.r, d.b))
-          pic:SetTexCoord(0, d.r, 0, d.b)
-        else
-          Pic(X.DRAGON .. "TOP_GOLD_RIGHT", 30, 30, "TOPRIGHT", 0, 0):SetVertexColor(.75, .6, 0)
-          Pic(X.DRAGON .. "BOTTOM_GOLD_RIGHT", 22, 22, "BOTTOMRIGHT", 0, 0):SetVertexColor(.75, .6, 0)
-        end
-      else
-        local tex, w, ht = pfUI.art and pfUI.art.Crest(t.crest ~= "" and t.crest or nil, "elite")
-        if tex then
-          if w == ht then Pic(tex, 32, 32) else Pic(tex, 36, 18) end
-        else
-          Pic("Interface\\AddOns\\pfUI\\img\\bars\\uf-elite", 36, 18):SetVertexColor(1, .82, .3)
-        end
-        if t.crest == "" then
-          local fs = W.Font(b:CreateFontString(nil, "OVERLAY"), 9, .7, .7, .7)
-          fs:SetPoint("BOTTOM", b, "BOTTOM", 0, 1)
-          fs:SetText("Art")
-        end
-      end
-      local hl = b:CreateTexture(nil, "HIGHLIGHT")
-      hl:SetTexture("Interface\\Buttons\\WHITE8X8")
-      hl:SetVertexColor(1, 1, 1, .12)
-      hl:SetAllPoints(b)
-      W.Tip(b, t.label, t.hint .. "\nClick: this frame uses it.")
-      b:SetScript("OnClick", function()
-        local c = U()
-        for k, v in pairs(this.tile.set) do c[k] = v end
-        Up()
-        sel:ClearAllPoints() sel:SetAllPoints(this)
-        sel:Show()
-      end)
-      cells[t.key] = b
-      x = x + 1
-      if x >= per then x, y = 0, y - CELL end
-    end
-    UF.eliteCells = cells
-    table.insert(p.items, { Refresh = function()
-      local b = cells[UF.EliteKey(U())]
-      if b then sel:ClearAllPoints() sel:SetAllPoints(b) sel:Show() else sel:Hide() end
-    end })
-  end
-
-  -- (6 Dec 2026, user's painted sheets) a painted border round the whole frame: tiles by group, the lit one in use
-  UF.BORDERCARD = "Frame border"
-  function UF.BorderCard(p)
-    local X = pfUI.ufExtras
-    local list = X and X.BORDERS or {}
-    Card(p, UF.BORDERCARD, { tip = "A painted border round the whole frame. Its opening is fitted to the frame's size: the "
-      .. "corners and ornaments keep their shape, only the plain rail between them stretches." })
-    local tiles = { { group = "Off", key = "", label = "No border", hint = "pfUI's own edge only." } }
-    for _, d in ipairs(list) do
-      table.insert(tiles, { group = d.group or "Borders", key = d.key, label = d.label, hint = "Painted: " .. d.by .. ".", d = d })
-    end
-    local CW, CH, HEAD = 92, 52, 16
-    local per = math.max(3, math.floor((W.CW - 30) / CW))
-    local h, last, n = 8, nil, 0
-    for _, t in ipairs(tiles) do
-      if t.group ~= last then
-        if last then h = h + math.ceil(n / per) * CH + 6 end
-        h, last, n = h + HEAD, t.group, 0
-      end
-      n = n + 1
-    end
-    h = h + math.ceil(n / per) * CH + 8
-    local box = W.Box(p, h)
-    local sel = CreateFrame("Frame", nil, box)
-    W.Flat(sel, W.C.accent, .25, W.C.accent)
-    sel:SetFrameLevel(box:GetFrameLevel() + 1)
-    local cells = {}
-    local y, x
-    last = nil
-    for _, t in ipairs(tiles) do
-      if t.group ~= last then
-        if last then y = y - (x > 0 and CH or 0) - 6 else y = -8 end
-        local head = W.Font(box:CreateFontString(nil, "OVERLAY"), 10, W.C.dim[1], W.C.dim[2], W.C.dim[3])
-        head:SetText(string.upper(t.group))
-        head:SetPoint("TOPLEFT", box, "TOPLEFT", 10, y)
-        y, x, last = y - HEAD, 0, t.group
-      end
-      local b = CreateFrame("Button", nil, box)
-      b:SetWidth(CW - 2) b:SetHeight(CH - 2)
-      b:SetFrameLevel(box:GetFrameLevel() + 2)
-      b:SetPoint("TOPLEFT", box, "TOPLEFT", 8 + x * CW, y)
-      b.tile = t
-      local d = t.d
-      if d then
-        -- the whole picture, fitted into the tile
-        local pw, ph = CW - 8, (CW - 8) / d.aspect
-        if ph > CH - 8 then ph = CH - 8 pw = ph * d.aspect end
-        local pic = b:CreateTexture(nil, "ARTWORK")
-        pic:SetTexture(d.tex)
-        pic:SetTexCoord(0, d.r, 0, d.b)
-        pic:SetWidth(pw) pic:SetHeight(ph)
-        pic:SetPoint("CENTER", b, "CENTER", 0, 0)
-      else
-        local pic = b:CreateTexture(nil, "ARTWORK")
-        pic:SetTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
-        pic:SetWidth(24) pic:SetHeight(24)
-        pic:SetPoint("CENTER", b, "CENTER", 0, 0)
-        pic:SetVertexColor(.8, .3, .3)
-      end
-      local hl = b:CreateTexture(nil, "HIGHLIGHT")
-      hl:SetTexture("Interface\\Buttons\\WHITE8X8")
-      hl:SetVertexColor(1, 1, 1, .12)
-      hl:SetAllPoints(b)
-      W.Tip(b, t.label, t.hint .. "\nClick: this frame uses it.")
-      b:SetScript("OnClick", function()
-        local c = U()
-        c.o_border = this.tile.key
-        Up()
-        sel:ClearAllPoints() sel:SetAllPoints(this)
-        sel:Show()
-      end)
-      cells[t.key] = b
-      x = x + 1
-      if x >= per then x, y = 0, y - CH end
-    end
-    UF.borderCells = cells
-    table.insert(p.items, { Refresh = function()
-      local b = cells[U().o_border or ""]
-      if b then sel:ClearAllPoints() sel:SetAllPoints(b) sel:Show() else sel:Hide() end
-    end })
-    Chk(p, "Mirror the border", "Flip this frame's border left to right, so its ornament sits on the other side. Each frame keeps its own.", U, "o_borderflip")
   end
 
   -- the tabs, in the pinned strip under the preview
   -- "Copy from..." beside the frame picker (it acts on the frame picked there)
   function UF.CopyButton(row)
-    local copy = W.Button(row, "Copy from...", 114, 22)
+    local copy = W.Button(row, "Copy from...", 88, 22)
     copy:SetPoint("RIGHT", row, "RIGHT", 0, 0)
     if W.Tint then W.Tint(copy, "save") end
     W.Tip(copy, "Copy from another frame", "Give this frame the settings of another one: everything, or only its size and "
@@ -671,8 +489,8 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
         total = 0
         for _, b in ipairs(tabs) do
           b.text:SetFont(W.UIFont(), size)
-          b.w = math.floor((b.text:GetStringWidth() or 50) + pad)
-          total = total + b.w
+          b.tabW = math.floor((b.text:GetStringWidth() or 50) + pad)
+          total = total + b.tabW
         end
         if total <= inner or size <= 10 then break end
         size, pad = size - 1, 14
@@ -686,13 +504,13 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       for _, b in ipairs(tabs) do
         b:ClearAllPoints()
         if b.shared then
-          b:SetWidth(b.w)
-          right = right - b.w
+          b:SetWidth(b.tabW)
+          right = right - b.tabW
           b:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", right, 1)
         else
-          b:SetWidth(b.w + per)
+          b:SetWidth(b.tabW + per)
           b:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", x, 1)
-          x = x + b.w + per
+          x = x + b.tabW + per
         end
         Paint(b)
       end
@@ -768,7 +586,17 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   -- copy (never whether it shows, its place, the raid grid or click casting). For this session only, so it never
   -- keeps changing frames after you have forgotten it.
   UF.linked = {}
-  UF.TOGETHER = { "player", "target", "focus", "ttarget", "pet", "group", "raid" }
+  UF.TOGETHER = { "player", "target", "focus", "ttarget", "pet", "group", "raid", "all" }
+  -- the frames a whole-look click changes: the one picked, and the ones lit under "Also change"
+  function UF.Picked()
+    local out = { UF.cur }
+    for _, u in ipairs(UF.UNITS) do if u[1] ~= UF.cur and UF.linked[u[1]] then table.insert(out, u[1]) end end
+    return out
+  end
+  function UF.AllLinked()
+    for _, u in ipairs(UF.UNITS) do if u[1] ~= UF.cur and not UF.linked[u[1]] then return false end end
+    return true
+  end
   local function TakeSnap()
     local s = {}
     for k, v in pairs(U() or {}) do if type(v) ~= "table" then s[k] = v end end
@@ -802,7 +630,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     blk:SetWidth(width)
     local lab = W.Font(blk:CreateFontString(nil, "OVERLAY"), 10, K.label[1], K.label[2], K.label[3])
     lab:SetJustifyH("LEFT")
-    lab:SetText("CHANGE TOGETHER")
+    lab:SetText("ALSO CHANGE")
     local note = W.Font(blk:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
     note:SetJustifyH("LEFT")
     local x0, y0 = 0, -16
@@ -821,7 +649,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     local chips = {}
     local function Paint(b)
       local me = b.key == UF.cur
-      local on = me or UF.linked[b.key]
+      local on = me or UF.linked[b.key] or (b.key == "all" and UF.AllLinked())
       if me then
         b:SetBackdropColor(K.accent[1], K.accent[2], K.accent[3], .45)
         b:SetBackdropBorderColor(K.accent[1], K.accent[2], K.accent[3], 1)
@@ -846,8 +674,10 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       W.Flat(b, K.field, 1, K.cardLine)
       b.text = W.Font(b:CreateFontString(nil, "OVERLAY"), 11, 1, 1, 1)
       b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
-      b.text:SetText(BY[key] and BY[key][2] or key)
+      -- (10 Dec 2026, user's screenshot: the Raid chip ran under the ?) short names, so all seven fit
+      b.text:SetText(key == "all" and "All" or inline and key == "ttarget" and "ToT" or BY[key] and BY[key][2] or key)
       local w = math.floor((b.text:GetStringWidth() or 40) + 18)
+      if even and w > even then w = math.max(even, w - 12) end
       if even and even >= w - 6 then w = even end
       if not inline and x > 0 and x + w > width then x, y = 0, y - CH - 4 end
       b:SetWidth(w) b:SetHeight(CH)
@@ -855,19 +685,24 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       x = x + w + 4
       b:SetScript("OnClick", function()
         if this.key == UF.cur then return end
-        UF.linked[this.key] = (not UF.linked[this.key]) or nil
+        if this.key == "all" then
+          local on = not UF.AllLinked()
+          for _, u in ipairs(UF.UNITS) do UF.linked[u[1]] = on or nil end
+        else
+          UF.linked[this.key] = (not UF.linked[this.key]) or nil
+        end
         TakeSnap()
         for _, c in ipairs(chips) do Paint(c) end
       end)
       b:SetScript("OnEnter", function()
         GameTooltip:SetOwner(this, "ANCHOR_TOP")
-        local name = BY[this.key] and BY[this.key][2] or this.key
+        local name = BY[this.key] and BY[this.key][2] or "Every frame"
         if this.key == UF.cur then
           GameTooltip:AddLine(name .. ": the frame you are editing")
         else
           GameTooltip:AddLine(name)
-          GameTooltip:AddLine(UF.linked[this.key] and "Ticked: takes every change you make here. Click to stop."
-            or "Click: this frame takes every change you make to " .. (BY[UF.cur] and BY[UF.cur][2] or UF.cur)
+          GameTooltip:AddLine((UF.linked[this.key] or this.key == "all" and UF.AllLinked()) and "Lit: takes every change you make here. Click to stop."
+            or (this.key == "all" and "Click: every frame takes every change you make to " or "Click: this frame takes every change you make to ") .. (BY[UF.cur] and BY[UF.cur][2] or UF.cur)
             .. " from now on (until you log out). Not its place or whether it shows.", 1, 1, 1, 1)
         end
         GameTooltip:Show()
@@ -883,7 +718,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       -- (nothing to share on the All frames tab: every setting there is everyone's already)
       local shared = UF.sec == "all"
       for _, c in ipairs(chips) do if shared then c:Hide() else c:Show() Paint(c) end end
-      if shared then note:Show() lab:SetText("ALL FRAMES") else note:Hide() lab:SetText("CHANGE TOGETHER") end
+      if shared then note:Show() lab:SetText("ALL FRAMES") else note:Hide() lab:SetText("ALSO CHANGE") end
       if UF.snapKey ~= UF.cur then TakeSnap() end
     end })
     return blk
@@ -900,7 +735,15 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   end
   function UF.Open(what)
     local title = UF.GO[what] or "Frame"
-    if UF.HasBarArt(what) then title = "Bar art" end
+    local AM = pfUI.artManager
+    if UF.HasBarArt(what) then title = "Painted art" end
+    if title == "Painted art" and AM then
+      -- the gallery opens on what was clicked
+      local c, k = U(), what == "power" and "pw" or "hp"
+      if what == "elite" then AM.tab = c.o_elite == "dragon" and "dragon" or "crest"
+      elseif what == "paintborder" then AM.tab = "border"
+      else AM.tab = (c["o_" .. k .. "fill"] or "none") ~= "none" and k .. "fill" or k .. "frame" end
+    end
     if title == "Texts" then
       UF.text = what
       if O.Refresh then O:Refresh() end
@@ -977,6 +820,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     f:SetScript("OnUpdate", nil)
     f:EnableMouse(false)
     Restrata(f)
+    if pfUI.ufClean then pfUI.ufClean.Levels(f) end
   end
   UF.Tame = Tame
 
@@ -1602,7 +1446,9 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
         -- (in the bar's own scale, as pfUI just set it: changing the scale
         -- made the bars jump on every refresh; pfUI slides them to the value)
         local hp = math.mod(math.floor(GetTime() / 3), 2) == 0 and .85 or .45
-        for _, part in ipairs({ { f.hp, hp }, { f.power, .6 } }) do
+        -- (Painted art: "Fill in the preview" holds both bars where you put them)
+        local held = UF.previewFill
+        for _, part in ipairs({ { f.hp, held or hp }, { f.power, held or .6 } }) do
           local bar = part[1] and part[1].bar
           if bar and bar.SetValue then
             local lo, hi = bar.min or 0, bar.max
@@ -1749,20 +1595,15 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   -- (3 Dec 2026, user: "When i change unit frame none of the options change with it ... make this amazing like we
   -- just have the other" - the nameplate page) the picked frame in a square in the middle; its own main settings
   -- in a column each side, headed with its name. Each frame's columns are built the first time it is picked.
-  local UFSIDE_W, UFMID_W, UFGAP, UFH = 250, 256, 6, 270
+  local UFSIDE_W, UFMID_W, UFGAP, UFH = 250, 256, 6, 236
   local SHORT = { tttarget = "ToT's target" }
   local function FrameName(k) return SHORT[k] or (BY[k] and BY[k][2]) or k end
   local function UFLeft(p, key)
     W.SideHead(p, (BY[key] and BY[key][2] or key) .. " - size")
-    Chk(p, "Show", "Show this frame.", U, "visible")
+    Chk(p, "Show this frame", nil, U, "visible")
     Sld(p, "Width", "The width of the whole frame.", 20, 400, 1, U, "width", Px)
-    Sld(p, "Height", nil, 2, 100, 1, U, "height", Px)
-    Sld(p, "Power", "The power bar's height; 0 or less hides it.", -1, 40, 1, U, "pheight", Px)
-    Drop(p, "Texture", nil, DD("uf_bartexture", "texture"), U, "bartexture")
-    Drop(p, "Portrait", nil, DD("uf_portrait_position"), U, "portrait")
-    W.SideHead(p, "Name and colour")
-    Chk(p, "Class colour", "The name in its class colour.", U, "classcolor")
-    Chk(p, "All frames colours", "On: this frame takes the colours set on the All frames tab.", U, "defcolor")
+    Sld(p, "Health height", "The health bar's height.", 2, 100, 1, U, "height", Px)
+    Sld(p, "Power height", "The power bar's height; 0 or less hides it.", -1, 40, 1, U, "pheight", Px)
     W.SideHead(p, "Icons")
     Chk(p, "Raid mark", nil, U, "raidicon")
     Chk(p, "PvP flag", nil, U, "showPVP")
@@ -1778,9 +1619,8 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     W.SideHead(p, "Debuffs")
     Drop(p, "Where", "The corner they start from; drag them in the preview to move them.", DD("uf_buff_position"), U, "debuffs")
     Sld(p, "How many", nil, 0, 32, 1, U, "debufflimit")
+    Sld(p, "Per row", nil, 1, 32, 1, U, "debuffperrow")
     Sld(p, "Size", nil, 6, 50, 1, U, "debuffsize", Px)
-    W.SideHead(p, "Glow")
-    Chk(p, "With aggro", "A glow round the frame while a mob attacks it.", U, "glowaggro")
     if key == "player" or key == "target" or key == "focus" then
       W.SideHead(p, "Cast bar")
       W.Buttons(p, { { "Cast bar settings", function() O:Open("ufcastbar", key) end, 150,
@@ -1810,8 +1650,6 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
           UF.mini.FitView()
           UF.mini.Refresh()
         end
-        -- (the raid tab opens on its layout, the rest of its cards a tab away)
-        if k == "raid" and UF.sec == "frame" then UF.SetSection("raid", true) return end
         O:Refresh()
       end
       UF.Pick = Pick
@@ -1820,7 +1658,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       for i, u in ipairs(UF.UNITS) do
         local key = u[1]
         table.insert(rows[i <= half and 1 or 2], { FrameName(key), function() Pick(key) end, 122,
-          "Edit the " .. u[2] .. " frame: its main settings sit beside the preview, everything else in the tabs under it.",
+          "Edit the " .. u[2] .. " frame: size, icons and buffs beside the preview, everything else in the tabs under it.",
           on = function() return UF.cur == key end })
       end
       W.Buttons(p, rows[1])
@@ -1861,8 +1699,15 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       local qt = W.Font(q:CreateFontString(nil, "OVERLAY"), 12, K.accent[1], K.accent[2], K.accent[3])
       qt:SetPoint("CENTER", q, "CENTER", 0, 0)
       qt:SetText("?")
-      local together = UF.TogetherBlock(p, tools, W.CW - 114 - 22 - 24 - 10, true)
-      together:SetPoint("LEFT", copy, "RIGHT", 12, 0)
+      -- (10 Dec 2026, user: "add a reset back to standard frame option")
+      local reset = W.Button(tools, "Reset...", 62, 22)
+      reset:SetPoint("LEFT", copy, "RIGHT", 4, 0)
+      reset:SetFrameLevel(strip:GetFrameLevel() + 2)
+      W.Tip(reset, "Back to a standard frame", "Take all painted art off this frame, or put everything on it back to standard. Both can be undone here.")
+      reset:SetScript("OnClick", function() UF.ResetMenu(this) end)
+      UF.resetButton = reset
+      local together = UF.TogetherBlock(p, tools, W.CW - 88 - 66 - 22 - 24 - 10, true)
+      together:SetPoint("LEFT", reset, "RIGHT", 12, 0)
       together:SetFrameLevel(strip:GetFrameLevel() + 2)
       local HELP = {
         { "Click", "a part: its settings" }, { "Faded parts", "switched off: click to pick" },
@@ -2024,9 +1869,8 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   -- ---------------------------------------------------------------- frames
 
   BUILD.ufframes = function(p)
-    W.Heading(p, "Unit frames", { on = { function() return C.unitframes.disable ~= "1" end, function(v) C.unitframes.disable = v and "0" or "1" pfUI.gui.settingChanged = true end, "pfUI's unit frames on or off (takes a reload)." }, about = "Pick a frame in the drop-down beside the preview. Under them, pick which part "
-      .. "to change: frame, health, power, text, portrait, buffs, icons, the raid layout or what all frames share. Click a part of the "
-      .. "preview to jump to its card. The cards named \"All frames\" change every frame." })
+    W.Heading(p, "Unit frames", { on = { function() return C.unitframes.disable ~= "1" end, function(v) C.unitframes.disable = v and "0" or "1" pfUI.gui.settingChanged = true end, "pfUI's unit frames on or off (takes a reload)." }, about = "Everything about your unit frames, on this page.\n\n1. Pick a frame with the buttons at the top.\n2. Size, icons and buffs sit beside the preview.\n3. Everything else is in the tabs under it: Looks and Painted art for how it looks, then bars, text, buffs, icons.\n\n"
+      .. "Click a part of the preview to jump to its settings. Frames lit under \"Also change\" take your changes too. Reset... puts a frame back to standard." })
     Preview(p)
     -- (the cards start under the heading; UF.Filter chains the shown ones)
     p.ufFirst = p.last
@@ -2044,26 +1888,25 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     end
     SharedTop(p)
 
-    Card(p, "Frame", { tip = "Whether the frame shows, its tooltip and how see-through it is." })
-    Chk(p, "Show this frame", nil, U, "visible")
+    -- looks, portrait and the quick bar colours (unitframes-looks.lua)
+    if pfUI.ufLooks and pfUI.ufLooks.Cards then pfUI.ufLooks.Cards(p) end
+
+    Card(p, "Frame", { tip = "Its tooltip and how see-through it is." })
     Chk(p, "Tooltip on mouse-over", nil, U, "showtooltip")
     Sld(p, "Opacity", nil, .1, 1, .05, U, "alpha_visible", Pct)
     Chk(p, "Fade out of range", nil, U, "faderange")
     Sld(p, "Out of range opacity", nil, 0, 1, .05, U, "alpha_outrange", Pct)
     Sld(p, "Offline opacity", nil, 0, 1, .05, U, "alpha_offline", Pct)
 
-    Card(p, "Health bar")
-    Sld(p, "Width", "The width of the whole frame.", 20, 400, 1, U, "width", Px)
-    Sld(p, "Height", nil, 2, 100, 1, U, "height", Px)
+    Card(p, "Health bar", { tip = "Width and height: beside the preview." })
     Drop(p, "Texture", nil, DD("uf_bartexture", "texture"), U, "bartexture")
     Chk(p, "Fill the other way", "The bar shows health missing.", U, "invert_healthbar")
     Chk(p, "Upright bar", "Fills from the bottom up.", U, "verticalbar")
-    Card(p, "Incoming heals")
+    Card(p, "Heals and fading bar", { tip = "Heals on their way, and the health just lost fading away." })
     Color(p, "Incoming heals", nil, U, "healcolor")
     Drop(p, "Incoming heals past full", nil, DD("uf_overheal"), U, "overhealperc")
     Chk(p, "Incoming heals as a number", "Shows the heals on their way as \"+1.2k\" at the end of the health bar.", U, "o_healtext")
     Sld(p, "Heal number size", nil, 6, 20, 1, U, "o_healtextsize")
-    Card(p, "Fading bar")
     Chk(p, "Fading bar", "The health just lost stays a moment and fades away.", U, "o_fade")
     Sld(p, "Fade time", nil, .1, 3, .1, U, "o_fadetime", Sec)
     Color(p, "Fading part", nil, U, "o_fadecolor")
@@ -2133,8 +1976,8 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     W.Slider(p, "Power text size", "The three texts on the power bar. 0 = the frame's font size.", 0, 30, 1,
       function() return tonumber(U().txtpowersize) or 0 end, function(v) U().txtpowersize = tostring(v) Up() end, UF.SizeText)
 
-    Card(p, "Power bar")
-    Sld(p, "Height", "0 or less hides it.", -1, 40, 1, U, "pheight", Px)
+    Card(p, "Power bar", { tip = "Its height: beside the preview. A clean look places the power bar itself: its width and place "
+      .. "here count on the Standard look." })
     Sld(p, "Width", "-1 = as wide as the health bar.", -1, 400, 1, U, "pwidth", Px)
     Drop(p, "Under the health bar at", nil, DD("uf_powerbar_position"), U, "panchor")
     More(p, "Power bar: where it sits", function(q)
@@ -2144,47 +1987,12 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     end, "Move the power bar, and the gap between it and the health bar.")
     Drop(p, "Texture", nil, DD("uf_bartexture", "texture"), U, "pbartexture")
 
-    -- (6 Dec 2026, user's three pictures: health outline, power outline, the fills) painted outlines and fills
-    do
-      local BX = pfUI.ufExtras
-      local function Pics(src, kind)
-        local out = {}
-        for _, s in ipairs(src or {}) do
-          local tex = s.tex and (BX.ART .. s.tex) or nil
-          table.insert(out, { key = s.key, label = s.label, texture = tex })
-        end
-        return out
-      end
-      Card(p, "Bar art", { tip = "Painted outlines round the health and power bars and painted fills inside them. A fill "
-        .. "keeps its own colours and empties like a gauge: the part you have lost shows the rest of the picture, darker." })
-      Drop(p, "Health bar outline", "33 painted outlines, sized to the bar's height.", Pics(BX and BX.BARSTYLES, "hp"), U, "o_hpframe")
-      Drop(p, "Health bar fill", "Off: the bar texture above, in the health colours.", Pics(BX and BX.BARFILLS), U, "o_hpfill")
-      Drop(p, "Power bar outline", "33 painted outlines: gold, steel, frost and lava in two cuts, vines, void, holy, fel spikes, orrery, blood heart, sun disc and more.", Pics(BX and BX.PWSTYLES, "pw"), U, "o_pwframe")
-      Drop(p, "Power bar fill", "Off: the power bar texture, in the power colours.", Pics(BX and BX.BARFILLS), U, "o_pwfill")
-      W.Note(p, "A taller bar shows more of the outline's detail; give the frame a little gap between the bars "
-        .. "(Power bar > Gap to the health bar) so the two outlines do not overlap.")
-      -- (6 Dec 2026, user: "can we make this more simple") the same choices as pictures, on the art editor
-      W.Buttons(p, { { "Pick with pictures...", function()
-        local AM = pfUI.artManager
-        if AM then AM.unit = UF.cur AM.tab = "hpframe" end
-        O:Open("artunits")
-      end, 160, "Art > Unit frames: this frame with a live preview and every outline and fill as a picture." } })
-    end
+    -- the painted pictures: borders, outlines, fills, crests and dragons in one gallery (art-manager.lua)
+    if pfUI.artManager and pfUI.artManager.Card then pfUI.artManager.Card(p) end
 
-    Card(p, "Portrait")
-    Drop(p, "Where", nil, DD("uf_portrait_position"), U, "portrait")
-    Sld(p, "Width", "-1 = as tall as the frame.", -1, 200, 1, U, "portraitwidth", Px)
-    Sld(p, "Height", "-1 = as tall as the frame.", -1, 200, 1, U, "portraitheight", Px)
-
-    Card(p, "Buffs")
-    Drop(p, "Where", "The corner they start from; drag them in the preview to move them from there.", DD("uf_buff_position"), U, "buffs")
-    More(p, "Buffs: nudge", function(q)
-      Sld(q, "Across", "Or drag them in the preview.", -200, 200, 1, U, "o_buffx", Px)
-      Sld(q, "Up / down", nil, -200, 200, 1, U, "o_buffy", Px)
-    end, "Move the buffs from their corner (or drag them in the preview).")
-    Sld(p, "Size", nil, 6, 50, 1, U, "buffsize", Px)
-    Sld(p, "How many", nil, 0, 32, 1, U, "bufflimit")
-    Sld(p, "Per row", nil, 1, 32, 1, U, "buffperrow")
+    Card(p, "Buffs", { tip = "Where they sit, how many and how big: beside the preview." })
+    Sld(p, "Move across", "From their corner; or drag them in the preview.", -200, 200, 1, U, "o_buffx", Px)
+    Sld(p, "Move up / down", "From their corner; or drag them in the preview.", -200, 200, 1, U, "o_buffy", Px)
     Chk(p, "Time left as text", "Also on debuffs.", U, "cooldown_text")
     Chk(p, "Time left as a sweep", "Also on debuffs.", U, "cooldown_anim")
     Chk(p, "Sweep the other way", "The dark part grows as the time runs out (with ClassicAPI).", U, "cooldown_reverse")
@@ -2205,30 +2013,20 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     W.Edit(p, "Black list", "Buff names, split by commas or #.",
       function() return U().o_buffblack or "" end, function(v) U().o_buffblack = v Up() end, 420)
 
-    Card(p, "Debuffs")
-    Drop(p, "Where", "The corner they start from; drag them in the preview to move them from there.", DD("uf_buff_position"), U, "debuffs")
-    More(p, "Debuffs: nudge", function(q)
-      Sld(q, "Across", "Or drag them in the preview.", -200, 200, 1, U, "o_debuffx", Px)
-      Sld(q, "Up / down", nil, -200, 200, 1, U, "o_debuffy", Px)
-    end, "Move the debuffs from their corner (or drag them in the preview).")
-    Sld(p, "Size", nil, 6, 50, 1, U, "debuffsize", Px)
-    Sld(p, "How many", nil, 0, 32, 1, U, "debufflimit")
-    Sld(p, "Per row", nil, 1, 32, 1, U, "debuffperrow")
+    Card(p, "Debuffs", { tip = "Where they sit, how many and how big: beside the preview." })
+    Sld(p, "Move across", "From their corner; or drag them in the preview.", -200, 200, 1, U, "o_debuffx", Px)
+    Sld(p, "Move up / down", "From their corner; or drag them in the preview.", -200, 200, 1, U, "o_debuffy", Px)
     Chk(p, "Only your own", "Not on your own frame. Experimental.", U, "selfdebuff")
 
-    Card(p, "Icons", { tip = "Raid mark, PvP flag, leader, loot master and (pet) happiness." })
-    Chk(p, "Raid mark", nil, U, "raidicon")
+    Card(p, "Icons", { tip = "Place and size of the raid mark, PvP flag and (pet) happiness. Switch them on or off beside the preview." })
     Drop(p, "Raid mark at", nil, DD("positions"), U, "raidiconalign")
     Sld(p, "Raid mark size", nil, 8, 160, 1, U, "raidiconsize", Px)
     Sld(p, "Raid mark: across", nil, -100, 100, 1, U, "raidiconoffx", Px)
     Sld(p, "Raid mark: up / down", nil, -100, 100, 1, U, "raidiconoffy", Px)
-    Chk(p, "PvP flag", nil, U, "showPVP")
     Drop(p, "PvP flag at", nil, DD("positions"), U, "pvpiconalign")
     Sld(p, "PvP flag size", nil, 8, 64, 1, U, "pvpiconsize", Px)
     Sld(p, "PvP flag: across", nil, -100, 100, 1, U, "pvpiconoffx", Px)
     Sld(p, "PvP flag: up / down", nil, -100, 100, 1, U, "pvpiconoffy", Px)
-    Chk(p, "Leader", nil, U, "leadericon")
-    Chk(p, "Loot master", nil, U, "looticon")
     Drop(p, "Pet happiness (pet frame)", nil, DD("uf_happiness"), function() return C.unitframes.pet end, "happinessicon", function() UF.Apply("pet") end)
     Sld(p, "Pet happiness size", nil, 6, 32, 1, function() return C.unitframes.pet end, "happinesssize", Px, function() UF.Apply("pet") end)
     Chk(p, "Pet happiness only when unhappy", nil, function() return C.unitframes.pet end, "o_happysad", function() UF.Apply("pet") end)
@@ -2256,30 +2054,12 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       L(X and X.HIGHLIGHTS), U, "o_debuffhl")
     Chk(p, "Only what you can cure", nil, U, "o_curable")
 
-    Card(p, "Class and status", { tip = "Class icon, class picture, the elite / rare / boss badge, and AFK, offline and dead marks." })
+    Card(p, "Class and status", { tip = "A small class icon, and AFK, offline and dead marks." })
     Drop(p, "Class icon", "Players only.", L(X and X.CLASSICON), U, "o_classicon")
     Sld(p, "Class icon size", nil, 8, 40, 1, U, "o_classsize", Px)
-    Chk(p, "Class picture as portrait", "Players show their class icon in place of the portrait.", U, "o_classport")
     Chk(p, "AFK, offline and dead marks", nil, U, "o_status")
 
-    UF.EliteCard(p)
-    UF.BorderCard(p)
-
-    -- the "Blizzard" section (9 Nov 2026, user: "make all the blizzard menu together"):
-    -- Blizzard's own frames or ours, the Blizzard look on ours, the stance icon (on both)
     local BZ = pfUI.ufBlizz
-    local GB = pfUI.blizz
-    Card(p, "Blizzard's own frames", { tip = "Use the game's own player, target and party frames instead of pfUI's "
-      .. "(no reload; the same as the pfUI Octo / Blizzard switch at the top). Layout mode still moves them, and the "
-      .. "stance icon below goes on them too. The other cards on this page only change pfUI's frames." })
-    local function IsGame() return GB and GB.IsBlizz and GB.IsBlizz("unitframes") end
-    W.Buttons(p, {
-      { "pfUI Octo frames", function() if GB then GB.Set("unitframes", "octo") end end, 160,
-        "pfUI's frames, with everything on this page.", function() return not IsGame() end, role = "pick" },
-      { "Blizzard's own frames", function() if GB then GB.Set("unitframes", "blizz") end end, 160,
-        "The game's own frames.", function() return IsGame() end, role = "pick" },
-    })
-
     -- (9 Nov 2026, Bread: "use the Blizzard unit frame but have the same customisation as pfUI")
     Card(p, "Blizzard look", { tip = "pfUI's frames with the game's round portrait in the game's own ring - the gold "
       .. "dragon on elites and bosses, silver on rares - and the level in the small ring. Everything else on this page "
@@ -2360,8 +2140,8 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     -- right-click on the raid box. Every change lays the real grid out again.
     local function R() return C.unitframes.raid end
     local function UR() UF.Apply("raid") end
-    Card(p, "Raid layout", { tip = "How the raid frames are laid out: columns and rows, which way they grow, the gap, and "
-      .. "the size of each frame. Layout mode (Move frames) moves the whole raid as one box; its mouse wheel sizes the "
+    Card(p, "Raid layout", { tip = "How the raid frames are laid out: columns and rows, which way they grow and the gap. "
+      .. "The size of each frame: beside the preview. Layout mode (Move frames) moves the whole raid as one box; its mouse wheel sizes the "
       .. "frames a pixel at a time and keeps the grid." })
     W.Live(p, function()
       local cfg = R()
@@ -2380,9 +2160,6 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     W.Dropdown(p, "Columns grow", "Where the first column is.",
       { { key = "RIGHT", label = "Right (first column on the left)" }, { key = "LEFT", label = "Left (first column on the right)" } },
       function() return R().o_growx or "RIGHT" end, function(v) R().o_growx = v UR() end)
-    Sld(p, "Frame width", "Each raid frame. The grid keeps its columns and rows.", 20, 400, 1, R, "width", Px, UR)
-    Sld(p, "Frame height", "Each raid frame's health bar.", 4, 100, 1, R, "height", Px, UR)
-    Sld(p, "Power bar height", "0 or less hides it.", -1, 40, 1, R, "pheight", Px, UR)
     Sld(p, "Gap between frames", nil, 0, 20, 1, R, "raidpadding", Px, UR)
     Card(p, "Group labels")
     Chk(p, "Group labels", nil, R, "raidgrouplabel", UR)

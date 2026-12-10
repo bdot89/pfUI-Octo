@@ -1172,7 +1172,7 @@ function W.Underlay(f)
   b:SetAlpha(0)
   function u.Sync()
     if b:GetAlpha() ~= 0 then b:SetAlpha(0) end
-    local show = f:IsVisible() and true or false
+    local show = f:IsVisible() and not f.octoNoBack and true or false -- (octoNoBack: unitframes-clean.lua draws its own)
     local r, g, bl, a = b:GetBackdropColor()
     local er, eg, eb, ea = b:GetBackdropBorderColor()
     if r then u.bg:SetVertexColor(r, g, bl, a or 1) end

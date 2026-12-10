@@ -2229,7 +2229,7 @@ function pfUI.uf:RefreshUnit(unit, component)
 
   -- portrait
   if unit.portrait and ( component == "all" or component == "portrait" ) then
-    if C.unitframes.always2dportrait == "1" then
+    if C.unitframes.always2dportrait == "1" or unit.config.o_port2d == "1" then
       unit.portrait.tex:Show()
       unit.portrait.model:Hide()
       SetPortraitTexture(unit.portrait.tex, unitstr)

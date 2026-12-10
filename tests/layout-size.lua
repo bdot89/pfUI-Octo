@@ -400,13 +400,13 @@ if UF and O and UF.SECTIONS then
       if (all and not s.shared) or (s.shared and not all) then table.insert(mixed, t) end
     end
   end
-  ok(table.getn(UF.SECTIONS) == 9 and most <= 4, "nine sections named after the frame's parts, at most four cards each")
+  ok(table.getn(UF.SECTIONS) == 9 and most <= 4, "nine sections, at most four cards each")
   ok(table.getn(mixed) == 0, "shared cards only on the All frames tab (" .. table.concat(mixed, ", ") .. ")")
   local function Shown(title)
     for _, c in ipairs(p.cards) do if c.title == title then return c.card:IsShown() end end
   end
-  UF.SetSection("health")
-  ok(Shown("Health bar") and Shown("Colours") and not Shown("Raid layout") and not Shown("Buffs"), "Health shows only its cards")
+  UF.SetSection("bars")
+  ok(Shown("Health bar") and Shown("Colours") and not Shown("Raid layout") and not Shown("Buffs"), "Bars shows only its cards")
   ok(p.last and p.last:IsShown(), "the page ends at the last card shown (its height)")
   UF.SetSection("frame")
   local c1, c2
@@ -425,7 +425,7 @@ if UF and O and UF.SECTIONS then
   ok(sh and sh.shared and shx and rx and shx > rx, "All frames: the shared tab at the right end")
   -- Change together: a linked frame takes the change, not one left alone, never "visible"
   UF.cur = "player"
-  UF.SetSection("health")
+  UF.SetSection("bars")
   local pc, tc, fc = pfUI_config.unitframes.player, pfUI_config.unitframes.target, pfUI_config.unitframes.focus
   local was = { pc.height, tc.height, fc.height, pc.visible, tc.visible }
   UF.linked = { target = true }
@@ -443,7 +443,7 @@ if UF and O and UF.SECTIONS then
   -- a click on the preview's health bar goes to its section
   UF.SetSection("frame")
   pfUI.plates.OpenSection("ufframes", "Health bar")
-  ok(UF.sec == "health" and Shown("Health bar"), "a card of another section opens that section")
+  ok(UF.sec == "bars" and Shown("Health bar"), "a card of another section opens that section")
   -- layout mode's right-click on the raid box: the Raid layout card
   O.tabs.ufframes("raid")
   O:Select("o:ufframes")

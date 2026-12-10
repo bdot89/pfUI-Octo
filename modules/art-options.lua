@@ -223,7 +223,7 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
 
     -- ======================================================================== elite crests
     W.Card(p, "Elite crests", { icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
-      tip = "The badge on a unit frame for elite, rare, rare elite and boss targets. Turn the badge on under Unit Frames > Icons and status (Elite mark: Graphic)." })
+      tip = "The badge on a unit frame for elite, rare, rare elite and boss targets. Turn the badge on, or pick another one for a single frame, under Unit Frames > Painted art > Crest." })
 
     -- the big preview: the picked crest as each unit kind shows it, and a colour row under each kind
     local KW = 118
@@ -413,7 +413,7 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
     O.PfSld(p, "Crest size", "On the unit frames.", .6, 2.5, .05, G, "elitesize", ApplyUF,
       function(v) return math.floor(v * 100 + .5) .. "%" end)
     W.Note(p, "Painted HD: 8 sets, a piece each for elite, rare, rare elite and boss. Coloured: 80 crests in gold, silver, ice blue, red and void purple. Click a chip under a kind to swap its piece or colour. A frame can use its own crest: "
-      .. "Unit Frames > Icons and status.")
+      .. "Unit Frames > Painted art > Crest.")
 
     -- ======================================================================== custom media
     local CM = pfUI.custommedia
