@@ -1,0 +1,121 @@
+-- pfUI Octo: the Christmas skin (modules/xmas-skin.lua, home-options.lua and the header / footer bars in
+-- octo-options.lua), run by tests\run.lua: every button does its job, the lights fade slowly, the online count.
+local ok = octo_ok
+local X = pfUI.xmas
+local O = pfUI.octoui and pfUI.octoui.Options
+ok(X and X.art and O and O.header and O.quick, "Christmas skin loaded, header and footer bars built")
+if not X or not O or not O.header then return end
+local gui = pfUI.gui
+
+for _, n in ipairs({ "frame", "bg", "button", "plate", "tick-off", "tick-on", "flake", "glow" }) do
+  local f = io.open(octo_dir .. "/img/xmas/" .. n .. ".tga", "rb")
+  if f then f:close() end
+  ok(f ~= nil, "skin picture exists: " .. n)
+end
+ok(math.abs(X.HEIGHT / X.WIDTH - (X.B - X.T) / (X.R - X.L)) < .002, "the window has the shape of the picture's opening")
+
+-- buttons: not over each other, inside the picture's bars
+local function Row(list, from, to, what)
+  local last, good = from, true
+  for _, b in ipairs(list) do
+    local p = b.points and b.points[1]
+    local x = p and p[4] / X.FS or 0
+    if x < last - .01 then good = false end
+    last = x + b:GetWidth() / X.FS
+  end
+  ok(good and last <= to, what .. " buttons side by side (end at " .. math.floor(last) .. " of " .. to .. ")")
+end
+Row(O.headButtons, 270, 814, "header")
+Row({ O.reload, O.moveButton, O.addonsButton }, 58, 380, "left footer")
+Row({ O.saveButton }, 762, 864, "Save Layout")
+
+local function Click(b) Mock.Run(b, "OnClick") end
+local function Section() local g = O.groupOf[O.current] return g and g.name end
+gui:Show()
+local h = O.headButtons
+Click(h[5])
+ok(Section() == "Home" and O.pages.home and O.pages.home.frame:IsShown(), "Home opens the Home page")
+Click(h[4])
+ok(Section() == "Quality of Life", "Quality of Life opens its section (" .. tostring(Section()) .. ")")
+Click(h[3])
+ok(O.current == "o:stgeneral", "Profiles opens the Profiles card's page (" .. tostring(O.current) .. ")")
+Click(O.addonsButton)
+ok(Section() == "Add-ons", "Add-ons opens its section (" .. tostring(Section()) .. ")")
+Click(h[2])
+ok(h[2].menu and h[2].menu:IsShown(), "Keybinds opens its menu")
+Click(h[2])
+ok(not h[2].menu:IsShown(), "and closes it")
+Click(h[1])
+ok(h[1].menu and h[1].menu:IsShown(), "Leaderboards & OctoRanks opens its menu")
+local kids = { h[1].menu:GetChildren() }
+Mock.Run(kids[2], "OnClick")
+ok(Section() == "OctoRanks", "OctoRanks from the menu (" .. tostring(Section()) .. ")")
+do
+  local keep, shown = pfUI.boards, nil
+  pfUI.boards = { Show = function(w) shown = w end }
+  Mock.Run(kids[1], "OnClick")
+  pfUI.boards = keep
+  ok(shown == "realm", "Realm Leaderboards from the menu")
+  gui:Show()
+  local ku, n = pfUI.unlock, 0
+  pfUI.unlock = { Show = function() n = n + 1 end }
+  Click(O.moveButton)
+  pfUI.unlock = ku
+  ok(n == 1, "Move Frames starts layout mode")
+  local L = pfUI.layouts
+  local ks, s = L.SaveCurrent, 0
+  L.SaveCurrent = function() s = s + 1 end
+  Click(O.saveButton)
+  L.SaveCurrent = ks
+  ok(s == 1 and O.saveButton.label:GetText() == "Saved!", "Save Layout saves the layout you are in and says so")
+end
+
+-- no row for what moved onto the bars
+for _, n in ipairs({ "Home", "Quality of Life", "OctoRanks", "Add-ons" }) do
+  for _, g in ipairs(O.groups) do if g.name == n then ok(not g.header:IsShown(), n .. " has no sidebar row") end end
+end
+
+-- the lights
+local lo, hi, step = 1, 0, 0
+for i = 0, 200 do
+  local a, b = X.Glow(i * .05, 0, X.SPEED.slow), X.Glow((i + 1) * .05, 0, X.SPEED.slow)
+  if a < lo then lo = a end
+  if a > hi then hi = a end
+  if math.abs(a - b) > step then step = math.abs(a - b) end
+end
+ok(lo < .12 and hi > .97 and step < .06, "lights fade slowly, right down and right up (" .. string.format("%.2f %.2f %.3f", lo, hi, step) .. ")")
+ok(math.abs(X.Glow(1, 0, 5) - X.Glow(1, 1, 5)) > .1 or math.abs(X.Glow(1, 0, 5) - X.Glow(1, 2, 5)) > .1, "the groups take turns")
+local A = pfUI_config.art
+ok(A.xmaslights == "faster" and A.xmascolor == "party", "faster lights in red, green, gold and blue by default")
+for _, m in ipairs({ "faster", "steady", "off", "slow" }) do
+  A.xmaslights = m
+  local good, e = pcall(X.PaintLights)
+  if good and m ~= "off" then X.lights.at = nil good, e = pcall(Mock.Run, X.lights, "OnUpdate", .05) end
+  ok(good and (X.lights:IsShown() and true or false) == (m ~= "off"), "lights " .. m .. (good and "" or (": " .. tostring(e))))
+end
+
+-- players online: the server's answer is read and kept out of the chat, nothing else is
+X.wait, X.online = GetTime() + 8, nil
+ok(X.Reply("Players online: 1127.") and X.online == 1127 and X.Thousands(X.online) == "1,127", "online count read")
+ok(not X.Reply("You have learned a new spell: Frostbolt."), "other system lines stay in the chat")
+X.wait = GetTime() - 1
+ok(not X.Reply("Players online: 5.") and X.online == 1127, "nothing is hidden when we did not ask")
+X.wait = nil
+
+-- PFUI_SHOT=<dir>: pictures of the window (tests\windowshot.lua)
+if Mock.Shot then
+  for _, s in ipairs({ { "home", "o:home" }, { "layouts", "o:layouts" }, { "settings", "o:stgeneral" } }) do
+    O:Select(s[2])
+    -- (the cards take their height on the next frames, as in game)
+    for _ = 1, 8 do
+      Mock.shotTick = Mock.shotTick + 1
+      local page = O.pages[s[2]] or O.pages[string.sub(s[2], 3)]
+      if page and page.body then Mock.Run(page.body, "OnUpdate", .05) end
+    end
+    X.lights.at = nil
+    Mock.Run(X.lights, "OnUpdate", .05)
+    X.online = 1127
+    X.PaintHeader()
+    Mock.Shot(s[1], gui)
+  end
+end

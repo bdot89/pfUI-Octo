@@ -195,3 +195,6 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L1590: OctoShare governor + realm-wide (27 Nov 2026, throttle-safe pacing, combat pause, all feeds routed, default channel "OctoShare", master setup)
 - L1607: OctoShare phase 2 (27 Nov 2026, BG queue/result + population producers, pfOS feeds, ingest to bgq/bgr/pop.csv)
 - L1620: OctoShare CHANNEL fix (27 Nov, SEEN IN GAME: client rejects addon over custom CHANNEL; removed, realm-wide = opt-in whisper to master)
+- L1825: Christmas skin (10 Dec 2026, NOT seen in game; one window skin, old frames parked in docs\parked\old-frames, window preview tool)
+- L1834: Floating whispers option, map menus out of the zoom (10 Dec 2026, NOT seen in game)
+- L1842: Old-DLL warning (10 Dec 2026, NOT seen in game)

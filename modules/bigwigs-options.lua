@@ -140,7 +140,7 @@ pfUI:RegisterModule("bigwigs-options", "vanilla:tbc", function ()
   -- ground visuals (DucielPerf)
   local LINK_BW = "https://octowow.st/git/Hapto/Bigwigs"
   local LINK_INST = "https://github.com/bdot89/OctoInstaller/releases/latest"
-  local LINK_DP = "https://octowow.st/git/Hapto/DucielPerf"
+  local LINK_DP = "https://git.duciel.dev/duciel/DucielPerf"
 
   local function State()
     local s = {}

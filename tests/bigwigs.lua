@@ -155,6 +155,12 @@ do
   -- the switches are the plugins' own settings, and they last (not the standby state)
   local p = _G.BigWigsAreas.db.profile
   T["Raid visuals"].set(true) ok(p.draw == true and T["Raid visuals"].get(), "Raid visuals' switch = Areas draw")
+  do
+    local gone
+    _G.BigWigsAreas.RemoveAll = function() gone = true end
+    T["Raid visuals"].set(false) ok(p.draw == false and gone, "Raid visuals off: what is on the ground goes at once")
+    T["Raid visuals"].set(true)
+  end
   T["Proximity"].set(false) ok(_G.BigWigsProximity.db.profile.disabled == true and not T["Proximity"].get() and calls.proxclose,
     "Proximity off = its disabled setting, window closed")
   T["Proximity"].set(true) ok(_G.BigWigsProximity.db.profile.disabled == nil and T["Proximity"].get(), "Proximity on again")

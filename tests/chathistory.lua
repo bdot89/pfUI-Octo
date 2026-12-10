@@ -473,6 +473,32 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
     CB.Layout()
     ok(CB.btns.fold:IsShown() and not CB.btns.whispers:IsShown(), "< folds the bar to one small arrow")
     pfUI_config.chat.barfolded = "0"
+    -- (10 Dec 2026, dennis) the floating window as an option with the new chat
+    do
+      local ws = pfUI_config.chat.whisper
+      local px, py = ws.x, ws.y
+      ws.x, ws.y = "", ""
+      ws.place = "float"
+      WH.ApplyPlace()
+      ok(CB.bar:IsShown() and not WH.embedded, "Floating: the new chat bar stays, the whisper window leaves the chat")
+      WH.Add("Floaty", "in", "hello")
+      local _, rel, rp = WH.hub:GetPoint(1)
+      ok(WH.hub:IsShown() and rel == left and rp == "TOPLEFT" and WH.hub.bar:IsShown(), "a new whisper opens it above the chat, with its own bar")
+      ok(not WH.covered and not CB.realState.Showing(), "the chat under it is not covered, its title stays")
+      WH.Seen(WH.windows.Floaty)
+      CB.btns.whispers:GetScript("OnClick")()
+      ok(not WH.hub:IsShown(), "the Whispers button shuts it")
+      CB.btns.whispers:GetScript("OnClick")()
+      ok(WH.hub:IsShown(), "and opens it again")
+      CB.ShowChat()
+      ok(WH.hub:IsShown(), "picking a chat window leaves it open")
+      ws.place = "chat"
+      WH.ApplyPlace()
+      ok(WH.embedded, "Inside the chat: back in it")
+      WH.Close("Floaty")
+      WH.HideView()
+      ws.x, ws.y = px, py
+    end
     -- OLD CHAT: all of it back as it was
     CB.SetStyle("old")
     ok(not CB.bar:IsShown() and not WH.embedded and WH.hub:GetParent() ~= left, "OLD CHAT: the bar goes, the window floats again")

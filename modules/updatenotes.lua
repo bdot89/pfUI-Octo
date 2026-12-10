@@ -2,6 +2,16 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.34", {
+    { "Christmas window", "the options window has one new look, a Christmas picture with twinkling lights. Home > Christmas lights changes their speed and colours, or turns them off. It replaces the old painted window frames." },
+    { "Old DLL warning", "a box after login and a red card on Home when one of your DLLs is out of date, and a new page, Settings > DLLs, that shows them all." },
+    { "DucielPerf 1.0", "\"Install pfUI Octo DLLs.bat\" works again (the old download was gone) and now puts in DucielPerf 1.0. Close the game and run it once." },
+    { "Floating whisper window", "Chat & Panels > Whispers > \"The window sits\" lets the whisper window float again, above the chat or wherever you drag it (dennis)." },
+    { "Map menus keep their size", "the pfQuest and ModernMapMarkers menus no longer grow and shrink with the map zoom (dennis)." },
+    { "OctoLoot stands out", "a bigger, shining button, and cleaner icons on the window's buttons." },
+    { "Dragons in every colour", "Art > Unit frames has each painted dragon in up to 12 colours, in a list that scrolls." },
+    { "Raid visuals off means off", "switching them off also removes the areas already on the ground." },
+  } },
   { "1.4.33", {
     { "Fewer crashes (#132 at 0x007A2452)", "pfUI no longer asks the game where other addons' frames and minimap buttons are anchored (that can crash when the anchor is gone); it reads their place on screen instead (Ric)." },
   } },
@@ -180,8 +190,5 @@ pfUI.octoNotes = {
   } },
   { "1.3.29", {
     { "Tooltip preview at full brightness", "the sample mob and item on the Tooltip page were still drawn dimmed, because the preview sits inside the page's scrolling area and the game darkens what is drawn there. They are now drawn above the page instead, sharp and bright, and they hide while you scroll the preview out of view." },
-  } },
-  { "1.3.28", {
-    { "Tooltip preview, bright and tidy", "the sample mob and item on the Tooltip page are now drawn at full brightness in your tooltip font (they looked dim before), side by side and level, and they always fit inside the preview instead of running down behind the Plain / Neat / Everything buttons." },
   } },
 }

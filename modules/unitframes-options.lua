@@ -413,7 +413,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
         .. "picked by Side; gold for elites, silver for rares, ice for rare elites, red for bosses.", set = { o_elite = "dragon", o_dragon = d.key, o_dragoncol = "" }, dragon = d })
       -- (6 Dec 2026) every colour of a painted dragon can be picked on its own
       if d.tex then
-        for _, col in ipairs(UF.DRAGONCOLS) do
+        for _, col in ipairs(X.DRAGONCOLOURS or UF.DRAGONCOLS) do
           table.insert(out, { group = grp, key = "dragon:" .. d.key .. ":" .. col[1], label = d.label .. ", " .. col[2], hint = d.by
             .. ". " .. col[2] .. " on every unit kind.", set = { o_elite = "dragon", o_dragon = d.key, o_dragoncol = col[1] }, dragon = d, col = col[1] })
         end

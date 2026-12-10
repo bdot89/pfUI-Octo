@@ -376,6 +376,10 @@ pfUI:RegisterModule("map", "vanilla:tbc", function ()
           Z.Scroll(d.h - dx / Z.zoom, d.v + dy / Z.zoom)
         end
       end
+      if GetTime() >= (Z.menusAt or 0) then
+        Z.menusAt = GetTime() + .5
+        Z.HoldMenus()
+      end
       -- a new zone or continent on the map: back to the whole map
       local c, zn = GetCurrentMapContinent and GetCurrentMapContinent() or 0, GetCurrentMapZone and GetCurrentMapZone() or 0
       local key = tostring(c) .. ":" .. tostring(zn)
@@ -433,7 +437,33 @@ pfUI:RegisterModule("map", "vanilla:tbc", function ()
       end
     end
   end
-  if _G.WorldMapFrame then HookScript(WorldMapFrame, "OnShow", Z.RaiseMenus) end
+  -- (10 Dec 2026, dennis: "when zooming into the map, other ui elements scale with the map") the stand-alone pfQuest and
+  -- ModernMapMarkers hang their menus on WorldMapButton, which is inside the zoomed picture: they grew, slid and were cut
+  -- off with it, and our marks button under them went along. They live on the map frame now, stacked in the view's top
+  -- right corner. Looked at twice a second while the map is open (the menus are made late, and place themselves when
+  -- shown). No GetPoint on them: that crashed the client on other add-ons' frames (1.4.33).
+  function Z.HoldMenus()
+    if not Z.scroll then return end
+    local over, moved
+    for i = 1, 4 do
+      local m = rawget(_G, Z.MENUS[i])
+      if m and m.SetParent and m.GetParent then
+        if m:GetParent() ~= WorldMapFrame then
+          m:SetParent(WorldMapFrame)
+          m:SetScale(1)
+          moved = true
+        end
+        if m:IsShown() then
+          m:ClearAllPoints()
+          if over then m:SetPoint("TOPRIGHT", over, "BOTTOMRIGHT", 0, 0)
+          else m:SetPoint("TOPRIGHT", Z.scroll, "TOPRIGHT", 0, -10) end
+          over = m
+        end
+      end
+    end
+    if moved then Z.RaiseMenus() end
+  end
+  if _G.WorldMapFrame then HookScript(WorldMapFrame, "OnShow", function() Z.RaiseMenus() Z.menusAt = nil end) end
 
   -- (27 Nov 2026, mechanism + Javelin: the ping is "still in the wrong place") Moving the model never worked: a 1.12
   -- Model draws by its own rules whatever its frame's scale and place. The game's ping is hidden now and our own

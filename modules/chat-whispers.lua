@@ -318,6 +318,7 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
     grip:SetScript("OnMouseUp", function()
       H:StopMovingOrSizing()
       S().hubwidth, S().hubheight = tostring(math.floor(H:GetWidth() + .5)), tostring(math.floor(H:GetHeight() + .5))
+      if H:GetLeft() and H:GetTop() then S().x, S().y = tostring(math.floor(H:GetLeft() + .5)), tostring(math.floor(H:GetTop() + .5)) end
       WH.Layout()
     end)
     H.grip = grip
@@ -355,7 +356,29 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
     local x, y = tonumber(S().x), tonumber(S().y)
     H:ClearAllPoints()
     if x and y then H:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
+    elseif pfUI.chat and pfUI.chat.left and pfUI.chat.left:IsShown() then
+      -- (10 Dec 2026, dennis: "id love when it would open above the chatpanel") over the chat, clear of its typing box
+      H:SetPoint("BOTTOMLEFT", pfUI.chat.left, "TOPLEFT", 0, 36)
     else H:SetPoint("CENTER", UIParent, "CENTER", 200, 80) end
+  end
+  -- (10 Dec 2026, user: "bring back the floating whisper window AS AN OPTION") C.chat.whisper.place = "chat" (inside the
+  -- new chat) | "float" (a window of its own in front of the rest, moved and sized freely). The old chat always floats.
+  function WH.WantsChat() return S().place ~= "float" end
+  -- the window and all in it on one layer (a 1.12 child keeps the layer it was made on)
+  local function Layer(f, strata)
+    f:SetFrameStrata(strata)
+    for _, k in ipairs({ f:GetChildren() }) do Layer(k, strata) end
+  end
+  function WH.ApplyPlace()
+    local CBm = pfUI.chatBar
+    local was = H and H:IsShown() and WH.active
+    if CBm and CBm.Apply then CBm.Apply() end
+    if was and WH.windows[was] then WH.Open(was, true) end
+  end
+  -- back to its spot above the chat
+  function WH.ResetPlace()
+    S().x, S().y = "", ""
+    if H and not WH.embedded then Place() end
   end
 
   -- one person: a tab and a page of lines
@@ -749,6 +772,15 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
   -- a new top bar on the chat", NEW STYLE in Chat options) the window can sit INSIDE the left chat, under the new top
   -- bar (chat-bar.lua): no title bar of its own, not moved or sized, and a new whisper never covers your chat - it
   -- counts on the top bar until you open it. WH.Embed(false) puts the floating window back.
+  -- (10 Dec 2026, dennis: fps, clock and friends drew through the typing box) the info strip along the chat's foot
+  -- keeps its room, as it does under the chat's own lines (chat.lua)
+  function WH.BottomRoom()
+    local strip = pfUI.panel and pfUI.panel.left
+    if strip and strip:IsShown() and not (pfUI_config.position and pfUI_config.position["pfPanelLeft"]) then
+      return (tonumber(strip:GetHeight()) or 20) + 5
+    end
+    return 3
+  end
   function WH.Embed(on)
     Hub()
     local chat = pfUI.chat and pfUI.chat.left
@@ -758,7 +790,7 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
       -- opened UNDER the chat's own text: parented into the chat panel, its layer was a guess.) It stays on UIParent in
       -- the MEDIUM layer, above every chat window, pinned over the chat panel's area; it goes when the chat panel goes.
       H:SetParent(UIParent)
-      H:SetFrameStrata("MEDIUM")
+      Layer(H, "MEDIUM")
       -- (24 Nov 2026, in game: every line faint - "nothing shows") NO SetFrameLevel here: on 1.12 it raises the window
       -- but not what is in it, so its own dark backdrop covered its text, list and lines. MEDIUM alone is above the chat.
       if not chat.pfWhisperHook and HookScript then
@@ -773,7 +805,7 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
       else
         H:SetPoint("TOPLEFT", chat, "TOPLEFT", 3, -24)
       end
-      H:SetPoint("BOTTOMRIGHT", chat, "BOTTOMRIGHT", -3, 3)
+      H:SetPoint("BOTTOMRIGHT", chat, "BOTTOMRIGHT", -3, WH.BottomRoom())
       H.bar:SetHeight(1)
       H.bar:Hide()
       H.grip:Hide()
@@ -802,7 +834,6 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
       H:Hide()
       WH.CoverChat(false)
       H:SetParent(UIParent)
-      H:SetFrameStrata("MEDIUM")
       -- (the person buttons back on the window's own bar)
       for _, b in ipairs({ H.whob, H.target, H.invite }) do b:SetParent(H.bar) b:ClearAllPoints() end
       H.whob:SetPoint("RIGHT", H.fold, "LEFT", -8, 0)
@@ -865,6 +896,8 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
 
   local function ShowHub()
     if WH.embedded then
+      local chat = pfUI.chat and pfUI.chat.left
+      if chat then H:SetPoint("BOTTOMRIGHT", chat, "BOTTOMRIGHT", -3, WH.BottomRoom()) end
       if not H:IsShown() then H:Show() WH.ApplyList() end
       EmbedLook()
       WH.Lift()
@@ -875,6 +908,7 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
       H:SetWidth(tonumber(S().hubwidth) or 440)
       H:SetHeight(H.folded and 24 or (tonumber(S().hubheight) or 230))
       Place()
+      Layer(H, "HIGH")
       H:Show()
       WH.ApplyList()
     end

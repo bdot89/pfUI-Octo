@@ -151,6 +151,17 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.34
+
+- 🎄 **Christmas window:** the options window has one new look, a Christmas picture with twinkling lights. Home > Christmas lights changes their speed and colours, or turns them off. It replaces the old painted window frames.
+- ⚠️ **Old DLL warning:** a box after login and a red card on Home when one of your DLLs is out of date, and a new page, Settings > DLLs, that shows them all.
+- 🧱 **DucielPerf 1.0:** "Install pfUI Octo DLLs.bat" works again (the old download was gone) and now puts in DucielPerf 1.0. Close the game and run it once.
+- 💬 **Floating whisper window:** Chat & Panels > Whispers > "The window sits" lets the whisper window float again, above the chat or wherever you drag it (dennis).
+- 🗺️ **Map menus keep their size:** the pfQuest and ModernMapMarkers menus no longer grow and shrink with the map zoom (dennis).
+- 💰 **OctoLoot stands out:** a bigger, shining button, and cleaner icons on the window's buttons.
+- 🐉 **Dragons in every colour:** Art > Unit frames has each painted dragon in up to 12 colours, in a list that scrolls.
+- 🔴 **Raid visuals off means off:** switching them off also removes the areas already on the ground.
+
 ## 📜 New in 1.4.33
 
 - 🛡️ **Fewer crashes (#132 at 0x007A2452):** pfUI no longer asks the game where other addons' frames and minimap buttons are anchored (that can crash when the anchor is gone); it reads their place on screen instead (Ric).

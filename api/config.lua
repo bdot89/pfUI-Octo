@@ -678,7 +678,9 @@ function pfUI:LoadConfig()
   for _, kind in ipairs({ "elite", "rare", "rareelite", "boss" }) do
     pfUI:UpdateConfig("art",      nil,           "tier_" .. kind,    "")
   end
-  pfUI:UpdateConfig("art",        nil,           "optframe",         "1")      -- the picture frame round the options window (Art > Frames; on for every install)
+  -- (10 Dec 2026) the lights on the options window's Christmas frame (modules/xmas-skin.lua; switches on the Home page)
+  pfUI:UpdateConfig("art",        nil,           "xmaslights",       "faster")   -- slow / faster / steady / off
+  pfUI:UpdateConfig("art",        nil,           "xmascolor",        "party")   -- warm / party
   -- (18 Nov 2026) Move anything (modules/movers.lua): boxes for the game's / picked frames, Shift-drag game windows
   pfUI:UpdateConfig("movers",     nil,           "show",             "0")
   pfUI:UpdateConfig("movers",     nil,           "windows",          "1")
@@ -699,7 +701,7 @@ function pfUI:LoadConfig()
     -- Linux (Wine / Proton) mode and its parts
     hz = "", hzanim = "1", vrr = "0", linux = "0", lxfixlag = "1", lxcursor = "1", lxfx = "1",
     -- (5 Dec 2026) the login message when something slows the game (perf-pc.lua): a warning, so on for everyone
-    pcalert = "1" }) do
+    pcalert = "1", dllalert = "1" }) do
     pfUI:UpdateConfig("perf", nil, k, v)
   end
   -- autoloot.lua: automatic area looting with ClassicAPI (4 Nov 2026)
@@ -908,24 +910,6 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("charframe",  nil,           "prof",             "1")      -- the new professions window (professions-octo.lua)
   pfUI:UpdateConfig("charframe",  nil,           "missing",          "1")      -- the Missing recipes button (professions-missing.lua)
   pfUI:UpdateConfig("charframe",  nil,           "profit",           "1")      -- craft cost vs sell price (professions-profit.lua)
-  -- the picture frame round the talent window (talentframe-art.lua). (6 Dec 2026, user: "All these frames we are
-  -- putting on should be on as standard for all installs") - picture frames are NOT opt-in: on for every install
-  pfUI:UpdateConfig("charframe",  nil,           "talentart",        "1")
-  -- (6 Dec 2026) it was opt-in for a few minutes and saved "0" on existing installs then (user: "talent frame still
-  -- not"): switched on once for everyone; the switch on Art > Frames works as usual afterwards
-  pfUI:UpdateConfig("charframe",  nil,           "talentscale",      "1")      -- the framed talent window's size (Art > Frames)
-  pfUI:UpdateConfig("charframe",  nil,           "charart",          "1")      -- the picture frame round the character window (charframe-art.lua)
-  pfUI:UpdateConfig("charframe",  nil,           "charscale",        "1")      -- the framed character window's size (Art > Frames)
-  pfUI:UpdateConfig("charframe",  nil,           "profart",          "1")      -- the picture frame round the profession windows (profframe-art.lua)
-  pfUI:UpdateConfig("charframe",  nil,           "profscale",        "0.85")   -- the framed profession windows' size (Art > Frames)
-  pfUI:UpdateConfig("charframe",  nil,           "spellart",         "1")      -- the picture frame round the spellbook (spellframe-art.lua)
-  pfUI:UpdateConfig("charframe",  nil,           "spellscale",       "1")      -- the framed spellbook's size (Art > Frames)
-  pfUI:UpdateConfig("charframe",  nil,           "friendart",        "1")      -- the picture frame round the friends list (friendsframe-art.lua)
-  pfUI:UpdateConfig("charframe",  nil,           "talentartfix",     "0")
-  if pfUI_config.charframe.talentartfix ~= "1" then
-    pfUI_config.charframe.talentart = "1"
-    pfUI_config.charframe.talentartfix = "1"
-  end
   -- Cursor ring + crosshair (5 Dec 2026, modules/cursor.lua): both off until picked (they draw on the whole screen)
   pfUI:UpdateConfig("cursor",     nil,           "enable",           "0")
   pfUI:UpdateConfig("cursor",     nil,           "size",             "26")     -- outer radius
@@ -1929,6 +1913,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("chat",       "plus",        "findlines",        "300")
   -- octo chat-whispers.lua: mode window | tab | off; combat pop | wait | fold
   pfUI:UpdateConfig("chat",       "whisper",     "mode",             "window")
+  pfUI:UpdateConfig("chat",       "whisper",     "place",            "chat")   -- new chat: "chat" inside it | "float" a window of its own
   pfUI:UpdateConfig("chat",       "whisper",     "alsochat",         "1")
   pfUI:UpdateConfig("chat",       "whisper",     "sound",            "none")
   pfUI:UpdateConfig("chat",       "whisper",     "combat",           "fold")

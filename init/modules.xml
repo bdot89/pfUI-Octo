@@ -13,7 +13,9 @@
   <Include file="..\modules\gui.lua"/>
   <Include file="..\modules\octo-widgets.lua"/>
   <Include file="..\modules\octo-itembox.lua"/>
+  <Include file="..\modules\xmas-skin.lua"/>
   <Include file="..\modules\octo-options.lua"/>
+  <Include file="..\modules\home-options.lua"/>
   <!-- right after the options window: NEW marks on new options, opt-in defaults (pfUI:UpdateConfigOptIn) -->
   <Include file="..\modules\octo-new.lua"/>
   <!-- the sharp window look on pfUI's skinned game windows (panel, header, emblem, corners) -->
@@ -149,6 +151,7 @@
   <Include file="..\modules\octoloot-options.lua"/>
   <Include file="..\modules\perf-pc.lua"/>
   <Include file="..\modules\perf-options.lua"/>
+  <Include file="..\modules\dll-check.lua"/>
   <Include file="..\modules\movers-options.lua"/>
   <Include file="..\modules\perf-window.lua"/>
   <Include file="..\modules\questing-options.lua"/>
@@ -222,12 +225,7 @@
   <Include file="..\modules\bigwigs-options.lua"/>
   <Include file="..\modules\honor.lua"/>
   <Include file="..\modules\charframe.lua"/>
-  <Include file="..\modules\talentframe-art.lua"/>
-  <Include file="..\modules\charframe-art.lua"/>
   <Include file="..\modules\professions-octo.lua"/>
-  <Include file="..\modules\profframe-art.lua"/>
-  <Include file="..\modules\spellframe-art.lua"/>
-  <Include file="..\modules\friendsframe-art.lua"/>
   <Include file="..\modules\professions-data.lua"/>
   <Include file="..\modules\professions-missing.lua"/>
   <Include file="..\modules\professions-profit.lua"/>

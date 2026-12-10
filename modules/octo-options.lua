@@ -34,6 +34,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- (8 Nov 2026, user: "re order these by importance Gear for example should be at the top of combat and
   -- items"): most used first within each sidebar heading
   O.NAV = {
+    -- (10 Dec 2026) home-options.lua: opened from the header bar's Home button, no row here (O.TOPENTRY)
+    { "Home", { "Home" } },
     -- (5 Dec 2026, user: "move settings above ui layouts")
     { "Settings", { "Settings" } },
     { "UI layouts", { "UI layouts" } },
@@ -102,9 +104,10 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   }
 
   -- (wider and taller since 22 Oct 2026; it shrinks itself to fit the screen)
-  -- (6 Dec 2026, user: "make our window fit into this!") HEIGHT 740 -> 911: the window takes the shape of the picture
-  -- frame's opening (851 x 718 at 1080 wide), see FRAME below
-  local WIDTH, HEIGHT, NAV_W, NAV_ROW = 1080, 911, 210, 20
+  -- (10 Dec 2026) the Christmas skin: the window fills the opening of its picture (xmas-skin.lua); the header and footer
+  -- bars are on the picture, outside the window
+  local X = pfUI.xmas
+  local WIDTH, HEIGHT, NAV_W, NAV_ROW = X.WIDTH, X.HEIGHT, 204, 20
   -- (8 Nov 2026, the EllesmereUI-like shell) where the section list starts in
   -- the sidebar (under the name and the big entries), where the page tabs
   -- sit, and the footer's height
@@ -112,7 +115,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- (24 Nov 2026: a sixth - OctoRanks - above Move Frames; the entries 20 px apart)
   -- (26 Nov 2026: a seventh - OctoLoot - under OctoRanks; the entries 18 px apart, so the list starts where it did)
   -- (27 Nov 2026: an eighth - Realm Leaderboards - above OctoRanks; the entries 16 px apart, the list starts 2 px lower)
-  local NAV_TOP, TAB_TOP, FOOT = 186, 88, 34
+  local NAV_TOP, TAB_TOP, SIDE_TOP = 186, 78, 12
+  local BIG = 40 -- the OctoLoot button over the sidebar's entries
   -- the sidebar's small headings: { heading, { section titles from O.NAV } };
   -- sections not named here go under the last heading
   -- (in O.NAV's order: a heading shows above the first section it holds)
@@ -132,7 +136,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- from a big entry at the sidebar's top (BuildSideTop) in place of a row in the list
   -- (24 Nov 2026, user: OctoRank "a big feature ... put above move frames under pfUI in its own section saying OctoRanks")
   -- (26 Nov 2026, user: Atlas-CFM as our own, "We call this OctoLoot") a seventh entry, under OctoRanks
-  O.TOPENTRY = { ["Quality of Life"] = true, ["OctoRanks"] = true, ["OctoLoot"] = true }
+  -- (10 Dec 2026, user: "The side bar had some of these buttons if they are now above or below remove them space the
+  -- others out") Quality of Life, OctoRanks and Home are on the header bar, Add-ons on the footer
+  O.TOPENTRY = { ["Home"] = true, ["Quality of Life"] = true, ["OctoRanks"] = true, ["OctoLoot"] = true, ["Add-ons"] = true }
   function O.NavColor(name)
     if name == "Settings" then return K.title[1], K.title[2], K.title[3] end -- (5 Dec 2026, user: "Move settings to the top of its list and make it gold")
     if O.FEATURED[name] then return 1, 1, 1 end
@@ -217,6 +223,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     ["OctoProcs"] = "Big pulsing alerts round your character the moment a proc is up, with timers and stacks.",
     ["Tooltip"] = "What the tooltip shows and where.",
     ["Add-ons"] = "Other add-ons pfUI skins or works with.",
+    ["Home"] = "Everything in one place.",
     ["About"] = "Version, updates and thanks.",
   }
   local SEARCH = "[" .. T["Search"] .. "]"
@@ -940,7 +947,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   end
 
   -- the gold tabs first, then Performance (see O:AddPage)
-  O.TABFIRST = { ["Settings"] = { "straid", "stdperf", "weirdutils", "stperf" } }
+  O.TABFIRST = { ["Settings"] = { "straid", "stdperf", "weirdutils", "stperf", "stdlls" } }
 
   -- a page of the Octo kind; group = the topic list section it goes under
   function O:AddPage(group, key, label, build)
@@ -982,38 +989,41 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
   end
 
-  -- (6 Dec 2026, user's button sheet: "here are some buttons for us to choose from") picture buttons that match the
-  -- window frame: the plain look and, on mouse-over, its glowing twin (HIGHLIGHT layer, shown by the client itself).
-  -- Cut by scratch f9.ps1 into img\octo\btn-*.tga; ART_BTN: file, canvas w, h, used w, h, glow's used w, h.
-  local ART_BTN = {
-    reload = { "btn-reload", 512, 256, 512, 175, 512, 173 },
-    close = { "btn-close", 512, 256, 402, 194, 428, 221 },
-    x = { "btn-x", 256, 256, 201, 208, 209, 205 },
-  }
-  function O.ArtButton(b, kind, w)
-    local a = ART_BTN[kind]
-    local h = w * a[5] / a[4]
-    b:SetWidth(w)
-    b:SetHeight(h)
-    b:SetBackdrop(nil)
-    b:SetText("")
-    for _, r in ipairs({ b:GetRegions() }) do
-      if r.GetDrawLayer and r:GetDrawLayer() == "HIGHLIGHT" then r:SetAlpha(0) end
+  -- what the header, footer and Home page open (10 Dec 2026)
+  function O:OpenGroup(name)
+    for _, grp in ipairs(self.groups or {}) do
+      if grp.name == (T[name] or name) or grp.name == name then
+        local key = grp.lastKey and self.nav[grp.lastKey] and grp.lastKey or (grp.buttons[1] and grp.buttons[1].key) or grp.single
+        if key then self:Select(key) end
+        return key
+      end
     end
-    b:SetScript("OnMouseDown", nil)
-    b:SetScript("OnMouseUp", nil)
-    local t = b:CreateTexture(nil, "ARTWORK")
-    t:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\" .. a[1])
-    t:SetTexCoord(0, a[4] / a[2], 0, a[5] / a[3])
-    t:SetAllPoints(b)
-    local k = w / a[4]
-    local hi = b:CreateTexture(nil, "HIGHLIGHT")
-    hi:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\" .. a[1] .. "-hi")
-    hi:SetTexCoord(0, a[6] / a[2], 0, a[7] / a[3])
-    hi:SetWidth(a[6] * k)
-    hi:SetHeight(a[7] * k)
-    hi:SetPoint("CENTER", b, "CENTER", 0, 0)
-    b.art, b.artHi = t, hi
+  end
+  function O.MoveFrames()
+    -- layout mode closes this window and opens it again when done
+    if pfUI.unlock then pfUI.unlock:Show() end
+  end
+  function O.RunInstall()
+    if pfUI.firstrun then
+      g:Hide()
+      pfUI.firstrun:Restart()
+    end
+  end
+  function O.ShowBoards()
+    if pfUI.boards and pfUI.boards.Show then g:Hide() pfUI.boards.Show("realm") end
+  end
+  function O.ShowLoot()
+    if pfUI.octoloot then g:Hide() pfUI.octoloot.Show() else O:OpenGroup("OctoLoot") end
+  end
+  -- a button that opens or closes its own menu
+  local function MenuButton(b, opts, width, pick)
+    b:SetScript("OnClick", function()
+      GameTooltip:Hide()
+      if not b.menu then b.menu = W.Menu(b, opts, width, pick) end
+      local open = b.menu:IsShown()
+      W.CloseMenus()
+      if not open then b.menu:Show() end
+    end)
   end
 
   local hidden = CreateFrame("Frame", nil, g)
@@ -1044,7 +1054,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- window's one tone, split from the page by thin accent lines; the page
     -- itself is a darker well. Title 28 px, a grey line under it.
     f.title:ClearAllPoints()
-    f.title:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 34, -24) -- (6 Dec 2026: 8 lower, under the frame logo)
+    f.title:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 34, -14)
     W.Font(f.title, 34, K.text[1], K.text[2], K.text[3])
     -- (8 Nov 2026, user: "the header shows in BIG what page you are on")
     -- a bold face for the big title, where the language has its letters
@@ -1058,38 +1068,12 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     f.version:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 2, -6)
     W.Font(f.version, 13, .72, .73, .77)
     f.version:SetText("")
-    local close = W.Button(f, "X", 26, 26)
-    close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, -14)
-    close:SetScript("OnClick", function() g:Hide() end)
+    -- (10 Dec 2026) the Christmas picture round the window, then the header bar's working parts on it
+    local art, parts = X.Frame(f)
+    self.frameArt, self.frameParts = art, parts
+    local close = X.Close(f, function() g:Hide() end)
     W.Tip(close, "Close", "Escape closes it too.")
-    -- Window scale, top right (the corner grip still works too)
-    local ws = W.SliderBar(f, 110, "pfOctoWinScale")
-    ws:SetPoint("TOPRIGHT", f, "TOPRIGHT", -64, -30) -- (6 Dec 2026: lower, clear of the frame logo; the X moved onto the frame)
-    ws:SetMinMaxValues(.6, 1.6)
-    ws:SetValueStep(.05)
-    local wsl = W.Font(f:CreateFontString(nil, "OVERLAY"), 12, K.dim[1], K.dim[2], K.dim[3])
-    wsl:SetPoint("RIGHT", ws, "LEFT", -10, 0)
-    wsl:SetText("Window Scale")
-    local wsv = W.Font(f:CreateFontString(nil, "OVERLAY"), 12, K.text[1], K.text[2], K.text[3])
-    wsv:SetPoint("LEFT", ws, "RIGHT", 10, 0)
-    ws:SetScript("OnValueChanged", function()
-      W.SliderPaint(this)
-      wsv:SetText(math.floor(this:GetValue() * 100 + .5) .. "%")
-      if this.loading then return end
-      -- applied when the mouse lets go (scaling the window under the mouse
-      -- while dragging its own slider makes the knob run away)
-      this.want = this:GetValue()
-    end)
-    ws:SetScript("OnMouseUp", function()
-      if this.want then O:ApplyScale(this.want) this.want = nil end
-    end)
-    QuickTip(ws, "Window Scale", "How big this window is. Let go of the knob to apply. Right-click the corner grip for normal size.")
-    self.winScale, self.winScaleText = ws, wsv
-    -- the thin accent lines: down the sidebar's right edge, under the tabs
-    local vline = W.Fill(f, K.accent, .45, "ARTWORK")
-    vline:SetWidth(1)
-    vline:SetPoint("TOPLEFT", f, "TOPLEFT", 12 + NAV_W + 2, -12)
-    vline:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 12 + NAV_W + 2, 12)
+    self:BuildHeader(f)
 
     -- language flags (4 Nov 2026; user: "add flags at the top linked to languages quick easy"):
     -- one click sets pfUI's language and offers the reload it needs
@@ -1102,8 +1086,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     f.flags = {}
 
     local nav = CreateFrame("Frame", nil, f)
-    nav:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -12)
-    nav:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 12, 12)
+    nav:SetPoint("TOPLEFT", f, "TOPLEFT", 4, 0)
+    nav:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 4, 0)
     nav:SetWidth(NAV_W)
     nav:EnableMouseWheel(true)
     nav:SetScript("OnMouseWheel", function()
@@ -1134,7 +1118,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
 
     local content = CreateFrame("Frame", nil, f)
     content:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 18, -(TAB_TOP + 32))
-    content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -12, 12 + FOOT + 6)
+    content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -14, 12)
     W.Flat(content, K.panel, 1, K.line)
     self.content = content
     -- (8 Nov 2026, user: "even this logo in the background looks nice we could
@@ -1153,100 +1137,6 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       if B.Store().mark == false then mark:Hide() else mark:Show() end
     end
     O.PaintMark()
-
-    -- (5 Dec 2026, user: "PUT THE FIRST ONE IN THE MIDDLE AT THE TOP IN A FRAME MAKE THEM LOOK AMAZING") the crest
-    -- (img\octo\logo-crest.tga, 512x256, picture at x 71-441) in a framed badge sitting on the window's top edge,
-    -- mostly above it so the page titles under it stay clear; a soft purple glow of itself behind it.
-    -- (5 Dec 2026: three picture borders round the window were tried and taken out again - user: "it looks aweful remove
-    -- it all for now i will make a new border")
-    -- FRAME (6 Dec 2026, user's frame with the logo header: "this is the one ... make our window fit into this!"): the
-    -- whole 1024x1024 remove.bg picture, uncut and unscaled in the file, img\octo\window-frame.tga. Its inner opening
-    -- is x 87-938, y 226-944 and the window (WIDTH x HEIGHT, the same shape) fills it exactly.
-    local FS = WIDTH / 851
-    local art = CreateFrame("Frame", nil, f)
-    art:SetFrameLevel(f:GetFrameLevel() + 8)
-    art:SetWidth(1024 * FS)
-    art:SetHeight(1024 * FS)
-    art:SetPoint("TOPLEFT", f, "TOPLEFT", -87 * FS, 226 * FS)
-    local artTex = art:CreateTexture(nil, "OVERLAY")
-    artTex:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\window-frame")
-    artTex:SetAllPoints(art)
-    self.frameArt = art
-    -- (6 Dec 2026, user: "a slither of background showing under the top bar") the bar's lower edge is not straight:
-    -- a strip in the window's colour fills the few pixels between it and the window's top
-    local seam = W.Fill(art, K.bg, 1, "BACKGROUND")
-    seam:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 0, -1)
-    seam:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", 0, -1)
-    seam:SetHeight(8 * FS)
-    -- (6 Dec 2026, user: "make the frame apart of the UI so i can drag it on any part of the frame its all interactable
-    -- not click through i want to start moving some stuff onto it later") The art itself stays mouse-free (it covers
-    -- the pages too); solid parts made of catchers over where the picture is painted (measured from window-frame.tga's
-    -- alpha: header bar x 63-961 y 64-226, the crest's top y 20-64 at x 330-700, sides x 67-87 / 938-957, bottom
-    -- y 944-968). They take every click (nothing under the frame gets it) and drag the window. O.frameParts.top /
-    -- .crest / .left / .right / .bottom are frames to put things on later (above the art, under the close X).
-    O.frameParts = {}
-    local function Part(key, x1, y1, x2, y2)
-      local p = CreateFrame("Frame", nil, art)
-      p:SetFrameLevel(art:GetFrameLevel() + 1)
-      p:SetPoint("TOPLEFT", art, "TOPLEFT", x1 * FS, -y1 * FS)
-      p:SetWidth((x2 - x1) * FS)
-      p:SetHeight((y2 - y1) * FS)
-      p:EnableMouse(true)
-      p:RegisterForDrag("LeftButton")
-      p:SetScript("OnDragStart", function() g:StartMoving() end)
-      p:SetScript("OnDragStop", function() g:StopMovingOrSizing() end)
-      p:SetScript("OnHide", function() g:StopMovingOrSizing() end)
-      O.frameParts[key] = p
-      return p
-    end
-    Part("top", 63, 64, 961, 226)
-    Part("crest", 330, 20, 700, 64)
-    Part("left", 63, 226, 87, 944)
-    Part("right", 938, 226, 961, 944)
-    Part("bottom", 63, 944, 961, 968)
-    -- the close X sits on the frame's header bar, right end, below the corner gem
-    close:SetFrameLevel(f:GetFrameLevel() + 20)
-    O.ArtButton(close, "x", 34)
-    -- (6 Dec 2026, user: "make our a new tab in artwork for frames") Art > Frames switches the picture off and on live
-    -- (C.art.optframe); without it the X goes back to the window's own top right corner
-    function O.PaintFrameArt()
-      close:ClearAllPoints()
-      if C.art and C.art.optframe == "0" then
-        art:Hide()
-        close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -8, -10)
-      else
-        art:Show()
-        close:SetPoint("CENTER", f, "TOPRIGHT", (905 - 938) * FS, (226 - 196) * FS)
-      end
-    end
-    O.PaintFrameArt()
-
-    local badge = CreateFrame("Frame", nil, f)
-    badge:SetWidth(186)
-    badge:SetHeight(118)
-    badge:SetPoint("BOTTOM", f, "TOP", 0, -16)
-    badge:SetFrameLevel(f:GetFrameLevel() + 8)
-    W.Flat(badge, K.bg, 1, K.accent)
-    local edge = CreateFrame("Frame", nil, badge)
-    edge:SetPoint("TOPLEFT", badge, "TOPLEFT", 3, -3)
-    edge:SetPoint("BOTTOMRIGHT", badge, "BOTTOMRIGHT", -3, 3)
-    W.Flat(edge, K.panel, 1, K.lineHi)
-    local glow = edge:CreateTexture(nil, "ARTWORK")
-    glow:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\logo-crest")
-    glow:SetTexCoord(71 / 512, 441 / 512, 0, 1)
-    glow:SetBlendMode("ADD")
-    glow:SetVertexColor(.55, .25, 1, .45)
-    glow:SetWidth(170)
-    glow:SetHeight(116)
-    glow:SetPoint("CENTER", edge, "CENTER", 0, 0)
-    local crest = edge:CreateTexture(nil, "OVERLAY")
-    crest:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\logo-crest")
-    crest:SetTexCoord(71 / 512, 441 / 512, 0, 1)
-    crest:SetWidth(150)
-    crest:SetHeight(150 * 256 / 370)
-    crest:SetPoint("CENTER", edge, "CENTER", 0, 0)
-    self.badge = badge
-    badge:Hide()
 
     self:BuildSideTop(nav)
     self:BuildTabs(f)
@@ -1332,7 +1222,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- colour; dragging it scales the whole window, its top left corner stays
   -- put. Right-click = normal size. Kept per account (B.Store().winscale).
   function O:ApplyScale(s)
-    s = math.max(.6, math.min(1.6, s or tonumber(B.Store().winscale) or 1))
+    s = math.max(.4, math.min(1.6, s or tonumber(B.Store().winscale) or 1))
     local f = self.frame
     local l, t = f:GetLeft(), f:GetTop()
     local old = f:GetEffectiveScale() or 1
@@ -1405,13 +1295,13 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     end)
     self.grip = grip
     if tonumber(B.Store().winscale) then
-      f:SetScale(math.max(.6, math.min(1.6, tonumber(B.Store().winscale))))
+      f:SetScale(math.max(.4, math.min(1.6, tonumber(B.Store().winscale))))
     else
       -- never bigger than the screen the first time it opens
       local sw, sh = UIParent:GetWidth() or WIDTH, UIParent:GetHeight() or HEIGHT
-      -- (the picture frame adds about 290 above and 30 below the window)
-      local fit = math.min(1, (sw - 40) / WIDTH, (sh - 40) / (HEIGHT + 320))
-      if fit > .5 and fit < 1 then f:SetScale(fit) end
+      -- (the whole picture, octopus to bells, is about 1000 of its 1024 px)
+      local fit = math.min(1, (sw - 40) / WIDTH, (sh - 10) / (1000 * X.FS))
+      if fit > .4 and fit < 1 then f:SetScale(fit) end
     end
   end
 
@@ -1422,19 +1312,10 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
 
   -- The sidebar's top: the name, the version, then the big entries.
   function O:BuildSideTop(nav)
-    -- (5 Dec 2026, user: "PUT THESE 2 LOGOS INTO OUR PFUI") the user's own wordmark (octopus + pfUI-Octo + bdot89),
-    -- img\octo\logo-wordmark.tga: 512x128, the picture at x 34-477, y 2-126 (made by the scratch logo.ps1 converter)
-    local logo = nav:CreateTexture(nil, "OVERLAY")
-    logo:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\logo-wordmark")
-    logo:SetTexCoord(34 / 512, 477 / 512, 2 / 128, 126 / 128)
-    logo:SetHeight(44)
-    logo:SetWidth(44 * 443 / 124)
-    logo:SetPoint("TOP", nav, "TOP", 0, -6)
     -- the version sits at the sidebar's foot (8 Nov 2026)
     local ver = W.Font(nav:CreateFontString(nil, "OVERLAY"), 10, K.dim[1], K.dim[2], K.dim[3])
-    ver:SetPoint("BOTTOMLEFT", nav, "BOTTOMLEFT", 10, 6)
+    ver:SetPoint("BOTTOMLEFT", nav, "BOTTOMLEFT", 14, 12)
     ver:SetText("v" .. ((pfUI.version and pfUI.version.octo) or "?"))
-    self.logo = logo
     local function Rule(y)
       local l = W.Fill(nav, K.line, 1, "ARTWORK")
       l:SetHeight(1)
@@ -1442,8 +1323,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       l:SetPoint("TOPRIGHT", nav, "TOPRIGHT", -8, y)
       return l
     end
-    Rule(-54)
-    local y = -58
+    local y = -SIDE_TOP
     -- (6 Dec 2026, user: "space the side bar out a little better making the most of all the room perfect central and
     -- spaced") O:LayoutNav spaces these entries out (16 px, up to 22 when the window has room)
     self.sideEntries = {}
@@ -1471,81 +1351,107 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       y = y - 16
       return b
     end
-    -- a section opened from a big entry: the page last seen there, else its first
-    local function OpenGroup(name)
-      for _, grp in ipairs(O.groups or {}) do
-        if grp.name == (T[name] or name) or grp.name == name then
-          local key = grp.lastKey and O.nav[grp.lastKey] and grp.lastKey or (grp.buttons[1] and grp.buttons[1].key)
-          if key then O:Select(key) end
-          return
-        end
-      end
+    -- (10 Dec 2026) two entries are left: the rest moved onto the header and footer bars
+    -- (10 Dec 2026, user: "Octo loot should be bigger and stand out") the red and gold button of the bars, as wide as
+    -- the sidebar, big gold words, a chest, and a light that swells and fades with the window's own lights
+    local ol = W.Button(nav, "OctoLoot", 100, 40)
+    X.Button(ol, (NAV_W - 14) / X.FS, "chest", BIG, 28)
+    ol.text = ol.label
+    ol:SetPoint("TOPLEFT", nav, "TOPLEFT", 7, y)
+    W.Font(ol.label, 18)
+    X.Fit(ol, 18)
+    ol.label:SetTextColor(K.title[1], K.title[2], K.title[3])
+    ol:SetScript("OnClick", function() GameTooltip:Hide() O.ShowLoot() end)
+    QuickTip(ol, "OctoLoot", "Every dungeon, raid and world boss on OctoWoW and what it drops - the server's own "
+      .. "drop chances, with each instance's loading screen art. Costs nothing in fights (/ol).")
+    local shine = CreateFrame("Frame", nil, ol)
+    shine:SetAllPoints(ol)
+    ol.Skin("ARTWORK", true, shine)
+    shine:SetAlpha(0)
+    shine:SetScript("OnUpdate", function()
+      if (this.at or 0) > GetTime() then return end
+      this.at = GetTime() + .05
+      local on = X.lights and X.lights:IsShown()
+      this:SetAlpha(on and .55 * X.Glow(GetTime(), 0, X.lights.period) or .2)
+    end)
+    self.lootButton = ol
+    y = y - BIG - 6
+    Entry(T["Install"], "install", "Run the setup again: profile, layout, chat (/pfui install).", O.RunInstall)
+    self.sideRule = Rule(y - 2)
+  end
+
+  -- The header bar on the picture: players online, the server's time, five buttons, Window Scale. Places are the
+  -- picture's own pixels (X.At).
+  function O:BuildHeader(f)
+    local bar = CreateFrame("Frame", nil, f)
+    bar:SetAllPoints(X.art)
+    bar:SetFrameLevel(X.art:GetFrameLevel() + 2)
+    self.header = bar
+    X.Header(bar)
+    local list = {}
+    local function Add(text, icon, w, x, tip, fn)
+      local b = W.Button(bar, text, 80, 26)
+      X.Button(b, w, icon)
+      X.At(b, x, 150, "LEFT")
+      if fn then b:SetScript("OnClick", function() GameTooltip:Hide() fn() end) end
+      QuickTip(b, text, tip)
+      table.insert(list, b)
+      return b
     end
-    -- (27 Nov 2026, user: "the crown should be an Icon like the other icons ... put it at the top of octoranks ... look
-    -- inplace") OctoBoards' Realm page: gold like OctoRanks, our own crown glyph (tools\mkicons.c)
-    local lbe = Entry("Realm Leaderboards", "crown", "This week's top DPS, healers and parsers on every realm, from "
-      .. "Chronicle's uploaded logs - plus your guild's boards and tonight's awards. Also /boards.", function()
-      if pfUI.boards and pfUI.boards.Show then g:Hide() pfUI.boards.Show("realm") end
-    end)
-    lbe.pic:SetVertexColor(K.title[1], K.title[2], K.title[3], 1)
-    lbe.text:SetTextColor(K.title[1], K.title[2], K.title[3])
-    self.leaderboards = lbe
-    -- (24 Nov 2026, user: "a big feature ... above move frames ... in its own section saying OctoRanks") gold, first
-    local rk = Entry("OctoRanks", "rank", "Your 5-man runs timed and ranked by themselves - from the first pull to the last boss - "
-      .. "and shared with the realm, plus every guild's raid times. Works as one with WhoDidIt.", function() OpenGroup("OctoRanks") end)
-    rk.pic:SetVertexColor(K.title[1], K.title[2], K.title[3], 1)
-    rk.text:SetTextColor(K.title[1], K.title[2], K.title[3])
-    -- (26 Nov 2026) OctoLoot: the window itself (its Options button comes back to the page); gold like OctoRanks
-    local ol = Entry("OctoLoot", "loot", "Every dungeon, raid and world boss on OctoWoW and what it drops - the server's own "
-      .. "drop chances, with each instance's loading screen art. Costs nothing in fights (/ol).", function()
-      if pfUI.octoloot then g:Hide() pfUI.octoloot.Show() else OpenGroup("OctoLoot") end
-    end)
-    ol.pic:SetVertexColor(K.title[1], K.title[2], K.title[3], 1)
-    ol.text:SetTextColor(K.title[1], K.title[2], K.title[3])
-    Entry(T["Move Frames"], "move", "Every frame gets a box you can drag. Boxes snap to each other and to the grid. "
-      .. "Alt-click two boxes to give the second the first one's size; right-click a box for its options.", function()
-      -- layout mode closes this window and opens it again when done
-      if pfUI.unlock then pfUI.unlock:Show() end
-    end)
-    -- Keybinds: pfUI's hover binding or the Key Map keyboard (user, 20 Oct 2026)
-    local kb
-    kb = Entry(T["Keybinds"], "key", "Pick how to bind keys: hover an action button and press a key, or a "
-      .. "picture of your keyboard to drag spells onto (/keymap).", function()
-      if not kb.menu then
-        kb.menu = W.Menu(kb, {
-          { key = "hover", label = "Original hover binding" },
-          { key = "keymap", label = "Keyboard layout (Key Map)" },
-          { key = "keybinds", label = "Every key binding (list)" },
-        }, 200, function(k)
-          if k == "keybinds" then
-            if pfUI.keybinds then pfUI.keybinds:Toggle() end
-          elseif k == "keymap" then
-            if pfUI.keymap then pfUI.keymap:Toggle() end
-          elseif pfUI.hoverbind then
-            g:Hide()
-            pfUI.hoverbind:Show()
-          end
-        end)
+    local lb = Add("Leaderboards & OctoRanks", "crown", 174, 275, "This week's best players on every realm, and your own "
+      .. "5-man runs timed and ranked.")
+    MenuButton(lb, { { key = "boards", label = "Realm Leaderboards" }, { key = "ranks", label = "OctoRanks" } }, 174 * X.FS,
+      function(k) if k == "boards" then O.ShowBoards() else O:OpenGroup("OctoRanks") end end)
+    self.leaderboards = lb
+    local kb = Add(T["Keybinds"], "key", 84, 455, "Pick how to bind keys: hover an action button and press a key, or a "
+      .. "picture of your keyboard to drag spells onto (/keymap).")
+    MenuButton(kb, {
+      { key = "hover", label = "Original hover binding" },
+      { key = "keymap", label = "Keyboard layout (Key Map)" },
+      { key = "keybinds", label = "Every key binding (list)" },
+    }, 200, function(k)
+      if k == "keybinds" then
+        if pfUI.keybinds then pfUI.keybinds:Toggle() end
+      elseif k == "keymap" then
+        if pfUI.keymap then pfUI.keymap:Toggle() end
+      elseif pfUI.hoverbind then
+        g:Hide()
+        pfUI.hoverbind:Show()
       end
-      local open = kb.menu:IsShown()
-      W.CloseMenus()
-      if not open then kb.menu:Show() end
     end)
-    Entry(T["Profiles"], "profile", "Named profiles for every character on this account, and profile strings to share.", function()
-      -- (31 Oct 2026, GratisNinja: this once pressed Export by itself and
-      -- froze the game; it only opens the Profiles card)
+    Add(T["Profiles"], "person", 78, 545, "Named profiles for every character on this account, and profile strings to share.", function()
+      -- (31 Oct 2026, GratisNinja: this once pressed Export by itself and froze the game; it only opens the Profiles card)
       if pfUI.plates and pfUI.plates.OpenSection then pfUI.plates.OpenSection("stgeneral", "Profiles") else O:Open("stgeneral") end
     end)
-    Entry(T["Install"], "install", "Run the setup again: profile, layout, chat (/pfui install).", function()
-      if pfUI.firstrun then
-        g:Hide()
-        pfUI.firstrun:Restart()
-      end
+    Add(T["Quality of Life"], "star", 108, 629, "Small helpers in one place: vendor, loot, raid tools, screenshots, auto loot, "
+      .. "gathering, flight times and frame fade.", function() O:OpenGroup("Quality of Life") end)
+    Add("Home", "home", 68, 743, "The first page: the quickest way to everything.", function() O:OpenGroup("Home") end)
+    self.headButtons = list
+    X.FitAll(list)
+
+    local ws = W.SliderBar(bar, 136 * X.FS, "pfOctoWinScale")
+    X.Slider(ws)
+    X.At(ws, 819, 158, "LEFT")
+    ws:SetMinMaxValues(.4, 1.6)
+    ws:SetValueStep(.05)
+    local wsl = W.Font(bar:CreateFontString(nil, "OVERLAY"), 12, K.text[1], K.text[2], K.text[3])
+    X.At(wsl, 820, 143, "LEFT")
+    wsl:SetText("Window Scale")
+    local wsv = W.Font(bar:CreateFontString(nil, "OVERLAY"), 12, K.title[1], K.title[2], K.title[3])
+    wsv:SetPoint("LEFT", wsl, "RIGHT", 6, 0)
+    ws:SetScript("OnValueChanged", function()
+      W.SliderPaint(this)
+      wsv:SetText(math.floor(this:GetValue() * 100 + .5) .. "%")
+      if this.loading then return end
+      -- applied when the mouse lets go (scaling the window under the mouse
+      -- while dragging its own slider makes the knob run away)
+      this.want = this:GetValue()
     end)
-    Entry(T["Quality of Life"], "qol", "Small helpers in one place: vendor, loot, raid tools, screenshots, auto loot, gathering, flight times and frame fade.", function()
-      OpenGroup("Quality of Life")
+    ws:SetScript("OnMouseUp", function()
+      if this.want then O:ApplyScale(this.want) this.want = nil end
     end)
-    self.sideRule = Rule(y - 2)
+    QuickTip(ws, "Window Scale", "How big this window is. Let go of the knob to apply. Right-click the corner grip for normal size.")
+    self.winScale, self.winScaleText = ws, wsv
   end
 
   -- the line under the big title, cut at a word with "..." so it never runs under Find (19 Nov 2026)
@@ -1569,7 +1475,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     local row = CreateFrame("Frame", nil, f)
     row:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 20, -TAB_TOP)
     -- (8 Nov 2026) the whole width: Find moved up into the header
-    row:SetWidth(WIDTH - NAV_W - 20 - 12 - 4)
+    row:SetWidth(WIDTH - NAV_W - 20 - 14 - 4)
     row:SetHeight(24)
     self.tabRow = row
     local line = W.Fill(f, K.accent, .45, "ARTWORK")
@@ -1580,7 +1486,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
 
     -- find a setting
     local find = W.EditBox(f, 230, "pfOctoQuickFind")
-    find:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, -60) -- (in the header, under Window Scale; 6 Dec 2026 lower, under the frame logo)
+    find:SetPoint("TOPRIGHT", f, "TOPRIGHT", -24, -22)
     local hint = W.Font(find:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
     hint:SetPoint("LEFT", find, "LEFT", 7, 0)
     hint:SetText("Find a setting")
@@ -1672,17 +1578,18 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
 
   -- The footer: Reload UI, Background, language; Close on the right.
   function O:BuildFooter(f)
+    -- (10 Dec 2026) on the picture's bottom bar, places in its pixels: Reload UI, Move Frames, Add-ons | Background,
+    -- Language | Save Layout, Close
     local bar = CreateFrame("Frame", nil, f)
-    bar:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", NAV_W + 18, 12)
-    bar:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -12, 12)
-    bar:SetHeight(FOOT)
-    W.Flat(bar, K.panel, 1, K.line)
+    bar:SetAllPoints(X.art)
+    bar:SetFrameLevel(X.art:GetFrameLevel() + 2)
     self.quick = bar
+    local FY = 962
 
     -- Reload UI: gold while a change waits for a reload
     local rl = W.Button(bar, "Reload UI", 120, 26)
-    O.ArtButton(rl, "reload", 120)
-    rl:SetPoint("LEFT", bar, "LEFT", 0, 0)
+    X.Button(rl, 90)
+    X.At(rl, 61, FY, "LEFT")
     rl:SetScript("OnClick", function() ReloadUI() end)
     QuickTip(rl, "Reload UI", "Reloads the interface. Turns gold when a change you made only takes effect after a reload.")
     local watch = CreateFrame("Frame", nil, bar)
@@ -1692,23 +1599,38 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       local need = g.settingChanged and true or false
       if need ~= rl.need then
         rl.need = need
-        if need then W.Tint(rl, "save") else
-          rl.PaintRole = nil
-          rl.role = nil
-          rl:SetScript("OnMouseUp", nil)
-          rl:SetBackdropColor(K.btn[1], K.btn[2], K.btn[3], 1)
-          rl:SetBackdropBorderColor(K.line[1], K.line[2], K.line[3], 1)
-          rl.label:SetTextColor(K.text[1], K.text[2], K.text[3])
-        end
+        if need then rl.label:SetTextColor(1, .82, .2) else rl.label:SetTextColor(1, .95, .86) end
+        rl.lit:SetAlpha(need and .9 or 0)
       end
     end)
+    -- a golden light behind it while a change waits
+    rl.lit = rl:CreateTexture(nil, "ARTWORK")
+    rl.lit:SetTexture(X.PATH .. "glow")
+    rl.lit:SetBlendMode("ADD")
+    rl.lit:SetVertexColor(1, .65, .15, 1)
+    rl.lit:SetAllPoints(rl)
+    rl.lit:SetAlpha(0)
     self.reload = rl
+
+    local mv = W.Button(bar, T["Move Frames"], 100, 26)
+    X.Button(mv, 92)
+    X.At(mv, 157, FY, "LEFT")
+    mv:SetScript("OnClick", function() GameTooltip:Hide() O.MoveFrames() end)
+    QuickTip(mv, "Move Frames", "Every frame gets a box you can drag. Boxes snap to each other and to the grid. "
+      .. "Alt-click two boxes to give the second the first one's size; right-click a box for its options.")
+    local ad = W.Button(bar, T["Add-ons"] or "Add-ons", 100, 26)
+    X.Button(ad, 90)
+    X.At(ad, 255, FY, "LEFT")
+    ad:SetScript("OnClick", function() GameTooltip:Hide() O:OpenGroup("Add-ons") end)
+    QuickTip(ad, "Add-ons", "How pfUI dresses other add-ons, and which of its own parts are on.")
+    self.moveButton, self.addonsButton = mv, ad
 
     -- background opacity of this window
     local bl = W.Font(bar:CreateFontString(nil, "OVERLAY"), 12, K.dim[1], K.dim[2], K.dim[3])
-    bl:SetPoint("LEFT", bar, "CENTER", -190, 0) -- (the middle group sits centred)
+    X.At(bl, 385, FY, "LEFT")
     bl:SetText("Background")
-    local s = W.SliderBar(bar, 80, "pfOctoQuickAlpha")
+    local s = W.SliderBar(bar, 90, "pfOctoQuickAlpha")
+    X.Slider(s)
     s:SetPoint("LEFT", bl, "RIGHT", 10, 0)
     s:SetMinMaxValues(0.3, 1)
     s:SetValueStep(0.05)
@@ -1726,8 +1648,11 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
 
     -- the language: its flag and name; a click lists the others (4 Nov 2026,
     -- user: "flags ... linked to languages quick easy")
-    local lang = W.Button(bar, "", 150, 22)
-    lang:SetPoint("LEFT", sv, "RIGHT", 22, 0)
+    local lang = W.Button(bar, "", 130, 22)
+    local ll = W.Font(bar:CreateFontString(nil, "OVERLAY"), 12, K.dim[1], K.dim[2], K.dim[3])
+    ll:SetPoint("RIGHT", lang, "LEFT", -8, 0)
+    ll:SetText("Language:")
+    X.At(lang, 640, FY, "LEFT")
     lang.flag = lang:CreateTexture(nil, "ARTWORK")
     lang.flag:SetWidth(22)
     lang.flag:SetHeight(14)
@@ -1753,10 +1678,30 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     O.PaintFlags()
 
     local close = W.Button(bar, "Close", 120, 26)
-    O.ArtButton(close, "close", 86)
-    close:SetPoint("RIGHT", bar, "RIGHT", -28, 0)
+    X.Button(close, 80)
+    X.At(close, 866, FY, "LEFT")
     close:SetScript("OnClick", function() g:Hide() end)
     QuickTip(close, "Close", "Escape closes it too. If a change needs a reload, you are asked.")
+
+    -- Save Layout: everything as it is now kept in the UI layout you are in (octo-layouts.lua)
+    local sl = W.Button(bar, "Save Layout", 100, 26)
+    X.Button(sl, 92)
+    X.At(sl, 768, FY, "LEFT")
+    sl:SetScript("OnClick", function()
+      GameTooltip:Hide()
+      local L = pfUI.layouts
+      if not L or not L.SaveCurrent then return end
+      L.SaveCurrent()
+      this.label:SetText("Saved!")
+      this.back = GetTime() + 1.5
+      this:SetScript("OnUpdate", function()
+        if GetTime() < this.back then return end
+        this:SetScript("OnUpdate", nil)
+        this.label:SetText("Save Layout")
+      end)
+    end)
+    QuickTip(sl, "Save Layout", "Keeps your whole screen as it is now in the UI layout you are in (UI layouts page: Normal, Raid, PvP and your own).")
+    self.saveButton = sl
   end
 
   function O:RefreshQuick()
@@ -1784,13 +1729,13 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- (8 Nov 2026) header, sidebar and footer = the window's one tone; the
     -- page is a darker well
     local bd = self.frame.backdrop or self.frame
-    bd:SetBackdropColor(K.panel[1], K.panel[2], K.panel[3], a)
+    bd:SetBackdropColor(0, 0, 0, 0)
+    bd:SetBackdropBorderColor(0, 0, 0, 0)
+    X.bg:SetAlpha(a)
     self.navFrame:SetBackdropColor(0, 0, 0, 0)
     self.navFrame:SetBackdropBorderColor(0, 0, 0, 0)
-    self.quick:SetBackdropColor(0, 0, 0, 0)
-    self.quick:SetBackdropBorderColor(0, 0, 0, 0)
-    self.content:SetBackdropColor(K.bg[1], K.bg[2], K.bg[3], a)
-    self.content:SetBackdropBorderColor(K.line[1], K.line[2], K.line[3], 1)
+    self.content:SetBackdropColor(0, 0, 0, 0)
+    self.content:SetBackdropBorderColor(0, 0, 0, 0)
   end
 
   -- ---------------------------------------------------------------- topic list
@@ -1883,7 +1828,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- (8 Nov 2026, user: the item icons "look childish") the sections are plain
     -- text under their headings; the picture stays only for the page's own use
     h.pic:Hide()
-    h.sel = W.Fill(h, K.accent, 0.16, "BACKGROUND")
+    h.sel = W.Fill(h, { .55, .07, .07 }, .75, "BACKGROUND")
     h.sel:SetAllPoints(h)
     h.sel:Hide()
     local hl = W.Fill(h, { 1, 1, 1 }, 0.04, "HIGHLIGHT")
@@ -2211,7 +2156,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- scrolled, half the column empty - the client reported the sidebar far
     -- shorter than it is.) The sidebar is the window minus 12 px top and
     -- bottom, and the window's height is set by us: measure from that.
-    local known = (self.frame and self.frame:GetHeight() or HEIGHT) - 24 - 26
+    local known = (self.frame and self.frame:GetHeight() or HEIGHT) - 34
     if known < 300 then known = HEIGHT - 34 end
     local fit = known
     local n, m = 0, 0
@@ -2226,8 +2171,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- gaps between the headings, and what is left after that is split above and below, so the list sits in the middle.
     local ents = self.sideEntries or {}
     local ne = table.getn(ents)
-    -- the list starts under the logo (58), the entries, and the rule under them (16 = 2 to the rule + 14 under it)
-    local function TopFor(es) return (ne > 0) and (58 + ne * es + 16) or NAV_TOP end
+    -- the list starts under the logo (SIDE_TOP), the entries, and the rule under them (16 = 2 to the rule + 14 under it)
+    local function TopFor(es) return (ne > 0) and (SIDE_TOP + BIG + 6 + ne * es + 16) or NAV_TOP end
     local hh, gap = 20, 10
     local function Rows(top) return (fit - top - m * hh - math.max(0, m - 1) * gap) / math.max(n, 1) end
     local es = 16
@@ -2261,14 +2206,14 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     if ne > 0 and self.navEs ~= es then
       self.navEs = es
       for i, b in ipairs(ents) do
-        local ty = -(58 + (i - 1) * es)
+        local ty = -(SIDE_TOP + BIG + 6 + (i - 1) * es)
         b:SetHeight(es)
         b:ClearAllPoints()
         b:SetPoint("TOPLEFT", nav, "TOPLEFT", 6, ty)
         b:SetPoint("TOPRIGHT", nav, "TOPRIGHT", -6, ty)
       end
       if self.sideRule then
-        local ry = -(58 + ne * es + 2)
+        local ry = -(SIDE_TOP + BIG + 6 + ne * es + 2)
         self.sideRule:ClearAllPoints()
         self.sideRule:SetPoint("TOPLEFT", nav, "TOPLEFT", 8, ry)
         self.sideRule:SetPoint("TOPRIGHT", nav, "TOPRIGHT", -8, ry)
@@ -2451,7 +2396,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- (8 Nov 2026) under the page tabs, above the footer
     local top = TAB_TOP + (self.tabsH or 30) + 8
     self.content:ClearAllPoints()
-    self.content:SetPoint("BOTTOMRIGHT", self.frame, "BOTTOMRIGHT", -12, 12 + FOOT + 6)
+    self.content:SetPoint("BOTTOMRIGHT", self.frame, "BOTTOMRIGHT", -14, 12)
     if not ids then
       swap:Hide()
       self.content:SetPoint("TOPLEFT", self.frame, "TOPLEFT", NAV_W + 18, -top)

@@ -1172,6 +1172,11 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       if WHm then WHm.ApplyChat() end
       if CH.Layout then CH.Layout() end
     end)
+    Drop(p, "The window sits", "Inside the chat: conversations open in the new chat itself. Floating: a window of its own in front of the rest - "
+      .. "it opens above the chat, drag its bar to move it and its corner to size it. The old chat always has the floating one.",
+      { { key = "chat", label = "Inside the chat" }, { key = "float", label = "Floating, on its own" } }, WS, "place", function()
+      if WHm and WHm.ApplyPlace then WHm.ApplyPlace() end
+    end)
     W.Check(p, "Also in the chat", "Off: whispers show only in their windows.", function() return WS().alsochat == "1" end,
       function(v) WS().alsochat = v and "1" or "0" if WHm then WHm.ApplyChat() end end)
     Drop(p, "In combat", "What a new whisper does while you fight.", { { key = "pop", label = "Opens at once" },
@@ -1191,6 +1196,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
         "Made-up conversations with Thrall and two bidders: try the tabs, type in it - nothing is sent.",
         on = function() return WHm and WHm.windows[WHm.TEST] and WHm.windows[WHm.TEST]:IsShown() end },
       { "Close all", function() if WHm then WHm.CloseAll() end end, 100, "Every tab and the window (conversations are kept)." },
+      { "Put it back above the chat", function() if WHm and WHm.ResetPlace then WHm.ResetPlace() end end, 180, "The floating window, if you lost it or moved it." },
     })
     W.Card(p, "Window look", { tip = "Drag the bar to move the window, its corner to size it." })
     local function Re()

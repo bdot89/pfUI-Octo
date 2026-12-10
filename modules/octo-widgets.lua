@@ -66,30 +66,31 @@ local PIN_HEAD = 16 -- (24 Nov 2026) the pinned preview's top line: only a quiet
 local ROW = 32      -- (8 Nov 2026) every setting row: label left, control right (32: more air, EllesmereUI-like)
 
 local MEDIA = "Interface\\AddOns\\pfUI\\img\\octo\\"
+local XMAS = "Interface\\AddOns\\pfUI\\img\\xmas\\" -- the window skin's parts (tools\MakeXmasArt.ps1)
 local FONTS = "Interface\\AddOns\\pfUI\\fonts\\"
 
 -- The flat palette.
 local C = {
-  bg = { 0.067, 0.071, 0.078 },     -- the window
-  panel = { 0.094, 0.098, 0.11 },   -- top bar, topic list, page
-  card = { 0.125, 0.13, 0.145 },
-  head = { 0.165, 0.17, 0.19 },     -- card bars
-  field = { 0.07, 0.073, 0.08 },    -- boxes you type or pick in
-  btn = { 0.18, 0.19, 0.21 },
-  line = { 0.23, 0.24, 0.27 },      -- borders
-  lineHi = { 0.36, 0.38, 0.43 },
-  text = { 0.92, 0.92, 0.93 },
-  dim = { 0.6, 0.61, 0.65 },
-  accent = { 0.68, 0.36, 1 },       -- tentacle-frame purple (5 Dec 2026, user: "rehighlight our UI with purple"; was OctoBG blue .2,.7,1)
+  -- (10 Dec 2026, the Christmas skin) pine green, old gold and cream, measured on the user's picture; the greys and
+  -- purple before it are in git (8 Nov - 9 Dec 2026)
+  bg = { 0.04, 0.085, 0.09 },       -- the window
+  panel = { 0.05, 0.1, 0.1 },       -- top bar, topic list, page
+  card = { 0.06, 0.125, 0.12 },
+  head = { 0.08, 0.17, 0.16 },      -- card bars
+  field = { 0.025, 0.055, 0.06 },   -- boxes you type or pick in
+  btn = { 0.085, 0.18, 0.17 },
+  line = { 0.3, 0.29, 0.2 },        -- borders
+  lineHi = { 0.6, 0.49, 0.28 },
+  text = { 0.95, 0.93, 0.88 },
+  dim = { 0.63, 0.68, 0.64 },
+  accent = { 0.9, 0.71, 0.36 },     -- old gold
   on = { 0.22, 0.72, 0.42 },
-  off = { 0.3, 0.31, 0.35 },
-  label = { 0.52, 0.53, 0.57 },     -- the capitals card labels
-  cardLine = { 0.17, 0.175, 0.195 },-- card panels and the line beside a label
-  rowLine = { 0.16, 0.165, 0.185 }, -- the faint line under each setting row
-  -- (6 Dec 2026, user: "change all the gold titles to the light blue like on bdot") the "bdot89" lettering in the
-  -- window frame (window-frame.tga, measured 120,194,207, a touch brighter for small text); titleHex for |c codes
-  title = { 0.5, 0.82, 0.88 },
-  titleHex = "|cff7fd0e0",
+  off = { 0.24, 0.31, 0.3 },
+  label = { 0.84, 0.77, 0.6 },      -- the capitals card labels
+  cardLine = { 0.2, 0.21, 0.16 },   -- card panels and the line beside a label
+  rowLine = { 0.1, 0.17, 0.16 },    -- the faint line under each setting row
+  title = { 1, 0.87, 0.6 },         -- titleHex for |c codes
+  titleHex = "|cffffde99",
 }
 W.C = C
 
@@ -380,21 +381,21 @@ function W.CheckBox(parent, size)
   local cb = CreateFrame("CheckButton", nil, parent)
   cb:SetWidth(size or 16)
   cb:SetHeight(size or 16)
-  -- (6 Dec 2026, user's button sheet, "1 and 2") the stone tick box from the frame's art: empty, and ticked purple
-  -- (img\octo\tick-off / tick-on, 60x64 / 62x64 in 64x64), drawn a bit bigger than the box so the tick reads
+  -- (6 Dec 2026, user's button sheet, "1 and 2") a picture tick box, empty and ticked
+  -- (img\xmas\tick-off / tick-on), drawn a bit bigger than the box so the tick reads
   local big = (size or 16) * 1.5
   local off = cb:CreateTexture(nil, "ARTWORK")
-  off:SetTexture(MEDIA .. "tick-off")
-  off:SetTexCoord(0, 60 / 64, 0, 1)
-  off:SetWidth(big * 60 / 64)
+  off:SetTexture(XMAS .. "tick-off")
+  off:SetTexCoord(0, 1, 0, 1)
+  off:SetWidth(big)
   off:SetHeight(big)
   off:SetPoint("CENTER", cb, "CENTER", 0, 0)
-  cb:SetCheckedTexture(MEDIA .. "tick-on")
+  cb:SetCheckedTexture(XMAS .. "tick-on")
   local t = cb:GetCheckedTexture()
   if t then
     t:ClearAllPoints()
-    t:SetTexCoord(0, 62 / 64, 0, 1)
-    t:SetWidth(big * 62 / 64)
+    t:SetTexCoord(0, 1, 0, 1)
+    t:SetWidth(big)
     t:SetHeight(big)
     t:SetPoint("CENTER", cb, "CENTER", 0, 0)
     t:SetDrawLayer("OVERLAY")
@@ -439,7 +440,7 @@ function W.Toggle(parent)
   end
   local function Tick(file, used)
     local t = b:CreateTexture(nil, "OVERLAY")
-    t:SetTexture(MEDIA .. file)
+    t:SetTexture(XMAS .. file)
     t:SetTexCoord(0, used / 64, 0, 1)
     t:SetWidth(24 * used / 64)
     t:SetHeight(24)
@@ -447,7 +448,7 @@ function W.Toggle(parent)
     t.SetShown = function(self, show) if show then self:Show() else self:Hide() end end
     return t
   end
-  b.tickOff, b.tickOn = Tick("tick-off", 60), Tick("tick-on", 62)
+  b.tickOff, b.tickOn = Tick("tick-off", 64), Tick("tick-on", 64)
   b.Set(false)
   return b
 end
@@ -1215,13 +1216,13 @@ function W.Card(p, title, o)
   head:SetPoint("TOPLEFT", card, "TOPLEFT", 0, 0)
   head:SetPoint("TOPRIGHT", card, "TOPRIGHT", 0, 0)
   head:SetHeight(CARD_HEAD)
-  -- (6 Dec 2026, user's button sheet, "1 and 2") the empty stone plate behind the label line, in three slices (gem
-  -- ends kept, middle stretched): img\octo\plate.tga, 421x63 used in 512x64, ends 64 px of it
+  -- (6 Dec 2026, user's button sheet, "1 and 2") the empty plate behind the label line, in three slices (the
+  -- ends kept, middle stretched): img\xmas\plate.tga, 421x63 used in 512x64, ends 64 px of it
   local ph = CARD_HEAD
   local pk = ph / 63
   local function Slice(x0, x1)
     local s = head:CreateTexture(nil, "BACKGROUND")
-    s:SetTexture(MEDIA .. "plate")
+    s:SetTexture(XMAS .. "plate")
     s:SetTexCoord(x0 / 512, x1 / 512, 0, 63 / 64)
     s:SetHeight(ph)
     return s

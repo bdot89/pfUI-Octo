@@ -332,6 +332,12 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
   -- measures them). Colours per kind: gold elite, silver rare, ice rare elite, red boss.
   UO.DRAGONDIR = "Interface\\AddOns\\pfUI\\img\\dragons\\"
   UO.DRAGONTIER = { elite = "elite", rare = "rare", rareelite = "rareelite", worldboss = "boss" }
+  -- every colour a painted dragon comes in (o_dragoncol; the picture is <key>-<colour>). The first four are painted,
+  -- the rest made from the silver one by tools\MakeDragonColours.ps1 (6 Dec 2026, user: "green and purple also
+  -- you can add more colours")
+  UO.DRAGONCOLOURS = { { "elite", "Gold" }, { "rare", "Silver" }, { "rareelite", "Ice" }, { "boss", "Red" },
+    { "green", "Green" }, { "purple", "Purple" }, { "blue", "Blue" }, { "fire", "Fire" }, { "shadow", "Shadow" },
+    { "bronze", "Bronze" }, { "rose", "Rose" }, { "jade", "Jade" } }
   UO.DRAGONS = { { key = "overlay", label = "Elite Overlay", by = "Shagu's pfUI-eliteoverlay, art by GaMu-ChAn" } }
   for _, d in ipairs(pfUI.artDragons or {}) do
     table.insert(UO.DRAGONS, { key = d[1], label = d[2], by = "Painted: " .. d[3], tex = UO.DRAGONDIR .. d[1],
@@ -507,6 +513,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     -- elite / rare / boss badge
     local kind = exists and UnitClassification and UnitClassification(unit) or "normal"
     if f.octoForceElite then kind = f.octoForceElite end
+    f.octoKind = kind
     local mode = c.o_elite or "none"
     -- (19 Nov 2026) the options preview shows a switched-off badge as a faded crest to click (octoGhostElite)
     local ghost = mode == "none" and f.octoGhostElite
@@ -970,6 +977,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     local c0, c1 = cx - mid / 2, cx + mid / 2
     s[3]:SetWidth(math.max(.01, mid * k))
     Coord(s[3], c0, c1, m.w)
+    o.midu0, o.midu1 = c0 / m.w, c1 / m.w  -- (the centre ornament, for art-anim.lua's gem glow)
     Coord(s[2], capL, c0, m.w)
     Coord(s[4], c1, m.w - capR, m.w)
   end

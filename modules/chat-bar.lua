@@ -1538,7 +1538,8 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     return (name and name ~= "") and name or "Chat"
   end
   CB.realState = {
-    Showing = function() local w = WH() return w and w.Showing() end,
+    -- (a floating whisper window leaves the chat and its title as they are)
+    Showing = function() local w = WH() return w and w.embedded and w.Showing() or nil end,
     IsChan = function(s) local w = WH() return s and w and w.windows[s] and w.windows[s].chan and true or false end,
     Unread = function() local w = WH() return w and w.Unread and w.Unread() or 0 end,
     ChanUnread = function(key) local w = WH() local c = w and w.windows["#" .. key] return c and c.unread or 0 end,
@@ -1587,13 +1588,20 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
   end
   function CB.ShowChat(i)
     local w = WH()
-    if w and w.HideView then w.HideView() end
+    if w and w.embedded and w.HideView then w.HideView() end
     local f = i and _G["ChatFrame" .. i]
     if f then
       _G.SELECTED_CHAT_FRAME = f
       if FCF_SelectDockFrame then FCF_SelectDockFrame(f) end
     end
     CB.Paint()
+  end
+
+  -- shut the conversation, inside the chat or floating
+  function CB.Back()
+    local w = WH()
+    if w and w.HideView then w.HideView() end
+    CB.ShowChat()
   end
 
   -- (27 Nov 2026, Javelin on Discord: no way to the channel settings / colours in the new chat. His fix, taken:
@@ -1625,7 +1633,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     if button == "RightButton" then CB.WindowMenu(self) return end
     -- (the Header's big title: everything to read, as the small title does)
     if CB.LayoutKey() == "header" and B().titlemenu ~= "0" then CB.ViewMenu(self) return end
-    if w and w.Showing() then CB.ShowChat() return end
+    if w and w.embedded and w.Showing() then CB.ShowChat() return end
     if _G.CloseDropDownMenus then CloseDropDownMenus() end
     local list = {}
     local whispers = pfUI.chatOcto and pfUI.chatOcto.WHISPERS or "Whispers"
@@ -1636,11 +1644,21 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     local w = WH()
     local total, people = 0, 0
     if w and w.Unread then total, people = w.Unread() end
+    if w and not w.embedded then
+      return (total > 0 and (total .. " new from " .. people .. (people == 1 and " person" or " people") .. ". ") or "")
+        .. "Click: open or shut the whisper window. Right-click: the Whispers page, to whisper someone new."
+    end
     if total > 0 then return total .. " new from " .. people .. (people == 1 and " person" or " people") .. ". Click: the Whispers page, new ones on top." end
     return "The Whispers page: everyone you talk to, and a box to whisper someone new. Click again while talking to someone: the list opens over the conversation."
-  end, function()
+  end, function(self, button)
     local w = WH()
     if not w then return end
+    -- (10 Dec 2026) the floating window: open on the oldest new one, or shut; right-click (or nobody yet) the Whispers page
+    if not w.embedded and button ~= "RightButton" then
+      local name = w.Showing()
+      if name and string.sub(name, 1, 1) ~= "#" and (not w.Oldest or not w.Oldest()) then w.HideView() CB.Paint() return end
+      if w.ShowWhispers() then CB.Paint() return end
+    end
     -- (5 Dec 2026, user: clicking Whispers brings up the whispers page) a conversation showing: back to chat first
     -- (5 Dec 2026, user: "Once you have a live whisper window clicking whisper again shouldnt close it should just bring
     -- up the whisper list") the conversation stays open; the list opens over it
@@ -1663,7 +1681,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
       end
       local w = WH()
       if not w then return end
-      if w.Showing() == "#" .. kind.key then CB.ShowChat() else w.OpenChannel(kind.key) end
+      if w.Showing() == "#" .. kind.key then CB.Back() else w.OpenChannel(kind.key) end
       CB.Paint()
     end)
   end
@@ -1741,7 +1759,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
         end
       end
       Menu(self, list, function(k)
-        if w.Showing() == "#" .. k then CB.ShowChat() else w.OpenChannel(k) end
+        if w.Showing() == "#" .. k then CB.Back() else w.OpenChannel(k) end
         CB.Paint()
       end)
     end)
@@ -1792,7 +1810,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
       elseif k == "whispers" then btns.whispers:GetScript("OnClick")()
       elseif k == "raid" then CB.ToggleRaid()
       elseif w then
-        if w.Showing() == k then CB.ShowChat() else w.OpenChannel(string.sub(k, 2)) end
+        if w.Showing() == k then CB.Back() else w.OpenChannel(string.sub(k, 2)) end
         CB.Paint()
       end
     end)
@@ -2211,7 +2229,8 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     -- (the conversation view hangs under the chat's top room)
     if w then w.embedTop = on and R.room or nil end
     if w and w.Embed then
-      if on and not w.embedded then w.Embed(true) elseif not on and w.embedded then w.Embed(false) end
+      local inside = on and (not w.WantsChat or w.WantsChat())
+      if inside and not w.embedded then w.Embed(true) elseif not inside and w.embedded then w.Embed(false) end
     end
     CB.ApplyStrip()
     -- (the raid chat button lights while its window shows, opened by us, by the raid or its own buttons)

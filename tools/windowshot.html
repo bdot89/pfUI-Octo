@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><title>Options window</title>
+<style>
+@font-face{font-family:Roboto1;src:url(fonts/Roboto.ttf)}@font-face{font-family:Fira1;src:url(fonts/FiraSansCondensed-SemiBold.ttf)}
+body{margin:0;background:#39483f}canvas{display:block}</style><canvas id="c"></canvas>
+<script>
+// draws a tests\windowshot.lua dump: ?s=<name>&z=<zoom>&t=<seconds for the lights>
+const q=new URLSearchParams(location.search),Z=+(q.get('z')||.8),LA={BACKGROUND:0,BORDER:1,ARTWORK:2,OVERLAY:3};
+const ST=['BACKGROUND','LOW','MEDIUM','HIGH','DIALOG','FULLSCREEN','FULLSCREEN_DIALOG','TOOLTIP'];
+const s=document.createElement('script');s.src=(q.get('s')||'home')+'.js?'+Date.now();s.onload=go;document.body.append(s);
+const imgs={};function load(t){if(!t)return;const m=/AddOns[\\\/]pfUI[\\\/](.*)/i.exec(t);const k=t;if(k in imgs)return imgs[k].pr;
+ if(!m){imgs[k]={};return}const i=new Image;imgs[k]={i};return imgs[k].pr=new Promise(r=>{i.onload=()=>{imgs[k].ok=1;r()};i.onerror=r;i.src='tex/'+m[1].replace(/\\/g,'/').replace(/\.tga$/i,'')+'.png'})}
+async function go(){const N=window.SHOT,c=document.getElementById('c'),x=c.getContext('2d');
+ await document.fonts.load('12px Roboto1');await document.fonts.load('12px Fira1');await Promise.all(N.map(n=>load(n.t)).filter(Boolean));
+ const R=[],A=id=>N[id-1];const fnt=n=>{const f=n.f||['',12];return f[1]+'px '+(/Fira/.test(f[0])?'Fira1':'Roboto1')+',Arial Narrow'};
+ const strip=t=>(t||'').replace(/\|c[0-9a-f]{8}/gi,'').replace(/\|r/g,'');
+ function rect(id){if(R[id])return R[id];const n=A(id);if(!n)return{x:0,y:0,w:1400,h:1300};R[id]={x:0,y:0,w:n.w,h:n.h};
+  if(id===1)return R[1]={x:110,y:215,w:n.w,h:n.h};let w=n.w,h=n.h;
+  if(n.k==='FontString'){x.font=fnt(n);const fs=(n.f||[0,12])[1];const tw=x.measureText(strip(n.tx)).width;if(!w)w=tw;n.lines=[strip(n.tx)];
+   if(n.w&&tw>n.w+2&&!n.h||n.pts.length>1&&tw>0&&0){const L=[];let l='';for(const k of strip(n.tx).split(' ')){if(x.measureText(l+' '+k).width>n.w&&l){L.push(l);l=k}else l=l?l+' '+k:k}L.push(l);n.lines=L}
+   if(!h)h=fs*1.15*n.lines.length}
+  const e={};for(const[p,r,rp,ox,oy]of n.pts){const b=r?rect(r):{x:0,y:0,w:1400,h:1300};
+   const bx=b.x+(/LEFT/.test(rp)?0:/RIGHT/.test(rp)?b.w:b.w/2)+ox,by=b.y+(/TOP/.test(rp)?0:/BOTTOM/.test(rp)?b.h:b.h/2)-oy;
+   if(/LEFT/.test(p))e.l=bx;else if(/RIGHT/.test(p))e.r=bx;else e.cx=bx;if(/TOP/.test(p))e.t=by;else if(/BOTTOM/.test(p))e.b=by;else e.cy=by}
+  if(e.l!=null&&e.r!=null)w=e.r-e.l;if(e.t!=null&&e.b!=null)h=e.b-e.t;
+  let X=e.l??(e.r!=null?e.r-w:e.cx!=null?e.cx-w/2:null),Y=e.t??(e.b!=null?e.b-h:e.cy!=null?e.cy-h/2:null);
+  if(X==null){const b=n.p?rect(n.p):{x:0,y:0};X=b.x;Y=b.y;if(n.k==='Texture'&&!n.pts.length&&n.p){w=w||b.w;h=h||b.h}}
+  if(Y==null)Y=n.p?rect(n.p).y:0;return R[id]={x:X,y:Y,w,h}}
+ N.forEach((n,i)=>{if(n.th){const b=rect(i+1),t=A(n.th);R[n.th]={w:t.w,h:t.h,x:b.x+(b.w-t.w)*n.val,y:b.y+(b.h-t.h)/2}}if(n.sc)A(n.sc).scroll=i+1;if(n.chk<0)A(-n.chk).draw=false});
+ const D=[];function strata(n){for(let m=n;m;m=m.p&&A(m.p))if(m.st)return ST.indexOf(m.st);return 2}
+ function clip(n){for(let m=n;m;m=m.p&&A(m.p))if(m.scroll)return rect(m.scroll);return null}
+ N.forEach((n,i)=>{if(!n.draw||n.la==='HIGHLIGHT')return;const fr=n.k==='Texture'||n.k==='FontString'?A(n.p):n;if(!fr)return;
+  D.push({n,id:i+1,o:strata(fr)*1e6+fr.lv*100+(fr===n?-1:(LA[n.la]??2)*10+(n.k==='FontString'?5:0))+i/1e5})});
+ D.sort((a,b)=>a.o-b.o);const W=1310,H=1230;c.width=W*Z;c.height=H*Z;const css=(v,a=1)=>`rgba(${v[0]*255},${v[1]*255},${v[2]*255},${(v[3]??1)*a})`;
+ const tmp=document.createElement('canvas'),tx=tmp.getContext('2d');
+ function alpha(n){let a=1;for(let m=n;m;m=m.p&&A(m.p))a*=m.al;return a}
+ x.scale(Z,Z);for(const{n,id}of D){const r=rect(id),a=alpha(n);if(a<=0)continue;x.save();const cl=clip(n);if(cl){x.beginPath();x.rect(cl.x,cl.y,cl.w,cl.h);x.clip()}x.globalAlpha=a;
+  if(n.k==='FontString'){if(n.tx){x.font=fnt(n);x.textBaseline='middle';let cur=n.c?css(n.c):'#fff';const fs=(n.f||[0,12])[1];
+    n.lines.forEach((ln,li)=>{const tw=x.measureText(ln).width;const j=n.jh||'CENTER';let X=j==='LEFT'?r.x:j==='RIGHT'?r.x+r.w-tw:r.x+(r.w-tw)/2;const Y=n.lines.length>1?r.y+fs*1.15*(li+.5):r.y+r.h/2;
+     const parts=n.lines.length>1?[ln]:(n.tx||'').split(/(\|c[0-9a-f]{8}|\|r)/i);for(const p of parts){if(/^\|c/i.test(p)){cur='#'+p.slice(4);continue}if(p==='|r'){cur=n.c?css(n.c):'#fff';continue}
+      x.fillStyle='rgba(0,0,0,.8)';x.fillText(p,X+1,Y+1);x.fillStyle=cur;x.fillText(p,X,Y);X+=x.measureText(p).width}})}}
+  else if(n.k==='Texture'){const im=imgs[n.t];if(n.bl==='ADD')x.globalCompositeOperation='lighter';
+    if(n.solid||/ChatFrameBackground|WHITE8X8/i.test(n.t||'')){const v=n.vc||[1,1,1,1],b=n.solid||[1,1,1,1];x.fillStyle=css([v[0]*b[0],v[1]*b[1],v[2]*b[2],v[3]*b[3]]);x.fillRect(r.x,r.y,r.w,r.h)}
+    else if(im&&im.ok&&r.w>0&&r.h>0){const I=im.i,t=n.tc||[0,1,0,1];let[u0,u1,v0,v1]=t.length===4?t:[0,1,0,1];const sw=Math.max(1,(u1-u0)*I.width),sh=Math.max(1,(v1-v0)*I.height);
+      tmp.width=Math.ceil(sw);tmp.height=Math.ceil(sh);tx.save();if(t.length===8){/* turned */const[ax,ay,bx,by,ex]=t;const ang=Math.atan2(ay-by,bx-ax||1e-9);tx.translate(sw/2,sh/2);tx.rotate(Math.atan2(t[1]-t[5],t[4]-t[0])||0);tx.translate(-sw/2,-sh/2)}
+      tx.drawImage(I,u0*I.width,v0*I.height,sw,sh,0,0,tmp.width,tmp.height);tx.restore();const v=n.vc;if(v&&(v[0]<1||v[1]<1||v[2]<1)){tx.globalCompositeOperation='multiply';tx.fillStyle=`rgb(${v[0]*255},${v[1]*255},${v[2]*255})`;tx.fillRect(0,0,tmp.width,tmp.height);
+       tx.globalCompositeOperation='destination-in';tx.drawImage(I,u0*I.width,v0*I.height,sw,sh,0,0,tmp.width,tmp.height);tx.globalCompositeOperation='source-over'}
+      x.globalAlpha=a*(v?v[3]:1);x.drawImage(tmp,r.x,r.y,r.w,r.h)}
+    else if(/Icons/i.test(n.t||'')){x.fillStyle='#4b4436';x.fillRect(r.x,r.y,r.w,r.h)}}
+  else if(n.bd){if(n.bdc){x.fillStyle=css(n.bdc);x.fillRect(r.x,r.y,r.w,r.h)}if(n.bbc){x.strokeStyle=css(n.bbc);x.lineWidth=1;x.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1)}}
+  x.restore()}document.title='ready'}
+</script>

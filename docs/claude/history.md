@@ -1811,3 +1811,35 @@ Temple / crimson outlines had solid middles: cleared in the outline, kept as dra
 Art manager (6 Dec 2026, NOT seen in game; NEW FILE modules\art-manager.lua = full client restart; user: "the art section should now host a full inventory of all our art and frames and power bars with FULL edit layout"). Two Art tabs: Overview (first, via O.TABFIRST["Art"]) = a tile per art family (marks, crests, window frames, borders, outlines, fills, dragons, bar end art, custom media) with count / in use / Open, All window frames on/off, and a table of every unit frame's art with Edit; Unit frames (artunits) = frame chips, live mock frame (pfUI.api.CreateStatusBar holders + octoBorder / octoDragon parts, UO.BarArt / Border / Dragon on it, health / power % sliders), tabbed picture galleries (border, health outline, health fill, power outline, power fill, dragon) setting the frame's own o_* keys, Use on every frame / Clear this frame. pfUI.artManager; tests\art.lua.
 
 Bar art, third and fourth sets + per-frame border mirror (6 Dec 2026, NOT seen in game; NEW TEXTURES img\bars\frame-x-<13 keys>.tga = full client restart). User: "more health frames" (Downloads\top power frames.png -> tools\MakeTalentFrameArt.ps1 -Kind bars3: wildroot, felspike, voideye, gearworks, runeforge; the rest of that sheet was the second set again) and "last lot for now do what you can with them" (frames more.png, 8 SOLID plates -> -Kind bars4: middle cleared to the rim either side of the centre ornament, kept whole; stained copper keeps its window ends). UO.BARFRAMES entries may carry mid / cx (centre ornament width / centre x, source px) and capl / capr (end widths) - UO.LayBarFrame uses them instead of BARMID / BARCAP. Both bars list every outline (33 each: gold/steel/frost/lava in both cuts as "II"). Clicking a bar wearing art in the Unit Frames preview opens the Bar art card (UF.HasBarArt); Bar art card has "Pick with pictures..." to Art > Unit frames. c.o_borderflip ("Mirror the border", per frame, off): UO.MirrorStyle + flipped tex coords in UO.Border.
+
+Art > Animations (6 Dec 2026, PARKED the same day in docs\parked\art-anim - user: "leave it out of the next release";
+README there says how to put it back; NOT seen in game; user: "do all but
+the pipes and gears for now add a menu ingame for all this alongside the art window"). pfUI.artAnim wraps UO.BarArt /
+UO.Border to track frames (weak table); one driver frame, OnUpdate at 30/s, hidden when every effect is off. Effects,
+each C.art.anim_* opt-in: gem (ADD copy of the outline's centre slice, texcoords o.midu0..midu1 set in LayBarFrame),
+shimmer (two gradient halves inside the filled width; 1.12 cannot clip), lowhp (hp outline else border tinted red under
+anim_lowhpat), boss (border pulses red when f.octoKind == "worldboss"), window (ADD copy of each window frame picture),
+full / heal (flash on sb). anim_speed / anim_bright / anim_lowhpat sliders. Page "artanim" in the Art group; tests\art.lua.
+Not done: pipes flicker, spinning gears (user said later).
+
+Christmas skin (10 Dec 2026, NOT seen in game; NEW FILES + TEXTURES = full client restart; user: "remove all the skins we added ... this as our main skin")
+- modules\xmas-skin.lua (pfUI.xmas: frame, red buttons, snowflake sliders, 69 bulbs in 3 groups glowing in turn, slow = 5 s), modules\home-options.lua (Home page + lights options), img\xmas\*, all cut from docs\src\xmas-skin.png by tools\MakeXmasArt.ps1 (`-Check <dir>` for check pictures). Options: art.xmaslights slow / faster / steady / off, art.xmascolor warm / party.
+- Lights default to faster + party (user, 10 Dec 2026).
+- Top bar: Leaderboards & OctoRanks, Keybinds, Profiles, Quality of Life, Home, Window Scale. Bottom: Reload UI, Move Frames, Add-ons, Background, Language, Save Layout, Close. Sections reached from a bar have no sidebar row (O.TOPENTRY).
+- ONLINE asks `.server info` at most every 5 min and hides only its own reply; unproven from the addon (works for the bots).
+- The old window frames and the talent / profession / spellbook / character / friends page art are parked in docs\parked\old-frames (README there). Unit-frame art (dragons, crests) stays.
+- Look at the window without the game: PFUI_SHOT=<dir> on tests\run.ps1 writes page dumps (tests\windowshot.lua), tools\windowshot.html draws them (needs tex\ = img as .png and fonts\ beside it). A few GetPoint tests fail in that mode only.
+- PowerShell: [Math]::Min(1, $double) rounds to int; write 1.0.
+
+Floating whispers, map menus (10 Dec 2026, NOT seen in game; dennis on Discord)
+- C.chat.whisper.place "chat" (default) | "float": with the new chat the whisper window can float again (WH.ApplyPlace, CB.Apply; layer HIGH, opens above the left chat until dragged, ResetPlace). Whispers button: left = open / shut it, right = the Whispers page. Chat & Panels > Whispers > "The window sits".
+- Inside the chat the window ends above the info strip (WH.BottomRoom): fps / clock / friends drew through its typing box.
+- map.lua Z.HoldMenus: the stand-alone pfQuest's and ModernMapMarkers' menus sit on WorldMapButton, inside our zoomed picture; they move to WorldMapFrame, stacked top right. The bundled pfQuest's were right already.
+- Raid visuals crash (10 Dec 2026, Rcee at Firemaw; cause NOT proven, no crash file yet): pfUI draws nothing, BigWigs' Areas.lua does through ducielperf.dll (at Firemaw: Shadow Flame / Wing Buffet cones). pfUI's switch off now also calls BigWigsAreas:RemoveAll. DucielPerf 1.0 came out 9 Dec; the Octo Installer still pins 0.9.67. 1.0's notes name no drawing crash; 1.0.1 (unreleased) adds Logs\ducielperf_crash.log.
+- DucielPerf download (10 Dec 2026): the octowow.st mirror keeps only the newest release (0.9.67 = 404); tools/install_dlls.ps1 and the Octo Installer (Windows + Linux) now fetch the same pinned 0.9.67 from git.duciel.dev.
+- Then moved to DucielPerf 1.0 the same day (user: "just switch it to the new version"); SHA-256 checked on downloads from both sites. NOT run in game yet.
+
+Old-DLL warning (10 Dec 2026, NOT seen in game; NEW FILE modules\dll-check.lua = full client restart)
+- DC.NEWEST is held against what each DLL tells the game: a box 12 s after login (once a day), a red card on Home, Settings > DLLs. C.perf.dllalert "0" = no box. Raising a pin in tools\install_dlls.ps1 = raise DC.NEWEST too (tests\dllcheck.lua compares them).
+- DucielPerf tells add-ons its version only as WeirdUtils.ducielperf; DucielPerf_GetVersion is a DLL export (the Performance page never showed a version because of it).
+- UnitXP_SP3 and AuctionQueryThrottle do not tell a version; SuperWoW says 2.2 for every build of 2.2. Newness is what THIS pfUI knows, so people hear of a new DLL only after updating pfUI.

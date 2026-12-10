@@ -181,6 +181,23 @@ if Z then
       Z.Reset()
     end
     -- (24 Nov 2026, Simpson: pfQuest's "Current Zone Only" stopped working) every map menu above the map's click layer
+    -- (10 Dec 2026, dennis: the menus grew with the zoomed map) a stand-alone add-on's menu on the map's button moves out
+    do
+      local had, wasF, hadS = rawget(_G, "pfQuestMapDropdown"), rawget(_G, "ModernMapMarkersFilter_Blizz"), Z.scroll
+      local a = CreateFrame("Frame", nil, WorldMapButton)
+      local b = CreateFrame("Frame", nil, WorldMapButton)
+      _G.pfQuestMapDropdown, _G.ModernMapMarkersFilter_Blizz = a, b
+      Z.scroll = Z.scroll or CreateFrame("ScrollFrame", nil, WorldMapFrame)
+      local lv = rawget(_G, "pfQuestMapLevelDropdown")
+      _G.pfQuestMapLevelDropdown = nil
+      Z.HoldMenus()
+      local _, ra = a:GetPoint(1)
+      local _, rb = b:GetPoint(1)
+      ok(a:GetParent() == WorldMapFrame and b:GetParent() == WorldMapFrame and ra == Z.scroll and rb == a,
+        "map menus live on the map frame, stacked in the view's corner, not in the zoomed picture")
+      _G.pfQuestMapDropdown, _G.ModernMapMarkersFilter_Blizz, Z.scroll = had, wasF, hadS
+      _G.pfQuestMapLevelDropdown = lv
+    end
     if Z.RaiseMenus then
       local keepDD, keepDDB = rawget(_G, "pfQuestMapDropdown"), rawget(_G, "pfQuestMapDropdownButton")
       local dd = CreateFrame("Frame", nil, UIParent)

@@ -45,8 +45,8 @@ if O and O.BUILD and O.BUILD.stdperf then
   local order = {}
   for _, s in ipairs(O.octo) do if s[1] == "Settings" then for i, pg in ipairs(s[2]) do order[pg[1]] = i end end end
   -- (5 Dec 2026, user: "Make a Raid settings tab at the top ... move all of gold titles to the start performance just after")
-  ok(order.straid == 1 and order.stdperf == 2 and order.weirdutils == 3 and order.stperf == 4 and order.stgeneral == 5,
-    "Raid Settings!, DucielPerf, WeirdUtils, then Performance, then Scale, profiles and look")
+  ok(order.straid == 1 and order.stdperf == 2 and order.weirdutils == 3 and order.stperf == 4 and order.stdlls == 5 and order.stgeneral == 6,
+    "Raid Settings!, DucielPerf, WeirdUtils, then Performance, DLLs, then Scale, profiles and look")
   local opened = 0
   _G.SlashCmdList.DPERFTEST = function() opened = opened + 1 end
   _G.SLASH_DPERFTEST1 = "/dperf"

@@ -69,8 +69,9 @@ $DLLS = @(
   # Hapto's DLL on octowow.st: BigWigs draws its danger areas with it; it also takes over WeirdUtils, world markers,
   # the transmog fix and Interact (Replaces: those lines leave dlls.txt, so WeirdUtils is not put in beside it).
   # Its Install page: the file goes in <game>\dll\, the dlls.txt line is dll\ducielperf.dll.
-  @{ Name = "DucielPerf";  Repo = "Hapto/DucielPerf";         File = "dll\ducielperf.dll"; Api = "https://octowow.st/git/api/v1/repos/"; Site = "octowow.st/git/"
-     Tag = "v0.9.67"; Sha256 = "B937B5CB046B262D83BCB4C5A59C057ABC0D1F1C66DCBE119B729583355F13C7"
+  # (10 Dec 2026) 1.0, from the author's own site: the octowow.st mirror keeps only the newest release (0.9.67 became a 404)
+  @{ Name = "DucielPerf";  Repo = "duciel/DucielPerf";         File = "dll\ducielperf.dll"; Api = "https://git.duciel.dev/api/v1/repos/"; Site = "git.duciel.dev/"
+     Tag = "v1.0"; Sha256 = "36A2009006A289CC40E86AD6AFADD819754E05972994BCCE0B2CE5390D8F854D"
      # (5 Dec 2026, user: "i want to keep weird utils ... just optional": weirdutils_noperf.dll is no longer taken out)
      Replaces = @("weirdutils.dll", "weirdutils_octo.dll", "dll\weirdutils.dll", "worldmarkers.dll", "dll\worldmarkers.dll", "transmogfix.dll", "interact.dll", "dll\interact.dll", "perf_boost.dll") },
   @{ Name = "ClassicAPI";  Repo = "brues-code/ClassicAPI";    File = "ClassicAPI.dll"; Tag = "v1.23.9"

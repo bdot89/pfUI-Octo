@@ -11,7 +11,7 @@ if not Q or not Q.FreeData or not O then return end
 ok(O.BUILD and O.BUILD.straid, "Raid Settings! tab registered")
 local label
 for _, s in ipairs(O.octo) do if s[1] == "Settings" then label = s[2][1] and s[2][1][2] end end
-ok(label and string.find(label, "|cff7fd0e0", 1, true) and string.find(label, "Raid Settings!", 1, true), "first Settings tab is the light blue Raid Settings! (" .. tostring(label) .. ")")
+ok(label and string.find(label, pfUI.octoui.W.C.titleHex, 1, true) and string.find(label, "Raid Settings!", 1, true), "first Settings tab is the title-coloured Raid Settings! (" .. tostring(label) .. ")")
 local okb, err = pcall(function() O:Page("straid") end)
 ok(okb, "Raid Settings! page builds: " .. tostring(err))
 
@@ -108,4 +108,6 @@ local first, second
 for _, grp in ipairs(O.groups or {}) do
   if not first then first = grp.header.text.text elseif not second then second = grp.header.text.text end
 end
-ok(first == "Settings" and second == "UI layouts", "Settings sits above UI layouts (" .. tostring(first) .. ", " .. tostring(second) .. ")")
+-- (10 Dec 2026: Home leads the list without a row; Settings is the first row)
+local third = O.groups[3] and O.groups[3].name
+ok(first == "Home" and second == "Settings" and third == "UI layouts", "Settings sits above UI layouts (" .. tostring(second) .. ", " .. tostring(third) .. ")")

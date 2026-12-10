@@ -15,10 +15,8 @@ local O = pfUI.octoui and pfUI.octoui.Options
 ok(O and O.BUILD and O.BUILD.art, "options page Art registered")
 local good, e = pcall(function() O:Page("art") end)
 ok(good, "the Art page builds" .. (good and "" or (": " .. tostring(e))))
--- (6 Dec 2026) Art > Frames: the picture frames, on for every install, their pictures there
-ok(O.BUILD.artframes, "options page Frames (artframes) registered")
-local fgood, fe = pcall(function() O:Page("artframes") end)
-ok(fgood, "the Frames page builds" .. (fgood and "" or (": " .. tostring(fe))))
+-- (10 Dec 2026) the old window frames are parked (docs\parked\old-frames), their tab with them
+ok(not O.BUILD.artframes, "no Frames tab any more")
 -- (6 Dec 2026) the art manager: Overview first in the Art tabs, the Unit frames tab edits a frame's art
 do
   local AM = pfUI.artManager
@@ -31,7 +29,7 @@ do
   local g2, e2 = pcall(function() O:Page("artunits") end)
   ok(g2, "the Unit frames art page builds" .. (g2 and "" or (": " .. tostring(e2))))
   if AM and AM.TABS then
-    ok(table.getn(AM.FAMILIES) >= 9, "nine art families in the inventory")
+    ok(table.getn(AM.FAMILIES) >= 8, "eight art families in the inventory")
     for _, f in ipairs(AM.FAMILIES) do
       local good3, n = pcall(f.count)
       ok(good3 and type(n) == "number", "family " .. f.key .. " counts")
@@ -52,6 +50,26 @@ do
     ok(c.o_elite == "dragon" and c.o_dragon == "overlay", "a dragon pick turns the badge to Dragon")
     AM.TABS.dragon.set(c, "")
     ok(c.o_elite == "graphic", "Off goes back to the crest")
+    -- every painted dragon in every colour, after the by-kind ones; a colour tile sets o_dragoncol
+    local painted = 0
+    for _, d in ipairs(pfUI.ufExtras.DRAGONS) do if d.tex then painted = painted + 1 end end
+    local ncol = table.getn(pfUI.ufExtras.DRAGONCOLOURS or {})
+    ok(ncol >= 12 and table.getn(AM.TABS.dragon.list()) == 1 + table.getn(pfUI.ufExtras.DRAGONS) + ncol * painted,
+      "dragon gallery: Off, each dragon by kind, then each painted dragon in " .. ncol .. " colours")
+    AM.TABS.dragon.set(c, "skullking:purple")
+    ok(c.o_dragoncol == "purple" and AM.Label("dragon", c) == "Purple Skull King", "a made colour picks too")
+    AM.TABS.dragon.set(c, "bonewyrm:boss")
+    ok(c.o_elite == "dragon" and c.o_dragon == "bonewyrm" and c.o_dragoncol == "boss"
+      and AM.TABS.dragon.get(c) == "bonewyrm:boss" and AM.Label("dragon", c) == "Red Bone Wyrm", "a colour tile picks dragon and colour")
+    AM.TABS.dragon.set(c, "bonewyrm")
+    ok(c.o_dragoncol == "" and AM.TABS.dragon.get(c) == "bonewyrm", "the by-kind tile clears the colour")
+    for _, e in ipairs(AM.TABS.dragon.list()) do
+      if e.col then
+        local f = io.open(octo_dir .. "/img/dragons/" .. e.dragon.key .. "-" .. e.col .. ".tga", "rb")
+        if f then f:close() else ok(false, "dragon picture exists: " .. e.key) end
+      end
+    end
+    AM.TABS.dragon.set(c, "")
     ok(table.getn(AM.TABS.hpframe.list()) == 34 and table.getn(AM.TABS.pwframe.list()) == 34
       and table.getn(AM.TABS.hpfill.list()) == 33, "galleries list every picture")
     -- the border mirror: same slice widths in the opposite order, the picture read right to left
@@ -81,77 +99,7 @@ do
     AM.unit = "player"
   end
 end
-ok(S.optframe == "1" and pfUI_config.charframe.talentart == "1" and pfUI_config.charframe.charart == "1"
-  and pfUI_config.charframe.profart == "1", "picture frames on by default")
-ok(pfUI.charart and pfUI.charart.Paint and pfUI.talentart and pfUI.talentart.Paint and pfUI.profart and pfUI.profart.Paint,
-  "frame modules loaded")
--- the profession frame makes the window taller (its opening's height) and hands the buttons to the frame's bar
-do
-  local PA, PO = pfUI.profart, pfUI.professionsOcto
-  if PA and PO then
-    local h, framed = PO.Height()
-    ok(framed and h == PA.TOP + PA.BH, "profession window inside the frame is " .. tostring(h) .. " tall")
-    pfUI_config.charframe.profart = "0"
-    h, framed = PO.Height()
-    ok(not framed and h == 490, "and 490 without it")
-    pfUI_config.charframe.profart = "1"
-    local A = PA.ART
-    local sx, sy = PA.W / (A.r - A.l), PA.BH / (A.b - A.t)
-    ok(sy / sx > .85 and sy / sx < 1.05, "the profession picture is squashed little: " .. string.format("%.2f", sy / sx))
-  end
-end
--- the spellbook frame: on by default, its opening the backdrop below the header, little stretch, all 8 side slots
-do
-  local SA = pfUI.spellart
-  ok(SA and SA.Paint and pfUI_config.charframe.spellart == "1", "spellbook frame loaded and on by default")
-  if SA then
-    local A = SA.ART
-    local sx, sy = SA.BW / (A.r - A.l), (SA.BH - SA.TOP) / (A.b - A.t)
-    ok(sy / sx > .9 and sy / sx < 1.15, "the spellbook picture is stretched little: " .. string.format("%.2f", sy / sx))
-    ok(A.slots == 8 and A.slot and A.slot.step > 0, "a slot for every side tab")
-    local good, e = pcall(SA.Paint)
-    ok(good, "spellbook frame paints" .. (good and "" or (": " .. tostring(e))))
-  end
-end
--- the friends list frame: on by default, one scale both ways (no stretch), every painted spot inside the picture,
--- paints with the friends list up and with it switched off
-do
-  local FA = pfUI.friendart
-  ok(FA and FA.Paint and pfUI_config.charframe.friendart == "1", "friends list frame loaded and on by default")
-  if FA then
-    local A = FA.ART
-    ok(math.abs(FA.Scale() * (A.r - A.l) - FA.W) < .01, "the friends opening is " .. FA.W .. " wide")
-    local inside = true
-    for _, k in ipairs({ "addfriend", "sendmsg", "removefr", "invite", "tabfriends", "tabignore", "btfriends", "btwho",
-        "btguild", "btraid", "close" }) do
-      local s = A[k]
-      if not s or s[1] < 0 or s[2] < 0 or s[3] > A.w or s[4] > A.h or s[3] <= s[1] or s[4] <= s[2] then inside = false end
-    end
-    ok(inside, "every painted friends spot lies inside the picture")
-    local oh = (A.b - A.t) * FA.Scale() - 2 * FA.PAD
-    ok(oh / (FRIENDS_TO_DISPLAY or 10) >= 28, "friend rows fill the opening: " .. string.format("%.1f", oh / 10))
-    local gb, eb = pcall(function() FA.Build() FA.Layout() FA.Texts("ignore") end)
-    ok(gb and FA.art, "friends frame builds and lays out" .. (gb and "" or (": " .. tostring(eb))))
-    local keep = FA.View
-    FA.View = function() return "friends" end
-    local good, e = pcall(FA.Paint)
-    ok(good, "friends frame paints" .. (good and "" or (": " .. tostring(e))))
-    FA.View = function() return "ignore" end
-    good, e = pcall(FA.Paint)
-    ok(good, "friends frame paints the ignore list" .. (good and "" or (": " .. tostring(e))))
-    pfUI_config.charframe.friendart = "0"
-    good, e = pcall(FA.Paint)
-    ok(good, "friends frame switches off" .. (good and "" or (": " .. tostring(e))))
-    pfUI_config.charframe.friendart = "1"
-    FA.View = keep
-  end
-end
-for _, n in ipairs({ "window-frame", "talentframe", "talenttab", "charframe", "chartab", "charglow", "profframe", "profbutton",
-    "spellframe", "spelltab", "spellslot", "friendframe", "friendbutton", "friendtab-on", "friendtab-off" }) do
-  local f = io.open(octo_dir .. "/img/octo/" .. n .. ".tga", "rb")
-  if f then f:close() end
-  ok(f ~= nil, "frame picture exists: " .. n)
-end
+ok(not (pfUI.charart or pfUI.talentart or pfUI.profart or pfUI.spellart or pfUI.friendart), "no old window frame runs")
 -- the files the sets name exist
 local function exists(path)
   local rel = string.gsub(string.gsub(path, "Interface\\AddOns\\pfUI\\", ""), "\\", "/")

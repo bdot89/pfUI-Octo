@@ -160,4 +160,15 @@ add({
 -- other texts the third round missed
 ["On me"] = "На мне",
 ["Up"] = "Вверх",
+-- dragon colours in the art manager (Gold is in octo_ruRU)
+["Silver"] = "Серебро",
+["Ice"] = "Лёд",
+["Green"] = "Зелёный",
+["Purple"] = "Фиолетовый",
+["Blue"] = "Синий",
+["Fire"] = "Огонь",
+["Shadow"] = "Тень",
+["Bronze"] = "Бронза",
+["Rose"] = "Розовый",
+["Jade"] = "Нефрит",
 })

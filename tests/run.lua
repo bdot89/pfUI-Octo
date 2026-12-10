@@ -8,6 +8,7 @@ local DIR = "."
 _G.PFUI_COLLECT = os.getenv("PFUI_DUMP_STRINGS") and true or nil
 dofile(DIR .. "/tests/mock.lua")
 dofile(DIR .. "/tests/globalstrings.lua")
+if os.getenv("PFUI_SHOT") then dofile(DIR .. "/tests/windowshot.lua") end
 
 -- (OctoBG loads after pfUI in the user's game: its saved settings arrive later, see phase 6)
 
@@ -2265,7 +2266,7 @@ do
     local ct
     for _, s in ipairs(O.octo) do if s[1] == "Combat Text" then ct = s end end
     ok(ct and table.getn(ct[2]) == 5, "Combat Text section with its five pages")
-    ok(O.first and string.sub(O.first, 1, 2) == "o:", "the window first opens on an Octo page: " .. tostring(O.first))
+    ok(O.first == "o:home" and string.sub(O.first, 1, 2) == "o:", "the window first opens on an Octo page: " .. tostring(O.first))
     -- Action Bars: five clean pages instead of pfUI's old Actionbar category
     local abs
     for _, s in ipairs(O.octo) do if s[1] == "Action Bars" then abs = s end end
@@ -3773,7 +3774,7 @@ do
       for k in pairs(cells) do
         if string.find(k, "^dragon:") then nd = nd + 1 elseif string.find(k, "^crest:") then ncr = ncr + 1 end
       end
-      ok(cells.none and cells.text and nd == 41 and cells["dragon:bonewyrm:boss"] and cells["dragon:lionguard:rare"] and ncr == table.getn(pfUI.art.ELITE) + 1,
+      ok(cells.none and cells.text and nd == 1 + 8 * (1 + table.getn(pfUI.ufExtras.DRAGONCOLOURS)) and cells["dragon:skullking:jade"] and cells["dragon:bonewyrm:boss"] and cells["dragon:lionguard:rare"] and ncr == table.getn(pfUI.art.ELITE) + 1,
         "elite art card: off, word, 4 dragons and every crest (" .. nd .. " / " .. ncr .. ")")
       local function Click(b) _G.this = b b:GetScript("OnClick")() end
       if cells["dragon:wyrmcoil"] then Click(cells["dragon:wyrmcoil"]) end
@@ -4899,6 +4900,8 @@ do
     -- (17 Nov 2026, user: OctoRinse "top of the combat list")
     -- (5 Dec 2026, user: "Move Bigwigs to the top of the Interface list")
     -- (5 Dec 2026, user: "move settings above ui layouts")
+    -- (10 Dec 2026) Home first: no row of its own, the header bar opens it
+    ok(table.remove(heads, 1) == "Home", "Home leads the sections")
     ok(heads[1] == "Settings" and heads[2] == "UI layouts" and heads[3] == "Auctions" and heads[4] == "OctoLazy" and heads[5] == "SCRM" and heads[6] == "Quality of Life" and heads[9] == "BigWigs" and heads[10] == "CoolDownManager" and heads[11] == "Unit Frames" and heads[17] == "OctoRinse" and heads[18] == "OctoDoTs" and heads[19] == "OctoTotems" and heads[20] == "Meters" and heads[table.getn(heads)] == "About",
       "topic list in order of importance (" .. table.concat(heads, ", ") .. ")")
     local castTopic
@@ -4935,7 +4938,7 @@ do
       end
       local _, _, _, _, y = last:GetPoint(1)
       local bottom = -(y or 0) + (last:GetHeight() or 0)
-      ok(shown == table.getn(O.groups) and not nav.down:IsShown() and bottom > H - 24 - 60 and bottom <= H - 24,
+      ok(shown == table.getn(O.groups) and not nav.down:IsShown() and bottom > H - 34 - 40 and bottom <= H - 24,
         "window " .. H .. ": every section shows and the list fills the sidebar (" .. shown .. "/" .. table.getn(O.groups) .. ", ends at " .. bottom .. ")")
     end
     O.frame.GetHeight = fgh
@@ -4986,7 +4989,7 @@ do
       end
       -- (16 Nov 2026) five: Quality of Life under Install; (24 Nov 2026) six: OctoRanks above Move Frames;
       -- (26 Nov 2026) seven: OctoLoot under OctoRanks
-      ok(glyphs == 8, "the eight big entries wear our white glyphs (" .. glyphs .. ")")
+      ok(glyphs == 1 and O.lootButton, "Install wears our white glyph, OctoLoot is a big button (10 Dec 2026) (" .. glyphs .. ")")
       -- the faint Octo mark: the page panel's own BACKGROUND texture (under every card and preview), can be hidden
       local mk = O.mark
       -- (the mock keeps no draw layers: the texture belonging to the page panel is what it can check)
@@ -7546,6 +7549,7 @@ dofile(DIR .. "/tests/talentplan.lua")
 -- NEW marks on new options, opt-in defaults (modules/octo-new.lua, 3 Dec 2026)
 dofile(DIR .. "/tests/octonew.lua")
 dofile(DIR .. "/tests/perfpc.lua")
+dofile(DIR .. "/tests/dllcheck.lua")
 -- (5 Dec 2026) Raid Settings!: pfQuest put away in raids, its data freed, the gold first Settings tab
 dofile(DIR .. "/tests/raidsettings.lua")
 -- (5 Dec 2026) cursor ring + crosshair
@@ -8019,6 +8023,7 @@ dofile(DIR .. "/tests/translate.lua")
 
 -- art sets (5 Nov 2026)
 dofile(DIR .. "/tests/art.lua")
+dofile(DIR .. "/tests/xmas.lua")
 
 -- threat between the answers (6 Nov 2026)
 dofile(DIR .. "/tests/threat.lua")

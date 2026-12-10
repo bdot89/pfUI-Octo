@@ -19,7 +19,6 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
 
   local WHITE = "Interface\\BUTTONS\\WHITE8X8"
   local BARTEX = "Interface\\AddOns\\pfUI\\img\\bar"
-  local OCTO = "Interface\\AddOns\\pfUI\\img\\octo\\"
   local BARS = "Interface\\AddOns\\pfUI\\img\\bars\\"
   local function UO() return pfUI.ufExtras end
   local function UF() return pfUI.ufOcto end
@@ -53,10 +52,17 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
     elseif kind == "dragon" then
       if c.o_elite ~= "dragon" then return "-" end
       local d = X.DragonStyle and X.DragonStyle(c.o_dragon)
-      return d and d.label or "-"
+      if not d then return "-" end
+      for _, col in ipairs(AM.Colours()) do
+        if d.tex and c.o_dragoncol == col[1] then return Tr(col[2]) .. " " .. Tr(d.label) end
+      end
+      return d.label
     end
     return "-"
   end
+  -- a painted dragon's colours (the picture's file ends -<key>), same as Unit frames > Elite card
+  local OLDCOLS = { { "elite", "Gold" }, { "rare", "Silver" }, { "rareelite", "Ice" }, { "boss", "Red" } }
+  function AM.Colours() return UO() and UO().DRAGONCOLOURS or OLDCOLS end
   local function UnitLabel(key)
     local U = UF()
     if U and U.BY and U.BY[key] then return U.BY[key][2] end
@@ -144,34 +150,6 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
     local col, row = math.mod(i - 1, 4), math.floor((i - 1) / 4)
     return { col * .25, col * .25 + .25, row * .25, row * .25 + .25 }
   end
-  local WINDOWS = {
-    { key = "optframe", group = "art", label = "Options window" },
-    { key = "talentart", group = "charframe", label = "Talent window" },
-    { key = "charart", group = "charframe", label = "Character window" },
-    { key = "profart", group = "charframe", label = "Profession windows" },
-    { key = "spellart", group = "charframe", label = "Spellbook" },
-    { key = "friendart", group = "charframe", label = "Friends list" },
-  }
-  function AM.WindowsOn()
-    local n = 0
-    for _, w in ipairs(WINDOWS) do
-      local g = C[w.group]
-      if g and g[w.key] ~= "0" then n = n + 1 end
-    end
-    return n
-  end
-  function AM.SetWindows(on)
-    for _, w in ipairs(WINDOWS) do
-      local g = C[w.group]
-      if g then g[w.key] = on and "1" or "0" end
-    end
-    if O.PaintFrameArt then pcall(O.PaintFrameArt) end
-    for _, m in ipairs({ "talentart", "charart", "spellart", "friendart" }) do
-      local M = pfUI[m]
-      if M and M.Paint then pcall(M.Paint) end
-    end
-    if pfUI.profart and pfUI.profart.PaintAll then pcall(pfUI.profart.PaintAll) end
-  end
   local function CountUnits(test)
     local U, n = UF(), 0
     for _, u in ipairs(U and U.UNITS or {}) do
@@ -212,14 +190,6 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
           else table.insert(out, { BARS .. "uf-elite", nil, 44, 22 }) end
         end
         return out
-      end },
-    { key = "windows", title = "Window frames", page = "artframes", icon = "INV_Misc_Gem_Pearl_04",
-      count = function() return table.getn(WINDOWS), "frames" end,
-      using = function() return string.format(L("%d of %d on"), AM.WindowsOn(), table.getn(WINDOWS)) end,
-      pics = function()
-        return { { OCTO .. "window-frame", nil, 40, 40 }, { OCTO .. "talentframe", nil, 31, 40 },
-          { OCTO .. "charframe", nil, 33, 40 }, { OCTO .. "profframe", nil, 42, 40 }, { OCTO .. "spellframe", nil, 40, 40 },
-          { OCTO .. "friendframe", nil, 31, 40 } }
       end },
     { key = "borders", title = "Frame borders", page = "artunits", tab = "border", icon = "INV_Misc_Gem_Emerald_02",
       count = function() return table.getn(UO() and UO().BORDERS or {}), "borders" end,
@@ -355,23 +325,40 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       list = Fills,
       get = function(c) return c.o_pwfill or "none" end,
       set = function(c, k) c.o_pwfill = k end },
-    { key = "dragon", label = "Elite dragon", w = 92, h = 74,
+    { key = "dragon", label = "Elite dragon", w = 112, h = 74,
       tip = "A dragon on the frame's side for elite, rare and boss units. Picking one turns the badge to Dragon; Off goes back to the crest.",
+      -- (6 Dec 2026, user: "these dragons should have all colour options here ... put on the end") first each dragon
+      -- coloured by unit kind, then every painted dragon in each colour on its own (key "<dragon>:<colour>")
       list = function()
         local out = { { key = "", label = "Off" } }
-        for _, d in ipairs(UO() and UO().DRAGONS or {}) do
-          table.insert(out, { key = d.key, label = d.label, dragon = d, look = d.by })
+        local all = UO() and UO().DRAGONS or {}
+        for _, d in ipairs(all) do
+          table.insert(out, { key = d.key, label = d.label, dragon = d, look = d.by
+            .. (d.tex and "\nColour by kind: gold elite, silver rare, ice rare elite, red boss." or "") })
+        end
+        for _, col in ipairs(AM.Colours()) do
+          for _, d in ipairs(all) do
+            if d.tex then
+              table.insert(out, { key = d.key .. ":" .. col[1], label = Tr(col[2]) .. " " .. Tr(d.label), dragon = d,
+                col = col[1], look = d.by .. "\n" .. Tr(col[2]) .. " on every unit kind." })
+            end
+          end
         end
         return out
       end,
-      get = function(c) return c.o_elite == "dragon" and (c.o_dragon or "overlay") or "" end,
+      get = function(c)
+        if c.o_elite ~= "dragon" then return "" end
+        local col = c.o_dragoncol or ""
+        return (c.o_dragon or "overlay") .. (col ~= "" and (":" .. col) or "")
+      end,
       set = function(c, k)
         if k == "" then
           if c.o_elite == "dragon" then c.o_elite = "graphic" end
         else
+          local _, _, key, col = string.find(k, "^([^:]+):?(.*)$")
           c.o_elite = "dragon"
-          c.o_dragon = k
-          c.o_dragoncol = ""
+          c.o_dragon = key or k
+          c.o_dragoncol = col or ""
         end
       end },
   }
@@ -404,7 +391,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       local d = e.dragon
       local pic = b:CreateTexture(nil, "ARTWORK")
       if d.tex then
-        pic:SetTexture(X.DragonTex(d, "elite"))
+        pic:SetTexture(e.col and (d.tex .. "-" .. e.col) or X.DragonTex(d, "elite"))
         pic:SetTexCoord(0, d.r, 0, d.b)
         local h = t.h - 22
         pic:SetHeight(h) pic:SetWidth(math.min(t.w - 8, h * d.r / d.b))
@@ -511,17 +498,6 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
     end
     LayTiles()
     grid:SetScript("OnSizeChanged", function() LayTiles() end)
-
-    -- every window frame at once
-    W.Card(p, "Window frames", { icon = "Interface\\Icons\\INV_Misc_Gem_Pearl_04",
-      tip = "The painted frames round the options, talent, character, profession and spellbook windows. Each has its own switch and size on the Frames tab." })
-    W.Buttons(p, {
-      { "All frames on", function() AM.SetWindows(true) PaintTiles() end, 130, "Every window in its painted frame.",
-        function() return AM.WindowsOn() == table.getn(WINDOWS) end },
-      { "All frames off", function() AM.SetWindows(false) PaintTiles() end, 130, "Every window plain. Switch them back here or on the Frames tab.",
-        function() return AM.WindowsOn() == 0 end },
-      { "Sizes and switches...", function() O:Open("artframes") end, 160, "One by one, with a size slider each." },
-    })
 
     -- the unit frames' art in one table
     W.Card(p, "Your unit frames", { icon = "Interface\\Icons\\INV_Misc_Head_Human_01",
@@ -733,7 +709,26 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
     W.Card(p, "Pictures", { icon = "Interface\\Icons\\INV_Misc_Gem_Ruby_01",
       tip = "Click a picture: the frame picked above uses it at once. Off takes that part away." })
     local tabsBox = W.Box(p, 30)
-    local grid = W.Box(p, 200)
+    -- (6 Dec 2026, user: "it needs a scroller please to show them all") a fixed-height box with its own scroll bar:
+    -- the page's cards are placed once, so a gallery that grew ran over the card under it
+    local GALLERY_H = 370
+    local box = W.Box(p, GALLERY_H)
+    AM.gscrollN = (AM.gscrollN or 0) + 1
+    local gsf = CreateFrame("ScrollFrame", "pfOctoArtGallery" .. AM.gscrollN, box, "UIPanelScrollFrameTemplate")
+    gsf:SetPoint("TOPLEFT", box, "TOPLEFT", 0, -22)
+    gsf:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -18, 4)
+    if W.FlatScroll then W.FlatScroll(gsf) end
+    gsf:EnableMouseWheel(true)
+    gsf:SetScript("OnMouseWheel", function()
+      local max = this:GetVerticalScrollRange() or 0
+      local v = math.max(0, math.min(max, (this:GetVerticalScroll() or 0) - (arg1 or 0) * 60))
+      this:SetVerticalScroll(v)
+    end)
+    local grid = CreateFrame("Frame", nil, gsf)
+    grid:SetWidth((box:GetWidth() or 740) - 18)
+    grid:SetHeight(GALLERY_H)
+    gsf:SetScrollChild(grid)
+    AM.galleryScroll = gsf
     local sel = Picker(grid)
     local tiles = {}  -- [tab][key] = tile
     local LayGallery, PaintTabs
@@ -742,9 +737,10 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       table.insert(tabList, { key = t.key, label = t.label, count = table.getn(t.list()) - 1 })
     end
     PaintTabs = TabRow(tabsBox, tabList, function(k) AM.tab = k LayGallery() end)
-    local tipLine = Dim(W.Font(grid:CreateFontString(nil, "OVERLAY"), 10))
-    tipLine:SetPoint("TOPLEFT", grid, "TOPLEFT", 10, -8)
-    tipLine:SetPoint("TOPRIGHT", grid, "TOPRIGHT", -10, -8)
+    -- the tab's line stays put above the scrolling tiles
+    local tipLine = Dim(W.Font(box:CreateFontString(nil, "OVERLAY"), 10))
+    tipLine:SetPoint("TOPLEFT", box, "TOPLEFT", 10, -7)
+    tipLine:SetPoint("TOPRIGHT", box, "TOPRIGHT", -10, -7)
     tipLine:SetJustifyH("LEFT")
 
     LayGallery = function()
@@ -779,14 +775,20 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
           set[e.key] = b
         end
         b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", grid, "TOPLEFT", 8 + math.mod(n, per) * (t.w + 6), -26 - math.floor(n / per) * (t.h + 6))
+        b:SetPoint("TOPLEFT", grid, "TOPLEFT", 8 + math.mod(n, per) * (t.w + 6), -4 - math.floor(n / per) * (t.h + 6))
         b:Show()
         if e.key == cur then sel.On(b) end
         n = n + 1
       end
-      grid:SetHeight(26 + math.ceil(n / per) * (t.h + 6) + 8)
+      grid:SetHeight(math.max(GALLERY_H - 30, 4 + math.ceil(n / per) * (t.h + 6) + 4))
+      -- a new tab starts at the top; the scroll bar's range follows the tiles
+      if gsf.UpdateScrollChildRect then gsf:UpdateScrollChildRect() end
+      if AM.laidTab ~= t.key then gsf:SetVerticalScroll(0) AM.laidTab = t.key end
     end
-    grid:SetScript("OnSizeChanged", function() LayGallery() end)
+    box:SetScript("OnSizeChanged", function()
+      grid:SetWidth((box:GetWidth() or 740) - 18)
+      LayGallery()
+    end)
 
     -- ----------------------------------------------------- whole-frame actions
     W.Card(p, "This frame's art", { icon = "Interface\\Icons\\INV_Misc_Gear_01",

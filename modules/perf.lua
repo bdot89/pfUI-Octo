@@ -548,6 +548,9 @@ pfUI:RegisterModule("perf", "vanilla", function ()
   -- Its window: minimap button or /dperf.
   function PF.HasDuciel() return type(_G.DucielPerf_GetSetting) == "function" or type(_G.DucielPerf_GetVersion) == "function" end
   function PF.DucielVersion()
+    -- (10 Dec 2026) its DucielPerf_GetVersion is for other DLLs, not for add-ons: the version is in the WeirdUtils table
+    local wu = _G.WeirdUtils
+    if type(wu) == "table" and wu.ducielperf then return tostring(wu.ducielperf) end
     if type(_G.DucielPerf_GetVersion) ~= "function" then return end
     local ok, a, b, c = pcall(_G.DucielPerf_GetVersion)
     if not ok or a == nil then return end

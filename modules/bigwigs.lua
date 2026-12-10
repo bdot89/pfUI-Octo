@@ -319,7 +319,13 @@ pfUI:RegisterModule("bigwigs", "vanilla:tbc", function ()
     { g = "BigWigsAreas", icon = "Spell_Fire_SelfDestruct", title = "Raid visuals",
       text = "Danger areas drawn on the ground: fire, cones, bomb circles.",
       get = function() local p = DB("BigWigsAreas") return p and p.draw end,
-      set = function(v) local p = DB("BigWigsAreas") if p then p.draw = v end end,
+      set = function(v)
+        local p = DB("BigWigsAreas")
+        if p then p.draw = v end
+        -- (10 Dec 2026, Rcee: crashes at Firemaw with these on) off takes away what is drawn now too, as BigWigs' own switch does
+        local m = _G.BigWigsAreas
+        if not v and m and m.RemoveAll then pcall(m.RemoveAll, m) end
+      end,
       need = function() if not DrawDll() then return "Needs the DucielPerf DLL" end end,
       test = function()
         if not DrawDll() then Say("Raid visuals need the |cffffd100DucielPerf|r DLL (see the top of this page). Nothing can be drawn without it.") return end
