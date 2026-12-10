@@ -90,6 +90,12 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
     return (s and s.os == "Linux") or G().linux == "1"
   end
 
+  -- (10 Dec 2026, Deathanu: "is there a way to update in mac?") install-linux.sh runs on a Mac too and says so
+  function PC.OnMac()
+    local s = PC.Report()
+    return s and s.os == "Mac" or false
+  end
+
   -- the game's graphics that suit each kind of card { cvar, value, what }
   PC.LOOKS = {
     high = { { "gxMultisample", "4", "Multisampling 4x" }, { "anisotropic", "16", "Texture filtering 16x" }, { "farclip", "777", "Full view distance" },
@@ -399,7 +405,7 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
       W.Note(p, "Checked by " .. (s.by or "the Octo Installer") .. (age and (age == 0 and " today" or (" " .. age .. " days ago")) or "") .. ". Open the Installer again to update it.")
     else
       W.Note(p, "|cffffcc00Not known yet.|r The game can't see your graphics card or Windows. Open the Octo Installer once "
-        .. "(github.com/bdot89/OctoInstaller - Linux: install-linux.sh): it reads them for this page and changes nothing. Then /reload.", 0, true)
+        .. "(github.com/bdot89/OctoInstaller - Linux and Mac: install-linux.sh): it reads them for this page and changes nothing. Then /reload.", 0, true)
     end
 
     -- 2. what slows the game
@@ -467,8 +473,11 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
       W.Note(p, Rows(r), 10, true)
     end
 
-    -- 5. Windows / Linux
-    if PC.OnLinux() then
+    -- 5. Windows / Linux (nothing to set on a Mac)
+    if PC.OnMac() then
+      W.Card(p, "Mac", { icon = "Interface\\Icons\\INV_Misc_Gear_01" })
+      W.Note(p, "Run the Octo Installer's |cffffd100install-linux.sh|r again now and then: it keeps your DLLs up to date on a Mac too.", 0, true)
+    elseif PC.OnLinux() then
       W.Card(p, "Linux", { icon = "Interface\\Icons\\INV_Misc_Gear_01" })
       -- (5 Dec 2026, Iso) these rows are what to have, not what pfUI found: the game can't see Wine's settings,
       -- and the old "On (Lutris and Proton do it)" read as if pfUI had checked them

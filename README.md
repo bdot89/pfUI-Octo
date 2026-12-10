@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.37
+
+- 🍎 **DLL updates on a Mac:** the old DLL warning and Settings > DLLs now say how to update on a Mac; the Octo Installer's script runs there too (Deathanu).
+- 🧱 **Failed DLL downloads are named:** "Install pfUI Octo DLLs.bat" now says which DLL it couldn't download, instead of "nothing to do".
+
 ## 📜 New in 1.4.36
 
 - 🎨 **Recipes keep their colours:** scrolling a profession window down and back up no longer turns the recipes white; they stay orange, yellow, green or grey (Keeyn).

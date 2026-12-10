@@ -7,7 +7,7 @@ pfUI:RegisterModule("dll-check", "vanilla", function ()
   -- listed. A DLL that is not there is never a warning: all of them are optional.
   local DC = {}
   pfUI.dllcheck = DC
-  local LINK = "https://github.com/bdot89/OctoInstaller/releases/latest"
+  local LINK = "https://github.com/bdot89/OctoInstaller"
 
   DC.NEWEST = { DucielPerf = "1.0", ClassicAPI = "1.23.9", SuperWoW = "2.2", nampower = "5.0.0" }
 
@@ -81,11 +81,16 @@ pfUI:RegisterModule("dll-check", "vanilla", function ()
 
   function DC.HowTo()
     local PC = pfUI.perfpc or (pfUI.perf and pfUI.perf.pc)
+    if PC and PC.OnMac and PC.OnMac() then
+      return "Close the game, run |cffffd100install-linux.sh|r from the Octo Installer in Terminal (it works on a Mac), then start the game again. "
+        .. "The line to paste is on the Octo Installer's page, under Mac."
+    end
     if PC and PC.OnLinux and PC.OnLinux() then
       return "Close the game, run |cffffd100install-linux.sh|r from the Octo Installer, then start the game again."
     end
     return "Close the game, open the |cffffd100Octo Installer|r, press Install on its DLLs tab, then start the game again. "
-      .. "No Octo Installer? Run |cffffd100Install pfUI Octo DLLs.bat|r in your Interface\\AddOns\\pfUI folder."
+      .. "No Octo Installer? Run |cffffd100Install pfUI Octo DLLs.bat|r in your Interface\\AddOns\\pfUI folder. "
+      .. "Mac or Linux? Use |cffffd100install-linux.sh|r: how is on the Octo Installer's page."
   end
 
   -- ---------------------------------------------------------------- the options

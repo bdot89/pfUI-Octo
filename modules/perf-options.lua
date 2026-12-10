@@ -20,7 +20,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
         .. "a third of the cost, crash fixes - and BigWigs' danger areas on the ground.", 0, true)
       W.Note(p, "How to get it: open the Octo Installer, DLLs tab, tick |cffffffffDucielPerf|r (it is in the list our "
         .. "addons use), press Install / update, then start the game with OctoLauncher's Play or the Play OctoWoW shortcut. "
-        .. "Linux: install-linux.sh. Its page: octowow.st/git/Hapto/DucielPerf")
+        .. "Linux and Mac: install-linux.sh. Its page: git.duciel.dev/duciel/DucielPerf")
     else
       W.Live(p, function()
         local v = PF.DucielVersion()
@@ -450,7 +450,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     W.Heading(p, "nampower", { about = "The settings of nampower.dll: spell queueing (your next spell goes off with no gap "
       .. "from your ping), channels, ground spells, safety and chat bubbles. Saved by the game for all your characters." })
     if not NP.Loaded() then
-      W.Note(p, "|cffffcc00nampower isn't loaded.|r Get it with the Octo Installer (Linux: install-linux.sh) and start the "
+      W.Note(p, "|cffffcc00nampower isn't loaded.|r Get it with the Octo Installer (Linux and Mac: install-linux.sh) and start the "
         .. "game through VanillaFixes.exe (OctoLauncher's Play with vanillaFixes on). Then come back here.")
       return
     end

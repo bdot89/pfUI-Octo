@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.37", {
+    { "DLL updates on a Mac", "the old DLL warning and Settings > DLLs now say how to update on a Mac; the Octo Installer's script runs there too (Deathanu)." },
+    { "Failed DLL downloads are named", "\"Install pfUI Octo DLLs.bat\" now says which DLL it couldn't download, instead of \"nothing to do\"." },
+  } },
   { "1.4.36", {
     { "Recipes keep their colours", "scrolling a profession window down and back up no longer turns the recipes white; they stay orange, yellow, green or grey (Keeyn)." },
   } },
@@ -186,9 +190,5 @@ pfUI.octoNotes = {
   { "1.3.32", {
     { "Ready for nampower 5.0.0", "pfUI Octo, its built-in SuperCleveRoidMacros and OctoRinse work with the new nampower (and still with the old one). Nampower 5 fixes several game crashes, stops wasting work on events no add-on listens to, and closes the game at once." },
     { "Update your DLLs", "with an older nampower you get a pop-up at login telling you to close the game and run Octo Installer.bat (Install / update), with the installer's link to copy. pfUI Octo's own DLL installer now puts in nampower 5.0.0." },
-  } },
-  { "1.3.31", {
-    { "Unit frame preview no longer dark", "with the portrait on the health bar (\"Healthbar Embedded\"), the preview showed a black bar; it now shows the flat portrait picture so the bar keeps its colour. Hovering or clicking a part (the buffs too) only brightens it now and never leaves it tinted." },
-    { "Neater Change together bar", "Copy from..., the frame chips and the help button sit in one framed strip, every chip the same size, edge to edge." },
   } },
 }

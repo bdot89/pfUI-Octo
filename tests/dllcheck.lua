@@ -45,6 +45,16 @@ if DC then
   O:Rebuild("stdlls") O:Page("stdlls")
   ok(home > 0 and reds > home, "a red card on Home (" .. home .. ") and on Settings > DLLs (" .. (reds - home) .. ")")
   if Mock and Mock.Shot then O:Select("o:stdlls") Mock.Shot("dll-page", pfUI.gui) end
+  do
+    local was = rawget(_G, "OCTO_PC")
+    rawset(_G, "OCTO_PC", { os = "Mac", gpu = {} })
+    ok(string.find(DC.HowTo(), "Terminal", 1, true) and not string.find(DC.HowTo(), ".bat", 1, true), "on a Mac: the steps for a Mac")
+    local built, err = pcall(function() O:Rebuild("stperf") O:Page("stperf") end)
+    ok(built, "the Performance page builds on a Mac: " .. tostring(err))
+    rawset(_G, "OCTO_PC", was)
+    O:Rebuild("stperf")
+    ok(string.find(DC.HowTo(), "Mac or Linux", 1, true), "not known: Mac and Linux named too")
+  end
   now.WeirdUtils, now.GetNampowerVersion = nil, nil
   Put(now)
   ok(By("DucielPerf").state == "unknown" and By("nampower").state == "old", "DucielPerf without a version: not called old; nampower from before it had one: old")

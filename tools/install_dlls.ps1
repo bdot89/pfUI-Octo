@@ -192,6 +192,7 @@ if (-not $Check -and -not $Yes) {
 }
 ""
 
+$missed = @()   # (10 Dec 2026) not put in: said at the end, never "nothing to do"
 try {
   foreach ($d in $want) {
     $name, $file = $d.Name, $d.File
@@ -203,6 +204,7 @@ try {
       $rel = Invoke-RestMethod -Uri ($api + $d.Repo + "/releases/tags/" + [Uri]::EscapeDataString($d.Tag)) -Headers $headers -TimeoutSec 30
     } catch {
       Write-Host ("  {0}: couldn't reach its download site ({1}) - left as it is." -f $name, $_.Exception.Message) -ForegroundColor Yellow
+      $missed += $name
       continue
     }
     $tag = $rel.tag_name
@@ -214,6 +216,7 @@ try {
     if (-not $asset) { $zip = $rel.assets | Where-Object { $_.name -like "*.zip" -and $_.name -notlike "*Symbol*" } | Select-Object -First 1 }
     if (-not $asset -and -not $zip) {
       Write-Host ("  {0} {1}: no {2} in the release - left as it is." -f $name, $tag, $file) -ForegroundColor Yellow
+      $missed += $name
       continue
     }
     $got = Join-Path $temp $leaf
@@ -240,20 +243,24 @@ try {
       $site = if ($d.Site) { $d.Site } else { "github.com/" }
       if ($why -match "virus|unwanted") { $why = "your antivirus blocked the download - allow it there to install it, or get it from " + $site + $d.Repo }
       Write-Host ("  {0} {1}: skipped - {2}." -f $name, $tag, $why.Trim()) -ForegroundColor Yellow
+      $missed += $name
       continue
     }
     if (-not $inside) {
       Write-Host ("  {0} {1}: the download has no {2} - left as it is." -f $name, $tag, $file) -ForegroundColor Yellow
+      $missed += $name
       continue
     }
     if (-not (Test-Dll $got)) {
       Write-Host ("  {0} {1}: the download is not a DLL - left as it is." -f $name, $tag) -ForegroundColor Yellow
+      $missed += $name
       continue
     }
     # (25 Nov 2026) the exact file that was tested, or nothing
     $hash = (Get-FileHash $got -Algorithm SHA256).Hash
     if ($hash -ne $d.Sha256) {
       Write-Host ("  {0} {1}: REFUSED - the download is not the tested file (SHA-256 {2}, expected {3}). Left as it is." -f $name, $tag, $hash, $d.Sha256) -ForegroundColor Red
+      $missed += $name
       continue
     }
     $target = Join-Path $GameDir $file
@@ -437,7 +444,10 @@ try {
 
 ""
 if ($Check) {
+  if ($missed.Count -gt 0) { Write-Host ("Could not look up: {0} (see the lines above)." -f ($missed -join ", ")) -ForegroundColor Yellow }
   "Check done: nothing was changed."
+} elseif ($missed.Count -gt 0) {
+  Write-Host ("Not finished: not put in: {0} (see the lines above). What you had is still in place. Try again later, or update pfUI Octo first." -f ($missed -join ", ")) -ForegroundColor Yellow
 } elseif ($changed -gt 0 -or $listChanged) {
   "Done. Start the game from OctoLauncher as usual (if it's open, close it and start it again)."
   "If the game won't start: copy the old DLL back from DLL-backups, or restore dlls.txt from dlls.txt.pfui-backup."
