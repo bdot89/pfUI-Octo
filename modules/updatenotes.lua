@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.35", {
+    { "Whisper buttons no longer overlap the chat bar", "in the Top bar and Header chat designs, Add player, Days, Invite, Target and Who now have their own row under the bar (dennis)." },
+  } },
   { "1.4.34", {
     { "Christmas window", "the options window has one new look, a Christmas picture with twinkling lights. Home > Christmas lights changes their speed and colours, or turns them off. It replaces the old painted window frames." },
     { "Old DLL warning", "a box after login and a red card on Home when one of your DLLs is out of date, and a new page, Settings > DLLs, that shows them all." },
@@ -187,8 +190,5 @@ pfUI.octoNotes = {
   } },
   { "1.3.30", {
     { "Bright previews on every page", "big previews at the top of a page (Nameplates, Tooltip and others) were drawn dimmed since they started scrolling away with the options. Now they always draw at full brightness: the preview shows while the page is at the top and gets out of the way as soon as you scroll down to the options, then comes back when you scroll up again." },
-  } },
-  { "1.3.29", {
-    { "Tooltip preview at full brightness", "the sample mob and item on the Tooltip page were still drawn dimmed, because the preview sits inside the page's scrolling area and the game darkens what is drawn there. They are now drawn above the page instead, sharp and bright, and they hide while you scroll the preview out of view." },
   } },
 }

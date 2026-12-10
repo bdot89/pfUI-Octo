@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.35
+
+- 💬 **Whisper buttons no longer overlap the chat bar:** in the Top bar and Header chat designs, Add player, Days, Invite, Target and Who now have their own row under the bar (dennis).
+
 ## 📜 New in 1.4.34
 
 - 🎄 **Christmas window:** the options window has one new look, a Christmas picture with twinkling lights. Home > Christmas lights changes their speed and colours, or turns them off. It replaces the old painted window frames.

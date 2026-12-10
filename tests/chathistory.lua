@@ -499,6 +499,27 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
       WH.HideView()
       ws.x, ws.y = px, py
     end
+    -- (10 Dec 2026, dennis: the conversation's buttons lay on the chat bar) no layout puts them on a row the bar is in
+    do
+      local lay = pfUI_config.chat.bar.layout
+      WH.Add("Rowguy", "in", "hi")
+      for _, l in ipairs(CB.LAYOUTS) do
+        CB.SetLayout(l.key)
+        WH.Open("Rowguy")
+        CB.Paint()
+        local own = CB.L[l.key].place == "inside"
+        local at = CB.R.cv.who.points and CB.R.cv.who.points[1]
+        local top = WH.hub.points[1]
+        for _, p in ipairs(WH.hub.points) do if p[1] == "TOPLEFT" then top = p end end
+        ok(CB.R.cv.who:IsShown() and at[2] == (own and CB.R.cvRow or CB.R.room) and top[5] == (own and -2 - CB.H or -1),
+          l.key .. ": the conversation's buttons have " .. (own and "a row under the bar, the conversation below it" or "the top row"))
+        WH.HideView()
+        CB.Paint()
+        ok((WH.drop or 0) == 0 and not CB.R.cv.who:IsShown(), l.key .. ": back to chat, the row goes")
+      end
+      WH.Close("Rowguy")
+      CB.SetLayout(lay or "bar")
+    end
     -- OLD CHAT: all of it back as it was
     CB.SetStyle("old")
     ok(not CB.bar:IsShown() and not WH.embedded and WH.hub:GetParent() ~= left, "OLD CHAT: the bar goes, the window floats again")

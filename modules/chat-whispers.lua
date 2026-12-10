@@ -781,6 +781,13 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
     end
     return 3
   end
+  -- (10 Dec 2026, dennis on Discord: the conversation's buttons lay on the chat bar) room between the chat bar and an
+  -- open conversation, for a second row of buttons (chat-bar.lua CB.PaintConvo)
+  function WH.Drop(d)
+    if (WH.drop or 0) == d then return end
+    WH.drop = d
+    if WH.embedded and H and WH.embedTop then H:SetPoint("TOPLEFT", WH.embedTop, "BOTTOMLEFT", 0, -1 - d) end
+  end
   function WH.Embed(on)
     Hub()
     local chat = pfUI.chat and pfUI.chat.left
@@ -801,7 +808,7 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
       -- (under the chat bar when NEW STYLE has one: chat-bar.lua sets WH.embedTop)
       local top = WH.embedTop or chat.panelTop
       if top then
-        H:SetPoint("TOPLEFT", top, "BOTTOMLEFT", 0, -1)
+        H:SetPoint("TOPLEFT", top, "BOTTOMLEFT", 0, -1 - (WH.drop or 0))
       else
         H:SetPoint("TOPLEFT", chat, "TOPLEFT", 3, -24)
       end
