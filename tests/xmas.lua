@@ -7,7 +7,7 @@ ok(X and X.art and O and O.header and O.quick, "Christmas skin loaded, header an
 if not X or not O or not O.header then return end
 local gui = pfUI.gui
 
-for _, n in ipairs({ "frame", "bg", "button", "plate", "tick-off", "tick-on", "flake", "glow" }) do
+for _, n in ipairs({ "frame1", "frame2", "frame3", "frame4", "bg", "button", "plate", "tick-off", "tick-on", "flake", "glow" }) do
   local f = io.open(octo_dir .. "/img/xmas/" .. n .. ".tga", "rb")
   if f then f:close() end
   ok(f ~= nil, "skin picture exists: " .. n)
@@ -118,4 +118,28 @@ if Mock.Shot then
     X.PaintHeader()
     Mock.Shot(s[1], gui)
   end
+end
+
+-- no picture over 512 x 512 goes out (10 Dec 2026): the game unpacks every one into a 512 x 512 buffer without a check
+-- (#132 at 004492E5 for .tga, 005A87F1 for .blp) unless ClassicAPI or DucielPerf is loaded
+do
+  local p = io.popen('dir /s /b "' .. string.gsub(octo_dir, "/", "\\") .. '\\*.tga" "' .. string.gsub(octo_dir, "/", "\\") .. '\\*.blp"')
+  local n, big = 0, nil
+  for f in p:lines() do
+    if not string.find(f, "\\docs\\", 1, true) then
+      local h = io.open(f, "rb")
+      local s = h and h:read(20)
+      if h then h:close() end
+      if s and string.len(s) == 20 then
+        n = n + 1
+        local at = string.find(string.lower(f), "%.tga$") and { 13, 15 } or { 13, 17 }
+        local area = 1
+        for _, a in ipairs(at) do area = area * (string.byte(s, a) + 256 * string.byte(s, a + 1)) end
+        if area > 512 * 512 then big = f end -- (1024 x 64 fits that buffer)
+      end
+    end
+  end
+  p:close()
+  ok(n > 500, "the pictures were read (" .. n .. ")")
+  ok(not big, "no picture is bigger than 512 x 512 (" .. tostring(big) .. ")")
 end

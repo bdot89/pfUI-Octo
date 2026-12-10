@@ -1307,36 +1307,48 @@ pfUI:RegisterModule("thirdparty-vanilla", "vanilla", function()
   -- UnitXP SP3 compatibility
   -- https://github.com/allfoxwy/UnitXP_SP3
   HookAddonOrVariable("UnitXP_SP3_Addon", function()
-    -- skin UnitXP SP3 window and elements
+    -- (10 Dec 2026) v93's window is one scrolling list whose widgets come and go with the version, so every widget is
+    -- skinned by its kind. After brues-code's pfUI (3b1df8d8..010eae26). v90's separate tooltip is gone.
+    if not xpsp3Frame then return end
     StripTextures(xpsp3Frame)
     CreateBackdrop(xpsp3Frame)
     CreateBackdropShadow(xpsp3Frame)
-
-    StripTextures(xpsp3tooltip)
-    CreateBackdrop(xpsp3tooltip)
-    CreateBackdropShadow(xpsp3tooltip)
-
-    SkinCheckbox(xpsp3_checkButton_minimapButton)
-    SkinCheckbox(xpsp3_checkButton_modernNameplate)
-    SkinCheckbox(xpsp3_checkButton_prioritizeTargetNameplate)
-    SkinCheckbox(xpsp3_checkButton_prioritizeMarkedNameplate)
-    SkinCheckbox(xpsp3_checkButton_nameplateCombatFilter)
-    SkinCheckbox(xpsp3_checkButton_showInCombatNameplatesNearPlayer)
-    SkinCheckbox(xpsp3_checkButton_notify_flashTaskbarIcon)
-    SkinCheckbox(xpsp3_checkButton_notify_playSystemDefaultSound)
-    SkinCheckbox(xpsp3_checkButton_cameraPinHeight)
-
-    SkinButton(xpsp3_button_cameraHeight_raise)
-    SkinButton(xpsp3_button_cameraHeight_lower)
-    SkinButton(xpsp3_button_cameraPitch_up)
-    SkinButton(xpsp3_button_cameraPitch_down)
-    SkinButton(xpsp3_button_cameraHorizontalDisplacement_leftPlayer)
-    SkinButton(xpsp3_button_cameraHorizontalDisplacement_rightPlayer)
-    SkinButton(xpsp3_buttonCancel_resetCamera)
-    SkinButton(xpsp3_buttonCancel_close)
-
-    StripTextures(xpsp3_editBox_FPScap, "BACKGROUND")
-    CreateBackdrop(xpsp3_editBox_FPScap)
+    if _G.xpsp3tooltip then
+      StripTextures(_G.xpsp3tooltip)
+      CreateBackdrop(_G.xpsp3tooltip)
+      CreateBackdropShadow(_G.xpsp3tooltip)
+    end
+    -- inside the scroll frame a backdrop frame of its own would cover check marks and text: those get theirs on the
+    -- widget itself (legacy)
+    local function Skin(frame)
+      for _, child in ipairs({ frame:GetChildren() }) do
+        local kind = child:GetObjectType()
+        local name = child:GetName()
+        if kind == "CheckButton" then
+          child:SetNormalTexture("")
+          child:SetPushedTexture("")
+          child:SetHighlightTexture("")
+          child:SetWidth(18)
+          child:SetHeight(18)
+          CreateBackdrop(child, nil, true)
+          local label = name and _G[name .. "Text"]
+          if label then
+            label:ClearAllPoints()
+            label:SetPoint("LEFT", child, "RIGHT", 6, 0)
+          end
+        elseif kind == "Button" then
+          SkinButton(child)
+        elseif kind == "EditBox" then
+          StripTextures(child, true)
+          CreateBackdrop(child, nil, true)
+        elseif kind == "Slider" then
+          if name and string.find(name, "ScrollBar$") then SkinScrollbar(child) else SkinSlider(child) end
+        elseif kind == "Frame" or kind == "ScrollFrame" then
+          Skin(child)
+        end
+      end
+    end
+    Skin(xpsp3Frame)
   end)
 
 end)

@@ -151,6 +151,7 @@
   <Include file="..\modules\octoloot-options.lua"/>
   <Include file="..\modules\perf-pc.lua"/>
   <Include file="..\modules\perf-options.lua"/>
+  <Include file="..\modules\unitxp.lua"/>
   <Include file="..\modules\dll-check.lua"/>
   <Include file="..\modules\movers-options.lua"/>
   <Include file="..\modules\perf-window.lua"/>

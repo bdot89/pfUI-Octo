@@ -59,7 +59,7 @@ pfUI:RegisterModule("autoattack", "vanilla", function ()
     end
     local reach = tonumber(G().reach) or 5
     -- UnitXP SP3: melee distance as the game measures it (bodies' size taken off)
-    if _G.UnitXP then
+    if lc and lc.HasSP3 and lc.HasSP3() then
       local ok, d = pcall(_G.UnitXP, "distanceBetween", "player", "target", "meleeAutoAttack")
       if ok and type(d) == "number" and d >= 0 then return d <= reach end
     end

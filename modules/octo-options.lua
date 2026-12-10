@@ -3199,6 +3199,10 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     W.Buttons(p, list)
     W.Note(p, "Pixel perfect makes one game pixel one screen pixel" .. (perfect and (" (" .. string.format("%.2f", perfect) .. " on " .. (GetCVar("gxResolution") or "") .. ")") or "")
       .. ": the sharpest borders, but small on big screens.")
+    if PP and PP.FixText then
+      W.Buttons(p, { { "Fix missing letters", function() PP.FixText() end, 150,
+        "Letters gone from texts, or texts cut to '...'? This draws all text again. The screen goes black for a moment. Also /fixtext." } })
+    end
   end
   -- named profiles (pfUI_profiles is per account: every character sees them).
   -- (2 Dec 2026, Discord: loading a main's profile on a lowbie moved no meters, left the second

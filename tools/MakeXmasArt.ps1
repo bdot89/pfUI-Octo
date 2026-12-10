@@ -2,7 +2,7 @@
 # into the textures modules\xmas-skin.lua draws. Run again after changing the picture:
 #   powershell -ExecutionPolicy Bypass -File tools\MakeXmasArt.ps1 [-Check <dir for check pictures>]
 # Writes img\xmas\:
-#   frame.tga     1024 x 1024  the whole frame: pink edges cleaned, painted words and buttons wiped off the header and
+#   frame1-4.tga  4 x 512 x 512  the whole frame: pink edges cleaned, painted words and buttons wiped off the header and
 #                              footer bars, the pages cut out (only the frost and the gold divider stay), the bulbs dimmed
 #   bg.tga         256 x 256   the dark pine green behind the pages (follows the Background slider)
 #   button.tga     256 x 64    the red button without words, 180 x 60 used, 40 px ends
@@ -172,7 +172,12 @@ $strip = $div.Copy()
 $p.Paste($strip, 226, 174, 6, 766, 231, 174)
 
 foreach ($b in $bulbs) { $p.Dim($b[0], $b[1]) }
-$p.Tga((Join-Path $out "frame.tga"))
+# four of 512 x 512, never one of 1024: a bigger picture crashes a game without ClassicAPI / DucielPerf (#132 at 004492E5)
+for ($i = 0; $i -lt 4; $i++) {
+  $q = [Xm]::Blank(512, 512); $sx = 1 + 510 * ($i % 2); $sy = 5 + 510 * [Math]::Floor($i / 2)
+  $q.Paste($p, $sx, $sy, [Math]::Min(512, 1024 - $sx), [Math]::Min(512, 1024 - $sy), 0, 0)
+  $q.Tga((Join-Path $out "frame$($i + 1).tga"))
+}
 
 # drawn here: the page's dark green, the tick box, the snowflake, the light
 $bg = [Xm]::Blank(256, 256)

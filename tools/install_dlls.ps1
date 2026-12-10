@@ -80,8 +80,8 @@ $DLLS = @(
      Sha256 = "BD214B32C878649E94CE654835946BD05E0CE7710E8F01BAE10D8AB50A89351D" },
   @{ Name = "nampower";    Repo = "brues-code/nampower";      File = "nampower.dll"; Tag = "v5.0.0"
      Sha256 = "2CB9D86D312554C7EE2F790CC6FE6C4368081E4B5543624E2594730D0F53A3F6" },
-  @{ Name = "UnitXP_SP3";  Repo = "brues-code/UnitXP_SP3";    File = "UnitXP_SP3.dll"; Tag = "v90"
-     Sha256 = "1D1A622FC4FD74864BDD5AA29D8C4ED2DD5CBB0340F978CBF4DACA815235D10A" },
+  @{ Name = "UnitXP_SP3";  Repo = "brues-code/UnitXP_SP3";    File = "UnitXP_SP3.dll"; Tag = "v93"
+     Sha256 = "72900F2FADCFAAB310DE82FB48724766B5D064C54891E485128C402C74BBE44A" },
   # (on Codeberg, whose release API answers like GitHub's. The noperf build: the full one hung this
   # client at the loading bar. v0.7.1 has no interact module; our build of newer source crashed, 29 Oct)
   @{ Name = "WeirdUtils";  Repo = "MarcelineVQ/WeirdUtils";   File = "weirdutils_noperf.dll"; Api = "https://codeberg.org/api/v1/repos/"; Site = "codeberg.org/"

@@ -124,7 +124,19 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       { "Copy frame cap (dxvk.conf)", function() Copy(PF.CapLines(Picked()).conf, "the dxvk.conf line") end, 180,
         "d3d9.maxFrameRate = <n> - one line in dxvk.conf in the game folder (Windows and Linux; OctoLauncher's DXVK reads it)." },
     })
-    W.Note(p, "1.12 has no frame cap of its own: vsync caps at your Hz, or with vsync off DXVK can cap it (the two copy buttons).")
+    local UX = pfUI.unitxp
+    if UX and UX.Ready() then
+      W.Buttons(p, {
+        { "Cap frames now", function()
+          UX.Set("FPSCap", PF.CapFor(Picked()))
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: frames capped at " .. (UX.Get("FPSCap") or "?") .. ".")
+        end, 130, "UnitXP_SP3 caps the frames at your Hz (3 under it with G-Sync / FreeSync), at once and kept. No file to edit." },
+        { "No cap", function() UX.Set("FPSCap", 0) end, 80, "Takes UnitXP's cap away." },
+      })
+      W.Note(p, "UnitXP_SP3 caps the frames for you: Cap frames now. Any other number: Settings > UnitXP.")
+    else
+      W.Note(p, "1.12 has no frame cap of its own: vsync caps at your Hz, or with vsync off DXVK can cap it (the two copy buttons).")
+    end
 
     -- (20 Nov 2026) Linux (Wine / Proton / Lutris)
     W.Card(p, "Playing on Linux", { icon = "Interface\\Icons\\INV_Misc_Gear_01",

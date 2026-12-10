@@ -609,7 +609,7 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
 
   -- ---------------------------------------------------------------- range and casting
 
-  local unitxp = pcall(UnitXP, "nop", "nop")
+  local unitxp = pfUI.api.libclient and pfUI.api.libclient.HasSP3()
   R.unitxp = unitxp
   -- (20 Nov 2026, a druid friend: "it doesnt range his cleanses ... with his talent. His action bar or spell icon can
   -- read when he has range") the cure's own range, talents included: C.rinse.range when set by hand, else what its

@@ -581,7 +581,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       local s = {}
       if Count() == 0 then table.insert(s, "|cff999999No nameplates on screen - V shows enemy plates, Shift-V friendly|r") end
       if not P.SuperWoW() then table.insert(s, "SuperWoW |cffff5555missing|r (no threat colours on other plates)") end
-      if not UnitXP then table.insert(s, "UnitXP |cffff5555missing|r (no range fade)") end
+      if not (pfUI.api.libclient and pfUI.api.libclient.HasSP3()) then table.insert(s, "UnitXP |cffff5555missing|r (no range fade)") end
       return table.concat(s, "    ")
     end)
     Preview(p)

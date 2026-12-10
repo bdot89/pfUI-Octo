@@ -227,7 +227,7 @@ pfUI:RegisterModule("dots", "vanilla", function ()
   end
   function D.Distance(g)
     local d = lc and lc.Distance and lc.Distance(g)
-    if not d and _G.UnitXP then
+    if not d and lc and lc.HasSP3 and lc.HasSP3() then
       local ok, x = pcall(_G.UnitXP, "distanceBetween", "player", g)
       if ok and type(x) == "number" then d = x end
     end

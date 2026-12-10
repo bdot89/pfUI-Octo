@@ -22,6 +22,10 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "unitxp93", page = "stunitxp", ver = "1.4.38",
+    text = "Settings > UnitXP: camera, which nameplates show, no rain, targeting keys and a frame rate cap - with the new UnitXP_SP3 v93." },
+  { id = "fixtext", page = "stgeneral", card = "UI scale", label = "UI scale", ver = "1.4.38",
+    text = "Settings > General > UI scale: Fix missing letters draws all text again when letters went missing. Also /fixtext." },
   { id = "quiverfill", page = "lzmore", label = "Fill my quiver", ver = "1.4.28",
     text = "OctoLazy > Bags, chat & more: your ammo moves from your bags into your quiver or ammo pouch by itself." },
   { id = "packgap", page = "mtdata", label = "New fight after a pause of", ver = "1.4.28",

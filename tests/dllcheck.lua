@@ -20,10 +20,66 @@ if DC then
   local function By(name) for _, r in ipairs(DC.Scan()) do if r.name == name then return r end end end
   local fn = function() end
   local now = { WeirdUtils = { ducielperf = "1.0" }, DucielPerf_GetSetting = fn, C_UnitAuras = {}, CLASSIC_API_VERSION = 12309,
-    SUPERWOW_VERSION = "2.2", GetNampowerVersion = function() return 5, 0, 0 end, QueueSpellByName = fn, UnitXP = fn }
+    SUPERWOW_VERSION = "2.2", GetNampowerVersion = function() return 5, 0, 0 end, QueueSpellByName = fn,
+    UnitXP = function(a, b) if a == "version" then return b == "tag" and "v93" or 1796850000 end end }
   Put(now)
   ok(table.getn(DC.Old()) == 0 and By("ClassicAPI").ver == "1.23.9" and By("ClassicAPI").state == "ok", "everything new: no warning")
-  ok(By("UnitXP_SP3").state == "unknown", "UnitXP_SP3 does not tell its version: said so, never a warning")
+  ok(By("UnitXP_SP3").state == "ok" and By("UnitXP_SP3").ver == "93", "UnitXP_SP3 v93: up to date")
+  do -- v90 tells only its build time; the game's own UnitXP gives experience; a home-made build says "dev"
+    local ux = now.UnitXP
+    now.UnitXP = function(a, b) if b == "coffTimeDateStamp" then return 1786780000 end end
+    Put(now)
+    ok(By("UnitXP_SP3").state == "old", "UnitXP_SP3 from before it told its version: old")
+    now.UnitXP = function() return 4200 end
+    Put(now)
+    ok(By("UnitXP_SP3").state == "none", "the game's own UnitXP is not the DLL")
+    now.UnitXP = function(a, b) return b == "tag" and "dev" or 1796850000 end
+    Put(now)
+    ok(By("UnitXP_SP3").state == "unknown", "a home-made build: never a warning")
+    now.UnitXP = ux
+    Put(now)
+  end
+  do -- Settings > UnitXP reads and writes the DLL's CVars
+    local UX, O = pfUI.unitxp, pfUI.octoui.Options
+    local cv = { UXP_FPSCap = "0", UXP_WeatherNoRain = "0", UXP_CombatText = "0" }
+    local get, set, box = rawget(_G, "GetCVar"), rawget(_G, "SetCVar"), rawget(_G, "xpsp3_editBox_FPScap")
+    _G.GetCVar = function(n) if string.find(n, "^UXP_") then error("Couldn't find CVar named '" .. n .. "'") end return get(n) end
+    ok(not UX.Ready(), "no UXP_ CVars (v90): the page says how to update")
+    O:Rebuild("stunitxp") O:Page("stunitxp")
+    _G.GetCVar = function(n) if string.find(n, "^UXP_") then return cv[n] end return get(n) end
+    _G.SetCVar = function(n, v) if string.find(n, "^UXP_") then cv[n] = v else return set(n, v) end end
+    local told = 0
+    _G.xpsp3_editBox_FPScap = { GetScript = function() return function() told = told + 1 end end }
+    ok(UX.Ready() and UX.Set("FPSCap", 141) and cv.UXP_FPSCap == "141" and told == 0, "a setting is written to its CVar")
+    ok(UX.Set("CombatText", "1") and told == 1, "the three its add-on keeps to itself: told to read them again")
+    ok(not UX.Set("NotThere", "1"), "an unknown setting is left alone")
+    local built, err = pcall(function() O:Rebuild("stunitxp") O:Page("stunitxp") O:Rebuild("stperf") O:Page("stperf") end)
+    ok(built, "the UnitXP and Performance pages build with v93: " .. tostring(err))
+    if Mock and Mock.Shot then
+      O:Select("o:stunitxp")
+      local page = O:Page("stunitxp")
+      for _ = 1, 3 do if page and page.body then Mock.Run(page.body, "OnUpdate", .05) end end
+      Mock.Shot("unitxp-page", pfUI.gui)
+    end
+    _G.GetCVar, _G.SetCVar = get, set
+    rawset(_G, "xpsp3_editBox_FPScap", box)
+    O:Rebuild("stunitxp") O:Rebuild("stperf")
+  end
+  do -- /fixtext: nudge the scale, put it back, restart the graphics
+    local PP = pfUI.pixelperfect
+    local rg, gt, n, t = rawget(_G, "RestartGx"), rawget(_G, "GetTime"), 0, 1000
+    _G.RestartGx = function() n = n + 1 end
+    local s = UIParent:GetScale()
+    ok(PP.FixText() and math.abs(UIParent:GetScale() - s * .97) < .001, "fix missing letters: every text is measured anew")
+    ok(not PP.FixText(), "a second press while it runs does nothing")
+    for i = 1, 3 do
+      _G.GetTime = function() return gt() + i end
+      if PP.fix:IsShown() then local was = _G.this _G.this = PP.fix PP.fix:GetScript("OnUpdate")() _G.this = was end
+    end
+    _G.GetTime = gt
+    ok(math.abs(UIParent:GetScale() - s) < .0001 and n == 1 and not PP.fix:IsShown(), "the scale is back and the graphics restart once")
+    rawset(_G, "RestartGx", rg)
+  end
   _G.pfUI_cache = _G.pfUI_cache or {}
   _G.pfUI_cache.dllalert = nil
   ok(not DC.Alert(), "and no box")

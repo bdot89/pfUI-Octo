@@ -198,3 +198,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L1825: Christmas skin (10 Dec 2026, NOT seen in game; one window skin, old frames parked in docs\parked\old-frames, window preview tool)
 - L1834: Floating whispers option, map menus out of the zoom (10 Dec 2026, NOT seen in game)
 - L1842: Old-DLL warning (10 Dec 2026, NOT seen in game)
+- L1849: UnitXP_SP3 v93 + missing letters (10 Dec 2026, NOT seen in game)

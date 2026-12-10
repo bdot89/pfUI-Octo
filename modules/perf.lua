@@ -347,7 +347,7 @@ pfUI:RegisterModule("perf", "vanilla", function ()
   -- (user: "a setting on the UI that optimizes the UI for linux ... using DLLS everywhere we can", and "a hz option
   -- where you can set your montitor hz which in turn will optimize the hidden settings and game settings".)
   -- What this client really has (checked in WoW.exe 20 Nov): gxRefresh, gxVSync, gxTripleBuffer, gxFixLag, gxCursor,
-  -- RestartGx(), GetRefreshRates(). There is NO frame rate cap in 1.12 (no maxFPS CVar), and ClassicAPI's only
+  -- RestartGx(), GetRefreshRates(). There is NO frame rate cap in 1.12 (no maxFPS CVar; UnitXP_SP3 v92+ adds UXP_FPSCap, used when there), and ClassicAPI's only
   -- framerate call is SetMaxAnimFramerate (its animations, default 30). A real cap comes from DXVK (dxvk.conf
   -- d3d9.maxFrameRate, or DXVK_FRAME_RATE on Linux): the page copies that line. Graphics changes go through
   -- PF.GxChange: set, RestartGx(), and a 15 s "keep it?" box that puts everything back unless kept (a wrong
@@ -533,7 +533,7 @@ pfUI:RegisterModule("perf", "vanilla", function ()
       { "SuperWoW", _G.SUPERWOW_VERSION ~= nil },
       { "ClassicAPI", _G.C_UnitAuras ~= nil or type(_G.CopyToClipboard) == "function" },
       { "nampower", type(_G.QueueSpellByName) == "function" or type(_G.GetSpellRecField) == "function" },
-      { "UnitXP_SP3", type(_G.UnitXP) == "function" },
+      { "UnitXP_SP3", pfUI.unitxp and pfUI.unitxp.Here() and true or false },
       { "DucielPerf", PF.HasDuciel() },
     }
   end

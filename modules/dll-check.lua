@@ -3,13 +3,13 @@ pfUI:RegisterModule("dll-check", "vanilla", function ()
   -- anything in their dlls is out of date"). Each DLL that tells the game its version is held against the one this
   -- pfUI Octo was made with (DC.NEWEST = the pins in tools\install_dlls.ps1; tests\dllcheck.lua fails when they
   -- differ, so raise both together). Warned by: a box after login, a red card on the Home page, Settings > DLLs.
-  -- An add-on cannot read files, so a DLL that does not tell its version (UnitXP_SP3, AuctionQueryThrottle) is only
+  -- An add-on cannot read files, so a DLL that does not tell its version (AuctionQueryThrottle) is only
   -- listed. A DLL that is not there is never a warning: all of them are optional.
   local DC = {}
   pfUI.dllcheck = DC
   local LINK = "https://github.com/bdot89/OctoInstaller"
 
-  DC.NEWEST = { DucielPerf = "1.0", ClassicAPI = "1.23.9", SuperWoW = "2.2", nampower = "5.0.0" }
+  DC.NEWEST = { DucielPerf = "1.0", ClassicAPI = "1.23.9", SuperWoW = "2.2", nampower = "5.0.0", UnitXP_SP3 = "93" }
 
   -- -1 a is older, 0 the same, 1 newer ("1.0" = "1.0.0")
   function DC.Compare(a, b)
@@ -48,7 +48,8 @@ pfUI:RegisterModule("dll-check", "vanilla", function ()
         local a, b, c = _G.GetNampowerVersion()
         if tonumber(a) then return a .. "." .. (b or 0) .. "." .. (c or 0) end
       end },
-    { name = "UnitXP_SP3", what = "exact range and line of sight", here = function() return Fn("UnitXP") end },
+    { name = "UnitXP_SP3", what = "exact range and line of sight", here = function() return pfUI.unitxp and pfUI.unitxp.Here() end,
+      ver = function() return pfUI.unitxp.Version() end },
   }
 
   -- one line per DLL: { name, what, state = "ok" | "old" | "unknown" | "none", ver, newest }

@@ -106,6 +106,25 @@ function libclient.Cast(unit)
   end
 end
 
+-- is UnitXP_SP3 here? (the game's own UnitXP returns experience, a number, for anything: only UnitXP SP3 knows its
+-- build time, or answers "inSight" with true / false. brues-code's v90 has no "nop" command - testing with it took
+-- everyone's SP3 for missing, 1 Nov 2026.) EVERY use of UnitXP("distanceBetween" ...) asks this first: 10 Dec 2026,
+-- plates, OctoDoTs and Auto Attack took your experience for yards without the DLL.
+function libclient.HasSP3()
+  if libclient.hasSP3 == nil then
+    local fn = _G.UnitXP
+    if type(fn) ~= "function" then return false end
+    local ok, t = pcall(fn, "version", "coffTimeDateStamp")
+    if ok and type(t) == "number" and t > 1000000000 then
+      libclient.hasSP3 = true
+    elseif UnitExists("player") then
+      local ok2, r = pcall(fn, "inSight", "player", "player")
+      libclient.hasSP3 = ok2 and type(r) == "boolean"
+    end
+  end
+  return libclient.hasSP3 and true or false
+end
+
 function libclient.Distance(unit)
   -- (1 Nov 2026, Fresnel: crash to desktop with UnitXP SP3, no log - a DLL
   -- reading a unit that is not there crashes outside Lua, where pcall cannot
@@ -122,14 +141,7 @@ function libclient.Distance(unit)
       return ((x2 - x1)^2 + (y2 - y1)^2 + (z2 - z1)^2)^.5
     end
   end
-  -- (the game's own UnitXP returns experience, a number, for anything: only
-  -- UnitXP SP3 answers "inSight" with true / false. brues-code's build has no
-  -- "nop" command - testing with it took everyone's SP3 for missing, 1 Nov 2026)
-  if libclient.hasSP3 == nil then
-    local ok, r = pcall(_G.UnitXP or function() end, "inSight", "player", "player")
-    libclient.hasSP3 = ok and type(r) == "boolean"
-  end
-  if libclient.hasSP3 then
+  if libclient.HasSP3() then
     local ok, d = pcall(_G.UnitXP, "distanceBetween", "player", unit)
     if ok and type(d) == "number" and d >= 0 then return d end
   end

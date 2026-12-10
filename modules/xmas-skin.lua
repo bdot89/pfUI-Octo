@@ -101,9 +101,18 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
     art:SetWidth(1024 * FS)
     art:SetHeight(1024 * FS)
     art:SetPoint("TOPLEFT", f, "TOPLEFT", -X.L * FS, X.T * FS)
-    local tex = art:CreateTexture(nil, "ARTWORK")
-    tex:SetTexture(PATH .. "frame")
-    tex:SetAllPoints(art)
+    -- four pictures of 512 x 512 (10 Dec 2026): the game unpacks every picture into one 512 x 512 buffer without a check,
+    -- so the one of 1024 x 1024 crashed it (#132 at 004492E5) unless ClassicAPI or DucielPerf made that buffer bigger.
+    -- Each shows 510 of its 512; the 1 px round it is its neighbour's, so no seam shows.
+    for i = 0, 3 do
+      local col, row = math.mod(i, 2), math.floor(i / 2)
+      local tex = art:CreateTexture(nil, "ARTWORK")
+      tex:SetTexture(PATH .. "frame" .. (i + 1))
+      tex:SetTexCoord(1 / 512, 511 / 512, 1 / 512, 511 / 512)
+      tex:SetWidth(510 * FS)
+      tex:SetHeight(510 * FS)
+      tex:SetPoint("TOPLEFT", art, "TOPLEFT", (2 + col * 510) * FS, -(6 + row * 510) * FS)
+    end
     -- the pages' dark green, on the window's lowest frame so everything draws over it; O:ApplyAlpha fades it
     local low = f.backdrop or f
     local bg = low:CreateTexture(nil, "BORDER")

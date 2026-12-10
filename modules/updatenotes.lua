@@ -2,6 +2,14 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.38", {
+    { "Missing letters", "letters gone from texts, or names cut to \"...\"? Type /fixtext, or press Fix missing letters under Settings > General > UI scale. It draws all text again (dennis)." },
+    { "Crash with the Christmas window", "its picture was too big for the game and could crash it (ERROR #132 at 004492E5) without ClassicAPI or DucielPerf. Now it's safe without any DLL." },
+    { "UnitXP_SP3 v93", "the new version, with its own page: Settings > UnitXP. Camera, which nameplates show, no rain, targeting keys and a frame rate cap. Run the Octo Installer to get it; you can delete an old UnitXP_SP3_Addon folder." },
+    { "Cap frames now", "one button on the Performance page, no file to edit (needs UnitXP_SP3 v93)." },
+    { "Old DLL warning knows UnitXP", "it tells you when yours is out of date." },
+    { "Without UnitXP", "nameplate fading, OctoDoTs and Auto Attack could take your experience points for a distance. Fixed." },
+  } },
   { "1.4.37", {
     { "DLL updates on a Mac", "the old DLL warning and Settings > DLLs now say how to update on a Mac; the Octo Installer's script runs there too (Deathanu)." },
     { "Failed DLL downloads are named", "\"Install pfUI Octo DLLs.bat\" now says which DLL it couldn't download, instead of \"nothing to do\"." },
@@ -186,9 +194,5 @@ pfUI.octoNotes = {
   { "1.3.33", {
     { "Whispers page", "the chat's Whispers button opens a neat page with everyone you talk to. New whispers go to the top with a green flag and a NEW count; the rest follow newest first. Type a name in the box to find someone, or press Enter to whisper someone new. Scroll with the mouse wheel, click a row to open the conversation, right-click anywhere (or Esc) to close." },
     { "Side rail fix", "on a short chat the # channels button no longer lies on top of History." },
-  } },
-  { "1.3.32", {
-    { "Ready for nampower 5.0.0", "pfUI Octo, its built-in SuperCleveRoidMacros and OctoRinse work with the new nampower (and still with the old one). Nampower 5 fixes several game crashes, stops wasting work on events no add-on listens to, and closes the game at once." },
-    { "Update your DLLs", "with an older nampower you get a pop-up at login telling you to close the game and run Octo Installer.bat (Install / update), with the installer's link to copy. pfUI Octo's own DLL installer now puts in nampower 5.0.0." },
   } },
 }

@@ -1006,7 +1006,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
 
   -- can far plates be told apart at all? (UnitXP SP3, or ClassicAPI / SuperWoW positions)
   function P.FadeDistanceKnown()
-    if _G.UnitXP then return true end
+    if pfUI.api.libclient and pfUI.api.libclient.HasSP3() then return true end
     return (_G.UnitDistanceSquared or _G.UnitPosition) and true or false
   end
 
@@ -1099,7 +1099,8 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       if now >= (o.rangeAt or 0) then
         o.rangeAt = now + .2
         local d
-        if UnitXP then
+        local sp3 = pfUI.api.libclient and pfUI.api.libclient.HasSP3()
+        if sp3 then
           local ok, v = pcall(UnitXP, "distanceBetween", "player", o.unit)
           if ok and type(v) == "number" then d = v end
         end
@@ -1109,7 +1110,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
         end
         o.far = (type(d) == "number" and d > (tonumber(S.rangeyards) or 40)) or nil
         o.unseen = nil
-        if S.los == "1" and UnitXP then
+        if S.los == "1" and sp3 then
           local ok2, seen = pcall(UnitXP, "inSight", "player", o.unit)
           o.unseen = (ok2 and seen == false) or nil
         end

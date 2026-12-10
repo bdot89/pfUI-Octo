@@ -1869,9 +1869,9 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
             return a and (a .. "." .. (b or 0) .. "." .. (c or 0)) or T["found"]
           end, T["queued spell, spell casts"] },
         { "UnitXP_SP3", function()
-            if not _G.UnitXP then return end
-            local ok = pcall(_G.UnitXP, "nop", "nop")
-            return ok and T["found"] or nil
+            if not (pfUI.unitxp and pfUI.unitxp.Here()) then return end
+            local v = pfUI.unitxp.Version()
+            return v and v ~= "old" and ("v" .. v) or T["found"]
           end, T["exact range and line of sight"] },
       }
       local modrows = {}

@@ -133,7 +133,7 @@ All optional: pfUI Octo works without them.
 | 🧬 **ClassicAPI** | Instant gear swaps and sorting, real focus, "can't interrupt" cast bars, DoT timers, Auto Loot, the profiler, item counts |
 | 🦸 **SuperWoW** | Focus by GUID, `/pfcast` mouseover casting, enemy cast bars, real casts for meters and the swing timer |
 | 🚀 **nampower** | Your queued spell on the cast bar, casts for combat text and meters |
-| 📏 **UnitXP_SP3** | Exact distances and line of sight for range fading |
+| 📏 **UnitXP_SP3** | Exact distances and line of sight, plus the Settings > UnitXP page: camera, nameplates, weather, targeting keys and a frame rate cap |
 | 🏦 **AuctionQueryThrottle** *(optional extra)* | Auction searches without the game's 5-second wait |
 
 ## ⌨️ Commands
@@ -150,6 +150,15 @@ All optional: pfUI Octo works without them.
 | `/keymap`, `/sct` | the Key Map, combat text |
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
+
+## 📜 New in 1.4.38
+
+- 🔤 **Missing letters:** letters gone from texts, or names cut to "..."? Type `/fixtext`, or press Fix missing letters under Settings > General > UI scale. It draws all text again (dennis).
+- 💥 **Crash with the Christmas window:** its picture was too big for the game and could crash it (ERROR #132 at 004492E5) without ClassicAPI or DucielPerf. Now it's safe without any DLL.
+- 📷 **UnitXP_SP3 v93:** the new version, with its own page: Settings > UnitXP. Camera, which nameplates show, no rain, targeting keys and a frame rate cap. Run the Octo Installer to get it; you can delete an old `UnitXP_SP3_Addon` folder.
+- 🖥️ **Cap frames now:** one button on the Performance page, no file to edit (needs UnitXP_SP3 v93).
+- 🧱 **Old DLL warning knows UnitXP:** it tells you when yours is out of date.
+- 📏 **Without UnitXP:** nameplate fading, OctoDoTs and Auto Attack could take your experience points for a distance. Fixed.
 
 ## 📜 New in 1.4.37
 
