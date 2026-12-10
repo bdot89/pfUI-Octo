@@ -1875,3 +1875,7 @@ Unit frames on one page (10 Dec 2026, NOT seen in game; user: "all the options a
 - LK.Cards(p) (unitframes-looks.lua) = Pick a look, Portrait, Health bar colour. AM.Card(p) (art-manager.lua) = the gallery with tabs border, hpframe, hpfill, pwframe, pwfill, crest, dragon; AM.Open(tab, unit) goes there (Art > Overview). Both act on UF.cur + the frames lit under "Also change" (UF.linked, chip "all", UF.Picked()).
 - UF.previewFill (0-1) holds the preview's bars; cleared by UF.SetSection.
 - The test mock keeps a widget's width in .w: never name an own field b.w.
+Names cut to "..." at UI scale .711 (10 Dec 2026, NOT seen in game; dennis' reputation window)
+- WoW.exe 0x771EC0 shortens texts: a box within 1e-5 of the line height is used as it is (0x771FB8), but 0x5C22C2 refuses a line more than 9.5e-7 higher than the box, so no letter fits. A 3-digit scale (.711 for 768/1080) lands in between when box = font size (reputation names 10, headers 12). pixelperfect.lua own() makes a rounded pixel perfect scale exact; character.lua gives the reputation texts higher boxes. /fixtext does not help this one.
+- With pfUI's own fonts the names are size 11 and miss the gap; the case needs "Use Original Game Fonts" (headers hit it either way). Not asked of dennis.
+- UnicodeFont (Daribon) only sets ChatFontNormal + NAMEPLATE_FONT, an 8.4 MB font. Lexara = github xnobus/lexara112, leaves the client's measuring alone.

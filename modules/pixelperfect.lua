@@ -12,9 +12,25 @@ pfUI:RegisterModule("pixelperfect", "vanilla:tbc", function ()
   -- C.global.uiscale = an exact scale picked on Settings > General; it wins
   -- over the presets above. The game's own uiScale CVar only takes .64 - 1,
   -- so the exact number is set on UIParent at every login by us.
+  local function Perfect()
+    local _, _, w, h = string.find(GetCVar("gxResolution") or "", "(%d+)x(%d+)")
+    h = tonumber(h)
+    return h and h > 0 and 768 / h or nil
+  end
+  -- (10 Dec 2026, dennis: reputation names were only "...") The scale is kept with 3 digits, and .711 is not the
+  -- .711111 a 1080p screen needs. Letters are whole pixels, so at .711 a size 10 text is 10.0016 high in its box of 10.
+  -- WoW.exe takes the box's height when the two are within 1e-5 (0x771FB8), then says a line more than 9.5e-7 higher
+  -- than the box does not fit (0x5C22C2): no letter fits, only "..." is left. So a rounded pixel perfect scale is
+  -- made exact again here.
   local function own()
     local v = tonumber(C.global.uiscale or "")
-    if v and v >= .3 and v <= 2 then return v end
+    if not v or v < .3 or v > 2 then return end
+    local p = Perfect()
+    if p and math.abs(p - v) < .00051 then return p end
+    for _, s in pairs(statics) do
+      if math.abs(s - v) < .00051 then return s end
+    end
+    return v
   end
 
   -- (26 Nov 2026, Wolfahrt's /pfload: pixelperfect 80 ms at login) a new scale makes the client lay out every frame on
@@ -22,11 +38,11 @@ pfUI:RegisterModule("pixelperfect", "vanilla:tbc", function ()
   -- differ from what they already are
   local function SetScaleIf(v)
     local now = UIParent:GetScale()
-    if not now or math.abs(now - v) > .0005 then UIParent:SetScale(v) end
+    if not now or math.abs(now - v) > .000002 then UIParent:SetScale(v) end
   end
   local function CVarIf(name, v)
     local cur = tonumber(GetCVar(name))
-    if not cur or math.abs(cur - tonumber(v)) > .0005 then SetCVar(name, v) end
+    if not cur or math.abs(cur - tonumber(v)) > .000002 then SetCVar(name, v) end
   end
   local PPhint -- the /fixtext hint, once a session
   -- pixel perfect
@@ -69,11 +85,7 @@ pfUI:RegisterModule("pixelperfect", "vanilla:tbc", function ()
   pfUI.pixelperfect = {
     UpdateConfig = pixelperfect,
     -- the scale that fits one game pixel to one screen pixel
-    Perfect = function()
-      local _, _, w, h = string.find(GetCVar("gxResolution") or "", "(%d+)x(%d+)")
-      h = tonumber(h)
-      return h and h > 0 and 768 / h or nil
-    end,
+    Perfect = Perfect,
     -- an exact scale (nil = back to the presets / the game's own)
     Set = function(v)
       local was = UIParent:GetScale()

@@ -6047,6 +6047,16 @@ do
     local keep = pfUI_config.global.uiscale
     PP.Set(.55)
     ok(pfUI_config.global.uiscale == "0.550" and math.abs(UIParent:GetScale() - .55) < .001, "a picked scale is kept and set, below the game's .64 too")
+    do -- a pixel perfect scale kept as .711 is set exactly (dennis' reputation names were only "...")
+      local get = _G.GetCVar
+      _G.GetCVar = function(n) if n == "gxResolution" then return "1920x1080" end return get(n) end
+      UIParent:SetScale(.711)
+      PP.Set(768 / 1080)
+      ok(pfUI_config.global.uiscale == "0.711" and math.abs(UIParent:GetScale() - 768 / 1080) < .0000001, "a rounded pixel perfect scale is set exactly")
+      PP.Set(.72)
+      ok(math.abs(UIParent:GetScale() - .72) < .0000001, "other scales stay as picked")
+      _G.GetCVar = get
+    end
     PP.Set(nil)
     ok(pfUI_config.global.uiscale == "", "and can go back to the presets")
     -- named profiles: account-wide, without this character's UI layouts

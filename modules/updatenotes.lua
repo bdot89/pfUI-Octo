@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.40", {
+    { "Names that showed only \"...\"", "with the UI scale on 0.711, the game could think a name didn't fit and cut all of it, in the reputation window for example. pfUI now uses the exact pixel perfect scale, so you can keep your setting (dennis)." },
+    { "Reputation window", "names and headings have more room, so a rounding difference can't blank them at other scales either." },
+  } },
   { "1.4.39", {
     { "Unit frames on one page", "the Frames page now holds every setting and all the art. Pick a frame, see it live, and use the tabs under it: Looks, Painted art, Bars, Text and so on." },
     { "Clean looks", "eight plain frames to pick from (split, slim power, inset power, name strip, bold line, card, rounded, floating). Click one and it is on your frame." },
@@ -193,13 +197,5 @@ pfUI.octoNotes = {
   { "1.4.1", {
     { "Tracking button back to how it was", "pfUI Octo's own square tracking button is on the minimap again for everyone, also with WeirdUtils (its button never sat right on pfUI's map and is now always hidden). Right-click it for the tracking menu, left-click to stop tracking." },
     { "Hide tracking buff works", "with it on, Find Minerals / Find Herbs no longer show in the buff row (and no longer twice)." },
-  } },
-  { "1.4.0", {
-    { "The December re-release", "a new banner, home page and guide with fresh pictures, after over 550 updates since November. See the top of this page for everything new." },
-    { "BigWigs in the menu", "/pfui > BigWigs shows if BigWigs is installed and up to date, one-click profiles per role, raid tools, boss modules and every BigWigs setting; its bars can take pfUI Octo's look." },
-    { "Raid visuals", "with Hapto's BigWigs and the DucielPerf DLL, boss danger areas (fire, cones, bomb circles) are drawn on the ground. Install pfUI Octo DLLs.bat now puts DucielPerf in (it replaces WeirdUtils, world markers, the transmog fix and Interact); the BigWigs page tells you what is missing and how to get it." },
-    { "BigWigs menu, the new look", "BigWigs has its own section at the top of Interface: lights for BigWigs, its raid packs and the raid visuals, Raid tools as tiles with on/off switches (Resist check, Pull timer, Raid icons, Proximity...), their settings open below, and button rows that fit." },
-    { "pfQuest lighter still", "the Turtle and OctoWoW quest data is merged into one copy, read only when needed." },
-    { "DLL installer", "nampower 5 and every DLL checked before it goes in." },
   } },
 }

@@ -246,6 +246,12 @@ pfUI:RegisterSkin("Character", "vanilla:tbc", function ()
       war.icon:SetTexture("Interface\\Buttons\\UI-CheckBox-SwordCheck")
 
       SkinCollapseButton(_G["ReputationHeader"..i])
+
+      -- the game's boxes are exactly one line high: at some UI scales the line is a hair higher and the whole name
+      -- turns into "..." (see modules\pixelperfect.lua). Both hang from their LEFT, so the text stays where it is.
+      local name, head = _G["ReputationBar"..i.."FactionName"], _G["ReputationHeader"..i.."NormalText"]
+      if name then name:SetHeight(15) end
+      if head then head:SetHeight(16) end
     end
 
     StripTextures(ReputationListScrollFrame)

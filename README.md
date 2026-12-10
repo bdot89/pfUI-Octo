@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.40
+
+- 🔤 **Names that showed only "...":** with the UI scale on 0.711, the game could think a name didn't fit and cut all of it, in the reputation window for example. pfUI now uses the exact pixel perfect scale, so you can keep your setting (dennis).
+- 📖 **Reputation window:** names and headings have more room, so a rounding difference can't blank them at other scales either.
+
 ## 📜 New in 1.4.39
 
 - 🖼️ **Unit frames on one page:** the Frames page now holds every setting and all the art. Pick a frame, see it live, and use the tabs under it: Looks, Painted art, Bars, Text and so on.
