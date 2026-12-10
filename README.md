@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.36
+
+- 🎨 **Recipes keep their colours:** scrolling a profession window down and back up no longer turns the recipes white; they stay orange, yellow, green or grey (Keeyn).
+
 ## 📜 New in 1.4.35
 
 - 💬 **Whisper buttons no longer overlap the chat bar:** in the Top bar and Header chat designs, Add player, Days, Invite, Target and Who now have their own row under the bar (dennis).

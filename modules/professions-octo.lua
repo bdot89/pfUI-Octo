@@ -507,16 +507,17 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
         if kind == "header" then
           b.octoBar:Show()
           b.octoLine:Show()
-          local fs = b.GetFontString and b:GetFontString()
+          -- (10 Dec 2026, Keeyn on Discord: scroll down and back up and every recipe is white) through the button, as
+          -- the client does: a colour set on its text itself stays for the recipes that use this row later
           if sharp then
             -- the options window's tones: a slate bar, an accent line fading out, white words
             b.octoBar:SetGradientAlpha("HORIZONTAL", .17, .18, .2, 1, .1, .105, .12, .5)
             b.octoLine:SetGradientAlpha("HORIZONTAL", ar, ag, ab, .9, ar, ag, ab, 0)
-            if fs then fs:SetTextColor(1, 1, 1) end
+            b:SetTextColor(1, 1, 1)
           else
             b.octoBar:SetGradientAlpha("HORIZONTAL", .55, .36, .08, .55, .25, .16, .04, .15)
             b.octoLine:SetGradientAlpha("HORIZONTAL", GOLD[1], GOLD[2], GOLD[3], .7, GOLD[1], GOLD[2], GOLD[3], 0)
-            if fs then fs:SetTextColor(GOLD[1], GOLD[2], GOLD[3]) end
+            b:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
           end
         else
           b.octoBar:Hide()

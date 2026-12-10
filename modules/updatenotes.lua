@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.36", {
+    { "Recipes keep their colours", "scrolling a profession window down and back up no longer turns the recipes white; they stay orange, yellow, green or grey (Keeyn)." },
+  } },
   { "1.4.35", {
     { "Whisper buttons no longer overlap the chat bar", "in the Top bar and Header chat designs, Add player, Days, Invite, Target and Who now have their own row under the bar (dennis)." },
   } },
@@ -187,8 +190,5 @@ pfUI.octoNotes = {
   { "1.3.31", {
     { "Unit frame preview no longer dark", "with the portrait on the health bar (\"Healthbar Embedded\"), the preview showed a black bar; it now shows the flat portrait picture so the bar keeps its colour. Hovering or clicking a part (the buffs too) only brightens it now and never leaves it tinted." },
     { "Neater Change together bar", "Copy from..., the frame chips and the help button sit in one framed strip, every chip the same size, edge to edge." },
-  } },
-  { "1.3.30", {
-    { "Bright previews on every page", "big previews at the top of a page (Nameplates, Tooltip and others) were drawn dimmed since they started scrolling away with the options. Now they always draw at full brightness: the preview shows while the page is at the top and gets out of the way as soon as you scroll down to the options, then comes back when you scroll up again." },
   } },
 }

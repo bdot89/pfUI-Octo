@@ -58,6 +58,24 @@ local b1, b2 = _G[k.row .. 1], _G[k.row .. 2]
 ok(b1.octoBar and b1.octoBar:IsShown() and not b2.octoBar:IsShown(), "categories are gold bars, recipes are plain")
 ok(f.octoArt and f.octoArt.mark.texture == "Interface\\Icons\\Trade_Engraving", "Enchanting's picture behind the recipe")
 
+-- (10 Dec 2026, Keeyn: recipes lose their skill-up colour after scrolling) rows are reused: a category's colour goes
+-- on the button, never on its text, where it would stay for the next recipe
+do
+  local onText, onButton = 0, nil
+  local fs = b1:GetFontString()
+  fs.SetTextColor = function() onText = onText + 1 end
+  b1.SetTextColor = function(_, r, g, b) onButton = { r, g, b } end
+  PO.Paint(k)
+  ok(onText == 0 and onButton, "a category is coloured through its button")
+  local info = _G.GetCraftInfo
+  _G.GetCraftInfo = function(i) return "Enchant " .. i, nil, "optimal" end
+  onButton = nil
+  PO.Paint(k)
+  ok(onText == 0 and not onButton and not b1.octoBar:IsShown(), "scrolled to a recipe: the game's own colour is left alone")
+  _G.GetCraftInfo = info
+  fs.SetTextColor, b1.SetTextColor = nil, nil
+end
+
 -- the worn look on another window
 local sb = CreateFrame("Frame", nil, UIParent)
 pfUI.api.CreateBackdrop(sb)
