@@ -129,7 +129,6 @@ pfUI:RegisterModule("gcdbar-options", "vanilla:tbc", function ()
     Drop(p, "Show it", nil, { { key = "busy", label = "Only while the GCD runs" }, { key = "combat", label = "In combat (empty when ready)" }, { key = "always", label = "Always (empty when ready)" } }, "show")
     Chk(p, "Hide while casting", "The cast bar already shows a cast: the GCD bar waits until it ends.", "hidecast")
     Chk(p, "Flash when ready", "A quick flash the moment the global cooldown ends.", "flash")
-    Sld(p, "Fade time", "How long it takes to fade in and out (0 = at once).", 0, 1, .05, "fade", Secs)
   end
 
   O:AddPage("GCD Bar", "gcdbar", "GCD bar", Build)

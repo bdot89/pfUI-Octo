@@ -11,7 +11,8 @@ const imgs={};function load(t){if(!t)return;const m=/AddOns[\\\/]pfUI[\\\/](.*)/
  if(!m){imgs[k]={};return}const i=new Image;imgs[k]={i};return imgs[k].pr=new Promise(r=>{i.onload=()=>{imgs[k].ok=1;r()};i.onerror=r;i.src='tex/'+m[1].replace(/\\/g,'/').replace(/\.tga$/i,'')+'.png'})}
 async function go(){const N=window.SHOT,c=document.getElementById('c'),x=c.getContext('2d');
  await document.fonts.load('12px Roboto1');await document.fonts.load('12px Fira1');await Promise.all(N.map(n=>load(n.t)).filter(Boolean));
- window.RECTS=null;const R=window.RR=[],A=id=>N[id-1];const fnt=n=>{const f=n.f||['',12];return f[1]+'px '+(/Fira/.test(f[0])?'Fira1':'Roboto1')+',Arial Narrow'};
+ window.RECTS=null;const R=window.RR=[],A=id=>N[id-1];const fam=f=>{const m=/([^\\\/]+)\.ttf$/i.exec(f||'');return m?'F'+m[1].replace(/[^a-z0-9]/gi,''):'FRoboto'};const fnt=n=>{const f=n.f||['',12];return f[1]+'px '+fam(f[0])+',FRoboto,Arial Narrow'};
+ await Promise.all([...new Set(N.filter(n=>n.f).map(n=>n.f[0]))].map(f=>{const m=/pfUI[\\\/](?:custommedia[\\\/])?fonts[\\\/](.+)$/i.exec(f);if(!m)return;const F=new FontFace(fam(f),'url("fonts/'+m[1]+'")');document.fonts.add(F);return F.load().catch(()=>0)}));
  const strip=t=>(t||'').replace(/\|c[0-9a-f]{8}/gi,'').replace(/\|r/g,'');
  function rect(id){if(R[id])return R[id];const n=A(id);if(!n)return{x:0,y:0,w:1400,h:1300};R[id]={x:0,y:0,w:n.w,h:n.h};
   if(id===1)return R[1]={x:110,y:215,w:n.w,h:n.h};let w=n.w,h=n.h;
@@ -37,7 +38,8 @@ async function go(){const N=window.SHOT,c=document.getElementById('c'),x=c.getCo
   if(n.k==='FontString'){if(n.tx){x.font=fnt(n);x.textBaseline='middle';let cur=n.c?css(n.c):'#fff';const fs=(n.f||[0,12])[1];
     n.lines.forEach((ln,li)=>{const tw=x.measureText(ln).width;const j=n.jh||'CENTER';let X=j==='LEFT'?r.x:j==='RIGHT'?r.x+r.w-tw:r.x+(r.w-tw)/2;const Y=n.lines.length>1?r.y+fs*1.15*(li+.5):r.y+r.h/2;
      const parts=n.lines.length>1?[ln]:(n.tx||'').split(/(\|c[0-9a-f]{8}|\|r)/i);for(const p of parts){if(/^\|c/i.test(p)){cur='#'+p.slice(4);continue}if(p==='|r'){cur=n.c?css(n.c):'#fff';continue}
-      x.fillStyle='rgba(0,0,0,.8)';x.fillText(p,X+1,Y+1);x.fillStyle=cur;x.fillText(p,X,Y);X+=x.measureText(p).width}})}}
+      const ol=(n.f||[])[2]||'',o=/THICK/.test(ol)?4:/OUTLINE/.test(ol)?2:0,so=n.so||[1,-1],sc=css(n.shc||[0,0,0,.8]);x.lineJoin='round';x.lineWidth=o;if(so[0]||so[1]){x.fillStyle=x.strokeStyle=sc;const st=Math.max(1,Math.ceil(Math.abs(so[0])));x.fillText(p,X+so[0],Y-so[1]);if(o)x.strokeText(p,X+so[0],Y-so[1])}
+      if(o){x.strokeStyle='#000';x.strokeText(p,X,Y)}x.fillStyle=cur;x.fillText(p,X,Y);X+=x.measureText(p).width}})}}
   else if(n.k==='Texture'){const im=imgs[n.t];if(n.bl==='ADD')x.globalCompositeOperation='lighter';
     if(n.solid||/ChatFrameBackground|WHITE8X8/i.test(n.t||'')){const v=n.vc||[1,1,1,1],b=n.solid||[1,1,1,1];x.fillStyle=css([v[0]*b[0],v[1]*b[1],v[2]*b[2],v[3]*b[3]]);x.fillRect(r.x,r.y,r.w,r.h)}
     else if(im&&im.ok&&r.w>0&&r.h>0){const I=im.i,t=n.tc||[0,1,0,1];let[u0,u1,v0,v1]=t.length===4?t:[0,1,0,1];const fx=u1<u0,fy=v1<v0;if(fx)[u0,u1]=[u1,u0];if(fy)[v0,v1]=[v1,v0];const sw=Math.max(1,(u1-u0)*I.width),sh=Math.max(1,(v1-v0)*I.height);

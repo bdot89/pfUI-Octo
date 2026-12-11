@@ -174,12 +174,11 @@ pfUI:RegisterModule("swing-options", "vanilla", function ()
     Sld(p, "Width", nil, 50, 600, 1, g, "width", Px)
     Sld(p, "Height", "Or Shift + wheel over it in the preview.", 4, 40, 1, g, "height", Px)
     -- (3 Dec 2026, simpler cards) text size and the fading behind the "..." on Height
-    W.More(p, "Text size and fading", function(q)
+    W.More(p, "Text size and opacity", function(q)
       Sld(q, "Text size", nil, 6, 24, 1, g, "fontsize", Px)
       Sld(q, "Opacity in combat", nil, 0, 1, .05, g, "alpha", Pct)
       Sld(q, "Opacity out of combat", nil, 0, 1, .05, g, "oocalpha", Pct)
-      Chk(q, "Fade when idle", "Goes to its out-of-combat opacity a moment after the last swing.", g, "fadeidle")
-    end, "Text size, opacity in and out of combat, and fading when idle.")
+    end, "Text size, and opacity in and out of combat.")
   end
 
   local function Build(p)

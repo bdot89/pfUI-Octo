@@ -32,7 +32,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
   -- badge, the chat's name shortened), so nothing overlaps however narrow.
   -- One CB.New instance = a set of buttons on a host window, drawn by CB.Draw: the real one on the left chat (CB.R) and
   -- every preview on the Design tab (same code, a fixed state), so a preview is the real thing.
-  -- Shared settings: fade when idle (fade / fadealpha / fadedelay); alerts (alert pulse | glow | shine | flash | none,
+  -- Shared settings: alerts (alert pulse | glow | shine | flash | none,
   -- alertcolor, alertspeed, alertchan = channels too) and text glow (textglow frame | off | lit | alerts | both).
   -- The chat's own background: CB.SetChatBG (colour + opacity, also the open conversation's). The info strips under
   -- the chats: frame colours on the left one while the new chat is on; their words (font, size, edge, colour, label /
@@ -2133,70 +2133,11 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     if rp and rOwn then Own(rp, b.rstriptint, tonumber(b.rstripalpha) or 1) end
   end
 
-  -- ---------------------------------------------------------------- fade when idle
-
-  -- busy = the mouse on the chat, its buttons or the strip, typing, a menu open, a new whisper waiting
-  function CB.Busy()
-    if CB.pulse then return true end
-    if _G.ChatFrameEditBox and ChatFrameEditBox:IsVisible() then return true end
-    if CB.menu and CB.menu:IsShown() then return true end
-    if _G.DropDownList1 and DropDownList1:IsShown() then return true end
-    if MouseIsOver then
-      if chat:IsVisible() and MouseIsOver(chat) then return true end
-      if bar:IsVisible() and MouseIsOver(bar) then return true end
-      local p = Strip()
-      if p and p:IsVisible() and MouseIsOver(p) then return true end
-    end
-    return false
-  end
-  CB.alphaNow = 1
-  local fader = CreateFrame("Frame")
-  CB.fader = fader
-  local function SetFaded(a)
-    CB.alphaNow = a
-    bar:SetAlpha(a)
-    R.room:SetAlpha(a)
-    local p = Strip()
-    if not p then return end
-    if CB.On() and a < 1 then
-      p:SetAlpha(a)
-      CB.stripFaded = true
-    elseif CB.stripFaded then
-      p:SetAlpha(1)
-      CB.stripFaded = nil
-    end
-  end
-  local function FadeNum(k, d) return tonumber(B()[k]) or d end
-  function CB.FadeTick()
-    local now = GetTime()
-    if (this.t or 0) > now then return end
-    this.t = now + .03
-    local on = B().fade == "1" and CB.On()
-    local want = 1
-    if on then
-      if CB.Busy() then CB.lastBusy = now end
-      if now - (CB.lastBusy or 0) > FadeNum("fadedelay", 4) then want = FadeNum("fadealpha", 0) end
-    end
-    local cur = CB.alphaNow
-    if math.abs(cur - want) > .001 then
-      -- out slowly (about a second), back quickly
-      if want > cur then cur = math.min(want, cur + .2) else cur = math.max(want, cur - .05) end
-      SetFaded(cur)
-    elseif not on then
-      this:SetScript("OnUpdate", nil)
-    end
-  end
-  function CB.ApplyFade()
-    CB.lastBusy = GetTime()
-    fader:SetScript("OnUpdate", CB.FadeTick)
-  end
-
   -- ---------------------------------------------------------------- picking, all at once
 
   CB.previews = {}
   function CB.ApplyLook()
     CB.ApplyStrip()
-    CB.ApplyFade()
     if bar:IsShown() then CB.Paint() end
     for _, pv in ipairs(CB.previews) do if pv:IsVisible() then pv.Draw() end end
   end
@@ -2265,9 +2206,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
       bar:Hide()
       R.room:Hide()
       if CB.PaintRight then CB.PaintRight() end
-      SetFaded(1)
     end
-    CB.ApplyFade()
   end
   -- (placed again when the chat changes size; a hook, so the chat's own script stays)
   if HookScript then HookScript(chat, "OnSizeChanged", function() if bar:IsShown() then CB.Paint() end end) end
@@ -2379,8 +2318,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
 
   -- A small chat on a bright piece of Elwynn (so see-through shows), drawn by CB.Draw on an instance of its own: the
   -- real thing, with a new whisper (its alert runs). o.layout / o.look fixed (the tiles), else the ones in use;
-  -- o.passive = clicks go to the parent (a tile); o.nofade = never fades; o.small = smaller lines. The live one fades
-  -- like the real chat while the mouse is off it. Only as many chat lines as fit between the top and the strip.
+  -- o.passive = clicks go to the parent (a tile); o.small = smaller lines. Only as many chat lines as fit between the top and the strip.
   CB.previewState = {
     Showing = function() return nil end,
     IsChan = function() return false end,
@@ -2444,7 +2382,6 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
       fs.cell = cell
       st[i] = fs
     end
-    pv.alpha = 1
     function pv.Draw()
       local layout = o.layout or CB.LayoutKey()
       local look = o.look or CB.LookFor(layout)
@@ -2494,28 +2431,13 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
       local now = GetTime()
       if (this.t or 0) > now then return end
       this.t = now + .03
-      if not o.nofade then
-        local want = 1
-        if B().fade == "1" then
-          if MouseIsOver and MouseIsOver(this) then this.busy = now end
-          if now - (this.busy or 0) > FadeNum("fadedelay", 4) then want = FadeNum("fadealpha", 0) end
-        end
-        local cur = this.alpha
-        if math.abs(cur - want) > .001 then
-          if want > cur then cur = math.min(want, cur + .2) else cur = math.max(want, cur - .05) end
-          this.alpha = cur
-          I.bar:SetAlpha(cur)
-          I.room:SetAlpha(cur)
-          strip:SetAlpha(cur)
-        end
-      end
       if I.alerting then CB.Animate(I, now) end
       if (this.drawn or 0) <= now then
         this.drawn = now + .5
         this.Draw()
       end
     end)
-    pv:SetScript("OnShow", function() this.busy = GetTime() this.Draw() end)
+    pv:SetScript("OnShow", function() this.Draw() end)
     pv.Draw()
     table.insert(CB.previews, pv)
     return pv

@@ -206,7 +206,7 @@ pfUI:RegisterModule("combo-options", "vanilla", function ()
     Drop(p, "Shows", nil, { { "target", "With an enemy target" }, { "combat", "In combat" }, { "always", "Always" } }, "cpbarshow")
     Sld(p, "Point size", nil, 12, 60, 1, "cpbarsize", Px)
     Sld(p, "Gap", nil, 0, 20, 1, "cpbargap", Px)
-    Chk(p, "Fade away with no points", nil, S, "cpbarfade")
+    Chk(p, "Hide with no points", nil, S, "cpbarfade")
 
     W.Card(p, "Extras", { tip = "The count as a number, and a sound when you reach five." })
     Chk(p, "The count as a number", "A number after the points (the Big number style is only the number).", S, "cptext")

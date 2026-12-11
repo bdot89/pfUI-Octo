@@ -483,6 +483,40 @@ do
   end
 end
 
+-- in a group, take (11 Dec 2026, Big Ouwl)
+do
+  local keep, party, active, lfkeep = S.grouptake, _G.GetNumPartyMembers, LF.Active, LF.Keep
+  local R = pfUI.rules
+  local info, match = R.Info, R.Match
+  R.Info = function(l, _, _, c) return { link = l } end
+  R.Match = function(_, i) return i.link == "quest" end
+  LF.Active = function() return false end
+  local raid = _G.GetNumRaidMembers
+  _G.GetNumRaidMembers = function() return 0 end
+  _G.GetNumPartyMembers = function() return 4 end
+  local function D(q, link, th, bop) return (AL.Decide({ id = 1, link = link or "x", count = 1, quality = q, bop = bop }, th or 2, false)) end
+  S.grouptake = "all"
+  ok(not AL.GroupTake() and D(0) and D(1), "group, everything: greys and whites are taken as before")
+  S.grouptake = "green"
+  ok(AL.ItemMode(), "greens and better: corpse by corpse")
+  ok(not D(0) and not D(1) and D(2, nil, 3), "greys and whites stay, greens under the threshold come")
+  ok(D(1, "quest") and D(1, "quest", 2, true), "quest items always come, also when they bind")
+  ok(not D(3, nil, 3), "over the threshold: still the group's")
+  ok(D(nil), "quality not known yet: taken")
+  S.grouptake = "coins"
+  ok(not D(2, nil, 3) and D(1, "quest", 3), "only coins and quest items")
+  LF.Active = function() return true end
+  LF.Keep = function() return true, "Cloth" end
+  ok(D(1), "a Take rule of the filter goes first")
+  LF.Keep = function() return true end
+  ok(not D(1), "no rule for it: left")
+  LF.Active = function() return false end
+  _G.GetNumPartyMembers = function() return 0 end
+  ok(D(0) and not AL.GroupTake(), "alone nothing changes")
+  S.grouptake, LF.Active, LF.Keep, R.Info, R.Match = keep, active, lfkeep, info, match
+  _G.GetNumPartyMembers, _G.GetNumRaidMembers = party, raid
+end
+
 open, held, scan = nil, nil, nil
 Fire("PLAYER_LEAVING_WORLD")
 AL.SlotBoP, LF.Active = slotBoP, lfActive

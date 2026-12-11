@@ -254,9 +254,22 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
   -- (26 Nov 2026, user: "before it looted everything in range in one") a group no longer means corpse by corpse:
   -- LootAllCorpses sweeps everything in one go (the server keeps threshold items back for the master looter / the
   -- roll by itself); only loot filter rules need the corpse-by-corpse pass
+  -- (11 Dec 2026, Big Ouwl: "a lot of odds and ends from the autoloot") in a group everything under the loot threshold
+  -- is anyone's, so Auto Loot filled the bags with it. C.autoloot.grouptake, for items under the threshold, only in a
+  -- group: "all", "green" = greens and better + quest items, "coins" = coins + quest items. nil = everything.
+  function AL.GroupTake()
+    local v = G().grouptake
+    if (v == "green" or v == "coins") and Grouped() then return v end
+  end
+  local function QuestItem(it)
+    local R = pfUI.rules
+    local fn = R and R.Compile and R.Compile("Quest()")
+    return fn and R.Match(fn, R.Info(it.link or it.id, nil, nil, it.count)) and true or false
+  end
   function AL.ItemMode()
     local LF = pfUI.lootfilter
     if LF and LF.Active and LF.Active() then return true end
+    if AL.GroupTake() then return true end
     -- the master looter leaves blues but the threshold is epic: a sweep would take them
     local th = AL.Threshold()
     return th and AL.IAmMaster() and AL.LeaveQ(th) < th or false
@@ -346,6 +359,12 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
       local keep, name = LF.Keep(it)
       if not keep then return false, name or "filter" end
       rule = name
+    end
+    -- (a Take rule of the loot filter goes first; an item whose quality is not known yet counts as good)
+    local gt = not over and not rule and AL.GroupTake()
+    if gt then
+      if QuestItem(it) then rule = "quest"
+      elseif gt == "coins" or (it.quality and it.quality < 2) then return false, "not for groups" end
     end
     if it.bop and not rule and Grouped() then return false, "bind on pickup" end
     return true

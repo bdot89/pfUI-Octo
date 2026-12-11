@@ -495,7 +495,10 @@ end
 -- 'script'     [string]            the handler to hook
 -- 'func'       [function]          the function that should be added
 function HookScript(f, script, func)
-  local prev = f:GetScript(script)
+  -- (11 Dec 2026, Snijah: "GameTooltip doesn't have a "OnTooltipSetItem" script") an outside plug-in asked for a later
+  -- WoW's event through this: the client has no such script, so there is nothing to hook and the rest of it runs on
+  local ok, prev = pcall(f.GetScript, f, script)
+  if not ok then return end
   f:SetScript(script, function(a1,a2,a3,a4,a5,a6,a7,a8,a9)
     if prev then prev(a1,a2,a3,a4,a5,a6,a7,a8,a9) end
     func(a1,a2,a3,a4,a5,a6,a7,a8,a9)
@@ -774,6 +777,7 @@ function pfUI.api.LoadMovable(frame, init)
       end
     end
   end
+  if pfUI.pixelsnap then pfUI.pixelsnap.Soon() end
 end
 
 -- [ Save Movable ]
@@ -1139,6 +1143,54 @@ function pfUI.api.GetBorderSize(pref)
   end
 end
 
+-- [ UIScale / ScreenPixel / Px ]   (octo, 10 Dec 2026)
+-- UIScale: the scale UIParent has once modules/pixelperfect.lua has set it (worked out from the settings: the first
+-- borders are made before that).
+-- ScreenPixel: the size of one screen pixel in a frame with that scale (effective scale), nil without a resolution.
+-- Px: a size in whole screen pixels (at least one). Icons, gaps and bars with sizes like 29.6 pixels get one edge a
+-- pixel wider than the other, or gaps that are not all the same. 'name': a movable frame, its own scale counts.
+local SCALES = { [4] = 1.4222222222222, [5] = 1.1377777777778, [6] = 0.94814814814815, [7] = 0.81269841269841, [8] = 0.71111111111111 }
+pfUI.api.UISCALES = SCALES
+local function ScreenHeight()
+  local _, _, h = strfind(GetCVar("gxResolution") or "", "%d+x(%d+)")
+  h = tonumber(h)
+  return h and h > 0 and h or nil
+end
+function pfUI.api.OwnUIScale()
+  local v = tonumber(pfUI_config.global.uiscale or "")
+  if not v or v < .3 or v > 2 then return end
+  local h = ScreenHeight()
+  if h and math.abs(768 / h - v) < .00051 then return 768 / h end
+  for _, s in pairs(SCALES) do
+    if math.abs(s - v) < .00051 then return s end
+  end
+  return v
+end
+function pfUI.api.UIScale()
+  local v = pfUI.api.OwnUIScale() or SCALES[tonumber(pfUI_config.global.pixelperfect) or 0]
+  if v then return v end
+  v = tonumber(GetCVar("uiScale"))
+  if GetCVar("useUiScale") == "1" and v and v > 0 then return v end
+  v = UIParent:GetScale()
+  return v and v > 0 and v or .9
+end
+function pfUI.api.ScreenPixel(scale)
+  local h = ScreenHeight()
+  if not h or not scale or scale <= 0 then return end
+  return 768 / h / scale
+end
+function pfUI.api.Px(v, name)
+  local n = tonumber(v)
+  if not n or n <= 0 then return n or v end
+  if not pfUI.pixel then pfUI.api.GetPerfectPixel() end
+  local p = pfUI.realpixel
+  if not p then return n end
+  local pos = name and pfUI_config.position and pfUI_config.position[name]
+  local s = pos and tonumber(pos.scale)
+  if s and s > 0 then p = p / s end
+  return math.max(1, math.floor(n / p + .5)) * p
+end
+
 -- [ GetPerfectPixel ]
 -- Returns a number that equals a real pixel on regular scaled frames.
 -- Respects the current UI-scale and calculates a real pixel based on
@@ -1146,19 +1198,21 @@ end
 function pfUI.api.GetPerfectPixel()
   if pfUI.pixel then return pfUI.pixel end
 
-  if pfUI_config.appearance.border.pixelperfect == "1" then
-    local scale = GetCVar("uiScale")
-    local resolution = GetCVar("gxResolution")
-    local _, _, screenwidth, screenheight = strfind(resolution, "(.+)x(.+)")
-
-    pfUI.pixel = 768 / screenheight / scale
-    pfUI.pixel = pfUI.pixel > 1 and 1 or pfUI.pixel
+  -- (10 Dec 2026, user: "go over the whole UI and make it pixel perfect") Two things were off. The uiScale CVar only
+  -- takes .64 - 1, so with an exact scale under .64 (1440p: .533, 4K: .356) the pixel was worked out for a scale that
+  -- is not on the screen. And it was capped at 1: on 1080p at scale .64 a pixel is 1.11, so a "1 pixel" border was
+  -- .9 of one and single edges went missing.
+  local real = pfUI.api.ScreenPixel(pfUI.api.UIScale())
+  if pfUI_config.appearance.border.pixelperfect == "1" and real then
+    pfUI.realpixel = real
+    pfUI.pixel = real
 
     -- autodetect and zoom for HiDPI displays
     if pfUI_config.appearance.border.hidpi == "1" then
       pfUI.pixel = pfUI.pixel < .5 and pfUI.pixel * 2 or pfUI.pixel
     end
   else
+    pfUI.realpixel = nil
     pfUI.pixel = .7
   end
 
@@ -1183,6 +1237,8 @@ end
 -- 'inset'      [int]           backdrop inset, defaults to border size.
 -- 'legacy'     [bool]          use legacy backdrop instead of creating frames.
 -- 'transp'     [number]        set default transparency
+pfUI.edges = {} -- every 1 pixel border made (pixelsnap.lua); "flat" = a window part (W.Flat)
+setmetatable(pfUI.edges, { __mode = "k" })
 local backdrop, b, level, rawborder, border, br, bg, bb, ba, er, eg, eb, ea
 function pfUI.api.CreateBackdrop(f, inset, legacy, transp, backdropSetting)
   -- exit if now frame was given
@@ -1212,6 +1268,7 @@ function pfUI.api.CreateBackdrop(f, inset, legacy, transp, backdropSetting)
   if legacy then
     if backdropSetting then f:SetBackdrop(backdropSetting) end
     f:SetBackdrop(backdrop)
+    if not blizz and pfUI.edges then pfUI.edges[f] = true end
     f:SetBackdropColor(br, bg, bb, ba)
     f:SetBackdropBorderColor(er, eg, eb , ea)
   else
@@ -1243,6 +1300,7 @@ function pfUI.api.CreateBackdrop(f, inset, legacy, transp, backdropSetting)
     f.backdrop:SetPoint("TOPLEFT", f, "TOPLEFT", -border, border)
     f.backdrop:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", border, -border)
     f.backdrop:SetBackdrop(backdrop)
+    if not blizz and pfUI.edges then pfUI.edges[f.backdrop] = true end
     f.backdrop:SetBackdropColor(br, bg, bb, ba)
     f.backdrop:SetBackdropBorderColor(er, eg, eb , ea)
 
@@ -1403,26 +1461,20 @@ function pfUI.api.EnableAutohide(frame, timeout, combat)
   frame.hover:SetScript("OnUpdate", function()
     if this.activeTo == "keep" then return end
 
-    -- octo: a frame may fade to fadeTo instead of 0, and come back to its
+    -- octo: a frame may go to fadeTo instead of 0, and come back to its
     -- own opacity (octoAlpha) instead of full (action bars, actionbar-octo.lua)
     local full, low = this.parent.octoAlpha or 1, this.parent.fadeTo or 0
     local now = GetTime()
     local alpha = this.parent:GetAlpha()
-    -- shown or faded out: the mouse is looked for 20 times a second (it was
-    -- every frame for every bar); only the fade itself runs on every frame
-    local fading = this.activeTo and this.activeTo < now and alpha > low
-    if not fading then
-      if (this.tick or 0) > now then return end
-      this.tick = now + .05
-    end
+    -- the mouse is looked for 20 times a second
+    if (this.tick or 0) > now then return end
+    this.tick = now + .05
     if MouseIsOver(this, 10, -10, -10, 10) then
       this.activeTo = now + timeout
       if math.abs(alpha - full) > .005 then this.parent:SetAlpha(full) end
     elseif this.activeTo then
-      if fading then
-        local fps = (60 / math.max(GetFramerate(), 1))
-        this.parent:SetAlpha(math.max(low, this.parent:GetAlpha() - 0.05*fps))
-      end
+      -- (10 Dec 2026, dennis + user: "no fading") gone at once, no fade
+      if this.activeTo < now and alpha > low then this.parent:SetAlpha(low) end
     else
       this.activeTo = GetTime() + timeout
     end

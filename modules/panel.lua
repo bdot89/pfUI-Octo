@@ -1206,22 +1206,5 @@ pfUI:RegisterModule("panel", "vanilla:tbc", function()
       button:Show()
     end
   end
-
-
-  pfUI.panel.autohide = CreateFrame("Frame", nil, UIParent)
-  pfUI.panel.autohide:RegisterEvent("PLAYER_ENTERING_WORLD")
-  pfUI.panel.autohide:SetScript("OnEvent", function()
-    if C.panel.hide_leftchat == "1" then
-      EnableAutohide(pfUI.panel.left, 2)
-    end
-    if C.panel.hide_rightchat == "1" then
-      EnableAutohide(pfUI.panel.right, 2)
-    end
-    if C.panel.hide_minimap == "1" then
-      EnableAutohide(pfUI.panel.minimap, 2)
-    end
-    if C.panel.hide_microbar == "1" then
-      EnableAutohide(pfUI.panel.microbutton, 2)
-    end
-  end)
+  -- (the panels that hid until the mouse came are gone: 10 Dec 2026, dennis + user: "no fading")
 end)

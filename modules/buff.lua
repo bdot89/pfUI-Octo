@@ -531,12 +531,12 @@ pfUI:RegisterModule("buff", "vanilla:tbc", function ()
       perRow, relFrame, grow = tonumber(C.buffs.debuffrowsize), pfUI.buff.debuffs, C.buffs.debuffgrow
     end
 
-    buff:SetWidth(tonumber(C.buffs.size))
-    buff:SetHeight(tonumber(C.buffs.size))
+    buff:SetWidth(pfUI.api.Px(C.buffs.size))
+    buff:SetHeight(pfUI.api.Px(C.buffs.size))
 
     if not buff.cons then
       local textrow = C.buffs.textinside == "1" and 0 or (fontsize*1.5)
-      local cell = tonumber(C.buffs.size)+2*tonumber(C.buffs.spacing)
+      local cell = pfUI.api.Px(tonumber(C.buffs.size)+2*tonumber(C.buffs.spacing))
       local rowh = textrow + cell
       local rowcount = floor((buff.gid-1) / perRow)
       local col = buff.gid-1-rowcount*perRow

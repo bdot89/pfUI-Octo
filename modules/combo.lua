@@ -310,7 +310,6 @@ pfUI:RegisterModule("combo", "vanilla", function ()
   if UpdateMovable then UpdateMovable(bar) end
   CB.Build(bar, bar, bar:GetFrameLevel() + 2)
   bar.cpn = 0
-  bar.fade = 1
   bar:Hide()
 
   function CB.BarWanted()
@@ -333,11 +332,9 @@ pfUI:RegisterModule("combo", "vanilla", function ()
     -- (in layout mode a full row shows, so the box shows its size)
     if pfUI.unlock and pfUI.unlock:IsShown() then n = 5 end
     CB.Draw(bar, n, now, bar, "CENTER", 0, 0, size, gap, size * 1.3)
-    -- empty: fades away a little after (NugComboBar's idea), back at once with a point
-    local target = n > 0 and 1 or ((s.cpbarfade == "1") and 0 or 1)
-    bar.fade = bar.fade + (target - bar.fade) * .12
-    if math.abs(bar.fade - target) < .01 then bar.fade = target end
-    bar:SetAlpha(math.max(s.cpbarfade == "1" and .0 or 1, bar.fade))
+    -- empty: gone once the spent points have played out, back at once with a point (no fade)
+    local full = n > 0 or s.cpbarfade ~= "1" or CB.Moving(bar, now, n)
+    bar:SetAlpha(full and 1 or 0)
   end
   function CB.BarUpdate()
     local n = GetComboPoints and GetComboPoints("target") or 0
@@ -346,16 +343,16 @@ pfUI:RegisterModule("combo", "vanilla", function ()
     Track(bar, n, now)
     bar.cpn = n
     if CB.BarWanted() then
-      if not bar:IsShown() then bar.fade = n > 0 and 1 or 0 bar:Show() end
+      if not bar:IsShown() then bar:Show() end
       CB.BarPaint(now)
     else
       bar:Hide()
     end
   end
-  -- every frame only while a point animates or the bar fades; otherwise four times a second
+  -- every frame only while a point animates; otherwise four times a second
   bar:SetScript("OnUpdate", function()
     local now = GetTime()
-    local busy = CB.Moving(this, now, this.cpn or 0) or math.abs((this.fade or 1) - ((this.cpn or 0) > 0 and 1 or 0)) > .01
+    local busy = CB.Moving(this, now, this.cpn or 0)
     if not busy and (this.t or 0) > now then return end
     this.t = now + .25
     CB.BarPaint(now)

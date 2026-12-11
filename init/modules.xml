@@ -181,6 +181,9 @@
   <Include file="..\modules\mirrortimers.lua"/>
   <Include file="..\modules\feigndeath.lua"/>
   <Include file="..\modules\pixelperfect.lua"/>
+  <Include file="..\modules\pixelsnap.lua"/>
+  <Include file="..\modules\text-engine.lua"/>
+  <Include file="..\modules\text-options.lua"/>
   <Include file="..\modules\hdgraphic.lua"/>
   <Include file="..\modules\share.lua"/>
   <Include file="..\modules\tracking.lua"/>
@@ -218,8 +221,6 @@
   <Include file="..\modules\bulwark-options.lua"/>
   <Include file="..\modules\flight.lua"/>
   <Include file="..\modules\flight-options.lua"/>
-  <Include file="..\modules\framefade.lua"/>
-  <Include file="..\modules\framefade-options.lua"/>
   <Include file="..\modules\cursor.lua"/>
   <Include file="..\modules\cursor-options.lua"/>
   <Include file="..\modules\gcdbar.lua"/>

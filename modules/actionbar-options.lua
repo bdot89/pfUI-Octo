@@ -1063,11 +1063,11 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
     W.Dropdown(p, "Target", nil, VIS_TARGET, function() return BAR().vis_target end, function(v) BAR().vis_target = v; U() end)
     W.Dropdown(p, "Stealth", nil, VIS_STEALTH, function() return BAR().vis_stealth end, function(v) BAR().vis_stealth = v; U() end)
     Grid(p, 3, {
-      Tick("Fade out on mouse-off", "The bar fades after a moment without the mouse over it.", BAR, "autohide"),
-      Tick("Show in combat", "While fading out: full again as soon as you fight.", BAR, "hide_combat"),
+      Tick("Only on mouse-over", "The bar is gone a moment after the mouse leaves it and back at once when you point at it.", BAR, "autohide"),
+      Tick("Show in combat", "With Only on mouse-over: shown as long as you fight.", BAR, "hide_combat"),
     })
-    Sld(p, "Fade after", nil, 0, 10, .5, BAR, "hide_time", Sec)
-    Sld(p, "Fade to", "0 = gone. Higher keeps a faint bar.", 0, 1, .05, BAR, "fadeto", Pct)
+    Sld(p, "Gone after", nil, 0, 10, .5, BAR, "hide_time", Sec)
+    Sld(p, "Opacity without the mouse", "0 = gone.", 0, 1, .05, BAR, "fadeto", Pct)
     W.Card(p, "Text")
     Grid(p, 3, {
       Tick("Key", "The key bound to each button.", BAR, "showkeybind"),

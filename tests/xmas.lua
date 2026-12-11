@@ -7,7 +7,7 @@ ok(X and X.art and O and O.header and O.quick, "Christmas skin loaded, header an
 if not X or not O or not O.header then return end
 local gui = pfUI.gui
 
-for _, n in ipairs({ "frame1", "frame2", "frame3", "frame4", "bg", "button", "plate", "tick-off", "tick-on", "flake", "glow" }) do
+for _, n in ipairs({ "frame1", "frame2", "frame3", "frame4", "hand-hour", "hand-minute", "bg", "button", "plate", "tick-off", "tick-on", "flake", "glow" }) do
   local f = io.open(octo_dir .. "/img/xmas/" .. n .. ".tga", "rb")
   if f then f:close() end
   ok(f ~= nil, "skin picture exists: " .. n)
@@ -118,6 +118,32 @@ if Mock.Shot then
     X.PaintHeader()
     Mock.Shot(s[1], gui)
   end
+end
+
+-- the watch: where each hand points (the picture's hand tip, .34 up from its middle, found on the turned square)
+do
+  local function Points(deg)
+    local t, c = X.hands[2], nil
+    local keep = rawget(t, "SetTexCoord")
+    rawset(t, "SetTexCoord", function(_, a, b, d, e, f, g, h, i) c = { a, b, d, e, f, g, h, i } end)
+    X.Turn(t, deg)
+    rawset(t, "SetTexCoord", keep)
+    -- square (u right, v down, 0-1) -> picture: UL + u (UR - UL) + v (LL - UL); solve for picture (.5, .16)
+    local ax, ay, bx, by = c[5] - c[1], c[6] - c[2], c[3] - c[1], c[4] - c[2]
+    local px, py = .5 - c[1], .16 - c[2]
+    local det = ax * by - bx * ay
+    local u, v = (px * by - bx * py) / det, (ax * py - px * ay) / det
+    return u - .5, v - .5
+  end
+  local x, y = Points(0)
+  ok(math.abs(x) < .01 and y < -.4, "watch: 0 minutes points up")
+  x, y = Points(90)
+  ok(x > .4 and math.abs(y) < .01, "15 minutes points right")
+  x, y = Points(240)
+  ok(x < -.3 and y > .2, "40 minutes points down left")
+  X.watchAt = nil
+  X.PaintHeader()
+  ok(X.watchAt ~= nil, "the header sets the hands to the server's time")
 end
 
 -- no picture over 512 x 512 goes out (10 Dec 2026): the game unpacks every one into a 512 x 512 buffer without a check

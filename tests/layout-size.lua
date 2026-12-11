@@ -266,7 +266,7 @@ if raid and raid[1] and cluster and raid.UpdateConfig then
   wide:SetHeight(20)
   wide.drag = { label = "TestWide" }
   U.MatchSize(wide, cluster)
-  ok(rc.width == "70" and near(cluster:GetWidth(), wide:GetWidth(), .6), "Match: the raid as wide as another box, the grid kept (" .. rc.width .. ")")
+  ok(rc.width == "70" and near(cluster:GetWidth(), wide:GetWidth(), 5 * pfUI.api.GetPerfectPixel() / 2 + .6), "Match: the raid as wide as another box, the grid kept (" .. rc.width .. ")")
   U:Hide()
   -- growth
   rc.o_growy, rc.o_growx = "DOWN", "LEFT"

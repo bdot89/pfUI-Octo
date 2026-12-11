@@ -615,10 +615,9 @@ pfUI:RegisterModule("swing", "vanilla", function ()
     return s
   end
 
-  -- how see-through a bar is: in / out of combat, fading when idle
+  -- how see-through a bar is: in / out of combat
   local function Alpha(set, idle)
     local a = UnitAffectingCombat("player") and (tonumber(set.alpha) or 1) or (tonumber(set.oocalpha) or .25)
-    if set.fadeidle == "1" and idle then a = math.min(a, tonumber(set.oocalpha) or .25) end
     return a
   end
 

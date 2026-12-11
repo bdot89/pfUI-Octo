@@ -228,13 +228,15 @@ pfUI:RegisterModule("weirdutils-bar", "vanilla", function ()
   MB.Wanted = Wanted
   local fader = CreateFrame("Frame", nil, f)
   fader:SetScript("OnUpdate", function()
+    local now = GetTime()
+    if (this.t or 0) > now then return end
+    this.t = now + .05
     if S.show ~= "hover" or (pfUI.unlock and pfUI.unlock:IsShown()) then
       if f:GetAlpha() ~= 1 then f:SetAlpha(1) end
       return
     end
     local want = (MouseIsOver(f) or MB.armed) and 1 or math.max(0, math.min(1, tonumber(S.barfade) or 0))
-    local a = f:GetAlpha()
-    if math.abs(a - want) > .02 then f:SetAlpha(a + (want - a) * math.min(1, arg1 * 10)) end
+    if math.abs(f:GetAlpha() - want) > .01 then f:SetAlpha(want) end
   end)
 
   function MB.Apply()

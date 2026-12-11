@@ -22,6 +22,10 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "grouptake", page = "autoloot", card = "In a group", label = "In a group, take", ver = "1.4.42",
+    text = "Auto Loot > In a group, take: leave greys and whites on the corpse while you are in a party or raid." },
+  { id = "textpage", page = "sttext", ver = "1.4.42",
+    text = "Settings > Text & fonts: font, style (also 3D) and size for all text at once or for one place at a time. Also /fonts." },
   { id = "cleanfriends", page = "npgeneral", card = "Names and marks over friends", label = "Clean names and marks", ver = "1.4.41",
     text = "Nameplates: names and raid marks over friends at one size, never huge up close or cut off behind walls and weapons." },
   { id = "ufoneplace", page = "ufframes", label = "Pick a look", ver = "1.4.39",

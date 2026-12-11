@@ -50,6 +50,16 @@ pfUI:RegisterModule("autoloot-options", "vanilla", function ()
     Chk(p, "You stop moving", "Loots whatever is around you each time you come to a stop.", "stop")
     Chk(p, "During combat", "Off: waits until the fight is over, then does one pass.", "combat")
 
+    W.Card(p, "In a group", { icon = "Interface\\Icons\\INV_Misc_Bag_10_Blue",
+      tip = "Under the group's loot threshold anyone may take an item. This is what Auto Loot and the loot key take of it." })
+    O.Drop(p, "In a group, take", "Only for items under the loot threshold, and only in a party or raid; alone nothing changes. "
+      .. "Coins and quest items are always taken. A Take rule of the Loot Filter still takes its items. "
+      .. "What is left stays on the corpse: right-click it to take it yourself.", {
+      { key = "all", label = "Everything" },
+      { key = "green", label = "Greens and better" },
+      { key = "coins", label = "Only coins and quest items" },
+    }, G, "grouptake")
+
     -- (10 Dec 2026) the key of DucielPerf / WeirdUtils when one of them is there, else our own
     W.Card(p, "Loot key", { icon = "Interface\\Icons\\INV_Misc_Key_03",
       tip = "One key loots every corpse around you, also with Auto Loot off." })

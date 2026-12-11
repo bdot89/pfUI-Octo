@@ -159,7 +159,7 @@ $bt = $org.Copy()
 $bt.Wipe(279, 951, 329, 972)
 $bt.Scale(259, 947, 90, 30, 180, 60, 256, 64).Tga((Join-Path $out "button.tga"))
 
-# the header and footer bars: painted numbers, buttons and sliders off (the gift and the clock stay)
+# the header and footer bars: painted numbers, buttons and sliders off (the gift and the clock stay; then run tools\MakeWatchHands.pl: the watch's hands)
 $p.Wipe(101, 134, 162, 166); $p.Wipe(202, 134, 808, 166); $p.Wipe(814, 134, 930, 166); $p.Wipe(931, 145, 963, 153); $p.WipeL(814, 154, 963, 166)
 $p.Wipe(58, 944, 374, 978); $p.Wipe(378, 944, 758, 978); $p.WipeL(752, 944, 963, 961); $p.WipeL(752, 962, 951, 978)
 

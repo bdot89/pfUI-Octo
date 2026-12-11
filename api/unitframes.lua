@@ -501,9 +501,10 @@ end
 function pfUI.uf:UpdateFrameSize()
   local rawborder, default_border = GetBorderSize("unitframes")
   local spacing = self.config.pspace * GetPerfectPixel()
-  local width = self.config.width
-  local height = self.config.height
-  local pheight = self.config.pheight
+  local Px = pfUI.api.Px -- (whole screen pixels)
+  local width = Px(self.config.width)
+  local height = Px(self.config.height)
+  local pheight = Px(self.config.pheight)
   local ptwidth = self.config.portraitwidth
   local ptheight = self.config.portraitheight
 
@@ -576,8 +577,8 @@ function pfUI.uf:UpdateConfig()
   f.hp:ClearAllPoints()
   f.hp:SetPoint("TOP", 0, 0)
 
-  f.hp:SetWidth(f.config.width)
-  f.hp:SetHeight(f.config.height)
+  f.hp:SetWidth(pfUI.api.Px(f.config.width))
+  f.hp:SetHeight(pfUI.api.Px(f.config.height))
   if tonumber(f.config.height) < 0 then f.hp:Hide() end
   pfUI.api.CreateBackdrop(f.hp, default_border)
 
@@ -600,8 +601,8 @@ function pfUI.uf:UpdateConfig()
 
   f.power:ClearAllPoints()
   f.power:SetPoint(f.config.panchor, f.hp, relative_point, f.config.poffx, -2 * default_border - spacing + f.config.poffy * GetPerfectPixel())
-  f.power:SetWidth((f.config.pwidth ~= "-1" and f.config.pwidth or f.config.width))
-  f.power:SetHeight(f.config.pheight)
+  f.power:SetWidth(pfUI.api.Px((f.config.pwidth ~= "-1" and f.config.pwidth or f.config.width)))
+  f.power:SetHeight(pfUI.api.Px(f.config.pheight))
   if tonumber(f.config.pheight) < 0 then f.power:Hide() end
 
   pfUI.api.CreateBackdrop(f.power, default_border)
@@ -810,8 +811,8 @@ function pfUI.uf:UpdateConfig()
   f.pvpIcon.texture:SetVertexColor(1,1,1,.5)
   f.pvpIcon:Hide()
 
-  f.raidIcon:SetWidth(f.config.raidiconsize)
-  f.raidIcon:SetHeight(f.config.raidiconsize)
+  f.raidIcon:SetWidth(pfUI.api.Px(f.config.raidiconsize))
+  f.raidIcon:SetHeight(pfUI.api.Px(f.config.raidiconsize))
   f.raidIcon:SetPoint("CENTER", f, f.config.raidiconalign, f.config.raidiconoffx, f.config.raidiconoffy)
   f.raidIcon.texture:SetTexture(pfUI.media["img:raidicons"])
   f.raidIcon.texture:SetAllPoints(f.raidIcon)
@@ -906,8 +907,8 @@ function pfUI.uf:UpdateConfig()
       invert_h * (row*(multiply*default_border + f.config.buffsize + 1) + (multiply*default_border + 1))
         + (tonumber(f.config.o_buffy) or 0))
 
-      f.buffs[i]:SetWidth(f.config.buffsize)
-      f.buffs[i]:SetHeight(f.config.buffsize)
+      f.buffs[i]:SetWidth(pfUI.api.Px(f.config.buffsize))
+      f.buffs[i]:SetHeight(pfUI.api.Px(f.config.buffsize))
 
       if f:GetName() == "pfPlayer" then
         f.buffs[i]:SetScript("OnUpdate", BuffOnUpdate)
@@ -959,8 +960,8 @@ function pfUI.uf:UpdateConfig()
 
       f.debuffs[i]:RegisterForClicks("RightButtonUp")
       f.debuffs[i]:ClearAllPoints()
-      f.debuffs[i]:SetWidth(f.config.debuffsize)
-      f.debuffs[i]:SetHeight(f.config.debuffsize)
+      f.debuffs[i]:SetWidth(pfUI.api.Px(f.config.debuffsize))
+      f.debuffs[i]:SetHeight(pfUI.api.Px(f.config.debuffsize))
       f.debuffs[i]:SetNormalTexture(nil)
 
       if f:GetName() == "pfPlayer" then

@@ -333,8 +333,8 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
       nameplate.debuffs[i]:SetPoint(aligna, nameplate.debuffs[i-limit], alignb, 0, space)
     end
 
-    nameplate.debuffs[i]:SetWidth(tonumber(C.nameplates.debuffsize))
-    nameplate.debuffs[i]:SetHeight(tonumber(C.nameplates.debuffsize))
+    nameplate.debuffs[i]:SetWidth(pfUI.api.Px(tonumber(C.nameplates.debuffsize)))
+    nameplate.debuffs[i]:SetHeight(pfUI.api.Px(tonumber(C.nameplates.debuffsize)))
   end
 
   -- create nameplate core
@@ -571,8 +571,8 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     nameplate.health:SetOrientation(orientation)
     nameplate.health:SetPoint("TOP", nameplate.name, "BOTTOM", 0, healthoffset)
     nameplate.health:SetStatusBarTexture(hptexture)
-    nameplate.health:SetWidth(C.nameplates.width)
-    nameplate.health:SetHeight(C.nameplates.heighthealth)
+    nameplate.health:SetWidth(pfUI.api.Px(C.nameplates.width))
+    nameplate.health:SetHeight(pfUI.api.Px(C.nameplates.heighthealth))
     nameplate.health.hlr, nameplate.health.hlg, nameplate.health.hlb, nameplate.health.hla = hlr, hlg, hlb, hla
 
     CreateBackdrop(nameplate.health, default_border)
@@ -594,8 +594,8 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
       nameplate.raidicon:SetPoint(C.nameplates.raidiconpos, nameplate.health, C.nameplates.raidiconpos, C.nameplates.raidiconoffx, C.nameplates.raidiconoffy)
     end
     nameplate.level:SetFont(font, font_size, font_style)
-    nameplate.raidicon:SetWidth(C.nameplates.raidiconsize)
-    nameplate.raidicon:SetHeight(C.nameplates.raidiconsize)
+    nameplate.raidicon:SetWidth(pfUI.api.Px(C.nameplates.raidiconsize))
+    nameplate.raidicon:SetHeight(pfUI.api.Px(C.nameplates.raidiconsize))
 
     for i=1,16 do
       UpdateDebuffConfig(nameplate, i)
@@ -610,7 +610,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
 
     nameplate.castbar:SetPoint("TOPLEFT", nameplate.health, "BOTTOMLEFT", 0, -default_border*3)
     nameplate.castbar:SetPoint("TOPRIGHT", nameplate.health, "BOTTOMRIGHT", 0, -default_border*3)
-    nameplate.castbar:SetHeight(C.nameplates.heightcast)
+    nameplate.castbar:SetHeight(pfUI.api.Px(C.nameplates.heightcast))
     nameplate.castbar:SetStatusBarTexture(hptexture)
     nameplate.castbar:SetStatusBarColor(.9,.8,0,1)
     CreateBackdrop(nameplate.castbar, default_border)
@@ -736,6 +736,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
         plate.raidicon:SetPoint(C.nameplates.raidiconpos, plate.health, C.nameplates.raidiconpos, C.nameplates.raidiconoffx, C.nameplates.raidiconoffy)
       end
       local size = clean and tonumber(C.plates.cleanmark) or C.nameplates.raidiconsize
+      size = pfUI.api.Px(size)
       plate.raidicon:SetWidth(size)
       plate.raidicon:SetHeight(size)
     end
@@ -1053,14 +1054,14 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     if target and C.nameplates.targetzoom == "1" then
       if not nameplate.health.zoomed then
         local zoomval = tonumber(C.nameplates.targetzoomval)+1
-        nameplate.health:SetWidth(tonumber(C.nameplates.width)*zoomval)
-        nameplate.health:SetHeight(tonumber(C.nameplates.heighthealth)*(zoomval*.9))
+        nameplate.health:SetWidth(pfUI.api.Px(C.nameplates.width*zoomval))
+        nameplate.health:SetHeight(pfUI.api.Px(C.nameplates.heighthealth*zoomval*.9))
         nameplate.health.zoomTransition = nil
         nameplate.health.zoomed = true
       end
     elseif nameplate.health.zoomed or nameplate.health.zoomTransition then
-      nameplate.health:SetWidth(tonumber(C.nameplates.width))
-      nameplate.health:SetHeight(tonumber(C.nameplates.heighthealth))
+      nameplate.health:SetWidth(pfUI.api.Px(C.nameplates.width))
+      nameplate.health:SetHeight(pfUI.api.Px(tonumber(C.nameplates.heighthealth)))
       nameplate.health.zoomTransition = nil
       nameplate.health.zoomed = nil
     end

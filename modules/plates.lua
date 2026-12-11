@@ -400,7 +400,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     cb:SetPoint("TOPLEFT", h, "BOTTOMLEFT", cx, -border * 3 + cy)
     cb:SetPoint("TOPRIGHT", h, "BOTTOMRIGHT", cx, -border * 3 + cy)
     if S.castlayout == "plater" then
-      cb:SetHeight(ch)
+      cb:SetHeight(pfUI.api.Px(ch))
       cb.icon:ClearAllPoints()
       cb.icon:SetPoint("TOPRIGHT", cb, "TOPLEFT", -border * 3, 0)
       local isz = (tonumber(S.casticonsize) or 0) > 0 and tonumber(S.casticonsize) or ch
@@ -421,7 +421,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       -- layout put back as nameplates.lua builds it: the Plater branch above moved the parts and nothing moved them
       -- back until a reload. Icon to the right of both bars, spell centred, time left of the bar.
       -- (the page's Height slider sets castheight for both layouts)
-      cb:SetHeight(ch)
+      cb:SetHeight(pfUI.api.Px(ch))
       cb.icon:ClearAllPoints()
       cb.icon:SetPoint("BOTTOMLEFT", cb, "BOTTOMRIGHT", border * 3, 0)
       cb.icon:SetPoint("TOPLEFT", h, "TOPRIGHT", border * 3, 0)
@@ -1088,6 +1088,8 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       -- a preview plate sits in the options window, already at the UI's scale
       plate:SetScale((pv and 1 or UIParent:GetScale()) * final)
       o.applied = final
+      -- (10 Dec 2026) 1 pixel borders stay 1 pixel at this size too
+      if mul == 1 and not pv and pfUI.api.SnapPlate then pfUI.api.SnapPlate(plate) end
       -- (7 Nov 2026, GratisNinja: the bar looked full while a plate popped or zoomed - a status bar lays its fill
       -- out when its value is set, so a scale change after that left it stretched to the whole bar.)
       -- The value is set again at the new scale: once off by a hair, then as it was.

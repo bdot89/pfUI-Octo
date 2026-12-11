@@ -2,6 +2,18 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.42", {
+    { "Less junk in groups", "Auto Loot has a new choice, In a group, take: everything (as now), greens and better, or only coins and quest items. Coins and quest items always come along, and alone nothing changes (Big Ouwl)." },
+    { "Tooltip error from add-ons made for newer WoW", "\"GameTooltip doesn't have a OnTooltipSetItem script\" no longer shows up; pfUI skips what this game doesn't have (Snijah)." },
+    { "Text & fonts", "a new page in Settings (or type /fonts). Pick Everything or one of 21 places, like nameplates, chat or action bars, then pick a font, a style and a size. It changes at once, and Reset takes it back." },
+    { "3D text", "besides plain, shadow and outline there are Raised, 3D and 3D deep, with the side in any colour you like." },
+    { "Sharper edges", "borders, icons and gaps now use whole screen pixels on action bars, unit frames, buffs, nameplates and raid marks. Single edges no longer go missing at UI scales like 0.64 on a 1080p screen, or at 1440p and 4K with an exact scale. Frames may end up half a pixel bigger or smaller than before." },
+    { "Solid frames, no fading", "chat, tabs, panels and bars stay put. Nothing dims by itself or goes away because you stopped using it. If your left chat panel or tabs kept disappearing, this fixes it (dennis)." },
+    { "The watch in the window's header works", "its hands show the server time." },
+    { "Frame Fade is gone", ", and so are the chat's Fade when idle, Fade old lines, Tabs on mouse-over only, and the panels' Hide when not used." },
+    { "Action bars you show on mouse-over", "still do that, but come and go at once. The cast bar, global cooldown bar, combo points, world marker bar and minimap buttons do the same." },
+    { "Less work every frame", "the fade timers behind all this are gone too." },
+  } },
   { "1.4.41", {
     { "Auto Loot with the loot filter, rebuilt", "each corpse is opened once, emptied by your filter and shut. A corpse you click always comes first, so its window no longer closes on you with nothing taken." },
     { "Clicking a corpse a few steps away", "you walk up and its loot window opens and stays, instead of kneeling for a blink." },
@@ -198,9 +210,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.3", {
     { "About page", "a small change to the player count line (for the author's characters only; everyone else sees it as before)." },
-  } },
-  { "1.4.2", {
-    { "Same bar on the right chat", "Chat > Design > \"Same bar on the right chat\" gives the right chat the left chat's top bar, same look and buttons. Its Chat button is the right chat's window (right-click: its settings). Off unless you tick it." },
-    { "Move Frames fixed", "a box hidden in the middle of a drag (the gryphons) no longer floods \"unlock.lua:543\" errors or stops other boxes from moving." },
   } },
 }

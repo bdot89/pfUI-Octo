@@ -2062,17 +2062,15 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
     end
   end)
   local nextScan, nextWatch = 0, 0
-  -- the title bar hidden until the mouse is over it (C.rinse.headhover): fades in .15 s, out .4 s
+  -- the title bar hidden until the mouse is over it (C.rinse.headhover)
   function R.HeadFade(elapsed)
     if not head:IsShown() then return end
     local want = 1
     if On("headhover") and not R.Testing() and not (quick and quick:IsShown()) and not MouseIsOver(head) then want = 0 end
     local a = head.fade or 1
     if a == want then return end
-    local step = (elapsed or .02) / (want > a and .15 or .4)
-    if want > a then a = math.min(want, a + step) else a = math.max(want, a - step) end
-    head.fade = a
-    head:SetAlpha(a)
+    head.fade = want
+    head:SetAlpha(want)
   end
   -- (20 Nov 2026) the top row pulses in its school's colour, so the next cure stands out (C.rinse.pulse)
   function R.Pulse(now)

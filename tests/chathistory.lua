@@ -183,13 +183,13 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
     for _, l in ipairs(CB.LAYOUTS or {}) do frameWas[l.key] = bw[l.key .. "_frame"] end
     local bad
     for _, l in ipairs(CB.LAYOUTS or {}) do
-      local tileL = CB.Preview(pvRow, 300, 100, { layout = l.key, passive = true, nofade = true, small = true })
+      local tileL = CB.Preview(pvRow, 300, 100, { layout = l.key, passive = true, small = true })
       for _, d in ipairs(CB.DESIGNS or {}) do
         local look = d.key
-        local tile = CB.Preview(pvRow, 300, 100, { look = look, passive = true, nofade = true, small = true })
+        local tile = CB.Preview(pvRow, 300, 100, { look = look, passive = true, small = true })
         local kept = { bw[look .. "_alpha"], bw[look .. "_stripalpha"], bw[look .. "_icons"] }
         for _, a in ipairs({ "0", "1" }) do
-          bw.layout, bw.fade = l.key, "1"
+          bw.layout = l.key
           bw[l.key .. "_frame"] = look
           bw[look .. "_alpha"], bw[look .. "_stripalpha"] = a, a
           bw[look .. "_icons"] = (a == "0") and "glyph" or "game"
@@ -250,7 +250,7 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
     -- (28 Nov 2026, in game: the tiles' columns grew out over the options window) a preview never grows
     bw.railgrow = "1"
     for _, lk in ipairs({ "rail", "slim", "sidebar" }) do
-      local tp = CB.Preview(UIParent, 200, 88, { layout = lk, passive = true, nofade = true, small = true })
+      local tp = CB.Preview(UIParent, 200, 88, { layout = lk, passive = true, small = true })
       local th = tp.inst.bar:GetHeight() or 999
       ok(th > 0 and not string.find((tp.inst.bar.points and tp.inst.bar.points[1] and tp.inst.bar.points[1][1]) or "", "BOTTOM", 1, true),
         lk .. " tile: the column never grows out of its picture")
@@ -294,7 +294,6 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
     CB.SetLook("hd")
     ok(bw.bar_frame == "hd" and CB.Look() == "hd" and CB.btns.chat.px, "a frame picked for the layout in use; HD snaps to real pixels")
     ok(CB.btns.chat.isGlyph, "HD: our line icons")
-    ok(type(CB.Busy()) == "boolean", "fade: busy or idle is known")
     -- the strips' words (Panels tab): capitals through the panel module's own SetText
     local pn = pfUI_config.panel
     local caseWas = pn.otcase
@@ -341,7 +340,7 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
     left.GetLeft = gl
     CB.Draw(CB.R)
     pn.otcase = caseWas
-    bw.layout, bw.look, bw.fade = layoutWas, lookWas, fadeWas
+    bw.layout, bw.look = layoutWas, lookWas
     for k, v in pairs(frameWas) do bw[k .. "_frame"] = v end
     CB.ApplyLook()
     pfUI.panel.left = hadPL

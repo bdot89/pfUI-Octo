@@ -1369,8 +1369,9 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
     -- load config
     local buttonbasename = "pfActionBar" .. barnames[i] .. "Button"
     local enable = C.bars["bar"..i].enable
-    local size = C.bars["bar"..i].icon_size
-    local spacing = C.bars["bar"..i].spacing
+    -- (10 Dec 2026) whole screen pixels: every icon and every gap of a bar the same
+    local size = pfUI.api.Px(C.bars["bar"..i].icon_size, "pfActionBar" .. barnames[i])
+    local spacing = pfUI.api.Px(C.bars["bar"..i].spacing, "pfActionBar" .. barnames[i])
     local background = C.bars["bar"..i].background
     local formfactor = C.bars["bar"..i].formfactor
     local autohide = C.bars["bar"..i].autohide

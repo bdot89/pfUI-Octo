@@ -267,8 +267,13 @@ end
 
 -- A flat panel: one colour inside, a 1 px border.
 function W.Flat(f, col, alpha, line)
-  f:SetBackdrop({ bgFile = U.WHITE, edgeFile = U.WHITE, tile = false, tileSize = 0, edgeSize = 1,
-                  insets = { left = 1, right = 1, top = 1, bottom = 1 } })
+  -- (10 Dec 2026) whole screen pixels: at 1.5 pixels a line came out 1 wide here and 2 there (pixelsnap.lua)
+  local N = pfUI.pixelsnap
+  local e = N and f.GetEffectiveScale and pfUI_config.appearance.border.pixelperfect == "1" and N.Width(f:GetEffectiveScale(), true) or 1
+  f.octoEdge = e
+  if pfUI.edges then pfUI.edges[f] = "flat" end
+  f:SetBackdrop({ bgFile = U.WHITE, edgeFile = U.WHITE, tile = false, tileSize = 0, edgeSize = e,
+                  insets = { left = e, right = e, top = e, bottom = e } })
   col = col or C.panel
   line = line or C.line
   f:SetBackdropColor(col[1], col[2], col[3], alpha or 1)
@@ -883,6 +888,7 @@ function W.Measure(p, tries)
         this:SetHeight(math.max(20, top - bottom + 18))
         p.frame:UpdateScrollChildRect()
       end
+      if pfUI.pixelsnap then pfUI.pixelsnap.Lines(p.body) end
       if p.after then
         local fn = p.after
         p.after = nil

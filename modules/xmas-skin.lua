@@ -290,10 +290,33 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
       return v
     end
     local online, clock = Pair(103, "ONLINE:"), Pair(203, "SERVER TIME:")
+    -- the painted watch tells the server's time (10 Dec 2026, user): its painted hands are off frame1.tga, these two turn
+    -- (tools\MakeWatchHands.pl). The square is the hand's picture cut to 1 / sqrt 2, so a turned one stays inside it.
+    local function Hand(pic)
+      local t = bar:CreateTexture(nil, "OVERLAY")
+      t:SetTexture(PATH .. pic)
+      t:SetWidth(22 * .7071 * FS)
+      t:SetHeight(22 * .7071 * FS)
+      X.At(t, 183.4, 149.2)
+      return t
+    end
+    X.hands = { Hand("hand-hour"), Hand("hand-minute") }
+    function X.Turn(t, deg)
+      local c, s = math.cos(math.rad(deg)) * .35355, math.sin(math.rad(deg)) * .35355
+      t:SetTexCoord(.5 - c - s, .5 + s - c, .5 - c + s, .5 + s + c, .5 + c - s, .5 - s - c, .5 + c + s, .5 - s + c)
+    end
+    function X.Watch(h, m)
+      if X.watchAt == h * 60 + m then return end
+      X.watchAt = h * 60 + m
+      X.Turn(X.hands[1], (math.mod(h, 12) + m / 60) * 30)
+      X.Turn(X.hands[2], m * 6)
+    end
     function X.PaintHeader()
       online:SetText(X.online and X.Thousands(X.online) or "--")
       local h, m = GetGameTime()
-      clock:SetText(string.format("%02d:%02d", tonumber(h) or 0, tonumber(m) or 0))
+      h, m = tonumber(h) or 0, tonumber(m) or 0
+      clock:SetText(string.format("%02d:%02d", h, m))
+      X.Watch(h, m)
     end
     local tick = CreateFrame("Frame", nil, bar)
     tick:SetScript("OnShow", function() X.AskOnline() X.PaintHeader() end)

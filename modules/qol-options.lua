@@ -39,15 +39,11 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
     W.Heading(p, "Quality of life", { about = "The small helpers in one place: vendor and loot, the map, tooltips, "
       .. "screen glows, error messages, and helpers that are whole modules. Each setting is in one place only." })
     -- (19 Nov 2026) Demo mode has its own row in the sidebar (More); a way there from here too
-    -- (24 Nov 2026) Frame fade, its own tab (framefade-options.lua): a way there from the top of this page
     local tiles = {}
     if pfUI.demo then
       table.insert(tiles, { "Raid demo", "A pretend raid with your settings", "Interface\\Icons\\INV_Misc_Head_Dragon_01", function() pfUI.demo.Start("raid") end, "go" })
       table.insert(tiles, { "Target dummy demo", "Every rank and crest in turn", "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01", function() pfUI.demo.Start("dummy") end, "go" })
       table.insert(tiles, { "Demo mode page", "All demos and their settings", "Interface\\Icons\\INV_Misc_Spyglass_03", function() O:Open("demo") end, "open" })
-    end
-    if pfUI.framefade then
-      table.insert(tiles, { "Frame fade", "A clean screen while nothing is going on", "Interface\\Icons\\Spell_Nature_Invisibilty", function() O:Open("framefade") end, "open" })
     end
     if W.Tiles and table.getn(tiles) > 0 then W.Tiles(p, tiles) end
     -- (6 Dec 2026, user: "give it some options in the UI in QoL") Fill my quiver (octolazy.lua LZ.QuiverMove)

@@ -1890,3 +1890,26 @@ Filtered loot without a scan (10 Dec 2026, NOT seen in game; modules\autoloot.lu
 - An unanswered CMSG_LOOT stays held by the client and refuses all later loot; CloseLoot without a window does not free it. Unstick(guid) = C_Loot.LootUnitItem(guid, 0), which releases after 180 ticks. Used on a timeout and on the 2nd / 3rd try of a click.
 - AL.Look: twice a second, standing still, a fresh lootable corpse starts a pass (3 tries, 10 s apart). AL.Unseen: pfUI's loot window is not shown for corpses pfUI empties itself. This WoW.exe has the quickloot patch (75 at 0xC1ECF): a plain right-click takes everything by itself.
 - pfUI_cache.loottrace = the last 300 steps (saved at /reload or logout), /autoloot trace prints 25: READ IT FIRST on the next loot report.
+Solid frames, no fading (10 Dec 2026, dennis + user: "NO FADING ... MAKE ALL THE FRAMES SOLID"; NOT seen in game)
+- Frames are there or gone; nothing dims by time or idleness. Never add a fade-when-idle option again. Removed: Frame Fade (parked in docs\parked\framefade), chat-bar fade when idle, chat line fading, tabs on mouse-over, the panels' autohide (it had no off until a reload, so an unticked panel kept going), swing Fade when idle, gcdbar Fade time.
+- Kept, but instant: EnableAutohide (action bars on mouse-over; fadeTo = opacity without the mouse), minimap elements on hover, marker bar, OctoRinse title, combo bar with no points. Cast bar: .15 s after the end, .4 s red when it failed.
+- Kept on purpose: raid frames dim out of range / sight, dots' crowd control rows, opacity sliders, effects (damage text, glows). tests\solid.lua.
+- The header watch (10 Dec 2026): hands = img\xmas\hand-*.tga turned by X.Turn (8-number SetTexCoord), set once a minute by X.PaintHeader; after MakeXmasArt.ps1 run tools\MakeWatchHands.pl.
+
+## Text & fonts page, whole pixels (10 Dec 2026, in 1.4.42, not seen in game)
+- `modules/text-engine.lua` (`pfUI.text`): E.PLACES = 21 places by frame name patterns. Each FontString found gets its own SetFont /
+  GetFont / SetShadowOffset / SetShadowColor (instance methods; the client's metatable __index is a C function, so it cannot be
+  hooked once for all). The module's own values are kept in `o.octoBase`, GetFont answers with them, so "read + 2" never adds up.
+  Frames are found with EnumerateFrames (120 per update, again every 6 s) and ONLY while a setting is on. Nameplates are tagged in
+  P.Configure. C.text[place] = font ("" = as Everything, "own" = pfUI's), style, size (added), shade.
+- 3D = outline + solid SetShadowOffset of 10 / 16 % of the letters' height in whole pixels. No copies of the text.
+- `modules/text-options.lua`: page `sttext`, /fonts, /pftext. Gallery = pfUI\fonts and custommedia\fonts ("+").
+- `modules/pixelsnap.lua`: every CreateBackdrop / W.Flat border is in the weak table pfUI.edges; a pass gives frames with their own
+  scale a border of whole pixels at that scale, puts layout-mode frames on a whole pixel and thin window lines at whole pixels.
+- api.lua: UIScale() (the real scale, also under .64), ScreenPixel(scale), Px(size, movable name). GetPerfectPixel read the uiScale
+  CVar (clamped .64-1) and was capped at 1: both fixed. New sizes of icons / bars / gaps: go through pfUI.api.Px.
+- tests/text.lua. tools/windowshot.html draws each font file, outlines and shadows now.
+
+## Auto Loot: In a group, take (11 Dec 2026, in 1.4.42, not seen in game)
+- C.autoloot.grouptake all (default) | green | coins: AL.GroupTake / AL.Decide, only under the threshold and only grouped. Nothing of
+  ours sets the loot threshold (checked in every add-on).

@@ -263,15 +263,9 @@ pfUI:RegisterModule("gcdbar", "vanilla:tbc", function ()
     else
       L.flash:Hide()
     end
-    -- fading in and out
+    -- there or gone, no fade
     local want = GB.Visible(frac and true or false, now) or (GB.flashAt and true or false)
-    local fade = Num(G().fade, .25)
-    local target = want and 1 or 0
-    if fade <= 0 then GB.alpha = target
-    else
-      local step = arg1 and arg1 / fade or 1
-      if GB.alpha < target then GB.alpha = math.min(target, GB.alpha + step) elseif GB.alpha > target then GB.alpha = math.max(target, GB.alpha - step) end
-    end
+    GB.alpha = want and 1 or 0
     this:SetAlpha(GB.alpha * Num(G().alpha, 1))
   end)
 

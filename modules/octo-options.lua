@@ -50,7 +50,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- (8 Nov 2026, user: "a QoL section ... raid markers auto loot everything
     -- in here") qol-options.lua's pages, then Auto Loot's
     -- (5 Dec 2026, cursor ring + crosshair, user: "make them easy to find") cursor-options.lua, second tab
-    { "Quality of Life", { "Quality of Life", "Cursor", "Auto Loot", "Loot Filter", "Gathering", "Flight Timer", "Frame Fade", "Honor" } },
+    { "Quality of Life", { "Quality of Life", "Cursor", "Auto Loot", "Loot Filter", "Gathering", "Flight Timer", "Honor" } },
     -- (9 Nov 2026, user: "a tab at the side for questing and pfquest should be in
     -- there with an option to turn it off") questing-options.lua
     -- (16 Nov 2026, user: "Call Questing pfQuest")
@@ -947,7 +947,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   end
 
   -- the gold tabs first, then Performance (see O:AddPage)
-  O.TABFIRST = { ["Settings"] = { "straid", "stdperf", "weirdutils", "stperf", "stdlls" } }
+  O.TABFIRST = { ["Settings"] = { "straid", "stdperf", "weirdutils", "stperf", "stdlls", "sttext" } }
 
   -- a page of the Octo kind; group = the topic list section it goes under
   function O:AddPage(group, key, label, build)
@@ -1424,7 +1424,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       if pfUI.plates and pfUI.plates.OpenSection then pfUI.plates.OpenSection("stgeneral", "Profiles") else O:Open("stgeneral") end
     end)
     Add(T["Quality of Life"], "star", 108, 629, "Small helpers in one place: vendor, loot, raid tools, screenshots, auto loot, "
-      .. "gathering, flight times and frame fade.", function() O:OpenGroup("Quality of Life") end)
+      .. "gathering and flight times.", function() O:OpenGroup("Quality of Life") end)
     Add("Home", "home", 68, 743, "The first page: the quickest way to everything.", function() O:OpenGroup("Home") end)
     self.headButtons = list
     X.FitAll(list)

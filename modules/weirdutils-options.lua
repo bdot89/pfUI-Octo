@@ -301,11 +301,11 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
       local function Set(k) return function(v) C.weirdutils[k] = v MB.Apply() end end
       local function Num(k, d) return function() return tonumber(C.weirdutils[k]) or d end end
       local function Flag(k) return function(v) C.weirdutils[k] = v and "1" or "0" MB.Apply() end end
-      W.Dropdown(p, "Show", "Hover: faded out until the mouse is on it. In a group / Leading: hidden otherwise (Move Frames still shows it).",
+      W.Dropdown(p, "Show", "Hover: gone until the mouse is on it. In a group / Leading: hidden otherwise (Move Frames still shows it).",
         { { key = "always", label = "Always" }, { key = "hover", label = "On mouse-over" },
           { key = "group", label = "In a group" }, { key = "lead", label = "When I lead or assist" } },
         function() return C.weirdutils.show end, Set("show"))
-      W.Slider(p, "Faded to", "On mouse-over: how much shows while the mouse is away. 0 = gone.", 0, 1, .05,
+      W.Slider(p, "Opacity without the mouse", "On mouse-over: how much shows while the mouse is away. 0 = gone.", 0, 1, .05,
         Num("barfade", 0), function(v) C.weirdutils.barfade = tostring(v) MB.Apply() end)
       W.Slider(p, "Mark size", "Each mark's size in pixels.", 12, 64, 1, Num("size", 24),
         function(v) C.weirdutils.size = tostring(v) MB.Apply() end)

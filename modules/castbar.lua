@@ -78,7 +78,7 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
         return
       end
       -- octo (17 Nov 2026, /pfperf: 6.6 ms a second over the three bars with nothing cast): a bar that is idle and
-      -- faded out asks for a cast 30 times a second, not every frame; a cast event (OnEvent) wakes it at once
+      -- hidden asks for a cast 30 times a second, not every frame; a cast event (OnEvent) wakes it at once
       if this.restUntil then
         if this.restUntil > GetTime() then return end
         this.restUntil = nil
@@ -88,12 +88,10 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
         this:SetAlpha(0)
       end
 
-      if this.fadeout and this:GetAlpha() > 0 then
-        if this:GetAlpha() == 0 then
-          this.fadeout = nil
-        end
-
-        this:SetAlpha(this:GetAlpha()-0.05)
+      -- (10 Dec 2026, dennis + user: "no fading") the finished bar stays a blink (a failed one .4 s, in red), then it is gone
+      if this.fadeout and GetTime() >= this.fadeout then
+        this.fadeout = nil
+        this:SetAlpha(0)
       end
 
       local channel = nil
@@ -222,7 +220,7 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
 
         this.fadeout = nil
       elseif this.endTime or not this.idle then
-        -- the cast just ended: full bar fading out, set once (pfUI set it on
+        -- the cast just ended: full bar for a moment, set once (pfUI set it on
         -- every frame while nothing was cast). Your own cast stopped by an
         -- interrupt or a failure flashes red (from the ClassicAPI pfUI fork).
         this.endTime, this.idle, this.lasttenth = nil, true, nil
@@ -231,8 +229,8 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
         if this.failedAt and GetTime() - this.failedAt < .4 then
           this.bar:SetStatusBarColor(1, .15, .15, 1)
         end
+        this.fadeout = GetTime() + (this.failedAt and .4 or .15)
         this.failedAt = nil
-        this.fadeout = 1
         this.delay = 0
         this.bar.push:Hide()
       end
@@ -319,7 +317,7 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
     end
 
     if C.castbar.player.height ~= "-1" then
-      pfUI.castbar.player:SetHeight(C.castbar.player.height)
+      pfUI.castbar.player:SetHeight(pfUI.api.Px(C.castbar.player.height))
     end
 
     UpdateMovable(pfUI.castbar.player)
@@ -386,7 +384,7 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
     end
 
     if C.castbar.target.height ~= "-1" then
-      pfUI.castbar.target:SetHeight(C.castbar.target.height)
+      pfUI.castbar.target:SetHeight(pfUI.api.Px(C.castbar.target.height))
     end
 
     UpdateMovable(pfUI.castbar.target)
@@ -414,7 +412,7 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
     pfUI.castbar.focus:SetWidth(width)
 
     if C.castbar.focus.height ~= "-1" then
-      pfUI.castbar.focus:SetHeight(C.castbar.focus.height)
+      pfUI.castbar.focus:SetHeight(pfUI.api.Px(C.castbar.focus.height))
     end
 
     -- keep unit values in sync with focus unitframe

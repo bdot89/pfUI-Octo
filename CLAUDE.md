@@ -200,6 +200,8 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L1842: Old-DLL warning (10 Dec 2026, NOT seen in game)
 - L1849: UnitXP_SP3 v93 + missing letters (10 Dec 2026, NOT seen in game)
 - L1855: Loot key, one click, master looting (10 Dec 2026, NOT seen in game; DucielPerf's LootAllCorpses taken over)
+- L1893: Solid frames, no fading (10 Dec 2026, NOT seen in game)
+- L1899: Text & fonts page, text engine, whole pixels: pfUI.api.Px / UIScale / ScreenPixel (10 Dec 2026, NOT seen in game; NEW FILES = full client restart)
 - L1864: Clean unit frame looks + reset (10 Dec 2026, NOT seen in game; NEW FILES = full client restart; Unit Frames > Looks)
 - L1871: Unit frames on ONE page (10 Dec 2026, NOT seen in game; looks + painted art + settings on Unit Frames > Frames, nothing twice)
 - L1878: Names cut to "..." at UI scale .711 (10 Dec 2026, NOT seen in game; WoW.exe text fitting, exact pixel perfect scale)

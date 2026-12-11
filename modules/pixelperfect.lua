@@ -1,12 +1,6 @@
 pfUI:RegisterModule("pixelperfect", "vanilla:tbc", function ()
-  -- pre-calculated min values
-  local statics = {
-    [4] = 1.4222222222222,
-    [5] = 1.1377777777778,
-    [6] = 0.94814814814815,
-    [7] = 0.81269841269841,
-    [8] = 0.71111111111111,
-  }
+  -- pre-calculated min values (api.lua: the borders are worked out with the same numbers)
+  local statics = pfUI.api.UISCALES
 
   -- octo (31 Oct 2026, user: "a UI scale slider like in the original pfUI"):
   -- C.global.uiscale = an exact scale picked on Settings > General; it wins
@@ -22,16 +16,7 @@ pfUI:RegisterModule("pixelperfect", "vanilla:tbc", function ()
   -- WoW.exe takes the box's height when the two are within 1e-5 (0x771FB8), then says a line more than 9.5e-7 higher
   -- than the box does not fit (0x5C22C2): no letter fits, only "..." is left. So a rounded pixel perfect scale is
   -- made exact again here.
-  local function own()
-    local v = tonumber(C.global.uiscale or "")
-    if not v or v < .3 or v > 2 then return end
-    local p = Perfect()
-    if p and math.abs(p - v) < .00051 then return p end
-    for _, s in pairs(statics) do
-      if math.abs(s - v) < .00051 then return s end
-    end
-    return v
-  end
+  local own = pfUI.api.OwnUIScale
 
   -- (26 Nov 2026, Wolfahrt's /pfload: pixelperfect 80 ms at login) a new scale makes the client lay out every frame on
   -- UIParent again, and it ran at load and again at entering the world: the scale and the CVars are only set when they
@@ -91,6 +76,7 @@ pfUI:RegisterModule("pixelperfect", "vanilla:tbc", function ()
       local was = UIParent:GetScale()
       C.global.uiscale = v and string.format("%.3f", v) or ""
       pixelperfect()
+      if pfUI.pixelsnap then pfUI.pixelsnap.Rescale() end
       if not PPhint and was and math.abs(was - UIParent:GetScale()) > .0005 then
         PPhint = true
         DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffUI|r: " .. T["new UI scale set. Letters missing from texts? Type /fixtext."])

@@ -32,6 +32,8 @@ function P:SetDrawLayer(l) self.layer = l end
 function P:SetBackdrop(b) self.bdrop = b and true or nil end
 function P:SetBackdropColor(r, g, b, a) self.bdc = { r, g, b, a or 1 } end
 function P:SetBackdropBorderColor(r, g, b, a) self.bbc = { r, g, b, a or 1 } end
+function P:SetShadowOffset(x, y) self.so = { x, y } end
+function P:SetShadowColor(r, g, b, a) self.shc = { r, g, b, a or 1 } end
 function P:SetJustifyH(j) self.jh = j end
 function P:SetJustifyV(j) self.jv = j end
 function P:GetStringWidth() return string.len((string.gsub(string.gsub(self.text or "", "|c%x%x%x%x%x%x%x%x", ""), "|r", ""))) * (self.font and self.font[2] or 12) * .49 end
@@ -132,10 +134,10 @@ function Mock.Shot(name, root)
       table.insert(pts, J({ p[1], Id(rel) or 0, p[3] or p[1], p[4] or 0, p[5] or 0 }))
     end
     local thumb = w.kind == "Slider" and rawget(w, "thumb")
-    table.insert(out, string.format('{"draw":%s,"p":%s,"k":%s,"w":%s,"h":%s,"pts":[%s],"t":%s,"solid":%s,"vc":%s,"tc":%s,"bl":%s,"la":%s,"lv":%s,"st":%s,"al":%s,"tx":%s,"f":%s,"c":%s,"jh":%s,"bd":%s,"bdc":%s,"bbc":%s,"sc":%s,"th":%s,"val":%s,"chk":%s}',
+    table.insert(out, string.format('{"draw":%s,"p":%s,"k":%s,"w":%s,"h":%s,"pts":[%s],"t":%s,"solid":%s,"vc":%s,"tc":%s,"bl":%s,"la":%s,"lv":%s,"st":%s,"al":%s,"tx":%s,"f":%s,"c":%s,"jh":%s,"bd":%s,"bdc":%s,"bbc":%s,"so":%s,"shc":%s,"sc":%s,"th":%s,"val":%s,"chk":%s}',
       tostring(i <= seen), J(w._parent and Id(w._parent)), J(w.kind), J(tonumber(w.w) or 0), J(tonumber(w.h) or 0), table.concat(pts, ","),
       J(w.texture), J(w.solid), J(w.vc), J(w.tc), J(w.blend), J(w.layer), J(w._level or 0), J(w._strata), J(tonumber(w.alpha) or 1),
-      J(w.text), J(w.font), J(w.color), J(w.jh), tostring(w.bdrop or false), J(w.bdc), J(w.bbc), J(w.sc and Id(w.sc)), J(thumb and Id(thumb)),
+      J(w.text), J(w.font), J(w.color), J(w.jh), tostring(w.bdrop or false), J(w.bdc), J(w.bbc), J(w.so), J(w.shc), J(w.sc and Id(w.sc)), J(thumb and Id(thumb)),
       J(w.min and w.max and w.value and w.max > w.min and (w.value - w.min) / (w.max - w.min) or 0),
       J(rawget(w, "ctex") and Id(w.ctex) * (w.checked and 1 or -1) or 0)))
     i = i + 1
