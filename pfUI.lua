@@ -216,6 +216,14 @@ function SlashCmdList.PFUI(msg, editbox)
   elseif (cmd == "move" or cmd == "moveui" or cmd == "unlock") and pfUI.unlock then
     if pfUI.unlock:IsShown() then pfUI.unlock:Hide() else pfUI.unlock:Show() end
     return
+  elseif cmd == "size" or cmd == "reset size" or cmd == "resetsize" then
+    -- (11 Dec 2026, Javelin) the options window back to its normal size, in the middle of the screen
+    local O = pfUI.octoui and pfUI.octoui.Options
+    if pfUI_cache and pfUI_cache.octoui then pfUI_cache.octoui.winscale = nil end
+    if O and O.ResetScale then O:ResetScale() end
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo|r: the options window is back to its normal size.")
+    if pfUI.gui and not pfUI.gui:IsShown() then pfUI.gui:Show() end
+    return
   elseif (cmd == "export" or cmd == "import" or cmd == "share") and pfShare then
     pfShare:Show()
     return

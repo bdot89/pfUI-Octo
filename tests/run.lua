@@ -5076,9 +5076,9 @@ do
     -- the corner grip scales the window, within limits, and remembers it
     ok(O.grip ~= nil, "the window has a resize grip")
     O:ApplyScale(3)
-    ok(pfUI_cache.octoui.winscale == 1.6, "window size stops at 160%")
+    ok(pfUI_cache.octoui.winscale == O.MaxScale() and O.MaxScale() <= 1.6, "window size stops at 160% or the screen, whichever is smaller")
     O:ApplyScale(1)
-    ok(pfUI_cache.octoui.winscale == 1, "back to normal size")
+    ok(pfUI_cache.octoui.winscale == math.min(1, O.MaxScale()), "back to normal size (or the screen)")
     -- no spacing slider any more (it rebuilt pages, which came out overlapped)
     ok(O.quickSpace == nil and O.RebuildPages == nil, "no spacing slider")
     for _, pg in ipairs(sec and sec[2] or {}) do

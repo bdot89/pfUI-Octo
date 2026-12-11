@@ -56,3 +56,18 @@ do
   f.OnShow()
   ok(n == 11, "HookScript: the old handler runs, then the new one")
 end
+
+-- options window size: never bigger than the screen, /pfui size resets it (11 Dec 2026, Javelin)
+do
+  local O = pfUI.octoui and pfUI.octoui.Options
+  if O and O.MaxScale and O.frame then
+    local m = O.MaxScale()
+    O:ApplyScale(9)
+    ok(math.abs(O.frame:GetScale() - m) < .001 and m <= 1.6, "window scale capped at the screen (" .. m .. ")")
+    pfUI_cache.octoui.winscale = 3
+    _G.SlashCmdList.PFUI("size")
+    ok(pfUI_cache.octoui.winscale ~= 3 and O.frame:GetScale() <= 1, "/pfui size: back to normal")
+  else
+    ok(false, "options window not built in the test")
+  end
+end

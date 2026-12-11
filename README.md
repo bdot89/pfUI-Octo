@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.43
+
+- 🪟 **Options window too big?** It can no longer grow bigger than your screen, and `/pfui size` puts it back to normal size in the middle (Javelin).
+
 ## 📜 New in 1.4.42
 
 - 🎒 **Less junk in groups:** Auto Loot has a new choice, In a group, take: everything (as now), greens and better, or only coins and quest items. Coins and quest items always come along, and alone nothing changes (Big Ouwl).

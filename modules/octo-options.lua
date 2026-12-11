@@ -1221,8 +1221,22 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- bottom right ... make the dragger stand out"): a grip in the accent
   -- colour; dragging it scales the whole window, its top left corner stays
   -- put. Right-click = normal size. Kept per account (B.Store().winscale).
+  -- (11 Dec 2026, Javelin: "so big i cant see the settings window properly, and worse - cant even see the scale
+  -- settings to set it back") never bigger than the screen, whatever was saved or dragged; /pfui size resets it
+  function O.MaxScale()
+    local sw, sh = UIParent:GetWidth() or WIDTH, UIParent:GetHeight() or HEIGHT
+    local fit = math.min((sw - 40) / WIDTH, (sh - 10) / (1000 * X.FS))
+    return math.max(.4, math.min(1.6, fit))
+  end
+  function O:ResetScale()
+    B.Store().winscale = nil
+    if not self.frame then return end
+    self:ApplyScale(math.min(1, O.MaxScale()))
+    self.frame:ClearAllPoints()
+    self.frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+  end
   function O:ApplyScale(s)
-    s = math.max(.4, math.min(1.6, s or tonumber(B.Store().winscale) or 1))
+    s = math.max(.4, math.min(O.MaxScale(), s or tonumber(B.Store().winscale) or 1))
     local f = self.frame
     local l, t = f:GetLeft(), f:GetTop()
     local old = f:GetEffectiveScale() or 1
@@ -1295,7 +1309,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     end)
     self.grip = grip
     if tonumber(B.Store().winscale) then
-      f:SetScale(math.max(.4, math.min(1.6, tonumber(B.Store().winscale))))
+      f:SetScale(math.max(.4, math.min(O.MaxScale(), tonumber(B.Store().winscale))))
     else
       -- never bigger than the screen the first time it opens
       local sw, sh = UIParent:GetWidth() or WIDTH, UIParent:GetHeight() or HEIGHT

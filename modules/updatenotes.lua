@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.43", {
+    { "Options window too big?", "It can no longer grow bigger than your screen, and /pfui size puts it back to normal size in the middle (Javelin)." },
+  } },
   { "1.4.42", {
     { "Less junk in groups", "Auto Loot has a new choice, In a group, take: everything (as now), greens and better, or only coins and quest items. Coins and quest items always come along, and alone nothing changes (Big Ouwl)." },
     { "Tooltip error from add-ons made for newer WoW", "\"GameTooltip doesn't have a OnTooltipSetItem script\" no longer shows up; pfUI skips what this game doesn't have (Snijah)." },
@@ -207,8 +210,5 @@ pfUI.octoNotes = {
   { "1.4.4", {
     { "Best FPS for your PC", "Settings > Performance has a new card. It shows your graphics card, driver, processor and screen, checks what slows the game down (started without the DLLs, laptop on battery, game on the slow graphics chip, power saving, background recording, old driver, screen Hz not used, heavy settings for your card and more) and says how to fix each one. Set up everything for my PC sets the game's side in one click (15 s to keep it or it goes back by itself). Then step-by-step lists for the NVIDIA, AMD or Intel app and for Windows or Linux. Your PC is read by the Octo Installer 2.3.0 (open it once, then restart the game)." },
     { "A message at login", "when something red or yellow turns up (only again when something new does). Off with the switch at the bottom of the card. /pfperf pc opens it." },
-  } },
-  { "1.4.3", {
-    { "About page", "a small change to the player count line (for the author's characters only; everyone else sees it as before)." },
   } },
 }
