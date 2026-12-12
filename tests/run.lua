@@ -7558,6 +7558,23 @@ do
   end
 end
 
+-- (12 Dec 2026, Big Ouwl: 1.4.44 broke every quest window) one handler hooked onto two functions: each must keep
+-- calling its OWN original (compat\vanilla.lua stored them under the handler, so the last hook won everywhere)
+do
+  local calls = {}
+  _G.OctoHookA = function(x) table.insert(calls, "A" .. tostring(x)) return "ra" end
+  _G.OctoHookB = function(x) table.insert(calls, "B" .. tostring(x)) return "rb" end
+  local seen = 0
+  local h = function() seen = seen + 1 end
+  local hsf = pfUI.env.hooksecurefunc or hooksecurefunc
+  hsf("OctoHookA", h)
+  hsf("OctoHookB", h)
+  local ra, rb = _G.OctoHookA(1), _G.OctoHookB(2)
+  ok(ra == "ra" and rb == "rb" and calls[1] == "A1" and calls[2] == "B2" and seen == 2,
+    "hooksecurefunc: one handler on two functions keeps each original (" .. table.concat(calls, ",") .. ")")
+  _G.OctoHookA, _G.OctoHookB = nil, nil
+end
+
 -- SuperWoW / ClassicAPI use across the modules (libs\libclient.lua)
 octo_ok, octo_dir = ok, DIR
 dofile(DIR .. "/tests/clientapi.lua")

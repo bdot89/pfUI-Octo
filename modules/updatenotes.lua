@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.46", {
+    { "Quest and gossip windows work again", "1.4.44 left them showing \"Filler Text\" with an error (QuestFrame.lua: 'fontString' a nil value). The cause was in how pfUI hooks the game's functions, and it is fixed for every window, not just these (Big Ouwl, Origummy)." },
+  } },
   { "1.4.45", {
     { "Fresh raid times in OctoRanks", "they were stuck at 29 November. Every pfUI Octo update now brings the newest ones, and the \"last updated\" reminder no longer points to a download that doesn't exist (Javelin)." },
   } },
@@ -202,8 +205,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.7", {
     { "DucielPerf tab", "a gold DucielPerf tab right after Performance in Settings. Clicking it opens DucielPerf's own window; the tab's page has the same DucielPerf card as Performance (what it does, its speed groups, All on, Open its window) and a button back to Performance." },
-  } },
-  { "1.4.6", {
-    { "DucielPerf is the priority DLL", "\"Install pfUI Octo DLLs.bat\" puts it in first and now says what it does for speed (loading, freezes, add-ons, fights, crash fixes) as well as for BigWigs. It also takes PerfBoost out of dlls.txt if you still had it." },
   } },
 }

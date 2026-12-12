@@ -123,7 +123,8 @@ pfUI:RegisterSkin("Gossip and Quest", "vanilla:tbc", function ()
   for _, fn in pairs({ "GossipFrameUpdate", "QuestFrameGreetingPanel_OnShow", "QuestFrameDetailPanel_OnShow",
       "QuestFrameProgressPanel_OnShow", "QuestFrameRewardPanel_OnShow", "QuestFrameItems_Update",
       "QuestFrame_SetTitleTextColor", "QuestFrame_SetTextColor" }) do
-    if _G[fn] then hooksecurefunc(fn, RecolorAll) end
+    -- (12 Dec 2026) each hook its own handler: never one function hooked onto several (see compat\vanilla.lua)
+    if _G[fn] then hooksecurefunc(fn, function() RecolorAll() end) end
   end
 
   for _, f in pairs(frames) do

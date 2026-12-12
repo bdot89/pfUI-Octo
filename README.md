@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.46
+
+- 🩹 **Quest and gossip windows work again:** 1.4.44 left them showing "Filler Text" with an error (QuestFrame.lua: 'fontString' a nil value). The cause was in how pfUI hooks the game's functions, and it is fixed for every window, not just these (Big Ouwl, Origummy).
+
 ## 📜 New in 1.4.45
 
 - 🏆 **Fresh raid times in OctoRanks:** they were stuck at 29 November. Every pfUI Octo update now brings the newest ones, and the "last updated" reminder no longer points to a download that doesn't exist (Javelin).
