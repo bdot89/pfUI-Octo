@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.48", {
+    { "Loot window at the mouse works again", "with the option on, the window could open in the top-left corner of the screen instead of under your mouse, both when clicking a corpse and with the interact key (Andayko)." },
+  } },
   { "1.4.47", {
     { "Window Scale slider works again", "it went past what fits your screen, so the window jumped back. Now it ends at the biggest size that fits, and the size changes as soon as you let go of the mouse (Andayko)." },
   } },
@@ -200,10 +203,5 @@ pfUI.octoNotes = {
     { "World markers explained", "they come from DucielPerf and only work in a group, for the leader or an assist. The tile now says so in orange, and its Test tells you why nothing showed. It also has a proper icon now." },
     { "Combat log range", "(was \"Range check\"): the tile now says what it really is, how far away BigWigs hears fights, and its Test sets it to 200 yards." },
     { "The demo runs BigWigs too", "raid and dungeon demos now show a pull bar before each pull, BigWigs' test fight on each boss (bars, messages, warning sign, proximity), the danger circle and your raid icon, respawn bars after trash, a boss time after a kill and the resist window once. Stopping the demo puts BigWigs back the way it was." },
-  } },
-  { "1.4.8", {
-    { "Settings first, in gold", "Settings is now at the top of the General list in the options sidebar, in gold." },
-    { "On / off for SCRM, pfQuest and BigWigs", "each has the power button beside it in the sidebar, like the other sections. Each change takes a reload, offered when you close the options." },
-    { "BigWigs warnings in the sidebar", "a short red word beside BigWigs when it is not installed, needs a new version, or needs DucielPerf for the new raid vis (danger areas on the ground). Hover the power button for what to do." },
   } },
 }

@@ -834,7 +834,21 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
     return frame
   end
 
+  function pfUI.loot:PlaceAtCursor()
+    local x, y = GetCursorPosition()
+    local s = UIParent:GetEffectiveScale()
+    if not x or not s or s <= 0 then return end
+    local own = pfUI.loot:GetScale() or 1
+    if own <= 0 then own = 1 end
+    pfUI.loot:ClearAllPoints()
+    pfUI.loot:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", (x / s - 40) / own, (y / s + 20) / own)
+  end
+
   pfUI.loot:SetScript("OnUpdate", function()
+    if pfUI.loot.placeAgain then
+      pfUI.loot.placeAgain = nil
+      if C.loot.mousecursor == "1" then pfUI.loot:PlaceAtCursor() end
+    end
     if not this.waiting or GetTime() - this.waiting < .1 then return end
     this.waiting = nil -- set again while something is still missing
     pfUI.loot:UpdateLootFrame()
@@ -867,13 +881,13 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
         CloseLoot(not autoLoot)
       end
 
+      -- (12 Dec 2026, Andayko: "loot window open on the topleft side of the screen", click and interact key alike)
+      -- ShowUIPanel runs other frames' scripts, which can leave the global `this` pointing at another frame: the
+      -- window itself is named here, anchored to UIParent, and placed again on the next screen update (after
+      -- whatever else moves windows as they open).
       if C.loot.mousecursor == "1" then
-        local x, y = GetCursorPosition()
-        x = x / this:GetEffectiveScale()
-        y = y / this:GetEffectiveScale()
-
-        this:ClearAllPoints()
-        this:SetPoint("TOPLEFT", nil, "BOTTOMLEFT", x-40, y+20)
+        pfUI.loot:PlaceAtCursor()
+        pfUI.loot.placeAgain = true
       end
 
       pfUI.loot:UpdateLootFrame()
