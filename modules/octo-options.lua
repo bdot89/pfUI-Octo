@@ -3169,6 +3169,12 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       .. "Talents show the tree's painting and its name in the header. Off: pfUI's plain see-through panel.",
       function() return C.appearance.octowin ~= "0" end,
       function(v) C.appearance.octowin = v and "1" or "0" if pfUI.octowin then pfUI.octowin.Refresh() end end)
+    -- (12 Dec 2026, JCriterio: "Can't find the option to darken the text box from dialogue and quests anywhere") it was
+    -- only on pfUI's old Components > Skins page; here beside the other game-window look
+    W.Check(p, "Dark quest and gossip window", "Quest and NPC talk windows get a dark page with light letters instead of the "
+      .. "bright parchment. Shows the next time such a window opens.",
+      function() return C.appearance.questdark == "1" end,
+      function(v) C.appearance.questdark = v and "1" or "0" end)
     -- (17 Nov 2026) the update window (updatenotify.lua) is optional like everything else
     W.Check(p, "Tell me when a new version is out", "A small window at every login while a newer pfUI Octo is out "
       .. "(heard in your guild, group or on the realm): the OctoLauncher link, what to do, and what is new. Off: once a "

@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.52", {
+    { "Dark quest window is easy to find", "\"Dark quest and gossip window\" is now on Settings > Scale, profiles and look, next to \"Sharp window look\" (it was only on the old Components > Skins page) (JCriterio)." },
+  } },
   { "1.4.51", {
     { "/dot target HIGHEST_HP picks the right mob", "it takes the mob with the most health left (it took the biggest mob), and the bars' \"Lock the order in combat\" and \"Target on top\" no longer change what a macro picks (Big Ouwl)." },
     { "DLL bat is safer", "the DLLs DucielPerf replaces only leave dlls.txt once DucielPerf is really in your game folder, so a failed download can't leave you with neither. The raid marks step no longer shows a red \"file does not exist\": its script now comes with pfUI Octo (Big Ouwl)." },
@@ -193,11 +196,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.13", {
     { "DucielPerf no longer loads twice", "if your dlls.txt had both ducielperf.dll (a copy put in by hand) and dll\\ducielperf.dll, the game loaded DucielPerf twice. Install pfUI Octo DLLs.bat now takes the extra line out and says so. dll\\ducielperf.dll is the right one: it is the line DucielPerf's own install guide gives. The extra file stays in your folder. The Octo Installer 2.4.2 does the same. Thanks to Rag for spotting it." },
-  } },
-  { "1.4.12", {
-    { "Whispers button keeps your conversation", "while you are talking to someone, clicking Whispers opens the list over the conversation instead of closing it." },
-    { "Conversation buttons on the chat's top bar", "Days, Invite, Target and Who now sit in the chat's own top bar, in the look of your chat layout. Hover any of them for a short tip." },
-    { "+ Add player", "next to the name at the top, it opens the Whispers list with the name box ready: type a name, press Enter." },
-    { "Newest on top", "someone who whispers you moves to the top of the name list." },
   } },
 }

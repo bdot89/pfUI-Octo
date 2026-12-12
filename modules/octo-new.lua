@@ -22,8 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
-  { id = "questdark", page = "skins", label = "Dark quest and gossip window", ver = "1.4.44",
-    text = "Components > Skins: a dark page with light text in the quest and gossip windows, instead of the parchment." },
+  { id = "questdark", page = "stgeneral", label = "Dark quest and gossip window", ver = "1.4.44",
+    text = "Settings > Scale, profiles and look: a dark page with light text in the quest and gossip windows, instead of the parchment." },
   { id = "grouptake", page = "autoloot", card = "In a group", label = "In a group, take", ver = "1.4.42",
     text = "Auto Loot > In a group, take: leave greys and whites on the corpse while you are in a party or raid." },
   { id = "textpage", page = "sttext", ver = "1.4.42",

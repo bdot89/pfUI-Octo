@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.52
+
+- 🌑 **Dark quest window is easy to find:** "Dark quest and gossip window" is now on Settings > Scale, profiles and look, next to "Sharp window look" (it was only on the old Components > Skins page) (JCriterio).
+
 ## 📜 New in 1.4.51
 
 - 🎯 **/dot target HIGHEST_HP picks the right mob:** it takes the mob with the most health left (it took the biggest mob), and the bars' "Lock the order in combat" and "Target on top" no longer change what a macro picks (Big Ouwl).
