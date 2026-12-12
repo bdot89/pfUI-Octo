@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.49", {
+    { "DLL updater brings the newest DLLs again", "\"Install pfUI Octo DLLs.bat\" and the old-DLL warning now know DucielPerf 1.0.1, ClassicAPI 1.24.5, nampower 5.0.1 and UnitXP_SP3 v94. Before, they still treated the older ones as the newest and said \"already this version\" (Big Ouwl)." },
+  } },
   { "1.4.48", {
     { "Loot window at the mouse works again", "with the option on, the window could open in the top-left corner of the screen instead of under your mouse, both when clicking a corpse and with the interact key (Andayko)." },
   } },
@@ -196,12 +199,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.10", {
     { "Find a setting no longer covers the window", "typing in the \"Find a setting\" box drew the preview of every page on top of the window (unit frames, nameplates, the tooltip sample, Move Frames boxes and their buttons). The search reads every page to find your setting, and those pages' previews were never put away. Now they are, and you only see the list of matches. Thanks to Andayko for the picture." },
-  } },
-  { "1.4.9", {
-    { "Every BigWigs raid tool has a Test", "on BigWigs > Raid tools each tile has a Test button that shows the tool right away, just for you: the orange danger circle around you (Raid visuals), the Resist check window, a 10 s pull bar, your raid icon over your head, the Proximity window, a respawn bar, your boss records in chat and a world marker under you. The chat says what you see and what it still needs." },
-    { "Switches that stick", "outside a raid BigWigs rests and showed every tool as off, so the switches looked red and did nothing that lasted. Each switch is now the tool's own BigWigs setting (kept between sessions). Pull timer, Resist check and Combat log range have no on/off in BigWigs, so their tile only has the Test." },
-    { "World markers explained", "they come from DucielPerf and only work in a group, for the leader or an assist. The tile now says so in orange, and its Test tells you why nothing showed. It also has a proper icon now." },
-    { "Combat log range", "(was \"Range check\"): the tile now says what it really is, how far away BigWigs hears fights, and its Test sets it to 200 yards." },
-    { "The demo runs BigWigs too", "raid and dungeon demos now show a pull bar before each pull, BigWigs' test fight on each boss (bars, messages, warning sign, proximity), the danger circle and your raid icon, respawn bars after trash, a boss time after a kill and the resist window once. Stopping the demo puts BigWigs back the way it was." },
   } },
 }

@@ -71,17 +71,17 @@ $DLLS = @(
   # Its Install page: the file goes in <game>\dll\, the dlls.txt line is dll\ducielperf.dll.
   # (10 Dec 2026) 1.0, from the author's own site: the octowow.st mirror keeps only the newest release (0.9.67 became a 404)
   @{ Name = "DucielPerf";  Repo = "duciel/DucielPerf";         File = "dll\ducielperf.dll"; Api = "https://git.duciel.dev/api/v1/repos/"; Site = "git.duciel.dev/"
-     Tag = "v1.0"; Sha256 = "36A2009006A289CC40E86AD6AFADD819754E05972994BCCE0B2CE5390D8F854D"
+     Tag = "v1.0.1"; Sha256 = "C1A57B218A885412D3FFD416BEE8452E39CB9E410C1AB0D9DD15437A837081F6"
      # (5 Dec 2026, user: "i want to keep weird utils ... just optional": weirdutils_noperf.dll is no longer taken out)
      Replaces = @("weirdutils.dll", "weirdutils_octo.dll", "dll\weirdutils.dll", "worldmarkers.dll", "dll\worldmarkers.dll", "transmogfix.dll", "interact.dll", "dll\interact.dll", "perf_boost.dll") },
-  @{ Name = "ClassicAPI";  Repo = "brues-code/ClassicAPI";    File = "ClassicAPI.dll"; Tag = "v1.23.9"
-     Sha256 = "6E79A2862602CF9212319292EBFB9B6D555FB62ACD0F2EA5EE9F5ACC490AABC4" },
+  @{ Name = "ClassicAPI";  Repo = "brues-code/ClassicAPI";    File = "ClassicAPI.dll"; Tag = "v1.24.5"
+     Sha256 = "E65704F804368535EC76860726DA57B70311BFDF0F798309BB8A42DACC822BA1" },
   @{ Name = "SuperWoW";    Repo = "balakethelock/SuperWoW";   File = "SuperWoWhook.dll"; Tag = "Release"
      Sha256 = "BD214B32C878649E94CE654835946BD05E0CE7710E8F01BAE10D8AB50A89351D" },
-  @{ Name = "nampower";    Repo = "brues-code/nampower";      File = "nampower.dll"; Tag = "v5.0.0"
-     Sha256 = "2CB9D86D312554C7EE2F790CC6FE6C4368081E4B5543624E2594730D0F53A3F6" },
-  @{ Name = "UnitXP_SP3";  Repo = "brues-code/UnitXP_SP3";    File = "UnitXP_SP3.dll"; Tag = "v93"
-     Sha256 = "72900F2FADCFAAB310DE82FB48724766B5D064C54891E485128C402C74BBE44A" },
+  @{ Name = "nampower";    Repo = "brues-code/nampower";      File = "nampower.dll"; Tag = "v5.0.1"
+     Sha256 = "50780282435B908385BABEBFC1721D692B32287C3ED6DFFF8E16725E5D1A8E79" },
+  @{ Name = "UnitXP_SP3";  Repo = "brues-code/UnitXP_SP3";    File = "UnitXP_SP3.dll"; Tag = "v94"
+     Sha256 = "8B6D454125F77E4CD77A1D7FB46226B29A6A3CABEAD25833FDDF82B671275F35" },
   # (on Codeberg, whose release API answers like GitHub's. The noperf build: the full one hung this
   # client at the loading bar. v0.7.1 has no interact module; our build of newer source crashed, 29 Oct)
   @{ Name = "WeirdUtils";  Repo = "MarcelineVQ/WeirdUtils";   File = "weirdutils_noperf.dll"; Api = "https://codeberg.org/api/v1/repos/"; Site = "codeberg.org/"

@@ -9,7 +9,7 @@ pfUI:RegisterModule("dll-check", "vanilla", function ()
   pfUI.dllcheck = DC
   local LINK = "https://github.com/bdot89/OctoInstaller"
 
-  DC.NEWEST = { DucielPerf = "1.0", ClassicAPI = "1.23.9", SuperWoW = "2.2", nampower = "5.0.0", UnitXP_SP3 = "93" }
+  DC.NEWEST = { DucielPerf = "1.0.1", ClassicAPI = "1.24.5", SuperWoW = "2.2", nampower = "5.0.1", UnitXP_SP3 = "94" }
 
   -- -1 a is older, 0 the same, 1 newer ("1.0" = "1.0.0")
   function DC.Compare(a, b)

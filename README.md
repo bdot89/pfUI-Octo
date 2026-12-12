@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.49
+
+- 🔌 **DLL updater brings the newest DLLs again:** "Install pfUI Octo DLLs.bat" and the old-DLL warning now know DucielPerf 1.0.1, ClassicAPI 1.24.5, nampower 5.0.1 and UnitXP_SP3 v94. Before, they still treated the older ones as the newest and said "already this version" (Big Ouwl).
+
 ## 📜 New in 1.4.48
 
 - 🎒 **Loot window at the mouse works again:** with the option on, the window could open in the top-left corner of the screen instead of under your mouse, both when clicking a corpse and with the interact key (Andayko).
