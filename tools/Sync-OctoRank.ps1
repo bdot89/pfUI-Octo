@@ -82,6 +82,11 @@ ORANK_PFUI = not ORANK_SKIP
         "`t`tW.off = true`r`n`t`tframe:SetScript(`"OnEvent`", nil)`r`n`t`tframe:SetScript(`"OnUpdate`", nil)`r`n" +
         "`t`tif ChronicleEventFrame then ChronicleEventFrame:UnregisterAllEvents() end`r`n`tend") $rel
     }
+    if ($rel -eq "Board.lua") {
+      # (12 Dec 2026, Javelin) the stale-times line pointed at an OctoRank download that does not exist; in pfUI the
+      # times come with each update (tools\Sync-RaidTimes.ps1) and from the realm feed
+      $t = Must $t 'The OctoRank download has new ones every day: |cffffd100github.com/bdot89/OctoRank/releases/latest|r' 'Each pfUI Octo update brings new ones, and they also come in when the realm''s ranking feed is online.' $rel
+    }
     if ($rel -eq "ChronicleLoader.lua") {
       # (false, not nil: the test mock reads an unset ALL_CAPS global as a string and skipped the whole logger)
       $t = Must $t 'WDI_CHRON_SKIP = IsAddOnLoaded("ChronicleCompanion") and true or nil' 'WDI_CHRON_SKIP = IsAddOnLoaded("ChronicleCompanion") and true or false' $rel
@@ -170,3 +175,5 @@ if (-not $hasXml) { [void]$out.Add("octorank\octorank.xml") }
 [IO.File]::WriteAllText($ptoc, (($out -join "`r`n") + "`r`n"), $utf8)
 
 "octorank\ built: " + $load.Count + " files, OctoRank $version ($engine)"
+# (12 Dec 2026) the OctoRank folder's raid times are often old: take WhoDidIt's when newer
+& (Join-Path $PSScriptRoot "Sync-RaidTimes.ps1") -AddOns $AddOns

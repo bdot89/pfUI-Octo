@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.45
+
+- 🏆 **Fresh raid times in OctoRanks:** they were stuck at 29 November. Every pfUI Octo update now brings the newest ones, and the "last updated" reminder no longer points to a download that doesn't exist (Javelin).
+
 ## 📜 New in 1.4.44
 
 - 🌑 **Dark quest window:** Components > Skins > Dark quest and gossip window gives quest and gossip text a dark page with light letters instead of the bright parchment (JCriterio).

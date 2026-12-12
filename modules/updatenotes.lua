@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.45", {
+    { "Fresh raid times in OctoRanks", "they were stuck at 29 November. Every pfUI Octo update now brings the newest ones, and the \"last updated\" reminder no longer points to a download that doesn't exist (Javelin)." },
+  } },
   { "1.4.44", {
     { "Dark quest window", "Components > Skins > Dark quest and gossip window gives quest and gossip text a dark page with light letters instead of the bright parchment (JCriterio)." },
   } },
@@ -202,12 +205,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.6", {
     { "DucielPerf is the priority DLL", "\"Install pfUI Octo DLLs.bat\" puts it in first and now says what it does for speed (loading, freezes, add-ons, fights, crash fixes) as well as for BigWigs. It also takes PerfBoost out of dlls.txt if you still had it." },
-  } },
-  { "1.4.5", {
-    { "Neater \"Best FPS\" cards", "Your PC, What slows your game, One-click setup, your graphics card's settings and Windows, each its own card with clear label / value lines." },
-    { "Before and after", "One-click setup lists what it would change (now -> after) before you press it. Afterwards it shows what it changed (before -> now) with a Go back to before button that works any time later." },
-    { "DucielPerf in place of PerfBoost", "the PerfBoost card is gone (an old archived DLL nobody tried on OctoWoW). The new DucielPerf (faster game) card says what DucielPerf does, switches its seven speed groups (loading, add-ons, interface, raids, view distance, Windows scheduling, bug fixes), opens its own window and says how to get it when it's missing. With DucielPerf holding the memory clean-up during fights (for your whole group), pfUI's own fight hold steps aside so the two don't stack." },
-    { "One-click setup also turns off blob shadows", "(shadowLOD 0, DucielPerf's tip: 1-2 ms a frame back in cities). Go back to before brings them back." },
-    { "No more hardware cursor tip", "(it often makes the pointer lag)." },
   } },
 }

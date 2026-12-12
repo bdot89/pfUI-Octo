@@ -2387,7 +2387,7 @@ W:Every(30, function()
 	local today = date("%Y-%m-%d")
 	if OctoRankDB.opts.staleTold == today then return end
 	OctoRankDB.opts.staleTold = today
-	W.Print(W.LF("Your raid times were last updated %s. The OctoRank download has new ones every day: |cffffd100github.com/bdot89/OctoRank/releases/latest|r", ago(synced)))
+	W.Print(W.LF("Your raid times were last updated %s. Each pfUI Octo update brings new ones, and they also come in when the realm's ranking feed is online.", ago(synced)))
 end)
 
 ------------------------------------------------------------------ "the master is online"
