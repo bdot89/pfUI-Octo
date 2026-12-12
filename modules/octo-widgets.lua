@@ -94,6 +94,248 @@ local C = {
 }
 W.C = C
 
+-- (12 Dec 2026, UI settings as OctoOps' Settings > Colours) the palette the window uses, worked out in this order:
+--   1. W.C's own colours           2. the picked skin's palette (pfUI.xmas.SKINS[skin].palette)
+--   3. the picked colour profile    (B.Store().paint: hue, strength, bright, blend, trim - OctoOps' Paint.lua model:
+--      one colour makes every shade, each role keeps its own brightness so dark stays dark)
+--   4. single colours from the Text tab (B.Store().colors)
+-- Changed in place, so every `K = W.C` sees it.
+local BASE = {}
+for k, v in pairs(C) do if type(v) == "table" then BASE[k] = { v[1], v[2], v[3] } end end
+W.BASE = BASE
+W.ROLES = { "accent", "title", "text", "label", "dim", "bg", "panel", "card", "head", "btn", "field", "line", "lineHi" }
+
+local P = {}
+W.Paint = P
+local mod = math.mod or math.fmod
+function P.ToHSV(r, g, b)
+  local hi, lo = math.max(r, g, b), math.min(r, g, b)
+  local d, h = hi - lo, 0
+  if d > 0 then
+    if hi == r then h = mod((g - b) / d + 6, 6) elseif hi == g then h = (b - r) / d + 2 else h = (r - g) / d + 4 end
+  end
+  return h * 60, hi > 0 and d / hi or 0, hi
+end
+function P.FromHSV(h, s, v)
+  h = mod(mod(h, 360) + 360, 360) / 60
+  local i = math.floor(h)
+  local f = h - i
+  local p, q, t = v * (1 - s), v * (1 - s * f), v * (1 - s * (1 - f))
+  if i == 0 then return v, t, p elseif i == 1 then return q, v, p elseif i == 2 then return p, v, t
+  elseif i == 3 then return p, q, v elseif i == 4 then return t, p, v end
+  return v, p, q
+end
+local function Luma(r, g, b) return .3 * r + .59 * g + .11 * b end
+-- a colour of this hue and strength exactly this bright to the eye
+function P.Shade(h, s, bright)
+  local r, g, b = P.FromHSV(h, math.min(1, math.max(0, s)), 1)
+  local l = Luma(r, g, b)
+  if l >= bright then local k = bright / l return r * k, g * k, b * k end
+  local t = math.min(1, (bright - l) / (1 - l))
+  return r + (1 - r) * t, g + (1 - g) * t, b + (1 - b) * t
+end
+P.PRESETS = {
+  { name = "As painted", original = true, hue = 40, strength = .6, bright = .5, tip = "The colours the skin was painted in." },
+  { name = "Emerald", hue = 148, strength = .85, bright = .5, blend = "one", trim = "gold" },
+  { name = "Deep sea", hue = 182, strength = .8, bright = .5, blend = "opposite", trim = "bronze" },
+  { name = "Ocean", hue = 212, strength = .8, bright = .5, blend = "opposite", trim = "silver" },
+  { name = "Royal", hue = 268, strength = .7, bright = .5, blend = "one", trim = "gold" },
+  { name = "Orchid", hue = 306, strength = .6, bright = .5, blend = "near", trim = "silver" },
+  { name = "Crimson", hue = 354, strength = .8, bright = .45, blend = "one", trim = "gold" },
+  { name = "Ember", hue = 22, strength = .85, bright = .5, blend = "near", trim = "bronze" },
+  { name = "Sunken gold", hue = 44, strength = .75, bright = .5, blend = "three", trim = "gold" },
+  { name = "Steel", hue = 210, strength = .18, bright = .5, blend = "classic", trim = "silver" },
+}
+P.BLENDS = {
+  { key = "classic", name = "As painted", tip = "Buttons keep the skin's own colour." },
+  { key = "one", name = "One colour", tip = "Buttons are a deeper, calmer shade of the main colour." },
+  { key = "near", name = "Neighbours", turn = 38, tip = "Buttons take the colour next to the main one. Soft and warm." },
+  { key = "opposite", name = "Opposite", turn = 180, tip = "Buttons take the opposite colour, so they stand out the most." },
+  { key = "three", name = "Three-way", turn = 120, tip = "Buttons sit a third of the colour wheel away. Lively but balanced." },
+}
+P.TRIMS = {
+  { key = "gold", name = "Gold", hue = 43, strength = .62 },
+  { key = "bronze", name = "Bronze", hue = 24, strength = .55 },
+  { key = "silver", name = "Silver", hue = 210, strength = .10 },
+  { key = "match", name = "Match", strength = .45 },
+}
+local NAMES = { { 14, "Red" }, { 38, "Orange" }, { 66, "Gold" }, { 88, "Lime" }, { 158, "Green" }, { 196, "Teal" },
+  { 248, "Blue" }, { 288, "Purple" }, { 334, "Pink" }, { 361, "Red" } }
+function P.ColourName(hue, strength)
+  if (strength or 1) < .12 then return "Grey" end
+  for _, n in ipairs(NAMES) do if hue < n[1] then return n[2] end end
+  return "Red"
+end
+function P.Copy(p) local c = {} for k, v in pairs(p) do c[k] = v end return c end
+-- which family each role belongs to
+P.FAMILY = { bg = "main", panel = "main", card = "main", head = "main", field = "main", line = "main",
+  btn = "button", lineHi = "trim", accent = "trim", label = "trim", title = "trim" }
+P.LUMA = { field = .035, bg = .055, panel = .085, card = .1, head = .17, line = .26, btn = .2,
+  lineHi = .42, accent = .58, label = .7, title = .86 }
+-- the frame picture's tint for a profile: white = as painted; else the picture leans to the profile's colour
+function P.Tint(profile)
+  if not profile or profile.original then return 1, 1, 1 end
+  local r, g, b = P.FromHSV(profile.hue, 1, 1)
+  local m = math.min(.75, (profile.strength or .7) * .7)
+  local k = .7 + (profile.bright or .5) * .6
+  return math.min(1, ((1 - m) + m * r) * k), math.min(1, ((1 - m) + m * g) * k), math.min(1, ((1 - m) + m * b) * k)
+end
+-- the layer colours of a skin's frame (tone2 = how far its second painted tone sits from the main one): main (octopus, slate) and trim (bronze), as OctoOps tints its art
+function P.LayerTints(profile, tone2)
+  local ar, ag, ab = P.FromHSV(profile.hue, math.min(1, (profile.strength or .7) * 1.1), math.min(1, .6 + (profile.bright or .5) * .8))
+  local trim
+  for _, tr in ipairs(P.TRIMS) do if tr.key == profile.trim then trim = tr end end
+  trim = trim or P.TRIMS[1]
+  local cr, cg, cb = P.FromHSV(trim.hue or profile.hue, trim.strength, 1)
+  -- the second tone (painted teal next to the purple): the colour's neighbour, so the blend stays a blend
+  local br, bg, bb = P.FromHSV(profile.hue + (tone2 or -50), math.min(1, (profile.strength or .7) * 1.1), math.min(1, .65 + (profile.bright or .5) * .8))
+  return ar, ag, ab, cr, cg, cb, br, bg, bb
+end
+-- the palette a profile makes, from `from` (the skin's colours): every role keeps its own brightness
+function P.Build(profile, from)
+  local out = {}
+  local k = (profile.bright or .5) / .5
+  local trim
+  for _, tr in ipairs(P.TRIMS) do if tr.key == profile.trim then trim = tr end end
+  trim = trim or P.TRIMS[1]
+  local blend
+  for _, b in ipairs(P.BLENDS) do if b.key == profile.blend then blend = b end end
+  blend = blend or P.BLENDS[2]
+  for role, fam in pairs(P.FAMILY) do
+    local c = from[role]
+    if c then
+      -- each role its own brightness, as OctoOps' Paint.lua (dark stays dark, glows stay bright), not the skin's
+      local l = P.LUMA[role] or Luma(c[1], c[2], c[3])
+      local r, g, b
+      if fam == "main" then
+        r, g, b = P.Shade(profile.hue, profile.strength * (role == "line" and .55 or .9), math.min(.95, l * k))
+      elseif fam == "button" then
+        if blend.key == "classic" then r, g, b = c[1], c[2], c[3]
+        else r, g, b = P.Shade(profile.hue + (blend.turn or 0), profile.strength * (blend.key == "one" and .7 or .85), math.min(.95, l * k)) end
+      else
+        r, g, b = P.Shade(trim.hue or profile.hue, trim.strength, l * (trim.key == "match" and 1 or 1))
+      end
+      out[role] = { r, g, b }
+    end
+  end
+  return out
+end
+function P.Profile()
+  local p = B.Store().paint
+  if type(p) == "table" and p.hue then return p end
+  return P.PRESETS[1]
+end
+-- the skin's palette over W.C's own
+function P.SkinColours()
+  local X = pfUI.xmas
+  local skin = X and X.SKINS and X.SKINS[X.Skin()]
+  local pal = skin and skin.palette or {}
+  local o = {}
+  for k, v in pairs(BASE) do o[k] = pal[k] or v end
+  return o
+end
+-- the colour a role ends with under this profile (for the shade swatches and profile cards)
+function P.Colour(role, profile)
+  local from = P.SkinColours()
+  if profile and not profile.original then
+    local built = P.Build(profile, from)
+    if built[role] then return built[role][1], built[role][2], built[role][3] end
+  end
+  local c = from[role] or BASE[role]
+  return c[1], c[2], c[3]
+end
+
+function W.ApplyPalette()
+  local from = P.SkinColours()
+  local profile = P.Profile()
+  local built = (not profile.original) and P.Build(profile, from) or {}
+  local mine = B.Store().colors
+  for k in pairs(BASE) do
+    local c = (type(mine) == "table" and type(mine[k]) == "table" and mine[k]) or built[k] or from[k]
+    C[k][1], C[k][2], C[k][3] = c[1], c[2], c[3]
+  end
+  local t = C.title
+  C.titleHex = string.format("|cff%02x%02x%02x", math.floor(t[1] * 255 + .5), math.floor(t[2] * 255 + .5), math.floor(t[3] * 255 + .5))
+end
+
+-- (12 Dec 2026, live colours the OctoOps way) W.Font / W.Flat / W.Fill remember what they coloured, here (weak keys).
+-- A colour change walks only these, never the frame tree: walking the window's children with GetChildren/GetRegions
+-- crashed the client (#132, call to address 0 under ClassicAPI.dll) on 12 Dec 2026.
+local PAINTED = setmetatable({}, { __mode = "k" })
+W.PAINTED = PAINTED
+function W.Remember(obj, kind) if obj then PAINTED[obj] = kind end end
+local SHADES = { 1, .45, .85, .7 }
+-- which tables are the palette's own (W.C.bg ...): what Flat / Fill were given is checked against these
+local ROLE_OF = {}
+for _, role in ipairs(W.ROLES) do ROLE_OF[C[role]] = role end
+function W.Recolor(list, old, new)
+  local pairsList = {}
+  for _, role in ipairs(W.ROLES) do
+    local o, n = old[role], new[role]
+    if o and n and (o[1] ~= n[1] or o[2] ~= n[2] or o[3] ~= n[3]) then
+      for _, k in ipairs(SHADES) do
+        table.insert(pairsList, { o[1] * k, o[2] * k, o[3] * k, n[1] * k, n[2] * k, n[3] * k })
+      end
+    end
+  end
+  if table.getn(pairsList) == 0 then return 0 end
+  local n = 0
+  local function Map(r, g, b)
+    if type(r) ~= "number" then return end
+    for _, q in ipairs(pairsList) do
+      if math.abs(r - q[1]) < .006 and math.abs(g - q[2]) < .006 and math.abs(b - q[3]) < .006 then
+        return q[4], q[5], q[6]
+      end
+    end
+  end
+  for obj, kind in pairs(list or PAINTED) do
+    if type(kind) == "table" and ROLE_OF[kind[2]] then
+      -- drawn in a palette colour: take that colour as it is now
+      local c, l = kind[2], kind[3]
+      if kind[1] == "flat" then
+        obj:SetBackdropColor(c[1], c[2], c[3], kind[4])
+        if l and ROLE_OF[l] then obj:SetBackdropBorderColor(l[1], l[2], l[3], 1) end
+      else
+        obj:SetVertexColor(c[1], c[2], c[3], kind[4])
+      end
+      n = n + 1
+    elseif type(kind) == "table" then
+      kind = kind[1]
+    end
+    if kind == "text" then
+      local r, g, b, a = obj:GetTextColor()
+      local nr, ng, nb = Map(r, g, b)
+      if nr then obj:SetTextColor(nr, ng, nb, a) n = n + 1 end
+    elseif kind == "fill" then
+      local r, g, b, a = obj:GetVertexColor()
+      local nr, ng, nb = Map(r, g, b)
+      if nr then obj:SetVertexColor(nr, ng, nb, a) n = n + 1 end
+    elseif kind == "flat" then
+      local r, g, b, a = obj:GetBackdropColor()
+      local nr, ng, nb = Map(r, g, b)
+      if nr then obj:SetBackdropColor(nr, ng, nb, a) n = n + 1 end
+      r, g, b, a = obj:GetBackdropBorderColor()
+      nr, ng, nb = Map(r, g, b)
+      if nr then obj:SetBackdropBorderColor(nr, ng, nb, a) n = n + 1 end
+    end
+  end
+  return n
+end
+
+-- the palette as it is now, copied (for W.Recolor's "old")
+function W.PaletteCopy()
+  local o = {}
+  for _, role in ipairs(W.ROLES) do local c = C[role] o[role] = { c[1], c[2], c[3] } end
+  return o
+end
+
+-- apply the saved choices and repaint what we coloured with them
+function W.ApplyLive()
+  local old = W.PaletteCopy()
+  W.ApplyPalette()
+  if pfUI.xmas and pfUI.xmas.Restyle then pfUI.xmas.Restyle() end
+  return W.Recolor(nil, old, C)
+end
 local ART = { disc = MEDIA .. "disc", tri = MEDIA .. "tri", grip = MEDIA .. "resize-bottomright" }
 W.ART = ART
 
@@ -260,6 +502,7 @@ function W.Font(fs, size, r, g, b)
   fs:SetShadowColor(0, 0, 0, 0.8)
   fs:SetShadowOffset(1, -1)
   if r then fs:SetTextColor(r, g, b) end
+  PAINTED[fs] = "text"
   return fs
 end
 
@@ -278,6 +521,11 @@ function W.Flat(f, col, alpha, line)
   line = line or C.line
   f:SetBackdropColor(col[1], col[2], col[3], alpha or 1)
   f:SetBackdropBorderColor(line[1], line[2], line[3], 1)
+  -- (12 Dec 2026) the palette colours themselves are remembered (not their values): a skin swap repaints from them,
+  -- so two roles that happen to share a value in one palette never stay stuck together in the next
+  PAINTED[f] = { "flat", col, line, alpha or 1 }
+  -- (12 Dec 2026) a skin may add to it (KeenhoofArtERROR's glowing edges, xmas-skin.lua X.EdgeGlow)
+  if W.OnFlat then W.OnFlat(f, col) end
 end
 
 -- A plain colour texture.
@@ -285,6 +533,7 @@ function W.Fill(parent, col, alpha, layer)
   local t = parent:CreateTexture(nil, layer or "BACKGROUND")
   t:SetTexture(U.WHITE)
   t:SetVertexColor(col[1], col[2], col[3], alpha or 1)
+  PAINTED[t] = { "fill", col, nil, alpha or 1 }
   return t
 end
 
@@ -857,8 +1106,35 @@ end
 
 -- Open cards are measured one frame after drawing, the page the frame after
 -- (its height depends on the cards'). p.after runs once everything is placed.
+-- (12 Dec 2026, user screenshot: Art's raid mark pictures ran under the next cards and the page would not scroll -
+-- "does this on multiple pages") a grid that lays itself out once it knows its width grows AFTER the card was
+-- measured. While a page shows, its open cards are checked four times a second and measured again when one grew.
+local function Watch(p)
+  if p.sizeWatch or not p.body then return end
+  local w = CreateFrame("Frame", nil, p.body)
+  w:SetWidth(1) w:SetHeight(1)
+  w:SetPoint("TOPLEFT", p.body, "TOPLEFT", 0, 0)
+  w:SetScript("OnUpdate", function()
+    if (this.at or 0) > GetTime() then return end
+    this.at = GetTime() + .25
+    for i = 1, table.getn(p.cards) do
+      local c = p.cards[i]
+      if c.h and c.last and not c.shid and c.card:IsVisible() and W.IsOpen(c) then
+        local top, bottom = c.parent:GetTop(), c.last:GetBottom()
+        if top and bottom and math.abs((top - bottom) - c.h) > 1 then
+          W.Measure(p)
+          return
+        end
+      end
+    end
+  end)
+  p.sizeWatch = w
+end
+W.WatchSizes = Watch
+
 function W.Measure(p, tries)
   if not p.body then return end
+  Watch(p)
   p.body:SetScript("OnUpdate", function()
     this:SetScript("OnUpdate", nil)
     local unknown
@@ -1041,6 +1317,154 @@ end
 --   about = the long explanation, shown when hovering "How it works"
 --   on    = { get, set, tip } - the feature's ON / OFF switch, top right
 --   extra = { { label, get, set, tip }, ... } - tick boxes under the summary
+-- ---------------------------------------------------------------- What / Why / How (12 Dec 2026)
+-- User: "TIDY THIS MENU ALL OF THEM ... EXPLAIN WHAT AND WHY AND HOW" - every page opens with three short lines: what
+-- the page changes, why you would, how to do it. One place for all of them; tests\run.lua checks every page has one.
+-- "Hide tips" on the box hides them on every page (B.Store().noguide); Settings > Options window brings them back.
+W.GUIDE = {
+  home = { "The first page: your setup at a glance.", "Quick fixes and the things most people want first.", "Click a box to go to its page." },
+  stgeneral = { "UI scale, profiles and the options window's look.", "Make pfUI fit your screen and keep a setup per character.", "Pick a scale, then save or load a profile." },
+  stlook = { "The options window's skin and colours.", "Make the window look the way you like.", "Pick a skin, then a colour profile." },
+  sttext = { "Every font and text size pfUI draws.", "Bigger, clearer or matching letters everywhere.", "Pick a place, then its font, style and size." },
+  stperf = { "Settings that make the game run smoother.", "More frames per second and no stutters in fights.", "Press \"Set up everything for my PC\", or pick what slows you." },
+  straid = { "Lighter graphics and memory rules for raids only.", "Big raids are where the game slows down most.", "Use the recommended raid settings; they switch on when you join a raid." },
+  stdperf = { "DucielPerf, the speed DLL, and its switches.", "It makes the game itself faster.", "Open its window and leave the recommended parts on." },
+  weirdutils = { "World markers, a marker bar and log writing.", "Mark spots on the ground for your raid.", "Use the buttons, or show the marker bar." },
+  stnampower = { "nampower: spell queueing and safety switches.", "Spells go off sooner, with fewer missed key presses.", "Leave Spell queue on; change the rest only if you need to." },
+  stunitxp = { "UnitXP: range and line-of-sight data.", "Range fades and distance numbers need it.", "Install it with the Octo Installer if it is missing." },
+  stdlls = { "Which game DLLs you have and their versions.", "Old DLLs cause crashes and missing features.", "If one is old, run the Octo Installer." },
+  stmovers = { "Move, fade and size any game frame.", "Put every frame exactly where you want it.", "Open layout mode, then drag the boxes." },
+  blizzui = { "Each part of the UI: pfUI Octo's or the game's own.", "Keep a Blizzard part you like, or go all pfUI.", "Flip a part's switch; it changes at once." },
+  layouts = { "Different setups for the open world, raids and PvP.", "Meters, spells and gear change with where you are.", "Set each layout up, then pick when it switches." },
+  artmarks = { "The look of the eight raid marks, everywhere.", "Clearer or nicer marks for you and your raid.", "Click a look, /reload; restart the game for marks over heads." },
+  art = { "Elite crests, built-in media and button backgrounds.", "Pictures that make frames and buttons your own.", "Click a picture to use it." },
+  artoverview = { "Every picture pfUI Octo has, in one list.", "See what is there before you pick.", "Click one to go to where it is used." },
+  ufframes = { "Your unit frames: player, target, party, raid and more.", "See health, power and buffs the way you like.", "Pick a frame at the top, then change it beside the preview." },
+  ufclick = { "Spells cast by clicking a unit frame.", "Heal or dispel with one click, no targeting.", "Pick the frames, then a spell for each click." },
+  ufcastbar = { "The cast bars of you, your target and your focus.", "See what is being cast and when to interrupt.", "Pick a cast bar, then its size and text." },
+  ufrange = { "A distance box near your target.", "Know when you are in range to cast or hit.", "Turn it on, then pick what it shows." },
+  npgeneral = { "How nameplates look: size, names and health.", "Read every enemy at a glance in a fight.", "Set Width, Height and Raise plates by first; the rest is under More." },
+  npthreat = { "Nameplate colours from threat.", "See at once who a mob is attacking.", "Pick your role; the colours follow." },
+  nptarget = { "Your target's plate, range fading and cast bars.", "Find your target and its casts in a crowd.", "Pick a target marker, then the cast bar look." },
+  npauras = { "Buffs and debuffs on nameplates.", "Track your DoTs and enemy buffs on the mob itself.", "Pick what shows, then the icon size." },
+  npquest = { "Quest marks, crests and rules on nameplates.", "Spot quest mobs, rares and bosses.", "Turn on the marks you want." },
+  npcombo = { "Combo points on the target's plate or a bar.", "Keep your eyes on the mob, not the frames.", "Pick a look and where they sit." },
+  abgeneral = { "The look and behaviour of all action bars.", "One clean style for every button.", "Pick a look; then the behaviour switches." },
+  abbars = { "Each bar's buttons, size and when it shows.", "Only the bars you use, where you want them.", "Pick a bar, then its layout and visibility." },
+  abbuttons = { "Every button effect: borders, cooldowns, glows.", "See cooldowns and procs without looking hard.", "Pick a tab under the sample button." },
+  abpaging = { "When the main bar flips to another page.", "More spells on the same keys.", "Pick a modifier key or a stance." },
+  abgryphons = { "The pictures at the ends of the main bar.", "Decoration only.", "Pick a picture and its size." },
+  cdmbars = { "Bars of your cooldown icons.", "See what is ready without watching the action bars.", "Make a bar, then add spells to it." },
+  stbars = { "Swing timer bars for you and your target.", "Time attacks, Slam and Auto Shot.", "Turn on the bars you need, then size them." },
+  gcdbar = { "A thin bar for the global cooldown.", "Know exactly when your next spell can go.", "Turn it on beside your cast bar." },
+  chdesign = { "The chat's layout and frame.", "A tidy chat that matches the UI.", "Pick a layout, then a frame." },
+  chpanels = { "The info strips under the chat.", "Clock, fps, bags and more at a glance.", "Pick what each slot shows." },
+  chwindows = { "Chat windows, tabs and fading.", "Keep chat readable and out of the way.", "Pick a look, then size the windows." },
+  chmessages = { "Timestamps, names and highlights in chat.", "Find what matters in a busy chat.", "Turn on the parts you want." },
+  chwhispers = { "Whisper windows of their own.", "Never miss a whisper in a busy chat.", "Pick where whispers go." },
+  chraid = { "A raid-only chat window.", "Raid calls without the rest of chat.", "Turn on when it opens." },
+  chinput = { "The typing box, bubbles and invites.", "Small chat comforts.", "Change what you like." },
+  mmmap = { "The minimap's shape, size, border and glow.", "A map that fits the UI.", "Pick a look, then its size." },
+  mmparts = { "The buttons and text round the minimap.", "Keep what you use, hide the rest.", "Pick each part's place." },
+  bfbuffs = { "Your buffs and debuffs at the top right.", "See what is running and what is about to fall off.", "Set the size and how many per row." },
+  tttips = { "What tooltips show and where.", "More useful info on players, mobs and items.", "Pick Plain, Neat or Everything, then fine-tune." },
+  rinsegeneral = { "OctoRinse: debuffs you can cure, on one bar.", "Cure fast in raids and dungeons.", "Pick where it runs and its look." },
+  rinsebosses = { "Which debuffs to cure on each boss.", "Cure what matters, skip the rest.", "Pick a boss, then tick its debuffs." },
+  rinseeverywhere = { "Debuffs hidden or cured first everywhere.", "Less noise on the bar.", "Add a debuff to a list." },
+  rinseplayers = { "Players to cure first or never.", "Look after tanks and healers first.", "Add a player or group." },
+  dotgeneral = { "OctoDoTs: your DoTs on every enemy.", "Keep DoTs up on many targets.", "Pick what each bar shows." },
+  dottarget = { "A bar of your spells on your target.", "See what is missing on the target at once.", "Add the spells you track." },
+  dotraid = { "Raid debuffs shown on the bars.", "Check sunders, curses and vulnerability.", "Tick the debuffs to show." },
+  dotclass = { "Class debuffs shown on the bars.", "Track crowd control and class debuffs.", "Tick the spells to show." },
+  dotdisplay = { "OctoDoTs' size, layout and text.", "Make the window fit your screen.", "Set scale, sizes and columns." },
+  dotfilter = { "Which enemies get a bar.", "Only the mobs that matter.", "Tick the filters." },
+  dotprofiles = { "Saved OctoDoTs setups.", "Switch setups per character or role.", "Save, load or share a profile." },
+  totembars = { "OctoTotems: your totem buttons.", "Drop the right totems fast.", "Set the bars, then each element." },
+  totemsets = { "Totem sets to drop in one press.", "Swap totems for each fight.", "Make a set, then pick its totems." },
+  totemalerts = { "Totem timers, alerts and reminders.", "Know when a totem runs out or dies.", "Pick the alerts and how they show." },
+  totemheal = { "Smart healing wave choices.", "Heal efficiently.", "Set the health levels." },
+  bulwark = { "The Earthen Bulwark bar.", "See the shield's strength.", "Turn it on and size it." },
+  mtwindows = { "Meter windows: damage, healing, threat.", "See how you and your group are doing.", "Pick a look, then what a window shows." },
+  mtdata = { "How the meters count.", "Accurate numbers, merged pets, trash.", "Leave the defaults unless you need more." },
+  thwindow = { "The threat window.", "Stop pulling aggro.", "Turn it on and pick its lines." },
+  mtthreat = { "Threat label and warnings.", "A shout before you pull.", "Set your cap and the popup." },
+  ctgeneral = { "Combat text: where your numbers go and their look.", "Clear damage and healing numbers.", "Follow steps 1 to 4." },
+  ctareas = { "How scrolling text moves.", "Numbers that are easy to follow.", "Pick a movement and look." },
+  ctplates = { "Combat text on nameplates.", "See damage on the mob you hit.", "Turn it on, then pick the movement." },
+  ctevents = { "Which messages and sounds show.", "Only the numbers you care about.", "Tick the messages you want." },
+  ctfilters = { "Filters and wording for combat text.", "Less clutter.", "Hide small hits and spam." },
+  consumes = { "Lists of consumables to keep on you.", "Never run out in a raid.", "Make a list, add items." },
+  consumesbar = { "The consumables bar and warnings.", "A reminder when something runs low.", "Set when it warns." },
+  bigwigs = { "BigWigs boss warnings.", "Know what a boss does next.", "Install BigWigs to use it." },
+  bigwigsboss = { "BigWigs boss modules.", "Turn modules on per raid.", "Install BigWigs to use it." },
+  bigwigsextra = { "BigWigs extras.", "More raid helpers.", "Install BigWigs to use it." },
+  bagsocto = { "Your bags and bank window.", "Find items fast.", "Set columns and what it shows." },
+  bagcats = { "Item categories in the bags.", "Sort bags by kind.", "Make or edit a category." },
+  auction = { "The auction house window and prices.", "Sell and buy faster.", "Set undercut and the window." },
+  mail = { "The mailbox: collect all and send.", "Empty the mail in one click.", "Set what is kept." },
+  gearsets = { "ItemRack gear sets.", "Swap gear in one click.", "Make a set, give it a key." },
+  gearslots = { "Buttons for your gear slots.", "Quick trinket and weapon swaps.", "Show them and set their size." },
+  gearevents = { "Gear that swaps by itself.", "Mount, swim or raid gear on cue.", "Pick a set for each event." },
+  gearqueue = { "Trinkets that rotate by themselves.", "Use every trinket on cooldown.", "Order your trinkets." },
+  gearspecs = { "Talent spec switching.", "Change specs with one click.", "Save a spec." },
+  talentplan = { "Planned talents.", "Level up with the right build.", "Paste a build." },
+  lzrolls = { "OctoLazy: automatic loot rolls.", "No more roll popups for junk.", "Add Need, Greed or Pass rules." },
+  lzgroup = { "Auto-accept invites, summons and resses.", "Fewer popups.", "Tick what is accepted." },
+  lzbg = { "Battleground queue helpers.", "Enter and leave by itself.", "Tick what happens." },
+  lznpc = { "Skip NPC chatter and quest clicks.", "Faster questing.", "Tick what is skipped." },
+  lzmore = { "Bag, chat and camera helpers.", "Small time savers.", "Tick what you want." },
+  qolgeneral = { "Small helpers: quiver, vendor, map, auto attack.", "Save clicks every day.", "Tick the helpers you want." },
+  qolraid = { "The raid tools window.", "Marks, ready check and pulls in one place.", "Show it and move it." },
+  qolshots = { "Automatic screenshots.", "Keep your big moments.", "Tick when one is taken." },
+  idtimer = { "Raid and dungeon lockout timers.", "Know when you can go again.", "Open it with /idt." },
+  octoshare = { "Shared data with the realm bots.", "Better prices and times for everyone.", "Tick what is shared." },
+  arcade = { "Minigames for flights.", "Something to do while you fly.", "Pick when it opens." },
+  qolcursor = { "A ring round your mouse and a crosshair.", "Never lose your mouse in a fight.", "Turn on the ring or crosshair." },
+  autoloot = { "Looting by itself.", "Loot everything without clicking.", "Pick when to loot." },
+  lootfilter = { "Rules for what gets looted.", "Skip junk you do not want.", "Turn rules on or add one." },
+  gather = { "A box of herbs and ore near you.", "Find gathering nodes faster.", "Tick what to look for." },
+  flight = { "Flight path timers.", "Know when you land.", "Pick what the timer shows." },
+  honor = { "The Honor page and records.", "Track your PvP progress.", "Turn on the page." },
+  qstpfquest = { "pfQuest: quest objectives on the map.", "Find quest mobs and items fast.", "Leave it on, or off to save memory." },
+  qsthelpers = { "Quest marks on plates, bags and tooltips.", "Spot quest things everywhere.", "Tick where they show." },
+  scrmmain = { "SCRM: smarter macros.", "Conditions in your macros.", "Change the settings if you use it." },
+  orank = { "OctoRanks: run timers and best times.", "Race your dungeon runs.", "Show the timer." },
+  octoloot = { "OctoLoot: the loot browser.", "See what drops where.", "Open it from the minimap." },
+  demo = { "A pretend fight to try the UI.", "See everything working without a raid.", "Start a demo." },
+}
+
+local function GuideBox(p)
+  local g = W.GUIDE[p.key or ""]
+  if not g or B.Store().noguide then return end
+  local box = CreateFrame("Frame", nil, p.body)
+  box:SetWidth(W.WIDTH - 2 * X)
+  W.Flat(box, C.field, 1, C.line)
+  local fs = W.Font(box:CreateFontString(nil, "OVERLAY"), 11, C.text[1], C.text[2], C.text[3])
+  fs:SetPoint("TOPLEFT", box, "TOPLEFT", 10, -7)
+  fs:SetWidth(W.WIDTH - 2 * X - 110)
+  fs:SetJustifyH("LEFT")
+  fs:SetSpacing(3)
+  local gold = "|cffffd24d"
+  fs:SetText(gold .. "What|r  " .. g[1] .. "\n" .. gold .. "Why|r  " .. g[2] .. "\n" .. gold .. "How|r  " .. g[3])
+  box:SetHeight(math.max(48, (fs:GetHeight() or 40) + 14))
+  local x = W.Button(box, "Hide tips", 80, 18)
+  x:SetPoint("TOPRIGHT", box, "TOPRIGHT", -6, -6)
+  x:SetScript("OnClick", function() W.SetGuides(false) end)
+  W.Tip(x, "Hide tips", "Hides this What / Why / How box on every page. Settings > Scale, profiles and look brings them back.")
+  Put(p, box, 0, 6)
+  W.guideBoxes = W.guideBoxes or {}
+  table.insert(W.guideBoxes, { box = box, page = p, h = box:GetHeight() })
+  p.guide = box
+end
+
+function W.SetGuides(on)
+  B.Store().noguide = (not on) or nil
+  for _, e in ipairs(W.guideBoxes or {}) do
+    if on then e.box:Show() e.box:SetHeight(e.h) else e.box:Hide() e.box:SetHeight(.001) end
+    W.Measure(e.page)
+  end
+end
+
 function W.Heading(p, text, o)
   o = o or {}
   p.title = text
@@ -1082,6 +1506,7 @@ function W.Heading(p, text, o)
   line:SetWidth(W.WIDTH - 2 * X)
   line:SetHeight(1)
   Put(p, line, 0, 8)
+  GuideBox(p)
   if o.text then
     local n = W.Font(p.body:CreateFontString(nil, "OVERLAY"), 11, C.dim[1], C.dim[2], C.dim[3])
     n:SetWidth(W.WIDTH - 2 * X - 4)

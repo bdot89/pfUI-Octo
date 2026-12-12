@@ -2110,6 +2110,8 @@ function pfUI:LoadConfig()
 
   -- octo: Plater's ideas on the nameplates (modules/plates.lua)
   pfUI:UpdateConfig("global",     nil,           "screenshotmsg",    "0")
+  -- octo (11 Dec 2026): saved-accounts panel on the login screen (tools\Sync-LoginScreen.ps1, modules\octo-accounts.lua)
+  pfUI:UpdateConfig("global",     nil,           "loginpanel",       "1")
   -- (23 Nov 2026) pfUI Octo minimap button (octo-options.lua): on, and where round the map
   pfUI:UpdateConfig("global",     nil,           "mmbutton",         "1")
   pfUI:UpdateConfig("global",     nil,           "mmangle",          "160")

@@ -151,6 +151,17 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.55
+
+- 🎨 **New window skins:** Cartoon, Gothic, Horde, Alliance, Steampunk and KeenhoofArtERROR next to Christmas and Octo (Settings > UI look). They switch live, and a colour profile recolours each painted part cleanly. KeenhoofArtERROR asks for one reload.
+- 🕰️ **Painted clocks tell the time:** on the new skins the server time sits in the painted clock and its hands turn.
+- ✨ **Ten glows:** Chase, Breathe, Comet, Marquee, Flash, Ripple, Twinkle, Shine, Corners and Clash, with colour, speed and size (Settings > UI look > Glow). Everything NEW wears the glow you pick, and a sidebar section with something new glows round its name.
+- 📐 **Window sizes:** every pfUI window, or each one on its own (Settings > UI look > Sizes).
+- 🔑 **Login screen accounts:** your characters, gold and mail on the login screen. Start the game with the Play OctoWoW shortcut, then log into each account once.
+- ❓ **What / Why / How:** every options page starts with three short lines saying what it changes, why and how. "Hide tips" turns them off.
+- 🎯 **Raid marks in one place:** Art & Extras > Raid marks has the looks, their place and size on nameplates, and how to get them over heads (full restart through the Play OctoWoW shortcut).
+- 💬 **Cleaner chat Design page:** previews stay inside their boxes, the steps run in order, the menu choices are in one Menus card, and new messages can use the ten glows.
+- 🧹 **Fixes:** picture grids no longer run under the next cards and pages scroll again; the header buttons all use one text size; clicking through skins fast no longer leaves the Christmas lights on; the loot window no longer stays as a black box after Auto Loot (Deathanu).
 ## 📜 New in 1.4.54
 
 - ✨ **Simple mode:** the options show only the settings most people change. Every page puts its basics first, extra cards and extra pages wait in All options. One click on the new **Simple** button (next to Find a setting) shows everything again; Find a setting still finds every option.

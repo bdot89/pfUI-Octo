@@ -894,10 +894,17 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     local style = B().alert or "pulse"
     local sp = tonumber(B().alertspeed) or 1
     local r, g, b = RGB(B().alertcolor, .3, 1, .4)
+    -- (12 Dec 2026, user: "Our glows should work here also for new chats") "g:<style>" = one of the UI's ten glows
+    local gk = string.sub(style, 1, 2) == "g:" and string.sub(style, 3)
+    local GL = gk and pfUI.glow
     for _, x in pairs(I.btns) do
+      if x.uiglow and not (GL and x.alerting and x:IsShown()) then GL = GL or pfUI.glow if GL then GL.Light(x.uiglow, false) end end
       if x.alerting and x:IsShown() then
         local ph = math.abs(math.sin(now * 3 * sp))
-        if style == "pulse" then
+        if GL then
+          x.uiglow = x.uiglow or GL.New(x)
+          GL.Light(x.uiglow, true, gk, { r, g, b })
+        elseif style == "pulse" then
           x.hl:SetVertexColor(r, g, b, .06 + .16 * ph)
         elseif style == "flash" then
           x.hl:SetVertexColor(r, g, b, (math.mod(math.floor(now * 2 * sp), 2) == 0) and .3 or 0)
@@ -1506,6 +1513,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
         CB.Light(x, lit and true or false, look)
       end
       if not x.alerting and not x.hovered then x.hl:SetVertexColor(1, 1, 1, 0) end
+      if not x.alerting and x.uiglow and pfUI.glow then pfUI.glow.Light(x.uiglow, false) end
     end
     I.alerting = any
     -- the small title (column and dock layouts)

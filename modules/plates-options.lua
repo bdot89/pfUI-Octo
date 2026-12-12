@@ -671,7 +671,6 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       { "look", "Look", "INV_Misc_Gem_Variety_01", { "Names and marks over friends", "Looks", "Size by kind", "Border" } },
       { "bar", "Health bar", "Spell_Holy_Heal02", { "Health bar", "Health text" } },
       { "text", "Name and level", "INV_Scroll_03", { "Letters", "Name", "Level" } },
-      { "marks", "Marks", "INV_Banner_01", { "Raid mark" } },
     })
     Card(p, "Looks", { tip = "Ready-made styles: bar texture, border skin, sizes, text and target marker in one click." })
     Looks(p)
@@ -768,17 +767,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       Sld(q, "Up / down", nil, -30, 30, 1, S, "hpoffy", Px)
     end, "Move the health text (or drag it in the preview).")
     -- (3 Dec 2026, no option twice) combo points have their own page (Nameplates > Combo points)
-    Card(p, "Raid mark", { folded = true })
-    -- (6 Dec 2026) "Above the name" first: where the game draws its own mark when plates are off
-    local markPlaces = { { key = "ABOVE", label = "Above the name (like the game's)" } }
-    for _, e in ipairs(DD("positions")) do table.insert(markPlaces, e) end
-    Drop(p, "Place", nil, markPlaces, N, "raidiconpos")
-    -- (6 Dec 2026, user with the new Relics marks: "give us the option to make them as big as we want") up to 160
-    Sld(p, "Size", "Or Shift + mouse wheel on the mark in the preview.", 8, 160, 1, N, "raidiconsize", Px)
-    More(p, "Raid mark: nudge", function(q)
-      Sld(q, "Left / right", nil, -60, 60, 1, N, "raidiconoffx", Px)
-      Sld(q, "Up / down", nil, -60, 60, 1, N, "raidiconoffy", Px)
-    end, "Move the raid mark from its place.")
+    -- (12 Dec 2026) the raid mark's place and size: Art & Extras > Raid marks > On nameplates (one place for marks)
     O.TabFilter(p)
   end
 
@@ -1276,7 +1265,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   -- scrolled to, with a short glow).
   local GO = {
     name = { "nplook", "Name" }, guild = { "nplook", "Name" }, hptext = { "nplook", "Health text" },
-    level = { "nplook", "Level" }, health = { "nplook", "Health bar" }, raid = { "nplook", "Raid mark" },
+    level = { "nplook", "Level" }, health = { "nplook", "Health bar" }, raid = { "artmarks", "On nameplates" },
     combo = { "npcombo", "Look" }, threat = { "npthreat", "Damage and healer colours" },
     target = { "nptarget", "Target" }, cast = { "npcast", "Bar" }, auras = { "npauras", "Icons" },
     special = { "npauras", "Special auras" }, elite = { "npquest", "Elite, rare and boss marks" }, quest = { "npquest", "Quests" },
@@ -1390,7 +1379,6 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     { "show", "What shows", "Spell_Holy_MagicalSentry", { "Show", "Name only (no bar) on", "Smoothness", "Clicks" } },
     { "bar", "Health bar", "Spell_Holy_Heal02", { "Health bar", "Health text" } },
     { "text", "Name and level", "INV_Scroll_03", { "Letters", "Name", "Level" } },
-    { "marks", "Marks", "INV_Banner_01", { "Raid mark" } },
   })
   local targetcast = Merged("Target and cast bars", { BUILD.nptarget, BUILD.npcast }, {
     { "target", "Target", "Ability_Hunter_SniperShot", { "Target", "More target effects" } },

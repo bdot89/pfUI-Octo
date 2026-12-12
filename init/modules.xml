@@ -12,12 +12,16 @@
   <Include file="..\modules\art.lua"/>
   <Include file="..\modules\gui.lua"/>
   <Include file="..\modules\octo-widgets.lua"/>
+  <!-- OctoOps' ten glows (NEW marks, Settings > UI look > Glow) -->
+  <Include file="..\modules\octo-glow.lua"/>
+  <Include file="..\modules\winsizes.lua"/>
   <Include file="..\modules\octo-itembox.lua"/>
   <Include file="..\modules\xmas-skin.lua"/>
   <Include file="..\modules\octo-options.lua"/>
   <Include file="..\modules\home-options.lua"/>
   <!-- right after the options window: NEW marks on new options, opt-in defaults (pfUI:UpdateConfigOptIn) -->
   <Include file="..\modules\octo-new.lua"/>
+  <Include file="..\modules\octo-accounts.lua"/>
   <!-- the sharp window look on pfUI's skinned game windows (panel, header, emblem, corners) -->
   <Include file="..\modules\octo-windows.lua"/>
   <Include file="..\modules\keymap.lua"/>

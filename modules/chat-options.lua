@@ -682,8 +682,21 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       t.edge[4]:SetPoint("TOPLEFT", t, "TOPLEFT", 0, -(ph + 2)) t.edge[4]:SetPoint("TOPRIGHT", t, "TOPRIGHT", 0, -(ph + 2))
       t.edge[4]:SetHeight(2)
       local o = opts(d.key)
-      o.passive, o.small, o.x, o.y = true, true, 2, -2
-      cb.Preview(t, tw - 4, ph, o)
+      -- (12 Dec 2026, user screenshot: side columns, menus and counts stuck out of the tiles - "stuff is breaking the
+      -- boxes text and frames all over") the preview is drawn inside a scroll frame, which clips its children on 1.12:
+      -- nothing leaves its box. The sample is drawn a little narrower so a side column fits inside too.
+      local clip = CreateFrame("ScrollFrame", nil, t)
+      clip:SetPoint("TOPLEFT", t, "TOPLEFT", 2, -2)
+      clip:SetWidth(tw - 4)
+      clip:SetHeight(ph)
+      local inner = CreateFrame("Frame", nil, clip)
+      inner:SetWidth(tw - 4)
+      inner:SetHeight(ph)
+      if clip.SetScrollChild then clip:SetScrollChild(inner) end
+      inner:EnableMouse(false)
+      t.clip = clip
+      o.passive, o.small, o.x, o.y = true, true, 0, 0
+      cb.Preview(inner, tw - 4, ph, o)
       t.name = W.Font(t:CreateFontString(nil, "OVERLAY"), 12, 1, 1, 1)
       t.name:SetPoint("TOPLEFT", t, "TOPLEFT", 3, -(ph + 8))
       t.name:SetText(d.name)
@@ -782,56 +795,6 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       return "You are on the new chat: |cffffffff" .. (cb and cb.LayoutName() or "") .. "|r with the |cffffffff"
         .. (cb and cb.Name() or "") .. "|r frame."
     end)
-    BarBackgrounds(p)
-
-    -- (28 Nov 2026, user: "Make a simple slider aswell which changes the background opacity and colour the one atm doesn't
-    -- seem to work") one colour and one opacity for the chat windows, live (the old pair needed "My own colours")
-    W.Card(p, "Chat window", { tip = "The chat windows' own background, old chat and new, and an open conversation's." })
-    W.Color(p, "Background colour", "The chat windows' background.", function()
-      if CBm() then local r, g, b = CBm().ChatBG() return r, g, b, 1 end
-      return 0, 0, 0, 1
-    end, function(r, g, b) if CBm() then CBm().SetChatBG(r, g, b, nil) end end, function() return "0,0,0,1" end)
-    W.Slider(p, "Background opacity", "0% = fully see-through; your messages stay.", 0, 1, .05,
-      function() if CBm() then local _, _, _, a = CBm().ChatBG() return a end return .8 end,
-      function(v) if CBm() then CBm().SetChatBG(nil, nil, nil, v) end end, O.Pct)
-
-    -- (28 Nov 2026, user: "add our raid chat to the option bar ... make all channels a toggle option on first page ...
-    -- full words for the raid tabs or just single letters") which buttons the new chat has, in every layout
-    local function BRs() return C.chat.bar end
-    W.Card(p, "What the chat shows", { tip = "The buttons in every layout. A channel button needs its history kept (Whispers tab): ticking one here keeps it." })
-    W.Check(p, "Whispers", "Your conversations, in the chat.", function() return CBm() and CBm().ShowKey("whispers") end,
-      function(v) BRs().show_whispers = v and "1" or "0" BarUp() end)
-    W.Check(p, "History", "Everyone you whispered with in the kept days.", function() return CBm() and CBm().ShowKey("history") end,
-      function(v) BRs().show_history = v and "1" or "0" BarUp() end)
-    W.Check(p, "Raid chat", "A button that opens and shuts our raid chat window (Raid chat tab): calls, taunts, overaggro, healer mana, loot.",
-      function() return CBm() and CBm().ShowKey("raidchat") end,
-      function(v) BRs().show_raidchat = v and "1" or "0" BarUp() end)
-    local CHm = pfUI.chatHistory
-    for _, kk in ipairs((CHm and CHm.KINDS) or {}) do
-      local k = kk
-      W.Check(p, k.name, k.name .. " history: read it in the chat and talk there.", function()
-        return CHm.On(k.key) and CBm() and CBm().ShowKey(k.key)
-      end, function(v)
-        BRs()["show_" .. k.key] = v and "1" or "0"
-        if v and C.chat.history then
-          C.chat.history[k.key] = "1"
-          if C.chat.history.enable == "0" then C.chat.history.enable = "1" end
-        end
-        BarUp()
-      end)
-    end
-    W.Dropdown(p, "Channel names", "Rows and tabs: G O P R B S, or Guild Officer Party Raid... (columns and the dock use letters; the Sidebar words).",
-      { { key = "letter", label = "Letters (G O P)" }, { key = "word", label = "Full words (Guild, Officer)" } },
-      function() return C.chat.bar.chanlabels or "letter" end, function(v) C.chat.bar.chanlabels = v BarUp() end)
-    W.Check(p, "Channels in a # menu", "This layout: one # button lists the channels - tidier. Off: a button each (any that do not fit still go in the menu).",
-      function() return CBm() and CBm().LGet("chanmenu") == "1" end, function(v) if CBm() then CBm().LSet("chanmenu", v and "1" or "0") end BarUp() end)
-    W.Check(p, "Same bar on the right chat", "The right chat gets this bar too, in the same look, with the same buttons. Its Chat button is the right chat's window (right-click: its settings). Side columns and the dock stay on the left; the right one is a top row.",
-      function() return C.chat.bar.right == "1" end, function(v) C.chat.bar.right = v and "1" or "0" BarUp() if CBm() and CBm().PaintRight then CBm().PaintRight() end end)
-    W.Check(p, "Click the title for a menu", "The small title (and the Header's big one) lists your chat windows, Whispers, every channel and the raid chat.",
-      function() return C.chat.bar.titlemenu ~= "0" end, function(v) C.chat.bar.titlemenu = v and "1" or "0" BarUp() end)
-    W.Check(p, "Columns grow past a short chat", "Side rail, Slim rail, Sidebar. Off (as it comes): as tall as the chat - more channels than spots turn with the mouse wheel or a right-click, and # lists them all. On: the column reaches up past the chat so every button shows.",
-      function() return C.chat.bar.railgrow ~= "0" end, function(v) C.chat.bar.railgrow = v and "1" or "0" BarUp() end)
-
     W.Card(p, "1   Layout", { tip = "Where the buttons are and what they look like. Hover a picture for what it is." })
     if cb then
       Tiles(p, cb.LAYOUTS, function(k) return { layout = k } end, function(k) CBm().SetLayout(k) end,
@@ -904,13 +867,68 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       { "Show test lines in my chat", CH.TestLines, 200, "A line of every kind in your real chat. Only you see them." },
     })
 
+    -- (12 Dec 2026, user: "Menus for bars if you choose menus for chat box and top bar") every menu choice in one card
+    W.Card(p, "Menus", { tip = "Tidy bars: put buttons in a menu instead of a row of buttons." })
+    W.Check(p, "Channels in a # menu", "This layout: one # button lists the channels - tidier. Off: a button each (any that do not fit still go in the menu).",
+      function() return CBm() and CBm().LGet("chanmenu") == "1" end, function(v) if CBm() then CBm().LSet("chanmenu", v and "1" or "0") end BarUp() end)
+    W.Check(p, "Click the title for a menu", "The small title (and the Header's big one) lists your chat windows, Whispers, every channel and the raid chat.",
+      function() return C.chat.bar.titlemenu ~= "0" end, function(v) C.chat.bar.titlemenu = v and "1" or "0" BarUp() end)
+    BarBackgrounds(p)
+
+    -- (28 Nov 2026, user: "Make a simple slider aswell which changes the background opacity and colour the one atm doesn't
+    -- seem to work") one colour and one opacity for the chat windows, live (the old pair needed "My own colours")
+    W.Card(p, "Chat window", { tip = "The chat windows' own background, old chat and new, and an open conversation's." })
+    W.Color(p, "Background colour", "The chat windows' background.", function()
+      if CBm() then local r, g, b = CBm().ChatBG() return r, g, b, 1 end
+      return 0, 0, 0, 1
+    end, function(r, g, b) if CBm() then CBm().SetChatBG(r, g, b, nil) end end, function() return "0,0,0,1" end)
+    W.Slider(p, "Background opacity", "0% = fully see-through; your messages stay.", 0, 1, .05,
+      function() if CBm() then local _, _, _, a = CBm().ChatBG() return a end return .8 end,
+      function(v) if CBm() then CBm().SetChatBG(nil, nil, nil, v) end end, O.Pct)
+
+    -- (28 Nov 2026, user: "add our raid chat to the option bar ... make all channels a toggle option on first page ...
+    -- full words for the raid tabs or just single letters") which buttons the new chat has, in every layout
+    local function BRs() return C.chat.bar end
+    W.Card(p, "What the chat shows", { tip = "The buttons in every layout. A channel button needs its history kept (Whispers tab): ticking one here keeps it." })
+    W.Check(p, "Whispers", "Your conversations, in the chat.", function() return CBm() and CBm().ShowKey("whispers") end,
+      function(v) BRs().show_whispers = v and "1" or "0" BarUp() end)
+    W.Check(p, "History", "Everyone you whispered with in the kept days.", function() return CBm() and CBm().ShowKey("history") end,
+      function(v) BRs().show_history = v and "1" or "0" BarUp() end)
+    W.Check(p, "Raid chat", "A button that opens and shuts our raid chat window (Raid chat tab): calls, taunts, overaggro, healer mana, loot.",
+      function() return CBm() and CBm().ShowKey("raidchat") end,
+      function(v) BRs().show_raidchat = v and "1" or "0" BarUp() end)
+    local CHm = pfUI.chatHistory
+    for _, kk in ipairs((CHm and CHm.KINDS) or {}) do
+      local k = kk
+      W.Check(p, k.name, k.name .. " history: read it in the chat and talk there.", function()
+        return CHm.On(k.key) and CBm() and CBm().ShowKey(k.key)
+      end, function(v)
+        BRs()["show_" .. k.key] = v and "1" or "0"
+        if v and C.chat.history then
+          C.chat.history[k.key] = "1"
+          if C.chat.history.enable == "0" then C.chat.history.enable = "1" end
+        end
+        BarUp()
+      end)
+    end
+    W.Dropdown(p, "Channel names", "Rows and tabs: G O P R B S, or Guild Officer Party Raid... (columns and the dock use letters; the Sidebar words).",
+      { { key = "letter", label = "Letters (G O P)" }, { key = "word", label = "Full words (Guild, Officer)" } },
+      function() return C.chat.bar.chanlabels or "letter" end, function(v) C.chat.bar.chanlabels = v BarUp() end)
+    W.Check(p, "Same bar on the right chat", "The right chat gets this bar too, in the same look, with the same buttons. Its Chat button is the right chat's window (right-click: its settings). Side columns and the dock stay on the left; the right one is a top row.",
+      function() return C.chat.bar.right == "1" end, function(v) C.chat.bar.right = v and "1" or "0" BarUp() if CBm() and CBm().PaintRight then CBm().PaintRight() end end)
+    W.Check(p, "Columns grow past a short chat", "Side rail, Slim rail, Sidebar. Off (as it comes): as tall as the chat - more channels than spots turn with the mouse wheel or a right-click, and # lists them all. On: the column reaches up past the chat so every button shows.",
+      function() return C.chat.bar.railgrow ~= "0" end, function(v) C.chat.bar.railgrow = v and "1" or "0" BarUp() end)
+
     local function BR() return C.chat.bar end
     -- (28 Nov 2026, user: "custom glows and effects we want for the new chat alerts and stuff we could make text glow up")
     W.Card(p, "Alerts and glow", { tip = "How a button with something new calls you (a whisper, a channel line), and glowing words. The previews show it: they have 3 new whispers." })
-    W.Dropdown(p, "New message effect", nil, {
+    local alerts = {
       { key = "pulse", label = "Pulse (a breathing light)" }, { key = "glow", label = "Glow (a soft halo)" },
       { key = "shine", label = "Shine (a light sweeping across)" }, { key = "flash", label = "Flash (blinks)" },
-      { key = "none", label = "None (just the count)" } },
+      { key = "none", label = "None (just the count)" } }
+      -- (12 Dec 2026, user: "Our glows should work here also for new chats") the ten UI glows (Settings > UI look > Glow)
+      for _, s in ipairs(pfUI.glow and pfUI.glow.STYLES or {}) do table.insert(alerts, { key = "g:" .. s.key, label = "Glow: " .. (s.name or s.key) }) end
+    W.Dropdown(p, "New message effect", "The Glow: ones are the UI's own glows, in the effect colour.", alerts,
       function() return C.chat.bar.alert or "pulse" end, function(v) C.chat.bar.alert = v BarUp() end)
     W.Color(p, "Effect colour", nil, function()
       local r, g, b = GetStringColor(C.chat.bar.alertcolor or ".3,1,.4,1")

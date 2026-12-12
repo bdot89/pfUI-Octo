@@ -82,6 +82,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- bars are on the picture, outside the window
   local X = pfUI.xmas
   local WIDTH, HEIGHT, NAV_W, NAV_ROW = X.WIDTH, X.HEIGHT, 204, 20
+-- (12 Dec 2026) a skin with a pillar between the sidebar and the pages (KeenhoofArtERROR) moves the pages right by this
+local function PadL() return X.Def and X.Def().pillar and 40 or 0 end
+X.NAV_W = NAV_W
   -- (8 Nov 2026, the EllesmereUI-like shell) where the section list starts in
   -- the sidebar (under the name and the big entries), where the page tabs
   -- sit, and the footer's height
@@ -1006,6 +1009,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   function O:Build()
     local f = g
     self.frame = f
+    -- (12 Dec 2026) the picked skin's colours and the ones picked on UI look, before anything is drawn
+    if W.ApplyPalette then W.ApplyPalette() end
     f:SetWidth(WIDTH)
     f:SetHeight(HEIGHT)
     f:SetClampedToScreen(true)
@@ -1027,7 +1032,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- window's one tone, split from the page by thin accent lines; the page
     -- itself is a darker well. Title 28 px, a grey line under it.
     f.title:ClearAllPoints()
-    f.title:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 34, -14)
+    f.title:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 34 + PadL(), -14)
     W.Font(f.title, 34, K.text[1], K.text[2], K.text[3])
     -- (8 Nov 2026, user: "the header shows in BIG what page you are on")
     -- a bold face for the big title, where the language has its letters
@@ -1046,6 +1051,11 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     self.frameArt, self.frameParts = art, parts
     local close = X.Close(f, function() g:Hide() end)
     W.Tip(close, "Close", "Escape closes it too.")
+    -- (12 Dec 2026, user: "when you click the cog in the top right it takes you to UI settings") as OctoOps' cog
+    if X.Cog then
+      local cog = X.Cog(f, function() O:Open("stlook") end)
+      W.Tip(cog, "UI settings", "Skin, colours and text colours of this window.")
+    end
     self:BuildHeader(f)
 
     -- language flags (4 Nov 2026; user: "add flags at the top linked to languages quick easy"):
@@ -1090,7 +1100,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     nav.down:SetPoint("BOTTOM", nav, "BOTTOM", 0, 2)
 
     local content = CreateFrame("Frame", nil, f)
-    content:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 18, -(TAB_TOP + 32))
+    content:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 18 + PadL(), -(TAB_TOP + 32))
+    X.builtPillar = PadL() > 0
+    X.ContentW = function() return WIDTH - (NAV_W + 18 + PadL()) - 14 end
     content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -14, 12)
     W.Flat(content, K.panel, 1, K.line)
     self.content = content
@@ -1107,9 +1119,22 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     mark:SetVertexColor(1, 1, 1, .07)
     self.mark = mark
     function O.PaintMark()
-      if B.Store().mark == false then mark:Hide() else mark:Show() end
+      if B.Store().mark == false or (X.Def and X.Def().scene) then mark:Hide() else mark:Show() end
     end
     O.PaintMark()
+    -- (12 Dec 2026) a skin's painted scene along the bottom of the pages (xmas-skin.lua X.Restyle shows it)
+    -- two halves meeting in the middle, across the whole page; their height follows the page's width
+    local scene = content:CreateTexture(nil, "BACKGROUND")
+    scene:SetPoint("BOTTOMLEFT", content, "BOTTOMLEFT", 1, 1)
+    scene:SetPoint("BOTTOMRIGHT", content, "BOTTOM", 0, 1)
+    scene:Hide()
+    local scene2 = content:CreateTexture(nil, "BACKGROUND")
+    scene2:SetPoint("BOTTOMLEFT", content, "BOTTOM", 0, 1)
+    scene2:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", -1, 1)
+    scene2:Hide()
+    content:SetScript("OnSizeChanged", function() if X.SceneSize then X.SceneSize() end end)
+    X.scene, X.scene2, X.mark, X.PaintMark = scene, scene2, mark, O.PaintMark
+    if X.Restyle then X.Restyle() end
 
     self:BuildSideTop(nav)
     self:BuildTabs(f)
@@ -1120,7 +1145,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- off at the top"). Shown on the pages of a section that has one; the
     -- page panel moves down under it.
     local swap = CreateFrame("Frame", nil, f)
-    swap:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 18, -74)
+    swap:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 18 + PadL(), -74)
     swap:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, -74)
     swap:SetHeight(32)
     -- (8 Nov 2026) no box: the switches sit on the header's tone, like the tabs
@@ -1391,6 +1416,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       local b = W.Button(bar, text, 80, 26)
       X.Button(b, w, icon)
       X.At(b, x, 150, "LEFT")
+      -- (12 Dec 2026) where it sits on the Christmas picture; a skin with its own painted header places it itself
+      b.headX, b.headW, b.headKey = x, w, table.getn(list) + 1
       if fn then b:SetScript("OnClick", function() GameTooltip:Hide() fn() end) end
       QuickTip(b, text, tip)
       table.insert(list, b)
@@ -1425,7 +1452,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       .. "gathering and flight times.", function() O:OpenGroup("Quality of Life") end)
     Add("Home", "home", 68, 743, "The first page: the quickest way to everything.", function() O:OpenGroup("Home") end)
     self.headButtons = list
+    X.headList = list
     X.FitAll(list)
+    if X.LayoutHeader then X.LayoutHeader() end
 
     local ws = W.SliderBar(bar, 136 * X.FS, "pfOctoWinScale")
     X.Slider(ws)
@@ -1457,6 +1486,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     end)
     QuickTip(ws, "Window Scale", "How big this window is. Let go of the knob to apply. Right-click the corner grip for normal size.")
     self.winScale, self.winScaleText = ws, wsv
+    -- (12 Dec 2026) a skin may move them (ERROR's scale panel)
+    X.scaleParts = { ws, wsl }
+    if X.PlaceClock then X.PlaceClock() end
   end
 
   -- the line under the big title, cut at a word with "..." so it never runs under Find (19 Nov 2026)
@@ -1478,9 +1510,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- The page tabs (the open section's pages) and Find at their right.
   function O:BuildTabs(f)
     local row = CreateFrame("Frame", nil, f)
-    row:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 20, -TAB_TOP)
+    row:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 20 + PadL(), -TAB_TOP)
     -- (8 Nov 2026) the whole width: Find moved up into the header
-    row:SetWidth(WIDTH - NAV_W - 20 - 14 - 4)
+    row:SetWidth(WIDTH - NAV_W - 20 - 14 - 4 - PadL())
     row:SetHeight(24)
     self.tabRow = row
     local line = W.Fill(f, K.accent, .45, "ARTWORK")
@@ -1538,7 +1570,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- line under the big title stops before Find: one line, cut with "..." when longer, the whole text on hover
     local v = f.version
     if v then
-      local room = WIDTH - (NAV_W + 34 + 2) - 12 - 230 - 16
+      local room = WIDTH - (NAV_W + 34 + 2) - 12 - 230 - 16 - PadL()
       v:SetWidth(room)
       v:SetHeight(16)
       v:SetJustifyH("LEFT")
@@ -2428,13 +2460,13 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     self.content:SetPoint("BOTTOMRIGHT", self.frame, "BOTTOMRIGHT", -14, 12)
     if not ids then
       swap:Hide()
-      self.content:SetPoint("TOPLEFT", self.frame, "TOPLEFT", NAV_W + 18, -top)
+      self.content:SetPoint("TOPLEFT", self.frame, "TOPLEFT", NAV_W + 18 + PadL(), -top)
       return
     end
     swap:ClearAllPoints()
-    swap:SetPoint("TOPLEFT", self.frame, "TOPLEFT", NAV_W + 18, -top)
+    swap:SetPoint("TOPLEFT", self.frame, "TOPLEFT", NAV_W + 18 + PadL(), -top)
     swap:SetPoint("TOPRIGHT", self.frame, "TOPRIGHT", -12, -top)
-    self.content:SetPoint("TOPLEFT", self.frame, "TOPLEFT", NAV_W + 18, -(top + 36))
+    self.content:SetPoint("TOPLEFT", self.frame, "TOPLEFT", NAV_W + 18 + PadL(), -(top + 36))
     local x = 10
     for i, part in ipairs(swap.parts) do
       local id = ids[i]
@@ -3211,6 +3243,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       .. "bright parchment. Shows the next time such a window opens.",
       function() return C.appearance.questdark == "1" end,
       function(v) C.appearance.questdark = v and "1" or "0" end)
+    -- (12 Dec 2026) the What / Why / How box at the top of every page (W.GUIDE)
+    W.Check(p, "What / Why / How tips", "Three short lines at the top of every page: what it changes, why you would, and how.",
+      function() return not B.Store().noguide end, function(v) W.SetGuides(v) end)
     -- (17 Nov 2026) the update window (updatenotify.lua) is optional like everything else
     W.Check(p, "Tell me when a new version is out", "A small window at every login while a newer pfUI Octo is out "
       .. "(heard in your guild, group or on the realm): the OctoLauncher link, what to do, and what is new. Off: once a "
@@ -3372,6 +3407,683 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   BuildGeneral = function(p) general(p) ProfileCard(p) CharCard(p) end
   -- ("Scale, profiles and look": pfUI's own Settings > General is a different page, 1 Nov 2026)
   O:AddPage("Settings", "stgeneral", "Scale, profiles and look", BuildGeneral)
+
+  -- ---------------------------------------------------------------- UI look (12 Dec 2026)
+  -- User with the Octo skin picture: "Add this skin into our skins option ... look at octo ops how we did the colour
+  -- changer ... when you click the cog in the top right it takes you to UI settings ... very similar menu to octo ops
+  -- ... with our text colour picker". As OctoOps' Settings: Skin (pictures to pick), Colours (ready-made profiles and
+  -- every shade), Text (the text colours). Kept per account in B.Store().skin / .colors, shown at once (W.ApplyLive).
+  -- The cog left of the X opens this page.
+  local ROLE_NAMES = {
+    accent = "Accent", lineHi = "Bright edges", line = "Edges", bg = "Window", panel = "Header and sidebar",
+    card = "Cards", head = "Card bars", btn = "Buttons", field = "Text boxes",
+    title = "Titles", text = "Text", label = "Card names", dim = "Quiet text",
+  }
+  local PT = W.Paint
+  local OWN_MAX = 5
+  local function LookStore() return B.Store() end
+  local function MyColors()
+    local s = LookStore()
+    if type(s.colors) ~= "table" then s.colors = {} end
+    return s.colors
+  end
+  local function Own()
+    local s = LookStore()
+    if type(s.ownPaint) ~= "table" then s.ownPaint = {} end
+    return s.ownPaint
+  end
+  local function Hex6(r, g, b)
+    return string.format("%02X%02X%02X", math.floor(r * 255 + .5), math.floor(g * 255 + .5), math.floor(b * 255 + .5))
+  end
+  local function Same(a, b)
+    if a.original or b.original then return a.original and b.original and true or false end
+    return math.abs(a.hue - b.hue) < .6 and math.abs(a.strength - b.strength) < .006 and math.abs(a.bright - b.bright) < .006
+      and a.blend == b.blend and a.trim == b.trim
+  end
+  local function Tip(f, title, text)
+    f:SetScript("OnEnter", function()
+      GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
+      GameTooltip:AddLine(title, 1, .82, 0)
+      if text then GameTooltip:AddLine(text, 1, 1, 1, 1) end
+      GameTooltip:Show()
+    end)
+    f:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  end
+
+  -- every change: saved now, painted a moment later (at most ~16 times a second while a slider is dragged)
+  local page
+  local liveTick = CreateFrame("Frame")
+  liveTick:Hide()
+  liveTick:SetScript("OnUpdate", function()
+    if (this.at or 0) > GetTime() then return end
+    this:Hide()
+    W.ApplyLive()
+    if page and page.Show then page.Show() end
+  end)
+  local function Changed(now)
+    liveTick.at = GetTime() + (now and 0 or .06)
+    liveTick:Show()
+  end
+  local function Put(profile, now)
+    LookStore().paint = profile
+    Changed(now)
+  end
+  local function Edited()
+    local p = PT.Copy(PT.Profile())
+    p.original, p.name = nil, nil
+    p.blend, p.trim = p.blend or "one", p.trim or "gold"
+    return p
+  end
+
+  -- a small card: a name and six bands of the colours the profile makes
+  local CARD_ROLES = { "panel", "head", "btn", "accent", "lineHi", "title" }
+  local function ProfileCard(parent, x, y, w)
+    local card = CreateFrame("Button", nil, parent)
+    card:SetWidth(w)
+    card:SetHeight(38)
+    card:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
+    card.rim = card:CreateTexture(nil, "BACKGROUND")
+    card.rim:SetAllPoints(card)
+    local back = card:CreateTexture(nil, "BORDER")
+    back:SetTexture(.045, .05, .05, 1)
+    back:SetPoint("TOPLEFT", card, "TOPLEFT", 1, -1)
+    back:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", -1, 1)
+    card.title = W.Font(card:CreateFontString(nil, "OVERLAY"), 11, 1, 1, 1)
+    card.title:SetPoint("TOPLEFT", card, "TOPLEFT", 6, -5)
+    card.bands = {}
+    local each = (w - 10) / table.getn(CARD_ROLES)
+    for i = 1, table.getn(CARD_ROLES) do
+      local band = card:CreateTexture(nil, "ARTWORK")
+      band:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", 5 + (i - 1) * each, 5)
+      band:SetWidth(each)
+      band:SetHeight(13)
+      card.bands[i] = band
+    end
+    function card.Fill(profile, name, used)
+      card.profile = profile
+      card.title:SetText(name)
+      for i = 1, table.getn(CARD_ROLES) do card.bands[i]:SetTexture(PT.Colour(CARD_ROLES[i], profile)) end
+      if used then card.rim:SetTexture(.95, .95, .9, 1) else card.rim:SetTexture(.22, .23, .22, 1) end
+      card:Show()
+    end
+    return card
+  end
+
+  -- a slider on a coloured track (plain textures, so a colour slider shows its real colours)
+  local function Bar(parent, x, y, w, low, high, step, change)
+    local s = CreateFrame("Slider", nil, parent)
+    s:SetOrientation("HORIZONTAL")
+    s:SetWidth(w)
+    s:SetHeight(16)
+    s:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
+    s:EnableMouse(true)
+    local rim = s:CreateTexture(nil, "BACKGROUND")
+    rim:SetTexture(0, 0, 0, 1)
+    rim:SetPoint("TOPLEFT", s, "TOPLEFT", 0, -3)
+    rim:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", 0, 3)
+    s.track = s:CreateTexture(nil, "BORDER")
+    s.track:SetTexture(1, 1, 1, 1)
+    s.track:SetPoint("TOPLEFT", s, "TOPLEFT", 1, -4)
+    s.track:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", -1, 4)
+    local thumb = s:CreateTexture(nil, "OVERLAY")
+    thumb:SetTexture(.96, .96, .92, 1)
+    thumb:SetWidth(6)
+    thumb:SetHeight(16)
+    s:SetThumbTexture(thumb)
+    s:SetMinMaxValues(low, high)
+    s:SetValueStep(step)
+    s.Put = function(v) s.quiet = true s:SetValue(v) s.quiet = nil end
+    s:SetScript("OnValueChanged", function() if not s.quiet then change(s:GetValue()) end end)
+    s:EnableMouseWheel(true)
+    s:SetScript("OnMouseWheel", function() s:SetValue(s:GetValue() + (arg1 or 0) * math.max(step, (high - low) / 50)) end)
+    return s
+  end
+
+  local function Swatch(parent, x, y, w, h, title)
+    local sw = CreateFrame("Button", nil, parent)
+    sw:SetWidth(w)
+    sw:SetHeight(h)
+    sw:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
+    local rim = sw:CreateTexture(nil, "BACKGROUND")
+    rim:SetTexture(0, 0, 0, 1)
+    rim:SetAllPoints(sw)
+    sw.fill = sw:CreateTexture(nil, "ARTWORK")
+    sw.fill:SetPoint("TOPLEFT", sw, "TOPLEFT", 1, -1)
+    sw.fill:SetPoint("BOTTOMRIGHT", sw, "BOTTOMRIGHT", -1, 1)
+    sw:SetScript("OnEnter", function()
+      GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
+      GameTooltip:AddLine(title, 1, .82, 0)
+      GameTooltip:AddLine("#" .. (this.code or ""), 1, 1, 1)
+      GameTooltip:Show()
+    end)
+    sw:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return sw
+  end
+
+  -- a small picture of a skin: its four frame pictures in a square
+  local function Mini(parent, key, size)
+    local def = pfUI.xmas.SKINS[key]
+    local m = CreateFrame("Frame", nil, parent)
+    m:SetWidth(size)
+    m:SetHeight(size)
+    local bg = m:CreateTexture(nil, "BACKGROUND")
+    bg:SetPoint("TOPLEFT", m, "TOPLEFT", size * 50 / 1024, -size * 174 / 1024)
+    bg:SetPoint("BOTTOMRIGHT", m, "TOPLEFT", size * 974 / 1024, -size * 940 / 1024)
+    local c = def.bgcolor or { .04, .085, .09 }
+    bg:SetTexture(c[1], c[2], c[3], 1)
+    for i = 0, 3 do
+      local col, row = math.mod(i, 2), math.floor(i / 2)
+      local t = m:CreateTexture(nil, "ARTWORK")
+      t:SetTexture(def.art .. "frame" .. (i + 1))
+      t:SetTexCoord(1 / 512, 511 / 512, 1 / 512, 511 / 512)
+      t:SetWidth(size * 510 / 1024)
+      t:SetHeight(size * 510 / 1024)
+      t:SetPoint("TOPLEFT", m, "TOPLEFT", size * (2 + col * 510) / 1024, -size * (6 + row * 510) / 1024)
+    end
+    return m
+  end
+
+  local function BuildLook(p)
+    page = p
+    local shows = {}
+    local function OnShow(fn) table.insert(shows, fn) end
+    function p.Show() for _, fn in ipairs(shows) do fn() end end
+    table.insert(p.items, { Refresh = function() p.Show() end })
+
+    W.Heading(p, "UI look", { about = "The skin round this window and its colours, as in OctoOps' settings. "
+      .. "The cog at the top right opens this page. Every change shows at once." })
+    O.CardTabs(p, {
+      { "skin", "Skin", "INV_Misc_Gem_Variety_01", { "Skin" } },
+      { "colours", "Colours", "INV_Fabric_Silk_02", { "Profiles", "Pick any colour", "Every shade it uses", "My profiles" } },
+      { "glow", "Glow", "Spell_Holy_HolyNova", { "Glow on new things", "Glow colour", "Movement" } },
+      { "text", "Text", "INV_Scroll_03", { "Ready-made", "What do you want to change?", "Font", "Look", "Text colours" } },
+      { "sizes", "Sizes", "INV_Misc_Spyglass_03", { "All windows", "Each window" } },
+    })
+
+    -- ------------------------------------------------ Skin
+    W.Card(p, "Skin", { basic = true, tip = "The frame round the options window." })
+    local row = W.Row(p, 2 * 196)
+    local tiles = {}
+    for i, key in ipairs(pfUI.xmas.SKIN_ORDER) do
+      local b = W.Button(row, "", 176, 186)
+      b:SetPoint("TOPLEFT", row, "TOPLEFT", math.mod(i - 1, 3) * 188, -math.floor((i - 1) / 3) * 196)
+      b.key = key
+      local mini = Mini(b, key, 150)
+      mini:SetPoint("TOP", b, "TOP", 0, -6)
+      b.label:ClearAllPoints()
+      b.label:SetPoint("BOTTOM", b, "BOTTOM", 0, 8)
+      b:SetText(pfUI.xmas.SKINS[key].name)
+      b:SetScript("OnClick", function()
+        LookStore().skin = this.key
+        Changed(true)
+      end)
+      table.insert(tiles, b)
+    end
+    OnShow(function() for _, t in ipairs(tiles) do W.Lit(t, pfUI.xmas.Skin() == t.key) end end)
+
+    -- ------------------------------------------------ Profiles
+    W.Card(p, "Profiles", { basic = true, tip = "Ready-made colours. Click one to use it." })
+    local prow = W.Row(p, 86)
+    local presets = {}
+    local cw = 0
+    OnShow(function()
+      local cur = PT.Profile()
+      for i, card in ipairs(presets) do
+        local pr = PT.Copy(PT.PRESETS[i])
+        card.Fill(pr, pr.name, Same(pr, cur))
+      end
+    end)
+    local function Lay(holder, n, cards, y0, make)
+      local w = math.floor((holder:GetWidth() or 600) / 5)
+      for i = 1, n do
+        cards[i] = make(ProfileCard(holder, math.mod(i - 1, 5) * w, y0 - math.floor((i - 1) / 5) * 43, w - 5), i)
+      end
+      return w
+    end
+    cw = Lay(prow, table.getn(PT.PRESETS), presets, 0, function(card, i)
+      card:SetScript("OnClick", function() Put(PT.Copy(PT.PRESETS[i]), true) end)
+      Tip(card, PT.PRESETS[i].name, PT.PRESETS[i].tip or "Click to use these colours.")
+      return card
+    end)
+
+    -- ------------------------------------------------ Pick any colour
+    W.Card(p, "Pick any colour", { basic = true, tip = "Drag the colour, its strength and brightness; every shade follows." })
+    local crow = W.Row(p, 76)
+    local bw = math.floor((crow:GetWidth() or 600) * .6)
+    local bars = {}
+    local names = { "Colour", "Strength", "Brightness" }
+    local function SetHSV(h, s, v, now)
+      local pr = Edited()
+      pr.hue, pr.strength, pr.bright = h, s, v
+      Put(pr, now)
+    end
+    for part = 1, 3 do
+      local fs = W.Font(crow:CreateFontString(nil, "OVERLAY"), 12, K.label[1], K.label[2], K.label[3])
+      fs:SetPoint("TOPLEFT", crow, "TOPLEFT", 0, -3 - (part - 1) * 24)
+      fs:SetText(names[part])
+      local pp = part
+      bars[part] = Bar(crow, 90, -(part - 1) * 24, bw - 90, 0, part == 1 and 359 or 1, part == 1 and 1 or .01, function(v)
+        local cur = PT.Profile()
+        local h, s, b = cur.hue, cur.strength, cur.bright
+        if pp == 1 then h = v elseif pp == 2 then s = v else b = v end
+        SetHSV(h, s, b)
+      end)
+    end
+    local rainbow = bars[1]
+    rainbow.track:Hide()
+    local piece = (bw - 92) / 6
+    for step = 0, 5 do
+      local part = rainbow:CreateTexture(nil, "BORDER")
+      part:SetTexture(1, 1, 1, 1)
+      part:SetPoint("TOPLEFT", rainbow, "TOPLEFT", 1 + step * piece, -4)
+      part:SetPoint("BOTTOMLEFT", rainbow, "BOTTOMLEFT", 1 + step * piece, 4)
+      part:SetWidth(piece)
+      local r, g, b = PT.FromHSV(step * 60, .85, .95)
+      local r2, g2, b2 = PT.FromHSV(step * 60 + 60, .85, .95)
+      part:SetGradient("HORIZONTAL", r, g, b, r2, g2, b2)
+    end
+    local word = W.Font(crow:CreateFontString(nil, "OVERLAY"), 12, 1, 1, 1)
+    word:SetPoint("TOPLEFT", crow, "TOPLEFT", bw + 20, -3)
+    local cl = W.Font(crow:CreateFontString(nil, "OVERLAY"), 12, K.label[1], K.label[2], K.label[3])
+    cl:SetPoint("TOPLEFT", crow, "TOPLEFT", bw + 20, -29)
+    cl:SetText("Colour code")
+    local code = CreateFrame("EditBox", nil, crow)
+    code:SetAutoFocus(false)
+    code:SetFontObject(ChatFontNormal)
+    code:SetWidth(80)
+    code:SetHeight(22)
+    code:SetPoint("TOPLEFT", crow, "TOPLEFT", bw + 110, -24)
+    code:SetTextInsets(6, 4, 0, 0)
+    code:SetMaxLetters(7)
+    W.Flat(code, K.field, 1, K.line)
+    code:SetScript("OnEscapePressed", function() this:ClearFocus() p.Show() end)
+    code:SetScript("OnEnterPressed", function()
+      local _, _, r, g, b = string.find(this:GetText() or "", "^#?(%x%x)(%x%x)(%x%x)$")
+      this:ClearFocus()
+      if r then
+        local h, s, v = PT.ToHSV(tonumber(r, 16) / 255, tonumber(g, 16) / 255, tonumber(b, 16) / 255)
+        SetHSV(h, s, v, true)
+      else
+        p.Show()
+      end
+    end)
+    Tip(code, "Colour code", "Type a colour like 2E8B57 and press Enter. The whole profile is built from it.")
+    OnShow(function()
+      local cur = PT.Profile()
+      bars[1].Put(cur.hue)
+      bars[2].Put(cur.strength)
+      bars[3].Put(cur.bright)
+      local r, g, b = PT.FromHSV(cur.hue, 1, .95)
+      bars[2].track:SetGradient("HORIZONTAL", .5, .5, .5, r, g, b)
+      bars[3].track:SetGradient("HORIZONTAL", .05, .05, .05, r, g, b)
+      word:SetText(cur.original and "The original colours" or
+        (PT.ColourName(cur.hue, cur.strength) .. ", " .. math.floor(cur.hue + .5) .. " degrees"))
+      code:SetText(Hex6(PT.FromHSV(cur.hue, cur.strength, cur.bright)))
+    end)
+
+    -- ------------------------------------------------ Every shade it uses
+    W.Card(p, "Every shade it uses", { tip = "Point at one to see where it is used." })
+    local srow = W.Row(p, 150)
+    local top = { "field", "bg", "panel", "card", "head", "line" }
+    local bottom = { "btn", "lineHi", "accent", "label", "title" }
+    local sws = {}
+    local function ShadeRow(list, y, h)
+      local each = math.floor((srow:GetWidth() or 600) / table.getn(list))
+      for i, role in ipairs(list) do
+        table.insert(sws, { Swatch(srow, (i - 1) * each, y, each - 2, h, ROLE_NAMES[role]), role })
+      end
+    end
+    ShadeRow(top, 0, 34)
+    ShadeRow(bottom, -38, 24)
+    local hint = W.Font(srow:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
+    hint:SetPoint("TOPLEFT", srow, "TOPLEFT", 0, -68)
+    hint:SetText("Top row: the window, dark to bright. Bottom row: buttons and trim.")
+    local bl = W.Font(srow:CreateFontString(nil, "OVERLAY"), 12, K.label[1], K.label[2], K.label[3])
+    bl:SetPoint("TOPLEFT", srow, "TOPLEFT", 0, -98)
+    bl:SetText("Button colour")
+    local tl = W.Font(srow:CreateFontString(nil, "OVERLAY"), 12, K.label[1], K.label[2], K.label[3])
+    tl:SetPoint("TOPLEFT", srow, "TOPLEFT", 0, -126)
+    tl:SetText("Trim")
+    local blends, trims = {}, {}
+    for i, bd in ipairs(PT.BLENDS) do
+      local key = bd.key
+      local b = W.Button(srow, bd.name, 100, 22)
+      b:SetPoint("TOPLEFT", srow, "TOPLEFT", 110 + (i - 1) * 104, -92)
+      b:SetScript("OnClick", function() local pr = Edited() pr.blend = key Put(pr, true) end)
+      Tip(b, bd.name, bd.tip)
+      blends[i] = b
+    end
+    for i, tr in ipairs(PT.TRIMS) do
+      local key = tr.key
+      local b = W.Button(srow, tr.name, 76, 22)
+      b:SetPoint("TOPLEFT", srow, "TOPLEFT", 110 + (i - 1) * 80, -120)
+      b:SetScript("OnClick", function() local pr = Edited() pr.trim = key Put(pr, true) end)
+      Tip(b, tr.name, key == "match" and "Edges and captions take a soft shade of the main colour." or
+        "Edges and captions in " .. string.lower(tr.name) .. ".")
+      trims[i] = b
+    end
+    OnShow(function()
+      local cur = PT.Profile()
+      for _, s in ipairs(sws) do
+        local r, g, b = PT.Colour(s[2], cur)
+        s[1].fill:SetTexture(r, g, b, 1)
+        s[1].code = Hex6(r, g, b)
+      end
+      for i, b in ipairs(blends) do W.Lit(b, not cur.original and cur.blend == PT.BLENDS[i].key) end
+      for i, b in ipairs(trims) do W.Lit(b, not cur.original and cur.trim == PT.TRIMS[i].key) end
+    end)
+
+    -- ------------------------------------------------ My profiles
+    W.Card(p, "My profiles", { tip = "Click to use one. Right-click removes it." })
+    local orow = W.Row(p, 76)
+    local own = {}
+    Lay(orow, OWN_MAX, own, 0, function(card, i)
+      card:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+      card:SetScript("OnClick", function()
+        if arg1 == "RightButton" then
+          table.remove(Own(), i)
+          p.Show()
+        else
+          Put(PT.Copy(card.profile), true)
+        end
+      end)
+      Tip(card, "My profile", "Click to use it. Right-click to remove it.")
+      return card
+    end)
+    local none = W.Font(orow:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
+    none:SetPoint("TOPLEFT", orow, "TOPLEFT", 0, -8)
+    none:SetText("Nothing saved yet. Pick colours you like, then press Save these colours.")
+    local save = W.Button(orow, "Save these colours", 150, 22)
+    save:SetPoint("TOPRIGHT", orow, "TOPRIGHT", 0, -48)
+    save:SetScript("OnClick", function()
+      local list, pr = Own(), PT.Copy(PT.Profile())
+      if pr.original or table.getn(list) >= OWN_MAX then return end
+      pr.name = PT.ColourName(pr.hue, pr.strength) .. " " .. (table.getn(list) + 1)
+      table.insert(list, pr)
+      p.Show()
+    end)
+    Tip(save, "Save these colours", "Keeps the colours above as one of your own profiles (up to " .. OWN_MAX .. ").")
+    OnShow(function()
+      local list, cur = Own(), PT.Profile()
+      for i = 1, OWN_MAX do
+        if list[i] then own[i].Fill(list[i], list[i].name, Same(list[i], cur)) else own[i]:Hide() end
+      end
+      if list[1] then none:Hide() else none:Show() end
+      if cur.original or table.getn(list) >= OWN_MAX then save:Disable() else save:Enable() end
+    end)
+
+    -- ------------------------------------------------ Glow (12 Dec 2026, OctoOps' Settings > Glow)
+    local GL = pfUI.glow
+    if GL then
+      W.Card(p, "Glow on new things", { basic = true, tip = "How NEW options light up until you click them. Click a style to use it." })
+      local grow = W.Row(p, 2 * 76)
+      local gw = math.floor(((grow:GetWidth() or 760) - 4 * 8) / 5)
+      local tilesG = {}
+      for i, st in ipairs(GL.STYLES) do
+        local key = st.key
+        local tile = CreateFrame("Button", nil, grow)
+        tile:SetWidth(gw)
+        tile:SetHeight(70)
+        tile:SetPoint("TOPLEFT", grow, "TOPLEFT", math.mod(i - 1, 5) * (gw + 8), -math.floor((i - 1) / 5) * 76)
+        W.Flat(tile, { .03, .035, .04 }, 1, K.line)
+        local demo = CreateFrame("Frame", nil, tile)
+        demo:SetWidth(gw - 50)
+        demo:SetHeight(24)
+        demo:SetPoint("TOP", tile, "TOP", 0, -12)
+        W.Flat(demo, K.btn, 1, K.line)
+        local g = GL.New(demo)
+        GL.Light(g, true, key)
+        local name = W.Font(tile:CreateFontString(nil, "OVERLAY"), 11, 1, 1, 1)
+        name:SetPoint("BOTTOM", tile, "BOTTOM", 0, 6)
+        name:SetText(st.name)
+        tile.key = key
+        tile:SetScript("OnClick", function() GL.Config().style = this.key p.Show() end)
+        Tip(tile, st.name, st.tip .. " Click to use it.")
+        table.insert(tilesG, tile)
+      end
+      OnShow(function()
+        for _, t in ipairs(tilesG) do
+          local on = GL.Config().style == t.key
+          local c = on and K.accent or K.line
+          t:SetBackdropBorderColor(c[1], c[2], c[3], 1)
+        end
+      end)
+
+      W.Card(p, "Glow colour", { tip = "The NEW marks' colour. Match my colours = the window's accent." })
+      local gcrow = W.Row(p, 104)
+      local match = W.Button(gcrow, "Match my colours", 150, 24)
+      match:SetPoint("TOPLEFT", gcrow, "TOPLEFT", 0, 0)
+      match:SetScript("OnClick", function() GL.Config().colour = "match" p.Show() end)
+      local QUICK = { { .25, 1, .38 }, { .2, .9, 1 }, { .3, .5, 1 }, { .72, .45, 1 }, { 1, .4, .8 }, { 1, .25, .25 }, { 1, .55, .15 }, { 1, .82, .25 }, { 1, 1, 1 } }
+      for i, qc in ipairs(QUICK) do
+        local col = qc
+        local sw = CreateFrame("Button", nil, gcrow)
+        sw:SetWidth(32)
+        sw:SetHeight(24)
+        sw:SetPoint("TOPLEFT", gcrow, "TOPLEFT", 162 + (i - 1) * 38, 0)
+        local rim = sw:CreateTexture(nil, "BACKGROUND")
+        rim:SetTexture(0, 0, 0, 1)
+        rim:SetAllPoints(sw)
+        local fill = sw:CreateTexture(nil, "ARTWORK")
+        fill:SetTexture(col[1], col[2], col[3], 1)
+        fill:SetPoint("TOPLEFT", sw, "TOPLEFT", 1, -1)
+        fill:SetPoint("BOTTOMRIGHT", sw, "BOTTOMRIGHT", -1, 1)
+        sw:SetScript("OnClick", function() GL.Config().colour = { col[1], col[2], col[3] } p.Show() end)
+      end
+      local gbars = {}
+      local gnames = { "Colour", "Strength", "Brightness" }
+      local gbw = math.floor((gcrow:GetWidth() or 700) * .75)
+      for part = 1, 3 do
+        local fs = W.Font(gcrow:CreateFontString(nil, "OVERLAY"), 12, K.label[1], K.label[2], K.label[3])
+        fs:SetPoint("TOPLEFT", gcrow, "TOPLEFT", 0, -35 - (part - 1) * 24)
+        fs:SetText(gnames[part])
+        local pp = part
+        gbars[part] = Bar(gcrow, 90, -32 - (part - 1) * 24, gbw - 90, 0, part == 1 and 359 or 1, part == 1 and 1 or .01, function(v)
+          local c = GL.Colour()
+          local h, s, b = PT.ToHSV(c[1], c[2], c[3])
+          if pp == 1 then h = v elseif pp == 2 then s = v else b = v end
+          local r, g, bb = PT.FromHSV(h, s, b)
+          GL.Config().colour = { r, g, bb }
+          p.Show()
+        end)
+      end
+      local grb = gbars[1]
+      grb.track:Hide()
+      local gpiece = (gbw - 92) / 6
+      for step = 0, 5 do
+        local part = grb:CreateTexture(nil, "BORDER")
+        part:SetTexture(1, 1, 1, 1)
+        part:SetPoint("TOPLEFT", grb, "TOPLEFT", 1 + step * gpiece, -4)
+        part:SetPoint("BOTTOMLEFT", grb, "BOTTOMLEFT", 1 + step * gpiece, 4)
+        part:SetWidth(gpiece)
+        local r, g, b = PT.FromHSV(step * 60, .85, .95)
+        local r2, g2, b2 = PT.FromHSV(step * 60 + 60, .85, .95)
+        part:SetGradient("HORIZONTAL", r, g, b, r2, g2, b2)
+      end
+      OnShow(function()
+        local c = GL.Colour()
+        local h, s, b = PT.ToHSV(c[1], c[2], c[3])
+        gbars[1].Put(h)
+        gbars[2].Put(s)
+        gbars[3].Put(b)
+        local r, g, bb = PT.FromHSV(h, 1, 1)
+        gbars[2].track:SetGradient("HORIZONTAL", .5, .5, .5, r, g, bb)
+        gbars[3].track:SetGradient("HORIZONTAL", .05, .05, .05, r, g, bb)
+        W.Lit(match, GL.Config().colour == "match")
+      end)
+
+      W.Card(p, "Movement", { tip = "How fast, how big and how bright the glows are." })
+      W.Slider(p, "Speed", "How fast the glows move.", .25, 3, .05, function() return GL.Config().speed end,
+        function(v) GL.Config().speed = v end, function(v) return math.floor(v * 100 + .5) .. "%" end)
+      W.Slider(p, "Size", "How far the glows reach.", .5, 2, .05, function() return GL.Config().size end,
+        function(v) GL.Config().size = v end, function(v) return math.floor(v * 100 + .5) .. "%" end)
+      W.Slider(p, "Intensity", "How bright the glows are.", .2, 1.5, .05, function() return GL.Config().bright end,
+        function(v) GL.Config().bright = v end, function(v) return math.floor(v * 100 + .5) .. "%" end)
+      W.Buttons(p, { { "Show demo", function()
+        -- the header buttons light up for six seconds in the picked glow
+        local list = X and X.headList or {}
+        for _, b in ipairs(list) do
+          b.demoGlow = b.demoGlow or GL.New(b)
+          b.demoGlow.start = GetTime()
+          GL.Light(b.demoGlow, true)
+        end
+        local stop = CreateFrame("Frame")
+        stop.at = GetTime() + 6
+        stop:SetScript("OnUpdate", function()
+          if GetTime() < this.at then return end
+          this:SetScript("OnUpdate", nil)
+          for _, b in ipairs(list) do if b.demoGlow then GL.Light(b.demoGlow, false) end end
+        end)
+      end, 150, "Lights the buttons at the top of this window for six seconds." } })
+    end
+
+    -- ------------------------------------------------ Text (12 Dec 2026, OctoOps' Settings > Text; user: "they must work
+    -- to stuff in pfui") a front for pfUI's text engine (text-engine.lua, the Text & fonts page): every choice goes into
+    -- C.text and shows on pfUI's frames at once. Text & fonts keeps the one-place-at-a-time detail.
+    local E = pfUI.text
+    if E and C.text then
+      local FT = "Interface\\AddOns\\pfUI\\fonts\\"
+      local FONTLIST = {
+        { "Fonts\\FRIZQT__.TTF", "Game font" }, { FT .. "Roboto.ttf", "Roboto" }, { FT .. "FiraSansCondensed-Regular.ttf", "Fira Condensed" },
+        { FT .. "PT-Sans-Narrow-Regular.ttf", "PT Sans Narrow" }, { FT .. "Myriad-Pro.ttf", "Myriad Pro" }, { FT .. "Expressway.ttf", "Expressway" },
+        { FT .. "Share.ttf", "Share" }, { FT .. "Continuum.ttf", "Continuum" }, { FT .. "BigNoodleTitling.ttf", "Big Noodle" },
+        { FT .. "Homespun.ttf", "Homespun" }, { FT .. "Sniglet.ttf", "Sniglet" }, { FT .. "LondrinaSolid.ttf", "Londrina" },
+      }
+      local fonts = {}
+      for _, ft in ipairs(FONTLIST) do if not W.FontOK or W.FontOK(ft[1]) then table.insert(fonts, ft) end end
+      -- which places a choice goes to: everything, or one group of the engine's places
+      local GROUPS = {
+        { "all", "All text" }, { "unit", "Unit frames" }, { "fight", "Fighting" }, { "rest", "Chat and the rest" }, { "game", "Game windows" },
+      }
+      local textOn = "all"
+      local function Places()
+        if textOn == "all" then return { "all" } end
+        if textOn == "game" then return { "game" } end
+        local out = {}
+        for _, pl in ipairs(E.PLACES) do if pl[3] == textOn and pl[1] ~= "game" then table.insert(out, pl[1]) end end
+        return out
+      end
+      local function TSet(key, v)
+        for _, place in ipairs(Places()) do
+          C.text[place] = C.text[place] or {}
+          C.text[place][key] = v
+        end
+        E.Forget()
+        E.Apply()
+        p.Show()
+      end
+      local function TGet(key)
+        local first = Places()[1]
+        return C.text[first] and C.text[first][key] or ""
+      end
+      local READY = {
+        { "Clear", { font = FT .. "Roboto.ttf", style = "shadow", size = "0" } },
+        { "Crisp", { font = FT .. "Expressway.ttf", style = "outline", size = "0" } },
+        { "Large", { font = FT .. "Roboto.ttf", style = "shadow", size = "2" } },
+        { "Strong", { font = FT .. "FiraSansCondensed-SemiBold.ttf", style = "thick", size = "1" } },
+        { "Storybook", { font = "Fonts\\FRIZQT__.TTF", style = "raised", size = "1" } },
+        { "As drawn", nil },
+      }
+      W.Card(p, "Ready-made", { basic = true, tip = "A whole look for every text of pfUI in one click. As drawn = each part's own fonts." })
+      local rl = {}
+      for _, rd in ipairs(READY) do
+        local set = rd[2]
+        table.insert(rl, { rd[1], function()
+          if set then
+            C.text.all = { font = set.font, style = set.style, size = set.size, shade = "" }
+            E.Forget()
+            E.Apply()
+          elseif E.Reset then
+            E.Reset()
+          end
+          p.Show()
+        end, 110 })
+      end
+      W.Buttons(p, rl)
+
+      W.Card(p, "What do you want to change?", { basic = true, tip = "Everything at once, or one part of pfUI. Text & fonts has every single place." })
+      local wrow = W.Row(p, 28)
+      local wbtn = {}
+      for i, gr in ipairs(GROUPS) do
+        local key = gr[1]
+        local b = W.Button(wrow, gr[2], 140, 24)
+        b:SetPoint("TOPLEFT", wrow, "TOPLEFT", (i - 1) * 146, 0)
+        b:SetScript("OnClick", function() textOn = key p.Show() end)
+        wbtn[i] = b
+      end
+      OnShow(function() for i, b in ipairs(wbtn) do W.Lit(b, GROUPS[i][1] == textOn) end end)
+
+      W.Card(p, "Font", { basic = true, tip = "Each tile is written in its own font." })
+      local frow = W.Row(p, math.ceil(table.getn(fonts) / 4) * 36)
+      local fw = math.floor(((frow:GetWidth() or 760) - 3 * 6) / 4)
+      local ftiles = {}
+      for i, ft in ipairs(fonts) do
+        local path = ft[1]
+        local b = CreateFrame("Button", nil, frow)
+        b:SetWidth(fw)
+        b:SetHeight(30)
+        b:SetPoint("TOPLEFT", frow, "TOPLEFT", math.mod(i - 1, 4) * (fw + 6), -math.floor((i - 1) / 4) * 36)
+        W.Flat(b, { .03, .035, .04 }, 1, K.line)
+        local fs = b:CreateFontString(nil, "OVERLAY")
+        fs:SetFont(path, 14, "")
+        fs:SetPoint("CENTER", b, "CENTER", 0, 0)
+        fs:SetText(ft[2])
+        b.path = path
+        b:SetScript("OnClick", function() TSet("font", this.path) end)
+        table.insert(ftiles, b)
+      end
+      OnShow(function()
+        local cur = TGet("font")
+        for _, b in ipairs(ftiles) do
+          local c = (cur == b.path) and K.accent or K.line
+          b:SetBackdropBorderColor(c[1], c[2], c[3], 1)
+        end
+      end)
+
+      W.Card(p, "Look", { basic = true, tip = "Bigger or smaller than each part's own size, and how the letters are drawn." })
+      W.Slider(p, "Size", "Added to each text's own size.", -6, 10, 1, function() return tonumber(TGet("size")) or 0 end,
+        function(v) TSet("size", tostring(math.floor(v + .5))) end, function(v) return (v > 0 and "+" or "") .. math.floor(v + .5) end)
+      local slist = {}
+      for _, st in ipairs(E.STYLES) do
+        local key = st.key
+        table.insert(slist, { st.label, function() TSet("style", key) end, 96, st.tip, on = function() return TGet("style") == key end })
+      end
+      W.Buttons(p, slist)
+      W.Buttons(p, { { "Open Text & fonts", function() O:Open("sttext") end, 170, "Every place of the UI one at a time, colours and more fonts." } })
+    end
+
+    -- ------------------------------------------------ Sizes (12 Dec 2026, OctoOps' Settings > Sizes) pfUI's own windows
+    local SZ = pfUI.winsizes
+    if SZ then
+      W.Card(p, "All windows", { basic = true, tip = "Every window below at once." })
+      W.Slider(p, "Every window", "Bigger or smaller, all of pfUI's windows.", .5, 1.6, .05, function() return SZ.Get("all") end,
+        function(v) SZ.Set("all", v) end, function(v) return math.floor(v * 100 + .5) .. "%" end)
+      W.Card(p, "Each window", { tip = "One window at a time, on top of Every window. It shows the next time the window opens (or at once if it is open)." })
+      for _, wn in ipairs(SZ.LIST) do
+        local key = wn[1]
+        W.Slider(p, wn[2], wn[3], .5, 1.6, .05, function() return SZ.Get(key) end,
+          function(v) SZ.Set(key, v) end, function(v) return math.floor(v * 100 + .5) .. "%" end)
+      end
+      W.Buttons(p, { { "All back to 100%", function() SZ.Reset() W.Refresh(p) end, 170 } })
+    end
+
+    W.Card(p, "Text colours", { basic = true, tip = "The colours of the words in this window. Right-click a colour: back to the profile's." })
+    for _, role in ipairs({ "title", "text", "label", "dim" }) do
+      local rr = role
+      W.Color(p, ROLE_NAMES[rr], nil,
+        function() local c = K[rr] return c[1], c[2], c[3] end,
+        function(r, g, b) MyColors()[rr] = { r, g, b } Changed() end,
+        function() return { PT.Colour(rr, PT.Profile()) } end)
+    end
+    W.Buttons(p, { { "Text back to the profile's colours", function()
+      local mine = MyColors()
+      for k in pairs(mine) do mine[k] = nil end
+      Changed(true)
+    end, 260 } })
+    p.Show()
+    W.Done(p)
+  end
+  O:AddPage("Settings", "stlook", "UI look", BuildLook)
 
   -- ---------------------------------------------------------------- Blizzard UI
   -- (1 Nov 2026, user: "a Blizzard UI tab on the side ... a hard switch that moves

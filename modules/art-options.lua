@@ -78,13 +78,26 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
     return h
   end
 
-  local function Build(p)
-    W.Heading(p, "Art", { about = "Pictures for the raid marks and the elite, rare and boss crests on unit frames. "
-      .. "Click a picture to use it." })
+  -- (12 Dec 2026, user: "fix this confusion with the raid marks put all in one area ... explain what and why and how")
+  -- ONE page for raid marks: what they are, how a new look gets everywhere, the look, and their place on nameplates.
+  -- (Each unit frame's own mark on / off and place stay with that frame: Unit Frames, beside the preview.)
+  local function BuildMarks(p)
+    W.Heading(p, "Raid marks", { about = "The eight marks (star, circle, diamond, triangle, moon, square, cross, skull) "
+      .. "a leader puts on targets. Everything about how they look is on this page." })
+
+    W.Card(p, "How it works", { icon = "Interface\\Icons\\INV_Misc_Note_01",
+      tip = "Why two steps: frames and nameplates are drawn by pfUI, so they change at a reload. The game draws the "
+        .. "marks over heads and in its right-click menu from its own picture file, which can only be swapped before the game starts." })
+    W.Note(p, "|cffffd24d1.|r Click a look below.\n"
+      .. "|cffffd24d2.|r Unit frames and nameplates: they change after a |cff33ffcc/reload|r.\n"
+      .. "|cffffd24d3.|r Over heads and in the right-click menu: |cff33ffccclose the game fully|r and start it with the "
+      .. "|cff33ffcc\"Play OctoWoW\"|r shortcut (or run |cff33ffcc\"Install pfUI Octo DLLs.bat\"|r first). "
+      .. "Starting WoW.exe directly keeps the old ones.\n"
+      .. "|cff999999\"pfUI's own\" or \"The game's\" puts the game's normal marks back everywhere.|r", 0, true)
 
     -- ======================================================================== raid marks
     W.Card(p, "Raid marks", { icon = "Interface\\Icons\\INV_Misc_Gem_Variety_01",
-      tip = "The eight marks (star, circle, diamond, triangle, moon, square, cross, skull) on unit frames, nameplates and the game's own frames." })
+      tip = "The look of the eight marks everywhere: unit frames, nameplates, over heads and the game's menus." })
 
     -- the big preview: the eight marks of the set in use, its name and look
     local hero = W.Box(p, 92)
@@ -207,14 +220,38 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
       mgrid:SetHeight(-y + 2)
     end
     LayMarks()
-    mgrid:SetScript("OnSizeChanged", function() LayMarks() end)
+    mgrid:SetScript("OnSizeChanged", function() LayMarks() W.Measure(p) end)
     PaintHero()
 
-    -- (6 Dec 2026, user on this card: "the size changer should be here ?") the nameplate mark's size, the same setting
-    -- as Nameplates > Raid mark > Size, changing live
-    -- (12 Dec 2026, Simple mode: one place only) the size over nameplates is on Nameplates > Raid mark
-    W.Note(p, "A new set shows on frames and nameplates after a reload. Over heads (nameplates off) after a full game restart,"
-      .. " started with the \"Play OctoWoW\" shortcut or after running \"Install pfUI Octo DLLs.bat\".")
+    -- ======================================================================== on nameplates (moved from Nameplates, 12 Dec 2026)
+    -- (6 Dec 2026, user: "the size changer should be here ?") - and now its place and nudge too, nowhere else
+    if C.nameplates then
+      local N = function() return C.nameplates end
+      local function Plates() if pfUI.plates and pfUI.plates.Refresh then pfUI.plates.Refresh() end end
+      W.Card(p, "On nameplates", { icon = "Interface\\Icons\\INV_Banner_01",
+        tip = "Where the mark sits on a nameplate and how big it is. Changes at once." })
+      local places = { { key = "ABOVE", label = "Above the name (like the game's)" } }
+      for _, e in ipairs(pfUI.gui and pfUI.gui.dropdowns and pfUI.gui.dropdowns.positions or {}) do
+        local k, l = e, e
+        if type(e) == "string" then
+          local _, _, a, b = string.find(e, "^(.-):(.*)$")
+          if a then k, l = a, b end
+        end
+        table.insert(places, { key = k, label = l })
+      end
+      W.Dropdown(p, "Place", nil, places, function() return C.nameplates.raidiconpos end,
+        function(v) C.nameplates.raidiconpos = v Plates() end)
+      O.PfSld(p, "Size", nil, 8, 160, 1, N, "raidiconsize", Plates, function(v) return v .. " px" end)
+      O.PfSld(p, "Left / right", nil, -60, 60, 1, N, "raidiconoffx", Plates, function(v) return v .. " px" end)
+      O.PfSld(p, "Up / down", nil, -60, 60, 1, N, "raidiconoffy", Plates, function(v) return v .. " px" end)
+      W.Buttons(p, { { "Unit frames: mark on / off", function() O:Open("ufframes") end, 200,
+        "Each unit frame's own raid mark is switched on beside its preview on Unit Frames.", role = "open" } })
+    end
+  end
+
+  local function Build(p)
+    W.Heading(p, "Art", { about = "Pictures for the elite, rare and boss crests on unit frames, built-in media and button "
+      .. "backgrounds. Raid marks have their own page." })
 
     -- ======================================================================== elite crests
     W.Card(p, "Elite crests", { icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
@@ -438,5 +475,6 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
     end
   end
 
+  O:AddPage("Art", "artmarks", "Raid marks", BuildMarks)
   O:AddPage("Art", "art", "Art", Build)
 end)

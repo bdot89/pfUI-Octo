@@ -20,6 +20,13 @@ function Say([string]$text, [string]$colour = "") {
   if ($colour) { Write-Host ("  " + $text) -ForegroundColor $colour } else { Write-Host ("  " + $text) }
 }
 
+# (11 Dec 2026) the login screen account panel rides along: this script already runs before every game start from the
+# Play OctoWoW shortcut, "Install pfUI Octo DLLs.bat" and the Octo Installer (its output goes to the same window).
+$login = Join-Path $PSScriptRoot "Sync-LoginScreen.ps1"
+if (Test-Path -LiteralPath $login) {
+  try { & $login -GameDir $GameDir -Check:$Check -Quiet:$Quiet } catch { Say ("Login screen: could not be put in ({0})." -f $_.Exception.Message) "Yellow" }
+}
+
 $here = [IO.Path]::GetFullPath($PSScriptRoot)
 $pfui = Split-Path $here -Parent
 if (-not $GameDir) {

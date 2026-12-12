@@ -22,6 +22,14 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "uitext", page = "stlook", card = "Ready-made", label = "Ready-made", ver = "1.4.54",
+    text = "Settings > UI look > Text: ready-made text looks for all of pfUI, fonts and sizes in one place." },
+  { id = "uisizes", page = "stlook", card = "All windows", label = "Every window", ver = "1.4.54",
+    text = "Settings > UI look > Sizes: make pfUI's windows (bags, mail, auction house, loot ...) bigger or smaller, all or each." },
+  { id = "uiglow", page = "stlook", card = "Glow on new things", label = "Glow on new things", ver = "1.4.54",
+    text = "Settings > UI look > Glow: OctoOps' ten glows (Chase, Breathe, Comet ...) for the NEW marks, any colour, speed and size." },
+  { id = "uilook", page = "stlook", card = "Skin", label = "Skin", ver = "1.4.54",
+    text = "Settings > UI look (the cog at the top right): the new Octo skin, ready-made colours and every shade and text colour." },
   { id = "panelfade", page = "chwindows", card = "Fade when idle", label = "Fade the chat panel", ver = "1.4.54",
     text = "Chat > Windows: the chat panel (and the right panel) can fade as one when idle; back on a message, the mouse or Enter." },
   { id = "npbasics", page = "npgeneral", card = "Basics", label = "Raise plates by", ver = "1.4.54",
@@ -44,6 +52,8 @@ local SEED = {
     text = "Auto Loot > Master looter: corpses with loot to hand out open one after the other, and stay open until you are done." },
   { id = "unitxp93", page = "stunitxp", ver = "1.4.38",
     text = "Settings > UnitXP: camera, which nameplates show, no rain, targeting keys and a frame rate cap - with the new UnitXP_SP3 v93." },
+  { id = "loginpanel", page = "stgeneral", label = "Login Screen Account Panel (next game start)", ver = "1.4.44",
+    text = "Settings > General: a new account list on the login screen - every account, one-click Play, characters with Horde / Alliance crest, gold, new mail and guild. Started with the Play OctoWoW shortcut." },
   { id = "fixtext", page = "stgeneral", card = "UI scale", label = "UI scale", ver = "1.4.38",
     text = "Settings > General > UI scale: Fix missing letters draws all text again when letters went missing. Also /fixtext." },
   { id = "quiverfill", page = "lzmore", label = "Fill my quiver", ver = "1.4.28",
@@ -242,6 +252,19 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
     return b
   end
   local function Glow(region)
+    -- (12 Dec 2026, user: the OctoOps glows "should be over stuff that is new") the glow picked on Settings > UI look >
+    -- Glow (pfUI.glow, octo-glow.lua). The holder is what Paint shows and hides; the glow draws only while it is seen.
+    if pfUI.glow and pfUI.glow.New then
+      local f = CreateFrame("Frame", nil, region)
+      f:SetFrameLevel(region:GetFrameLevel() + 2)
+      f:SetPoint("TOPLEFT", region, "TOPLEFT", 0, 0)
+      f:SetPoint("BOTTOMRIGHT", region, "BOTTOMRIGHT", 0, 0)
+      f:EnableMouse(false)
+      local g = pfUI.glow.New(f)
+      pfUI.glow.Light(g, true)
+      f.octoGlow = g
+      return f
+    end
     local f = CreateFrame("Frame", nil, region)
     f:SetFrameLevel(region:GetFrameLevel() + 2)
     f:SetPoint("TOPLEFT", region, "TOPLEFT", -2, 2)
@@ -326,7 +349,45 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
   end
 
   -- ---------------------------------------------------------------- tabs and the sidebar
+  -- (12 Dec 2026, user on the sidebar: "the glows can go over the bars here if there is something new the new text is
+  -- there with the glow simple clean and scaled to fit the longer and shorter") a section row with something new: the
+  -- picked glow round its name and NEW just after it, as wide as that name (+ the badge), short or long
+  local function NavGlowFit(h)
+    local m = h.octoNavGlow
+    local tw = math.floor((h.text and h.text:GetStringWidth()) or 80)
+    m.badge:ClearAllPoints()
+    m.badge:SetPoint("LEFT", h.text, "LEFT", tw + 6, 0)
+    m.box:ClearAllPoints()
+    m.box:SetPoint("LEFT", h.text, "LEFT", -6, 0)
+    m.box:SetWidth(tw + 6 + 30 + 6)
+    m.box:SetHeight(math.max(16, (h:GetHeight() or 22) - 4))
+    if m.box.octoGlow then m.box.octoGlow:Place(m.box:GetWidth(), m.box:GetHeight()) end
+  end
+  local function NavGlow(h)
+    if not h.octoNavGlow then
+      local box = CreateFrame("Frame", nil, h)
+      box:SetFrameLevel(h:GetFrameLevel() + 2)
+      box:EnableMouse(false)
+      local m = { box = box, badge = Badge(h) }
+      if pfUI.glow and pfUI.glow.New then
+        local g = pfUI.glow.New(box)
+        pfUI.glow.Light(g, true)
+        box.octoGlow = g
+      else
+        box:SetBackdrop({ edgeFile = "Interface\\BUTTONS\\WHITE8X8", edgeSize = 1 })
+        box:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], 1)
+      end
+      h.octoNavGlow = m
+    end
+    NavGlowFit(h)
+    return h.octoNavGlow
+  end
   local function NavBadge(b, header)
+    if header and b.text then
+      local m = NavGlow(b)
+      return { Show = function() m.box:Show() m.badge:Show() NavGlowFit(b) end,
+               Hide = function() m.box:Hide() m.badge:Hide() end }
+    end
     if not b.octoNewBadge then
       b.octoNewBadge = Badge(b)
       if header then
@@ -403,7 +464,11 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
       end
       local h = grp.header
       if h then
-        if any then NavBadge(h, true):Show() elseif h.octoNewBadge then h.octoNewBadge:Hide() end
+        if any then NavBadge(h, true):Show()
+        else
+          if h.octoNewBadge then h.octoNewBadge:Hide() end
+          if h.octoNavGlow then h.octoNavGlow.box:Hide() h.octoNavGlow.badge:Hide() end
+        end
       end
     end
   end

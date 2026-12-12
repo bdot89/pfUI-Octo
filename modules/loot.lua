@@ -844,10 +844,32 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
     pfUI.loot:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", (x / s - 40) / own, (y / s + 20) / own)
   end
 
+  -- a row shown, or an item still on its way from the server
+  function pfUI.loot:HasRows()
+    if pfUI.loot.waiting then return true end
+    for _, v in pairs(pfUI.loot.slots) do
+      if v:IsShown() then return true end
+    end
+    return false
+  end
+
   pfUI.loot:SetScript("OnUpdate", function()
     if pfUI.loot.placeAgain then
       pfUI.loot.placeAgain = nil
       if C.loot.mousecursor == "1" then pfUI.loot:PlaceAtCursor() end
+    end
+    -- (12 Dec 2026, Deathanu: "a black window once the loot happens") a window with no row left to show (Auto Loot
+    -- or the server emptied it, and no LOOT_CLOSED came) is never left on screen: after a short moment it shuts.
+    if not pfUI.loot:HasRows() then
+      local t = GetTime()
+      pfUI.loot.emptySince = pfUI.loot.emptySince or t
+      if t - pfUI.loot.emptySince >= .25 then
+        pfUI.loot.emptySince = nil
+        pfUI.loot:Hide()
+        return
+      end
+    else
+      pfUI.loot.emptySince = nil
     end
     if not this.waiting or GetTime() - this.waiting < .1 then return end
     this.waiting = nil -- set again while something is still missing
@@ -856,6 +878,7 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
 
   pfUI.loot:SetScript("OnHide", function()
     this.waiting = nil
+    this.emptySince = nil
     StaticPopup_Hide("CONFIRM_LOOT_DISTRIBUTION")
     CloseLoot()
   end)

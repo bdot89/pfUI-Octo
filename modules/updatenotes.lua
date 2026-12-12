@@ -2,6 +2,17 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.55", {
+    { "New window skins", "Cartoon, Gothic, Horde, Alliance, Steampunk and KeenhoofArtERROR next to Christmas and Octo (Settings > UI look). They switch live, and a colour profile recolours each painted part cleanly. KeenhoofArtERROR asks for one reload." },
+    { "Painted clocks tell the time", "on the new skins the server time sits in the painted clock and its hands turn." },
+    { "Ten glows", "Chase, Breathe, Comet, Marquee, Flash, Ripple, Twinkle, Shine, Corners and Clash, with colour, speed and size (Settings > UI look > Glow). Everything NEW wears the glow you pick, and a sidebar section with something new glows round its name." },
+    { "Window sizes", "every pfUI window, or each one on its own (Settings > UI look > Sizes)." },
+    { "Login screen accounts", "your characters, gold and mail on the login screen. Start the game with the Play OctoWoW shortcut, then log into each account once." },
+    { "What / Why / How", "every options page starts with three short lines saying what it changes, why and how. \"Hide tips\" turns them off." },
+    { "Raid marks in one place", "Art & Extras > Raid marks has the looks, their place and size on nameplates, and how to get them over heads (full restart through the Play OctoWoW shortcut)." },
+    { "Cleaner chat Design page", "previews stay inside their boxes, the steps run in order, the menu choices are in one Menus card, and new messages can use the ten glows." },
+    { "Fixes", "picture grids no longer run under the next cards and pages scroll again; the header buttons all use one text size; clicking through skins fast no longer leaves the Christmas lights on; the loot window no longer stays as a black box after Auto Loot (Deathanu)." },
+  } },
   { "1.4.54", {
     { "Simple mode", "the options show only the settings most people change. Every page puts its basics first, extra cards and extra pages wait in All options. One click on the new Simple button (next to Find a setting) shows everything again; Find a setting still finds every option." },
     { "Tidier sidebar", "the sections sit under seven headings - Look, Frames & bars, Chat & map, Combat, Bags & loot, Helpers, More." },
@@ -194,13 +205,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.16", {
     { "Clearer Linux box in Best FPS for your PC", "the box is a list of what to have on, not something pfUI checked. The game can't see Wine's settings, so \"Esync / Fsync: On\" looked as if pfUI had found them on. It now says so plainly and gives the plain-Wine way: start with WINEESYNC=1 WINEFSYNC=1. The GameMode line shows whether the Octo Installer found the gamemode package. Thanks to Iso for spotting it." },
-  } },
-  { "1.4.15", {
-    { "Taking one mail takes one", "clicking one of several identical auction mails (say 9 potions bought together) took all of them. Now it takes only the one you clicked. Collect all also goes at a calmer pace (about two mails a second), so the server no longer drops you for going too fast. Thanks to Lobo." },
-    { "WeirdUtils is optional again, beside DucielPerf", "Install pfUI Octo DLLs.bat asks whether you want it. Its settings are a gold WeirdUtils tab right after DucielPerf in Settings, which lists everything it brings (minimap tracking, big cursor, PNG screenshots, per-day logs, the heal text fix). With both installed you pick which one runs world markers, smart clicking and the transmog fix, so they never clash." },
-    { "World marker bar on the BigWigs page", "the movable bar with the five markers now works with DucielPerf's markers too, and has its own card on the BigWigs page." },
-    { "Combat log switch", "choose Leave it, Always off or Raids only, with a small red LOG button while logging is on. The log folder grows by hundreds of MB without it. Thanks to Rag." },
-    { "Spellbook header shows the open tab", "it showed the tab opened before (Companions over your spells). The accent line no longer cuts through the character, inspect and friends window text. Thanks to Anasterian." },
-    { "Raid tool cards", "a \"needs\" line no longer overlaps the description. The reagents box in profession windows no longer jumps up and down. Thanks to Lobo." },
   } },
 }

@@ -2347,6 +2347,18 @@ do
       end
       table.sort(missing)
       ok(table.getn(missing) == 0, "every Simple basics card exists: " .. table.concat(missing, ", "))
+      -- (12 Dec 2026) every page has its What / Why / How lines, and shows them under its heading
+      local noGuide, noBox = {}, {}
+      for _, s in ipairs(O.octo) do
+        for _, pg in ipairs(s[2]) do
+          if not WW.GUIDE[pg[1]] then table.insert(noGuide, pg[1]) end
+          pcall(function() O:Select("o:" .. pg[1]) end)
+          local pp = O.pages[pg[1]]
+          if pp and WW.GUIDE[pg[1]] and not pp.guide then table.insert(noBox, pg[1]) end
+        end
+      end
+      ok(table.getn(noGuide) == 0, "every page has What / Why / How text: " .. table.concat(noGuide, ", "))
+      ok(table.getn(noBox) == 0, "every page shows its What / Why / How box: " .. table.concat(noBox, ", "))
       local sok, serr = pcall(function() WW.SetSimple(true) WW.SetSimple(false) WW.SetSimple(true) end)
       ok(sok, "Simple mode switches on and off on every built page: " .. tostring(serr))
       local hidden, shown = 0, 0
@@ -2369,6 +2381,59 @@ do
         end
       end
       ok(table.getn(empty) == 0, "Simple leaves no section tab empty: " .. table.concat(empty, ", "))
+    end
+    -- (12 Dec 2026) UI look: the Octo skin's colours come in, picked colours win, the page builds; back to Christmas
+    do
+      local WW, BS = pfUI.octoui.W, pfUI.octoui.Store()
+      local keepSkin, keepCol = BS.skin, BS.colors
+      BS.skin, BS.colors = "octo", nil
+      WW.ApplyPalette()
+      ok(math.abs(WW.C.bg[1] - .067) < .001 and pfUI.xmas.Def().flat, "the Octo skin brings its own colours")
+      BS.colors = { accent = { .1, .2, .3 } }
+      WW.ApplyPalette()
+      ok(WW.C.accent[1] == .1 and WW.C.accent[3] == .3, "a picked colour wins over the skin's")
+      local lok, lerr = pcall(function() O:Select("o:stlook") end)
+      ok(lok and O.pages.stlook, "the UI look page builds: " .. tostring(lerr))
+      -- live: a fill in the old accent takes the new one at once; a skin swap repaints buttons and frame
+      BS.colors = nil
+      WW.ApplyPalette()
+      local a0 = WW.C.accent
+      local dot = { c = { a0[1], a0[2], a0[3], 1 }, GetObjectType = function() return "Texture" end }
+      function dot.GetVertexColor(s) return s.c[1], s.c[2], s.c[3], s.c[4] end
+      function dot.SetVertexColor(s, r, g, b, a) s.c = { r, g, b, a } end
+      local fake = { [dot] = "fill" }
+      local old = WW.PaletteCopy()
+      BS.colors = { accent = { .2, .4, .6 } }
+      WW.ApplyPalette()
+      local n = WW.Recolor(fake, old, WW.C)
+      ok(n == 1 and math.abs(dot.c[1] - .2) < .001 and math.abs(dot.c[3] - .6) < .001, "a colour change repaints what is drawn in the old colour (" .. tostring(n) .. ")")
+      local lok2, lerr2 = pcall(WW.ApplyLive)
+      ok(lok2, "the live repaint walks the whole window without an error: " .. tostring(lerr2))
+      BS.skin = "xmas"
+      local rok, rerr = pcall(WW.ApplyLive)
+      BS.skin = "octo"
+      local rok2, rerr2 = pcall(WW.ApplyLive)
+      ok(rok and rok2, "the skin swaps live both ways: " .. tostring(rerr) .. " " .. tostring(rerr2))
+      -- a picked profile (OctoOps model) builds every shade; the page's cards and swatches build
+      BS.colors, BS.paint = nil, { hue = 212, strength = .8, bright = .5, blend = "opposite", trim = "silver" }
+      WW.ApplyPalette()
+      ok(WW.C.bg[3] > WW.C.bg[1] and WW.C.panel[3] > WW.C.panel[1], "a blue profile makes the window blue")
+      ok(WW.Paint.ColourName(212, .8) == "Blue", "the profile is named by its colour")
+      BS.paint = nil
+      BS.skin, BS.colors = keepSkin, keepCol
+      WW.ApplyLive()
+      ok(math.abs(WW.C.accent[1] - WW.BASE.accent[1]) < .001, "back to the Christmas colours")
+    end    -- (12 Dec 2026) every glow style draws on a frame without an error, and the NEW marks use them
+    do
+      local GL = pfUI.glow
+      local okAll, err = true, nil
+      local holder = CreateFrame("Frame", nil, UIParent)
+      for _, st in ipairs(GL and GL.STYLES or {}) do
+        local g = GL.New(holder, 100, 24)
+        local s, e = pcall(function() g:Draw(1.3, st.key) g:Draw(0.2, st.key) end)
+        if not s then okAll, err = false, st.key .. ": " .. tostring(e) end
+      end
+      ok(GL and table.getn(GL.STYLES) == 10 and okAll, "all ten glow styles draw: " .. tostring(err))
     end
     -- PFUI_DUMP_CARDS=<file>: every page's cards and their settings, for the Simple mode audit (12 Dec 2026)
     local dumpTo = os.getenv("PFUI_DUMP_CARDS")
@@ -5236,7 +5301,8 @@ do
     end
     ok(table.getn(missing) == 0, "every preview part opens its own card (" .. table.concat(missing, ", ") .. ")")
     -- a part's options card lights up itself (cut off by the page's scrolling)
-    local c = pfUI.plates.OpenSection and pfUI.plates.OpenSection("nplook", "Raid mark")
+    -- (12 Dec 2026) raid marks have one page: Art & Extras > Raid marks
+    local c = pfUI.plates.OpenSection and pfUI.plates.OpenSection("artmarks", "On nameplates")
     ok(c and c.card, "Raid mark card opened from the preview")
     if c then
       pfUI.octoui.W.Flash(c.card)
@@ -6089,9 +6155,8 @@ do
       pfUI.octoui.W.SetSimple(false)
       ok(table.getn(Shown()) == 5, "only the Look tab's 5 cards show: " .. table.concat(Shown(), ", "))
       pfUI.octoui.W.SetSimple(true) -- (the click must show the hidden card: Simple turns to All)
-      P.OpenSection("nplook", "Raid mark")
-      -- (3 Dec 2026: combo points left this tab for their own page, so Marks has the raid mark only)
-      ok(p.tabs.cur == "marks" and table.getn(Shown()) == 1, "a preview click on the raid mark goes to the Marks tab")
+      P.OpenSection("nplook", "Level")
+      ok(p.tabs.cur == "text" and table.getn(Shown()) > 0, "a preview click on the level goes to the Name and level tab")
       O.TabSet(p, "look")
     end
     pfUI.gui:Hide()
