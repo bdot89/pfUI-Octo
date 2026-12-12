@@ -151,6 +151,9 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.57
+
+- 🔑 **Login screen and raid marks go in every time:** "Install pfUI Octo DLLs.bat" now puts the login screen accounts and the raid marks over heads in before it asks about the DLLs, so answering N no longer skips them (Khijazi).
 ## 📜 New in 1.4.56
 
 - 🖼️ **Skin backgrounds are back:** Alliance, Cartoon, Gothic, Horde and Steampunk each have their own painted page again (texture and emblem), saved with the skin, so a colour profile can't take it away. Needs a full game restart.

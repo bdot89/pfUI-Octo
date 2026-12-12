@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.57", {
+    { "Login screen and raid marks go in every time", "\"Install pfUI Octo DLLs.bat\" now puts the login screen accounts and the raid marks over heads in before it asks about the DLLs, so answering N no longer skips them (Khijazi)." },
+  } },
   { "1.4.56", {
     { "Skin backgrounds are back", "Alliance, Cartoon, Gothic, Horde and Steampunk each have their own painted page again (texture and emblem), saved with the skin, so a colour profile can't take it away. Needs a full game restart." },
     { "Glows fit what they light", "a small icon gets a small glow, a big card a big one." },
@@ -199,12 +202,5 @@ pfUI.octoNotes = {
     { "Swapping bags is easy now", "right-click a bag on the bag window's bag bar to empty it into your other bags (and the bank when it is open). Or just drop a new bag on a full one: it is emptied and the new bag goes in by itself. Special bags that refuse an item are skipped, and it tells you when there is no room left." },
     { "Our own logos", "the pfUI-Octo wordmark now tops the options sidebar, and the octopus crest sits in a glowing frame at the top middle of the options window." },
     { "Cursor ring and crosshair", "a new Quality of Life tab, Cursor & crosshair. A ring round your mouse pointer shows your casts and the global cooldown (shake the mouse to find it), and a crosshair over your character turns green, yellow or red with your target's range. Live preview on the page." },
-  } },
-  { "1.4.17", {
-    { "Raid Settings!", "A new gold tab, first in Settings. Everything that helps a 40-man run is in one place, and it is all set by itself when you go into a raid:" },
-    { "Tabs in a new order", "Raid Settings!, DucielPerf and WeirdUtils first, then Performance. In the sidebar, Settings now sits above UI layouts." },
-    { "pfQuest off frees its memory too", "a new switch on the pfQuest page. With pfQuest switched off, its quest and mob data is emptied as well. Thanks to Iso." },
-    { "World marker bar shows again", "switching the bar on now brings it back after Move Frames' Hide, and a bar saved off the screen is moved back to the top middle. /pfmarkbar shows it and says why it was not shown (/pfmarkbar reset puts it back in the middle)." },
-    { "WeirdUtils: the DucielPerf / WeirdUtils choice sticks", "Picking WeirdUtils in the drop-downs no longer snaps back. The page says when DucielPerf's own window still needs the part turned off." },
   } },
 }

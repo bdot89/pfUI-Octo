@@ -185,6 +185,22 @@ foreach ($d in $want) {
   $site = if ($d.Site) { $d.Site } else { "github.com/" }
   "  {0,-22} {1,-9} {2}{3}" -f $d.Name, $d.Tag, $site, $d.Repo
 }
+# (12 Dec 2026, Khijazi: still the old login box after the bat) the raid marks AND the login screen (Sync-RaidMarks.ps1 runs
+# Sync-LoginScreen.ps1) go in FIRST, before the DLL question: answering N or a failed download skipped them.
+# (6 Dec 2026) pfUI Octo's raid marks over heads: the set picked on Settings > Art > Raid marks goes in as
+# Data\patch-!.mpq (tools\Sync-RaidMarks.ps1 - the game draws that mark itself and reads Data only when it starts).
+try {
+  $syncScript = Join-Path $PSScriptRoot "Sync-RaidMarks.ps1"
+  if (-not (Test-Path $syncScript)) {
+    "  Raid marks over heads: Sync-RaidMarks.ps1 is not in this pfUI copy - skipped (update pfUI Octo to get it)."
+  } else {
+    $syncArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $syncScript, "-GameDir", $GameDir)
+    if ($Check) { $syncArgs += "-Check" }
+    & powershell @syncArgs
+  }
+} catch {
+  Write-Host ("  Raid marks over heads: could not put them in ({0})." -f $_.Exception.Message) -ForegroundColor Yellow
+}
 "VanillaFixes loads every DLL in dlls.txt into the game."
 if (-not $Check -and -not $Yes) {
   $answer = Read-Host "Install these? (Y/N)"
@@ -440,20 +456,6 @@ try {
   Write-Host ("  dxvk.conf: could not change it ({0})." -f $_.Exception.Message) -ForegroundColor Yellow
 }
 
-# (6 Dec 2026) pfUI Octo's raid marks over heads: the set picked on Settings > Art > Raid marks goes in as
-# Data\patch-!.mpq (tools\Sync-RaidMarks.ps1 - the game draws that mark itself and reads Data only when it starts).
-try {
-  $syncScript = Join-Path $PSScriptRoot "Sync-RaidMarks.ps1"
-  if (-not (Test-Path $syncScript)) {
-    "  Raid marks over heads: Sync-RaidMarks.ps1 is not in this pfUI copy - skipped (update pfUI Octo to get it)."
-  } else {
-    $syncArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $syncScript, "-GameDir", $GameDir)
-    if ($Check) { $syncArgs += "-Check" }
-    & powershell @syncArgs
-  }
-} catch {
-  Write-Host ("  Raid marks over heads: could not put them in ({0})." -f $_.Exception.Message) -ForegroundColor Yellow
-}
 
 ""
 if ($Check) {
