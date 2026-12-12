@@ -256,7 +256,7 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
     -- Glow (pfUI.glow, octo-glow.lua). The holder is what Paint shows and hides; the glow draws only while it is seen.
     if pfUI.glow and pfUI.glow.New then
       local f = CreateFrame("Frame", nil, region)
-      f:SetFrameLevel(region:GetFrameLevel() + 2)
+      f:SetFrameLevel(region:GetFrameLevel() + 8)
       f:SetPoint("TOPLEFT", region, "TOPLEFT", 0, 0)
       f:SetPoint("BOTTOMRIGHT", region, "BOTTOMRIGHT", 0, 0)
       f:EnableMouse(false)

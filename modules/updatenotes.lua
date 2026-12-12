@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.56", {
+    { "Skin backgrounds are back", "Alliance, Cartoon, Gothic, Horde and Steampunk each have their own painted page again (texture and emblem), saved with the skin, so a colour profile can't take it away. Needs a full game restart." },
+    { "Glows fit what they light", "a small icon gets a small glow, a big card a big one." },
+  } },
   { "1.4.55", {
     { "New window skins", "Cartoon, Gothic, Horde, Alliance, Steampunk and KeenhoofArtERROR next to Christmas and Octo (Settings > UI look). They switch live, and a colour profile recolours each painted part cleanly. KeenhoofArtERROR asks for one reload." },
     { "Painted clocks tell the time", "on the new skins the server time sits in the painted clock and its hands turn." },
@@ -202,8 +206,5 @@ pfUI.octoNotes = {
     { "pfQuest off frees its memory too", "a new switch on the pfQuest page. With pfQuest switched off, its quest and mob data is emptied as well. Thanks to Iso." },
     { "World marker bar shows again", "switching the bar on now brings it back after Move Frames' Hide, and a bar saved off the screen is moved back to the top middle. /pfmarkbar shows it and says why it was not shown (/pfmarkbar reset puts it back in the middle)." },
     { "WeirdUtils: the DucielPerf / WeirdUtils choice sticks", "Picking WeirdUtils in the drop-downs no longer snaps back. The page says when DucielPerf's own window still needs the part turned off." },
-  } },
-  { "1.4.16", {
-    { "Clearer Linux box in Best FPS for your PC", "the box is a list of what to have on, not something pfUI checked. The game can't see Wine's settings, so \"Esync / Fsync: On\" looked as if pfUI had found them on. It now says so plainly and gives the plain-Wine way: start with WINEESYNC=1 WINEFSYNC=1. The GameMode line shows whether the Octo Installer found the gamemode package. Thanks to Iso for spotting it." },
   } },
 }

@@ -38,7 +38,7 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
   local function Skin(key, name, bg, pal)
     pal.bg = bg
     X.SKINS[key] = { name = name, art = "Interface\\AddOns\\pfUI\\img\\skin-" .. key .. "\\", flat = true, layers = true, bgcolor = bg,
-      cog = { 923, 113 }, palette = pal, buttonArt = true,
+      cog = { 923, 113 }, palette = pal, buttonArt = true, page = true,
       -- the five header buttons where the picture painted them, either side of the clock: { left x, width }
       header = { { 164.7, 101.6 }, { 277.5, 78.5 }, { 367, 70.5 }, { 627.7, 103.7 }, { 740.5, 63.4 } },
       -- (12 Dec 2026, user: "why have our clocks not gone into the artwork") the painted clock in the middle shows the
@@ -77,6 +77,7 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
   E_.headY, E_.headH = 127.9, 59
   E_.online = { 106, 52 }
   E_.pillar, E_.edgeGlow = true, true
+  E_.page = nil -- (its own painted scene instead of a page picture)
   -- held only by the dark bar left and right of the crest, the stone sides and the bottom edge
   -- (12 Dec 2026, user: "this part i marked red still isn't draggable") the pillar crest holds the window too
   E_.drag = { { "eCrest", 335, 0, 690, 118 }, { "eTopL", 14, 22, 335, 96 }, { "eTopR", 690, 22, 1011, 96 }, { "eLeft", 14, 174, 50, 940 },
@@ -367,6 +368,7 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
   function X.Ghost(b, on)
     if on then
       b.ghost = true
+      if b.octoEdgeGlow then b.octoEdgeGlow:Hide() end
       for _, t in ipairs(b.xart or {}) do t:Hide() end
       for _, t in ipairs(b.sart or {}) do t:Hide() end
       b:SetBackdrop(nil)
@@ -677,7 +679,8 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
   local GLOWA
   function X.EdgeGlow(f, col)
     if not GLOWA then GLOWA = { [K.btn] = .95, [K.head] = .8, [K.card] = .45, [K.lineHi] = .95, [K.accent] = .95 } end
-    local a = col and GLOWA[col]
+    -- (not on the header buttons lying unseen over the painted ones)
+    local a = col and not f.ghost and GLOWA[col]
     local g = f.octoEdgeGlow
     if not a then if g then g:Hide() end return end
     if not g then

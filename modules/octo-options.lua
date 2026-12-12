@@ -1102,6 +1102,8 @@ X.NAV_W = NAV_W
     local content = CreateFrame("Frame", nil, f)
     content:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 18 + PadL(), -(TAB_TOP + 32))
     X.builtPillar = PadL() > 0
+    -- the pages are laid out for the page's real width (the pillar takes 40 of it)
+    W.WIDTH = 800 - PadL()
     X.ContentW = function() return WIDTH - (NAV_W + 18 + PadL()) - 14 end
     content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -14, 12)
     W.Flat(content, K.panel, 1, K.line)
@@ -1118,8 +1120,24 @@ X.NAV_W = NAV_W
     mark:SetPoint("CENTER", content, "CENTER", 0, 0)
     mark:SetVertexColor(1, 1, 1, .07)
     self.mark = mark
+    -- (12 Dec 2026, user: "where has my background gone for this skin make sure they all have them back hard saved to
+    -- their skin") a skin's own painted page (img\skin-<key>\page.tga, tools\MakeSkinPages.ps1): texture and emblem,
+    -- always that skin's, whatever colour profile is picked. Over the page's fill, under everything on the page.
+    local page = content:CreateTexture(nil, "BACKGROUND")
+    page:SetPoint("TOPLEFT", content, "TOPLEFT", 1, -1)
+    page:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", -1, 1)
+    page:Hide()
+    self.pageArt = page
     function O.PaintMark()
-      if B.Store().mark == false or (X.Def and X.Def().scene) then mark:Hide() else mark:Show() end
+      local def = X.Def and X.Def()
+      if def and def.page then
+        page:SetTexture(def.art .. "page")
+        page:SetVertexColor(1, 1, 1, 1)
+        page:Show()
+      else
+        page:Hide()
+      end
+      if B.Store().mark == false or (def and (def.scene or def.page)) then mark:Hide() else mark:Show() end
     end
     O.PaintMark()
     -- (12 Dec 2026) a skin's painted scene along the bottom of the pages (xmas-skin.lua X.Restyle shows it)
