@@ -33,72 +33,46 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- a source is an Octo section or a pfUI category, by name
   -- (8 Nov 2026, user: "re order these by importance Gear for example should be at the top of combat and
   -- items"): most used first within each sidebar heading
+  -- (12 Dec 2026, options overhaul step 1, docs\options-overhaul-plan.md) the sections sorted under seven headings
+  -- (O.NAVGROUPS), in the order they show; the gold-marked (O.FEATURED) first in each heading. The history of each entry is in git (before 1.4.54).
   O.NAV = {
-    -- (10 Dec 2026) home-options.lua: opened from the header bar's Home button, no row here (O.TOPENTRY)
     { "Home", { "Home" } },
-    -- (5 Dec 2026, user: "move settings above ui layouts")
+    -- Look
     { "Settings", { "Settings" } },
     { "UI layouts", { "UI layouts" } },
-    -- (16 Nov 2026, user: Auctions "mixed in the middle ... at the top under settings")
-    -- (16 Nov 2026, user: TurtleMail "make it our own ... add mail tab") mail-options.lua: a tab beside the
-    -- auction house (a 25th section would not fit the sidebar of a 600 px window)
-    { "Auctions", { "Auctions", "Mail" } },
-    -- (16 Nov 2026, user: _LazyPig "call it octolazy in our tabs make it user friendly") octolazy-options.lua
-    { "OctoLazy", { "OctoLazy" } },
-    -- (4 Dec 2026, user: "make it more obvious SCRM is in the addon give it its own tab") scrm-options.lua
-    { "SCRM", { "SCRM" } },
-    -- (8 Nov 2026, user: "a QoL section ... raid markers auto loot everything
-    -- in here") qol-options.lua's pages, then Auto Loot's
-    -- (5 Dec 2026, cursor ring + crosshair, user: "make them easy to find") cursor-options.lua, second tab
-    { "Quality of Life", { "Quality of Life", "Cursor", "Auto Loot", "Loot Filter", "Gathering", "Flight Timer", "Honor" } },
-    -- (9 Nov 2026, user: "a tab at the side for questing and pfquest should be in
-    -- there with an option to turn it off") questing-options.lua
-    -- (16 Nov 2026, user: "Call Questing pfQuest")
-    { "pfQuest", { "pfQuest" } },
+    { "Art & Extras", { "Art", "WeirdUtils" } },
     { "Blizzard UI", { "Blizzard UI" } },
-    -- (15 Nov 2026, user: EllesmereUI's Cooldown Manager, "yes build it") cdm-options.lua;
-    -- same day: named CoolDownManager, under Interface
-    -- (5 Dec 2026, user: "Move Bigwigs to the top of the Interface list") bigwigs-options.lua
-    { "BigWigs", { "BigWigs" } },
-    { "CoolDownManager", { "CoolDownManager" } },
-    -- (20 Nov 2026, user: ProcDoc "our own version ... its own tab on the right under cooldown manager highlighted the
-    -- same as" it) procs-options.lua. Parked 21 Nov 2026 until it is ready (init\modules.xml)
-    -- { "OctoProcs", { "OctoProcs" } },
+    -- Frames and bars
     { "Unit Frames", { "Unit Frames", "Castbar" } },
     { "Nameplates", { "Nameplates" } },
+    { "CoolDownManager", { "CoolDownManager" } },
     { "Action Bars", { "Action Bars", "Actionbar" } },
+    { "Swing Timer", { "Swing Timer", "GCD Bar" } },
+    -- Chat and map
     { "Chat & Panels", { "Chat", "Panel", "XP Bar" } },
     { "Minimap & Buffs", { "Minimap", "Buffs" } },
-    { "Art & Extras", { "Art", "WeirdUtils" } },
-    -- (16 Nov 2026, user: Cursive "merge ... its own section on the left and called OctoDoTs") dots-options.lua
-    -- (17 Nov 2026, user: UpsiRinse "its own tab it should be top of the combat list with highlight the same as
-    -- octodots") rinse-options.lua
+    { "Tooltip", { "Tooltip" } },
+    -- Combat
     { "OctoRinse", { "OctoRinse" } },
     { "OctoDoTs", { "OctoDoTs" } },
-    -- (19 Nov 2026, user: Call of Elements "our own version ... its own page and preview ... merge with the bulwark")
-    -- octototems-options.lua + bulwark-options.lua (Lobo's Rockbiter bulwark, 18 Nov)
     { "OctoTotems", { "OctoTotems" } },
-    -- (20 Nov 2026) the threat pages are in Meters, behind its Meters / Threat switch (O.TABSIDE)
     { "Meters", { "Meters" } },
-    -- (8 Nov 2026, user: "our meters, swing timers, anything we have added
-    -- should be on this bar also for easy access not ... inside a tab")
-    -- (16 Nov 2026, user: "Rename Gear to ItemRack ... gear is to simple")
-    { "ItemRack", { "ItemRack" } },
-    -- (11 Nov 2026, Wolfahrt on Discord: track consumes by character) consumes-options.lua
-    -- (16 Nov 2026, user: "Consumables renamed to OctoConsumes")
-    { "OctoConsumes", { "OctoConsumes" } },
+    { "BigWigs", { "BigWigs" } },
     { "Combat Text", { "Combat Text" } },
-    -- (5 Dec 2026, GCD bar) gcdbar-options.lua: a tab beside the swing bars
-    { "Swing Timer", { "Swing Timer", "GCD Bar" } },
+    { "OctoConsumes", { "OctoConsumes" } },
+    -- Bags and loot
+    { "Auctions", { "Auctions", "Mail" } },
+    { "ItemRack", { "ItemRack" } },
+    { "OctoLazy", { "OctoLazy" } },
     { "Bags & Loot", { "Bags", "Bags & Bank", "Loot" } },
-    { "Tooltip", { "Tooltip" } },
-    -- (19 Nov 2026, user: "add a demo button on the UI at the bottom on the top of addons make it stand out like the rest")
+    -- Helpers
+    { "Quality of Life", { "Quality of Life", "Cursor", "Auto Loot", "Loot Filter", "Gathering", "Flight Timer", "Honor" } },
+    { "pfQuest", { "pfQuest" } },
+    { "SCRM", { "SCRM" } },
+    -- More
     { "Demo Mode", { "Demo Mode" } },
-    -- (24 Nov 2026) octorank-options.lua; opened from its big entry at the sidebar's top (O.TOPENTRY), not a row here
     { "OctoRanks", { "OctoRanks" } },
-    -- (26 Nov 2026) octoloot-options.lua; its big entry at the sidebar's top opens the OctoLoot window itself
     { "OctoLoot", { "OctoLoot" } },
-    -- (5 Dec 2026, user: BigWigs "full support and intergration for it in our menu"; the sidebar is full) bigwigs-options.lua
     { "Add-ons", { "Thirdparty", "Components" } },
     { "About", { "About" } },
   }
@@ -121,15 +95,14 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- sections not named here go under the last heading
   -- (in O.NAV's order: a heading shows above the first section it holds)
   O.NAVGROUPS = {
-    -- (16 Nov 2026, user: "getting very full ... make the important ones be top of order dots are high up the
-    -- combat list ... make important ones stand out") most used first in each group; O.FEATURED stand out
-    -- (16 Nov 2026, user: "move ui layouts to the top of its section. Move cooldown manager to the top of its section")
-    { "General", { "Settings", "UI layouts", "Auctions", "OctoLazy", "SCRM", "Quality of Life", "pfQuest", "Blizzard UI" } },
-    { "Interface", { "BigWigs", "CoolDownManager", "Unit Frames", "Nameplates", "Action Bars", "Chat & Panels", "Minimap & Buffs", "Art & Extras" } },
-    { "Combat & Items", { "OctoRinse", "OctoDoTs", "OctoTotems", "Meters", "ItemRack", "OctoConsumes", "Combat Text", "Swing Timer", "Bags & Loot", "Tooltip" } },
+    { "Look", { "Settings", "UI layouts", "Art & Extras", "Blizzard UI" } },
+    { "Frames & bars", { "Unit Frames", "Nameplates", "CoolDownManager", "Action Bars", "Swing Timer" } },
+    { "Chat & map", { "Chat & Panels", "Minimap & Buffs", "Tooltip" } },
+    { "Combat", { "OctoRinse", "OctoDoTs", "OctoTotems", "Meters", "BigWigs", "Combat Text", "OctoConsumes" } },
+    { "Bags & loot", { "Auctions", "ItemRack", "OctoLazy", "Bags & Loot" } },
+    { "Helpers", { "Quality of Life", "pfQuest", "SCRM" } },
     { "More", { "Demo Mode", "Add-ons", "About" } },
-  }
-  -- pfUI Octo's own big features: bright, with an accent mark; the rest softer
+  }  -- pfUI Octo's own big features: bright, with an accent mark; the rest softer
   O.FEATURED = { ["Settings"] = true, ["Auctions"] = true, ["OctoLazy"] = true, ["SCRM"] = true, ["Unit Frames"] = true, ["Nameplates"] = true,
     ["OctoRinse"] = true, ["OctoDoTs"] = true, ["OctoTotems"] = true, ["Meters"] = true, ["ItemRack"] = true, ["pfQuest"] = true, ["UI layouts"] = true, ["CoolDownManager"] = true, ["BigWigs"] = true, ["OctoProcs"] = true, ["Demo Mode"] = true }
   -- (16 Nov 2026, user: "Put quality of life in the Top under install with its own logo") sections opened
@@ -1223,10 +1196,11 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- put. Right-click = normal size. Kept per account (B.Store().winscale).
   -- (11 Dec 2026, Javelin: "so big i cant see the settings window properly, and worse - cant even see the scale
   -- settings to set it back") never bigger than the screen, whatever was saved or dragged; /pfui size resets it
+  -- (12 Dec 2026, user: "this needs having max as 100% it is too small") fitting the whole window on screen
+  -- stopped the slider near 65 % on many screens. It now always goes to 100 %; the top left corner is kept on
+  -- screen (ApplyScale), so the header with this slider can always be reached to make it smaller again.
   function O.MaxScale()
-    local sw, sh = UIParent:GetWidth() or WIDTH, UIParent:GetHeight() or HEIGHT
-    local fit = math.min((sw - 40) / WIDTH, (sh - 10) / (1000 * X.FS))
-    return math.max(.4, math.min(1.6, fit))
+    return 1
   end
   function O:ResetScale()
     B.Store().winscale = nil
@@ -1244,8 +1218,17 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     if l and t then
       -- keep the top left corner where it was on screen
       local new = f:GetEffectiveScale() or 1
+      local x, y = l * old, t * old
+      -- a big window may not fit: keep its top left (title bar, this slider) on screen
+      local us = UIParent:GetEffectiveScale() or 1
+      local sw, sh = (UIParent:GetWidth() or 0) * us, (UIParent:GetHeight() or 0) * us
+      if sw > 0 and sh > 0 then
+        x = math.max(0, math.min(x, sw - (f:GetWidth() or 0) * new))
+        y = math.min(sh, y)
+        if x < 0 then x = 0 end
+      end
       f:ClearAllPoints()
-      f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l * old / new, t * old / new)
+      f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / new, y / new)
     end
     B.Store().winscale = s
     -- the header's Window Scale slider follows (the grip changes it too)
@@ -1507,7 +1490,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     self.tabLine = line
 
     -- find a setting
-    local find = W.EditBox(f, 230, "pfOctoQuickFind")
+    local find = W.EditBox(f, 144, "pfOctoQuickFind") -- (230 less the Simple / All button, 12 Dec 2026)
     find:SetPoint("TOPRIGHT", f, "TOPRIGHT", -24, -22)
     local hint = W.Font(find:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
     hint:SetPoint("LEFT", find, "LEFT", 7, 0)
@@ -1530,6 +1513,27 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     QuickTip(find, "Find a setting", "Type a word (\"font\", \"crit\", \"castbar\"): every setting that mentions it is "
       .. "listed. Click one to go straight to it. Enter goes to the first.")
     self.quickFind = find
+    -- (12 Dec 2026, user: "we are going to start simplifying the whole addon") Simple / All: Simple hides the
+    -- extra cards on every page; Find a setting still finds them (and switches to All when one is picked)
+    local simple = W.Button(f, "", 78, 20)
+    simple:SetPoint("RIGHT", find, "LEFT", -8, 0)
+    local function SimplePaint()
+      local on = W.IsSimple()
+      simple:SetText(on and "Simple" or "All options")
+      W.Pick(simple, on)
+    end
+    simple:SetScript("OnClick", function()
+      W.SetSimple(not W.IsSimple())
+    end)
+    W.onSimple = function()
+      SimplePaint()
+      local grp = O.groupOf and O.current and O.groupOf[O.current]
+      if grp then O:LayoutTabs(grp) end
+    end
+    SimplePaint()
+    QuickTip(simple, "Simple / All options", "Simple: only the settings most people change. All options: every setting. "
+      .. "Nothing is lost either way - hidden settings keep working, and Find a setting still finds them.")
+    self.simpleButton = simple
     -- (19 Nov 2026, user: "text goes behind search bar i notice this on a few pages stop this") the section's
     -- line under the big title stops before Find: one line, cut with "..." when longer, the whole text on hover
     local v = f.version
@@ -1572,7 +1576,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     local side = O.TABSIDE and O.TABSIDE[self.current or ""]
     for _, b in ipairs(grp and grp.buttons or {}) do
       local bs = O.TABSIDE and O.TABSIDE[b.key or ""]
-      if side and bs and bs ~= side then b:Hide() else table.insert(list, b) end
+      -- (12 Dec 2026) Simple: pages that are only extras (W.SIMPLE_EXTRA_PAGES) leave the tabs, unless open now
+      local extra = W.IsSimple() and W.SIMPLE_EXTRA_PAGES[string.gsub(b.key or "", "^o:", "")] and b.key ~= self.current
+      if (side and bs and bs ~= side) or extra then b:Hide() else table.insert(list, b) end
     end
     local size, pad = 15, 30
     for _, try in ipairs({ { 15, 30 }, { 14, 24 }, { 13, 20 }, { 12, 16 } }) do
@@ -2772,6 +2778,8 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
 
   -- Opens a search result's page (and card), scrolls to it and makes it glow.
   function O:Reveal(e)
+    -- a find on a card Simple hides: show every option (12 Dec 2026)
+    if e and e.card and W.SimpleHidden and W.SimpleHidden(e.card) then W.SetSimple(false) end
     self.searching = nil
     if e.legacy then
       self:Select(e.key)
@@ -3091,9 +3099,11 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       O.TabFilter(p)
     end })
     p.tabFirst = p.last
+    t.row = row
     -- Find a setting / a preview click on a card in another tab: that tab first
     p.onReveal = function(e)
       local s = e.card and t.of[e.card.title]
+      if s and p.compactSimple and not p.more then p.more = true O.TabFilter(p) end
       if s and s ~= t.cur then O.TabSet(p, s, true) end
     end
   end
@@ -3110,10 +3120,36 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   function O.TabFilter(p)
     local t = p and p.tabs
     if not t or not p.cards or not p.tabFirst then return end
+    -- (12 Dec 2026, overhaul) a page whose preview carries its basics (p.compactSimple, Nameplates > Look): in Simple
+    -- the tab row and every card wait behind one "More settings" button (p.more, for this session)
+    if p.compactSimple and t.row then
+      if not p.moreBtn then
+        local b = W.Button(t.row:GetParent(), "More settings", 180, 24)
+        b:SetPoint("TOP", t.row, "TOP", 0, -1)
+        local page = p
+        b:SetScript("OnClick", function()
+          page.more = true
+          O.TabFilter(page)
+          W.Measure(page)
+        end)
+        W.Tip(b, "More settings", p.moreTip or "Every other setting of this page, in tabs. The basics are beside the preview.")
+        p.moreBtn = b
+      end
+      local compact = W.IsSimple() and not p.more
+      if compact then
+        t.row:Hide()
+        p.moreBtn:Show()
+        for _, c in ipairs(p.cards) do c.card:Hide() end
+        p.last = t.row
+        return
+      end
+      t.row:Show()
+      p.moreBtn:Hide()
+    end
     local prev, gap = p.tabFirst, 13
     for _, c in ipairs(p.cards) do
       local s = t.of[c.title]
-      if not s or s == t.cur then
+      if (not s or s == t.cur) and not W.SimpleHidden(c) then
         c.card:ClearAllPoints()
         c.card:SetPoint("TOPLEFT", prev, "BOTTOMLEFT", 0, -gap)
         c.card:Show()

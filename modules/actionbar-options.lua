@@ -1113,9 +1113,12 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
       local s = e.card and AB.BSECTION_OF[e.card.title]
       if s and s ~= AB.bsec then AB.BSetSection(s, true) end
     end
+    -- (12 Dec 2026) Simple mode: this page lays its own cards out; extras stay hidden (W.SimpleHidden)
+    p.relayout = AB.BFilter
+    p.sectionOf = AB.BSECTION_OF
     local prev, gap = p.abFirst, 13
     for _, c in ipairs(p.cards) do
-      if (AB.BSECTION_OF[c.title] or "look") == AB.bsec then
+      if (AB.BSECTION_OF[c.title] or "look") == AB.bsec and not W.SimpleHidden(c) then
         c.card:ClearAllPoints()
         c.card:SetPoint("TOPLEFT", prev, "BOTTOMLEFT", 0, -gap)
         c.card:Show()

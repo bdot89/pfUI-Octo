@@ -22,6 +22,10 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "panelfade", page = "chwindows", card = "Fade when idle", label = "Fade the chat panel", ver = "1.4.54",
+    text = "Chat > Windows: the chat panel (and the right panel) can fade as one when idle; back on a message, the mouse or Enter." },
+  { id = "npbasics", page = "npgeneral", card = "Basics", label = "Raise plates by", ver = "1.4.54",
+    text = "Nameplates > Look: width, height and how high plates sit, together at the top." },
   { id = "questdark", page = "stgeneral", label = "Dark quest and gossip window", ver = "1.4.44",
     text = "Settings > Scale, profiles and look: a dark page with light text in the quest and gossip windows, instead of the parchment." },
   { id = "grouptake", page = "autoloot", card = "In a group", label = "In a group, take", ver = "1.4.42",
@@ -334,8 +338,37 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
     return b.octoNewBadge
   end
 
+  -- (12 Dec 2026, user: "make sure it has a new marker over it for them to notice") the header's Simple / All button:
+  -- not a setting on a page, so its mark is made here; it goes once the button is clicked (or after N.DAYS)
+  N.SIMPLE = { id = "simplemode", ver = "1.4.54" }
+  local function MarkSimple()
+    local b = O.simpleButton
+    if not b or N.simpleMark then return end
+    local m = { item = N.SIMPLE, region = b }
+    m.glow = Glow(b)
+    m.badge = Badge(b)
+    m.badge:SetPoint("BOTTOM", b, "TOP", 0, -4)
+    local old = b:GetScript("OnClick")
+    b:SetScript("OnClick", function()
+      N.Seen(N.SIMPLE.id)
+      if old then old() end
+    end)
+    N.simpleMark = m
+  end
+
   -- shows or hides every mark from the seen list
   function N.Paint()
+    MarkSimple()
+    local sm = N.simpleMark
+    if sm then
+      if N.Unseen(sm.item) then
+        sm.glow:Show() sm.badge:Show()
+        local st = N.Store()
+        if not st.shown[sm.item.id] and sm.region:IsVisible() and time then st.shown[sm.item.id] = time() end
+      else
+        sm.glow:Hide() sm.badge:Hide()
+      end
+    end
     -- the settings (and their cards)
     local cardOn = {}
     for _, m in ipairs(N.marked) do

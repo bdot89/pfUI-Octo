@@ -2443,3 +2443,81 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     return pv
   end
 end)
+
+-- pfUI Octo :: idle fade for a whole chat panel (12 Dec 2026). JCriterio asked for a fade on the chats and the bars
+-- they are docked on; the user: "merge the whole panel as one and it fades out together". After the 10 Dec "solid
+-- frames" clean-up (ten fades fighting over the same frames, a chat that never came back) this is the ONLY fade:
+-- off by default, one per side, and each side's frames always move together. Left = the chat panel and its bar,
+-- right = the right panel. Back at once on a new message, the mouse over any part, or typing (Enter).
+-- Off puts everything back to full at once. tests\solid.lua guards it.
+pfUI:RegisterModule("panelfade", "vanilla:tbc", function ()
+  local PF = { last = {}, alpha = {} }
+  pfUI.panelFade = PF
+  local SIDES = {
+    left = { "pfChatLeft", "pfPanelLeft" },
+    right = { "pfChatRight", "pfPanelRight" },
+  }
+  local function S() return C.chat.panelfade end
+  function PF.On(side) return S()[side] == "1" end
+  function PF.Frames(side)
+    local out = {}
+    for _, n in ipairs(SIDES[side]) do
+      local f = _G[n]
+      if f and f.SetAlpha then table.insert(out, f) end
+    end
+    return out
+  end
+  function PF.Set(side, a)
+    PF.alpha[side] = a
+    for _, f in ipairs(PF.Frames(side)) do f:SetAlpha(a) end
+  end
+  function PF.Wake(side) PF.last[side] = GetTime() end
+
+  -- a new line in a chat window wakes the side it sits on
+  for i = 1, NUM_CHAT_WINDOWS or 7 do
+    local cf = _G["ChatFrame" .. i]
+    if cf and cf.AddMessage then
+      local old = cf.AddMessage
+      cf.AddMessage = function(self, a, b, c, d, e, f)
+        local par = self.GetParent and self:GetParent()
+        if par and par == _G.pfChatRight then PF.Wake("right") else PF.Wake("left") end
+        return old(self, a, b, c, d, e, f)
+      end
+    end
+  end
+
+  local function Busy(side)
+    for _, f in ipairs(PF.Frames(side)) do
+      if f:IsVisible() and MouseIsOver(f) then return true end
+    end
+    if side == "left" and ChatFrameEditBox and ChatFrameEditBox:IsVisible() then return true end
+  end
+
+  local tick = 0
+  local ev = CreateFrame("Frame", "pfPanelFade", UIParent)
+  ev:SetScript("OnUpdate", function()
+    tick = tick + (arg1 or 0)
+    if tick < .05 then return end
+    local step = tick
+    tick = 0
+    local now = GetTime()
+    for side in pairs(SIDES) do
+      local cur = PF.alpha[side] or 1
+      if not PF.On(side) then
+        if cur ~= 1 then PF.Set(side, 1) end
+      else
+        if Busy(side) then PF.Wake(side) end
+        local delay = tonumber(S().delay) or 10
+        local low = math.max(0, math.min(1, (tonumber(S().alpha) or 0) / 100))
+        local want = (now - (PF.last[side] or now) >= delay) and low or 1
+        if want > cur then
+          PF.Set(side, 1) -- back at once
+        elseif want < cur then
+          PF.Set(side, math.max(want, cur - step * 2)) -- about half a second down
+        end
+      end
+    end
+  end)
+  PF.Wake("left")
+  PF.Wake("right")
+end)

@@ -1069,6 +1069,14 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     Sld(p, "Mouse wheel speed", "Lines a wheel step scrolls.", 1, 10, 1, GL, "scrollspeed")
     Chk(p, "Sticky channels", "Enter keeps the last channel you typed in (whisper, officer, raid warning, channels).", GL, "sticky", Reload)
     Chk(p, "Keep chat history", "Your chat comes back after a reload or relog.", TX, "history", Reload)
+    -- (12 Dec 2026, JCriterio) the only idle fade: a whole panel together, back on a message, the mouse or Enter
+    local PFD = function() return C.chat.panelfade end
+    W.Card(p, "Fade when idle", { tip = "A whole panel - its chat windows, tabs and the bars they are docked on - fades as one "
+      .. "when nothing happens. A new message, the mouse over it or pressing Enter brings it back at once. Off by default." })
+    Chk(p, "Fade the chat panel", "The left panel: the chat windows, their tabs and the bar under them.", PFD, "left")
+    Chk(p, "Fade the right panel", "The right panel and what is docked on it.", PFD, "right")
+    Sld(p, "Fade after", nil, 2, 60, 1, PFD, "delay", function(v) return v .. " s" end)
+    Sld(p, "Fade to", "0 = gone until something happens.", 0, 90, 5, PFD, "alpha", function(v) return v .. "%" end)
   end
 
   local function BuildMessages(p)

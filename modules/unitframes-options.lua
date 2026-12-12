@@ -240,18 +240,51 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     -- Find a setting: its card's section tab first
     p.onReveal = p.onReveal or function(e)
       local s = e.card and UF.SECTION_OF[e.card.title]
-      if s and s ~= UF.sec then UF.SetSection(s, true) end
+      if s then UF.more = true end
+      if s and s ~= UF.sec then UF.SetSection(s, true) elseif s then UF.Filter() end
+    end
+    -- (12 Dec 2026, overhaul: "basics there in front of you") Simple: the preview and its two side columns are the
+    -- page; the tab row and its cards wait behind one "More settings" button (UF.more, for this session)
+    local row = UF.secTabs and UF.secTabs[1] and UF.secTabs[1]:GetParent()
+    if row and not UF.moreBtn then
+      local b = W.Button(row:GetParent(), "More settings", 180, 24)
+      b:SetPoint("TOP", row, "TOP", 0, -2)
+      b:SetScript("OnClick", function()
+        UF.more = true
+        UF.Filter()
+      end)
+      b:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(this, "ANCHOR_TOP")
+        GameTooltip:AddLine("More settings")
+        GameTooltip:AddLine("Looks, bars, text, buffs, icons, glow and the raid layout. The basics are beside the preview.", 1, 1, 1, 1)
+        GameTooltip:Show()
+      end)
+      b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+      UF.moreBtn = b
+    end
+    local compact = W.IsSimple() and not UF.more
+    if row then if compact then row:Hide() else row:Show() end end
+    if UF.moreBtn then if compact then UF.moreBtn:Show() else UF.moreBtn:Hide() end end
+    if compact then
+      for _, c in ipairs(p.cards) do c.card:Hide() end
+      p.relayout = UF.Filter
+      p.sectionOf = UF.SECTION_OF
+      p.last = p.ufFirst
+      return
     end
     -- (in the section's own order, not the order the cards were built in)
     local byTitle = {}
     for _, c in ipairs(p.cards) do
       byTitle[c.title] = c
-      if UF.SECTION_OF[c.title] ~= UF.sec then c.card:Hide() end
+      if UF.SECTION_OF[c.title] ~= UF.sec or W.SimpleHidden(c) then c.card:Hide() end
     end
+    -- (12 Dec 2026) Simple mode: this page lays its own cards out, so Simple asks it to again
+    p.relayout = UF.Filter
+    p.sectionOf = UF.SECTION_OF
     local prev, gap = p.ufFirst, 13
     for _, title in ipairs(UF.SectionCards(UF.sec)) do
       local c = byTitle[title]
-      if c then
+      if c and not W.SimpleHidden(c) then
         c.card:ClearAllPoints()
         c.card:SetPoint("TOPLEFT", prev, "BOTTOMLEFT", 0, -gap)
         c.card:Show()
@@ -1882,7 +1915,8 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       local OpenSection = P.OpenSection
       P.OpenSection = function(key, title)
         local sec = key == "ufframes" and UF.SECTION_OF[title]
-        if sec and sec ~= UF.sec then UF.SetSection(sec, true) end
+        if sec then UF.more = true end
+        if sec and sec ~= UF.sec then UF.SetSection(sec, true) elseif sec then UF.Filter() end
         return OpenSection(key, title)
       end
     end

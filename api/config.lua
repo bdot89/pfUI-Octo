@@ -1918,6 +1918,11 @@ function pfUI:LoadConfig()
   -- top bar / bottom strip opacity (0 = see-through), strip "1" = the strip in the design's colours, accent "" = the
   -- UI's accent, font default | friz | arial | morpheus, edge shadow | outline | none, icons on Chat / Whispers / History
   -- layout = where the buttons are (bar | folder | header | rail | dock); look = the frame used before layouts came
+  -- (12 Dec 2026) the one idle fade: a whole chat panel together, off unless picked (modules\chat-bar.lua panelfade)
+  pfUI:UpdateConfig("chat",       "panelfade",   "left",             "0")
+  pfUI:UpdateConfig("chat",       "panelfade",   "right",            "0")
+  pfUI:UpdateConfig("chat",       "panelfade",   "delay",            "10")
+  pfUI:UpdateConfig("chat",       "panelfade",   "alpha",            "0")
   pfUI:UpdateConfig("chat",       "bar",         "layout",           "bar")
   pfUI:UpdateConfig("chat",       "bar",         "look",             "hd")
   pfUI:UpdateConfig("chat",       "bar",         "lstriptint",       "")       -- (29 Nov 2026) own colour of the left strip ("" = the frame's)

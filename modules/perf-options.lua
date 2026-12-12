@@ -344,13 +344,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
         .. "\"dropped by\" on tooltips. Gathering, auctions and item names keep working.|r", 0, true)
     end
 
-    -- 3. fights
-    W.Card(p, "Smooth fights", { icon = "Interface\\Icons\\Spell_Nature_TimeStop",
-      tip = "The game stops for a moment while it cleans its memory: these keep that out of pulls and cap how big it gets." })
-    Chk(p, "No memory clean-up during fights", "Saves: the short freeze in the middle of a pull - the clean-up waits until the fight is over.", "gc")
-    Chk(p, "Memory ceiling (stops out-of-memory crashes)", "Saves: crashes late in a raid night. Memory never grows past the ceiling "
-      .. "(Performance tab), in a fight too.", "gccap", function() if PF.Steer then PF.Steer() end end)
-    W.Buttons(p, { { "More on the Performance tab", function() O:Open("stperf") end, 200, "Memory room, the ceiling, the clean-up timing, your PC and monitor.", role = "open" } })
+    -- (12 Dec 2026, Simple mode: "no duplicate") the fight memory switches live only on Performance > Smooth fights
   end
   O:AddPage("Settings", "straid", W.C.titleHex .. "Raid Settings!|r", BuildRaid)
 

@@ -2274,6 +2274,48 @@ do
     local oldab = 0
     for k in pairs(O.legacy) do if string.find(k, "^l:Actionbar") then oldab = oldab + 1 end end
     ok(oldab == 0, "pfUI's old Actionbar pages are gone from the list")
+    -- (12 Dec 2026) Simple: Paging and Gryphons leave the Action Bars tabs; All options brings them back
+    do
+      local WW = pfUI.octoui.W
+      local function TabsShown()
+        local grp = O.groupOf and O.groupOf["o:abgeneral"]
+        local n = 0
+        for _, b in ipairs(grp and grp.buttons or {}) do if b:IsShown() then n = n + 1 end end
+        return n
+      end
+      pcall(function() O:Select("o:abgeneral") end)
+      WW.SetSimple(true)
+      local simple = TabsShown()
+      WW.SetSimple(false)
+      local all = TabsShown()
+      WW.SetSimple(true)
+      ok(simple == 3 and all == 5, "Action Bars: 3 page tabs in Simple, 5 in All (" .. simple .. ", " .. all .. ")")
+      -- (12 Dec 2026) the Simple / All button wears a NEW mark until it is clicked
+      local NN = pfUI.octonew
+      if NN and NN.Paint then
+        NN.Store().seen.simplemode = nil
+        NN.Paint()
+        local m = NN.simpleMark
+        ok(m and m.glow:IsShown() and m.badge:IsShown(), "the Simple button has a NEW mark")
+        O.simpleButton:GetScript("OnClick")()
+        ok(m and not m.badge:IsShown(), "clicking Simple clears its NEW mark")
+        O.simpleButton:GetScript("OnClick")()
+      end
+      -- every extra page is a real page, and no section loses all its pages
+      local bad = {}
+      for key in pairs(WW.SIMPLE_EXTRA_PAGES or {}) do
+        local grp = O.groupOf and O.groupOf["o:" .. key]
+        if not grp then table.insert(bad, key .. " (no page)")
+        else
+          local left = 0
+          for _, b in ipairs(grp.buttons) do
+            if not WW.SIMPLE_EXTRA_PAGES[string.gsub(b.key or "", "^o:", "")] then left = left + 1 end
+          end
+          if left == 0 then table.insert(bad, key .. " (empty section)") end
+        end
+      end
+      ok(table.getn(bad) == 0, "Simple's extra pages exist and leave every section a page: " .. table.concat(bad, ", "))
+    end
     for _, pg in ipairs(abs and abs[2] or {}) do
       local good, err = pcall(function() O:Select("o:" .. pg[1]) end)
       ok(good and O.pages[pg[1]] and O.pages[pg[1]].frame:IsShown(), "page " .. pg[1] .. " builds and shows: " .. tostring(err))
@@ -2286,6 +2328,68 @@ do
         local rok, rerr = pcall(function() pfUI.octoui.W.Refresh(p) end)
         ok(rok, "page " .. pg[1] .. " refreshes: " .. tostring(rerr))
       end
+    end
+    -- (12 Dec 2026) Simple mode: every title on the basics list is a real card on its page, every listed page keeps
+    -- at least one card, and switching Simple on and off leaves every card where it was
+    do
+      local WW = pfUI.octoui.W
+      local missing = {}
+      for key, list in pairs(WW.SIMPLE_LIST or {}) do
+        pcall(function() O:Select("o:" .. key) end)
+        local p = O.pages[key]
+        if not p then
+          table.insert(missing, key .. " (no page)")
+        else
+          local have = {}
+          for _, c in ipairs(p.cards or {}) do have[c.title] = true end
+          for _, t in ipairs(list) do if not have[t] then table.insert(missing, key .. ": " .. t) end end
+        end
+      end
+      table.sort(missing)
+      ok(table.getn(missing) == 0, "every Simple basics card exists: " .. table.concat(missing, ", "))
+      local sok, serr = pcall(function() WW.SetSimple(true) WW.SetSimple(false) WW.SetSimple(true) end)
+      ok(sok, "Simple mode switches on and off on every built page: " .. tostring(serr))
+      local hidden, shown = 0, 0
+      for _, c in ipairs(O.pages.npgeneral and O.pages.npgeneral.cards or {}) do
+        if WW.SimpleHidden(c) then hidden = hidden + 1 else shown = shown + 1 end
+      end
+      ok(hidden > 0 and shown > 0, "Simple hides the extras on Nameplates > Look and keeps its basics (" .. shown .. " / " .. hidden .. ")")
+      -- no section tab may be left empty by Simple (12 Dec 2026: Unit Frames' Painted art / Icons tabs)
+      local empty = {}
+      for key in pairs(WW.SIMPLE_LIST or {}) do
+        local p = O.pages[key]
+        local of = p and ((p.tabs and p.tabs.of) or p.sectionOf)
+        if of then
+          local tabs, any = {}, {}
+          for _, c in ipairs(p.cards) do
+            local s = of[c.title]
+            if s then tabs[s] = true if not WW.SimpleHidden(c) then any[s] = true end end
+          end
+          for s in pairs(tabs) do if not any[s] then table.insert(empty, key .. ":" .. s) end end
+        end
+      end
+      ok(table.getn(empty) == 0, "Simple leaves no section tab empty: " .. table.concat(empty, ", "))
+    end
+    -- PFUI_DUMP_CARDS=<file>: every page's cards and their settings, for the Simple mode audit (12 Dec 2026)
+    local dumpTo = os.getenv("PFUI_DUMP_CARDS")
+    if dumpTo and dumpTo ~= "" then
+      local out = {}
+      for _, s in ipairs(O.octo) do
+        for _, pg in ipairs(s[2]) do
+          pcall(function() O:Select("o:" .. pg[1]) end)
+          local p = O.pages[pg[1]]
+          table.insert(out, "## " .. s[1] .. " > " .. tostring(pg[2]) .. " [" .. pg[1] .. "]")
+          for _, c in ipairs(p and p.cards or {}) do
+            local labels = {}
+            for _, e in ipairs(pfUI.octoui.W.index) do
+              if e.card == c and e.label ~= c.title then table.insert(labels, e.label) end
+            end
+            table.insert(out, string.format("  %s%s | %s", c.advanced and "[x] " or "", c.title, table.concat(labels, "; ")))
+          end
+        end
+      end
+      local fh = io.open(dumpTo, "w")
+      if fh then fh:write(table.concat(out, "\n")) fh:close() end
     end
     -- (3 Dec 2026) the nameplate preview's side columns: every plate's options build, each column holds rows
     do
@@ -4962,7 +5066,8 @@ do
     -- (5 Dec 2026, user: "move settings above ui layouts")
     -- (10 Dec 2026) Home first: no row of its own, the header bar opens it
     ok(table.remove(heads, 1) == "Home", "Home leads the sections")
-    ok(heads[1] == "Settings" and heads[2] == "UI layouts" and heads[3] == "Auctions" and heads[4] == "OctoLazy" and heads[5] == "SCRM" and heads[6] == "Quality of Life" and heads[9] == "BigWigs" and heads[10] == "CoolDownManager" and heads[11] == "Unit Frames" and heads[17] == "OctoRinse" and heads[18] == "OctoDoTs" and heads[19] == "OctoTotems" and heads[20] == "Meters" and heads[table.getn(heads)] == "About",
+    -- (12 Dec 2026) the overhaul's seven headings: Look, Frames & bars, Chat & map, Combat, Bags & loot, Helpers, More
+    ok(heads[1] == "Settings" and heads[2] == "UI layouts" and heads[5] == "Unit Frames" and heads[6] == "Nameplates" and heads[13] == "OctoRinse" and heads[20] == "Auctions" and heads[7] == "CoolDownManager" and heads[17] == "BigWigs" and heads[24] == "Quality of Life" and heads[table.getn(heads)] == "About",
       "topic list in order of importance (" .. table.concat(heads, ", ") .. ")")
     local castTopic
     for _, grp in ipairs(O.groups) do
@@ -5974,7 +6079,16 @@ do
       return out
     end
     if p and p.tabs then
-      ok(table.getn(Shown()) == 4, "only the Look tab's 4 cards show: " .. table.concat(Shown(), ", "))
+      -- (12 Dec 2026) Simple: no cards, one More settings button; the button brings the tabs back
+      pfUI.octoui.W.SetSimple(true)
+      p.more = nil
+      O.TabFilter(p)
+      ok(table.getn(Shown()) == 0 and p.moreBtn and p.moreBtn:IsShown(), "Simple Nameplates: no cards, a More settings button")
+      p.moreBtn:GetScript("OnClick")()
+      ok(table.getn(Shown()) > 0 and not p.moreBtn:IsShown(), "More settings shows the nameplate tabs again")
+      pfUI.octoui.W.SetSimple(false)
+      ok(table.getn(Shown()) == 5, "only the Look tab's 5 cards show: " .. table.concat(Shown(), ", "))
+      pfUI.octoui.W.SetSimple(true) -- (the click must show the hidden card: Simple turns to All)
       P.OpenSection("nplook", "Raid mark")
       -- (3 Dec 2026: combo points left this tab for their own page, so Marks has the raid mark only)
       ok(p.tabs.cur == "marks" and table.getn(Shown()) == 1, "a preview click on the raid mark goes to the Marks tab")

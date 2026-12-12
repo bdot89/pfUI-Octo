@@ -212,12 +212,7 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
 
     -- (6 Dec 2026, user on this card: "the size changer should be here ?") the nameplate mark's size, the same setting
     -- as Nameplates > Raid mark > Size, changing live
-    if C.nameplates then
-      O.PfSld(p, "Size on nameplates", "How big the mark is over a nameplate (also on the Nameplates page).", 8, 160, 1,
-        function() return C.nameplates end, "raidiconsize", function()
-          if pfUI.plates and pfUI.plates.Refresh then pfUI.plates.Refresh() end
-        end, function(v) return v .. " px" end)
-    end
+    -- (12 Dec 2026, Simple mode: one place only) the size over nameplates is on Nameplates > Raid mark
     W.Note(p, "A new set shows on frames and nameplates after a reload. Over heads (nameplates off) after a full game restart,"
       .. " started with the \"Play OctoWoW\" shortcut or after running \"Install pfUI Octo DLLs.bat\".")
 

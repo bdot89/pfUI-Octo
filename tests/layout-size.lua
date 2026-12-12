@@ -405,8 +405,26 @@ if UF and O and UF.SECTIONS then
   local function Shown(title)
     for _, c in ipairs(p.cards) do if c.title == title then return c.card:IsShown() end end
   end
+  -- (12 Dec 2026) Simple: only the preview and its side columns, every card behind "More settings"
+  do
+    local W2 = pfUI.octoui.W
+    W2.SetSimple(true)
+    local was = UF.more
+    UF.more = nil
+    UF.Filter(p)
+    local any = false
+    for _, c in ipairs(p.cards) do if c.card:IsShown() then any = true end end
+    ok(not any and UF.moreBtn and UF.moreBtn:IsShown(), "Simple Unit Frames: no cards, a More settings button")
+    UF.moreBtn:GetScript("OnClick")()
+    ok(UF.more and not UF.moreBtn:IsShown(), "More settings shows the tabs again")
+    UF.more = was or true
+  end
   UF.SetSection("bars")
+  -- (12 Dec 2026) Simple mode: the basics of the tab only; All options: every card of it
+  ok(Shown("Health bar") and not Shown("Colours") and not Shown("Raid layout") and not Shown("Buffs"), "Bars shows only its basics in Simple")
+  pfUI.octoui.W.SetSimple(false)
   ok(Shown("Health bar") and Shown("Colours") and not Shown("Raid layout") and not Shown("Buffs"), "Bars shows only its cards")
+  pfUI.octoui.W.SetSimple(true)
   ok(p.last and p.last:IsShown(), "the page ends at the last card shown (its height)")
   UF.SetSection("frame")
   local c1, c2

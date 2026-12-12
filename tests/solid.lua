@@ -71,3 +71,43 @@ do
     ok(false, "options window not built in the test")
   end
 end
+
+-- the one idle fade (12 Dec 2026, JCriterio): a whole panel together, off by default, back at once, off = full
+do
+  local PF = pfUI.panelFade
+  ok(PF and C.chat.panelfade and C.chat.panelfade.left == "0" and C.chat.panelfade.right == "0", "panel fade exists and is off by default")
+  if PF then
+    local keepT, keepO = _G.GetTime, rawget(_G, "MouseIsOver")
+    local t, over = 9000, false
+    _G.GetTime = function() return t end
+    _G.MouseIsOver = function() return over end
+    local ev = _G.pfPanelFade
+    local function Run(n) for _ = 1, n do t = t + .1 _G.this = ev _G.arg1 = .1 ev:GetScript("OnUpdate")() end end
+    local L = PF.Frames("left")
+    if ChatFrameEditBox then ChatFrameEditBox:Hide() end
+    for _, f in ipairs(L) do f:Show() end
+    Run(200)
+    local solid = true
+    for _, f in ipairs(L) do if f:GetAlpha() ~= 1 then solid = false end end
+    ok(solid, "off: the chat panel never fades")
+    C.chat.panelfade.left, C.chat.panelfade.delay, C.chat.panelfade.alpha = "1", "5", "0"
+    PF.Wake("left")
+    Run(80)
+    local same, a1 = true, L[1] and L[1]:GetAlpha()
+    for _, f in ipairs(L) do if f:GetAlpha() ~= a1 then same = false end end
+    ok(table.getn(L) > 0 and a1 == 0 and same, "on: the whole panel fades out together (" .. table.getn(L) .. " frames)")
+    if ChatFrame1 then ChatFrame1:AddMessage("hello") end
+    Run(1)
+    ok(L[1] and L[1]:GetAlpha() == 1, "a new message brings it back at once")
+    Run(80)
+    over = true
+    Run(1)
+    ok(L[1] and L[1]:GetAlpha() == 1, "the mouse brings it back at once")
+    over = false
+    Run(80)
+    C.chat.panelfade.left = "0"
+    Run(1)
+    ok(L[1] and L[1]:GetAlpha() == 1, "switched off: solid again at once")
+    _G.GetTime, _G.MouseIsOver = keepT, keepO
+  end
+end

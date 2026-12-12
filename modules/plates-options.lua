@@ -585,8 +585,17 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       return table.concat(s, "    ")
     end)
     Preview(p)
+    -- (12 Dec 2026, overhaul) Simple: the preview and its side columns, every card behind More settings
+    p.compactSimple = true
+    p.moreTip = "Looks, what shows, the health bar, name and level, and raid marks. The basics are beside the preview."
+    -- (12 Dec 2026, JCriterio: "basic tuning like width etc needs to be massively simplified ... 'rise plates by'
+    -- can't be buried where it currently is") the three things everyone changes, first on the first page
+    Card(p, "Basics", { tip = "How big plates are and how high they sit. Everything else is on the other pages." })
+    Sld(p, "Width", nil, 60, 250, 1, N, "width", Px)
+    Sld(p, "Height", nil, 2, 30, 1, N, "heighthealth", Px)
+    Sld(p, "Raise plates by", "Moves every plate up (or down) from where the game puts it.", -50, 50, 1, N, "vertical_offset", Px)
     -- (10 Dec 2026, user: "our markers over our heads ... are out of scale and hiding behind stuff")
-    Card(p, "Names and marks over friends", { tip = "The game draws names and raid marks inside the 3D world: huge up "
+    Card(p, "Names and marks over friends", { advanced = true, tip = "The game draws names and raid marks inside the 3D world: huge up "
       .. "close, cut off by walls and weapons. These are drawn by pfUI instead, for everyone in nameplate range." })
     W.Check(p, "Clean names and marks", "Friends show only a class-coloured name with the raid mark above it: always one "
       .. "size, always in front. No bar, and clicks go to the character as before.",
@@ -613,8 +622,8 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     end
     Chk(p, "Totems as icons", "A totem shows its icon instead of a bar.", N, "totemicons")
     Chk(p, "Guild names", "The guild under a player's name.", N, "showguildname")
-    Chk(p, "Elite, rare and boss marks", "A star (gold elite, silver rare) or a skull (boss) by the name.", S, "eliteicon")
-    Card(p, "Name only (no bar) on", { tip = "These show just their name and level." })
+    -- (Elite, rare and boss marks: its own card on Extras, 12 Dec 2026 - one place only)
+    Card(p, "Name only (no bar) on", { advanced = true, tip = "These show just their name and level." })
     Chk(p, "Enemy NPCs", nil, N, "enemynpc")
     Chk(p, "Enemy players", nil, N, "enemyplayer")
     Chk(p, "Neutral NPCs", nil, N, "neutralnpc")
@@ -632,7 +641,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       Chk(p, "Click through", "Plates ignore the mouse.", N, "clickthrough")
       Chk(p, "Right-click turns the camera", "Hold right-click on a plate to turn; a quick click targets and attacks.", N, "rightclick")
       Sld(p, "Quick click under", "How short a right-click must be to count as a click.", 0.1, 1, 0.05, N, "clickthreshold", function(v) return v .. " s" end)
-      Sld(p, "Raise plates by", "Moves every plate up (or down) from where the game puts it.", -50, 50, 1, N, "vertical_offset", Px)
+      -- (Raise plates by moved to Basics, 12 Dec 2026)
     end
   end
 
@@ -718,13 +727,12 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Drop(p, "Texture", "The fill of the health and cast bars. The Octo ones are pfUI Octo's own art. The swatch: the "
       .. "colour behind the bars (the empty part).", Bars(), S, "bartexture")
     InColor(p, "Background", "Behind the bars (the empty part).", S, "bgcolor")
-    Sld(p, "Width", nil, 60, 250, 1, N, "width", Px)
-    Sld(p, "Height", nil, 2, 30, 1, N, "heighthealth", Px)
+    -- (Width and Height moved to Nameplates > Basics, 12 Dec 2026: every setting in one place only)
     More(p, "Health bar: more", function(q)
       Sld(q, "Gap under the name", "Space between the name and the bar.", -10, 10, 1, NH, "offset", Px)
       Chk(q, "Upright bar", "The health bar fills from the bottom up.", N, "verticalhealth")
     end, "The gap under the name, and an upright bar.")
-    Card(p, "Border", { tip = "The thin border round the bars, and the skin around that." })
+    Card(p, "Border", { advanced = true, tip = "The thin border round the bars, and the skin around that." })
     Drop(p, "Border skin", "The edge around the health and cast bars.", {
       { key = "pfui", label = "Thin black (pfUI)" }, { key = "shadow", label = "Soft shadow" }, { key = "thick", label = "Thick black" },
       { key = "accent", label = "Accent line" }, { key = "neon", label = "Neon glow (accent)" }, { key = "gold", label = "Gold line" },
@@ -841,7 +849,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Color(p, "Lost", nil, S, "c_lost")
     Color(p, "Taking it from a tank", "On another tank, and you are near its threat (your target).", S, "c_taking")
     Edit(p, "Other tanks", "Names separated by #. pfUI's raid frame tank marks count too.", N, "combatofftanks")
-    Card(p, "Class and name colours")
+    Card(p, "Class and name colours", { advanced = true })
     Chk(p, "Class colours on enemies", nil, N, "enemyclassc")
     Chk(p, "Class colours on friends", "On: friendly players in their class colour (the Friendly players colour below is then not used).", N, "friendclassc")
     -- (3 Dec 2026, DaddyT) each kind its own bar colour; class colours above win for players when on
@@ -857,7 +865,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Chk(p, "Friendly NPCs green", nil, N, "outfriendlynpc")
     Chk(p, "Neutral yellow", nil, N, "outneutral")
     Chk(p, "Enemies red", nil, N, "outenemy")
-    O.Part(p, "Combat state colours")
+    O.Part(p, "Combat state colours", { advanced = true })
     Chk(p, "Combat state on the border", "SuperWoW: the border shows who the mob attacks (colours below).", N, "outcombatstate")
     Chk(p, "Combat state on the bar", "SuperWoW: the bar takes the colour below for who the mob attacks, casting or "
       .. "stunned - when \"Colour the bars by\" at the top is pfUI combat state.", N, "barcombatstate")
@@ -939,7 +947,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       Sld(q, "Up / down", "Minus = lower. Or drag the cast bar in the preview.", -80, 80, 1, S, "castoffy", Px)
     end, "Move the cast bar (or drag it in the preview).")
     Chk(p, "Spell name (pfUI layout)", "The Plater layout always shows it.", N, "spellname")
-    O.Part(p, "Cast bar effects")
+    O.Part(p, "Cast bar effects", { advanced = true })
     Chk(p, "Spark", "A bright edge where the bar fills.", S, "spark")
     Chk(p, "Flash when it ends", "Green when the cast went off, red when it was stopped.", S, "castend")
     Chk(p, "Who interrupted", "\"Interrupted by NAME\" on the red flash.", S, "kicker")
@@ -1015,7 +1023,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       Sld(q, "Stack size", "0 = fits the icon.", 0, 24, 1, S, "aurastacksize", function(v) return v == 0 and "auto" or (v .. " px") end)
     end, "How big the stack count is.")
     Chk(p, "Edges by debuff type", nil, S, "auraborder")
-    Card(p, "Special auras", { on = { function() return C.plates.specialon == "1" end, function(v) C.plates.specialon = v and "1" or "0"; U() end,
+    Card(p, "Special auras", { advanced = true, on = { function() return C.plates.specialon == "1" end, function(v) C.plates.specialon = v and "1" or "0"; U() end,
       "Big icons for the spells listed." } })
     Sld(p, "Size", nil, 16, 48, 1, S, "specialsize", Px)
     More(p, "Special auras: spacing and place", function(q)
@@ -1024,7 +1032,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       Sld(q, "Up / down", nil, -60, 60, 1, S, "specialoffy", Px)
     end, "The gap and where the big icons sit (or drag them in the preview).")
     ListEdit(p, "Spells", "Names separated by #. Shown big, on top, edged in the accent colour.", "specialauras")
-    Card(p, "Ghost auras", { on = { function() return C.plates.ghoston == "1" end, function(v) C.plates.ghoston = v and "1" or "0"; U() end,
+    Card(p, "Ghost auras", { advanced = true, on = { function() return C.plates.ghoston == "1" end, function(v) C.plates.ghoston = v and "1" or "0"; U() end,
       "Your own debuffs that are missing from a mob you are fighting, shown faded." } })
     ListEdit(p, "Spells", "Your debuffs to keep up, separated by #. Their icons come from your spellbook.", "ghostauras")
     Sld(p, "Faded to", nil, 0.1, 1, 0.05, S, "ghostalpha", Alpha)
@@ -1101,12 +1109,12 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
 
   -- Plater's NPC Colors (on Threat and colours) and Cast Colors (on Cast bar)
   local function NpcCards(p)
-    Card(p, "NPC colours and names", { tip = "An NPC's own bar colour or a shorter name. Threat colours win while you fight, unless ticked below." })
+    Card(p, "NPC colours and names", { advanced = true, tip = "An NPC's own bar colour or a shorter name. Threat colours win while you fight, unless ticked below." })
     ListEditor(p, "npclist", "NPC name", function() return UnitName("target") end, "Takes your target's name.")
     Chk(p, "NPC colour wins over threat", nil, S, "npcoverthreat")
   end
   local function SpellCards(p)
-    Card(p, "Spell colours and names", { tip = "A spell's own cast bar colour or a new name for it." })
+    Card(p, "Spell colours and names", { advanced = true, tip = "A spell's own cast bar colour or a new name for it." })
     ListEditor(p, "castlist", "Spell name", function()
       return UnitCastingInfo and UnitCastingInfo("target") or (UnitChannelInfo and UnitChannelInfo("target"))
     end, "Takes the spell your target is casting right now.")
@@ -1284,9 +1292,12 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     if not p then return end
     -- (a page with card tabs: the card's tab first)
     local tab = p.tabs and p.tabs.of[title]
+    if tab and p.compactSimple and not p.more then p.more = true O.TabFilter(p) end
     if tab and tab ~= p.tabs.cur and O.TabSet then O.TabSet(p, tab, true) end
     for _, c in ipairs(p.cards) do
       if c.title == title then
+        -- (12 Dec 2026) a card Simple hides: show every option first
+        if W.SimpleHidden and W.SimpleHidden(c) then W.SetSimple(false) end
         if not W.IsOpen(c) then W.SetOpen(c, true) end
         p.after = function()
           local top, at = p.body:GetTop(), c.card:GetTop()
@@ -1320,7 +1331,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       for _, e in ipairs(src or {}) do table.insert(out, { key = e[1], label = e[2] }) end
       return out
     end
-    Card(p, "Animations", { tip = "A white flash when you crit a unit (when it becomes your target: Target & casts > Target). "
+    Card(p, "Animations", { advanced = true, tip = "A white flash when you crit a unit (when it becomes your target: Target & casts > Target). "
       .. "(Plates no longer grow or wobble: the game draws a plate's health wrong while its size changes.)" })
     Drop(p, "When you crit it", nil, L(Fx and Fx.ANIMS), S, "animcrit")
     W.Buttons(p, { { "Play on the preview", function()
@@ -1375,7 +1386,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   end
   -- (24 Nov 2026) five tabs, EllesmereUI-like; each merged page sorts its cards with small tabs of its own
   local style = Merged(nil, { BUILD.npgeneral, BUILD.nplook }, {
-    { "look", "Look", "INV_Misc_Gem_Variety_01", { "Names and marks over friends", "Looks", "Size by kind", "Border" } },
+    { "look", "Look", "INV_Misc_Gem_Variety_01", { "Basics", "Names and marks over friends", "Looks", "Size by kind", "Border" } },
     { "show", "What shows", "Spell_Holy_MagicalSentry", { "Show", "Name only (no bar) on", "Smoothness", "Clicks" } },
     { "bar", "Health bar", "Spell_Holy_Heal02", { "Health bar", "Health text" } },
     { "text", "Name and level", "INV_Scroll_03", { "Letters", "Name", "Level" } },

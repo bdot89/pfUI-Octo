@@ -864,7 +864,7 @@ function W.Measure(p, tries)
     local unknown
     for i = 1, table.getn(p.cards) do
       local c = p.cards[i]
-      if c.last and W.IsOpen(c) then
+      if c.last and W.IsOpen(c) and not c.shid then
         local top, bottom = c.parent:GetTop(), c.last:GetBottom()
         if top and bottom then
           c.h = math.max(1, top - bottom)
@@ -1283,6 +1283,19 @@ function W.Card(p, title, o)
   local c = { parent = inside, x0 = 0, y0 = 0, lastX = 0, width = W.CW, card = card, icon = icon,
               title = title, page = p, key = (p.key or "?") .. ":" .. title, default = not o.folded,
               panel = panel }
+  -- Simple mode (12 Dec 2026): folded cards and o.advanced ones are extras, hidden while Simple is on;
+  -- o.basic keeps a folded card. The card's place is kept to put it back.
+  local basics = W.SIMPLE[p.key or ""]
+  if basics then
+    c.advanced = not basics[title] or nil
+  else
+    c.advanced = o.advanced or (o.folded and not o.basic) or nil
+  end
+  c.pt = { card:GetPoint() }
+  if not p.simpleListed then
+    p.simpleListed = true
+    table.insert(W.simplePages, p)
+  end
   if o.on then
     local sw = W.Switch(head, o.on[1], o.on[2], o.on[3])
     sw:SetPoint("RIGHT", head, "RIGHT", -26, 0) -- (clear of the plate's gem end)
@@ -1309,7 +1322,160 @@ function W.IsOpen(c)
   return s
 end
 
+-- ---------------------------------------------------------------- Simple / All (12 Dec 2026)
+-- User: "we are going to start simplifying the whole addon". Simple hides the extra cards on every page
+-- (B.Store().simple; off = every card, as before, so existing setups see no change until they pick it).
+W.simplePages = W.simplePages or {}
+
+-- (12 Dec 2026, user: "every page gets its basics there in front of you") THE list of what Simple shows: page key ->
+-- the cards that stay. A page not listed keeps every card but its folded / o.advanced ones (small pages). One place
+-- for the whole addon: change what is basic here, never in the pages. tests\run.lua checks every title still exists.
+local SIMPLE_LIST = {
+  stperf = { "What slows your game", "One-click setup", "Your monitor", "Smooth fights" },
+  straid = { "When you go into a raid", "Lighter graphics", "pfQuest in raids" },
+  weirdutils = { "What WeirdUtils brings", "World markers" },
+  stnampower = { "Spell queue", "Safety" },
+  stgeneral = { "Options window", "UI scale", "Profiles" },
+  stmovers = { "Layout mode" },
+  abbars = { "Layout", "Visibility" },
+  abbuttons = { "Button", "Cooldown swipe", "Proc glow", "Highlights" },
+  ctgeneral = { "1. Where your numbers go", "2. Pick a look", "3. Letters, size and speed", "4. Crits everywhere" },
+  ctareas = { "Movement", "Look" },
+  ctplates = { "Basics", "Movement", "Keep it tidy" },
+  ctevents = { "Damage you take", "Your damage", "Sounds" },
+  ctfilters = { "Spells left out", "Less clutter" },
+  npgeneral = { "Basics", "Show", "Looks", "Size by kind", "Name", "Health bar", "Health text" },
+  npthreat = { "Bar colours come from", "Role", "Damage and healer colours", "Tank colours" },
+  nptarget = { "Target", "Fade far plates", "Execute", "Cast bar", "Bar", "Cast bar text" },
+  npauras = { "Enemy buffs", "What shows", "Icons" },
+  npquest = { "Quests", "Elite, rare and boss marks", "Class and pet icons", "Auto", "Where", "Hide these", "Always keep",
+    "How they go" },
+  npcombo = { "Look", "Where", "Colours" },
+  ufframes = { "Pick a look", "Portrait", "Health bar colour", "Painted art", "Icons", "Frame", "Health bar", "Texts", "Power bar", "Buffs", "Debuffs",
+    "Raid layout", "All frames: text", "All frames: basics", "Try it on the preview" },
+  ufcastbar = { "Bar", "Text", "Icon and lag" },
+  ufrange = { "Try it", "What shows" },
+  gearsets = { "This set", "Buttons", "Trinket bar" },
+  gearslots = { "Slot buttons" },
+  dotgeneral = { "Display", "Your target", "Debuff timer" },
+  dotdisplay = { "UI frame", "Layout", "Sizes" },
+  dotraid = { "Raid debuffs" },
+  mmmap = { "Display", "Border", "Hide by itself" },
+  mmparts = { "Side bar", "Addon buttons" },
+  bfbuffs = { "Buffs and debuffs", "Time left", "Weapon buffs" },
+  bagsocto = { "Window", "What it shows", "Item marks" },
+  mtwindows = { "Where your windows go", "Start with a look", "What it shows", "The window", "Bars", "Where they are" },
+  mtdata = { "Meters", "Tracking", "Fights" },
+  thwindow = { "Threat meter" },
+  mtthreat = { "I am a tank", "Label", "Popups" },
+  stbars = { "Look", "Your swing", "Target's swing", "Auto Shot and wand" },
+  autoloot = { "When to loot", "In a group", "Loot key", "Master looter" },
+  gather = { "What to look for", "Priority", "The box", "Remembered on the map" },
+  qolgeneral = { "Quiver", "World buffs", "Vendor and loot", "Map and tooltips", "Screen and messages", "Auto attack", "Helpers" },
+  chdesign = { "1   Layout", "2   Frame", "What the chat shows" },
+  chwindows = { "Windows", "Looks", "Left window", "Lines", "Fade when idle" },
+  chmessages = { "Timestamps", "Channel names", "Names", "Highlights" },
+  chwhispers = { "Whisper windows" },
+  cdmbars = { "Bars", "Layout of Cooldowns", "Look of all icons", "On Cooldowns", "Add to Cooldowns", "The picked icon" },
+  rinsegeneral = { "Look", "Where it runs", "Schools to show", "The bar", "Messages and sounds" },
+  totembars = { "Layout", "Each element", "Buttons", "Timers and marks" },
+  totemalerts = { "Totem alerts", "How alerts show", "Shield and weapon" },
+  qolcursor = { "Cursor ring", "Crosshair", "Range colours" },
+  gcdbar = { "Where", "Size and look", "When it shows" },
+  honor = { "The page", "Character window" },
+  auction = { "Selling", "Window", "Sales, ledger and sharing" },
+  tttips = { "Players and NPCs", "Items", "Font and box", "Where it shows" },
+  flight = { "What it shows", "Look" },
+  consumesbar = { "Warnings", "The bar" },
+}
+W.SIMPLE = {}
+for key, list in pairs(SIMPLE_LIST) do
+  local set = {}
+  for _, t in ipairs(list) do set[t] = true end
+  W.SIMPLE[key] = set
+end
+W.SIMPLE_LIST = SIMPLE_LIST
+
+-- pages that are only extras: Simple leaves them out of their section's tabs (Find still reaches them)
+W.SIMPLE_EXTRA_PAGES = {
+  abpaging = true, abgryphons = true,                                 -- Action Bars
+  chpanels = true, chraid = true, chinput = true,                     -- Chat
+  dotraid = true, dotclass = true, dotfilter = true, dotprofiles = true, -- OctoDoTs
+  rinseeverywhere = true, rinseplayers = true,                        -- OctoRinse
+  totemheal = true,                                                   -- OctoTotems
+  ctfilters = true,                                                   -- Combat Text
+  bigwigsboss = true, bigwigsextra = true,                            -- BigWigs
+  bagcats = true,                                                     -- Bags
+  gearevents = true, gearqueue = true, talentplan = true,              -- ItemRack
+  lzmore = true,                                                      -- OctoLazy
+  qolshots = true, idtimer = true, octoshare = true, arcade = true,    -- Quality of Life
+  lootfilter = true, honor = true,
+  qsthelpers = true,                                                  -- pfQuest
+  stdperf = true, weirdutils = true, stnampower = true, stunitxp = true, stdlls = true, -- Settings (system pages)
+  artoverview = true,                                                 -- Art
+  gcdbar = true,                                                      -- Swing Timer
+  mtdata = true,                                                      -- Meters
+}
+
+-- Simple is the default (user: "set simple mode for the whole addon"); All options is one click away
+function W.IsSimple()
+  return B.Store().simple ~= false
+end
+
+function W.SimpleHidden(c)
+  if not (c and c.advanced and W.IsSimple()) then return false end
+  -- a section tab with no basics keeps all its cards (never an empty tab)
+  local p = c.page
+  local of = p and ((p.tabs and p.tabs.of) or p.sectionOf)
+  local s = of and of[c.title]
+  if s then
+    for _, o in ipairs(p.cards) do
+      if not o.advanced and of[o.title] == s then return true end
+    end
+    return false
+  end
+  return true
+end
+
+-- pages that place their own cards (section tabs, Unit Frames' sections): Simple leaves the placing to them
+function W.OwnLayout(p)
+  return p and (p.tabs or p.relayout or p.ufFirst or p.abFirst) and true or false
+end
+
+function W.SetSimple(on)
+  B.Store().simple = on and true or false
+  for _, p in ipairs(W.simplePages) do
+    for i = 1, table.getn(p.cards) do W.ApplyCard(p.cards[i]) end
+    if p.relayout then p.relayout(p)
+    elseif p.tabs and B.Options and B.Options.TabFilter then B.Options.TabFilter(p) end
+    W.Measure(p)
+  end
+  if W.onSimple then W.onSimple(on) end
+end
+
 function W.ApplyCard(c)
+  local card = c.card
+  if W.SimpleHidden(c) then
+    -- out of sight and no room taken: the next card sits where this one began
+    c.shid = true
+    card:Hide()
+    card:SetHeight(.001)
+    local pt = c.pt
+    -- (tabbed pages: TabFilter lays the cards out itself)
+    if pt and pt[1] and not W.OwnLayout(c.page) then
+      card:ClearAllPoints()
+      card:SetPoint(pt[1], pt[2], pt[3], pt[4] or 0, 0)
+    end
+    return
+  elseif c.shid then
+    c.shid = nil
+    local pt = c.pt
+    if pt and pt[1] and not W.OwnLayout(c.page) then
+      card:ClearAllPoints()
+      card:SetPoint(pt[1], pt[2], pt[3], pt[4] or 0, pt[5] or 0)
+    end
+    if not W.OwnLayout(c.page) then card:Show() end
+  end
   if W.IsOpen(c) then
     W.Turn(c.icon, "down")
     c.parent:Show()

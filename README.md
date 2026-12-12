@@ -151,6 +151,16 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.54
+
+- ✨ **Simple mode:** the options show only the settings most people change. Every page puts its basics first, extra cards and extra pages wait in All options. One click on the new **Simple** button (next to Find a setting) shows everything again; Find a setting still finds every option.
+- 🧭 **Tidier sidebar:** the sections sit under seven headings - Look, Frames & bars, Chat & map, Combat, Bags & loot, Helpers, More.
+- 🖼️ **Unit Frames and Nameplates:** in Simple, the preview and its side settings, everything else behind one "More settings" button.
+- 🎯 **Nameplate basics first:** Width, Height and "Raise plates by" in one Basics card at the top of Nameplates > Look (JCriterio).
+- 🧹 **Every setting in one place:** the elite marks switch, the nameplate raid mark size and the fight memory switches were each on two pages; now on one.
+- 🔍 **Window Scale goes to 100%:** the options window can be full size on every screen.
+- 💬 **Chat can fade when idle:** Chat > Windows > Fade when idle (off unless you pick it). The whole panel fades together and comes back on a message, the mouse or Enter (JCriterio).
+
 ## 📜 New in 1.4.53
 
 - 🔎 **Options search no longer throws errors:** searching could spam `sct-preview.lua:30 'db' (a nil value)` before combat text had started (JCriterio).
