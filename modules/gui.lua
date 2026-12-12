@@ -3308,6 +3308,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
     end)
 
     CreateGUIEntry(T["Components"], T["Skins"], function()
+      CreateConfig(nil, T["Dark quest and gossip window"], C.appearance, "questdark", "checkbox")
       table.sort(pfUI.skins)
       for i,m in pairs(pfUI.skins) do
         -- create disabled entry if not existing and display

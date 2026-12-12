@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.44
+
+- 🌑 **Dark quest window:** Components > Skins > Dark quest and gossip window gives quest and gossip text a dark page with light letters instead of the bright parchment (JCriterio).
+
 ## 📜 New in 1.4.43
 
 - 🪟 **Options window too big?** It can no longer grow bigger than your screen, and `/pfui size` puts it back to normal size in the middle (Javelin).

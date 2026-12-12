@@ -69,6 +69,63 @@ pfUI:RegisterSkin("Gossip and Quest", "vanilla:tbc", function ()
     end
   end
 
+  -- (12 Dec 2026, JCriterio on Discord: the light brown parchment "sears my retinas" with a dark setup) Dark page:
+  -- C.appearance.questdark = "1" puts a dark fill behind quest and gossip text and turns the text light. Read each
+  -- time a page shows, so the switch works the next time the window opens. Item boxes (own backdrop) keep their look.
+  local function Dark() return C.appearance and C.appearance.questdark == "1" end
+  local PAGE = "Interface\\Stationery\\StationeryTest1"
+  local TITLE = { 1, .82, 0 }
+  local BODY = { .9, .9, .88 }
+
+  local function Paint(bg, material)
+    if Dark() then
+      bg:SetTexture(.07, .07, .07, .95)
+    else
+      bg:SetTexture(material or PAGE)
+    end
+  end
+
+  local function IsTitle(fs)
+    local n = fs.GetName and fs:GetName()
+    return n and string.find(n, "Title") and true or false
+  end
+
+  local function Recolor(frame)
+    if not frame or not Dark() then return end
+    local regions = { frame:GetRegions() }
+    for _, r in pairs(regions) do
+      if r.GetObjectType and r:GetObjectType() == "FontString" then
+        local c = IsTitle(r) and TITLE or BODY
+        r:SetTextColor(c[1], c[2], c[3])
+      end
+    end
+    local kids = { frame:GetChildren() }
+    for _, k in pairs(kids) do
+      if not k.backdrop then
+        local fs = k.GetFontString and k:GetFontString()
+        if fs then fs:SetTextColor(BODY[1], BODY[2], BODY[3]) end
+        Recolor(k)
+      end
+    end
+  end
+
+  local function RecolorAll()
+    if not Dark() then return end
+    for _, f in pairs(frames) do
+      for _, p in pairs(panels) do
+        local scroll = _G[f..p.."ScrollFrame"]
+        local child = scroll and scroll.GetScrollChild and scroll:GetScrollChild()
+        if child then Recolor(child) end
+      end
+    end
+  end
+
+  for _, fn in pairs({ "GossipFrameUpdate", "QuestFrameGreetingPanel_OnShow", "QuestFrameDetailPanel_OnShow",
+      "QuestFrameProgressPanel_OnShow", "QuestFrameRewardPanel_OnShow", "QuestFrameItems_Update",
+      "QuestFrame_SetTitleTextColor", "QuestFrame_SetTextColor" }) do
+    if _G[fn] then hooksecurefunc(fn, RecolorAll) end
+  end
+
   for _, f in pairs(frames) do
     local frameName = f
     local frame = _G[frameName.."Frame"]
@@ -103,16 +160,21 @@ pfUI:RegisterSkin("Gossip and Quest", "vanilla:tbc", function ()
       local bg = scroll:CreateTexture(nil, "LOW")
       bg:SetAllPoints()
       bg:SetTexCoord(.1,1,0,1)
-      bg:SetTexture("Interface\\Stationery\\StationeryTest1")
+      Paint(bg)
 
-      -- assign material backgrounds to the default one
+      -- assign material backgrounds to the default one (the dark page wins over them)
       _G[fname.."MaterialTopLeft"].SetTexture = function(self, texture)
-        bg:SetTexture(texture)
+        Paint(bg, texture)
       end
 
       _G[fname.."MaterialTopLeft"].Hide = function()
-        bg:SetTexture("Interface\\Stationery\\StationeryTest1")
+        Paint(bg)
       end
+
+      HookScript(_G[fname], "OnShow", function()
+        if Dark() then Paint(bg) end
+        RecolorAll()
+      end)
 
       -- disable meterial backgrounds
       _G[fname.."MaterialTopLeft"].Show = function() return end
