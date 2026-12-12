@@ -549,7 +549,9 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
     f.steps:SetWidth(W_WIDTH - 28)
     f.steps:SetText("|cffffd24d1.|r " .. T["Copy the link below (Copy, or click it and press Ctrl+C)."] .. "\n"
       .. "|cffffd24d2.|r " .. T["OctoLauncher: Addons > Add custom git addon, paste it, add."] .. "\n"
-      .. "|cffffd24d3.|r " .. T["The launcher installs it and keeps it up to date from then on. Restart the game after."])
+      .. "|cffffd24d3.|r " .. T["The launcher installs it and keeps it up to date from then on. Restart the game after."] .. "\n"
+      -- (12 Dec 2026, user: a pop-up "to tell them to update addon and dlls") new pfUI versions often need new DLLs
+      .. "|cffffd24d4.|r " .. T["Then update your DLLs too: close the game and run the Octo Installer (or Install pfUI Octo DLLs.bat in the pfUI folder)."])
 
     local box = CreateFrame("EditBox", "pfOctoUpdateLink", f)
     f.box = box

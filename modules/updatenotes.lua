@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.50", {
+    { "Update window reminds you of your DLLs", "the \"A new pfUI Octo is out\" window now has a 4th step: after updating pfUI, run the Octo Installer (or Install pfUI Octo DLLs.bat) for the newest DLLs. The box after login still warns when one of your DLLs is older than the one pfUI Octo was made with." },
+  } },
   { "1.4.49", {
     { "DLL updater brings the newest DLLs again", "\"Install pfUI Octo DLLs.bat\" and the old-DLL warning now know DucielPerf 1.0.1, ClassicAPI 1.24.5, nampower 5.0.1 and UnitXP_SP3 v94. Before, they still treated the older ones as the newest and said \"already this version\" (Big Ouwl)." },
   } },
@@ -196,8 +199,5 @@ pfUI.octoNotes = {
   { "1.4.11", {
     { "Whisper list fits 6 names", "the names down the side of the whisper window now show at least 6 (rows shrink a little when needed), and the \"more (scroll)\" line only takes room when some are hidden." },
     { "Red x to close", "every name has a small red x at its end that closes it (the conversation is kept in History). Right-click to close works again." },
-  } },
-  { "1.4.10", {
-    { "Find a setting no longer covers the window", "typing in the \"Find a setting\" box drew the preview of every page on top of the window (unit frames, nameplates, the tooltip sample, Move Frames boxes and their buttons). The search reads every page to find your setting, and those pages' previews were never put away. Now they are, and you only see the list of matches. Thanks to Andayko for the picture." },
   } },
 }

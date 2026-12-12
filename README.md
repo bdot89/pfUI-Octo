@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.50
+
+- 🔔 **Update window reminds you of your DLLs:** the "A new pfUI Octo is out" window now has a 4th step: after updating pfUI, run the Octo Installer (or Install pfUI Octo DLLs.bat) for the newest DLLs. The box after login still warns when one of your DLLs is older than the one pfUI Octo was made with.
+
 ## 📜 New in 1.4.49
 
 - 🔌 **DLL updater brings the newest DLLs again:** "Install pfUI Octo DLLs.bat" and the old-DLL warning now know DucielPerf 1.0.1, ClassicAPI 1.24.5, nampower 5.0.1 and UnitXP_SP3 v94. Before, they still treated the older ones as the newest and said "already this version" (Big Ouwl).
