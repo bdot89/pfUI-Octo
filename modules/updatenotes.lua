@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.47", {
+    { "Window Scale slider works again", "it went past what fits your screen, so the window jumped back. Now it ends at the biggest size that fits, and the size changes as soon as you let go of the mouse (Andayko)." },
+  } },
   { "1.4.46", {
     { "Quest and gossip windows work again", "1.4.44 left them showing \"Filler Text\" with an error (QuestFrame.lua: 'fontString' a nil value). The cause was in how pfUI hooks the game's functions, and it is fixed for every window, not just these (Big Ouwl, Origummy)." },
   } },
@@ -202,8 +205,5 @@ pfUI.octoNotes = {
     { "Settings first, in gold", "Settings is now at the top of the General list in the options sidebar, in gold." },
     { "On / off for SCRM, pfQuest and BigWigs", "each has the power button beside it in the sidebar, like the other sections. Each change takes a reload, offered when you close the options." },
     { "BigWigs warnings in the sidebar", "a short red word beside BigWigs when it is not installed, needs a new version, or needs DucielPerf for the new raid vis (danger areas on the ground). Hover the power button for what to do." },
-  } },
-  { "1.4.7", {
-    { "DucielPerf tab", "a gold DucielPerf tab right after Performance in Settings. Clicking it opens DucielPerf's own window; the tab's page has the same DucielPerf card as Performance (what it does, its speed groups, All on, Open its window) and a button back to Performance." },
   } },
 }

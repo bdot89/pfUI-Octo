@@ -1251,6 +1251,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     -- the header's Window Scale slider follows (the grip changes it too)
     if self.winScale then
       self.winScale.loading = true
+      self.winScale:SetMinMaxValues(.4, O.MaxScale())
       self.winScale:SetValue(s)
       self.winScale.loading = nil
       W.SliderPaint(self.winScale)
@@ -1446,7 +1447,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     local ws = W.SliderBar(bar, 136 * X.FS, "pfOctoWinScale")
     X.Slider(ws)
     X.At(ws, 819, 158, "LEFT")
-    ws:SetMinMaxValues(.4, 1.6)
+    ws:SetMinMaxValues(.4, O.MaxScale())
     ws:SetValueStep(.05)
     local wsl = W.Font(bar:CreateFontString(nil, "OVERLAY"), 12, K.text[1], K.text[2], K.text[3])
     X.At(wsl, 820, 143, "LEFT")
@@ -1461,8 +1462,15 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
       -- while dragging its own slider makes the knob run away)
       this.want = this:GetValue()
     end)
-    ws:SetScript("OnMouseUp", function()
-      if this.want then O:ApplyScale(this.want) this.want = nil end
+    -- (12 Dec 2026, Andayko: "i can't change pfui-octo window scale") the knob went to 160 % but the window stops at
+    -- the screen's size (often ~65 %), so it jumped back; and OnMouseUp never came when the mouse let go off the knob.
+    -- Now the slider ends at the biggest size that fits, and the size is applied as soon as the button is up.
+    ws:SetScript("OnUpdate", function()
+      if this.want and not IsMouseButtonDown("LeftButton") then
+        local s = this.want
+        this.want = nil
+        O:ApplyScale(s)
+      end
     end)
     QuickTip(ws, "Window Scale", "How big this window is. Let go of the knob to apply. Right-click the corner grip for normal size.")
     self.winScale, self.winScaleText = ws, wsv
@@ -1727,8 +1735,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     W.SliderPaint(self.quickAlpha)
     self.quickAlphaText:SetText(math.floor(a * 100 + 0.5) .. "%")
     if self.winScale then
-      local s = tonumber(B.Store().winscale) or (self.frame and self.frame:GetScale()) or 1
+      local s = math.min(O.MaxScale(), tonumber(B.Store().winscale) or (self.frame and self.frame:GetScale()) or 1)
       self.winScale.loading = true
+      self.winScale:SetMinMaxValues(.4, O.MaxScale())
       self.winScale:SetValue(s)
       self.winScale.loading = nil
       W.SliderPaint(self.winScale)

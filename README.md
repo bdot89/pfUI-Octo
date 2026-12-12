@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.47
+
+- 🪟 **Window Scale slider works again:** it went past what fits your screen, so the window jumped back. Now it ends at the biggest size that fits, and the size changes as soon as you let go of the mouse (Andayko).
+
 ## 📜 New in 1.4.46
 
 - 🩹 **Quest and gossip windows work again:** 1.4.44 left them showing "Filler Text" with an error (QuestFrame.lua: 'fontString' a nil value). The cause was in how pfUI hooks the game's functions, and it is fixed for every window, not just these (Big Ouwl, Origummy).
