@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.53
+
+- 🔎 **Options search no longer throws errors:** searching could spam `sct-preview.lua:30 'db' (a nil value)` before combat text had started (JCriterio).
+- 🌑 **Quest log goes dark too:** "Dark quest and gossip window" now also darkens the quest log page (JCriterio).
+
 ## 📜 New in 1.4.52
 
 - 🌑 **Dark quest window is easy to find:** "Dark quest and gossip window" is now on Settings > Scale, profiles and look, next to "Sharp window look" (it was only on the old Components > Skins page) (JCriterio).

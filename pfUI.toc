@@ -1,10 +1,10 @@
-## Interface: 11200
+﻿## Interface: 11200
 ## Title: |cff33ffccpf|cffffffffUI |cff8888ccOcto
 ## Author: Shagu, Octo edition by bdot89
 ## Notes: A complete user interface replacement. Octo edition: ElvUI-style look, movers, install wizard, profiles, meters and combat text.
 ## Notes-ruRU: Полная замена пользовательского интерфейса.
 ## Version: 5.5.4
-## X-Octo-Version: 1.4.52
+## X-Octo-Version: 1.4.53
 ## X-Octo-Launcher: https://github.com/bdot89/pfUI
 ## X-pfQuest-Version: 8.0.51
 ## X-pfQuest-Turtle-Version: 1.0.39

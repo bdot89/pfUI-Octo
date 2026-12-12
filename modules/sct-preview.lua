@@ -27,7 +27,10 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
   local POOL = CT.RANDOM_POOL or { "vertical", "rainbow", "horizontal", "sprinkler", "parabola", "fountain", "rainfall", "sway",
                  "wave", "zigzag", "spiral", "bounce", "comet" }
 
-  local function DB() return B.db.sct end
+  -- B.db is filled when combat text starts; options search can build this
+  -- preview before that (JCriterio, 12 Dec 2026: sct-preview.lua:30 'db' nil)
+  local EMPTY = { areas = {} }
+  local function DB() return (B.db and B.db.sct) or EMPTY end
 
   -- where texts start in an area (as the engine's Origin)
   local function Origin(a, anim, dir)

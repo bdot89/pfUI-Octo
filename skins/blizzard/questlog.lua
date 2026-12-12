@@ -210,6 +210,36 @@ pfUI:RegisterSkin("Quest Log", "vanilla:tbc", function ()
     bg:SetTexCoord(.1,1,0,1)
     bg:SetTexture("Interface\\Stationery\\StationeryTest1")
 
+    -- dark page for the quest log too (JCriterio, 12 Dec 2026), same switch as the
+    -- quest / gossip window: C.appearance.questdark, read every time the log updates
+    local function QDark() return C.appearance and C.appearance.questdark == "1" end
+    local function QRecolor(frame)
+      local regions = { frame:GetRegions() }
+      for _, r in pairs(regions) do
+        if r.GetObjectType and r:GetObjectType() == "FontString" then
+          local n = r.GetName and r:GetName()
+          if n and string.find(n, "Title") then r:SetTextColor(1, .82, 0) else r:SetTextColor(.9, .9, .88) end
+        end
+      end
+      local kids = { frame:GetChildren() }
+      for _, k in pairs(kids) do
+        if not k.backdrop then QRecolor(k) end
+      end
+    end
+    local function QPaint()
+      if QDark() then
+        bg:SetTexture(.07, .07, .07, .95)
+        QRecolor(QuestLogDetailScrollChildFrame)
+      else
+        bg:SetTexture("Interface\\Stationery\\StationeryTest1")
+      end
+    end
+    QPaint()
+    if QuestLog_UpdateQuestDetails then
+      hooksecurefunc("QuestLog_UpdateQuestDetails", function() QPaint() end)
+    end
+    HookScript(QuestLogFrame, "OnShow", function() QPaint() end)
+
     -- quest log backdrop
     CreateBackdrop(QuestLogDetailScrollFrame, nil, nil, .75)
     QuestLogDetailScrollFrame.backdrop:SetPoint("TOPLEFT", -5, 5)
