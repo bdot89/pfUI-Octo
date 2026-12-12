@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.51", {
+    { "/dot target HIGHEST_HP picks the right mob", "it takes the mob with the most health left (it took the biggest mob), and the bars' \"Lock the order in combat\" and \"Target on top\" no longer change what a macro picks (Big Ouwl)." },
+    { "DLL bat is safer", "the DLLs DucielPerf replaces only leave dlls.txt once DucielPerf is really in your game folder, so a failed download can't leave you with neither. The raid marks step no longer shows a red \"file does not exist\": its script now comes with pfUI Octo (Big Ouwl)." },
+  } },
   { "1.4.50", {
     { "Update window reminds you of your DLLs", "the \"A new pfUI Octo is out\" window now has a 4th step: after updating pfUI, run the Octo Installer (or Install pfUI Octo DLLs.bat) for the newest DLLs. The box after login still warns when one of your DLLs is older than the one pfUI Octo was made with." },
   } },
@@ -195,9 +199,5 @@ pfUI.octoNotes = {
     { "Conversation buttons on the chat's top bar", "Days, Invite, Target and Who now sit in the chat's own top bar, in the look of your chat layout. Hover any of them for a short tip." },
     { "+ Add player", "next to the name at the top, it opens the Whispers list with the name box ready: type a name, press Enter." },
     { "Newest on top", "someone who whispers you moves to the top of the name list." },
-  } },
-  { "1.4.11", {
-    { "Whisper list fits 6 names", "the names down the side of the whisper window now show at least 6 (rows shrink a little when needed), and the \"more (scroll)\" line only takes room when some are hidden." },
-    { "Red x to close", "every name has a small red x at its end that closes it (the conversation is kept in History). Right-click to close works again." },
   } },
 }

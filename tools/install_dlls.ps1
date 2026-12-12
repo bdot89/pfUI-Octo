@@ -317,6 +317,14 @@ try {
 
   # (DucielPerf) the DLLs it replaces leave dlls.txt (the files stay, so putting a line back undoes it)
   foreach ($d in @($want | Where-Object { $_.Replaces })) {
+    # (12 Dec 2026, Big Ouwl: "other DLLs come out of dlls.txt even if DucielPerf fails to download") only once the
+    # replacer is really in the game folder - a failed download must not leave you with neither
+    if (-not (Test-Path (Join-Path $GameDir $d.File))) {
+      if ($lines | Where-Object { @($d.Replaces) -contains $_.Trim().ToLower() }) {
+        "  {0} is not in your game folder: the DLLs it replaces stay in dlls.txt." -f $d.Name
+      }
+      continue
+    }
     $gone = @($d.Replaces | ForEach-Object { $_.ToLower() })
     $hit = @($lines | Where-Object { $gone -contains $_.Trim().ToLower() } | ForEach-Object { $_.Trim() })
     if ($hit.Count -eq 0) { continue }
@@ -435,9 +443,14 @@ try {
 # (6 Dec 2026) pfUI Octo's raid marks over heads: the set picked on Settings > Art > Raid marks goes in as
 # Data\patch-!.mpq (tools\Sync-RaidMarks.ps1 - the game draws that mark itself and reads Data only when it starts).
 try {
-  $syncArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $PSScriptRoot "Sync-RaidMarks.ps1"), "-GameDir", $GameDir)
-  if ($Check) { $syncArgs += "-Check" }
-  & powershell @syncArgs
+  $syncScript = Join-Path $PSScriptRoot "Sync-RaidMarks.ps1"
+  if (-not (Test-Path $syncScript)) {
+    "  Raid marks over heads: Sync-RaidMarks.ps1 is not in this pfUI copy - skipped (update pfUI Octo to get it)."
+  } else {
+    $syncArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $syncScript, "-GameDir", $GameDir)
+    if ($Check) { $syncArgs += "-Check" }
+    & powershell @syncArgs
+  }
 } catch {
   Write-Host ("  Raid marks over heads: could not put them in ({0})." -f $_.Exception.Message) -ForegroundColor Yellow
 }

@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.51
+
+- 🎯 **/dot target HIGHEST_HP picks the right mob:** it takes the mob with the most health left (it took the biggest mob), and the bars' "Lock the order in combat" and "Target on top" no longer change what a macro picks (Big Ouwl).
+- 🔌 **DLL bat is safer:** the DLLs DucielPerf replaces only leave dlls.txt once DucielPerf is really in your game folder, so a failed download can't leave you with neither. The raid marks step no longer shows a red "file does not exist": its script now comes with pfUI Octo (Big Ouwl).
+
 ## 📜 New in 1.4.50
 
 - 🔔 **Update window reminds you of your DLLs:** the "A new pfUI Octo is out" window now has a 4th step: after updating pfUI, run the Octo Installer (or Install pfUI Octo DLLs.bat) for the newest DLLs. The box after login still warns when one of your DLLs is older than the one pfUI Octo was made with.

@@ -572,6 +572,9 @@ pfUI:RegisterModule("dots", "vanilla", function ()
     elseif ORDER == "lowhp" then
       local pa, pb = a.hp / math.max(1, a.hpmax), b.hp / math.max(1, b.hpmax)
       if pa ~= pb then return pa < pb end
+    elseif ORDER == "curhp" then
+      -- (12 Dec 2026, Big Ouwl) /dot's HIGHEST_HP: the most health left now, not the biggest mob
+      if a.hp ~= b.hp then return a.hp > b.hp end
     elseif ORDER == "old" then
       if a.added ~= b.added then return a.added < b.added end
     elseif ORDER == "new" then
@@ -1419,9 +1422,14 @@ pfUI:RegisterModule("dots", "vanilla", function ()
       if ok then table.insert(cands, u) end
     end
     local o = string.lower(order or "")
-    ORDER = (o == "lowhp" or o == "lowest_hp") and "lowhp" or (o == "hp" or o == "highest_hp") and "hp"
+    ORDER = (o == "lowhp" or o == "lowest_hp") and "lowhp" or (o == "hp" or o == "highest_hp") and "curhp"
       or (o == "marks" or o == "raid_mark" or o == "raid_mark_square" or o == "skull") and "marks" or (C.dots.order or "marks")
+    -- (12 Dec 2026, Big Ouwl) the bars' locked order and target-on-top are for the display only: they must not
+    -- override the order the macro asked for
+    local keepLocked, keepTG = LOCKED, TG
+    LOCKED, TG = nil, nil
     table.sort(cands, Before)
+    LOCKED, TG = keepLocked, keepTG
     return cands[1]
   end
   -- casts it on that mob (SuperWoW casts on a GUID without a target swap); the mob when cast
