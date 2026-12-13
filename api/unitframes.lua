@@ -1697,6 +1697,28 @@ function pfUI.uf:RefreshUnitState(unit)
     alpha = unit.alpha_outrange
   end
 
+  -- octo (13 Dec 2026, JCriterio): the player frame alone fades out of combat, its own switch (Frame Fade is the
+  -- whole-screen one). Back at once in combat, on hover, in layout mode; with "o_oockeep" also with a target or
+  -- while health / mana is not full. Fades out slowly (a step a tick), comes back fast.
+  if unit.label == "player" and unit.config.o_oocfade == "1" then
+    local goal = alpha
+    if not unlock and not UnitAffectingCombat("player") and not MouseIsOver(unit) then
+      local busy = nil
+      if unit.config.o_oockeep == "1" then
+        local mp, mpmax = UnitMana("player"), UnitManaMax("player")
+        busy = UnitExists("target") or UnitHealth("player") < UnitHealthMax("player")
+          or (UnitPowerType("player") == 0 and mpmax > 0 and mp < mpmax)
+      end
+      if not busy then goal = math.min(alpha, tonumber(unit.config.o_oocalpha) or .2) end
+    end
+    local cur = unit.oocAlpha or alpha
+    if cur > goal then cur = math.max(goal, cur - .1) elseif cur < goal then cur = math.min(goal, cur + .35) end
+    unit.oocAlpha = cur
+    alpha = cur
+  else
+    unit.oocAlpha = nil
+  end
+
   -- skip if alpha is already correct
   if floor(unit:GetAlpha()*10+.5) == floor(alpha*10+.5) then return end
 

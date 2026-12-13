@@ -1931,6 +1931,14 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     Chk(p, "Fade out of range", nil, U, "faderange")
     Sld(p, "Out of range opacity", nil, 0, 1, .05, U, "alpha_outrange", Pct)
     Sld(p, "Offline opacity", nil, 0, 1, .05, U, "alpha_offline", Pct)
+    -- (13 Dec 2026, JCriterio) the player frame alone, apart from Quality of Life > Frame Fade
+    local PL = function() return C.unitframes.player end
+    Chk(p, "Fade out of combat (player)", "Your own frame fades out of combat and comes back the moment a fight "
+      .. "starts or you point at it. Its own switch: Frame Fade (Quality of Life) is the one for the whole screen.",
+      PL, "o_oocfade", function() end)
+    Sld(p, "Out of combat opacity (player)", nil, 0, 1, .05, PL, "o_oocalpha", Pct, function() end)
+    Chk(p, "Show with a target or when hurt (player)", "Out of combat it stays while you have a target or your "
+      .. "health or mana is not full.", PL, "o_oockeep", function() end)
 
     Card(p, "Health bar", { tip = "Width and height: beside the preview." })
     Drop(p, "Texture", nil, DD("uf_bartexture", "texture"), U, "bartexture")

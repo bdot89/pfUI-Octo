@@ -134,6 +134,10 @@ local SEED = {
     text = "Hide the time on long buffs until they get close to the end." },
   { id = "bftimelow", page = "bfbuffs", label = "Running out at", ver = "1.3.24",
     text = "The last seconds of a buff in the warning colour, and the icon can blink." },
+  { id = "ufplayerooc", page = "ufframes", label = "Fade out of combat (player)", ver = "1.4.62",
+    text = "Your own unit frame fades out of combat on its own switch, apart from Frame Fade." },
+  { id = "unlockreload", page = "stmovers", label = "Reload after layout mode", ver = "1.4.62",
+    text = "Leaving layout mode after moving a frame reloads the UI." },
 }
 for _, it in ipairs(SEED) do table.insert(N.LIST, it) end
 

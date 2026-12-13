@@ -607,6 +607,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("unlock",     "hidden",      nil,                nil) -- octo: frames hidden from layout mode
   pfUI:UpdateConfig("unlock",     nil,           "mirror",           "1") -- octo: mirrored guide lines
   pfUI:UpdateConfig("unlock",     nil,           "layers",           "11111") -- octo (5 Dec 2026): layout mode layers 1-5 shown
+  pfUI:UpdateConfig("unlock",     nil,           "reload",           "0") -- octo (13 Dec 2026, JCriterio): reload after moving frames
   pfUI:UpdateConfig("appearance", "accent",      "mode",             "class")
   pfUI:UpdateConfig("appearance", "accent",      "color",            "0.09,0.52,0.82,1")
   pfUI:UpdateConfig("appearance", "cd",          "lowcolor",         "1,.2,.2,1")
@@ -1562,6 +1563,11 @@ function pfUI:LoadConfig()
     pfUI:UpdateConfig("unitframes", unit,      "o_stancepos",      "auto")
   end
   pfUI:UpdateConfig("unitframes", "player",      "o_flashexpire",    "0")
+  -- (13 Dec 2026, JCriterio: "our own character unitframe fade out of combat ... as a separate toggle from any
+  -- global fade") the player frame alone fades out of combat; api/unitframes.lua RefreshUnitState
+  pfUI:UpdateConfig("unitframes", "player",      "o_oocfade",        "0")
+  pfUI:UpdateConfig("unitframes", "player",      "o_oocalpha",       ".2")
+  pfUI:UpdateConfig("unitframes", "player",      "o_oockeep",        "1")
   pfUI:UpdateConfig("unitframes", "pet",         "o_happysad",       "0")
   pfUI:UpdateConfig("unitframes", "pet",         "o_happyflash",     "0")
   pfUI:UpdateConfig("unitframes", nil,           "o_targetsound",    "0")

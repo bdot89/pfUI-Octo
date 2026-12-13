@@ -446,6 +446,25 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
     UpdateMovable(pfUI.castbar.focus)
   end
 
+  -- octo (13 Dec 2026, JCriterio: "the spell channelling bar gets bugged until" a reload after moving frames) layout
+  -- mode holds each bar at full opacity and stops its updates; on leaving, a bar kept that state (shown full, never
+  -- fading, its icon sized for the old height). Called by unlock.lua when layout mode closes: every bar starts
+  -- clean, as after a reload - its size from the settings, the cast it shows read again, an idle bar fading out.
+  function pfUI.castbar.Reset()
+    for _, key in ipairs({ "player", "target", "focus" }) do
+      local cb = pfUI.castbar[key]
+      if cb then
+        cb.endTime, cb.idle, cb.restUntil, cb.fadeout = nil, nil, nil, nil
+        cb.castStart, cb.origEnd, cb.otherDelay, cb.lasttenth, cb.lastdelay = nil, nil, nil, nil, nil
+        cb.noint, cb.delay = nil, 0
+        cb.bar.push:Hide()
+        cb.bar:ClearAllPoints()
+        cb.bar:SetAllPoints(cb)
+        if pfUI.castbarOcto and pfUI.castbarOcto.Apply then pcall(pfUI.castbarOcto.Apply, key) end
+      end
+    end
+  end
+
   -- octo (17 Nov 2026): ClassicAPI's UNIT_SPELLCAST_* events (arg1 = the unit token; each token a caster has
   -- gets its own copy) wake the bar of that unit at once. Once one has come for a unit, that bar trusts them:
   -- idle and faded out it looks only once a second (a safety net) instead of 30 times. Until then: 30 times.

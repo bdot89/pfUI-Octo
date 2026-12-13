@@ -564,6 +564,34 @@ BUILD.ctareas = function(p)
     return head .. "|cff8a8f99Not in use|r - no message is sent here. Pick this area for a message on Messages and sounds. ("
       .. AREA_INFO[AREA.cur] .. ")"
   end)
+  -- (13 Dec 2026, Džiovanis on Discord: "no matter what changes I do ... it remains in the center above target") with
+  -- Mix / On nameplates your damage rises from the enemy's nameplate, so this tab's settings never touch it. Said
+  -- here, with the one click that puts it in this area.
+  local function DmgOnPlates()
+    if AREA.cur ~= "out" then return false end
+    for _, k in ipairs(DMG) do if AreaOf(k) == "plate" then return true end end
+    return false
+  end
+  W.Live(p, function()
+    if not DmgOnPlates() then return "" end
+    return "|cffffd100Your damage is not here:|r it rises from the enemy's nameplate (setup \"" ..
+      (CT.Setup() == "plates" and "On nameplates" or "Mix") .. "\"), so its look is on the Nameplates tab. "
+      .. "To scroll it here at the side instead, click \"My damage here\" (or \"Scrolling on screen\")."
+  end)
+  local dmgRow = W.Buttons(p, { { "My damage here", function()
+    for _, k in ipairs(DMG) do
+      local s = B.db.sct.events[k]
+      if s and s.area == "plate" then s.area = "out" end
+    end
+    local a = B.db.sct.areas.out
+    if a and not a.enabled then a.enabled = true CT:PlaceArea("out") end
+    O:Refresh()
+  end, 140, "Your damage scrolls in the Outgoing area, not on nameplates. Undo: the \"Mix\" setup button.",
+    on = function() return not DmgOnPlates() end } })
+  -- (only while there is something to move: the Outgoing tab with your damage on nameplates)
+  local function ShowDmgRow() if DmgOnPlates() then dmgRow:Show() else dmgRow:Hide() end end
+  ShowDmgRow()
+  table.insert(p.items, { Refresh = ShowDmgRow })
   W.Buttons(p, { TEST, { "Test this area", Shot("area", function()
     CT:Show("1234", 1, 1, 1, AREA.cur, {})
     CT:Show("5678", 1, 0.3, 0.3, AREA.cur, { crit = true })

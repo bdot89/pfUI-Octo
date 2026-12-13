@@ -151,6 +151,12 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.62
+
+- 🌙 **Player frame fades out of combat, on its own switch:** Unit Frames > Player > Frame card: "Fade out of combat (player)", its opacity, and whether it stays while you have a target or are not at full health or mana. Comes back at once in combat or when you point at it. Separate from Frame Fade (JCriterio).
+- 🎯 **Cast bars after layout mode:** leaving layout mode now starts every cast bar clean, as a reload would (a bar could stay stuck after moving frames). New on the Move anything page: "Reload after layout mode" reloads the UI when you moved something (off unless you tick it) (JCriterio).
+- 💬 **Combat text: "why doesn't Outgoing change my damage?"** With the default setup (Mix) your damage rises from the enemy's nameplate, so the Outgoing area's settings never touched it. The Outgoing tab now says so and has a "My damage here" button that moves your damage to that side area (Džiovanis).
+
 ## 📜 New in 1.4.61
 
 - 🌐 **DLL bat no longer stops at "403 Forbidden":** GitHub answers only 60 download questions an hour per internet address. Past that, every GitHub DLL said "couldn't reach its download site (403)". The bat now reads GitHub's normal release pages instead, which have no such limit.

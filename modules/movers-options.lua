@@ -18,6 +18,10 @@ pfUI:RegisterModule("movers-options", "vanilla", function ()
     W.Card(p, "Layout mode", { icon = ICON .. "INV_Misc_Spyglass_02", tip = "The same switch as in layout mode's top bar." })
     W.Check(p, "Game frames get boxes in layout mode", "Off keeps layout mode tidy. Their places, sizes and opacity stay "
       .. "either way.", function() return MV.Showing() end, function(v) MV.SetShowing(v) end)
+    -- (13 Dec 2026, JCriterio: "an auto UI reload after moving frames")
+    W.Check(p, "Reload after layout mode", "When you leave layout mode after moving a frame, the UI reloads, so every "
+      .. "frame starts fresh in its new place. Nothing reloads when nothing moved.",
+      function() return C.unlock.reload == "1" end, function(v) C.unlock.reload = v and "1" or "0" end)
     W.Buttons(p, {
       { "Open layout mode", function() if pfUI.unlock then pfUI.unlock:Show() end end, 140, "Move, size and hide frames." },
       { "Pick a frame", function() MV.StartPick() end, 120, "Point at any frame of any add-on and press Enter." },

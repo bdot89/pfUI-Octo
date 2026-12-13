@@ -1898,6 +1898,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
       return
     end
 
+    local moved = nil
     for name, frame in pairs(pfUI.movables) do
       local frame = frame or _G[name]
 
@@ -1906,7 +1907,15 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
       frame:SetMovable(false)
       if frame.drag then frame.drag:Hide() end
       pfUI.unlock.Thaw(frame)
-      if not this.before or this.before[name] ~= PosSig(C.position[name]) then UpdateMovable(frame) end
+      if not this.before or this.before[name] ~= PosSig(C.position[name]) then UpdateMovable(frame) moved = true end
+    end
+    -- (13 Dec 2026, JCriterio) the cast bars start clean, as after a reload; and with "Reload after layout mode"
+    -- (Move anything page, off unless picked) a frame moved here reloads the UI
+    if pfUI.castbar and pfUI.castbar.Reset then pcall(pfUI.castbar.Reset) end
+    if moved and C.unlock.reload == "1" then
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffUI|r: frames moved - reloading (Move anything: Reload after layout mode).")
+      ReloadUI()
+      return
     end
 
     SetDockToFrame(nil)

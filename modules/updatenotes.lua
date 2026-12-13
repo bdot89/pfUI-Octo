@@ -2,6 +2,11 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.62", {
+    { "Player frame fades out of combat, on its own switch", "Unit Frames > Player > Frame card: \"Fade out of combat (player)\", its opacity, and whether it stays while you have a target or are not at full health or mana. Comes back at once in combat or when you point at it. Separate from Frame Fade (JCriterio)." },
+    { "Cast bars after layout mode", "leaving layout mode now starts every cast bar clean, as a reload would (a bar could stay stuck after moving frames). New on the Move anything page: \"Reload after layout mode\" reloads the UI when you moved something (off unless you tick it) (JCriterio)." },
+    { "Combat text: \"why doesn't Outgoing change my damage?\"", "With the default setup (Mix) your damage rises from the enemy's nameplate, so the Outgoing area's settings never touched it. The Outgoing tab now says so and has a \"My damage here\" button that moves your damage to that side area (Diovanis)." },
+  } },
   { "1.4.61", {
     { "DLL bat no longer stops at \"403 Forbidden\"", "GitHub answers only 60 download questions an hour per internet address. Past that, every GitHub DLL said \"couldn't reach its download site (403)\". The bat now reads GitHub's normal release pages instead, which have no such limit." },
   } },
@@ -184,8 +189,5 @@ pfUI.octoNotes = {
     { "Clicking a bar wearing painted art in the Unit frames preview opens...", "Clicking a bar wearing painted art in the Unit frames preview opens its Bar art card." },
     { "Focus fixed", "/focus shows the frame at once (no more /reload), it no longer drops after the first focus, and /focus on your focus (or with no target) clears it." },
     { "Auction house", "the Exact button works the moment you click it; hide items from the selling page (Show hidden brings them back); prices show every unit, \"14g 10s 00c\", so they line up." },
-  } },
-  { "1.4.22", {
-    { "The Art Pack in Russian", "Art > Overview, Art > Unit frames, every gallery tab, button and tip, all 28 painted border names, and the picture counts (\"28 \", \" 3 \") now read in Russian on a Russian client." },
   } },
 }
