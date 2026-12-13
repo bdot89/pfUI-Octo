@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.60
+
+- 🔄 **DLL bat finds new versions by itself:** "Install pfUI Octo DLLs.bat" now takes each DLL's newest release from its author's page, so a new ClassicAPI or nampower comes in without waiting for a pfUI update. On GitHub each file must match the SHA-256 its release page gives, or it is refused. A release newer than the one we tested says so (Big Ouwl).
+
 ## 📜 New in 1.4.59
 
 - 🔧 **ClassicAPI 1.25.2:** "Install pfUI Octo DLLs.bat", the Octo Installer and the old-DLL warning now bring and expect ClassicAPI 1.25.2. 1.24.5 could crash at login together with DucielPerf 1.0.1; the newer one fixes it (Big Ouwl).

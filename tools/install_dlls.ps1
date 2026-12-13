@@ -28,6 +28,10 @@ param(
 # MZ") Each is PINNED: one release tag and the SHA-256 of its DLL, both tested here. The installer fetches that release,
 # and a file whose hash differs is refused - a changed or replaced release never reaches the game. To move to a newer
 # release: test it in game, then change its Tag and Sha256 below in a commit (Get-FileHash <dll> -Algorithm SHA256).
+# (13 Dec 2026, user: "make sure it just finds new versions" - Big Ouwl put ClassicAPI 1.25 in by hand) Now each DLL
+# comes from its author's NEWEST release, checked against the SHA-256 the release page gives (GitHub does; the Gitea
+# sites DucielPerf and WeirdUtils give none). Tag + Sha256 below are the tested release: the fallback when the newest
+# can't be read, and a newer file is named as such. Keep them and DC.NEWEST (modules\dll-check.lua) moving together.
 # It lists what it will install and asks first (-Yes skips the question).
 #
 # Each comes from its author's GitHub (or Codeberg) release, is checked to
@@ -180,7 +184,7 @@ foreach ($d in $DLLS) {
   $want += $d
 }
 ""
-"This will install or update, each from its author's release (checked against the SHA-256 pinned in this script):"
+"This will install or update, each from its author's newest release (the version we tested is shown):"
 foreach ($d in $want) {
   $site = if ($d.Site) { $d.Site } else { "github.com/" }
   "  {0,-22} {1,-9} {2}{3}" -f $d.Name, $d.Tag, $site, $d.Repo
@@ -216,8 +220,14 @@ try {
     $leaf = Split-Path $file -Leaf
     try {
       $api = if ($d.Api) { $d.Api } else { "https://api.github.com/repos/" }
-      # (the pinned release, by its tag - never "the newest")
-      $rel = Invoke-RestMethod -Uri ($api + $d.Repo + "/releases/tags/" + [Uri]::EscapeDataString($d.Tag)) -Headers $headers -TimeoutSec 30
+      # (13 Dec 2026, user: "make sure it just finds new versions") the author's newest release; the tested one (Tag)
+      # only when the newest can't be read or has no file for us
+      $rel = $null
+      try {
+        $rel = Invoke-RestMethod -Uri ($api + $d.Repo + "/releases/latest") -Headers $headers -TimeoutSec 30
+        if (@($rel.assets | Where-Object { $_.name -ieq $leaf -or ($_.name -like "*.zip" -and $_.name -notlike "*Symbol*") }).Count -eq 0) { $rel = $null }
+      } catch { $rel = $null }
+      if (-not $rel) { $rel = Invoke-RestMethod -Uri ($api + $d.Repo + "/releases/tags/" + [Uri]::EscapeDataString($d.Tag)) -Headers $headers -TimeoutSec 30 }
     } catch {
       Write-Host ("  {0}: couldn't reach its download site ({1}) - left as it is." -f $name, $_.Exception.Message) -ForegroundColor Yellow
       $missed += $name
@@ -237,12 +247,18 @@ try {
     }
     $got = Join-Path $temp $leaf
     $inside = $true
+    # the SHA-256 the release page gives for the file (GitHub: digest "sha256:..."; Gitea sites give none)
+    $hostSha = ""
+    $one = if ($asset) { $asset } else { $zip }
+    if ([string]$one.digest -match '^sha256:([0-9a-fA-F]{64})$') { $hostSha = $matches[1].ToUpper() }
     try {
       if ($asset) {
         Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $got -Headers $headers -UseBasicParsing -TimeoutSec 120
       } else {
         $zpath = Join-Path $temp ($name + ".zip")
         Invoke-WebRequest -Uri $zip.browser_download_url -OutFile $zpath -Headers $headers -UseBasicParsing -TimeoutSec 120
+        if ($hostSha -and (Get-FileHash $zpath -Algorithm SHA256).Hash -ne $hostSha) { throw ("REFUSED - the zip is not the file on the release page (it says SHA-256 " + $hostSha + ")") }
+        $hostSha = ""
         $zdir = Join-Path $temp $name
         Expand-Archive -Path $zpath -DestinationPath $zdir -Force
         $inside = Get-ChildItem -Path $zdir -Recurse -Filter $leaf | Select-Object -First 1
@@ -272,12 +288,15 @@ try {
       $missed += $name
       continue
     }
-    # (25 Nov 2026) the exact file that was tested, or nothing
+    # (13 Dec 2026) the file its author put up; newer than the one we tested (Sha256) is fine
     $hash = (Get-FileHash $got -Algorithm SHA256).Hash
-    if ($hash -ne $d.Sha256) {
-      Write-Host ("  {0} {1}: REFUSED - the download is not the tested file (SHA-256 {2}, expected {3}). Left as it is." -f $name, $tag, $hash, $d.Sha256) -ForegroundColor Red
+    if ($hostSha -and $hash -ne $hostSha) {
+      Write-Host ("  {0} {1}: REFUSED - the download is not the file on the release page (SHA-256 {2}, the page says {3}). Left as it is." -f $name, $tag, $hash, $hostSha) -ForegroundColor Red
       $missed += $name
       continue
+    }
+    if ($hash -ne $d.Sha256) {
+      Write-Host ("  {0} {1}: newer than the one we tested ({2}) - SHA-256 {3}{4}." -f $name, $tag, $d.Tag, $hash, $(if ($hostSha) { ", the same as on its release page" } else { "" })) -ForegroundColor DarkGray
     }
     $target = Join-Path $GameDir $file
     $same = (Test-Path $target) -and ((Get-FileHash $got).Hash -eq (Get-FileHash $target).Hash)
