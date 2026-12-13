@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.58", {
+    { "All the fades are back", "Frame Fade (Quality of Life > Frame Fade), the chat's Fade when idle, Fade old lines and Tabs on mouse-over only, the panels' Hide when not used, and smooth fading on mouse-over action bars, the cast bar, GCD bar, combo points, swing timer, minimap buttons and the world marker bar. Everything that was off before stays off until you turn it on (Deathanu)." },
+    { "Gossip and quest windows fixed", "the page fills the window again, the text is no longer cut off at its edge, the scrollbar sits inside the window and no black blocks show round it (FilotiKilla)." },
+  } },
   { "1.4.57", {
     { "Login screen and raid marks go in every time", "\"Install pfUI Octo DLLs.bat\" now puts the login screen accounts and the raid marks over heads in before it asks about the DLLs, so answering N no longer skips them (Khijazi)." },
   } },
@@ -197,10 +201,5 @@ pfUI.octoNotes = {
   { "1.4.19", {
     { "World marker bar options", "right-click the bar in Move Frames (or Settings > WeirdUtils > Marker bar). Show it always, on mouse-over (faded until the mouse is on it), only in a group, or only when you lead or assist. Mark size, spacing, scale, a column instead of a row, the backdrop and the remove-all button are all yours to set." },
     { "Threat % on the target frame", "a new option in Unit Frames > Frames, \"Threat % on the health bar (target)\". Your threat on your target shows at the left of its health bar: red at 100%, orange from 80%. Off until you tick it. Thanks Simpson." },
-  } },
-  { "1.4.18", {
-    { "Swapping bags is easy now", "right-click a bag on the bag window's bag bar to empty it into your other bags (and the bank when it is open). Or just drop a new bag on a full one: it is emptied and the new bag goes in by itself. Special bags that refuse an item are skipped, and it tells you when there is no room left." },
-    { "Our own logos", "the pfUI-Octo wordmark now tops the options sidebar, and the octopus crest sits in a glowing frame at the top middle of the options window." },
-    { "Cursor ring and crosshair", "a new Quality of Life tab, Cursor & crosshair. A ring round your mouse pointer shows your casts and the global cooldown (shake the mouse to find it), and a crosshair over your character turns green, yellow or red with your target's range. Live preview on the page." },
   } },
 }

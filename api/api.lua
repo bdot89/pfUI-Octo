@@ -1461,20 +1461,26 @@ function pfUI.api.EnableAutohide(frame, timeout, combat)
   frame.hover:SetScript("OnUpdate", function()
     if this.activeTo == "keep" then return end
 
-    -- octo: a frame may go to fadeTo instead of 0, and come back to its
+    -- octo: a frame may fade to fadeTo instead of 0, and come back to its
     -- own opacity (octoAlpha) instead of full (action bars, actionbar-octo.lua)
     local full, low = this.parent.octoAlpha or 1, this.parent.fadeTo or 0
     local now = GetTime()
     local alpha = this.parent:GetAlpha()
-    -- the mouse is looked for 20 times a second
-    if (this.tick or 0) > now then return end
-    this.tick = now + .05
+    -- shown or faded out: the mouse is looked for 20 times a second (it was
+    -- every frame for every bar); only the fade itself runs on every frame
+    local fading = this.activeTo and this.activeTo < now and alpha > low
+    if not fading then
+      if (this.tick or 0) > now then return end
+      this.tick = now + .05
+    end
     if MouseIsOver(this, 10, -10, -10, 10) then
       this.activeTo = now + timeout
       if math.abs(alpha - full) > .005 then this.parent:SetAlpha(full) end
     elseif this.activeTo then
-      -- (10 Dec 2026, dennis + user: "no fading") gone at once, no fade
-      if this.activeTo < now and alpha > low then this.parent:SetAlpha(low) end
+      if fading then
+        local fps = (60 / math.max(GetFramerate(), 1))
+        this.parent:SetAlpha(math.max(low, this.parent:GetAlpha() - 0.05*fps))
+      end
     else
       this.activeTo = GetTime() + timeout
     end

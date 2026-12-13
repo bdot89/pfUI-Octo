@@ -1,49 +1,12 @@
--- pfUI Octo: solid frames (10 Dec 2026, user: "no fading"), run by tests\run.lua. A frame is there or it is gone;
--- nothing dims by itself, and chat and panels never hide themselves.
+-- pfUI Octo: fades (13 Dec 2026, user: "add all the fades back") - the 1.4.42 removal undone; run by tests\run.lua.
 local ok = octo_ok
 local C = pfUI_config
-ok(pfUI.framefade == nil and rawget(_G, "pfFrameFade") == nil and rawget(_G, "SLASH_PFFRAMEFADE1") == nil, "Frame Fade is gone")
-local O = pfUI.octoui and pfUI.octoui.Options
-ok(not (O and O.BUILD and O.BUILD.framefade), "and its page")
-ok(C.panel.hide_leftchat == nil and C.panel.hide_rightchat == nil and C.chat.global.tabmouse == nil
-  and C.chat.global.fadeout == nil and C.chat.bar.fade == nil, "no hiding / fading settings for chat and panels")
-
+ok(pfUI.framefade ~= nil, "Frame Fade is back")
+ok(C.panel.hide_leftchat == "0" and C.panel.hide_rightchat == "0" and C.panel.hide_minimap == "0" and C.panel.hide_microbar == "0",
+  "panel hide-when-not-used settings back, off by default")
+ok(C.chat.global.tabmouse ~= nil and C.chat.global.fadeout ~= nil and C.chat.bar.fade ~= nil, "chat fade settings back (" .. tostring(C.chat.global.tabmouse) .. tostring(C.chat.global.fadeout) .. tostring(C.chat.bar.fade) .. ")")
 local CB = pfUI.chatBar
-ok(CB and CB.fader == nil and CB.FadeTick == nil, "the chat's buttons and strip never fade")
-
--- mouse-over frames: there at once, gone at once
-do
-  local keepT, keepO = _G.GetTime, rawget(_G, "MouseIsOver")
-  local t, over = 5000, true
-  _G.GetTime = function() return t end
-  _G.MouseIsOver = function() return over end
-  local f = CreateFrame("Frame", "pfSolidTest", UIParent)
-  f:SetAlpha(1)
-  pfUI.api.EnableAutohide(f, 1)
-  local seen = {}
-  local function Run(n)
-    for _ = 1, n do
-      t = t + .06
-      _G.this = f.hover
-      f.hover:GetScript("OnUpdate")()
-      seen[f:GetAlpha()] = true
-    end
-  end
-  Run(3)
-  ok(f:GetAlpha() == 1, "mouse on it: shown")
-  over = false
-  Run(30)
-  ok(f:GetAlpha() == 0, "mouse away: gone")
-  over = true
-  Run(1)
-  ok(f:GetAlpha() == 1, "mouse back: there at once")
-  local n = 0
-  for a in pairs(seen) do n = n + 1 end
-  ok(n == 2, "never anything between shown and gone (" .. n .. " opacities seen)")
-  pfUI.api.DisableAutohide(f)
-  f:Hide()
-  _G.GetTime, _G.MouseIsOver = keepT, keepO
-end
+ok(CB and CB.fader ~= nil and type(CB.FadeTick) == "function", "the chat's buttons and strip can fade again")
 
 -- HookScript: a script this client does not have is passed over (11 Dec 2026, Snijah)
 do

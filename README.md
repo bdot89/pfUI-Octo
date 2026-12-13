@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.58
+
+- 🌫️ **All the fades are back:** Frame Fade (Quality of Life > Frame Fade), the chat's Fade when idle, Fade old lines and Tabs on mouse-over only, the panels' Hide when not used, and smooth fading on mouse-over action bars, the cast bar, GCD bar, combo points, swing timer, minimap buttons and the world marker bar. Everything that was off before stays off until you turn it on (Deathanu).
+- 📜 **Gossip and quest windows fixed:** the page fills the window again, the text is no longer cut off at its edge, the scrollbar sits inside the window and no black blocks show round it (FilotiKilla).
+
 ## 📜 New in 1.4.57
 
 - 🔑 **Login screen and raid marks go in every time:** "Install pfUI Octo DLLs.bat" now puts the login screen accounts and the raid marks over heads in before it asks about the DLLs, so answering N no longer skips them (Khijazi).

@@ -1424,6 +1424,7 @@ W.GUIDE = {
   lootfilter = { "Rules for what gets looted.", "Skip junk you do not want.", "Turn rules on or add one." },
   gather = { "A box of herbs and ore near you.", "Find gathering nodes faster.", "Tick what to look for." },
   flight = { "Flight path timers.", "Know when you land.", "Pick what the timer shows." },
+  framefade = { "Parts of the screen fade while nothing is going on.", "A clean screen out of combat.", "Tick the parts, set when they come back." },
   honor = { "The Honor page and records.", "Track your PvP progress.", "Turn on the page." },
   qstpfquest = { "pfQuest: quest objectives on the map.", "Find quest mobs and items fast.", "Leave it on, or off to save memory." },
   qsthelpers = { "Quest marks on plates, bags and tooltips.", "Spot quest things everywhere.", "Tick where they show." },

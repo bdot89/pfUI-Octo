@@ -66,7 +66,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     { "OctoLazy", { "OctoLazy" } },
     { "Bags & Loot", { "Bags", "Bags & Bank", "Loot" } },
     -- Helpers
-    { "Quality of Life", { "Quality of Life", "Cursor", "Auto Loot", "Loot Filter", "Gathering", "Flight Timer", "Honor" } },
+    { "Quality of Life", { "Quality of Life", "Cursor", "Auto Loot", "Loot Filter", "Gathering", "Flight Timer", "Frame Fade", "Honor" } },
     { "pfQuest", { "pfQuest" } },
     { "SCRM", { "SCRM" } },
     -- More
@@ -1467,7 +1467,7 @@ X.NAV_W = NAV_W
       if pfUI.plates and pfUI.plates.OpenSection then pfUI.plates.OpenSection("stgeneral", "Profiles") else O:Open("stgeneral") end
     end)
     Add(T["Quality of Life"], "star", 108, 629, "Small helpers in one place: vendor, loot, raid tools, screenshots, auto loot, "
-      .. "gathering and flight times.", function() O:OpenGroup("Quality of Life") end)
+      .. "gathering, flight times and frame fade.", function() O:OpenGroup("Quality of Life") end)
     Add("Home", "home", 68, 743, "The first page: the quickest way to everything.", function() O:OpenGroup("Home") end)
     self.headButtons = list
     X.headList = list

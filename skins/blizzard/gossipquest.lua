@@ -152,9 +152,30 @@ pfUI:RegisterSkin("Gossip and Quest", "vanilla:tbc", function ()
 
       local fname = frame:GetName()..panel.."Panel"
       StripTextures(_G[fname])
+      -- (13 Dec 2026, FilotiKilla: a flight master's gossip came out as a narrow parchment with its text cut off and
+      -- black blocks round it) the game's own page art is hidden as well as emptied, so nothing can paint it again
+      StripTextures(_G[fname], true)
 
       local scroll = _G[frameName..panel.."ScrollFrame"]
       scroll:SetHeight(330)
+      -- the page always fills the window: placed and sized here, and again each time it shows, so nothing that
+      -- squeezed it (a scale, another add-on) can leave the text cut off at the page's edge
+      local function Place()
+        scroll:ClearAllPoints()
+        scroll:SetPoint("TOPLEFT", frame.backdrop, "TOPLEFT", 12, -42)
+        scroll:SetWidth(296)
+        scroll:SetHeight(330)
+        local child = scroll.GetScrollChild and scroll:GetScrollChild()
+        if child then child:SetWidth(296) end
+        local bar = _G[scroll:GetName().."ScrollBar"]
+        if bar then
+          bar:ClearAllPoints()
+          bar:SetPoint("TOPLEFT", scroll, "TOPRIGHT", 8, -16)
+          bar:SetPoint("BOTTOMLEFT", scroll, "BOTTOMRIGHT", 8, 16)
+        end
+      end
+      Place()
+      HookScript(scroll, "OnShow", Place)
       SkinScrollbar(_G[scroll:GetName().."ScrollBar"])
       CreateBackdrop(scroll, nil, true, .75)
 

@@ -695,7 +695,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       if clip.SetScrollChild then clip:SetScrollChild(inner) end
       inner:EnableMouse(false)
       t.clip = clip
-      o.passive, o.small, o.x, o.y = true, true, 0, 0
+      o.passive, o.nofade, o.small, o.x, o.y = true, true, true, 0, 0
       cb.Preview(inner, tw - 4, ph, o)
       t.name = W.Font(t:CreateFontString(nil, "OVERLAY"), 12, 1, 1, 1)
       t.name:SetPoint("TOPLEFT", t, "TOPLEFT", 3, -(ph + 8))
@@ -811,7 +811,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     W.Card(p, "3   Make it yours", { tip = "The layout's text style and the frame's own colours, opacity and lettering. The preview is drawn with them." })
     W.Live(p, function()
       return "Changing |cffffffff" .. (CBm() and CBm().LayoutName() or "") .. "|r in the |cffffffff" .. (CBm() and CBm().Name() or "")
-        .. "|r frame."
+        .. "|r frame. The preview fades like your chat when fade is on."
     end)
     if cb and cb.Preview then
       local row = W.Row(p, 132, 0, 6)
@@ -942,6 +942,11 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       { key = "alerts", label = "New messages" }, { key = "both", label = "Both" } },
       function() return C.chat.bar.textglow or "frame" end, function(v) C.chat.bar.textglow = v BarUp() end)
 
+    W.Card(p, "Fade when idle", { tip = "For every layout: the buttons and the strip fade while you are not using the chat." })
+    Chk(p, "Fade when idle", "They fade while the mouse is off the chat, you are not typing and no whisper waits, and come "
+      .. "back the moment you point at the chat. The preview above fades the same way.", BR, "fade", BarUp)
+    Sld(p, "Faded opacity", "How far they fade. 0% = gone until you point at the chat.", 0, 1, .05, BR, "fadealpha", O.Pct, BarUp)
+    Sld(p, "Fade after", nil, 1, 30, 1, BR, "fadedelay", O.Sec, BarUp)
   end
 
   -- ---------------------------------------------------------------- the Panels tab
@@ -1043,6 +1048,11 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     O.PfChk(p, "Micro bar", "The game's menu buttons as a small bar.", function() return C.panel.micro end, "enable", Reload)
     O.PfChk(p, "Use the unit frames' font", "The strips in the unit frames' font instead of the main one (when the text font is Auto).", PN, "use_unitfonts", Reload)
 
+    W.Card(p, "Hide when not used", { tip = "A panel hides until the mouse comes to it. Takes a reload." })
+    O.PfChk(p, "Left chat", nil, PN, "hide_leftchat", Reload)
+    O.PfChk(p, "Right chat", nil, PN, "hide_rightchat", Reload)
+    O.PfChk(p, "Minimap strip", nil, PN, "hide_minimap", Reload)
+    O.PfChk(p, "Micro bar", nil, PN, "hide_microbar", Reload)
 
     BuildArrowCards(p)
   end
@@ -1081,9 +1091,12 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     Sld(p, "Height", nil, 80, 600, 1, RT, "height", Px)
     W.Card(p, "Tabs and dock", { tip = "The tabs over each chat panel." })
     Chk(p, "Dock background", "A dark strip behind the tabs. Takes a reload.", GL, "tabdock", Reload)
+    Chk(p, "Tabs on mouse-over only", "Takes a reload.", GL, "tabmouse", Reload)
     Chk(p, "Tabs flash on new messages", nil, GL, "chatflash")
-    W.Card(p, "Lines", { tip = "How many lines a window keeps and scrolling." })
+    W.Card(p, "Lines", { tip = "How many lines a window keeps, fading and scrolling." })
     Sld(p, "Lines kept", nil, 128, 1000, 1, GL, "maxlines")
+    Chk(p, "Fade old lines", nil, GL, "fadeout")
+    Sld(p, "Fade after", nil, 5, 600, 5, GL, "fadetime", function(v) return v .. " s" end)
     Sld(p, "Mouse wheel speed", "Lines a wheel step scrolls.", 1, 10, 1, GL, "scrollspeed")
     Chk(p, "Sticky channels", "Enter keeps the last channel you typed in (whisper, officer, raid warning, channels).", GL, "sticky", Reload)
     Chk(p, "Keep chat history", "Your chat comes back after a reload or relog.", TX, "history", Reload)
