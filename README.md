@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.61
+
+- 🌐 **DLL bat no longer stops at "403 Forbidden":** GitHub answers only 60 download questions an hour per internet address. Past that, every GitHub DLL said "couldn't reach its download site (403)". The bat now reads GitHub's normal release pages instead, which have no such limit.
+
 ## 📜 New in 1.4.60
 
 - 🔄 **DLL bat finds new versions by itself:** "Install pfUI Octo DLLs.bat" now takes each DLL's newest release from its author's page, so a new ClassicAPI or nampower comes in without waiting for a pfUI update. On GitHub each file must match the SHA-256 its release page gives, or it is refused. A release newer than the one we tested says so (Big Ouwl).

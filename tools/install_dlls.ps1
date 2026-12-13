@@ -144,6 +144,31 @@ function Test-Dll([string]$path) {
 }
 
 # when a DLL was built: the link time in its PE header (UTC), or $null
+$ghLimited = $false
+function Test-RelHasFile($rel, [string]$leaf) {
+  return (@($rel.assets | Where-Object { $_.name -ieq $leaf -or ($_.name -like "*.zip" -and $_.name -notlike "*Symbol*") }).Count -gt 0)
+}
+function Get-Code($err) { try { return [int]$err.Exception.Response.StatusCode } catch { return 0 } }
+# a GitHub release read from its web page: the newest (where /releases/latest leads), else the tested tag
+function Get-WebRelease([string]$repo, [string]$leaf, [string]$tested) {
+  $tag = ""
+  try {
+    $r = Invoke-WebRequest -Uri ("https://github.com/" + $repo + "/releases/latest") -Headers $headers -UseBasicParsing -TimeoutSec 30
+    $u = [string]$r.BaseResponse.ResponseUri.AbsoluteUri
+    if ($u -match '/releases/tag/([^/?#]+)') { $tag = [Uri]::UnescapeDataString($matches[1]) }
+  } catch { }
+  foreach ($t in @($tag, $tested)) {
+    if (-not $t) { continue }
+    $page = (Invoke-WebRequest -Uri ("https://github.com/" + $repo + "/releases/expanded_assets/" + [Uri]::EscapeDataString($t)) -Headers $headers -UseBasicParsing -TimeoutSec 30).Content
+    $assets = @([regex]::Matches($page, 'href="(/[^"]*/releases/download/[^"]*)"') | ForEach-Object {
+      $p = $_.Groups[1].Value
+      [pscustomobject]@{ name = [Uri]::UnescapeDataString(($p -split '/')[-1]); browser_download_url = "https://github.com" + $p; digest = $null }
+    })
+    $rel = [pscustomobject]@{ tag_name = $t; name = ""; assets = $assets }
+    if (Test-RelHasFile $rel $leaf) { return $rel }
+  }
+  throw "its release page has no $leaf"
+}
 function Get-BuildDate([string]$path) {
   try {
     $b = [IO.File]::ReadAllBytes($path)
@@ -223,11 +248,19 @@ try {
       # (13 Dec 2026, user: "make sure it just finds new versions") the author's newest release; the tested one (Tag)
       # only when the newest can't be read or has no file for us
       $rel = $null
+      $limited = $false
       try {
+        if ($ghLimited -and -not $d.Api) { throw "limited" }
         $rel = Invoke-RestMethod -Uri ($api + $d.Repo + "/releases/latest") -Headers $headers -TimeoutSec 30
-        if (@($rel.assets | Where-Object { $_.name -ieq $leaf -or ($_.name -like "*.zip" -and $_.name -notlike "*Symbol*") }).Count -eq 0) { $rel = $null }
-      } catch { $rel = $null }
-      if (-not $rel) { $rel = Invoke-RestMethod -Uri ($api + $d.Repo + "/releases/tags/" + [Uri]::EscapeDataString($d.Tag)) -Headers $headers -TimeoutSec 30 }
+        if (-not (Test-RelHasFile $rel $leaf)) { $rel = $null }
+      } catch { $rel = $null; $limited = (-not $d.Api) -and ($ghLimited -or (Get-Code $_) -in 403, 429) }
+      if (-not $rel -and -not $limited) {
+        try { $rel = Invoke-RestMethod -Uri ($api + $d.Repo + "/releases/tags/" + [Uri]::EscapeDataString($d.Tag)) -Headers $headers -TimeoutSec 30 }
+        catch { if ($d.Api -or (Get-Code $_) -notin 403, 429) { throw }; $limited = $true }
+      }
+      # (13 Dec 2026: "couldn't reach its download site (403)" for every GitHub DLL) GitHub's API answers only 60
+      # questions an hour per internet address; its normal release pages have no such limit (no SHA-256 there)
+      if (-not $rel) { $ghLimited = $true; $rel = Get-WebRelease $d.Repo $leaf $d.Tag }
     } catch {
       Write-Host ("  {0}: couldn't reach its download site ({1}) - left as it is." -f $name, $_.Exception.Message) -ForegroundColor Yellow
       $missed += $name

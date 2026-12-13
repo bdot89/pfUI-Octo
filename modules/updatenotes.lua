@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.61", {
+    { "DLL bat no longer stops at \"403 Forbidden\"", "GitHub answers only 60 download questions an hour per internet address. Past that, every GitHub DLL said \"couldn't reach its download site (403)\". The bat now reads GitHub's normal release pages instead, which have no such limit." },
+  } },
   { "1.4.60", {
     { "DLL bat finds new versions by itself", "\"Install pfUI Octo DLLs.bat\" now takes each DLL's newest release from its author's page, so a new ClassicAPI or nampower comes in without waiting for a pfUI update. On GitHub each file must match the SHA-256 its release page gives, or it is refused. A release newer than the one we tested says so (Big Ouwl)." },
   } },
@@ -184,20 +187,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.22", {
     { "The Art Pack in Russian", "Art > Overview, Art > Unit frames, every gallery tab, button and tip, all 28 painted border names, and the picture counts (\"28 \", \" 3 \") now read in Russian on a Russian client." },
-  } },
-  { "1.4.21", {
-    { "Art > Overview, your whole art collection on one page", "a card for every kind of art (raid marks, elite crests, window frames, frame borders, bar outlines, bar fills, elite dragons, bar end art, custom media) showing how many there are, what you use right now, and Open to change it. Under it, a table of every unit frame's art with an Edit button, and one switch for all window frames at once." },
-    { "Art > Unit frames, a full art editor", "pick a frame (Player, Target, Party, Raid...), watch it live, and click pictures for its border, health outline, health fill, power outline, power fill and elite dragon. Two sliders fill and drain the preview so you see exactly how it empties. \"Use on every frame\" copies the look everywhere in one click." },
-    { "33 new painted HD raid mark sets", "Tidecaller, Cathedral, Lichbound, Gearwright, Wildwood, Relics, Abyssal Kraken, Celestial Glass, Dragon Relic, Elven Nature, Molten Core, Scourge Runes, Clockwork, Geode, Deepglow, Starlit Rings, Stained Glass, Icecrown Frost, Fel Legion, Tarot Foil, Wax Seals, Cyber HUD, Cutie Pals, Origami, 16-Bit, UpsiClear and more. A new picture gallery shows all eight marks of every set in tabs (Painted HD, Gems and glass, Crafted, Clean and fun, Classic), and the nameplate mark now goes up to 160 px." },
-    { "88 new elite crests", "8 painted HD crest sets (a piece each for elite, rare, rare elite and boss) and 80 crests in gold, silver, ice blue, red and void purple. Pick a colour per unit kind with one click. Your crest set shows on nameplates too, and changing the set changes every mark at once. They replace the old drawn crests." },
-    { "28 painted frame borders", "brackets, clockwork, frost, dragons, wreaths and rails round the whole unit frame. The opening fits your frame exactly at any size; corners and ornaments keep their shape." },
-    { "8 painted elite dragons and corners", "Wyrm Coil, Kraken Arm, Griffon Drake, Bone Wyrm, Gilded Filigree, Skull King, Lion Guard and Spine Tail, flush on the frame's side in gold, silver, ice or red." },
-    { "Painted health and power bars", "20 outlines (gold, steel, frost and lava for both bars, plus vines, void crystals, copper gears, holy wings, arcane silver, wildwood, fel thorns, shadow crystals, sun temple, clockwork, crimson and circuit for power) and 32 painted fills. Fills keep their own colours and empty like a gauge instead of squashing; the newest ones show their own drained picture as you run dry." },
-    { "Painted window frames, on for everyone", "runes and tentacles round the options window, talent window, character window, every profession window and the spellbook. Each one fits its window exactly, has its own title plate, tabs and red X, drags by any part of the frame, and has a size slider. Switch each on or off on Art > Frames." },
-    { "Spellbook and professions fitted snug", "the spellbook's tabs sit in the frame's side slots and its spells fill the whole page; profession windows put Create, Create all and Exit on the frame's own bar." },
-    { "Stone tick boxes and picture buttons", "from the frame's art across the options window, and the gold titles are now the light bdot blue." },
-    { "Gear sets and enchants panels", "sit beside the framed character window instead of under it." },
-    { "Raid mark above the name on nameplates,", "64 px, like the game's own." },
-    { "More Russian", "every remaining options, window and tooltip text translated." },
   } },
 }
