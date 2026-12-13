@@ -19,11 +19,11 @@ if DC then
   local function Put(t) for _, n in ipairs(names) do rawset(_G, n, t[n]) end end
   local function By(name) for _, r in ipairs(DC.Scan()) do if r.name == name then return r end end end
   local fn = function() end
-  local now = { WeirdUtils = { ducielperf = "1.0.1" }, DucielPerf_GetSetting = fn, C_UnitAuras = {}, CLASSIC_API_VERSION = 12405,
+  local now = { WeirdUtils = { ducielperf = "1.0.1" }, DucielPerf_GetSetting = fn, C_UnitAuras = {}, CLASSIC_API_VERSION = 12502,
     SUPERWOW_VERSION = "2.2", GetNampowerVersion = function() return 5, 0, 1 end, QueueSpellByName = fn,
     UnitXP = function(a, b) if a == "version" then return b == "tag" and "v94" or 1796850000 end end }
   Put(now)
-  ok(table.getn(DC.Old()) == 0 and By("ClassicAPI").ver == "1.24.5" and By("ClassicAPI").state == "ok", "everything new: no warning")
+  ok(table.getn(DC.Old()) == 0 and By("ClassicAPI").ver == "1.25.2" and By("ClassicAPI").state == "ok", "everything new: no warning")
   ok(By("UnitXP_SP3").state == "ok" and By("UnitXP_SP3").ver == "94", "UnitXP_SP3 v94: up to date")
   do -- v90 tells only its build time; the game's own UnitXP gives experience; a home-made build says "dev"
     local ux = now.UnitXP

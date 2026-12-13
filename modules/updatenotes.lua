@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.59", {
+    { "ClassicAPI 1.25.2", "\"Install pfUI Octo DLLs.bat\", the Octo Installer and the old-DLL warning now bring and expect ClassicAPI 1.25.2. 1.24.5 could crash at login together with DucielPerf 1.0.1; the newer one fixes it (Big Ouwl)." },
+  } },
   { "1.4.58", {
     { "All the fades are back", "Frame Fade (Quality of Life > Frame Fade), the chat's Fade when idle, Fade old lines and Tabs on mouse-over only, the panels' Hide when not used, and smooth fading on mouse-over action bars, the cast bar, GCD bar, combo points, swing timer, minimap buttons and the world marker bar. Everything that was off before stays off until you turn it on (Deathanu)." },
     { "Gossip and quest windows fixed", "the page fills the window again, the text is no longer cut off at its edge, the scrollbar sits inside the window and no black blocks show round it (FilotiKilla)." },
@@ -197,9 +200,5 @@ pfUI.octoNotes = {
   { "1.4.20", {
     { "GCD bar", "a new tab beside the swing bars, Swing Timer > GCD bar (or /pfgcd). A bar for the global cooldown, so you can press your next spell the moment it is ready. It reads the global cooldown straight from nampower or ClassicAPI when you have them, else from your spellbook. Put it under or above your cast bar (as wide as it, if you like) or anywhere with Move Frames. Fill or empty, four directions, any bar texture, class or your own colour, spark, border, time left, the icon of the spell that started it, a flash when it is ready, and when it shows (only while it runs, in combat, or always). Live preview on the page. Off until you tick it. Thanks Lo5t1ncyb3r." },
     { "The cursor ring's global cooldown", "now comes from nampower or ClassicAPI too, when you have them." },
-  } },
-  { "1.4.19", {
-    { "World marker bar options", "right-click the bar in Move Frames (or Settings > WeirdUtils > Marker bar). Show it always, on mouse-over (faded until the mouse is on it), only in a group, or only when you lead or assist. Mark size, spacing, scale, a column instead of a row, the backdrop and the remove-all button are all yours to set." },
-    { "Threat % on the target frame", "a new option in Unit Frames > Frames, \"Threat % on the health bar (target)\". Your threat on your target shows at the left of its health bar: red at 100%, orange from 80%. Off until you tick it. Thanks Simpson." },
   } },
 }

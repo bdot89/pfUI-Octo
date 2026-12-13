@@ -74,8 +74,8 @@ $DLLS = @(
      Tag = "v1.0.1"; Sha256 = "C1A57B218A885412D3FFD416BEE8452E39CB9E410C1AB0D9DD15437A837081F6"
      # (5 Dec 2026, user: "i want to keep weird utils ... just optional": weirdutils_noperf.dll is no longer taken out)
      Replaces = @("weirdutils.dll", "weirdutils_octo.dll", "dll\weirdutils.dll", "worldmarkers.dll", "dll\worldmarkers.dll", "transmogfix.dll", "interact.dll", "dll\interact.dll", "perf_boost.dll") },
-  @{ Name = "ClassicAPI";  Repo = "brues-code/ClassicAPI";    File = "ClassicAPI.dll"; Tag = "v1.24.5"
-     Sha256 = "E65704F804368535EC76860726DA57B70311BFDF0F798309BB8A42DACC822BA1" },
+  @{ Name = "ClassicAPI";  Repo = "brues-code/ClassicAPI";    File = "ClassicAPI.dll"; Tag = "v1.25.2"
+     Sha256 = "99DA2CFEE71267AA9604DC4F001AFE6D265FCE7D9E3570E13B006EE6BFD90E58" },
   @{ Name = "SuperWoW";    Repo = "balakethelock/SuperWoW";   File = "SuperWoWhook.dll"; Tag = "Release"
      Sha256 = "BD214B32C878649E94CE654835946BD05E0CE7710E8F01BAE10D8AB50A89351D" },
   @{ Name = "nampower";    Repo = "brues-code/nampower";      File = "nampower.dll"; Tag = "v5.0.1"

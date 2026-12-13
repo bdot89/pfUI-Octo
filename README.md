@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.59
+
+- 🔧 **ClassicAPI 1.25.2:** "Install pfUI Octo DLLs.bat", the Octo Installer and the old-DLL warning now bring and expect ClassicAPI 1.25.2. 1.24.5 could crash at login together with DucielPerf 1.0.1; the newer one fixes it (Big Ouwl).
+
 ## 📜 New in 1.4.58
 
 - 🌫️ **All the fades are back:** Frame Fade (Quality of Life > Frame Fade), the chat's Fade when idle, Fade old lines and Tabs on mouse-over only, the panels' Hide when not used, and smooth fading on mouse-over action bars, the cast bar, GCD bar, combo points, swing timer, minimap buttons and the world marker bar. Everything that was off before stays off until you turn it on (Deathanu).
