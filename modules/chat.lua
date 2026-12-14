@@ -1,3 +1,17 @@
+-- octo (13 Dec 2026, FloatingChatFrame.lua:1019 "arithmetic on a nil value" flooding the chat):
+-- the game's FCF_UpdateButtonSide does GetScreenWidth() - frame:GetRight(), and GetRight is nil for a
+-- chat window that has no position yet (hidden, cleared, mid-move). Skip that window instead of erroring;
+-- it is measured again the next time it moves or docks. Set at file load so it covers FCF_OnUpdate's
+-- first pass and the Blizzard-chat setting too.
+if _G.FCF_UpdateButtonSide and not _G.pfOctoFCFSideGuard then
+  _G.pfOctoFCFSideGuard = true
+  local HookFCF_UpdateButtonSide = _G.FCF_UpdateButtonSide
+  _G.FCF_UpdateButtonSide = function(chatFrame)
+    if not chatFrame or not chatFrame.GetRight or not chatFrame:GetLeft() or not chatFrame:GetRight() then return nil end
+    return HookFCF_UpdateButtonSide(chatFrame)
+  end
+end
+
 pfUI:RegisterModule("chat", "vanilla:tbc", function ()
   local panelfont = C.panel.use_unitfonts == "1" and pfUI.font_unit or pfUI.font_default
   local panelfont_size = C.panel.use_unitfonts == "1" and C.global.font_unit_size or C.global.font_size

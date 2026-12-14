@@ -2,6 +2,11 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.63", {
+    { "Smooth player frame fade", "the out-of-combat fade now glides out over a second and comes back in a blink, instead of stepping down in visible jumps (JCriterio)." },
+    { "No more red errors on the Chat & Panels page", "the chat preview there sent an error every moment it was open (JCriterio)." },
+    { "Chat error at login fixed", "\"FloatingChatFrame.lua:1019: attempt to perform arithmetic on a nil value\" no longer fills the chat when a chat window has no place on screen yet." },
+  } },
   { "1.4.62", {
     { "Player frame fades out of combat, on its own switch", "Unit Frames > Player > Frame card: \"Fade out of combat (player)\", its opacity, and whether it stays while you have a target or are not at full health or mana. Comes back at once in combat or when you point at it. Separate from Frame Fade (JCriterio)." },
     { "Cast bars after layout mode", "leaving layout mode now starts every cast bar clean, as a reload would (a bar could stay stuck after moving frames). New on the Move anything page: \"Reload after layout mode\" reloads the UI when you moved something (off unless you tick it) (JCriterio)." },
@@ -181,13 +186,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.24", {
     { "Raid marks over heads", "\"Install pfUI Octo DLLs.bat\" now also puts pfUI Octo's raid marks in (Data\\patch-!.mpq), so the marks the game draws over heads with nameplates off are ours too, as the Octo Installer 2.6.0 does. Restart the game fully afterwards; delete that file to get the game's own marks back." },
-  } },
-  { "1.4.23", {
-    { "Painted Friends List window", "runes and tentacles round the friends and ignore lists. The painted buttons (Add Friend, Send Message, Remove Friend, Group Invite), the Friends / Ignore tabs, the Friends / Who / Guild / Raid tabs and the red X all work; drag it by the stone. Who, Guild and Raid keep the plain window. Switch on Art > Frames." },
-    { "33 painted outlines on both bars", "13 new ones (Fel spikes, Orrery, Blood heart, Sun disc, Stained copper, Rune forge, Wild root, Void eye, Gearworks and more), and every power outline now fits the health bar too." },
-    { "Mirror the border", "flip a frame's painted border left to right, each frame on its own." },
-    { "Clicking a bar wearing painted art in the Unit frames preview opens...", "Clicking a bar wearing painted art in the Unit frames preview opens its Bar art card." },
-    { "Focus fixed", "/focus shows the frame at once (no more /reload), it no longer drops after the first focus, and /focus on your focus (or with no target) clears it." },
-    { "Auction house", "the Exact button works the moment you click it; hide items from the selling page (Show hidden brings them back); prices show every unit, \"14g 10s 00c\", so they line up." },
   } },
 }

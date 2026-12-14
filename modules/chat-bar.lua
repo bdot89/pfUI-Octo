@@ -2507,7 +2507,8 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
           if MouseIsOver and MouseIsOver(this) then this.busy = now end
           if now - (this.busy or 0) > FadeNum("fadedelay", 4) then want = FadeNum("fadealpha", 0) end
         end
-        local cur = this.alpha
+        -- (13 Dec 2026: alpha was never set on a new preview - "arithmetic on local `cur'" every tick)
+        local cur = this.alpha or 1
         if math.abs(cur - want) > .001 then
           if want > cur then cur = math.min(want, cur + .2) else cur = math.max(want, cur - .05) end
           this.alpha = cur

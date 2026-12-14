@@ -151,6 +151,12 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.63
+
+- 🌙 **Smooth player frame fade:** the out-of-combat fade now glides out over a second and comes back in a blink, instead of stepping down in visible jumps (JCriterio).
+- 💬 **No more red errors on the Chat & Panels page:** the chat preview there sent an error every moment it was open (JCriterio).
+- 🛠️ **Chat error at login fixed:** "FloatingChatFrame.lua:1019: attempt to perform arithmetic on a nil value" no longer fills the chat when a chat window has no place on screen yet.
+
 ## 📜 New in 1.4.62
 
 - 🌙 **Player frame fades out of combat, on its own switch:** Unit Frames > Player > Frame card: "Fade out of combat (player)", its opacity, and whether it stays while you have a target or are not at full health or mana. Comes back at once in combat or when you point at it. Separate from Frame Fade (JCriterio).

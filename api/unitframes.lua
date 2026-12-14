@@ -1682,6 +1682,38 @@ function pfUI.uf:CreateUnitFrame(unit, id, config, tick)
   return f
 end
 
+-- octo (14 Dec 2026): smooth out-of-combat fade for the player frame. RefreshUnitState sets unit.oocGoal;
+-- this moves unit.oocAlpha toward it on every drawn frame, by time, and stops once every frame is there.
+function pfUI.uf.OocFade(unit)
+  local d = pfUI.uf.oocDriver
+  if not d then
+    d = CreateFrame("Frame", nil, UIParent)
+    d.units = {}
+    d:SetScript("OnUpdate", function()
+      local now = GetTime()
+      local dt = now - (this.last or now)
+      this.last = now
+      if dt > .1 then dt = .1 end
+      local left = nil
+      for u in pairs(this.units) do
+        local cur, goal = u.oocAlpha, u.oocGoal
+        if not cur or not goal then
+          this.units[u] = nil
+        else
+          if cur > goal then cur = math.max(goal, cur - dt / 1) else cur = math.min(goal, cur + dt / .15) end
+          u.oocAlpha = cur
+          u:SetAlpha(cur)
+          if cur == goal then this.units[u] = nil else left = true end
+        end
+      end
+      if not left and not next(this.units) then this.last = nil this:Hide() end
+    end)
+    pfUI.uf.oocDriver = d
+  end
+  d.units[unit] = true
+  d:Show()
+end
+
 function pfUI.uf:RefreshUnitState(unit)
   local alpha = unit.alpha_visible
   local unlock = pfUI.unlock and pfUI.unlock:IsShown() or nil
@@ -1711,12 +1743,15 @@ function pfUI.uf:RefreshUnitState(unit)
       end
       if not busy then goal = math.min(alpha, tonumber(unit.config.o_oocalpha) or .2) end
     end
-    local cur = unit.oocAlpha or alpha
-    if cur > goal then cur = math.max(goal, cur - .1) elseif cur < goal then cur = math.min(goal, cur + .35) end
-    unit.oocAlpha = cur
-    alpha = cur
+    -- (14 Dec 2026, JCriterio: "choppy as hell". This runs only every .2 s and the alpha check below rounds to
+    -- tenths, so it moved in 5 visible jumps a second. Now it only sets the goal; pfUI.uf.OocFade moves the alpha
+    -- every drawn frame by time: out over a second, back in .15 s.)
+    if not unit.oocAlpha then unit.oocAlpha = alpha end
+    unit.oocGoal = goal
+    if unit.oocAlpha ~= goal then pfUI.uf.OocFade(unit) end
+    alpha = unit.oocAlpha
   else
-    unit.oocAlpha = nil
+    unit.oocAlpha, unit.oocGoal = nil, nil
   end
 
   -- skip if alpha is already correct
