@@ -172,6 +172,107 @@ local function UsageText()
     or ("Now: |cff40d977" .. ((setup == "plates" and "On nameplates") or (setup == "mix" and "Mix") or "Scrolling on screen") .. "|r")
   return head .. "\n" .. table.concat(lines, "\n")
 end
+-- (14 Dec 2026, user: "it makes no sense still to quickly understand when and what is enabled ? the menu is messy")
+-- THE answer to "what is on and where does it go", at the top of Over plates and Scrolling areas: one line per kind
+-- of message - a tick (all its messages on / off), its name, and where it goes, changeable right there. Never folded.
+local GROUP_TEXT
+local function GroupState(gk)
+  local on, where, mixed = false, nil, false
+  for _, e in ipairs(CT.EVENTS) do
+    local s = e.group == gk and B.db.sct.events[e.key]
+    if s then
+      if s.on then
+        on = true
+        if where and where ~= s.area then mixed = true end
+        where = where or s.area
+      end
+    end
+  end
+  return on, mixed and "mixed" or where
+end
+local function StatusBoard(p)
+  local where = Wheres(true, false)
+  local mixedOpt = { key = "mixed", label = "Different places" }
+  -- (14 Dec 2026, user: "add hover overs to everything explaining what each does")
+  local WHERE_TIP = {
+    inc = "Incoming: a scrolling area for what happens TO you (left of your character by default).",
+    out = "Outgoing: a scrolling area for what YOU do to others (right of your character by default).",
+    heal = "Healing and power: a scrolling area for heals, mana, rage and energy you get.",
+    note = "Notifications: messages that stand still and fade, above your character - killing blows, procs, warnings.",
+    extra = "Extra: a spare area, off until something is sent to it. Place it anywhere in Move Frames.",
+    plate = "Nameplate: rises from the nameplate of whoever it is about (the enemy you hit, who hit you). "
+      .. "Enemy nameplates must be showing (V).",
+    mixed = "These messages go to different places. Set each one on the Messages and sounds page. "
+      .. "Picking a place here sends them all there.",
+  }
+  for _, w in ipairs(where) do w.tip = WHERE_TIP[w.key] end
+  mixedOpt.tip = WHERE_TIP.mixed
+  -- the headline: master, plates, how many areas in use
+  W.Live(p, function()
+    if not B.db.sct.enabled then return "|cffff5555Combat text is OFF|r - switch it on with the ON box above." end
+    local use, n = CT.Usage(), 0
+    for _, k in ipairs(CT.AREA_ORDER) do if use[k] and B.db.sct.areas[k].enabled then n = n + 1 end end
+    return "|cff40d977Combat text is ON|r     Over plates: " .. (use.plate and "|cff40d977on|r" or "|cff8a8f99off|r")
+      .. "     Scrolling areas in use: |cffffffff" .. n .. "|r"
+  end)
+  for g = 1, table.getn(GROUPS()) do
+    local gk, gl = GROUPS()[g][1], GROUPS()[g][2]
+    local row = W.Row(p, 24, 0, 1)
+    local cb = W.CheckBox(row, 16)
+    cb:SetPoint("LEFT", row, "LEFT", 4, 0)
+    cb:SetScript("OnClick", function()
+      local v = this:GetChecked() and true or false
+      for _, e in ipairs(CT.EVENTS) do
+        if e.group == gk and B.db.sct.events[e.key] then B.db.sct.events[e.key].on = v end
+      end
+      O:Refresh()
+    end)
+    local label = W.Font(row:CreateFontString(nil, "OVERLAY"), 12, W.C.text[1], W.C.text[2], W.C.text[3])
+    label:SetPoint("LEFT", row, "LEFT", 28, 0)
+    label:SetWidth(220)
+    label:SetJustifyH("LEFT")
+    local arrow = W.Font(row:CreateFontString(nil, "OVERLAY"), 12, W.C.dim[1], W.C.dim[2], W.C.dim[3])
+    arrow:SetPoint("LEFT", row, "LEFT", 252, 0)
+    arrow:SetText("goes to")
+    -- ("Different places" is only in the list while these messages really go to different places)
+    local function Opts()
+      local _, w = GroupState(gk)
+      if w ~= "mixed" then return where end
+      local l = {}
+      for _, o in ipairs(where) do table.insert(l, o) end
+      table.insert(l, mixedOpt)
+      return l
+    end
+    local wf, wRefresh = W.MiniDrop(row, 170, Opts, function() local _, w = GroupState(gk) return w end, function(v)
+      if v == "mixed" then return end
+      for _, e in ipairs(CT.EVENTS) do
+        local s = e.group == gk and B.db.sct.events[e.key]
+        if s then s.area = v end
+      end
+      local a = B.db.sct.areas[v]
+      if a and not a.enabled then a.enabled = true CT:PlaceArea(v) end
+      O:Refresh()
+    end, 200)
+    wf:SetPoint("LEFT", row, "LEFT", 310, 0)
+    local warn = W.Font(row:CreateFontString(nil, "OVERLAY"), 11, 1, .35, .35)
+    warn:SetPoint("LEFT", wf, "RIGHT", 10, 0)
+    W.Tip(cb, gl, ((GROUP_TEXT and GROUP_TEXT[gk]) or "") .. "\nTick: show them. Untick: hide them all.")
+    W.Tip(row, gl, ((GROUP_TEXT and GROUP_TEXT[gk]) or "") .. "\nThe tick shows or hides all of them; \"goes to\" picks where they show.")
+    W.Tip(wf, gl, "Where these show: over the enemy's nameplate, or one of the scrolling areas on screen.")
+    local function Paint()
+      local on, w = GroupState(gk)
+      cb:SetChecked(on and 1 or nil)
+      label:SetText(on and gl or ("|cff8a8f99" .. gl .. "  (off)|r"))
+      if on then wf:Show() arrow:Show() else wf:Hide() arrow:Hide() end
+      wRefresh()
+      local a = w and B.db.sct.areas[w]
+      warn:SetText((on and a and not a.enabled) and "area switched off!" or "")
+    end
+    Paint()
+    table.insert(p.items, { Refresh = Paint })
+  end
+end
+
 -- one-shot tests light up for a moment after the click
 local shotAt = {}
 local function Shot(key, fn) return function() shotAt[key] = GetTime() fn() end end
@@ -444,6 +545,8 @@ end
 -- come only from nampower's events; without nampower only the test, messages and alerts show. "" when all is well.
 function CT.NeedsNampower()
   if rawget(_G, "GetNampowerVersion") then return "" end
+  -- (14 Dec 2026) ClassicAPI's combat log feeds it too (sct-events.lua, as MSBT's ClassicAPI Edition does)
+  if type(rawget(_G, "CombatLogGetCurrentEventInfo")) == "function" then return "" end
   return "|cffff6a55nampower is not installed|r - your hits, heals and misses come from it, so only Test, messages and "
     .. "alerts show. Install it with the pfUI Octo DLL installer (or the Octo Installer), then restart the game."
 end
@@ -467,15 +570,15 @@ BUILD.ctgeneral = function(p)
     return table.concat(s, "    ")
   end)
   -- (16 Nov 2026, user: "layout is a bit confusing") the page reads as steps: 1 where, 2 look, 3 crits, then fine-tuning
-  WhereCard(p, "1. Where your numbers go")
+  -- (14 Dec 2026) where numbers go is the switch on Over plates now
   W.Buttons(p, { TEST,
-    { "Set up nameplates  >", function() O:Open("ctplates") end, 170, "Movement, crits and size of the text on nameplates.", role = "open" },
-    { "Set up scroll areas  >", function() O:Open("ctareas") end, 170, "Place, movement and crits of each screen area.", role = "open" } })
-  W.Card(p, "2. Pick a look", { tip = "Ready-made styles for all combat text: letters, how each area moves, how crits appear. "
+    { "Over plates  >", function() O:Open("ctplates") end, 170, "Movement, crits and size of the text on nameplates.", role = "open" },
+    { "Scrolling areas  >", function() O:Open("ctareas") end, 170, "Place, movement and crits of each screen area.", role = "open" } })
+  W.Card(p, "Ready-made looks", { tip = "Ready-made styles for all combat text: letters, how each area moves, how crits appear. "
     .. "Colours, messages and places stay as they are." })
   Looks(p)
   Preview(p)
-  W.Card(p, "3. Letters, size and speed", { tip = "The letters, size, outline and speed of every combat text. Areas can pick their own on Scroll areas." })
+  W.Card(p, "Letters, size and speed", { tip = "The letters, size, outline and speed of every combat text. Areas can pick their own on Scroll areas." })
   Drop(p, "Style", "Blizzard numbers: the game's own damage-number look - its font, plain numbers, white melee and "
     .. "yellow spells, straight up, crits that pop - still placed and filtered by these pages.", CT.STYLES, DB, "style")
   Drop(p, "Font", "Shown in its own letters. Areas can pick their own on Scroll areas.", W.Fonts(), DB, "font")
@@ -516,11 +619,12 @@ local AREA_INFO = {
 BUILD.ctareas = function(p)
   local function A() return B.db.sct.areas[AREA.cur] end
   local function Place() CT:PlaceArea(AREA.cur) end
-  W.Heading(p, "Scroll areas", {
+  W.Heading(p, "Scrolling areas", {
     on = MASTER,
     text = "Five places on the screen text can scroll in. Pick one below to change it; each message picks its area on Messages.",
     about = "Move frames at the top shows the areas as blue boxes to drag and size. Each message type picks an area "
       .. "(Messages page) or the nameplate of the other unit." })
+  StatusBoard(p)
   local row = W.Row(p, 26, 0, 8)
   local tabs = {}
   for i = 1, table.getn(CT.AREA_ORDER) do
@@ -592,24 +696,29 @@ BUILD.ctareas = function(p)
   local function ShowDmgRow() if DmgOnPlates() then dmgRow:Show() else dmgRow:Hide() end end
   ShowDmgRow()
   table.insert(p.items, { Refresh = ShowDmgRow })
-  W.Buttons(p, { TEST, { "Test this area", Shot("area", function()
+  W.Buttons(p, { { "Over plates  >", function() O:Open("ctplates") end, 120, "The numbers that rise from nameplates.", role = "open" }, TEST, { "Test this area", Shot("area", function()
     CT:Show("1234", 1, 1, 1, AREA.cur, {})
     CT:Show("5678", 1, 0.3, 0.3, AREA.cur, { crit = true })
   end), 120, "A hit and a crit in the area picked above.", on = Shooting("area") } })
   Preview(p)
-  W.Card(p, "Movement", { text = "How text moves in this area. The switch turns the area on or off.", on = { function() return A().enabled end, function(v) A().enabled = v end,
+  -- (14 Dec 2026, user: "get it simple") the picked area's few main settings; the rest folds away
+  W.Card(p, "This area", { basic = true, text = "Pick an area with the tabs above (or click it in the preview). Drag it in the preview to move it.",
+    on = { function() return A().enabled end, function(v) A().enabled = v end,
     "Use this area. Off: messages sent here are not shown." } })
-  Drop(p, "Movement", "The way the text travels: straight up, in an arc, sideways, bouncing... Point at a name in the list to see what it does. "
-    .. "The choices under it change to the ways that movement can go.", CT.MOVES, A, "anim", Place)
+  Drop(p, "Movement", "The way the text travels: straight up, in an arc, sideways, bouncing... Point at a name in the list to see what it does.",
+    CT.MOVES, A, "anim", Place)
   AimRow(p, A, function() return A().anim end, false, Place)
+  Sld(p, "Text size", "How big the text is in this area.", 8, 48, 1, A, "size", Place, Px)
   Sld(p, "Time on screen", "How long each text stays.", 0.5, 8, 0.1, A, "time", nil, Sec1)
+  W.Dropdown(p, "Crits", "How every crit looks, here and over plates.", CT.CRIT_STYLES, function() return CT.CritStyleNow() end,
+    function(v) CT.CritPreset(v) O:Refresh() end)
+  W.Card(p, "Movement in detail", { folded = true, text = "How far the text travels and how the movement feels." })
   Sld(p, "Travel height", "How far up (or down) the text travels.", 40, 600, 10, A, "height", Place, Px)
   Sld(p, "Travel width", "How far sideways the text can travel.", 20, 600, 10, A, "width", Place, Px)
   Drop(p, "Feel", "How the movement feels: an even pace (classic), smooth, snappy (fast then gliding - easiest to read) or lazy.",
     CT.FEELS, A, "feel")
   CritCards(p, A, false, function() SampleCritIn(AREA.cur) end)
-  W.Card(p, "Look", { text = "Size, opacity and letters of the text in this area." })
-  Sld(p, "Text size", "How big the text is in this area.", 8, 48, 1, A, "size", Place, Px)
+  W.Card(p, "Look in detail", { folded = true, text = "Opacity, alignment, icon and letters of the text in this area." })
   Sld(p, "Opacity", "How solid the text is. Lower = more see-through.", 0.1, 1, 0.05, A, "alpha", nil, Pct)
   Drop(p, "Text alignment", "Line the texts up on the left, middle or right.", CT.ALIGNS, A, "align")
   Drop(p, "Spell icon", "Show the spell icon, and on which side. Text on nameplates has its own: Nameplates > Look.", CT.ICONS, A, "icon")
@@ -632,7 +741,7 @@ local WHO = { { key = "party", label = "My party (and its pets)" }, { key = "rai
 
 BUILD.ctplates = function(p)
   local function Roster() CT.EV:Roster() end
-  W.Heading(p, "Nameplates", {
+  W.Heading(p, "Over plates", {
     on = MASTER,
     text = "Text set to \"Nameplate\" rises from the other unit's plate and follows it - and your team's damage can too.",
     about = "The damage you deal rises from the enemy you hit (every enemy, not just your target), the damage you take "
@@ -643,6 +752,7 @@ BUILD.ctplates = function(p)
       .. "damage is never shown twice, and teammates' text never goes to the screen areas." })
   -- (27 Nov 2026, tuki: "test" showed text on plates, real hits nothing) your hits come only from nampower's events
   W.Live(p, function() return CT.NeedsNampower() end)
+  StatusBoard(p)
   -- (16 Nov 2026) in use or not, first thing on the page, with the three setups to change it
   W.Live(p, function()
     local u = CT.Usage().plate
@@ -650,23 +760,39 @@ BUILD.ctplates = function(p)
       return "|cff40d977Nameplates in use|r - " .. table.concat(u.groups, ", ") .. " rise from the other unit's plate ("
         .. u.n .. " kinds of message). The settings below are for that text."
     end
-    return "|cffff5555Nameplates not in use|r - nothing rises from nameplates now. Pick \"On nameplates\" or \"Mix\" below to use them."
+    return "|cffff5555Nameplates not in use|r - nothing rises from nameplates now. Switch \"Over plates\" on below to use them."
   end)
-  SetupButtons(p)
   W.Buttons(p, {
-    TEST,
     { "Test on nameplates", Shot("plates", function() CT:TestPlates() end), 140, "A hit, a crit, a miss and a heal on every nameplate on screen.", on = Shooting("plates") },
+    TEST,
+    { "Scrolling areas  >", function() O:Open("ctareas") end, 150, "The text that scrolls on screen.", role = "open" },
   })
   Preview(p)
-  O.CardTabs(p, {
-    { "mine", "Your text", "Ability_MeleeDamage", { "Basics", "Movement", "Crits", "Crits: own time and travel", "Look", "Keep it tidy" } },
-    { "team", "Teammates", "INV_Banner_02", { "Teammates' damage", "Teammates' look" } },
-  })
-  W.Card(p, "Basics", { text = "Which nameplates get text, and what happens when there is no nameplate." })
-  Chk(p, "Text on other enemies", "Off: only your target's plate shows text.", PL, "offTarget")
+  -- (14 Dec 2026, user: "the SCT is shit to setup ... get it simple") everything most people change, in one card;
+  -- the fine detail folds away under it
+  W.Card(p, "Over plates", { basic = true, text = "Numbers rise from whoever you hit. These are all most people need.",
+    on = { function() return CT.Usage().plate and true or false end,
+      function(v) CT.SetSetup(v and "mix" or "screen") O:Refresh() end,
+      "On: your damage rises from the enemy you hit. Off: everything scrolls on screen instead." } })
+  W.Dropdown(p, "Heals too", "Your heals on others: over their plate, or scrolling on screen.",
+    { { key = "plates", label = "Over the plate", tip = "Your heals rise from the nameplate of whoever you healed (friendly plates: Shift-V)." },
+      { key = "mix", label = "Scrolling on screen", tip = "Your heals scroll in the Outgoing area on screen." } },
+    function() return CT.Setup() == "plates" and "plates" or "mix" end,
+    function(v) CT.SetSetup(v) O:Refresh() end)
+  W.Dropdown(p, "Movement", "How your numbers move away from the plate (hits, misses and heals together). "
+    .. "Point at a name in the list to see what it does.", CT.MOVES, function() return PL().hit end,
+    function(v) local t = PL() t.hit, t.miss, t.heal = v, v, v CT:TestPlates() end)
+  Sld(p, "Text size", "How big the numbers are.", 8, 40, 1, PL, "size", nil, Px)
+  Sld(p, "Height above the plate", "Where the numbers start.", -40, 120, 1, PL, "yOffset", nil, Px)
+  W.Dropdown(p, "Crits", "How every crit looks, here and on screen.", CT.CRIT_STYLES, CT.CritStyleNow,
+    function(v) CT.CritPreset(v) O:Refresh() end)
+  Chk(p, "Numbers on every enemy", "Off: only your target's plate shows numbers.", PL, "offTarget")
+  W.Check(p, "Teammates' damage", "Your party's damage too: smaller, in their class colour, beside yours.",
+    function() return TM().on end, function(v) TM().on = v and true or false CT.EV:Roster() end)
+  W.Card(p, "Basics", { folded = true, text = "Plates at login, and where text goes when there is no plate." })
   Chk(p, "Show plates when I log in", "Switches the enemy plates on (V) - turn them off yourself (SCT - Damage did the same).", PL, "autoShow")
   Drop(p, "No plate showing", "Where nameplate messages go when the unit has no plate.", Wheres(false, true), PL, "fallback")
-  W.Card(p, "Movement", { text = "How the text moves away from the nameplate." })
+  W.Card(p, "Movement in detail", { folded = true, text = "Hits, misses and heals each their own way, time, travel and feel." })
   Drop(p, "Hits", "How your hits move. The choices under the lists change to the ways it can go.", CT.MOVES, PL, "hit")
   Drop(p, "Misses", "How Dodge, Parry, Resist and the like move.", CT.MOVES, PL, "miss")
   Drop(p, "Heals", "How heals move.", CT.MOVES, PL, "heal")
@@ -678,20 +804,18 @@ BUILD.ctplates = function(p)
   Drop(p, "Feel", "How the movement feels: an even pace (classic), smooth, snappy (fast then gliding - easiest to read) or lazy.",
     CT.FEELS, PL, "feel")
   CritCards(p, PL, true, function() SampleCritIn("plate") end)
-  W.Card(p, "Look", { folded = true, text = "Size and height of the text, and how other enemies' text looks." })
-  Sld(p, "Text size", "How big nameplate text is.", 8, 40, 1, PL, "size", nil, Px)
+  W.Card(p, "Look in detail", { folded = true, text = "Icons, your target bigger, and how other enemies' text looks." })
   Drop(p, "Spell icon", "Show the spell icon on nameplate text, and on which side. (The scroll areas each have their own.)", CT.ICONS, PL, "icon")
-  Sld(p, "Height above the plate", "Where the text starts, above the nameplate.", -40, 120, 1, PL, "yOffset", nil, Px)
   Sld(p, "Your target bigger by", "Text on your target is this much bigger.", 1, 2, 0.05, PL, "targetScale", nil, Times)
   Sld(p, "Other enemies' size", "Text on enemies you are not targeting is this size.", 0.4, 1, 0.05, PL, "offScale", nil, Pct)
   Sld(p, "Other enemies' opacity", "Text on enemies you are not targeting is this see-through.", 0.1, 1, 0.05, PL, "offAlpha", nil, Pct)
   Sld(p, "Most texts per plate", "Yours and teammates' are counted apart.", 1, 20, 1, PL, "max")
-  W.Card(p, "Keep it tidy", { text = "Stops lots of numbers piling on top of each other." })
+  W.Card(p, "Keep it tidy", { folded = true, text = "Stops lots of numbers piling on top of each other." })
   Chk(p, "Stack lines", "Fast hits in a straight movement (Vertical, Parabola, Sway, Wave, Zigzag) push the ones above them up a line, never on top of each other.", PL, "stack")
   Chk(p, "Add up the same attack", "The same attack on the same enemy within the merge window (Text and filters) adds "
     .. "to the number already there: \"1840 x3\" instead of three lines.", PL, "merge")
   Chk(p, "Keep text on screen", "Text of a nameplate at the screen edge stays inside the screen.", PL, "clamp")
-  W.Card(p, "Teammates' damage", { text = "See your team's damage too: smaller numbers in their class colour beside yours.", on = On(TM, "on", Roster, "Teammates' damage on the nameplates of whoever they hit.") })
+  W.Card(p, "Teammates in detail", { folded = true, text = "Whose damage, pets, misses, DoTs and extra names." })
   Drop(p, "Whose damage", "A raid in a battleground is a lot of numbers - your party is the tidy choice.", WHO, TM, "who", Roster)
   W.Space(p, 2)
   Chk(p, "Their pets too", "Pets' damage as well.", TM, "pets", Roster)
@@ -749,7 +873,7 @@ O.tabs = O.tabs or {}
 -- A place's crits: entrance, size, movement and its turns, and (folded) their own time and travel.
 -- T() = the area's or the plates' settings, plate = true for nameplates, sample() = show one.
 function CritCards(p, T, plate, sample)
-  W.Card(p, "Crits", { text = "How crits appear and move here. Point at a name in a list to see what it does.",
+  W.Card(p, "Crits in detail", { folded = true, text = "How crits appear and move here. Point at a name in a list to see what it does.",
     tip = "The crit look for every crit (letters, colour, flash, mark) is on the General tab." })
   Drop(p, "Entrance", "How a crit appears: slam in, pop, spring in, punch, heartbeat, jiggle... Point at a name to see what it does.",
     CT.CRITS, T, "crit", sample)
@@ -806,11 +930,25 @@ local function CritPreset(which)
   SampleCrit()
 end
 
+-- (14 Dec 2026) the four crit looks as one list for the simple cards; "own" when something was changed by hand
+CT.CRIT_STYLES = { { key = "loud", label = "Loud (gold, slams in, flash)", tip = "Thick gold numbers that slam in with a starburst and a !" }, { key = "clean", label = "Clean (just bigger)", tip = "Crits are only bigger: no flash, no colour change." },
+  { key = "blizzard", label = "Blizzard (the game's pop)", tip = "Like the game's own crits: the number pops big and moves on." }, { key = "springy", label = "Springy (elastic, flash)", tip = "Gold crits that spring in with a bounce and a flash." },
+  { key = "own", label = "Your own mix", tip = "You changed crit settings by hand (Crits in detail). Pick a style to replace them." } }
+CT.CritPreset = function(v) if v ~= "own" then CritPreset(v) end end
+CT.CritStyleNow = function()
+  local P, L = B.db.sct.plates, B.db.sct.critLook
+  if P.crit == "pow" and L.mark == "bang" then return "loud" end
+  if P.crit == "normal" and not L.glow then return "clean" end
+  if P.crit == "blizzard" then return "blizzard" end
+  if P.crit == "elastic" then return "springy" end
+  return "own"
+end
+
 local function PlaySnd(v) CT.PlaySound(v) end
 
 -- General's crit cards: one-click crit styles, the crit look for every crit, big messages.
 function CritLookCards(p)
-  W.Card(p, "4. Crits everywhere", { text = "One click for every crit, then the letters, colour, flash and mark every crit gets.",
+  W.Card(p, "Crit look", { text = "One click for every crit, then the letters, colour, flash and mark every crit gets.",
     tip = "How crits appear and move in each place is on that place's tab: Scroll areas (each area) and Nameplates." })
   W.Buttons(p, {
     { "Show a crit", Shot("crit", SampleCrit), 100, "A crit in the Outgoing area and on your target's nameplate.", on = Shooting("crit") },
@@ -955,13 +1093,13 @@ local function EventRow(p, key)
   W.Tip(sw, e.label, "Its colour. Click to pick another.")
   W.Tip(wf, e.label, "Where it comes from: one of the screen areas, or the nameplate of the other person.")
   W.Tip(cc, e.label, "Always show it as a crit (bigger, with the crit movement).")
-  W.Tip(bg, e.label, "Bigger, with a flash, so it stands out (how much bigger: General, 4. Crits everywhere).")
+  W.Tip(bg, e.label, "Bigger, with a flash, so it stands out (how much bigger: Looks and letters > Big messages).")
   W.Tip(sf, e.label, "A sound when it happens. Picking one plays it.")
   table.insert(W.index, { page = p, card = p.cur, label = e.label, desc = "A message type: on, colour, where it comes from, crit, big, sound.", region = row })
 end
 
-local OPEN_GROUPS = { out = true, ["in"] = true }
-local GROUP_TEXT = {
+local OPEN_GROUPS = {}
+GROUP_TEXT = {
   ["in"] = "Hits, misses and debuffs that land on you.",
   heal = "Heals, mana, rage and energy you get, and buffs you gain or lose.",
   out = "The damage you deal - from the enemy's nameplate or on screen.",
@@ -976,23 +1114,26 @@ BUILD.ctevents = function(p)
     on = MASTER,
     text = "Every kind of combat text: show it, its colour, where it comes from, always a crit, big, and a sound.",
     about = "Tick to show a message. The swatch is its colour. Where it comes from: a screen area, or the nameplate of "
-      .. "the other unit. Crit = always shown as a crit. Big = bigger with a flash so it stands out (General > Crits everywhere sets how "
+      .. "the other unit. Crit = always shown as a crit. Big = bigger with a flash so it stands out (Looks and letters > Big messages sets how "
       .. "much). Sound: picking one plays it.\n\nThe sound lists hold the game's alerts, gunshots and explosions, boss "
       .. "kill lines (\"Die, insect!\"), crowd cheers and victory horns, BigWigs' voices and four files of your own." })
-  SetupButtons(p)
+  -- (14 Dec 2026, user: "get it simple") one switch per kind of message first; the grid folds away under it
+  W.Card(p, "What shows", { basic = true, text = "Tick a kind to show every message in it. Open a kind below to set them one by one." })
+  for g = 1, table.getn(GROUPS()) do
+    local gk, gl = GROUPS()[g][1], GROUPS()[g][2]
+    W.Check(p, gl, GROUP_TEXT[gk] or gl, function()
+      for _, e in ipairs(CT.EVENTS) do if e.group == gk and B.db.sct.events[e.key] and B.db.sct.events[e.key].on then return true end end
+      return false
+    end, function(v)
+      for _, e in ipairs(CT.EVENTS) do if e.group == gk and B.db.sct.events[e.key] then B.db.sct.events[e.key].on = v and true or false end end
+      O:Refresh()
+    end)
+  end
   W.Buttons(p, {
     { "Defaults", function()
       B.db.sct.events = {}
       Fill(B.db.sct.events, B.DEFAULTS.sct.events)
     end, 80, "Every message type back to how it started (formats too)." },
-  })
-  -- (31 Oct 2026, user: menus "overwhelming": one kind of message at a time)
-  O.CardTabs(p, {
-    { "out", "Your damage", "INV_Sword_04", { "Your damage", "Your healing" } },
-    { "in", "Taken", "Spell_Shadow_ShadowWordPain", { "Damage you take", "Healing, power and buffs you get" } },
-    { "warn", "Alerts", "INV_Misc_Bell_01", { "Alerts and warnings", "OctoBG alerts", "Warnings" } },
-    { "reward", "Rewards", "INV_Misc_Coin_01", { "Rewards" } },
-    { "sound", "Sounds", "INV_Misc_Drum_01", { "Sounds", "Your own sounds" } },
   })
   for g = 1, table.getn(GROUPS()) do
     local grp = GROUPS()[g]
@@ -1028,19 +1169,18 @@ BUILD.ctfilters = function(p)
       .. "Fire, Rage, Falling...). Spell names and names are added by themselves when the format leaves them out and "
       .. "their boxes under What the texts say are ticked. Press Enter to save; empty = the original.\n\nLists: names "
       .. "separated by commas, as the game spells them. Press Enter to save." })
-  local formats = {}
-  for g = 1, table.getn(GROUPS()) do table.insert(formats, "Formats: " .. string.lower(GROUPS()[g][2])) end
-  O.CardTabs(p, {
-    { "text", "Texts and filters", "INV_Scroll_03", { "Spells left out", "What the texts say", "Less clutter", "Buffs, procs and cooldowns" } },
-    { "fmt", "Wording of each message", "INV_Feather_05", formats },
-  })
+  -- (14 Dec 2026, user: "get it simple") the five that matter most first; the rest folds away
+  W.Card(p, "The main ones", { basic = true, text = "Less clutter in one click each. The detail is folded below." })
+  Chk(p, "Hide damage procs", "Weapon enchants and item procs (Fire Strike, Lightning Strike...) are not shown. "
+    .. "Your melee and your own spells still are.", DB, "hideProcs")
+  Chk(p, "Only damage on my target", "Your damage to anyone else is not shown (SCT - Damage).", DB, "targetOnly")
+  Chk(p, "Merge hits", "Several hits of one spell within a moment become one text with the total and \"x3\".", DB, "merge")
+  Chk(p, "Short numbers", "12.3k, 1.2m.", DB, "abbreviate")
+  Chk(p, "Spell names", "\"2468 (Shadow Bolt)\".", DB, "spellNames")
   -- (9 Nov 2026, user: a friend's texts spam weapon procs - "ignore spells we
   -- choose or damage procs ? easily")
-  W.Card(p, "Spells left out", { icon = "Interface\\Icons\\Spell_Fire_FlameShock",
+  W.Card(p, "Spells left out", { folded = true, icon = "Interface\\Icons\\Spell_Fire_FlameShock",
     text = "Spells whose numbers you never want to see. Click one you saw lately, or type names." })
-  Chk(p, "Hide damage procs", "Your spell damage from spells that are not in your spellbook - weapon enchants and item "
-    .. "procs like Fire Strike, Lightning Strike, Engulfing Shadows - is not shown. Your melee and your own spells still are.",
-    DB, "hideProcs")
   local EV = CT.EV
   W.Note(p, "Seen lately - click to hide or show again (gold = a proc, red edge = hidden):")
   BUILD.recent = {}
@@ -1105,8 +1245,7 @@ BUILD.ctfilters = function(p)
   W.Buttons(p, { { "Show every spell again", function() DB().hideSpells = "" BUILD.PaintRecent() end, nil,
     "Empties the hidden spells list." } })
 
-  W.Card(p, "What the texts say", { text = "What is written next to the numbers." })
-  Chk(p, "Spell names", "\"2468 (Shadow Bolt)\" (SCT's skill names).", DB, "spellNames")
+  W.Card(p, "What the texts say", { folded = true, text = "What is written next to the numbers." })
   Chk(p, "Damage school", "\"<Fire>\" after spell damage.", DB, "schoolNames")
   Chk(p, "Colour spells by school", "Fire orange, frost blue, shadow purple... instead of the message colour.", DB, "schoolColors")
   Chk(p, "Who hit you / you hit", "\"Name: 512\" on screen areas (nameplates already show who).", DB, "names")
@@ -1116,15 +1255,12 @@ BUILD.ctfilters = function(p)
   Chk(p, "Overheal (estimated)", "\"+1300 {400}\" - from your health before the heal; may be off by a tick.", DB, "overheal")
   Chk(p, "Your heals on yourself", "Show heals you cast on yourself.", DB, "selfHeals")
   O.Part(p, "Numbers")
-  Chk(p, "Short numbers", "12.3k, 1.2m.", DB, "abbreviate")
   Chk(p, "Thousands separators", "12,345 (when not shortened).", DB, "commas")
   W.Space(p, 2)
   Drop(p, "Long spell names", "Shorten long spell names so texts stay small.", { { key = "off", label = "In full" }, { key = "cut", label = "Cut after N letters" },
     { key = "initials", label = "Initials (SB)" } }, DB, "truncate")
   Sld(p, "Letters kept", "How many letters are kept when names are cut.", 6, 30, 1, DB, "truncateLen")
-  W.Card(p, "Less clutter", { text = "Hide or shrink the small stuff so the numbers that matter stand out." })
-  Chk(p, "Only damage on my target", "Outgoing damage to anyone else is not shown (SCT - Damage).", DB, "targetOnly")
-  Chk(p, "Merge hits", "Several hits of one spell within a moment become one text with the total and \"x3\" (screen areas).", DB, "merge")
+  W.Card(p, "Less clutter", { folded = true, text = "Hide or shrink the small stuff so the numbers that matter stand out." })
   Chk(p, "Hide small hits", "Hide hits under \"Small hits below\" instead of shrinking them.", DB, "smallHide")
   Chk(p, "Regeneration ticks", "Energy, rage and mana regeneration as power gains (SCT's \"all power\").", DB, "regen")
   Chk(p, "Power gains when full", "Show mana, rage or energy gains even when you are already full.", DB, "fullPower")
@@ -1166,9 +1302,9 @@ end
 -- ---------------------------------------------------------------- the window's list
 
 -- most used first (user, 22 Oct 2026: "regroup and tidy the combat text pages like the nameplates")
-O:AddPage("Combat Text", "ctgeneral", "General", BUILD.ctgeneral)
-O:AddPage("Combat Text", "ctareas", "Scroll areas", BUILD.ctareas)
-O:AddPage("Combat Text", "ctplates", "Nameplates", BUILD.ctplates)
+O:AddPage("Combat Text", "ctplates", "Over plates", BUILD.ctplates)
+O:AddPage("Combat Text", "ctareas", "Scrolling areas", BUILD.ctareas)
+O:AddPage("Combat Text", "ctgeneral", "Looks and letters", BUILD.ctgeneral)
 O:AddPage("Combat Text", "ctevents", "Messages and sounds", BUILD.ctevents)
 O:AddPage("Combat Text", "ctfilters", "Text and filters", BUILD.ctfilters)
 
@@ -1194,7 +1330,7 @@ if not (IsAddOnLoaded("sct") or IsAddOnLoaded("SCT")) then
     elseif rest == "preview" or rest == "crit" or rest == "plate" then
       CT:Preview(rest)
     else
-      O:Open("ctgeneral")
+      O:Open("ctplates")
     end
   end
 end

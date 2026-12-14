@@ -211,10 +211,15 @@ function BCS:OnEvent()
 
 		UIDropDownMenu_SetSelectedValue(PlayerStatFrameLeftDropDown, IndexLeft)
 		UIDropDownMenu_SetSelectedValue(PlayerStatFrameRightDropDown, IndexRight)
+		-- (14 Dec 2026, Lev: both boxes blank) SetSelectedValue only writes the label when the menu list is built
+		BCS.DropText(PlayerStatFrameLeftDropDown, IndexLeft)
+		BCS.DropText(PlayerStatFrameRightDropDown, IndexRight)
 	end
 end
 
 function BCS:OnShow()
+	if IndexLeft then BCS.DropText(PlayerStatFrameLeftDropDown, IndexLeft) end
+	if IndexRight then BCS.DropText(PlayerStatFrameRightDropDown, IndexRight) end
 	-- Clear pending debounce and update immediately when panel opens
 	if inventoryDebouncePending then
 		inventoryDebouncePending = false
@@ -1695,6 +1700,11 @@ function BCS:UpdatePaperdollStats(prefix, index)
 	end
 end
 
+-- the box shows the page's name, whether or not its menu was opened yet
+function BCS.DropText(dropdown, value)
+	if dropdown and value then UIDropDownMenu_SetText(BCS.L[value] or value, dropdown) end
+end
+
 local function PlayerStatFrameLeftDropDown_OnClick()
 	-- Set scan flags and run unified scans
 	BCS.needScanGear = true
@@ -1706,6 +1716,7 @@ local function PlayerStatFrameLeftDropDown_OnClick()
 	UIDropDownMenu_SetSelectedValue(_G[this.owner], this.value)
 	IndexLeft = this.value
 	BCSConfig["DropdownLeft"] = IndexLeft
+	BCS.DropText(_G[this.owner], IndexLeft)
 	BCS:UpdatePaperdollStats("PlayerStatFrameLeft", this.value)
 
 	BCS.needScanGear = false
@@ -1725,6 +1736,7 @@ local function PlayerStatFrameRightDropDown_OnClick()
 	UIDropDownMenu_SetSelectedValue(_G[this.owner], this.value)
 	IndexRight = this.value
 	BCSConfig["DropdownRight"] = IndexRight
+	BCS.DropText(_G[this.owner], IndexRight)
 	BCS:UpdatePaperdollStats("PlayerStatFrameRight", this.value)
 
 	BCS.needScanGear = false

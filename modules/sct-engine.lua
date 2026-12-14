@@ -659,11 +659,11 @@ function CT.Bend(o, x, y)
 end
 
 -- Older messages of a static area move one line along; more than six: the oldest goes.
-local function StackStatic(key)
+local function StackStatic(key, plate)
   local n = 0
   for i = CT.nlive, 1, -1 do
     local o = CT.live[i]
-    if o.areaKey == key and o.move == "static" then
+    if o.areaKey == key and o.move == "static" and o.plate == plate then
       o.slot = (o.slot or 0) + 1
       n = n + 1
       if n >= 6 then Release(i) end
@@ -906,7 +906,9 @@ function CT:Show(text, r, g, b, where, opts)
     o.pinY = row * (o.size + 6)
     if not plate then o.point = "CENTER" end
   elseif move == "static" then
-    StackStatic(areaKey)
+    StackStatic(o.areaKey, plate)
+    -- (14 Dec 2026, FilotiKilla: static hits sat on the dummy's body) on a plate the older lines step UP, per plate
+    if plate then o.d = 1 end
     o.slot = 0
   -- (1 Nov 2026, GratisNinja: "multiple messages in one area at the same time ... all
   -- lying on top of each other ... like MSBT": every moving style keeps them a line

@@ -2,6 +2,12 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.65", {
+    { "Combat text made simple", "Over plates and Scrolling areas come first, each with a \"What's on\" board - one row per kind of message, a tick to show it and where it goes - and one short card of the main settings; the detail folds away under it. Hover anything for what it does." },
+    { "Static hits sit on the plate", "combat text set to Static now stacks upward on each nameplate, instead of sliding down onto the enemy's body (FilotiKilla)." },
+    { "Combat text with ClassicAPI alone", "without nampower, your hits, misses, heals and power gains come from ClassicAPI's combat log (as in MSBT's ClassicAPI Edition)." },
+    { "Character stats boxes", "the two stat boxes on the character window show their page's name again instead of staying blank (Lev)." },
+  } },
   { "1.4.64", {
     { "Tooltip page works again", "changing any dropdown there (drop info only with Shift, tooltip at the cursor and more) gave \"tooltip-options.lua:51: attempt to call local 'v'\" and saved nothing (Gimnir)." },
     { "Nameplate names line up", "Nameplates > Look > Name: where it sits > \"Line up\" - Left keeps every name starting at the same spot, whatever its length (Deathanu)." },
@@ -186,8 +192,5 @@ pfUI.octoNotes = {
     { "General and World chat back in raids", "\"Quiet chat in raids\" hid every channel while you were in a raid and was on by default. It now starts off for everyone; switch it on in the raid chat options or with /pfraid quiet." },
     { "/pfclick", "if clicks on the world stop working (only nameplates take them), point at the ground and type /pfclick to see what is in the way, then /pfclick fix to clear it - no relog." },
     { "Friends List window", "every tab and button now sits on its painted spot." },
-  } },
-  { "1.4.25", {
-    { "Raid marks over heads follow your pick", "the set you pick on Art > Raid marks now also shows over heads with nameplates off. All 38 sets ship as small game patches; the \"Play OctoWoW\" shortcut (Octo Installer 2.7.0) and \"Install pfUI Octo DLLs.bat\" put in the one your last-played character picked before the game starts. Picking a set opens a pop-up that says what to do: reload for frames and nameplates, full restart through the shortcut for over heads." },
   } },
 }

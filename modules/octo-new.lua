@@ -22,6 +22,14 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "ctsimpleplates", page = "ctplates", card = "Over plates", label = "Over plates", ver = "1.4.65",
+    text = "Combat text made simple: the settings most people change in one card, the detail folded under it." },
+  { id = "ctsimpleevents", page = "ctevents", card = "What shows", label = "What shows", ver = "1.4.65",
+    text = "One switch per kind of message; open a kind to set its messages one by one." },
+  { id = "ctsimplefilters", page = "ctfilters", card = "The main ones", label = "The main ones", ver = "1.4.65",
+    text = "The five filters that matter most, first; the rest folded below." },
+  { id = "ctsimpleareas", page = "ctareas", card = "This area", label = "This area", ver = "1.4.65",
+    text = "Each scrolling area's main settings in one card: on, movement, size, time, crits." },
   { id = "platenamealign", page = "npgeneral", label = "Line up", ver = "1.4.64",
     text = "Nameplates > Look > Name: where it sits - line names up left, centre or right." },
   { id = "chatlitstyle", page = "chdesign", card = "4   Colours", label = "Highlight style", ver = "1.4.64",

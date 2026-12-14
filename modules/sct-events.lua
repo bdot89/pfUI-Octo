@@ -1549,3 +1549,72 @@ function CT:Preview(what)
   EV:Fire("lowHp", {})
   EV:Fire("honor", { amount = 198 })
 end
+
+-- ---------------------------------------------------------------- ClassicAPI combat log (14 Dec 2026)
+-- User, with brues-code's Vanilla_MikScrollingBattleText (MSBT "ClassicAPI Edition"): "can we get it working with
+-- classicapi same same". Without nampower, ClassicAPI's COMBAT_LOG_EVENT_UNFILTERED (retail layout, read with
+-- CombatLogGetCurrentEventInfo) is turned into the same nampower-shaped events the handlers above already read, so
+-- damage, misses, heals, power, shields, falling and dispels show the same way. With nampower there, nampower stays
+-- the source (both would show every number twice).
+do
+  local SCHOOL_IDX = { [1] = 0, [2] = 1, [4] = 2, [8] = 3, [16] = 4, [32] = 5, [64] = 6 }
+  local MISS_IDX = { MISS = 1, RESIST = 2, DODGE = 3, PARRY = 4, BLOCK = 5, EVADE = 6, IMMUNE = 7, DEFLECT = 9,
+                     ABSORB = 10, REFLECT = 11 }
+  local VICTIM_IDX = { DODGE = 2, PARRY = 3, BLOCK = 5, EVADE = 6, IMMUNE = 7, DEFLECT = 8 }
+  local ENV_IDX = { FATIGUE = 0, DROWNING = 1, FALLING = 2, LAVA = 3, SLIME = 4, FIRE = 5 }
+  local D = B.Dispatch
+  local function On() return not rawget(_G, "GetNampowerVersion") and type(rawget(_G, "CombatLogGetCurrentEventInfo")) == "function" end
+  EV.ClogActive = On
+  local function Hit(crit, glance, crush)
+    return (crit and 128 or 0) + (glance and 16384 or 0) + (crush and 32768 or 0)
+  end
+  local function MitStr(absorb, blocked, resist)
+    return (absorb or 0) .. "," .. (blocked or 0) .. "," .. (resist or 0)
+  end
+  local function Clog()
+    local _, sub, _, sG, _, _, _, dG, _, _, _, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23 =
+      _G.CombatLogGetCurrentEventInfo()
+    if not sub then return end
+    local my = Me()
+    local mine = sG and sG == my
+    if sub == "SWING_DAMAGE" then
+      -- amount, overkill, school, resisted, blocked, absorbed, critical, glancing, crushing
+      D(mine and "AUTO_ATTACK_SELF" or "AUTO_ATTACK_OTHER", sG, dG, a12, Hit(a18, a19, a20), 1, 1, a16, a17, a15)
+    elseif sub == "SWING_MISSED" then
+      -- missType, (amount absorbed / blocked)
+      local v = VICTIM_IDX[a12 or ""]
+      D(mine and "AUTO_ATTACK_SELF" or "AUTO_ATTACK_OTHER", sG, dG, 0, v and 0 or 16, v or 1, 1, 0,
+        a12 == "ABSORB" and (a13 or 1) or 0, a12 == "RESIST" and (a13 or 1) or 0)
+    elseif sub == "SPELL_DAMAGE" or sub == "SPELL_PERIODIC_DAMAGE" or sub == "RANGE_DAMAGE" then
+      -- spellId, spellName, school, amount, overkill, school, resisted, blocked, absorbed, critical
+      local eff = (sub == "SPELL_PERIODIC_DAMAGE") and "0,0,0,3" or "0,0,0,0"
+      D(mine and "SPELL_DAMAGE_EVENT_SELF" or "SPELL_DAMAGE_EVENT_OTHER", dG, sG, a12, a15,
+        MitStr(a20, a19, a18), a21 and 2 or 0, SCHOOL_IDX[a14 or 1] or 0, eff)
+    elseif sub == "SPELL_MISSED" or sub == "SPELL_PERIODIC_MISSED" or sub == "RANGE_MISSED" then
+      D(mine and "SPELL_MISS_SELF" or "SPELL_MISS_OTHER", sG, dG, a12, MISS_IDX[a15 or ""] or 1)
+    elseif sub == "SPELL_HEAL" or sub == "SPELL_PERIODIC_HEAL" then
+      -- spellId, spellName, school, amount, overhealing, absorbed, critical
+      local per = (sub == "SPELL_PERIODIC_HEAL") and 1 or 0
+      if dG and dG == my then D("SPELL_HEAL_ON_SELF", dG, sG, a12, a15, a18 and 1 or 0, per) end
+      if mine then D("SPELL_HEAL_BY_SELF", dG, sG, a12, a15, a18 and 1 or 0, per) end
+    elseif sub == "SPELL_ENERGIZE" or sub == "SPELL_PERIODIC_ENERGIZE" then
+      -- spellId, spellName, school, amount, powerType (rage in whole points: the handler wants nampower's tenths)
+      if dG and dG == my then
+        local amt = a15
+        if a16 == 1 and amt then amt = amt * 10 end
+        D("SPELL_ENERGIZE_ON_SELF", dG, sG, a12, a16, amt, sub == "SPELL_PERIODIC_ENERGIZE" and 1 or 0)
+      end
+    elseif sub == "DAMAGE_SHIELD" then
+      if mine then D("DAMAGE_SHIELD_SELF", sG, dG, a15, SCHOOL_IDX[a14 or 1] or 0) end
+    elseif sub == "ENVIRONMENTAL_DAMAGE" then
+      -- environmentalType, amount, overkill, school, resisted, blocked, absorbed
+      if dG and dG == my then D("ENVIRONMENTAL_DMG_SELF", dG, ENV_IDX[a12 or ""] or 2, a13, a18, a16) end
+    elseif sub == "SPELL_DISPEL" then
+      -- spellId, spellName, school, extraSpellId (the aura taken off)
+      if mine then D("SPELL_DISPEL_BY_SELF", sG, dG, a15) end
+    end
+  end
+  B:On("COMBAT_LOG_EVENT_UNFILTERED", function()
+    if On() then Clog() end
+  end)
+end

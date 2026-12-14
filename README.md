@@ -151,6 +151,13 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.65
+
+- 💥 **Combat text made simple:** Over plates and Scrolling areas come first, each with a "What's on" board - one row per kind of message, a tick to show it and where it goes - and one short card of the main settings; the detail folds away under it. Hover anything for what it does.
+- 📌 **Static hits sit on the plate:** combat text set to Static now stacks upward on each nameplate, instead of sliding down onto the enemy's body (FilotiKilla).
+- 🧩 **Combat text with ClassicAPI alone:** without nampower, your hits, misses, heals and power gains come from ClassicAPI's combat log (as in MSBT's ClassicAPI Edition).
+- 📊 **Character stats boxes:** the two stat boxes on the character window show their page's name again instead of staying blank (Lev).
+
 ## 📜 New in 1.4.64
 
 - 🛠️ **Tooltip page works again:** changing any dropdown there (drop info only with Shift, tooltip at the cursor and more) gave "tooltip-options.lua:51: attempt to call local 'v'" and saved nothing (Gimnir).
