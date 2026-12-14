@@ -67,15 +67,156 @@ pfUI:RegisterModule("pixelperfect", "vanilla:tbc", function ()
   end)
   if own() or (tonumber(C.global.pixelperfect) or 0) > 0 then pixelperfect() end
 
+  -- (14 Dec 2026, user after picking "Huge (PixelPerfect)": frames went everywhere, on top of each other - "choosing a UI
+  -- scale did this shouldnt manage this") Every place is kept against UIParent's corners in UI units, so a bigger UI
+  -- scale pushed every frame out from its corner as well as making it bigger. A scale picked while playing keeps each
+  -- frame's middle on the same spot of the screen: only its size changes. Frames locked to another frame, under
+  -- another parent, or hidden stay as they are (they follow theirs).
+  local Confirm -- (below)
+  -- the settings the scale on screen came from (the dropdown has written its new value before we hear of it)
+  local applied = { pp = C.global.pixelperfect, us = C.global.uiscale }
+  local function KeepPlaces(apply, undo)
+    local before = UIParent:GetScale()
+    undo = undo or { pp = applied.pp, us = applied.us, scale = before }
+    -- (14 Dec 2026, user after .64: "it should keep the menu in place and bars inplace just make them smaller") each
+    -- frame keeps the screen spot of its side nearest the screen's edge: a frame in the left third keeps its left edge,
+    -- the right third its right edge, the middle its middle (the same up and down). The chat in the bottom left corner
+    -- stays in that corner, the bars on the bottom stay on the bottom, only smaller. The options window too.
+    -- (every place and the scale as they are, for layout mode's Put back)
+    if pfUI.unlock and pfUI.unlock.Snapshot then pcall(pfUI.unlock.Snapshot, T["Before a UI scale change"]) end
+    local sw, sh = UIParent:GetWidth() * UIParent:GetEffectiveScale(), UIParent:GetHeight() * UIParent:GetEffectiveScale()
+    local keep = {}
+    local function Take(frame, name)
+      if type(frame) ~= "table" or not frame.GetLeft or not frame:GetLeft() then return end
+      local es = frame:GetEffectiveScale()
+      local l, r, t, b = frame:GetLeft() * es, frame:GetRight() * es, frame:GetTop() * es, frame:GetBottom() * es
+      local cx, cy = (l + r) / 2, (t + b) / 2
+      local h, x = "", cx
+      if cx < sw / 3 then h, x = "LEFT", l elseif cx > sw * 2 / 3 then h, x = "RIGHT", r end
+      local v, y = "", cy
+      if cy < sh / 3 then v, y = "BOTTOM", b elseif cy > sh * 2 / 3 then v, y = "TOP", t end
+      local point = (v .. h ~= "") and (v .. h) or "CENTER"
+      keep[frame] = { point, x, y, name }
+    end
+    for name, frame in pairs(pfUI.movables or {}) do
+      local pos = C.position[name]
+      if type(frame) == "table" and frame.GetParent and frame:GetParent() == UIParent and not (pos and pos.attach) then
+        Take(frame, name)
+      end
+    end
+    if pfUI.gui and pfUI.gui.GetParent and pfUI.gui:GetParent() == UIParent and pfUI.gui:IsShown() then Take(pfUI.gui) end
+    apply()
+    applied.pp, applied.us = C.global.pixelperfect, C.global.uiscale
+    if math.abs((UIParent:GetScale() or before) - before) < .0005 then return end
+    local pes = UIParent:GetEffectiveScale()
+    local pw, ph = UIParent:GetWidth() * pes, UIParent:GetHeight() * pes
+    for frame, k in pairs(keep) do
+      local es = frame:GetEffectiveScale()
+      local p = k[1]
+      -- UIParent's own point of the same name, in screen pixels
+      local px = string.find(p, "LEFT") and 0 or (string.find(p, "RIGHT") and pw or pw / 2)
+      local py = string.find(p, "BOTTOM") and 0 or (string.find(p, "TOP") and ph or ph / 2)
+      frame:ClearAllPoints()
+      frame:SetPoint(p, UIParent, p, (k[2] - px) / es, (k[3] - py) / es)
+      if k[4] and pfUI.api.SaveMovable then pfUI.api.SaveMovable(frame) end
+    end
+    if pfUI.pixelsnap then pfUI.pixelsnap.Soon() end
+    if Confirm then Confirm(undo) end
+  end
+
+  -- (14 Dec 2026, user: "add a slider and a safety to stop it breaking either way") the safety: after a new scale a
+  -- box in the middle of the screen asks to keep it; nothing clicked in 15 seconds (a scale so big or small the box
+  -- cannot be reached) puts the old scale back. Undo / Esc do it at once. A first change is the one to go back to.
+  local ask = CreateFrame("Frame", "pfUIScaleConfirm", UIParent)
+  ask:SetFrameStrata("TOOLTIP")
+  ask:SetWidth(300)
+  ask:SetHeight(78)
+  ask:SetPoint("CENTER", UIParent, "CENTER", 0, 80)
+  ask:EnableMouse(true)
+  ask:Hide()
+  pfUI.api.CreateBackdrop(ask, nil, true, 1)
+  ask.text = ask:CreateFontString(nil, "OVERLAY")
+  ask.text:SetFont(pfUI.font_default, 13, "OUTLINE")
+  ask.text:SetPoint("TOP", ask, "TOP", 0, -10)
+  ask.text:SetTextColor(1, .82, 0)
+  ask.sub = ask:CreateFontString(nil, "OVERLAY")
+  ask.sub:SetFont(pfUI.font_default, 11, "OUTLINE")
+  ask.sub:SetPoint("TOP", ask.text, "BOTTOM", 0, -4)
+  ask.sub:SetTextColor(.85, .85, .9)
+  local function Btn(label, x, fn)
+    local b = CreateFrame("Button", nil, ask)
+    b:SetWidth(110)
+    b:SetHeight(20)
+    b:SetPoint("BOTTOM", ask, "BOTTOM", x, 8)
+    pfUI.api.CreateBackdrop(b, nil, true)
+    b.t = b:CreateFontString(nil, "OVERLAY")
+    b.t:SetFont(pfUI.font_default, 12, "OUTLINE")
+    b.t:SetAllPoints(b)
+    b.t:SetText(label)
+    b:SetScript("OnClick", fn)
+    return b
+  end
+  local function Undo()
+    local u = ask.undo
+    ask.undo = nil
+    ask:Hide()
+    if not u then return end
+    C.global.pixelperfect, C.global.uiscale = u.pp, u.us
+    ask.restoring = true
+    KeepPlaces(pixelperfect)
+    ask.restoring = nil
+    -- (the dropdown / slider on the page shows the old value again once it is drawn anew)
+    if pfUI.gui and pfUI.gui.UpdateConfig then pcall(pfUI.gui.UpdateConfig) end
+  end
+  Btn(T["Keep it"], -60, function() ask.undo = nil ask:Hide() end)
+  Btn(T["Undo"], 60, Undo)
+  ask:SetScript("OnUpdate", function()
+    local left = math.ceil((this.at or 0) - GetTime())
+    if left <= 0 then Undo() return end
+    this.sub:SetText(string.format(T["Goes back by itself in %d s."], left))
+  end)
+  table.insert(UISpecialFrames, "pfUIScaleConfirm")
+  ask:SetScript("OnHide", function() if this.undo then Undo() end end)
+  Confirm = function(undo)
+    if ask.restoring then return end
+    -- the first scale of a run of changes is the one to go back to
+    if not ask:IsShown() or not ask.undo then ask.undo = undo end
+    ask.text:SetText(string.format(T["Keep this UI scale (%.2f)?"], UIParent:GetScale()))
+    ask.at = GetTime() + 15
+    ask:SetScale(1 / math.max(.3, UIParent:GetScale()) * .8)   -- (the same size whatever the scale)
+    ask:Show()
+  end
+
+  -- the slider's value is applied a moment after it stops (the screen rescales under the mouse otherwise)
+  local soon = CreateFrame("Frame")
+  soon:Hide()
+  soon:SetScript("OnUpdate", function()
+    if GetTime() < this.at then return end
+    this:Hide()
+    pfUI.pixelperfect.Set(this.v)
+  end)
+
   pfUI.pixelperfect = {
-    UpdateConfig = pixelperfect,
+    -- (the old page's dropdown: a preset picked there wins over an exact scale from the slider)
+    UpdateConfig = function()
+      C.global.uiscale = ""
+      KeepPlaces(pixelperfect)
+    end,
     -- the scale that fits one game pixel to one screen pixel
     Perfect = Perfect,
     -- an exact scale (nil = back to the presets / the game's own)
+    -- (the slider: later, and never outside .5 - 1.15, where frames leave the screen or nothing can be read)
+    SetSoon = function(v)
+      v = tonumber(v)
+      if not v then return end
+      soon.v, soon.at = math.max(.5, math.min(1.15, v)), GetTime() + .6
+      soon:Show()
+    end,
     Set = function(v)
+      if v then v = math.max(.5, math.min(1.15, v)) end
       local was = UIParent:GetScale()
       C.global.uiscale = v and string.format("%.3f", v) or ""
-      pixelperfect()
+      KeepPlaces(pixelperfect)
       if pfUI.pixelsnap then pfUI.pixelsnap.Rescale() end
       if not PPhint and was and math.abs(was - UIParent:GetScale()) > .0005 then
         PPhint = true

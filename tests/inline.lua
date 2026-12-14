@@ -31,7 +31,7 @@ if p then
     ok(b.pop:IsShown(), "a click opens it")
     local n = 0
     for _ in ipairs(b.q.items) do n = n + 1 end
-    ok(n == 2, "it holds the two nudges (" .. n .. ")")
+    ok(n == 3, "it holds the line-up choice and the two nudges (" .. n .. ")")
     _G.this = b
     b:GetScript("OnClick")()
     ok(not b.pop:IsShown(), "a second click shuts it")

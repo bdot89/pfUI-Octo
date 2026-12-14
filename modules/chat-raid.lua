@@ -99,7 +99,10 @@ pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
     F.title:SetPoint("LEFT", bar, "LEFT", 6, 0)
     F.title:SetJustifyH("LEFT")
 
-    F.close = Btn(bar, "x", "Hide (it opens again in your next raid)", function() RC.Hide() end)
+    -- (14 Dec 2026, user: "once you close it its closed into there until you click it again") x closes it into the chat
+    -- bar's raid button; it stays shut (no auto-open in the next raid) until that button opens it
+    F.close = Btn(bar, "x", "Close it into the chat bar: the raid button under # brings it back. It stays closed, also in your next raid, until you click that button.",
+      function() S().closed = "1" RC.Hide() end)
     F.close:SetPoint("RIGHT", bar, "RIGHT", -2, 0)
     F.fold = Btn(bar, "_", "Fold / unfold", function() RC.Fold() end)
     F.fold:SetPoint("RIGHT", F.close, "LEFT", -2, 0)
@@ -232,6 +235,8 @@ pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
     RC.Paint()
   end
   function RC.Hide() if F then F:Hide() end end
+  -- opened by hand (the chat bar's button, /raidchat): no longer closed away
+  function RC.Open() S().closed = nil RC.Show() end
 
   function RC.Fold(fold)
     Window()
@@ -506,7 +511,7 @@ pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
     end
     if RC.inRaid and not was then
       RC.tanks, RC.mobs, RC.taunted = {}, {}, {}
-      if On("auto") then RC.Show() end
+      if On("auto") and S().closed ~= "1" then RC.Show() end
     elseif was and not RC.inRaid then
       RC.tanks, RC.mobs = {}, {}
       if On("autohide") and not RC.test then RC.Hide() end
@@ -597,6 +602,6 @@ pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
     elseif msg == "quiet" then S().quietch = On("quietch") and "0" or "1" RC.ApplyQuiet() RC.Paint()
       DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: quiet chat in raids " .. (On("quietch") and "on" or "off"))
     elseif F and F:IsShown() then RC.Hide()
-    else RC.Show() end
+    else RC.Open() end
   end
 end)

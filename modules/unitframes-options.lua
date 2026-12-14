@@ -1637,6 +1637,28 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     Sld(p, "Width", "The width of the whole frame.", 20, 400, 1, U, "width", Px)
     Sld(p, "Health height", "The health bar's height.", 2, 100, 1, U, "height", Px)
     Sld(p, "Power height", "The power bar's height; 0 or less hides it.", -1, 40, 1, U, "pheight", Px)
+    -- (14 Dec 2026, user: "where is this 3d portrait option that is over my health bar should be easiser to find")
+    -- the portrait beside the preview, not only on the Looks tab: where it goes and what it shows
+    local CL = pfUI.ufClean
+    if CL and CL.Portrait and CL.PortraitOf then
+      W.SideHead(p, "Portrait")
+      local function Go(fn) fn(UF.Picked()) if pfUI.ufLooks and pfUI.ufLooks.Paint then pfUI.ufLooks.Paint() end end
+      W.Dropdown(p, "Where", "None, beside the bars, or faint inside the health bar.",
+        { { key = "off", label = "No portrait" }, { key = "out", label = "Beside the bars" }, { key = "bar", label = "On the health bar" } },
+        function()
+          local s = CL.PortraitOf(UF.cur)
+          if s == "left" or s == "right" then return "out" end
+          return s or "off"
+        end,
+        function(v) Go(function(units) CL.Portrait(units, v, UF.AfterLook) end) end)
+      if CL.Picture and CL.PictureOf then
+        W.Dropdown(p, "Shows", "The moving 3D model, a flat photo of the face, or the class icon.",
+          { { key = "3d", label = "3D model" }, { key = "2d", label = "Photo" }, { key = "class", label = "Class icon" } },
+          function() return CL.PictureOf(UF.cur) or "3d" end,
+          function(v) Go(function(units) CL.Picture(units, v, UF.AfterLook) end) end)
+      end
+      Sld(p, "On the bar: opacity", "For a portrait inside the health bar.", 0, 1, .05, G, "portraitalpha", function(v) return math.floor(v * 100 + .5) .. "%" end, UF.ApplyAll)
+    end
     W.SideHead(p, "Icons")
     Chk(p, "Raid mark", nil, U, "raidicon")
     Chk(p, "PvP flag", nil, U, "showPVP")
@@ -1893,6 +1915,14 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       Chk(p, "Out of sight fades too", "Members behind a wall or a hill fade like ones out of range: you cannot heal them.", G, "losfade")
     end
     Chk(p, "Raid frames for the party", nil, G, "raidforgroup", UF.ApplyAll)
+    -- (14 Dec 2026) every pet of the party or raid in one box, drawn like the raid frames
+    W.Check(p, "Raid pets frame", "Every pet in your party or raid in one box, looking exactly like your raid frames "
+      .. "(their size and look). Move it in Move Frames (\"Raid Pets\").",
+      function() return C.unitframes.raidpets == "1" end,
+      function(v)
+        if pfUI.uf.raidpets and pfUI.uf.raidpets.Switch then pfUI.uf.raidpets.Switch(v)
+        else C.unitframes.raidpets = v and "1" or "0" end
+      end)
     Chk(p, "Yourself in the raid frames", nil, G, "selfinraid", UF.ApplyAll)
     Chk(p, "Yourself in the party frames", nil, G, "selfingroup", Reload)
     Chk(p, "Hide party frames in a raid", nil, function() return C.unitframes.group end, "hide_in_raid", UF.ApplyAll)

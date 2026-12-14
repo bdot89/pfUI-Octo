@@ -387,7 +387,8 @@ function pfUI.uf:UpdateVisibility()
   -- cache result of strsub to avoid repeating calls
   if not self.cache_raid then
     if strsub(self:GetName(),0,6) == "pfRaid" then
-      self.cache_raid = tonumber(strsub(self:GetName(),7,8))
+      -- (octo: pfRaidPet1 - the raid pets' frames - starts with "pfRaid" too: not a raid slot)
+      self.cache_raid = tonumber(strsub(self:GetName(),7,8)) or 0
     else
       self.cache_raid = 0
     end
@@ -603,7 +604,9 @@ function pfUI.uf:UpdateConfig()
   f.power:SetPoint(f.config.panchor, f.hp, relative_point, f.config.poffx, -2 * default_border - spacing + f.config.poffy * GetPerfectPixel())
   f.power:SetWidth(pfUI.api.Px((f.config.pwidth ~= "-1" and f.config.pwidth or f.config.width)))
   f.power:SetHeight(pfUI.api.Px(f.config.pheight))
-  if tonumber(f.config.pheight) < 0 then f.power:Hide() end
+  -- octo (14 Dec 2026, user: "when i changed the power height it removed it from the raid frames") a slider dragged
+  -- through -1 hid the bar and nothing showed it again when the height came back: shown again at once
+  if (tonumber(f.config.pheight) or 0) < 0 then f.power:Hide() else f.power:Show() end
 
   pfUI.api.CreateBackdrop(f.power, default_border)
   f.power.bar:SetStatusBarTexture(pfUI.media[f.config.pbartexture])

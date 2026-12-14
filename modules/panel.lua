@@ -1102,6 +1102,8 @@ pfUI:RegisterModule("panel", "vanilla:tbc", function()
     if arrow.texture then arrow.texture:SetTexture(pfUI.media[left and "img:left" or "img:right"]) end
     -- (a frame moved out of a hidden parent stays unseen until it is shown again)
     if C.panel.arrow == "1" then arrow:Hide() arrowShow(arrow) end
+    -- (the new chat's frame look, on whichever strip it sits now: chat-bar.lua CB.SkinArrow)
+    if pfUI.chatBar and pfUI.chatBar.SkinArrow then pfUI.chatBar.SkinArrow() end
   end
   pfUI.panel.ArrowPlace()
 

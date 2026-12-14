@@ -2286,6 +2286,14 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       CreateConfig(nil, T["Settings"], nil, nil, "header")
       CreateConfig(nil, T["Language"], C.global, "language", "dropdown", pfUI.gui.dropdowns.languages)
       CreateConfig(U["pixelperfect"], T["Enable UI-Scale"], C.global, "pixelperfect", "dropdown", pfUI.gui.dropdowns.scaling)
+      -- octo (14 Dec 2026, user: "add a slider and a safety to stop it breaking either way") an exact scale, .5 - 1.15,
+      -- applied a moment after the slider stops; a box then asks to keep it and goes back by itself after 15 s
+      do
+        local proxy = { v = string.format("%.2f", UIParent:GetScale() or 1) }
+        CreateConfig(function()
+          if pfUI.pixelperfect and pfUI.pixelperfect.SetSoon then pfUI.pixelperfect.SetSoon(proxy.v) end
+        end, T["UI Scale (exact)"], proxy, "v", "slider", { .5, 1.15, .01 })
+      end
       CreateConfig(nil, T["Use Original Game Fonts"], C.global, "font_blizzard", "checkbox")
       -- octo: keep "Screen Captured" out of screenshots (modules/plates-lists.lua)
       CreateConfig(function() if pfUI.octoShot then pfUI.octoShot() end end, T["Show \"Screen Captured\" After A Screenshot"], C.global, "screenshotmsg", "checkbox")

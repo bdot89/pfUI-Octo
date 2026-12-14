@@ -784,117 +784,131 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       end, 100, "Full opacity and the usual colours.", role = "danger" } })
   end
 
+  -- (14 Dec 2026, user: "make this chat editing window alot better ... where are my sidebars gone ... The menu is all
+  -- over the show it needs to be easy to edit chat choose sidebars and colours etc") one big preview on top, then six
+  -- plain steps: Layout, Frame, Sidebar (its own step with one-click picks), Colours (every colour together), Text,
+  -- Buttons; alerts and fade last. Nothing twice.
+  local SIDEBARS = { rail = true, slim = true, sidebar = true }
   local function BuildDesign(p)
     local cb = CBm()
-    W.Heading(p, "Chat design", { about = "How the NEW chat looks, in three steps: pick a layout (where the buttons are and "
-      .. "what they are), pick a frame for it (how it is drawn), then make it yours. Each layout keeps its own frame and each "
-      .. "frame its own settings, so you can switch back and forth. Picking anything turns the new chat on." })
+    W.Heading(p, "Chat design", { about = "Pick a layout, a frame and a sidebar, then the colours and text. The preview "
+      .. "at the top shows every change. Picking anything turns the new chat on." })
     W.Live(p, function()
       if IsBlizz("chat") then return "|cffffcc44You are using Blizzard's chat.|r Picking a layout or frame switches to the new chat." end
       if Style() ~= "new" then return "|cffffcc44You are on the old chat.|r Picking a layout or frame switches to the new one." end
-      return "You are on the new chat: |cffffffff" .. (cb and cb.LayoutName() or "") .. "|r with the |cffffffff"
+      return "In use: |cffffffff" .. (cb and cb.LayoutName() or "") .. "|r layout, |cffffffff"
         .. (cb and cb.Name() or "") .. "|r frame."
     end)
-    W.Card(p, "1   Layout", { tip = "Where the buttons are and what they look like. Hover a picture for what it is." })
+    if cb and cb.Preview then
+      local row = W.Row(p, 140, 0, 6)
+      cb.Preview(row, math.min(row:GetWidth() or 560, 600), 140, { inset = 12 })
+    end
+    W.Buttons(p, {
+      { "Show test lines in my chat", CH.TestLines, 200, "A line of every kind in your real chat. Only you see them." },
+      { "Reset this frame", function() if CBm() then CBm().ResetLook() end O:Refresh() end, 150,
+        "Its colours, opacity and lettering back to how the frame came. Other frames keep theirs.", role = "danger" },
+    })
+
+    W.Card(p, "1   Layout", { tip = "Where the buttons are. Hover a picture for what it is." })
     if cb then
       Tiles(p, cb.LAYOUTS, function(k) return { layout = k } end, function(k) CBm().SetLayout(k) end,
         function() return CBm().LayoutKey() end)
     end
 
-    W.Card(p, "2   Frame", { tip = "How the layout in use is drawn. Each layout remembers its own frame." })
-    W.Live(p, function() return "Frames for the |cffffffff" .. (CBm() and CBm().LayoutName() or "") .. "|r layout:" end)
+    W.Card(p, "2   Frame", { tip = "How the layout is drawn. Each layout remembers its own frame." })
     if cb then
       Tiles(p, cb.DESIGNS, function(k) return { look = k } end, function(k) CBm().SetLook(k) end,
         function() return CBm().Look() end)
     end
 
-    W.Card(p, "3   Make it yours", { tip = "The layout's text style and the frame's own colours, opacity and lettering. The preview is drawn with them." })
-    W.Live(p, function()
-      return "Changing |cffffffff" .. (CBm() and CBm().LayoutName() or "") .. "|r in the |cffffffff" .. (CBm() and CBm().Name() or "")
-        .. "|r frame. The preview fades like your chat when fade is on."
-    end)
-    if cb and cb.Preview then
-      local row = W.Row(p, 132, 0, 6)
-      cb.Preview(row, math.min(row:GetWidth() or 560, 600), 132, { inset = 12 })
+    -- the sidebar: Side rail, Slim rail and Sidebar are the three layouts with a column beside the chat
+    local function UseSide(k)
+      if Style() ~= "new" or IsBlizz("chat") then SetStyle("new") end
+      if CBm() then CBm().SetLayout(k) end
+      O:PaintSwap() O:Refresh()
     end
-    -- the layout's own
-    W.Dropdown(p, "Text style", "How the words on the buttons are written, for this layout.", cb and cb.CASES or {},
-      function() return LGet("case") or "normal" end, function(v) LSet("case", v) end)
-    W.Dropdown(p, "Columns stand on the", "Side rail, Slim rail and Sidebar: which side of the chat their column stands on.",
+    W.Card(p, "3   Sidebar", { tip = "A column of buttons beside the chat instead of a bar over it." })
+    W.Live(p, function()
+      local k = CBm() and CBm().LayoutKey()
+      if k and SIDEBARS[k] then return "|cff66ff88Sidebar on:|r " .. (CBm().LayoutName() or "") end
+      return "|cffffcc44No sidebar.|r Your layout (" .. (CBm() and CBm().LayoutName() or "") .. ") has its buttons over the chat. Pick one:"
+    end)
+    W.Buttons(p, {
+      { "Sidebar (names)", function() UseSide("sidebar") end, 140, "Every channel by name, with its count.", role = "go" },
+      { "Side rail (icons)", function() UseSide("rail") end, 140, "A column of icon buttons." },
+      { "Slim rail", function() UseSide("slim") end, 110, "A thin column of icons on the chat's edge." },
+      { "No sidebar", function() UseSide("bar") end, 110, "Back to the Top bar." },
+    })
+    W.Dropdown(p, "Side", "Which side of the chat the column stands on.",
       { { key = "right", label = "Right of the chat" }, { key = "left", label = "Left of the chat" } },
       function() return CBm() and CBm().LGet("side", "rail") or "right" end,
       function(v) if CBm() then CBm().LSet("side", v, "rail") end BarUp() end)
-    W.Check(p, "Small title", "Side rail, Slim rail and Dock: the name of what you read, small, in the chat's top line.",
+    W.Check(p, "Show every button", "Off: as tall as the chat - extra channels scroll with the mouse wheel and # lists them all. On: the column reaches up past the chat so every button shows.",
+      function() return C.chat.bar.railgrow ~= "0" end, function(v) C.chat.bar.railgrow = v and "1" or "0" BarUp() end)
+    W.Check(p, "Small title", "The name of what you read, small, in the chat's top line.",
       function() return LGet("title") ~= "0" end, function(v) LSet("title", v and "1" or "0") end)
-    -- the frame's own
-    W.Check(p, "Own accent colour", "Off: the UI's accent colour (the open button's mark, Royal's gold lines and gems).",
-      function() local a = DGet("accent") return a ~= nil and a ~= "" end,
-      function(v)
-        if v then
-          local r, g, b = .2, .55, .9
-          if CBm() then r, g, b = CBm().Accent() end
-          DSet("accent", ColStr(r, g, b))
-        else
-          DSet("accent", "")
-        end
-      end)
-    W.Color(p, "Accent colour", "Your own accent for this frame.", function()
+
+    -- every colour in one place
+    W.Card(p, "4   Colours", { tip = "The chat window, the frame's accent and the strip. The bars round the chat: next card." })
+    W.Color(p, "Chat background", "The chat windows' background, old chat and new.", function()
+      if CBm() then local r, g, b = CBm().ChatBG() return r, g, b, 1 end
+      return 0, 0, 0, 1
+    end, function(r, g, b) if CBm() then CBm().SetChatBG(r, g, b, nil) end end, function() return "0,0,0,1" end)
+    W.Slider(p, "Chat background opacity", "0% = fully see-through; your messages stay.", 0, 1, .05,
+      function() if CBm() then local _, _, _, a = CBm().ChatBG() return a end return .8 end,
+      function(v) if CBm() then CBm().SetChatBG(nil, nil, nil, v) end end, O.Pct)
+    -- (14 Dec 2026, user: "this blue glow we should have option to change this to whichever colour we like ... add
+    -- options for highlights") the highlight on the open button: its colour (picking one is enough - no tick first),
+    -- its style and its strength, together
+    W.Color(p, "Highlight colour", "The glow and mark on the open button, and the frame's gold lines and gems. "
+      .. "Untouched: the UI's accent colour.", function()
       if CBm() then return CBm().Accent() end
       return .2, .55, .9, 1
     end, function(r, g, b) DSet("accent", ColStr(r, g, b)) end, function()
       local d = pfUI.ConfigDefault(C.chat.bar, (CBm() and CBm().Look() or "hd") .. "_accent")
       if d and d ~= "" then return d end
     end)
-    -- (3 Dec 2026, no option twice) the bar's colour and the opacities: the Bar backgrounds card at the top
-    W.Check(p, "Strip in the frame's colours", "Off: the strip keeps pfUI's own panel colours (its opacity still applies). "
-      .. "Its words: Panels tab.", function() return DGet("strip") ~= "0" end, function(v) DSet("strip", v and "1" or "0") end)
+    W.Dropdown(p, "Highlight style", "How the open button is marked. Folder and under tabs keep their tab shape.",
+      { { key = "frame", label = "As the frame does" }, { key = "glow", label = "Glow + line" },
+        { key = "underline", label = "Line + soft fill" }, { key = "solid", label = "Filled" },
+        { key = "pill", label = "Pill" }, { key = "dot", label = "Dot" }, { key = "none", label = "None (only the words)" } },
+      function() return C.chat.bar.litmark or "frame" end,
+      function(v) C.chat.bar.litmark = v BarUp() end)
+    W.Slider(p, "Highlight strength", "How bright the glow and fill are.", .25, 2, .05,
+      function() return tonumber(C.chat.bar.litalpha) or 1 end,
+      function(v) C.chat.bar.litalpha = tostring(v) BarUp() end, O.Pct)
+    W.Buttons(p, { { "UI's colour", function() DSet("accent", "") O:Refresh() end, 110,
+      "The highlight back to the UI's accent colour (Settings > UI look).", role = "danger" } })
+    W.Check(p, "Strip in the frame's colours", "Off: the strip under the chat keeps pfUI's panel colours. Its words: Panels tab.",
+      function() return DGet("strip") ~= "0" end, function(v) DSet("strip", v and "1" or "0") end)
+    BarBackgrounds(p)
+
+    W.Card(p, "5   Text", { tip = "The lettering on the chat's buttons, for this frame." })
+    W.Dropdown(p, "Text style", "How the words on the buttons are written, for this layout.", cb and cb.CASES or {},
+      function() return LGet("case") or "normal" end, function(v) LSet("case", v) end)
     local fonts = {}
     for _, f in ipairs((cb and cb.FONTS) or {}) do table.insert(fonts, { key = f.key, label = f.label }) end
-    W.Dropdown(p, "Font", "The buttons' lettering for this frame.", fonts, function() return DGet("font") or "default" end,
-      function(v) DSet("font", v) end)
+    W.Dropdown(p, "Font", nil, fonts, function() return DGet("font") or "default" end, function(v) DSet("font", v) end)
     W.Slider(p, "Text size", nil, 9, 16, 1, function() return tonumber(DGet("fontsize")) or 11 end,
       function(v) DSet("fontsize", tostring(v)) end, Px)
     W.Dropdown(p, "Text edge", "Shadow is the sharpest at small sizes; outline is bolder.",
       { { key = "shadow", label = "Shadow" }, { key = "outline", label = "Outline" }, { key = "none", label = "None" } },
       function() return DGet("edge") or "shadow" end, function(v) DSet("edge", v) end)
-    W.Dropdown(p, "Icons", "Line icons: sharp, drawn for this chat, coloured like the words. Game icons: the game's pictures.",
+    W.Dropdown(p, "Icons", "Line icons: sharp, coloured like the words. Game icons: the game's pictures.",
       { { key = "glyph", label = "Line icons" }, { key = "game", label = "Game icons" }, { key = "0", label = "None" } },
       function() local v = DGet("icons") if v == "glyph" or v == "0" then return v end return "game" end,
       function(v) DSet("icons", v) end)
-    W.Buttons(p, {
-      { "Reset this frame", function() if CBm() then CBm().ResetLook() end O:Refresh() end, 150,
-        "Its colours, opacity and lettering back to how the frame came. Other frames keep theirs." },
-      { "Show test lines in my chat", CH.TestLines, 200, "A line of every kind in your real chat. Only you see them." },
-    })
+    W.Dropdown(p, "Channel names", "Letters (G O P) or full words (Guild, Officer). Columns and the dock use letters; the Sidebar words.",
+      { { key = "letter", label = "Letters (G O P)" }, { key = "word", label = "Full words (Guild, Officer)" } },
+      function() return C.chat.bar.chanlabels or "letter" end, function(v) C.chat.bar.chanlabels = v BarUp() end)
 
-    -- (12 Dec 2026, user: "Menus for bars if you choose menus for chat box and top bar") every menu choice in one card
-    W.Card(p, "Menus", { tip = "Tidy bars: put buttons in a menu instead of a row of buttons." })
-    W.Check(p, "Channels in a # menu", "This layout: one # button lists the channels - tidier. Off: a button each (any that do not fit still go in the menu).",
-      function() return CBm() and CBm().LGet("chanmenu") == "1" end, function(v) if CBm() then CBm().LSet("chanmenu", v and "1" or "0") end BarUp() end)
-    W.Check(p, "Click the title for a menu", "The small title (and the Header's big one) lists your chat windows, Whispers, every channel and the raid chat.",
-      function() return C.chat.bar.titlemenu ~= "0" end, function(v) C.chat.bar.titlemenu = v and "1" or "0" BarUp() end)
-    BarBackgrounds(p)
-
-    -- (28 Nov 2026, user: "Make a simple slider aswell which changes the background opacity and colour the one atm doesn't
-    -- seem to work") one colour and one opacity for the chat windows, live (the old pair needed "My own colours")
-    W.Card(p, "Chat window", { tip = "The chat windows' own background, old chat and new, and an open conversation's." })
-    W.Color(p, "Background colour", "The chat windows' background.", function()
-      if CBm() then local r, g, b = CBm().ChatBG() return r, g, b, 1 end
-      return 0, 0, 0, 1
-    end, function(r, g, b) if CBm() then CBm().SetChatBG(r, g, b, nil) end end, function() return "0,0,0,1" end)
-    W.Slider(p, "Background opacity", "0% = fully see-through; your messages stay.", 0, 1, .05,
-      function() if CBm() then local _, _, _, a = CBm().ChatBG() return a end return .8 end,
-      function(v) if CBm() then CBm().SetChatBG(nil, nil, nil, v) end end, O.Pct)
-
-    -- (28 Nov 2026, user: "add our raid chat to the option bar ... make all channels a toggle option on first page ...
-    -- full words for the raid tabs or just single letters") which buttons the new chat has, in every layout
     local function BRs() return C.chat.bar end
-    W.Card(p, "What the chat shows", { tip = "The buttons in every layout. A channel button needs its history kept (Whispers tab): ticking one here keeps it." })
+    W.Card(p, "6   Buttons", { tip = "Which buttons the chat has, in every layout. A channel button keeps its history (Whispers tab)." })
     W.Check(p, "Whispers", "Your conversations, in the chat.", function() return CBm() and CBm().ShowKey("whispers") end,
       function(v) BRs().show_whispers = v and "1" or "0" BarUp() end)
     W.Check(p, "History", "Everyone you whispered with in the kept days.", function() return CBm() and CBm().ShowKey("history") end,
       function(v) BRs().show_history = v and "1" or "0" BarUp() end)
-    W.Check(p, "Raid chat", "A button that opens and shuts our raid chat window (Raid chat tab): calls, taunts, overaggro, healer mana, loot.",
+    W.Check(p, "Raid chat", "Opens and shuts our raid chat window (Raid chat tab).",
       function() return CBm() and CBm().ShowKey("raidchat") end,
       function(v) BRs().show_raidchat = v and "1" or "0" BarUp() end)
     local CHm = pfUI.chatHistory
@@ -911,41 +925,37 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
         BarUp()
       end)
     end
-    W.Dropdown(p, "Channel names", "Rows and tabs: G O P R B S, or Guild Officer Party Raid... (columns and the dock use letters; the Sidebar words).",
-      { { key = "letter", label = "Letters (G O P)" }, { key = "word", label = "Full words (Guild, Officer)" } },
-      function() return C.chat.bar.chanlabels or "letter" end, function(v) C.chat.bar.chanlabels = v BarUp() end)
-    W.Check(p, "Same bar on the right chat", "The right chat gets this bar too, in the same look, with the same buttons. Its Chat button is the right chat's window (right-click: its settings). Side columns and the dock stay on the left; the right one is a top row.",
+    W.Check(p, "Channels in a # menu", "One # button lists the channels - tidier. Off: a button each.",
+      function() return CBm() and CBm().LGet("chanmenu") == "1" end, function(v) if CBm() then CBm().LSet("chanmenu", v and "1" or "0") end BarUp() end)
+    W.Check(p, "Click the title for a menu", "The title lists your chat windows, Whispers, every channel and the raid chat.",
+      function() return C.chat.bar.titlemenu ~= "0" end, function(v) C.chat.bar.titlemenu = v and "1" or "0" BarUp() end)
+    W.Check(p, "Same bar on the right chat", "The right chat gets this bar too, as a top row.",
       function() return C.chat.bar.right == "1" end, function(v) C.chat.bar.right = v and "1" or "0" BarUp() if CBm() and CBm().PaintRight then CBm().PaintRight() end end)
-    W.Check(p, "Columns grow past a short chat", "Side rail, Slim rail, Sidebar. Off (as it comes): as tall as the chat - more channels than spots turn with the mouse wheel or a right-click, and # lists them all. On: the column reaches up past the chat so every button shows.",
-      function() return C.chat.bar.railgrow ~= "0" end, function(v) C.chat.bar.railgrow = v and "1" or "0" BarUp() end)
 
     local function BR() return C.chat.bar end
-    -- (28 Nov 2026, user: "custom glows and effects we want for the new chat alerts and stuff we could make text glow up")
-    W.Card(p, "Alerts and glow", { tip = "How a button with something new calls you (a whisper, a channel line), and glowing words. The previews show it: they have 3 new whispers." })
+    W.Card(p, "Alerts and glow", { tip = "How a button with something new calls you. The preview has 3 new whispers." })
     local alerts = {
       { key = "pulse", label = "Pulse (a breathing light)" }, { key = "glow", label = "Glow (a soft halo)" },
       { key = "shine", label = "Shine (a light sweeping across)" }, { key = "flash", label = "Flash (blinks)" },
       { key = "none", label = "None (just the count)" } }
-      -- (12 Dec 2026, user: "Our glows should work here also for new chats") the ten UI glows (Settings > UI look > Glow)
-      for _, s in ipairs(pfUI.glow and pfUI.glow.STYLES or {}) do table.insert(alerts, { key = "g:" .. s.key, label = "Glow: " .. (s.name or s.key) }) end
-    W.Dropdown(p, "New message effect", "The Glow: ones are the UI's own glows, in the effect colour.", alerts,
+    for _, s in ipairs(pfUI.glow and pfUI.glow.STYLES or {}) do table.insert(alerts, { key = "g:" .. s.key, label = "Glow: " .. (s.name or s.key) }) end
+    W.Dropdown(p, "New message effect", nil, alerts,
       function() return C.chat.bar.alert or "pulse" end, function(v) C.chat.bar.alert = v BarUp() end)
     W.Color(p, "Effect colour", nil, function()
       local r, g, b = GetStringColor(C.chat.bar.alertcolor or ".3,1,.4,1")
       return tonumber(r) or .3, tonumber(g) or 1, tonumber(b) or .4, 1
     end, function(r, g, b) C.chat.bar.alertcolor = ColStr(r, g, b) BarUp() end, function() return ".3,1,.4,1" end)
     Sld(p, "Effect speed", nil, .5, 3, .25, function() return C.chat.bar end, "alertspeed", function(v) return v .. "x" end, BarUp)
-    Chk(p, "Channels too", "Guild, officer, party and the rest call you the same way when they have new lines.",
+    Chk(p, "Channels too", "Guild, officer, party and the rest call you the same way.",
       function() return C.chat.bar end, "alertchan", BarUp)
-    W.Dropdown(p, "Glowing words", "The words glow in the accent colour (the open one) or the effect colour (new messages).", {
+    W.Dropdown(p, "Glowing words", nil, {
       { key = "frame", label = "As the frame does (Neon)" }, { key = "off", label = "Never" }, { key = "lit", label = "The open one" },
       { key = "alerts", label = "New messages" }, { key = "both", label = "Both" } },
       function() return C.chat.bar.textglow or "frame" end, function(v) C.chat.bar.textglow = v BarUp() end)
 
-    W.Card(p, "Fade when idle", { tip = "For every layout: the buttons and the strip fade while you are not using the chat." })
-    Chk(p, "Fade when idle", "They fade while the mouse is off the chat, you are not typing and no whisper waits, and come "
-      .. "back the moment you point at the chat. The preview above fades the same way.", BR, "fade", BarUp)
-    Sld(p, "Faded opacity", "How far they fade. 0% = gone until you point at the chat.", 0, 1, .05, BR, "fadealpha", O.Pct, BarUp)
+    W.Card(p, "Fade when idle", { tip = "The buttons and the strip fade while you are not using the chat." })
+    Chk(p, "Fade when idle", "They come back the moment you point at the chat.", BR, "fade", BarUp)
+    Sld(p, "Faded opacity", "0% = gone until you point at the chat.", 0, 1, .05, BR, "fadealpha", O.Pct, BarUp)
     Sld(p, "Fade after", nil, 1, 30, 1, BR, "fadedelay", O.Sec, BarUp)
   end
 

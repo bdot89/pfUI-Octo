@@ -3301,8 +3301,8 @@ X.NAV_W = NAV_W
       wait.v, wait.at = v, GetTime() + .35
       wait:Show()
     end
-    W.Slider(p, "Scale", "Drag, or click the number and type one. Below .64 or above 1 works too (the game's own menu cannot do that).",
-      .4, 1.2, .01, function() return UIParent:GetScale() end, Later,
+    W.Slider(p, "Scale", "Drag, or click the number and type one. .5 to 1.15. After a change a box asks to keep it; it goes back by itself after 15 s.",
+      .5, 1.15, .01, function() return UIParent:GetScale() end, Later,
       function(v) return string.format("%.2f", v) end)
     local function Pick(v) return function()
       if PP and PP.Set then PP.Set(v) end

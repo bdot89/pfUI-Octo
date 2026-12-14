@@ -312,6 +312,18 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
       local width = C.castbar.player.width ~= "-1" and C.castbar.player.width or anchor:GetWidth()
       pfUI.castbar.player:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -pfUI.castbar.player.spacing)
       pfUI.castbar.player:SetWidth(width)
+      -- octo (14 Dec 2026, user: "look at the castbar its slightly off square it should all be pixel perfect") the
+      -- player frame's width changes after load (looks, sizes typed in Move Frames): a castbar that follows it
+      -- ("-1") keeps its exact width, never the one it had at login
+      if C.castbar.player.width == "-1" and libclient and libclient.Every then
+        local cb = pfUI.castbar.player
+        cb.widthWatch = CreateFrame("Frame", nil, cb)
+        libclient.Every(cb.widthWatch, .25, function()
+          if C.castbar.player.width ~= "-1" then return end
+          local w = anchor:GetWidth()
+          if w and w > 0 and math.abs((cb:GetWidth() or 0) - w) > .01 then cb:SetWidth(w) end
+        end)
+      end
     else
       local width = C.castbar.player.width ~= "-1" and C.castbar.player.width or 200
       pfUI.castbar.player:SetPoint("CENTER", 0, -200)

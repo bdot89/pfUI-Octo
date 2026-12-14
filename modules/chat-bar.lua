@@ -782,6 +782,14 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     look = look or x.look or CB.Look()
     local v = CB.V[look]
     local mark = x.mark or v.lit
+    -- (14 Dec 2026, user: "this blue glow we should have option to change this to whichever colour we like ... add
+    -- options for highlights") the open button's highlight: the frame's own (as it comes), or a style picked on the
+    -- Design page (B().litmark), as strong as B().litalpha. Folder / under tabs keep their tab shape.
+    local lm = B().litmark
+    if lm and lm ~= "" and lm ~= "frame" and mark ~= "tab" and mark ~= "tabdown" and mark ~= "chip" then
+      mark = (lm ~= "none") and lm or "-"
+    end
+    local la = tonumber(B().litalpha) or 1
     local ar, ag, ab = CB.Accent(look)
     for _, t in ipairs({ x.glow, x.line, x.fill, x.dot, x.capL, x.capR, x.halo, x.shine }) do t:Hide() end
     local ur, ug, ub
@@ -806,8 +814,8 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
       elseif lit then x.icon:SetVertexColor(1, 1, 1)
       else x.icon:SetVertexColor(.72, .72, .72) end
     end
-    if lit and v.glowLit then
-      x.halo:SetVertexColor(ar, ag, ab, v.glowLit)
+    if lit and v.glowLit and mark ~= "-" then
+      x.halo:SetVertexColor(ar, ag, ab, math.min(1, v.glowLit * la))
       x.halo:Show()
     end
     if GlowOn(v, lit, false) then
@@ -821,19 +829,19 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
       if lit then
         x.line:SetVertexColor(ar, ag, ab, 1)
         x.line:Show()
-        x.glow:SetVertexColor(ar, ag, ab, .55)
+        x.glow:SetVertexColor(ar, ag, ab, math.min(1, .55 * la))
         x.glow:Show()
       end
     elseif mark == "underline" then
       if lit then
         x.line:SetVertexColor(ar, ag, ab, 1)
         x.line:Show()
-        x.fill:SetVertexColor(ar, ag, ab, v.tint or .13)
+        x.fill:SetVertexColor(ar, ag, ab, math.min(1, (v.tint or .13) * la))
         x.fill:Show()
       end
     elseif mark == "solid" then
       if lit then
-        x.fill:SetVertexColor(ar * .85, ag * .85, ab * .85, .92)
+        x.fill:SetVertexColor(ar * .85, ag * .85, ab * .85, math.min(1, .92 * la))
         x.fill:Show()
       end
     elseif mark == "pill" then
@@ -1321,7 +1329,6 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     end
     Down(b.chat)
     if CB.ShowKey("whispers") then Down(b.whispers) end
-    if RaidVisible(I) then Down(b.raid) end
     local d = Div(I, 1, true)
     d:SetPoint("TOP", prev, "BOTTOM", 0, -3)
     used = used + 4
@@ -1330,11 +1337,23 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     if list then b.fold:SetWidth(colW - 4) end
     b.fold:Show()
     local bottom = 1
+    local low = b.fold
     if CB.ShowKey("history") and h >= 4 * (step + sp) + 8 then
       b.history:SetPoint("BOTTOM", b.fold, "TOP", 0, sp)
       if list then b.history:SetWidth(colW - 4) end
       b.history:Show()
       bottom = 2
+      low = b.history
+    end
+    -- (14 Dec 2026, user: "add a tab under the # on our bar that will load up [the raid chat] once you close it its
+    -- closed into there until you click it again") the raid chat's button sits low, under the channels and #: its
+    -- window's x closes it into this button, a click brings it back
+    if RaidVisible(I) then
+      b.raid:ClearAllPoints()
+      b.raid:SetPoint("BOTTOM", low, "TOP", 0, sp)
+      if list then b.raid:SetWidth(colW - 4) end
+      b.raid:Show()
+      bottom = bottom + 1
     end
     -- the channels: all of them when they fit; else as many as fit and the # menu for the rest (or all in the menu)
     local room = h - bottom * (step + sp) - 6
@@ -1791,7 +1810,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
   function CB.ToggleRaid()
     local RC = pfUI.raidchat
     if not RC then return end
-    if RC.frame and RC.frame:IsShown() then RC.Hide() else RC.Show() end
+    if RC.frame and RC.frame:IsShown() then RC.Hide() elseif RC.Open then RC.Open() else RC.Show() end
     CB.HookRaid()
     CB.Paint()
   end
@@ -2139,6 +2158,45 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     end
     if p and (b.lstriptint or "") ~= "" then Own(p, b.lstriptint, nil) end
     if rp and rOwn then Own(rp, b.rstriptint, tonumber(b.rstripalpha) or 1) end
+    CB.SkinArrow()
+  end
+
+  -- (14 Dec 2026, user: "could we make the end arrow match the layout we pick looks off") the panel arrow at the
+  -- strip's end (panel.lua, pfUI.panel.right.hide): its box takes the strip's own fill and edge, its arrow the frame's
+  -- accent. Off the new chat: pfUI's look and the lighter grey arrow (panel.lua) again.
+  -- (14 Dec 2026, user: "only one side has done it") both strips' arrows: the left strip has pfUI's own one too
+  function CB.SkinArrow()
+    local P = pfUI.panel
+    if not P then return end
+    if P.left and P.left.hide then CB.SkinOneArrow(P.left.hide) end
+    if P.right and P.right.hide then CB.SkinOneArrow(P.right.hide) end
+  end
+  function CB.SkinOneArrow(arrow)
+    local bd = arrow.backdrop or arrow
+    local strip = arrow:GetParent()
+    local sbd = strip and (strip.backdrop or strip)
+    local on = CB.On()
+    if on and bd.SetBackdropColor and sbd and sbd.GetBackdropColor then
+      local r, g, b, a = sbd:GetBackdropColor()
+      bd:SetBackdropColor(r or 0, g or 0, b or 0, a or 1)
+      local er, eg, eb, ea = sbd:GetBackdropBorderColor()
+      bd:SetBackdropBorderColor(er or 0, eg or 0, eb or 0, ea or 1)
+      arrow.cbSkinned = true
+    elseif arrow.cbSkinned and bd.SetBackdropColor then
+      arrow.cbSkinned = nil
+      local br, bg, bb, ba = GetStringColor(C.appearance.border.background)
+      local er, eg, eb, ea = GetStringColor(C.appearance.border.color)
+      bd:SetBackdropColor(tonumber(br) or 0, tonumber(bg) or 0, tonumber(bb) or 0, tonumber(ba) or 1)
+      bd:SetBackdropBorderColor(tonumber(er) or 0, tonumber(eg) or 0, tonumber(eb) or 0, tonumber(ea) or 1)
+    end
+    if arrow.texture then
+      if on then
+        local r, g, b = CB.Accent()
+        arrow.texture:SetVertexColor(r or .65, g or .65, b or .65, 1)
+      else
+        arrow.texture:SetVertexColor(.65, .65, .65, 1)
+      end
+    end
   end
 
   -- ---------------------------------------------------------------- fade when idle

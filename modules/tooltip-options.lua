@@ -48,7 +48,7 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
     return O.PfSld(p, label, desc, min, max, step, group, key, after or Draw, fmt)
   end
   local function Drop(p, label, desc, options, group, key, after)
-    return W.Dropdown(p, label, desc, options, function() return group()[key] end, function(v) group()[key] = v (after or Draw)() end)
+    return W.Dropdown(p, label, desc, options, function() return group()[key] end, function(v) group()[key] = v; (after or Draw)() end)
   end
   local function Color(p, label, desc, key)
     return W.Color(p, label, desc, function()

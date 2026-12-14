@@ -703,6 +703,9 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     -- (24 Nov 2026) EllesmereUI-like: the colour on its switch's line, the nudges behind the "..." of the size
     Sld(p, "Size", "0 = pfUI's font size.", 0, 24, 1, S, "namesize", function(v) return v == 0 and "pfUI's" or (v .. " px") end)
     More(p, "Name: where it sits", function(q)
+      -- (14 Dec 2026, Deathanu) a centred name starts somewhere else for every name length
+      Drop(q, "Line up", "Left keeps every name starting at the same spot.",
+        { { key = "CENTER", label = "Centre" }, { key = "LEFT", label = "Left" }, { key = "RIGHT", label = "Right" } }, S, "namealign")
       Sld(q, "Left / right", "Or drag the name in the preview.", -80, 80, 1, S, "nameoffx", Px)
       Sld(q, "Up / down", nil, -40, 40, 1, S, "nameoffy", Px)
     end, "Move the name left, right, up or down (or drag it in the preview).")

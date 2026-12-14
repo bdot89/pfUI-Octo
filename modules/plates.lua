@@ -360,8 +360,18 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     -- places: the bar hangs from the top of the plate (pfUI hangs it from the
     -- name) so the name can be moved on its own; health text moves too
     local nx, ny = tonumber(S.nameoffx) or 0, tonumber(S.nameoffy) or 0
+    local na = S.namealign
+    if na ~= "LEFT" and na ~= "RIGHT" then na = "CENTER" end
     plate.name:ClearAllPoints()
-    plate.name:SetPoint("TOP", plate, "TOP", nx, ny)
+    if na == "CENTER" then
+      plate.name:SetPoint("TOP", plate, "TOP", nx, ny)
+    else
+      -- same starting spot for every name, whatever its length
+      -- (the bar's top lies namesize - offset below the plate's top: same height as centred)
+      local up = namesize - (tonumber(C.nameplates.health.offset) or -3)
+      plate.name:SetPoint("TOP" .. na, h, "TOP" .. na, nx + (na == "LEFT" and 2 or -2), ny + up)
+    end
+    plate.name:SetJustifyH(na)
     h:ClearAllPoints()
     h:SetPoint("TOP", plate, "TOP", 0, -namesize + (tonumber(C.nameplates.health.offset) or -3))
     local hx, hy = tonumber(S.hpoffx) or 0, tonumber(S.hpoffy) or 0

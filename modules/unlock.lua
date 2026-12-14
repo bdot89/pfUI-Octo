@@ -180,7 +180,14 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     return n and C.unlock.hidden and C.unlock.hidden[n] == "1" and true or nil
   end
   local function HideAway(f)
-    if not f or f.octoHidden or not f.SetParent then return end
+    if not f or not f.SetParent then return end
+    -- (14 Dec 2026, user: "pet not going in" - the pet's box stayed on the screen, red) a frame whose own code puts it
+    -- back on a parent of its own (the pet frame / bar on a pet change) is moved under the hider again; its first
+    -- parent is kept for Show
+    if f.octoHidden then
+      if f:GetParent() ~= hider then f:SetParent(hider) end
+      return
+    end
     f.octoHidden = f:GetParent() or UIParent
     f:SetParent(hider)
   end
@@ -197,6 +204,18 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
       if v == "1" and f and not (pfUI.unlock and pfUI.unlock:IsShown()) then HideAway(f) end
     end
   end
+  -- (14 Dec 2026) a hidden frame its own code put back on screen goes away again within a second, in layout mode too
+  local rehide = CreateFrame("Frame")
+  rehide:SetScript("OnUpdate", function()
+    if (this.t or 0) > GetTime() then return end
+    this.t = GetTime() + 1
+    for name, v in pairs(C.unlock.hidden or {}) do
+      local f = v == "1" and ((pfUI.movables and pfUI.movables[name]) or _G[name])
+      if f and f.GetParent and f:GetParent() ~= hider and (f.octoHidden or (pfUI.unlock and pfUI.unlock:IsShown())) then
+        HideAway(f)
+      end
+    end
+  end)
   pfUI.unlockHidden = { IsHidden = IsHiddenFrame, Away = HideAway, Back = HideBack, Apply = ApplyHidden }
   -- at login, and again a little later for frames made after the first
   local hidewatch = CreateFrame("Frame")
@@ -231,7 +250,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
   end
 
   -- "pfPlayerCastbar" -> "Player Castbar", "pfRaidCluster" -> "Raid Frames"
-  local NICE = { RaidCluster = "Raid Frames", Meter1 = "Meter 1", Meter2 = "Meter 2", UITracking = "Tracking",
+  local NICE = { RaidCluster = "Raid Frames", RaidPetCluster = "Raid Pets",Meter1 = "Meter 1", Meter2 = "Meter 2", UITracking = "Tracking",
                  ChatInputBox = "Chat Input", CombatTextIncoming = "Combat Text: Incoming",
                  CombatTextOutgoing = "Combat Text: Outgoing", CombatTextHealing = "Combat Text: Healing",
                  CombatTextNotes = "Combat Text: Notes", CombatTextExtra = "Combat Text: Extra" }
@@ -726,6 +745,17 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
 
   local Resize, SetBoxSize -- (below)
 
+  -- (14 Dec 2026, user: "the sizing box i can type in is under all the frames. Every frame we are working on should
+  -- come to the top") the box under the mouse goes above every other box (FULLSCREEN, under the menus and the dock)
+  -- with its size editor, and back to its own layer once the mouse and the editor have left it
+  local function Lift(d)
+    if not d.liftStrata then d.liftStrata = d:GetFrameStrata() end
+    if d:GetFrameStrata() ~= "FULLSCREEN" then d:SetFrameStrata("FULLSCREEN") d:SetFrameLevel(128) end
+  end
+  local function Drop(d)
+    if d.liftStrata and d:GetFrameStrata() ~= d.liftStrata then d:SetFrameStrata(d.liftStrata) d:SetFrameLevel(128) end
+  end
+
   local function SizeOnUpdate()
     local sb = this.sizebox
     -- (kept while the mouse is on it or a number is being typed)
@@ -736,6 +766,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     if this.hover then return end
     this.sizeUntil = nil
     if sb then sb:Hide() end
+    if not (drag.owner == this) then Drop(this) end
     this:SetScript("OnUpdate", nil)
   end
 
@@ -803,39 +834,90 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     return b
   end
 
+  -- (14 Dec 2026, user on the raid frames' editor: "why cant i resize my raid frames here with numbers make this box
+  -- alot easier to see and neater and obvious what it does") the editor is its own window on UIParent (it lay inside
+  -- the box, so a faded frame faded it and other boxes covered it): a title, labelled rows WIDTH / HEIGHT / SIZE, a
+  -- solid dark panel. The raid frames' numbers are ONE frame's width and height (the grid follows).
+  local function SetRaidCell(w, h)
+    local raid = pfUI.uf and pfUI.uf.raid
+    local cluster = _G.pfRaidCluster
+    if not (raid and raid.UpdateConfig and cluster) then return end
+    local cfg = C.unitframes.raid
+    KeepPlaces({ cluster }, function()
+      if math.abs(cluster:GetScale() - 1) > .001 then
+        cluster:SetScale(1)
+        if C.position[cluster:GetName()] then C.position[cluster:GetName()].scale = nil end
+      end
+      if w then cfg.width = tostring(math.max(10, floor(w + .5))) end
+      if h then cfg.height = tostring(math.max(6, floor(h + .5))) end
+      raid:UpdateConfig()
+      local UF = pfUI.ufOcto
+      if UF and UF.mini and UF.mini.Reconfigure then UF.mini.Reconfigure("raid") end
+    end)
+  end
+
   local function SizeEditor(d)
-    local sb = CreateFrame("Frame", nil, d)
+    local sb = CreateFrame("Frame", nil, UIParent)
     sb.d = d
-    sb:SetFrameLevel(d:GetFrameLevel() + 4)
-    sb:SetWidth(150)
-    sb:SetHeight(44)
+    sb:SetFrameStrata("FULLSCREEN_DIALOG")
+    sb:SetFrameLevel(30)
+    sb:SetClampedToScreen(true)
+    sb:SetWidth(176)
+    sb:SetHeight(92)
     sb:EnableMouse(true)
-    CreateBackdrop(sb, nil, true, .92)
-    local function Font(fs, r, g, b)
-      fs:SetFont(pfUI.font_default, C.global.font_size, "OUTLINE")
+    sb:Hide()
+    CreateBackdrop(sb, nil, true, 1)
+    sb:SetBackdropColor(.04, .04, .05, .97)
+    local function Font(fs, size, r, g, b)
+      fs:SetFont(pfUI.font_default, size, "OUTLINE")
       fs:SetTextColor(r, g, b)
       return fs
     end
-    -- width x height
-    sb.wbox = NumBox(sb, 44, function(v) SetBoxSize(d.frame, v, nil) end, 1)
+    local fsz = C.global.font_size
+    sb.title = Font(sb:CreateFontString(nil, "OVERLAY"), fsz + 1, 1, .82, 0)
+    sb.title:SetPoint("TOPLEFT", sb, "TOPLEFT", 8, -6)
+    sb.title:SetJustifyH("LEFT")
+    sb.hint = Font(sb:CreateFontString(nil, "OVERLAY"), fsz - 1, .55, .55, .6)
+    sb.hint:SetPoint("TOPRIGHT", sb, "TOPRIGHT", -8, -7)
+    sb.hint:SetText(T["type + Enter"])
+    local function Label(text, y)
+      local l = Font(sb:CreateFontString(nil, "OVERLAY"), fsz, .85, .85, .9)
+      l:SetPoint("TOPLEFT", sb, "TOPLEFT", 8, y - 3)
+      l:SetText(text)
+      return l
+    end
+    -- WIDTH / HEIGHT / SIZE, each on its own row, the box on the right
+    sb.wlab = Label(T["Width"], -24)
+    sb.wbox = NumBox(sb, 54, function(v)
+      if d.frame == _G.pfRaidCluster then SetRaidCell(v, nil) else SetBoxSize(d.frame, v, nil) end
+    end, 1)
     sb.wbox.tipTitle = T["Width"]
-    sb.wbox:SetPoint("TOPRIGHT", sb, "TOP", -8, -5)
-    sb.xmark = Font(sb:CreateFontString(nil, "OVERLAY"), .6, .6, .6)
-    sb.xmark:SetPoint("LEFT", sb.wbox, "RIGHT", 3, 0)
-    sb.xmark:SetText("x")
-    sb.hbox = NumBox(sb, 44, function(v) SetBoxSize(d.frame, nil, v) end, 1)
+    sb.wbox:SetPoint("TOPRIGHT", sb, "TOPRIGHT", -30, -24)
+    sb.hlab = Label(T["Height"], -44)
+    sb.hbox = NumBox(sb, 54, function(v)
+      if d.frame == _G.pfRaidCluster then SetRaidCell(nil, v) else SetBoxSize(d.frame, nil, v) end
+    end, 1)
     sb.hbox.tipTitle = T["Height"]
-    sb.hbox:SetPoint("TOPLEFT", sb, "TOP", 8, -5)
-    -- - [ % ] +
-    sb.pbox = NumBox(sb, 44, function(v) SetBoxSize(d.frame, nil, nil, v / 100) end, 1)
+    sb.hbox:SetPoint("TOPRIGHT", sb, "TOPRIGHT", -30, -44)
+    sb.plab = Label(T["Size"], -64)
+    sb.pbox = NumBox(sb, 54, function(v) SetBoxSize(d.frame, nil, nil, v / 100) end, 1)
     sb.pbox.tipTitle = T["Scale in %"]
-    sb.pbox:SetPoint("TOP", sb, "TOP", 0, -24)
+    sb.pbox:SetPoint("TOPRIGHT", sb, "TOPRIGHT", -30, -64)
     sb.minus = SmallButton(sb, "-", function() Resize(d, -1) end)
-    sb.minus:SetPoint("RIGHT", sb.pbox, "LEFT", -6, 0)
+    sb.minus:SetPoint("RIGHT", sb.pbox, "LEFT", -4, 0)
     sb.plus = SmallButton(sb, "+", function() Resize(d, 1) end)
-    sb.plus:SetPoint("LEFT", sb.pbox, "RIGHT", 6, 0)
-    sb.info = Font(sb:CreateFontString(nil, "OVERLAY"), .8, .8, .8)
-    sb.info:SetPoint("TOP", sb, "TOP", 0, -45)
+    sb.plus:SetPoint("LEFT", sb.pbox, "RIGHT", 4, 0)
+    for _, e in ipairs({ sb.wbox, sb.hbox }) do
+      e.unit = Font(sb:CreateFontString(nil, "OVERLAY"), fsz - 1, .55, .55, .6)
+      e.unit:SetPoint("LEFT", e, "RIGHT", 5, 0)
+      e.unit:SetText("px")
+    end
+    sb.info = Font(sb:CreateFontString(nil, "OVERLAY"), fsz - 1, .6, .8, 1)
+    sb.info:SetPoint("TOPLEFT", sb, "TOPLEFT", 8, -86)
+    sb.info:SetJustifyH("LEFT")
+    -- (it is not inside the box any more: it goes when the box goes)
+    local oldHide = d:GetScript("OnHide")
+    d:SetScript("OnHide", function() if this.sizebox then this.sizebox:Hide() end if oldHide then oldHide() end end)
     return sb
   end
 
@@ -845,19 +927,42 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     if not d or not d.frame then return end
     if not d.sizebox then d.sizebox = SizeEditor(d) end
     local sb = d.sizebox
+    -- (14 Dec 2026, user: "if i move fast multiple glitch out fix it it should be CLEAN") one size editor at a time:
+    -- the last one shown closes at once (unless a number is being typed in it) and its box drops to its own layer
+    local last = pfUI.unlock.sizeOpen
+    if last and last ~= d and last.sizebox and not last.sizebox.editing then
+      last.sizebox:Hide()
+      last.sizeUntil = nil
+      last:SetScript("OnUpdate", nil)
+      if drag.owner ~= last then Drop(last) end
+      if pfUI.unlock.dock.parent ~= last and last.hover == nil then Paint(last, "normal") end
+    end
+    pfUI.unlock.sizeOpen = d
     -- (the same size on screen however the frame is scaled)
-    local s = UIScale(d)
-    if s > 0 then sb:SetScale(1 / s) end
+    sb:SetScale(1)
     local w, h = ScreenSize(d.frame)
+    local isRaid = d.frame == _G.pfRaidCluster
+    if isRaid then
+      -- one raid frame's own size: what the numbers change
+      w, h = tonumber(C.unitframes.raid.width) or w, tonumber(C.unitframes.raid.height) or h
+      sb.wlab:SetText(T["One frame wide"])
+      sb.hlab:SetText(T["One frame high"])
+    else
+      sb.wlab:SetText(T["Width"])
+      sb.hlab:SetText(T["Height"])
+    end
+    sb.title:SetText(NiceLabel(d.label or ""))
     if sb.editing ~= sb.wbox then sb.wbox:SetText(floor(w + .5)) end
     if sb.editing ~= sb.hbox then sb.hbox:SetText(floor(h + .5)) end
     if sb.editing ~= sb.pbox then sb.pbox:SetText(floor(d.frame:GetScale() * 100 + .5) .. "%") end
-    -- (the info panels have no scale: - / + change their width)
-    if d.frame == _G.pfPanelLeft or d.frame == _G.pfPanelRight then sb.pbox:Hide() else sb.pbox:Show() end
+    -- (the info panels have no scale: - / + change their width; the raid frames' - / + step one frame's size)
+    if d.frame == _G.pfPanelLeft or d.frame == _G.pfPanelRight then sb.pbox:Hide() sb.plab:SetText(T["Width"] .. " -/+")
+    elseif isRaid then sb.pbox:Hide() sb.plab:SetText(T["Bigger / smaller"])
+    else sb.pbox:Show() sb.plab:SetText(T["Size"]) end
     local info = SizeInfo(d.frame)
     sb.info:SetText(info)
-    sb:SetWidth(math.max(150, (sb.info:GetStringWidth() or 0) + 16))
-    sb:SetHeight(info ~= "" and 60 or 44)
+    sb:SetWidth(math.max(176, (sb.info:GetStringWidth() or 0) + 16, (sb.title:GetStringWidth() or 0) + (sb.hint:GetStringWidth() or 0) + 28))
+    sb:SetHeight(info ~= "" and 102 or 88)
     sb:ClearAllPoints()
     local bottom = d:GetBottom()
     if bottom and bottom * UIScale(d) < 60 then
@@ -919,6 +1024,19 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     end
     local scale = SZ.Next(frame:GetScale(), dir, SZ.Step(IsShiftKeyDown(), IsControlKeyDown()))
     pfUI.unlock.selection = GetFrames(frame)
+    -- (14 Dec 2026, user: "when i shift scroll this only my player bar changes") a unit frame's own bars - its cast bar,
+    -- buff / debuff bars, the druid mana bar - take the same size with it
+    local BOUND = {
+      pfPlayer = { "pfPlayerCastbar", "pfPlayerBuffBar", "pfPlayerDebuffBar", "pfDruidMana" },
+      pfTarget = { "pfTargetCastbar", "pfTargetBuffBar", "pfTargetDebuffBar" },
+      pfFocus = { "pfFocusCastbar" },
+    }
+    for _, n in ipairs(BOUND[frame:GetName() or ""] or {}) do
+      local b = (pfUI.movables and pfUI.movables[n]) or _G[n]
+      local have
+      for _, s in pairs(pfUI.unlock.selection) do if s == b then have = true end end
+      if b and not have and b.SetScale then table.insert(pfUI.unlock.selection, b) end
+    end
     KeepPlaces(pfUI.unlock.selection, function()
       for _, f in pairs(pfUI.unlock.selection) do SaveScale(f, scale) end
     end)
@@ -1695,6 +1813,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
 
   -- (octo: the size shows while the mouse is on a box)
   local function DraggerOnEnter()
+    Lift(this)
     if pfUI.unlock.dock.parent ~= this then
       Paint(this, "hover")
     end
@@ -1708,7 +1827,8 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     end
     this.hover = nil
     -- (a moment to reach the size editor under the box)
-    if this.sizebox and this.sizebox:IsShown() then this.sizeUntil = math.max(this.sizeUntil or 0, GetTime() + .5) end
+    if this.sizebox and this.sizebox:IsShown() then this.sizeUntil = math.max(this.sizeUntil or 0, GetTime() + .5)
+    elseif drag.owner ~= this then Drop(this) end
   end
 
   local function CreateDragger(f)
@@ -1777,6 +1897,8 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
 
   pfUI.unlock:SetScript("OnShow", function()
     if this.skip then this.skip = nil return end
+    -- (14 Dec 2026) every place as it is now, for Put back
+    if pfUI.unlock.Snapshot then pcall(pfUI.unlock.Snapshot, T["Layout mode opened"]) end
     -- (26 Nov 2026) the raid frames wait until first wanted (raid.lua): layout mode sizes and moves them
     if pfUI.uf and pfUI.uf.raid and pfUI.uf.raid.Build then pfUI.uf.raid:Build() end
     if pfUI.uf and pfUI.uf.group and pfUI.uf.group.Build then pfUI.uf.group:Build() end
@@ -1810,8 +1932,8 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     for name, frame in pairs(pfUI.movables) do
       local frame = frame or _G[name]
 
-      -- (hidden ones are back while the boxes are up, marked red)
-      HideBack(frame)
+      -- (14 Dec 2026: hidden ones stay away, in the Hidden frames tray, instead of piling up red on the screen)
+      if not IsHiddenFrame(frame) then HideBack(frame) end
       pfUI.unlock.Freeze(frame)
       if not frame:IsShown() then frame.hideLater = true end
       frame.drag = frame.drag or CreateDragger(frame)
@@ -1858,7 +1980,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     if not pfUI.unlock:IsShown() or not frame then return end
     local name = frame:GetName()
     if name and pfUI.unlock.before and pfUI.unlock.before[name] == nil then pfUI.unlock.before[name] = PosSig(C.position[name]) end
-    HideBack(frame)
+    if not IsHiddenFrame(frame) then HideBack(frame) end
     pfUI.unlock.Freeze(frame)
     if not frame:IsShown() then frame.hideLater = true end
     frame.drag = frame.drag or CreateDragger(frame)
@@ -1889,6 +2011,244 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     pfUI.unlock.Thaw(frame)
     ApplyHidden()
   end
+
+  -- ---------------------------------------------------------------- the Hidden frames tray
+  -- (14 Dec 2026, user: "as i am hiding frames i am just piling them up maybe we should have a box with all our hidden
+  -- frames inside we can load back out of easily ... When we hide them they dissapear into this box its easy to find in
+  -- layout mode and tells people everytime they hide one where to find it until they tell it not to tell them anymore")
+  -- A box in layout mode (top middle, draggable, C.unlock.trayx / trayy) listing every hidden frame; a click puts one
+  -- back where it was. Hiding a frame drops it in here, and a note says where it went until "Don't tell me again"
+  -- (C.unlock.traytip = "0").
+  local tray = CreateFrame("Frame", "pfUnlockHiddenTray", pfUI.unlock)
+  tray:SetFrameStrata("FULLSCREEN_DIALOG")
+  tray:SetFrameLevel(10)
+  tray:SetWidth(200)
+  tray:SetHeight(40)
+  tray:SetClampedToScreen(true)
+  tray:SetMovable(true)
+  tray:EnableMouse(true)
+  tray:RegisterForDrag("LeftButton")
+  CreateBackdrop(tray, nil, true, 1)
+  tray:SetBackdropColor(.06, .03, .03, .96)
+  tray:SetBackdropBorderColor(.9, .25, .25, 1)
+  tray.title = tray:CreateFontString(nil, "OVERLAY")
+  tray.title:SetFont(pfUI.font_default, C.global.font_size + 1, "OUTLINE")
+  tray.title:SetTextColor(1, .55, .55)
+  tray.title:SetPoint("TOPLEFT", tray, "TOPLEFT", 8, -6)
+  tray.sub = tray:CreateFontString(nil, "OVERLAY")
+  tray.sub:SetFont(pfUI.font_default, C.global.font_size - 1, "OUTLINE")
+  tray.sub:SetTextColor(.6, .6, .65)
+  tray.sub:SetPoint("TOPLEFT", tray.title, "BOTTOMLEFT", 0, -2)
+  tray.rows = {}
+  local function TrayPlace()
+    tray:ClearAllPoints()
+    local x, y = tonumber(C.unlock.trayx), tonumber(C.unlock.trayy)
+    if x and y then tray:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
+    else tray:SetPoint("TOP", UIParent, "TOP", 0, -90) end
+  end
+  tray:SetScript("OnDragStart", function() this:StartMoving() end)
+  tray:SetScript("OnDragStop", function()
+    this:StopMovingOrSizing()
+    C.unlock.trayx = tostring(floor((this:GetLeft() or 0) + .5))
+    C.unlock.trayy = tostring(floor((this:GetTop() or 0) + .5))
+    TrayPlace()
+  end)
+
+  -- (14 Dec 2026, user: "when i cancle paty members their pets and targets should be bound to them") a party frame's
+  -- target and pet go with it, into the tray and back out; in the list they sit under the party frame, not apart
+  local function Bound(name)
+    local _, _, i = string.find(name or "", "^pfGroup(%d)$")
+    if not i then return {} end
+    local out = {}
+    for _, n in ipairs({ "pfParty" .. i .. "Target", "pfPartyPet" .. i }) do
+      local f = (pfUI.movables and pfUI.movables[n]) or _G[n]
+      if f then table.insert(out, f) end
+    end
+    return out
+  end
+  local function BoundTo(name)
+    local _, _, i = string.find(name or "", "^pfParty(%d)Target$")
+    if not i then _, _, i = string.find(name or "", "^pfPartyPet(%d)$") end
+    return i and "pfGroup" .. i
+  end
+
+  local function HiddenList()
+    local out = {}
+    for name, v in pairs(C.unlock.hidden or {}) do
+      local f = (pfUI.movables and pfUI.movables[name]) or _G[name]
+      local owner = BoundTo(name)
+      if owner and C.unlock.hidden[owner] == "1" then f = nil end
+      if v == "1" and f then table.insert(out, { name = name, f = f, label = NiceLabel(string.sub(name, 1, 2) == "pf" and string.sub(name, 3) or name) }) end
+    end
+    table.sort(out, function(a, b) return a.label < b.label end)
+    return out
+  end
+
+  -- one frame out of the tray: shown, its box back where it was
+  local FromTray
+  FromTray = function(f, bound)
+    local n = f and f:GetName()
+    if not n then return end
+    if not bound then for _, b in ipairs(Bound(n)) do FromTray(b, true) end end
+    if C.unlock.hidden then C.unlock.hidden[n] = nil end
+    if n == "pfWorldMarkerBar" and C.weirdutils then
+      C.weirdutils.bar = "1"
+      if pfUI.markbar and pfUI.markbar.Apply then pfUI.markbar.Apply() end
+    end
+    HideBack(f)
+    if pfUI.unlock:IsShown() then
+      f.drag = f.drag or CreateDragger(f)
+      f:SetMovable(true)
+      f.drag:Show()
+      f:Show()
+      Paint(f.drag, "normal")
+    end
+    tray.Refresh()
+  end
+
+  local function TrayRow(i)
+    if tray.rows[i] then return tray.rows[i] end
+    local b = CreateFrame("Button", nil, tray)
+    b:SetHeight(18)
+    CreateBackdrop(b, nil, true)
+    b:SetBackdropColor(.12, .05, .05, .9)
+    b.text = b:CreateFontString(nil, "OVERLAY")
+    b.text:SetFont(pfUI.font_default, C.global.font_size, "OUTLINE")
+    b.text:SetPoint("LEFT", b, "LEFT", 6, 0)
+    b.text:SetTextColor(1, .8, .8)
+    b.act = b:CreateFontString(nil, "OVERLAY")
+    b.act:SetFont(pfUI.font_default, C.global.font_size - 1, "OUTLINE")
+    b.act:SetPoint("RIGHT", b, "RIGHT", -6, 0)
+    b.act:SetTextColor(.4, 1, .5)
+    b.act:SetText(T["Show"])
+    b:SetScript("OnClick", function() FromTray(this.f) end)
+    b:SetScript("OnEnter", function()
+      this:SetBackdropBorderColor(.4, 1, .5, 1)
+      GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
+      GameTooltip:SetText(this.text:GetText() or "", 1, 1, 1)
+      GameTooltip:AddLine(T["Click: back on the screen, where it was."], .8, .8, .8, 1)
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() this:SetBackdropBorderColor(GetStringColor(C.appearance.border.color)) GameTooltip:Hide() end)
+    tray.rows[i] = b
+    return b
+  end
+
+  function tray.Refresh()
+    local list = HiddenList()
+    local n = table.getn(list)
+    tray.title:SetText(T["Hidden frames"] .. "  |cffffffff" .. n .. "|r")
+    tray.sub:SetText(n > 0 and T["Click one to bring it back."] or T["Hide a frame and it waits here."])
+    -- (14 Dec 2026, user with 12 hidden: "should be scrollable") 6 rows at most; the mouse wheel scrolls the rest,
+    -- a line under them says how many more are above / below
+    local MAXR = 6
+    local top = math.max(0, math.min(tray.scroll or 0, n - MAXR))
+    tray.scroll = top
+    local shown = math.min(n, MAXR)
+    local w = math.max(200, (tray.sub:GetStringWidth() or 0) + 16)
+    -- (as wide as the longest name, also the ones scrolled out of view)
+    for _, it in ipairs(list) do
+      tray.title:SetText(it.label)
+      w = math.max(w, (tray.title:GetStringWidth() or 0) + 60)
+    end
+    tray.title:SetText(T["Hidden frames"] .. "  |cffffffff" .. n .. "|r")
+    for r = 1, shown do
+      local it = list[top + r]
+      local b = TrayRow(r)
+      b.f = it.f
+      b.text:SetText(it.label)
+      w = math.max(w, (b.text:GetStringWidth() or 0) + 60)
+      b:ClearAllPoints()
+      b:SetPoint("TOPLEFT", tray, "TOPLEFT", 6, -34 - (r - 1) * 20)
+      b:SetPoint("TOPRIGHT", tray, "TOPRIGHT", -6, -34 - (r - 1) * 20)
+      b:Show()
+    end
+    for i = shown + 1, table.getn(tray.rows) do tray.rows[i]:Hide() end
+    if not tray.more then
+      tray.more = tray:CreateFontString(nil, "OVERLAY")
+      tray.more:SetFont(pfUI.font_default, C.global.font_size - 1, "OUTLINE")
+      tray.more:SetTextColor(.6, .6, .65)
+      tray.more:SetPoint("BOTTOM", tray, "BOTTOM", 0, 5)
+    end
+    local below = n - top - shown
+    if n > MAXR then
+      tray.more:SetText((top > 0 and ("^ " .. top .. "   ") or "") .. (below > 0 and ("v " .. below .. " more") or "")
+        .. "   |cff888888" .. T["(mouse wheel)"] .. "|r")
+      tray.more:Show()
+    else
+      tray.more:Hide()
+    end
+    tray:SetWidth(w)
+    tray:SetHeight(38 + shown * 20 + (n > MAXR and 16 or 0))
+  end
+  tray:EnableMouseWheel(true)
+  tray:SetScript("OnMouseWheel", function()
+    tray.scroll = (tray.scroll or 0) - (arg1 or 0)
+    tray.Refresh()
+  end)
+
+  -- the note under the tray: where the frame went (until "Don't tell me again")
+  local note = CreateFrame("Frame", nil, tray)
+  note:SetFrameLevel(tray:GetFrameLevel() + 5)
+  note:SetHeight(44)
+  note:SetPoint("TOPLEFT", tray, "BOTTOMLEFT", 0, -4)
+  note:SetPoint("TOPRIGHT", tray, "BOTTOMRIGHT", 0, -4)
+  CreateBackdrop(note, nil, true, 1)
+  note:SetBackdropColor(.08, .07, .02, .97)
+  note:SetBackdropBorderColor(1, .82, 0, 1)
+  note.text = note:CreateFontString(nil, "OVERLAY")
+  note.text:SetFont(pfUI.font_default, C.global.font_size, "OUTLINE")
+  note.text:SetTextColor(1, .9, .5)
+  note.text:SetPoint("TOPLEFT", note, "TOPLEFT", 6, -5)
+  note.text:SetPoint("TOPRIGHT", note, "TOPRIGHT", -6, -5)
+  note.text:SetJustifyH("LEFT")
+  note.never = CreateFrame("Button", nil, note)
+  note.never:SetHeight(16)
+  note.never:SetWidth(130)
+  note.never:SetPoint("BOTTOMRIGHT", note, "BOTTOMRIGHT", -5, 4)
+  note.never.text = note.never:CreateFontString(nil, "OVERLAY")
+  note.never.text:SetFont(pfUI.font_default, C.global.font_size - 1, "OUTLINE")
+  note.never.text:SetAllPoints(note.never)
+  note.never.text:SetText(T["Don't tell me again"])
+  note.never.text:SetTextColor(.7, .7, .75)
+  note.never:SetScript("OnClick", function() C.unlock.traytip = "0" note:Hide() end)
+  note.never:SetScript("OnEnter", function() this.text:SetTextColor(1, 1, 1) end)
+  note.never:SetScript("OnLeave", function() this.text:SetTextColor(.7, .7, .75) end)
+  note:Hide()
+  note:SetScript("OnUpdate", function() if (this.untilT or 0) < GetTime() then this:Hide() end end)
+
+  -- a frame hidden from the nudge box: away from the screen, into the tray
+  function pfUI.unlock.ToTray(f)
+    if not f then return end
+    if f.drag and pfUI.unlock.dock and pfUI.unlock.dock.parent == f.drag then SetDockToFrame(nil) end
+    if f.drag and f.drag.sizebox then f.drag.sizebox:Hide() end
+    HideAway(f)
+    for _, b in ipairs(Bound(f:GetName())) do
+      C.unlock.hidden[b:GetName()] = "1"
+      if b.drag and pfUI.unlock.dock and pfUI.unlock.dock.parent == b.drag then SetDockToFrame(nil) end
+      HideAway(b)
+    end
+    tray.Refresh()
+    tray.flash = GetTime() + 1.2
+    if C.unlock.traytip ~= "0" then
+      local label = NiceLabel(string.sub(f:GetName() or "", 1, 2) == "pf" and string.sub(f:GetName(), 3) or (f:GetName() or ""))
+      note.text:SetText(string.format(T["%s is in Hidden frames. Click it there to bring it back."], label))
+      note.untilT = GetTime() + 8
+      note:Show()
+    end
+  end
+  -- (a moment of gold edge when a frame drops in)
+  tray:SetScript("OnUpdate", function()
+    if this.flash and this.flash > GetTime() then
+      local a = math.mod(GetTime() * 4, 1) < .5
+      this:SetBackdropBorderColor(a and 1 or .9, a and .82 or .25, a and 0 or .25, 1)
+    elseif this.flash then
+      this.flash = nil
+      this:SetBackdropBorderColor(.9, .25, .25, 1)
+    end
+  end)
+  tray:SetScript("OnShow", function() TrayPlace() this.Refresh() end)
+  pfUI.unlock.tray = tray
 
   pfUI.unlock:SetScript("OnHide", function()
     if this.skip then this.skip = nil return end
@@ -2034,11 +2394,84 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     end)
   end)
   bar.reset:SetPoint("RIGHT", bar.done, "LEFT", -6, 0)
+
+  -- (14 Dec 2026, user after a UI scale change left frames off screen: "i need to reset where they all were ... we need a
+  -- reset or put back to basic button") Put back: every frame's place (and the UI scale) as it was at an earlier
+  -- moment. Snapshots are taken by themselves when layout mode opens and before a UI scale change (the last 6, per
+  -- character, in pfUI_cache.posbackup); picking one puts them back and reloads the UI so every frame takes its place.
+  local function BackupKey() return (GetRealmName() or "?") .. "-" .. (UnitName("player") or "?") end
+  function pfUI.unlock.Snapshot(why)
+    if type(pfUI_cache) ~= "table" then return end
+    pfUI_cache.posbackup = pfUI_cache.posbackup or {}
+    local list = pfUI_cache.posbackup[BackupKey()] or {}
+    pfUI_cache.posbackup[BackupKey()] = list
+    -- (the same places twice in a row: kept once)
+    local sig = ""
+    for n, pos in pairs(C.position or {}) do sig = sig .. n .. tostring(pos.xpos) .. tostring(pos.ypos) .. tostring(pos.scale) end
+    if list[1] and list[1].sig == string.len(sig) .. string.sub(sig, 1, 200) .. tostring(C.global.uiscale) .. tostring(C.global.pixelperfect) then return end
+    table.insert(list, 1, { why = why, at = date("%d %b %H:%M"), pos = pfUI.api.CopyTable(C.position or {}),
+      uiscale = C.global.uiscale, pp = C.global.pixelperfect,
+      sig = string.len(sig) .. string.sub(sig, 1, 200) .. tostring(C.global.uiscale) .. tostring(C.global.pixelperfect) })
+    while table.getn(list) > 6 do table.remove(list) end
+  end
+  local function PutBack(snap)
+    pfUI_config.position = pfUI.api.CopyTable(snap.pos or {})
+    C.position = pfUI_config.position
+    C.global.uiscale, C.global.pixelperfect = snap.uiscale or "", snap.pp or "0"
+    ReloadUI()
+  end
+  bar.putback = BarButton(T["Put back"], 80, function()
+    local list = pfUI_cache.posbackup and pfUI_cache.posbackup[BackupKey()] or {}
+    if not list[1] then
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffUI|r: " .. T["No earlier places saved yet. Reset All puts every frame on its default place."])
+      return
+    end
+    local menu = pfUI.unlock.putmenu
+    if not menu then
+      menu = CreateFrame("Frame", "pfUnlockPutBack", pfUI.unlock)
+      menu:SetFrameStrata("FULLSCREEN_DIALOG")
+      menu:SetFrameLevel(40)
+      menu:SetWidth(260)
+      CreateBackdrop(menu, nil, true, 1)
+      menu.rows = {}
+      pfUI.unlock.putmenu = menu
+    end
+    menu:ClearAllPoints()
+    menu:SetPoint("TOPRIGHT", bar.putback, "BOTTOMRIGHT", 0, -4)
+    for i, snap in ipairs(list) do
+      local b = menu.rows[i]
+      if not b then
+        b = CreateFrame("Button", nil, menu)
+        b:SetHeight(20)
+        b:SetPoint("TOPLEFT", menu, "TOPLEFT", 4, -4 - (i - 1) * 22)
+        b:SetPoint("TOPRIGHT", menu, "TOPRIGHT", -4, -4 - (i - 1) * 22)
+        CreateBackdrop(b, nil, true)
+        b.t = b:CreateFontString(nil, "OVERLAY")
+        b.t:SetFont(pfUI.font_default, C.global.font_size, "OUTLINE")
+        b.t:SetPoint("LEFT", b, "LEFT", 6, 0)
+        b:SetScript("OnEnter", function() this:SetBackdropBorderColor(1, .82, 0, 1) end)
+        b:SetScript("OnLeave", function() this:SetBackdropBorderColor(GetStringColor(C.appearance.border.color)) end)
+        menu.rows[i] = b
+      end
+      local s = snap
+      b.t:SetText("|cffffcc00" .. (s.at or "") .. "|r  " .. (s.why or ""))
+      b:SetScript("OnClick", function()
+        menu:Hide()
+        CreateQuestionDialog(string.format(T["Put every frame and the UI scale back as they were at %s? The UI reloads."], s.at or "?"),
+          function() PutBack(s) end)
+      end)
+      b:Show()
+    end
+    for i = table.getn(list) + 1, table.getn(menu.rows) do menu.rows[i]:Hide() end
+    menu:SetHeight(8 + table.getn(list) * 22)
+    if menu:IsShown() then menu:Hide() else menu:Show() end
+  end)
+  bar.putback:SetPoint("RIGHT", bar.reset, "LEFT", -6, 0)
   -- (18 Nov 2026) movers.lua: point at any frame of any add-on and it gets a box
   bar.pick = BarButton(T["Pick a frame"], 96, function()
     if pfUI.movers and pfUI.movers.StartPick then pfUI.movers.StartPick() end
   end)
-  bar.pick:SetPoint("RIGHT", bar.reset, "LEFT", -6, 0)
+  bar.pick:SetPoint("RIGHT", bar.putback, "LEFT", -6, 0)
 
   -- [ mirror lines: drawing and dragging ] (see "mirror lines" above)
   local MCOL = { 1, .5, .1 }
@@ -3068,8 +3501,8 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
   SkinButton(pfUI.unlock.dock.config)
 
   -- octo: Hide / Show this frame (red off, green on - W.ROLE's colours)
-  dock.hide = DockButton(T["Hide"], T["Hide this frame, over reloads too. While layout mode is open it stays here, "
-    .. "its box red, so you can bring it back with Show."], function()
+  dock.hide = DockButton(T["Hide"], T["Hide this frame, over reloads too. It goes into the Hidden frames box (top of "
+    .. "the screen in Move Frames): click it there to bring it back."], function()
     local f = dock.parent and dock.parent.frame
     local n = f and f:GetName()
     if not n then return end
@@ -3083,6 +3516,11 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
       if pfUI.markbar and pfUI.markbar.Apply then pfUI.markbar.Apply() end
       C.unlock.hidden[n] = off and "1" or nil   -- (red box = off, as for every other frame)
       f:Show()   -- (stays in view while Move Frames is open; the switch decides once it closes)
+    end
+    -- (14 Dec 2026) a hidden frame leaves the layout at once and goes into the Hidden frames tray
+    if C.unlock.hidden[n] == "1" and pfUI.unlock.ToTray then
+      pfUI.unlock.ToTray(f)
+      return
     end
     UpdateDockValues()
   end)

@@ -57,6 +57,7 @@ local function Tint(t, c, white)
 end
 -- a soft light of any size at a point of the frame (y down from its top)
 local function Dot(g, x, y, w, h, c, alpha, white)
+  if g.soft then return end
   local t = Next(g, "dots", PATH .. "spark")
   Tint(t, c, white)
   t:SetAlpha(Alpha(alpha))
@@ -67,6 +68,7 @@ local function Dot(g, x, y, w, h, c, alpha, white)
 end
 -- the edge, "grow" pixels outside the frame (its line sits 8 px in from the 128 x 64 picture)
 local function Edge(g, grow, c, alpha, white)
+  if g.soft then return end
   local t = Next(g, "edges", PATH .. "glow")
   Tint(t, c, white)
   local sx, sy = (g.w + grow * 2) / 112, (g.h + grow * 2) / 48
@@ -87,6 +89,7 @@ local function Halo(g, grow, c, alpha, white)
 end
 -- light inside, from x1 to x2 (0-1) of the width
 local function Fill(g, c, alpha, x1, x2)
+  if g.soft then return end
   local t = Next(g, "fills", "Interface\\Buttons\\WHITE8X8")
   t:SetVertexColor(c[1], c[2], c[3])
   t:SetAlpha(Alpha(alpha))
@@ -246,7 +249,20 @@ function Glow:Draw(t, style, colour)
   -- ring grows with the thing it surrounds: a 16 px icon gets a small glow, a tall card a big one (26 px = 1)
   local fit = min(self.w or 26, self.h or 26) / 26
   fit = max(.45, min(2.4, fit))
-  G.Style(style or cf.style).draw(self, t * cf.speed, colour or G.Colour(), cf.size * fit, cf.bright)
+  -- (14 Dec 2026, user on a sidebar row's glow: "this little square rectangle bullshit shouldnt be there the glow should
+  -- look alot better ... when i imported to forever these glows worked ALOT better") the 1.12 client draws the edge
+  -- line and the sparks hard and blocky on a thin row (under 26 px): there the glow is only its soft cloud, breathing
+  -- in the style's rhythm - no edge line, no sparks, no fill. Bigger things keep the full style.
+  self.soft = (self.h or 26) < 26
+  if self.soft then
+    local c = colour or G.Colour()
+    local pulse = .5 + .5 * sin(t * cf.speed * 2 * pi / 1.6)
+    local size = cf.size * max(.7, fit)
+    Halo(self, (2 + 4 * pulse) * size, c, (.35 + .45 * pulse) * cf.bright)
+    Halo(self, (5 + 7 * pulse) * size, c, .3 * pulse * cf.bright)
+  else
+    G.Style(style or cf.style).draw(self, t * cf.speed, colour or G.Colour(), cf.size * fit, cf.bright)
+  end
   for _, k in ipairs(POOLS) do
     local pool = self[k]
     if pool then for n = (self.used[k] or 0) + 1, table.getn(pool) do pool[n]:Hide() end end

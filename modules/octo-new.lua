@@ -22,6 +22,14 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "platenamealign", page = "npgeneral", label = "Line up", ver = "1.4.64",
+    text = "Nameplates > Look > Name: where it sits - line names up left, centre or right." },
+  { id = "chatlitstyle", page = "chdesign", card = "4   Colours", label = "Highlight style", ver = "1.4.64",
+    text = "Chat & Panels > Design: the open button's highlight - any colour, a style (glow, line, fill, pill, dot) and its strength." },
+  { id = "chatlitalpha", page = "chdesign", card = "4   Colours", label = "Highlight strength", ver = "1.4.64",
+    text = "Chat & Panels > Design: how bright the chat bar's highlight glows." },
+  { id = "raidpets", page = "ufframes", card = "All frames: party and raid", label = "Raid pets frame", ver = "1.4.64",
+    text = "Unit Frames: a Raid pets frame - every pet in your party or raid in one box, looking like your raid frames." },
   { id = "uitext", page = "stlook", card = "Ready-made", label = "Ready-made", ver = "1.4.54",
     text = "Settings > UI look > Text: ready-made text looks for all of pfUI, fonts and sizes in one place." },
   { id = "uisizes", page = "stlook", card = "All windows", label = "Every window", ver = "1.4.54",
