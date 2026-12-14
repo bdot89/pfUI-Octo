@@ -151,6 +151,13 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.64
+
+- 🛠️ **Tooltip page works again:** changing any dropdown there (drop info only with Shift, tooltip at the cursor and more) gave "tooltip-options.lua:51: attempt to call local 'v'" and saved nothing (Gimnir).
+- 🏷️ **Nameplate names line up:** Nameplates > Look > Name: where it sits > "Line up" - Left keeps every name starting at the same spot, whatever its length (Deathanu).
+- 🐾 **Raid pets frame:** Unit Frames: every pet in your party or raid in one box, looking like your raid frames.
+- 💬 **Chat bar highlight:** Chat & Panels > Design: pick the open button's highlight colour, style (glow, line, fill, pill, dot) and strength.
+
 ## 📜 New in 1.4.63
 
 - 🌙 **Smooth player frame fade:** the out-of-combat fade now glides out over a second and comes back in a blink, instead of stepping down in visible jumps (JCriterio).
