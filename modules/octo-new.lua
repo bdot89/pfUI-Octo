@@ -154,6 +154,8 @@ local SEED = {
     text = "The last seconds of a buff in the warning colour, and the icon can blink." },
   { id = "ufplayerooc", page = "ufframes", label = "Fade out of combat (player)", ver = "1.4.62",
     text = "Your own unit frame fades out of combat on its own switch, apart from Frame Fade." },
+  { id = "plateonscreen", page = "npgeneral", card = "Basics", label = "Keep target's plate on screen", ver = "1.4.67",
+    text = "Your target's plate stays at the screen edge on huge bosses instead of going off the top." },
   { id = "unlockreload", page = "stmovers", label = "Reload after layout mode", ver = "1.4.62",
     text = "Leaving layout mode after moving a frame reloads the UI." },
 }

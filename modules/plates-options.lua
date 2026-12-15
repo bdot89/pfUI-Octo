@@ -594,6 +594,8 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Sld(p, "Width", nil, 60, 250, 1, N, "width", Px)
     Sld(p, "Height", nil, 2, 30, 1, N, "heighthealth", Px)
     Sld(p, "Raise plates by", "Moves every plate up (or down) from where the game puts it.", -50, 50, 1, N, "vertical_offset", Px)
+    -- (15 Dec 2026, Lobo: Onyxia/Ragnaros plates sit above the screen) the target's plate held at the screen edge
+    Chk(p, "Keep target's plate on screen", "Your target's plate stays at the edge of the screen instead of going off it. For huge bosses like Onyxia or Ragnaros whose plate sits above the top.", N, "targetonscreen")
     -- (10 Dec 2026, user: "our markers over our heads ... are out of scale and hiding behind stuff")
     Card(p, "Names and marks over friends", { advanced = true, tip = "The game draws names and raid marks inside the 3D world: huge up "
       .. "close, cut off by walls and weapons. These are drawn by pfUI instead, for everyone in nameplate range." })

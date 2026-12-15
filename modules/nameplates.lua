@@ -971,6 +971,13 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
       nameplate.target_strata = 0
     end
 
+    -- (15 Dec 2026, Lobo) keep the target's plate on screen: huge bosses put theirs above the top edge
+    local clamp = target and C.nameplates.targetonscreen == "1" and true or false
+    if nameplate.octoClamp ~= clamp then
+      nameplate.octoClamp = clamp
+      if nameplate.SetClampedToScreen then nameplate:SetClampedToScreen(clamp) end
+    end
+
     -- cache target value
     nameplate.istarget = target
 

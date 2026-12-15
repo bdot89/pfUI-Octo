@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.67", {
+    { "Keep target's plate on screen", "Nameplates > Basics. Your target's plate stays at the edge of the screen instead of going off the top on huge bosses like Onyxia or Ragnaros. Off until you tick it (Lobo)." },
+    { "WhoDidIt marks in your art", "WhoDidIt's mark icons now use the mark art you picked in pfUI Octo." },
+  } },
   { "1.4.66", {
     { "Bigger text, same window", "Settings > UI look > Text > \"Text size\" makes the words in pfUI Octo's windows up to 40% bigger without making the windows bigger, so a small Window Scale stays readable. /pfui text 120 sets it too (Ervi)." },
   } },
@@ -186,9 +190,5 @@ pfUI.octoNotes = {
   { "1.4.28", {
     { "Meters, pack to pack", "when nobody in your group deals or takes damage for 5 seconds the fight ends, even if you never left combat, so the next pack starts at 0 (Meters > Data > Fights, \"New fight after a pause of\"; boss fights never split). \"Current\" shows the last pack alone, even with Merge trash on." },
     { "Fill my quiver (OctoLazy > Bags, chat & more)", "the ammo in your ammo slot moves from your bags into your quiver or ammo pouch by itself whenever there is room. Off on existing installs: tick it." },
-  } },
-  { "1.4.27", {
-    { "Profession search", "the x in the search box clears it again (and shows every recipe)." },
-    { "OctoRanks 5-man timer", "one boss kill seen twice (the \"dies\" and \"You have slain\" lines) no longer resets the run as \"died twice - a new instance?\"." },
   } },
 }

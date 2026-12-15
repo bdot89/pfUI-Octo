@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.67
+
+- 🐉 **Keep target's plate on screen:** Nameplates > Basics. Your target's plate stays at the edge of the screen instead of going off the top on huge bosses like Onyxia or Ragnaros. Off until you tick it (Lobo).
+- 🎯 **WhoDidIt marks in your art:** WhoDidIt's mark icons now use the mark art you picked in pfUI Octo.
+
 ## 📜 New in 1.4.66
 
 - 🔠 **Bigger text, same window:** Settings > UI look > Text > "Text size" makes the words in pfUI Octo's windows up to 40% bigger without making the windows bigger, so a small Window Scale stays readable. `/pfui text 120` sets it too (Ervi).

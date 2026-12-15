@@ -11,7 +11,8 @@ local function read(p)
   if not h then return nil end
   local s = h:read("*a")
   h:close()
-  return s
+  -- (15 Dec 2026) a file saved with Windows line ends hid the shim's "\nend\n": compare without the \r
+  return (string.gsub(s, "\r", ""))
 end
 
 -- the CVar shim: the same block sits in pfUI.lua and in WhoDidIt's and OctoRank's ChronicleLoader.lua. Each copy runs
