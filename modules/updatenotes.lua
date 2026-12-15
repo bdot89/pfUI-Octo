@@ -2,6 +2,11 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.70", {
+    { "Quick setup on Home", "Minimal (core UI only), Recommended, Everything, or Pick parts one by one - the first thing the options window shows." },
+    { "Combat text stays on the plate you see", "numbers over nameplates follow pfUI's own plate, so a vertical offset, overlapping plates or raised friendly names no longer drop them onto the body (FilotiKilla)." },
+    { "Meter previews stay centred", "zooming keeps the preview in the middle and it can no longer be dragged off to the side." },
+  } },
   { "1.4.69", {
     { "A calmer first install", "a new character starts with only the core UI. Every extra (meters, combat text, OctoDoTs, auction house and the rest) is off until you pick it in the installer's Parts step: Minimal, Recommended or Everything, or one tile at a time. Fewer options pages too, since parts that are off hide theirs. Existing characters keep their settings." },
     { "The installer's three chat steps are now one page: 7 steps instead ...", "The installer's three chat steps are now one page: 7 steps instead of 9." },
@@ -187,9 +192,5 @@ pfUI.octoNotes = {
   { "1.4.31", {
     { "Meters that hide in or out of combat really hide", "they were only see-through and still caught the mouse, so the chat under them would not scroll (Lo5t1ncyb3r)." },
     { "Right chat bottom bar", "it now takes the same chat design as the left one (Rcee)." },
-  } },
-  { "1.4.30", {
-    { "Fill my quiver, really fixed", "it said \"no ammo in your ammo slot\" with arrows equipped - this client gives no link for the ammo slot, so the ammo is now known by its picture (or the ammo you carry most). An empty quiver slot gets a whole stack, part stacks are topped up with just what fits, and a chat line says what moved." },
-    { "Quality of Life > QoL > Quiver", "on/off, which ammo (equipped / carried most / any), also in combat, the chat line, and a Fill now button." },
   } },
 }

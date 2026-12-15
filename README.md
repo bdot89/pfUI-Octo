@@ -151,6 +151,12 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.70
+
+- ⚡ **Quick setup on Home:** Minimal (core UI only), Recommended, Everything, or Pick parts one by one - the first thing the options window shows.
+- 🎯 **Combat text stays on the plate you see:** numbers over nameplates follow pfUI's own plate, so a vertical offset, overlapping plates or raised friendly names no longer drop them onto the body (FilotiKilla).
+- 📊 **Meter previews stay centred:** zooming keeps the preview in the middle and it can no longer be dragged off to the side.
+
 ## 📜 New in 1.4.69
 
 - 🧹 **A calmer first install:** a new character starts with only the core UI. Every extra (meters, combat text, OctoDoTs, auction house and the rest) is off until you pick it in the installer's Parts step: **Minimal**, **Recommended** or **Everything**, or one tile at a time. Fewer options pages too, since parts that are off hide theirs. Existing characters keep their settings.

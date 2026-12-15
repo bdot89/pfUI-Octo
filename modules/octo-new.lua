@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "quicksetup", page = "home", card = "Quick setup", label = "Quick setup", ver = "1.4.70",
+    text = "Minimal, Recommended or Everything in one click, or pick the parts one by one (Home)." },
   { id = "wintextsize", page = "stlook", card = "This window's text", label = "Text size", ver = "1.4.66",
     text = "Bigger words in pfUI Octo's windows without making the windows bigger (UI look > Text)." },
   { id = "ctsimpleplates", page = "ctplates", card = "Over plates", label = "Over plates", ver = "1.4.65",

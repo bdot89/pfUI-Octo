@@ -15,6 +15,29 @@ pfUI:RegisterModule("home-options", "vanilla:tbc", function ()
     W.Heading(p, "Home", { about = "The quickest way to everything. The buttons along the top and bottom work on every page." })
     -- (10 Dec 2026) old DLLs: a red card before everything else (dll-check.lua)
     if pfUI.dllcheck then pfUI.dllcheck.Card(p) end
+    -- (15 Dec 2026, user: "where are the minimal elvui settings ... make this fucking obvious") the quick picks first:
+    -- every extra part (pfUI.PARTS) off, the recommended few, or all of them; then a reload
+    if pfUI.PARTS then
+      local function Pick(kind, label)
+        return function()
+          CreateQuestionDialog(label .. ": " .. (kind == "none" and "only the core UI - every extra off"
+            or kind == "rec" and "the core UI and the recommended extras" or "every extra on") .. ". Reload now?", function()
+            for _, part in ipairs(pfUI.PARTS) do
+              pfUI.SetPart(part, kind == "all" or (kind == "rec" and part.rec and true or false))
+            end
+            ReloadUI()
+          end)
+        end
+      end
+      W.Card(p, "Quick setup", { icon = IC .. "INV_Misc_Gear_01",
+        tip = "Too much on screen? Pick how much of pfUI Octo you want. The core UI (frames, bars, chat, bags, map) always stays." })
+      W.Tiles(p, {
+        { "Minimal", "Core UI only", IC .. "INV_Misc_Note_01", Pick("none", "Minimal"), "save" },
+        { "Recommended", "Core + the useful few", IC .. "INV_Misc_Book_09", Pick("rec", "Recommended"), "save" },
+        { "Everything", "Every extra on", IC .. "INV_Misc_Bag_08", Pick("all", "Everything"), "save" },
+        { "Pick parts", "One by one", IC .. "INV_Misc_Gear_08", function() O.PickParts() end, "save" },
+      })
+    end
     W.Card(p, "Set up your screen", { icon = IC .. "INV_Misc_Map_01" })
     W.Tiles(p, {
       { "Move Frames", "Drag every frame", IC .. "Ability_Rogue_Sprint", function() O.MoveFrames() end, "save" },

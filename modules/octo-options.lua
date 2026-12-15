@@ -509,8 +509,11 @@ X.NAV_W = NAV_W
   -- out of the box stop taking the mouse (the client clips the drawing but
   -- not the mouse). Returns the stage; stage.view = the zoom state.
   W.ZOOM_MIN, W.ZOOM_MAX = 1, 5
-  function W.ZoomBox(p, h)
+  -- locked: (15 Dec 2026, user on the meter preview pulled off to the right at 207%: "should NEVER do this ever keep
+  -- it locked central") zoom stays on the centre and the view cannot be dragged
+  function W.ZoomBox(p, h, locked)
     p.hasZoom = true
+    p.zoomLocked = locked
     local box = W.Box(p, h)
     local bw = box:GetWidth() or 700
     local sf = CreateFrame("ScrollFrame", nil, box)
@@ -533,7 +536,7 @@ X.NAV_W = NAV_W
     stage:SetHeight(h)
     stage:SetPoint("CENTER", canvas, "CENTER", 0, 0)
     stage.outer = box
-    local V = { z = 1, x = 0, y = 0, stage = stage, box = box }
+    local V = { z = 1, x = 0, y = 0, stage = stage, box = box, locked = locked }
     stage.view = V
 
     -- the mouse's spot on the canvas, from its centre (canvas units)
@@ -595,7 +598,7 @@ X.NAV_W = NAV_W
       V.x = ux - (ux - V.x) * z2 / z1
       V.y = uy - (uy - V.y) * z2 / z1
       V.z = z2
-      if z2 <= W.ZOOM_MIN + .001 then V.x, V.y = 0, 0 end
+      if z2 <= W.ZOOM_MIN + .001 or V.locked then V.x, V.y = 0, 0 end
       Clamp()
       Place()
     end
@@ -624,7 +627,7 @@ X.NAV_W = NAV_W
     pan:SetScript("OnDoubleClick", function() V.Fit() end)
     pan:SetScript("OnUpdate", function()
       local f = this.from
-      if f and V.z > W.ZOOM_MIN + .001 then
+      if f and V.z > W.ZOOM_MIN + .001 and not V.locked then
         local ux, uy = Cursor()
         V.x, V.y = f[3] + ux - f[1], f[4] + uy - f[2]
         Clamp()
@@ -696,7 +699,7 @@ X.NAV_W = NAV_W
       for _, e in ipairs(pairs_) do if string.find(string.lower(e[2] or ""), "zoom") then has = true end end
       if not has then
         table.insert(pairs_, { "Wheel", "zoom in / out" })
-        table.insert(pairs_, { "Drag", "empty space: move the view" })
+        if not p.zoomLocked then table.insert(pairs_, { "Drag", "empty space: move the view" }) end
         table.insert(pairs_, { "Double-click", "fit the view again" })
       end
     end
@@ -984,6 +987,14 @@ X.NAV_W = NAV_W
       g:Hide()
       pfUI.firstrun:Restart()
     end
+  end
+  -- the installer straight at its Parts step (Home > Quick setup > Pick parts)
+  function O.PickParts()
+    if not pfUI.firstrun then return end
+    g:Hide()
+    for _, step in ipairs(pfUI.firstrun.steps) do pfUI_init[step.name] = true end
+    pfUI_init.modules, pfUI_init.finalize = nil, nil
+    pfUI.firstrun:NextStep()
   end
   function O.ShowBoards()
     if pfUI.boards and pfUI.boards.Show then g:Hide() pfUI.boards.Show("realm") end

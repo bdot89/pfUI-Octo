@@ -847,7 +847,11 @@ function CT:Show(text, r, g, b, where, opts)
   o.xv = (plate and not team and P.xVariance > 0) and (random() - 0.5) * 2 * P.xVariance or 0
   o.px = team and db.team.x or 0
   -- the anchor point inside the area / above the plate
-  o.anchor = plate or self.panels[areaKey]
+  -- (15 Dec 2026, FilotiKilla again: "still having the same issue with the nameplate combat text") the numbers stand on
+  -- the plate you SEE: pfUI's own nameplate (parent.nameplate) moves away from the game's plate frame with Vertical
+  -- offset, overlapping plates and clean friendly names, and text on the game's frame then sat on the body
+  local seen = plate and plate.nameplate
+  o.anchor = (seen and seen.IsVisible and seen:IsVisible() and seen) or plate or self.panels[areaKey]
   o.point = plate and "TOP" or Origin(a, move, dir)
   o.py = plate and P.yOffset or 0
   local fs = o.fs
@@ -984,7 +988,7 @@ end
 -- A plate near the screen edge: its text is placed in screen coordinates and
 -- kept EDGE px inside (AnySCT's clamp). False when the plate cannot be measured.
 function CT:Clamped(o, x, y)
-  local plate = o.plate
+  local plate = (o.anchor ~= self.panels[o.areaKey] and o.anchor) or o.plate
   local cx = plate:GetCenter()
   local top = plate:GetTop()
   local ps, cs = plate:GetEffectiveScale(), container:GetEffectiveScale()

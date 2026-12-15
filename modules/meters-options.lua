@@ -297,7 +297,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
       end
       -- (8 Nov 2026, user: the preview took most of the window - "previews ... should be slender": 150 high, the
       -- window is scaled to fit it)
-      local box = (W.ZoomBox or W.Box)(p, 150)
+      local box = (W.ZoomBox or W.Box)(p, 150, true)
       MO.box = box
       -- the preview window, a real one
       local pw = M.CreateWindow(MO.cur, { parent = box, cfg = MO.cur })
@@ -529,7 +529,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
   local function CapPreview(p)
     W.Pin(p, "Preview", "ClassicAPI's meter as it draws its bars, with your settings below: the current fight's damage "
       .. "when you have one, else a made-up fight. Click this bar to fold it away.", function(pp)
-      local box = (W.ZoomBox or W.Box)(pp, 210)
+      local box = (W.ZoomBox or W.Box)(pp, 210, true)
       local win = CreateFrame("Frame", nil, box)
       win:SetFrameStrata("FULLSCREEN")
       win:SetWidth(400)
@@ -1053,7 +1053,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     local TH = M.threat
     W.Pin(p, "Preview", "A nameplate with your threat label, going through safe, near your cap, past it and aggro. "
       .. "Click the label or the plate for their settings, drag the label to move it.", function(pp)
-      local box = (W.ZoomBox or W.Box)(pp, 120)
+      local box = (W.ZoomBox or W.Box)(pp, 120, true)
       local holder = CreateFrame("Frame", nil, box)
       holder:SetAllPoints(box)
       holder:SetFrameStrata("FULLSCREEN")
@@ -1248,7 +1248,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     W.Pin(p, "Preview", "Your threat window as it shows: the pull line on top (red with \"DoTs pull in 4 s\" when the "
       .. "threat already on its way pulls you), the line for what your DoTs still add, then everyone - the tank in dark red. "
       .. "In a fight (or a demo) it shows the real numbers. Click it for its look.", function(pp)
-      local box = (W.ZoomBox or W.Box)(pp, 230)
+      local box = (W.ZoomBox or W.Box)(pp, 230, true)
       MO.threatBox = box
       local tw = M.ThreatWindow and M.ThreatWindow(false)
       local id = tw and tw.id or 1
