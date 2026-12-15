@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.69
+
+- 🧹 **A calmer first install:** a new character starts with only the core UI. Every extra (meters, combat text, OctoDoTs, auction house and the rest) is off until you pick it in the installer's Parts step: **Minimal**, **Recommended** or **Everything**, or one tile at a time. Fewer options pages too, since parts that are off hide theirs. Existing characters keep their settings.
+- 💬 The installer's three chat steps are now one page: 7 steps instead of 9.
+
 ## 📜 New in 1.4.68
 
 - 📈 **Threat in fight reports:** each fight keeps everyone's threat on your target, once a second. Open a player in the meter and pick the new **Threat** tab: lines through the fight for them, the tank and the highest, plus a table of everyone with their peak threat and how close they got to the tank (% of the tank's threat). Settings > Meters > Label & warnings: "Keep threat in fight reports", "Players kept per fight" (up to the whole raid) and "Lines on the Threat chart" (Lobo).

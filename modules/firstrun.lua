@@ -267,6 +267,10 @@ pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
     local function Load(config)
       _G["pfUI_config"] = config
       pfUI:LoadConfig()
+      -- a new profile has every part on: keep them off until the Parts step picks them
+      if not pfUI_init["modules"] then
+        for _, p in ipairs(pfUI.PARTS) do pfUI.SetPart(p, false) end
+      end
       pfUI_init["profile"] = true
       ReloadUI()
     end
@@ -346,56 +350,16 @@ pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
   -- look: icon, name, one line, a tick in the corner, lit in the accent when on. Off = C.disabled[mod] (the same
   -- switch as the options' power dots) or the part's own setting; the last step's reload applies them.
   -- { module or setting, title, line, icon }; set = { group, key, on value, off value }
-  pfUI.firstrun.PARTS = {
-    { mod = "meters", "Meters", "Damage, healing and threat windows with full breakdowns.", "Ability_Marksmanship" },
-    { mod = "sct", "Combat Text", "Your damage and heals scrolling round you and on nameplates.", "Spell_Fire_FlameBolt" },
-    { mod = "swing", "Swing Timer", "Your swings and shots as bars, with Slam and twist marks.", "INV_Sword_04" },
-    { mod = "cdm", "CoolDownManager", "Your cooldowns on bars that glow when they are ready.", "INV_Misc_PocketWatch_01" },
-    { mod = "dots", "OctoDoTs", "Every DoT and debuff on every mob, with timers.", "Spell_Shadow_AbominationExplosion" },
-    { mod = "rinse", "OctoRinse", "One button to cure your group, boss by boss.", "Spell_Holy_DispelMagic" },
-    { mod = "octototems", "OctoTotems", "Totem bars, sets, timers and smart heals for shamans.", "Spell_Nature_StoneSkinTotem" },
-    { mod = "consumes", "OctoConsumes", "Tells you which flask, food or oil is missing.", "INV_Potion_62" },
-    { mod = "gear", "ItemRack", "Gear sets, slot buttons, a trinket queue and talent specs.", "INV_Chest_Plate06" },
-    { mod = "octolazy", "OctoLazy", "Rolls by your rules, accepts invites, skips gossip.", "Spell_Holy_SealOfSalvation" },
-    { mod = "auction", "Auction House", "Fast searches, prices, shopping lists and a ledger.", "INV_Misc_Coin_01" },
-    { mod = "mail", "Mailbox", "Collect all that never stalls, many items in one go.", "INV_Letter_15" },
-    { mod = "bagcategories", "Bag Categories", "Your bags sorted into groups: gear, food, herbs...", "INV_Misc_Bag_08" },
-    { mod = "lootfilter", "Loot Filter", "Leaves the loot you never want behind.", "INV_Misc_Coin_02" },
-    { set = { "autoloot", "enable", "1", "0" }, "Auto Loot", "Loots every corpse around you after a fight.", "INV_Misc_Bag_10_Blue" },
-    { set = { "worldbuffs", "enable", "1", "0" }, "World Buffs", "A countdown for Onyxia, Nefarian, Rend and Hakkar buffs.", "INV_Misc_Head_Dragon_01" },
-    { set = { "flight", "enable", "1", "0" }, "Flight Timer", "How long your flight takes, as a bar.", "INV_Feather_01" },
-    { set = { "appearance.worldmap", "transports", "1", "0" }, "Boats & Zeppelins", "Where every boat, zeppelin and the tram is on the map.", "INV_Misc_Map_01" },
-    { set = { "raidtools", "show", "lead", "never" }, "Raid Tools", "Ready check, pull timer and marks when you lead.", "Ability_Warrior_BattleShout" },
-    { mod = "chat-whispers", "Whisper Window", "Your whispers in a window of their own, one tab each.", "INV_Scroll_03" },
-    { mod = "demo", "Demo Mode", "Try every frame in a made-up raid, dungeon or battleground.", "INV_Misc_Key_03" },
-    { mod = "art", "Art", "Crests and dragons on frames and nameplates.", "INV_Misc_Gem_Variety_01" },
-  }
-  -- the settings table of "a.b" (nil when missing)
-  local function Group(path)
-    local t = C
-    for part in string.gfind(path, "[^%.]+") do t = t and t[part] end
-    return t
-  end
-  function pfUI.firstrun.PartOn(p)
-    if p.mod then return not (C.disabled and C.disabled[p.mod] == "1") end
-    local g = Group(p.set[1])
-    return g and g[p.set[2]] ~= p.set[4] and true or false
-  end
-  function pfUI.firstrun.SetPart(p, on)
-    if p.mod then
-      C.disabled = C.disabled or {}
-      C.disabled[p.mod] = on and "0" or "1"
-    else
-      local g = Group(p.set[1])
-      if g then g[p.set[2]] = on and p.set[3] or p.set[4] end
-    end
-  end
+  -- the list lives in pfUI.lua (pfUI.PARTS): a new character starts with all of them off
+  pfUI.firstrun.PARTS = pfUI.PARTS
+  pfUI.firstrun.PartOn = function(p) return pfUI.PartOn(p) end
+  pfUI.firstrun.SetPart = function(p, on) return pfUI.SetPart(p, on) end
   -- someone who finished the installer before this step existed is not shown it on its own (/pfui install shows it)
   if pfUI_init and pfUI_init.finalize and pfUI_init.modules == nil then pfUI_init.modules = true end
 
   pfUI.firstrun:AddStep("modules", function()
     local f = CreateFirstRunPage(T["Which parts do you want?"])
-    f.text:SetText(T["Click a part to turn it on or off. Everything can be changed later in the options."])
+    f.text:SetText(T["Only the core UI is on to start. Pick Minimal, Recommended or Everything, or click a part to turn it on or off. Change it any time in the options."])
     f.text:SetHeight(20)
     -- a bigger page for the tiles
     f:SetWidth(920)
@@ -482,19 +446,26 @@ pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
       Paint(t)
       f.tiles[i] = t
     end
-    -- all on / all off and how many are on
-    local function All(on)
-      for i, t in ipairs(f.tiles) do f.want[i] = on Paint(t) end
+    -- (15 Dec 2026, "overwhelming") ElvUI-style quick picks: Minimal (core UI only, a new character's start),
+    -- Recommended (p.rec) and Everything, then any tile on its own
+    local function Pick(kind)
+      for i, t in ipairs(f.tiles) do
+        f.want[i] = kind == "all" or (kind == "rec" and PARTS[i].rec and true or false)
+        Paint(t)
+      end
       Count()
     end
-    f.allOn = Button(f, T["All on"], 80, function() All(true) end)
-    f.allOn:ClearAllPoints()
-    f.allOn:SetPoint("TOPRIGHT", f, "TOPRIGHT", -94, -36)
-    f.allOff = Button(f, T["All off"], 80, function() All(false) end)
+    f.allOff = Button(f, T["Minimal"], 90, function() Pick("none") end)
     f.allOff:ClearAllPoints()
-    f.allOff:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, -36)
+    f.allOff:SetPoint("TOPRIGHT", f, "TOPRIGHT", -202, -36)
+    f.rec = Button(f, T["Recommended"], 100, function() Pick("rec") end)
+    f.rec:ClearAllPoints()
+    f.rec:SetPoint("TOPRIGHT", f, "TOPRIGHT", -96, -36)
+    f.allOn = Button(f, T["Everything"], 80, function() Pick("all") end)
+    f.allOn:ClearAllPoints()
+    f.allOn:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, -36)
     f.count = Font(f, C.global.font_size)
-    f.count:SetPoint("RIGHT", f.allOn, "LEFT", -12, 0)
+    f.count:SetPoint("RIGHT", f.allOff, "LEFT", -12, 0)
     Count()
     f.NextScript = function()
       local changed
@@ -525,51 +496,26 @@ pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
     return f
   end, T["Game Settings"])
 
-  -- right chat dialog
-  pfUI.firstrun:AddStep("chat_right", function()
-    local f = CreateFirstRunPage(T["Chat: Loot & Spam"])
-    f.text:SetText(T["Do you want me to create and manage a specific Chatframe called \"Loot & Spam\"? This chat will display world channels, loot information and miscellaneous messages, that would otherwise clutter your main chatframe."])
-    f.checkbox = Checkbox(f, "pfCheckBoxChatRight", T["Enable \"Loot & Spam\" Window"], true)
+  -- (15 Dec 2026, "overwhelming") the three chat steps on one page: Loot & Spam window, layout, channels
+  pfUI.firstrun:AddStep("chat", function()
+    local f = CreateFirstRunPage(T["Chat"])
+    f.text:SetText(T["Set up the chat windows? Untick anything you want left as it is."])
+    f.right = Checkbox(f, "pfCheckBoxChatRight", T["Enable \"Loot & Spam\" Window (world channels and loot on the right)"], true)
+    f.position = Checkbox(f, "pfCheckBoxChatPosition", T["Align Chat Windows"], true)
+    f.position:SetPoint("TOPLEFT", 10, -48)
+    f.position.text:SetPoint("LEFT", f.position, "RIGHT", 6, 0)
+    f.channels = Checkbox(f, "pfCheckBoxChatChannels", T["Setup All Chat Channels"], true)
+    f.channels:SetPoint("TOPLEFT", 10, -76)
 
     f.NextScript = function()
       if not pfUI.chat then message("Couldn't apply settings. Chat module is disabled.") return end
-      pfUI.chat.SetupRightChat(f.checkbox:GetChecked())
+      pfUI.chat.SetupRightChat(f.right:GetChecked())
+      if f.position:GetChecked() then pfUI.chat.SetupPositions() end
+      if f.channels:GetChecked() then pfUI.chat.SetupChannels() end
     end
 
     return f
-  end, T["Loot & Spam"])
-
-  -- chat position dialog
-  pfUI.firstrun:AddStep("chat_position", function()
-    local f = CreateFirstRunPage(T["Chat: Layout"])
-    f.text:SetText(T["Do you want me to adjust the layout of your chatframes? This would make sure, that every window is placed on its dedicated position."])
-    f.checkbox = Checkbox(f, "pfCheckBoxChatPosition", T["Align Chat Windows"], true)
-
-    f.NextScript = function()
-      if not pfUI.chat then message("Couldn't apply settings. Chat module is disabled.") return end
-      if f.checkbox:GetChecked() then
-        pfUI.chat.SetupPositions()
-      end
-    end
-
-    return f
-  end, T["Chat Layout"])
-
-  -- chat channels dialog
-  pfUI.firstrun:AddStep("chat_channels", function()
-    local f = CreateFirstRunPage(T["Chat: Channels"])
-    f.text:SetText(T["Do you want me to setup the chat channels of your chatframes? This would set important or personal messages to the left chat and world channels and lootinformation to the right chat."])
-    f.checkbox = Checkbox(f, "pfCheckBoxChatChannels", T["Setup All Chat Channels"], true)
-
-    f.NextScript = function()
-      if not pfUI.chat then message("Couldn't apply settings. Chat module is disabled.") return end
-      if f.checkbox:GetChecked() then
-        pfUI.chat.SetupChannels()
-      end
-    end
-
-    return f
-  end, T["Chat Channels"])
+  end, T["Chat"])
 
   -- finalize dialog
   pfUI.firstrun:AddStep("finalize", function()

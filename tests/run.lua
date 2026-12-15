@@ -250,7 +250,13 @@ local memStart = MEMPROF and MemNow()
 local allTranslations, allLocales = {}, {}
 for k, v in pairs(pfUI_translation) do allTranslations[k] = v end
 for k, v in pairs(pfUI_locale) do allLocales[k] = v end
+-- (15 Dec 2026) a new character starts with every extra part off (pfUI.PARTS): counted here, but kept on so every
+-- module and page below can be tested
+local realSetPart, partsOff = pfUI.SetPart, 0
+pfUI.SetPart = function(p, on) if not on then partsOff = partsOff + 1 end end
 Mock.Fire("ADDON_LOADED", "pfUI")
+pfUI.SetPart = realSetPart
+ok(partsOff == table.getn(pfUI.PARTS), "a new character starts with every extra part off (" .. partsOff .. ")")
 ok(pfUI_translation.ruRU == nil and pfUI_translation.zhTW == nil and pfUI_locale.frFR == nil and pfUI_locale.enUS
   and allTranslations.ruRU and allLocales.frFR, "unused languages dropped at login (client enUS)")
 if os.getenv("PFUI_MEMWALK") then octo_dir = DIR dofile(DIR .. "/tests/memwalk.lua") os.exit(0) end
@@ -765,7 +771,7 @@ end
 
 -- ---------------------------------------------------------------- phase 3: installer
 local FR = pfUI.firstrun
-ok(FR and FR.steps and table.getn(FR.steps) == 9, "installer has 9 steps (" .. (FR and table.getn(FR.steps) or 0) .. ")")
+ok(FR and FR.steps and table.getn(FR.steps) == 7, "installer has 7 steps (" .. (FR and table.getn(FR.steps) or 0) .. ")")
 if FR then
   -- the steps' actions need the real client: count them instead
   local did = {}
@@ -777,7 +783,7 @@ if FR then
   pfUI.chat.SetupChannels = function() did.channels = true end
   _G.pfUI_init = {}
   local shown = {}
-  for i = 1, 9 do
+  for i = 1, 7 do
     FR:NextStep()
     -- the page on screen is the newest shown frame with a .next button
     local page
@@ -788,7 +794,7 @@ if FR then
     table.insert(shown, page.name)
     page.next:GetScript("OnClick")()
   end
-  ok(table.getn(shown) == 9, "Next walks through every step (" .. table.concat(shown, ",") .. ")")
+  ok(table.getn(shown) == 7, "Next walks through every step (" .. table.concat(shown, ",") .. ")")
   ok(pfUI_init.finalize, "all steps marked done")
   ok(did.cvars and did.right and did.positions and did.channels, "ticked steps ran their setup")
   pfUI.SetupCVars = realCVars
@@ -804,7 +810,7 @@ if FR then
   for _, f in ipairs(Mock.frames) do if f.next and f.prev and f:IsShown() then page = f end end
   ok(page and page.name == "profile", "Previous goes back to the profile step")
   if page then page.skip:GetScript("OnClick")() end
-  ok(pfUI_init.chat_channels and pfUI_init.finalize, "Skip marks every step done")
+  ok(pfUI_init.chat and pfUI_init.finalize, "Skip marks every step done")
 
   -- (21 Nov 2026) "Which parts do you want?": tiles turn modules / settings on and off, applied on Next
   _G.pfUI_init = { init = true, profile = true, layout = true }

@@ -561,6 +561,54 @@ local function Start(kind, name, fn)
   end
 end
 
+-- pfUI Octo's extra parts, as the installer's "Parts" tiles show them. Off = pfUI_config.disabled[mod] (the same switch
+-- as the options' power dots) or the part's own setting. rec = in the installer's "Recommended" set.
+-- { module or setting, title, line, icon }; set = { group, key, on value, off value }
+pfUI.PARTS = {
+  { mod = "meters", rec = true, "Meters", "Damage, healing and threat windows with full breakdowns.", "Ability_Marksmanship" },
+  { mod = "sct", "Combat Text", "Your damage and heals scrolling round you and on nameplates.", "Spell_Fire_FlameBolt" },
+  { mod = "swing", "Swing Timer", "Your swings and shots as bars, with Slam and twist marks.", "INV_Sword_04" },
+  { mod = "cdm", rec = true, "CoolDownManager", "Your cooldowns on bars that glow when they are ready.", "INV_Misc_PocketWatch_01" },
+  { mod = "dots", "OctoDoTs", "Every DoT and debuff on every mob, with timers.", "Spell_Shadow_AbominationExplosion" },
+  { mod = "rinse", "OctoRinse", "One button to cure your group, boss by boss.", "Spell_Holy_DispelMagic" },
+  { mod = "octototems", "OctoTotems", "Totem bars, sets, timers and smart heals for shamans.", "Spell_Nature_StoneSkinTotem" },
+  { mod = "consumes", rec = true, "OctoConsumes", "Tells you which flask, food or oil is missing.", "INV_Potion_62" },
+  { mod = "gear", "ItemRack", "Gear sets, slot buttons, a trinket queue and talent specs.", "INV_Chest_Plate06" },
+  { mod = "octolazy", "OctoLazy", "Rolls by your rules, accepts invites, skips gossip.", "Spell_Holy_SealOfSalvation" },
+  { mod = "auction", rec = true, "Auction House", "Fast searches, prices, shopping lists and a ledger.", "INV_Misc_Coin_01" },
+  { mod = "mail", rec = true, "Mailbox", "Collect all that never stalls, many items in one go.", "INV_Letter_15" },
+  { mod = "bagcategories", "Bag Categories", "Your bags sorted into groups: gear, food, herbs...", "INV_Misc_Bag_08" },
+  { mod = "lootfilter", "Loot Filter", "Leaves the loot you never want behind.", "INV_Misc_Coin_02" },
+  { set = { "autoloot", "enable", "1", "0" }, "Auto Loot", "Loots every corpse around you after a fight.", "INV_Misc_Bag_10_Blue" },
+  { set = { "worldbuffs", "enable", "1", "0" }, rec = true, "World Buffs", "A countdown for Onyxia, Nefarian, Rend and Hakkar buffs.", "INV_Misc_Head_Dragon_01" },
+  { set = { "flight", "enable", "1", "0" }, rec = true, "Flight Timer", "How long your flight takes, as a bar.", "INV_Feather_01" },
+  { set = { "appearance.worldmap", "transports", "1", "0" }, "Boats & Zeppelins", "Where every boat, zeppelin and the tram is on the map.", "INV_Misc_Map_01" },
+  { set = { "raidtools", "show", "lead", "never" }, rec = true, "Raid Tools", "Ready check, pull timer and marks when you lead.", "Ability_Warrior_BattleShout" },
+  { mod = "chat-whispers", "Whisper Window", "Your whispers in a window of their own, one tab each.", "INV_Scroll_03" },
+  { mod = "demo", "Demo Mode", "Try every frame in a made-up raid, dungeon or battleground.", "INV_Misc_Key_03" },
+  { mod = "art", "Art", "Crests and dragons on frames and nameplates.", "INV_Misc_Gem_Variety_01" },
+}
+-- the settings table of "a.b" (nil when missing)
+local function PartGroup(path)
+  local t = pfUI_config
+  for part in string.gfind(path, "[^%.]+") do t = t and t[part] end
+  return t
+end
+function pfUI.PartOn(p)
+  if p.mod then return not (pfUI_config.disabled and pfUI_config.disabled[p.mod] == "1") end
+  local g = PartGroup(p.set[1])
+  return g and g[p.set[2]] ~= p.set[4] and true or false
+end
+function pfUI.SetPart(p, on)
+  if p.mod then
+    pfUI_config.disabled = pfUI_config.disabled or {}
+    pfUI_config.disabled[p.mod] = on and "0" or "1"
+  else
+    local g = PartGroup(p.set[1])
+    if g then g[p.set[2]] = on and p.set[3] or p.set[4] end
+  end
+end
+
 -- the options modules that start at login all the same (see the module loop below)
 pfUI.DEFER_KEEP = {
   ["octo-options"] = true,        -- the options window itself
@@ -642,6 +690,13 @@ pfUI:SetScript("OnEvent", function()
     pfUI:LoadConfig()
     pfUI:MigrateConfig()
     pfUI:UpdateFonts()
+
+    -- (15 Dec 2026, user: players find it "overwhelming ... maybe have all modules turned off ... unless they choose
+    -- otherwise in the setup") a brand-new character starts with every extra part (pfUI.PARTS) off: the core UI only.
+    -- The installer's "Parts" step turns them on (Minimal / Recommended / Everything or one by one).
+    if pfUI.freshInstall then
+      for _, p in ipairs(pfUI.PARTS) do pfUI.SetPart(p, false) end
+    end
 
     -- load modules
     -- (26 Nov 2026, user: "1 and 2 do it amazingly" - Wolfahrt's /pfload: 1.2 s of module starts) an options page's module
