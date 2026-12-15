@@ -1309,7 +1309,21 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     for name, a in pairs(seg.actors) do
       d[name], h[name] = a.damage, a.heal
     end
-    table.insert(seg.timeline, { t = GetTime() - seg.start, d = d, h = h })
+    local s = { t = GetTime() - seg.start, d = d, h = h }
+    -- (15 Dec 2026, Lobo) the threat on your target as the server last sent it (2 s old at most): the top 10
+    -- by name, and who the mob is on (tk). The fight report's Threat tab draws it.
+    local TH = M.threat
+    if C.meters.threatlog == "1" and TH and TH.list and not TH.estimated and GetTime() - (TH.at or 0) <= 2 then
+      local th, keep = {}, tonumber(C.meters.threatlogkeep) or 10
+      for i, e in ipairs(TH.list) do
+        if i > keep then break end
+        th[e.name] = e.threat
+        if e.tank then s.tk = e.name end
+      end
+      s.th = th
+      seg.hasthreat = true
+    end
+    table.insert(seg.timeline, s)
   end
 
   -- per second over time for one actor (or everyone: name nil), smoothed over

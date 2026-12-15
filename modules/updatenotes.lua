@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.68", {
+    { "Threat in fight reports", "each fight keeps everyone's threat on your target, once a second. Open a player in the meter and pick the new Threat tab: lines through the fight for them, the tank and the highest, plus a table of everyone with their peak threat and how close they got to the tank (% of the tank's threat). Settings > Meters > Label & warnings: \"Keep threat in fight reports\", \"Players kept per fight\" (up to the whole raid) and \"Lines on the Threat chart\" (Lobo)." },
+    { "Raid times refreshed (15 Dec).", "Raid times refreshed (15 Dec)." },
+  } },
   { "1.4.67", {
     { "Keep target's plate on screen", "Nameplates > Basics. Your target's plate stays at the edge of the screen instead of going off the top on huge bosses like Onyxia or Ragnaros. Off until you tick it (Lobo)." },
     { "WhoDidIt marks in your art", "WhoDidIt's mark icons now use the mark art you picked in pfUI Octo." },
@@ -186,9 +190,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.29", {
     { "Fill my quiver, fixed", "it now finds quivers and ammo pouches with ClassicAPI too, checks again every 5 seconds, and /lazy quiver fills one stack at once and says what it found (no ammo equipped, no quiver, quiver full, nothing left in your bags...)." },
-  } },
-  { "1.4.28", {
-    { "Meters, pack to pack", "when nobody in your group deals or takes damage for 5 seconds the fight ends, even if you never left combat, so the next pack starts at 0 (Meters > Data > Fights, \"New fight after a pause of\"; boss fights never split). \"Current\" shows the last pack alone, even with Merge trash on." },
-    { "Fill my quiver (OctoLazy > Bags, chat & more)", "the ammo in your ammo slot moves from your bags into your quiver or ammo pouch by itself whenever there is room. Off on existing installs: tick it." },
   } },
 }

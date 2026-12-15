@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.68
+
+- 📈 **Threat in fight reports:** each fight keeps everyone's threat on your target, once a second. Open a player in the meter and pick the new **Threat** tab: lines through the fight for them, the tank and the highest, plus a table of everyone with their peak threat and how close they got to the tank (% of the tank's threat). Settings > Meters > Label & warnings: "Keep threat in fight reports", "Players kept per fight" (up to the whole raid) and "Lines on the Threat chart" (Lobo).
+- 🗓️ Raid times refreshed (15 Dec).
+
 ## 📜 New in 1.4.67
 
 - 🐉 **Keep target's plate on screen:** Nameplates > Basics. Your target's plate stays at the edge of the screen instead of going off the top on huge bosses like Onyxia or Ragnaros. Off until you tick it (Lobo).

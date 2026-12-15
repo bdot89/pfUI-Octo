@@ -1158,6 +1158,60 @@ if ME then
     local curve = ME.Curve(cseg, "Tester", false, 1)
     ok(curve[table.getn(curve)] and math.abs(curve[table.getn(curve)] - 100) < .01, "damage per second from the samples")
     tester.damage = d0
+    -- (15 Dec 2026, Lobo) the Threat tab: the server's threat kept with each sample, the top 5 drawn
+    do
+      local TH = ME.threat
+      local oldList, oldAt, oldEst, oldLog = TH and TH.list, TH and TH.at, TH and TH.estimated, pfUI_config.meters.threatlog
+      BD.tab = "threat"
+      pfUI_config.meters.threatlog = "0"
+      BD.Draw()
+      ok(BD.chartPoints == 0 and pfMeterBreakdown.chart:IsShown(), "Threat tab with nothing kept: says how to switch it on")
+      if TH then
+        pfUI_config.meters.threatlog = "1"
+        local tl = cseg.timeline
+        local before = table.getn(tl)
+        for i = 1, 6 do
+          Mock.now = Mock.now + 1
+          TH.list = { { name = "Tank", tank = true, threat = 1000 * i }, { name = "Tester", threat = 900 * i },
+                      { name = "Healbot", threat = 100 * i } }
+          TH.at, TH.estimated = GetTime(), nil
+          ME.Sample(cseg)
+        end
+        local last = tl[table.getn(tl)]
+        ok(table.getn(tl) == before + 6 and last.th and last.th.Tester == 5400 and last.tk == "Tank", "each sample keeps the threat and the tank")
+        TH.at = GetTime() - 5
+        ME.Sample(cseg)
+        ok(not tl[table.getn(tl)].th, "threat older than 2 s isn't kept")
+        local picked, tank = BD.ThreatSeries(tester, cseg)
+        ok(picked[1] == "Tester" and picked[2] == "Tank" and tank == "Tank" and table.getn(picked) == 3, "the one opened first, then the tank, then the rest")
+        BD.Draw()
+        ok(BD.chartPoints and BD.chartPoints >= 6, "the Threat tab draws the lines (" .. tostring(BD.chartPoints) .. ")")
+        ok(string.find(pfMeterBreakdown.chart.right:GetText() or "", "90%", 1, true), "Tester's peak share of the tank's threat: 90%")
+        local tbl = pfMeterBreakdown.chart.tbl and pfMeterBreakdown.chart.tbl:GetText() or ""
+        ok(string.find(tbl, "Healbot", 1, true) and string.find(tbl, "tank", 1, true), "the table lists everyone kept")
+        local oldLines = pfUI_config.meters.threatloglines
+        pfUI_config.meters.threatloglines = "1"
+        local one = BD.ThreatSeries(tester, cseg)
+        ok(table.getn(one) == 1 and one[1] == "Tester", "Lines on the Threat chart: 1 draws only the one opened")
+        pfUI_config.meters.threatloglines = "40"
+        BD.Draw()
+        ok(string.find(pfMeterBreakdown.chart.top:GetText() or "", "3 of 3", 1, true), "40 lines: everyone kept is drawn")
+        pfUI_config.meters.threatloglines = oldLines
+        local oldKeep = pfUI_config.meters.threatlogkeep
+        pfUI_config.meters.threatlogkeep = "2"
+        TH.at = GetTime()
+        ME.Sample(cseg)
+        local s2 = tl[table.getn(tl)].th
+        ok(s2 and s2.Tank and s2.Tester and not s2.Healbot, "Players kept per fight: 2 keeps the top 2")
+        ok(TH.Limit() >= 10, "the server is still asked for at least 10")
+        pfUI_config.meters.threatlogkeep = "30"
+        ok(TH.Limit() == 30, "keeping 30 asks the server for 30")
+        pfUI_config.meters.threatlogkeep = oldKeep
+        TH.list, TH.at, TH.estimated = oldList, oldAt, oldEst
+      end
+      pfUI_config.meters.threatlog = oldLog
+      BD.tab = "chart"
+    end
     -- custom displays: one spell's damage per player
     local cu = pfUI_config.meters.custom1
     cu.kind, cu.spell = "dmgspell", "Fireball"

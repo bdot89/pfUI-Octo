@@ -239,6 +239,10 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("meters",     nil,           "resetask",         "1")
   pfUI:UpdateConfig("meters",     nil,           "threat",           "1")
   pfUI:UpdateConfig("meters",     nil,           "threatrate",       "0.2")
+  -- (15 Dec 2026, Lobo) everyone's threat kept with each fight for the fight report's Threat chart
+  pfUI:UpdateConfigOptIn("meters", nil, "threatlog", "1", "0")
+  pfUI:UpdateConfig("meters",     nil,           "threatlogkeep",    "10")  -- players kept per sample
+  pfUI:UpdateConfig("meters",     nil,           "threatloglines",   "5")   -- lines on the Threat chart
   pfUI:UpdateConfig("meters",     nil,           "threatpull",       "1")
   pfUI:UpdateConfig("meters",     nil,           "avoidenv",         "1")
   pfUI:UpdateConfig("meters",     nil,           "normalok",         "0")

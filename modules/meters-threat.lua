@@ -323,6 +323,8 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     for _, w in ipairs(M.windows or {}) do
       if w.mode == "threat" and w.visibleRows and w.visibleRows > n then n = w.visibleRows end
     end
+    -- (15 Dec 2026) fight reports that keep more people need the server to send more
+    if C.meters.threatlog == "1" then n = math.max(n, tonumber(C.meters.threatlogkeep) or 10) end
     return math.min(40, n)
   end
   local function Send()

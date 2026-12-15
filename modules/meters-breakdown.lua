@@ -218,7 +218,7 @@ pfUI:RegisterModule("meters-breakdown", "vanilla", function ()
   -- views: one picture and one sentence each (for the tooltip)
   B.TABS = { { "summary", "Summary" }, { "spells", "Spells" }, { "targets", "Targets" }, { "taken", "Taken" },
              { "casts", "Casts" }, { "auras", "Auras" }, { "utility", "Utility" }, { "deaths", "Deaths" },
-             { "chart", "Chart" }, { "compare", "Compare" } }
+             { "chart", "Chart" }, { "threat", "Threat" }, { "compare", "Compare" } }
   B.FOETABS = { { "fsummary", "Summary" }, { "fhitby", "Hit by" }, { "ftaken", "Spells on it" }, { "fhit", "It hit" },
                 { "fspells", "Its spells" } }
   B.SPELLTABS = { { "ssummary", "Who it hit" }, { "sfrom", "Who cast it" } }
@@ -233,6 +233,7 @@ pfUI:RegisterModule("meters-breakdown", "vanilla", function ()
     utility = { "Ability_Kick", "Interrupts, dispels, kills, resurrects, mana and rage gained." },
     deaths = { "INV_Misc_Bone_HumanSkull_01", "Each death with the last hits and heals before it." },
     chart = { "Spell_Nature_Lightning", "Damage or healing per second through the fight." },
+    threat = { "Ability_Warrior_Challange", "Threat through the fight: them, the tank and the top 5, from the server's numbers." },
     compare = { "Ability_DualWield", "Spell by spell against another player." },
     fsummary = { "INV_Misc_Note_01", "The enemy at a glance." },
     fhitby = { "Ability_Marksmanship", "Who hit it, and how much." },
@@ -1116,6 +1117,8 @@ pfUI:RegisterModule("meters-breakdown", "vanilla", function ()
     local ch = f.chart
     for _, c in pairs(ch.cols) do c:Hide() end
     for _, c in pairs(ch.back) do c:Hide() end
+    for _, pool in pairs(ch.th or {}) do for _, c in pairs(pool) do c:Hide() end end
+    if ch.tbl then ch.tbl:Hide() end
     if n < 2 then
       ch.top:SetText("No chart for this fight yet (it is drawn from the fight's samples, one a second).")
       ch.right:SetText("")
@@ -1165,6 +1168,180 @@ pfUI:RegisterModule("meters-breakdown", "vanilla", function ()
     B.chartPoints = cols
   end
   B.Chart = Chart
+
+
+  -- Threat (15 Dec 2026, Lobo: "plot the fight and the threat level of people through it, maybe limit to the top
+  -- 3-5"; user: "add more players into the graph / tables ... so they have full over view"): the server's threat
+  -- numbers kept with each sample (meters.lua M.Sample, s.th / s.tk). Lines for C.meters.threatloglines people (the
+  -- one opened, the tank, then the highest), each a column of little steps, one per 2 pixels; beside them a table
+  -- of everyone kept: peak threat and the highest share of the tank's threat.
+  local PALETTE = { { 1, .82, 0 }, { .4, .8, 1 }, { 1, .4, .4 }, { .5, 1, .5 }, { .85, .55, 1 },
+                    { 1, .6, .2 }, { .2, 1, .9 }, { 1, .5, .8 }, { .7, .7, .3 }, { .6, .6, 1 } }
+  local TABLE_W = 250
+  local function Lines()
+    local n = tonumber(C.meters.threatloglines) or 5
+    if n < 1 then n = 1 elseif n > 40 then n = 40 end
+    return n
+  end
+  local function ThreatSeries(a, seg, limit)
+    limit = limit or Lines()
+    local line = seg and seg.timeline or {}
+    local peak, tanked, names = {}, {}, {}
+    for _, s in ipairs(line) do
+      if s.th then
+        for name, v in pairs(s.th) do peak[name] = max(peak[name] or 0, v) end
+        if s.tk then tanked[s.tk] = (tanked[s.tk] or 0) + 1 end
+      end
+    end
+    local tank, most = nil, 0
+    for name, n in pairs(tanked) do if n > most then tank, most = name, n end end
+    local picked, seen = {}, {}
+    local function Add(name)
+      if name and peak[name] and not seen[name] and table.getn(picked) < limit then
+        seen[name] = true
+        table.insert(picked, name)
+      end
+    end
+    Add(a.name)
+    Add(tank)
+    for name in pairs(peak) do table.insert(names, name) end
+    table.sort(names, function(p, q) return peak[p] > peak[q] end)
+    for _, name in ipairs(names) do Add(name) end
+    return picked, tank, peak, names
+  end
+  B.ThreatSeries = ThreatSeries
+
+  -- the highest share of the tank's threat someone reached, and when
+  local function TankShare(line, name, tank)
+    if not tank or name == tank then return nil end
+    local share, at = 0, nil
+    for _, s in ipairs(line) do
+      local me, tk = s.th and s.th[name], s.th and s.th[tank]
+      if me and tk and tk > 0 and me / tk > share then share, at = me / tk, s.t end
+    end
+    return at and share, at
+  end
+  B.TankShare = TankShare
+
+  local function Hex(r, g, b) return string.format("|cff%02x%02x%02x", floor(r * 255), floor(g * 255), floor(b * 255)) end
+
+  local function Threat(a, seg)
+    local CHART_W, CHART_H = B.chartW or 700, B.chartH or 300
+    local ch = f.chart
+    ch.th = ch.th or {}
+    for _, pool in pairs(ch.th) do for _, c in pairs(pool) do c:Hide() end end
+    for _, c in pairs(ch.cols) do c:Hide() end
+    for _, c in pairs(ch.back) do c:Hide() end
+    if not ch.tbl then
+      ch.tbl = Text(ch, C.global.font_size - 2)
+      ch.tbl:SetPoint("TOPRIGHT", ch, "TOPRIGHT", -6, -22)
+      ch.tbl:SetJustifyH("LEFT")
+      ch.tbl:SetJustifyV("TOP")
+      ch.tbl:SetWidth(TABLE_W - 10)
+    end
+    ch.tbl:SetText("")
+    ch.tbl:Show()
+    local line = seg and seg.timeline or {}
+    local n = table.getn(line)
+    local picked, tank, peak, all = ThreatSeries(a, seg)
+    if n < 2 or not picked[1] then
+      ch.top:SetText(C.meters.threatlog == "1" and "No threat kept for this fight: the server sends it in a group, with a mob in combat as your target."
+        or "Threat isn't kept yet: Settings > Meters > Label & warnings > \"Keep threat in fight reports\".")
+      ch.right:SetText("")
+      ch.bottom:SetText("")
+      ch.endtime:SetText("")
+      B.chartPoints = 0
+      return
+    end
+    -- the lines get the room left of the table
+    CHART_W = max(120, CHART_W - TABLE_W)
+    CHART_H = CHART_H - 14
+    local cols = min(n, floor(CHART_W / 2))
+    local per = n / cols
+    local w = CHART_W / cols
+    -- each person's value per column: the highest sample in it (nil: no threat known there)
+    local vals, top = {}, 1
+    for k, name in ipairs(picked) do
+      local v = {}
+      for i = 1, cols do
+        local from, to = floor((i - 1) * per) + 1, max(floor((i - 1) * per) + 1, floor(i * per))
+        local best
+        for j = from, to do
+          local th = line[j] and line[j].th
+          local x = th and th[name]
+          if x and (not best or x > best) then best = x end
+        end
+        v[i] = best
+        if best then top = max(top, best) end
+      end
+      vals[k] = v
+    end
+    local colour = {}
+    for k, name in ipairs(picked) do
+      local kk = k
+      local who = seg.actors and seg.actors[name]
+      local c = who and who.class and RAID_CLASS_COLORS[who.class]
+      local pal = PALETTE[math.mod(kk - 1, table.getn(PALETTE)) + 1]
+      local r, g, b = pal[1], pal[2], pal[3]
+      if c then r, g, b = c.r, c.g, c.b end
+      -- two people of one class: the later one takes its palette colour so the lines differ
+      for j = 1, kk - 1 do
+        local o = seg.actors and seg.actors[picked[j]]
+        if o and who and o.class == who.class then r, g, b = pal[1], pal[2], pal[3] end
+      end
+      colour[name] = { r, g, b }
+      ch.th[kk] = ch.th[kk] or {}
+      local pool, last = ch.th[kk], nil
+      local thick = (name == a.name or name == tank) and 3 or 2
+      for i = 1, cols do
+        local v = vals[kk][i]
+        if v then
+          local y = v / top * CHART_H
+          local lo, hi = y, y
+          if last then lo, hi = min(last, y), max(last, y) end
+          local d = Column(pool, i, ch)
+          d:ClearAllPoints()
+          d:SetPoint("BOTTOMLEFT", ch, "BOTTOMLEFT", 8 + (i - 1) * w, 20 + lo)
+          d:SetWidth(max(1, w))
+          d:SetHeight(max(thick, hi - lo + thick))
+          d:SetVertexColor(r, g, b, (name == a.name) and 1 or .8)
+          d:Show()
+          last = y
+        else
+          last = nil
+        end
+      end
+    end
+    -- the table: everyone kept, highest first. Drawn people in their line's colour, the rest grey.
+    local rows = { "|cffffffffName|r  -  peak  -  % of tank" }
+    local fit = max(3, floor((CHART_H + 10) / ((C.global.font_size - 2) + 3)))
+    local shown = 0
+    for _, name in ipairs(all) do
+      if shown >= fit - 1 then
+        table.insert(rows, "|cff888888+ " .. (table.getn(all) - shown) .. " more|r")
+        break
+      end
+      local col = colour[name]
+      local pre = col and Hex(col[1], col[2], col[3]) or "|cff999999"
+      local share = TankShare(line, name, tank)
+      local pct = (name == tank) and "tank" or (share and (floor(share * 100 + .5) .. "%") or "-")
+      table.insert(rows, pre .. name .. "|r  " .. Num(peak[name]) .. "  " .. pct)
+      shown = shown + 1
+    end
+    ch.tbl:SetText(table.concat(rows, "\n"))
+    ch.top:SetText(string.format("Threat: %d of %d people drawn  (more: Settings > Meters > Label & warnings)",
+      table.getn(picked), table.getn(all)))
+    local share, shareAt = TankShare(line, a.name, tank)
+    if shareAt then
+      ch.right:SetText(string.format("%s peaked at %d%% of the tank's threat (%s)", a.name, floor(share * 100 + .5), Clock(shareAt)))
+    else
+      ch.right:SetText("scale " .. Num(top))
+    end
+    ch.bottom:SetText("0:00")
+    ch.endtime:SetText(Clock(line[n].t))
+    B.chartPoints = cols
+  end
+  B.Threat = Threat
 
   local function Deaths(a, seg)
     local start = seg and seg.start or 0
@@ -1418,7 +1595,7 @@ pfUI:RegisterModule("meters-breakdown", "vanilla", function ()
     LayoutBody(true, kinds)
     Tiles(a, seg)
     -- the chart takes the whole body
-    if B.tab == "chart" then
+    if B.tab == "chart" or B.tab == "threat" then
       f.list:Hide()
       f.panel:Hide()
       f.chart:Show()
@@ -1429,6 +1606,7 @@ pfUI:RegisterModule("meters-breakdown", "vanilla", function ()
     end
     if B.tab == "summary" then Summary(a, seg)
     elseif B.tab == "chart" then Chart(a, seg)
+    elseif B.tab == "threat" then Threat(a, seg)
     elseif B.tab == "targets" then Targets(a)
     elseif B.tab == "taken" then Taken(a)
     elseif B.tab == "casts" then Casts(a)
