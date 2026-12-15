@@ -224,6 +224,15 @@ function SlashCmdList.PFUI(msg, editbox)
     DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo|r: the options window is back to its normal size.")
     if pfUI.gui and not pfUI.gui:IsShown() then pfUI.gui:Show() end
     return
+  elseif string.find(cmd, "^text") then
+    -- (15 Dec 2026, Ervi) the words in pfUI Octo's windows bigger without making the windows bigger: /pfui text 120
+    local W = pfUI.octoui and pfUI.octoui.W
+    local _, _, pct = string.find(cmd, "^text%s*(%d+)")
+    if W and W.SetTextScale then
+      local s = W.SetTextScale(pct and tonumber(pct) / 100 or 1)
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo|r: window text at " .. math.floor(s * 100 + .5) .. "% (100 to 140; /pfui text 120).")
+    end
+    return
   elseif (cmd == "export" or cmd == "import" or cmd == "share") and pfShare then
     pfShare:Show()
     return

@@ -8500,5 +8500,28 @@ if os.getenv("PFUI_DUMP_ALL") and Mock.texts then
   for t, src in pairs(Mock.texts) do out:write(src, "\t", (string.gsub(t, "\n", "\\n")), "\n") end
   out:close()
 end
+-- (15 Dec 2026, Ervi: settings text too small to read) the words of pfUI Octo's windows grow on their own
+do
+  local W = pfUI.octoui.W
+  local f = CreateFrame("Frame")
+  local fs = W.Font(f:CreateFontString(nil, "OVERLAY"), 12)
+  local own = W.Font(f:CreateFontString(nil, "OVERLAY"), 12)
+  own:SetFont("Fonts\\FRIZQT__.TTF", 18, "OUTLINE")
+  W.SetTextScale(1.25)
+  local _, size = fs:GetFont()
+  local p2, size2, fl2 = own:GetFont()
+  ok(math.abs(size - 15) < .01, "text size 125%: a 12 text is drawn at 15 at once")
+  ok(size2 == 18 and fl2 == "OUTLINE", "a text given its own size later is left alone")
+  local later = W.Font(f:CreateFontString(nil, "OVERLAY"), 10)
+  local _, size3 = later:GetFont()
+  ok(math.abs(size3 - 12.5) < .01, "text made after the change gets the size too")
+  ok(W.SetTextScale(3) == W.TEXT_MAX and W.SetTextScale(.2) == 1, "the size stays between 100% and 140%")
+  local _, back = fs:GetFont()
+  ok(back == 12 and pfUI_cache.octoui.textscale == nil, "back at 100%: normal size, nothing saved")
+  SlashCmdList.PFUI("text 120")
+  local _, viaSlash = fs:GetFont()
+  ok(math.abs(viaSlash - 14.4) < .01, "/pfui text 120 sets it")
+  SlashCmdList.PFUI("text")
+end
 print(string.format("%d checks, %d failed", checks, fails))
 if fails > 0 then os.exit(1) end

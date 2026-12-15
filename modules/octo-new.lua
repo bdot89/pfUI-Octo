@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "wintextsize", page = "stlook", card = "This window's text", label = "Text size", ver = "1.4.66",
+    text = "Bigger words in pfUI Octo's windows without making the windows bigger (UI look > Text)." },
   { id = "ctsimpleplates", page = "ctplates", card = "Over plates", label = "Over plates", ver = "1.4.65",
     text = "Combat text made simple: the settings most people change in one card, the detail folded under it." },
   { id = "ctsimpleevents", page = "ctevents", card = "What shows", label = "What shows", ver = "1.4.65",

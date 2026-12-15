@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.66
+
+- 🔠 **Bigger text, same window:** Settings > UI look > Text > "Text size" makes the words in pfUI Octo's windows up to 40% bigger without making the windows bigger, so a small Window Scale stays readable. `/pfui text 120` sets it too (Ervi).
+
 ## 📜 New in 1.4.65
 
 - 💥 **Combat text made simple:** Over plates and Scrolling areas come first, each with a "What's on" board - one row per kind of message, a tick to show it and where it goes - and one short card of the main settings; the detail folds away under it. Hover anything for what it does.

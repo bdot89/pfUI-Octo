@@ -491,8 +491,32 @@ function W.UIFont()
   if (l == "koKR" or l == "zhCN" or l == "zhTW") and STANDARD_TEXT_FONT then return STANDARD_TEXT_FONT end
   return W.FONT
 end
+-- (15 Dec 2026, Ervi: "the text is just too narrow" - with the window scaled down to fit the screen its words are too
+-- small to read) the text of pfUI Octo's own windows can be bigger on its own, the boxes staying as they are:
+-- B.Store().textscale, 1 to 1.4. Each text keeps the size it was given (octoBase), so a change shows at once.
+W.TEXT_MIN, W.TEXT_MAX = 1, 1.4
+function W.TextScale()
+  local s = tonumber(B.Store().textscale) or 1
+  return math.max(W.TEXT_MIN, math.min(W.TEXT_MAX, s))
+end
+function W.SetTextScale(s)
+  local old = W.TextScale()
+  s = math.max(W.TEXT_MIN, math.min(W.TEXT_MAX, math.floor((tonumber(s) or 1) * 20 + .5) / 20))
+  B.Store().textscale = s ~= 1 and s or nil
+  if s == old then return s end
+  for obj, kind in pairs(PAINTED) do
+    local base = kind == "text" and obj.octoBase
+    if base and obj.GetFont then
+      local path, size, flags = obj:GetFont()
+      -- only a text still at the size W.Font gave it (one set to its own size later is left alone)
+      if path and size and math.abs(size - base * old) < .6 then obj:SetFont(path, base * s, flags or "") end
+    end
+  end
+  return s
+end
 function W.Font(fs, size, r, g, b)
-  fs:SetFont(W.UIFont(), size or 12, "")
+  fs.octoBase = size or 12
+  fs:SetFont(W.UIFont(), fs.octoBase * W.TextScale(), "")
   if not fs.octoText then
     -- every text set on it is translated
     fs.octoText = true

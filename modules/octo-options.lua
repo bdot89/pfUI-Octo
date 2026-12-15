@@ -3614,7 +3614,7 @@ X.NAV_W = NAV_W
       { "skin", "Skin", "INV_Misc_Gem_Variety_01", { "Skin" } },
       { "colours", "Colours", "INV_Fabric_Silk_02", { "Profiles", "Pick any colour", "Every shade it uses", "My profiles" } },
       { "glow", "Glow", "Spell_Holy_HolyNova", { "Glow on new things", "Glow colour", "Movement" } },
-      { "text", "Text", "INV_Scroll_03", { "Ready-made", "What do you want to change?", "Font", "Look", "Text colours" } },
+      { "text", "Text", "INV_Scroll_03", { "This window's text", "Ready-made", "What do you want to change?", "Font", "Look", "Text colours" } },
       { "sizes", "Sizes", "INV_Misc_Spyglass_03", { "All windows", "Each window" } },
     })
 
@@ -4002,6 +4002,10 @@ X.NAV_W = NAV_W
         { "Storybook", { font = "Fonts\\FRIZQT__.TTF", style = "raised", size = "1" } },
         { "As drawn", nil },
       }
+      -- (15 Dec 2026, Ervi) the words of this window and pfUI Octo's other windows bigger, the window's size kept
+      W.Card(p, "This window's text", { basic = true, tip = "Bigger letters in this window and pfUI Octo's other windows, without making the windows bigger. Good when Window Scale is low to fit your screen." })
+      W.Slider(p, "Text size", "How big the words in pfUI Octo's windows are. The windows stay the same size.", W.TEXT_MIN, W.TEXT_MAX, .05,
+        function() return W.TextScale() end, function(v) W.SetTextScale(v) end, function(v) return math.floor(v * 100 + .5) .. "%" end)
       W.Card(p, "Ready-made", { basic = true, tip = "A whole look for every text of pfUI in one click. As drawn = each part's own fonts." })
       local rl = {}
       for _, rd in ipairs(READY) do

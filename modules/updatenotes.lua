@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.66", {
+    { "Bigger text, same window", "Settings > UI look > Text > \"Text size\" makes the words in pfUI Octo's windows up to 40% bigger without making the windows bigger, so a small Window Scale stays readable. /pfui text 120 sets it too (Ervi)." },
+  } },
   { "1.4.65", {
     { "Combat text made simple", "Over plates and Scrolling areas come first, each with a \"What's on\" board - one row per kind of message, a tick to show it and where it goes - and one short card of the main settings; the detail folds away under it. Hover anything for what it does." },
     { "Static hits sit on the plate", "combat text set to Static now stacks upward on each nameplate, instead of sliding down onto the enemy's body (FilotiKilla)." },
@@ -187,10 +190,5 @@ pfUI.octoNotes = {
   { "1.4.27", {
     { "Profession search", "the x in the search box clears it again (and shows every recipe)." },
     { "OctoRanks 5-man timer", "one boss kill seen twice (the \"dies\" and \"You have slain\" lines) no longer resets the run as \"died twice - a new instance?\"." },
-  } },
-  { "1.4.26", {
-    { "General and World chat back in raids", "\"Quiet chat in raids\" hid every channel while you were in a raid and was on by default. It now starts off for everyone; switch it on in the raid chat options or with /pfraid quiet." },
-    { "/pfclick", "if clicks on the world stop working (only nameplates take them), point at the ground and type /pfclick to see what is in the way, then /pfclick fix to clear it - no relog." },
-    { "Friends List window", "every tab and button now sits on its painted spot." },
   } },
 }
