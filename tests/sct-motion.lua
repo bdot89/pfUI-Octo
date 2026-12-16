@@ -17,6 +17,30 @@ return function(B, CT, Tick, FOE, plate)
   pfCombatTextContainer.w, pfCombatTextContainer.h = 1024, 768
   plate.shown = true
 
+  -- the game's anchoring, for the probe CT:Measure pins to a plate: a point of a frame (in its own units, GetCenter /
+  -- GetTop) turned into the container's units with the frame's TRUE scale (f.trueScale, else GetEffectiveScale).
+  -- In game a WorldFrame plate's scale sums went wrong (16 Dec, FilotiKilla: "Plate off screen" hid every text);
+  -- the game's own anchoring never does, so the engine must measure through it.
+  local probe = CT.probe
+  local keepProbeCenter = probe and probe.GetCenter
+  if probe then
+    probe.GetCenter = function(self)
+      local p = self.point
+      local f = p and p[2]
+      if not f or not f.GetCenter then return nil end
+      local cx, cy = f:GetCenter()
+      if not cx then return nil end
+      if p[3] == "TOP" then
+        local t = f.GetTop and f:GetTop()
+        if not t then return nil end
+        cy = t
+      end
+      local fs = f.trueScale or (f.GetEffectiveScale and f:GetEffectiveScale()) or 1
+      local cs = pfCombatTextContainer.trueScale or 1
+      return cx * fs / cs, cy * fs / cs
+    end
+  end
+
   -- where the text is against its own anchor, minus its fixed start offsets
   local function Where(o)
     local p = o.fs.point
@@ -248,10 +272,55 @@ return function(B, CT, Tick, FOE, plate)
   ok(CT.live[CT.nlive] and CT.live[CT.nlive].plate == plate, "option off: an off-screen plate keeps its text")
   plate.GetCenter = nil
 
+  -- (16 Dec 2026, FilotiKilla on 1.4.71) plates at their own scale (WorldFrame, 1) under a UI at 0.64: the screen is
+  -- 1600 x 1200 container units. The plate's GetEffectiveScale lies (says 0.64 like UIParent) - only the game's
+  -- anchoring knows the truth. Plates all over the screen must count as ON screen and keep their text.
+  P.offScreen = true
+  pfCombatTextContainer.w, pfCombatTextContainer.h = 1600, 1200
+  pfCombatTextContainer.trueScale = 0.64
+  plate.trueScale = 1
+  local keepPES = plate.GetEffectiveScale
+  plate.GetEffectiveScale = function() return 0.64 end
+  local lost = {}
+  for _, xy in ipairs({ { 100, 100 }, { 512, 384 }, { 900, 700 }, { 1000, 740 }, { 20, 740 } }) do
+    plate.GetCenter = function() return xy[1], xy[2] end
+    CT:Clear()
+    CT:Show("sc", 1, 1, 1, "plate", { guid = FOE, target = true, kind = "hit" })
+    local o = CT.live[CT.nlive]
+    if not (o and o.plate == plate) then table.insert(lost, xy[1] .. "," .. xy[2]) end
+  end
+  ok(table.getn(lost) == 0, "UI scale 0.64, plates at scale 1: plates on screen keep their text"
+    .. (lost[1] and (" (lost at " .. table.concat(lost, "; ") .. ")") or ""))
+  plate.GetCenter = function() return 1100, 400 end
+  CT:Clear()
+  CT:Show("sc-off", 1, 1, 1, "plate", { guid = FOE, target = true, kind = "hit" })
+  ok(CT.live[CT.nlive] and CT.live[CT.nlive].areaKey == "out", "UI scale 0.64: a plate truly off the right edge still goes to the scrolling area")
+  -- the edge keeper under the same scales: a plate in the middle is not nudged
+  P.offScreen = false
+  plate.GetCenter = function() return 512, 384 end
+  plate.GetTop = function() return 390 end
+  CT:Clear()
+  CT:Show("sc-mid", 1, 1, 1, "plate", { guid = FOE, target = true, kind = "hit" })
+  local om = CT.live[CT.nlive]
+  local nx, ny = CT:EdgeNudge(om, 0, P.yOffset)
+  ok(nx == 0 and ny == 0, "UI scale 0.64: a plate mid-screen gets no edge nudge (" .. nx .. ", " .. ny .. ")")
+  plate.GetCenter, plate.GetTop, plate.trueScale, plate.GetEffectiveScale = nil, nil, nil, keepPES
+  pfCombatTextContainer.trueScale = nil
+  pfCombatTextContainer.w, pfCombatTextContainer.h = 1024, 768
+
+  -- the text stands ON the plate's top, its foot at Height above the plate (it was centred there: half on the name)
+  P.hit, P.yOffset = "vertical", 20
+  CT:Clear()
+  CT:Show("foot", 1, 1, 1, "plate", { guid = FOE, target = true, kind = "hit" })
+  local of = CT.live[CT.nlive]
+  ok(of and of.fs.point and of.fs.point[1] == "BOTTOM" and of.fs.point[3] == "TOP",
+    "plate text: its bottom stands on the plate's top (" .. tostring(of and of.fs.point and of.fs.point[1]) .. ")")
+
   CT:Clear()
   for k in pairs(P) do P[k] = nil end
   for k, v in pairs(keepP) do P[k] = v end
   for k in pairs(X) do X[k] = nil end
   for k, v in pairs(keepX) do X[k] = v end
   B.db.sct.speed = keepSpeed
+  if probe then probe.GetCenter = keepProbeCenter end
 end

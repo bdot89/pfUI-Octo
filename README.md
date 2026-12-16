@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.72
+
+- 🎯 **Combat text stands above the plate:** a number's bottom sits on the plate's top, so it never covers the name; "Height above the plate" is the gap under it (FilotiKilla).
+- 🆕 **Plate off screen** no longer hides every number: the game itself now says where a plate is, at any UI scale.
+
 ## 📜 New in 1.4.71
 
 - 🎯 **Combat text over nameplates moves again:** Vertical rises and Rainbow arcs up and to the side. "Keep text on screen" was pinning their height; now it only shifts where a number starts (FilotiKilla).

@@ -453,6 +453,13 @@ local container = CreateFrame("Frame", "pfCombatTextContainer", UIParent)
 container:SetAllPoints(UIParent)
 container:SetFrameStrata("HIGH")
 container:EnableMouse(false)
+-- A plate is measured through this probe, pinned to it and read back in the container's own units: the game works
+-- out the scales (plates hang on WorldFrame at their own scale, pfUI's at UIParent's), so nothing can be mixed up.
+-- (16 Dec 2026, FilotiKilla on 1.4.71: "Plate off screen" hid ALL plate texts - the scale sums read plates as off)
+local probe = CreateFrame("Frame", nil, container)
+probe:SetWidth(1)
+probe:SetHeight(1)
+CT.probe = probe
 
 function CT:AreaDB(key)
   return B.db.sct.areas[key]
@@ -895,6 +902,10 @@ function CT:Show(text, r, g, b, where, opts)
     o.hasGlow = nil
   end
   o.fsPoint = (a and (a.align == "LEFT" or a.align == "RIGHT")) and a.align or "CENTER"
+  -- (16 Dec 2026, FilotiKilla on 1.4.71: numbers started "on or under" the name and bar) a plate text stands with its
+  -- FOOT on the plate's top: centred there, half of a big crit covered the name, and Height above the plate was the
+  -- gap from the plate to the middle of the number instead of to its bottom
+  if plate then o.fsPoint = "BOTTOM" end
   -- (20 Nov 2026, Javelin: "No icon here" on every box and plate text still had icons - plate text has no area)
   local iconSide = (a and a.icon) or (plate and P.icon) or "LEFT"
   if db.icons and opts.icon and iconSide ~= "NONE" then
@@ -1011,31 +1022,35 @@ local MAXNUDGE = 150
 function CT:PlateOffScreen(plate)
   local seen = plate.nameplate
   if seen and seen.IsVisible and seen:IsVisible() then plate = seen end
-  if not plate.GetCenter then return false end
-  local cx, cy = plate:GetCenter()
-  local ps, cs = plate:GetEffectiveScale(), container:GetEffectiveScale()
+  local X, Y = self:Measure(plate, "CENTER")
   local w, h = container:GetWidth(), container:GetHeight()
-  if not (cx and cy and ps and cs and w and h) or cs == 0 or w <= 0 or h <= 0 then return false end
-  local X, Y = cx * ps / cs, cy * ps / cs
+  if not (X and Y and w and h) or w <= 0 or h <= 0 then return false end
   if X < -w or X > 2 * w or Y < -h or Y > 2 * h then return false end
   return X < 0 or X > w or Y < 0 or Y > h
 end
+-- where a frame's point sits, in the container's units (nil when the game cannot place it)
+function CT:Measure(f, point)
+  if not f or not f.GetCenter then return nil end
+  probe:ClearAllPoints()
+  probe:SetPoint("CENTER", f, point, 0, 0)
+  local X, Y = probe:GetCenter()
+  if not (X and Y) then return nil end
+  return X, Y
+end
 function CT:EdgeNudge(o, x, y)
   local plate = o.anchor or o.plate
-  if not plate or not plate.GetCenter then return 0, 0 end
-  local cx = plate:GetCenter()
-  local top = plate:GetTop()
-  local ps, cs = plate:GetEffectiveScale(), container:GetEffectiveScale()
+  if not plate then return 0, 0 end
+  local cx, top = self:Measure(plate, "TOP")
   local w, h = container:GetWidth(), container:GetHeight()
-  if not (cx and top and ps and cs and w and h) or cs == 0 or w <= 0 or h <= 0 then return 0, 0 end
-  local X = cx * ps / cs + x
-  local Y = top * ps / cs + y
+  if not (cx and top and w and h) or w <= 0 or h <= 0 then return 0, 0 end
+  local X = cx + x
+  local Y = top + y
   -- a plate measured far off the screen is a bad reading, not a plate at the edge
   if X < -w or X > 2 * w or Y < -h or Y > 2 * h then return 0, 0 end
   local half = (o.fs:GetStringWidth() or 0) / 2 + EDGE
   local dx, dy = 0, 0
   if X < half then dx = half - X elseif X > w - half then dx = (w - half) - X end
-  if Y < o.size + EDGE then dy = o.size + EDGE - Y elseif Y > h - o.size - EDGE then dy = (h - o.size - EDGE) - Y end
+  if Y < EDGE then dy = EDGE - Y elseif Y > h - o.size - EDGE then dy = (h - o.size - EDGE) - Y end
   if dx > MAXNUDGE then dx = MAXNUDGE elseif dx < -MAXNUDGE then dx = -MAXNUDGE end
   if dy > MAXNUDGE then dy = MAXNUDGE elseif dy < -MAXNUDGE then dy = -MAXNUDGE end
   return dx, dy

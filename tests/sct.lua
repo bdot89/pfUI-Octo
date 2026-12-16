@@ -1,4 +1,4 @@
--- pfUI Octo combat text: the detailed tests that came with the engine from
+﻿-- pfUI Octo combat text: the detailed tests that came with the engine from
 -- OctoBG (its tests\run.lua, 19 Oct 2026), run by tests\run.lua after the
 -- basic ones. Nampower events drive it as in game; the mock gives nameplates
 -- (Mock.Plate) and units (Mock.Enemy).
@@ -612,6 +612,18 @@ end
 B.db.sct.plates.hit = "fountain"
 -- a plate at the left edge of the screen: its text stays inside
 plate.GetCenter = function() return 2, 300 end
+plate.GetTop = function() return 300 end
+-- the game's anchoring for CT:Measure's probe (point of the frame it is pinned to; tests\sct-motion.lua has the full one)
+if CT.probe then
+  CT.probe.GetCenter = function(self)
+    local p = self.point
+    local f = p and p[2]
+    if not (f and f.GetCenter) then return nil end
+    local cx, cy = f:GetCenter()
+    if p[3] == "TOP" and f.GetTop then cy = f:GetTop() end
+    return cx, cy
+  end
+end
 plate.GetEffectiveScale = function() return 1 end
 pfCombatTextContainer.GetEffectiveScale = function() return 1 end
 pfCombatTextContainer.w, pfCombatTextContainer.h = 1024, 768
@@ -620,7 +632,7 @@ local oe = LiveText("edge")
 -- (16 Dec 2026) it stays hung on its plate (moving the whole path in), never placed in screen coordinates
 ok(oe and oe.fs.point and oe.fs.point[2] == oe.anchor and oe.anchor ~= pfCombatTextContainer and oe.fs.point[4] >= 8,
   "text of a plate at the screen edge stays on screen (x " .. tostring(oe and oe.fs.point and oe.fs.point[4]) .. ")")
-plate.GetCenter, plate.GetEffectiveScale = nil, nil
+plate.GetCenter, plate.GetTop, plate.GetEffectiveScale = nil, nil, nil
 CT:Clear()
 
 -- ---------------------------------------------------------------- teammates' damage on nameplates

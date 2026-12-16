@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.72", {
+    { "Combat text stands above the plate", "a number's bottom sits on the plate's top, so it never covers the name; \"Height above the plate\" is the gap under it (FilotiKilla)." },
+    { "Plate off screen", "no longer hides every number: the game itself now says where a plate is, at any UI scale." },
+  } },
   { "1.4.71", {
     { "Combat text over nameplates moves again", "Vertical rises and Rainbow arcs up and to the side. \"Keep text on screen\" was pinning their height; now it only shifts where a number starts (FilotiKilla)." },
     { "Plate off screen: use the scrolling area", "(Combat Text > Over plates): numbers of an enemy whose nameplate is off the screen show in the scrolling area instead." },
@@ -191,8 +195,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.33", {
     { "Fewer crashes (#132 at 0x007A2452)", "pfUI no longer asks the game where other addons' frames and minimap buttons are anchored (that can crash when the anchor is gone); it reads their place on screen instead (Ric)." },
-  } },
-  { "1.4.32", {
-    { "584 herb spots the quest database lacks", "Moonwhisper Coast (222) and gaps in 30+ other zones, now pins on the world map (English clients; full client restart)." },
   } },
 }
