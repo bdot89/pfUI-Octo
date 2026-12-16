@@ -30,6 +30,8 @@ pfUI:RegisterModule("sct", "vanilla", function ()
   end
 
   if type(pfUI_config.sct) ~= "table" then pfUI_config.sct = {} end
+  -- (16 Dec 2026) NEW: plate off screen -> scrolling area; on for a new character, off where pfUI was set up already
+  if pfUI.UpdateConfigOptIn then pfUI:UpdateConfigOptIn("sct", "plates", "offScreen", true, false) end
   Fill(pfUI_config.sct, B.DEFAULTS.sct)
   B.db = { sct = pfUI_config.sct, pos = {}, locked = true }
 

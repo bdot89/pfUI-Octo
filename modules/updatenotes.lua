@@ -2,6 +2,12 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.71", {
+    { "Combat text over nameplates moves again", "Vertical rises and Rainbow arcs up and to the side. \"Keep text on screen\" was pinning their height; now it only shifts where a number starts (FilotiKilla)." },
+    { "Plate off screen: use the scrolling area", "(Combat Text > Over plates): numbers of an enemy whose nameplate is off the screen show in the scrolling area instead." },
+    { "Combat text options checked one by one: \"No plate showing: Nowhere\"...", "Combat text options checked one by one: \"No plate showing: Nowhere\" now really hides, Style Blizzard goes straight up on screen areas too, Static on a plate follows Direction Down, crit looks other than Blizzard turn \"Only the number\" off, and Float, Rocket and Helix start at the edge of their area." },
+    { "Auto Loot", "a loot window you open yourself is looted by the same rules and closes when empty. Hold Shift to keep it open (Deathanu)." },
+  } },
   { "1.4.70", {
     { "Quick setup on Home", "Minimal (core UI only), Recommended, Everything, or Pick parts one by one - the first thing the options window shows." },
     { "Combat text stays on the plate you see", "numbers over nameplates follow pfUI's own plate, so a vertical offset, overlapping plates or raised friendly names no longer drop them onto the body (FilotiKilla)." },
@@ -188,9 +194,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.32", {
     { "584 herb spots the quest database lacks", "Moonwhisper Coast (222) and gaps in 30+ other zones, now pins on the world map (English clients; full client restart)." },
-  } },
-  { "1.4.31", {
-    { "Meters that hide in or out of combat really hide", "they were only see-through and still caught the mouse, so the chat under them would not scroll (Lo5t1ncyb3r)." },
-    { "Right chat bottom bar", "it now takes the same chat design as the left one (Rcee)." },
   } },
 }

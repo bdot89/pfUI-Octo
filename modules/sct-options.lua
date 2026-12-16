@@ -815,6 +815,8 @@ BUILD.ctplates = function(p)
   Chk(p, "Add up the same attack", "The same attack on the same enemy within the merge window (Text and filters) adds "
     .. "to the number already there: \"1840 x3\" instead of three lines.", PL, "merge")
   Chk(p, "Keep text on screen", "Text of a nameplate at the screen edge stays inside the screen.", PL, "clamp")
+  Chk(p, "Plate off screen: use the scrolling area", "When the enemy's nameplate is off the screen, its text shows in "
+    .. "the scrolling area instead (where \"No plate showing\" sends it: Outgoing, Incoming or Healing).", PL, "offScreen")
   W.Card(p, "Teammates in detail", { folded = true, text = "Whose damage, pets, misses, DoTs and extra names." })
   Drop(p, "Whose damage", "A raid in a battleground is a lot of numbers - your party is the tidy choice.", WHO, TM, "who", Roster)
   W.Space(p, 2)
@@ -909,6 +911,8 @@ end
 local function CritPreset(which)
   local L, P = B.db.sct.critLook, B.db.sct.plates
   P.critPath, P.critOwn = nil, nil
+  -- (16 Dec 2026) only Blizzard turns "Only the number" on: every other look turns it back off
+  L.numberOnly = false
   for _, k in ipairs(CT.AREA_ORDER) do B.db.sct.areas[k].critPath, B.db.sct.areas[k].critOwn = nil, nil end
   if which == "loud" then
     L.outline, L.tint, L.r, L.g, L.b, L.glow, L.glowSize, L.mark, L.hold = "THICKOUTLINE", true, 1, 0.82, 0.1, true, 1.3, "bang", 1.4
@@ -929,6 +933,7 @@ local function CritPreset(which)
   end
   SampleCrit()
 end
+CT.CritPreset = CritPreset
 
 -- (14 Dec 2026) the four crit looks as one list for the simple cards; "own" when something was changed by hand
 CT.CRIT_STYLES = { { key = "loud", label = "Loud (gold, slams in, flash)", tip = "Thick gold numbers that slam in with a starburst and a !" }, { key = "clean", label = "Clean (just bigger)", tip = "Crits are only bigger: no flash, no colour change." },

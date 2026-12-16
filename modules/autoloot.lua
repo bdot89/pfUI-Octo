@@ -963,10 +963,20 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     st.winGuid = st.click and st.click.guid or nil
     st.click, st.hand = nil, nil
     st.manual = true
-    if On("enable") then AL.TakeCoins() end
+    -- (16 Dec 2026, user + Deathanu: "it's not picking loot up, the loot window stays open and you have to press
+    -- escape") a window you opened is looted by the same rules as ours and shut when nothing is left in it. Hold
+    -- Shift to keep it open and pick by hand; the master looter's window stays open while it holds items to hand out.
+    if On("enable") then
+      if _G.IsShiftKeyDown and _G.IsShiftKeyDown() then AL.TakeCoins() return end
+      local n, left, bop = AL.TakeWindow(true, st.winGuid)
+      Trace("took", st.winGuid or "-", n .. " (yours), left " .. left .. ", bop " .. bop)
+      if left == 0 and bop == 0 then
+        st.shutYours = now + .3
+      end
+    end
   end
   function AL.OnClosed(now)
-    st.manual, st.handWin, st.winGuid = false, nil, nil
+    st.manual, st.handWin, st.winGuid, st.shutYours = false, nil, nil, nil
     st.nextAt, st.handAt = now + .2, now
     if st.click then st.click.old = nil end
   end
@@ -1057,6 +1067,10 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     acc = acc + (_G.arg1 or 0)
     if acc < .05 then return end
     acc = 0
+    if st.shutYours and GetTime() >= st.shutYours then
+      st.shutYours = nil
+      if st.manual then Close() end
+    end
     AL.Step(GetTime())
   end)
 

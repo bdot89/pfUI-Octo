@@ -86,7 +86,8 @@ B.DEFAULTS.sct = {
              icon = "LEFT",   -- spell icon side on plates (LEFT | RIGHT | NONE); the areas' own setting never reached plates
              stack = true,     -- straight movements keep a line apart (AnySCT's line tower)
              merge = true,     -- identical hits on one plate add up in the text already there
-             clamp = true },   -- texts of plates at the screen edge stay on screen
+             clamp = true,     -- texts of plates at the screen edge stay on screen
+             offScreen = true }, -- (opt-in, sct.lua) a plate off the screen: its text goes to the scrolling area
   -- teammates' damage on the nameplate of whoever they hit (AnySCT's targetSCTs)
   team = { on = true, who = "party", names = "", pets = true, misses = false, dots = false, onlyTarget = false,
            scale = 0.75, alpha = 0.85, x = 46, classColor = true, r = 1, g = 0.6, b = 0.2, sourceName = false },
@@ -524,8 +525,9 @@ end
 -- (anim / dir: the text's own, a crit's can differ from its area's)
 local function Origin(a, anim, dir)
   anim, dir = anim or a.anim, dir or a.dir
+  -- (16 Dec 2026) the newer rising ones start at the edge too, or with Up they ran half their height out of the box
   if anim == "vertical" or anim == "parabola" or anim == "sway" or anim == "wave"
-     or anim == "zigzag" or anim == "spiral" then
+     or anim == "zigzag" or anim == "spiral" or anim == "float" or anim == "rocket" or anim == "helix" then
     if dir == "alt" then return "CENTER" end
     return (dir == "down") and "TOP" or "BOTTOM"
   end
@@ -723,12 +725,17 @@ function CT:Show(text, r, g, b, where, opts)
   local plate, a, areaKey
   if where == "plate" then
     plate = self:Plate(opts.guid)
+    -- (16 Dec 2026, user: "if a nameplate goes off screen it goes back to scrolling text area") opt-in: a plate past
+    -- the screen edge counts as no plate, so its text goes where "No plate showing" sends it
+    if plate and not opts.team and db.plates.offScreen and self:PlateOffScreen(plate) then plate = nil end
     if not plate then
       if opts.team then return end
       where = db.plates.fallback
       if where == "hide" then return end
     end
   end
+  -- (16 Dec 2026) "No plate showing: Nowhere (hide)" also for messages that never had a plate (no GUID)
+  if where == "hide" then return end
   if plate and opts.mergeKey and db.plates.merge and MergeInto(plate, opts) then return end
   if not plate then
     a = db.areas[where] or db.areas.out
@@ -809,7 +816,8 @@ function CT:Show(text, r, g, b, where, opts)
   size = size * (db.scale or 1)
   -- Blizzard numbers: straight up from the plate, crits pop and move on
   local blizz = db.style == "blizzard"
-  if blizz and plate and not team then
+  -- (16 Dec 2026) on screen areas too, as Style says - but a Static (notification) area keeps stacking
+  if blizz and not team and (plate or (a and a.anim ~= "static")) then
     move = "vertical"
     if crit then critStyle = "blizzard" end
   end
@@ -912,7 +920,8 @@ function CT:Show(text, r, g, b, where, opts)
   elseif move == "static" then
     StackStatic(o.areaKey, plate)
     -- (14 Dec 2026, FilotiKilla: static hits sat on the dummy's body) on a plate the older lines step UP, per plate
-    if plate then o.d = 1 end
+    -- (16 Dec 2026) Direction Down on a plate is kept: lines then step down (it was forced up)
+    if plate and o.d ~= -1 then o.d = 1 end
     o.slot = 0
   -- (1 Nov 2026, GratisNinja: "multiple messages in one area at the same time ... all
   -- lying on top of each other ... like MSBT": every moving style keeps them a line
@@ -980,27 +989,56 @@ function CT:Step(o, now)
   if o.hasIcon then o.icon:SetVertexColor(1, 1, 1, a) end
   x, y = x + (o.xv or 0) + (o.px or 0), y + (o.py or 0)
   o.fs:ClearAllPoints()
-  if o.clamp and self:Clamped(o, x, y) then return true end
+  -- (16 Dec 2026, FilotiKilla: "Vertical" stood still, "Rainbow arc" only went sideways) the text ALWAYS stays on its
+  -- anchor and moves by its own offsets; the edge keeper only adds a nudge (CT:EdgeNudge). It used to place the text in
+  -- screen coordinates worked out from the plate's measured top and scale - in game that height came out wrong, hit the
+  -- top-edge limit every frame and froze the rise while the sideways part still moved.
+  -- (the nudge comes from the text's START spot on the plate, not where it is now: the whole path shifts as one, so
+  -- the movement itself can never be flattened)
+  if o.clamp and o.plate then
+    local dx, dy = self:EdgeNudge(o, (o.xv or 0) + (o.px or 0), o.py or 0)
+    x, y = x + dx, y + dy
+  end
   o.fs:SetPoint(o.fsPoint or "CENTER", o.anchor, o.point, x, y)
   return true
 end
 
--- A plate near the screen edge: its text is placed in screen coordinates and
--- kept EDGE px inside (AnySCT's clamp). False when the plate cannot be measured.
-function CT:Clamped(o, x, y)
-  local plate = (o.anchor ~= self.panels[o.areaKey] and o.anchor) or o.plate
+-- A plate near the screen edge: how far (container units) its text must shift to stay EDGE px inside (AnySCT's
+-- clamp). 0, 0 when it is on screen or the plate cannot be measured sensibly; never more than MAXNUDGE, so a bad
+-- measurement can push a text a little but never pin it or stop it moving.
+local MAXNUDGE = 150
+-- true when the plate (the one you see) sits outside the screen; a nonsense reading counts as on screen
+function CT:PlateOffScreen(plate)
+  local seen = plate.nameplate
+  if seen and seen.IsVisible and seen:IsVisible() then plate = seen end
+  if not plate.GetCenter then return false end
+  local cx, cy = plate:GetCenter()
+  local ps, cs = plate:GetEffectiveScale(), container:GetEffectiveScale()
+  local w, h = container:GetWidth(), container:GetHeight()
+  if not (cx and cy and ps and cs and w and h) or cs == 0 or w <= 0 or h <= 0 then return false end
+  local X, Y = cx * ps / cs, cy * ps / cs
+  if X < -w or X > 2 * w or Y < -h or Y > 2 * h then return false end
+  return X < 0 or X > w or Y < 0 or Y > h
+end
+function CT:EdgeNudge(o, x, y)
+  local plate = o.anchor or o.plate
+  if not plate or not plate.GetCenter then return 0, 0 end
   local cx = plate:GetCenter()
   local top = plate:GetTop()
   local ps, cs = plate:GetEffectiveScale(), container:GetEffectiveScale()
   local w, h = container:GetWidth(), container:GetHeight()
-  if not (cx and top and ps and cs and w and h) or cs == 0 then return false end
+  if not (cx and top and ps and cs and w and h) or cs == 0 or w <= 0 or h <= 0 then return 0, 0 end
   local X = cx * ps / cs + x
   local Y = top * ps / cs + y
+  -- a plate measured far off the screen is a bad reading, not a plate at the edge
+  if X < -w or X > 2 * w or Y < -h or Y > 2 * h then return 0, 0 end
   local half = (o.fs:GetStringWidth() or 0) / 2 + EDGE
-  if X < half then X = half elseif X > w - half then X = w - half end
-  if Y < o.size + EDGE then Y = o.size + EDGE elseif Y > h - o.size - EDGE then Y = h - o.size - EDGE end
-  o.fs:SetPoint("CENTER", container, "BOTTOMLEFT", X, Y)
-  return true
+  local dx, dy = 0, 0
+  if X < half then dx = half - X elseif X > w - half then dx = (w - half) - X end
+  if Y < o.size + EDGE then dy = o.size + EDGE - Y elseif Y > h - o.size - EDGE then dy = (h - o.size - EDGE) - Y end
+  if dx > MAXNUDGE then dx = MAXNUDGE elseif dx < -MAXNUDGE then dx = -MAXNUDGE end
+  if dy > MAXNUDGE then dy = MAXNUDGE elseif dy < -MAXNUDGE then dy = -MAXNUDGE end
+  return dx, dy
 end
 
 function CT.OnUpdate()

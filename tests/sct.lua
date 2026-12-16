@@ -617,7 +617,8 @@ pfCombatTextContainer.GetEffectiveScale = function() return 1 end
 pfCombatTextContainer.w, pfCombatTextContainer.h = 1024, 768
 CT:Show("edge", 1, 1, 1, "plate", { guid = FOE, target = true })
 local oe = LiveText("edge")
-ok(oe and oe.fs.point and oe.fs.point[2] == pfCombatTextContainer and oe.fs.point[4] >= 10,
+-- (16 Dec 2026) it stays hung on its plate (moving the whole path in), never placed in screen coordinates
+ok(oe and oe.fs.point and oe.fs.point[2] == oe.anchor and oe.anchor ~= pfCombatTextContainer and oe.fs.point[4] >= 8,
   "text of a plate at the screen edge stays on screen (x " .. tostring(oe and oe.fs.point and oe.fs.point[4]) .. ")")
 plate.GetCenter, plate.GetEffectiveScale = nil, nil
 CT:Clear()
@@ -725,4 +726,15 @@ do
   ok(table.getn(list) == 10 and math.abs(list[1][1] - 1 / 12) < 1e-6 and math.abs(list[2][1] - 1) < 1e-6,
     "Recent keeps the last 10 colours, newest first, no doubles (" .. table.getn(list) .. ")")
   pfUI_cache = keep
+end
+
+-- (16 Dec 2026) every movement over time, on a plate and on screen, and every Over plates setting (tests\sct-motion.lua)
+dofile("tests/sct-motion.lua")(B, CT, Tick, FOE, plate)
+-- crit looks: only Blizzard leaves "Only the number" on
+do
+  local L = B.db.sct.critLook
+  local keep = L.numberOnly
+  L.numberOnly = true
+  if CT.CritPreset then CT.CritPreset("loud") ok(L.numberOnly == false, "a crit look other than Blizzard turns Only the number off") end
+  L.numberOnly = keep
 end

@@ -151,6 +151,13 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.71
+
+- 🎯 **Combat text over nameplates moves again:** Vertical rises and Rainbow arcs up and to the side. "Keep text on screen" was pinning their height; now it only shifts where a number starts (FilotiKilla).
+- 🆕 **Plate off screen: use the scrolling area** (Combat Text > Over plates): numbers of an enemy whose nameplate is off the screen show in the scrolling area instead.
+- 🛠️ Combat text options checked one by one: "No plate showing: Nowhere" now really hides, Style Blizzard goes straight up on screen areas too, Static on a plate follows Direction Down, crit looks other than Blizzard turn "Only the number" off, and Float, Rocket and Helix start at the edge of their area.
+- 💰 **Auto Loot:** a loot window you open yourself is looted by the same rules and closes when empty. Hold Shift to keep it open (Deathanu).
+
 ## 📜 New in 1.4.70
 
 - ⚡ **Quick setup on Home:** Minimal (core UI only), Recommended, Everything, or Pick parts one by one - the first thing the options window shows.
