@@ -1254,8 +1254,15 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     Tip(f.views.quests, "Quests", "This instance's quests for your side: in your log, ready to take, needing a quest first, done. "
       .. "Click one for its guide: the whole chain, who gives it and where, waypoints with pfQuest's arrow, the rewards.")
     -- share every quest of this instance in your log with the group
+    -- (16 Dec 2026, Discord: Atlas-CFM's "Check Completed Quests") tick every quest your chains show as done
+    f.checkBtn = TextButton(ban, "Check completed", 124, 24)
+    f.checkBtn:SetPoint("RIGHT", f.pinBtn, "LEFT", -6, 0)
+    f.checkBtn:SetScript("OnClick", function() if OL.quests then OL.quests.CheckAll() OL.PaintMain() end end)
+    Tip(f.checkBtn, "Check completed", "Ticks every dungeon and raid quest done: what the server and pfQuest know, and every "
+      .. "quest before one you finished or have in your log. Right-click a quest to tick or untick it by hand.")
+    f.checkBtn:Hide()
     f.shareBtn = TextButton(ban, "Share quests", 104, 24)
-    f.shareBtn:SetPoint("RIGHT", f.pinBtn, "LEFT", -6, 0)
+    f.shareBtn:SetPoint("RIGHT", f.checkBtn, "LEFT", -6, 0)
     f.shareBtn:SetScript("OnClick", function() if OL.quests and OL.inst then OL.quests.ShareAll(OL.inst) end end)
     Tip(f.shareBtn, "Share quests", "Shares every quest of this instance that is in your log with your group, one a second.")
     f.shareBtn:Hide()
@@ -1677,6 +1684,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     local hasBack = OL.backs and table.getn(OL.backs) > 0
     if hasBack and OL.results and OL.results.view then f.backBtn:Show() else f.backBtn:Hide() end
     if f.shareBtn then f.shareBtn:Hide() end
+    if f.checkBtn then f.checkBtn:Hide() end
     if hasBack and OL.results and OL.results.quest then f.backBtn:Show() end
     if OL.results and OL.results.quest then
       -- a quest's guide: the instance's own banner behind its name
@@ -1769,6 +1777,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
       if OL.view == "quests" then OL.view = "loot" end
     end
     if OL.view == "quests" and GetNumPartyMembers and (GetNumPartyMembers() or 0) > 0 then f.shareBtn:Show() else f.shareBtn:Hide() end
+    if OL.view == "quests" then f.checkBtn:Show() else f.checkBtn:Hide() end
     for k, v in pairs(f.views) do v.Lit(k == (OL.view or "loot")) end
   end
 

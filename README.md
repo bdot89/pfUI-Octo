@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.74
+
+- ✅ **OctoLoot ticks the quests you finished:** each list opens with how many are done; "Check completed" ticks every quest your chains show as done; right-click a quest to tick it by hand (Лев, exotico).
+- 🎯 **Combat text on plates with two or more targets:** every plate shows its numbers again (FilotiKilla).
+
 ## 📜 New in 1.4.73
 
 - 📜 **OctoLoot has every instance quest:** 2,400+ dungeon, raid and battleground quests (was about 500), from pfQuest's database.

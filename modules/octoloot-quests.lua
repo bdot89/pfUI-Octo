@@ -54,14 +54,83 @@ pfUI:RegisterModule("octoloot-quests", "vanilla:tbc", function ()
 
   -- ---------------------------------------------------------------- where you are with a quest
 
-  function Q.Done(id)
+  -- what the game, the server (ClassicAPI) or pfQuest's history say
+  function Q.RawDone(id)
     local cq = rawget(_G, "C_QuestLog")
     if cq and cq.IsQuestFlaggedCompleted then
       local ok, v = pcall(cq.IsQuestFlaggedCompleted, id)
-      if ok and v ~= nil then return v and true or false end
+      if ok and v then return true end
     end
     local h = rawget(_G, "pfQuest_history")
     return h and h[id] and true or false
+  end
+  -- (16 Dec 2026, Discord: "Atlas-CFM ticks the quests you finished") + ticked by hand or found by Check completed
+  -- (C.octoloot.qdone), + a quest before one that is done or in your log (C.octoloot.questinfer)
+  Q.inferred = {}
+  function Q.Marked(id)
+    return string.find("," .. (C.octoloot.qdone or "") .. ",", "," .. id .. ",", 1, true) ~= nil
+  end
+  function Q.Done(id)
+    if Q.RawDone(id) or Q.Marked(id) then return true end
+    return C.octoloot.questinfer == "1" and Q.inferred[id] and true or false
+  end
+  -- every quest a quest needs first (and theirs), not itself
+  function Q.Before(id)
+    local out, seen = {}, {}
+    local function walk(x, depth)
+      local d = Q.Data(x)
+      for _, p in ipairs(d and d.pre or {}) do
+        if not seen[p] and depth < 25 then seen[p] = true table.insert(out, p) walk(p, depth + 1) end
+      end
+    end
+    walk(id, 0)
+    return out
+  end
+  -- a later step done or in the log = every step before it done; returns how many it newly found
+  function Q.Infer(ids)
+    if C.octoloot.questinfer ~= "1" then return 0 end
+    local n = 0
+    for _, id in ipairs(ids) do
+      if Q.RawDone(id) or Q.Marked(id) or Q.LogIndex(id) then
+        for _, p in ipairs(Q.Before(id)) do
+          if not Q.inferred[p] and not Q.RawDone(p) then Q.inferred[p] = true n = n + 1 end
+        end
+      end
+    end
+    return n
+  end
+  function Q.SetMark(id, on)
+    local out = {}
+    for x in string.gfind(C.octoloot.qdone or "", "%d+") do if tonumber(x) ~= id then table.insert(out, x) end end
+    if on then table.insert(out, tostring(id)) end
+    C.octoloot.qdone = table.concat(out, ",")
+  end
+  -- "Check completed": every instance's quests (and their chains) looked at once; what is found is kept
+  function Q.CheckAll()
+    local db = OL.Load()
+    if not db then return 0 end
+    local ids, seen = {}, {}
+    for _, lines in pairs(db.quests) do
+      for _, line in ipairs(lines) do
+        local _, _, id = string.find(line, "^Q%^[^%^]*%^%a%^(%d+)")
+        id = tonumber(id)
+        if id and not seen[id] then seen[id] = true table.insert(ids, id) end
+      end
+    end
+    Q.log = nil
+    local was = C.octoloot.questinfer
+    C.octoloot.questinfer = "1"
+    Q.Infer(ids)
+    C.octoloot.questinfer = was
+    local found = 0
+    for id in pairs(Q.inferred) do
+      if not Q.Marked(id) then Q.SetMark(id, true) found = found + 1 end
+    end
+    local done = 0
+    for _, id in ipairs(ids) do if Q.Done(id) then done = done + 1 end end
+    DEFAULT_CHAT_FRAME:AddMessage("|cffffd133OctoLoot|r: " .. done .. " of " .. table.getn(ids) .. " dungeon and raid quests done"
+      .. (found > 0 and (" (" .. found .. " newly ticked from your quest chains)") or "") .. ".")
+    return found, done
   end
 
   -- the quest log by title (plain 1.12) - read once a paint (Q.log), dropped after
@@ -316,7 +385,16 @@ pfUI:RegisterModule("octoloot-quests", "vanilla:tbc", function ()
     local out = {}
     local list = Q.For(inst)
     local here = {}
-    for _, q in ipairs(list) do here[q.id] = true end
+    local ids = {}
+    for _, q in ipairs(list) do here[q.id] = true table.insert(ids, q.id) end
+    Q.Infer(ids)
+    -- how far you are here, first (as Atlas-CFM's list does: the done ones ticked)
+    if table.getn(list) > 0 then
+      local d = 0
+      for _, id in ipairs(ids) do if Q.Done(id) then d = d + 1 end end
+      table.insert(out, { head = d .. " / " .. table.getn(list) .. " quests done here",
+        note = "Check completed ticks what your chains show; right-click a quest to tick it" })
+    end
     local blocks, byRoot = {}, {}
     for _, q in ipairs(list) do
       local chain = Q.Chain(q.id)
@@ -459,7 +537,7 @@ pfUI:RegisterModule("octoloot-quests", "vanilla:tbc", function ()
     if e.info then GameTooltip:AddLine(e.info, 1, 1, 1, 1) end
     local who = Q.Who(e.quest, "start")
     if who then GameTooltip:AddDoubleLine("Given by", who.name .. "  |cff8c8c8c" .. Q.WhereText(who) .. "|r", .7, .7, .7, 1, 1, 1) end
-    GameTooltip:AddLine("Click: its guide   Alt-click: waypoint to the giver   Shift-click: link", .5, .51, .55)
+    GameTooltip:AddLine("Click: its guide   Alt-click: waypoint to the giver   Shift-click: link   Right-click: tick done", .5, .51, .55)
     GameTooltip:Show()
   end
   function Q.Click(e, button)
@@ -473,6 +551,10 @@ pfUI:RegisterModule("octoloot-quests", "vanilla:tbc", function ()
         local d = Q.Data(e.quest)
         box:Insert("|cffffff00|Hquest:" .. e.quest .. ":" .. (d and d.lvl or 0) .. "|h[" .. Q.Title(e.quest) .. "]|h|r")
       end
+    elseif button == "RightButton" then
+      -- tick / untick by hand (a quest done long ago that nothing knows of)
+      Q.SetMark(e.quest, not Q.Marked(e.quest))
+      if OL.frame and OL.frame:IsShown() then OL.PaintMain() end
     else
       OL.ShowQuest(e.quest)
     end

@@ -287,6 +287,25 @@ do
     OL.frame:Hide()
   end)
   ok(okq, "the quests view and a guide paint: " .. tostring(errq))
+  -- (16 Dec 2026, Discord: Atlas-CFM ticks finished quests) done before pfQuest knew: found from the chain, or by hand
+  pfQuest_history = {}
+  pfUI_config.octoloot.qdone, pfUI_config.octoloot.questinfer = "", "0"
+  Qm.inferred = {}
+  pfQuest_history[3802] = { 1, 52 }
+  ok(not Qm.Done(3801), "off: a first step nobody saw stays open")
+  pfUI_config.octoloot.questinfer = "1"
+  ok(Qm.Infer({ 3802 }) == 1 and Qm.Done(3801), "on: the second step done ticks the first")
+  pfUI_config.octoloot.questinfer = "0"
+  local found = Qm.CheckAll()
+  ok(Qm.Marked(3801) and Qm.Done(3801), "Check completed keeps what it found, even with the option off (" .. tostring(found) .. ")")
+  Qm.Click({ quest = 3801 }, "RightButton")
+  ok(not Qm.Marked(3801), "right-click unticks")
+  Qm.Click({ quest = 3801 }, "RightButton")
+  ok(Qm.Marked(3801) and Qm.State(3801) == "done", "and ticks it again")
+  local le2 = Qm.ListEntries(brd)
+  ok(le2[1] and le2[1].head and string.find(le2[1].head, "quests done here", 1, true), "the list opens with how many are done")
+  pfUI_config.octoloot.qdone, pfUI_config.octoloot.questinfer = "", "0"
+  Qm.inferred = {}
   rawset(_G, "pfDB", keepDB)
   rawset(_G, "pfQuest_history", keepHist)
   OL.view = "loot"

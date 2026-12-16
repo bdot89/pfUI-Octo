@@ -70,6 +70,11 @@ pfUI:RegisterModule("octoloot-options", "vanilla:tbc", function ()
       .. "how many are in your log and how many to do (/ol quests opens the guide).",
       function() return C.octoloot.questhint ~= "0" end,
       function(v) C.octoloot.questhint = v and "1" or "0" end)
+    W.Check(p, "Tick quests done before a later step", "A quest counts as done when a later quest of its chain is done or "
+      .. "in your log, so quests finished before pfQuest was there get their tick too. \"Check completed\" in a quest list "
+      .. "saves what it finds; right-click a quest there to tick it by hand.",
+      function() return C.octoloot.questinfer == "1" end,
+      function(v) C.octoloot.questinfer = v and "1" or "0" end)
     W.Check(p, "Minimap button", "The gold chest on the minimap's edge: click opens OctoLoot, right-click this page, drag it round.",
       function() return C.octoloot.minimap ~= "0" end,
       function(v)

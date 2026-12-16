@@ -456,10 +456,7 @@ container:EnableMouse(false)
 -- A plate is measured through this probe, pinned to it and read back in the container's own units: the game works
 -- out the scales (plates hang on WorldFrame at their own scale, pfUI's at UIParent's), so nothing can be mixed up.
 -- (16 Dec 2026, FilotiKilla on 1.4.71: "Plate off screen" hid ALL plate texts - the scale sums read plates as off)
-local probe = CreateFrame("Frame", nil, container)
-probe:SetWidth(1)
-probe:SetHeight(1)
-CT.probe = probe
+-- (one per plate and point, made by CT:Measure)
 
 function CT:AreaDB(key)
   return B.db.sct.areas[key]
@@ -1029,11 +1026,23 @@ function CT:PlateOffScreen(plate)
   return X < 0 or X > w or Y < 0 or Y > h
 end
 -- where a frame's point sits, in the container's units (nil when the game cannot place it)
+-- (16 Dec 2026, FilotiKilla on 1.4.72: with 2+ targets nothing showed on plates) ONE probe moved from plate to plate
+-- read back its last layout - the PREVIOUS plate's spot. Each frame + point now has its own probe, pinned once and
+-- left there, so the game keeps it laid out on that plate.
 function CT:Measure(f, point)
   if not f or not f.GetCenter then return nil end
-  probe:ClearAllPoints()
-  probe:SetPoint("CENTER", f, point, 0, 0)
-  local X, Y = probe:GetCenter()
+  local probes = f.pfctProbes
+  if not probes then probes = {} f.pfctProbes = probes end
+  local pr = probes[point]
+  if not pr then
+    pr = CreateFrame("Frame", nil, container)
+    pr:SetWidth(1)
+    pr:SetHeight(1)
+    pr:SetPoint("CENTER", f, point, 0, 0)
+    probes[point] = pr
+    if CT.OnProbe then CT.OnProbe(pr) end -- tests give it the game's anchoring
+  end
+  local X, Y = pr:GetCenter()
   if not (X and Y) then return nil end
   return X, Y
 end

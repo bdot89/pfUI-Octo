@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.74", {
+    { "OctoLoot ticks the quests you finished", "each list opens with how many are done; \"Check completed\" ticks every quest your chains show as done; right-click a quest to tick it by hand (, exotico)." },
+    { "Combat text on plates with two or more targets", "every plate shows its numbers again (FilotiKilla)." },
+  } },
   { "1.4.73", {
     { "OctoLoot has every instance quest", "2,400+ dungeon, raid and battleground quests (was about 500), from pfQuest's database." },
     { "Related items in every dungeon and raid", "quest rewards, what tokens and idols turn into, every set and the faction's rewards (ZG enchants, AQ and Naxx tokens) on one page (exotico)." },
@@ -188,15 +192,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.35", {
     { "Whisper buttons no longer overlap the chat bar", "in the Top bar and Header chat designs, Add player, Days, Invite, Target and Who now have their own row under the bar (dennis)." },
-  } },
-  { "1.4.34", {
-    { "Christmas window", "the options window has one new look, a Christmas picture with twinkling lights. Home > Christmas lights changes their speed and colours, or turns them off. It replaces the old painted window frames." },
-    { "Old DLL warning", "a box after login and a red card on Home when one of your DLLs is out of date, and a new page, Settings > DLLs, that shows them all." },
-    { "DucielPerf 1.0", "\"Install pfUI Octo DLLs.bat\" works again (the old download was gone) and now puts in DucielPerf 1.0. Close the game and run it once." },
-    { "Floating whisper window", "Chat & Panels > Whispers > \"The window sits\" lets the whisper window float again, above the chat or wherever you drag it (dennis)." },
-    { "Map menus keep their size", "the pfQuest and ModernMapMarkers menus no longer grow and shrink with the map zoom (dennis)." },
-    { "OctoLoot stands out", "a bigger, shining button, and cleaner icons on the window's buttons." },
-    { "Dragons in every colour", "Art > Unit frames has each painted dragon in up to 12 colours, in a list that scrolls." },
-    { "Raid visuals off means off", "switching them off also removes the areas already on the ground." },
   } },
 }

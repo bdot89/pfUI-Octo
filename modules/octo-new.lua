@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "olquestinfer", page = "octoloot", label = "Tick quests done before a later step", ver = "1.4.74",
+    text = "OctoLoot ticks a quest done when a later step of its chain is done; Check completed, right-click to tick by hand." },
   { id = "ctoffscreen", page = "ctplates", card = "Keep it tidy", label = "Plate off screen: use the scrolling area", ver = "1.4.71",
     text = "Combat text of a nameplate that is off the screen shows in the scrolling area instead (Combat Text > Over plates)." },
   { id = "quicksetup", page = "home", card = "Quick setup", label = "Quick setup", ver = "1.4.70",

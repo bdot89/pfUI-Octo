@@ -21,25 +21,7 @@ return function(B, CT, Tick, FOE, plate)
   -- GetTop) turned into the container's units with the frame's TRUE scale (f.trueScale, else GetEffectiveScale).
   -- In game a WorldFrame plate's scale sums went wrong (16 Dec, FilotiKilla: "Plate off screen" hid every text);
   -- the game's own anchoring never does, so the engine must measure through it.
-  local probe = CT.probe
-  local keepProbeCenter = probe and probe.GetCenter
-  if probe then
-    probe.GetCenter = function(self)
-      local p = self.point
-      local f = p and p[2]
-      if not f or not f.GetCenter then return nil end
-      local cx, cy = f:GetCenter()
-      if not cx then return nil end
-      if p[3] == "TOP" then
-        local t = f.GetTop and f:GetTop()
-        if not t then return nil end
-        cy = t
-      end
-      local fs = f.trueScale or (f.GetEffectiveScale and f:GetEffectiveScale()) or 1
-      local cs = pfCombatTextContainer.trueScale or 1
-      return cx * fs / cs, cy * fs / cs
-    end
-  end
+  -- (the probes' fake anchoring is CT_TestProbeCenter in tests\sct.lua, given to each probe by CT.OnProbe)
 
   -- where the text is against its own anchor, minus its fixed start offsets
   local function Where(o)
@@ -308,6 +290,37 @@ return function(B, CT, Tick, FOE, plate)
   pfCombatTextContainer.trueScale = nil
   pfCombatTextContainer.w, pfCombatTextContainer.h = 1024, 768
 
+  -- (16 Dec 2026, FilotiKilla on 1.4.72: "Plate off screen" + 2 or more targets = nothing on the plates) three plates
+  -- on screen, far apart, hit in turn: every text stays on its own plate. A probe re-pinned from plate to plate reads
+  -- the previous plate's spot first (CT_TestProbeCenter), so a shared probe fails here.
+  P.offScreen, P.hit = true, "vertical"
+  local spotsM = { { 60, 300 }, { 980, 500 }, { 500, 720 } }
+  local plates = {}
+  for i = 1, 3 do
+    local g = "0x00000000000000D" .. i
+    Mock.Enemy(g, "Dummy" .. i, "WARRIOR", 60, 0)
+    local pl = Mock.Plate(g)
+    pl.shown = true
+    local xy = spotsM[i]
+    pl.GetCenter = function() return xy[1], xy[2] end
+    pl.GetTop = function() return xy[2] + 10 end
+    plates[i] = { g = g, pl = pl }
+  end
+  Tick(0.3) -- the plate cache rebuilds
+  local strayed = {}
+  for round = 1, 3 do
+    for i = 1, 3 do
+      CT:Clear()
+      CT:Show("mp" .. round .. i, 1, 1, 1, "plate", { guid = plates[i].g, kind = "hit" })
+      local o = CT.live[CT.nlive]
+      if not (o and o.plate) then table.insert(strayed, "plate " .. i .. " round " .. round) end
+    end
+  end
+  ok(table.getn(strayed) == 0, "Plate off screen with 3 targets on screen: every text stays on its plate"
+    .. (strayed[1] and (" (sent away: " .. table.concat(strayed, ", ") .. ")") or ""))
+  for i = 1, 3 do plates[i].pl.shown = false end
+  Tick(0.3)
+
   -- the text stands ON the plate's top, its foot at Height above the plate (it was centred there: half on the name)
   P.hit, P.yOffset = "vertical", 20
   CT:Clear()
@@ -322,5 +335,4 @@ return function(B, CT, Tick, FOE, plate)
   for k in pairs(X) do X[k] = nil end
   for k, v in pairs(keepX) do X[k] = v end
   B.db.sct.speed = keepSpeed
-  if probe then probe.GetCenter = keepProbeCenter end
 end

@@ -614,16 +614,30 @@ B.db.sct.plates.hit = "fountain"
 plate.GetCenter = function() return 2, 300 end
 plate.GetTop = function() return 300 end
 -- the game's anchoring for CT:Measure's probe (point of the frame it is pinned to; tests\sct-motion.lua has the full one)
-if CT.probe then
-  CT.probe.GetCenter = function(self)
-    local p = self.point
-    local f = p and p[2]
-    if not (f and f.GetCenter) then return nil end
+-- Like 1.12 it answers from the probe's LAST layout: re-pinned to another frame, the first read is still the old
+-- frame's spot (16 Dec 2026, FilotiKilla on 1.4.72: one shared probe made 2+ plates read as off screen).
+function CT_TestProbeCenter(self)
+  local p = self.point
+  local f = p and p[2]
+  local fresh
+  if f and f.GetCenter then
     local cx, cy = f:GetCenter()
-    if p[3] == "TOP" and f.GetTop then cy = f:GetTop() end
-    return cx, cy
+    if cx and p[3] == "TOP" then cy = f.GetTop and f:GetTop() end
+    if cx and cy then
+      local fs = f.trueScale or (f.GetEffectiveScale and f:GetEffectiveScale()) or 1
+      local cs = pfCombatTextContainer.trueScale or 1
+      fresh = { cx * fs / cs, cy * fs / cs }
+    end
   end
+  local key = tostring(f) .. (p and p[3] or "")
+  local out = fresh
+  if self.laidKey and self.laidKey ~= key then out = self.laid end
+  self.laidKey, self.laid = key, fresh
+  if out then return out[1], out[2] end
+  return nil
 end
+CT.OnProbe = function(pr) pr.GetCenter = CT_TestProbeCenter end
+for _, pr in pairs(plate.pfctProbes or {}) do CT.OnProbe(pr) end -- made by earlier tests
 plate.GetEffectiveScale = function() return 1 end
 pfCombatTextContainer.GetEffectiveScale = function() return 1 end
 pfCombatTextContainer.w, pfCombatTextContainer.h = 1024, 768
