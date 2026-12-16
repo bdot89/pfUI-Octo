@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.75", {
+    { "Combat text on plates at 4K and small UI scales", "numbers stay above the plate instead of dropping onto the target's head (FilotiKilla)." },
+    { "Action buttons that did nothing", "a drag grid left on by the game no longer turns every press into a pick-up (Reddie)." },
+  } },
   { "1.4.74", {
     { "OctoLoot ticks the quests you finished", "each list opens with how many are done; \"Check completed\" ticks every quest your chains show as done; right-click a quest to tick it by hand (, exotico)." },
     { "Combat text on plates with two or more targets", "every plate shows its numbers again (FilotiKilla)." },
@@ -189,8 +193,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.36", {
     { "Recipes keep their colours", "scrolling a profession window down and back up no longer turns the recipes white; they stay orange, yellow, green or grey (Keeyn)." },
-  } },
-  { "1.4.35", {
-    { "Whisper buttons no longer overlap the chat bar", "in the Top bar and Header chat designs, Add player, Days, Invite, Target and Who now have their own row under the bar (dennis)." },
   } },
 }

@@ -620,13 +620,19 @@ function CT_TestProbeCenter(self)
   local p = self.point
   local f = p and p[2]
   local fresh
-  if f and f.GetCenter then
+  -- CT_TestUnits: a client that reads every probe in other units than GetWidth (4K, 16 Dec 2026) - corners included
+  local k = CT_TestUnits or 1
+  if f == pfCombatTextContainer then
+    local w, h = f.w or 1024, f.h or 768
+    if p[3] == "TOPRIGHT" then fresh = { w * k, h * k } elseif p[3] == "BOTTOMLEFT" then fresh = { 0, 0 } end
+    if fresh then return fresh[1], fresh[2] end
+  elseif f and f.GetCenter then
     local cx, cy = f:GetCenter()
     if cx and p[3] == "TOP" then cy = f.GetTop and f:GetTop() end
     if cx and cy then
       local fs = f.trueScale or (f.GetEffectiveScale and f:GetEffectiveScale()) or 1
       local cs = pfCombatTextContainer.trueScale or 1
-      fresh = { cx * fs / cs, cy * fs / cs }
+      fresh = { cx * fs / cs * k, cy * fs / cs * k }
     end
   end
   local key = tostring(f) .. (p and p[3] or "")
@@ -638,6 +644,7 @@ function CT_TestProbeCenter(self)
 end
 CT.OnProbe = function(pr) pr.GetCenter = CT_TestProbeCenter end
 for _, pr in pairs(plate.pfctProbes or {}) do CT.OnProbe(pr) end -- made by earlier tests
+for _, pr in pairs(pfCombatTextContainer.pfctProbes or {}) do CT.OnProbe(pr) end
 plate.GetEffectiveScale = function() return 1 end
 pfCombatTextContainer.GetEffectiveScale = function() return 1 end
 pfCombatTextContainer.w, pfCombatTextContainer.h = 1024, 768

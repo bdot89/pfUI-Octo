@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.75
+
+- 🎯 **Combat text on plates at 4K and small UI scales:** numbers stay above the plate instead of dropping onto the target's head (FilotiKilla).
+- 🖱️ **Action buttons that did nothing:** a drag grid left on by the game no longer turns every press into a pick-up (Reddie).
+
 ## 📜 New in 1.4.74
 
 - ✅ **OctoLoot ticks the quests you finished:** each list opens with how many are done; "Check completed" ticks every quest your chains show as done; right-click a quest to tick it by hand (Лев, exotico).

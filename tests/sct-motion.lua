@@ -321,6 +321,27 @@ return function(B, CT, Tick, FOE, plate)
   for i = 1, 3 do plates[i].pl.shown = false end
   Tick(0.3)
 
+  -- (16 Dec 2026, FilotiKilla at 4K on 1.4.74: "back on the head of the dummy") the client reads probes in other units
+  -- than GetWidth / GetHeight (here x2). A plate mid-screen, Height above the plate 40: no nudge, the text stays above
+  -- the plate; and whatever the reading, a nudge never takes the text below the plate's top.
+  CT_TestUnits = 2
+  P.offScreen, P.clamp, P.hit, P.yOffset = true, true, "vertical", 40
+  plate.GetCenter = function() return 512, 500 end
+  plate.GetTop = function() return 510 end
+  CT:Clear()
+  CT:Show("4k", 1, 1, 1, "plate", { guid = FOE, target = true, kind = "hit" })
+  local o4 = CT.live[CT.nlive]
+  ok(o4 and o4.plate == plate, "4K units: a plate mid-screen keeps its text (not sent to the scrolling area)")
+  local kx, ky = 0, 0
+  if o4 then kx, ky = CT:EdgeNudge(o4, 0, 40) end
+  ok(kx == 0 and ky == 0, "4K units: a plate mid-screen is not nudged (" .. kx .. ", " .. ky .. ")")
+  plate.GetTop = function() return 760 end -- truly at the top of the screen
+  local _, ty = CT:EdgeNudge(o4, 0, 40)
+  ok(ty < 0 and ty >= -40, "a plate at the top: the text comes down, but never below the plate's top (" .. ty .. ")")
+  CT_TestUnits = nil
+  plate.GetCenter, plate.GetTop = nil, nil
+  P.yOffset = 20
+
   -- the text stands ON the plate's top, its foot at Height above the plate (it was centred there: half on the name)
   P.hit, P.yOffset = "vertical", 20
   CT:Clear()

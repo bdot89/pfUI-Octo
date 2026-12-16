@@ -362,6 +362,14 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
     local self = self or this
 
     local grid = self.bar == 12 and showgrid_pet or showgrid
+    -- (16 Dec 2026, Reddie: every button did nothing while /run UseAction(1) cast) a drag grid left on by a lost
+    -- ACTIONBAR_HIDEGRID made every press a PickupAction, which a locked bar ignores. Nothing on the cursor and
+    -- no keybind mode: the grid is stale, so clear it and press the button.
+    if grid == 1 and not (CursorHasItem and CursorHasItem()) and not (CursorHasSpell and CursorHasSpell())
+      and not (_G.GetCursorInfo and _G.GetCursorInfo()) and not (pfUI.hoverbind and pfUI.hoverbind:IsShown()) then
+      grid = 0
+      if self.bar == 12 then pfUI.bars:UpdateGrid(0, "PET") else pfUI.bars:UpdateGrid(0) end
+    end
     local mouse = arg1 and not keystate
     local keystate = keystate
     local slfcast = C.bars.altself == "1" and IsAltKeyDown() and true or self.slfcast

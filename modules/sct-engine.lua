@@ -1020,10 +1020,22 @@ function CT:PlateOffScreen(plate)
   local seen = plate.nameplate
   if seen and seen.IsVisible and seen:IsVisible() then plate = seen end
   local X, Y = self:Measure(plate, "CENTER")
-  local w, h = container:GetWidth(), container:GetHeight()
-  if not (X and Y and w and h) or w <= 0 or h <= 0 then return false end
+  local l, b, w, h = self:Screen()
+  if not (X and Y and l) then return false end
+  X, Y = X - l, Y - b
   if X < -w or X > 2 * w or Y < -h or Y > 2 * h then return false end
   return X < 0 or X > w or Y < 0 or Y > h
+end
+-- the screen measured the SAME way as the plates (probes on the container's corners), so any unit or scale quirk
+-- of the client hits both alike (16 Dec 2026, FilotiKilla at 4K on 1.4.74: numbers "back on the head of the dummy" -
+-- the plate was measured by probe but the screen by GetWidth / GetHeight, and the edge keeper pushed the text down)
+function CT:Screen()
+  local l, b = self:Measure(container, "BOTTOMLEFT")
+  local r, t = self:Measure(container, "TOPRIGHT")
+  if not (l and b and r and t) then return nil end
+  local w, h = r - l, t - b
+  if w <= 0 or h <= 0 then return nil end
+  return l, b, w, h
 end
 -- where a frame's point sits, in the container's units (nil when the game cannot place it)
 -- (16 Dec 2026, FilotiKilla on 1.4.72: with 2+ targets nothing showed on plates) ONE probe moved from plate to plate
@@ -1050,10 +1062,10 @@ function CT:EdgeNudge(o, x, y)
   local plate = o.anchor or o.plate
   if not plate then return 0, 0 end
   local cx, top = self:Measure(plate, "TOP")
-  local w, h = container:GetWidth(), container:GetHeight()
-  if not (cx and top and w and h) or w <= 0 or h <= 0 then return 0, 0 end
-  local X = cx + x
-  local Y = top + y
+  local l, b, w, h = self:Screen()
+  if not (cx and top and l) then return 0, 0 end
+  local X = cx - l + x
+  local Y = top - b + y
   -- a plate measured far off the screen is a bad reading, not a plate at the edge
   if X < -w or X > 2 * w or Y < -h or Y > 2 * h then return 0, 0 end
   local half = (o.fs:GetStringWidth() or 0) / 2 + EDGE
@@ -1062,6 +1074,9 @@ function CT:EdgeNudge(o, x, y)
   if Y < EDGE then dy = EDGE - Y elseif Y > h - o.size - EDGE then dy = (h - o.size - EDGE) - Y end
   if dx > MAXNUDGE then dx = MAXNUDGE elseif dx < -MAXNUDGE then dx = -MAXNUDGE end
   if dy > MAXNUDGE then dy = MAXNUDGE elseif dy < -MAXNUDGE then dy = -MAXNUDGE end
+  -- pushed down at most to the plate's own top: the text never lands on the body or the head
+  local lowest = -(y > 0 and y or 0)
+  if dy < lowest then dy = lowest end
   return dx, dy
 end
 
