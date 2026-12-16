@@ -2,6 +2,12 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.73", {
+    { "OctoLoot has every instance quest", "2,400+ dungeon, raid and battleground quests (was about 500), from pfQuest's database." },
+    { "Related items in every dungeon and raid", "quest rewards, what tokens and idols turn into, every set and the faction's rewards (ZG enchants, AQ and Naxx tokens) on one page (exotico)." },
+    { "Search finds anything", "every quest and item in the game, with where it drops or who sells it." },
+    { "Enchant links and wishlist fixed", "Shift-click links an enchant, Alt-click puts it on your wishlist (exotico)." },
+  } },
   { "1.4.72", {
     { "Combat text stands above the plate", "a number's bottom sits on the plate's top, so it never covers the name; \"Height above the plate\" is the gap under it (FilotiKilla)." },
     { "Plate off screen", "no longer hides every number: the game itself now says where a plate is, at any UI scale." },
@@ -192,8 +198,5 @@ pfUI.octoNotes = {
     { "OctoLoot stands out", "a bigger, shining button, and cleaner icons on the window's buttons." },
     { "Dragons in every colour", "Art > Unit frames has each painted dragon in up to 12 colours, in a list that scrolls." },
     { "Raid visuals off means off", "switching them off also removes the areas already on the ground." },
-  } },
-  { "1.4.33", {
-    { "Fewer crashes (#132 at 0x007A2452)", "pfUI no longer asks the game where other addons' frames and minimap buttons are anchored (that can crash when the anchor is gone); it reads their place on screen instead (Ric)." },
   } },
 }

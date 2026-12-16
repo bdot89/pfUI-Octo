@@ -1553,6 +1553,13 @@
   rewards). Waypoints: pfMap nodes addon "OCTOLOOT" with meta.arrow = true (pfQuest's route takes arrow nodes) +
   pfQuest.route.SetTarget; /ol clear. Share quests (QuestLogPushQuest one a second), entering-instance chat note
   (C.octoloot.questhint), /ol quests.
+  16 Dec, exotico's report (NOT seen in game): enchants (id 0) link as |Henchant| and go on the wishlist as "s<spell>"
+  (OL.WishKey); quests 508 -> 2402: quests.ps1 follows Atlas-CFM's shared-quest aliases and runs
+  tools\octoloot\allquests.lua (LuaHost, pfQuest's merged/lazy db: a quest belongs where a mob / drop / object / giver
+  is ONLY inside the instance; no rewards for those); BG quests on p- pages. OL.Related(inst) = "Related items" last page
+  of every dungeon / raid (quest rewards, hand-ins via X lines, sets via S lines, OL.REP faction page), made on Select.
+  Search also lists every pfQuest quest / item (kind "quest" / "pfitem", OL.AnyItem, OL.PfSources). octowow.st/db is
+  behind BlazingFast's bot check: no crawling; the server team's DB export or an allowlisted IP is the way to refresh.
 Discord fixes 27 Nov 2026 (NOT seen in game; NEW FILE tests\buffs-cons.lua only, no new game files):
   Tracking filter (Javelin: Track Dragonkin hid the Onyxia / Nefarian buff, same icon): pfUI.api.PlayerBuffIndex skips
   only ONE same-icon buff and only one with no time left. Buff grow direction (Andayko, "as in VCB"): C.buffs.buffgrow /

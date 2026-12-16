@@ -207,7 +207,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
       end
     end
     -- a boss: the loose drops first, then the groups the server rolls once (pages keep their order)
-    if not boss.page then
+    if not boss.page and not boss.related then
       table.sort(groups, function(a, b)
         if (a.chance == nil) ~= (b.chance == nil) then return a.chance == nil end
         return false
@@ -224,7 +224,8 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     local src = {}
     for _, inst in ipairs(db and db.list or {}) do
       for _, b in ipairs(inst.bosses) do
-        for _, g in ipairs(OL.Loot(b)) do
+        -- (a "Related items" page only points at things that come from elsewhere)
+        for _, g in ipairs(b.related and {} or OL.Loot(b)) do
           for _, e in ipairs(g.items) do
             local id = e.id
             if e.spell then
@@ -372,7 +373,12 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
 
   -- ---------------------------------------------------------------- item helpers
 
-  function OL.Link(it)
+  -- (16 Dec 2026, exotico) an enchant makes no item (id 0): its chat link is the client's enchant link, never item:0
+  function OL.Link(it, recipe)
+    if (not it or not it.id or it.id <= 0) and recipe and recipe.id then
+      return string.format("|cffffd000|Henchant:%d|h[%s: %s]|h|r", recipe.id, OL.SKILLNAME[recipe.skill or 0] or "Recipe",
+        recipe.name or (it and it.name) or ("Spell " .. recipe.id))
+    end
     local c = OL.QCOLOR[it.q] or OL.QCOLOR[1]
     return string.format("|cff%02x%02x%02x|Hitem:%d:0:0:0|h[%s]|h|r", c[1] * 255, c[2] * 255, c[3] * 255, it.id, it.name)
   end
@@ -440,49 +446,68 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
       if have > 0 then tt:AddLine("You have " .. have, .35, 1, .5) end
       if OL.Wished(it.id) then tt:AddLine("On your wishlist", 1, .82, .2) end
       tt:AddLine("Click: everything about it   Alt-click: wishlist", .5, .51, .55)
+    elseif recipe then
+      if OL.Wished(OL.WishKey(it, recipe)) then tt:AddLine("On your wishlist", 1, .82, .2) end
+      tt:AddLine("Shift-click: link   Alt-click: wishlist", .5, .51, .55)
     end
   end
-  function OL.ClickItem(it, button)
+  -- (16 Dec 2026, exotico) every key works on a recipe too: an enchant (no item) links as an enchant and goes on the
+  -- wishlist as "s<spell>"
+  function OL.ClickItem(it, button, recipe)
+    local noitem = not it.id or it.id <= 0
     if IsAltKeyDown() then
-      OL.ToggleWish(it.id)
+      OL.ToggleWish(OL.WishKey(it, recipe))
     elseif IsShiftKeyDown() then
       local box = ChatFrameEditBox or (DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox)
-      if box then
+      if box and (not noitem or recipe) then
         if not box:IsVisible() then box:Show() end
-        box:Insert(OL.Link(it))
+        box:Insert(OL.Link(it, recipe))
       end
     elseif IsControlKeyDown() then
-      if DressUpItemLink then DressUpItemLink("item:" .. it.id .. ":0:0:0") end
+      if DressUpItemLink and not noitem then DressUpItemLink("item:" .. it.id .. ":0:0:0") end
     elseif button == "RightButton" then
       OL.SearchFor(it.name)
-    else
+    elseif not noitem then
       OL.ShowItem(it)
     end
   end
 
   -- ---------------------------------------------------------------- wishlist and QuickLook (per character)
 
+  -- a wishlist key: the item id (number), or "s<spell>" for a recipe that makes no item (an enchant)
+  function OL.WishKey(it, recipe)
+    if it and it.id and it.id > 0 then return it.id end
+    if recipe and recipe.id then return "s" .. recipe.id end
+    return nil
+  end
   function OL.WishList()
     local out, seen = {}, {}
-    for x in string.gfind(C.octoloot.wish or "", "%d+") do
-      local id = tonumber(x)
-      if not seen[id] then seen[id] = true table.insert(out, id) end
+    for x in string.gfind(C.octoloot.wish or "", "s?%d+") do
+      local key = tonumber(x) or x
+      if not seen[key] then seen[key] = true table.insert(out, key) end
     end
     return out
   end
-  function OL.Wished(id)
-    if not id then return false end
-    return string.find("," .. (C.octoloot.wish or "") .. ",", "," .. id .. ",", 1, true) ~= nil
+  function OL.Wished(key)
+    if not key then return false end
+    return string.find("," .. (C.octoloot.wish or "") .. ",", "," .. key .. ",", 1, true) ~= nil
   end
-  function OL.ToggleWish(id)
-    if not id or id <= 0 then return end
+  function OL.ToggleWish(key)
+    if not key or key == 0 or (type(key) == "number" and key < 0) then return end
     local list, out = OL.WishList(), {}
     local had = false
-    for _, x in ipairs(list) do if x == id then had = true else table.insert(out, x) end end
-    if not had then table.insert(out, id) end
+    for _, x in ipairs(list) do if x == key then had = true else table.insert(out, x) end end
+    if not had then table.insert(out, key) end
     C.octoloot.wish = table.concat(out, ",")
-    local it = OL.Item(id)
-    DEFAULT_CHAT_FRAME:AddMessage("|cffffd133OctoLoot|r: " .. (it and OL.Link(it) or ("item " .. id)) .. (had and " off your wishlist." or " on your wishlist."))
+    local name
+    if type(key) == "number" then
+      local it = OL.Item(key)
+      name = it and OL.Link(it) or ("item " .. key)
+    else
+      local r = OL.Recipe(tonumber(string.sub(key, 2)))
+      name = r and OL.Link(OL.MadeItem(r), r) or key
+    end
+    DEFAULT_CHAT_FRAME:AddMessage("|cffffd133OctoLoot|r: " .. name .. (had and " off your wishlist." or " on your wishlist."))
     if OL.inst and OL.inst.kind == "wish" then
       OL.inst = OL.WishPage()
       OL.boss = OL.inst.bosses[1]
@@ -676,6 +701,16 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
           icon = b.inst.icon and (ICONS .. b.inst.icon) or OL.Art(b.inst), art = not b.inst.icon, pct = s.pct, group = s.group,
           where = where, go = function() OL.results = nil OL.Select(b.inst, b) end })
       end
+    else
+      -- none of OctoLoot's lists: pfQuest's drops, objects and vendors
+      local ps = OL.PfSources(it.id)
+      if table.getn(ps) > 0 then
+        table.insert(out, { head = "Where it comes from", note = "from pfQuest's database" })
+        for _, p in ipairs(ps) do
+          table.insert(out, { title = p.name, sub = p.how, pct = p.kind == "U" and p.pct > 0 and p.pct or nil,
+            icon = ICONS .. (p.kind == "V" and "INV_Misc_Coin_01" or p.kind == "O" and "INV_Box_01" or "INV_Misc_Bone_HumanSkull_01") })
+        end
+      end
     end
     local used = OL.UsedIn(it.id)
     if table.getn(used) > 0 then
@@ -725,6 +760,74 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
       local it = items[i]
       for _, s in ipairs(src[it.id]) do table.insert(out, { kind = "item", item = it, src = s }) end
     end
+    -- (16 Dec 2026, user: "every single quest and item") then everything else pfQuest's database knows (built into
+    -- pfUI, Turtle data merged): every quest by name, every item OctoLoot's lists do not name. Nothing is copied:
+    -- pfQuest's own tables are read where they are.
+    local pdb = rawget(_G, "pfDB")
+    if type(pdb) == "table" then
+      local qd = pdb.quests
+      local qn = type(qd) == "table" and (qd.loc or qd.enUS)
+      if type(qn) == "table" then
+        local found = {}
+        for id, l in pairs(qn) do
+          if type(l) == "table" and l.T and has(l.T) then
+            table.insert(found, { id = id, t = l.T })
+            if table.getn(found) >= 150 then break end
+          end
+        end
+        table.sort(found, function(a, b) if a.t ~= b.t then return a.t < b.t end return a.id < b.id end)
+        for _, x in ipairs(found) do table.insert(out, { kind = "quest", id = x.id }) end
+      end
+      local idt = pdb.items
+      local inames = type(idt) == "table" and (idt.loc or idt.enUS)
+      if type(inames) == "table" then
+        local extra = {}
+        for id, n in pairs(inames) do
+          if type(n) == "string" and not src[id] and has(n) then
+            table.insert(extra, OL.AnyItem(id, n))
+            if table.getn(extra) >= 150 then break end
+          end
+        end
+        table.sort(extra, function(a, b) if a.q ~= b.q then return a.q > b.q end return a.name < b.name end)
+        for _, it in ipairs(extra) do table.insert(out, { kind = "pfitem", item = it }) end
+      end
+    end
+    return out
+  end
+  -- any item: OctoLoot's own line, else pfQuest's name with the game's quality / icon when it has seen it
+  function OL.AnyItem(id, name)
+    local it = OL.Item(id)
+    if it then return it end
+    local n, _, q = _G.GetItemInfo(id)
+    if not name then
+      local pdb = rawget(_G, "pfDB")
+      local t = type(pdb) == "table" and type(pdb.items) == "table" and (pdb.items.loc or pdb.items.enUS)
+      name = type(t) == "table" and t[id] or nil
+    end
+    return { id = id, q = tonumber(q) or 1, name = name or n or ("Item " .. id), il = 0, rl = 0, cl = 0, sc = 0, slot = 0 }
+  end
+  -- where pfQuest's database says an item comes from: { { kind = "U" | "O" | "V", name, pct } } (best first, 8 at most)
+  function OL.PfSources(id)
+    local out = {}
+    local pdb = rawget(_G, "pfDB")
+    if type(pdb) ~= "table" or type(pdb.items) ~= "table" or type(pdb.items.data) ~= "table" then return out end
+    local rec = pdb.items.data[id]
+    if type(rec) ~= "table" then return out end
+    local function nameOf(kind, x)
+      local t = pdb[kind]
+      local l = type(t) == "table" and (t.loc or t.enUS)
+      return type(l) == "table" and l[x] or nil
+    end
+    for _, k in ipairs({ { "U", "units", "Dropped by" }, { "O", "objects", "Found in" }, { "V", "units", "Sold by" } }) do
+      local kk = k
+      for x, pct in pairs(rec[kk[1]] or {}) do
+        local n = nameOf(kk[2], x)
+        if type(n) == "table" then n = n.T or n.N end
+        if type(n) == "string" then table.insert(out, { kind = kk[1], how = kk[3], name = n, pct = tonumber(pct) or 0 }) end
+      end
+    end
+    table.sort(out, function(a, b) if a.pct ~= b.pct then return a.pct > b.pct end return a.name < b.name end)
+    while table.getn(out) > 8 do table.remove(out) end
     return out
   end
 
@@ -1316,7 +1419,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
           if not e then return end
           if e.quest and OL.quests then OL.quests.Click(e, arg1) return end
           if e.item and (e.view or not e.go or IsShiftKeyDown() or IsControlKeyDown() or IsAltKeyDown() or arg1 == "RightButton") then
-            OL.ClickItem(e.item, arg1)
+            OL.ClickItem(e.item, arg1, e.recipe)
             return
           end
           if e.go then e.go() end
@@ -1448,8 +1551,95 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     f.map.tex:SetTexture(nil)
   end
 
+  -- (16 Dec 2026, exotico: "in zg loot there are zg enchants ... you can easy find related items") each dungeon's and
+  -- raid's last page, "Related items": what its drops are handed in for (idols, scarabs, tokens -> rewards), every set
+  -- one of its drops or rewards belongs to, its quests' rewards and its faction's rewards. Made from OctoLoot's own swap,
+  -- set, quest and faction lines when the instance is first opened; nothing more is stored.
+  OL.REP = { ZulGurub = { "f-ZandalarTribe" }, MoltenCore = { "f-HydroxianWaterLords", "f-ThoriumBrotherhood" },
+    BlackrockDepths = { "f-ThoriumBrotherhood" }, Naxxramas = { "f-ArgentDawn" }, Scholomance = { "f-ArgentDawn" },
+    Stratholme = { "f-ArgentDawn" }, TheRuinsofAhnQiraj = { "f-CenarionCircle" }, TheTempleofAhnQiraj = { "f-BroodOfNozdormu" },
+    CavernsOfTimeBlackMorass = { "f-WardensofTime" }, DireMaulNorth = { "f-Shendralar" } }
+  function OL.Related(inst)
+    if not inst or inst.related ~= nil then return inst and inst.related end
+    inst.related = false
+    if inst.kind ~= "d" and inst.kind ~= "r" then return false end
+    local db = OL.LoadPages()
+    if not db then return false end
+    local toks, seen, used = {}, {}, 0
+    -- one heading and its items; a heading with nothing new under it is left out
+    local function section(title, ids, again)
+      local part = {}
+      for _, id in ipairs(ids) do
+        if type(id) == "string" then table.insert(part, id)
+        elseif id and id > 0 and (again or not seen[id]) and OL.Item(id) then seen[id] = true table.insert(part, tostring(id)) end
+      end
+      if table.getn(part) == 0 then return end
+      table.insert(toks, "@" .. (string.gsub(title, "[,%^\n]", " ")))
+      for _, x in ipairs(part) do table.insert(toks, x) end
+      used = used + table.getn(part)
+    end
+    -- what drops here
+    local here, order = {}, {}
+    for _, b in ipairs(inst.bosses) do
+      if not b.related then
+        for _, g in ipairs(OL.Loot(b)) do
+          for _, e in ipairs(g.items) do if e.id and not here[e.id] then here[e.id] = true table.insert(order, e.id) end end
+        end
+      end
+    end
+    -- in a fixed order, each part A-Z: quest rewards, hand-ins, sets, the faction's rewards
+    local qs = db.quests[inst.key] or {}
+    local rewards = {}
+    for _, line in ipairs(qs) do
+      local _, _, rw = string.find(line, "^Q%^[^%^]*%^%a%^%d+%^%d%^([%d,]*)")
+      for x in string.gfind(rw or "", "%d+") do table.insert(rewards, tonumber(x)) end
+    end
+    section("Quest rewards", rewards)
+    -- hand-ins: a token / idol / scarab that drops here and what it is swapped for
+    local swapped, hands = {}, {}
+    for _, id in ipairs(order) do
+      local to = OL.Swaps(id)
+      if table.getn(to) > 0 then
+        local it = OL.Item(id)
+        table.insert(hands, { name = it and it.name or ("item " .. id), to = to })
+        for _, x in ipairs(to) do swapped[x] = true end
+      end
+    end
+    table.sort(hands, function(a, b) return a.name < b.name end)
+    for _, h in ipairs(hands) do section("Hand in " .. h.name, h.to) end
+    -- every set a drop, hand-in or reward of this place belongs to (every piece, even one shown above)
+    local sets, setList = {}, {}
+    local function setOf(id) local s = OL.SetOf(id) if s and not sets[s] then sets[s] = true table.insert(setList, s) end end
+    for _, id in ipairs(order) do setOf(id) end
+    for id in pairs(swapped) do setOf(id) end
+    for _, x in ipairs(rewards) do setOf(x) end
+    table.sort(setList, function(a, b) return a.name < b.name end)
+    for _, s in ipairs(setList) do section("Set: " .. s.name, s.pieces, true) end
+    -- the faction's rewards (enchants as recipes)
+    for _, key in ipairs(OL.REP[inst.key] or {}) do
+      local f = db.by[key]
+      if f then
+        local ids = {}
+        for _, b in ipairs(f.bosses) do
+          for _, g in ipairs(OL.Loot(b)) do
+            for _, e in ipairs(g.items) do
+              if e.id then table.insert(ids, e.id) elseif e.spell then table.insert(ids, "s" .. e.spell) end
+            end
+          end
+        end
+        section(f.name .. " rewards", ids)
+      end
+    end
+    if used == 0 then return false end
+    local b = { num = "", name = "Related items", related = true, lootText = table.concat(toks, ","), inst = inst }
+    table.insert(inst.bosses, b)
+    inst.related = b
+    return b
+  end
+
   function OL.Select(inst, boss)
     if not inst then return end
+    OL.Related(inst)
     if not OL.frame or not OL.frame:IsShown() then
       OL.pending = { inst, boss }
       OL.Show()
@@ -1568,7 +1758,8 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     -- the quests button with how many you can still do here (in your log or ready to take)
     local Q = OL.quests
     local todo, total = 0, 0
-    if Q and not paged then todo, total = Q.ToDo(inst) end
+    -- (16 Dec 2026) PvP pages have quests too (Alterac Valley, Arathi Basin)
+    if Q and inst.kind ~= "wish" then todo, total = Q.ToDo(inst) end
     if total > 0 then
       f.views.quests.text:SetText("Quests " .. (todo > 0 and ("|cffffd133" .. todo .. "|r") or ("|cff55ff77" .. total .. "|r")))
       f.views.quests:Show()
@@ -1645,6 +1836,14 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
           local b = res.boss
           table.insert(out, { title = b.name, sub = b.inst.name, icon = OL.Art(b.inst), art = true, where = b.inst.name,
             go = function() OL.ClearSearch() OL.Select(b.inst, b) end })
+        elseif res.kind == "quest" then
+          if OL.quests then table.insert(out, OL.quests.Row(res.id)) end
+        elseif res.kind == "pfitem" then
+          -- an item none of OctoLoot's lists name: where pfQuest says it comes from; a click opens its own page
+          local ps = OL.PfSources(res.item.id)
+          local p1 = ps[1]
+          table.insert(out, { item = res.item, view = true,
+            sub2 = p1 and (p1.how .. " " .. p1.name .. (table.getn(ps) > 1 and ("  +" .. (table.getn(ps) - 1)) or "")) or "Quest reward or made" })
         else
           local s = res.src
           table.insert(out, { item = res.item, pct = s.pct, group = s.group, sub2 = s.boss.name .. "  -  " .. s.boss.inst.name,
@@ -1774,8 +1973,8 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
           local info = e.sub2 or OL.TypeText(it)
           if not e.sub2 and it.il and it.il > 0 and (it.cl == 2 or it.cl == 4) then info = info .. "   |cff7a7c82ilvl " .. it.il .. "|r" end
           if e.note and e.note ~= "" then info = info .. "   |cffc8a860" .. e.note .. "|r" end
+          if OL.Wished(OL.WishKey(it, e.recipe)) then info = "|cffffd133*|r " .. info end
           if it.id and it.id > 0 then
-            if OL.Wished(it.id) then info = "|cffffd133*|r " .. info end
             local have = OL.Have(it.id)
             if have > 0 then info = info .. "   |cff55ff77have " .. have .. "|r" end
           end

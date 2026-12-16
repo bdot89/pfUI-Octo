@@ -257,7 +257,7 @@ if ($LootData -and (Test-Path $LootData) -and (Test-Path $qfile)) {
   $seenQ = @{}
   foreach ($l in [IO.File]::ReadAllLines($qfile, $enc)) {
     $f = $l -split "`t"
-    if ($f.Count -lt 4 -or -not $instKeys[$f[0]]) { continue }
+    if ($f.Count -lt 4 -or -not ($instKeys[$f[0]] -or $f[0].StartsWith("p-"))) { continue }  # p- = PvP pages (Alterac Valley ...)
     $k = "$($f[0])|$($f[1])|$($f[2])"
     if ($seenQ[$k]) { continue }
     $seenQ[$k] = $true

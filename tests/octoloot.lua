@@ -143,6 +143,81 @@ local wp = OL.WishPage()
 ok(wp and wp.bosses[1] and string.find(wp.bosses[1].lootText, "17204", 1, true), "the wishlist page lists it")
 OL.ToggleWish(17204)
 ok(not OL.Wished(17204), "and takes it off again")
+-- (16 Dec 2026, exotico) an enchant makes no item: Shift-click links the enchant, Alt-click wishes it
+local ench
+for sid, _ in pairs(pdb.recipes) do
+  local r = OL.Recipe(sid)
+  if r and r.skill == 333 and not (r.made and r.made > 0) then ench = r break end
+end
+ok(ench, "an enchanting recipe that makes no item")
+if ench then
+  local mi = OL.MadeItem(ench)
+  ok(mi.id == 0, "its stand-in item has no id")
+  local link = OL.Link(mi, ench)
+  ok(string.find(link, "|Henchant:" .. ench.id .. "|h", 1, true) and not string.find(link, "item:0", 1, true),
+    "Shift-click links the enchant, never item:0 (" .. link .. ")")
+  OL.ToggleWish(OL.WishKey(mi, ench))
+  ok(OL.Wished("s" .. ench.id) and OL.WishList()[1] == "s" .. ench.id, "Alt-click puts the enchant on the wishlist")
+  local wpe = OL.WishPage()
+  local shown
+  for _, g in ipairs(OL.Loot(wpe.bosses[1])) do for _, e in ipairs(g.items) do if e.spell == ench.id then shown = true end end end
+  ok(shown, "the wishlist page shows the enchant")
+  OL.ToggleWish("s" .. ench.id)
+  ok(not OL.Wished("s" .. ench.id), "and takes it off again")
+end
+-- (16 Dec 2026) quests both sides share and the battleground quests are in
+local qdb = OL.Load()
+local nq = 0
+for _, l in pairs(qdb.quests) do nq = nq + table.getn(l) end
+ok(nq >= 580, "at least as many instance quests as Atlas-CFM (" .. nq .. ")")
+ok(qdb.quests["p-StormpikeFrostwolf"] and table.getn(qdb.quests["p-StormpikeFrostwolf"]) >= 30, "Alterac Valley quests")
+ok(nq >= 2000, "every quest pfQuest ties to an instance is in (" .. nq .. ")")
+local zgq = {}
+for _, l in ipairs(qdb.quests.ZulGurub or {}) do local _, _, id = string.find(l, "^Q%^[^%^]*%^%a%^(%d+)") zgq[tonumber(id)] = true end
+ok(zgq[8044] or zgq[8048] or zgq[8053], "Zul'Gurub lists its Paragons of Power quests")
+-- (16 Dec 2026, exotico) every raid's last page: related items (ZG: the idol's enchants, the Zandalar rewards, sets)
+local zg = pdb.by.ZulGurub
+local rel = OL.Related(zg)
+ok(rel and zg.bosses[table.getn(zg.bosses)] == rel and rel.name == "Related items", "Zul'Gurub gets a Related items page")
+local relIds, heads = {}, {}
+for _, g in ipairs(rel and OL.Loot(rel) or {}) do
+  if g.title then heads[g.title] = true end
+  for _, e in ipairs(g.items) do if e.id then relIds[e.id] = true end end
+end
+ok(relIds[19789] and relIds[19782], "ZG related: the Primal Hakkari Idol's head / leg enchants")
+ok(heads["Zandalar Tribe rewards"], "ZG related: the Zandalar Tribe's rewards")
+local zset = false
+for h in pairs(heads) do if string.find(h, "^Set: ") then zset = true end end
+ok(zset, "ZG related: its sets")
+ok(OL.Related(zg) == rel and table.getn(zg.bosses) == table.getn(zg.bosses), "made once")
+local aq = OL.Related(pdb.by.TheTempleofAhnQiraj)
+local aqIds = {}
+for _, g in ipairs(aq and OL.Loot(aq) or {}) do for _, e in ipairs(g.items) do if e.id then aqIds[e.id] = true end end end
+ok(aq and aqIds[21329], "AQ40 related: what its tokens turn into (Vek'nilash's Circlet -> helms)")
+ok(OL.Related(pdb.by.Naxxramas), "Naxxramas has a Related items page")
+local srcRel = 0
+for _, s in ipairs(OL.Sources()[19789] or {}) do if s.boss.related then srcRel = srcRel + 1 end end
+ok(srcRel == 0, "Related items never count as where an item drops")
+-- search: anything pfQuest knows (a quest by name, an item no OctoLoot list names)
+local keepPf = rawget(_G, "pfDB")
+rawset(_G, "pfDB", { quests = { loc = { [99901] = { T = "Zzyx test quest" } }, data = { [99901] = { lvl = 30 } } },
+  items = { loc = { [99902] = "Zzyx test pebble" }, data = { [99902] = { U = { [99903] = 40 } } } },
+  units = { loc = { [99903] = "Zzyx crab" } } })
+local sr = OL.Search("zzyx")
+local gotQ, gotI
+for _, r in ipairs(sr) do
+  if r.kind == "quest" and r.id == 99901 then gotQ = true end
+  if r.kind == "pfitem" and r.item.id == 99902 then gotI = r.item end
+end
+ok(gotQ, "search finds any quest by name")
+ok(gotI and gotI.name == "Zzyx test pebble", "search finds an item no OctoLoot list names")
+local ps = OL.PfSources(99902)
+ok(ps[1] and ps[1].name == "Zzyx crab" and ps[1].how == "Dropped by", "and where pfQuest says it drops")
+local ie = OL.ItemEntries(gotI or { id = 99902, q = 1, name = "x", cl = 0 })
+local wh
+for _, e in ipairs(ie) do if e.title == "Zzyx crab" then wh = true end end
+ok(wh, "its own page shows pfQuest's drops")
+rawset(_G, "pfDB", keepPf)
 OL.Pin(pdb.by.MoltenCore)
 local q1 = OL.QuickEntry(1)
 ok(q1 and q1.key == "MoltenCore" and q1.title == "Molten Core", "QuickLook pins an instance")

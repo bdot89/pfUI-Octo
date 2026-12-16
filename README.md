@@ -151,6 +151,13 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.73
+
+- 📜 **OctoLoot has every instance quest:** 2,400+ dungeon, raid and battleground quests (was about 500), from pfQuest's database.
+- 🎁 **Related items in every dungeon and raid:** quest rewards, what tokens and idols turn into, every set and the faction's rewards (ZG enchants, AQ and Naxx tokens) on one page (exotico).
+- 🔎 **Search finds anything:** every quest and item in the game, with where it drops or who sells it.
+- 🔗 **Enchant links and wishlist fixed:** Shift-click links an enchant, Alt-click puts it on your wishlist (exotico).
+
 ## 📜 New in 1.4.72
 
 - 🎯 **Combat text stands above the plate:** a number's bottom sits on the plate's top, so it never covers the name; "Height above the plate" is the gap under it (FilotiKilla).
