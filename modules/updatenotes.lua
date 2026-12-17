@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.81", {
+    { "Micro menu and bag bar live with the action bars", "their settings (on / off, when they show, how faded) are now on Action Bars > Bars, with \"Micro menu\" and \"Bag bar\" buttons under the bar tabs. Right-clicking either one in Layout Mode opens that card straight away." },
+  } },
   { "1.4.80", {
     { "Micro menu and bag bar visibility", "each one can be always shown, shown on mouse-over (faded to your choice away from the mouse), only in combat, only out of combat, or hidden (Chat & Panels > Panels, \"Micro menu & bag bar\"). In Layout Mode, right-clicking the micro menu, bag bar, info panels, chat windows, chat input or meters button now opens its own settings." },
     { "Lost meter windows come back", "a meter window could save a place with no numbers in it, and from then on it was never put on the screen (no window, no mover in Layout Mode). Such saves are now dropped and never written again, lost windows go back to their starting place at login, and the new Find my meters button (Meters > Windows, Where they are, and the Threat window page) puts every window back on the screen at a size you can see." },
@@ -173,14 +176,5 @@ pfUI.octoNotes = {
     { "Frame Fade is gone", ", and so are the chat's Fade when idle, Fade old lines, Tabs on mouse-over only, and the panels' Hide when not used." },
     { "Action bars you show on mouse-over", "still do that, but come and go at once. The cast bar, global cooldown bar, combo points, world marker bar and minimap buttons do the same." },
     { "Less work every frame", "the fade timers behind all this are gone too." },
-  } },
-  { "1.4.41", {
-    { "Auto Loot with the loot filter, rebuilt", "each corpse is opened once, emptied by your filter and shut. A corpse you click always comes first, so its window no longer closes on you with nothing taken." },
-    { "Clicking a corpse a few steps away", "you walk up and its loot window opens and stays, instead of kneeling for a blink." },
-    { "Looting that got stuck", "when the server never answered, the game could refuse all loot after that. pfUI now frees it and tries the corpse again." },
-    { "Your casts", "with the loot filter on, Auto Loot waits for your cast to finish instead of breaking it." },
-    { "Missed corpses", "while you stand still, pfUI finds corpses that became lootable late. The loot key also tells you why something was left." },
-    { "Clean names and marks over friends", "Nameplates > Look. Friends show only a class-coloured name with the raid mark above it, always one size and never cut off behind walls or weapons. Off until you switch it on." },
-    { "Raid marks on name-only plates", "the mark no longer disappears with the health bar, and class-coloured names cost far less work." },
   } },
 }

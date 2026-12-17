@@ -988,6 +988,15 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
     table.insert(p.items, { Refresh = function()
       for _, b in ipairs(tabs) do PickPaint(b, b.i == TAB.cur) end
     end })
+    -- (17 Dec 2026) the micro menu and the bag bar: their card at the end of this page
+    local rowx = W.Row(p, 24, 0, 4)
+    for n, lab in ipairs({ "Micro menu", "Bag bar" }) do
+      local b = W.Button(rowx, lab, 124, 22)
+      b:SetPoint("LEFT", rowx, "LEFT", (n - 1) * 128.8, 0)
+      b:SetScript("OnClick", function()
+        if pfUI.plates and pfUI.plates.OpenSection then pfUI.plates.OpenSection("abbars", "Micro menu & bag bar") end
+      end)
+    end
     W.Card(p, "Layout", { on = { function() return BAR().enable == "1" end, function(v) BAR().enable = v and "1" or "0"; U() end,
       "This bar on or off." } })
     -- (user, 26 Oct 2026: "when i choose 9 buttons the right option should change to 1x9") the shapes
@@ -1073,6 +1082,28 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
       Tick("Key", "The key bound to each button.", BAR, "showkeybind"),
       Tick("Macro name", nil, BAR, "showmacro"),
       Tick("Count", "Items and charges left.", BAR, "showcount"),
+    })
+
+    -- (17 Dec 2026, user: right-clicking the micro menu / bag bar "does not take me DIRECTLY to the page" and "these
+    -- bars dont even show in this menu") their settings live here, with the other bars; layout mode's right-click and
+    -- the Micro menu / Bag bar buttons above open this card
+    W.Card(p, "Micro menu & bag bar", { icon = ICON .. "INV_Misc_Bag_08",
+      tip = "The game's menu buttons and your bags as two small bars. Hidden ones come back here (or Layout Mode's hidden frames list)." })
+    local VISOPT = { { key = "always", label = "Always shown" }, { key = "mouseover", label = "On mouse-over" },
+      { key = "combat", label = "Only in combat" }, { key = "nocombat", label = "Only out of combat" },
+      { key = "hidden", label = "Hidden" } }
+    local function VisUp() if pfUI.panel and pfUI.panel.vis then pfUI.panel.vis.Apply() end end
+    local function MI() return C.panel.micro end
+    local function BG() return C.panel.bagbar end
+    W.Dropdown(p, "Micro menu shows", "Mouse-over: faded until the mouse is on it.", VISOPT,
+      function() return MI().vis end, function(v) MI().vis = v VisUp() end)
+    W.Dropdown(p, "Bag bar shows", "Mouse-over: faded until the mouse is on it.", VISOPT,
+      function() return BG().vis end, function(v) BG().vis = v VisUp() end)
+    Sld(p, "Micro menu faded to", "How see-through it is away from the mouse (mouse-over only).", 0, 1, .05, MI, "fadeto", Pct)
+    Sld(p, "Bag bar faded to", "How see-through it is away from the mouse (mouse-over only).", 0, 1, .05, BG, "fadeto", Pct)
+    Grid(p, 3, {
+      Tick("Micro menu on", "Takes a reload.", MI, "enable"),
+      Tick("Bag bar on", "Takes a reload.", BG, "enable"),
     })
   end
 

@@ -81,8 +81,8 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     ["PanelRight"]       = { "chpanels", nil },
     ["PanelMinimap"]     = { "chpanels", nil },
     ["MeterToggle"]      = { "mtwindows", nil, "Where they are" },
-    ["PanelMicroButton"] = { "chpanels", nil, "Micro menu & bag bar" },
-    ["PanelBagBar"]      = { "chpanels", nil, "Micro menu & bag bar" },
+    ["PanelMicroButton"] = { "abbars", nil, "Micro menu & bag bar" },
+    ["PanelBagBar"]      = { "abbars", nil, "Micro menu & bag bar" },
 
     -- actionbar
     -- (octo, 26 Oct 2026: right-click opens the Bars page on that bar's own tab; C.bars.barN)

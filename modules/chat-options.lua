@@ -1055,23 +1055,8 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     O.PfChk(p, "Server time", "Off: your computer's time.", function() return C.global end, "servertime", Reload)
     O.PfChk(p, "Colour fps and latency", "Green, yellow, red by how good they are.", PN, "fpscolors", Reload)
     O.PfChk(p, "Bag space: regular bags only", "Quivers, ammo and soul bags not counted.", function() return C.panel.bag end, "ignorespecial", Reload)
-    O.PfChk(p, "Micro bar", "The game's menu buttons as a small bar.", function() return C.panel.micro end, "enable", Reload)
     O.PfChk(p, "Use the unit frames' font", "The strips in the unit frames' font instead of the main one (when the text font is Auto).", PN, "use_unitfonts", Reload)
 
-    -- (17 Dec 2026) the micro menu and bag bar shown like the action bars; right-clicking their boxes in layout mode
-    -- opens this card. Hidden ones come back here.
-    W.Card(p, "Micro menu & bag bar", { tip = "When each bar shows. Hidden ones come back here (or Layout Mode's hidden frames list)." })
-    local VISOPT = { { key = "always", label = "Always shown" }, { key = "mouseover", label = "On mouse-over" },
-      { key = "combat", label = "Only in combat" }, { key = "nocombat", label = "Only out of combat" },
-      { key = "hidden", label = "Hidden" } }
-    local function VisUp() if pfUI.panel and pfUI.panel.vis then pfUI.panel.vis.Apply() end end
-    O.PfChk(p, "Bag bar", "Your backpack, bags and key ring as a small bar under the micro menu.", function() return C.panel.bagbar end, "enable", Reload)
-    Drop(p, "Micro menu shows", "Mouse-over: faded until the mouse is on it.", VISOPT, function() return C.panel.micro end, "vis", VisUp)
-    Drop(p, "Bag bar shows", "Mouse-over: faded until the mouse is on it.", VISOPT, function() return C.panel.bagbar end, "vis", VisUp)
-    Sld(p, "Micro menu faded to", "How see-through it is away from the mouse (mouse-over only).", 0, 1, .05,
-      function() return C.panel.micro end, "fadeto", nil, VisUp)
-    Sld(p, "Bag bar faded to", "How see-through it is away from the mouse (mouse-over only).", 0, 1, .05,
-      function() return C.panel.bagbar end, "fadeto", nil, VisUp)
 
     W.Card(p, "Hide when not used", { tip = "A panel hides until the mouse comes to it. Takes a reload." })
     O.PfChk(p, "Left chat", nil, PN, "hide_leftchat", Reload)
