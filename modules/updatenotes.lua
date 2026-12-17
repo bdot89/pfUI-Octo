@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.79", {
+    { "Auto Loot without the flash (thanks Diovanis)", "mining, herbs, skinning, chests and corpses you open yourself no longer flash the loot window when Auto Loot takes everything. It only shows if something is left (a full bag, Bind on Pickup) or you hold Shift." },
+  } },
   { "1.4.78", {
     { "Combat text areas in Layout Mode", "the mouse wheel and Size % now make the numbers themselves bigger or smaller (text size and area together), instead of only growing the box. The box always matches where the text shows, and a drag after a resize keeps the new place. A typed width or height changes only that side." },
   } },
@@ -179,16 +182,5 @@ pfUI.octoNotes = {
   { "1.4.40", {
     { "Names that showed only \"...\"", "with the UI scale on 0.711, the game could think a name didn't fit and cut all of it, in the reputation window for example. pfUI now uses the exact pixel perfect scale, so you can keep your setting (dennis)." },
     { "Reputation window", "names and headings have more room, so a rounding difference can't blank them at other scales either." },
-  } },
-  { "1.4.39", {
-    { "Unit frames on one page", "the Frames page now holds every setting and all the art. Pick a frame, see it live, and use the tabs under it: Looks, Painted art, Bars, Text and so on." },
-    { "Clean looks", "eight plain frames to pick from (split, slim power, inset power, name strip, bold line, card, rounded, floating). Click one and it is on your frame." },
-    { "Portrait if you want one", "beside the bars or on the health bar, as a 3D model, a photo or your class icon." },
-    { "Back to standard frames", "Reset... under the preview takes the painted art off, or puts a frame (or all of them) back to standard. It can be undone." },
-    { "One click opens a corpse", "Auto Loot could close a loot window you had just opened, or swallow your right-click while it was busy, so a master looter had to click a few times. Now one click opens it and it stays open. Works with Auto Loot off too." },
-    { "Loot key", "DucielPerf's Loot All Corpses key loots everything around you at once, without opening windows or changing your target, and follows your loot filter. No key yet? Set one under Auto Loot > Loot key. It works with Auto Loot off." },
-    { "Master looter", "press the loot key and the normal loot is taken; then corpses with loot to hand out open one after the other and stay open. Press it again for the next one. Auto Loot > Master looter can open them by itself after a fight." },
-    { "Master looter, what to leave", "epics that don't bind now stay on the corpse for you to hand out. Auto Loot > Master looter > Items that don't bind: leave epics, blues and epics, everything, or nothing." },
-    { "Loot filter", "coins and quest items that bind are no longer left on the corpse." },
   } },
 }

@@ -525,3 +525,21 @@ for k, v in pairs(set) do S[k] = v end
 for _, k in ipairs(names) do _G[k] = saved[k] end
 AL.origGlobal, AL.origCapi = nil, nil
 st.manual, st.settleUntil, st.want, st.due, st.walking = nil, 0, nil, nil, nil
+
+-- (17 Dec 2026) a window you open that we empty stays invisible; if something stays it shows again
+do
+  local lf = _G.pfLootFrame or CreateFrame("Frame", "pfLootFrame", UIParent)
+  local a = 1
+  local oldSet, oldGet = lf.SetAlpha, lf.GetAlpha
+  lf.SetAlpha = function(_, v) a = v end
+  AL.Veil(true)
+  ok(a == 0, "veil hides the loot window")
+  local gn, gi = _G.GetNumLootItems, _G.GetLootSlotInfo
+  _G.GetNumLootItems = function() return 1 end
+  _G.GetLootSlotInfo = function() return "Interface\\Icons\\INV_Ore_Copper_01" end
+  ok(AL.LeftInWindow() == 1, "LeftInWindow counts a slot still full")
+  AL.OnClosed(GetTime())
+  ok(a == 1, "the loot window shows again when it closes")
+  _G.GetNumLootItems, _G.GetLootSlotInfo = gn, gi
+  lf.SetAlpha, lf.GetAlpha = oldSet, oldGet
+end

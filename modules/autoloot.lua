@@ -972,10 +972,31 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
       Trace("took", st.winGuid or "-", n .. " (yours), left " .. left .. ", bop " .. bop)
       if left == 0 and bop == 0 then
         st.shutYours = now + .3
+        -- (17 Dec 2026, Dziovanis: "while mining it opens loot table and closes it again") everything goes: the
+        -- window stays invisible until it is shut; it shows again if something is still in it then (full bags)
+        AL.Veil(true)
       end
     end
   end
+  -- the loot window (pfUI's and the game's) invisible or back; never shut or moved by this
+  function AL.Veil(on)
+    st.veiled = on and true or nil
+    for _, n in ipairs({ "pfLootFrame", "LootFrame" }) do
+      local w = _G[n]
+      if w and w.SetAlpha then w:SetAlpha(on and 0 or 1) end
+    end
+  end
+  -- slots still holding something
+  function AL.LeftInWindow()
+    local n, left = _G.GetNumLootItems and _G.GetNumLootItems() or 0, 0
+    for i = 1, n do
+      local tex = _G.GetLootSlotInfo and _G.GetLootSlotInfo(i)
+      if tex then left = left + 1 end
+    end
+    return left
+  end
   function AL.OnClosed(now)
+    if st.veiled then AL.Veil(false) end
     st.manual, st.handWin, st.winGuid, st.shutYours = false, nil, nil, nil
     st.nextAt, st.handAt = now + .2, now
     if st.click then st.click.old = nil end
@@ -1069,7 +1090,10 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     acc = 0
     if st.shutYours and GetTime() >= st.shutYours then
       st.shutYours = nil
-      if st.manual then Close() end
+      -- (something stayed - a full bag: the window shows and stays for you)
+      if st.manual and st.veiled and AL.LeftInWindow() > 0 then AL.Veil(false)
+      elseif st.manual then Close() end
+      if st.veiled and not st.manual then AL.Veil(false) end
     end
     AL.Step(GetTime())
   end)

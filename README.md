@@ -151,6 +151,9 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.79
+- ⛏️ **Auto Loot without the flash (thanks Džiovanis):** mining, herbs, skinning, chests and corpses you open yourself no longer flash the loot window when Auto Loot takes everything. It only shows if something is left (a full bag, Bind on Pickup) or you hold Shift.
+
 ## 📜 New in 1.4.78
 - 💥 **Combat text areas in Layout Mode:** the mouse wheel and Size % now make the numbers themselves bigger or smaller (text size and area together), instead of only growing the box. The box always matches where the text shows, and a drag after a resize keeps the new place. A typed width or height changes only that side.
 
