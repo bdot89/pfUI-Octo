@@ -859,6 +859,10 @@ end
 
 function pfUI.api.SaveMovable(frame, scale)
   local anchor, rel, relpoint, xpos, ypos = frame:GetPoint()
+  -- octo (17 Dec 2026, user: every meter window gone) a frame with no point saved { parent = ... } and nothing else:
+  -- round(nil) is nil. Code that reads "a saved spot" then skipped the default spot and the frame was never placed
+  -- again (no point = not drawn, no mover). Nothing to save without a point.
+  if not anchor or type(xpos) ~= "number" or type(ypos) ~= "number" then return end
   C.position[frame:GetName()] = C.position[frame:GetName()] or {}
   C.position[frame:GetName()]["xpos"] = round(xpos)
   C.position[frame:GetName()]["ypos"] = round(ypos)

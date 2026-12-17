@@ -1744,6 +1744,12 @@ function pfUI:LoadConfig()
   -- MainMenuBar, which hides the game's bag buttons too. Both are on by default now, and switched on ONCE for
   -- existing installs (a fix, not a new feature); turning them off afterwards sticks.
   pfUI:UpdateConfig("panel",      "bagbar",      "enable",           "1")
+  -- (17 Dec 2026) when the micro menu / bag bar show: always | mouseover | combat | nocombat | hidden
+  -- ("always" is how they were, so no opt-in needed); fadeto = how faded a mouse-over bar is away from the mouse
+  pfUI:UpdateConfig("panel",      "micro",       "vis",              "always")
+  pfUI:UpdateConfig("panel",      "bagbar",      "vis",              "always")
+  pfUI:UpdateConfig("panel",      "micro",       "fadeto",           "0")
+  pfUI:UpdateConfig("panel",      "bagbar",      "fadeto",           "0")
   if pfUI_config.panel.micro.octoshown ~= "1" then
     pfUI_config.panel.micro.enable = "1"
     pfUI_config.panel.bagbar.enable = "1"

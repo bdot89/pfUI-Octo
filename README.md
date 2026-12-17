@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.80
+- 🎛️ **Micro menu and bag bar visibility:** each one can be always shown, shown on mouse-over (faded to your choice away from the mouse), only in combat, only out of combat, or hidden (Chat & Panels > Panels, "Micro menu & bag bar"). In Layout Mode, right-clicking the micro menu, bag bar, info panels, chat windows, chat input or meters button now opens its own settings.
+- 📊 **Lost meter windows come back:** a meter window could save a place with no numbers in it, and from then on it was never put on the screen (no window, no mover in Layout Mode). Such saves are now dropped and never written again, lost windows go back to their starting place at login, and the new **Find my meters** button (Meters > Windows, Where they are, and the Threat window page) puts every window back on the screen at a size you can see.
+
 ## 📜 New in 1.4.79
 - ⛏️ **Auto Loot without the flash (thanks Džiovanis):** mining, herbs, skinning, chests and corpses you open yourself no longer flash the loot window when Auto Loot takes everything. It only shows if something is left (a full bag, Bind on Pickup) or you hold Shift.
 

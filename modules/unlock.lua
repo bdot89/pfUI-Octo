@@ -67,21 +67,22 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     ["PartyPet%d"]    = { "ufframes", "grouppet" },
 
     -- chat
-    ["ChatLeft"]      = { T["Chat"], nil },
-    ["ChatRight"]     = { T["Chat"], nil },
-    ["ChatInputBox"]  = { T["Chat"], nil },
+    ["ChatLeft"]      = { "chwindows", nil },
+    ["ChatRight"]     = { "chwindows", nil },
+    ["ChatInputBox"]  = { "chinput", nil },
 
     -- loot
     ["LootRollFrame%d"] = { T["Loot"], nil },
 
     -- panel
-    ["PanelLeft"]        = { T["Panel"], T["General"] },
+    ["PanelLeft"]        = { "chpanels", nil },
     -- (octo, 29 Oct 2026: its width and height are on the Panel page, like the
     -- left one; the arrow stays on Chat & Panels > Panels)
-    ["PanelRight"]       = { T["Panel"], T["General"] },
-    ["PanelMinimap"]     = { T["Panel"], T["General"] },
-    ["PanelMicroButton"] = { T["Panel"], T["General"] },
-    ["PanelBagBar"] = { T["Panel"], T["General"] },
+    ["PanelRight"]       = { "chpanels", nil },
+    ["PanelMinimap"]     = { "chpanels", nil },
+    ["MeterToggle"]      = { "mtwindows", nil, "Where they are" },
+    ["PanelMicroButton"] = { "chpanels", nil, "Micro menu & bag bar" },
+    ["PanelBagBar"]      = { "chpanels", nil, "Micro menu & bag bar" },
 
     -- actionbar
     -- (octo, 26 Oct 2026: right-click opens the Bars page on that bar's own tab; C.bars.barN)

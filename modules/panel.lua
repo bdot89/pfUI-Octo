@@ -1246,6 +1246,56 @@ pfUI:RegisterModule("panel", "vanilla:tbc", function()
     UpdateMovable(bar)
   end
 
+  -- (17 Dec 2026, user: the micro menu and bag bar need "always / mouse-over / hidden / in or out of combat" like the
+  -- action bars) C.panel.micro.vis / C.panel.bagbar.vis. Hidden or out-of-rule bars are Hide()n; mouse-over bars fade
+  -- to fadeto away from the mouse. A hidden one comes back on Chat & Panels > Panels (no chat needed).
+  local VIS = {}
+  pfUI.panel.vis = VIS
+  local function Want(cfg)
+    local v = cfg and cfg.vis or "always"
+    if v == "hidden" then return false end
+    local fighting = UnitAffectingCombat("player")
+    if v == "combat" and not fighting then return false end
+    if v == "nocombat" and fighting then return false end
+    return true
+  end
+  VIS.Want = Want
+  local function Parts()
+    return { { pfUI.panel.microbutton, C.panel.micro }, { pfUI.panel.bagbar, C.panel.bagbar } }
+  end
+  function VIS.Apply()
+    for _, e in ipairs(Parts()) do
+      local f, cfg = e[1], e[2]
+      if f and cfg then
+        if Want(cfg) then
+          if not f:IsShown() then f:Show() end
+          if cfg.vis ~= "mouseover" then f:SetAlpha(1) end
+        elseif f:IsShown() then
+          f:Hide()
+        end
+      end
+    end
+  end
+  local vf = CreateFrame("Frame", nil, UIParent)
+  vf:RegisterEvent("PLAYER_REGEN_DISABLED")
+  vf:RegisterEvent("PLAYER_REGEN_ENABLED")
+  vf:RegisterEvent("PLAYER_ENTERING_WORLD")
+  vf:SetScript("OnEvent", function() VIS.Apply() end)
+  local acc = 0
+  vf:SetScript("OnUpdate", function()
+    acc = acc + (arg1 or 0)
+    if acc < .1 then return end
+    acc = 0
+    for _, e in ipairs(Parts()) do
+      local f, cfg = e[1], e[2]
+      if f and cfg and cfg.vis == "mouseover" and f:IsShown() then
+        local want = MouseIsOver(f) and 1 or (tonumber(cfg.fadeto) or 0)
+        if math.abs((f:GetAlpha() or 1) - want) > .01 then f:SetAlpha(want) end
+      end
+    end
+  end)
+  VIS.Apply()
+
 
   pfUI.panel.autohide = CreateFrame("Frame", nil, UIParent)
   pfUI.panel.autohide:RegisterEvent("PLAYER_ENTERING_WORLD")

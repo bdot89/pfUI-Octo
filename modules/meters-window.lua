@@ -2158,6 +2158,12 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
     win:SetWidth(tonumber(S(win).width) or 260)
     win:SetHeight(tonumber(S(win).height) or 160)
     local saved = C.position and C.position[win:GetName()]
+    -- (17 Dec 2026) a saved spot without numbers (an older save of a window with no point) is no spot: dropped, or the
+    -- window was never placed and stayed invisible with no mover
+    if saved and not (saved.xpos and saved.ypos) and not saved.attach then
+      C.position[win:GetName()] = nil
+      saved = nil
+    end
     if not saved then
       win:SetPoint("CENTER", UIParent, "CENTER", M.HomeX(id), M.HomeY(id))
     end
@@ -2824,6 +2830,39 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
     if M.PaintToggle then M.PaintToggle() end
   end
   function M.ToggleAll() M.ShowAll(not M.AnyShown()) end
+
+  -- (17 Dec 2026, user: "all my meters are gone") is this window lost: no point, no size, see-through or off the screen
+  function M.Lost(win)
+    if not win or not win.free then return false end
+    if not win:GetPoint() then return true end
+    if (win:GetWidth() or 0) < 20 or (win:GetHeight() or 0) < 20 then return true end
+    if (win:GetAlpha() or 1) < .05 then return true end
+    local l, t = win:GetLeft(), win:GetTop()
+    if l and t then
+      local s = win:GetEffectiveScale() / UIParent:GetEffectiveScale()
+      local W, H = GetScreenWidth(), GetScreenHeight()
+      if l * s > W - 20 or t * s < 20 or (l + (win:GetWidth() or 0)) * s < 20 or (t - (win:GetHeight() or 0)) * s > H - 20 then
+        return true
+      end
+    end
+    return false
+  end
+  -- Find my meters: every window back on the screen, at its size, seen, shown (no chat command needed)
+  function M.FindMeters()
+    for _, w in ipairs(M.windows) do
+      local s = S(w)
+      if (tonumber(s.width) or 0) < 80 then s.width = "260" end
+      if (tonumber(s.height) or 0) < 60 then s.height = "160" end
+      if (tonumber(s.alpha) or 1) < .2 then s.alpha = "1" end
+      w:SetAlpha(1)
+    end
+    M.ResetPositions()
+    M.ShowAll(true)
+  end
+  -- at login: a lost window goes back to its starting place by itself
+  for _, w in ipairs(M.windows) do
+    if M.Lost(w) then M.ResetPosition(w) end
+  end
 
   local tb = CreateFrame("Button", "pfMeterToggle", UIParent)
   tb:SetWidth(32)

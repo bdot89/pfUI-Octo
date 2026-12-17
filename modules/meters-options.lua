@@ -883,6 +883,10 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     -- (user, 24 Oct 2026: a meter went off the screen, "a reset positions button")
     W.Card(p, "Where they are", { icon = ICO .. "INV_Misc_Map_01", tip = "Lost a window off the screen? Reset puts it back." })
     W.Buttons(p, {
+      -- (17 Dec 2026, user: every meter gone) one click: back on the screen, at a size you can see, shown
+      { "Find my meters", function() if M.FindMeters then M.FindMeters() end O:Refresh() end, 140,
+        "Every meter window back on the screen: its starting place, a size you can see, not see-through, shown. "
+        .. "Use it when a window is off the screen, tiny or gone.", role = "go" },
       { "Reset positions", function() if M.ResetPositions then M.ResetPositions() end end, 140,
         "Every meter window back to its starting place in the middle of the screen." },
       { "Move frames", function() if pfUI.unlock then pfUI.unlock:Show() end end, 120,
@@ -1290,6 +1294,8 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
         "Opens your threat window (a meter window locked to threat - its display menu cannot switch it away). "
         .. "An existing window showing threat becomes it.", role = "go",
         on = function() local w = M.ThreatWindow and M.ThreatWindow(false) return w and w:IsShown() end },
+      { "Find my meters", function() if M.FindMeters then M.FindMeters() end O:Refresh() end, 130,
+        "Every meter window back on the screen, at a size you can see, and shown.", role = "go" },
       { "Unlock it", function() M.UnlockThreatWindow() O:Refresh() end, 100,
         "The window stays, but its display menu can switch it to damage, healing... again.", role = "danger" },
       { "Its look  >", function()
