@@ -237,6 +237,41 @@ pfUI:RegisterModule("auction", "vanilla", function ()
 
   -- ---------------------------------------------------------------- reading a list
 
+  -- (17 Dec 2026, Lobo: a 1-charge Brilliant Mana Oil and a 5-charge one looked the same - same "Buyout each", same
+  -- "% of usual" - and sellers of used oils fleeced buyers) the charges an auction has left, from its tooltip
+  -- ("5 Charges"; 1.12 GetAuctionItemInfo has none). An item seen once without a charges line is never read again,
+  -- so a whole-house scan costs one tooltip per kind of item. AH.maxCh[key] = the most charges seen (a full one).
+  local noCharges, chScan = {}, nil
+  AH.maxCh = AH.maxCh or {}
+  function AH.ChargesIn(lines)
+    for _, l in pairs(lines or {}) do
+      local _, _, n = string.find(l[1] or "", "^(%d+) [Cc]harges?$")
+      if n then return tonumber(n) end
+    end
+  end
+  function AH.Charges(kind, i, key)
+    if key and noCharges[key] then return nil end
+    if not chScan and libtipscan and libtipscan.GetScanner then chScan = libtipscan:GetScanner("auctioncharges") end
+    if not (chScan and chScan.SetAuctionItem) then return nil end
+    if not pcall(chScan.SetAuctionItem, chScan, kind, i) then return nil end
+    local ok, lines = pcall(chScan.Text, chScan)
+    local n = ok and type(lines) == "table" and AH.ChargesIn(lines) or nil
+    if not n then
+      if key then noCharges[key] = true end
+      return nil
+    end
+    if key and (not AH.maxCh[key] or n > AH.maxCh[key]) then AH.maxCh[key] = n end
+    return n
+  end
+  -- the same for an item in your bags (the Sell tab prices a whole item: charges x the usual price a charge)
+  function AH.BagCharges(bag, slot)
+    if not chScan and libtipscan and libtipscan.GetScanner then chScan = libtipscan:GetScanner("auctioncharges") end
+    if not (chScan and chScan.SetBagItem) then return nil end
+    if not pcall(chScan.SetBagItem, chScan, bag, slot) then return nil end
+    local ok, lines = pcall(chScan.Text, chScan)
+    return ok and type(lines) == "table" and AH.ChargesIn(lines) or nil
+  end
+
   -- one auction of the list "list" | "owner" | "bidder" as a row
   function AH.Read(kind, i, page)
     local name, tex, count, quality, usable, level, minBid, inc, buyout, bid, high, owner = GetAuctionItemInfo(kind, i)
@@ -250,16 +285,20 @@ pfUI:RegisterModule("auction", "vanilla", function ()
     -- (a number in the order read: equal rows keep one order when a list is sorted again)
     AH.seqN = (AH.seqN or 0) + 1
     row.seq = AH.seqN
-    row.unit = row.buyout > 0 and (row.buyout / count) or nil
+    -- an item with charges is priced a charge: "each" and the usual price are per charge, so a 1-charge oil at the
+    -- price of a full one shows 500% of usual
+    row.charges = AH.Charges(kind, i, row.key)
+    local per = count * (row.charges or 1)
+    row.unit = row.buyout > 0 and (row.buyout / per) or nil
     -- what a bid costs now, in all and each
     row.next = (row.bid > 0) and (row.bid + row.inc) or row.minBid
     if row.buyout > 0 and row.next > row.buyout then row.next = row.buyout end
-    row.bidunit = row.next / count
+    row.bidunit = row.next / per
     return row
   end
   -- the same auction? (rows move as others sell: found by what it is)
   function AH.Same(a, b)
-    return a and b and a.name == b.name and a.count == b.count and a.minBid == b.minBid and a.buyout == b.buyout
+    return a and b and a.name == b.name and a.count == b.count and a.charges == b.charges and a.minBid == b.minBid and a.buyout == b.buyout
       and a.bid == b.bid and (a.owner == b.owner or not a.owner or not b.owner)
   end
   function AH.Find(row)
@@ -636,7 +675,7 @@ pfUI:RegisterModule("auction", "vanilla", function ()
           s.seen = (s.seen or 0) + 1
           if buyout and buyout > 0 then
             local key = AH.ItemKey(GetAuctionItemLink and GetAuctionItemLink("list", i))
-            if key then AH.Record(key, buyout / ((count and count > 0) and count or 1)) end
+            if key then AH.Record(key, buyout / (((count and count > 0) and count or 1) * (AH.Charges("list", i, key) or 1))) end
           end
         end
       end

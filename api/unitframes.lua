@@ -1844,7 +1844,13 @@ function pfUI.uf:RefreshIndicators(unit)
           unit.happinessIcon.texture:SetTexture(pfUI.media["img:happy"..unit.config.happinessicon])
           unit.happinessIcon.texture:SetVertexColor(0, 1, 0, 1)
         end
-        unit.happinessIcon:Show()
+        -- (17 Dec 2026, Лев: the mood always showed) "Pet happiness only when unhappy" hides a happy pet's icon here,
+        -- where the icon is shown on every happiness change (the Octo pass ran only on its own updates)
+        if happiness ~= 1 and happiness ~= 2 and C.unitframes.pet.o_happysad == "1" then
+          unit.happinessIcon:Hide()
+        else
+          unit.happinessIcon:Show()
+        end
       else
         unit.happinessIcon:Hide()
       end

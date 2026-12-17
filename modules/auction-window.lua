@@ -574,6 +574,13 @@ pfUI:RegisterModule("auction-window", "vanilla", function ()
     local tail = ""
     if r.stack then
       r.stack:SetText((count and count > 1) and tostring(count) or "|cff5a5a601|r")
+      -- (17 Dec 2026, Lobo) charges left of the most seen: "1/5 ch" in red when short, "5 ch" when full
+      if d.charges then
+        local full = AH.maxCh and d.key and AH.maxCh[d.key] or d.charges
+        local pre = (count and count > 1) and (count .. "x ") or ""
+        if d.charges < full then r.stack:SetText(pre .. "|cffff5050" .. d.charges .. "/" .. full .. " ch|r")
+        else r.stack:SetText(pre .. d.charges .. " ch") end
+      end
       r.stack:SetTextColor(1, 1, 1)
     elseif count and count > 1 then
       tail = "  |cffffffffx" .. count .. "|r"
@@ -1708,6 +1715,12 @@ pfUI:RegisterModule("auction-window", "vanilla", function ()
       UI.PaintSell()
     end)
   end
+  -- charges of the item you sell (its first slot), 1 when it has none
+  function UI.SellCharges(d)
+    local s = d and d.slots and d.slots[1]
+    if not (s and AH.BagCharges) then return 1 end
+    return AH.BagCharges(s.bag, s.slot) or 1
+  end
   -- which = under | value | saved
   function UI.Price(which, quiet)
     local d = UI.sell
@@ -1716,9 +1729,12 @@ pfUI:RegisterModule("auction-window", "vanilla", function ()
     local buy
     -- (a price only other players shared never fills your sell price by itself: code review, 25 Nov 2026)
     local own = not sug.shared and sug.value or nil
+    -- (17 Dec 2026, Lobo) prices of items with charges are a charge: a whole item = that x its charges
+    local ch = UI.SellCharges(d)
     if which == "under" then buy = AH.Undercut(sug.other) or own
     elseif which == "value" then buy = own
-    elseif sug.saved then buy = sug.saved.buyout end
+    elseif sug.saved then buy, ch = sug.saved.buyout, 1 end
+    if buy and ch > 1 then buy = math.floor(buy * ch) end
     if not buy or buy <= 0 then
       if not quiet then UI.Note("No price known for this yet: look it up first.") end
       return
@@ -1733,6 +1749,8 @@ pfUI:RegisterModule("auction-window", "vanilla", function ()
   function UI.MatchPrice(d)
     if not (UI.sell and d and d.unit and d.unit > 0) then return end
     local buy = d.owner == UnitName("player") and d.unit or AH.Undercut(d.unit)
+    local ch = UI.SellCharges(UI.sell)
+    if ch > 1 then buy = math.floor(buy * ch) end
     SetMoney(P.buyp, buy)
     local share = (tonumber(S().bidshare) or 95) / 100
     SetMoney(P.bidp, math.max(1, math.floor(buy * share)))

@@ -570,3 +570,36 @@ do
     UIParent.center = nil
   end
 end
+
+-- (17 Dec 2026, Lobo) items with charges: a 1-charge Brilliant Mana Oil is not priced like a 5-charge one
+do
+  local sc = pfUI.api.libtipscan:GetScanner("auctioncharges")
+  local tipCh = {}
+  sc.SetAuctionItem = function(self, kind, i) self.cur = tipCh[i] end
+  sc.Text = function(self)
+    if self.cur then return { { "Brilliant Mana Oil" }, { self.cur .. (self.cur == 1 and " Charge" or " Charges") } } end
+    return { { "Plain thing" } }
+  end
+  local realInfo, realLink = _G.GetAuctionItemInfo, _G.GetAuctionItemLink
+  -- slot 1: 5 charges for 5g, slot 2: 1 charge for 5g, slot 3: a plain item
+  local oils = { { "Brilliant Mana Oil", 20748, 5, 50000 }, { "Brilliant Mana Oil", 20748, 1, 50000 }, { "Linen Cloth", 2589, nil, 100 } }
+  tipCh[1], tipCh[2] = 5, 1
+  _G.GetAuctionItemInfo = function(kind, i)
+    local a = oils[i]
+    if not a then return nil end
+    return a[1], "x", 1, 1, 1, 0, 100, 50, a[4], 0, nil, "Seller"
+  end
+  _G.GetAuctionItemLink = function(kind, i) local a = oils[i] return a and ("|cffffffff|Hitem:" .. a[2] .. ":0:0:0|h[" .. a[1] .. "]|h|r") end
+  local full, used, plain = AH.Read("list", 1, 0), AH.Read("list", 2, 0), AH.Read("list", 3, 0)
+  ok(full.charges == 5 and used.charges == 1 and not plain.charges, "charges read from the auction tooltip (5, 1, none)")
+  ok(full.unit == 10000 and used.unit == 50000, "Buyout each is a price per charge (1g vs 5g)")
+  ok(used.unit / full.unit == 5, "the 1-charge oil at a full oil's price is 500% of the 5-charge one")
+  ok(AH.maxCh[full.key] == 5, "the most charges seen is kept per item (shown as 1/5 ch)")
+  ok(not AH.Same(full, used), "two oils with different charges are different auctions")
+  local scans = 0
+  sc.SetAuctionItem = function(self, kind, i) scans = scans + 1 self.cur = tipCh[i] end
+  AH.Read("list", 3, 0)
+  AH.Read("list", 3, 0)
+  ok(scans == 0, "an item without charges is not read again")
+  _G.GetAuctionItemInfo, _G.GetAuctionItemLink = realInfo, realLink
+end

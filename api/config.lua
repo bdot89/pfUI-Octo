@@ -1574,7 +1574,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("unitframes", "player",      "o_oocfade",        "0")
   pfUI:UpdateConfig("unitframes", "player",      "o_oocalpha",       ".2")
   pfUI:UpdateConfig("unitframes", "player",      "o_oockeep",        "1")
-  pfUI:UpdateConfig("unitframes", "pet",         "o_happysad",       "0")
+  pfUI:UpdateConfig("unitframes", "pet",         "o_happysad",       "1")
   pfUI:UpdateConfig("unitframes", "pet",         "o_happyflash",     "0")
   pfUI:UpdateConfig("unitframes", nil,           "o_targetsound",    "0")
 

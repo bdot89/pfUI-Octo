@@ -38,11 +38,13 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
   -- the chats: frame colours on the left one while the new chat is on; their words (font, size, edge, colour, label /
   -- value colours, capitals, glow, dividers - C.panel.ot*) on the Panels tab, for both, old chat too.
   local CB = {}
-  pfUI.chatBar = CB
   local function S() return C.chat end
   local function B() return C.chat.bar or {} end
   local chat = pfUI.chat and pfUI.chat.left
+  -- (17 Dec 2026, Лев: "chat-options.lua:799: attempt to call field `LayoutName'") with pfUI's chat off this module
+  -- stops here: it is only offered to the options (pfUI.chatBar) once it is whole, below
   if not chat then return end
+  pfUI.chatBar = CB
 
   local function WH() return pfUI.whispers end
   local function CHH() return pfUI.chatHistory end

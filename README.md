@@ -151,6 +151,12 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.76
+
+- 🧪 **Auction items with charges told apart:** the Stack column shows charges ("1/5 ch" in red when short), and Buyout each, Of usual and the usual price count per charge, so a 1-charge Brilliant Mana Oil at a full oil's price shows 500% (Lobo).
+- 💬 **Chat & Panels page opens without an error** when pfUI's chat is switched off (Лев).
+- 🐾 **Pet happiness only when unhappy works:** a happy pet's icon stays hidden (on for new characters; Unit Frames > Icons) (Лев).
+
 ## 📜 New in 1.4.75
 
 - 🎯 **Combat text on plates at 4K and small UI scales:** numbers stay above the plate instead of dropping onto the target's head (FilotiKilla).

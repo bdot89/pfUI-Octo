@@ -2,6 +2,11 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.76", {
+    { "Auction items with charges told apart", "the Stack column shows charges (\"1/5 ch\" in red when short), and Buyout each, Of usual and the usual price count per charge, so a 1-charge Brilliant Mana Oil at a full oil's price shows 500% (Lobo)." },
+    { "Chat & Panels page opens without an error", "when pfUI's chat is switched off ()." },
+    { "Pet happiness only when unhappy works", "a happy pet's icon stays hidden (on for new characters; Unit Frames > Icons) ()." },
+  } },
   { "1.4.75", {
     { "Combat text on plates at 4K and small UI scales", "numbers stay above the plate instead of dropping onto the target's head (FilotiKilla)." },
     { "Action buttons that did nothing", "a drag grid left on by the game no longer turns every press into a pick-up (Reddie)." },
@@ -190,8 +195,5 @@ pfUI.octoNotes = {
   { "1.4.37", {
     { "DLL updates on a Mac", "the old DLL warning and Settings > DLLs now say how to update on a Mac; the Octo Installer's script runs there too (Deathanu)." },
     { "Failed DLL downloads are named", "\"Install pfUI Octo DLLs.bat\" now says which DLL it couldn't download, instead of \"nothing to do\"." },
-  } },
-  { "1.4.36", {
-    { "Recipes keep their colours", "scrolling a profession window down and back up no longer turns the recipes white; they stay orange, yellow, green or grey (Keeyn)." },
   } },
 }
