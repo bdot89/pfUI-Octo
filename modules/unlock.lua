@@ -81,6 +81,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     ["PanelRight"]       = { T["Panel"], T["General"] },
     ["PanelMinimap"]     = { T["Panel"], T["General"] },
     ["PanelMicroButton"] = { T["Panel"], T["General"] },
+    ["PanelBagBar"] = { T["Panel"], T["General"] },
 
     -- actionbar
     -- (octo, 26 Oct 2026: right-click opens the Bars page on that bar's own tab; C.bars.barN)
@@ -1445,6 +1446,16 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
         if w then cfg.pwidth = tostring(math.max(40, floor(w / s + .5))) end
         if h then cfg.pheight = tostring(math.max(8, floor(h / s + .5))) end
         pfUI.panel.Size(side)
+      end)
+    elseif not scale and (name == "pfChatLeft" or name == "pfChatRight") and C.chat then
+      -- (17 Dec 2026, user: a typed height on Chat Right changed its width too) the chat panels fell to the last
+      -- branch, which turns a typed width OR height into a scale, so both sides moved. They take a width and a
+      -- height of their own (C.chat.left / right), the scale kept.
+      local cfg = C.chat[name == "pfChatLeft" and "left" or "right"]
+      KeepPlaces({ f }, function()
+        if w then cfg.width = tostring(math.max(100, floor(w / s + .5))) f:SetWidth(tonumber(cfg.width)) end
+        if h then cfg.height = tostring(math.max(40, floor(h / s + .5))) f:SetHeight(tonumber(cfg.height)) end
+        if pfUI.chat and pfUI.chat.RefreshChat then pfUI.chat:RefreshChat() end
       end)
     elseif scale then
       scale = math.max(SZ.MIN, math.min(SZ.MAX, scale))

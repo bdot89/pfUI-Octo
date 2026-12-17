@@ -151,6 +151,11 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.77
+
+- 🎒 **Micro menu and bag bar are back:** the micro menu is on by default and a new movable bag bar (backpack, four bags, key ring) sits under it; switch them off under Chat & Panels > Panels.
+- 💬 **Chat sizes in Layout Mode:** a typed width or height on Chat Left / Chat Right changes only that side.
+
 ## 📜 New in 1.4.76
 
 - 🧪 **Auction items with charges told apart:** the Stack column shows charges ("1/5 ch" in red when short), and Buyout each, Of usual and the usual price count per charge, so a 1-charge Brilliant Mana Oil at a full oil's price shows 500% (Lobo).

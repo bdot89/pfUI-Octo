@@ -1739,7 +1739,16 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("panel",      "right",       "pwidth",           "0")
   pfUI:UpdateConfig("panel",      "right",       "pheight",          "0")
   pfUI:UpdateConfig("panel",      "other",       "minimap",          "zone")
-  pfUI:UpdateConfig("panel",      "micro",       "enable",           "0")
+  pfUI:UpdateConfig("panel",      "micro",       "enable",           "1")
+  -- (17 Dec 2026, user: micro menu and bag bar "nowhere to be seen") pfUI shipped the micro menu off and kills
+  -- MainMenuBar, which hides the game's bag buttons too. Both are on by default now, and switched on ONCE for
+  -- existing installs (a fix, not a new feature); turning them off afterwards sticks.
+  pfUI:UpdateConfig("panel",      "bagbar",      "enable",           "1")
+  if pfUI_config.panel.micro.octoshown ~= "1" then
+    pfUI_config.panel.micro.enable = "1"
+    pfUI_config.panel.bagbar.enable = "1"
+    pfUI_config.panel.micro.octoshown = "1"
+  end
   pfUI:UpdateConfig("panel",      nil,           "fpscolors",        "1")
   -- the info strips' text (28 Nov 2026, chat-bar.lua CB.StripTextStyle; Chat & Panels > Panels): auto = the new chat's
   -- frame (pfUI's own on the old chat); size 0 = auto; colour "" = as pfUI draws it; case normal | upper

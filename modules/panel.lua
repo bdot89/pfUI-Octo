@@ -1209,6 +1209,43 @@ pfUI:RegisterModule("panel", "vanilla:tbc", function()
     end
   end
 
+  -- Bag bar (17 Dec 2026): the game's backpack, bag and key ring buttons lived on MainMenuBar, which the action bar
+  -- module kills, so they were gone. Here they get their own movable bar under the micro menu (or the minimap panel).
+  if C.panel.bagbar and C.panel.bagbar.enable == "1" then
+    local names = { "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot",
+      "CharacterBag3Slot", "KeyRingButton" }
+    local bar = CreateFrame("Frame", "pfPanelBagBar", UIParent)
+    pfUI.panel.bagbar = bar
+    local above = pfUI.panel.microbutton or pfUI.panel.minimap
+    bar:SetPoint("TOP", above, "BOTTOM", 0, -2*default_border)
+    bar:SetFrameStrata("MEDIUM")
+    bar:SetHeight(26)
+    local x = 2
+    for i = 1, table.getn(names) do
+      local button = _G[names[i]]
+      if button then
+        local w = names[i] == "KeyRingButton" and 10 or 22
+        button:SetParent(bar)
+        button:ClearAllPoints()
+        button:SetPoint("LEFT", bar, "LEFT", x, 0)
+        button:SetScale(1)
+        button:SetWidth(w)
+        button:SetHeight(22)
+        local icon = _G[names[i] .. "IconTexture"]
+        if icon then icon:SetTexCoord(.08, .92, .08, .92) end
+        local nt = _G[names[i] .. "NormalTexture"]
+        if nt then nt:SetAlpha(0) end
+        -- a frame moved out of a hidden parent needs Hide()+Show() on 1.12
+        button:Hide()
+        button:Show()
+        x = x + w + 2
+      end
+    end
+    bar:SetWidth(x)
+    CreateBackdrop(bar, default_border)
+    UpdateMovable(bar)
+  end
+
 
   pfUI.panel.autohide = CreateFrame("Frame", nil, UIParent)
   pfUI.panel.autohide:RegisterEvent("PLAYER_ENTERING_WORLD")

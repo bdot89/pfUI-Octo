@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.77", {
+    { "Micro menu and bag bar are back", "the micro menu is on by default and a new movable bag bar (backpack, four bags, key ring) sits under it; switch them off under Chat & Panels > Panels." },
+    { "Chat sizes in Layout Mode", "a typed width or height on Chat Left / Chat Right changes only that side." },
+  } },
   { "1.4.76", {
     { "Auction items with charges told apart", "the Stack column shows charges (\"1/5 ch\" in red when short), and Buyout each, Of usual and the usual price count per charge, so a 1-charge Brilliant Mana Oil at a full oil's price shows 500% (Lobo)." },
     { "Chat & Panels page opens without an error", "when pfUI's chat is switched off ()." },
@@ -191,9 +195,5 @@ pfUI.octoNotes = {
     { "Cap frames now", "one button on the Performance page, no file to edit (needs UnitXP_SP3 v93)." },
     { "Old DLL warning knows UnitXP", "it tells you when yours is out of date." },
     { "Without UnitXP", "nameplate fading, OctoDoTs and Auto Attack could take your experience points for a distance. Fixed." },
-  } },
-  { "1.4.37", {
-    { "DLL updates on a Mac", "the old DLL warning and Settings > DLLs now say how to update on a Mac; the Octo Installer's script runs there too (Deathanu)." },
-    { "Failed DLL downloads are named", "\"Install pfUI Octo DLLs.bat\" now says which DLL it couldn't download, instead of \"nothing to do\"." },
   } },
 }
