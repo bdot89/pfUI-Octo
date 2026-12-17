@@ -1016,6 +1016,12 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
       return
     end
     local frame = d.frame
+    -- (17 Dec 2026) frames that size themselves (combat text areas): one notch scales their own contents
+    if frame.ScaleTo then
+      frame:ScaleTo(SZ.Next(1, dir, SZ.Step(IsShiftKeyDown(), IsControlKeyDown())))
+      ShowSize(d)
+      return
+    end
     -- (the info panels: 10 px wider / narrower a notch, Shift 1 px; never a scale)
     if frame == _G.pfPanelLeft or frame == _G.pfPanelRight then
       local w, _, s = ScreenSize(frame)
@@ -1414,6 +1420,13 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     local cw, ch, s = ScreenSize(f)
     if cw <= 0 or ch <= 0 or s <= 0 then return end
     local name = f:GetName() or ""
+    -- (17 Dec 2026) combat text areas: Size % scales their text and area, a typed width / height only that side
+    if f.ScaleTo and f.SizeTo then
+      if scale then f:ScaleTo(scale / math.max(.01, f:GetScale())) else f:SizeTo(w and w / s, h and h / s) end
+      if f.drag then ShowSize(f.drag) end
+      UpdateDockValues()
+      return
+    end
     local tk = SIZES[name]
     local _, _, meter = string.find(name, "^pfMeter(%d)$")
     local raid = pfUI.uf and pfUI.uf.raid

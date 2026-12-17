@@ -151,6 +151,9 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.78
+- 💥 **Combat text areas in Layout Mode:** the mouse wheel and Size % now make the numbers themselves bigger or smaller (text size and area together), instead of only growing the box. The box always matches where the text shows, and a drag after a resize keeps the new place. A typed width or height changes only that side.
+
 ## 📜 New in 1.4.77
 
 - 🎒 **Micro menu and bag bar are back:** the micro menu is on by default and a new movable bag bar (backpack, four bags, key ring) sits under it; switch them off under Chat & Panels > Panels.

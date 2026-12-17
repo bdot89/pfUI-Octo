@@ -517,6 +517,29 @@ function CT:BuildPanels()
     f.area = key
     f.afterMove = Moved
     f.noScale = true
+    -- (17 Dec 2026, user: the wheel only grew the box, the numbers stayed, the box no longer matched the area and a
+    -- drag snapped it back) layout mode never scales an area: the wheel / Size % scale the area's text size, width
+    -- and height (ScaleTo), a typed width / height sets only that side (SizeTo); the frame keeps scale 1, so the
+    -- mover's saved offsets and the engine's x / y stay the same numbers
+    f.ScaleTo = function(self, k)
+      local ar = CT:AreaDB(self.area)
+      k = tonumber(k) or 1
+      if k <= 0 then return end
+      ar.size = math.max(6, math.min(72, floor((tonumber(ar.size) or 18) * k + 0.5)))
+      ar.width = math.max(40, floor((tonumber(ar.width) or 140) * k + 0.5))
+      ar.height = math.max(20, floor((tonumber(ar.height) or 180) * k + 0.5))
+      self:SetScale(1)
+      CT:PlaceArea(self.area)
+      if B.Options then B.Options:Refresh() end
+    end
+    f.SizeTo = function(self, w, h)
+      local ar = CT:AreaDB(self.area)
+      if w then ar.width = math.max(40, floor(w + 0.5)) end
+      if h then ar.height = math.max(20, floor(h + 0.5)) end
+      self:SetScale(1)
+      CT:PlaceArea(self.area)
+      if B.Options then B.Options:Refresh() end
+    end
     f:SetScale(1)
     B.db.pos["sct_" .. key] = nil
     self.panels[key] = f

@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.78", {
+    { "Combat text areas in Layout Mode", "the mouse wheel and Size % now make the numbers themselves bigger or smaller (text size and area together), instead of only growing the box. The box always matches where the text shows, and a drag after a resize keeps the new place. A typed width or height changes only that side." },
+  } },
   { "1.4.77", {
     { "Micro menu and bag bar are back", "the micro menu is on by default and a new movable bag bar (backpack, four bags, key ring) sits under it; switch them off under Chat & Panels > Panels." },
     { "Chat sizes in Layout Mode", "a typed width or height on Chat Left / Chat Right changes only that side." },
@@ -187,13 +190,5 @@ pfUI.octoNotes = {
     { "Master looter", "press the loot key and the normal loot is taken; then corpses with loot to hand out open one after the other and stay open. Press it again for the next one. Auto Loot > Master looter can open them by itself after a fight." },
     { "Master looter, what to leave", "epics that don't bind now stay on the corpse for you to hand out. Auto Loot > Master looter > Items that don't bind: leave epics, blues and epics, everything, or nothing." },
     { "Loot filter", "coins and quest items that bind are no longer left on the corpse." },
-  } },
-  { "1.4.38", {
-    { "Missing letters", "letters gone from texts, or names cut to \"...\"? Type /fixtext, or press Fix missing letters under Settings > General > UI scale. It draws all text again (dennis)." },
-    { "Crash with the Christmas window", "its picture was too big for the game and could crash it (ERROR #132 at 004492E5) without ClassicAPI or DucielPerf. Now it's safe without any DLL." },
-    { "UnitXP_SP3 v93", "the new version, with its own page: Settings > UnitXP. Camera, which nameplates show, no rain, targeting keys and a frame rate cap. Run the Octo Installer to get it; you can delete an old UnitXP_SP3_Addon folder." },
-    { "Cap frames now", "one button on the Performance page, no file to edit (needs UnitXP_SP3 v93)." },
-    { "Old DLL warning knows UnitXP", "it tells you when yours is out of date." },
-    { "Without UnitXP", "nameplate fading, OctoDoTs and Auto Attack could take your experience points for a distance. Fixed." },
   } },
 }

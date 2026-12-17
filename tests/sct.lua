@@ -771,3 +771,18 @@ do
   if CT.CritPreset then CT.CritPreset("loud") ok(L.numberOnly == false, "a crit look other than Blizzard turns Only the number off") end
   L.numberOnly = keep
 end
+-- (17 Dec 2026) layout mode on a combat text area: the wheel scales the text and the area (never the frame), a typed
+-- height leaves the width, and the place stays
+do
+  local f = CT.panels.inc
+  local a = CT:AreaDB("inc")
+  local ks, kw, kh, kx, ky = a.size, a.width, a.height, a.x, a.y
+  a.size, a.width, a.height = 20, 140, 180
+  f:ScaleTo(1.5)
+  ok(a.size == 30 and a.width == 210 and a.height == 270 and f:GetScale() == 1, "ScaleTo scales the text and area, frame scale stays 1")
+  f:SizeTo(nil, 100)
+  ok(a.width == 210 and a.height == 100, "SizeTo with a height only keeps the width")
+  ok(a.x == kx and a.y == ky, "resizing keeps the area's place")
+  a.size, a.width, a.height = ks, kw, kh
+  CT:PlaceArea("inc")
+end
