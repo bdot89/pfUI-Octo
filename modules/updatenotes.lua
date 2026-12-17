@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.82", {
+    { "Raid pets get their own layout", "Unit Frames > Raid layout > Raid pets: rows or columns, how many pets per line and which way it grows (or keep it like the raid frames). Right-clicking the Raid Pets box in Layout Mode opens that card." },
+    { "UI layouts leave Auto Loot alone", "switching or loading a layout no longer turns Auto Loot on or off; it stays as you set it." },
+  } },
   { "1.4.81", {
     { "Micro menu and bag bar live with the action bars", "their settings (on / off, when they show, how faded) are now on Action Bars > Bars, with \"Micro menu\" and \"Bag bar\" buttons under the bar tabs. Right-clicking either one in Layout Mode opens that card straight away." },
   } },
@@ -164,17 +168,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.43", {
     { "Options window too big?", "It can no longer grow bigger than your screen, and /pfui size puts it back to normal size in the middle (Javelin)." },
-  } },
-  { "1.4.42", {
-    { "Less junk in groups", "Auto Loot has a new choice, In a group, take: everything (as now), greens and better, or only coins and quest items. Coins and quest items always come along, and alone nothing changes (Big Ouwl)." },
-    { "Tooltip error from add-ons made for newer WoW", "\"GameTooltip doesn't have a OnTooltipSetItem script\" no longer shows up; pfUI skips what this game doesn't have (Snijah)." },
-    { "Text & fonts", "a new page in Settings (or type /fonts). Pick Everything or one of 21 places, like nameplates, chat or action bars, then pick a font, a style and a size. It changes at once, and Reset takes it back." },
-    { "3D text", "besides plain, shadow and outline there are Raised, 3D and 3D deep, with the side in any colour you like." },
-    { "Sharper edges", "borders, icons and gaps now use whole screen pixels on action bars, unit frames, buffs, nameplates and raid marks. Single edges no longer go missing at UI scales like 0.64 on a 1080p screen, or at 1440p and 4K with an exact scale. Frames may end up half a pixel bigger or smaller than before." },
-    { "Solid frames, no fading", "chat, tabs, panels and bars stay put. Nothing dims by itself or goes away because you stopped using it. If your left chat panel or tabs kept disappearing, this fixes it (dennis)." },
-    { "The watch in the window's header works", "its hands show the server time." },
-    { "Frame Fade is gone", ", and so are the chat's Fade when idle, Fade old lines, Tabs on mouse-over only, and the panels' Hide when not used." },
-    { "Action bars you show on mouse-over", "still do that, but come and go at once. The cast bar, global cooldown bar, combo points, world marker bar and minimap buttons do the same." },
-    { "Less work every frame", "the fade timers behind all this are gone too." },
   } },
 }

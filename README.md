@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.82
+- 🐾 **Raid pets get their own layout:** Unit Frames > Raid layout > Raid pets: rows or columns, how many pets per line and which way it grows (or keep it like the raid frames). Right-clicking the Raid Pets box in Layout Mode opens that card.
+- 💰 **UI layouts leave Auto Loot alone:** switching or loading a layout no longer turns Auto Loot on or off; it stays as you set it.
+
 ## 📜 New in 1.4.81
 - 🎛️ **Micro menu and bag bar live with the action bars:** their settings (on / off, when they show, how faded) are now on Action Bars > Bars, with "Micro menu" and "Bag bar" buttons under the bar tabs. Right-clicking either one in Layout Mode opens that card straight away.
 

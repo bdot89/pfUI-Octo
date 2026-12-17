@@ -200,7 +200,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     { "auras", "Buffs & debuffs", "Spell_Holy_WordFortitude", { "Buffs", "Debuffs", "Buff and dispel markers", "Dispel markers" } },
     { "icons", "Icons", "INV_Banner_01", { "Icons", "Class and status", "Stance and form" } },
     { "frame", "Fade & glow", "INV_Misc_Head_Human_01", { "Frame", "Border and background", "Glow and indicators", "Try it on the preview" } },
-    { "raid", "Raid layout", "Spell_Holy_PrayerOfHealing", { "Raid layout", "Group labels" } },
+    { "raid", "Raid layout", "Spell_Holy_PrayerOfHealing", { "Raid layout", "Group labels", "Raid pets" } },
     { "all", "All frames", "INV_Misc_Gear_01", { "All frames: basics", "All frames: text", "All frames: colours",
       "All frames: class extras", "All frames: party and raid", "Enemy buffs" }, shared = true },
   }
@@ -220,7 +220,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     ["Stance and form"] = "Ability_Warrior_DefensiveStance", ["Blizzard look"] = "INV_Misc_Head_Dragon_01",
     ["Glow and indicators"] = "Spell_Nature_WispSplode", ["Border and background"] = "INV_Misc_StoneTablet_05",
     ["Colours"] = "INV_Misc_Gem_Variety_01", ["All frames: colours"] = "INV_Misc_Gem_Ruby_02",
-    ["Raid layout"] = "Spell_Holy_PrayerOfHealing", ["All frames: party and raid"] = "Spell_Nature_Rejuvenation",
+    ["Raid layout"] = "Spell_Holy_PrayerOfHealing", ["Raid pets"] = "Ability_Hunter_BeastCall", ["All frames: party and raid"] = "Spell_Nature_Rejuvenation",
     ["All frames: basics"] = "INV_Misc_Gear_01", ["All frames: class extras"] = "Ability_Druid_CatForm",
     -- (3 Dec 2026) cards split out of long ones
     ["Heals and fading bar"] = "Spell_Holy_FlashHeal",
@@ -2237,6 +2237,24 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     Chk(p, "Group labels", nil, R, "raidgrouplabel", UR)
     Sld(p, "Labels: across", nil, -50, 50, 1, R, "grouplabelxoff", Px, UR)
     Sld(p, "Labels: up / down", nil, -50, 50, 1, R, "grouplabelyoff", Px, UR)
+    -- (17 Dec 2026, Iso) the Raid pets box's own grid; layout mode's right-click on it opens this card
+    local function RPL() if pfUI.uf.raidpets and pfUI.uf.raidpets.Fill then pfUI.uf.raidpets:Fill() end end
+    local function U0() return C.unitframes end
+    Card(p, "Raid pets", { tip = "The Raid pets box (switch it on under All frames: party and raid). Its frames look like "
+      .. "the raid frames; here is how they are laid out." })
+    W.Dropdown(p, "Layout", "Like the raid frames (their columns and growth), or the pets' own choices below.",
+      { { key = "raid", label = "Like the raid frames" }, { key = "own", label = "Its own layout" } },
+      function() return C.unitframes.rp_layout or "raid" end, function(v) C.unitframes.rp_layout = v RPL() end)
+    W.Dropdown(p, "Grow", "Pets side by side in rows (horizontal), or one under another in columns (vertical).",
+      { { key = "horizontal", label = "Horizontal (rows)" }, { key = "vertical", label = "Vertical (columns)" } },
+      function() return C.unitframes.rp_fill or "horizontal" end, function(v) C.unitframes.rp_fill = v RPL() end)
+    Sld(p, "Pets per row / column", nil, 1, 40, 1, U0, "rp_count", nil, RPL)
+    W.Dropdown(p, "Rows grow", nil,
+      { { key = "DOWN", label = "Down (first row at the top)" }, { key = "UP", label = "Up (first row at the bottom)" } },
+      function() return C.unitframes.rp_growy or "DOWN" end, function(v) C.unitframes.rp_growy = v RPL() end)
+    W.Dropdown(p, "Columns grow", nil,
+      { { key = "RIGHT", label = "Right (first column on the left)" }, { key = "LEFT", label = "Left (first column on the right)" } },
+      function() return C.unitframes.rp_growx or "RIGHT" end, function(v) C.unitframes.rp_growx = v RPL() end)
     W.Buttons(p, { { "Move the raid frames", function()
       if _G.SlashCmdList and _G.SlashCmdList.PFMOVEUI then _G.SlashCmdList.PFMOVEUI("") end
     end, 170, "Layout mode: drag the raid box; the mouse wheel over it sizes the frames (Shift: 5 px a notch)." } })

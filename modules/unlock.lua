@@ -47,6 +47,10 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     ["Raid%d"]        = { "ufframes", "raid", "Raid layout" },
     ["Raid%d%d"]      = { "ufframes", "raid", "Raid layout" },
     ["RaidCluster"]   = { "ufframes", "raid", "Raid layout" },
+    -- (17 Dec 2026, Iso) the Raid Pets box and its frames: their own grid card
+    ["RaidPetCluster"] = { "ufframes", "raid", "Raid pets" },
+    ["RaidPet%d"]     = { "ufframes", "raid", "Raid pets" },
+    ["RaidPet%d%d"]   = { "ufframes", "raid", "Raid pets" },
 
     -- octo: meters and combat text (an Octo page key opens that page)
     ["Meter%d"]       = { "mtwindows", nil },

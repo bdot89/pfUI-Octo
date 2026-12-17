@@ -44,6 +44,8 @@ local SEED = {
     text = "Chat & Panels > Design: the open button's highlight - any colour, a style (glow, line, fill, pill, dot) and its strength." },
   { id = "chatlitalpha", page = "chdesign", card = "4   Colours", label = "Highlight strength", ver = "1.4.64",
     text = "Chat & Panels > Design: how bright the chat bar's highlight glows." },
+  { id = "rplayout", page = "ufframes", card = "Raid pets", label = "Layout", ver = "1.4.82",
+    text = "Unit Frames > Raid layout > Raid pets: the pets' own grid - rows or columns, how many per line, which way it grows." },
   { id = "raidpets", page = "ufframes", card = "All frames: party and raid", label = "Raid pets frame", ver = "1.4.64",
     text = "Unit Frames: a Raid pets frame - every pet in your party or raid in one box, looking like your raid frames." },
   { id = "uitext", page = "stlook", card = "Ready-made", label = "Ready-made", ver = "1.4.54",

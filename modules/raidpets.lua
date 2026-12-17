@@ -24,6 +24,16 @@ pfUI:RegisterModule("raidpets", "vanilla:tbc", function ()
     local _, _, x = string.find(C.unitframes.raid.raidlayout or "8x5", "(%d+)x")
     return math.max(1, tonumber(x) or 8)
   end
+  -- (17 Dec 2026, Iso: "can only be resized") the grid: per line, filled by rows or columns, which way it grows.
+  -- "raid" (the default) = the raid frames' columns and growth, as before; "own" = Unit Frames > Raid layout > Raid pets.
+  function RP.Grid()
+    local u, cfg = C.unitframes, C.unitframes.raid
+    if u.rp_layout == "own" then
+      return math.max(1, math.min(MAX, tonumber(u.rp_count) or 8)), u.rp_fill == "vertical",
+        u.rp_growy == "DOWN", u.rp_growx == "LEFT"
+    end
+    return Cols(), false, cfg.o_growy == "DOWN", cfg.o_growx == "LEFT"
+  end
 
   -- the pet units there are now, in order
   local function Units()
@@ -59,18 +69,20 @@ pfUI:RegisterModule("raidpets", "vanilla:tbc", function ()
     local f1 = RP.frames[1]
     if f1 and f1:GetWidth() > 0 then w, h = f1:GetWidth() + 2 * default_border, f1:GetHeight() + 2 * default_border end
     local pad = (tonumber(cfg.raidpadding) or 0) * GetPerfectPixel()
-    local cols = Cols()
-    local down, left = cfg.o_growy == "DOWN", cfg.o_growx == "LEFT"
+    local per, vertical, down, left = RP.Grid()
     local corner = (down and "TOP" or "BOTTOM") .. (left and "RIGHT" or "LEFT")
     local sx, sy = left and -1 or 1, down and -1 or 1
     for i, f in ipairs(RP.frames) do
-      local c, r = math.mod(i - 1, cols), floor((i - 1) / cols)
+      local a, b = math.mod(i - 1, per), floor((i - 1) / per)
+      local c, r = a, b
+      if vertical then c, r = b, a end
       f:ClearAllPoints()
       f:SetPoint(corner, cluster, corner, sx * c * (pad + w), sy * r * (pad + h))
     end
     local shown = math.max(1, n)
-    local cw = math.min(shown, cols)
-    local rows = math.ceil(shown / cols)
+    local along, lines = math.min(shown, per), math.ceil(shown / per)
+    local cw, rows = along, lines
+    if vertical then cw, rows = lines, along end
     cluster:SetWidth(math.max(10, cw * (pad + w) - pad))
     cluster:SetHeight(math.max(10, rows * (pad + h) - pad))
   end
@@ -94,7 +106,7 @@ pfUI:RegisterModule("raidpets", "vanilla:tbc", function ()
     local n = table.getn(units)
     -- in layout mode: a full row to place
     local unlock = pfUI.unlock and pfUI.unlock:IsShown()
-    local want = unlock and math.max(n, math.min(MAX, Cols())) or n
+    local want = unlock and math.max(n, math.min(MAX, (RP.Grid()))) or n
     for i = 1, want do
       local f = Frame(i)
       local u = units[i]

@@ -1219,6 +1219,12 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("unitframes", nil,           "raidforgroup",     "0")
   -- Raid pets frame (modules/raidpets.lua, 14 Dec 2026): off until switched on
   pfUI:UpdateConfig("unitframes", nil,           "raidpets",         "0")
+  -- (17 Dec 2026, Iso) its own grid: "raid" = like the raid frames (as before), "own" = the choices below
+  pfUI:UpdateConfig("unitframes", nil,           "rp_layout",        "raid")
+  pfUI:UpdateConfig("unitframes", nil,           "rp_fill",          "horizontal")
+  pfUI:UpdateConfig("unitframes", nil,           "rp_count",         "8")
+  pfUI:UpdateConfig("unitframes", nil,           "rp_growx",         "RIGHT")
+  pfUI:UpdateConfig("unitframes", nil,           "rp_growy",         "DOWN")
   pfUI:UpdateConfig("unitframes", nil,           "maxraid",          "40")
 
   pfUI:UpdateConfig("unitframes", nil,           "clickcast",        "target")
