@@ -151,6 +151,9 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.84
+- 🗿 **OctoTotems: straight to your sets** (asked for by Lobo): `/coe sets` or `/totems sets` opens the Sets page, and right-clicking a totem bar now has "Edit sets...". No need to drop a totem to change your set.
+
 ## 📜 New in 1.4.83
 - ✨ **Enchant requests** (asked for by Bread): for enchanters. It watches chat for people who want an enchant, compares it with the recipes you know ("LF enchanter agi boots", "WTB Crusader", linked enchants) and shows who wants what in a small box. The Whisper button types the message for you; nothing is sent until you press Enter. Off until you turn it on: Quality of Life > Enchant requests, and open your Enchanting window once so it knows your recipes.
 - 📈 **Fight report Threat view rebuilt:** the chart now runs across the whole window, with time along the bottom (it used to squash into a thin strip). It has a thick tank line, 110% and 130% pull lines, and a hover with everyone's threat and % of the tank at that moment. Under it, a table lists peak threat, peak % of the tank and when it happened, average %, time over 90%, aggro taken and threat per second. Click a name to show or hide its line.

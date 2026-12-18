@@ -183,3 +183,14 @@ do
     set.t1 = "Searing Totem"
   end
 end
+
+-- (18 Dec 2026, Lobo) /totems sets opens the Sets page
+do
+  local TT = pfUI.octototems
+  local old, got = TT.Open, nil
+  TT.Open = function(k) got = k end
+  TT.Slash("sets") ok(got == "totemsets", "/totems sets opens Sets")
+  got = nil TT.Slash("set") ok(got == "totemsets", "/totems set without a name opens Sets")
+  got = nil TT.Slash("") ok(got == "totembars", "/totems still opens Bars")
+  TT.Open = old
+end

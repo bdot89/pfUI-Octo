@@ -609,10 +609,12 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
     end
     table.insert(items, { key = "throw", label = "Throw the set" })
     table.insert(items, { key = "recall", label = "Totemic Recall" })
+    table.insert(items, { key = "sets", label = "Edit sets..." })
     table.insert(items, { key = "options", label = "Options..." })
     local m = W.Menu(anchor, items, 170, function(key)
       if key == "throw" then TT.ThrowSet()
       elseif key == "recall" then TT.Recall()
+      elseif key == "sets" then TT.Open("totemsets")
       elseif key == "options" then TT.Open("totembars")
       elseif type(key) == "number" then TT.UseSet(key) end
     end)
@@ -1092,6 +1094,7 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
     local _, _, cmd, rest = string.find(msg, "^%s*(%S*)%s*(.-)%s*$")
     cmd = string.lower(cmd or "")
     if cmd == "" or cmd == "config" then TT.Open("totembars")
+    elseif cmd == "sets" or (cmd == "set" and rest == "") then TT.Open("totemsets")
     elseif cmd == "throwset" then TT.ThrowSet(rest)
     elseif cmd == "forcethrowset" then TT.ThrowSet(rest, true)
     elseif cmd == "advised" then TT.ThrowAdvised()
@@ -1111,7 +1114,7 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
       TT.Refresh()
     elseif cmd == "reload" then TT.Scan() TT.Refresh()
     else
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffOctoTotems|r /totems [config | throwset [set] | forcethrowset | advised | nextset | priorset | set <name> | restartset | reset | recall | battleheal | bestheal | resetframes | reload]")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffOctoTotems|r /totems [config | sets | throwset [set] | forcethrowset | advised | nextset | priorset | set <name> | restartset | reset | recall | battleheal | bestheal | resetframes | reload]")
     end
   end
   _G.SLASH_PFTOTEMS1 = "/totems"
