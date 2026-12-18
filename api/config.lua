@@ -742,6 +742,10 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("autoloot",   nil,           "logw",             "300")
   pfUI:UpdateConfig("autoloot",   nil,           "logh",             "220")
   -- gather.lua: nearest herb and ore nodes with ClassicAPI (9 Nov 2026)
+  -- enchant requests from chat (modules/enchantwork.lua, 18 Dec 2026, Bread): off for everyone until switched on
+  for k, v in pairs({ enable = "0", general = "1", near = "1", sound = "whisper", nocombat = "1", chat = "0", keep = "3", width = "300",
+    text = "Hi! I can do [enchant] for you. Where are you?", textgeneral = "Hi! I'm an enchanter. Which enchant do you need?",
+  }) do pfUI:UpdateConfig("enchwork", nil, k, v) end
   pfUI:UpdateConfig("gather",     nil,           "enable",           "0")
   pfUI:UpdateConfig("gather",     nil,           "herbs",            "1")
   pfUI:UpdateConfig("gather",     nil,           "ore",              "1")

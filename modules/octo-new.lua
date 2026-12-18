@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "enchwork", page = "enchwork", label = "Enchant requests", ver = "1.4.83",
+    text = "Enchanters: chat requests for an enchant you know pop up, with a button that types the whisper (Quality of Life)." },
   { id = "olquestinfer", page = "octoloot", label = "Tick quests done before a later step", ver = "1.4.74",
     text = "OctoLoot ticks a quest done when a later step of its chain is done; Check completed, right-click to tick by hand." },
   { id = "ctoffscreen", page = "ctplates", card = "Keep it tidy", label = "Plate off screen: use the scrolling area", ver = "1.4.71",

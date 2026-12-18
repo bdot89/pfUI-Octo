@@ -192,6 +192,35 @@ P.Preset("default")
 for k, v in pairs(keep) do rawset(_G, k, v) end
 D.Clear()
 
+-- (18 Dec 2026, exotico) a mob whose nameplate was up before the fight gets its row when the fight starts, untagged
+do
+  local k = {}
+  for _, n in ipairs({ "WorldFrame", "SUPERWOW_VERSION", "UnitExists", "UnitCanAttack", "UnitAffectingCombat", "UnitIsDead" }) do k[n] = rawget(_G, n) end
+  local fight = {}
+  local function Plate(g, shown) return { IsVisible = function() return shown end, GetName = function() return g end } end
+  local ch = { Plate("0xP1", true), Plate("0xP2", true), Plate("0xP3", false), Plate("SomeFrame", true), Plate("0xFR", true) }
+  _G.WorldFrame = { GetNumChildren = function() return table.getn(ch) end, GetChildren = function() return unpack(ch) end }
+  _G.SUPERWOW_VERSION = "2.2"
+  _G.UnitExists = function(u) return 1, u end
+  _G.UnitIsDead = function() return nil end
+  _G.UnitCanAttack = function(_, u) return u ~= "0xFR" and 1 or nil end
+  _G.UnitAffectingCombat = function(u) return fight[u] end
+  local was = pfUI_config.dots.incombat
+  pfUI_config.dots.incombat = "1"
+  D.Clear()
+  D.ScanPlates()
+  ok(D.n == 0, "plates: nobody in combat, no rows")
+  fight["0xP1"] = 1
+  D.ScanPlates()
+  ok(D.n == 1 and D.units["0xP1"], "plates: the mob that enters combat later is picked up untagged")
+  pfUI_config.dots.incombat = "0"
+  D.ScanPlates()
+  ok(D.n == 2 and D.units["0xP2"], "plates: In combat off takes idle ones; hidden plates and friends stay out")
+  pfUI_config.dots.incombat = was
+  D.Clear()
+  for _, n in ipairs({ "WorldFrame", "SUPERWOW_VERSION", "UnitExists", "UnitCanAttack", "UnitAffectingCombat", "UnitIsDead" }) do _G[n] = k[n] end
+end
+
 -- (16 Nov 2026) the macro maker: the /dot line for the picks, made or updated
 local SO = pfUI.dotsoptions
 ok(SO and SO.MacroBody and SO.MakeMacro, "macro maker loaded")

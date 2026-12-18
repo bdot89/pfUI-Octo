@@ -517,6 +517,65 @@ do
   _G.GetNumPartyMembers, _G.GetNumRaidMembers = party, raid
 end
 
+-- (18 Dec 2026, Лев: "doesn't take loot (especially quests)")
+do
+  local R = pfUI.rules
+  local link, lfkeep, info, match, party = _G.GetLootSlotLink, LF.Keep, R.Info, R.Match, _G.GetNumPartyMembers
+  local shift, count = _G.IsShiftKeyDown, _G.GetNumLootItems
+  _G.GetNumLootItems = function() return open and table.getn(open.items) or 0 end
+  _G.IsShiftKeyDown = function() return false end
+  -- an item the client has never seen: no link until a moment after the first look
+  local knownAt
+  _G.GetLootSlotLink = function(i)
+    local it = open and open.items[i]
+    if it and it.unseen then
+      knownAt = knownAt or now + .2
+      if now < knownAt then return nil end
+    end
+    return link(i)
+  end
+  S.enable, S.mlopen = "1", "0"
+  LF.Active = function() return true end
+  LF.Keep = function(it) if it.id == 7 then return false, "grey" end return true end
+  R.Info = function(l) return { link = l } end
+  R.Match = function(_, i) return type(i.link) == "string" and string.find(i.link, "item:90:", 1, true) and true or false end
+  World() Corpse("0xA", Coin(), Item(90, 1)) corpses[1].items[2].unseen = true
+  AL.Want("death", .1) Run(4)
+  ok(string.find(Log(), "90", 1, true) and not open, "filter on: a quest item never seen before is taken (" .. Log() .. ")")
+  knownAt = nil
+  World() Corpse("0xA", Item(90, 1), Item(7, 0)) corpses[1].items[1].unseen = true
+  -- (first by an automatic pass: the grey one it leaves does not make it forget the other)
+  AL.Want("death", .1) Run(2)
+  ok(Log() == "90", "unseen quest item beside a grey one: still taken (" .. Log() .. ")")
+  knownAt, S.death = nil, "0"
+  World() Corpse("0xA", Item(90, 1), Item(7, 0)) corpses[1].items[1].unseen = true
+  Click("0xA") Run(.6)
+  _G.arg1 = .1 AL.driver:GetScript("OnUpdate")() Run(.3)
+  _G.arg1 = .1 AL.driver:GetScript("OnUpdate")() Run(.3) _G.arg1 = nil
+  ok(Log() == "90" and open and not st.veiled, "a window you opened: taken once it has a name, the grey one stays in sight (" .. Log() .. ")")
+  S.death = "1"
+  _G.CloseLoot()
+  -- in a group: a white quest item that binds comes, an epic one (a boss' head) stays
+  World() Corpse("0xA", Item(90, 1, true))
+  _G.GetNumPartyMembers = function() return 4 end
+  AL.Want("death", .1) Run(2)
+  ok(Log() == "90", "in a group a quest item that binds is taken (" .. Log() .. ")")
+  ok(not (AL.Decide({ id = 90, link = "item:90:", count = 1, quality = 4, bop = true }, 5, false)), "...an epic quest item that binds stays")
+  ok((AL.Decide({ id = 7, link = "x", count = 1, quality = 0, quest = true }, 2, false)), "the slot's tooltip says quest item: taken, whatever the filter says")
+  _G.GetNumPartyMembers = party
+  -- the game's question for what we took: yes; for what you clicked: untouched
+  local slots = {}
+  local ls = _G.LootSlot
+  _G.LootSlot = function(i) table.insert(slots, i) end
+  st.bind = { [2] = GetTime() }
+  Fire("LOOT_BIND_CONFIRM", 2) Fire("LOOT_BIND_CONFIRM", 3) Fire("LOOT_BIND_CONFIRM", 2)
+  ok(table.getn(slots) == 1 and slots[1] == 2, "bind on pickup: yes once to our own, never to yours")
+  _G.LootSlot = ls
+  _G.GetLootSlotLink, LF.Keep, R.Info, R.Match, _G.IsShiftKeyDown = link, lfkeep, info, match, shift
+  _G.GetNumLootItems = count
+  LF.Active = function() return false end
+end
+
 open, held, scan = nil, nil, nil
 Fire("PLAYER_LEAVING_WORLD")
 AL.SlotBoP, LF.Active = slotBoP, lfActive

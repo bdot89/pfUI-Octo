@@ -532,7 +532,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   local LISTS = { ilist = true, dlist = true, deathlogs = true, fraglist = true, resslist = true, cdlist = true }
   -- (a merged fight keeps the first fight's chart: times count from each start)
   local SKIP = { start = true, last = true, lastact = true, name = true, class = true, boss = true, trash = true,
-                 timeline = true, dur = true }
+                 timeline = true, step = true, dur = true }
   local function Merge(dst, src)
     for k, v in pairs(src) do
       local d = dst[k]
@@ -1304,10 +1304,19 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   -- a sample of the fight: { t = seconds in, d = { name = damage }, h = { name = healing } }
   function M.Sample(seg)
     seg.timeline = seg.timeline or {}
-    if table.getn(seg.timeline) >= 3600 then return end
+    -- (18 Dec 2026, JCriterio: "chugging memory") 40 people sampled each second for an hour held 12 MB and more. At 600
+    -- samples every second one goes and the next ones come half as often (the charts are narrower than that), and
+    -- nobody is written down with a zero.
+    if table.getn(seg.timeline) >= 600 then
+      local thin = {}
+      for i = 1, table.getn(seg.timeline), 2 do table.insert(thin, seg.timeline[i]) end
+      seg.timeline = thin
+      seg.step = (seg.step or 1) * 2
+    end
     local d, h = {}, {}
     for name, a in pairs(seg.actors) do
-      d[name], h[name] = a.damage, a.heal
+      if (a.damage or 0) ~= 0 then d[name] = a.damage end
+      if (a.heal or 0) ~= 0 then h[name] = a.heal end
     end
     local s = { t = GetTime() - seg.start, d = d, h = h }
     -- (15 Dec 2026, Lobo) the threat on your target as the server last sent it (2 s old at most): the top 10
@@ -1330,7 +1339,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   -- `span` seconds: a list of values, one per sample
   function M.Curve(seg, name, heal, span)
     local line = seg and seg.timeline or {}
-    span = span or 5
+    span = max(1, floor((span or 5) / (seg and seg.step or 1) + .5))
     local out = {}
     local n = table.getn(line)
     for i = 1, n do
@@ -1391,7 +1400,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     -- once a second: everyone's damage and healing so far, for the charts
     -- (Details' "timed data for charts"); an hour at most
     if M.current and (this.sample or 0) <= GetTime() then
-      this.sample = GetTime() + 1
+      this.sample = GetTime() + (M.current.step or 1)
       M.Sample(M.current)
     end
     -- the fight ends a second after the whole group left combat

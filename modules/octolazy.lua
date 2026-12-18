@@ -1118,8 +1118,9 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
     elseif e == "CANCEL_LOOT_ROLL" then LZ.open[arg1], LZ.pending[arg1], LZ.mine[arg1], LZ.retry[arg1] = nil, nil, nil, nil
     elseif e == "CONFIRM_LOOT_ROLL" then LZ.OnConfirmRoll(arg1, arg2)
     elseif e == "LOOT_BIND_CONFIRM" then
-      if On("lootbind") and not R.env.InGroup() and _G.ConfirmLootSlot then
-        _G.ConfirmLootSlot(arg1)
+      if On("lootbind") and not R.env.InGroup() and _G.LootSlot then
+        -- (18 Dec 2026: ConfirmLootSlot is not in the 1.12 client, so this did nothing; the slot again is the yes)
+        if _G.ConfirmLootSlot then _G.ConfirmLootSlot(arg1) else _G.LootSlot(arg1) end
         if _G.StaticPopup_Hide then _G.StaticPopup_Hide("LOOT_BIND") end
       end
     elseif e == "PARTY_INVITE_REQUEST" then LZ.OnInvite(arg1)

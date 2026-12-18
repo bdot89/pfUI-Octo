@@ -262,6 +262,27 @@ pfUI:RegisterModule("dots", "vanilla", function ()
     end
     if UnitExists("pettarget") and UnitCanAttack("player", "pettarget") then D.Add("pettarget") end
   end
+  -- (18 Dec 2026, exotico: "mobs appear in the DoT panel only after I tag every mob that matches the filter") a
+  -- nameplate told us about its mob once, when it came up, and the mob was only taken if it was in combat right then:
+  -- pull a pack whose plates were already up and each one had to be hit or pointed at first. The plates on screen are
+  -- looked at again once a second, and "In combat" off now takes the idle ones too, as the filter says.
+  function D.PlateUnit(g)
+    if not g or not UnitCanAttack("player", g) then return end
+    if C.dots.incombat == "1" and not UnitAffectingCombat(g) then return end
+    return D.Add(g)
+  end
+  local kids, nkids = {}, -1
+  function D.ScanPlates()
+    if not D.SuperWoW() or not WorldFrame or not WorldFrame.GetNumChildren then return end
+    local n = WorldFrame:GetNumChildren()
+    if n ~= nkids then kids, nkids = { WorldFrame:GetChildren() }, n end
+    for _, f in ipairs(kids) do
+      if f.IsVisible and f:IsVisible() then
+        local ok, g = pcall(f.GetName, f, 1) -- (SuperWoW: a nameplate's GUID; any other frame gives its name)
+        if ok and type(g) == "string" and string.find(g, "^0x") then D.PlateUnit(g) end
+      end
+    end
+  end
 
   -- ---------------------------------------------------------------- reading a mob's debuffs
 
@@ -1292,6 +1313,7 @@ pfUI:RegisterModule("dots", "vanilla", function ()
       D.Evict()
       for g in pairs(D.auraSeen) do if not D.units[g] then D.auraSeen[g] = nil end end
       D.ScanGroup()
+      D.ScanPlates()
       for k, v in pairs(D.pending) do if v < t then D.pending[k] = nil end end
     end
     -- (18 Nov 2026, user: "Show both / Show Bars only / Show Single target bar only") with the target
@@ -1355,7 +1377,7 @@ pfUI:RegisterModule("dots", "vanilla", function ()
     elseif e == "UNIT_COMBAT" then
       if a1 and UnitCanAttack("player", a1) then D.Add(a1) end
     elseif e == "NAME_PLATE_UNIT_ADDED" then
-      if a1 and UnitCanAttack("player", a1) and UnitAffectingCombat(a1) then D.Add(a1) end
+      if a1 then D.PlateUnit(a1) end
     elseif e == "UNIT_CASTEVENT" then
       -- SuperWoW: anyone's cast on anyone (caster, target, START|CAST|FAIL|CHANNEL, spell id)
       local caster, target, what, id = a1, arg2, arg3, arg4

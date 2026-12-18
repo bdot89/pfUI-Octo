@@ -144,6 +144,8 @@
   <Include file="..\modules\scrm-options.lua"/>
   <Include file="..\modules\idtimer.lua"/>
   <Include file="..\modules\idtimer-options.lua"/>
+  <Include file="..\modules\enchantwork.lua"/>
+  <Include file="..\modules\enchantwork-options.lua"/>
   <Include file="..\modules\octoshare.lua"/>
   <Include file="..\modules\octoshare-feeds.lua"/>
   <Include file="..\modules\octoshare-alts.lua"/>

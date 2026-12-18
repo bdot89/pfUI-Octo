@@ -1440,6 +1440,7 @@ W.GUIDE = {
   qolgeneral = { "Small helpers: quiver, vendor, map, auto attack.", "Save clicks every day.", "Tick the helpers you want." },
   qolraid = { "The raid tools window.", "Marks, ready check and pulls in one place.", "Show it and move it." },
   qolshots = { "Automatic screenshots.", "Keep your big moments.", "Tick when one is taken." },
+  enchwork = { "People in chat who want an enchant you know.", "Find work without reading every line.", "Open your Enchanting window once, then turn it on." },
   idtimer = { "Raid and dungeon lockout timers.", "Know when you can go again.", "Open it with /idt." },
   octoshare = { "Shared data with the realm bots.", "Better prices and times for everyone.", "Tick what is shared." },
   arcade = { "Minigames for flights.", "Something to do while you fly.", "Pick when it opens." },

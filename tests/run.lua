@@ -132,7 +132,7 @@ ChatTypeInfo = setmetatable({}, { __index = function(t, k) local v = { r = 1, g 
 -- modules that must start cleanly (the octo ones, as they are added)
 local MUST_LOAD = { "cursor", "cursor-options", "gcdbar", "gcdbar-options", "octolink", "octoboards", "octoboards-window", "transports", "tooltip-extras", "tooltip-options", "unitframes-blizz", "unlock", "gui", "qol-options", "firstrun", "share", "meters", "meters-clog", "meters-threat", "meters-window", "minigames", "minigames-options", "meters-capi", "sct", "octo-options", "octo-new", "sct-options", "keymap", "keybinds",
   "nameplates", "plates", "plates-options", "sct-preview", "actionbar", "actionbar-octo", "actionbar-options",
-  "unitframes-options", "unitframes-clean", "unitframes-looks", "unitframes-octo", "castbar-options", "meters-options", "meters-breakdown", "meters-test", "plates-fx", "combo", "combo-options", "professions-octo", "professions-missing", "professions-profit", "octorank", "octorank-timer", "octorank-options", "octoloot", "octoloot-options", "chat-options", "chat-plus", "chat-history", "chat-whispers", "chat-bar", "chat-raid", "swing", "swing-options",
+  "unitframes-options", "unitframes-clean", "unitframes-looks", "unitframes-octo", "castbar-options", "meters-options", "meters-breakdown", "meters-test", "plates-fx", "combo", "combo-options", "professions-octo", "professions-missing", "professions-profit", "enchantwork", "enchantwork-options", "octorank", "octorank-timer", "octorank-options", "octoloot", "octoloot-options", "chat-options", "chat-plus", "chat-history", "chat-whispers", "chat-bar", "chat-raid", "swing", "swing-options",
   "minimap", "minimap-style", "minimap-options", "buffs-options", "gear", "gear-sheet", "gear-slots", "gear-options", "gear-events", "gear-queue", "gear-specs", "talentplan", "talentplan-options", "octo-context", "octo-layouts", "bags-octo", "bags-options", "bagcategories", "bagcategories-options", "raidtools", "consumes", "consumes-options", "cdm", "cdm-options", "dots", "dots-target", "dots-options", "rinse", "rinse-options", "octototems", "octototems-options", "bulwark", "bulwark-options", "flight", "flight-options", "framefade", "framefade-options", "honor", "charframe", "honor-options", "auction", "auction-ledger", "auction-window", "auction-options", "octolazy", "octolazy-options", "perf", "perf-options", "movers", "movers-options", "perf-window", "autoattack", "escapefix", "octoshare", "octoshare-feeds", "octoshare-alts", "octoshare-groupgear", "octoshare-options" }
 
 -- ---------------------------------------------------------------- load
@@ -1193,8 +1193,21 @@ if ME then
         BD.Draw()
         ok(BD.chartPoints and BD.chartPoints >= 6, "the Threat tab draws the lines (" .. tostring(BD.chartPoints) .. ")")
         ok(string.find(pfMeterBreakdown.chart.right:GetText() or "", "90%", 1, true), "Tester's peak share of the tank's threat: 90%")
-        local tbl = pfMeterBreakdown.chart.tbl and pfMeterBreakdown.chart.tbl:GetText() or ""
-        ok(string.find(tbl, "Healbot", 1, true) and string.find(tbl, "tank", 1, true), "the table lists everyone kept")
+        local tbl = table.concat(BD.threatRows or {}, ",")
+        ok(string.find(tbl, "Healbot", 1, true) and string.find(tbl, "Tank", 1, true), "the table lists everyone kept")
+        -- (17 Dec 2026) x is time over the samples with threat only: the earlier samples without it no longer squeeze it
+        ok(BD.thView and BD.thView.span >= 4 and BD.thView.span <= 6 and BD.thView.w > 300, "threat chart: x = the threat time, full width")
+        local st = BD.ThreatStats(BD.thView.samples)
+        ok(st.Tester and st.Tester.peak == 5400 and math.abs(st.Tester.share - .9) < .01 and st.Tester.over >= 4,
+          "threat table: peak, % of tank and time over 90%")
+        -- a click on a name hides its line
+        BD.thPick.Healbot = false
+        BD.Draw()
+        ok(string.find(pfMeterBreakdown.chart.top:GetText() or "", "2 of 3", 1, true), "threat table: a click hides a line")
+        BD.thPick.Healbot = nil
+        BD.Draw()
+        ok(pcall(BD.ThreatCard, "Tester") and pcall(BD.ThreatCard, "Tank", true), "threat: a person's full hover card builds")
+        ok(string.find(pfMeterBreakdown.tiles[1].tip or "", "Top spells", 1, true), "summary tiles: the hover holds the breakdown")
         local oldLines = pfUI_config.meters.threatloglines
         pfUI_config.meters.threatloglines = "1"
         local one = BD.ThreatSeries(tester, cseg)
@@ -2077,9 +2090,13 @@ if dumpFile then
     local keys = {}
     for k in pairs(OO.BUILD) do table.insert(keys, k) end
     table.sort(keys)
+    -- (18 Dec 2026) which page shows a text first: <file>.pages, "page<TAB>text" (PFUI_DUMP_MISSING: how many per page)
+    OCTO_TEXT_PAGE = {}
+    for s in pairs(pfUI.octoui.W.seen) do OCTO_TEXT_PAGE[s] = "(windows)" end
     for _, k in ipairs(keys) do
       local good, e = pcall(function() OO:Page(k) end)
       if not good then print("dump: page " .. k .. " failed: " .. tostring(e)) end
+      for s in pairs(pfUI.octoui.W.seen) do if not OCTO_TEXT_PAGE[s] then OCTO_TEXT_PAGE[s] = k end end
     end
     -- the topic list: section titles and page names
     local W2 = pfUI.octoui.W
@@ -2111,10 +2128,13 @@ if dumpFile and pfUI.octoui and pfUI.octoui.W then
   local tt = lang and pfUI_translation and pfUI_translation[lang]
   if tt then
     local m = io.open(dumpFile .. "." .. lang, "w")
-    local miss = 0
+    local miss, per = 0, {}
     for _, s in ipairs(list) do
       if rawget(tt, s) == nil then
         miss = miss + 1
+        local pg = OCTO_TEXT_PAGE and OCTO_TEXT_PAGE[s] or "(menu)"
+        per[pg] = (per[pg] or 0) + 1
+        m:write(pg, "\t")
         local e = string.gsub(s, "\\", "\\\\")
         e = string.gsub(e, '"', '\\"')
         e = string.gsub(e, "\n", "\\n")
@@ -2123,6 +2143,10 @@ if dumpFile and pfUI.octoui and pfUI.octoui.W then
     end
     m:close()
     print("missing " .. lang .. ": " .. miss)
+    local rows = {}
+    for k, v in pairs(per) do table.insert(rows, { k, v }) end
+    table.sort(rows, function(a, b) return a[2] > b[2] end)
+    for _, r in ipairs(rows) do print("missing " .. r[2] .. "\t" .. r[1]) end
   end
 end
 ok(broken == 0, "every options page builds (" .. broken .. " failed)")
@@ -5257,7 +5281,7 @@ do
       for _, b in ipairs(qgrp and qgrp.buttons or {}) do table.insert(labels, b.text:GetText() or "") end
       -- (26 Nov 2026) ID Timer after Screenshots
       ok(qgrp and qgrp.name == "Quality of Life" and labels[1] == "QoL" and labels[2] == "Raid Tools" and labels[3] == "Screenshots"
-        and labels[4] == "ID Timer" and labels[5] == "Data sharing" and labels[6] == "Minigames" and labels[7] == "Cursor & crosshair" and labels[8] == "Auto Loot", "Quality of Life tabs: " .. table.concat(labels, ", "))
+        and labels[4] == "ID Timer" and labels[5] == "Enchant requests" and labels[6] == "Data sharing" and labels[7] == "Minigames" and labels[8] == "Cursor & crosshair" and labels[9] == "Auto Loot", "Quality of Life tabs: " .. table.concat(labels, ", "))
       for _, k in ipairs({ "qolgeneral", "qolraid", "qolshots" }) do
         local okq, errq = pcall(function() O:Select("o:" .. k) end)
         ok(okq and O.pages[k], "QoL page " .. k .. " builds: " .. tostring(errq))
@@ -7839,6 +7863,7 @@ dofile(DIR .. "/tests/chathistory.lua")
 dofile(DIR .. "/tests/combo.lua")
 dofile(DIR .. "/tests/professions.lua")
 dofile(DIR .. "/tests/professions-missing.lua")
+dofile(DIR .. "/tests/enchantwork.lua")
 dofile(DIR .. "/tests/professions-profit.lua")
 dofile(DIR .. "/tests/autosell.lua")
 dofile(DIR .. "/tests/octorank.lua")
@@ -7871,6 +7896,7 @@ dofile(DIR .. "/tests/platenames.lua")
 dofile(DIR .. "/tests/meterprocs.lua")
 dofile(DIR .. "/tests/meterslost.lua")
 dofile(DIR .. "/tests/raidpetgrid.lua")
+dofile(DIR .. "/tests/memgrow.lua")
 dofile(DIR .. "/tests/scrm.lua")
 -- ready for nampower 5.0.0 (pfUI.lua CVar shim, scrm fixes, 4 Dec 2026)
 dofile(DIR .. "/tests/nampower5.lua")

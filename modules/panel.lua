@@ -1282,17 +1282,19 @@ pfUI:RegisterModule("panel", "vanilla:tbc", function()
   vf:RegisterEvent("PLAYER_ENTERING_WORLD")
   vf:SetScript("OnEvent", function() VIS.Apply() end)
   local acc = 0
+  -- (18 Dec 2026, JCriterio: "chugging memory": no tables made here, this runs all the time)
+  local function Fade(f, cfg)
+    if f and cfg and cfg.vis == "mouseover" and f:IsShown() then
+      local want = MouseIsOver(f) and 1 or (tonumber(cfg.fadeto) or 0)
+      if math.abs((f:GetAlpha() or 1) - want) > .01 then f:SetAlpha(want) end
+    end
+  end
   vf:SetScript("OnUpdate", function()
     acc = acc + (arg1 or 0)
     if acc < .1 then return end
     acc = 0
-    for _, e in ipairs(Parts()) do
-      local f, cfg = e[1], e[2]
-      if f and cfg and cfg.vis == "mouseover" and f:IsShown() then
-        local want = MouseIsOver(f) and 1 or (tonumber(cfg.fadeto) or 0)
-        if math.abs((f:GetAlpha() or 1) - want) > .01 then f:SetAlpha(want) end
-      end
-    end
+    Fade(pfUI.panel.microbutton, C.panel.micro)
+    Fade(pfUI.panel.bagbar, C.panel.bagbar)
   end)
   VIS.Apply()
 

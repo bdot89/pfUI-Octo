@@ -1225,120 +1225,432 @@ pfUI:RegisterModule("meters-breakdown", "vanilla", function ()
 
   local function Hex(r, g, b) return string.format("|cff%02x%02x%02x", floor(r * 255), floor(g * 255), floor(b * 255)) end
 
+  -- (17 Dec 2026, user on 1.4.82: the Threat view "needs to look ALOT better and hold more info, use the window
+  -- horizontal for info") Why it was one thin strip: x was the sample's place in the WHOLE fight (one a second),
+  -- squeezed into the room left of a 250 px text table, but threat is only kept while the server's numbers are
+  -- fresh (a mob in combat as your target, TH.Wanted) - a fight where that came late had every point in the last
+  -- few pixels at the right edge. Now x is TIME, from the first sample with threat to the last, across the whole
+  -- width; under the chart a table (click a name: its line on / off), 110% / 130% pull lines, hover for numbers.
+  local TROW = 15
+  local TCOLS = { { "Name", 0, "LEFT" }, { "Peak", 200, "RIGHT" }, { "Peak % tank", 290, "RIGHT" }, { "At", 345, "RIGHT" },
+    { "Avg %", 405, "RIGHT" }, { "Over 90%", 475, "RIGHT" }, { "Aggro", 530, "RIGHT" }, { "Threat/s", 610, "RIGHT" } }
+  B.thPick = B.thPick or {}
+
+  -- everyone's figures from the samples with threat: peak, when, share of the tank (each sample's own tank), time
+  -- over 90%, times they took aggro, threat a second
+  local function ThreatStats(samples)
+    local st = {}
+    local prevTk
+    for i, s in ipairs(samples) do
+      local nx = samples[i + 1]
+      local dt = nx and max(0, nx.t - s.t) or 1
+      local tk = s.tk and s.th[s.tk]
+      for name, v in pairs(s.th) do
+        local e = st[name]
+        if not e then e = { peak = 0, share = 0, sum = 0, n = 0, over = 0, aggro = 0 } st[name] = e end
+        if v > e.peak then e.peak, e.peakAt = v, s.t end
+        e.last, e.lastT = v, s.t
+        if tk and tk > 0 and name ~= s.tk then
+          local sh = v / tk
+          if sh > e.share then e.share, e.shareAt = sh, s.t end
+          e.sum, e.n = e.sum + sh, e.n + 1
+          if sh >= .9 then e.over = e.over + dt end
+        end
+      end
+      if s.tk and prevTk and s.tk ~= prevTk and st[s.tk] then st[s.tk].aggro = st[s.tk].aggro + 1 end
+      if s.tk then prevTk = s.tk end
+    end
+    return st
+  end
+  B.ThreatStats = ThreatStats
+
+  -- (17 Dec 2026, user: "needs a hover over with all the info") everything about one person, onto GameTooltip:
+  -- class, peak, peak % and when, average %, time over 90%, threat a second, aggro, top damage / healing spells
+  -- (threat comes from those; the server sends no per-spell threat)
+  local function ThreatCard(name, gap)
+    local v = B.thView
+    if not v or not name then return end
+    local e = v.stats[name] or {}
+    local who = v.seg.actors and v.seg.actors[name]
+    local col = v.colour[name] or { 1, 1, 1 }
+    if gap then GameTooltip:AddLine(" ") end
+    local cls = who and who.class and (string.sub(who.class, 1, 1) .. string.lower(string.sub(who.class, 2))) or "?"
+    GameTooltip:AddDoubleLine(name .. ((name == v.tank) and "  (tank)" or ""), cls, col[1], col[2], col[3], .7, .7, .7)
+    local function L(k, val) GameTooltip:AddDoubleLine(k, val, .7, .7, .7, 1, 1, 1) end
+    L("Peak threat", e.peak and (Num(e.peak) .. "  at " .. Clock(e.peakAt)) or "-")
+    if name ~= v.tank then
+      L("Peak % of tank", e.shareAt and (floor(e.share * 100 + .5) .. "%  at " .. Clock(e.shareAt)) or "-")
+      L("Average % of tank", (e.n or 0) > 0 and (floor(e.sum / e.n * 100 + .5) .. "%") or "-")
+      L("Time over 90%", (e.over or 0) > 0 and (floor(e.over + .5) .. " s") or "none")
+    end
+    L("Threat a second", (e.last and e.lastT and e.lastT > 0) and Num(e.last / e.lastT) or "-")
+    L("Took aggro", (e.aggro or 0) > 0 and (e.aggro .. (e.aggro == 1 and " time" or " times")) or "never")
+    if who then
+      local heal = (who.heal or 0) > (who.damage or 0)
+      local list, total = heal and who.hspells or who.spells, heal and who.heal or who.damage
+      local sorted = Sorted(list, "total")
+      if sorted[1] then
+        GameTooltip:AddLine(heal and "Top healing (threat comes from it):" or "Top damage (threat comes from it):", .6, .8, 1)
+        for k, s in ipairs(sorted) do
+          if k > 4 then break end
+          L("  " .. s.name, Num(s.v) .. "  " .. Pct(s.v, total))
+        end
+      end
+    end
+  end
+  B.ThreatCard = ThreatCard
+
+  local function ThreatParts(ch)
+    local p = ch.tbl
+    if p then return p end
+    p = CreateFrame("Frame", nil, ch)
+    p:SetAllPoints(ch)
+    p:EnableMouseWheel(true)
+    p:SetScript("OnMouseWheel", function()
+      B.thOff = max(0, (B.thOff or 0) - (arg1 or 0) * 2)
+      B.Draw()
+    end)
+    p.grid, p.ylab, p.xlab, p.pull, p.rows, p.head = {}, {}, {}, {}, {}, {}
+    p.legend = Text(p, C.global.font_size - 2)
+    p.tanklbl = Text(p, C.global.font_size - 2)
+    p.more = Text(p, C.global.font_size - 2)
+    for k, c in ipairs(TCOLS) do
+      local t = Text(p, C.global.font_size - 2, c[3])
+      t:SetText("|cffffffff" .. c[1] .. "|r")
+      p.head[k] = t
+    end
+    -- hover: a line under the cursor and everyone's numbers at that moment
+    local hov = CreateFrame("Frame", nil, p)
+    hov:EnableMouse(true)
+    hov.cur = hov:CreateTexture(nil, "OVERLAY")
+    hov.cur:SetTexture(WHITE)
+    hov.cur:SetVertexColor(1, 1, 1, .5)
+    hov.cur:SetWidth(1)
+    hov.cur:Hide()
+    hov:SetScript("OnEnter", function() this.on = true end)
+    hov:SetScript("OnLeave", function() this.on, this.idx = nil, nil this.cur:Hide() GameTooltip:Hide() end)
+    hov:SetScript("OnUpdate", function()
+      local v = B.thView
+      if not this.on or not v or not this:GetLeft() then return end
+      local x = GetCursorPosition() / this:GetEffectiveScale() - this:GetLeft()
+      x = min(max(x, 0), v.w)
+      local t = v.t0 + x / v.w * v.span
+      local best, bd = nil, nil
+      for i, s in ipairs(v.samples) do
+        local d = math.abs(s.t - t)
+        if not bd or d < bd then best, bd = i, d end
+      end
+      if not best then return end
+      local s = v.samples[best]
+      -- the line nearest the cursor's height gets its full card under the list
+      local _, cy = GetCursorPosition()
+      cy = cy / this:GetEffectiveScale() - (this:GetBottom() or 0)
+      local near, nd
+      for _, name in ipairs(v.drawn) do
+        local n = s.th[name]
+        if n then
+          local d = math.abs(n / v.top * v.h - cy)
+          if d < 14 and (not nd or d < nd) then near, nd = name, d end
+        end
+      end
+      if best == this.idx and near == this.near then return end
+      this.idx, this.near = best, near
+      this.cur:ClearAllPoints()
+      this.cur:SetPoint("TOPLEFT", this, "TOPLEFT", (s.t - v.t0) / v.span * v.w, 0)
+      this.cur:SetHeight(this:GetHeight())
+      this.cur:Show()
+      GameTooltip:SetOwner(this, "ANCHOR_CURSOR")
+      GameTooltip:AddDoubleLine(Clock(s.t), s.tk and ("aggro: " .. s.tk) or "aggro: ?", 1, 1, 1, 1, .82, 0)
+      local tk = s.tk and s.th[s.tk]
+      local order = {}
+      for _, name in ipairs(v.drawn) do if s.th[name] then table.insert(order, name) end end
+      table.sort(order, function(p, q) return s.th[p] > s.th[q] end)
+      for _, name in ipairs(order) do
+        local n = s.th[name]
+        local col = v.colour[name]
+        local pct = (name == s.tk) and "holds aggro" or ((tk and tk > 0) and (floor(n / tk * 100 + .5) .. "% of tank") or "-")
+        GameTooltip:AddDoubleLine((name == near and "> " or "") .. name, Num(n) .. "   " .. pct, col[1], col[2], col[3], 1, 1, 1)
+      end
+      if near then ThreatCard(near, true) end
+      GameTooltip:Show()
+    end)
+    p.hov = hov
+    ch.tbl = p
+    return p
+  end
+
+  local function Tex(pool, i, parent, layer)
+    local t = pool[i]
+    if not t then
+      t = parent:CreateTexture(nil, layer or "ARTWORK")
+      t:SetTexture(WHITE)
+      pool[i] = t
+    end
+    return t
+  end
+
+  local function TRow(p, i)
+    local r = p.rows[i]
+    if r then return r end
+    r = CreateFrame("Button", nil, p)
+    r:SetHeight(TROW)
+    r.hl = r:CreateTexture(nil, "BACKGROUND")
+    r.hl:SetTexture(WHITE)
+    r.hl:SetAllPoints(r)
+    r.hl:SetVertexColor(1, 1, 1, .08)
+    r.hl:Hide()
+    r.sw = r:CreateTexture(nil, "ARTWORK")
+    r.sw:SetTexture(WHITE)
+    r.sw:SetWidth(8)
+    r.sw:SetHeight(8)
+    r.sw:SetPoint("LEFT", r, "LEFT", 2, 0)
+    r.t = {}
+    for k, c in ipairs(TCOLS) do
+      local t = Text(r, C.global.font_size - 2, c[3])
+      if k == 1 then t:SetPoint("LEFT", r, "LEFT", 14, 0) else t:SetPoint("RIGHT", r, "LEFT", c[2] + 50, 0) end
+      r.t[k] = t
+    end
+    r:SetScript("OnEnter", function()
+      this.hl:Show()
+      GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
+      ThreatCard(this.who)
+      GameTooltip:AddLine(this.drawn and "Click: hide this line" or "Click: draw this line", .5, .5, .5)
+      GameTooltip:Show()
+    end)
+    r:SetScript("OnLeave", function() this.hl:Hide() GameTooltip:Hide() end)
+    r:SetScript("OnClick", function()
+      if this.who then B.thPick[this.who] = not this.drawn B.Draw() end
+    end)
+    p.rows[i] = r
+    return r
+  end
+
   local function Threat(a, seg)
-    local CHART_W, CHART_H = B.chartW or 700, B.chartH or 300
     local ch = f.chart
     ch.th = ch.th or {}
     for _, pool in pairs(ch.th) do for _, c in pairs(pool) do c:Hide() end end
     for _, c in pairs(ch.cols) do c:Hide() end
     for _, c in pairs(ch.back) do c:Hide() end
-    if not ch.tbl then
-      ch.tbl = Text(ch, C.global.font_size - 2)
-      ch.tbl:SetPoint("TOPRIGHT", ch, "TOPRIGHT", -6, -22)
-      ch.tbl:SetJustifyH("LEFT")
-      ch.tbl:SetJustifyV("TOP")
-      ch.tbl:SetWidth(TABLE_W - 10)
-    end
-    ch.tbl:SetText("")
-    ch.tbl:Show()
+    local p = ThreatParts(ch)
+    for _, list in ipairs({ p.grid, p.ylab, p.xlab, p.pull, p.rows }) do for _, c in pairs(list) do c:Hide() end end
+    for _, t in ipairs(p.head) do t:Hide() end
+    p.legend:SetText("") p.tanklbl:SetText("") p.more:SetText("")
+    p.hov:Hide()
+    p:Show()
+    B.thView = nil
+    ch.bottom:SetText("")
+    ch.endtime:SetText("")
     local line = seg and seg.timeline or {}
-    local n = table.getn(line)
+    local samples = {}
+    for _, s in ipairs(line) do if s.th then table.insert(samples, s) end end
     local picked, tank, peak, all = ThreatSeries(a, seg)
-    if n < 2 or not picked[1] then
+    if table.getn(samples) < 2 or not picked[1] then
       ch.top:SetText(C.meters.threatlog == "1" and "No threat kept for this fight: the server sends it in a group, with a mob in combat as your target."
         or "Threat isn't kept yet: Settings > Meters > Label & warnings > \"Keep threat in fight reports\".")
       ch.right:SetText("")
-      ch.bottom:SetText("")
-      ch.endtime:SetText("")
       B.chartPoints = 0
       return
     end
-    -- the lines get the room left of the table
-    CHART_W = max(120, CHART_W - TABLE_W)
-    CHART_H = CHART_H - 14
-    local cols = min(n, floor(CHART_W / 2))
-    local per = n / cols
-    local w = CHART_W / cols
-    -- each person's value per column: the highest sample in it (nil: no threat known there)
-    local vals, top = {}, 1
-    for k, name in ipairs(picked) do
-      local v = {}
-      for i = 1, cols do
-        local from, to = floor((i - 1) * per) + 1, max(floor((i - 1) * per) + 1, floor(i * per))
-        local best
-        for j = from, to do
-          local th = line[j] and line[j].th
-          local x = th and th[name]
-          if x and (not best or x > best) then best = x end
-        end
-        v[i] = best
-        if best then top = max(top, best) end
+    -- room: the whole width; the chart on top, the table under it
+    local fullW = (B.chartW or 700) + 16
+    local fullH = (B.chartH or 300) + 40
+    local PL, PT = 54, 38
+    local pw = max(120, fullW - PL - 14)
+    local ph = max(80, floor(fullH * .5))
+    local tableTop = PT + ph + 20
+    local function At(tex, x, y) tex:ClearAllPoints() tex:SetPoint("BOTTOMLEFT", ch, "TOPLEFT", PL + x, -(PT + ph) + y) end
+
+    local stats = ThreatStats(samples)
+    -- who is drawn: the picked ones, changed by clicks in the table
+    local drawn, isDrawn = {}, {}
+    for _, name in ipairs(all) do
+      local want = B.thPick[name]
+      if want == nil then
+        want = false
+        for _, q in ipairs(picked) do if q == name then want = true end end
       end
-      vals[k] = v
+      if want and table.getn(drawn) < 40 then table.insert(drawn, name) isDrawn[name] = true end
     end
-    local colour = {}
-    for k, name in ipairs(picked) do
-      local kk = k
+    -- colours: class colours, a palette colour for a second of one class
+    local colour, usedClass = {}, {}
+    for k, name in ipairs(all) do
       local who = seg.actors and seg.actors[name]
       local c = who and who.class and RAID_CLASS_COLORS[who.class]
-      local pal = PALETTE[math.mod(kk - 1, table.getn(PALETTE)) + 1]
-      local r, g, b = pal[1], pal[2], pal[3]
-      if c then r, g, b = c.r, c.g, c.b end
-      -- two people of one class: the later one takes its palette colour so the lines differ
-      for j = 1, kk - 1 do
-        local o = seg.actors and seg.actors[picked[j]]
-        if o and who and o.class == who.class then r, g, b = pal[1], pal[2], pal[3] end
+      local pal = PALETTE[math.mod(k - 1, table.getn(PALETTE)) + 1]
+      if c and not usedClass[who.class] then
+        colour[name] = { c.r, c.g, c.b }
+        usedClass[who.class] = true
+      else
+        colour[name] = { pal[1], pal[2], pal[3] }
       end
-      colour[name] = { r, g, b }
-      ch.th[kk] = ch.th[kk] or {}
-      local pool, last = ch.th[kk], nil
-      local thick = (name == a.name or name == tank) and 3 or 2
+    end
+
+    -- x = time from the first sample with threat to the last
+    local t0, t1 = samples[1].t, samples[table.getn(samples)].t
+    local span = max(1, t1 - t0)
+    local cols = max(2, min(floor(pw / 2), floor(span) + 1))
+    local w = pw / cols
+    local vals, tankv, top = {}, {}, 1
+    for _, name in ipairs(drawn) do vals[name] = {} end
+    for _, s in ipairs(samples) do
+      local i = floor((s.t - t0) / span * (cols - 1) + .5) + 1
+      for _, name in ipairs(drawn) do
+        local v = s.th[name]
+        if v and (not vals[name][i] or v > vals[name][i]) then vals[name][i] = v end
+        if v then top = max(top, v) end
+      end
+      local tk = s.tk and s.th[s.tk]
+      if tk and (not tankv[i] or tk > tankv[i]) then tankv[i] = tk end
+    end
+    -- the scale leaves room for the 110% line over the tank
+    for i = 1, cols do if tankv[i] then top = max(top, tankv[i] * 1.1) end end
+    top = top * 1.05
+
+    -- grid and the threat scale on the left
+    for k = 0, 4 do
+      local y = floor(ph * k / 4)
+      local g = Tex(p.grid, k + 1, p, "BACKGROUND")
+      At(g, 0, y)
+      g:SetWidth(pw)
+      g:SetHeight(1)
+      g:SetVertexColor(1, 1, 1, k == 0 and .3 or .08)
+      g:Show()
+      local l = p.ylab[k + 1] or Text(p, C.global.font_size - 2, "RIGHT")
+      p.ylab[k + 1] = l
+      l:ClearAllPoints()
+      l:SetPoint("RIGHT", ch, "TOPLEFT", PL - 6, -(PT + ph) + y)
+      l:SetText("|cffaaaaaa" .. Num(top * k / 4) .. "|r")
+      l:Show()
+    end
+    -- time along the bottom: five marks
+    for k = 0, 4 do
+      local l = p.xlab[k + 1] or Text(p, C.global.font_size - 2, k == 0 and "LEFT" or (k == 4 and "RIGHT" or "CENTER"))
+      p.xlab[k + 1] = l
+      l:ClearAllPoints()
+      local pt = k == 0 and "TOPLEFT" or (k == 4 and "TOPRIGHT" or "TOP")
+      l:SetPoint(pt, ch, "TOPLEFT", PL + pw * k / 4, -(PT + ph) - 3)
+      l:SetText("|cffaaaaaa" .. Clock(t0 + span * k / 4) .. "|r")
+      l:Show()
+    end
+
+    -- pull lines over the tank: 110% (melee pulls), 130% (ranged pulls), dashed
+    local np = 0
+    for i = 1, cols do
+      if tankv[i] and math.mod(i, 3) == 1 then
+        for _, pl in ipairs({ { 1.1, 1, .82, 0 }, { 1.3, 1, .3, .3 } }) do
+          local y = tankv[i] * pl[1] / top * ph
+          if y <= ph then
+            np = np + 1
+            local d = Tex(p.pull, np, p, "BORDER")
+            At(d, (i - 1) * w, y)
+            d:SetWidth(max(1, w * 1.5))
+            d:SetHeight(1)
+            d:SetVertexColor(pl[2], pl[3], pl[4], .7)
+            d:Show()
+          end
+        end
+      end
+    end
+
+    -- one line per drawn person: a step per column, joined up and down
+    for k, name in ipairs(drawn) do
+      ch.th[k] = ch.th[k] or {}
+      local pool, last = ch.th[k], nil
+      local col = colour[name]
+      local thick = (name == tank) and 3 or 2
+      local lastX, lastY
       for i = 1, cols do
-        local v = vals[kk][i]
+        local v = vals[name][i]
         if v then
-          local y = v / top * CHART_H
+          local y = v / top * ph
           local lo, hi = y, y
           if last then lo, hi = min(last, y), max(last, y) end
           local d = Column(pool, i, ch)
           d:ClearAllPoints()
-          d:SetPoint("BOTTOMLEFT", ch, "BOTTOMLEFT", 8 + (i - 1) * w, 20 + lo)
+          d:SetPoint("BOTTOMLEFT", ch, "TOPLEFT", PL + (i - 1) * w, -(PT + ph) + lo)
           d:SetWidth(max(1, w))
           d:SetHeight(max(thick, hi - lo + thick))
-          d:SetVertexColor(r, g, b, (name == a.name) and 1 or .8)
+          d:SetVertexColor(col[1], col[2], col[3], (name == a.name or name == tank) and 1 or .85)
           d:Show()
-          last = y
-        else
-          last = nil
+          last, lastX, lastY = y, (i - 1) * w, y
         end
       end
-    end
-    -- the table: everyone kept, highest first. Drawn people in their line's colour, the rest grey.
-    local rows = { "|cffffffffName|r  -  peak  -  % of tank" }
-    local fit = max(3, floor((CHART_H + 10) / ((C.global.font_size - 2) + 3)))
-    local shown = 0
-    for _, name in ipairs(all) do
-      if shown >= fit - 1 then
-        table.insert(rows, "|cff888888+ " .. (table.getn(all) - shown) .. " more|r")
-        break
+      if name == tank and lastX then
+        p.tanklbl:ClearAllPoints()
+        p.tanklbl:SetPoint("BOTTOMRIGHT", ch, "TOPLEFT", PL + min(pw, lastX + w), -(PT + ph) + lastY + 4)
+        p.tanklbl:SetText(Hex(col[1], col[2], col[3]) .. "tank: " .. name .. "|r")
       end
-      local col = colour[name]
-      local pre = col and Hex(col[1], col[2], col[3]) or "|cff999999"
-      local share = TankShare(line, name, tank)
-      local pct = (name == tank) and "tank" or (share and (floor(share * 100 + .5) .. "%") or "-")
-      table.insert(rows, pre .. name .. "|r  " .. Num(peak[name]) .. "  " .. pct)
-      shown = shown + 1
     end
-    ch.tbl:SetText(table.concat(rows, "\n"))
+    p.legend:ClearAllPoints()
+    p.legend:SetPoint("TOPLEFT", ch, "TOPLEFT", PL, -20)
+    p.legend:SetText("|cffaaaaaaThick line: the tank     |cffffd100- - -|cffaaaaaa 110% (melee pulls)     |cffff4d4d- - -|cffaaaaaa 130% (ranged pulls)"
+      .. "     hover for numbers, click a name below to show / hide its line|r")
+
+    -- hover over the chart
+    p.hov:ClearAllPoints()
+    p.hov:SetPoint("TOPLEFT", ch, "TOPLEFT", PL, -PT)
+    p.hov:SetWidth(pw)
+    p.hov:SetHeight(ph)
+    p.hov.idx = nil
+    p.hov:Show()
+    B.thView = { samples = samples, t0 = t0, span = span, w = pw, h = ph, top = top, drawn = drawn, colour = colour,
+      stats = stats, seg = seg, tank = tank }
+
+    -- the table: everyone kept, highest peak first
+    for k, c in ipairs(TCOLS) do
+      local t = p.head[k]
+      t:ClearAllPoints()
+      if k == 1 then t:SetPoint("TOPLEFT", ch, "TOPLEFT", PL + 14, -tableTop)
+      else t:SetPoint("TOPRIGHT", ch, "TOPLEFT", PL + c[2] + 50, -tableTop) end
+      t:Show()
+    end
+    local fit = max(1, floor((fullH - tableTop - TROW - 8) / TROW))
+    local total = table.getn(all)
+    local off = min(B.thOff or 0, max(0, total - fit))
+    B.thOff = off
+    B.threatRows = {}
+    for k = 1, min(fit, total - off) do
+      local name = all[k + off]
+      local e = stats[name] or { peak = peak[name] or 0, share = 0, sum = 0, n = 0, over = 0, aggro = 0 }
+      local r = TRow(p, k)
+      r:ClearAllPoints()
+      r:SetPoint("TOPLEFT", ch, "TOPLEFT", PL, -(tableTop + k * TROW))
+      r:SetWidth(pw)
+      r.who, r.drawn = name, isDrawn[name]
+      local col = colour[name]
+      r.sw:SetVertexColor(col[1], col[2], col[3], r.drawn and 1 or .25)
+      local pre = r.drawn and Hex(col[1], col[2], col[3]) or "|cff888888"
+      local isTank = name == tank
+      local cells = {
+        pre .. name .. (isTank and "  |cffaaaaaa(tank)|r" or "|r"),
+        Num(e.peak),
+        isTank and "tank" or (e.shareAt and (floor(e.share * 100 + .5) .. "%") or "-"),
+        e.shareAt and Clock(e.shareAt) or (isTank and e.peakAt and Clock(e.peakAt) or "-"),
+        (not isTank and e.n > 0) and (floor(e.sum / e.n * 100 + .5) .. "%") or "-",
+        (not isTank and e.over > 0) and (floor(e.over + .5) .. " s") or "-",
+        e.aggro > 0 and tostring(e.aggro) or "-",
+        (e.last and e.lastT and e.lastT > 0) and Num(e.last / e.lastT) or "-",
+      }
+      for c = 1, table.getn(TCOLS) do r.t[c]:SetText(cells[c]) end
+      if e.share >= 1.1 then r.t[3]:SetText("|cffff4d4d" .. cells[3] .. "|r")
+      elseif e.share >= .9 then r.t[3]:SetText("|cffffd100" .. cells[3] .. "|r") end
+      r:Show()
+      table.insert(B.threatRows, name)
+    end
+    if total > fit then
+      p.more:ClearAllPoints()
+      p.more:SetPoint("TOPRIGHT", ch, "TOPLEFT", PL + pw, -tableTop)
+      p.more:SetText(string.format("|cff888888%d-%d of %d (mouse wheel)|r", off + 1, min(total, off + fit), total))
+    end
+
     ch.top:SetText(string.format("Threat: %d of %d people drawn  (more: Settings > Meters > Label & warnings)",
-      table.getn(picked), table.getn(all)))
+      table.getn(drawn), total))
     local share, shareAt = TankShare(line, a.name, tank)
     if shareAt then
       ch.right:SetText(string.format("%s peaked at %d%% of the tank's threat (%s)", a.name, floor(share * 100 + .5), Clock(shareAt)))
     else
-      ch.right:SetText("scale " .. Num(top))
+      ch.right:SetText("threat kept " .. Clock(t0) .. " - " .. Clock(t1))
     end
-    ch.bottom:SetText("0:00")
-    ch.endtime:SetText(Clock(line[n].t))
     B.chartPoints = cols
   end
   B.Threat = Threat
@@ -1506,13 +1818,40 @@ pfUI:RegisterModule("meters-breakdown", "vanilla", function ()
     local fight = seg and M.Duration(seg) or 1
     local act = max(1, a.active or 0)
     local function Go(tab, kind) return function() B.kind = kind or B.kind B.tab = tab B.offset = 0 B.spell = nil B.Draw() end end
+    -- (17 Dec 2026, user: "needs a hover over with all the info") each tile says what its number is and the
+    -- breakdown behind it: the top five of what made it, with shares
+    local function Top(tbl, field, total, n)
+      local out = ""
+      for k, e in ipairs(Sorted(tbl, field)) do
+        if k > (n or 5) then break end
+        out = out .. "\n  " .. e.name .. ":  " .. Num(e.v) .. "  (" .. Pct(e.v, total) .. ")"
+      end
+      return out
+    end
+    local share = function(v, key)
+      local all = 0
+      for _, o in pairs(seg and seg.actors or {}) do all = all + (o[key] or 0) end
+      return Pct(v or 0, all)
+    end
+    local dmg, heal, taken = a.damage or 0, a.heal or 0, a.taken or 0
     local defs = {
-      { "DAMAGE", Num(a.damage), Num(a.damage / act) .. " dps", "spells", "damage", "Damage done\nTotal and per second. Click for the spells." },
-      { "HEALING", Num(a.heal), Num(a.heal / act) .. " hps", "spells", "heal", "Healing done\nTotal and per second. Click for the spells." },
-      { "TAKEN", Num(a.taken), Num(a.htaken or 0) .. " healed", "taken", nil, "Damage taken\nAnd what healed them. Click for what hit them." },
-      { "ACTIVE", Clock(act), Pct(min(act, fight), fight), "chart", nil, "Active time\nHow long they were doing something, and the share of the fight. Click for the chart." },
+      { "DAMAGE", Num(dmg), Num(dmg / act) .. " dps", "spells", "damage", "Damage done\nAll the damage they did in this fight: "
+        .. Num(dmg) .. ", " .. Num(dmg / act) .. " a second of active time (" .. Num(dmg / max(1, fight)) .. " over the whole fight), "
+        .. share(dmg, "damage") .. " of the group's.\nTop spells:" .. Top(a.spells, "total", dmg)
+        .. "\nTop targets:" .. Top(a.targets, nil, dmg, 3) .. "\nClick for the spells." },
+      { "HEALING", Num(heal), Num(heal / act) .. " hps", "spells", "heal", "Healing done\nAll the healing they did: "
+        .. Num(heal) .. ", " .. Num(heal / act) .. " a second of active time, " .. share(heal, "heal") .. " of the group's"
+        .. ((a.overheal and a.overheal > 0) and (", " .. Num(a.overheal) .. " overhealing") or "") .. ".\nTop spells:"
+        .. Top(a.hspells, "total", heal) .. "\nTop healed:" .. Top(a.htargets, nil, heal, 3) .. "\nClick for the spells." },
+      { "TAKEN", Num(taken), Num(a.htaken or 0) .. " healed", "taken", nil, "Damage taken\nAll the damage that hit them: "
+        .. Num(taken) .. "; healing they got: " .. Num(a.htaken or 0) .. ".\nWhat hit them:" .. Top(a.tspells, "total", taken)
+        .. "\nWho hit them:" .. Top(a.sources, nil, taken, 3) .. "\nClick for what hit them." },
+      { "ACTIVE", Clock(act), Pct(min(act, fight), fight), "chart", nil, "Active time\nHow long they were doing something: "
+        .. Clock(act) .. " of a " .. Clock(fight) .. " fight (" .. Pct(min(act, fight), fight) .. "). Per-second numbers use this time."
+        .. "\nClick for the chart." },
       { "DEATHS", tostring(a.deaths or 0), (a.frags or 0) .. " kills", (a.deaths or 0) > 0 and "deaths" or "utility", nil,
-        "Deaths and kills\nClick for the death log (or the utility view when there is none)." },
+        "Deaths and kills\nTimes they died: " .. (a.deaths or 0) .. "; killing blows: " .. (a.frags or 0) .. "."
+        .. "\nClick for the death log (or the utility view when there is none)." },
     }
     local ar, ag, ab = GetAccentColor()
     for i, d in ipairs(defs) do

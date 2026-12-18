@@ -2,6 +2,16 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.83", {
+    { "Enchant requests", "(asked for by Bread): for enchanters. It watches chat for people who want an enchant, compares it with the recipes you know (\"LF enchanter agi boots\", \"WTB Crusader\", linked enchants) and shows who wants what in a small box. The Whisper button types the message for you; nothing is sent until you press Enter. Off until you turn it on: Quality of Life > Enchant requests, and open your Enchanting window once so it knows your recipes." },
+    { "Fight report Threat view rebuilt", "the chart now runs across the whole window, with time along the bottom (it used to squash into a thin strip). It has a thick tank line, 110% and 130% pull lines, and a hover with everyone's threat and % of the tank at that moment. Under it, a table lists peak threat, peak % of the tank and when it happened, average %, time over 90%, aggro taken and threat per second. Click a name to show or hide its line." },
+    { "Hover for everything in fight reports", "" },
+    { "Auto Loot takes quest items it used to leave", "(reported by ): an item your game had never seen before, like the first drop of a quest item, was skipped and its corpse ignored for a minute. It now comes a moment later. In a group, quest items that bind are taken too, except green or better ones (boss heads), which stay for the group to hand out. A slow connection no longer leaves the loot window standing open." },
+    { "Less memory in long fights", "(reported by JCriterio): the meters' fight charts kept every second of everyone. A one-hour fight with 40 people now keeps about 0.9 MB instead of 11.8 MB. The micro menu and bag bar no longer make garbage while you play." },
+    { "More Russian", "(asked for by ): over 660 more texts, so the options pages are in Russian, with the Chat pages, Auto Loot, combat text, the look of the window, and the What / Why / How tips on every page." },
+    { "OctoLazy's \"Yes to bind on pickup when I loot alone\" works", "it called something this client does not have." },
+    { "OctoDoTs shows every enemy in the fight", "(reported by exotico): a mob whose nameplate was up before the fight only got a row once you hit it or pointed at it. Enemies with a nameplate on screen now show within a second of entering combat, and with the \"In combat\" filter off the idle ones show too. Needs SuperWoW and enemy nameplates on." },
+  } },
   { "1.4.82", {
     { "Raid pets get their own layout", "Unit Frames > Raid layout > Raid pets: rows or columns, how many pets per line and which way it grows (or keep it like the raid frames). Right-clicking the Raid Pets box in Layout Mode opens that card." },
     { "UI layouts leave Auto Loot alone", "switching or loading a layout no longer turns Auto Loot on or off; it stays as you set it." },
@@ -165,8 +175,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.44", {
     { "Dark quest window", "Components > Skins > Dark quest and gossip window gives quest and gossip text a dark page with light letters instead of the bright parchment (JCriterio)." },
-  } },
-  { "1.4.43", {
-    { "Options window too big?", "It can no longer grow bigger than your screen, and /pfui size puts it back to normal size in the middle (Javelin)." },
   } },
 }

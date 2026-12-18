@@ -353,6 +353,10 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     local over = threshold and it.quality and it.quality >= threshold
     if over and not master then return false, "group" end
     if over and it.bop then return false, "bind on pickup" end
+    -- (18 Dec 2026, Лев: "doesn't take loot (especially quests)") your quest items always come, before the loot
+    -- filter and also when they bind. In a group that is the white ones (your own drops): a green or better quest
+    -- item that binds there is one for the whole group (a boss' head) and stays to be decided.
+    if not over and (not it.bop or not Grouped() or (it.quality or 1) < 2) and (it.quest or QuestItem(it)) then return true end
     if master and threshold and not it.bop and it.quality and it.quality >= AL.LeaveQ(threshold) then return false, "to hand out" end
     local LF, rule = pfUI.lootfilter, nil
     if LF and LF.Active and LF.Active() then
@@ -472,6 +476,7 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
   -- is loot slot i bind on pickup? (a hidden tooltip of the slot)
   local scan
   function AL.SlotBoP(i)
+    st.slotQuest = nil -- the same tooltip also says "Quest Item" / "This Item Begins a Quest"
     if type(_G.ITEM_BIND_ON_PICKUP) ~= "string" then return false end
     if not scan then
       scan = CreateFrame("GameTooltip", "pfAutoLootScan", nil, "GameTooltipTemplate")
@@ -480,12 +485,14 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     scan:SetOwner(_G.WorldFrame, "ANCHOR_NONE")
     scan:ClearLines()
     scan:SetLootItem(i)
-    for l = 2, 6 do
+    local bop = false
+    for l = 2, (scan.NumLines and tonumber(scan:NumLines())) or 6 do
       local fs = _G["pfAutoLootScanTextLeft" .. l]
       local t = fs and fs.GetText and fs:GetText()
-      if t == _G.ITEM_BIND_ON_PICKUP then return true end
+      if t and t == _G.ITEM_BIND_ON_PICKUP then bop = true
+      elseif t and (t == _G.ITEM_BIND_QUEST or t == _G.ITEM_STARTS_QUEST) then st.slotQuest = true end
     end
-    return false
+    return bop
   end
   -- your own index in the master loot list
   local function MyCandidate()
@@ -498,12 +505,15 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
   -- the open loot window: take what the rules allow -> how many slots were taken, how many wait for the master
   -- looter's hand, how many bind on pickup items were left. noself: give yourself nothing over the threshold.
   -- guid: the corpse, when it is known (bind on pickup is then taken without the question)
-  function AL.TakeWindow(noself, guid)
-    if type(_G.GetNumLootItems) ~= "function" or type(_G.LootSlot) ~= "function" then return 0, 0, 0 end
+  -- 4th: slots the client can't name yet (an item it has never seen has no link until the server has told it); they
+  -- are looked at again a moment later, force = take them now. 5th: slots left by the rules.
+  function AL.TakeWindow(noself, guid, force)
+    if type(_G.GetNumLootItems) ~= "function" or type(_G.LootSlot) ~= "function" then return 0, 0, 0, 0, 0 end
     local threshold, master = AL.Threshold(), AL.IAmMaster()
     local free = AL.FreeSlots() or 1000
     local give = not noself
-    local n, left, bop = 0, 0, 0
+    local n, left, bop, unknown, refused = 0, 0, 0, 0, 0
+    st.bind = nil
     for i = (_G.GetNumLootItems() or 0), 1, -1 do
       if _G.LootSlotIsCoin and _G.LootSlotIsCoin(i) then
         _G.LootSlot(i)
@@ -520,7 +530,9 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
           quality = tonumber(quality)
           if quality and quality < 0 then quality = nil end
           local it = { id = id, link = link, count = tonumber(count) or 1, quality = quality or QualityOf({ link = link, id = id }) }
+          st.slotQuest = nil
           it.bop = AL.SlotBoP(i)
+          it.quest = st.slotQuest
           local keep, why = AL.Decide(it, threshold, master)
           local over = threshold and it.quality and it.quality >= threshold
           if keep and over then
@@ -535,9 +547,17 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
               local ok, r = pcall(_G.C_Loot.LootUnitItem, guid, id)
               done = ok and r
             end
-            if not done then _G.LootSlot(i) end
+            if not done then
+              -- (the game asks before it binds: yes to our own, see LOOT_BIND_CONFIRM)
+              if it.bop then
+                st.bind = st.bind or {}
+                st.bind[i] = GetTime()
+              end
+              _G.LootSlot(i)
+            end
             n = n + 1
           else
+            refused = refused + 1
             st.skipped = (st.skipped or 0) + 1
             st.lastSkip = { name = link or ("item " .. id), why = why }
             if (over and master) or why == "to hand out" then left = left + 1
@@ -545,10 +565,15 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
           end
         elseif tex and threshold and master then
           left = left + 1 -- not known to the client yet: yours to look at
+        elseif tex then
+          if force then
+            _G.LootSlot(i)
+            n = n + 1
+          else unknown = unknown + 1 end
         end
       end
     end
-    return n, left, bop
+    return n, left, bop, unknown, refused
   end
 
   -- a loot window you opened yourself: its coins are taken at once (the area loot cannot take coins alone
@@ -608,8 +633,8 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     local now = GetTime()
     if st.handWin then Close() return true end
     if st.manual then
-      local _, left, bop = AL.TakeWindow()
-      if left + bop > 0 then return true end -- something to decide: it stays open
+      local _, left, bop, unknown = AL.TakeWindow()
+      if left + bop + unknown > 0 then return true end -- something to decide: it stays open
       Close()
       st.manual = false
     end
@@ -781,9 +806,15 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
         if what.n == 0 and (what.money or 0) == 0 and (not st.known[g] or st.known[g] < now + 60) then st.known[g] = now + 60 end
       end
       if key and itemPass and took == 0 and not st.hand then AL.SayLeft(items, threshold, master) end
+      -- (18 Dec 2026) only a corpse where the rules left something: one with an item that should have come but did
+      -- not (unknown to the client, refused by the server) was ignored for a minute as well
+      local fine = {}
+      if itemPass then
+        for _, e in ipairs(res) do if type(e) == "table" and e.guid and e.refused == 0 and ((st.tried and st.tried[Key(e.guid)] or {}).n or 1) < 3 then fine[Key(e.guid)] = true end end
+      end
       for i = 1, table.getn(items) do
         local it = items[i]
-        if itemPass or (threshold and (not it.quality or it.quality >= threshold)) then
+        if (itemPass and not fine[Key(it.guid)]) or (threshold and (not it.quality or it.quality >= threshold)) then
           local g = Key(it.guid)
           if not st.known[g] or st.known[g] < now + 60 then st.known[g] = now + 60 end
         end
@@ -951,15 +982,26 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
         local e = AL.ReadWindow(guid)
         if st.seen then table.insert(st.seen, e) end
         st.shutAt = GetTime()
-        local n = AL.TakeWindow(true, guid)
+        local t = st.tried and st.tried[Key(guid)]
+        local n, left, bop, unknown, refused = AL.TakeWindow(true, guid, t and t.n >= 3 and not Grouped())
         st.took = (st.took or 0) + n
-        Trace("took", guid, n .. " of " .. (table.getn(e.items) + e.coin))
+        -- (refused counts the hand-out ones too; an unknown one for the master looter is in left)
+        e.refused = refused + left + bop
+        Trace("took", guid, n .. " of " .. (table.getn(e.items) + e.coin) .. ", left " .. e.refused .. ", unknown " .. unknown)
+        if unknown > 0 and t and t.n < 3 then
+          e.refused = 0 -- (not finished here, whatever else the rules leave)
+          -- the server is telling the client about it right now: this corpse again in a moment
+          t.till = now + .5
+          AL.Want("retry", .5)
+        end
         Close()
         st.nextAt = now
       end
       return
     end
     -- yours: it stays open
+    st.again, st.shutYours = nil, nil
+    if st.veiled then AL.Veil(false) end
     st.winGuid = st.click and st.click.guid or nil
     st.click, st.hand = nil, nil
     st.manual = true
@@ -968,10 +1010,19 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     -- Shift to keep it open and pick by hand; the master looter's window stays open while it holds items to hand out.
     if On("enable") then
       if _G.IsShiftKeyDown and _G.IsShiftKeyDown() then AL.TakeCoins() return end
-      local n, left, bop = AL.TakeWindow(true, st.winGuid)
-      Trace("took", st.winGuid or "-", n .. " (yours), left " .. left .. ", bop " .. bop)
-      if left == 0 and bop == 0 then
+      AL.TakeYours(now)
+    end
+  end
+  -- the window you opened, looted by the rules; an item the client can't name yet is tried again until it can
+  function AL.TakeYours(now, try)
+    do
+      try = try or 1
+      local n, left, bop, unknown, refused = AL.TakeWindow(true, st.winGuid, try >= 8 and not Grouped())
+      Trace("took", st.winGuid or "-", n .. " (yours), left " .. left .. ", bop " .. bop .. ", unknown " .. unknown)
+      st.again = unknown > 0 and try < 8 and { at = now + .25, try = try + 1 } or nil
+      if left == 0 and bop == 0 and unknown == 0 and refused == 0 then
         st.shutYours = now + .3
+        st.shutLast = now + .5 + 2 * Lag() -- (a slow connection: the slots empty later than .3 s)
         -- (17 Dec 2026, Dziovanis: "while mining it opens loot table and closes it again") everything goes: the
         -- window stays invisible until it is shut; it shows again if something is still in it then (full bags)
         AL.Veil(true)
@@ -998,6 +1049,7 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
   function AL.OnClosed(now)
     if st.veiled then AL.Veil(false) end
     st.manual, st.handWin, st.winGuid, st.shutYours = false, nil, nil, nil
+    st.again, st.bind = nil, nil
     st.nextAt, st.handAt = now + .2, now
     if st.click then st.click.old = nil end
   end
@@ -1005,7 +1057,7 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
   -- --------------------------------------------------------------- events
   local f = CreateFrame("Frame", "pfAutoLootDriver", UIParent)
   AL.driver = f
-  local events = { "LOOT_OPENED", "LOOT_CLOSED", "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "PLAYER_REGEN_ENABLED",
+  local events = { "LOOT_OPENED", "LOOT_CLOSED", "LOOT_BIND_CONFIRM", "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "PLAYER_REGEN_ENABLED",
     "CHAT_MSG_LOOT", "PLAYER_MONEY", "SPELLCAST_START", "SPELLCAST_CHANNEL_START", "SPELLCAST_STOP", "SPELLCAST_CHANNEL_STOP",
     "SPELLCAST_INTERRUPTED", "SPELLCAST_FAILED", "PARTY_LOOT_METHOD_CHANGED" }
   for _, e in ipairs(events) do f:RegisterEvent(e) end
@@ -1021,6 +1073,14 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     elseif e == "CHAT_MSG_COMBAT_HOSTILE_DEATH" then AL.OnDeath(nil)
     elseif e == "LOOT_OPENED" then AL.OnOpened(GetTime())
     elseif e == "LOOT_CLOSED" then AL.OnClosed(GetTime())
+    elseif e == "LOOT_BIND_CONFIRM" then
+      -- an item our rules took from a window: yes (on 1.12 the same slot looted again is the yes). Never for yours.
+      local i = tonumber(_G.arg1)
+      if i and st.bind and st.bind[i] and GetTime() - st.bind[i] < 2 then
+        st.bind[i] = nil
+        _G.LootSlot(i)
+        if _G.StaticPopup_Hide then _G.StaticPopup_Hide("LOOT_BIND") end
+      end
     elseif e == "GLOBAL_MOUSE_DOWN" then
       -- the corpse under the mouse now: while the button is down (turning the camera) the game names none
       st.down = nil
@@ -1089,11 +1149,20 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     if acc < .05 then return end
     acc = 0
     if st.shutYours and GetTime() >= st.shutYours then
+      local left = st.manual and AL.LeftInWindow() or 0
+      if left > 0 and GetTime() < (st.shutLast or 0) then st.shutYours = GetTime() + .1
+      else
       st.shutYours = nil
       -- (something stayed - a full bag: the window shows and stays for you)
-      if st.manual and st.veiled and AL.LeftInWindow() > 0 then AL.Veil(false)
+      if st.manual and left > 0 then AL.Veil(false)
       elseif st.manual then Close() end
       if st.veiled and not st.manual then AL.Veil(false) end
+      end
+    end
+    if st.again and GetTime() >= st.again.at then
+      local a = st.again
+      st.again = nil
+      if st.manual and not (_G.IsShiftKeyDown and _G.IsShiftKeyDown()) then AL.TakeYours(GetTime(), a.try) end
     end
     AL.Step(GetTime())
   end)
