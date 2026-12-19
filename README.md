@@ -151,6 +151,9 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.86
+- 🎽 **Gear sets: no more endless re-equipping** (found and fixed by Big Ouwl): an item you re-enchanted after saving the set was picked up and put back in its own slot for 5-10 seconds on every swap. It now counts as worn.
+
 ## 📜 New in 1.4.85
 - 🛡️ **OctoTotems: shield and weapon imbue buttons** (asked for by Lobo): your shield (charges and time left) and your weapon imbue (time left) can sit next to the totems and glow red while they are off. Click to cast, right-click to pick another. Turn them on under OctoTotems > Bars. The Sets page now has a Shield and an Imbue row to pick which one you keep up, or none.
 

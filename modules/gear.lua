@@ -202,14 +202,25 @@ pfUI:RegisterModule("gear", "vanilla", function ()
     end
     return false
   end
+  function GR.HasId(id)
+    for _, s in ipairs(GR.SLOTS) do if GR.Worn(s[1]) == id then return true end end
+    for _, b in ipairs(GR.Bags()) do if b.id == id then return true end end
+    return false
+  end
   local function Done(inv, want)
     local id, link = GR.Worn(inv)
     if want == "empty" then return id == nil end
-    if id == nil or id ~= want.id then return false end
-    -- (ClassicAPI: the item's own GUID says it is the very copy)
+    if id == nil then return false end
+    -- (ClassicAPI: the item's own GUID says it is the very copy - asked before the id, which
+    -- changes with a new enchant: 19 Dec 2026, Big Ouwl, a re-enchanted item was picked up and
+    -- put back in its own slot for 5-10 s)
     if want.guid and GR.LC().ItemGUID then
       if GR.LC().ItemGUID(nil, inv) == want.guid then return true end
       if GR.GUIDWhere(want.guid) then return false end
+    end
+    if id ~= want.id then
+      -- the same item with another enchant will do when the saved one is nowhere about (no GUID to go by)
+      return Base(id) == Base(want.id) and not GR.HasId(want.id)
     end
     -- (the very copy, when the set or pick knows it and it is still about;
     -- gone - sold, banked - the same item will do)
@@ -426,6 +437,7 @@ pfUI:RegisterModule("gear", "vanilla", function ()
     end
     local from = GR.Find(want, keep)
     if not from then return "missing" end
+    if from.inv == inv then return "same" end -- already in this slot: nothing to move
     -- (a copy already moved in this pass still shows where it was until the
     -- server answers: wait for it rather than pick it up twice)
     local k = from.inv and ("i" .. from.inv) or (from.bag .. ":" .. from.slot)
@@ -513,7 +525,9 @@ pfUI:RegisterModule("gear", "vanilla", function ()
           and not WaitsForCombat(q, inv) then
           local from = GR.Find(want, keep)
           local k = from and (from.inv and ("i" .. from.inv) or (from.bag .. ":" .. from.slot))
-          if from and not used[k] and not Locked(inv, from) then
+          if from and from.inv == inv then
+            q.skip[inv] = true -- already there (see Step)
+          elseif from and not used[k] and not Locked(inv, from) then
             used[k] = true
             local loc = from.inv and { equipmentSlotIndex = from.inv } or { bagID = from.bag, slotIndex = from.slot }
             -- (1 s for the server to answer before this slot is looked at again)
@@ -546,7 +560,7 @@ pfUI:RegisterModule("gear", "vanilla", function ()
             if r == "missing" then
               q.skip[inv] = true
               q.missing = (q.missing and (q.missing .. ", ") or "") .. (type(want) == "table" and want.name or GR.NAME[inv])
-            elseif r == "fail" then
+            elseif r == "fail" or r == "same" then
               q.skip[inv] = true
             elseif r == false or (r == true and not Done(inv, want)) then
               -- not right yet: the server still has to answer (or a lock to clear)

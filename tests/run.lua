@@ -6651,6 +6651,35 @@ do
       GR.Equip("Tank")
       Run()
     end
+    -- (19 Dec 2026, Big Ouwl) re-enchanted after the set was saved: the same copy in its own slot is
+    -- right - it was picked up and put back every tick for 5-10 s
+    do
+      local LC = pfUI.api.libclient
+      local keepGuid, keep13, realPick = LC.ItemGUID, inv[13], PickupInventoryItem
+      local picks = 0
+      inv[13] = Item(400, "Idol", "INVTYPE_TRINKET", 55)
+      _G.PickupInventoryItem = function(i) picks = picks + 1 return realPick(i) end
+      LC.ItemGUID = function(b, s) if not b and s == 13 and inv[13] then return "G400" end end
+      GR.Save("Reench", { s13 = { id = "400:0:0", full = "400:0:0:0", guid = "G400", name = "Idol" } })
+      GR.ForgetWhere()
+      GR.Equip("Reench")
+      for i = 1, 5 do GR.Tick() end
+      ok(picks == 0 and not GR.queue and GR.IsEquipped("Reench"), "re-enchanted item (same GUID): nothing is moved (" .. picks .. " pick-ups)")
+      LC.ItemGUID = nil
+      GR.ForgetWhere()
+      GR.Equip("Reench")
+      for i = 1, 5 do GR.Tick() end
+      ok(picks == 0 and not GR.queue and GR.IsEquipped("Reench"), "and without ClassicAPI it counts as worn, not missing")
+      bags[1][2] = Item(400, "Idol", "INVTYPE_TRINKET")
+      GR.ForgetWhere()
+      ok(not GR.IsEquipped("Reench"), "but the copy with the saved enchant is still preferred")
+      bags[1][2] = nil
+      GR.Delete("Reench")
+      LC.ItemGUID, inv[13], _G.PickupInventoryItem = keepGuid, keep13, realPick
+      GR.ForgetWhere()
+      GR.Equip("Tank")
+      Run()
+    end
     -- (18 Nov 2026, Wolfahrt: unequip a set / go back to the previous one from a macro)
     do
       SlashCmdList.PFGEAR("equip swift")

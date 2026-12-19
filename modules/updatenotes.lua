@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.86", {
+    { "Gear sets: no more endless re-equipping", "(found and fixed by Big Ouwl): an item you re-enchanted after saving the set was picked up and put back in its own slot for 5-10 seconds on every swap. It now counts as worn." },
+  } },
   { "1.4.85", {
     { "OctoTotems: shield and weapon imbue buttons", "(asked for by Lobo): your shield (charges and time left) and your weapon imbue (time left) can sit next to the totems and glow red while they are off. Click to cast, right-click to pick another. Turn them on under OctoTotems > Bars. The Sets page now has a Shield and an Imbue row to pick which one you keep up, or none." },
   } },
@@ -172,8 +175,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.47", {
     { "Window Scale slider works again", "it went past what fits your screen, so the window jumped back. Now it ends at the biggest size that fits, and the size changes as soon as you let go of the mouse (Andayko)." },
-  } },
-  { "1.4.46", {
-    { "Quest and gossip windows work again", "1.4.44 left them showing \"Filler Text\" with an error (QuestFrame.lua: 'fontString' a nil value). The cause was in how pfUI hooks the game's functions, and it is fixed for every window, not just these (Big Ouwl, Origummy)." },
   } },
 }
