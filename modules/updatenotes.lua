@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.87", {
+    { "Layout mode: unlock as easily as you lock", "the small box beside a frame has a button that says Lock to... (green) or Unlock (red). The Match / Lock menu also lists what is locked to a frame, and unlocks one box or the whole group. Unlocked frames stay where they are." },
+  } },
   { "1.4.86", {
     { "Gear sets: no more endless re-equipping", "(found and fixed by Big Ouwl): an item you re-enchanted after saving the set was picked up and put back in its own slot for 5-10 seconds on every swap. It now counts as worn." },
   } },
@@ -172,8 +175,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.48", {
     { "Loot window at the mouse works again", "with the option on, the window could open in the top-left corner of the screen instead of under your mouse, both when clicking a corpse and with the interact key (Andayko)." },
-  } },
-  { "1.4.47", {
-    { "Window Scale slider works again", "it went past what fits your screen, so the window jumped back. Now it ends at the biggest size that fits, and the size changes as soon as you let go of the mouse (Andayko)." },
   } },
 }

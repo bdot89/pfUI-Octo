@@ -151,6 +151,9 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.87
+- 🔓 **Layout mode: unlock as easily as you lock:** the small box beside a frame has a button that says **Lock to...** (green) or **Unlock** (red). The Match / Lock menu also lists what is locked to a frame, and unlocks one box or the whole group. Unlocked frames stay where they are.
+
 ## 📜 New in 1.4.86
 - 🎽 **Gear sets: no more endless re-equipping** (found and fixed by Big Ouwl): an item you re-enchanted after saving the set was picked up and put back in its own slot for 5-10 seconds on every swap. It now counts as worn.
 

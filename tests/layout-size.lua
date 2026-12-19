@@ -212,6 +212,36 @@ do
   for _, r in ipairs(_G.pfUnlockMatchMenu.rows) do if r:IsShown() and r.text:GetText() == "Test Lock A" then row = r end end
   if row then Mock.Run(row, "OnClick", "LeftButton") end
   ok(C.position.pfTestLockA.attach == "pfTestLockB", "Lock other boxes to this one: A joins B's group")
+  -- (19 Dec 2026, user) a lock is undone as easily as it is made: the group's menu, and one button in the nudge box
+  local function Row(word)
+    for _, r in ipairs(_G.pfUnlockMatchMenu.rows) do
+      if r:IsShown() and string.find(r.text:GetText() or "", word, 1, true) then return r end
+    end
+  end
+  U.OpenMatchMenu(B.drag, nil, "lockhere")
+  row = Row("Unlock Test Lock A")
+  ok(row and row.role == "off", "the locked box is listed in red on its holder")
+  if row then Mock.Run(row, "OnClick", "LeftButton") end
+  ok(not C.position.pfTestLockA.attach, "and a click unlocks it")
+  U.LockTo(A, B)
+  U.OpenMatchMenu(B.drag)
+  row = Row("Unlock every box locked to this one (1)")
+  if row then Mock.Run(row, "OnClick", "LeftButton") end
+  ok(row and not C.position.pfTestLockA.attach, "the holder's menu unlocks its whole group")
+  local dock = U.dock
+  local was = dock.parent
+  dock.parent = A.drag
+  dock.PaintLock()
+  ok(dock.lock:GetText() == "Lock to...", "nudge box: Lock to...")
+  Mock.Run(dock.lock, "OnClick", "LeftButton")
+  row = Row("Test Lock B")
+  if row then Mock.Run(row, "OnClick", "LeftButton") end
+  dock.PaintLock()
+  ok(C.position.pfTestLockA.attach == "pfTestLockB" and dock.lock:GetText() == "Unlock", "picked: locked, the button says Unlock")
+  Mock.Run(dock.lock, "OnClick", "LeftButton")
+  dock.PaintLock()
+  ok(not C.position.pfTestLockA.attach and dock.lock:GetText() == "Lock to...", "a click on it unlocks again")
+  dock.parent = was
   U:Hide()
   C.position.pfTestLockA, C.position.pfTestLockB, C.position.pfTestMana = nil, nil, nil
   pfUI.movables = real

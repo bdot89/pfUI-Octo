@@ -1154,6 +1154,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     if dock.size then dock.size:SetText(SizeText(frame)) end
 
     if dock.PaintHide then dock.PaintHide() end
+    if dock.PaintLock then dock.PaintLock() end
 
     -- update config button
     local cat, conf = GetConfigTable(drag.label)
@@ -1685,6 +1686,18 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     SavePosition(f)
     if f.OnMove then f:OnMove() end
   end
+  -- (19 Dec 2026, user: "option when locking a frame needs a toggle to then unlock them also") the boxes locked to f
+  local function LockedHere(f)
+    local out = {}
+    for name, o in pairs(pfUI.movables) do
+      o = o or _G[name]
+      if o and o ~= f and o.GetLeft and o:GetLeft() and LockedTo(o) == f then
+        table.insert(out, { NiceLabel(o.drag and o.drag.label or o:GetName()), o })
+      end
+    end
+    table.sort(out, function(a, b) return a[1] < b[1] end)
+    return out
+  end
   -- back on its default place, on the frame it hung on (as middle-click)
   local function LockBack(f)
     C.position[f:GetName()] = nil
@@ -1728,6 +1741,12 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     end
     local function Go(to) return function() OpenMatchMenu(d, anchor, to) end end
     local name = NiceLabel(d.label)
+    local function AddUnlock()
+      local to = LockedTo(f)
+      if to then
+        Add(T["Unlock from"] .. " " .. NiceLabel(to.drag and to.drag.label or to:GetName()) .. " " .. T["(stays here)"], "off", function() Unlock(f) end)
+      end
+    end
     if page == "match" or page == "matchall" then
       menu.title:SetText(T["Give"] .. " " .. name .. " " .. T["the size of"] .. ":")
       -- the closest ones (a list that fits the screen), the rest one click away
@@ -1743,6 +1762,15 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     elseif page == "lockto" or page == "lockhere" then
       menu.title:SetText(page == "lockto" and (T["Lock"] .. " " .. name .. " " .. T["to (moves with it)"] .. ":")
         or (T["Lock to"] .. " " .. name .. ":"))
+      -- what is locked now comes first, in red: a click unlocks it
+      if page == "lockto" then
+        AddUnlock()
+      else
+        for _, e in ipairs(LockedHere(f)) do
+          local o = e[2]
+          Add(T["Unlock"] .. " " .. e[1], "off", function() Unlock(o) end)
+        end
+      end
       for _, e in ipairs(LockChoices(f, page == "lockhere")) do
         local o = e[2]
         if page == "lockto" then
@@ -1774,9 +1802,12 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
       if home and C.position[f:GetName()] then
         Add(T["Lock back on"] .. " " .. NiceLabel(home.drag and home.drag.label or home:GetName()), "go", function() LockBack(f) end)
       end
-      local to = LockedTo(f)
-      if to then
-        Add(T["Unlock from"] .. " " .. NiceLabel(to.drag and to.drag.label or to:GetName()) .. " " .. T["(stays here)"], "off", function() Unlock(f) end)
+      AddUnlock()
+      local here = LockedHere(f)
+      if table.getn(here) > 0 then
+        Add(T["Unlock every box locked to this one"] .. " (" .. table.getn(here) .. ")", "off", function()
+          for _, e in ipairs(here) do Unlock(e[2]) end
+        end)
       end
     end
     if page then
@@ -3470,7 +3501,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
   -- octo (25 Oct 2026): the size - readout, smaller / bigger by one notch
   -- of the wheel (Shift / Ctrl as on the wheel), and Match
   local dock = pfUI.unlock.dock
-  dock:SetHeight(228)
+  dock:SetHeight(250)
   dock.size = dock:CreateFontString(nil, "DIALOG")
   dock.size:SetFont(pfUI.font_default, C.global.font_size, "OUTLINE")
   dock.size:SetTextColor(1, .82, 0)
@@ -3516,6 +3547,47 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
   dock.match:SetBackdropBorderColor(.85, .66, .17, 1)
   local mt = dock.match:GetFontString()
   if mt then mt:SetTextColor(1, .85, .4) end
+
+  -- octo: Lock to... / Unlock, one button that says what it does now (green on, red off)
+  dock.lock = DockButton(T["Lock to..."], "", function()
+    if not dock.parent then return end
+    if LockedTo(dock.parent.frame) then
+      Unlock(dock.parent.frame)
+      GameTooltip:Hide()
+      UpdateDockValues()
+    else
+      OpenMatchMenu(dock.parent, this, "lockto")
+    end
+  end)
+  dock.lock:SetHeight(18)
+  dock.lock:SetPoint("TOPLEFT", 5, -204)
+  dock.lock:SetPoint("TOPRIGHT", -5, -204)
+  dock.lock:SetScript("OnEnter", function()
+    local to = dock.parent and LockedTo(dock.parent.frame)
+    GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
+    if to then
+      GameTooltip:SetText(T["Unlock from"] .. " " .. NiceLabel(to.drag and to.drag.label or to:GetName()), 1, 1, 1)
+      GameTooltip:AddLine(T["It stays where it is and moves on its own again."], .8, .8, .8, 1)
+    else
+      GameTooltip:SetText(T["Lock to..."], 1, 1, 1)
+      GameTooltip:AddLine(T["Pick another box: this one then moves with it. Click here again to unlock."], .8, .8, .8, 1)
+    end
+    GameTooltip:Show()
+  end)
+  function dock.PaintLock()
+    local on = dock.parent and LockedTo(dock.parent.frame)
+    dock.lock:SetText(on and T["Unlock"] or T["Lock to..."])
+    local fs = dock.lock:GetFontString()
+    if on then
+      dock.lock:SetBackdropColor(.22, .04, .04, 1)
+      dock.lock:SetBackdropBorderColor(.9, .25, .25, 1)
+      if fs then fs:SetTextColor(1, .55, .55) end
+    else
+      dock.lock:SetBackdropColor(.05, .2, .07, 1)
+      dock.lock:SetBackdropBorderColor(.3, .85, .4, 1)
+      if fs then fs:SetTextColor(.5, 1, .55) end
+    end
+  end
 
   -- open config
   pfUI.unlock.dock.config = CreateFrame("Button", "pfDragDockConfigOpen", pfUI.unlock.dock, "UIPanelButtonTemplate")
