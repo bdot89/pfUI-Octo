@@ -151,6 +151,9 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.85
+- 🛡️ **OctoTotems: shield and weapon imbue buttons** (asked for by Lobo): your shield (charges and time left) and your weapon imbue (time left) can sit next to the totems and glow red while they are off. Click to cast, right-click to pick another. Turn them on under OctoTotems > Bars. The Sets page now has a Shield and an Imbue row to pick which one you keep up, or none.
+
 ## 📜 New in 1.4.84
 - 🗿 **OctoTotems: straight to your sets** (asked for by Lobo): `/coe sets` or `/totems sets` opens the Sets page, and right-clicking a totem bar now has "Edit sets...". No need to drop a totem to change your set.
 

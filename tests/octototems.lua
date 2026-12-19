@@ -194,3 +194,46 @@ do
   got = nil TT.Slash("") ok(got == "totembars", "/totems still opens Bars")
   TT.Open = old
 end
+
+-- (19 Dec 2026, Lobo) shield / imbue: pickable, "none", and their own buttons next to the totems
+do
+  local TT, S = pfUI.octototems, pfUI_config.octototems
+  local keepBook, keepBuffs, keepInfo, keepRem = TT.book, TT.buffs, rawget(_G, "GetWeaponEnchantInfo"), TT.reminders
+  local ks, ki, ksb, kib = S.shield, S.imbue, S.shieldbtn, S.imbuebtn
+  TT.book = { ["Water Shield"] = { id = 1, tex = "w" }, ["Lightning Shield"] = { id = 2, tex = "l" },
+    ["Rockbiter Weapon"] = { id = 3, tex = "r" }, ["Windfury Weapon"] = { id = 4, tex = "f" } }
+  S.shield, S.imbue = "auto", "auto"
+  ok(TT.SelfPick("shield") == "Water Shield" and TT.SelfPick("imbue") == "Rockbiter Weapon", "auto = the first known")
+  S.shield, S.imbue = "Lightning Shield", "Windfury Weapon"
+  ok(TT.SelfPick("shield") == "Lightning Shield" and TT.SelfPick("imbue") == "Windfury Weapon", "the picked ones")
+  S.shieldbtn, S.imbuebtn = "1", "1"
+  TT.Place()
+  local sb, ib = TT.selfbtn.shield, TT.selfbtn.imbue
+  ok(sb.spell == "Lightning Shield" and ib.spell == "Windfury Weapon" and sb:IsShown() and ib:IsShown(), "both buttons after the totems")
+  TT.buffs, TT.charges = { ["Lightning Shield"] = 300 }, { ["Lightning Shield"] = 2 }
+  _G.GetWeaponEnchantInfo = function() return nil end
+  TT.PaintSelf(sb, 1) TT.PaintSelf(ib, 1)
+  ok(tostring(sb.cdtext:GetText()) == "2" and sb.timer:GetText() == "5m" and not sb.edge:IsShown(), "shield: charges and time, no glow")
+  ok(ib.edge:IsShown(), "imbue off: glows")
+  _G.GetWeaponEnchantInfo = function() return 1, 600000, 0 end
+  TT.PaintSelf(ib, 1)
+  ok(ib.timer:GetText() == "10m" and not ib.edge:IsShown(), "imbue on: time left (" .. tostring(ib.timer:GetText()) .. ")")
+  local g = pfUI.octototemsOptions.grid
+  pfUI.octototemsOptions.PaintGrid()
+  local ic = g.rows[5].icons[1]
+  ok(ic and ic.totem == "Water Shield", "Shield row in the set editor")
+  _G.arg1 = "LeftButton"
+  _G.this = ic
+  ic:GetScript("OnClick")()
+  ok(S.shield == "Water Shield", "click picks that shield")
+  ic:GetScript("OnClick")()
+  ok(S.shield == "none" and not TT.SelfPick("shield"), "click again = none")
+  TT.Place()
+  ok(not sb:IsShown(), "none: no shield button")
+  S.shieldbtn, S.imbuebtn = "0", "0"
+  TT.Place()
+  ok(not ib:IsShown(), "switched off: no button")
+  TT.book, TT.buffs, TT.reminders, _G.GetWeaponEnchantInfo = keepBook, keepBuffs, keepRem, keepInfo
+  S.shield, S.imbue, S.shieldbtn, S.imbuebtn = ks, ki, ksb, kib
+  TT.Place()
+end

@@ -225,6 +225,7 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
     if not scanner and libtipscan and libtipscan.GetScanner then scanner = libtipscan:GetScanner("octototems") end
     return scanner
   end
+  TT.charges = {}
   function TT.Buffs()
     local out = {}
     if not GetPlayerBuff then return out end
@@ -242,6 +243,8 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
       if name then
         local left = GetPlayerBuffTimeLeft and GetPlayerBuffTimeLeft(bid) or 0
         out[name] = type(left) == "number" and left or 0
+        local n = GetPlayerBuffApplications and GetPlayerBuffApplications(bid)
+        TT.charges[name] = type(n) == "number" and n or 0
       end
     end
     return out
@@ -568,6 +571,11 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
   function TT.Click(b, button)
     if b.preview then if b.onPreview then b.onPreview(b, button) end return end
     if b.kind == "recall" then TT.Recall() return end
+    if b.self then
+      if button == "RightButton" then TT.SelfMenu(b, b.self)
+      elseif b.spell then CastSpellByName(b.spell) end
+      return
+    end
     if button == "RightButton" then TT.Menu(b) return end
     local name = b.totem
     if not name then return end
@@ -578,6 +586,16 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
     TT.Cast(name, ModDown(S().rank1mod))
   end
   function TT.Enter(b)
+    if b.self then
+      if not On("tooltip") or not b.spell then return end
+      GameTooltip:SetOwner(b, S().tipside == "left" and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
+      local bk = TT.book[b.spell]
+      if bk and GameTooltip.SetSpell then GameTooltip:SetSpell(bk.id, BOOKTYPE_SPELL or "spell")
+      else GameTooltip:SetText(b.spell) end
+      GameTooltip:AddLine("Click: cast it. Right-click: pick another one.", .6, .6, .6, 1)
+      GameTooltip:Show()
+      return
+    end
     if b.bar0 then
       b.bar0.hoverAt = GetTime()
       b.bar0.hover = true
@@ -773,6 +791,13 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
   local recall = NewButton(holder)
   recall.kind = "recall"
   TT.recall = recall
+  TT.selfbtn = {}
+  for _, kind in ipairs({ "shield", "imbue" }) do
+    local b = NewButton(holder)
+    b.self = kind
+    b:Hide()
+    TT.selfbtn[kind] = b
+  end
   for i, e in ipairs(TT.EL) do
     local f = CreateFrame("Frame", "pfOctoTotem" .. e.name, UIParent)
     f.el = i
@@ -829,8 +854,58 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
     else
       recall:Hide()
     end
+    -- (19 Dec 2026, Lobo) the shield and the weapon imbue you picked, after the totems
+    local last = recall:IsShown() and recall or TT.bars[order[4]]
+    for _, kind in ipairs({ "shield", "imbue" }) do
+      local b = TT.selfbtn[kind]
+      b.spell = On(kind .. "btn") and TT.SelfPick(kind) or nil
+      if b.spell then
+        b:ClearAllPoints()
+        if together then b:SetPoint("BOTTOMLEFT", holder, "BOTTOMLEFT", x, 0) x = x + size + gap
+        else b:SetPoint("LEFT", last, "RIGHT", gap, 0) end
+        b:SetWidth(size) b:SetHeight(size)
+        b:Show()
+        last = b
+      else
+        b:Hide()
+      end
+    end
     holder:SetWidth(math.max(size, x - gap))
     holder:SetHeight(size)
+  end
+
+  -- paints the shield / imbue button: time left, charges, a red glow while it is off
+  function TT.PaintSelf(b, now)
+    local left, charges
+    if b.self == "shield" then
+      left = TT.buffs and TT.buffs[b.spell]
+      charges = left and TT.charges[b.spell]
+    elseif GetWeaponEnchantInfo then
+      local has, ms, n = GetWeaponEnchantInfo()
+      if has then left, charges = (tonumber(ms) or 0) / 1000, tonumber(n) end
+    end
+    local size = Num("size", 36)
+    local font = pfUI.font_unit or pfUI.font_default or STANDARD_TEXT_FONT
+    local fsig = font .. Num("timersize", 12)
+    if b.fsig ~= fsig then
+      b.fsig = fsig
+      b.timer:SetFont(font, Num("timersize", 12), "OUTLINE")
+      b.cdtext:SetFont(font, Num("timersize", 12) + 4, "OUTLINE")
+    end
+    b.icon:SetTexture(TT.Icon(b.spell))
+    b.cdtext:SetText(charges and charges > 0 and charges or "")
+    if left and left > 0 and On("timers") then
+      b.timer:SetText(left >= 60 and (math.ceil(left / 60) .. "m") or tostring(math.ceil(left)))
+    else b.timer:SetText("") end
+    if left then
+      b.icon:SetVertexColor(1, 1, 1)
+      b.edge:Hide()
+    else
+      b.icon:SetVertexColor(.5, .5, .5)
+      b.edge:SetVertexColor(1, .3, .3, .55 + .45 * math.abs(math.sin(now * 4)))
+      b.edge:SetWidth(size * 1.75) b.edge:SetHeight(size * 1.75)
+      b.edge:Show()
+    end
   end
 
   -- the shield / imbue reminder button
@@ -840,10 +915,28 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
   remind:SetScript("OnClick", function() if this.spell then CastSpellByName(this.spell) end end)
   remind:SetPoint("BOTTOMRIGHT", holder, "TOPLEFT", -4, 4)
   remind:Hide()
-  function TT.ShieldName()
-    local want = S().shield or "auto"
-    if want ~= "auto" and want ~= "" then return TT.book[want] and want or nil end
-    for _, n in ipairs(TT.SHIELDS) do if TT.book[n] then return n end end
+  -- the shield / imbue to keep up: the picked one, "auto" = the first you know, "none" = leave it alone
+  function TT.SelfList(kind) return kind == "shield" and TT.SHIELDS or TT.IMBUES end
+  function TT.SelfPick(kind)
+    local want = S()[kind] or "auto"
+    if want == "none" then return end
+    if TT.book[want] then return want end
+    if kind == "shield" and want ~= "auto" and want ~= "" then return end
+    for _, n in ipairs(TT.SelfList(kind)) do if TT.book[n] then return n end end
+  end
+  function TT.ShieldName() return TT.SelfPick("shield") end
+  function TT.SelfMenu(anchor, kind)
+    local W = pfUI.octoui and pfUI.octoui.W
+    if not W or not W.Menu then return end
+    local items, cur = { { label = kind == "shield" and "Shield" or "Imbue", group = true } }, TT.SelfPick(kind)
+    for _, n in ipairs(TT.SelfList(kind)) do
+      if TT.book[n] then table.insert(items, { key = n, label = (n == cur and "|cff55ff55> |r" or "   ") .. n }) end
+    end
+    table.insert(items, { key = "options", label = "Options..." })
+    local m = W.Menu(anchor, items, 170, function(key)
+      if key == "options" then TT.Open("totemsets") else S()[kind] = key TT.Refresh() end
+    end)
+    if m and m.Show then m:Show() end
   end
   function TT.Reminders(buffs)
     local out = {}
@@ -852,11 +945,7 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
     if On("remindimbue") and GetWeaponEnchantInfo and GetInventoryItemLink("player", 16) then
       local has = GetWeaponEnchantInfo()
       if not has then
-        local want = S().imbue or "auto"
-        if want == "auto" or want == "" or not TT.book[want] then
-          want = nil
-          for _, n in ipairs(TT.IMBUES) do if TT.book[n] then want = n break end end
-        end
+        local want = TT.SelfPick("imbue")
         if want then table.insert(out, { spell = want, text = "No weapon imbue" }) end
       end
     end
@@ -966,11 +1055,16 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
       if p then recall.edge:SetVertexColor(1, .5, .2, p) recall.edge:SetWidth(Num("size", 36) * 1.75) recall.edge:SetHeight(Num("size", 36) * 1.75) recall.edge:Show()
       else recall.edge:Hide() end
     end
-    local list = TT.reminders or {}
-    if list[1] and On("remindbutton") then
-      remind.spell = list[1].spell
+    for _, b in pairs(TT.selfbtn) do if b:IsShown() and b.spell then TT.PaintSelf(b, now) end end
+    -- the pop-up leaves out what has its own button on the bars
+    local pop
+    for _, r in ipairs(TT.reminders or {}) do
+      if not pop and r.spell ~= TT.selfbtn.shield.spell and r.spell ~= TT.selfbtn.imbue.spell then pop = r.spell end
+    end
+    if pop and On("remindbutton") then
+      remind.spell = pop
       remind:SetWidth(Num("size", 36)) remind:SetHeight(Num("size", 36))
-      remind.icon:SetTexture(TT.Icon(list[1].spell))
+      remind.icon:SetTexture(TT.Icon(pop))
       remind.edge:SetVertexColor(1, .3, .3, .55 + .45 * math.abs(math.sin(now * 4)))
       remind.edge:SetWidth(Num("size", 36) * 1.75) remind.edge:SetHeight(Num("size", 36) * 1.75)
       remind.edge:Show()

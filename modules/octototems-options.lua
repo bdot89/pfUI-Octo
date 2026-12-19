@@ -47,7 +47,7 @@ pfUI:RegisterModule("octototems-options", "vanilla", function ()
   local function Preview(p, note)
     W.Pin(p, "Your totem set", "Click a totem to put it in the set (click it again to take it out). Right-click: hide it "
       .. "on your bars. The small number is the order it is thrown in.", function(pp)
-      local box = W.Box(pp, 52 + 4 * ROWH)
+      local box = W.Box(pp, 52 + 6 * ROWH)
       local holder = CreateFrame("Frame", nil, box)
       holder:SetAllPoints(box)
       holder:SetFrameStrata("FULLSCREEN")
@@ -94,7 +94,11 @@ pfUI:RegisterModule("octototems-options", "vanilla", function ()
         b.x = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         b.x:SetPoint("CENTER", b, "CENTER", 0, 0)
         b:SetScript("OnClick", function()
-          if arg1 == "RightButton" then
+          if row.kind then
+            -- (19 Dec 2026, Lobo) shield / weapon imbue: click = keep this one up, again = none. Shared by every set
+            G()[row.kind] = TT.SelfPick(row.kind) == this.totem and "none" or this.totem
+            TT.Refresh()
+          elseif arg1 == "RightButton" then
             G().hide[this.totem] = not G().hide[this.totem] or nil
           else
             TT.PutInSet(TO.EditSet(), this.totem)
@@ -105,7 +109,8 @@ pfUI:RegisterModule("octototems-options", "vanilla", function ()
           GameTooltip:SetOwner(this, "ANCHOR_TOP")
           GameTooltip:SetText(this.totem)
           if not TT.Known(this.totem) then GameTooltip:AddLine("Not learnt yet", 1, .4, .4) end
-          GameTooltip:AddLine("Click: in / out of the set. Right-click: hide / show on your bars.", .8, .8, .8, 1)
+          GameTooltip:AddLine(row.kind and "Click: keep this one up (again: none). The same for every set."
+            or "Click: in / out of the set. Right-click: hide / show on your bars.", .8, .8, .8, 1)
           GameTooltip:Show()
         end)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -113,8 +118,9 @@ pfUI:RegisterModule("octototems-options", "vanilla", function ()
         return b
       end
 
-      for el = 1, 4 do
+      for el = 1, 6 do
         local row = CreateFrame("Frame", nil, holder)
+        row.kind = el == 5 and "shield" or el == 6 and "imbue" or nil
         row:SetHeight(ROWH)
         row:SetPoint("TOPLEFT", holder, "TOPLEFT", 12, -40 - (el - 1) * ROWH)
         row:SetPoint("RIGHT", holder, "RIGHT", -12, 0)
@@ -179,6 +185,29 @@ pfUI:RegisterModule("octototems-options", "vanilla", function ()
             ic:Show()
           end
           for k = table.getn(list) + 1, table.getn(row.icons) do row.icons[k]:Hide() end
+        end
+        for el = 5, 6 do
+          local row = holder.rows[el]
+          local chosen = TT.SelfPick(row.kind)
+          row.label:SetText(T[row.kind == "shield" and "Shield" or "Imbue"])
+          row.label:SetTextColor(1, .82, .25)
+          row.pick:SetText(chosen and ("|cffffffff" .. chosen .. "|r") or "|cff666666none|r")
+          local k = 0
+          for _, name in ipairs(TT.SelfList(row.kind)) do
+            if TT.Known(name) then
+              k = k + 1
+              local ic = Icon(row, k)
+              ic.totem = name
+              ic:ClearAllPoints()
+              ic:SetPoint("LEFT", row, "LEFT", LABW + (k - 1) * (ICON + GAP), 0)
+              ic.tex:SetTexture(TT.Icon(name))
+              local a = chosen == name and 1 or .55
+              ic.tex:SetVertexColor(a, a, a)
+              if chosen == name then ic.edge:SetVertexColor(1, .82, .25, 1) else ic.edge:SetVertexColor(0, 0, 0, 1) end
+              ic:Show()
+            end
+          end
+          for j = k + 1, table.getn(row.icons) do row.icons[j]:Hide() end
         end
         holder:SetAlpha(G().enable == "1" and 1 or .45)
       end
@@ -322,6 +351,8 @@ pfUI:RegisterModule("octototems-options", "vanilla", function ()
     Chk(p, "Keep busy totems out", "Totems that are down, advised or cooling down stay on a closed bar.", "dock")
     Chk(p, "Hide out of combat", "Only while you fight or have a totem down.", "hideooc")
     Chk(p, "Totemic Recall button", "After the bars; it glows when every totem is out of range.", "recall")
+    Chk(p, "Shield button", "Your shield after the totems: charges and time left, glows red while it is off. Right-click it to pick another.", "shieldbtn")
+    Chk(p, "Weapon imbue button", "Your weapon imbue after the totems: time left, glows red while it is off. Right-click it to pick another.", "imbuebtn")
 
     W.Card(p, "Each element", { icon = "Interface\\Icons\\Spell_Fire_SearingTotem", tip = "How each bar opens and which way." })
     for el = 1, 4 do
@@ -467,13 +498,13 @@ pfUI:RegisterModule("octototems-options", "vanilla", function ()
     W.Card(p, "Shield and weapon", { icon = "Interface\\Icons\\Spell_Nature_LightningShield", tip = "Reminders while they are off." })
     Chk(p, "Shield reminder", nil, "remindshield")
     W.Dropdown(p, "Shield", nil, function()
-      local o = { { key = "auto", label = "The first I know" } }
+      local o = { { key = "auto", label = "The first I know" }, { key = "none", label = "None" } }
       for _, n in ipairs(TT.SHIELDS) do table.insert(o, { key = n, label = n }) end
       return o
     end, function() return G().shield end, function(v) G().shield = v end)
     Chk(p, "Weapon imbue reminder", nil, "remindimbue")
     W.Dropdown(p, "Imbue", nil, function()
-      local o = { { key = "auto", label = "The first I know" } }
+      local o = { { key = "auto", label = "The first I know" }, { key = "none", label = "None" } }
       for _, n in ipairs(TT.IMBUES) do table.insert(o, { key = n, label = n }) end
       return o
     end, function() return G().imbue end, function(v) G().imbue = v end)

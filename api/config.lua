@@ -896,6 +896,8 @@ function pfUI:LoadConfig()
     pvpauto = "1", namesets = "1", healbelow = "90", healcover = "90", cur = "1",
     col_fire = "1,.42,.12,1", col_earth = ".78,.58,.3,1", col_water = ".3,.62,1,1", col_air = ".72,.86,1,1",
   }) do pfUI:UpdateConfig("octototems", nil, k, v) end
+  pfUI:UpdateConfigOptIn("octototems", nil, "shieldbtn", "1", "0")
+  pfUI:UpdateConfigOptIn("octototems", nil, "imbuebtn", "1", "0")
   for _, k in ipairs({ "order", "hide", "pvp" }) do pfUI:UpdateConfig("octototems", nil, k, {}) end
   pfUI:UpdateConfig("octototems", nil, "sets", {
     { name = "Default", t1 = "Searing Totem", t2 = "Strength of Earth Totem", t3 = "Mana Spring Totem", t4 = "Windfury Totem", order = "2,1,3,4" },
