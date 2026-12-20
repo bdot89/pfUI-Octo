@@ -483,11 +483,17 @@ pfUI:RegisterModule("mail", "vanilla", function ()
       s.attachAt = nil
     end
     -- (money or cash on delivery only when there is some, as TurtleMail: the client clears both after each mail)
-    if q.cod and q.cod > 0 then SetSendMailCOD(q.cod) elseif q.money and q.money > 0 then SetSendMailMoney(q.money) end
-    if GetSendMailPrice and GetSendMailPrice() + ((not (q.cod and q.cod > 0)) and q.money or 0) > GetMoney() then
-      M.StopSend("Not enough money for the postage.")
+    -- (20 Dec 2026, a player's report: 59g, sending 40g stopped with "not enough money") GetSendMailPrice counts money
+    -- already on the mail, so it was counted twice: the postage is read with none on it, and the money goes on after
+    local gold = (not (q.cod and q.cod > 0)) and q.money or 0
+    SetSendMailMoney(0)
+    M.postage = GetSendMailPrice and GetSendMailPrice() or 0
+    local need = M.postage + gold
+    if need > GetMoney() then
+      M.StopSend("Not enough money: " .. M.Money(need) .. " needed with the postage.")
       return
     end
+    if q.cod and q.cod > 0 then SetSendMailCOD(q.cod) elseif gold > 0 then SetSendMailMoney(gold) end
     s.waiting = now + 8
     SendMail(s.to, q.subject, q.body or "")
   end

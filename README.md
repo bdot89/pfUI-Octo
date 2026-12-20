@@ -151,6 +151,9 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.93
+- ✉️ **Mail sends any amount of gold you have**: more than about half of your gold stopped with "Not enough money for the postage", because the gold was counted twice.
+
 ## 📜 New in 1.4.92
 - 💬 **Picking a chat design works for everyone** (Antimuggles): with the Whisper Window part switched off, as it is on new characters, the new chat never showed. Now it does, with your whispers in it.
 - 🌍 **The options window in other languages**: every section is back under its own heading with its on/off dot, "Settings" is no longer there twice, and the chat's Old / New switch is back.

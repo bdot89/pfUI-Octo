@@ -870,7 +870,8 @@ pfUI:RegisterModule("mail-window", "vanilla", function ()
           or "Type an amount to send money with the mail."
       end
       UI.payHint:SetText(hint)
-      local post = (GetSendMailPrice and GetSendMailPrice() or 30)
+      -- (while sending, the gold is on the mail and the game adds it to its price: the postage read before that)
+      local post = M.sending and M.postage or (GetSendMailPrice and GetSendMailPrice() or 30)
       UI.price:SetText("|cfffad14dPostage:|r  " .. M.Money(math.max(1, n) * post))
       if M.sending then
         UI.go.text:SetText("Stop (" .. (M.sending.sent) .. "/" .. table.getn(M.sending.queue) .. ")")

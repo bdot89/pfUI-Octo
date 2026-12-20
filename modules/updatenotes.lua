@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.93", {
+    { "Mail sends any amount of gold you have", "more than about half of your gold stopped with \"Not enough money for the postage\", because the gold was counted twice." },
+  } },
   { "1.4.92", {
     { "Picking a chat design works for everyone", "(Antimuggles): with the Whisper Window part switched off, as it is on new characters, the new chat never showed. Now it does, with your whispers in it." },
     { "The options window in other languages", "every section is back under its own heading with its on/off dot, \"Settings\" is no longer there twice, and the chat's Old / New switch is back." },
@@ -177,9 +180,5 @@ pfUI.octoNotes = {
     { "Every setting in one place", "the elite marks switch, the nameplate raid mark size and the fight memory switches were each on two pages; now on one." },
     { "Window Scale goes to 100%", "the options window can be full size on every screen." },
     { "Chat can fade when idle", "Chat > Windows > Fade when idle (off unless you pick it). The whole panel fades together and comes back on a message, the mouse or Enter (JCriterio)." },
-  } },
-  { "1.4.53", {
-    { "Options search no longer throws errors", "searching could spam sct-preview.lua:30 'db' (a nil value) before combat text had started (JCriterio)." },
-    { "Quest log goes dark too", "\"Dark quest and gossip window\" now also darkens the quest log page (JCriterio)." },
   } },
 }

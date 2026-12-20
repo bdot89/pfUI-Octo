@@ -84,6 +84,29 @@ for _ = 1, 60 do
 end
 ok(sent == 0 and M.sending == nil, "an item that will not attach stops the send with a message")
 
+-- (20 Dec 2026, a player's report: 59g, 40g would not go) the game's price includes money already on the mail
+do
+  local on, cod, went = 0, 0, nil
+  local setM, setC, price, purse, send = SetSendMailMoney, SetSendMailCOD, GetSendMailPrice, GetMoney, SendMail
+  _G.SetSendMailMoney = function(c) on = c end
+  _G.SetSendMailCOD = function(c) cod = c end
+  _G.GetSendMailPrice = function() return 30 + on end
+  _G.GetMoney = function() return 590000 end
+  _G.SendMail = function() went = on end
+  local function Try(money, left)
+    M.sending, went, on = nil, nil, left or 0
+    M.Send("Bob", "gold", "", money, 0, {})
+    for _ = 1, 3 do now = now + .15 M.SendStep() end
+    M.sending = nil
+    return went
+  end
+  ok(Try(400000) == 400000, "40g of 59g goes")
+  ok(Try(589970) == 589970, "all of it but the postage goes")
+  ok(Try(589971) == nil and on == 0, "one copper too much is stopped, with no gold left on the mail")
+  ok(Try(400000, 400000) == 400000, "gold left on the mail by an earlier try is not counted")
+  _G.SetSendMailMoney, _G.SetSendMailCOD, _G.GetSendMailPrice, _G.GetMoney, _G.SendMail = setM, setC, price, purse, send
+end
+
 -- (17 Nov 2026, user: 16 items queued, only the first went) many items: every one goes, one mail each, even
 -- when the client still shows the sent item on the mail for a moment after MAIL_SEND_SUCCESS
 do
