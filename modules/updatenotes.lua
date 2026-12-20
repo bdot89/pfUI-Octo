@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.91", {
+    { "The killing blow shows over nameplates", "(Antimuggles): when a mob died, its nameplate took every damage number with it, and the last hit never showed. The numbers now stay where the plate was and finish, the killing blow with them, also when a mob dies in one hit." },
+    { "Always Show for the XP and reputation bar is back", "(FilotiKilla): the tick was hidden behind its own panel. The same fault could hide the first setting on other pages (bags, loot, buffs, castbar, minimap and more); fixed for all of them." },
+  } },
   { "1.4.90", {
     { "Hide your own grey and white loot in chat", "a new OctoLazy option (Bags, chat & more > Chat). You still loot everything; only the chat line is hidden. Off until you tick it." },
     { "XP and reputation bars, easier to set up", "(FilotiKilla): right-click either bar in layout mode (/moveui) to open its settings, with Always Show at the top." },
@@ -176,9 +180,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.52", {
     { "Dark quest window is easy to find", "\"Dark quest and gossip window\" is now on Settings > Scale, profiles and look, next to \"Sharp window look\" (it was only on the old Components > Skins page) (JCriterio)." },
-  } },
-  { "1.4.51", {
-    { "/dot target HIGHEST_HP picks the right mob", "it takes the mob with the most health left (it took the biggest mob), and the bars' \"Lock the order in combat\" and \"Target on top\" no longer change what a macro picks (Big Ouwl)." },
-    { "DLL bat is safer", "the DLLs DucielPerf replaces only leave dlls.txt once DucielPerf is really in your game folder, so a failed download can't leave you with neither. The raid marks step no longer shows a red \"file does not exist\": its script now comes with pfUI Octo (Big Ouwl)." },
   } },
 }

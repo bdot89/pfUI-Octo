@@ -592,6 +592,53 @@ function CT:Plate(guid)
   return nil
 end
 
+-- (20 Dec 2026, Antimuggles with a video: "the final hit never shows up, and all damage text disappears as soon as the
+-- target dies") the game takes a nameplate away in the very frame its unit dies, and the numbers went with it. A seat
+-- is where a unit's plate stood last (container units, the plate's top middle). Texts whose plate goes sit down there
+-- and finish; a hit that comes up to SEATKEEP seconds later (the killing blow) starts there too. A seat stands in for
+-- the plate (o.plate), so the column, merging and the most-per-plate count go on as before.
+local SEATKEEP = 1
+CT.seats = {}
+function CT:Seat(plate, guid, now)
+  if not guid then return nil end
+  local seat = self.seats[guid]
+  if seat and seat.at == now then return seat end
+  local seen = plate.nameplate
+  if seen and seen.IsVisible and seen:IsVisible() then plate = seen end
+  local X, Y = self:Measure(plate, "TOP")
+  local l, b, w, h = self:Screen()
+  if not (X and Y and l) then return nil end
+  X, Y = X - l, Y - b
+  -- (far off the screen: a bad reading)
+  if X < -w or X > 2 * w or Y < -h or Y > 2 * h then return nil end
+  if not seat then
+    seat = { seat = true }
+    self.seats[guid] = seat
+  end
+  seat.x, seat.y, seat.at = X, Y, now
+  -- (a client that measures in other units than it places in, 4K: the factor between the two)
+  local cw = container:GetWidth() or 0
+  seat.k = cw > 0 and cw / w or 1
+  return seat
+end
+-- the seat of a unit whose plate went less than SEATKEEP seconds ago
+function CT:LastSeat(guid)
+  local seat = guid and self.seats[guid]
+  if seat and GetTime() - seat.at <= SEATKEEP then return seat end
+end
+-- every plate on the screen noted while you fight, so a mob dead in one hit has a seat as well
+function CT:NoteSeats()
+  local now = GetTime()
+  for guid, seat in pairs(self.seats) do
+    if now - seat.at > 5 then self.seats[guid] = nil end
+  end
+  if not B.db or not B.db.sct.enabled then return end
+  if not (UnitAffectingCombat("player") or UnitExists("target")) then return end
+  for plate in pairs(pfUI.nameplates and pfUI.nameplates.registry or {}) do
+    if plate:IsVisible() then self:Seat(plate, self:PlateGuid(plate), now) end
+  end
+end
+
 function CT:PlateGuid(f)
   local ok, g = pcall(f.GetName, f, 1)
   if ok and type(g) == "string" and string.sub(g, 1, 2) == "0x" then return g end
@@ -751,10 +798,10 @@ function CT:Show(text, r, g, b, where, opts)
   opts = opts or {}
   local plate, a, areaKey
   if where == "plate" then
-    plate = self:Plate(opts.guid)
+    plate = self:Plate(opts.guid) or self:LastSeat(opts.guid)
     -- (16 Dec 2026, user: "if a nameplate goes off screen it goes back to scrolling text area") opt-in: a plate past
     -- the screen edge counts as no plate, so its text goes where "No plate showing" sends it
-    if plate and not opts.team and db.plates.offScreen and self:PlateOffScreen(plate) then plate = nil end
+    if plate and not plate.seat and not opts.team and db.plates.offScreen and self:PlateOffScreen(plate) then plate = nil end
     if not plate then
       if opts.team then return end
       where = db.plates.fallback
@@ -888,6 +935,7 @@ function CT:Show(text, r, g, b, where, opts)
   local seen = plate and plate.nameplate
   o.anchor = (seen and seen.IsVisible and seen:IsVisible() and seen) or plate or self.panels[areaKey]
   o.point = plate and "TOP" or Origin(a, move, dir)
+  if plate and plate.seat then o.anchor, o.point = container, "BOTTOMLEFT" end
   o.py = plate and P.yOffset or 0
   local fs = o.fs
   local font = (a and a.font ~= "" and a.font) or db.font
@@ -1007,13 +1055,23 @@ function CT:Step(o, now)
     o.glow:SetVertexColor(o.gr, o.gg, o.gb, ga)
   end
   if o.plate then
-    -- plates are pooled: gone, or showing someone else now, ends the text
-    if not o.plate:IsVisible() then return false end
-    -- (whose plate it is: looked up 7 times a second, not every frame - the lookup is the costly part)
-    if o.guid and now >= (o.guidAt or 0) then
-      o.guidAt = now + 0.15
-      local pg = self:PlateGuid(o.plate)
-      if pg and pg ~= o.guid then return false end
+    -- plates are pooled: gone, or showing someone else now - the text goes on where its plate stood (CT:Seat)
+    if not o.plate.seat then
+      local gone = not o.plate:IsVisible()
+      -- (whose plate it is: looked up 7 times a second, not every frame - the lookup is the costly part)
+      if not gone and o.guid and now >= (o.guidAt or 0) then
+        o.guidAt = now + 0.15
+        local pg = self:PlateGuid(o.plate)
+        gone = pg and pg ~= o.guid
+      end
+      if gone then
+        local seat = o.guid and self.seats[o.guid]
+        if not seat then return false end
+        o.plate, o.anchor, o.point = seat, container, "BOTTOMLEFT"
+        o.lane = tostring(seat) .. (o.team and ":team" or ":you")
+      else
+        self:Seat(o.plate, o.guid, now)
+      end
     end
   end
   o.fs:SetAlpha(a)
@@ -1030,6 +1088,7 @@ function CT:Step(o, now)
     local dx, dy = self:EdgeNudge(o, (o.xv or 0) + (o.px or 0), o.py or 0)
     x, y = x + dx, y + dy
   end
+  if o.plate and o.plate.seat then x, y = x + o.plate.x * o.plate.k, y + o.plate.y * o.plate.k end
   o.fs:SetPoint(o.fsPoint or "CENTER", o.anchor, o.point, x, y)
   return true
 end
@@ -1084,11 +1143,16 @@ end
 function CT:EdgeNudge(o, x, y)
   local plate = o.anchor or o.plate
   if not plate then return 0, 0 end
-  local cx, top = self:Measure(plate, "TOP")
   local l, b, w, h = self:Screen()
-  if not (cx and top and l) then return 0, 0 end
-  local X = cx - l + x
-  local Y = top - b + y
+  if not l then return 0, 0 end
+  local X, Y
+  if o.plate and o.plate.seat then
+    X, Y = o.plate.x + x, o.plate.y + y
+  else
+    local cx, top = self:Measure(plate, "TOP")
+    if not (cx and top) then return 0, 0 end
+    X, Y = cx - l + x, top - b + y
+  end
   -- a plate measured far off the screen is a bad reading, not a plate at the edge
   if X < -w or X > 2 * w or Y < -h or Y > 2 * h then return 0, 0 end
   local half = (o.fs:GetStringWidth() or 0) / 2 + EDGE
@@ -1117,6 +1181,7 @@ end
 function CT:Clear()
   while self.nlive > 0 do Release(self.nlive) end
   self.sticky = {}
+  self.seats = {}
 end
 
 -- ---------------------------------------------------------------- layout mode
@@ -1131,5 +1196,6 @@ B:Every(1.2, function()
   end
 end)
 
+B:Every(0.2, function() CT:NoteSeats() end)
 B:On("OBG_ZONE", function() CT:Clear() end)
 B:On("OBG_INIT", function() CT:BuildPanels() end)

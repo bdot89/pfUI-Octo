@@ -653,6 +653,48 @@ local oe = LiveText("edge")
 -- (16 Dec 2026) it stays hung on its plate (moving the whole path in), never placed in screen coordinates
 ok(oe and oe.fs.point and oe.fs.point[2] == oe.anchor and oe.anchor ~= pfCombatTextContainer and oe.fs.point[4] >= 8,
   "text of a plate at the screen edge stays on screen (x " .. tostring(oe and oe.fs.point and oe.fs.point[4]) .. ")")
+-- (20 Dec 2026, Antimuggles' video) the unit dies: its plate goes in the same frame, the texts stay and finish
+do
+  CT:Clear()
+  local px, py = 400, 300
+  plate.GetCenter = function() return px, py end
+  plate.GetTop = function() return py end
+  for _, units in ipairs({ 1, 2 }) do
+    CT_TestUnits, CT.plateScanAt = units, -10 -- (the plate was hidden just now: look again)
+    CT:Show("last-1", 1, 1, 1, "plate", { guid = FOE, target = true })
+    local o = LiveText("last-1")
+    local up = o.fs.point[5]
+    local vis = plate.IsVisible
+    plate.IsVisible = function() return false end
+    ok(CT:Step(o, GetTime()) and o.plate.seat and o.fs.point[2] == pfCombatTextContainer and o.fs.point[3] == "BOTTOMLEFT", "plate gone: the number stays up, on the spot its plate had")
+    ok(math.abs(o.fs.point[4] - px) < 1 and math.abs(o.fs.point[5] - (py + up)) < 1,
+      "at the same place on the screen (" .. tostring(o.fs.point[4]) .. ", " .. tostring(o.fs.point[5]) .. ")")
+    CT:Show("killing blow", 1, 1, 1, "plate", { guid = FOE, target = true, crit = true })
+    local k = LiveText("killing blow")
+    ok(k and k.plate == o.plate and k.lane == o.lane, "the killing blow shows there too, in the same column")
+    ok(not CT:Step(o, o.start + o.dur + 1), "and they end in their own time")
+    CT.seats[FOE].at = GetTime() - 2
+    CT:Clear()
+    CT.seats[FOE] = nil
+    local fb = B.db.sct.plates.fallback
+    B.db.sct.plates.fallback = "out"
+    CT:Show("no plate", 1, 1, 1, "plate", { guid = FOE, target = true })
+    ok(LiveText("no plate") and not LiveText("no plate").plate, "a unit that never had a plate: the scrolling area, as before")
+    B.db.sct.plates.fallback = fb
+    plate.IsVisible = vis
+    CT:Clear()
+  end
+  CT_TestUnits = nil
+  -- dead in one hit: the plates on screen are noted while you fight
+  CT.plateScanAt = -10
+  local reg, uac = pfUI.nameplates.registry, _G.UnitAffectingCombat
+  pfUI.nameplates.registry = { [plate] = plate }
+  _G.UnitAffectingCombat = function() return true end
+  CT:NoteSeats()
+  ok(CT:LastSeat(FOE) and CT:LastSeat(FOE).x == px, "every plate on screen is noted, for a mob dead in one hit")
+  pfUI.nameplates.registry, _G.UnitAffectingCombat = reg, uac
+  CT:Clear()
+end
 plate.GetCenter, plate.GetTop, plate.GetEffectiveScale = nil, nil, nil
 CT:Clear()
 

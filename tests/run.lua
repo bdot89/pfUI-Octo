@@ -2609,6 +2609,30 @@ do
         numc.input:SetText(was)
       end
     end
+    -- (20 Dec 2026, FilotiKilla: the XP bar's Always Show was not there) no setting is made before its panel, on any page
+    do
+      local pages, bad, always = 0, nil, nil
+      for key, l in pairs(O.legacy) do
+        O:Select(key)
+        local area = (l.page or l.cat).area
+        local content = area and area.scroll and area.scroll.content
+        if content and content.groups then
+          pages = pages + 1
+          local isGroup, seen = {}, false
+          for _, gr in ipairs(content.groups) do isGroup[gr] = true end
+          for _, c in ipairs({ content:GetChildren() }) do
+            if isGroup[c] then seen = true
+            elseif c.cellkind then
+              if not seen or c:GetFrameLevel() <= content.groups[1]:GetFrameLevel() then bad = key .. ": " .. tostring(c.config) end
+              if c.config == "xp_always" and c:IsShown() then always = true end
+            end
+          end
+        end
+      end
+      ok(pages > 10 and not bad, "every setting sits over its panel on " .. pages .. " pages (" .. tostring(bad) .. ")")
+      ok(always, "the XP bar's page has Always Show")
+      if lkey then O:Select(lkey) end
+    end
     -- right-click lookups: a page in another category still found, any case
     ok(O:FindLegacy("Bars", "Experience Bar") == "l:XP Bar/Experience Bar", "page found outside its old category: " .. tostring(O:FindLegacy("Bars", "Experience Bar")))
     ok(O:FindLegacy("settings", "cooldown") == "l:Settings/Cooldown", "names match in any case")

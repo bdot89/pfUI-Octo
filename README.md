@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.91
+- 💥 **The killing blow shows over nameplates** (Antimuggles): when a mob died, its nameplate took every damage number with it, and the last hit never showed. The numbers now stay where the plate was and finish, the killing blow with them, also when a mob dies in one hit.
+- 👀 **Always Show for the XP and reputation bar is back** (FilotiKilla): the tick was hidden behind its own panel. The same fault could hide the first setting on other pages (bags, loot, buffs, castbar, minimap and more); fixed for all of them.
+
 ## 📜 New in 1.4.90
 - 🎲 **Hide your own grey and white loot in chat:** a new OctoLazy option (Bags, chat & more > Chat). You still loot everything; only the chat line is hidden. Off until you tick it.
 - 📏 **XP and reputation bars, easier to set up** (FilotiKilla): right-click either bar in layout mode (`/moveui`) to open its settings, with **Always Show** at the top.

@@ -278,7 +278,11 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       end
 
       -- basic frame (placed at the end by ArrangeCell)
+      -- (20 Dec 2026, FilotiKilla: "Am i blind? I dont see it") the group's panel is made BEFORE the setting on it: on a
+      -- page without a heading the first setting came first, and the panel then covered it (Always Show of the XP bar)
+      if not Flow(this).group then StartGroup(this, nil) end
       local frame = CreateFrame("Frame", nil, this)
+      frame:SetFrameLevel(this:GetFrameLevel() + 2)
       frame:SetWidth(200)
       frame:SetHeight(22)
 
