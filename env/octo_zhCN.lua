@@ -1,3 +1,4 @@
+pfUI_LangFile("zhCN", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: zhCN text of Octo's own pages (modules/octo-*.lua, gear, meters, swing, ...).
 -- Keys are the English texts exactly as pfUI Octo draws them (tests\run.lua with
 -- PFUI_DUMP_STRINGS=<file> lists them); merged into pfUI's table, an entry pfUI
@@ -2797,10 +2798,11 @@ for k, v in pairs(words) do
     end
     if table.getn(a) == table.getn(b) then
       for i = 1, table.getn(a) do
-        if a[i] ~= "" and extra[a[i]] == nil then extra[a[i]] = b[i] end
+        if a[i] ~= "" and extra[a[i] ] == nil then extra[a[i] ] = b[i] end
       end
     end
   end
 end
 for k, v in pairs(extra) do if words[k] == nil then words[k] = v end end
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end
+]])

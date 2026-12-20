@@ -1,3 +1,4 @@
+pfUI_LangFile("esES", "game", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- octo (5 Dec 2026): game text of the esES client only; other clients skip building it (pfUI.lua drops it anyway)
 if GetLocale() ~= "esES" and not PFUI_ALL_LOCALES then return end
 pfUI_locale["esES"] = {}
@@ -3721,3 +3722,4 @@ pfUI_locale["esES"]["icons"] = {
   ["Cólera de la astromántica"] = "Spell_Arcane_Arcane02",
   ["Picadura de dracoleón"] = "INV_Spear_02",
 }
+]])

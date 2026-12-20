@@ -1,3 +1,4 @@
+pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: ruRU text, third round (6 Dec 2026): every text the options, windows and tooltips draw that the
 -- first two rounds missed (tests\run.ps1 with PFUI_DUMP_STRINGS=<file> PFUI_DUMP_MISSING=ruRU lists them).
 -- Keys are the English texts exactly as pfUI Octo draws them; an entry pfUI already has is kept.
@@ -2843,3 +2844,4 @@ add({
 ["|cffffffffVsync is off and there is no frame cap: the card runs flat out (heat, fan noise, battery).|r"] = "|cffffffffВертикальная синхронизация выключена и нет ограничения кадров: видеокарта работает на пределе (нагрев, шум вентиляторов, батарея).|r",
 ["The set it is in, what it swaps for, the faction / PvP / event / crafting page it is on, the recipe that makes it and what it is used to make. Where it drops comes from pfUI's own tooltip lines (pfQuest's database); turn those off (QoL > Tooltips) and OctoLoot shows the server's drop chances instead."] = "Комплект, в который он входит, на что меняется, страница фракции / PvP / события / ремесла, где он есть, рецепт, который его создаёт, и для чего он используется. Откуда он падает - из собственных строк подсказки pfUI (база pfQuest); выключите их (Удобство > Подсказки), и OctoLoot покажет серверные шансы выпадения.",
 })
+]])

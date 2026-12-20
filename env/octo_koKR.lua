@@ -1,3 +1,4 @@
+pfUI_LangFile("koKR", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: koKR text of Octo's own pages (modules/octo-*.lua, gear, meters, swing, ...).
 -- Keys are the English texts exactly as pfUI Octo draws them (tests\run.lua with
 -- PFUI_DUMP_STRINGS=<file> lists them); merged into pfUI's table, an entry pfUI
@@ -2724,3 +2725,4 @@ local words = {
 ["|cffffffff8 columns x 5 rows|r of 48 x 24 px frames - the whole raid 410 x 152 px"] = "|cffffffff8열 x 5줄|r의 48 x 24 px 프레임 - 공격대 전체 410 x 152 px",
 }
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end
+]])

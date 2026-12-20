@@ -1,3 +1,4 @@
+pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: ruRU text of Octo's own pages (modules/octo-*.lua, gear, meters, swing, ...).
 -- Keys are the English texts exactly as pfUI Octo draws them (tests\run.lua with
 -- PFUI_DUMP_STRINGS=<file> lists them); merged into pfUI's table, an entry pfUI
@@ -2674,10 +2675,11 @@ for k, v in pairs(words) do
     local b, nb = lines(v)
     if na == nb then
       for i = 1, na do
-        if a[i] ~= "" and string.find(a[i], "%a%a") and a[i] ~= b[i] then extra[a[i]] = b[i] end
+        if a[i] ~= "" and string.find(a[i], "%a%a") and a[i] ~= b[i] then extra[a[i] ] = b[i] end
       end
     end
   end
 end
 for k, v in pairs(extra) do if words[k] == nil then words[k] = v end end
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end
+]])

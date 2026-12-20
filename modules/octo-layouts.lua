@@ -314,6 +314,92 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     return true
   end
   L.Same = Same
+  -- (20 Dec 2026, "superoptimize": a save file of 10 MB, read at every login) each layout used to keep a full copy of
+  -- every setting (~230 KB each), and every named profile carries all of them. Now the layouts share one full copy
+  -- (s.base) and each keeps only what differs from it: sv.d = { set = changed or new values, del = settings the base
+  -- has and this layout does not }. L.Cfg(s, sv) gives the full copy back, exactly as it was.
+  local function Diff(base, t)
+    local set, del
+    for k, v in pairs(t) do
+      local b = base[k]
+      if type(v) == "table" and type(b) == "table" then
+        local s2, d2 = Diff(b, v)
+        if s2 then set = set or {} set[k] = s2 end
+        if d2 then del = del or {} del[k] = d2 end
+      elseif v ~= b then
+        set = set or {}
+        set[k] = Copy(v)
+      end
+    end
+    for k in pairs(base) do
+      if t[k] == nil then del = del or {} del[k] = true end
+    end
+    return set, del
+  end
+  local function Join(base, set, del)
+    local out = {}
+    for k, v in pairs(base) do
+      local s2, d2 = set and set[k], del and del[k]
+      if type(v) == "table" and (s2 == nil or type(s2) == "table") and d2 ~= true then
+        out[k] = Join(v, s2, d2)
+      elseif s2 ~= nil then
+        out[k] = Copy(s2)
+      elseif d2 ~= true then
+        out[k] = v
+      end
+    end
+    if set then
+      for k, v in pairs(set) do if base[k] == nil then out[k] = Copy(v) end end
+    end
+    return out
+  end
+  local function Leaves(t)
+    local n = 0
+    for _, v in pairs(t or {}) do if type(v) == "table" then n = n + Leaves(v) else n = n + 1 end end
+    return n
+  end
+  -- all the settings of one saved layout (nil: it was saved without any)
+  function L.Cfg(s, sv)
+    if type(sv) ~= "table" then return nil end
+    if type(sv.cfg) == "table" then return sv.cfg end
+    if type(sv.d) == "table" and type(s.base) == "table" then return Join(s.base, sv.d.set, sv.d.del) end
+  end
+  -- one layout's settings in, as differences. Read back and compared first: should they not match to the last value,
+  -- the full copy is kept instead
+  local function Put(s, sv, cfg)
+    if type(s.base) ~= "table" then s.base = Copy(cfg) end
+    local set, del = Diff(s.base, cfg)
+    if Same(Join(s.base, set, del), cfg) then
+      sv.d, sv.cfg = { set = set, del = del }, nil
+    else
+      sv.d, sv.cfg = nil, cfg
+    end
+  end
+  -- every layout of one store (a character's C.layouts, or those inside a named profile) that still holds a full copy.
+  -- fresh: the shared copy has drifted far from what is used now - take cfg as the new one
+  function L.Pack(s, fresh)
+    if type(s) ~= "table" or type(s.saved) ~= "table" then return end
+    local full = {}
+    for name, sv in pairs(s.saved) do
+      if type(sv) == "table" and (fresh or type(sv.cfg) == "table") then full[name] = L.Cfg(s, sv) end
+    end
+    if fresh then
+      s.base = Copy(fresh)
+    elseif type(s.base) ~= "table" then
+      local _, any = next(full)
+      s.base = full[s.current] and Copy(full[s.current]) or any and Copy(any) or nil
+    end
+    for name, cfg in pairs(full) do Put(s, s.saved[name], cfg) end
+  end
+  L.DRIFT = 600
+  function L.PutCfg(s, sv, cfg)
+    Put(s, sv, cfg)
+    if sv.d and Leaves(sv.d.set) > L.DRIFT then L.Pack(s, cfg) end
+  end
+  L.Pack(Store())
+  for _, p in pairs(_G.pfUI_profiles or {}) do
+    if type(p) == "table" and type(p.layouts) == "table" then L.Pack(p.layouts) end
+  end
   -- into the live settings in place: modules keep their own handles on parts
   -- of pfUI_config, so tables are filled, never swapped; a setting the saved
   -- copy does not have (newer than it) keeps its value
@@ -424,7 +510,8 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     local s = Store()
     local keep = s.saved[s.current] or {}
     local snap = Snapshot()
-    keep.pos, keep.meters, keep.cfg = snap.pos, snap.meters, snap.cfg
+    keep.pos, keep.meters = snap.pos, snap.meters
+    L.PutCfg(s, keep, snap.cfg)
     -- (a talent spec with its own spells keeps the bars, per layout; L.holdBars
     -- while a spec swap switches layout: the bars on now belong to the spec left)
     if not L.holdBars then
@@ -478,7 +565,7 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     s.current = name
     -- every other setting of the layout (a layout saved before this has none:
     -- it takes the ones on now, and keeps them from here on)
-    local needs = L.ApplyCfg(target.cfg)
+    local needs = L.ApplyCfg(L.Cfg(s, target))
     Place()
     -- (the arrow's window as this layout had it: meters docked in it or not)
     if pfUI.panel and pfUI.panel.ArrowRefresh then pcall(pfUI.panel.ArrowRefresh) end

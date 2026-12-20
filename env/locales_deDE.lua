@@ -1,3 +1,4 @@
+pfUI_LangFile("deDE", "game", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- octo (5 Dec 2026): game text of the deDE client only; other clients skip building it (pfUI.lua drops it anyway)
 if GetLocale() ~= "deDE" and not PFUI_ALL_LOCALES then return end
 pfUI_locale["deDE"] = {}
@@ -3718,3 +3719,4 @@ pfUI_locale["deDE"]["icons"] = {
   ["Zorn des Astromanten"] = "Spell_Arcane_Arcane02",
   ["Stich des Flügeldrachen"] = "INV_Spear_02",
 }
+]])

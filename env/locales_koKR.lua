@@ -1,3 +1,4 @@
+pfUI_LangFile("koKR", "game", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- octo (5 Dec 2026): game text of the koKR client only; other clients skip building it (pfUI.lua drops it anyway)
 if GetLocale() ~= "koKR" and not PFUI_ALL_LOCALES then return end
 pfUI_locale["koKR"] = {}
@@ -3650,3 +3651,4 @@ pfUI_locale["koKR"]["icons"] = {
   ["점성술사의 격노"] = "Spell_Arcane_Arcane02",
   ["비룡 쐐기"] = "INV_Spear_02",
 }
+]])

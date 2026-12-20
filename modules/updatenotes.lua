@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.89", {
+    { "Smaller save file", "UI layouts share one copy of your settings and keep only what differs, in named profiles too. Profiles with several layouts take about half the space, so less is read at every login. Your old layouts are converted by themselves, with every setting the same." },
+    { "Faster login", "the translations you do not use are no longer built at every login, only your own language." },
+  } },
   { "1.4.88", {
     { "Meters keep your fights after a relog", "(Lobo): Overall and your last fights are still there after you log out or /reload. Very long raids keep the newest fights. Switch it off under Meters > Data > Keep fights after a relog. Needs a full game restart once." },
     { "Coming from the original pfUI? Your setup stays", "(Morlitanan): your layout and settings are kept, and every extra starts switched off, so your own Outfitter, aux and threat meter carry on. Your old settings are also saved as a profile, My old pfUI. Already switched? /pfui > Home > Like the original pfUI does the same." },
@@ -175,8 +179,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.50", {
     { "Update window reminds you of your DLLs", "the \"A new pfUI Octo is out\" window now has a 4th step: after updating pfUI, run the Octo Installer (or Install pfUI Octo DLLs.bat) for the newest DLLs. The box after login still warns when one of your DLLs is older than the one pfUI Octo was made with." },
-  } },
-  { "1.4.49", {
-    { "DLL updater brings the newest DLLs again", "\"Install pfUI Octo DLLs.bat\" and the old-DLL warning now know DucielPerf 1.0.1, ClassicAPI 1.24.5, nampower 5.0.1 and UnitXP_SP3 v94. Before, they still treated the older ones as the newest and said \"already this version\" (Big Ouwl)." },
   } },
 }

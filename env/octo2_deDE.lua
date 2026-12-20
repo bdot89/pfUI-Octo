@@ -1,3 +1,4 @@
+pfUI_LangFile("deDE", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: deDE text, second round (27 Nov 2026): texts added since the first round (OctoBoards, auctions,
 -- OctoLoot, meters, minigames, OctoRinse...). Keys are the English texts exactly as pfUI Octo draws them.
 local T = pfUI_translation and pfUI_translation["deDE"]
@@ -3091,3 +3092,4 @@ local words = {
 ["Overall and your last fights are still there after you log out or /reload. Very long raids keep the newest fights. Reset the meters to clear them."] = "Gesamt und deine letzten Kämpfe sind nach dem Ausloggen oder /reload noch da. Bei sehr langen Schlachtzügen bleiben die neuesten Kämpfe. Setze die Meter zurück, um sie zu löschen.",
 }
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end
+]])

@@ -1,3 +1,4 @@
+pfUI_LangFile("esES", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: esES text of Octo's own pages (modules/octo-*.lua, gear, meters, swing, ...).
 -- Keys are the English texts exactly as pfUI Octo draws them (tests\run.lua with
 -- PFUI_DUMP_STRINGS=<file> lists them); merged into pfUI's table, an entry pfUI
@@ -2727,3 +2728,4 @@ local words = {
 ["|cffffd100Random mix|r  A different movement each time, picked at random."] = "|cffffd100Mezcla aleatoria|r  Un movimiento distinto cada vez, elegido al azar.",
 }
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end
+]])

@@ -1,3 +1,4 @@
+pfUI_LangFile("zhTW", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 pfUI_translation["zhTW"] = {
   ["3D World Unit Font"] = nil,
   ["Abbreviate Numbers (4200 -> 4.2k)"] = "縮寫數位格式[4200為4.2K]",
@@ -879,3 +880,4 @@ pfUI_translation["zhTW"] = {
   ["Zoom & Fade"] = nil,
   ["Zoom Target Nameplate"] = "目標姓名版縮放",
 }
+]])

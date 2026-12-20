@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.89
+- 💾 **Smaller save file:** UI layouts share one copy of your settings and keep only what differs, in named profiles too. Profiles with several layouts take about half the space, so less is read at every login. Your old layouts are converted by themselves, with every setting the same.
+- ⚡ **Faster login:** the translations you do not use are no longer built at every login, only your own language.
+
 ## 📜 New in 1.4.88
 - 💾 **Meters keep your fights after a relog** (Lobo): Overall and your last fights are still there after you log out or `/reload`. Very long raids keep the newest fights. Switch it off under Meters > Data > **Keep fights after a relog**. Needs a full game restart once.
 - 🏠 **Coming from the original pfUI? Your setup stays** (Morlitanan): your layout and settings are kept, and every extra starts switched off, so your own Outfitter, aux and threat meter carry on. Your old settings are also saved as a profile, **My old pfUI**. Already switched? `/pfui` > Home > **Like the original pfUI** does the same.

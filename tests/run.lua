@@ -248,6 +248,7 @@ local memStart = MEMPROF and MemNow()
 -- (4 Dec 2026) the languages not in use are dropped at login (pfUI.lua GetEnvironment): kept here for the
 -- translation tests further down, put back after the check
 local allTranslations, allLocales = {}, {}
+for _, l in ipairs({ "deDE", "esES", "frFR", "koKR", "ruRU", "zhCN", "zhTW" }) do pfUI.LoadLanguage(l, true) end
 for k, v in pairs(pfUI_translation) do allTranslations[k] = v end
 for k, v in pairs(pfUI_locale) do allLocales[k] = v end
 -- (15 Dec 2026) a new character starts with every extra part off (pfUI.PARTS): counted here, but kept on so every
@@ -7927,6 +7928,7 @@ dofile(DIR .. "/tests/meterslost.lua")
 dofile(DIR .. "/tests/raidpetgrid.lua")
 dofile(DIR .. "/tests/memgrow.lua")
 dofile(DIR .. "/tests/meterkeep.lua")
+dofile(DIR .. "/tests/smallsave.lua")
 dofile(DIR .. "/tests/fromoriginal.lua")
 dofile(DIR .. "/tests/scrm.lua")
 -- ready for nampower 5.0.0 (pfUI.lua CVar shim, scrm fixes, 4 Dec 2026)

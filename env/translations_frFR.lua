@@ -1,3 +1,4 @@
+pfUI_LangFile("frFR", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 pfUI_translation["frFR"] = {
   ["3D World Unit Font"] = nil,
   ["Abbreviate Numbers (4200 -> 4.2k)"] = "Nombre abrégés (4200 -> 4.2k)",
@@ -879,3 +880,4 @@ pfUI_translation["frFR"] = {
   ["Zoom & Fade"] = "Zoom et fondu",
   ["Zoom Target Nameplate"] = "Zoom la cible des barres de vie flottantes",
 }
+]])

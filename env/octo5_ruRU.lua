@@ -1,3 +1,4 @@
+pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: ruRU text, fifth round (18 Dec 2026, Лев): everything the options drew without a Russian text since the
 -- fourth round. Made by tools\Make-ruRU.pl; keys are the English texts exactly as drawn, an entry pfUI has is kept.
 local T = pfUI_translation and pfUI_translation["ruRU"]
@@ -826,3 +827,4 @@ add({
 -- weirdutils
 ["|cffffd24dWhat|r  World markers, a marker bar and log writing.\n|cffffd24dWhy|r  Mark spots on the ground for your raid.\n|cffffd24dHow|r  Use the buttons, or show the marker bar."] = "|cffffd24dЧто|r  Метки в мире, панель меток и запись журналов.\n|cffffd24dЗачем|r  Отмечать места на земле для рейда.\n|cffffd24dКак|r  Используйте кнопки или покажите панель меток.",
 })
+]])

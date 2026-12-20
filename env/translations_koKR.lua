@@ -1,3 +1,4 @@
+pfUI_LangFile("koKR", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 pfUI_translation["koKR"] = {
   ["3D World Unit Font"] = nil,
   ["Abbreviate Numbers (4200 -> 4.2k)"] = "체력수치 약어 (4200 -> 4.2k)",
@@ -879,3 +880,4 @@ pfUI_translation["koKR"] = {
   ["Zoom & Fade"] = nil,
   ["Zoom Target Nameplate"] = nil,
 }
+]])

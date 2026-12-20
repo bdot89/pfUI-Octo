@@ -1,3 +1,4 @@
+pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: ruRU text, second round (27 Nov 2026): texts added since the first round (OctoBoards, auctions,
 -- OctoLoot, meters, minigames, OctoRinse...). Keys are the English texts exactly as pfUI Octo draws them.
 local T = pfUI_translation and pfUI_translation["ruRU"]
@@ -2644,3 +2645,4 @@ local words = {
 ["Overall and your last fights are still there after you log out or /reload. Very long raids keep the newest fights. Reset the meters to clear them."] = "Общий итог и последние бои остаются после выхода из игры или /reload. В очень долгих рейдах хранятся самые новые бои. Чтобы удалить их, сбросьте счётчики.",
 }
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end
+]])

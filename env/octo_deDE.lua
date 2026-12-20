@@ -1,3 +1,4 @@
+pfUI_LangFile("deDE", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: deDE text of Octo's own pages (modules/octo-*.lua, gear, meters, swing, ...).
 -- Keys are the English texts exactly as pfUI Octo draws them (tests\run.lua with
 -- PFUI_DUMP_STRINGS=<file> lists them); merged into pfUI's table, an entry pfUI
@@ -2689,3 +2690,4 @@ local words = {
 ["|cffffffff8 columns x 5 rows|r of 48 x 24 px frames - the whole raid 410 x 152 px"] = "|cffffffff8 Spalten x 5 Reihen|r aus Fenstern von 48 x 24 px - der ganze Schlachtzug 410 x 152 px",
 }
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end
+]])

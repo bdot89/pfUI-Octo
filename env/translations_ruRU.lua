@@ -1,3 +1,4 @@
+pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 pfUI_translation["ruRU"] = {
   ["3D World Unit Font"] = nil,
   ["Abbreviate Numbers (4200 -> 4.2k)"] = "Сокращать числа (4200 -> 4.2k)",
@@ -879,3 +880,4 @@ pfUI_translation["ruRU"] = {
   ["Zoom & Fade"] = "Увеличение и затухание",
   ["Zoom Target Nameplate"] = "Увеличить индикатор здоровья цели",
 }
+]])

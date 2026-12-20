@@ -1,3 +1,4 @@
+pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: ruRU text, fourth round (6 Dec 2026): the Art Pack (Art > Overview, Art > Unit frames, the painted
 -- borders) and the texts the third round missed (tests\run.ps1 with PFUI_DUMP_STRINGS=<file> PFUI_DUMP_MISSING=ruRU).
 -- Keys are the English texts exactly as pfUI Octo draws them; an entry pfUI already has is kept.
@@ -172,3 +173,4 @@ add({
 ["Rose"] = "Розовый",
 ["Jade"] = "Нефрит",
 })
+]])

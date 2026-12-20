@@ -1,3 +1,4 @@
+pfUI_LangFile("zhCN", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 pfUI_translation["zhCN"] = {
   ["3D World Unit Font"] = "3D世界单位字体",
   ["Abbreviate Numbers (4200 -> 4.2k)"] = "缩写数字格式[4200为4.2K]",
@@ -879,3 +880,4 @@ pfUI_translation["zhCN"] = {
   ["Zoom & Fade"] = "变焦 & 渐隐",
   ["Zoom Target Nameplate"] = "放大目标姓名板",
 }
+]])

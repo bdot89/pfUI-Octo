@@ -1,3 +1,4 @@
+pfUI_LangFile("frFR", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: frFR text, second round (27 Nov 2026): texts added since the first round (OctoBoards, auctions,
 -- OctoLoot, meters, minigames, OctoRinse...). Keys are the English texts exactly as pfUI Octo draws them.
 local T = pfUI_translation and pfUI_translation["frFR"]
@@ -2618,3 +2619,4 @@ local words = {
 ["Overall and your last fights are still there after you log out or /reload. Very long raids keep the newest fights. Reset the meters to clear them."] = "Le total et vos derniers combats sont toujours là après une déconnexion ou un /reload. Les raids très longs gardent les combats les plus récents. Réinitialisez les compteurs pour les effacer.",
 }
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end
+]])

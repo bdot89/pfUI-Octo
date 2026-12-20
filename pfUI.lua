@@ -302,6 +302,30 @@ pfUI_cache = {}
 pfUI_locale = {}
 pfUI_translation = {}
 
+-- octo (20 Dec 2026, "superoptimize") the other languages' files (env\*_deDE.lua ... 4.6 MB) used to be compiled and run
+-- at every login and thrown away after. Each is now one plain text (pfUI_LangFile(...) round the same content), which
+-- the game only copies; it is compiled when that language is used:
+--   "game"  locales_*: the client's own language, at once (PFUI_ALL_LOCALES: all, for the tests)
+--   "text"  translations_* and octo*_*: the language picked in the options, from GetEnvironment (settings are read then)
+local langFiles = {}
+local function RunLang(lang, src)
+  local fn, err = loadstring(src, "pfUI " .. lang)
+  if fn then fn() else geterrorhandler()("pfUI " .. lang .. ": " .. tostring(err)) end
+end
+function pfUI_LangFile(lang, kind, src)
+  if kind == "game" then
+    if GetLocale() == lang or PFUI_ALL_LOCALES then RunLang(lang, src) end
+    return
+  end
+  langFiles[lang] = langFiles[lang] or {}
+  table.insert(langFiles[lang], src)
+end
+-- that language's texts in; every other one's are let go unless keep
+function pfUI.LoadLanguage(lang, keep)
+  for _, src in ipairs(lang and langFiles[lang] or {}) do RunLang(lang, src) end
+  if keep then if lang then langFiles[lang] = nil end else langFiles = {} end
+end
+
 -- initialize default variables
 pfUI.cache = {}
 pfUI.module = {}
@@ -492,15 +516,16 @@ function pfUI:GetEnvironment()
   end
 
   if pfUI_config and pfUI_config.global and pfUI_config.global.language and not translations then
-    local lang = pfUI_config and pfUI_config.global and pfUI_config.global.language and pfUI_translation[pfUI_config.global.language] and pfUI_config.global.language or GetLocale()
+    local want = pfUI_config.global.language
+    local lang = (langFiles[want] or pfUI_translation[want]) and want or GetLocale()
+    pfUI.LoadLanguage(lang, PFUI_ALL_LOCALES)
     pfUI.env.T = setmetatable(pfUI_translation[lang] or {}, { __index = function(tab,key)
       local value = tostring(key)
       rawset(tab,key,value)
       return value
     end})
     translations = true
-    -- octo (4 Dec 2026, "superoptimize"): every language's tables load (~11 MB of the ~256 MB Lua ceiling) but a
-    -- session only ever reads one: the chosen language, the client's own (L, game text) and English (fallback).
+    -- octo (4 Dec 2026, "superoptimize"): a session only ever reads one language: the chosen language, the client's own (L, game text) and English (fallback).
     -- The language is fixed until a reload, so the rest are dropped here for the collector.
     local keep = { [lang] = true, [GetLocale()] = true, enUS = true }
     for k in pairs(pfUI_translation) do if not keep[k] then pfUI_translation[k] = nil end end

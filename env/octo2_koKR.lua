@@ -1,3 +1,4 @@
+pfUI_LangFile("koKR", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: koKR text, second round (27 Nov 2026): texts added since the first round (OctoBoards, auctions,
 -- OctoLoot, meters, minigames, OctoRinse...). Keys are the English texts exactly as pfUI Octo draws them.
 local T = pfUI_translation and pfUI_translation["koKR"]
@@ -2886,3 +2887,4 @@ local words = {
 ["Overall and your last fights are still there after you log out or /reload. Very long raids keep the newest fights. Reset the meters to clear them."] = "접속을 종료하거나 /reload 해도 전체 기록과 최근 전투가 남아 있습니다. 아주 긴 공격대는 최신 전투만 유지합니다. 지우려면 미터를 초기화하세요.",
 }
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end
+]])

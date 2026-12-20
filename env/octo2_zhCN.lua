@@ -1,3 +1,4 @@
+pfUI_LangFile("zhCN", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: zhCN text, second round (27 Nov 2026): texts added since the first round (OctoBoards, auctions,
 -- OctoLoot, meters, minigames, OctoRinse...). Keys are the English texts exactly as pfUI Octo draws them.
 local T = pfUI_translation and pfUI_translation["zhCN"]
@@ -3069,3 +3070,4 @@ local words = {
 ["Overall and your last fights are still there after you log out or /reload. Very long raids keep the newest fights. Reset the meters to clear them."] = "登出或 /reload 后，总计和最近的战斗仍会保留。很长的团队副本只保留最新的战斗。重置统计即可清除。",
 }
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end
+]])
