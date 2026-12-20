@@ -2640,5 +2640,7 @@ local words = {
 ["Vertical Text Offset"] = "Вертикальное смещение текста",
 ["Who Search Unknown Classes (|cffffaaaaExperimental|r)"] = "Узнавать неизвестные классы через /who (|cffffaaaaЭкспериментально|r)",
 ["Zonetime"] = "Время в зоне",
+["Keep fights after a relog"] = "Хранить бои после выхода",
+["Overall and your last fights are still there after you log out or /reload. Very long raids keep the newest fights. Reset the meters to clear them."] = "Общий итог и последние бои остаются после выхода из игры или /reload. В очень долгих рейдах хранятся самые новые бои. Чтобы удалить их, сбросьте счётчики.",
 }
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end

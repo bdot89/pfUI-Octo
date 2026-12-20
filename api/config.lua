@@ -237,6 +237,8 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("meters",     nil,           "trackall",         "0")
   pfUI:UpdateConfig("meters",     nil,           "history",          "10")
   pfUI:UpdateConfig("meters",     nil,           "resetask",         "1")
+  -- (20 Dec 2026, Lobo lost his Molten Core) fights kept over a relog and /reload; on for everyone, as asked
+  pfUI:UpdateConfig("meters",     nil,           "keeplog",          "1")
   pfUI:UpdateConfig("meters",     nil,           "threat",           "1")
   pfUI:UpdateConfig("meters",     nil,           "threatrate",       "0.2")
   -- (15 Dec 2026, Lobo) everyone's threat kept with each fight for the fight report's Threat chart

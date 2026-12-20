@@ -63,13 +63,15 @@ pfUI:RegisterModule("addoncompat", function ()
       return t ~= nil
     end
   end
+  -- (20 Dec 2026) our bags window only counts while it is the one in use
+  local function ourbags() return pfUI.bagsOcto and C.bagsocto and C.bagsocto.enable == "1" and true or false end
   local octoconflict = {
     ["pfquest"] = { always, nil, "pfQuest (built in; pfUI's copy stays off while this one is on)" },
     ["shagudps"] = { has("meters"), nil, "Meters (damage, healing and more)" },
     ["twthreat"] = { has("meters"), nil, "Threat meter and threat label" },
     ["sct"] = { has("sct"), nil, "Combat Text" },
     ["sctd"] = { has("sct"), nil, "Combat Text (your damage on enemies)" },
-    ["bagnon"] = { has("bagsOcto"), nil, "Bags (one window for all bags)" },
+    ["bagnon"] = { ourbags, nil, "Bags (one window for all bags)" },
     ["bagshui"] = { has("bagCats"), nil, "Bag categories" },
     ["itemrack"] = { has("gear"), nil, "Gear sets" },
     ["outfitter"] = { has("gear"), nil, "Gear sets" },
@@ -96,8 +98,8 @@ pfUI:RegisterModule("addoncompat", function ()
     ["details"] = { has("meters"), nil, "Meters (damage, healing and more)" },
     ["klhthreatmeter"] = { has("meters"), nil, "Threat meter and threat label" },
     ["mikscrollingbattletext"] = { has("sct"), nil, "Combat Text" },
-    ["onebag"] = { has("bagsOcto"), nil, "Bags (one window for all bags)" },
-    ["onebag3"] = { has("bagsOcto"), nil, "Bags (one window for all bags)" },
+    ["onebag"] = { ourbags, nil, "Bags (one window for all bags)" },
+    ["onebag3"] = { ourbags, nil, "Bags (one window for all bags)" },
     ["swingtimer"] = { has("swing"), nil, "Swing Timer" },
     ["consumesmanager"] = { has("consumes"), nil, "Consumables tracker" },
     ["consumetracker"] = { has("consumes"), nil, "Consumables tracker" },

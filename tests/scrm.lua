@@ -42,6 +42,12 @@ do
   ok(pfUIOctoSCRM and not pfUIOctoSCRMSkip, "ClassicAPI 1.15.8 and no other copy: ours runs")
   ok(wrapped and type(pfUIOctoSCRMBefore) == "table" and pfUIOctoSCRMBefore.GetNumAddOns == _G.GetNumAddOns,
     "and the game's functions are noted first, and the frames its files make")
+  -- (20 Dec 2026, Lurtzimus) nampower not loaded: no half-dead copy calling GetUnitGUID on every mouseover
+  local gug = _G.GetUnitGUID
+  _G.GetUnitGUID = nil
+  Run()
+  ok(pfUIOctoSCRMSkip and not pfUIOctoSCRMReady and string.find(pfUIOctoSCRMWhy or "", "nampower", 1, true), "no nampower: ours steps aside and says why")
+  _G.GetUnitGUID = gug
   list = { { "pfUI", 1, 1 }, { "SuperCleveRoidMacros-main", 1, 1 } }
   Run()
   ok(pfUIOctoSCRMSkip and pfUIOctoSCRMStandalone == "SuperCleveRoidMacros-main", "a separate copy (any folder name) is on: ours steps aside")

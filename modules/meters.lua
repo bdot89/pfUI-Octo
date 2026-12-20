@@ -12,7 +12,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   -- one, the last C.meters.history ones and "overall".
   -- Design and data sources: docs/meters-spec.md. The window is
   -- meters-window.lua, threat is meters-threat.lua.
-  if C.meters.enable ~= "1" then return end
+  if C.meters.enable ~= "1" then _G.pfUI_meterDB = nil return end
 
   local M = {}
   pfUI.meters = M
@@ -600,6 +600,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     M.history = {}
     M.current = nil
     M.lastFight = nil
+    M.restored = nil
     M.Changed()
   end
 
@@ -1443,4 +1444,135 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     end
   end)
   M.frame = f
+
+  -- ---------------------------------------------------------------- kept over a relog
+  -- (20 Dec 2026, Lobo: "I came out of MC and had a whole lot of data and i logged off for a bit, and lost it upon
+  -- reloggin") Overall and the last fights go into pfUI_meterDB (per character) at logout and /reload, and come back
+  -- at login. The file they share with pfUI's settings must stay well under what Lua 5.0 can load (262144 different
+  -- values in one file, else the client drops the whole file - settings too), so only KEEPMAX values are kept: Overall
+  -- first, then the newest fights, a fight that does not fit without its chart, then no older ones. The live tables are
+  -- handed over, not copied (a copy would double the meters' memory on the way out).
+  M.KEEPMAX = 100000
+  M.KEEPLINE = 150 -- samples of each fight's chart
+
+  -- how many values a table holds; nil when it holds something that cannot be saved. Broken numbers (nan, inf) would
+  -- make the saved file unreadable: 0 instead.
+  local function Weigh(t, depth)
+    if depth > 10 then return end
+    local n = 1
+    for k, v in pairs(t) do
+      local kind = type(v)
+      if kind == "table" then
+        local w = Weigh(v, depth + 1)
+        if not w then return end
+        n = n + w
+      elseif kind == "number" then
+        if v ~= v or v > 1e300 or v < -1e300 then t[k] = 0 end
+        n = n + 1
+      elseif kind == "string" or kind == "boolean" then
+        n = n + 1
+      else
+        return
+      end
+    end
+    return n
+  end
+
+  -- at logout: plain table work only (a unit, frame or CVar call in PLAYER_LOGOUT can crash the client)
+  function M.SaveLog()
+    _G.pfUI_meterDB = nil
+    if C.meters.keeplog == "0" or M.testOn then return end
+    local cur = M.current
+    if cur then
+      -- logging out in the middle of a fight: it ends here
+      local best, bestv = nil, 0
+      for name, v in pairs(cur.enemies) do if v > bestv then best, bestv = name, v end end
+      cur.name = cur.boss or best or cur.name
+      cur.trash = not cur.boss
+      M.overall.dur = (M.overall.dur or 0) + M.Duration(cur)
+      M.current = nil
+    end
+    if table.getn(M.history) == 0 and not next(M.overall.actors) then return end
+    local db = { v = 1, at = GetTime(), when = time(), zone = M.lastInstance, fights = {} }
+    local left = M.KEEPMAX
+    local w = Weigh(M.overall, 1)
+    if w and w <= left then db.overall, left = M.overall, left - w end
+    for _, seg in ipairs(M.history) do
+      if not seg.test then
+        seg.procseen = nil
+        while seg.timeline and table.getn(seg.timeline) > M.KEEPLINE do
+          local thin = {}
+          for i = 1, table.getn(seg.timeline), 2 do table.insert(thin, seg.timeline[i]) end
+          seg.timeline, seg.step = thin, (seg.step or 1) * 2
+        end
+        w = Weigh(seg, 1)
+        if w and w > left and seg.timeline then
+          seg.timeline, seg.step, seg.hasthreat = nil, nil, nil
+          w = Weigh(seg, 1)
+        end
+        if w and w > left then break end
+        if w then
+          table.insert(db.fights, seg)
+          left = left - w
+        end
+      end
+    end
+    _G.pfUI_meterDB = db
+  end
+
+  -- GetTime() starts again with the PC: every moment in a saved fight moves by the same step, so the clocks in the
+  -- reports stay right and new fights add on to Overall
+  local function Shift(seg, by, seen)
+    seg.start, seg.last, seg.lastdmg = seg.start + by, (seg.last or seg.start) + by, nil
+    for _, a in pairs(seg.actors) do
+      a.lastact = nil
+      for key in pairs(LISTS) do
+        for _, e in ipairs(a[key] or {}) do
+          if e.t and not seen[e] then
+            seen[e] = true
+            e.t = e.t + by
+            for _, h in ipairs(type(e.log) == "table" and e.log or {}) do
+              if h.t and not seen[h] then seen[h] = true h.t = h.t + by end
+            end
+          end
+        end
+      end
+    end
+  end
+
+  local function Whole(seg)
+    return type(seg) == "table" and type(seg.start) == "number" and type(seg.actors) == "table"
+      and type(seg.enemies) == "table" and type(seg.foes) == "table" and type(seg.byspell) == "table"
+  end
+
+  function M.LoadLog()
+    local db = _G.pfUI_meterDB
+    _G.pfUI_meterDB = nil
+    if C.meters.keeplog == "0" or type(db) ~= "table" or db.v ~= 1 or type(db.fights) ~= "table" then return end
+    local ok = pcall(function()
+      local by, seen = GetTime() - (db.at or 0), {}
+      local keep, list = tonumber(C.meters.history) or 10, {}
+      for _, seg in ipairs(db.fights) do
+        if Whole(seg) and table.getn(list) < keep then
+          Shift(seg, by, seen)
+          table.insert(list, seg)
+        end
+      end
+      if Whole(db.overall) then
+        Shift(db.overall, by, seen)
+        db.overall.name = T["Overall"]
+        M.overall = db.overall
+      end
+      M.history = list
+    end)
+    if not ok then M.Reset() return end
+    M.restored = true
+    -- back in the same raid within the hour: not asked again whether to reset
+    if db.when and time() - db.when < 3600 then M.lastInstance = db.zone end
+    M.Changed()
+  end
+  M.LoadLog()
+  local out = CreateFrame("Frame")
+  out:RegisterEvent("PLAYER_LOGOUT")
+  out:SetScript("OnEvent", function() pcall(M.SaveLog) end)
 end)

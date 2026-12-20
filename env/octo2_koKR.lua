@@ -2882,5 +2882,7 @@ local words = {
 ["Reset All"] = "모두 초기화",
 ["Show:"] = "표시:",
 ["Snap"] = "맞추기",
+["Keep fights after a relog"] = "재접속 후에도 전투 기록 유지",
+["Overall and your last fights are still there after you log out or /reload. Very long raids keep the newest fights. Reset the meters to clear them."] = "접속을 종료하거나 /reload 해도 전체 기록과 최근 전투가 남아 있습니다. 아주 긴 공격대는 최신 전투만 유지합니다. 지우려면 미터를 초기화하세요.",
 }
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end

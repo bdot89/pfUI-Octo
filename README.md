@@ -151,6 +151,12 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.88
+- 💾 **Meters keep your fights after a relog** (Lobo): Overall and your last fights are still there after you log out or `/reload`. Very long raids keep the newest fights. Switch it off under Meters > Data > **Keep fights after a relog**. Needs a full game restart once.
+- 🏠 **Coming from the original pfUI? Your setup stays** (Morlitanan): your layout and settings are kept, and every extra starts switched off, so your own Outfitter, aux and threat meter carry on. Your old settings are also saved as a profile, **My old pfUI**. Already switched? `/pfui` > Home > **Like the original pfUI** does the same.
+- 🔧 **No more error flood when nampower isn't loaded** (Lurtzimus, Initial D): every mouseover gave a "GetUnitGUID" error. The built-in macro add-on now steps aside and one chat line at login says what to check.
+- 🔍 **"C stack overflow" says where it came from:** the first one in a session now lists the files that were running, so it can be fixed.
+
 ## 📜 New in 1.4.87
 - 🔓 **Layout mode: unlock as easily as you lock:** the small box beside a frame has a button that says **Lock to...** (green) or **Unlock** (red). The Match / Lock menu also lists what is locked to a frame, and unlocks one box or the whole group. Unlocked frames stay where they are.
 

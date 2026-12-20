@@ -990,6 +990,8 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     Chk(p, "Merge pets into their owner", nil, G, "mergepets", function() M.who = {} end)
     Chk(p, "Everyone nearby (battlegrounds)", nil, G, "trackall", function() M.who = {} end)
     Drop(p, "Fights kept", nil, List({ { "5", "5" }, { "10", "10" }, { "20", "20" }, { "30", "30" } }), G, "history", function() end)
+    Chk(p, "Keep fights after a relog", "Overall and your last fights are still there after you log out or /reload. Very long "
+      .. "raids keep the newest fights. Reset the meters to clear them.", G, "keeplog", function() end)
     W.Card(p, "Avoidable damage", { icon = "Interface\\Icons\\Ability_Rogue_Feint",
       tip = "Damage a player took from something they could have stepped out of: breath, sweeps, fire on the ground. "
         .. "Show it with the display \"Avoidable Damage Taken\" (the title menu > Damage)." })

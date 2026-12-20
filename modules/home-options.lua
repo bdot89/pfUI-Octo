@@ -37,6 +37,21 @@ pfUI:RegisterModule("home-options", "vanilla:tbc", function ()
         { "Everything", "Every extra on", IC .. "INV_Misc_Bag_08", Pick("all", "Everything"), "save" },
         { "Pick parts", "One by one", IC .. "INV_Misc_Gear_08", function() O.PickParts() end, "save" },
       })
+      -- (20 Dec 2026, Morlitanan) as close to the original pfUI as ours gets
+      W.Buttons(p, {
+        { "Like the original pfUI", function()
+          CreateQuestionDialog("Like the original pfUI: its own nameplates, bags, tooltips and windows, and every extra off. "
+            .. "Your layout, bars and frames stay. Your settings of now are kept as the profile \"Before original look\". Reload now?", function()
+            pfUI.KeepCopy("Before original look")
+            pfUI.KeepOriginal()
+            -- (our look went over their nameplate sizes at the first start: pfUI's own sizes again, if never changed)
+            local P = pfUI.plates
+            if P and P.CurrentLook and P.CurrentLook() == "plater" then P.ApplyPreset("pfui") end
+            ReloadUI()
+          end)
+        end, 190, "pfUI's own nameplates, bags, tooltips and windows, and every extra off, so your own Outfitter, aux and "
+          .. "threat meter can do their jobs. Your layout stays." },
+      })
     end
     W.Card(p, "Set up your screen", { icon = IC .. "INV_Misc_Map_01" })
     W.Tiles(p, {

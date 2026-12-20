@@ -65,6 +65,9 @@ pfUI:RegisterModule("meters-capi", "vanilla", function ()
     if not CA.On() then return end
     -- the test fight / test bars show our made-up numbers
     if M.testOn or (M.testUntil or 0) > GetTime() then return end
+    -- (20 Dec 2026) fights brought back from before the login: the DLL does not know them, so Overall is ours until the
+    -- next reset, and so is Current until the first new fight
+    if M.restored and (segkey == "overall" or not (M.current or M.lastFight)) then return end
     local session = Session(segkey, modekey or "damage")
     if not session then return end
     local seg = M.Segment(segkey)

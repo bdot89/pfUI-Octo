@@ -2769,5 +2769,7 @@ local words = {
 ["Reset All"] = "全部重置",
 ["Show:"] = "顯示：",
 ["Snap"] = "貼齊",
+["Keep fights after a relog"] = "重新登入後保留戰鬥紀錄",
+["Overall and your last fights are still there after you log out or /reload. Very long raids keep the newest fights. Reset the meters to clear them."] = "登出或 /reload 後，總計和最近的戰鬥仍會保留。很長的團隊副本只保留最新的戰鬥。重置統計即可清除。",
 }
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end

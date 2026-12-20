@@ -70,11 +70,30 @@ if type(CreateFrame) == "function" then
   end)
 end
 pfUIOctoSCRMStandalone = pfUIOctoSCRMOther()
-pfUIOctoSCRMReady = type(CLASSIC_API_VERSION) == "number" and CLASSIC_API_VERSION >= 11508
+-- (20 Dec 2026, Lurtzimus, Initial D: "scrm\Utility.lua:81: attempt to call global 'GetUnitGUID' (a nil value)" on every
+-- mouseover) nampower was not loaded (its line gone from dlls.txt): SuperCleveRoidMacros only prints a warning then and
+-- runs on half dead. GetUnitGUID came with nampower 3.0, the oldest it works with.
+pfUIOctoSCRMNoNampower = type(GetUnitGUID) ~= "function"
+pfUIOctoSCRMReady = type(CLASSIC_API_VERSION) == "number" and CLASSIC_API_VERSION >= 11508 and not pfUIOctoSCRMNoNampower
 if pfUIOctoSCRMStandalone then
   pfUIOctoSCRMWhy = "the separate " .. pfUIOctoSCRMStandalone .. " is switched on"
-elseif not pfUIOctoSCRMReady then
+elseif not (type(CLASSIC_API_VERSION) == "number" and CLASSIC_API_VERSION >= 11508) then
   pfUIOctoSCRMWhy = "it needs ClassicAPI 1.15.8 or newer"
+elseif pfUIOctoSCRMNoNampower then
+  pfUIOctoSCRMWhy = "nampower is not loaded (or older than 3.0)"
+  -- said once at login: macros with [conditions] stop working without it, and nothing else tells why
+  if type(CreateFrame) == "function" then
+    local say = CreateFrame("Frame")
+    say:RegisterEvent("PLAYER_LOGIN")
+    say:SetScript("OnEvent", function()
+      this:UnregisterAllEvents()
+      local cfg = rawget(_G, "pfUI_config")
+      if type(cfg) == "table" and type(cfg.disabled) == "table" and cfg.disabled.scrm == "1" then return end
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: the game started without |cffff6060nampower|r, so macros with "
+        .. "[conditions] are off. Close the game, run the Octo Installer, check that nampower.dll is in dlls.txt, and "
+        .. "start the game through the launcher.")
+    end)
+  end
 else
   pfUIOctoSCRMWhy = nil
 end

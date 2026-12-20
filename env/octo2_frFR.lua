@@ -2614,5 +2614,7 @@ local words = {
 ["Reset All"] = "Tout réinitialiser",
 ["Show:"] = "Afficher :",
 ["Snap"] = "Aimanter",
+["Keep fights after a relog"] = "Garder les combats après déconnexion",
+["Overall and your last fights are still there after you log out or /reload. Very long raids keep the newest fights. Reset the meters to clear them."] = "Le total et vos derniers combats sont toujours là après une déconnexion ou un /reload. Les raids très longs gardent les combats les plus récents. Réinitialisez les compteurs pour les effacer.",
 }
 for k, v in pairs(words) do if rawget(T, k) == nil then T[k] = v end end

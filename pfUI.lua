@@ -609,6 +609,59 @@ function pfUI.SetPart(p, on)
   end
 end
 
+-- (20 Dec 2026, Morlitanan: "It says to keep our settings, but action bars are literally the only thing that was kept ...
+-- is it possible to have just minor changes and keep layout, outfitter, aux, threatmeter, etc as it was?") Someone coming
+-- from the original pfUI kept their settings, but every part of ours they had never seen started switched on on top.
+-- Now they start with all of it off (pfUI.KeepOriginal), as a new character does; Home > Quick setup has it as a button.
+
+-- settings written by the original pfUI and never by ours: none of our groups in them (asked before LoadConfig)
+function pfUI.FromOriginal()
+  if type(pfUI_config) ~= "table" or pfUI.api.isempty(pfUI_config) then return nil end
+  if type(pfUI_init) == "table" and pfUI_init.wizardv2 then return nil end
+  for _, g in ipairs({ "meters", "plates", "bagsocto", "mapstyle", "art", "gear" }) do
+    if pfUI_config[g] ~= nil then return nil end
+  end
+  return type(pfUI_config.unitframes) == "table" or type(pfUI_config.global) == "table" or nil
+end
+
+-- a copy of the settings as they are, among the profiles (Settings > Profiles loads it)
+function pfUI.KeepCopy(name)
+  pfUI_profiles = pfUI_profiles or {}
+  pfUI_profiles[name] = pfUI.api.CopyTable(pfUI_config)
+end
+
+-- everything we add to the original pfUI's looks: off. Settings the original has too are never touched here.
+function pfUI.KeepOriginal()
+  for _, p in ipairs(pfUI.PARTS) do pfUI.SetPart(p, false) end
+  local c = pfUI_config
+  local function Set(path, values)
+    local g = PartGroup(path)
+    if type(g) ~= "table" then return end
+    for k, v in pairs(values) do g[k] = v end
+  end
+  Set("plates", { enable = "0", firstlook = "1" }) -- (firstlook: plates.lua would put our sizes over theirs once)
+              -- pfUI's own nameplates
+  Set("bagsocto", { enable = "0" })            -- pfUI's own bags
+  Set("appearance", { charlook = "0" })        -- character window, spellbook, professions, honor
+  Set("charframe", { enable = "0", others = "0", prof = "0" })
+  Set("honor", { page = "0" })
+  Set("range", { enable = "0" })
+  Set("tooltip", { x_sources = "0", x_mobstats = "0", x_mobhits = "0", x_mobarmor = "0", x_mobresist = "0", x_ilvl = "0",
+                   x_disenchant = "0", x_gather = "0", x_skin = "0", itemcount = "0", auracaster = "0" })
+  Set("buffs", { cooldown_anim = "0" })
+  Set("castbar.player", { showpush = "0", spellqueue = "0" })
+  Set("castbar.target", { showpush = "0" })
+  Set("castbar.focus", { showpush = "0" })
+  Set("unitframes", { losfade = "0" })
+  for _, u in pairs(type(c.unitframes) == "table" and c.unitframes or {}) do
+    if type(u) == "table" and u.o_elite ~= nil then
+      u.o_elite, u.o_stance, u.o_purge, u.o_selhl, u.o_cast, u.o_status = "none", "0", "0", "0", "0", "0"
+    end
+  end
+  Set("panel", { arrow = "0", arrowon = "1" })
+  c.setup = "original"
+end
+
 -- the options modules that start at login all the same (see the module loop below)
 pfUI.DEFER_KEEP = {
   ["octo-options"] = true,        -- the options window itself
@@ -687,9 +740,36 @@ pfUI:SetScript("OnEvent", function()
       pfUI_config = pfUI.octo.Profile()
     end
 
+    -- (20 Dec 2026, Morlitanan) from the original pfUI: their settings kept as a profile, our extras off. What our
+    -- one-time fixes below would change of theirs (micro menu, buff finding, the bar under the map) stays theirs.
+    local original, own = not pfUI.freshInstall and pfUI.FromOriginal(), nil
+    if original then
+      pfUI.fromOriginal = true
+      pcall(pfUI.KeepCopy, "My old pfUI (" .. (UnitName("player") or "?") .. ")")
+      local panel, uf = pfUI_config.panel, pfUI_config.unitframes
+      own = { micro = type(panel) == "table" and type(panel.micro) == "table" and panel.micro.enable or "0",
+              buffs = type(uf) == "table" and uf.buffdetect or "0" }
+      -- (their raid mark's place and size: LoadConfig moves the old default once)
+      if type(pfUI_config.nameplates) == "table" then pfUI_config.nameplates.raidiconabove = "1" end
+    end
+
     pfUI:LoadConfig()
     pfUI:MigrateConfig()
     pfUI:UpdateFonts()
+
+    if original then
+      pfUI.KeepOriginal()
+      pfUI_config.panel.micro.enable, pfUI_config.panel.bagbar.enable = own.micro, own.micro
+      pfUI_config.unitframes.buffdetect = own.buffs
+      pfUI_config.mapstyle.barback = "1"
+      local say = CreateFrame("Frame")
+      say:RegisterEvent("PLAYER_ENTERING_WORLD")
+      say:SetScript("OnEvent", function()
+        this:UnregisterAllEvents()
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: your pfUI setup is kept as it was, and every extra is off. "
+          .. "Add the ones you like: |cffffffff/pfui|r > Home > Quick setup > |cffffffffPick parts|r.")
+      end)
+    end
 
     -- (15 Dec 2026, user: players find it "overwhelming ... maybe have all modules turned off ... unless they choose
     -- otherwise in the setup") a brand-new character starts with every extra part (pfUI.PARTS) off: the core UI only.
@@ -772,6 +852,12 @@ print = print or message
 
 error = function(msg)
   if PF_DEBUG_MODE then message(debugstack()) end
+  -- (20 Dec 2026) "C stack overflow" names no file: the first time in a session, say which files were running
+  if msg == "C stack overflow" and not PFUI_CSTACK_SAID and debugstack then
+    PFUI_CSTACK_SAID = true
+    local ok, st = pcall(debugstack, 2, 12, 4)
+    if ok and st then DEFAULT_CHAT_FRAME:AddMessage("|cffcc3333C stack overflow, from:|r " .. string.sub(st, 1, 900)) end
+  end
   if string.find(msg, "AddOns\\pfUI") then
     DEFAULT_CHAT_FRAME:AddMessage("|cffcc3333ERROR: |cffff5555".. (msg or "nil" ))
   elseif not pfUI_config or (pfUI_config.global and pfUI_config.global.errors == "1") then
