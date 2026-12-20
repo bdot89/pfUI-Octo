@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.95", {
+    { "Molten Core runes", "(Divinefail's MCRunes, built in and fixed): says in raid chat who doused which rune, with the count and when Majordomo is up, and can ask for each rune after its boss. Off until you switch it on in Quality of Life > Raid Tools. Needs SuperWoW. /douse lists the runes." },
+  } },
   { "1.4.94", {
     { "Nameplate texts stay put when the target dies", "on some screens the last numbers and the killing blow jumped to the left and down." },
   } },
@@ -163,16 +166,5 @@ pfUI.octoNotes = {
   { "1.4.56", {
     { "Skin backgrounds are back", "Alliance, Cartoon, Gothic, Horde and Steampunk each have their own painted page again (texture and emblem), saved with the skin, so a colour profile can't take it away. Needs a full game restart." },
     { "Glows fit what they light", "a small icon gets a small glow, a big card a big one." },
-  } },
-  { "1.4.55", {
-    { "New window skins", "Cartoon, Gothic, Horde, Alliance, Steampunk and KeenhoofArtERROR next to Christmas and Octo (Settings > UI look). They switch live, and a colour profile recolours each painted part cleanly. KeenhoofArtERROR asks for one reload." },
-    { "Painted clocks tell the time", "on the new skins the server time sits in the painted clock and its hands turn." },
-    { "Ten glows", "Chase, Breathe, Comet, Marquee, Flash, Ripple, Twinkle, Shine, Corners and Clash, with colour, speed and size (Settings > UI look > Glow). Everything NEW wears the glow you pick, and a sidebar section with something new glows round its name." },
-    { "Window sizes", "every pfUI window, or each one on its own (Settings > UI look > Sizes)." },
-    { "Login screen accounts", "your characters, gold and mail on the login screen. Start the game with the Play OctoWoW shortcut, then log into each account once." },
-    { "What / Why / How", "every options page starts with three short lines saying what it changes, why and how. \"Hide tips\" turns them off." },
-    { "Raid marks in one place", "Art & Extras > Raid marks has the looks, their place and size on nameplates, and how to get them over heads (full restart through the Play OctoWoW shortcut)." },
-    { "Cleaner chat Design page", "previews stay inside their boxes, the steps run in order, the menu choices are in one Menus card, and new messages can use the ten glows." },
-    { "Fixes", "picture grids no longer run under the next cards and pages scroll again; the header buttons all use one text size; clicking through skins fast no longer leaves the Christmas lights on; the loot window no longer stays as a black box after Auto Loot (Deathanu)." },
   } },
 }

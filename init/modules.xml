@@ -249,6 +249,7 @@
   <Include file="..\modules\minigames.lua"/>
   <Include file="..\modules\minigames-options.lua"/>
   <Include file="..\modules\worldbuffs.lua"/>
+  <Include file="..\modules\mcrunes.lua"/>
   <Include file="..\modules\demo.lua"/>
   <Include file="..\modules\demo-options.lua"/>
   <Include file="..\modules\auction.lua"/>

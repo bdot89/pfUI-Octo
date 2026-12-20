@@ -151,6 +151,9 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.95
+- 🔥 **Molten Core runes** (Divinefail's MCRunes, built in and fixed): says in raid chat who doused which rune, with the count and when Majordomo is up, and can ask for each rune after its boss. Off until you switch it on in Quality of Life > Raid Tools. Needs SuperWoW. `/douse` lists the runes.
+
 ## 📜 New in 1.4.94
 - 💥 **Nameplate texts stay put when the target dies**: on some screens the last numbers and the killing blow jumped to the left and down.
 

@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "mcrunes", page = "qolraid", label = "Molten Core runes", card = "Molten Core runes", ver = "1.4.95",
+    text = "Molten Core: who doused which rune in raid chat, and a reminder after each boss (Quality of Life > Raid Tools)." },
   { id = "enchwork", page = "enchwork", label = "Enchant requests", ver = "1.4.83",
     text = "Enchanters: chat requests for an enchant you know pop up, with a button that types the whisper (Quality of Life)." },
   { id = "olquestinfer", page = "octoloot", label = "Tick quests done before a later step", ver = "1.4.74",

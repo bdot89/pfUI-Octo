@@ -266,6 +266,23 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
       end, 120, "Shows the window whatever the group (Show it: Always)." },
       { "Move it", function() if pfUI.unlock then pfUI.unlock:Show() end end, 100, "Layout mode: drag its box." },
     })
+    -- (20 Dec 2026, Divinefail's MCRunes: "we often miss douses")
+    if C.mcrunes then
+      W.Card(p, "Molten Core runes", { icon = "Interface\Icons\Spell_Frost_SummonWaterElemental", tip = "Sees a raid member douse a rune in "
+        .. "Molten Core and says in raid chat which one and by whom, with the count; on the 7th, that Majordomo is up. "
+        .. "Needs SuperWoW to see douses. Only one person with pfUI Octo posts (the raid leader first). /douse lists the runes." })
+      O.PfChk(p, "Molten Core runes", "Rune douses in raid chat. Takes a reload to switch on or off.", Group("mcrunes"), "enable", Reload)
+      Drop(p, "Say it", "Who posts a douse in raid chat.", {
+        { key = "auto", label = "Leader first, else one of us" }, { key = "on", label = "Always me" },
+        { key = "off", label = "Only in my chat" } }, "mcrunes", nil, "mode", function() end)
+      O.PfChk(p, "Ask for douses", "After each boss with a rune, asks the raid (twice) to douse it, unless it is done.",
+        Group("mcrunes"), "ask", function() end)
+      W.Live(p, function()
+        local MR = pfUI.mcrunes
+        if not MR then return "|cff888888Needs a full restart of the game once (new file).|r" end
+        return "|cff888888Runes doused this lockout:|r " .. MR.Count() .. "/" .. MR.TOTAL .. "  |cff888888/douse for the list|r"
+      end)
+    end
     if C.weirdutils then
       W.Card(p, "World markers", { tip = "Needs DucielPerf or WeirdUtils (world markers on). WeirdUtils' settings: Settings > WeirdUtils." })
       O.PfChk(p, "World marker bar", "A bar of the world markers: left-click on you, right-click then click the ground, Shift-click removes.",

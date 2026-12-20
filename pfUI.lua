@@ -606,6 +606,7 @@ pfUI.PARTS = {
   { mod = "lootfilter", "Loot Filter", "Leaves the loot you never want behind.", "INV_Misc_Coin_02" },
   { set = { "autoloot", "enable", "1", "0" }, "Auto Loot", "Loots every corpse around you after a fight.", "INV_Misc_Bag_10_Blue" },
   { set = { "worldbuffs", "enable", "1", "0" }, rec = true, "World Buffs", "A countdown for Onyxia, Nefarian, Rend and Hakkar buffs.", "INV_Misc_Head_Dragon_01" },
+  { set = { "mcrunes", "enable", "1", "0" }, "Molten Core Runes", "Says in raid chat who doused which rune, and asks after each boss.", "Spell_Frost_SummonWaterElemental" },
   { set = { "flight", "enable", "1", "0" }, rec = true, "Flight Timer", "How long your flight takes, as a bar.", "INV_Feather_01" },
   { set = { "appearance.worldmap", "transports", "1", "0" }, "Boats & Zeppelins", "Where every boat, zeppelin and the tram is on the map.", "INV_Misc_Map_01" },
   { set = { "raidtools", "show", "lead", "never" }, rec = true, "Raid Tools", "Ready check, pull timer and marks when you lead.", "Ability_Warrior_BattleShout" },
