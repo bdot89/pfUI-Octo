@@ -1116,7 +1116,7 @@ function pfUI:LoadConfig()
     gossip = "0", gtaxi = "1", gvendor = "1", gbank = "1", gbattle = "1", gtrainer = "0", gtext = "Teleport me to the Molten Core",
     quests = "shift", questaccept = "1", questrepeat = "1",
     rightclick = "1", split = "1", splitsize = "1",
-    chatrolls = "0", chatjunk = "0", chatmoney = "0",
+    chatrolls = "0", chatjunk = "0", chatjunkself = "0", chatmoney = "0",
     worldmute = "0", worldname = "World", worldraid = "1", worlddungeon = "1", worldbg = "1", worldalways = "0",
     lzsel = "0", lzadvanced = "0",
     salva = "off", camera = "0", cameradist = "50", keys = "0", keylogout = "0",

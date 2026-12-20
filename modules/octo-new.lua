@@ -168,6 +168,8 @@ local SEED = {
     text = "Your shield next to the totems, with its charges and time left." },
   { id = "totemimbue", page = "totembars", card = "Layout", label = "Weapon imbue button", ver = "1.4.85",
     text = "Your weapon imbue next to the totems, with its time left." },
+  { id = "lzjunkself", page = "lzmore", card = "Chat", label = "Hide my own grey and white loot", ver = "1.4.90",
+    text = "Your own grey and white loot lines stay out of chat (OctoLazy)." },
   { id = "keeplog", page = "mtdata", card = "Tracking", label = "Keep fights after a relog", ver = "1.4.88",
     text = "The meters' fights are still there after you log out or /reload. On from the start." },
   { id = "microvis", page = "abbars", card = "Micro menu & bag bar", label = "Micro menu shows", ver = "1.4.80",

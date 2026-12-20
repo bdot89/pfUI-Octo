@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.90", {
+    { "Hide your own grey and white loot in chat", "a new OctoLazy option (Bags, chat & more > Chat). You still loot everything; only the chat line is hidden. Off until you tick it." },
+    { "XP and reputation bars, easier to set up", "(FilotiKilla): right-click either bar in layout mode (/moveui) to open its settings, with Always Show at the top." },
+  } },
   { "1.4.89", {
     { "Smaller save file", "UI layouts share one copy of your settings and keep only what differs, in named profiles too. Profiles with several layouts take about half the space, so less is read at every login. Your old layouts are converted by themselves, with every setting the same." },
     { "Faster login", "the translations you do not use are no longer built at every login, only your own language." },
@@ -176,8 +180,5 @@ pfUI.octoNotes = {
   { "1.4.51", {
     { "/dot target HIGHEST_HP picks the right mob", "it takes the mob with the most health left (it took the biggest mob), and the bars' \"Lock the order in combat\" and \"Target on top\" no longer change what a macro picks (Big Ouwl)." },
     { "DLL bat is safer", "the DLLs DucielPerf replaces only leave dlls.txt once DucielPerf is really in your game folder, so a failed download can't leave you with neither. The raid marks step no longer shows a red \"file does not exist\": its script now comes with pfUI Octo (Big Ouwl)." },
-  } },
-  { "1.4.50", {
-    { "Update window reminds you of your DLLs", "the \"A new pfUI Octo is out\" window now has a 4th step: after updating pfUI, run the Octo Installer (or Install pfUI Octo DLLs.bat) for the newest DLLs. The box after login still warns when one of your DLLs is older than the one pfUI Octo was made with." },
   } },
 }

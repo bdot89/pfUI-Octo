@@ -978,6 +978,13 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
         local p2 = Pat(_G.LOOT_ITEM_MULTIPLE)
         if (p and find(msg, p)) or (p2 and find(msg, p2)) then return true end
       end
+      -- (20 Dec 2026, a player's request) your own "You receive loot" lines of grey and white items; bought, quest reward and
+      -- crafted ones have other texts ("You receive item", "You create") and stay
+      if On("chatjunkself") and (find(msg, "ff9d9d9d") or find(msg, "ffffffff")) then
+        local p = Pat(_G.LOOT_ITEM_SELF)
+        local p2 = Pat(_G.LOOT_ITEM_SELF_MULTIPLE)
+        if (p and find(msg, p)) or (p2 and find(msg, p2)) then return true end
+      end
     elseif event == "CHAT_MSG_MONEY" then
       if On("chatmoney") then return true end
     elseif event == "CHAT_MSG_CHANNEL" and On("worldmute") then

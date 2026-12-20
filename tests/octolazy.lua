@@ -263,6 +263,19 @@ ok(LZ.ChatDrop("CHAT_MSG_LOOT", rollLine), "others' green roll lines hidden")
 ok(not LZ.ChatDrop("CHAT_MSG_LOOT", "You won: " .. Link(9999)), "your own lines stay")
 S.chatrolls = "0"
 ok(not LZ.ChatDrop("CHAT_MSG_LOOT", rollLine), "switched off: shown")
+-- your own grey and white loot lines (20 Dec 2026)
+do
+  local function L2(c, n) return "|c" .. c .. "|Hitem:1:0:0:0|h[" .. n .. "]|h|r" end
+  local grey, white, green = L2("ff9d9d9d", "Cracked Bill"), L2("ffffffff", "Linen Cloth"), L2("ff1eff00", "Nice Belt")
+  local one, many = _G.LOOT_ITEM_SELF or "You receive loot: %s.", _G.LOOT_ITEM_SELF_MULTIPLE or "You receive loot: %sx%d."
+  ok(not LZ.ChatDrop("CHAT_MSG_LOOT", string.format(one, grey)), "own grey loot shows while the option is off")
+  S.chatjunkself = "1"
+  ok(LZ.ChatDrop("CHAT_MSG_LOOT", string.format(one, grey)) and LZ.ChatDrop("CHAT_MSG_LOOT", string.format(many, white, 3)), "own grey and white loot hidden")
+  ok(not LZ.ChatDrop("CHAT_MSG_LOOT", string.format(one, green)), "own green loot stays")
+  ok(not LZ.ChatDrop("CHAT_MSG_LOOT", "You receive item: " .. white .. ".") and not LZ.ChatDrop("CHAT_MSG_LOOT", "You create: " .. white .. "."), "bought and crafted stay")
+  ok(not LZ.ChatDrop("CHAT_MSG_LOOT", "Bob receives loot: " .. grey .. "."), "other players' lines have their own option")
+  S.chatjunkself = "0"
+end
 S.worldmute = "1"
 inst = { true, "raid" }
 ok(LZ.ChatDrop("CHAT_MSG_CHANNEL", "lfg", "Bob", "", "5. World", "", "", "", "", "World"), "World quiet in a raid")
@@ -412,4 +425,16 @@ do
   S2.quests, S2.questchoice = keepQ, keepC
   for _, k in ipairs(names) do _G[k] = was[k] end
   _G.pfUI_cache = wasCache
+end
+
+-- (20 Dec 2026, FilotiKilla) layout mode: right-click on the XP / reputation bar opens that bar's own page
+do
+  local O = pfUI.octoui and pfUI.octoui.Options
+  local xp, rep = O and O:FindLegacy("XP Bar", "Experience Bar"), O and O:FindLegacy("XP Bar", "Reputation Bar")
+  ok(xp == "l:XP Bar/Experience Bar" and rep == "l:XP Bar/Reputation Bar", "the XP and reputation bars' pages are found (" .. tostring(xp) .. ", " .. tostring(rep) .. ")")
+  local shown
+  for _, grp in ipairs(O and O.groups or {}) do
+    for _, b in ipairs(grp.buttons or {}) do if b.key == rep then shown = tostring(grp.header.text:GetText()) .. " > " .. tostring(b.text and b.text.GetText and b.text:GetText()) end end
+  end
+  if os.getenv("PFUI_SHOWNAV") then print("NAV " .. tostring(shown)) end
 end

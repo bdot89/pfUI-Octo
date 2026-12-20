@@ -151,6 +151,10 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.90
+- 🎲 **Hide your own grey and white loot in chat:** a new OctoLazy option (Bags, chat & more > Chat). You still loot everything; only the chat line is hidden. Off until you tick it.
+- 📏 **XP and reputation bars, easier to set up** (FilotiKilla): right-click either bar in layout mode (`/moveui`) to open its settings, with **Always Show** at the top.
+
 ## 📜 New in 1.4.89
 - 💾 **Smaller save file:** UI layouts share one copy of your settings and keep only what differs, in named profiles too. Profiles with several layouts take about half the space, so less is read at every login. Your old layouts are converted by themselves, with every setting the same.
 - ⚡ **Faster login:** the translations you do not use are no longer built at every login, only your own language.

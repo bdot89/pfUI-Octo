@@ -85,6 +85,9 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     ["PanelRight"]       = { "chpanels", nil },
     ["PanelMinimap"]     = { "chpanels", nil },
     ["MeterToggle"]      = { "mtwindows", nil, "Where they are" },
+    -- (20 Dec 2026, FilotiKilla: "cant find a way to make the xp/rep bar always shown") right-click: their own pages
+    ["ExperienceBar"]    = { T["XP Bar"], T["Experience Bar"] },
+    ["ReputationBar"]    = { T["XP Bar"], T["Reputation Bar"] },
     ["PanelMicroButton"] = { "abbars", nil, "Micro menu & bag bar" },
     ["PanelBagBar"]      = { "abbars", nil, "Micro menu & bag bar" },
 
