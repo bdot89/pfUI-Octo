@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.92", {
+    { "Picking a chat design works for everyone", "(Antimuggles): with the Whisper Window part switched off, as it is on new characters, the new chat never showed. Now it does, with your whispers in it." },
+    { "The options window in other languages", "every section is back under its own heading with its on/off dot, \"Settings\" is no longer there twice, and the chat's Old / New switch is back." },
+  } },
   { "1.4.91", {
     { "The killing blow shows over nameplates", "(Antimuggles): when a mob died, its nameplate took every damage number with it, and the last hit never showed. The numbers now stay where the plate was and finish, the killing blow with them, also when a mob dies in one hit." },
     { "Always Show for the XP and reputation bar is back", "(FilotiKilla): the tick was hidden behind its own panel. The same fault could hide the first setting on other pages (bags, loot, buffs, castbar, minimap and more); fixed for all of them." },
@@ -177,8 +181,5 @@ pfUI.octoNotes = {
   { "1.4.53", {
     { "Options search no longer throws errors", "searching could spam sct-preview.lua:30 'db' (a nil value) before combat text had started (JCriterio)." },
     { "Quest log goes dark too", "\"Dark quest and gossip window\" now also darkens the quest log page (JCriterio)." },
-  } },
-  { "1.4.52", {
-    { "Dark quest window is easy to find", "\"Dark quest and gossip window\" is now on Settings > Scale, profiles and look, next to \"Sharp window look\" (it was only on the old Components > Skins page) (JCriterio)." },
   } },
 }

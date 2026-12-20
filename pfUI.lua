@@ -809,7 +809,8 @@ pfUI:SetScript("OnEvent", function()
     -- Kept at login: the options shell and the pages whose code other modules call at run time or that set defaults.
     pfUI.deferred = {}
     for _, m in pairs(this.modules) do
-      if not ( pfUI_config["disabled"] and pfUI_config["disabled"][m]  == "1" ) then
+      -- (chat-whispers always starts: the new chat is built on it; switched off it stays quiet - WH.Quiet)
+      if m == "chat-whispers" or not ( pfUI_config["disabled"] and pfUI_config["disabled"][m]  == "1" ) then
         if string.find(m, "%-options$") and not pfUI.DEFER_KEEP[m] and not pfUI.nodefer then
           table.insert(pfUI.deferred, m)
         else

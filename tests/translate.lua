@@ -21,6 +21,51 @@ ok(W.T("Octo test word") == "Octo test word", "English stays English")
 pfUI_config.global.language = keep
 T["Octo test word"] = old
 
+-- (20 Dec 2026, Antimuggles' video) the options window in every language: each section under its own heading, with its
+-- strip and power dot, none twice - the same list as in English
+do
+  local O, env = pfUI.octoui.O or pfUI.octoui, pfUI.env.T
+  if not O.BuildNav then for _, v in pairs(pfUI.octoui) do if type(v) == "table" and v.BuildNav then O = v end end end
+  local cats = pfUI.gui.frames.order
+  local function List()
+    local out = {}
+    for _, gr in ipairs(O.groups) do table.insert(out, gr.name .. ":" .. table.getn(gr.buttons) .. (gr.headFrame and "*" or "")) end
+    return table.concat(out, ", ")
+  end
+  local cur = O.current
+  O.ResetEn()
+  O:BuildNav()
+  local english = List()
+  ok(string.find(english, "Chat & Panels", 1, true), "the sections in English: " .. string.sub(english, 1, 60) .. "...")
+  for _, l in ipairs(langs) do
+    local tt, was, texts = pfUI_translation[l], {}, {}
+    local function Put(k)
+      if was[k] == nil then was[k] = rawget(env, k) or false end
+      rawset(env, k, rawget(tt, k) or k)
+    end
+    for _, n in ipairs(O.NAV) do Put(n[1]) for _, s in ipairs(n[2]) do Put(s) end end
+    for i, c in ipairs(cats) do
+      texts[i] = c.text.text or c.text:GetText()
+      if texts[i] then c.text.text = rawget(tt, texts[i]) or texts[i] end
+    end
+    local realSet = {}
+    for i, c in ipairs(cats) do local s = c.text.text realSet[i] = rawget(c.text, "GetText") c.text.GetText = function() return s end end
+    pfUI_config.global.language = l
+    O.ResetEn()
+    O:BuildNav()
+    local there = List()
+    ok(there == english, l .. ": the same sections as in English" .. (there == english and "" or (" - " .. there)))
+    O:Select("o:chdesign")
+    ok(O.swap:IsShown() and O.swap.extra and O.swap.extra.def, l .. ": Chat has its Old / New strip")
+    for i, c in ipairs(cats) do c.text.GetText = realSet[i] c.text.text = texts[i] end
+    for k, v in pairs(was) do rawset(env, k, v or nil) end
+  end
+  pfUI_config.global.language = keep
+  O.ResetEn()
+  O:BuildNav()
+  if cur then O:Select(cur) end
+end
+
 -- the locale files: loaded, and the English side is real text
 local known = {}
 local f = io.open(octo_dir .. "/docs/octo-strings.txt", "r")

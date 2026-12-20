@@ -827,6 +827,9 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       if CBm() then CBm().SetLayout(k) end
       O:PaintSwap() O:Refresh()
     end
+    local function Using(k)
+      return function() return Style() == "new" and not IsBlizz("chat") and CBm() and CBm().LayoutKey() == k and true or false end
+    end
     W.Card(p, "3   Sidebar", { tip = "A column of buttons beside the chat instead of a bar over it." })
     W.Live(p, function()
       local k = CBm() and CBm().LayoutKey()
@@ -834,9 +837,9 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       return "|cffffcc44No sidebar.|r Your layout (" .. (CBm() and CBm().LayoutName() or "") .. ") has its buttons over the chat. Pick one:"
     end)
     W.Buttons(p, {
-      { "Sidebar (names)", function() UseSide("sidebar") end, 140, "Every channel by name, with its count.", role = "go" },
-      { "Side rail (icons)", function() UseSide("rail") end, 140, "A column of icon buttons." },
-      { "Slim rail", function() UseSide("slim") end, 110, "A thin column of icons on the chat's edge." },
+      { "Sidebar (names)", function() UseSide("sidebar") end, 140, "Every channel by name, with its count.", on = Using("sidebar") },
+      { "Side rail (icons)", function() UseSide("rail") end, 140, "A column of icon buttons.", on = Using("rail") },
+      { "Slim rail", function() UseSide("slim") end, 110, "A thin column of icons on the chat's edge.", on = Using("slim") },
       { "No sidebar", function() UseSide("bar") end, 110, "Back to the Top bar." },
     })
     W.Dropdown(p, "Side", "Which side of the chat the column stands on.",

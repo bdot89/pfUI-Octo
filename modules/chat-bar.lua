@@ -2441,6 +2441,8 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
   function CB.SetStyle(style)
     S().style = style
     CB.Apply()
+    -- (whispers kept out of the chat windows or not: follows old / new while the Whisper Window part is off)
+    if WH() and WH().ApplyChat then WH().ApplyChat() end
   end
 
   -- ---------------------------------------------------------------- previews (the Design and Panels tabs)

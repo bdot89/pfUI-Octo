@@ -971,7 +971,7 @@ X.NAV_W = NAV_W
   -- what the header, footer and Home page open (10 Dec 2026)
   function O:OpenGroup(name)
     for _, grp in ipairs(self.groups or {}) do
-      if grp.name == (T[name] or name) or grp.name == name then
+      if grp.name == O.En(name) then
         local key = grp.lastKey and self.nav[grp.lastKey] and grp.lastKey or (grp.buttons[1] and grp.buttons[1].key) or grp.single
         if key then self:Select(key) end
         return key
@@ -1961,12 +1961,41 @@ X.NAV_W = NAV_W
 
   -- pfUI's categories and pages, in their order: key "l:<category>" or
   -- "l:<category>/<page>"; O.legacy[key] = { cat = button, page = button }
+  -- (20 Dec 2026, Antimuggles' video, Spanish) a section goes by its English name everywhere - power dots, the strip at
+  -- the top (Chat: Old / New), headings, subtitles are all kept under it - and is only shown translated. It used to
+  -- carry the translated name: in every other language the strip was gone, half the sections sat under "More", and
+  -- "Settings" was there twice. O.En: the English name of a section or pfUI category, from either.
+  local english
+  function O.En(name)
+    if not english then
+      english = {}
+      local ours = {}
+      for _, sec in ipairs(O.octo) do ours[sec[1]] = true end
+      for _, n in ipairs(O.NAV) do
+        for _, src in ipairs(n[2]) do
+          local t = T[src]
+          -- (two names, one translation - Chinese "Bags" and "Bags & Bank": the one that is pfUI's own category)
+          if t and (not english[t] or ours[english[t]]) then english[t] = src end
+        end
+        local t = T[n[1]]
+        if t and not english[t] then english[t] = n[1] end
+      end
+      -- (an English name always means itself, also where it is another one's translation)
+      for _, n in ipairs(O.NAV) do
+        english[n[1]] = n[1]
+        for _, src in ipairs(n[2]) do english[src] = src end
+      end
+    end
+    return name and english[name] or name
+  end
+  function O.ResetEn() english = nil end -- (tests change the language)
+
   local function LegacyList()
     local out = {}
     for _, cat in ipairs(g.frames.order or {}) do
       local name = cat.text and cat.text:GetText()
-      if name and name ~= SEARCH and not O.replaced[name] then
-        local entry = { name = name, cat = cat, pages = {} }
+      if name and name ~= SEARCH and not O.replaced[name] and not O.replaced[O.En(name)] then
+        local entry = { name = name, en = O.En(name), cat = cat, pages = {} }
         for _, child in ipairs(cat.children or {}) do
           table.insert(entry.pages, { name = child.text:GetText(), btn = child })
         end
@@ -2014,11 +2043,11 @@ X.NAV_W = NAV_W
       -- ("Settings") are one section with both sets of pages: the category
       -- used to replace the Octo pages, so "Scale, profiles and look" had no
       -- topic - opened from Profiles it showed with an empty header and tabs
-      if sources[e.name] then
-        sources[e.name].legacy = e
+      if sources[e.en] then
+        sources[e.en].legacy = e
       else
-        sources[e.name] = { legacy = e }
-        table.insert(order, e.name)
+        sources[e.en] = { legacy = e }
+        table.insert(order, e.en)
       end
     end
 
@@ -2028,10 +2057,10 @@ X.NAV_W = NAV_W
     for _, n in ipairs(O.NAV) do
       local list = {}
       for _, src in ipairs(n[2]) do
-        local name = T[src] or src
+        local name = src
         if sources[name] and not used[name] then table.insert(list, name) used[name] = true end
       end
-      if table.getn(list) > 0 then table.insert(plan, { T[n[1]] or n[1], list }) end
+      if table.getn(list) > 0 then table.insert(plan, { n[1], list }) end
     end
     for _, name in ipairs(order) do
       if not used[name] then table.insert(plan, { name, { name } }) end
@@ -2090,7 +2119,7 @@ X.NAV_W = NAV_W
     -- the small headings: each above the first section it holds
     local headOf, lastHead = {}, nil
     for _, hg in ipairs(O.NAVGROUPS) do
-      for _, n in ipairs(hg[2]) do headOf[T[n] or n] = hg[1] end
+      for _, n in ipairs(hg[2]) do headOf[n] = hg[1] end
       lastHead = hg[1]
     end
     local seen = {}
@@ -2188,7 +2217,7 @@ X.NAV_W = NAV_W
       local gr = this.grp
       local on = O:PowerOn(gr)
       GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
-      GameTooltip:AddLine(gr.name .. ": " .. (on and "|cff40d966on|r" or "|cfff24d4doff|r"), K.title[1], K.title[2], K.title[3])
+      GameTooltip:AddLine((T[gr.name] or gr.name) .. ": " .. (on and "|cff40d966on|r" or "|cfff24d4doff|r"), K.title[1], K.title[2], K.title[3])
       if O:PowerParts(gr) then
         GameTooltip:AddLine(on and "Click: the game's own frames for this whole section, at once (click again for pfUI Octo's)."
           or "Click: pfUI Octo's frames again for this whole section, at once.", 1, 1, 1, 1)
@@ -2772,7 +2801,7 @@ X.NAV_W = NAV_W
       local cat, page = obj[n], (n > 1) and obj[1] or nil
       local cname = cap and cat and cat.text and cat.text:GetText()
       local pname = page and page.text and page.text:GetText()
-      if cname and not O.replaced[cname] then
+      if cname and not O.replaced[cname] and not O.replaced[O.En(cname)] then
         local where = cname .. (pname and (" > " .. pname) or "")
         local s = W.Score(text, cap, where)
         if s then

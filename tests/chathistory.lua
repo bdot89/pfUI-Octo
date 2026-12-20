@@ -520,6 +520,24 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
       WH.Close("Rowguy")
       CB.SetLayout(lay or "bar")
     end
+    -- (20 Dec 2026, Antimuggles' video) the part "Whisper Window" off, as on every new character: the new chat shows
+    -- all the same, whispers come in it; on the old chat the part stays off
+    local disWas, modeWas = pfUI_config.disabled["chat-whispers"], pfUI_config.chat.whisper.mode
+    pfUI_config.disabled["chat-whispers"], pfUI_config.chat.whisper.mode = "1", "window"
+    CB.SetStyle("old")
+    ok(not CB.bar:IsShown() and WH.Quiet(), "part off, old chat: no whisper window")
+    WH.OnEvent("CHAT_MSG_WHISPER", "hello there", "Quietone")
+    ok(not WH.windows["Quietone"], "and a whisper opens nothing")
+    CB.SetStyle("new")
+    ok(CB.On() and CB.bar:IsShown() and not WH.Quiet(), "part off, a design picked: the new chat is on the screen")
+    WH.OnEvent("CHAT_MSG_WHISPER", "hello there", "Quietone")
+    ok(WH.windows["Quietone"], "and whispers come in it")
+    WH.Close("Quietone")
+    pfUI_config.disabled["chat-whispers"], pfUI_config.chat.whisper.mode = disWas, modeWas
+    local src = io.open(octo_dir .. "/pfUI.lua", "r")
+    local code = src:read("*a")
+    src:close()
+    ok(string.find(code, 'if m == "chat-whispers" or not', 1, true), "the whisper module is started with its part off")
     -- OLD CHAT: all of it back as it was
     CB.SetStyle("old")
     ok(not CB.bar:IsShown() and not WH.embedded and WH.hub:GetParent() ~= left, "OLD CHAT: the bar goes, the window floats again")

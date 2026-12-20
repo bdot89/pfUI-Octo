@@ -364,6 +364,14 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
   -- (10 Dec 2026, user: "bring back the floating whisper window AS AN OPTION") C.chat.whisper.place = "chat" (inside the
   -- new chat) | "float" (a window of its own in front of the rest, moved and sized freely). The old chat always floats.
   function WH.WantsChat() return S().place ~= "float" end
+  -- (20 Dec 2026, Antimuggles with a video: picking a chat design "never changes" the chat) the new chat needs this
+  -- module, but it was not even started with the part "Whisper Window" off - as it is on every new character - and the
+  -- chat stayed as it was without a word. It always starts now; with the part off, whispers are left alone unless the
+  -- new chat shows them inside it.
+  function WH.Quiet()
+    if not (C.disabled and C.disabled["chat-whispers"] == "1") then return false end
+    return not (C.chat.style == "new" and WH.WantsChat())
+  end
   -- the window and all in it on one layer (a 1.12 child keeps the layer it was made on)
   local function Layer(f, strata)
     f:SetFrameStrata(strata)
@@ -1607,7 +1615,7 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
   -- with "also in chat" off, the chat windows stop listening to whispers
   -- (and listen again when it is back on)
   function WH.ApplyChat()
-    local off = S().mode == "window" and S().alsochat == "0"
+    local off = S().mode == "window" and S().alsochat == "0" and not WH.Quiet()
     WH.removed = WH.removed or {}
     for i = 1, (tonumber(NUM_CHAT_WINDOWS) or 7) do
       local f = _G["ChatFrame" .. i]
@@ -1652,7 +1660,7 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
       return
     end
     if evt == "WHO_LIST_UPDATE" then WH.PaintAll() return end
-    if S().mode ~= "window" then return end
+    if S().mode ~= "window" or WH.Quiet() then return end
     -- (28 Nov 2026) pfUI Octo's own data whispers to the realm data bot ("~OS~...", octoshare.lua): never a window
     if (evt == "CHAT_MSG_WHISPER" or evt == "CHAT_MSG_WHISPER_INFORM") and type(a1) == "string"
       and (string.sub(a1, 1, 4) == "~OS~" or string.sub(a1, 1, 4) == "~O2~") then return end   -- "~O2~" = a bundle
