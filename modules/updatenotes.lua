@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.94", {
+    { "Nameplate texts stay put when the target dies", "on some screens the last numbers and the killing blow jumped to the left and down." },
+  } },
   { "1.4.93", {
     { "Mail sends any amount of gold you have", "more than about half of your gold stopped with \"Not enough money for the postage\", because the gold was counted twice." },
   } },
@@ -171,14 +174,5 @@ pfUI.octoNotes = {
     { "Raid marks in one place", "Art & Extras > Raid marks has the looks, their place and size on nameplates, and how to get them over heads (full restart through the Play OctoWoW shortcut)." },
     { "Cleaner chat Design page", "previews stay inside their boxes, the steps run in order, the menu choices are in one Menus card, and new messages can use the ten glows." },
     { "Fixes", "picture grids no longer run under the next cards and pages scroll again; the header buttons all use one text size; clicking through skins fast no longer leaves the Christmas lights on; the loot window no longer stays as a black box after Auto Loot (Deathanu)." },
-  } },
-  { "1.4.54", {
-    { "Simple mode", "the options show only the settings most people change. Every page puts its basics first, extra cards and extra pages wait in All options. One click on the new Simple button (next to Find a setting) shows everything again; Find a setting still finds every option." },
-    { "Tidier sidebar", "the sections sit under seven headings - Look, Frames & bars, Chat & map, Combat, Bags & loot, Helpers, More." },
-    { "Unit Frames and Nameplates", "in Simple, the preview and its side settings, everything else behind one \"More settings\" button." },
-    { "Nameplate basics first", "Width, Height and \"Raise plates by\" in one Basics card at the top of Nameplates > Look (JCriterio)." },
-    { "Every setting in one place", "the elite marks switch, the nameplate raid mark size and the fight memory switches were each on two pages; now on one." },
-    { "Window Scale goes to 100%", "the options window can be full size on every screen." },
-    { "Chat can fade when idle", "Chat > Windows > Fade when idle (off unless you pick it). The whole panel fades together and comes back on a message, the mouse or Enter (JCriterio)." },
   } },
 }

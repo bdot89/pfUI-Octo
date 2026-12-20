@@ -616,10 +616,28 @@ function CT:Seat(plate, guid, now)
     self.seats[guid] = seat
   end
   seat.x, seat.y, seat.at = X, Y, now
-  -- (a client that measures in other units than it places in, 4K: the factor between the two)
-  local cw = container:GetWidth() or 0
-  seat.k = cw > 0 and cw / w or 1
+  seat.k = self:PlaceFactor(l, b)
   return seat
+end
+-- (20 Dec 2026, Antimuggles with a video: "when the target dies, the text shifts to the left") placing units per
+-- measured unit. It was the container's width over the measured screen width, which is not the same thing on every
+-- client: there it came out below 1 and pulled every seated text toward the bottom left corner. Now measured: a probe
+-- placed 100 units from the container's corner, read back like any plate.
+function CT:PlaceFactor(l, b)
+  local cal = self.calProbe
+  if not cal then
+    cal = CreateFrame("Frame", nil, container)
+    cal:SetWidth(1)
+    cal:SetHeight(1)
+    cal:SetPoint("CENTER", container, "BOTTOMLEFT", 100, 100)
+    self.calProbe = cal
+    if CT.OnProbe then CT.OnProbe(cal) end
+  end
+  local X, Y = cal:GetCenter()
+  if not (X and Y and l) then return 1 end
+  local m = ((X - l) + (Y - b)) / 2
+  if m < 10 or m > 1000 then return 1 end
+  return 100 / m
 end
 -- the seat of a unit whose plate went less than SEATKEEP seconds ago
 function CT:LastSeat(guid)

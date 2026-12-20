@@ -151,6 +151,9 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.94
+- 💥 **Nameplate texts stay put when the target dies**: on some screens the last numbers and the killing blow jumped to the left and down.
+
 ## 📜 New in 1.4.93
 - ✉️ **Mail sends any amount of gold you have**: more than about half of your gold stopped with "Not enough money for the postage", because the gold was counted twice.
 

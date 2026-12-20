@@ -624,7 +624,7 @@ function CT_TestProbeCenter(self)
   local k = CT_TestUnits or 1
   if f == pfCombatTextContainer then
     local w, h = f.w or 1024, f.h or 768
-    if p[3] == "TOPRIGHT" then fresh = { w * k, h * k } elseif p[3] == "BOTTOMLEFT" then fresh = { 0, 0 } end
+    if p[3] == "TOPRIGHT" then fresh = { w * k, h * k } elseif p[3] == "BOTTOMLEFT" then fresh = { (p[4] or 0) * k, (p[5] or 0) * k } end
     if fresh then return fresh[1], fresh[2] end
   elseif f and f.GetCenter then
     local cx, cy = f:GetCenter()
@@ -659,8 +659,11 @@ do
   local px, py = 400, 300
   plate.GetCenter = function() return px, py end
   plate.GetTop = function() return py end
-  for _, units in ipairs({ 1, 2 }) do
+  local gw = pfCombatTextContainer.GetWidth
+  -- (units 0.6 with a width that says otherwise: Antimuggles' "the text shifts to the left" on 1.4.91)
+  for _, units in ipairs({ 1, 2, 0.6 }) do
     CT_TestUnits, CT.plateScanAt = units, -10 -- (the plate was hidden just now: look again)
+    if units == 0.6 then pfCombatTextContainer.GetWidth = function() return 1024 * 0.6 end end
     CT:Show("last-1", 1, 1, 1, "plate", { guid = FOE, target = true })
     local o = LiveText("last-1")
     local up = o.fs.point[5]
@@ -682,6 +685,7 @@ do
     ok(LiveText("no plate") and not LiveText("no plate").plate, "a unit that never had a plate: the scrolling area, as before")
     B.db.sct.plates.fallback = fb
     plate.IsVisible = vis
+    pfCombatTextContainer.GetWidth = gw
     CT:Clear()
   end
   CT_TestUnits = nil
