@@ -151,6 +151,9 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.96
+- 🔥 **Molten Core runes**: the rest of MCRunes' commands: `/douse first <rune>` (which rune the Molten Giant asks for), `/douse mode`, `/douse ask` and `/douse debug`, and a douse is also known by its spell's name.
+
 ## 📜 New in 1.4.95
 - 🔥 **Molten Core runes** (Divinefail's MCRunes, built in and fixed): says in raid chat who doused which rune, with the count and when Majordomo is up, and can ask for each rune after its boss. Off until you switch it on in Quality of Life > Raid Tools. Needs SuperWoW. `/douse` lists the runes.
 

@@ -30,7 +30,16 @@ pfUI:RegisterModule("mcrunes", "vanilla", function ()
   -- the runes' game object entries (pfQuest's object list)
   MR.ENTRY = { [176951] = "Rune of Koro", [176952] = "Rune of Zeth", [176953] = "Rune of Mazj", [176954] = "Rune of Theri",
     [176955] = "Rune of Blaz", [176956] = "Rune of Kress", [176957] = "Rune of Mohn" }
-  MR.GIANT, MR.GIANTRUNE = "0xF130002D8A00DD83", "Rune of Kress"
+  -- (the rune the giant asks for: C.mcrunes.first, /douse first <rune>)
+  MR.GIANT = "0xF130002D8A00DD83"
+  function MR.GiantRune() return MR.Find(S().first) or "Rune of Kress" end
+  local function Debug(msg) if MR.debug then DEFAULT_CHAT_FRAME:AddMessage("|cffff7f00Runes debug:|r " .. msg) end end
+  -- a douse: one of the two spell numbers, or (a server with other numbers) a spell named "... Molten Core Rune"
+  function MR.IsDouse(id)
+    if MR.SPELLS[id] then return true end
+    local name = SpellInfo and id and SpellInfo(id)
+    return type(name) == "string" and string.find(name, "Molten Core Rune", 1, true) and true or false
+  end
   -- a rune from its GUID: "0xF110" .. 6 hex digits of entry .. 6 of spawn
   function MR.FromGuid(guid)
     if type(guid) ~= "string" or string.len(guid) ~= 18 then return nil end
@@ -138,7 +147,12 @@ pfUI:RegisterModule("mcrunes", "vanilla", function ()
     if MR.lastCast[guid] and now - MR.lastCast[guid] < 3 then return end
     MR.lastCast[guid] = now
     local who = (UnitName(guid)) or "Someone"
-    local rune = MR.FromGuid(target) or MR.Guess()
+    local rune = MR.FromGuid(target)
+    if rune then Debug(who .. " doused " .. rune .. " (from its GUID " .. tostring(target) .. ")")
+    else
+      rune = MR.Guess()
+      Debug(who .. " doused, target " .. tostring(target) .. ": " .. (rune and (rune .. " from the last boss killed") or "rune unknown"))
+    end
     if not rune then
       -- (no boss of a lit rune killed yet: say so, never a made-up name)
       if S().mode ~= "off" then
@@ -204,7 +218,7 @@ pfUI:RegisterModule("mcrunes", "vanilla", function ()
   -- the giant's death message has no GUID: look it up (SuperWoW takes a GUID as a unit)
   function MR.CheckGiant()
     if S().ask ~= "1" or not SUPERWOW_VERSION or not MR.InMC() then return end
-    if UnitExists(MR.GIANT) and UnitIsDead(MR.GIANT) then MR.Ask(MR.GIANTRUNE, "Molten Giant") end
+    if UnitExists(MR.GIANT) and UnitIsDead(MR.GIANT) then MR.Ask(MR.GiantRune(), "Molten Giant") end
   end
 
   local f = CreateFrame("Frame")
@@ -247,7 +261,7 @@ pfUI:RegisterModule("mcrunes", "vanilla", function ()
     elseif event == "UPDATE_INSTANCE_INFO" then
       MR.CheckLock()
     elseif event == "UNIT_CASTEVENT" then
-      if arg3 == "CAST" and MR.SPELLS[arg4] and MR.InMC() then MR.OnDouse(arg1, GetTime(), arg2) end
+      if arg3 == "CAST" and MR.InMC() and MR.IsDouse(arg4) then MR.OnDouse(arg1, GetTime(), arg2) end
     elseif event == "CHAT_MSG_COMBAT_HOSTILE_DEATH" then
       if not MR.InMC() then return end
       local _, _, mob = string.find(arg1 or "", "^" .. DIES .. "$")
@@ -287,6 +301,21 @@ pfUI:RegisterModule("mcrunes", "vanilla", function ()
         Sync("U:" .. rune)
       end
       Print(rune .. (cmd == "mark" and " doused" or " lit again") .. " (" .. MR.Count() .. "/" .. MR.TOTAL .. ").")
+    elseif cmd == "first" then
+      local rune = MR.Find(rest)
+      if rune then S().first = rune end
+      Print("the Molten Giant's death asks for " .. MR.GiantRune() .. "  (/douse first <rune or boss>)")
+    elseif cmd == "mode" then
+      rest = string.lower(rest or "")
+      if rest == "auto" or rest == "on" or rest == "off" then S().mode = rest end
+      Print("say it: " .. S().mode .. "  (auto = leader first, on = always me, off = only my chat)")
+    elseif cmd == "ask" then
+      rest = string.lower(rest or "")
+      if rest == "on" then S().ask = "1" elseif rest == "off" then S().ask = "0" end
+      Print("ask for douses after kills: " .. (S().ask == "1" and "on" or "off") .. "  (/douse ask on|off)")
+    elseif cmd == "debug" then
+      MR.debug = not MR.debug
+      Print("debug " .. (MR.debug and "on: each douse prints how its rune was found" or "off"))
     elseif cmd == "report" then
       Chat("Runes doused: " .. MR.Count() .. "/" .. MR.TOTAL)
     elseif cmd == "help" then
@@ -294,6 +323,8 @@ pfUI:RegisterModule("mcrunes", "vanilla", function ()
       Print("/douse report - the count in raid chat")
       Print("/douse mark <rune or boss> / unmark <rune or boss> - set one by hand")
       Print("/douse reset - start again (for everyone with pfUI Octo)")
+      Print("/douse mode auto|on|off - who posts; /douse ask on|off - ask after kills")
+      Print("/douse first <rune> - the rune the Molten Giant's death asks for; /douse debug - how each rune was found")
       Print("Settings: Quality of Life > Raid Tools > Molten Core runes")
     else
       Print(MR.Count() .. "/" .. MR.TOTAL .. " doused" .. (SUPERWOW_VERSION and "" or " |cffff4040(no SuperWoW: douses can't be seen)|r") .. ". /douse help")

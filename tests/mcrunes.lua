@@ -70,6 +70,21 @@ if MR then
   MR.Reset(true)
   Fire("CHAT_MSG_ADDON", MR.PREFIX, full, "RAID", "Other")
   ok(MR.Count() == 2, "and someone who joins takes them")
+  -- the commands MCRunes has: first, mode, ask, debug; and a douse told by the spell's name
+  local slash = SlashCmdList["PFMCRUNES"]
+  slash("first garr")
+  ok(MR.GiantRune() == "Rune of Blaz", "/douse first garr: the giant asks for Rune of Blaz")
+  slash("first kress")
+  slash("mode off") local m1 = S.mode slash("mode auto")
+  slash("ask off") local a1 = S.ask slash("ask on")
+  ok(m1 == "off" and S.mode == "auto" and a1 == "0" and S.ask == "1", "/douse mode and /douse ask set the options")
+  slash("debug")
+  ok(MR.debug, "/douse debug")
+  slash("debug")
+  local si = rawget(_G, "SpellInfo")
+  _G.SpellInfo = function(id) if id == 99999 then return "Odd Quintessence - Dowse Molten Core Rune" end return "Fireball" end
+  ok(MR.IsDouse(99999) and MR.IsDouse(21358) and not MR.IsDouse(133), "a douse by its spell number, or by its name")
+  _G.SpellInfo = si
   -- a new lockout: the lock number changes
   lock = 111
   MR.CheckLock()

@@ -916,7 +916,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("demo",       nil,           "warnings",         "1")
   -- world buff drops (modules/worldbuffs.lua, 21 Nov 2026)
   -- Molten Core runes (modules/mcrunes.lua, 20 Dec 2026, Divinefail's MCRunes): posts in raid chat, so off for everyone
-  for k, v in pairs({ enable = "0", mode = "auto", ask = "0" }) do pfUI:UpdateConfig("mcrunes", nil, k, v) end
+  for k, v in pairs({ enable = "0", mode = "auto", ask = "0", first = "Rune of Kress" }) do pfUI:UpdateConfig("mcrunes", nil, k, v) end
   pfUI:UpdateConfig("worldbuffs", nil,           "enable",           "1")
   pfUI:UpdateConfig("worldbuffs", nil,           "popup",            "1")
   pfUI:UpdateConfig("worldbuffs", nil,           "sound",            "1")

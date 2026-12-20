@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.96", {
+    { "Molten Core runes", "the rest of MCRunes' commands: /douse first <rune> (which rune the Molten Giant asks for), /douse mode, /douse ask and /douse debug, and a douse is also known by its spell's name." },
+  } },
   { "1.4.95", {
     { "Molten Core runes", "(Divinefail's MCRunes, built in and fixed): says in raid chat who doused which rune, with the count and when Majordomo is up, and can ask for each rune after its boss. Off until you switch it on in Quality of Life > Raid Tools. Needs SuperWoW. /douse lists the runes." },
   } },
@@ -162,9 +165,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.57", {
     { "Login screen and raid marks go in every time", "\"Install pfUI Octo DLLs.bat\" now puts the login screen accounts and the raid marks over heads in before it asks about the DLLs, so answering N no longer skips them (Khijazi)." },
-  } },
-  { "1.4.56", {
-    { "Skin backgrounds are back", "Alliance, Cartoon, Gothic, Horde and Steampunk each have their own painted page again (texture and emblem), saved with the skin, so a colour profile can't take it away. Needs a full game restart." },
-    { "Glows fit what they light", "a small icon gets a small glow, a big card a big one." },
   } },
 }
