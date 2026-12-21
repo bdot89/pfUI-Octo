@@ -1862,7 +1862,8 @@ W.SIMPLE_EXTRA_PAGES = {
   qolshots = true, idtimer = true, octoshare = true, arcade = true,    -- Quality of Life
   lootfilter = true, honor = true,
   qsthelpers = true,                                                  -- pfQuest
-  stdperf = true, weirdutils = true, stnampower = true, stunitxp = true, stdlls = true, -- Settings (system pages)
+  -- (stdlls stays in Simple since 21 Dec 2026: Tripd could not find his DLLs at all, the tab was hidden)
+  stdperf = true, weirdutils = true, stnampower = true, stunitxp = true,  -- Settings (system pages)
   artoverview = true,                                                 -- Art
   gcdbar = true,                                                      -- Swing Timer
   mtdata = true,                                                      -- Meters
