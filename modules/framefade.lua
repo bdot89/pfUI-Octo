@@ -253,9 +253,13 @@ pfUI:RegisterModule("framefade", "vanilla:tbc", function ()
     FF.last = now
     if dt > .5 then dt = .5 end
     if now >= (FF.evalAt or 0) then
-      FF.evalAt = now + .1
+      -- (21 Dec 2026: switched off, one look a second is plenty; switching on and "Try it" look at once)
+      FF.evalAt = now + ((On("enable") or FF.tryUntil) and .1 or 1)
       FF.Evaluate(now)
+    elseif not FF.moving then
+      return -- (nothing new was asked for and every part is where it should be)
     end
+    FF.moving = nil
     for _, g in ipairs(FF.GROUPS) do
       local cur, goal = FF.mul[g.key] or 1, FF.want[g.key] or 1
       if cur ~= goal then
@@ -264,6 +268,7 @@ pfUI:RegisterModule("framefade", "vanilla:tbc", function ()
         if goal > cur then cur = math.min(goal, cur + step) else cur = math.max(goal, cur - step) end
         FF.mul[g.key] = cur
         FF.Apply(g, cur)
+        if cur ~= goal then FF.moving = true end
       end
     end
   end
@@ -342,6 +347,20 @@ pfUI:RegisterModule("framefade", "vanilla:tbc", function ()
   -- the switch: on = from the next check, off = every part back at once
   function FF.Switched()
     if not On("enable") then FF.ShowAll() else FF.Wake() end
+  end
+
+  -- (21 Dec 2026) Home > "Clean screen while idle": on, with the parts most people want gone. Only your own frame is
+  -- ticked at first; whoever ticked more has made a choice, which is left alone.
+  function FF.Clean(v)
+    local F = C.framefade
+    if v then
+      local own
+      for _, g in ipairs(FF.GROUPS) do if g.key ~= "player" and F["g_" .. g.key] == "1" then own = true end end
+      if not own then for _, k in ipairs({ "player", "bars", "buffs", "meters", "panels" }) do F["g_" .. k] = "1" end end
+    end
+    F.enable = v and "1" or "0"
+    FF.evalAt = 0
+    FF.Switched()
   end
 
   _G.SLASH_PFFRAMEFADE1, _G.SLASH_PFFRAMEFADE2 = "/framefade", "/ffade"

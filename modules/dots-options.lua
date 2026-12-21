@@ -305,6 +305,8 @@ pfUI:RegisterModule("dots-options", "vanilla", function ()
     body = body or ("/dot cast " .. name)
     name = string.sub(name, 1, 16)
     local icon = SO.IconFor(spell or name)
+    -- (21 Dec 2026) this client keeps the icon as a file name: a number was saved as the blank icon "3"
+    icon = pfUI.macroicons and pfUI.macroicons.NameOf(icon) or icon
     local had = GetMacroIndexByName and GetMacroIndexByName(name) or 0
     local ok
     if had and had > 0 and EditMacro then

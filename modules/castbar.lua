@@ -430,13 +430,21 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
     end
 
     -- keep unit values in sync with focus unitframe
+    local syncAt, syncName, syncLabel, syncId = 0, nil, nil, nil
     HookScript(pfUI.castbar.focus, "OnUpdate", function()
       -- clear on empty focus frames
-      if pfUI.uf.focus.unitname == nil and pfUI.uf.focus.label == nil then
+      local uf = pfUI.uf.focus
+      if uf.unitname == nil and uf.label == nil then
         pfUI.castbar.focus.unitstr = nil
         pfUI.castbar.focus.unitname = nil
+        syncAt = 0
         return
       end
+
+      -- (21 Dec 2026, "super optimize") a new focus at once, the same one 10 times a second instead of every frame
+      local now = GetTime()
+      if now < syncAt and uf.unitname == syncName and uf.label == syncLabel and uf.id == syncId then return end
+      syncAt, syncName, syncLabel, syncId = now + .1, uf.unitname, uf.label, uf.id
 
       -- skip on initial values
       if pfUI.uf.focus.unitname == "focus" then return end
@@ -449,7 +457,7 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
       if pfUI.castbar.focus.unitstr then
         -- read non-lowercase unitname when possible
         pfUI.castbar.focus.unitname = UnitName(pfUI.castbar.focus.unitstr) or pfUI.castbar.focus.unitname
-      elseif strlower(pfUI.castbar.focus.unitname) ~= strlower(pfUI.uf.focus.unitname) then
+      elseif strlower(pfUI.castbar.focus.unitname or "") ~= strlower(pfUI.uf.focus.unitname or "") then
         -- sync unitname with focus frame's lowercase value
         pfUI.castbar.focus.unitname = pfUI.uf.focus.unitname
       end

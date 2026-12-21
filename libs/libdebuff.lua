@@ -357,6 +357,7 @@ function libdebuff:UnitOwnDebuff(unit, id)
   local count = 1
   for i=1,16 do
     local effect, rank, texture, stacks, dtype, duration, timeleft, caster = libdebuff:UnitDebuff(unit, i)
+    if not effect and not texture then break end -- (no gaps: the last debuff was the one before)
     if effect and not cache[effect] and caster and caster == "player" then
       cache[effect] = true
 

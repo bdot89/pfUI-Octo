@@ -104,8 +104,21 @@ X.wait = nil
 
 -- PFUI_SHOT=<dir>: pictures of the window (tests\windowshot.lua)
 if Mock.Shot then
-  for _, s in ipairs({ { "home", "o:home" }, { "layouts", "o:layouts" }, { "settings", "o:stgeneral" } }) do
+  -- (21 Dec 2026) PFUI_SHOT_PAGES="abbuttons:glow npgeneral ..." = just these pages (":glow" = that tab of Action bars >
+  -- Buttons), else the usual three
+  local shots = { { "home", "o:home" }, { "layouts", "o:layouts" }, { "settings", "o:stgeneral" } }
+  if os.getenv("PFUI_SHOT_PAGES") then
+    shots = {}
+    for w in string.gfind(os.getenv("PFUI_SHOT_PAGES"), "%S+") do
+      local _, _, key, tab = string.find(w, "^([^:]+):?(.*)$")
+      table.insert(shots, { key .. (tab ~= "" and "-" .. tab or ""), "o:" .. key, tab })
+    end
+  end
+  -- (PFUI_SHOT_SIMPLE=1: as in Simple mode, what most people see)
+  if os.getenv("PFUI_SHOT_SIMPLE") then pfUI.octoui.W.SetSimple(true) end
+  for _, s in ipairs(shots) do
     O:Select(s[2])
+    if s[3] and s[3] ~= "" and pfUI.barsOcto.BSetSection then pfUI.barsOcto.BSetSection(s[3]) end
     -- (the cards take their height on the next frames, as in game)
     for _ = 1, 8 do
       Mock.shotTick = Mock.shotTick + 1

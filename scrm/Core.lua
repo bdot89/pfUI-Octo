@@ -105,6 +105,37 @@ _DeferStopFrame:SetScript("OnUpdate", function()
 end)
 _DeferStopFrame:Hide()
 
+-- pfUI Octo: the real swing state from the bars: true / false, or nil when no Attack action is on any slot
+-- (21 Dec 2026). Our own autoAttack flag drifts, and AttackTarget() is a toggle: trusting the flag stopped the
+-- swing. Only a slot the game calls an attack action counts - a macro that is merely NAMED Attack always reads
+-- "not current". No Attack anywhere is remembered for two seconds (conditions ask often), or until a slot changes.
+function CleveRoids.RealAutoAttacking()
+    if not IsAttackAction then return nil end
+    local slot = CleveRoids._attackSlotScan
+    if not (slot and IsAttackAction(slot)) then
+        if CleveRoids._attackSlotMiss and GetTime() - CleveRoids._attackSlotMiss < 2 then return nil end
+        slot = CleveRoids.GetProxyActionSlot(CleveRoids.Localized.Attack)
+        if not (slot and IsAttackAction(slot)) then
+            slot = nil
+            for i = 1, 120 do
+                if IsAttackAction(i) then slot = i break end
+            end
+        end
+        CleveRoids._attackSlotScan = slot
+        CleveRoids._attackSlotMiss = not slot and GetTime() or nil
+        if not slot then return nil end
+    end
+    local isCurrent = CleveRoids.Hooks.IsCurrentAction or IsCurrentAction
+    return isCurrent(slot) and true or false
+end
+
+-- The same, with our flag put right by it; the flag alone when no slot can tell.
+function CleveRoids.SyncAutoAttack()
+    local real = CleveRoids.RealAutoAttacking()
+    if real ~= nil then CleveRoids.CurrentSpell.autoAttack = real end
+    return CleveRoids.CurrentSpell.autoAttack
+end
+
 function CleveRoids.DeferStopAttack()
     CleveRoids.CurrentSpell.autoAttack = false
     CleveRoids.CurrentSpell.autoAttackLock = false
@@ -3062,18 +3093,7 @@ end
 -- PERFORMANCE: Module-level action to avoid closure allocation per call
 local function _startAttackAction()
     if not UnitExists("target") or CleveRoids.IsUnitDead("target") then TargetNearestEnemy() end
-    -- Ground truth is the real action-bar state, NOT the cached autoAttack flag.
-    -- The flag can drift stale-true (e.g. set optimistically after AttackTarget below,
-    -- or a target dying without PLAYER_LEAVE_COMBAT firing), which would make us wrongly
-    -- believe we're already swinging and skip the attack. Use the ORIGINAL API here:
-    -- the overridden global IsCurrentAction just echoes the cached flag for the attack
-    -- slot, so it can't detect drift. Fall back to the flag only if the slot is unknown.
-    local isAttacking = CleveRoids.CurrentSpell.autoAttack
-    local slot = CleveRoids.GetProxyActionSlot(CleveRoids.Localized.Attack)
-    if slot then
-        isAttacking = CleveRoids.Hooks.IsCurrentAction(slot) and true or false
-        CleveRoids.CurrentSpell.autoAttack = isAttacking
-    end
+    local isAttacking = CleveRoids.SyncAutoAttack() -- pfUI Octo: the bars know, our flag drifts
     if not isAttacking and not CleveRoids.CurrentSpell.autoAttackLock and UnitExists("target") and UnitCanAttack("player", "target") then
         CleveRoids.CurrentSpell.autoAttackLock = true
         CleveRoids.autoAttackLockElapsed = GetTime()
@@ -5212,7 +5232,10 @@ function CleveRoids.Frame:PLAYER_STARTED_MOVING()
 end
 
 function CleveRoids.Frame:PLAYER_TARGET_CHANGED()
-    CleveRoids.CurrentSpell.autoAttack = false
+    -- pfUI Octo: 1.12 goes on swinging at the next live enemy; PLAYER_LEAVE_COMBAT clears it when it really stops
+    if not (UnitExists("target") and UnitCanAttack("player", "target") and not CleveRoids.IsUnitDead("target")) then
+        CleveRoids.CurrentSpell.autoAttack = false
+    end
     CleveRoids.CurrentSpell.autoAttackLock = false
 
     -- Clear resist state when target changes
@@ -5308,6 +5331,7 @@ function CleveRoids.Frame:SPELLS_CHANGED()
 end
 
 function CleveRoids.Frame:ACTIONBAR_SLOT_CHANGED()
+    CleveRoids._attackSlotScan, CleveRoids._attackSlotMiss = nil, nil -- pfUI Octo: see RealAutoAttacking
     CleveRoids.ClearAction(arg1)
     CleveRoids.IndexActionSlot(arg1)
     if CleveRoidMacros.realtime == 0 then

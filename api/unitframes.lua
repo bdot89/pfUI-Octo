@@ -193,8 +193,27 @@ end
 
 local visibilityscan = CreateFrame("Frame", "pfUnitFrameVisibility", UIParent)
 visibilityscan.frames = {}
+-- (21 Dec 2026, "super optimize": every frame asked "in a raid?" and "how many in the party?" up to three times, five
+-- times a second) during one scan the answers are kept; UpdateVisibility called from elsewhere asks the game
+local scanning, scanRaid, scanParty, scanLayout
+local function LayoutMode()
+  if scanning then return scanLayout end
+  return pfUI.unlock and pfUI.unlock:IsShown()
+end
+local function InRaid()
+  if scanning then return scanRaid end
+  return UnitInRaid("player")
+end
+local function PartySize()
+  if scanning then return scanParty end
+  return GetNumPartyMembers()
+end
 local function VisibilityScan()
+  scanning = nil
+  scanRaid, scanParty, scanLayout = UnitInRaid("player"), GetNumPartyMembers(), LayoutMode()
+  scanning = true
   for frame in pairs(visibilityscan.frames) do frame:UpdateVisibility() end
+  scanning = nil
 end
 visibilityscan:SetScript("OnUpdate", function()
   -- (octo, 17 Nov 2026) libclient loads after this file: on the first frame the scan moves onto libclient.Every
@@ -399,12 +418,12 @@ function pfUI.uf:UpdateVisibility()
     local id = self.cache_raid
 
     -- always show self in raidframes
-    if not UnitInRaid("player") and GetNumPartyMembers() == 0 and C.unitframes.selfinraid == "1" and id == 1 then
+    if not InRaid() and PartySize() == 0 and C.unitframes.selfinraid == "1" and id == 1 then
       self.id = ""
       self.label = "player"
 
     -- use raidframes for groups
-    elseif not UnitInRaid("player") and GetNumPartyMembers() > 0 and C.unitframes.raidforgroup == "1" then
+    elseif not InRaid() and PartySize() > 0 and C.unitframes.raidforgroup == "1" then
       if id == 1 then
         self.id = ""
         self.label = "player"
@@ -430,14 +449,21 @@ function pfUI.uf:UpdateVisibility()
     self._label, self._id = nil, nil
   end
 
-  local unitstr = string.format("%s%s", self.label or "", self.id or "")
-  local visibility = string.format("[target=%s,exists] show; hide", unitstr)
+  -- (21 Dec 2026, "super optimize": this runs for every frame many times a second) the unit's name is only put
+  -- together again when the label or the number changed, and the state text below is TBC's alone
+  local label, id = self.label or "", self.id or ""
+  if self.octoUnitLabel ~= label or self.octoUnitId ~= id then
+    self.octoUnitLabel, self.octoUnitId = label, id
+    self.octoUnitStr = label .. id
+  end
+  local unitstr = self.octoUnitStr
+  local visibility = pfUI.client > 11200 and string.format("[target=%s,exists] show; hide", unitstr) or nil
 
   -- ClassicAPI: point the UNIT_* events at this frame's unit (no-op unless it changed)
   self.RegisterUnitEvents = self.RegisterUnitEvents or pfUI.uf.RegisterUnitEvents
   self:RegisterUnitEvents(unitstr)
 
-  if pfUI.unlock and pfUI.unlock:IsShown() then
+  if LayoutMode() then
     -- display during unlock mode
     visibility = "show"
     self.visible = true
@@ -445,12 +471,12 @@ function pfUI.uf:UpdateVisibility()
     -- frame shall not be visible
     visibility = "hide"
     self.visible = nil
-  elseif C["unitframes"]["group"]["hide_in_raid"] == "1" and self.label and strsub(self.label,0,5) == "party" and UnitInRaid("player") then
+  elseif C["unitframes"]["group"]["hide_in_raid"] == "1" and self.label and InRaid() and strsub(self.label,0,5) == "party" then
     -- hide group while in raid and option is set
     visibility = "hide"
     self.visible = nil
   elseif ( self.fname == "Group0" or self.fname == "PartyPet0" or self.fname == "Party0Target" )
-  and (GetNumPartyMembers() <= 0 or (C["unitframes"]["group"]["hide_in_raid"] == "1" and UnitInRaid("player"))) then
+  and (PartySize() <= 0 or (C["unitframes"]["group"]["hide_in_raid"] == "1" and InRaid())) then
      -- hide self in group if solo or hide in raid is set
      visibility = "hide"
      self.visible = nil

@@ -397,32 +397,35 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
     local th = tonumber(C.bars.glow_thick) or 2
     local len = per / n / 2
     local shift = math.mod(t * (tonumber(C.bars.glow_speed) or 4) * 10, per)
+    -- one straight piece along the edge from p on, clockwise from the top left; returns what did not fit on its side
+    local function Piece(d, p, l)
+      local side, room
+      if p < w then side, room = 1, w - p
+      elseif p < w + h then side, p, room = 2, p - w, w + h - p
+      elseif p < 2 * w + h then side, p, room = 3, p - w - h, 2 * w + h - p
+      else side, p, room = 4, p - 2 * w - h, per - p end
+      local rest = l - room
+      l = math.max(.1, math.min(l, room))
+      d:ClearAllPoints()
+      if side == 1 then d:SetPoint("TOPLEFT", f, "TOPLEFT", p, 0)
+      elseif side == 2 then d:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -p)
+      elseif side == 3 then d:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -p, 0)
+      else d:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, p) end
+      if side == 1 or side == 3 then d:SetWidth(l) d:SetHeight(th) else d:SetWidth(th) d:SetHeight(l) end
+      d:Show()
+      return rest, room
+    end
     for i = 1, 16 do
-      local d = g.dash[i]
+      local d, d2 = g.dash[i], g.dash[i + 16]
       if i > n then
         d:Hide()
+        d2:Hide()
       else
-        -- start of the dash along the edge, clockwise from the top left
+        -- (21 Dec 2026) a line that reaches a corner goes round it: its end was cut off there and a whole new line
+        -- popped up on the next side
         local p = math.mod(shift + (i - 1) * per / n, per)
-        local l = len
-        d:ClearAllPoints()
-        if p < w then
-          l = math.min(l, w - p)
-          d:SetPoint("TOPLEFT", f, "TOPLEFT", p, 0) d:SetWidth(l) d:SetHeight(th)
-        elseif p < w + h then
-          p = p - w
-          l = math.min(l, h - p)
-          d:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -p) d:SetWidth(th) d:SetHeight(l)
-        elseif p < 2 * w + h then
-          p = p - w - h
-          l = math.min(l, w - p)
-          d:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -p, 0) d:SetWidth(l) d:SetHeight(th)
-        else
-          p = p - 2 * w - h
-          l = math.min(l, h - p)
-          d:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, p) d:SetWidth(th) d:SetHeight(l)
-        end
-        d:Show()
+        local rest, room = Piece(d, p, len)
+        if rest > .1 then Piece(d2, math.mod(p + room, per), rest) else d2:Hide() end
       end
     end
   end
@@ -473,7 +476,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
 
   function AB.Glow(f, on)
     local g = f.octoGlow
-    if not on then
+    if not on or C.bars.glow_style == "none" then
       if g and g:IsShown() then g:Hide() end
       return
     end
@@ -482,7 +485,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
       g:SetAllPoints(f)
       g:SetFrameLevel(f:GetFrameLevel() + 4)
       g.dash = {}
-      for i = 1, 16 do g.dash[i] = g:CreateTexture(nil, "OVERLAY") g.dash[i]:SetTexture(WHITE) end
+      for i = 1, 32 do g.dash[i] = g:CreateTexture(nil, "OVERLAY") g.dash[i]:SetTexture(WHITE) end
       g.spark = {}
       for i = 1, 4 do
         g.spark[i] = g:CreateTexture(nil, "OVERLAY")
@@ -509,7 +512,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
     local style = C.bars.glow_style or "ants"
     local r, gg, b, a = Col("glow_color")
     local th = tonumber(C.bars.glow_thick) or 2
-    for i = 1, 16 do g.dash[i]:SetVertexColor(r, gg, b, a) g.dash[i]:Hide() end
+    for i = 1, 32 do g.dash[i]:SetVertexColor(r, gg, b, a) g.dash[i]:Hide() end
     for i = 1, 4 do
       g.spark[i]:SetVertexColor(r, gg, b, a)
       g.spark[i]:SetWidth(th * 5) g.spark[i]:SetHeight(th * 5)
@@ -530,6 +533,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
     for _, f in pairs(BARS.buttons or {}) do
       if f.octoGlow then f.octoGlow.lit = nil end
     end
+    if AB.GlowSoon then AB.GlowSoon() end
   end
 
   -- what glows: reactive abilities while usable, and spells a proc made free
@@ -550,10 +554,16 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
   AB.PROC_IDS = {
     [17941] = "spell_shadow_shadowbolt", -- Shadow Trance (Nightfall)
   }
+  local iconOf = {} -- (every button is asked 5 times a second: one answer per picture)
   local function Icon(tex)
     if not tex then return end
-    local _, _, name = string.find(string.lower(tex), "([^\\]+)$")
-    return name
+    local name = iconOf[tex]
+    if name == nil then
+      local _, _, found = string.find(string.lower(tex), "([^\\]+)$")
+      name = found or false
+      iconOf[tex] = name
+    end
+    return name or nil
   end
   AB.Icon = Icon
 
@@ -579,18 +589,60 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
     if not icon then return false end
     if GetTime() < (AB.testUntil or 0) then return true end
     if C.bars.glow_procs == "1" and procLit[icon] then return true end
-    if C.bars.glow_reactive == "1" and AB.REACTIVE[icon] then
-      local usable = IsUsableAction(f.id)
-      return usable and true or false
+    -- (21 Dec 2026, "super optimize") whether this button's spell is one that lights up is worked out once, until
+    -- its picture, its action or the settings change; then only those few buttons ask "usable now?"
+    local react, names = C.bars.glow_reactive, C.bars.glow_names or ""
+    if f.octoReTex ~= f.texture or f.octoReId ~= f.id or f.octoReOn ~= react or f.octoReNames ~= names then
+      f.octoReTex, f.octoReId, f.octoReOn, f.octoReNames = f.texture, f.id, react, names
+      local lights = react == "1" and AB.REACTIVE[icon]
+      if not lights and (react == "1" or names ~= "") then
+        local name = AB.SlotName(f.id, f.texture)
+        lights = name and ((react == "1" and AB.REACTIVE_NAMES[name]) or AB.OwnNames()[name])
+      end
+      f.octoRe = lights and true or false
     end
-    if C.bars.glow_reactive == "1" or (C.bars.glow_names or "") ~= "" then
-      local name = AB.SlotName(f.id, f.texture)
-      if name and ((C.bars.glow_reactive == "1" and AB.REACTIVE_NAMES[name]) or AB.OwnNames()[name]) then
-        local usable = IsUsableAction(f.id)
-        return usable and true or false
+    if not f.octoRe then return false end
+    return AB.Usable(f.id, f.texture)
+  end
+  -- "usable now?" for a slot. The client calls a macro usable whatever it casts, so a macro with a reactive spell's
+  -- icon glowed all the time (21 Dec 2026): its spell is asked for by name (ClassicAPI), and without that it stays dark.
+  function AB.Usable(slot, tex)
+    if not GetActionText(slot) then return IsUsableAction(slot) and true or false end
+    local name = AB.SlotName(slot, tex)
+    local cs = _G.C_UnitAuras and _G.C_Spell
+    if not name or type(cs) ~= "table" or type(cs.IsSpellUsable) ~= "function" then return false end
+    local good, usable = pcall(cs.IsSpellUsable, name)
+    return good and usable and true or false
+  end
+  -- the spell a macro casts, from its text: "#showtooltip Overpower", else its first "/cast [..] Overpower(Rank 1); .."
+  function AB.MacroSpell(slot)
+    local name
+    local CR = _G.CleveRoids
+    if type(CR) == "table" and CR.GetActionActiveSpellName then
+      local good, n = pcall(CR.GetActionActiveSpellName, slot)
+      if good and type(n) == "string" then name = n end
+    end
+    if not name and GetMacroInfo then
+      local index
+      if _G.C_UnitAuras and type(_G.GetActionInfo) == "function" then
+        local good, kind, id = pcall(_G.GetActionInfo, slot)
+        if good and kind == "macro" then index = id end
+      end
+      if not index and GetMacroIndexByName then index = GetMacroIndexByName(GetActionText(slot)) end
+      local body
+      if index and index ~= 0 then local _, _, b = GetMacroInfo(index) body = b end
+      if type(body) == "string" then
+        local _, _, show = string.find(body, "#showtooltip[ \t]+([^\r\n]+)")
+        local _, _, cast = string.find(body, "/cast[ \t]+([^\r\n]+)")
+        name = show or cast
       end
     end
-    return false
+    if not name then return nil end
+    name = string.gsub(name, "%b[]", "")
+    name = string.gsub(name, ";.*$", "")
+    name = string.gsub(name, "%s*%(.-%)", "")
+    name = string.gsub(string.gsub(name, "^[%s!%?~]+", ""), "%s+$", "")
+    return name ~= "" and name or nil
   end
 
   -- reactive spells found by name (their icon is shared with other spells)
@@ -619,8 +671,10 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
     -- never a tooltip scan on a macro: macro add-ons (SuperCleveRoidMacros) work out the
     -- macro's conditions on every SetAction (Geekoi, 15 Nov 2026: Pick Pocket macros froze)
     if GetActionText(slot) then
-      nameOf[slot] = { tex = tex }
-      return nil
+      name = AB.MacroSpell(slot)
+      name = name and string.lower(name) or nil
+      nameOf[slot] = { tex = tex, name = name }
+      return name
     end
     if pfUI.keymap and pfUI.keymap.ActionSpell then
       name = pfUI.keymap.ActionSpell(slot)
@@ -744,7 +798,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
       if f.octoEq then f.octoEq:Hide() end
       return
     end
-    if not f.octoEq then f.octoEq = AB.Layer(f, 3) end
+    if not f.octoEq then f.octoEq = AB.Layer(f, 3) AB.eqMade = true end
     local l = f.octoEq
     local r, g, b = AB.Quality(f)
     AB.Edges(l, tonumber(C.bars.eq_size) or 2, r, g, b, 1)
@@ -789,6 +843,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
     AB.Slot(f)
     AB.Equipped(f)
     if f.octoGlow then f.octoGlow.lit = nil end
+    if AB.GlowSoon then AB.GlowSoon() end
   end
 
   -- try the effects on your own bars: every button with an action glows,
@@ -821,14 +876,52 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
   watch:RegisterEvent("PLAYER_AURAS_CHANGED")
   watch:RegisterEvent("PLAYER_ENTERING_WORLD")
   watch:SetScript("OnEvent", ScanProcs)
+  -- (21 Dec 2026, "super optimize") can anything glow at all now? No proc up, no reactive or own-name glow and no
+  -- test running: no button has to be asked
+  function AB.CanGlow()
+    if GetTime() < (AB.testUntil or 0) then return true end
+    if C.bars.glow_style == "none" then return false end
+    if C.bars.glow_reactive == "1" or (C.bars.glow_names or "") ~= "" then return true end
+    return C.bars.glow_procs == "1" and next(procLit) ~= nil
+  end
+  -- Every button is only gone over every 2 seconds, and at once when your bars change, a proc comes or goes or a
+  -- test runs; in between, just the buttons with a spell that lights up when usable (Overpower, Execute...).
+  local few, fewN, fullAt, fullUntil = {}, 0, 0, 0
+  function AB.GlowSoon()
+    fullUntil = GetTime() + .6 -- (the buttons take their new pictures a few frames after the event)
+  end
+  local changed = CreateFrame("Frame")
+  for _, e in ipairs({ "ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED", "UPDATE_BONUS_ACTIONBAR", "PLAYER_ENTERING_WORLD" }) do
+    changed:RegisterEvent(e)
+  end
+  changed:SetScript("OnEvent", AB.GlowSoon)
   libclient.Every(watch, .2, function()
+    local now = GetTime()
+    local glow = AB.CanGlow()
+    local eq = AB.eqMade or C.bars.eq_style ~= "fill"
+    -- (one more round after the last glow, to put it out)
+    if not glow and not eq and not AB.glowRound then return end
+    local busy = eq or not glow or next(procLit) ~= nil or now < (AB.testUntil or 0) or now < fullUntil
+    if not busy and not AB.glowBusy and AB.glowRound and now < fullAt then
+      for i = 1, fewN do
+        local f = few[i]
+        if f:IsShown() then AB.Glow(f, AB.ShouldGlow(f)) end
+      end
+      return
+    end
+    AB.glowRound, AB.glowBusy = glow, busy
+    fullAt, fewN = now + 2, 0
     for i = 1, 10 do
       local bar = BARS[i]
       if bar and bar:IsShown() then
         for j = 1, 12 do
           local f = bar[j]
           if f and f:IsShown() then
-            AB.Glow(f, AB.ShouldGlow(f))
+            AB.Glow(f, glow and AB.ShouldGlow(f))
+            if f.octoRe then
+              fewN = fewN + 1
+              few[fewN] = f
+            end
             if f.equipped and (f.octoEq or C.bars.eq_style ~= "fill") then AB.Equipped(f) end
           end
         end

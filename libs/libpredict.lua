@@ -281,14 +281,13 @@ function libpredict:RessStop(sender)
 end
 
 function libpredict:UnitGetIncomingHeals(unit)
-  if not unit or not UnitName(unit) then return 0 end
+  -- (21 Dec 2026, "super optimize": asked for every raid frame many times a second) no heal on the way = one question
+  local name = unit and UnitName(unit)
+  if not name or not heals[name] then return 0 end
   if UnitIsDeadOrGhost(unit) then return 0 end
-  local name = UnitName(unit)
 
   local sumheal = 0
-  if not heals[name] then
-    return sumheal
-  else
+  do
     for sender, amount in pairs(heals[name]) do
       if amount[2] <= GetTime() then
         heals[name][sender] = nil
@@ -301,8 +300,8 @@ function libpredict:UnitGetIncomingHeals(unit)
 end
 
 function libpredict:UnitHasIncomingResurrection(unit)
-  if not unit or not UnitName(unit) then return nil end
-  local name = UnitName(unit)
+  local name = unit and UnitName(unit)
+  if not name then return nil end
 
   if not ress[name] then
     return nil

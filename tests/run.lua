@@ -130,7 +130,7 @@ CHAT_FRAME_TEXTURES = { "Background", "TopLeftTexture", "BottomLeftTexture", "To
 ChatTypeInfo = setmetatable({}, { __index = function(t, k) local v = { r = 1, g = 1, b = 1, id = 0 } rawset(t, k, v) return v end })
 
 -- modules that must start cleanly (the octo ones, as they are added)
-local MUST_LOAD = { "addonskin", "mcrunes", "cursor", "cursor-options", "gcdbar", "gcdbar-options", "octolink", "octoboards", "octoboards-window", "transports", "tooltip-extras", "tooltip-options", "unitframes-blizz", "unlock", "gui", "qol-options", "firstrun", "share", "meters", "meters-clog", "meters-threat", "meters-window", "minigames", "minigames-options", "meters-capi", "sct", "octo-options", "octo-new", "sct-options", "keymap", "keybinds",
+local MUST_LOAD = { "macroicons", "addonskin", "mcrunes", "cursor", "cursor-options", "gcdbar", "gcdbar-options", "octolink", "octoboards", "octoboards-window", "transports", "tooltip-extras", "tooltip-options", "unitframes-blizz", "unlock", "gui", "qol-options", "firstrun", "share", "meters", "meters-clog", "meters-threat", "meters-window", "minigames", "minigames-options", "meters-capi", "sct", "octo-options", "octo-new", "sct-options", "keymap", "keybinds",
   "nameplates", "plates", "plates-options", "sct-preview", "actionbar", "actionbar-octo", "actionbar-options",
   "unitframes-options", "unitframes-clean", "unitframes-looks", "unitframes-octo", "castbar-options", "meters-options", "meters-breakdown", "meters-test", "plates-fx", "combo", "combo-options", "professions-octo", "professions-missing", "professions-profit", "enchantwork", "enchantwork-options", "octorank", "octorank-timer", "octorank-options", "octoloot", "octoloot-options", "chat-options", "chat-plus", "chat-history", "chat-whispers", "chat-bar", "chat-raid", "swing", "swing-options",
   "minimap", "minimap-style", "minimap-options", "buffs-options", "gear", "gear-sheet", "gear-slots", "gear-options", "gear-events", "gear-queue", "gear-specs", "talentplan", "talentplan-options", "octo-context", "octo-layouts", "bags-octo", "bags-options", "bagcategories", "bagcategories-options", "raidtools", "consumes", "consumes-options", "cdm", "cdm-options", "dots", "dots-target", "dots-options", "rinse", "rinse-options", "octototems", "octototems-options", "bulwark", "bulwark-options", "flight", "flight-options", "framefade", "framefade-options", "honor", "charframe", "honor-options", "auction", "auction-ledger", "auction-window", "auction-options", "octolazy", "octolazy-options", "perf", "perf-options", "movers", "movers-options", "perf-window", "autoattack", "escapefix", "octoshare", "octoshare-feeds", "octoshare-alts", "octoshare-groupgear", "octoshare-options" }
@@ -304,6 +304,8 @@ if os.getenv("PFUI_FRAMEPROF") then
   rawset(_G, "VIEWABLE_ACTION_BAR_PAGES", { 1, 1, 1, 1, 1, 1 })
   pcall(Mock.Fire, "PLAYER_ENTERING_WORLD")
   pcall(Mock.Tick, 1, 1 / 60)
+  -- (two halves, to run side by side: "count" = only the exact counts, anything else = only garbage and time)
+  local COUNTONLY = os.getenv("PFUI_FRAMEPROF") == "count"
   local rows = {}
   local list = {}
   for _, f in ipairs(Mock.frames) do
@@ -331,7 +333,7 @@ if os.getenv("PFUI_FRAMEPROF") then
     collectgarbage("collect")
     collectgarbage("stop")
     local m0, c0 = collectgarbage("count"), os.clock()
-    for _ = 1, 600 do
+    for _ = 1, COUNTONLY and 0 or 600 do
       Mock.now = Mock.now + 1 / 60
       Mock.clock = Mock.clock + 1 / 60
       if not f:IsVisible() or f.scripts.OnUpdate ~= fn then break end
@@ -342,6 +344,72 @@ if os.getenv("PFUI_FRAMEPROF") then
     collectgarbage("restart")
     table.insert(rows, { where = where, name = (f.name or (f.GetName and f:GetName()) or "?") .. (fulls > 0 and (" full=" .. fulls) or ""), kb = kb, ms = ms })
   end
+  -- (21 Dec 2026) the clock ticks in whole ms: exact counts instead. Per second of play (60 frames): Lua instructions
+  -- (thousands) and calls into the game (the mock's functions), worst first; then the same per combat event
+  local jitOff = rawget(_G, "jit") and jit.off
+  if jitOff then jitOff() jit.flush() end
+  local isMock = {}
+  local function Count(run)
+    if not COUNTONLY then return 0, 0 end
+    local ops, calls = 0, 0
+    -- (the harness itself, this file included, counts as the game: only what pfUI's own code does is added up)
+    local function Game(level)
+      local i = debug.getinfo(level + 1, "f")
+      local fn = i and i.func
+      if not fn then return true end
+      local m = isMock[fn]
+      if m == nil then
+        i = debug.getinfo(level + 1, "S")
+        m = i.what == "C" or string.find(i.short_src, "tests/", 1, true) ~= nil or string.find(i.short_src, "[string", 1, true) ~= nil
+        isMock[fn] = m
+      end
+      return m
+    end
+    debug.sethook(function(why)
+      if why == "count" then if not Game(2) then ops = ops + 20 end return end
+      if Game(2) and not Game(3) then
+        calls = calls + 1
+        if octo_lines then
+          local i = debug.getinfo(3, "Sl")
+          local at = i.short_src .. ":" .. i.currentline
+          octo_lines[at] = (octo_lines[at] or 0) + 1
+        end
+      end
+    end, "c", 20)
+    run()
+    debug.sethook()
+    return ops, calls
+  end
+  octo_count = Count
+  local crow, tops, tcalls = {}, 0, 0
+  for _, f in ipairs(list) do
+    local fn = f.scripts.OnUpdate
+    if fn and f:IsVisible() then
+      -- (PFUI_FRAMEPROF_WHO=<frame name>: which lines of it call the game, how often a second)
+      local who = os.getenv("PFUI_FRAMEPROF_WHO")
+      octo_lines = who and f.name == who and {} or nil
+      local ops, calls = Count(function()
+        for _ = 1, 60 do
+          Mock.now = Mock.now + 1 / 60
+          Mock.clock = Mock.clock + 1 / 60
+          if f.scripts.OnUpdate ~= fn or not pcall(Mock.Run, f, "OnUpdate", 1 / 60) then break end
+        end
+      end)
+      for at, n in pairs(octo_lines or {}) do if n >= 10 then print(string.format("COUNTPROF-L %5d  %s", n, at)) end end
+      octo_lines = nil
+      local info = debug.getinfo(fn, "S")
+      if f.octoEvery then info = debug.getinfo(f.octoEvery, "S") info.short_src = "every " .. info.short_src end
+      tops, tcalls = tops + ops, tcalls + calls
+      table.insert(crow, { ops = ops, calls = calls, name = f.name or "?", where = info.short_src .. ":" .. info.linedefined })
+    end
+  end
+  table.sort(crow, function(a, b) return a.ops + a.calls * 20 > b.ops + b.calls * 20 end)
+  print(string.format("COUNTPROF idle, a second: %.0fk instructions, %.0f game calls, %d scripts", tops / 1000, tcalls, table.getn(crow)))
+  for i = 1, math.min(40, table.getn(crow)) do
+    local r = crow[i]
+    print(string.format("COUNTPROF %8.1fk %7.0f calls  %-28s %s", r.ops / 1000, r.calls, r.name, r.where))
+  end
+
   table.sort(rows, function(a, b) return a.kb > b.kb end)
   local tkb, tms = 0, 0
   for _, r in ipairs(rows) do tkb = tkb + r.kb tms = tms + r.ms end
@@ -388,11 +456,12 @@ if os.getenv("PFUI_FRAMEPROF") then
         collectgarbage("collect")
         collectgarbage("stop")
         local m0, c0 = collectgarbage("count"), os.clock()
-        for _ = 1, 300 do if not Once() then break end end
+        for _ = 1, COUNTONLY and 0 or 300 do if not Once() then break end end
         local kb, ms = collectgarbage("count") - m0, (os.clock() - c0) * 1000
         collectgarbage("restart")
+        local ops, calls = octo_count(function() for _ = 1, 10 do Once() end end)
         local info = debug.getinfo(fn, "S")
-        table.insert(erows, { ev = ev, kb = kb, ms = ms,
+        table.insert(erows, { ev = ev, kb = kb, ms = ms, ops = ops / 10, calls = calls / 10,
           name = tostring(f.name or "?"), where = (info and info.short_src or "?") .. ":" .. tostring(info and info.linedefined) })
       end
     end
@@ -405,11 +474,23 @@ if os.getenv("PFUI_FRAMEPROF") then
     local r = erows[i]
     print(string.format("EVENTPROF %8.1f KB %7.1f ms  %-38s %-24s %s", r.kb, r.ms, r.ev, r.name, r.where))
   end
+  local per = {}
+  for _, r in ipairs(erows) do
+    per[r.ev] = per[r.ev] or { ops = 0, calls = 0, n = 0 }
+    per[r.ev].ops, per[r.ev].calls, per[r.ev].n = per[r.ev].ops + r.ops, per[r.ev].calls + r.calls, per[r.ev].n + 1
+  end
+  for ev, p in pairs(per) do print(string.format("COUNTPROF-E %-42s %7.0f instructions %5.0f calls %3d handlers", ev, p.ops, p.calls, p.n)) end
+  table.sort(erows, function(a, b) return a.ops + a.calls * 20 > b.ops + b.calls * 20 end)
+  for i = 1, math.min(40, table.getn(erows)) do
+    local r = erows[i]
+    print(string.format("COUNTPROF-H %7.0f instructions %5.0f calls  %-38s %-22s %s", r.ops, r.calls, r.ev, r.name, r.where))
+  end
   table.sort(erows, function(a, b) return a.ms > b.ms end)
   for i = 1, math.min(20, table.getn(erows)) do
     local r = erows[i]
     print(string.format("EVENTPROF-T %7.1f ms %8.1f KB  %-38s %-24s %s", r.ms, r.kb, r.ev, r.name, r.where))
   end
+  os.exit(0) -- (measured on a client run hot: the checks below want a fresh one)
 end
 ok(string.find(tostring(pfUI.version.octo), "^%d+%.%d+%.%d+$") and pfUI.version.octo ~= "0.0.0","octo version read from X-Octo-Version (" .. tostring(pfUI.version.octo) .. ")")
 ok(pfUI_config and pfUI_config.appearance, "config built")
@@ -2787,7 +2868,8 @@ do
       AB.Glow(b, true)
       _G.this = b.octoGlow
       local good, err = pcall(Mock.Run, b.octoGlow, "OnUpdate", .1)
-      ok(good and b.octoGlow:IsShown(), "glow " .. g.key .. " runs: " .. tostring(err or ""))
+      if g.key == "none" then ok(not (b.octoGlow and b.octoGlow:IsShown()), "glow none: nothing shows")
+      else ok(good and b.octoGlow:IsShown(), "glow " .. g.key .. " runs: " .. tostring(err or "")) end
     end
     cb.glow_style = "ants"
     AB.Glow(b, false)
@@ -6165,7 +6247,7 @@ do
       ok(pfUI_config.blizz.unitframes == "1" and O.swap.parts[1].blizz.picked, "one click: Blizzard's, lit")
       Mock.Run(O.swap.parts[1].octo, "OnClick")
       ok(pfUI_config.blizz.unitframes == "0", "one click back")
-      O:Select("o:ctgeneral")
+      O:Select("o:ctplates")
       -- (8 Nov 2026) combat text and meters are sections of their own, each with its switch
       ok(O.swap:IsShown() and O.swap.parts[1].octo.id == "combattext" and not O.swap.parts[2].octo:IsShown(), "Combat Text: its own switch")
       O:Select("o:mtwindows")
@@ -7956,6 +8038,8 @@ dofile(DIR .. "/tests/meterkeep.lua")
 dofile(DIR .. "/tests/smallsave.lua")
 dofile(DIR .. "/tests/fromoriginal.lua")
 dofile(DIR .. "/tests/scrm.lua")
+dofile(DIR .. "/tests/macroicons.lua")
+dofile(DIR .. "/tests/speed.lua")
 -- ready for nampower 5.0.0 (pfUI.lua CVar shim, scrm fixes, 4 Dec 2026)
 dofile(DIR .. "/tests/nampower5.lua")
 -- talent planner in the talent spec changer (modules/talentplan.lua, 4 Dec 2026)

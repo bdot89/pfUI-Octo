@@ -174,221 +174,22 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
 
   -- ---------------------------------------------------------------- preview
 
-  -- A small copy of the screen with your real bars: every button drawn as on
-  -- screen (its icon, its look, empty slots only where the bar shows them,
-  -- the bar's backdrop only where it has one), and a sample button with the
-  -- look and every effect. select: the bar of the open tab is outlined.
-  local function Mini(box, select)
-    local M = { rects = {} }
+  -- The sample button of the Buttons page, with the look and every effect, an empty slot and a worn item beside it.
+  -- (21 Dec 2026, user: "less cluttered") the small copy of the whole screen that stood next to it is gone: on a big
+  -- screen its bars were a few pixels high. The bars themselves are drawn on General and Bars (AB.BarRow).
+  local function Mini(box)
+    local M = {}
     local BW, BH = box:GetWidth() or 640, box:GetHeight() or 190
-    local sideW = 170
-    -- the view: the part of the screen your bars are in, zoomed to fill the
-    -- room left of the sample button (user, 22 Oct 2026: a whole-screen copy
-    -- left the bars tiny). Worked out again on every refresh.
-    local VW, VH = BW - sideW - 18, BH - 12
-    local scr = CreateFrame("Frame", nil, box)
-    scr:SetWidth(VW)
-    scr:SetHeight(VH)
-    scr:SetPoint("LEFT", box, "LEFT", 6, 0)
-    -- (24 Nov 2026, user: EllesmereUI's preview "is more just the frames on top rather than a big box like we have
-    -- on our actionbars") no screen-coloured panel behind the bars any more: they stand on the page
-    -- a line between the bars and the sample
-    local split = box:CreateTexture(nil, "ARTWORK")
-    split:SetTexture("Interface\\Buttons\\WHITE8X8")
-    split:SetVertexColor(W.C.line[1], W.C.line[2], W.C.line[3], 1)
-    split:SetWidth(1)
-    split:SetPoint("TOP", box, "TOPRIGHT", -sideW - 6, -8)
-    split:SetPoint("BOTTOM", box, "BOTTOMRIGHT", -sideW - 6, 8)
-    local ui = UIParent:GetEffectiveScale() or 1
-    local k, ox, oy = 1, 0, 0
-
-    local function PaintRect(r)
-      local bar = pfUI.bars[r.i]
-      local d = C.bars["bar" .. r.i]
-      local back = d and d.background == "1"
-      if back then
-        local br, bgg, bb, ba
-        if bar and bar.backdrop and bar.backdrop.GetBackdropColor then br, bgg, bb, ba = bar.backdrop:GetBackdropColor() end
-        r:SetBackdropColor(tonumber(br) or .06, tonumber(bgg) or .06, tonumber(bb) or .06, tonumber(ba) or .8)
-      else
-        r:SetBackdropColor(0, 0, 0, 0)
-      end
-      local ar, ag, ab = .2, .55, .9
-      if GetAccentColor then ar, ag, ab = GetAccentColor() end
-      if r.hover then
-        r:SetBackdropBorderColor(1, 1, 1, .7)
-      elseif select and TAB.cur == r.i then
-        r:SetBackdropBorderColor(ar, ag, ab, 1)
-      elseif back then
-        r:SetBackdropBorderColor(0, 0, 0, 1)
-      else
-        r:SetBackdropBorderColor(0, 0, 0, 0)
-      end
-    end
-
-    local function Rect(i)
-      local r = M.rects[i]
-      if r then return r end
-      r = CreateFrame("Button", nil, scr)
-      r.i = i
-      r:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1,
-                      insets = { left = 0, right = 0, top = 0, bottom = 0 } })
-      r.btns = {}
-      r:SetScript("OnEnter", function()
-        this.hover = true
-        PaintRect(this)
-        GameTooltip:SetOwner(this, "ANCHOR_TOP")
-        GameTooltip:AddLine(AB.NAMES[this.i])
-        GameTooltip:AddLine("Click: its settings", 1, 1, 1)
-        GameTooltip:AddLine("Shift + mouse wheel: bigger / smaller buttons", 1, 1, 1)
-        GameTooltip:Show()
-      end)
-      r:SetScript("OnLeave", function() this.hover = nil PaintRect(this) GameTooltip:Hide() end)
-      r:SetScript("OnClick", function()
-        TAB.cur = this.i
-        O:Open("abbars")
-        O:Refresh()
-      end)
-      r:EnableMouseWheel(true)
-      r:SetScript("OnMouseWheel", function()
-        if IsShiftKeyDown() then
-          local d = C.bars["bar" .. this.i]
-          d.icon_size = tostring(math.max(10, math.min(64, (tonumber(d.icon_size) or 20) + (arg1 or 0))))
-          U()
-        elseif pfUI.plates and pfUI.plates.PassWheel then
-          pfUI.plates.PassWheel(this)
-        end
-      end)
-      M.rects[i] = r
-      return r
-    end
-
-    -- a frame's place on screen, in UIParent's units
-    local function Box(region)
-      local l, t, r, b = region:GetLeft(), region:GetTop(), region:GetRight(), region:GetBottom()
-      if not (l and t and r and b) then return end
-      local s = (region:GetEffectiveScale() or 1) / ui
-      return l * s, t * s, r * s, b * s
-    end
-
-    -- where it sits in the view
-    local function Place(f, region)
-      local l, t, r, b = Box(region)
-      if not l then return end
-      f:ClearAllPoints()
-      f:SetPoint("TOPLEFT", scr, "TOPLEFT", (l - ox) * k, (t - oy) * k)
-      f:SetWidth(math.max(2, (r - l) * k))
-      f:SetHeight(math.max(2, (t - b) * k))
-      return true
-    end
-
-    -- the view frames every shown bar with a margin, centred
-    local function Frame()
-      local ul, ut, ur, ub
-      for _, i in ipairs(AB.ORDER) do
-        local bar = pfUI.bars[i]
-        if bar and bar:IsShown() then
-          local l, t, r, b = Box(bar)
-          if l then
-            ul, ur = math.min(ul or l, l), math.max(ur or r, r)
-            ut, ub = math.max(ut or t, t), math.min(ub or b, b)
-          end
-        end
-      end
-      if not ul then return end
-      local m = 16
-      local w, h = (ur - ul) + 2 * m, (ut - ub) + 2 * m
-      k = math.min(VW / w, VH / h, 1.6)
-      -- centre what the bars cover in the view
-      ox = ul - m - (VW / k - w) / 2
-      oy = ut + m + (VH / k - h) / 2
-    end
-
-    -- a copy of a button: real size, shrunk by the view's scale, so its look
-    -- (lines, halo, gloss) keeps the real proportions
-    local function MiniButton(r)
-      local mb = CreateFrame("Frame", nil, r)
-      mb:SetFrameLevel(r:GetFrameLevel() + 3)
-      CreateBackdrop(mb) if W.Underlay then W.Underlay(mb) end
-      -- (the picture on its own layer, on top: under the copies' parts every
-      -- icon came out dark - user, 26 Oct 2026 "still dark")
-      mb.art = CreateFrame("Frame", nil, mb)
-      mb.art:SetAllPoints(mb)
-      mb.art:SetFrameLevel(mb:GetFrameLevel() + 6)
-      mb.icon = mb.art:CreateTexture(nil, "OVERLAY")
-      mb.icon:SetAllPoints(mb)
-      return mb
-    end
-
-    function M.Refresh()
-      Frame()
-      local sig = AB.LookSig() .. k
-      local redraw = sig ~= M.sig
-      M.sig = sig
-      for _, i in ipairs(AB.ORDER) do
-        local bar = pfUI.bars[i]
-        local r = Rect(i)
-        if bar and bar:IsShown() and Place(r, bar) then
-          PaintRect(r)
-          for j = 1, 12 do
-            local btn = bar[j]
-            local mb = r.btns[j]
-            -- (pfUI hides an empty slot's backdrop when the bar hides empty slots)
-            local shown = btn and btn:IsShown() and not (btn.backdrop and not btn.backdrop:IsShown())
-            local l, t, rr, bb
-            if shown then l, t, rr, bb = Box(btn) end
-            if l then
-              local fresh = not mb
-              if not mb then
-                mb = MiniButton(r)
-                r.btns[j] = mb
-              end
-              mb:SetScale(math.max(.05, k))
-              mb:ClearAllPoints()
-              -- (offsets are in the copy's own, shrunk units)
-              mb:SetPoint("TOPLEFT", scr, "TOPLEFT", l - ox, t - oy)
-              local w, h = math.max(2, rr - l), math.max(2, t - bb)
-              local resized = math.abs((mb.w or 0) - w) > .5
-              mb.w = w
-              mb:SetWidth(w)
-              mb:SetHeight(h)
-              local tex = btn.icon and btn.icon:GetTexture()
-              if tex and tex ~= "" then mb.icon:SetTexture(tex) mb.icon:Show() else mb.icon:Hide() end
-              if fresh or redraw or resized then
-                AB.Zoom(mb)
-                AB.Draw(mb, C.bars.skin)
-                AB.Slot(mb)
-                -- (no inner shade or frame overlay on these tiny copies: they covered
-                -- most of each icon - user, 26 Oct 2026 "so dark i cant see the
-                -- bars"; the sample button on the right shows the whole look)
-                for _, kk in ipairs({ "octoShade", "octoFrame" }) do
-                  if mb[kk] then mb[kk].want = nil mb[kk]:Hide() end
-                end
-              end
-              mb:Show()
-            elseif mb then
-              mb:Hide()
-            end
-          end
-          r:Show()
-        else
-          r:Hide()
-        end
-      end
-    end
-
+    local sideW = 300
     -- the sample button, with the look
     local side = CreateFrame("Frame", nil, box)
     side:SetWidth(sideW)
     side:SetHeight(BH - 10)
-    side:SetPoint("RIGHT", box, "RIGHT", -6, 0)
-    local cap = W.Font(side:CreateFontString(nil, "OVERLAY"), 10, W.C.dim[1], W.C.dim[2], W.C.dim[3])
-    cap:SetPoint("TOP", side, "TOP", 0, -4)
-    cap:SetText("SAMPLE BUTTON")
+    side:SetPoint("CENTER", box, "CENTER", 0, 0)
     local b = CreateFrame("Frame", nil, side)
-    b:SetWidth(64)
-    b:SetHeight(64)
-    b:SetPoint("CENTER", side, "CENTER", 0, 4)
+    b:SetWidth(80)
+    b:SetHeight(80)
+    b:SetPoint("CENTER", side, "CENTER", 0, 10)
     b.icon = b:CreateTexture(nil, "BACKGROUND")
     b.icon:SetAllPoints(b)
     CreateBackdrop(b) if W.Underlay then W.Underlay(b) end
@@ -430,15 +231,15 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
     -- an empty slot (left) and an equipped item (right), small as on a bar
     local function Small(anchor, x)
       local s = CreateFrame("Frame", nil, side)
-      s:SetWidth(28) s:SetHeight(28)
-      s:SetPoint(anchor, b, anchor == "RIGHT" and "LEFT" or "RIGHT", x, -18)
+      s:SetWidth(36) s:SetHeight(36)
+      s:SetPoint(anchor, b, anchor == "RIGHT" and "LEFT" or "RIGHT", x, -22)
       s.icon = s:CreateTexture(nil, "BACKGROUND")
       s.icon:SetAllPoints(s)
       CreateBackdrop(s) if W.Underlay then W.Underlay(s) end
       return s
     end
-    local empty = Small("RIGHT", -12)
-    local worn = Small("LEFT", 12)
+    local empty = Small("RIGHT", -24)
+    local worn = Small("LEFT", 24)
     worn.icon:SetTexture("Interface\\Icons\\INV_Jewelry_Talisman_07")
     worn.tint = worn:CreateTexture(nil, "OVERLAY")
     worn.tint:SetAllPoints(worn)
@@ -501,8 +302,8 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
 
     local function Text(fs, size, color, text)
       local font = pfUI.media[C.bars.font] or pfUI.font_default
-      -- (the sample is about twice a real button: the texts grow with it)
-      fs:SetFont(font, (tonumber(size) or 10) * 1.4, "OUTLINE")
+      -- (the sample is over twice a real button: the texts grow with it)
+      fs:SetFont(font, (tonumber(size) or 10) * 1.7, "OUTLINE")
       local r, g, bb = GetStringColor(color or "1,1,1,1")
       fs:SetTextColor(tonumber(r) or 1, tonumber(g) or 1, tonumber(bb) or 1)
       fs:SetText(text)
@@ -647,23 +448,6 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
       local glow = t >= 10
       AB.Glow(b, glow)
       if glow then Note("proc glow", "abbuttons", "Proc glow") end
-      -- a button on the bars lights up now and then, as if pressed
-      if (M.flashAt or 0) < now then
-        M.flashAt = now + .7
-        if M.lit then M.lit:SetVertexColor(1, 1, 1) end
-        M.lit = nil
-        local all = {}
-        for _, r2 in pairs(M.rects) do
-          if r2:IsShown() then
-            for _, mb in pairs(r2.btns) do if mb:IsShown() and mb.icon:IsShown() then table.insert(all, mb.icon) end end
-          end
-        end
-        local n = table.getn(all)
-        if n > 0 then
-          M.lit = all[math.random(1, n)]
-          M.lit:SetVertexColor(.55, .55, .55)
-        end
-      end
     end
 
     box:SetScript("OnUpdate", function()
@@ -674,10 +458,8 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
       M.Animate(now)
       if (this.tick or 0) > now then return end
       this.tick = now + .5
-      M.Refresh()
       M.Sample()
     end)
-    M.Refresh()
     M.Sample()
     return M
   end
@@ -690,14 +472,13 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
     { "highlights", "Highlights", "Out of range, out of mana, not usable." },
   }
 
-  local function Preview(p, tests, select)
-    W.Pin(p, "Preview", "Your bars on a small copy of the screen, drawn in their look, and a sample button. Click a bar for its "
-      .. "settings, hold Shift and scroll the mouse wheel over it for bigger or smaller buttons. Move frames (top) "
-      .. "moves the bars themselves. Click this bar to fold it away.", function(p)
-      local mini = Mini((W.ZoomBox or W.Box)(p, 150), select)
-      table.insert(p.items, { Refresh = function() mini.Refresh() mini.Sample() end })
+  local function Preview(p)
+    W.Pin(p, "Preview", "A button in your look. Click a part of it for its settings; the Test buttons play an effect on it, or on "
+      .. "your own bars. Click this bar to fold it away.", function(p)
+      local mini = Mini(W.Box(p, 130))
+      table.insert(p.items, { Refresh = function() mini.Sample() end })
       -- test buttons: one effect on the sample now, or all of them on your bars
-      if tests then
+      do
         local row = W.Row(p, 24, 0, 6)
         local x = 0
         for _, tt in ipairs(TESTS) do
@@ -724,17 +505,6 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
           W.Lit(mine, GetTime() < (AB.testUntil or 0))
         end)
       end
-      -- how to use it: a soft blue wash (blue = open) with white words
-      local band = W.Row(p, 20, 0, 6)
-      local open = W.ROLE and W.ROLE.open or { .35, .7, 1 }
-      local bg = band:CreateTexture(nil, "BACKGROUND")
-      bg:SetAllPoints(band)
-      bg:SetTexture("Interface\\Buttons\\WHITE8X8")
-      bg:SetGradientAlpha("HORIZONTAL", open[1], open[2], open[3], .22, open[1], open[2], open[3], .04)
-      local how = W.Font(band:CreateFontString(nil, "OVERLAY"), 11, 1, 1, 1)
-      how:SetPoint("LEFT", band, "LEFT", 12, 0)
-      how:SetText("Click a bar: its settings          Shift + wheel: button size          Move frames: move the bars")
-      if W.HowTo then W.HowTo(p, band, how:GetText()) end
     end)
   end
 
@@ -1215,7 +985,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
     W.Heading(p, "Buttons", { about = "Everything about a button. Pick a group with the tabs under the sample: its look, "
       .. "hover and press, cooldowns, proc glow or letters. Click a part of the sample button to jump to it; the Test buttons "
       .. "play an effect on the sample or on your own bars." })
-    Preview(p, true)
+    Preview(p)
     ButtonTabs(p)
     p.abFirst = p.last
     -- a click on the sample (or Find) for a card in another tab: that tab first
@@ -1309,20 +1079,33 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
     end } })
 
     W.Card(p, "Proc glow", { icon = ICON .. "Spell_Holy_PowerInfusion", tip = "Lights a button when it is worth pressing now." })
-    Drop(p, "Glow", nil, List(AB.GLOWS), G, "glow_style", function() AB.GlowRepaint() U() end)
-    Sld(p, "Speed", nil, 1, 10, 1, G, "glow_speed")
-    Sld(p, "Lines", "For Marching lines.", 2, 16, 1, G, "glow_lines")
-    Sld(p, "Thickness", nil, 1, 6, 1, G, "glow_thick", Px, function() AB.GlowRepaint() U() end)
+    local function Glow() AB.GlowRepaint() U() end
+    local function Style(a, b2)
+      return function() local s = C.bars.glow_style or "ants" return s == a or s == b2 end
+    end
+    -- (21 Dec 2026, user: "check glow section also bugged") what glows first, then how it looks; a slider the picked
+    -- glow does not use is dimmed, as colours not in use are
+    Drop(p, "Glow", "How a button lights up. Test: Proc glow plays it on the sample.", List(AB.GLOWS), G, "glow_style", Glow)
     Grid(p, 3, {
-      Tick("Reactive abilities", "Overpower, Revenge, Execute, Riposte, Counterattack, Mongoose Bite, Hammer of Wrath and Arcane Surge while usable.", G, "glow_reactive"),
-      Tick("Procs", "Shadow Bolt during Shadow Trance (Nightfall).", G, "glow_procs"),
-      Tick("Burst as it starts", "A ring grows out of the button when the glow begins.", G, "glow_burst", function() AB.GlowRepaint() U() end),
-      KeyColour("Glow colour", nil, G, "glow_color", nil, function() AB.GlowRepaint() U() end),
-      Tick("Glow: class colour", nil, G, "glow_color_class", function() AB.GlowRepaint() U() end),
+      Tick("Reactive abilities", "Overpower, Revenge, Execute, Riposte, Counterattack, Mongoose Bite, Hammer of Wrath and Arcane Surge while usable. In a macro too.", G, "glow_reactive", Glow),
+      Tick("Procs", "Shadow Bolt during Shadow Trance (Nightfall).", G, "glow_procs", Glow),
+      Tick("Burst as it starts", "A ring grows out of the button when the glow begins.", G, "glow_burst", Glow),
+      Tick("In your class colour", "Instead of the colour below.", G, "glow_color_class", Glow),
+      KeyColour("Glow colour", nil, G, "glow_color", function() return C.bars.glow_color_class ~= "1" end, Glow),
     })
-    W.Edit(p, "Your own spells", "Spell names that glow while usable, separated by commas (for example: Arcane Surge, Victory Rush).",
+    local function Used(slider, used)
+      local row = slider:GetParent()
+      local function Dim() row:SetAlpha(used() and 1 or .4) end
+      table.insert(p.items, { Refresh = Dim })
+      Dim()
+    end
+    Used(Sld(p, "Speed", "How fast it moves.", 1, 10, 1, G, "glow_speed"), function() return (C.bars.glow_style or "ants") ~= "none" end)
+    Used(Sld(p, "Lines", "For Marching lines.", 2, 16, 1, G, "glow_lines"), Style("ants"))
+    Used(Sld(p, "Thickness", "For Marching lines and Circling sparks.", 1, 6, 1, G, "glow_thick", Px, Glow), Style("ants", "shine"))
+    W.Edit(p, "Your own spells", "Spell names that glow while usable, separated by commas (for example: Arcane Surge, Victory Rush). "
+      .. "A macro that casts one glows too.",
       function() return C.bars.glow_names or "" end,
-      function(v) C.bars.glow_names = v or "" U() end, 300)
+      function(v) C.bars.glow_names = v or "" Glow() end, 300)
 
     W.Card(p, "Highlights", { icon = ICON .. "Spell_Frost_Stun", tip = "The icon changes colour when the action cannot be used right now." })
     Grid(p, 3, {

@@ -1948,9 +1948,8 @@ function CleveRoids.CheckChanneled(channeledSpell)
     if channeled == CleveRoids.Localized.Attack then
         -- ALWAYS check action bar state first - it's the authoritative source
         -- Event-based tracking can get stale if PLAYER_LEAVE_COMBAT doesn't fire properly
-        local slot = CleveRoids.GetProxyActionSlot(CleveRoids.Localized.Attack)
-        if slot then
-            local isActive = IsCurrentAction(slot)
+        local isActive = CleveRoids.RealAutoAttacking() -- pfUI Octo: nil when no Attack is on the bars
+        if isActive ~= nil then
             -- Sync the event-based flag with actual game state
             CleveRoids.CurrentSpell.autoAttack = isActive
             if isActive then

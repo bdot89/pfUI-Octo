@@ -300,21 +300,28 @@ pfUI:RegisterModule("meters", "vanilla", function ()
 
   -- reads one combat log line: a record table or nil (reused table)
   local rec = {}
+  -- (21 Dec 2026, "super optimize": six searches on every line for the "(12 absorbed)" kind of ending) where every
+  -- one of these endings closes with a bracket, a line that does not end in one has none of them
+  local BRACKET = strfind(GLANCING, "%)$") and strfind(CRUSHING, "%)$") and true or false
+  for _, name in pairs({ "ABSORB_TRAILER", "RESIST_TRAILER", "BLOCK_TRAILER", "VULNERABLE_TRAILER" }) do
+    if type(_G[name]) == "string" and not strfind(_G[name], "%)$") then BRACKET = false end
+  end
   function M.Read(event, msg)
     if type(msg) ~= "string" then return end
 
     local glancing, crushing
-    if strfind(msg, GLANCING, 1, true) then glancing = true msg = gsub(msg, "%s?%(.-%)$", "") end
-    if strfind(msg, CRUSHING, 1, true) then crushing = true msg = gsub(msg, "%s?%(.-%)$", "") end
+    local plain = BRACKET and string.byte(msg, string.len(msg)) ~= 41 -- 41 = ")"
+    if not plain and strfind(msg, GLANCING, 1, true) then glancing = true msg = gsub(msg, "%s?%(.-%)$", "") end
+    if not plain and strfind(msg, CRUSHING, 1, true) then crushing = true msg = gsub(msg, "%s?%(.-%)$", "") end
     local n
-    repeat
+    if not plain then repeat
       n = 0
       for _, p in pairs(TRAILERS) do
         local before = msg
         msg = gsub(msg, p, "")
         if msg ~= before then n = n + 1 end
       end
-    until n == 0
+    until n == 0 end
 
     local list = SpecsFor(event or "")
     for i = 1, list.n do

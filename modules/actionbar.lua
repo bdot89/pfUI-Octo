@@ -537,6 +537,8 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
     else
       active = IsCurrentAction(sid) or IsAutoRepeatAction(sid)
       texture = GetActionTexture(sid)
+      -- octo (Big Ouwl): a macro saved with a number for an icon never draws blank (modules\macroicons.lua)
+      if texture and pfUI.macroicons and pfUI.macroicons.Number(texture) then texture = pfUI.macroicons.Slot(sid) end
       bar = GetActiveBar()
       id = self.bar == 1 and self.slot or sid-((self.bar)-1)*12
     end

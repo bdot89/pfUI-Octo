@@ -37,6 +37,15 @@ pfUI:RegisterModule("home-options", "vanilla:tbc", function ()
         { "Everything", "Every extra on", IC .. "INV_Misc_Bag_08", Pick("all", "Everything"), "save" },
         { "Pick parts", "One by one", IC .. "INV_Misc_Gear_08", function() O.PickParts() end, "save" },
       })
+      -- (21 Dec 2026, user: "simple and clean on the whole") the game screen itself, in one click and back
+      local FF = pfUI.framefade
+      if FF and C.framefade then
+        W.Check(p, "Clean screen while idle", "Your player frame, action bars, buffs, meters and panels fade away while "
+          .. "you are at full health, out of combat and have no target, and come back at once when anything happens or "
+          .. "the mouse is on them. Chat and minimap stay. What fades, and when: Quality of Life > Frame fade.",
+          function() return C.framefade.enable == "1" end,
+          FF.Clean)
+      end
       -- (20 Dec 2026, Morlitanan) as close to the original pfUI as ours gets
       W.Buttons(p, {
         { "Like the original pfUI", function()

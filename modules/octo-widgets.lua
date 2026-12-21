@@ -1344,7 +1344,8 @@ end
 -- ---------------------------------------------------------------- What / Why / How (12 Dec 2026)
 -- User: "TIDY THIS MENU ALL OF THEM ... EXPLAIN WHAT AND WHY AND HOW" - every page opens with three short lines: what
 -- the page changes, why you would, how to do it. One place for all of them; tests\run.lua checks every page has one.
--- "Hide tips" on the box hides them on every page (B.Store().noguide); Settings > Options window brings them back.
+-- (21 Dec 2026, user: "simple and clean ... less cluttered") the lines are in the "How it works" tip now and the box is
+-- off until it is asked for (B.Store().guides, Settings > Options window).
 W.GUIDE = {
   home = { "The first page: your setup at a glance.", "Quick fixes and the things most people want first.", "Click a box to go to its page." },
   stgeneral = { "UI scale, profiles and the options window's look.", "Make pfUI fit your screen and keep a setup per character.", "Pick a scale, then save or load a profile." },
@@ -1462,7 +1463,7 @@ W.GUIDE = {
 
 local function GuideBox(p)
   local g = W.GUIDE[p.key or ""]
-  if not g or B.Store().noguide then return end
+  if not g then return end
   local box = CreateFrame("Frame", nil, p.body)
   box:SetWidth(W.WIDTH - 2 * X)
   W.Flat(box, C.field, 1, C.line)
@@ -1482,10 +1483,12 @@ local function GuideBox(p)
   W.guideBoxes = W.guideBoxes or {}
   table.insert(W.guideBoxes, { box = box, page = p, h = box:GetHeight() })
   p.guide = box
+  if not B.Store().guides then box:Hide() box:SetHeight(.001) end
 end
 
 function W.SetGuides(on)
-  B.Store().noguide = (not on) or nil
+  B.Store().noguide = nil -- (the old switch: on unless hidden)
+  B.Store().guides = on and true or nil
   for _, e in ipairs(W.guideBoxes or {}) do
     if on then e.box:Show() e.box:SetHeight(e.h) else e.box:Hide() e.box:SetHeight(.001) end
     W.Measure(e.page)
@@ -1498,7 +1501,16 @@ function W.Heading(p, text, o)
   -- (8 Nov 2026) the window's big header names the page now; this is a slim
   -- line for its switch and "How it works" (no picture: the sidebar has it)
   local fs = W.Font(p.body:CreateFontString(nil, "OVERLAY"), 14, C.text[1], C.text[2], C.text[3])
-  fs:SetText(text)
+  -- (21 Dec 2026) the section's name and the open tab are right above: the same word a third time is left out
+  local O = B.Options
+  local nb, gr = O and O.nav and O.nav["o:" .. (p.key or "")], O and O.groupOf and O.groupOf["o:" .. (p.key or "")]
+  local tab = nb and (nb.label or (nb.text and nb.text.GetText and nb.text:GetText()))
+  local function Same(a)
+    return type(a) == "string" and (string.lower(a) == string.lower(text) or string.lower(W.T(a) or a) == string.lower(W.T(text) or text))
+  end
+  p.headingSame = Same(tab) or Same(gr and gr.name) or nil
+  fs:SetText(p.headingSame and "" or text)
+  if p.headingSame then fs:SetHeight(16) end
   Put(p, fs, 2, 6)
   if p.icon and p.headingIcon then
     local ic = p.body:CreateTexture(nil, "ARTWORK")
@@ -1513,15 +1525,32 @@ function W.Heading(p, text, o)
     o.about = o.about and (o.text .. "\n\n" .. o.about) or o.text
     o.text = nil
   end
-  if o.about then
+  local guide = W.GUIDE[p.key or ""]
+  if o.about or guide then
     local h = CreateFrame("Button", nil, p.body)
     h:SetWidth(90)
     h:SetHeight(18)
-    h:SetPoint("LEFT", fs, "RIGHT", 12, -1)
+    if p.headingSame then h:SetPoint("LEFT", fs, "LEFT", 0, 0) else h:SetPoint("LEFT", fs, "RIGHT", 12, -1) end
     local t = W.Font(h:CreateFontString(nil, "OVERLAY"), 11, C.accent[1], C.accent[2], C.accent[3])
     t:SetPoint("LEFT", h, "LEFT", 0, 0)
     t:SetText("How it works")
-    W.Tip(h, text, o.about)
+    h:SetScript("OnEnter", function()
+      GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
+      GameTooltip:AddLine(W.T(text))
+      if guide then
+        for i, w in ipairs({ "What", "Why", "How" }) do
+          GameTooltip:AddLine("|cffffd24d" .. W.T(w) .. "|r  " .. W.T(guide[i]), 1, 1, 1, 1)
+        end
+      end
+      if o.about then
+        if guide then GameTooltip:AddLine(" ") end
+        GameTooltip:AddLine(W.T(o.about), .8, .82, .86, 1)
+      end
+      GameTooltip:Show()
+    end)
+    h:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    h.guide = guide
+    p.howLink = h
   end
   if o.on then
     local sw = W.Switch(p.body, o.on[1], o.on[2], o.on[3])
@@ -1532,7 +1561,8 @@ function W.Heading(p, text, o)
   local line = W.Fill(p.body, C.line, 1, "ARTWORK")
   line:SetWidth(W.WIDTH - 2 * X)
   line:SetHeight(1)
-  Put(p, line, 0, 8)
+  if p.headingSame then line:SetAlpha(0) end -- (nothing to underline)
+  Put(p, line, 0, p.headingSame and 0 or 8)
   GuideBox(p)
   if o.text then
     local n = W.Font(p.body:CreateFontString(nil, "OVERLAY"), 11, C.dim[1], C.dim[2], C.dim[3])
@@ -2123,7 +2153,8 @@ function W.NumberBox(parent, width)
   eb:SetBackdropBorderColor(C.line[1], C.line[2], C.line[3], 0)
   eb:SetTextInsets(4, 4, 0, 0)
   eb:SetFont(W.UIFont(), 12, "")
-  eb:SetTextColor(C.accent[1], C.accent[2], C.accent[3])
+  -- (21 Dec 2026, "less cluttered") plain like the labels: with a red accent every number looked like an error
+  eb:SetTextColor(C.text[1], C.text[2], C.text[3])
   eb:SetJustifyH("RIGHT")
   eb:SetAutoFocus(false)
   eb:EnableMouse(true)
@@ -2142,7 +2173,7 @@ function W.NumberBox(parent, width)
     this.typing = nil
     this:SetBackdropColor(C.field[1], C.field[2], C.field[3], 0)
     this:SetBackdropBorderColor(C.line[1], C.line[2], C.line[3], 0)
-    this:SetTextColor(C.accent[1], C.accent[2], C.accent[3])
+    this:SetTextColor(C.text[1], C.text[2], C.text[3])
     this:HighlightText(0, 0)
     if this.Restore then this.Restore() end
   end)
@@ -2249,6 +2280,19 @@ local MENU_ROWS = 20
 -- a menu that loaded all of them would freeze it. Same options and the same answer as W.Menu.
 local LONG_ROWS = 18
 local LONG_AFTER = 40
+-- (21 Dec 2026, user's screenshot of the Proc glow card) an open list hangs on the screen, not on the window, so with
+-- the window scaled down its words were bigger than the box they belong to and it stuck out past it: it opens at its
+-- box's size now. It is solid too: the settings under it shone through at 98 %.
+function W.MenuFit(menu, anchor)
+  local Show = menu.Show
+  menu.Show = function(self)
+    local ui = UIParent:GetEffectiveScale() or 1
+    local s = anchor and anchor.GetEffectiveScale and anchor:GetEffectiveScale() or ui
+    if s and ui and s > 0 and ui > 0 then self:SetScale(math.max(.4, math.min(2, s / ui))) end
+    return Show(self)
+  end
+end
+
 function W.LongMenu(anchor, options, width, onPick)
   local w = math.max(width, 250)
   local menu = CreateFrame("Frame", nil, UIParent)
@@ -2258,9 +2302,10 @@ function W.LongMenu(anchor, options, width, onPick)
   menu:SetClampedToScreen(true)
   menu:EnableMouse(true)
   menu:EnableMouseWheel(true)
-  W.Flat(menu, C.card, 0.98, C.lineHi)
+  W.Flat(menu, C.card, 1, C.lineHi)
   menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
   menu:Hide()
+  W.MenuFit(menu, anchor)
   table.insert(W.menus, menu)
   menu.long = true
   local view, offset = {}, 0
@@ -2437,9 +2482,10 @@ function W.Menu(anchor, options, width, onPick)
   menu:SetWidth(width * cols)
   menu:SetFrameStrata("FULLSCREEN_DIALOG")
   menu:SetClampedToScreen(true)
-  W.Flat(menu, C.card, 0.98, C.lineHi)
+  W.Flat(menu, C.card, 1, C.lineHi)
   menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
   menu:Hide()
+  W.MenuFit(menu, anchor)
   table.insert(W.menus, menu)
   for i = 1, n do
     local o = options[i]
@@ -2542,7 +2588,19 @@ function W.MiniDrop(parent, width, options, get, set, menuWidth)
     if menu and s == sig then return end
     if menu then menu:Hide() end
     sig = s
-    menu = W.Menu(f, o, menuWidth or math.max(width, 120), function(k)
+    -- (21 Dec 2026) as wide as its box, wider only when a name needs it
+    local mw = menuWidth
+    if not mw then
+      mw = math.max(width, 120)
+      f.measure = f.measure or W.Font(f:CreateFontString(nil, "OVERLAY"), 11, 1, 1, 1)
+      for i = 1, table.getn(o) do
+        f.measure:SetText(tostring(o[i].label or ""))
+        mw = math.max(mw, math.min(320, (tonumber(f.measure:GetStringWidth()) or 0) + (o[i].icon and 52 or 32)))
+      end
+      f.measure:SetText("")
+      f.measure:Hide()
+    end
+    menu = W.Menu(f, o, mw, function(k)
       set(k)
       Changed()
     end)
@@ -2682,7 +2740,7 @@ function W.Dropdown(p, label, desc, options, get, set)
     dw = math.max(80, c.width - LabelWidth(lab) - 36)
   elseif full then row:SetWidth(c.width) dw = 280 end
   RowHit(row, lab, label, desc)
-  local f, Refresh, hit = W.MiniDrop(row, dw, options, get, set, math.max(dw, 200))
+  local f, Refresh, hit = W.MiniDrop(row, dw, options, get, set)
   f:SetPoint("RIGHT", row, "RIGHT", -10, 0)
   W.Tip(hit, label, desc)
   c.lastRow, row.ctrlW = row, dw
@@ -3306,11 +3364,12 @@ function W.Buttons(p, list)
 end
 
 function W.Edit(p, label, desc, get, set, width)
-  local row = W.Row(p, 26, 0, 6)
-  local lab = Label(row, label)
-  HoverArea(row, lab, label, desc)
-  local eb = W.EditBox(row, math.min(width or 220, Cur(p).width - CTRL - 16), Name("Edit"))
-  eb:SetPoint("LEFT", row, "LEFT", CTRL + 2, 0)
+  -- (21 Dec 2026) the same row as every other setting: label on its line, the box ending where the controls end
+  local row, c, lab = SettingRow(p, label, true)
+  Put(c, row, 0, 1)
+  RowHit(row, lab, label, desc)
+  local eb = W.EditBox(row, math.max(80, math.min(width or 220, c.width - LabelWidth(lab) - 36)), Name("Edit"))
+  eb:SetPoint("RIGHT", row, "RIGHT", -10, 0)
   eb:SetScript("OnEnterPressed", function()
     set(this:GetText())
     this:ClearFocus()

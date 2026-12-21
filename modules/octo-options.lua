@@ -34,7 +34,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- (8 Nov 2026, user: "re order these by importance Gear for example should be at the top of combat and
   -- items"): most used first within each sidebar heading
   -- (12 Dec 2026, options overhaul step 1, docs\options-overhaul-plan.md) the sections sorted under seven headings
-  -- (O.NAVGROUPS), in the order they show; the gold-marked (O.FEATURED) first in each heading. The history of each entry is in git (before 1.4.54).
+  -- (O.NAVGROUPS), in the order they show. The history of each entry is in git (before 1.4.54).
   O.NAV = {
     { "Home", { "Home" } },
     -- Look
@@ -105,9 +105,7 @@ X.NAV_W = NAV_W
     { "Bags & loot", { "Auctions", "ItemRack", "OctoLazy", "Bags & Loot" } },
     { "Helpers", { "Quality of Life", "pfQuest", "SCRM" } },
     { "More", { "Demo Mode", "Add-ons", "About" } },
-  }  -- pfUI Octo's own big features: bright, with an accent mark; the rest softer
-  O.FEATURED = { ["Settings"] = true, ["Auctions"] = true, ["OctoLazy"] = true, ["SCRM"] = true, ["Unit Frames"] = true, ["Nameplates"] = true,
-    ["OctoRinse"] = true, ["OctoDoTs"] = true, ["OctoTotems"] = true, ["Meters"] = true, ["ItemRack"] = true, ["pfQuest"] = true, ["UI layouts"] = true, ["CoolDownManager"] = true, ["BigWigs"] = true, ["OctoProcs"] = true, ["Demo Mode"] = true }
+  }
   -- (16 Nov 2026, user: "Put quality of life in the Top under install with its own logo") sections opened
   -- from a big entry at the sidebar's top (BuildSideTop) in place of a row in the list
   -- (24 Nov 2026, user: OctoRank "a big feature ... put above move frames under pfUI in its own section saying OctoRanks")
@@ -115,10 +113,12 @@ X.NAV_W = NAV_W
   -- (10 Dec 2026, user: "The side bar had some of these buttons if they are now above or below remove them space the
   -- others out") Quality of Life, OctoRanks and Home are on the header bar, Add-ons on the footer
   O.TOPENTRY = { ["Home"] = true, ["Quality of Life"] = true, ["OctoRanks"] = true, ["OctoLoot"] = true, ["Add-ons"] = true }
-  function O.NavColor(name)
+  function O.NavColor(name, off)
     if name == "Settings" then return K.title[1], K.title[2], K.title[3] end -- (5 Dec 2026, user: "Move settings to the top of its list and make it gold")
-    if O.FEATURED[name] then return 1, 1, 1 end
-    return .6, .62, .66
+    -- (21 Dec 2026, user: "simple and clean ... less cluttered") one tone for every section that is on, grey for one
+    -- that is switched off; white / grey and a gold square used to mark "featured", which nobody could read
+    if off then return .5, .52, .56 end
+    return .9, .91, .93
   end
   -- the power dot beside a section: its parts pfUI Octo's (green) or the
   -- game's (red), from octo-blizzard's BZ.GROUPS; Gear = its module
@@ -1192,6 +1192,8 @@ X.NAV_W = NAV_W
       -- section says how: BZ.S[id].third = { label, tip, shown(), on(), pick(), off() }
       part.third = W.Button(swap, "ClassicAPI", 86, 22)
       part.third:Hide()
+      W.Tip(part.octo, "pfUI Octo", "Its own frames for this part. Switches at once, no reload.")
+      W.Tip(part.blizz, "Blizzard", "The game's own frames for this part. Switches at once, no reload.")
       part.octo.which, part.blizz.which = "octo", "blizz"
       for _, b in ipairs({ part.octo, part.blizz }) do
         b:SetScript("OnClick", function()
@@ -1223,9 +1225,6 @@ X.NAV_W = NAV_W
       part.third:SetScript("OnLeave", function() GameTooltip:Hide() end)
       swap.parts[i] = part
     end
-    swap.note = W.Font(swap:CreateFontString(nil, "OVERLAY"), 10, K.dim[1], K.dim[2], K.dim[3])
-    swap.note:SetPoint("RIGHT", swap, "RIGHT", -10, 0)
-    swap.note:SetText("switches at once - no reload")
     self.swap = swap
 
     -- pfUI's page area fills the page panel; its tree column is gone
@@ -1263,7 +1262,9 @@ X.NAV_W = NAV_W
     self.frame:ClearAllPoints()
     self.frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
   end
-  function O:ApplyScale(s)
+  -- hold: { x, y, dx, dy } - the point of the window (dx right of, dy down from its top left, in its own units) that
+  -- stays at x, y on the screen (pixels); without it the top left corner stays
+  function O:ApplyScale(s, hold)
     s = math.max(.4, math.min(O.MaxScale(), s or tonumber(B.Store().winscale) or 1))
     local f = self.frame
     local l, t = f:GetLeft(), f:GetTop()
@@ -1273,6 +1274,7 @@ X.NAV_W = NAV_W
       -- keep the top left corner where it was on screen
       local new = f:GetEffectiveScale() or 1
       local x, y = l * old, t * old
+      if hold then x, y = hold[1] - hold[3] * new, hold[2] + hold[4] * new end
       -- a big window may not fit: keep its top left (title bar, this slider) on screen
       local us = UIParent:GetEffectiveScale() or 1
       local sw, sh = (UIParent:GetWidth() or 0) * us, (UIParent:GetHeight() or 0) * us
@@ -1513,7 +1515,55 @@ X.NAV_W = NAV_W
         O:ApplyScale(s)
       end
     end)
-    QuickTip(ws, "Window Scale", "How big this window is. Let go of the knob to apply. Right-click the corner grip for normal size.")
+    -- (21 Dec 2026, user: "when using UI slider the mouse should stay on the slider when sizing the window shouldnt
+    -- fully move") the window grows and shrinks round the knob while you drag it, so the knob stays under the mouse. The
+    -- mouse's way is measured against the slider's length as the drag began: the window changing size under the mouse
+    -- cannot feed back into it (that made the knob run away before).
+    local pad = CreateFrame("Button", nil, ws)
+    pad:SetPoint("TOPLEFT", ws, "TOPLEFT", -4, 4)
+    pad:SetPoint("BOTTOMRIGHT", ws, "BOTTOMRIGHT", 4, -4)
+    pad:SetFrameLevel(ws:GetFrameLevel() + 3)
+    pad:EnableMouse(true)
+    ws.pad = pad
+    local KNOB = 14
+    function pad.Begin()
+      local win, cx = O.frame, GetCursorPosition()
+      local we, fe = ws:GetEffectiveScale() or 1, win:GetEffectiveScale() or 1
+      local l, t, b = ws:GetLeft(), ws:GetTop(), ws:GetBottom()
+      local wl, wt = win:GetLeft(), win:GetTop()
+      if not (cx and l and t and b and wl and wt) then return end
+      local lo, hi = ws:GetMinMaxValues()
+      local run = math.max(1, (ws:GetWidth() or 100) - KNOB)
+      local v = ws:GetValue()
+      local knob = (l + KNOB / 2 + (v - lo) / math.max(.001, hi - lo) * run) * we
+      local d = { x = cx, v = v, lo = lo, hi = hi, px = run * we, left = l * we / fe - wl, run = run * we / fe, half = KNOB / 2 * we / fe,
+        y = (t + b) / 2 * we, down = wt - (t + b) / 2 * we / fe, off = cx - knob }
+      -- a click beside the knob takes it there
+      if math.abs(d.off) > KNOB * we then d.v, d.off = math.max(lo, math.min(hi, v + d.off / d.px * (hi - lo))), 0
+      else d.shown = math.floor(v / .05 + .5) * .05 end -- (just taking hold of the knob changes nothing)
+      pad.drag = d
+      pad.Move()
+    end
+    function pad.Move()
+      local d, cx = pad.drag, GetCursorPosition()
+      if not d or not cx then return end
+      local v = d.v + (cx - d.x) / d.px * (d.hi - d.lo)
+      v = math.max(d.lo, math.min(d.hi, math.floor(v / .05 + .5) * .05))
+      if d.shown == v then return end
+      d.shown = v
+      -- the knob's place in the window at this value, held under the mouse (never past the slider's ends)
+      local at = d.left + d.half + (v - d.lo) / math.max(.001, d.hi - d.lo) * d.run
+      local x = math.max(d.x - (d.v - d.lo) / (d.hi - d.lo) * d.px, math.min(d.x + (d.hi - d.v) / (d.hi - d.lo) * d.px, cx))
+      O:ApplyScale(v, { x - d.off, d.y, at, d.down })
+    end
+    pad:SetScript("OnMouseDown", function() if arg1 ~= "RightButton" then pad.Begin() end end)
+    pad:SetScript("OnUpdate", function()
+      if not pad.drag then return end
+      if IsMouseButtonDown and not IsMouseButtonDown("LeftButton") then pad.drag = nil return end
+      pad.Move()
+    end)
+    pad:SetScript("OnMouseUp", function() pad.drag = nil end)
+    QuickTip(pad, "Window Scale", "How big this window is. Right-click the corner grip for normal size.")
     self.winScale, self.winScaleText = ws, wsv
     -- (12 Dec 2026) a skin may move them (ERROR's scale panel)
     X.scaleParts = { ws, wsl }
@@ -1638,8 +1688,16 @@ X.NAV_W = NAV_W
     for _, b in ipairs(grp and grp.buttons or {}) do
       local bs = O.TABSIDE and O.TABSIDE[b.key or ""]
       -- (12 Dec 2026) Simple: pages that are only extras (W.SIMPLE_EXTRA_PAGES) leave the tabs, unless open now
-      local extra = W.IsSimple() and W.SIMPLE_EXTRA_PAGES[string.gsub(b.key or "", "^o:", "")] and b.key ~= self.current
+      -- (21 Dec 2026) and pfUI's own old pages in Settings: 16 tabs on three lines (Find a setting still finds them)
+      local old = grp.name == "Settings" and string.sub(b.key or "", 1, 2) == "l:"
+      local extra = W.IsSimple() and (old or W.SIMPLE_EXTRA_PAGES[string.gsub(b.key or "", "^o:", "")]) and b.key ~= self.current
       if (side and bs and bs ~= side) or extra then b:Hide() else table.insert(list, b) end
+    end
+    -- (21 Dec 2026) one page = no tab: the title right above says it already (Home)
+    if table.getn(list) == 1 then
+      list[1]:Hide()
+      row:SetHeight(1)
+      return 1
     end
     local size, pad = 15, 30
     for _, try in ipairs({ { 15, 30 }, { 14, 24 }, { 13, 20 }, { 12, 16 } }) do
@@ -1925,13 +1983,6 @@ X.NAV_W = NAV_W
     hl:SetAllPoints(h)
     h.text = W.Font(h:CreateFontString(nil, "OVERLAY"), 13, O.NavColor(label))
     h.label = label
-    -- (16 Nov 2026) pfUI Octo's own big features: a small accent mark before the name
-    if O.FEATURED[label] then
-      h.mark = W.Fill(h, K.accent, .9, "ARTWORK")
-      h.mark:SetWidth(4)
-      h.mark:SetHeight(4)
-      h.mark:SetPoint("LEFT", h, "LEFT", 10, 0)
-    end
     h.text:SetPoint("LEFT", h, "LEFT", 20, 0)
     h.text:SetPoint("RIGHT", h, "RIGHT", -26, 0)
     h.text:SetJustifyH("LEFT")
@@ -2108,7 +2159,8 @@ X.NAV_W = NAV_W
               local key = "l:" .. e.name .. "/" .. pg.name
               self.legacy[key] = { cat = e.cat, page = pg.btn }
               -- pages of several categories in one section say whose they are
-              Topic(grp, key, merged and (e.name .. ": " .. pg.name) or pg.name)
+              -- (not their own section's again: "General" in Settings, not "Settings: General")
+              Topic(grp, key, merged and e.en ~= title and (e.name .. ": " .. pg.name) or pg.name)
             end
           end
         end
@@ -2178,9 +2230,18 @@ X.NAV_W = NAV_W
       if d then
         local on = self:PowerOn(grp)
         local col = W.ROLE[on and "on" or "off"]
-        d.dot:SetVertexColor(col[1], col[2], col[3], 1)
+        -- (21 Dec 2026) thirty green signs down the list said nothing: a section that is on shows its sign while the
+        -- mouse is on its row, one that is off keeps a red one
+        d.dot:SetVertexColor(col[1], col[2], col[3], (not on or grp.over) and 1 or 0)
+        local h = grp.header
+        if not (h.sel and h.sel:IsShown()) then h.text:SetTextColor(O.NavColor(h.label or grp.name, not on)) end
       end
     end
+  end
+  -- the row (or its sign) under the mouse
+  function O:RowOver(grp, on)
+    grp.over = on
+    self:PaintPower()
   end
   function O:PowerFor(grp)
     if grp.power or not (self:PowerParts(grp) or O.POWERMOD[grp.name] or O.POWERCUSTOM[grp.name]) then return end
@@ -2213,8 +2274,15 @@ X.NAV_W = NAV_W
       O:PaintPower()
       if MouseIsOver(this) then this:GetScript("OnEnter")() end
     end)
+    if not h.octoOver then
+      h.octoOver = true
+      local enter, leave = h:GetScript("OnEnter"), h:GetScript("OnLeave")
+      h:SetScript("OnEnter", function() if enter then enter() end O:RowOver(grp, true) end)
+      h:SetScript("OnLeave", function() if leave then leave() end O:RowOver(grp, nil) end)
+    end
     d:SetScript("OnEnter", function()
       local gr = this.grp
+      O:RowOver(gr, true)
       local on = O:PowerOn(gr)
       GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
       GameTooltip:AddLine((T[gr.name] or gr.name) .. ": " .. (on and "|cff40d966on|r" or "|cfff24d4doff|r"), K.title[1], K.title[2], K.title[3])
@@ -2230,7 +2298,7 @@ X.NAV_W = NAV_W
       end
       GameTooltip:Show()
     end)
-    d:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    d:SetScript("OnLeave", function() O:RowOver(this.grp, nil) GameTooltip:Hide() end)
     grp.power = d
     -- (5 Dec 2026) BigWigs: a short red word left of the power button when it is missing or out of date
     if grp.name == "BigWigs" then
@@ -2512,6 +2580,19 @@ X.NAV_W = NAV_W
     -- (28 Nov 2026, user on Chat & Panels: "the 3 tabs at the top make little sense now i want old and new toggle")
     -- O.SWAPONLY[section] = only the section's own choice in the strip; its pfUI Octo / Blizzard switches live on a page
     if ids and grp and self.SWAPONLY and self.SWAPONLY[grp.name] then ids = {} end
+    -- (21 Dec 2026, user: "less cluttered") the switch is for the whole section: on its first tab, and on every tab only
+    -- while something is the game's (that is why a page's settings would do nothing) or the strip has its own choice
+    if ids and grp and not (self.SWAPEXTRA and self.SWAPEXTRA[grp.name]) then
+      local first
+      for _, b in ipairs(grp.buttons or {}) do if not first and b:IsShown() then first = b.key end end
+      -- (one page: no tab shown, so first is empty and the strip stays)
+      local game
+      for _, id in ipairs(ids) do
+        local s = BZ.S and BZ.S[id]
+        if s and (BZ.IsBlizz(id) or (s.third and s.third.on())) then game = true end
+      end
+      if first and first ~= key and not game then ids = nil end
+    end
     -- (8 Nov 2026) under the page tabs, above the footer
     local top = TAB_TOP + (self.tabsH or 30) + 8
     self.content:ClearAllPoints()
@@ -2602,8 +2683,6 @@ X.NAV_W = NAV_W
       end
       x = bx + 20
     end
-    -- (three sections, or two and a choice of their own, fill the strip: no room for the note)
-    if ids[3] or ex then swap.note:Hide() else swap.note:Show() end
     swap:Show()
     self:PaintSwap()
   end
@@ -2655,9 +2734,9 @@ X.NAV_W = NAV_W
     for _, gr in ipairs(self.groups or {}) do
       local h = gr.header
       if gr == grp then
-        h.sel:Show() h.bar:Show() if (h.label or gr.name) == "Settings" then h.text:SetTextColor(O.NavColor("Settings")) else h.text:SetTextColor(1, 1, 1) end
+        h.sel:Show() h.bar:Show() if (h.label or gr.name) == "Settings" then h.text:SetTextColor(O.NavColor("Settings")) else h.text:SetTextColor(1, 1, 1) end -- (the open section)
       else
-        h.sel:Hide() h.bar:Hide() h.text:SetTextColor(O.NavColor(h.label or gr.name))
+        h.sel:Hide() h.bar:Hide() h.text:SetTextColor(O.NavColor(h.label or gr.name, gr.power and not self:PowerOn(gr)))
       end
     end
     if grp then
@@ -3302,8 +3381,9 @@ X.NAV_W = NAV_W
       function() return C.appearance.questdark == "1" end,
       function(v) C.appearance.questdark = v and "1" or "0" end)
     -- (12 Dec 2026) the What / Why / How box at the top of every page (W.GUIDE)
-    W.Check(p, "What / Why / How tips", "Three short lines at the top of every page: what it changes, why you would, and how.",
-      function() return not B.Store().noguide end, function(v) W.SetGuides(v) end)
+    W.Check(p, "What / Why / How tips", "Three short lines at the top of every page: what it changes, why you would, and how. "
+      .. "Off: they show when the mouse is on How it works.",
+      function() return B.Store().guides and true or false end, function(v) W.SetGuides(v) end)
     -- (17 Nov 2026) the update window (updatenotify.lua) is optional like everything else
     W.Check(p, "Tell me when a new version is out", "A small window at every login while a newer pfUI Octo is out "
       .. "(heard in your guild, group or on the realm): the OctoLauncher link, what to do, and what is new. Off: once a "

@@ -1920,3 +1920,21 @@ Solid frames, no fading (10 Dec 2026, dennis + user: "NO FADING ... MAKE ALL THE
 ## Auto Loot: In a group, take (11 Dec 2026, in 1.4.42, not seen in game)
 - C.autoloot.grouptake all (default) | green | coins: AL.GroupTake / AL.Decide, only under the threshold and only grouped. Nothing of
   ours sets the loot threshold (checked in every add-on).
+
+## Speed, macro icons, calmer options window (21 Dec 2026, committed after 1.5.0, NOT seen in game; NEW FILE modules\macroicons.lua = full client restart)
+- Macro icons (Big Ouwl): the client's EditMacro / CreateMacro take a string as an icon file NAME and Lua numbers pass as strings, so
+  a numeric icon is saved as "3" (Interface\Icons\3, blank). Not a ClassicAPI version bug: ClassicAPI only fills in #showtooltip icons
+  while the stored icon is the question mark. modules\macroicons.lua repairs stored ones and every reader of GetActionTexture is guarded.
+- SCRM /startattack uses the real swing state (scrm\*.lua, kept by tools\Sync-SCRM.ps1).
+- Speed: tests\run.lua PFUI_FRAMEPROF=count = exact Lua instructions and game calls (the ms clock is too coarse);
+  PFUI_FRAMEPROF_WHO=<frame name> = which lines of it call the game. Idle 1424k -> 1189k instructions/s, 41.6k -> 29.9k game calls/s;
+  own spell hit 281 -> 200 calls, own melee hit 123 -> 77. tests\speed.lua holds the "same answers" checks.
+- Proc glow: lines go round corners, macros glow for the spell they cast (AB.MacroSpell, needs ClassicAPI), "few" list + full round / 2 s.
+- Window Scale slider sizes the window round the knob while dragging (O:ApplyScale(s, hold), ws.pad).
+- Options window, less clutter: sidebar power sign only under the mouse, red stays while off (O:PaintPower, O:RowOver); one text tone, grey
+  = off (O.FEATURED is gone); W.Heading leaves its name out when tab or section says it; What / Why / How lines are in the "How it
+  works" tip, the box only with B.Store().guides; pfUI Octo / Blizzard strip on the section's first tab only, on all while something is
+  the game's (O:LayoutSwap); one page = no tab; Settings in Simple hides pfUI's old pages.
+- Home > "Clean screen while idle" = FF.Clean (frame fade with bars, buffs, meters, panels; own choices are kept). Off by default.
+- Pictures of any page: PFUI_SHOT_PAGES="abbuttons:glow npgeneral" and PFUI_SHOT_SIMPLE=1 with PFUI_SHOT (tests\xmas.lua). A white box
+  there is only W.flash caught mid-flash.

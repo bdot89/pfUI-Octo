@@ -245,8 +245,17 @@ pfUI:RegisterModule("buffwatch", "vanilla:tbc", function ()
     -- reinitialize all active buffs
     local selfdebuff = frame.config.selfdebuff == "1"
 
+    -- (21 Dec 2026, "super optimize") buffs and debuffs have no gaps: after the first empty place nothing more is
+    -- asked for (it was 32 questions every time, 512 for "only my own debuffs"), and with nothing to show twice in
+    -- a row there is nothing to sort or draw
+    local ended, any
     for i=1,32 do
-      local timeleft, texture, name, stacks = GetBuffData(frame.unit, i, frame.type, selfdebuff)
+      local timeleft, texture, name, stacks
+      if not ended then
+        timeleft, texture, name, stacks = GetBuffData(frame.unit, i, frame.type, selfdebuff)
+        if texture then any = true else ended = true end
+      end
+      if ended and i == 1 and frame.octoEmpty then return end
       timeleft = timeleft or 0
 
       if texture and name and name ~= "" and BuffIsVisible(frame.config, name) then
@@ -264,6 +273,7 @@ pfUI:RegisterModule("buffwatch", "vanilla:tbc", function ()
       end
     end
 
+    frame.octoEmpty = not any
     table.sort(frame.buffs, frame.buffcmp)
 
     -- create a buff bar for each below threshold

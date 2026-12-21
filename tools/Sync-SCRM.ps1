@@ -65,7 +65,97 @@ $ptBest = @'
     end
     return bestSource, bestUnit
 '@
+# (21 Dec 2026, /startattack report on Discord) AttackTarget() is a toggle and SCRM's own autoAttack flag drifts: the
+# real Attack slot is asked first, and the flag survives a change to another live enemy as the swing itself does
+$atkHelper = @'
+-- pfUI Octo: the real swing state from the bars: true / false, or nil when no Attack action is on any slot
+-- (21 Dec 2026). Our own autoAttack flag drifts, and AttackTarget() is a toggle: trusting the flag stopped the
+-- swing. Only a slot the game calls an attack action counts - a macro that is merely NAMED Attack always reads
+-- "not current". No Attack anywhere is remembered for two seconds (conditions ask often), or until a slot changes.
+function CleveRoids.RealAutoAttacking()
+    if not IsAttackAction then return nil end
+    local slot = CleveRoids._attackSlotScan
+    if not (slot and IsAttackAction(slot)) then
+        if CleveRoids._attackSlotMiss and GetTime() - CleveRoids._attackSlotMiss < 2 then return nil end
+        slot = CleveRoids.GetProxyActionSlot(CleveRoids.Localized.Attack)
+        if not (slot and IsAttackAction(slot)) then
+            slot = nil
+            for i = 1, 120 do
+                if IsAttackAction(i) then slot = i break end
+            end
+        end
+        CleveRoids._attackSlotScan = slot
+        CleveRoids._attackSlotMiss = not slot and GetTime() or nil
+        if not slot then return nil end
+    end
+    local isCurrent = CleveRoids.Hooks.IsCurrentAction or IsCurrentAction
+    return isCurrent(slot) and true or false
+end
+
+-- The same, with our flag put right by it; the flag alone when no slot can tell.
+function CleveRoids.SyncAutoAttack()
+    local real = CleveRoids.RealAutoAttacking()
+    if real ~= nil then CleveRoids.CurrentSpell.autoAttack = real end
+    return CleveRoids.CurrentSpell.autoAttack
+end
+
+function CleveRoids.DeferStopAttack()
+'@
+$atkOldAction = @'
+    -- Ground truth is the real action-bar state, NOT the cached autoAttack flag.
+    -- The flag can drift stale-true (e.g. set optimistically after AttackTarget below,
+    -- or a target dying without PLAYER_LEAVE_COMBAT firing), which would make us wrongly
+    -- believe we're already swinging and skip the attack. Use the ORIGINAL API here:
+    -- the overridden global IsCurrentAction just echoes the cached flag for the attack
+    -- slot, so it can't detect drift. Fall back to the flag only if the slot is unknown.
+    local isAttacking = CleveRoids.CurrentSpell.autoAttack
+    local slot = CleveRoids.GetProxyActionSlot(CleveRoids.Localized.Attack)
+    if slot then
+        isAttacking = CleveRoids.Hooks.IsCurrentAction(slot) and true or false
+        CleveRoids.CurrentSpell.autoAttack = isAttacking
+    end
+'@
+$atkOldSlash = @'
+    -- Check both event-based flag AND action bar state for reliable detection
+    local isAttacking = CleveRoids.CurrentSpell.autoAttack
+    if not isAttacking then
+        -- Fallback: check action bar state via IsCurrentAction
+        local slot = CleveRoids.GetProxyActionSlot(CleveRoids.Localized.Attack)
+        if slot and IsCurrentAction(slot) then
+            CleveRoids.CurrentSpell.autoAttack = true
+            isAttacking = true
+        end
+    end
+'@
+$atkNow = '    local isAttacking = CleveRoids.SyncAutoAttack() -- pfUI Octo: the bars know, our flag drifts'
+$atkOldTarget = @'
+function CleveRoids.Frame:PLAYER_TARGET_CHANGED()
+    CleveRoids.CurrentSpell.autoAttack = false
+'@
+$atkTarget = @'
+function CleveRoids.Frame:PLAYER_TARGET_CHANGED()
+    -- pfUI Octo: 1.12 goes on swinging at the next live enemy; PLAYER_LEAVE_COMBAT clears it when it really stops
+    if not (UnitExists("target") and UnitCanAttack("player", "target") and not CleveRoids.IsUnitDead("target")) then
+        CleveRoids.CurrentSpell.autoAttack = false
+    end
+'@
+$atkOldCond = @'
+        local slot = CleveRoids.GetProxyActionSlot(CleveRoids.Localized.Attack)
+        if slot then
+            local isActive = IsCurrentAction(slot)
+'@
+$atkCond = @'
+        local isActive = CleveRoids.RealAutoAttacking() -- pfUI Octo: nil when no Attack is on the bars
+        if isActive ~= nil then
+'@
+function Crlf([string]$t) { return $t.Replace("`r`n", "`n").Replace("`n", "`r`n") }
 $patches = @{
+  "Console.lua" = @(
+    ,@((Crlf $atkOldSlash), $atkNow)
+  );
+  "Conditionals.lua" = @(
+    ,@((Crlf $atkOldCond), (Crlf $atkCond))
+  );
   "Utility.lua" = @(
     @("  local function getBest()`r`n", ($ptHover.Replace("`r`n", "`n").Replace("`n", "`r`n") + "`r`n")),
     @("    return bestSource, bestUnit`r`n", ($ptBest.Replace("`r`n", "`n").Replace("`n", "`r`n") + "`r`n"))
@@ -77,6 +167,11 @@ $patches = @{
   "Core.lua" = @(
     @('if arg1 ~= "SuperCleveRoidMacros" then return end',
       'if arg1 ~= "SuperCleveRoidMacros" and not (pfUIOctoSCRM and arg1 == "pfUI") then return end -- pfUI Octo: built in'),
+    @("function CleveRoids.DeferStopAttack()", (Crlf $atkHelper)),
+    @((Crlf $atkOldAction), $atkNow),
+    @((Crlf $atkOldTarget), (Crlf $atkTarget)),
+    @("function CleveRoids.Frame:ACTIONBAR_SLOT_CHANGED()`r`n",
+      "function CleveRoids.Frame:ACTIONBAR_SLOT_CHANGED()`r`n    CleveRoids._attackSlotScan, CleveRoids._attackSlotMiss = nil, nil -- pfUI Octo: see RealAutoAttacking`r`n"),
     @('pcall(DisableAddOn, addonName)',
       'if not pfUIOctoSCRM then pcall(DisableAddOn, addonName) end -- pfUI Octo: never switch pfUI off'),
     @('if addon == "CleveRoidMacros" or addon == "SuperCleveRoidMacros" then',

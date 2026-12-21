@@ -149,7 +149,7 @@ pfUI:RegisterModule("keymap", "vanilla", function ()
     end
     local slot = KM.SlotOf(action)
     if slot then
-      local tex = HasAction(slot) and GetActionTexture(slot)
+      local tex = HasAction(slot) and (pfUI.macroicons and pfUI.macroicons.Slot or GetActionTexture)(slot)
       local text = GetActionText and GetActionText(slot)
       if tex and not text then
         -- a spell or item: its name and rank ("Fireball (Rank 3)")
@@ -959,7 +959,7 @@ pfUI:RegisterModule("keymap", "vanilla", function ()
       else
         a.slot, a.cmd, a.inv = slot, nil, nil
         a.payload = { slot = slot }
-        a.tex = GetActionTexture(slot)
+        a.tex = (pfUI.macroicons and pfUI.macroicons.Slot or GetActionTexture)(slot)
       end
       a.icon:SetTexture(a.tex)
       local row, col = math.floor((i - 1) / per), math.mod(i - 1, per)

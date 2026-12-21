@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "cleanscreen", page = "home", label = "Clean screen while idle", ver = "1.5.1",
+    text = "Home: one switch and your frames, bars, buffs, meters and panels fade away while nothing is going on. Off brings everything back." },
   { id = "addonskin", page = "addonskin", label = "Pick a window", ver = "1.5.0",
     text = "Add-ons > Skin any add-on: point at another add-on's window and it takes pfUI's look - kept for every login. Also /pfskin." },
   { id = "mcrunes", page = "qolraid", label = "Molten Core runes", card = "Molten Core runes", ver = "1.4.95",

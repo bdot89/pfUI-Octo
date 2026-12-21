@@ -221,9 +221,30 @@ pfUI:RegisterModule("plates-fx", "vanilla:tbc", function ()
                        "CHAT_MSG_SPELL_PET_DAMAGE" }) do
     ev:RegisterEvent(e)
   end
+  -- (21 Dec 2026, "super optimize": every hit of yours was read a second time here, crit or not) the fixed words of
+  -- this language's crit lines ("... crits ..."): a line with none of them is no crit
+  local words
+  local function MayCrit(M, msg)
+    if not words then
+      words = {}
+      local have = {}
+      for _, spec in ipairs(M.specs or {}) do
+        if spec.crit and spec[2] == "dmg" then
+          local w = PatternNeedle(spec.template)
+          if not w then words = { false } break end
+          if not have[w] then have[w] = true table.insert(words, w) end
+        end
+      end
+    end
+    if words[1] == false then return true end
+    for i = 1, table.getn(words) do
+      if string.find(msg, words[i], 1, true) then return true end
+    end
+  end
   local function CritTarget(event, msg)
     local M = pfUI.meters
     if M and M.Read then
+      if type(msg) ~= "string" or not MayCrit(M, msg) then return end
       local r = M.Read(event, msg)
       if r and r.kind == "dmg" and r.crit then return r.tgt end
       return

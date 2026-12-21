@@ -264,11 +264,12 @@ pfUI:RegisterModule("transports", "vanilla", function ()
   function TR.Look(now, clock)
     local find = Finder()
     if not find then return end
-    local px, py = Pos()
+    local any
     for _, oid in ipairs(TR.OBJECTS) do
       local ok, a, b = pcall(find, oid)
       a, b = tonumber(a), tonumber(b)
       if ok and a and b and (a ~= 0 or b ~= 0) then
+        any = true
         -- the call gives y, x (gather.lua); take whichever order lies nearer you
         local x, y = b, a
         -- whichever order lies on a route
@@ -276,6 +277,7 @@ pfUI:RegisterModule("transports", "vanilla", function ()
         TR.Seen(oid, x, y, now, clock)
       end
     end
+    return any
   end
   -- a transport seen at x, y: once it is seen moving, fix its route
   -- riding one (15 Nov 2026; user on the Undercity zeppelin, nothing picked up:
@@ -880,7 +882,7 @@ pfUI:RegisterModule("transports", "vanilla", function ()
 
   TR.BuildAll()
   local f = CreateFrame("Frame", "pfTransports", UIParent)
-  local lookAt, drawAt = 0, 0
+  local lookAt, drawAt, rideAt = 0, 0, 0
   f:RegisterEvent("CHAT_MSG_ADDON")
   f:RegisterEvent("PLAYER_ENTERING_WORLD")
   f:SetScript("OnEvent", function()
@@ -905,7 +907,13 @@ pfUI:RegisterModule("transports", "vanilla", function ()
     end
     if clock >= lookAt then
       lookAt = clock + .5
-      if not TR.InTram() then TR.Look(time(), clock) TR.Ride(time(), clock) end
+      -- (21 Dec 2026, "super optimize": this measured you against every route twice a second, everywhere) far from
+      -- every route and with no transport in sight: a look every 2 seconds is enough to notice either
+      if clock >= rideAt and not TR.InTram() then
+        local seen = TR.Look(time(), clock)
+        TR.Ride(time(), clock)
+        rideAt = clock + ((seen or TR.ride.id) and 0 or 2)
+      end
       TR.TramTick(time(), clock)
     end
     if not (WorldMapFrame and WorldMapFrame:IsShown()) then
