@@ -149,7 +149,17 @@ All optional: pfUI Octo works without them.
 | `/layout [name]` | next UI layout, or the one you name |
 | `/keymap`, `/sct` | the Key Map, combat text |
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
-| `/export`, `/import` | share your whole setup |
+| `/export`, `/import`, `/pfshare` | share your whole setup |
+| `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
+
+## 📜 New in 1.5.0
+
+From now on updates come in packs: bigger updates like this one now and then, and quick fixes only when something is really broken (thanks Big Ouwl).
+
+- 🎨 **Skin any add-on:** Add-ons > Skin any add-on > "Pick a window", then point at another add-on's window. It takes pfUI's look - background, border, buttons, ticks, drop-downs, scroll bars, tabs and text - and keeps it every login. Or point at it and type `/pfskin`. Untick it and /reload to give it back its own look (vibraloop).
+- 🔌 **DLLs tab in Simple mode:** Settings > DLLs now shows in Simple mode too, so you can always see which DLLs are loaded (Tripd).
+- ❓ **"No DLLs loaded" explained:** when none is running, the DLLs page says why: the game started without VanillaFixes, dlls.txt, antivirus, or the changed-DLL-list question (Tripd).
+- 📤 **/pfshare:** opens the profile share window even when another add-on also uses /share (Tripd).
 
 ## 📜 New in 1.4.97
 - 🛟 **No crash at login from saved meter fights**: the fights kept over a relog come back a few seconds after login, only when the game has the memory for them, and half as many are kept. On a game already short of memory they could crash it about 5 seconds in.

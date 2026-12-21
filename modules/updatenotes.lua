@@ -2,6 +2,12 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.5.0", {
+    { "Skin any add-on", "Add-ons > Skin any add-on > \"Pick a window\", then point at another add-on's window. It takes pfUI's look - background, border, buttons, ticks, drop-downs, scroll bars, tabs and text - and keeps it every login. Or point at it and type /pfskin. Untick it and /reload to give it back its own look (vibraloop)." },
+    { "DLLs tab in Simple mode", "Settings > DLLs now shows in Simple mode too, so you can always see which DLLs are loaded (Tripd)." },
+    { "\"No DLLs loaded\" explained", "when none is running, the DLLs page says why: the game started without VanillaFixes, dlls.txt, antivirus, or the changed-DLL-list question (Tripd)." },
+    { "/pfshare", "opens the profile share window even when another add-on also uses /share (Tripd)." },
+  } },
   { "1.4.97", {
     { "No crash at login from saved meter fights", "the fights kept over a relog come back a few seconds after login, only when the game has the memory for them, and half as many are kept. On a game already short of memory they could crash it about 5 seconds in." },
   } },
@@ -161,9 +167,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.59", {
     { "ClassicAPI 1.25.2", "\"Install pfUI Octo DLLs.bat\", the Octo Installer and the old-DLL warning now bring and expect ClassicAPI 1.25.2. 1.24.5 could crash at login together with DucielPerf 1.0.1; the newer one fixes it (Big Ouwl)." },
-  } },
-  { "1.4.58", {
-    { "All the fades are back", "Frame Fade (Quality of Life > Frame Fade), the chat's Fade when idle, Fade old lines and Tabs on mouse-over only, the panels' Hide when not used, and smooth fading on mouse-over action bars, the cast bar, GCD bar, combo points, swing timer, minimap buttons and the world marker bar. Everything that was off before stays off until you turn it on (Deathanu)." },
-    { "Gossip and quest windows fixed", "the page fills the window again, the text is no longer cut off at its edge, the scrollbar sits inside the window and no black blocks show round it (FilotiKilla)." },
   } },
 }
