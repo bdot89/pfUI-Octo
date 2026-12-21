@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.4.97", {
+    { "No crash at login from saved meter fights", "the fights kept over a relog come back a few seconds after login, only when the game has the memory for them, and half as many are kept. On a game already short of memory they could crash it about 5 seconds in." },
+  } },
   { "1.4.96", {
     { "Molten Core runes", "the rest of MCRunes' commands: /douse first <rune> (which rune the Molten Giant asks for), /douse mode, /douse ask and /douse debug, and a douse is also known by its spell's name." },
   } },
@@ -162,8 +165,5 @@ pfUI.octoNotes = {
   { "1.4.58", {
     { "All the fades are back", "Frame Fade (Quality of Life > Frame Fade), the chat's Fade when idle, Fade old lines and Tabs on mouse-over only, the panels' Hide when not used, and smooth fading on mouse-over action bars, the cast bar, GCD bar, combo points, swing timer, minimap buttons and the world marker bar. Everything that was off before stays off until you turn it on (Deathanu)." },
     { "Gossip and quest windows fixed", "the page fills the window again, the text is no longer cut off at its edge, the scrollbar sits inside the window and no black blocks show round it (FilotiKilla)." },
-  } },
-  { "1.4.57", {
-    { "Login screen and raid marks go in every time", "\"Install pfUI Octo DLLs.bat\" now puts the login screen accounts and the raid marks over heads in before it asks about the DLLs, so answering N no longer skips them (Khijazi)." },
   } },
 }

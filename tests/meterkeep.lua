@@ -7,6 +7,26 @@ local keep = { o = M.overall, h = M.history, c = M.current, l = M.lastFight, r =
                k = C.keeplog, n = C.history, max = M.KEEPMAX, test = M.testOn }
 M.testOn = nil
 
+-- (21 Dec 2026, JCriterio's crash) memory guard: none brought back when the game is short of memory, none saved when full
+do
+  local gi = rawget(_G, "gcinfo")
+  rawset(_G, "pfUI_meterDB", { v = 1, at = 1, fights = {} })
+  _G.gcinfo = function() return M.MEM_LOAD + 1 end
+  M.LoadLog()
+  ok(not M.restored and rawget(_G, "pfUI_meterDB") == nil, "short of memory at login: saved fights left out")
+  _G.gcinfo = function() return M.MEM_SAVE + 1 end
+  M.SaveLog()
+  ok(rawget(_G, "pfUI_meterDB") == nil, "short of memory at logout: nothing saved")
+  _G.gcinfo = function() return 1000 end -- (the test host itself uses more than a game would)
+  MEMKEEP_GI = gi
+  M.waiting = { v = 1, at = 1, fights = {} }
+  local w = M.waiting
+  M.SaveLog()
+  ok(rawget(_G, "pfUI_meterDB") == w and M.waiting == nil, "logging out before they came back: kept as they were")
+  rawset(_G, "pfUI_meterDB", nil)
+  ok(M.KEEPMAX <= 50000 and M.LOAD_DELAY > 0, "half as many values kept, brought back after login")
+end
+
 -- the client's way: the table as Lua text, loaded again
 local function Write(v)
   if type(v) == "table" then
@@ -94,3 +114,5 @@ ok(string.find(toc, "SavedVariablesPerCharacter:[^\n]*pfUI_meterDB"), "pfUI.toc 
 
 M.overall, M.history, M.current, M.lastFight, M.restored, M.lastInstance = keep.o, keep.h, keep.c, keep.l, keep.r, keep.z
 Mock.now, C.keeplog, C.history, M.testOn = keep.now, keep.k, keep.n, keep.test
+_G.gcinfo = MEMKEEP_GI
+MEMKEEP_GI = nil

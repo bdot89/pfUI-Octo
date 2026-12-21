@@ -1452,7 +1452,16 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   -- values in one file, else the client drops the whole file - settings too), so only KEEPMAX values are kept: Overall
   -- first, then the newest fights, a fight that does not fit without its chart, then no older ones. The live tables are
   -- handed over, not copied (a copy would double the meters' memory on the way out).
-  M.KEEPMAX = 100000
+  -- (21 Dec 2026, JCriterio: "The latest patch crashes my game after 5 seconds or so, memory access violation ...
+  -- Reverting to 1.4.87 fixed it") the 1.12 client dies when its Lua memory nears 256 MB, and fights brought back on top
+  -- of a full game can tip it. Half as many values kept, the fights come back LOAD_DELAY seconds after login (not in
+  -- the middle of every addon starting), and only when Lua uses less than MEM_LOAD KB then; none are saved above
+  -- MEM_SAVE KB (gcinfo).
+  M.KEEPMAX = 50000
+  M.LOAD_DELAY = 8
+  M.MEM_LOAD = 150000
+  M.MEM_SAVE = 190000
+  function M.MemKB() return type(gcinfo) == "function" and (gcinfo() or 0) or 0 end
   M.KEEPLINE = 150 -- samples of each fight's chart
 
   -- how many values a table holds; nil when it holds something that cannot be saved. Broken numbers (nan, inf) would
@@ -1482,6 +1491,9 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   function M.SaveLog()
     _G.pfUI_meterDB = nil
     if C.meters.keeplog == "0" or M.testOn then return end
+    -- (logged out before the saved fights came back: they stay saved as they were)
+    if M.waiting then _G.pfUI_meterDB, M.waiting = M.waiting, nil return end
+    if M.MemKB() > M.MEM_SAVE then return end
     local cur = M.current
     if cur then
       -- logging out in the middle of a fight: it ends here
@@ -1549,6 +1561,10 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     local db = _G.pfUI_meterDB
     _G.pfUI_meterDB = nil
     if C.meters.keeplog == "0" or type(db) ~= "table" or db.v ~= 1 or type(db.fights) ~= "table" then return end
+    if M.MemKB() > M.MEM_LOAD then
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r meters: your fights from last time were left out - the game is short of memory.")
+      return
+    end
     local ok = pcall(function()
       local by, seen = GetTime() - (db.at or 0), {}
       local keep, list = tonumber(C.meters.history) or 10, {}
@@ -1571,7 +1587,23 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     if db.when and time() - db.when < 3600 then M.lastInstance = db.zone end
     M.Changed()
   end
-  M.LoadLog()
+  -- held until a few seconds after login (M.waiting), then brought back
+  M.waiting = _G.pfUI_meterDB
+  _G.pfUI_meterDB = nil
+  if M.waiting then
+    local wait = CreateFrame("Frame")
+    local due
+    wait:RegisterEvent("PLAYER_ENTERING_WORLD")
+    wait:SetScript("OnEvent", function() due = due or (GetTime() + M.LOAD_DELAY) end)
+    wait:SetScript("OnUpdate", function()
+      if not due or GetTime() < due then return end
+      this:SetScript("OnUpdate", nil)
+      this:UnregisterAllEvents()
+      if not M.waiting then return end
+      _G.pfUI_meterDB, M.waiting = M.waiting, nil
+      M.LoadLog()
+    end)
+  end
   local out = CreateFrame("Frame")
   out:RegisterEvent("PLAYER_LOGOUT")
   out:SetScript("OnEvent", function() pcall(M.SaveLog) end)

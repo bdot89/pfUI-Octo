@@ -151,6 +151,9 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import` | share your whole setup |
 
+## 📜 New in 1.4.97
+- 🛟 **No crash at login from saved meter fights**: the fights kept over a relog come back a few seconds after login, only when the game has the memory for them, and half as many are kept. On a game already short of memory they could crash it about 5 seconds in.
+
 ## 📜 New in 1.4.96
 - 🔥 **Molten Core runes**: the rest of MCRunes' commands: `/douse first <rune>` (which rune the Molten Giant asks for), `/douse mode`, `/douse ask` and `/douse debug`, and a douse is also known by its spell's name.
 
