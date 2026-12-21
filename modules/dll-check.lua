@@ -133,7 +133,10 @@ pfUI:RegisterModule("dll-check", "vanilla", function ()
         W.Card(p, "No DLLs loaded", { icon = "Interface\\Icons\\INV_Misc_QuestionMark" })
         W.Note(p, "None of the DLLs is running in this game. Installed ones load only when the game is started through "
           .. "|cffffd100VanillaFixes|r: start it with the |cffffd100OctoLauncher|r's Play button or the |cffffd100Play OctoWoW|r "
-          .. "shortcut on your desktop, never by opening WoW.exe itself. Not installed yet? " .. DC.HowTo(), 10)
+          .. "shortcut on your desktop, never by opening WoW.exe itself. Started it that way already? Then check: "
+          .. "|cffffd100dlls.txt|r next to WoW.exe lists them and the .dll files are there; your antivirus did not "
+          .. "quarantine them (Windows Security > Protection history); and when VanillaFixes asks about a changed DLL "
+          .. "list, answer Yes. Not installed yet? " .. DC.HowTo(), 10)
       end
       W.Card(p, "What is in your game")
       for _, r in ipairs(scan) do
