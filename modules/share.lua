@@ -911,6 +911,9 @@ pfUI:RegisterModule("share", "vanilla:tbc", function ()
                    compress = compress, decompress = decompress, enc = enc, dec = dec }
 
     _G.SLASH_PFEXPORT1, _G.SLASH_PFEXPORT2, _G.SLASH_PFEXPORT3 = "/export", "/import", "/share"
+    -- (21 Dec 2026, Tripd: "/share is not working") another add-on can own /share too, and the client then
+    -- picks either one: /pfshare is ours alone
+    _G.SLASH_PFEXPORT4 = "/pfshare"
     function SlashCmdList.PFEXPORT(msg, editbox)
       f:Show()
     end
