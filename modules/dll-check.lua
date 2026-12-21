@@ -125,8 +125,18 @@ pfUI:RegisterModule("dll-check", "vanilla", function ()
         DC.link:SetScript("OnEscapePressed", function() this:ClearFocus() this:Hide() end)
         DC.link:Hide()
       end
+      -- (21 Dec 2026, Tripd: "not showing me the dlls, like they are not loading at all") with none found, say the
+      -- usual reason: the game was started by WoW.exe, so VanillaFixes never read dlls.txt.
+      local scan, found = DC.Scan(), 0
+      for _, r in ipairs(scan) do if r.state ~= "none" then found = found + 1 end end
+      if found == 0 then
+        W.Card(p, "No DLLs loaded", { icon = "Interface\\Icons\\INV_Misc_QuestionMark" })
+        W.Note(p, "None of the DLLs is running in this game. Installed ones load only when the game is started through "
+          .. "|cffffd100VanillaFixes|r: start it with the |cffffd100OctoLauncher|r's Play button or the |cffffd100Play OctoWoW|r "
+          .. "shortcut on your desktop, never by opening WoW.exe itself. Not installed yet? " .. DC.HowTo(), 10)
+      end
       W.Card(p, "What is in your game")
-      for _, r in ipairs(DC.Scan()) do
+      for _, r in ipairs(scan) do
         local s
         if r.state == "ok" then s = "|cff59d973up to date|r  |cff999999" .. r.ver .. "|r"
         elseif r.state == "old" then s = "|cffff6655out of date|r  |cff999999" .. r.ver .. ", the new one is " .. r.newest .. "|r"
