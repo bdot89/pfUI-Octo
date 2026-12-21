@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "addonskin", page = "addonskin", label = "Pick a window", ver = "1.5.0",
+    text = "Add-ons > Skin any add-on: point at another add-on's window and it takes pfUI's look - kept for every login. Also /pfskin." },
   { id = "mcrunes", page = "qolraid", label = "Molten Core runes", card = "Molten Core runes", ver = "1.4.95",
     text = "Molten Core: who doused which rune in raid chat, and a reminder after each boss (Quality of Life > Raid Tools)." },
   { id = "enchwork", page = "enchwork", label = "Enchant requests", ver = "1.4.83",

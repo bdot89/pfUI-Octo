@@ -73,7 +73,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     { "Demo Mode", { "Demo Mode" } },
     { "OctoRanks", { "OctoRanks" } },
     { "OctoLoot", { "OctoLoot" } },
-    { "Add-ons", { "Thirdparty", "Components" } },
+    { "Add-ons", { "Addon Skins", "Thirdparty", "Components" } },
     { "About", { "About" } },
   }
 

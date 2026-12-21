@@ -539,6 +539,10 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("gear",       nil,           "plan",             "")
   pfUI:UpdateConfigOptIn("gear",  nil,           "planauto",         "1", "0")
   pfUI:UpdateConfigOptIn("bigwigs", nil,         "skin",             "1", "0")
+  -- skin any add-on's window (modules/addonskin.lua, 21 Dec 2026): picking a window switches it on
+  pfUI:UpdateConfigOptIn("addonskin", nil,       "enable",           "1", "0")
+  pfUI:UpdateConfig("addonskin",  nil,           "fonts",            "1")
+  pfUI:UpdateConfig("addonskin",  nil,           "list",             "")
   -- dark quest + gossip page (skins/blizzard/gossipquest.lua, 12 Dec 2026)
   pfUI:UpdateConfigOptIn("appearance", nil,      "questdark",        "1", "0")
   -- combat log switch (modules/logsnotice.lua, 5 Dec 2026): mode = keep (leave it alone) | off | raids
