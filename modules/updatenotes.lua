@@ -2,6 +2,14 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.0", {
+    { "Much lighter in raids", "about 40% less work in a 40-player fight, and half the throwaway memory. The jolts when someone joins or leaves the raid, or when you change stance or gear, are now spread over several frames (measured in a simulated raid)." },
+    { "Wide options window", "landscape, with settings side by side in columns, so there is less scrolling." },
+    { "Every setting in one place", "settings that stood on two pages now stand on one." },
+    { "Less memory", "about 2.5 MB less, and less to build at login." },
+    { "Fight recorder", "/pfperf raid writes down each fight: frame rate, slowest moments and what caused them. Type it again to save and stop, /pfperf fights lists them. Off until you switch it on; needs ClassicAPI for the causes." },
+    { "Fixed", "the NEW glow on Home > \"Clean screen while idle\", and the see-through DucielPerf window." },
+  } },
   { "1.6.0", {
     { "Themes", "Settings > Themes changes the look of all of pfUI in one click: colours, borders, fonts, bar textures and glows. Six are ready-made. Save your own, or share one as a text string. Sizes, places and switches stay as they are, and your look is saved first, so you can always go back. Or type /pftheme." },
     { "Calmer options window", "fewer signs, colours and repeated texts. The What / Why / How box is now a tip on \"How it works\" (switch the box back on in Settings), and Settings has one line of tabs in Simple mode." },
@@ -172,8 +180,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.61", {
     { "DLL bat no longer stops at \"403 Forbidden\"", "GitHub answers only 60 download questions an hour per internet address. Past that, every GitHub DLL said \"couldn't reach its download site (403)\". The bat now reads GitHub's normal release pages instead, which have no such limit." },
-  } },
-  { "1.4.60", {
-    { "DLL bat finds new versions by itself", "\"Install pfUI Octo DLLs.bat\" now takes each DLL's newest release from its author's page, so a new ClassicAPI or nampower comes in without waiting for a pfUI update. On GitHub each file must match the SHA-256 its release page gives, or it is refused. A release newer than the one we tested says so (Big Ouwl)." },
   } },
 }

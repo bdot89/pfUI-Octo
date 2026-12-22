@@ -153,6 +153,17 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.0
+
+Coming from 1.6.0, a /reload is enough. From an older version, close the game fully first.
+
+- ⚔️ **Much lighter in raids:** about 40% less work in a 40-player fight, and half the throwaway memory. The jolts when someone joins or leaves the raid, or when you change stance or gear, are now spread over several frames (measured in a simulated raid).
+- 🖥️ **Wide options window:** landscape, with settings side by side in columns, so there is less scrolling.
+- 🧹 **Every setting in one place:** settings that stood on two pages now stand on one.
+- 💾 **Less memory:** about 2.5 MB less, and less to build at login.
+- 📈 **Fight recorder:** `/pfperf raid` writes down each fight: frame rate, slowest moments and what caused them. Type it again to save and stop, `/pfperf fights` lists them. Off until you switch it on; needs ClassicAPI for the causes.
+- 🔧 **Fixed:** the NEW glow on Home > "Clean screen while idle", and the see-through DucielPerf window.
+
 ## 📜 New in 1.6.0
 
 Close the game fully before you start this version: it has new files.
