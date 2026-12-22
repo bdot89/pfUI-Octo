@@ -2,6 +2,11 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.2", {
+    { "Buff time stays", "the time left on your player frame's buffs no longer vanishes when a buff is new or renewed." },
+    { "Cast bar runs smoothly to the end", "it no longer drops back just before a cast finishes." },
+    { "Readable prices", "the coin numbers in item tooltips use the tooltip's own font and size." },
+  } },
   { "1.7.1", {
     { "Glows fit again", "the glow on new things was half as big as what it surrounds and sat too high. Now it fits, whatever your UI scale." },
     { "Ten really different glows", "each style on Settings > UI look > Glow has its own shape; in 1.7.0 they could all look the same." },
@@ -177,10 +182,5 @@ pfUI.octoNotes = {
     { "Smooth player frame fade", "the out-of-combat fade now glides out over a second and comes back in a blink, instead of stepping down in visible jumps (JCriterio)." },
     { "No more red errors on the Chat & Panels page", "the chat preview there sent an error every moment it was open (JCriterio)." },
     { "Chat error at login fixed", "\"FloatingChatFrame.lua:1019: attempt to perform arithmetic on a nil value\" no longer fills the chat when a chat window has no place on screen yet." },
-  } },
-  { "1.4.62", {
-    { "Player frame fades out of combat, on its own switch", "Unit Frames > Player > Frame card: \"Fade out of combat (player)\", its opacity, and whether it stays while you have a target or are not at full health or mana. Comes back at once in combat or when you point at it. Separate from Frame Fade (JCriterio)." },
-    { "Cast bars after layout mode", "leaving layout mode now starts every cast bar clean, as a reload would (a bar could stay stuck after moving frames). New on the Move anything page: \"Reload after layout mode\" reloads the UI when you moved something (off unless you tick it) (JCriterio)." },
-    { "Combat text: \"why doesn't Outgoing change my damage?\"", "With the default setup (Mix) your damage rises from the enemy's nameplate, so the Outgoing area's settings never touched it. The Outgoing tab now says so and has a \"My damage here\" button that moves your damage to that side area (Diovanis)." },
   } },
 }

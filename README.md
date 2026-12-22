@@ -153,6 +153,14 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.2
+
+Coming from 1.6.0 or newer, a /reload is enough. From an older version, close the game fully first.
+
+- ⏳ **Buff time stays:** the time left on your player frame's buffs no longer vanishes when a buff is new or renewed.
+- 🪄 **Cast bar runs smoothly to the end:** it no longer drops back just before a cast finishes.
+- 🪙 **Readable prices:** the coin numbers in item tooltips use the tooltip's own font and size.
+
 ## 📜 New in 1.7.1
 
 Coming from 1.6.0 or 1.7.0, a /reload is enough. From an older version, close the game fully first.
