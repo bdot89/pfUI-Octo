@@ -1296,7 +1296,7 @@ BUILD.ctevents = function(p)
       .. "much). Sound: picking one plays it.\n\nThe sound lists hold the game's alerts, gunshots and explosions, boss "
       .. "kill lines (\"Die, insect!\"), crowd cheers and victory horns, BigWigs' voices and four files of your own." })
   -- (14 Dec 2026, user: "get it simple") one switch per kind of message first; the grid folds away under it
-  W.Card(p, "What shows", { basic = true, text = "Tick a kind to show every message in it. Open a kind below to set them one by one." })
+  W.Card(p, "What shows", { basic = true, text = "Tick a kind to show every message in it. The buttons above open each kind, message by message." })
   for g = 1, table.getn(GROUPS()) do
     local gk, gl = GROUPS()[g][1], GROUPS()[g][2]
     W.Check(p, gl, GROUP_TEXT[gk] or gl, function()
@@ -1356,7 +1356,7 @@ BUILD.ctfilters = function(p)
       .. "their boxes under What the texts say are ticked. Press Enter to save; empty = the original.\n\nLists: names "
       .. "separated by commas, as the game spells them. Press Enter to save." })
   -- (14 Dec 2026, user: "get it simple") the five that matter most first; the rest folds away
-  W.Card(p, "The main ones", { basic = true, text = "Less clutter in one click each. The detail is folded below." })
+  W.Card(p, "The main ones", { basic = true, text = "Less clutter in one click each. The detail is behind the buttons above." })
   Chk(p, "Hide damage procs", "Weapon enchants and item procs (Fire Strike, Lightning Strike...) are not shown. "
     .. "Your melee and your own spells still are.", DB, "hideProcs")
   Chk(p, "Only damage on my target", "Your damage to anyone else is not shown (SCT - Damage).", DB, "targetOnly")

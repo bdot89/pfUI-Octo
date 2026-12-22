@@ -2557,7 +2557,7 @@ do
       local empty = {}
       for key in pairs(WW.SIMPLE_LIST or {}) do
         local p = O.pages[key]
-        local of = p and ((p.tabs and p.tabs.of) or p.sectionOf)
+        local of = p and not (p.tabs and p.tabs.auto) and ((p.tabs and p.tabs.of) or p.sectionOf)
         if of then
           local tabs, any = {}, {}
           for _, c in ipairs(p.cards) do
@@ -6457,6 +6457,71 @@ do
     ok(found, "Find knows the looks on the Look dropdown")
     pfUI.gui:Hide()
   end
+end
+
+-- (22 Dec 2026, user: folded lines "feel hidden and hard to read") section buttons on the long pages: every page in the
+-- list gets them, every title in it exists, a click shows that group's cards and nothing is ever folded
+do
+  local O, W = pfUI.octoui.Options, pfUI.octoui.W
+  pfUI.gui:Show()
+  local simple = W.IsSimple()
+  W.SetSimple(false)
+  local bare, gone, wrong, wide = {}, {}, {}, {}
+  for key, list in pairs(O.SECTIONS) do
+    if O.BUILD[key] then
+      pcall(function() O:Select("o:" .. key) end)
+      local p = O.pages[key]
+      if not (p and p.tabs and p.tabs.auto) then table.insert(bare, key .. (p and p.loose and " (loose)" or ""))
+      else
+        for _, s in ipairs(list) do
+          for _, want in ipairs(s[2]) do
+            local star, hit = string.sub(want, -1) == "*", nil
+            for _, c in ipairs(p.cards) do
+              if c.title == want or (star and string.sub(c.title, 1, string.len(want) - 1) == string.sub(want, 1, -2)) then hit = true end
+            end
+            if not hit then table.insert(gone, key .. ":" .. want) end
+          end
+        end
+        for _, b in ipairs(p.tabs.btns) do
+          if b:IsShown() then
+            Mock.Run(b, "OnClick", "LeftButton")
+            local n = 0
+            for _, c in ipairs(p.cards) do
+              if c.card:IsShown() then
+                n = n + 1
+                if p.tabs.of[c.title] ~= b.key then table.insert(wrong, key .. ":" .. c.title) end
+              end
+            end
+            if n == 0 or not b.picked then table.insert(wrong, key .. ":" .. b.key .. " shows nothing") end
+            b.label:SetText(b.name)
+            if (b.label:GetStringWidth() or 0) > b:GetWidth() - 6 then table.insert(wide, key .. ":" .. b.name) end
+          end
+        end
+      end
+    end
+  end
+  ok(table.getn(bare) == 0, "every long page has its section buttons: " .. table.concat(bare, ", "))
+  ok(table.getn(gone) == 0, "every title in O.SECTIONS is a card: " .. table.concat(gone, ", "))
+  ok(table.getn(wrong) == 0, "each button shows its own cards: " .. table.concat(wrong, ", "))
+  ok(table.getn(wide) == 0, "the names fit their buttons: " .. table.concat(wide, ", "))
+  -- a found setting opens its section
+  local p = O.pages.ctplates or O:Page("ctplates")
+  O.TabSet(p, "Numbers")
+  for _, e in ipairs(W.index) do if e.page == p and e.label == "Beside yours by" then O:Reveal(e) break end end
+  ok(p.tabs.cur == "Teammates", "Find a setting opens the section it is in")
+  O.TabSet(p, "Numbers")
+  -- Simple: only the sections with basics
+  W.SetSimple(true)
+  local n = 0
+  for _, b in ipairs(p.tabs.btns) do if b:IsShown() then n = n + 1 end end
+  ok(n == 0 and p.cards[1].card:IsShown(), "Simple: one group left, no buttons, its card shows")
+  W.SetSimple(simple)
+  O.tabMem = {}
+  -- pages with neither: list the long ones that stay a plain list
+  if os.getenv("PFUI_LONG") then
+    for key, q in pairs(O.pages) do if not W.OwnLayout(q) and table.getn(q.cards) > 3 then print("long: " .. key .. " " .. table.getn(q.cards)) end end
+  end
+  pfUI.gui:Hide()
 end
 
 -- Nameplates > Look and size: card tabs (O.CardTabs)

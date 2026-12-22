@@ -493,8 +493,8 @@ if UF and O and UF.SECTIONS then
   ok(rel and rel == c1, "cards in the section's own order (Frame, then Border and background)")
   UF.SetSection("raid")
   ok(Shown("Raid layout") and not Shown("Health bar") and UF.cur == "raid", "Raid layout: its own section, on the raid frames' preview")
-  ok(UF.secTabs and UF.secTabs[8].bar:IsShown() and not UF.secTabs[1].bar:IsShown() and not string.find(UF.secTabs[8].text:GetText(), "...", 1, true),
-    "the open section tab is underlined, names in full")
+  ok(UF.secTabs and UF.secTabs[8].picked and not UF.secTabs[1].picked and not string.find(UF.secTabs[8].text:GetText(), "...", 1, true),
+    "the open section button is lit, names in full")
   local sh = UF.secTabs and UF.secTabs[9]
   local shx
   if sh then _, _, _, shx = sh:GetPoint(1) end

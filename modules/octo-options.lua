@@ -2564,6 +2564,7 @@ X.NAV_W = NAV_W
       end
     end
     self.BUILD[key](p)
+    O.AutoSections(p)
     W.Done(p)
     self.pages[key] = p
     -- (5 Dec 2026, Andayko on Discord: typing in Find a setting drew pieces of every page over the window - unit
@@ -3263,63 +3264,72 @@ X.NAV_W = NAV_W
   -- sections = { { key, label, icon name, { card titles } }, ... }; call
   -- O.CardTabs(p, sections) where the tabs go and O.TabFilter(p) at the end
   -- of the page's build. Cards in no section show under every tab.
+  O.tabMem = {} -- the section last open on each page, this session
   function O.CardTabs(p, sections)
-    local t = { list = sections, of = {}, cur = p.tabsCur or sections[1][1] }
+    local t = { list = sections, of = {}, cur = p.tabsCur or O.tabMem[p.key or ""] or sections[1][1] }
+    local known
+    for _, s in ipairs(sections) do if s[1] == t.cur then known = true end end
+    if not known then t.cur = sections[1][1] end
     for _, s in ipairs(sections) do
       for _, title in ipairs(s[4]) do t.of[title] = s[1] end
     end
     p.tabs = t
-    -- (24 Nov 2026, user with EllesmereUI's pages: "more simple and better on the eye") plain words in a centred
-    -- row, the open one white with an accent line under it, a faint line under the row; they were a row of boxed
-    -- buttons with pictures
-    local row = W.Row(p, 26, 0, 6)
-    local base = row:CreateTexture(nil, "BACKGROUND")
-    base:SetTexture("Interface\\Buttons\\WHITE8X8")
-    base:SetVertexColor(W.C.line[1], W.C.line[2], W.C.line[3], .6)
-    base:SetHeight(1)
-    base:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
-    base:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 0)
-    local btns, total = {}, 0
+    -- (22 Dec 2026, user: "a new way to display all this info ... hidden and hard to read") big square buttons, all the
+    -- same width, over the whole line; more than six go on a second line. (24 Nov - 22 Dec: small centred words.)
+    local row = W.Row(p, 26, 0, 10)
+    local btns = {}
     for i, s in ipairs(sections) do
-      local b = CreateFrame("Button", nil, row)
-      b:SetHeight(24)
-      b.key = s[1]
-      b.t = W.Font(b:CreateFontString(nil, "OVERLAY"), 12, W.C.dim[1], W.C.dim[2], W.C.dim[3])
-      b.t:SetPoint("CENTER", b, "CENTER", 0, 1)
-      b.t:SetText(W.T and W.T(s[2]) or s[2])
-      local tw = math.floor((b.t:GetStringWidth() or 60) + 22)
-      if tw < 50 then tw = 50 end
-      b:SetWidth(tw)
-      b.mark = b:CreateTexture(nil, "OVERLAY")
-      b.mark:SetTexture("Interface\\Buttons\\WHITE8X8")
-      b.mark:SetHeight(2)
-      b.mark:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 6, -1)
-      b.mark:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -6, -1)
-      b.label = b.t
+      local b = W.Button(row, s[2], 100, 26)
+      W.Font(b.label, 13, 1, 1, 1)
+      b.key, b.name = s[1], s[2]
       W.Tip(b, s[2], "Shows: " .. table.concat(s[4], ", ") .. ".")
-      local tipIn, tipOut = b:GetScript("OnEnter"), b:GetScript("OnLeave")
-      b:SetScript("OnEnter", function() if this.key ~= p.tabs.cur then this.t:SetTextColor(1, 1, 1) end if tipIn then tipIn() end end)
-      b:SetScript("OnLeave", function() if this.key ~= p.tabs.cur then this.t:SetTextColor(W.C.dim[1], W.C.dim[2], W.C.dim[3]) end if tipOut then tipOut() end end)
-      b:SetScript("OnClick", function() O.TabSet(p, this.key) end)
+      b:SetScript("OnClick", function()
+        O.TabSet(p, this.key)
+        W.CloseMenus()
+      end)
       btns[i] = b
-      total = total + tw
     end
-    -- centred under the preview
-    local x = math.max(0, math.floor(((row:GetWidth() or W.CW) - total) / 2))
-    for _, b in ipairs(btns) do
-      b:SetPoint("LEFT", row, "LEFT", x, 0)
-      x = x + b:GetWidth()
-    end
-    table.insert(p.items, { Refresh = function()
-      local ar, ag, ab = W.C.accent[1], W.C.accent[2], W.C.accent[3]
-      if GetAccentColor then ar, ag, ab = GetAccentColor() end
-      for _, b in ipairs(btns) do
-        local on = b.key == p.tabs.cur
-        if on then b.t:SetTextColor(1, 1, 1) b.mark:SetVertexColor(ar, ag, ab, 1) b.mark:Show()
-        else b.t:SetTextColor(W.C.dim[1], W.C.dim[2], W.C.dim[3]) b.mark:Hide() end
+    t.btns = btns
+    function t.Paint()
+      -- the sections with something to show (Simple leaves some empty)
+      local use, list = {}, {}
+      for _, c in ipairs(p.cards) do
+        if t.of[c.title] and not W.SimpleHidden(c) then use[t.of[c.title]] = true end
       end
-      O.TabFilter(p)
-    end })
+      for _, b in ipairs(btns) do
+        if use[b.key] or not t.auto then table.insert(list, b) else b:Hide() end
+      end
+      if t.auto and not use[t.cur] and list[1] then t.cur = list[1].key end
+      local n = table.getn(list)
+      if n < 2 then
+        for _, b in ipairs(list) do b:Hide() end
+        row:SetHeight(.001)
+        return
+      end
+      -- a section with something NEW in it says so
+      local new, NW = {}, pfUI.octonew
+      if NW and NW.Pending and NW.marked then
+        local wait = {}
+        for _, it in ipairs(NW.Pending()) do wait[it] = true end
+        for _, m in ipairs(NW.marked) do
+          if m.page == p and wait[m.item] and m.card and t.of[m.card.title] then new[t.of[m.card.title]] = true end
+        end
+      end
+      local lines = math.ceil(n / 6)
+      local cols = math.ceil(n / lines)
+      local w = math.floor(((row:GetWidth() or W.PW) - (cols - 1) * 6) / cols)
+      for i, b in ipairs(list) do
+        b:SetWidth(w)
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", row, "TOPLEFT", math.mod(i - 1, cols) * (w + 6), -math.floor((i - 1) / cols) * 32)
+        b:SetText(W.T(b.name) .. (new[b.key] and "  |cffffd100NEW|r" or ""))
+        W.Pick(b, b.key == t.cur)
+        if b.key ~= t.cur then b.label:SetTextColor(W.C.text[1], W.C.text[2], W.C.text[3]) end
+        b:Show()
+      end
+      row:SetHeight(lines * 32 - 6)
+    end
+    table.insert(p.items, { Refresh = function() O.TabFilter(p) end })
     p.tabFirst = p.last
     t.row = row
     -- Find a setting / a preview click on a card in another tab: that tab first
@@ -3368,6 +3378,7 @@ X.NAV_W = NAV_W
       t.row:Show()
       p.moreBtn:Hide()
     end
+    t.Paint()
     local prev, gap = p.tabFirst, 13
     for _, c in ipairs(p.cards) do
       local s = t.of[c.title]
@@ -3383,22 +3394,118 @@ X.NAV_W = NAV_W
     p.last = prev
   end
 
-  function O.TabSet(p, key, keepFolds)
+  function O.TabSet(p, key)
     local t = p and p.tabs
     if not t then return end
     t.cur, p.tabsCur = key, key
-    if not keepFolds then
-      for _, c in ipairs(p.cards) do
-        if t.of[c.title] == key then
-          if not W.IsOpen(c) then W.SetOpen(c, true) end
-          break
-        end
-      end
-    end
+    O.tabMem[p.key or ""] = key
     O.TabFilter(p)
     local sb = getglobal((p.frame:GetName() or "") .. "ScrollBar")
     if sb then sb:SetValue(0) elseif p.frame.SetVerticalScroll then p.frame:SetVerticalScroll(0) end
     if O.Refresh then O:Refresh() end
+  end
+
+  -- ---------------------------------------------------------------- sections for every page
+  -- (22 Dec 2026, user: "can we tidy up and make a new way to display all this info ... all menus do") pages that were
+  -- one long list of folded cards. page key -> { { button, { card titles, "*" at the end = starts with } }, ... };
+  -- a card in no list goes to the last section. Pages with their own O.CardTabs are not here. Short pages just show
+  -- their cards one under the other. tests\run.lua checks the titles.
+  O.SECTIONS = {
+    ctplates = { { "Numbers", { "Over nameplates", "Basics", "Keep it tidy" } }, { "Movement", { "Movement in detail" } },
+      { "Crits", { "Crits in detail", "Crits: own time and travel" } }, { "Look", { "Look in detail" } },
+      { "Teammates", { "Teammates in detail", "Teammates' look" } }, { "Help", { "Every *" } } },
+    ctareas = { { "This area", { "This area", "Place" } }, { "Movement", { "Movement in detail" } },
+      { "Crits", { "Crits in detail", "Crits: own time and travel" } }, { "Look", { "Look in detail" } }, { "Help", { "Every *" } } },
+    ctgeneral = { { "Looks", { "Ready-made looks", "Letters, size and speed" } }, { "Crits", { "Crit look", "Big messages" } },
+      { "Game numbers", { "The game's own numbers" } }, { "Help", { "Every *" } } },
+    ctevents = { { "On and off", { "What shows", "Killing blows" } }, { "Damage you take", { "Damage you take" } },
+      { "Heals you get", { "Healing, power and buffs you get" } }, { "Your damage", { "Your damage" } },
+      { "Your healing", { "Your healing" } }, { "Alerts", { "Alerts and warnings", "Warnings" } }, { "Rewards", { "Rewards" } },
+      { "Sounds", { "Sounds", "Your own sounds" } } },
+    ctfilters = { { "Filters", { "The main ones", "Spells left out", "Less clutter", "Thresholds" } },
+      { "Words and numbers", { "What the texts say", "Numbers" } }, { "Buffs and procs", { "Buffs, procs and cooldowns" } },
+      { "Message wording", { "Formats: *" } } },
+    rinsegeneral = { { "Look", { "Look", "Title bar", "The bar" } },
+      { "What shows", { "Where it runs", "Schools to show", "Order and calm", "Range" } },
+      { "Curing", { "Curing", "Messages and sounds" } }, { "Keys", { "Keys and commands" } } },
+    stperf = { { "Check", { "Your PC", "What slows your game", "One-click setup", "Windows" } },
+      { "Monitor", { "Your monitor", "Playing on Linux" } }, { "Fights", { "Smooth fights", "Raid graphics" } },
+      { "Tools", { "DucielPerf*", "Measure" } } },
+    stnampower = { { "Spell queue", { "Spell queue", "Channels", "Ground spells" } }, { "Safety", { "Safety" } },
+      { "Extras", { "Chat bubbles", "Extras" } }, { "Advanced", { "Fine tuning*", "Unit events*" } } },
+    stgeneral = { { "This window", { "Options window", "Character window" } }, { "UI scale", { "UI scale" } }, { "Profiles", { "Profiles" } } },
+    stmovers = { { "Layout mode", { "Layout mode", "Picked frames", "Game windows" } }, { "Opacity", { "Opacity" } } },
+    weirdutils = { { "What it brings", { "What WeirdUtils brings", "Logs" } }, { "World markers", { "World markers", "Marker bar" } } },
+    dotgeneral = { { "Display", { "Display", "Your target", "Window and clicks" } }, { "Debuffs", { "Debuff border", "Debuff order", "Debuff timer" } },
+      { "Raid and alerts", { "Target armor", "Sounds and alerts", "Multi-DoT" } } },
+    npthreat = { { "Threat", { "Bar colours come from", "Role", "Damage and healer colours", "Tank colours", "Bar texture by threat" } },
+      { "Class and NPCs", { "Class and name colours", "NPC colours and names" } },
+      { "Border and combat", { "Border colours", "Combat state colours" } } },
+    dotdisplay = { { "Frame", { "UI frame", "Layout", "Sizes" } }, { "Text", { "Text", "Timer position", "Stack counter" } } },
+    dotraid = { { "Raid debuffs", { "Raid debuffs", "Change order" } }, { "Armor", { "Armor reduction" } },
+      { "Spell damage", { "Spell vulnerability" } }, { "Weapon procs", { "Weapon procs" } } },
+    qolgeneral = { { "Fighting", { "Quiver", "Auto attack", "World buffs", "Combat logging" } },
+      { "Vendor and map", { "Vendor", "Map and tooltips" } }, { "Screen", { "Screen and messages" } }, { "Helpers", { "Helpers", "Add-ons *" } } },
+    qolcursor = { { "Cursor ring", { "Cursor ring", "Casts and the global cooldown", "Finding your mouse" } },
+      { "Crosshair", { "Crosshair", "Lining it up", "Range colours" } } },
+    chdesign = { { "Layout", { "1   Layout" } }, { "Frame", { "2   Frame" } }, { "Sidebar", { "3   Sidebar" } },
+      { "Colours", { "4   Colours", "Bar backgrounds" } }, { "Text and buttons", { "5   Text", "6   Buttons" } },
+      { "Alerts and fade", { "Alerts and glow", "Fade when idle" } } },
+    chwindows = { { "Windows", { "Windows", "Looks", "Tabs and dock" } }, { "Size and colours", { "Left window", "Loot & Spam window" } },
+      { "Lines and fade", { "Lines", "Fade when idle" } } },
+    chwhispers = { { "Whisper windows", { "Whisper windows", "Window look" } }, { "Chat history", { "Chat history" } } },
+    chpanels = { { "Text", { "Text on the strips", "Labels, values and glow" } }, { "What shows", { "What each slot shows", "Clock and more" } },
+      { "Size and hiding", { "Size", "Hide when not used", "Panel arrow" } } },
+    mtdata = { { "Meters", { "Every window", "Meters", "Numbers, reports and tooltips" } }, { "Fights", { "Tracking", "Avoidable damage", "Fights" } },
+      { "Sources", { "Combat log source", "ClassicAPI's damage meter" } }, { "Custom displays", { "Custom displays" } } },
+    mtthreat = { { "Your cap", { "I am a tank", "Your cap" } }, { "Label", { "Label", "Colours" } }, { "Popups", { "Popups" } } },
+    thwindow = { { "Threat meter", { "Threat meter" } }, { "Lines on top", { "Top lines", "What is on the way" } } },
+    ufclick = { { "Frames", { "Frames with click casting", "Targeting" } }, { "Left", { "Left button" } }, { "Right", { "Right button" } },
+      { "Middle", { "Middle button" } }, { "Button 4", { "Button 4" } }, { "Button 5", { "Button 5" } } },
+    ufrange = { { "What shows", { "Try it", "What shows" } }, { "Text", { "Text" } }, { "Distance", { "Distance" } } },
+    cdmbars = { { "The bar", { "Bars", "Layout of *", "Clicks", "Look of all icons" } }, { "Icons on it", { "On *", "Add to *", "The picked icon" } } },
+    gather = { { "What to look for", { "What to look for", "Priority", "The box" } }, { "On the map", { "Remembered on the map" } },
+      { "Herbs", { "Herbs" } }, { "Ore and stone", { "Ore and stone" } }, { "Fishing", { "Fishing pools" } } },
+    mmmap = { { "Map", { "Display", "Border", "Hide by itself" } }, { "Glow", { "Glow", "Glow in combat" } }, { "Buttons", { "Buttons" } },
+      { "Spell art", { "Spell art" } } },
+    mmparts = { { "Side bar", { "Side bar" } }, { "Parts", { "Part", "Details" } }, { "Addon buttons", { "Addon buttons" } } },
+    totembars = { { "Layout", { "Layout", "Each element" } }, { "Order", { "Order and hidden totems" } }, { "Buttons", { "Buttons", "Clicks" } },
+      { "Timers", { "Timers and marks" } } },
+    totemalerts = { { "Totem alerts", { "Totem alerts", "How alerts show", "Totem advisor" } }, { "Shield and weapon", { "Shield and weapon" } } },
+    autoloot = { { "Looting", { "When to loot", "In a group", "Loot key" } }, { "Master looter", { "Master looter" } },
+      { "Timing and log", { "Timing", "Loot log" } } },
+    npcombo = { { "Look", { "Look", "Colours", "Animations" } }, { "Where", { "Where", "Screen bar", "Extras" } } },
+    auction = { { "Selling", { "Selling" } }, { "Window", { "Window", "Speed" } }, { "Sales and prices", { "Sales, ledger and sharing", "Price history" } } },
+    framefade = { { "What fades", { "What fades", "Seeing them while faded", "The fade" } }, { "Shown again when", { "Shown again when" } } },
+    gcdbar = { { "Where and when", { "Where", "When it shows" } }, { "Look", { "Size and look", "Text and icon" } } },
+    consumesbar = { { "Warnings", { "Warnings", "Putting them on again" } }, { "The bar", { "The bar", "On the icons" } } },
+    gearslots = { { "Slot buttons", { "Slot buttons", "Cooldowns" } }, { "Clicks and menus", { "Clicks and menus" } } },
+  }
+  local function Fits(title, want)
+    if string.sub(want, -1) == "*" then
+      local w = string.sub(want, 1, -2)
+      return string.sub(title, 1, string.len(w)) == w
+    end
+    return title == want
+  end
+  -- after a page is built: its section buttons over the first card
+  function O.AutoSections(p)
+    local list = O.SECTIONS[p.key or ""]
+    if not list or W.OwnLayout(p) or p.loose or table.getn(p.cards) < 2 then return end
+    if p.last ~= p.cards[table.getn(p.cards)].card then return end
+    local secs = {}
+    for i, s in ipairs(list) do secs[i] = { s[1], s[1], nil, {} } end
+    for _, c in ipairs(p.cards) do
+      local at
+      for i, s in ipairs(list) do
+        for _, want in ipairs(s[2]) do if not at and Fits(c.title, want) then at = i end end
+      end
+      table.insert(secs[at or table.getn(secs)][4], c.title)
+    end
+    p.cur, p.last = nil, p.cardsFrom
+    O.CardTabs(p, secs)
+    p.tabs.auto = true
+    O.TabFilter(p)
   end
 
   -- ---------------------------------------------------------------- Settings > General

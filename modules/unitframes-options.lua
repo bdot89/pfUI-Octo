@@ -298,26 +298,12 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     return {}
   end
 
-  function UF.OpenFirst(p, key)
-    local n, want = 1, {}
-    for _, s in ipairs(UF.SECTIONS) do if s[1] == key then n = s.open or 1 end end
-    for i, title in ipairs(UF.SectionCards(key)) do if i <= n then want[title] = true end end
-    for _, c in ipairs(p.cards) do
-      if want[c.title] and not W.IsOpen(c) then W.SetOpen(c, true) end
-    end
-  end
   -- a section's cards, opened, from the top of the page
   function UF.SetSection(key, keepFolds)
     UF.sec = key
     UF.previewFill = nil
     local p = O.pages.ufframes
     if p then
-      if not keepFolds then
-        -- (only the first card opens: a whole section open at once was a wall
-        -- of settings - user, 31 Oct 2026; the others stay as you left them.
-        -- The short Looks cards open together: open = how many)
-        UF.OpenFirst(p, key)
-      end
       UF.Filter(p)
       local sb = getglobal((p.frame:GetName() or "") .. "ScrollBar")
       if sb then sb:SetValue(0) elseif p.frame.SetVerticalScroll then p.frame:SetVerticalScroll(0) end
@@ -483,41 +469,25 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     return copy
   end
 
-  -- (19 Nov 2026, user: "the bar is quite confusing", screenshot: eight equal buttons with pictures, names cut to
-  -- "Raid la..." / "All fra...", next to a gold Copy button). Now plain words as wide as their names, the open one
-  -- white with the accent line under it - the same look as the page tabs at the top of the window - under a small
-  -- "Settings for <frame>" so it is clear they are this frame's.
-  -- (3 Dec 2026, user with a screenshot: "make the tabs look better neater and better on the eye") One framed bar
-  -- across the page, the tabs sharing out its width with a faint line between them; the open one lit (soft accent
-  -- fill, accent line under it, white words), the rest grey, All frames gold at the right end behind a stronger
-  -- line. The "PLAYER:" label went: the Frame drop-down beside the preview says which frame it is.
+  -- (22 Dec 2026) the same section buttons as every other page (O.CardTabs), in one row; All frames, which every
+  -- frame shares, gold at the right end. (19 Nov - 22 Dec: one framed bar of small words.)
   function UF.SectionTabs(p)
-    local H = 30
+    local H = 26
     local row = W.Row(p, H, 0, 8)
     local K = W.C
-    W.Flat(row, K.field, 1, K.cardLine)
-    local tabs, seps = {}, {}
-    -- the line before the shared tab (All frames): the others are this frame's
-    local div = W.Fill(row, K.line, 1, "ARTWORK")
-    div:SetWidth(1)
-    div:SetHeight(H - 2)
+    local tabs = {}
     local function Paint(b)
-      local on = b.key == UF.sec
-      if on then
-        b.text:SetTextColor(1, 1, 1) b.bar:Show()
-        b.bg:SetVertexColor(K.accent[1], K.accent[2], K.accent[3], .16) b.bg:Show()
-      else
-        b.bar:Hide()
-        if b.hover then b.bg:SetVertexColor(1, 1, 1, .05) b.bg:Show() else b.bg:Hide() end
-        if b.hover then b.text:SetTextColor(.95, .95, .97)
-        elseif b.shared then b.text:SetTextColor(.92, .76, .34)
-        else b.text:SetTextColor(.66, .68, .74) end
-      end
+      W.Pick(b, b.key == UF.sec)
+      if b.key == UF.sec then return end
+      if b.hover then b.text:SetTextColor(1, 1, 1)
+      elseif b.shared then b.text:SetTextColor(.92, .76, .34)
+      else b.text:SetTextColor(K.text[1], K.text[2], K.text[3]) end
     end
     local function Lay()
-      local inner = W.PW - 2
+      local n = table.getn(tabs)
+      local inner = W.PW - (n - 1) * 4
       -- the names must fit one row: a size smaller (and tighter) when they would not
-      local size, pad, total = 12, 22, 0
+      local size, pad, total = 13, 16, 0
       for pass = 1, 4 do
         total = 0
         for _, b in ipairs(tabs) do
@@ -526,68 +496,27 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
           total = total + b.tabW
         end
         if total <= inner or size <= 10 then break end
-        size, pad = size - 1, 14
+        size, pad = size - 1, 12
       end
-      -- what is left over is shared out between this frame's tabs (some kept as a gap before All frames)
-      local n = 0
-      for _, b in ipairs(tabs) do if not b.shared then n = n + 1 end end
-      local per = 0
-      if n > 0 and total < inner then per = math.min(math.floor((inner - total) / n), 30) end
-      local x, right = 1, W.PW - 1
-      for _, b in ipairs(tabs) do
+      -- what is left over is shared out evenly; the last one takes the rest, so the row ends at the page's edge
+      local per = math.max(0, math.floor((inner - total) / n))
+      local x = 0
+      for i, b in ipairs(tabs) do
+        local w = b.tabW + per
+        if i == n then w = math.max(b.tabW, W.PW - x) end
+        b:SetWidth(w)
         b:ClearAllPoints()
-        if b.shared then
-          b:SetWidth(b.tabW)
-          right = right - b.tabW
-          b:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", right, 1)
-        else
-          b:SetWidth(b.tabW + per)
-          b:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", x, 1)
-          x = x + b.tabW + per
-        end
+        b:SetPoint("TOPLEFT", row, "TOPLEFT", x, 0)
+        x = x + w + 4
         Paint(b)
       end
-      -- a faint line between this frame's tabs, none next to the lit one
-      local i = 0
-      for _, b in ipairs(tabs) do
-        if not b.shared then
-          i = i + 1
-          local s = seps[i]
-          if s then
-            s:ClearAllPoints()
-            s:SetPoint("LEFT", b, "RIGHT", 0, 0)
-            local nxt = tabs[i + 1]
-            local lit = b.key == UF.sec or (nxt and not nxt.shared and nxt.key == UF.sec)
-            if lit or not nxt or nxt.shared then s:Hide() else s:Show() end
-          end
-        end
-      end
-      div:ClearAllPoints()
-      div:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", right - 1, 1)
     end
     for i, s in ipairs(UF.SECTIONS) do
-      local b = CreateFrame("Button", nil, row)
-      b:SetHeight(H - 2)
+      local b = W.Button(row, s[2], 60, H)
       b.key = s[1]
       b.shared = s.shared
-      b.bg = W.Fill(b, K.accent, .16, "BACKGROUND")
-      b.bg:SetAllPoints(b)
-      b.bg:Hide()
-      b.text = W.Font(b:CreateFontString(nil, "OVERLAY"), 12, 1, 1, 1)
-      b.text:SetPoint("CENTER", b, "CENTER", 0, 1)
+      b.text = b.label
       b.text:SetText(s[2])
-      b.bar = b:CreateTexture(nil, "ARTWORK")
-      b.bar:SetTexture("Interface\\Buttons\\WHITE8X8")
-      b.bar:SetHeight(2)
-      b.bar:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)
-      b.bar:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 0)
-      b.bar:SetVertexColor(K.accent[1], K.accent[2], K.accent[3], 1)
-      if not s.shared then
-        local sep = W.Fill(row, K.cardLine, 1, "ARTWORK")
-        sep:SetWidth(1)
-        sep:SetHeight(14)
-        table.insert(seps, sep)
-      end
       local tip = {}
       for _, t in ipairs(s[4]) do table.insert(tip, t) end
       b:SetScript("OnEnter", function()

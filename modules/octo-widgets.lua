@@ -1714,6 +1714,9 @@ end
 function W.Card(p, title, o)
   o = o or {}
   p.cur = nil
+  -- (22 Dec 2026) where the cards start, for the section buttons (O.AutoSections); loose = something stands between them
+  if table.getn(p.cards) == 0 then p.cardsFrom = p.last
+  elseif p.last ~= p.cards[table.getn(p.cards)].card then p.loose = true end
   local card = CreateFrame("Frame", nil, p.body)
   card:SetWidth(W.WIDTH - 2 * X)
   card:SetHeight(CARD_HEAD)
@@ -1723,18 +1726,17 @@ function W.Card(p, title, o)
   head:SetPoint("TOPLEFT", card, "TOPLEFT", 0, 0)
   head:SetPoint("TOPRIGHT", card, "TOPRIGHT", 0, 0)
   head:SetHeight(CARD_HEAD)
-  -- (22 Dec 2026, "as clean as" EllesmereUI's: no plate, no picture) the arrow, the name, one thin line
-  local icon = W.Arrow(head, 7, "down", C.dim)
-  icon:SetPoint("LEFT", head, "LEFT", 10, 0)
-  -- (22 Dec 2026, user: "the titles should be better to see") 13 px in the bright title colour, was 11 in the label tone
-  local t = W.Font(head:CreateFontString(nil, "OVERLAY"), 13, C.title[1], C.title[2], C.title[3])
-  t:SetPoint("LEFT", icon, "RIGHT", 7, 0)
+  -- (22 Dec 2026, user: folded lines "just feel hidden and hard to read ... overwhelming") cards do not fold any more:
+  -- a gold edge, the name on a soft band, its settings under it. Long pages show one group at a time (section buttons).
+  local band = W.Fill(head, C.accent, .1, "BACKGROUND")
+  band:SetAllPoints(head)
+  local icon = W.Fill(head, C.accent, 1, "ARTWORK")
+  icon:SetWidth(3)
+  icon:SetPoint("TOPLEFT", head, "TOPLEFT", 0, 0)
+  icon:SetPoint("BOTTOMLEFT", head, "BOTTOMLEFT", 0, 0)
+  local t = W.Font(head:CreateFontString(nil, "OVERLAY"), 14, C.title[1], C.title[2], C.title[3])
+  t:SetPoint("LEFT", head, "LEFT", 12, 0)
   t:SetText(W.Caps(title))
-  -- the thin line from the label to the right edge (or to the switch)
-  local rule = W.Fill(head, C.cardLine, 1, "ARTWORK")
-  rule:SetHeight(1)
-  rule:SetPoint("LEFT", t, "RIGHT", 10, 0)
-  rule:SetPoint("RIGHT", head, "RIGHT", o.on and -84 or -10, 0)
   -- hover: the label turns white
   head:SetScript("OnEnter", function()
     t:SetTextColor(C.text[1], C.text[2], C.text[3])
@@ -1780,7 +1782,6 @@ function W.Card(p, title, o)
   if o.text then tip = tip and (o.text .. "\n\n" .. tip) or o.text end
   head.tipTitle, head.tipText = tip and title, tip
   head.c = c
-  head:SetScript("OnClick", function() W.SetOpen(this.c, not W.IsOpen(this.c)) end)
   table.insert(p.cards, c)
   Index(p, title, o.tip or o.text, head)
   p.cur = c
@@ -1789,11 +1790,8 @@ function W.Card(p, title, o)
 end
 W.Sub = W.Card
 
-function W.IsOpen(c)
-  local s = B.Store().cards[c.key]
-  if s == nil then return c.default end
-  return s
-end
+-- (22 Dec 2026) every card is open; what was folded away has a section button now
+function W.IsOpen(c) return true end
 
 -- ---------------------------------------------------------------- Simple / All (12 Dec 2026)
 -- User: "we are going to start simplifying the whole addon". Simple hides the extra cards on every page
@@ -1903,7 +1901,8 @@ function W.SimpleHidden(c)
   local p = c.page
   local of = p and ((p.tabs and p.tabs.of) or p.sectionOf)
   local s = of and of[c.title]
-  if s then
+  -- (sections made from a page's own cards: Simple leaves out the sections with only extras)
+  if s and not (p.tabs and p.tabs.auto) then
     for _, o in ipairs(p.cards) do
       if not o.advanced and of[o.title] == s then return true end
     end
@@ -1951,21 +1950,12 @@ function W.ApplyCard(c)
     end
     if not W.OwnLayout(c.page) then card:Show() end
   end
-  if W.IsOpen(c) then
-    W.Turn(c.icon, "down")
-    c.parent:Show()
-    if c.panel then c.panel:Show() end
-    c.card:SetHeight(c.h and (CARD_TOP + c.h + 10) or CARD_HEAD)
-  else
-    W.Turn(c.icon, "right")
-    c.parent:Hide()
-    if c.panel then c.panel:Hide() end
-    c.card:SetHeight(CARD_HEAD)
-  end
+  c.parent:Show()
+  if c.panel then c.panel:Show() end
+  c.card:SetHeight(c.h and (CARD_TOP + c.h + 10) or CARD_HEAD)
 end
 
 function W.SetOpen(c, open)
-  B.Store().cards[c.key] = open and true or false
   W.ApplyCard(c)
   W.CloseMenus()
   W.Measure(c.page)
