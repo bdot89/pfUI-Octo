@@ -871,7 +871,12 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
       function() return BG().vis end, function(v) BG().vis = v VisUp() end)
     Sld(p, "Micro menu faded to", "How see-through it is away from the mouse (mouse-over only).", 0, 1, .05, MI, "fadeto", Pct)
     Sld(p, "Bag bar faded to", "How see-through it is away from the mouse (mouse-over only).", 0, 1, .05, BG, "fadeto", Pct)
+    W.Dropdown(p, "Micro menu look", "Flat: small one-colour icons in a row. Takes a reload.",
+      { { key = "game", label = "The game's buttons" }, { key = "flat", label = "Flat icons" } },
+      function() return MI().style end, function(v) MI().style = v end)
+    Sld(p, "Flat icon size", "Takes a reload.", 10, 28, 1, MI, "size", function(v) return v .. " px" end)
     Grid(p, 3, {
+      Tick("Durability beside flat icons", "How worn your worst piece of gear is. Takes a reload.", MI, "dura"),
       Tick("Micro menu on", "Takes a reload.", MI, "enable"),
       Tick("Bag bar on", "Takes a reload.", BG, "enable"),
     })

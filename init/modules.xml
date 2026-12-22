@@ -237,7 +237,9 @@
   <Include file="..\modules\framefade-options.lua"/>
   <Include file="..\modules\cursor.lua"/>
   <Include file="..\modules\cursor-options.lua"/>
+  <Include file="..\modules\powerbar.lua"/>
   <Include file="..\modules\gcdbar.lua"/>
+  <Include file="..\modules\layouts-ready.lua"/>
   <Include file="..\modules\gcdbar-options.lua"/>
   <Include file="..\modules\bigwigs.lua"/>
   <Include file="..\modules\bigwigs-options.lua"/>

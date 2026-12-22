@@ -386,7 +386,9 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
     e.name, e.icon, e.missing, e.ends, e.dur = "Insect Swarm", "Interface\\Icons\\Spell_Nature_InsectSwarm", true, nil, nil
     return fake
   end
-  function TB.Test(secs) TB.testUntil = GetTime() + (secs or 20) end
+  -- (switched off, its clock sleeps: a test, a change in the options and layout mode wake it)
+  function TB.Wake() if TB.driver then TB.driver:Show() end end
+  function TB.Test(secs) TB.testUntil = GetTime() + (secs or 20) TB.Wake() end
   function TB.Testing()
     if TB.testUntil and GetTime() < TB.testUntil then return true end
     return pfUI.unlock and pfUI.unlock.IsShown and pfUI.unlock:IsShown() and true or nil
@@ -394,6 +396,7 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
   function TB.ApplyLayout()
     bar:SetAlpha(Num("tb_alpha", 1))
     TB.dirty = true
+    TB.Wake()
   end
   function TB.ResetPosition()
     if C.position then C.position["pfDotTargetBar"] = nil end
@@ -405,6 +408,11 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
   -- ten times a second while there is a target to read (and while testing / in layout mode)
   local next = 0
   local driver = CreateFrame("Frame", "pfDotTargetBarDriver", UIParent)
+  TB.driver = driver
+  if pfUI.unlock then
+    local bell = CreateFrame("Frame", nil, pfUI.unlock)
+    bell:SetScript("OnShow", TB.Wake)
+  end
   driver:RegisterEvent("PLAYER_TARGET_CHANGED")
   driver:RegisterEvent("PLAYER_REGEN_DISABLED")
   driver:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -421,6 +429,7 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
       list = TB.Fake(t)
     elseif not On("tb_on") then
       bar:Hide()
+      this:Hide()
       return
     else
       if On("tb_combat") and not UnitAffectingCombat("player") then bar:Hide() return end

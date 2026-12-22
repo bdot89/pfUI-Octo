@@ -383,7 +383,8 @@ pfUI:RegisterModule("octo-blizzard", "vanilla", function ()
       local mb = pfUI.panel and pfUI.panel.microbutton
       if mb then
         Back(mb)
-        for i = 1, table.getn(MICRO_BUTTONS or {}) do
+        -- (the flat micro menu has icons of its own: the game's buttons go away with the game's bar)
+        for i = 1, mb.flat and 0 or table.getn(MICRO_BUTTONS or {}) do
           local button = _G[MICRO_BUTTONS[i]]
           local anchor = _G[MICRO_BUTTONS[i - 1]] or mb
           if button then

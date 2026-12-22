@@ -2196,3 +2196,16 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
   under the mouse. Not kept over a reload.
 - Chat bar: b.raid is the button for both (RaidWord: Raid / Adverts / Tools; CB.ToolLines, CB.PickTool). Both on = menu; one on = opens it;
   right-click = always the menu, where picking Adverts while off switches it on.
+## Ready-made layouts: one per class and spec (22 Dec 2026, user + a friend's screen, for 1.7.18, NOT seen in game; NEW FILES = full client restart)
+- modules/layouts-ready.lua (pfUI.readylayouts = RL), page readylayouts in UI layouts. 28 specs in RL.SPECS on 10 shapes. RL.Plan(spec, W, H, known, all)
+  gives boxes in screen pixels (middle block, then RL.Around for everything else); RL.Write + RL.WriteAround turn them into settings and positions.
+- RL.Around: each edge part has places best first and takes the first free one (chat, 2 meters, tooltip, party, raid, focus, range, DoTs on all, cures,
+  quests, food, rolls, buff drops, flight, raid tools, combat text in/out/heals/messages). No room = left out. New part: Put() there, write in WriteAround.
+- Combat text: Clean look, area = its box, letters bigger for what the spec does (tank in, healer heals, caster out), 40 texts at most.
+- RL.Needs: swing, dots, octototems, rinse, bulwark go in C.disabled for specs without use for them (not loaded at all).
+- Apply is a UI layout of its own (C.layouts.ready made/from/added). Go back = the layout before. added = settings only the ready-made one had: a layout
+  switch fills in and never removes, RL.TakeOut removes them. octo-layouts ApplyCfg: a part missing from the layout's disabled list is on again.
+- modules/powerbar.lua (own power bar, page ufpower), cdm bar.fit (row exactly this wide), map parts (docksplit, zonebox, barbox), flat micro menu
+  (img/octo/glyphs.tga from tools/MakeGlyphs.ps1).
+- dots-target: its clock frame hides itself while off; TB.Wake (test, options, layout mode) shows it.
+- tests/layouts-ready.lua: no overlap / nothing off screen over 6 screen sizes, all parts placed at 1080p, go back = every setting as before.

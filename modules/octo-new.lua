@@ -22,6 +22,11 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "readylayouts", page = "readylayouts", ver = "1.7.18",
+    text = "Ready-made layouts: a finished screen for every class and spec in one click. Your own layout is kept." },
+  { id = "powerbar", page = "ufpower", ver = "1.7.18", text = "Power bar: your mana, rage or energy as a bar of its own, anywhere on the screen." },
+  { id = "cdmfit", page = "cdmbars", label = "Row width", ver = "1.7.18", text = "A cooldown row exactly as wide as you want; its icons share the room." },
+  { id = "microflat", page = "abbars", label = "Micro menu look", ver = "1.7.18", text = "The micro menu as small flat icons, with your durability beside them." },
   { id = "adverts", page = "chadverts", ver = "1.7.17",
     text = "Adverts: groups, PvP, trade and guild adverts from chat, sorted into one window. Shares a chat button with Raid chat." },
   { id = "advertsbutton", page = "chdesign", card = "6   Buttons", label = "Adverts", ver = "1.7.17",

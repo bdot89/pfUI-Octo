@@ -383,13 +383,13 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
         -- the side bar: a box per button (the zoom ones with their +/- glyph), the strip behind them
         if map.DockOn and map.DockOn() then
           local list = map.DockFrames(true)
-          local bar, spots, size = map.DockRect(table.getn(list))
+          local bar, spots, size = map.DockRect(table.getn(list), map.DockTail(list))
           dockf:ClearAllPoints()
           dockf:SetPoint("CENTER", mock, "CENTER", bar.x * f, bar.y * f)
           dockf:SetWidth(math.max(1, bar.w * f))
           dockf:SetHeight(math.max(1, bar.h * f))
           if s.dockstrip == "1" then dockf:Show() else dockf:Hide() end
-          for i = 1, 8 do
+          for i = 1, 10 do
             local box, e = dockf.boxes[i], list[i]
             if e then
               box:ClearAllPoints()
@@ -399,6 +399,16 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
               box:SetAlpha(s.dockshow == "hover" and .6 or 1)
               box.text:SetFont(pfUI.font_default, math.max(6, size * f * .7), "OUTLINE")
               box.text:SetText(e.key == "zoom" and (e.plus and "+" or "-") or "")
+              if e.own then
+                local cell = pfUI.api.MenuIcons[e.key].cell
+                local cx, cy = math.mod(cell, 8), math.floor(cell / 8)
+                box.glyph:SetTexCoord(cx / 8, (cx + 1) / 8, cy / 2, (cy + 1) / 2)
+                box.glyph:SetWidth(size * f * .7)
+                box.glyph:SetHeight(size * f * .7)
+                box.glyph:Show()
+              else
+                box.glyph:Hide()
+              end
               box:Show()
             else
               box:Hide()
@@ -406,7 +416,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
           end
         else
           dockf:Hide()
-          for i = 1, 8 do dockf.boxes[i]:Hide() end
+          for i = 1, 10 do dockf.boxes[i]:Hide() end
         end
       end
       -- (backdrops of their own, under the part spots: never a fill above the preview)
@@ -418,13 +428,17 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
       W.Tip(dockf, "Side bar", "The map's buttons in one bar. Click: its settings.")
       dockf:Hide()
       dockf.boxes = {}
-      for i = 1, 8 do
+      for i = 1, 10 do
         local box = CreateFrame("Button", nil, holder)
         box:SetFrameLevel(base + 5)
         CreateBackdrop(box)
         if W.Underlay then W.Underlay(box) end
         box.text = box:CreateFontString(nil, "OVERLAY")
         box.text:SetPoint("CENTER", box, "CENTER", 0, 1)
+        box.glyph = box:CreateTexture(nil, "ARTWORK")
+        box.glyph:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\glyphs")
+        box.glyph:SetPoint("CENTER", box, "CENTER", 0, 0)
+        box.glyph:Hide()
         W.PartClick(box, function() if MO.OpenDock then MO.OpenDock() end end)
         W.Tip(box, "Side bar", "The map's buttons in one bar. Click: its settings.")
         box:Hide()
@@ -882,7 +896,8 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
                     { key = "top", label = "Top" }, { key = "bottom", label = "Bottom" } }
     W.Dropdown(p, "Side", "Where the bar goes. Off: each button sits on the map.", SIDES,
       function() return S().dock or "0" end, function(v) S().dock = v U() O:Refresh() if MO.Layout then MO.Layout() end end)
-    local DOCKNAMES = { tracking = "Tracking", mail = "Mail", battlefield = "Battleground queue", zoom = "Zoom in / out", abutton = "Addon buttons arrow" }
+    local DOCKNAMES = { tracking = "Tracking", mail = "Mail", battlefield = "Battleground queue", zoom = "Zoom in / out", abutton = "Addon buttons arrow",
+      friends = "Friends button", quests = "Quest log button", options = "pfUI options button" }
     local function InBar(key)
       for k in string.gfind(S().dockbtns or "", "[^,]+") do if k == key then return true end end
       return false
@@ -898,9 +913,12 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
     end
     for _, k in ipairs(map.DOCKABLE or {}) do
       local key = k
-      W.Check(p, DOCKNAMES[key] or key, "In the bar. Off: it sits on the map as before.",
+      W.Check(p, DOCKNAMES[key] or key, map.DOCKOWN[key] and "A small icon that opens that window. Only in the bar."
+        or "In the bar. Off: it sits on the map as before.",
         function() return InBar(key) end, function(v) SetInBar(key, v) end)
     end
+    W.Check(p, "Friends, quests and options at the other end", "The bar's own icons sit at the far end of the side, apart from the map's buttons.",
+      function() return S().docksplit == "1" end, function(v) S().docksplit = v and "1" or "0" U() if MO.Layout then MO.Layout() end end)
     W.Slider(p, "Button size", nil, 14, 40, 1, function() return tonumber(S().docksize) or 22 end,
       function(v) S().docksize = tostring(v) U() if MO.Layout then MO.Layout() end end, Px)
     W.Slider(p, "Gap between buttons", nil, 0, 16, 1, function() return tonumber(S().dockgap) or 4 end,
@@ -946,6 +964,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
 
     W.Card(p, "Details", { tip = "Settings that belong to one part only." })
     Drop(p, "Clock time", nil, { { key = "local", label = "Local time" }, { key = "server", label = "Server time" } }, S, "clocktime")
+    Chk(p, "Zone name in a black box", "A plain box behind the name, just as wide as the name.", S, "zonebox", U)
     Drop(p, "Coordinates corner", "Picking a corner puts the coordinates in it.", DD("minimap_cords_position"), MM, "coordsloc", function()
       map.ResetPart("coords")
       O:Refresh()
@@ -954,6 +973,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
       if v ~= "none" then S().barwas = v end
       U()
     end)
+    Chk(p, "Box behind the bar", "Off: only the bar's words, no box.", S, "barbox", U)
     Chk(p, "Tracking when off", "A question mark when no tracking is on. Takes a reload.", MM, "tracking_pulse", function() end)
 
     W.Card(p, "Addon buttons", { tip = "Other addons' minimap buttons, gathered into a panel the arrow opens." })

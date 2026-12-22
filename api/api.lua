@@ -1848,3 +1848,52 @@ function pfUI.api.GetNoNameObject(frame, objtype, layer, arg1, arg2)
     end
   end
 end
+
+-- [ MenuIcons ]   (octo, 22 Dec 2026)
+-- The game's menu windows and pfUI's options as small one-colour icons (img\octo\glyphs.tga, tools\MakeGlyphs.ps1), for
+-- the flat micro menu and the map's side bar. cell = its place in the picture, run = opens or closes its window.
+pfUI.api.MenuIcons = {
+  character = { cell = 0, label = "Character", run = function() ToggleCharacter("PaperDollFrame") end },
+  spellbook = { cell = 1, label = "Spellbook", run = function() ToggleSpellBook(BOOKTYPE_SPELL) end },
+  talents = { cell = 2, label = "Talents", run = function() if ToggleTalentFrame then ToggleTalentFrame() end end },
+  quests = { cell = 3, label = "Quest log", run = function() ToggleQuestLog() end },
+  friends = { cell = 4, label = "Friends and guild", run = function() ToggleFriendsFrame() end },
+  map = { cell = 5, label = "World map", run = function() ToggleWorldMap() end },
+  menu = { cell = 6, label = "Game menu", run = function()
+    if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) else ShowUIPanel(GameMenuFrame) end
+  end },
+  help = { cell = 7, label = "Help", run = function() ToggleHelpFrame() end },
+  options = { cell = 8, label = "pfUI options", run = function()
+    if pfUI.gui then if pfUI.gui:IsShown() then pfUI.gui:Hide() else pfUI.gui:Show() end end
+  end },
+}
+-- one button for a menu icon: 'size' its picture, grey until the mouse is on it
+function pfUI.api.MenuIcon(parent, key, name)
+  local it = pfUI.api.MenuIcons[key]
+  local b = CreateFrame("Button", name, parent)
+  b.it = it
+  b.glyph = b:CreateTexture(nil, "ARTWORK")
+  b.glyph:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\glyphs")
+  local x, y = math.mod(it.cell, 8), math.floor(it.cell / 8)
+  b.glyph:SetTexCoord(x / 8, (x + 1) / 8, y / 2, (y + 1) / 2)
+  b.glyph:SetPoint("CENTER", b, "CENTER", 0, 0)
+  b.glyph:SetVertexColor(.8, .8, .8)
+  function b.Size(box, picture)
+    b:SetWidth(box)
+    b:SetHeight(box)
+    b.glyph:SetWidth(picture)
+    b.glyph:SetHeight(picture)
+  end
+  b:SetScript("OnClick", function() this.it.run() end)
+  b:SetScript("OnEnter", function()
+    this.glyph:SetVertexColor(1, 1, 1)
+    GameTooltip:SetOwner(this, "ANCHOR_LEFT")
+    GameTooltip:AddLine(this.it.label)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", function()
+    this.glyph:SetVertexColor(.8, .8, .8)
+    GameTooltip:Hide()
+  end)
+  return b
+end

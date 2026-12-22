@@ -639,10 +639,50 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
     -- the text lines are as wide as the map; their words line up with the point
     if p.key == "zone" or p.key == "coords" or p.key == "ping" then
       f:SetWidth(Minimap:GetWidth() - 6)
+      f.side = (string.find(pt, "LEFT") and "LEFT") or (string.find(pt, "RIGHT") and "RIGHT") or "CENTER"
       local fs = f.text
       if fs then
         fs:SetJustifyH((string.find(pt, "LEFT") and "LEFT") or (string.find(pt, "RIGHT") and "RIGHT") or "CENTER")
       end
+    end
+  end
+
+  -- (22 Dec 2026) a plain black box behind the zone's name, as wide as the name (mapstyle.zonebox); and the bar's own
+  -- box on or off (mapstyle.barbox: off = only its words)
+  function map.ZoneBox()
+    local z = pfUI.minimapZone
+    if not z or not z.text then return end
+    if S.zonebox ~= "1" then
+      if z.box then z.box:Hide() end
+      return
+    end
+    if not z.box then
+      z.box = z:CreateTexture(nil, "BACKGROUND")
+      z.box:SetTexture("Interface\\Buttons\\WHITE8X8")
+      z.box:SetVertexColor(0, 0, 0, 1)
+      local fn = z:GetScript("OnEvent")
+      z:SetScript("OnEvent", function()
+        if fn then fn() end
+        map.ZoneBox()
+      end)
+    end
+    local w = z.text:GetStringWidth() or 0
+    if w <= 0 then z.box:Hide() return end
+    local h = pfUI.api.Px((z:GetHeight() or 14) + 4)
+    local side = z.side
+    z.box:ClearAllPoints()
+    if side == "LEFT" then z.box:SetPoint("LEFT", z, "LEFT", -6, 0)
+    elseif side == "RIGHT" then z.box:SetPoint("RIGHT", z, "RIGHT", 6, 0)
+    else z.box:SetPoint("CENTER", z, "CENTER", 0, 0) end
+    z.box:SetWidth(pfUI.api.Px(w + 12))
+    z.box:SetHeight(h)
+    z.box:Show()
+  end
+  function map.BarBox()
+    local bar = pfUI.panel and pfUI.panel.minimap
+    if not bar then return end
+    for _, f in ipairs({ bar.backdrop or false, bar.backdrop_shadow or false }) do
+      if f then f:SetAlpha(S.barbox == "0" and 0 or 1) end
     end
   end
 
@@ -676,6 +716,8 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
   function map.PlaceParts()
     for _, p in ipairs(PARTS) do PlacePart(p) end
     ShowTexts()
+    map.ZoneBox()
+    map.BarBox()
     if pfUI.minimap.pvpicon then
       local fn = pfUI.minimap.pvpicon:GetScript("OnEvent")
       if fn then fn() end
@@ -743,7 +785,10 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
   -- shows them). C.mapstyle: dock ("0" | left | right | top | bottom), dockbtns (order), docksize,
   -- dockgap (between buttons), dockdist (from the map), dockalign (start | center | end), dockstrip (a strip behind them),
   -- dockshow (show | hover).
-  map.DOCKABLE = { "tracking", "mail", "battlefield", "abutton", "zoom" }
+  -- (22 Dec 2026, user, a friend's map: "we need to make sure we can have this look") friends, quests, options: small
+  -- icons of our own that open a window; docksplit "1" = they sit at the other end of the side.
+  map.DOCKABLE = { "tracking", "mail", "battlefield", "abutton", "zoom", "friends", "quests", "options" }
+  map.DOCKOWN = { friends = true, quests = true, options = true }
   local dock = CreateFrame("Frame", "pfMinimapDock", map)
   map.dock = dock
   dock:SetFrameLevel(Minimap:GetFrameLevel() + 3)
@@ -807,6 +852,14 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
   map.zoomin = ZoomButton("pfMinimapZoomIn", 1)
   map.zoomout = ZoomButton("pfMinimapZoomOut", -1)
 
+  local own = {}
+  for key in pairs(map.DOCKOWN) do
+    own[key] = pfUI.api.MenuIcon(dock, key, "pfMinimapDock" .. key)
+    CreateBackdrop(own[key], nil, true)
+    own[key]:Hide()
+  end
+  map.dockOwn = own
+
   local DOCKGET = {
     tracking = function() return pfUITracking end,
     mail = function() return MiniMapMailFrame end,
@@ -845,6 +898,8 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
       if k == "zoom" then
         table.insert(out, { key = "zoom", f = map.zoomin, plus = true })
         table.insert(out, { key = "zoom", f = map.zoomout })
+      elseif own[k] then
+        table.insert(out, { key = k, f = own[k], own = true })
       else
         local get = DOCKGET[k]
         local f = get and get()
@@ -856,7 +911,15 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
   -- where the bar and each of its buttons sit, from the centre of the game's Minimap, in its units:
   -- bar = { x, y, w, h }, spots[i] = { x, y } (centres); n buttons. The strip is as long as its buttons
   -- and lines up with the map's top / left end, its middle or its bottom / right end.
-  function map.DockRect(n)
+  -- tail: how many of them, the last ones, sit at the other end (docksplit); the bar is then the whole side long
+  function map.DockTail(list)
+    if S.docksplit ~= "1" then return 0 end
+    local t, n = 0, table.getn(list)
+    for _, e in ipairs(list) do if e.own then t = t + 1 end end
+    if t == n then return 0 end
+    return t
+  end
+  function map.DockRect(n, tail)
     local side = S.dock
     local size = tonumber(S.docksize) or 22
     local gap = tonumber(S.dockgap) or 4
@@ -874,6 +937,8 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
     end
     local run = n * size + math.max(0, n - 1) * gap
     local len = run + pad * 2
+    tail = tail or 0
+    if tail > 0 then len = math.max(len + gap, half * 2) end
     -- the strip's middle along the side (+ = towards the top / right end of the side, from the top-left
     -- for the start): start = flush with the map's top (left) edge
     local mid
@@ -886,11 +951,13 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
       bar.x, bar.y, bar.w, bar.h = (side == "left" and -across or across), mid, thick, len
       local top = mid + len / 2 - pad
       for i = 1, n do spots[i] = { bar.x, top - size / 2 - (i - 1) * (size + gap) } end
+      for i = n - tail + 1, n do spots[i][2] = mid - len / 2 + pad + size / 2 + (n - i) * (size + gap) end
     else
       -- (along the top / bottom, "start" is the left end)
       bar.x, bar.y, bar.w, bar.h = -mid, (side == "top" and across or -across), len, thick
       local left = -mid - len / 2 + pad
       for i = 1, n do spots[i] = { left + size / 2 + (i - 1) * (size + gap), bar.y } end
+      for i = n - tail + 1, n do spots[i][1] = -mid + len / 2 - pad - size / 2 - (n - i) * (size + gap) end
     end
     return bar, spots, size
   end
@@ -949,6 +1016,7 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
       if f and f.octoDockParent and not map.Docked(key) then Undock(key, f) end
     end
     for _, s in pairs(dock.slot) do s:Hide() end
+    for _, f in pairs(own) do f:Hide() end
     if not map.DockOn() then
       dock:Hide()
       map.zoomin:Hide()
@@ -957,7 +1025,7 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
       return
     end
     local list = map.DockFrames()
-    local bar, spots, size = map.DockRect(table.getn(list))
+    local bar, spots, size = map.DockRect(table.getn(list), map.DockTail(list))
     local k = (Minimap:GetEffectiveScale() or 1) / (dock:GetEffectiveScale() or 1)
     dock:ClearAllPoints()
     dock:SetPoint("CENTER", Minimap, "CENTER", bar.x * k, bar.y * k)
@@ -979,13 +1047,13 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
     local sig = ""
     for i, e in ipairs(list) do
       local f = e.f
-      if e.key ~= "zoom" then Keep(e.key, f) end
+      if e.key ~= "zoom" and not e.own then Keep(e.key, f) end
       if f.GetParent and f:GetParent() ~= dock then
         if not f.octoDockParent then f.octoDockParent = f:GetParent() or map end
         f:SetParent(dock)
         if f:IsShown() then f:Hide() f:Show() end
       end
-      if e.key == "zoom" then f:Show() end
+      if e.key == "zoom" or e.own then f:Show() end
       f:SetScale(1)
       f:SetWidth(px)
       f:SetHeight(px)
@@ -993,6 +1061,7 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
       f:SetPoint("CENTER", Minimap, "CENTER", spots[i][1] * k, spots[i][2] * k)
       f:SetFrameLevel(dock:GetFrameLevel() + 3)
       if f.PaintGlyph then f.PaintGlyph(false) end
+      if e.own then f.Size(px, math.max(8, math.floor(px * .7 + .5))) end
       -- an icon with no box of its own: one of ours behind it, the icon filling it
       local icon = ICONOF[e.key] and ICONOF[e.key]()
       if icon then
@@ -1019,7 +1088,7 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
   -- (the options' preview asks a docked part's place with these)
   function map.DockSpot(key)
     local list = map.DockFrames(true)
-    local bar, spots, size = map.DockRect(table.getn(list))
+    local bar, spots, size = map.DockRect(table.getn(list), map.DockTail(list))
     for i, e in ipairs(list) do
       if e.key == key then return spots[i][1], spots[i][2], size end
     end

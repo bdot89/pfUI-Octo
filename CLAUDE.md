@@ -238,3 +238,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2174: Prices twice, Tab7 error, parchment text, art gallery memory, zip tools (22 Dec 2026, NOT seen in game; GetTime is a live clock)
 - L2184: Threat while a friend is targeted (22 Dec 2026, NOT seen in game; TH.U(), C.meters.threatassist)
 - L2190: Adverts window + shared chat button (22 Dec 2026, NOT seen in game; NEW FILES = full client restart; adverts.lua, adverts-words.lua = OctoScanner MIT)
+- L2199: Ready-made layouts per class and spec (22 Dec 2026, NOT seen in game; NEW FILES = full client restart; layouts-ready.lua, powerbar.lua, cdm bar.fit)

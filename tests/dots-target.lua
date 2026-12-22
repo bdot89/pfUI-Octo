@@ -142,3 +142,21 @@ do
   ok(TB.Menu and TB.Menu(holder, "Rip"), "the right-click menu opens")
   if pfUI.octoui and pfUI.octoui.W and pfUI.octoui.W.CloseMenus then pfUI.octoui.W.CloseMenus() end
 end
+
+-- (22 Dec 2026) switched off, its clock sleeps
+do
+  local was = pfUI_config.dots.tb_on
+  local d = TB.driver
+  local function Tick() _G.this = d TB.dirty = true d:GetScript("OnUpdate")() end
+  pfUI_config.dots.tb_on, TB.testUntil = "0", 0
+  if pfUI.unlock then pfUI.unlock:Hide() end
+  d:Show() Tick()
+  ok(not d:IsShown(), "target DoT bar off: nothing runs")
+  TB.Test(5)
+  ok(d:IsShown(), "a test wakes it")
+  TB.testUntil = 0
+  pfUI_config.dots.tb_on = "1"
+  TB.ApplyLayout() Tick()
+  ok(d:IsShown(), "on: it runs")
+  pfUI_config.dots.tb_on = was
+end

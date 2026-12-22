@@ -654,6 +654,14 @@ pfUI:RegisterModule("panel", "vanilla:tbc", function()
 
   local panels = {}
   function pfUI.panel:OutputPanel(entry, value, tooltip, func)
+    -- (the flat micro menu's durability)
+    if entry == "durability" and pfUI.panel.microdura then
+      local d = pfUI.panel.microdura
+      local _, _, n = string.find(value, "^(%d+)%%")
+      d.text:SetText((n or "100") .. "%")
+      d:SetScript("OnEnter", tooltip)
+      d:SetScript("OnClick", func)
+    end
     -- return if not yet fully initialized
     if not pfUI.panel.minimap then return end
 
@@ -1188,7 +1196,41 @@ pfUI:RegisterModule("panel", "vanilla:tbc", function()
     pfUI.panel.microbutton:SetWidth(145)
     pfUI.panel.microbutton:SetFrameStrata("MEDIUM")
 
-    for i=1,table.getn(MICRO_BUTTONS) do
+    -- (22 Dec 2026) flat: small one-colour icons of our own instead of the game's buttons, durability beside them
+    local flat = C.panel.micro.style == "flat"
+    pfUI.panel.microbutton.flat = flat
+    if flat then
+      local mb = pfUI.panel.microbutton
+      local Px = pfUI.api.Px
+      local size = Px(tonumber(C.panel.micro.size) or 14)
+      local step = size + Px(6)
+      local x = 0
+      mb.icons = {}
+      for i, key in ipairs({ "character", "spellbook", "talents", "quests", "friends", "map", "menu", "help" }) do
+        local b = pfUI.api.MenuIcon(mb, key)
+        b.Size(step, size)
+        b:SetPoint("LEFT", mb, "LEFT", x, 0)
+        mb.icons[i] = b
+        x = x + step
+      end
+      if C.panel.micro.dura == "1" then
+        local d = CreateFrame("Button", nil, mb)
+        d:SetPoint("LEFT", mb, "LEFT", x, 0)
+        d:SetWidth(Px(36))
+        d:SetHeight(step)
+        d.text = d:CreateFontString(nil, "OVERLAY")
+        d.text:SetFont(font, font_size, "OUTLINE")
+        d.text:SetAllPoints(d)
+        d.text:SetText("100%")
+        d:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        pfUI.panel.microdura = d
+        x = x + Px(36)
+      end
+      mb:SetWidth(x)
+      mb:SetHeight(step)
+    end
+
+    for i=1,flat and 0 or table.getn(MICRO_BUTTONS) do
       local anchor = _G[MICRO_BUTTONS[i-1]] or pfUI.panel.microbutton
       local button = _G[MICRO_BUTTONS[i]]
       button:ClearAllPoints()

@@ -1089,12 +1089,22 @@ pfUI:RegisterModule("cdm", "vanilla", function ()
   function CDM.Layout(frame, buttons, bar, rows, room, make, now)
     local size, gap = Num(bar.size, 36), Num(bar.spacing, 3)
     local per = math.max(1, Num(bar.per, 12))
+    -- (22 Dec 2026) bar.fit: a row exactly this wide, in whole screen pixels. The icons share it out (the pixels left
+    -- over go to the first ones), but never grow past the bar's icon size; then the row sits in the middle of it
+    local fit, px, spare = Num(bar.fit, 0), pfUI.realpixel or 1, 0
     local vertical = bar.vertical == "1"
     local n = table.getn(rows)
     room = math.max(room or n, n, 1)
     local cols = math.min(room, per)
     local lines = math.max(1, math.ceil(room / per))
+    if fit > 0 then
+      local all, g, most = math.floor(fit / px + .5), math.floor(gap / px + .5), math.max(1, math.floor(size / px + .5))
+      local each = math.max(1, math.floor((all - (cols - 1) * g) / cols))
+      if each > most then each = most elseif not vertical then spare = all - (cols - 1) * g - each * cols end
+      size, gap = each * px, g * px
+    end
     local w, h = cols * size + (cols - 1) * gap, lines * size + (lines - 1) * gap
+    if fit > 0 then w = math.floor(fit / px + .5) * px end
     for ii = 1, n do
       local i = ii
       local b = buttons[i]
@@ -1106,9 +1116,16 @@ pfUI:RegisterModule("cdm", "vanilla", function ()
       local pos = i - 1 - line * per
       local inline = math.min(per, n - line * per)
       local x, y = pos * (size + gap), line * (size + gap)
-      if bar.center ~= "0" then x = x + (w - (inline * size + (inline - 1) * gap)) / 2 end
+      local wide = size
+      if spare > 0 and inline == cols then
+        x = x + math.min(pos, spare) * px
+        if pos < spare then wide = size + px end
+      elseif bar.center ~= "0" then
+        x = x + (w - (inline * size + (inline - 1) * gap)) / 2
+        if fit > 0 then x = math.floor(x / px) * px end
+      end
       if vertical then x, y = y, x end
-      b:SetWidth(size)
+      b:SetWidth(wide)
       b:SetHeight(size)
       b:ClearAllPoints()
       b:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -y)

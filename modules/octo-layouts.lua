@@ -416,6 +416,8 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
   -- what each part does to show new settings at once; a changed part without
   -- one takes a reload
   L.LIVE = {
+    cdm = function() if pfUI.cdm and pfUI.cdm.Changed then pfUI.cdm.Changed() end end,
+    powerbar = function() if pfUI.powerbar and pfUI.powerbar.Apply then pfUI.powerbar.Apply() end end,
     unitframes = function() if pfUI.ufOcto and pfUI.ufOcto.ApplyAll then pfUI.ufOcto.ApplyAll() end end,
     bars = function() if pfUI.bars and pfUI.bars.UpdateConfig then pfUI.bars:UpdateConfig() end end,
     meters = function()
@@ -480,7 +482,14 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
       if not L.SHARED[k] and changed[k] then
         if type(v) == "table" then
           if type(pfUI_config[k]) ~= "table" then pfUI_config[k] = {} end
+          -- (22 Dec 2026) the cooldown rows and their spells are lists: a layout with fewer of them kept the rest of the
+          -- one before it
+          local rows = k == "cdm" and type(v.bars) == "table" and pfUI_config.cdm.bars
+          if type(rows) == "table" then for i = table.getn(rows), 1, -1 do table.remove(rows, i) end end
+          -- (a switched-off part is only a note in this list: one the layout does not have is on)
+          if k == "disabled" then for m in pairs(pfUI_config[k]) do if v[m] == nil then pfUI_config[k][m] = nil end end end
           Assign(pfUI_config[k], v)
+          if type(rows) == "table" and table.setn then pcall(table.setn, rows, table.getn(v.bars)) end
         else
           pfUI_config[k] = v
         end
@@ -562,6 +571,8 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     C.position = Copy(target.pos or {})
     for _, n in ipairs(L.FIXED) do C.position[n] = fixed[n] and Copy(fixed[n]) or nil end
     pfUI_config.position = C.position
+    -- (22 Dec 2026) settings a ready-made layout brought along that no other layout has go with it
+    if pfUI.readylayouts and pfUI.readylayouts.TakeOut then pfUI.readylayouts.TakeOut(s.current) end
     s.current = name
     -- every other setting of the layout (a layout saved before this has none:
     -- it takes the ones on now, and keeps them from here on)

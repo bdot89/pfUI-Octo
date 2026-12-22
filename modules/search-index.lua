@@ -462,6 +462,9 @@ Micro menu shows	Mouse-over: faded until the mouse is on it.
 Bag bar shows	Mouse-over: faded until the mouse is on it.
 Micro menu faded to	How see-through it is away from the mouse (mouse-over only).
 Bag bar faded to	How see-through it is away from the mouse (mouse-over only).
+Micro menu look	Flat: small one-colour icons in a row. Takes a reload.
+Flat icon size	Takes a reload.
+Durability beside flat icons	How worn your worst piece of gear is. Takes a reload.
 Micro menu on	Takes a reload.
 Bag bar on	Takes a reload.
 #P	abbuttons	Buttons
@@ -2016,6 +2019,27 @@ Can't be interrupted	Casts none of your kicks or silences can stop (ClassicAPI t
 Texture
 Unit frame font	The cast bars use the unit frames' font (after a reload).
 Hide the game's cast bar	After a reload.
+#P	ufpower	Power bar
+#C	
+Power bar	Your mana, rage or energy as a bar of its own, anywhere on the screen. Your player frame keeps its own.
+Move it	Drag the bar where you want it.
+Look	Size, texture and colours.
+#C	Look
+Width
+Height
+Bar texture
+Bar colour
+Own colour	Used with "My own colour".
+Background
+#C	
+Text	What is written on the bar.
+#C	Text
+Text on the bar
+Text size
+#C	
+When it shows	When the bar is on the screen.
+#C	When it shows
+Show it	Not at rest: mana and energy below full, rage above nothing.
 #P	ufrange	Target range
 #C	
 Target range	The distance to your target in yards and a bar that shows whether you are closing in or backing off. Choose what shows: the whole box, or only the number, which you can put anywhere with Move Frames (right-click it there to come back here). Exact with ClassicAPI, SuperWoW or UnitXP SP3; without them a band (under 10, 10 - 28, over 28).
@@ -2316,6 +2340,18 @@ Gear set	Put on when this layout goes on.
 Meters shown
 Its own spells	This layout keeps its own spells, items and macros on the action bars: what you put there while in it comes back when you switch to it. (A talent spec with its own spells keeps them per layout instead.) Off unless you tick it: switching layouts never touches your action bars otherwise.
 Gear set	Put on when this layout goes on.
+#P	readylayouts	Ready-made
+#C	
+Ready-made	Finished screens for your class, a different one for each spec. A click makes a new layout and puts it on; the layout you have now is kept as it is, and Go back returns to it. Everything in it can be moved and changed afterwards. Parts your spec has no use for (totem bars on a mage) are switched off in it, for more FPS. The game reloads once.
+Pick your spec	Click a picture. Your spells, sizes and screen are worked out for you.
+#C	Pick your spec
+Go back to my layout	Your own layout, exactly as it was. The ready-made one stays in your list.
+Move frames	Change what you like: it is kept in the layout you are in.
+#C	
+What it changes	Used the next time you pick a picture (click the one that is on to arrange it anew).
+#C	What it changes
+Map, menu and buffs too	The map in the corner with its icons down the side, the small menu over it, your buffs beside it.
+Hide action bars until the mouse is over them	The main bar stays; the cooldown rows show what is ready.
 #P	dotgeneral	OctoDoTs
 #C	
 OctoDoTs	One row for each enemy: its health, raid mark and every debuff on it - yours and the raid's - with real timers. Cursive Raid, built in and faster. With ClassicAPI the timers are the server's (talents and haste included); with SuperWoW alone they are counted from the casts it sees; without either it shows your target only. /dot cast <spell> spreads a DoT to the best enemy without it.
@@ -2714,6 +2750,10 @@ Mail	In the bar. Off: it sits on the map as before.
 Battleground queue	In the bar. Off: it sits on the map as before.
 Addon buttons arrow	In the bar. Off: it sits on the map as before.
 Zoom in / out	In the bar. Off: it sits on the map as before.
+Friends button	A small icon that opens that window. Only in the bar.
+Quest log button	A small icon that opens that window. Only in the bar.
+pfUI options button	A small icon that opens that window. Only in the bar.
+Friends, quests and options at the other end	The bar's own icons sit at the far end of the side, apart from the map's buttons.
 Button size
 Gap between buttons
 Distance from the map
@@ -2733,8 +2773,10 @@ Put it back	pfUI's own place and size for this part.
 Details	Settings that belong to one part only.
 #C	Details
 Clock time
+Zone name in a black box	A plain box behind the name, just as wide as the name.
 Coordinates corner	Picking a corner puts the coordinates in it.
 Bar under the map says	What the bar shows. Takes a reload.
+Box behind the bar	Off: only the bar's words, no box.
 Tracking when off	A question mark when no tracking is on. Takes a reload.
 #C	
 Addon buttons	Other addons' minimap buttons, gathered into a panel the arrow opens.
@@ -4277,6 +4319,7 @@ Layout of Cooldowns	Size, rows and when the bar shows.
 #C	Layout of Cooldowns
 Show the bar
 Icon size	Also Shift + wheel on the preview.
+Row width	0 = as wide as its icons. More: the row is always exactly this wide and the icons share it, up to the icon size above.
 Gap
 Icons in a row
 Downwards	Icons run down instead of across.
@@ -5235,6 +5278,7 @@ Disable Module idtimer-options
 Disable Module infight
 Disable Module keybinds
 Disable Module keymap
+Disable Module layouts-ready
 Disable Module logsnotice
 Disable Module loot
 Disable Module lootfilter
@@ -5301,6 +5345,7 @@ Disable Module plates-fx
 Disable Module plates-lists
 Disable Module plates-options
 Disable Module player
+Disable Module powerbar
 Disable Module professions-missing
 Disable Module professions-octo
 Disable Module professions-profit

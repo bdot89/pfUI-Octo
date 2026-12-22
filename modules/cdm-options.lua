@@ -475,6 +475,9 @@ pfUI:RegisterModule("cdm-options", "vanilla", function ()
     local function B() return bar end
     W.Dropdown(p, "Show the bar", nil, cd.SHOW, function() return bar.show or "always" end, function(v) bar.show = v Up() end)
     O.PfSld(p, "Icon size", "Also Shift + wheel on the preview.", 16, 72, 1, B, "size", Up, O.Px)
+    W.Slider(p, "Row width", "0 = as wide as its icons. More: the row is always exactly this wide and the icons share it, up to the icon size above.",
+      0, 800, 1, function() return tonumber(bar.fit) or 0 end, function(v) bar.fit = tostring(v) Up() end,
+      function(v) return v == 0 and "by its icons" or (math.floor(v + .5) .. " px") end)
     O.PfSld(p, "Gap", nil, 0, 12, 1, B, "spacing", Up, O.Px)
     O.PfSld(p, "Icons in a row", nil, 1, 24, 1, B, "per", Up)
     O.PfChk(p, "Downwards", "Icons run down instead of across.", B, "vertical", Up)

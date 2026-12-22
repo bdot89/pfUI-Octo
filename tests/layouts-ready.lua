@@ -1,0 +1,193 @@
+-- pfUI Octo: ready-made layouts (modules/layouts-ready.lua), the power bar (modules/powerbar.lua) and rows of an exact
+-- width (cdm.lua bar.fit), 22 Dec 2026, run by tests\run.lua
+local ok = octo_ok
+local RL, L, PB, CDM = pfUI.readylayouts, pfUI.layouts, pfUI.powerbar, pfUI.cdm
+local O = pfUI.octoui and pfUI.octoui.Options
+ok(RL and RL.Plan and RL.Apply, "layouts-ready.lua loaded")
+ok(PB and PB.Draw and PB.Apply, "powerbar.lua loaded")
+if not RL or not PB or not O then return end
+local function Copy(t) if type(t) ~= "table" then return t end local o = {} for k, v in pairs(t) do o[k] = Copy(v) end return o end
+
+-- every class, every talent tree; no two alike
+local n, seen, bad = 0, {}, {}
+local screens = { { 1920, 1080 }, { 2560, 1440 }, { 3840, 2160 }, { 3440, 1440 }, { 1680, 1050 }, { 1366, 768 } }
+for _, class in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }) do
+  local trees = {}
+  ok(RL.SPECS[class], "layouts for " .. class)
+  for _, sp in ipairs(RL.SPECS[class] or {}) do
+    n = n + 1
+    trees[sp.tab] = true
+    local who = class .. " " .. sp.name
+    if string.len(sp.name) > 12 and string.len(sp.name .. " (ready)") > 22 then table.insert(bad, who .. ": name too long") end
+    local sig = {}
+    for _, b in ipairs(RL.Plan(sp, 1920, 1080)) do table.insert(sig, b.id .. ":" .. b.x1 .. "," .. b.y1 .. "," .. b.x2 .. "," .. b.y2) end
+    sig = table.concat(sig, " ")
+    if seen[sig] then table.insert(bad, who .. " looks like " .. seen[sig]) end
+    seen[sig] = who
+    for _, scr in ipairs(screens) do
+      for _, known in ipairs({ false, function() return false end, function(x) return math.mod(string.len(x), 2) == 0 end }) do
+        local plan = RL.Plan(sp, scr[1], scr[2], known or nil, true)
+        local at = who .. " " .. scr[1] .. "x" .. scr[2]
+        for i, a in ipairs(plan) do
+          if a.x1 < 0 or a.y1 < 0 or a.x2 > scr[1] or a.y2 > scr[2] or a.x2 <= a.x1 or a.y2 <= a.y1 then
+            table.insert(bad, at .. ": " .. a.id .. " off the screen")
+          end
+          for j = i + 1, table.getn(plan) do
+            local c = plan[j]
+            if a.x1 < c.x2 and c.x1 < a.x2 and a.y1 < c.y2 and c.y1 < a.y2 then
+              table.insert(bad, at .. ": " .. a.id .. " over " .. c.id)
+            end
+          end
+        end
+        for _, id in ipairs({ "player", "target", "tot", "cast", "tcast", "bar1", "xp", "map" }) do
+          if not plan[id] then table.insert(bad, at .. ": no " .. id) end
+        end
+      end
+    end
+  end
+  ok(trees[1] and trees[2] and trees[3], class .. ": all three trees")
+end
+ok(n == 28, "28 layouts (feral has a cat and a bear one)")
+for i = 1, math.min(12, table.getn(bad)) do print("   " .. bad[i]) end
+ok(table.getn(bad) == 0, "ready-made layouts: nothing overlaps or leaves the screen, none looks like another (" .. table.getn(bad) .. ")")
+
+-- what each needs: DoTs for DoT specs, no swing timer for casters, group frames for healers
+local function Has(class, key, row)
+  for _, sp in ipairs(RL.SPECS[class]) do if sp.key == key then return RL.Plan(sp, 1920, 1080)[row] and true or false end end
+end
+ok(Has("WARLOCK", "affli", "dots") and Has("PRIEST", "shadow", "dots") and Has("DRUID", "cat", "dots") and not Has("WARRIOR", "fury", "dots")
+  and not Has("PRIEST", "holy", "dots"), "DoTs only where they matter")
+ok(Has("ROGUE", "combat", "combo") and Has("DRUID", "cat", "combo") and not Has("DRUID", "bear", "combo"), "combo points for rogues and cats")
+ok(Has("WARRIOR", "arms", "swing") and not Has("MAGE", "fire", "swing") and Has("HUNTER", "mm", "shot"), "swing and shot timers for who swings and shoots")
+ok(Has("SHAMAN", "enh", "totems") and Has("PRIEST", "holy", "raid") and Has("DRUID", "resto", "raid") and not Has("DRUID", "balance", "raid"), "totems and group frames")
+
+-- putting every one of them on, and back
+local C = pfUI_config
+local s = L.Store()
+local keep = { cfg = L.CfgCopy(), pos = Copy(C.position), lay = Copy(C.layouts), specs = RL.SPECS }
+local reloads = 0
+RL.Reload = function() reloads = reloads + 1 end
+local home = s.current
+local size, bars = C.unitframes.player.width, Copy(C.cdm.bars)
+local whole = L.CfgCopy()
+local textx, dis = C.sct.areas.inc.x, Copy(C.disabled or {})
+local _, class = UnitClass("player")
+local realscreen = RL.Screen
+ok(not RL.Apply(RL.Mine()[1] or keep.specs.WARRIOR[1]) and reloads == 0, "no screen size yet: nothing is touched")
+RL.Screen = function() return 1920, 1080, .7 end
+local W, H, p = RL.Screen()
+ok(W > 300 and H > 300 and p > 0, "the screen in pixels (" .. W .. " x " .. H .. ", " .. p .. ")")
+for cl, list in pairs(keep.specs) do
+  for _, sp in ipairs(list) do
+    local okw, err = pcall(function()
+      local cfg, pos = Copy(pfUI_config), {}
+      RL.Write(cfg, pos, sp, RL.Plan(sp, 1920, 1080, nil, true), 768 / 1080 / .7, 1920)
+      for name, a in pairs(pos) do assert(a.anchor and a.xpos and a.ypos, name) end
+      local plan = RL.Plan(sp, 1920, 1080, nil, true)
+      cfg.disabled = cfg.disabled or {}
+      RL.WriteAround(cfg, pos, sp, plan, 768 / 1080 / .7, 1920, 1080)
+      for name, a in pairs(pos) do assert(a.anchor and a.xpos and a.ypos, name) end
+      -- all of it has found a place at 1920 x 1080
+      for _, id in ipairs({ "textin", "textout", "textheal", "textnote", "procs", "chat", "meter1", "meter2", "tip", "focus", "quests", "food", "rolls",
+        "buffdrop", "flight", "tools" }) do assert(plan[id], "no room for " .. id) end
+      assert(plan.raid or (plan.raidside and plan.party), "no room for the group")
+      for need, id in pairs({ range = "range", rinse = "cures", moblist = "mobs" }) do assert(not plan.needs[need] or plan[id], "no room for " .. id) end
+      -- on when it has a row for it, else not loaded
+      assert((cfg.disabled.swing == "1") == not (plan.swing or plan.shot or plan.aim), "swing timer")
+      assert((cfg.disabled.octototems == "1") == not plan.totems, "totems")
+      assert((cfg.disabled.dots == "1") == not plan.dots, "dots")
+      -- combat text stays in its boxes: the engine's areas, in UI units from the middle
+      local p1 = 768 / 1080 / .7
+      for key, id in pairs({ inc = "textin", out = "textout", heal = "textheal" }) do
+        local a, b = cfg.sct.areas[key], plan[id]
+        assert(a.enabled and math.abs(a.x - ((b.x1 + b.x2) / 2 - 960) * p1) < 1.5 and math.abs(a.y - (540 - (b.y1 + b.y2) / 2) * p1) < 1.5
+          and math.abs(a.width - (b.x2 - b.x1) * p1) < 1.5, "combat text " .. key)
+      end
+      assert(pos.pfPlayer and pos.pfTarget and pos.pfActionBarMain and pos.pfMinimap)
+      assert(tonumber(cfg.unitframes.player.width) > 40 and tonumber(cfg.unitframes.player.height) > 5, "player size")
+      local have = {}
+      for _, b in ipairs(cfg.cdm.bars) do for _, e in ipairs(b.spells) do assert(not have[e.name], "twice: " .. e.name) have[e.name] = true end end
+    end)
+    ok(okw, cl .. " " .. sp.name .. " is written: " .. tostring(err))
+  end
+end
+local mine = RL.Mine()
+if not mine[1] then RL.SPECS[class or ""] = keep.specs.WARRIOR mine = RL.Mine() end
+local one, two = mine[1], mine[2]
+s.byzone.world = home
+ok(RL.Apply(one) and s.current ~= home and RL.Now() == one.key and reloads == 1, "a click makes the layout and puts it on")
+ok(s.byzone.world == s.current, "the open world keeps it")
+local first = s.current
+ok(C.cdm.bars[1].fit and table.getn(C.cdm.bars[1].spells) > 0, "its spell rows")
+C.unitframes.player.width = "123"
+ok(RL.Apply(two) and RL.Now() == two.key and L.Has(first), "another spec: the first stays in the list")
+ok(RL.Apply(one) and s.current == first and C.unitframes.player.width == "123", "back to the first: what was changed in it is still there")
+ok(RL.Apply(one, true) and s.current == first and C.unitframes.player.width ~= "123", "arranged anew on asking")
+ok(RL.Back() and s.current == home and s.byzone.world == home, "go back: your own layout")
+ok(C.unitframes.player.width == size and L.Same(C.cdm.bars, bars), "exactly as it was, spell rows too")
+ok(C.powerbar.enable == "0", "and the power bar off again")
+local same = C.sct.areas.inc.x == textx
+for k, v in pairs(C.disabled) do if (v == "1") ~= (dis[k] == "1") then same = false print("   " .. k) end end
+ok(same, "combat text and switched-off parts as they were")
+-- not one setting is different from before, not one is left over
+local left = {}
+local function Cmp(a, b, path)
+  for k, v in pairs(a) do
+    if type(v) == "table" and type(b[k]) == "table" then Cmp(v, b[k], path .. "." .. tostring(k))
+    elseif type(v) == "table" and not next(v) and b[k] == nil then
+    elseif v ~= b[k] then table.insert(left, path .. "." .. tostring(k)) end
+  end
+end
+C.disabled = C.disabled or {}
+for k, v in pairs(C.disabled) do if v == "0" and dis[k] == nil then C.disabled[k] = nil end end
+Cmp(whole, L.CfgCopy(), "") Cmp(L.CfgCopy(), whole, "")
+for i = 1, math.min(10, table.getn(left)) do print("   over: " .. left[i]) end
+ok(table.getn(left) == 0, "go back: every setting exactly as before (" .. table.getn(left) .. ")")
+
+-- the page
+ok(O.BUILD.readylayouts and O.BUILD.ufpower, "both pages registered")
+local okb, err = pcall(function() O:Page("readylayouts") O:Page("ufpower") end)
+ok(okb, "both pages build: " .. tostring(err))
+ok(RL.tiles and RL.tiles[1], "pictures on the page")
+
+RL.Reload = nil
+RL.Screen = realscreen
+RL.SPECS = keep.specs
+for k in pairs(C.layouts) do C.layouts[k] = nil end
+for k, v in pairs(keep.lay) do C.layouts[k] = v end
+L.synced = nil
+L.Store()
+C.position = keep.pos
+L.ApplyCfg(keep.cfg)
+
+-- power bar: draws, and hears nothing while off
+local f = PB.frame
+C.powerbar.enable = "1"
+PB.Apply()
+ok(f:IsShown(), "power bar on")
+C.powerbar.text = "both"
+PB.Draw(f, 50, 200, 0)
+f.dirty = true
+PB.Draw(f, 50, 200, 0)
+ok(f.text:GetText() == "50 | 25%", "its text")
+C.powerbar.text, C.powerbar.enable = "percent", "0"
+PB.Apply()
+ok(not f:IsShown(), "power bar off")
+
+-- a row of an exact width
+local holder = CreateFrame("Frame", nil, UIParent)
+local bar = CDM.NewBar("t")
+bar.fit, bar.size, bar.spacing, bar.spells = "100", "40", "0", { { name = "a", kind = "spell" }, { name = "b", kind = "spell" }, { name = "c", kind = "spell" } }
+local keepreal = pfUI.realpixel
+pfUI.realpixel = 1
+local rows = {}
+for _, e in ipairs(bar.spells) do table.insert(rows, { e = e, st = { known = true, state = "ready" } }) end
+local btn = {}
+local okl, errl = pcall(CDM.Layout, holder, btn, bar, rows, 3, function() return CDM.NewButton(holder) end, GetTime())
+ok(okl, "a fitted row lays out: " .. tostring(errl))
+if okl then
+  local sum = 0
+  for i = 1, 3 do sum = sum + btn[i]:GetWidth() end
+  ok(sum == 100 and holder:GetWidth() == 100, "three icons share 100 pixels to the last one (" .. sum .. ")")
+end
+pfUI.realpixel = keepreal

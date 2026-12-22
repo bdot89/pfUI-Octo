@@ -621,6 +621,9 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("mapstyle",   nil,           "dockalign",        "start")  -- start | center | end
   pfUI:UpdateConfig("mapstyle",   nil,           "dockstrip",        "0")      -- a dark strip behind the boxes
   pfUI:UpdateConfig("mapstyle",   nil,           "dockshow",         "show")   -- show | hover
+  pfUI:UpdateConfig("mapstyle",   nil,           "docksplit",        "0")      -- friends, quests, options at the other end
+  pfUI:UpdateConfig("mapstyle",   nil,           "zonebox",          "0")      -- a black box behind the zone's name
+  pfUI:UpdateConfig("mapstyle",   nil,           "barbox",           "1")      -- the bar under the map has its box
   pfUI:UpdateConfig("mapstyle",   nil,           "autozoom",         "0")
   pfUI:UpdateConfig("mapstyle",   nil,           "alpha",            "1")
   pfUI:UpdateConfig("mapstyle",   nil,           "combatalpha",      "1")
@@ -1002,6 +1005,11 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("crosshair",  nil,           "c_out",            "1,0.25,0.25,1")
   pfUI:UpdateConfig("crosshair",  nil,           "meleeyd",          "5")
   pfUI:UpdateConfig("crosshair",  nil,           "rangeyd",          "30")
+  -- power bar (22 Dec 2026, modules/powerbar.lua): off until picked
+  for k, v in pairs({ enable = "0", width = "240", height = "12", text = "percent", textsize = "11", colormode = "power",
+    color = "0.3,0.55,1,1", bg = "0.08,0.08,0.09,1", texture = "Interface\\AddOns\\pfUI\\img\\bar", show = "always" }) do
+    pfUI:UpdateConfig("powerbar", nil, k, v)
+  end
   -- GCD bar (5 Dec 2026, modules/gcdbar.lua): off until picked
   pfUI:UpdateConfig("gcdbar",     nil,           "enable",           "0")
   pfUI:UpdateConfig("gcdbar",     nil,           "anchor",           "castbar") -- castbar | free (Move Frames)
@@ -1791,6 +1799,9 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("panel",      "right",       "pheight",          "0")
   pfUI:UpdateConfig("panel",      "other",       "minimap",          "zone")
   pfUI:UpdateConfig("panel",      "micro",       "enable",           "1")
+  pfUI:UpdateConfig("panel",      "micro",       "style",            "game")   -- game | flat (small one-colour icons)
+  pfUI:UpdateConfig("panel",      "micro",       "size",             "14")     -- flat: the icons, px
+  pfUI:UpdateConfig("panel",      "micro",       "dura",             "1")      -- flat: your gear's durability beside them
   -- (17 Dec 2026, user: micro menu and bag bar "nowhere to be seen") pfUI shipped the micro menu off and kills
   -- MainMenuBar, which hides the game's bag buttons too. Both are on by default now, and switched on ONCE for
   -- existing installs (a fix, not a new feature); turning them off afterwards sticks.
