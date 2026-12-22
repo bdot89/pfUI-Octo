@@ -2,6 +2,14 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.4", {
+    { "No more folded lines", "long options pages have a row of big buttons. Pick one and its settings show, already open." },
+    { "Right-click any preview", "a small menu opens with that part's own settings: On or Off, and - value + (the mouse wheel works too). An empty spot gives more of that page's settings." },
+    { "Put it back is in that menu", "a right-click on a preview part no longer resets it straight away." },
+    { "\"EDIT IN THE PREVIEW\" bar", "under every preview, a clear line that says what the mouse does there." },
+    { "Combat text, two big buttons on top", "Over nameplates or Scrolling areas. Over nameplates has a switch to show the numbers in a scrolling area when the enemy's plate is off screen." },
+    { "Unit Frames preview fits its box", "the whole frame, its buffs and its cast bar, in the middle." },
+  } },
   { "1.7.3", {
     { "No more big killing blow message", "the number that killed gets a small skull instead. Want words? Combat Text > Messages and sounds > \"A line in Messages\"." },
     { "Your own combat text areas", "on Combat Text > Scrolling areas, right-click an area in the preview to pick which messages show there, or an empty spot to make a new area (up to six)." },
@@ -181,11 +189,5 @@ pfUI.octoNotes = {
     { "Static hits sit on the plate", "combat text set to Static now stacks upward on each nameplate, instead of sliding down onto the enemy's body (FilotiKilla)." },
     { "Combat text with ClassicAPI alone", "without nampower, your hits, misses, heals and power gains come from ClassicAPI's combat log (as in MSBT's ClassicAPI Edition)." },
     { "Character stats boxes", "the two stat boxes on the character window show their page's name again instead of staying blank (Lev)." },
-  } },
-  { "1.4.64", {
-    { "Tooltip page works again", "changing any dropdown there (drop info only with Shift, tooltip at the cursor and more) gave \"tooltip-options.lua:51: attempt to call local 'v'\" and saved nothing (Gimnir)." },
-    { "Nameplate names line up", "Nameplates > Look > Name: where it sits > \"Line up\" - Left keeps every name starting at the same spot, whatever its length (Deathanu)." },
-    { "Raid pets frame", "Unit Frames: every pet in your party or raid in one box, looking like your raid frames." },
-    { "Chat bar highlight", "Chat & Panels > Design: pick the open button's highlight colour, style (glow, line, fill, pill, dot) and strength." },
   } },
 }

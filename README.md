@@ -153,6 +153,17 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.4
+
+Coming from 1.6.0 or newer, a /reload is enough. From an older version, close the game fully first.
+
+- 🗂️ **No more folded lines:** long options pages have a row of big buttons. Pick one and its settings show, already open.
+- 🖱️ **Right-click any preview:** a small menu opens with that part's own settings: On or Off, and - value + (the mouse wheel works too). An empty spot gives more of that page's settings.
+- ↩️ **Put it back is in that menu:** a right-click on a preview part no longer resets it straight away.
+- 🟨 **"EDIT IN THE PREVIEW" bar:** under every preview, a clear line that says what the mouse does there.
+- 💥 **Combat text, two big buttons on top:** Over nameplates or Scrolling areas. Over nameplates has a switch to show the numbers in a scrolling area when the enemy's plate is off screen.
+- 🖼️ **Unit Frames preview fits its box:** the whole frame, its buffs and its cast bar, in the middle.
+
 ## 📜 New in 1.7.3
 
 Coming from 1.6.0 or newer, a /reload is enough. From an older version, close the game fully first.
