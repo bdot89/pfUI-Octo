@@ -178,7 +178,9 @@ pfUI:RegisterModule("octoboards-window", "vanilla", function ()
     -- each with a picture; the open one gold with a gold line and a soft wash, the line under the title says what it is
     f.tabs = {}
     local prev
-    for _, t in ipairs(UI.TABS) do
+    for _, tb in ipairs(UI.TABS) do
+      -- (own copy: the game shares a loop's variables between the functions made in it)
+      local t = tb
       local key, label, icon = t[1], t[2], t[3]
       local b = CreateFrame("Button", nil, f)
       b:SetHeight(32)
@@ -626,7 +628,8 @@ pfUI:RegisterModule("octoboards-window", "vanilla", function ()
     -- the numbers: four to a row
     p.tiles = {}
     local tw, th = 204, 44
-    for i, s in ipairs(LB.STATS) do
+    for i, st in ipairs(LB.STATS) do
+      local s = st
       local key = s[1]
       local t = CreateFrame("Button", nil, p)
       t:SetWidth(tw) t:SetHeight(th)

@@ -984,7 +984,7 @@ pfUI:RegisterModule("transports", "vanilla", function ()
     local secs = TR.Tick(GetTime())
     if secs ~= f.octoJob.secs then
       f.octoJob.secs = secs
-      f.octoJob.at = GetTime() + secs
+      pfUI.api.libclient.Soon(f, secs)
     end
   end
   pfUI.api.libclient.Every(f, 1, Run)

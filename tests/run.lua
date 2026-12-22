@@ -9398,6 +9398,19 @@ do
     rawset(_G, "IsAddOnLoaded", wasIA)
   end
 end
+-- (22 Dec 2026) the game's Lua 5.0 counts on with a for loop's own variable: writing to it froze the login (loopvars.lua)
+do
+  local LV = dofile(DIR .. "/tests/loopvars.lua")
+  local hits = 0
+  LV.Scan("for k = 1, 9 do k = mod(k, 4) end for _, v in ipairs(x) do _, g = f() end for w in string.gfind(a, b) do w = 1 end for i = 1, 2 do local i = 1 i = 2 f({ i = 3 }) end", function(l, v, kind) if kind == "write" then hits = hits + 1 end end)
+  ok(hits == 2, "loopvars finds a loop that writes to its own counter (" .. hits .. ")")
+  local loops, bad = 0, {}
+  for _, path in ipairs(files) do
+    loops = loops + LV.File(DIR .. "/" .. path, function(l, v, kind) if kind == "write" then table.insert(bad, path .. ":" .. l .. " " .. v) end end)
+  end
+  ok(loops > 4000, "loopvars read every loop (" .. loops .. ")")
+  ok(table.getn(bad) == 0, "no loop writes to its own counter: " .. table.concat(bad, ", "))
+end
 -- (5 Dec 2026) last: Find a setting builds every page afresh; none may stay on screen
 dofile(DIR .. "/tests/searchleak.lua")
 -- (27 Nov 2026) PFUI_DUMP_ALL=<file>: every text shown anywhere in the run, tab-separated: file, text

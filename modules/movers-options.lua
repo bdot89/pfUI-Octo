@@ -29,7 +29,8 @@ pfUI:RegisterModule("movers-options", "vanilla", function ()
     -- (28 Nov 2026, NoFaTe: the cooldown manager's box sat under loot, raid and Bulwark boxes) any box by name:
     -- layout mode opens with that box on top and its nudge box (arrows, X / Y) on it
     local list = {}
-    for name in pairs(pfUI.movables or {}) do
+    for key in pairs(pfUI.movables or {}) do
+      local name = key
       local label = pfUI.unlockNice and pfUI.unlockNice[name]
       if type(name) ~= "string" then name = nil end
       if type(label) ~= "string" then label = name end

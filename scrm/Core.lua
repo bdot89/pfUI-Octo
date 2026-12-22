@@ -6500,7 +6500,7 @@ SlashCmdList["CLEVEROID"] = function(msg)
             for _, testUnit in ipairs({"target", "mouseover", "party1", "party2", "party3", "party4"}) do
                 local ok, exists, testGuid = pcall(function() return UnitExists(testUnit) end)
                 if ok and exists then
-                    _, testGuid = UnitExists(testUnit)
+                    local _, testGuid = UnitExists(testUnit)
                     if testGuid == targetGuid then
                         unitName = UnitName(testUnit)
                         break

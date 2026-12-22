@@ -2647,7 +2647,8 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
       -- right-click: the displays used last, to switch fast
       if arg1 == "RightButton" then
         local items = { { T["Recent"], head = true } }
-        for _, key in ipairs(M.Recent()) do
+        for _, last in ipairs(M.Recent()) do
+          local key = last
           local m = MODE[key]
           if m then
             table.insert(items, { m.name, function() M.SetMode(win, key) end, checked = (key == win.mode) })

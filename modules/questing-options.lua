@@ -98,7 +98,8 @@ pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
       end)
 
     -- the rest straight from pfQuest's own list, its headings as cards
-    for _, d in ipairs(def) do
+    for _, entry in ipairs(def) do
+      local d = entry
       if d.type == "header" then
         W.Card(p, d.text or "")
       elseif d.type == "checkbox" and d.config then

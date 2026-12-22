@@ -67,7 +67,7 @@ function BCS:DebugTrace(start, limit)
 				BCS.DebugStack[i].arg5
 		))
 		if i >= limit then
-			i = length
+			break
 		end
 	end
 end

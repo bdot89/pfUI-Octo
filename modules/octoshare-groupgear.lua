@@ -93,8 +93,8 @@ pfUI:RegisterModule("octoshare-groupgear", "vanilla", function ()
     local parts, got = {}, 0
     for _, slot in ipairs(G.SLOTS) do
       local link = GetInventoryItemLink(unit, slot)
-      local id, ench
-      if link then _, _, id, ench = string.find(link, "item:(%d+):(%d+)") end
+      local at, to, id, ench
+      if link then at, to, id, ench = string.find(link, "item:(%d+):(%d+)") end
       if id then got = got + 1 end
       table.insert(parts, G.Enc(id, 3) .. G.Enc(ench, 2))
     end

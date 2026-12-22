@@ -284,6 +284,8 @@ end
 -- of its next turn, so a frame only touches the parts due now, never the others.
 local RING, RATE = 128, 60
 local jobs, ring, done = {}, {}, 0
+-- (time is counted from the login, not from when the PC was started: small numbers stay exact)
+local base = GetTime and GetTime() or 0
 for i = 0, RING - 1 do ring[i] = false end
 libclient.jobs = jobs
 local floor, mod, pcall = math.floor, math.mod, pcall
@@ -298,26 +300,30 @@ local clock = CreateFrame("Frame", "pfUIClock")
 libclient.clock = clock
 clock:Hide()
 clock:SetScript("OnUpdate", function()
-  local now = GetTime()
+  local now = GetTime() - base
   local tick = floor(now * RATE)
   if tick == done then return end
   if tick < done then
     -- (the time went back: never in the game, often in the tests)
-    done = tick
+    base, now, done = base + now, 0, 0
     for i = 0, RING - 1 do ring[i] = false end
     for _, j in ipairs(jobs) do
-      if j.at - now < 1e6 then j.at = now end
+      if j.at < 1e6 then j.at = 0 end
+      j.last = false
       Place(j)
     end
     return
   end
-  local from = done + 1
-  if tick - done > RING then from = tick - RING + 1 end
+  -- the places since the last frame, never more than once round
+  local places = tick - done
+  if places > RING then places = RING end
   done = tick
   local G = _G
   local keepThis, keepArg = G.this, G.arg1
-  for k = from, tick do
-    k = mod(k, RING)
+  -- (never write to a for loop's own counter: the game's Lua 5.0 counts on with it, so this ran for ever and froze
+  -- the login, 22 Dec 2026. The test host keeps its own counter and cannot show it: tests\loopvars.lua looks for it)
+  for i = 1, places do
+    local k = mod(tick - places + i, RING)
     local j = ring[k]
     ring[k] = false
     while j do
@@ -372,10 +378,10 @@ function libclient.Every(frame, secs, fn)
   frame:SetScript("OnUpdate", nil)
   clock:Show()
 end
--- its next turn within two seconds (once round the ring), not when it is due
-function libclient.Soon(frame)
+-- its next turn within two seconds (once round the ring), not when it is due; with secs: that many seconds from now
+function libclient.Soon(frame, secs)
   local j = frame and frame.octoJob
-  if j then j.at = 0 end
+  if j then j.at = secs and GetTime() - base + secs or 0 end
 end
 function libclient.Stop(frame)
   local j = frame and frame.octoJob
