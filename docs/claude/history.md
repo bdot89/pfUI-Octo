@@ -1965,3 +1965,12 @@ Solid frames, no fading (10 Dec 2026, dennis + user: "NO FADING ... MAKE ALL THE
   for every page added at login (10,000 pieces); now O:NavDirty() + built on first read. pfSellData is one text (pfUI.PackedList, ids
   must go up); never pairs() over it. pfUI.module[x] is `true` once started.
 - Look at the options pages as pictures after touching the sidebar: pfUI's old category list stood over the page for an hour.
+
+## Glows fitted, ten different ones, light (22 Dec 2026, NOT seen in game; /reload is enough)
+- User's pictures: glows .53 of the size of what they surround, too high; "GLOWS JUST LOOK SAME SAME ... LAG". Cause: 728dac5a (1.7.0)
+  placed them by GetWidth / GetHeight, and this client gives far too small a number for a frame sized by its anchors (honor.lua HN.Wid
+  met it too). RULE: measure such a frame by its edges (GetRight - GetLeft), or better, anchor to its corners.
+- The wrong height (< 26) also put every style into one plain cloud (g.soft). That mode is gone: thin rows get the picked style.
+- octo-glow.lua: a ring = one frame with nine pieces placed once; swelling moves that frame. 1,220 -> 125 game calls per draw for the
+  ten previews, 60 draws a second at most. Each style has its own mix of line / cloud / lights / fill (tests\run.lua checks no two match).
+- Pictures: PFUI_SHOT_NEW=<seconds> PFUI_SHOT_PAGES="stlook:glow" (":tab" now works on every page with tabs).

@@ -31,97 +31,148 @@ function G.Colour()
 end
 
 -- ---------------------------------------------------------------- drawing
+-- (22 Dec 2026, user's pictures: half as wide as what they surround, too high, and "GLOWS JUST LOOK SAME SAME ... LAG")
+-- 1. This client's GetWidth / GetHeight of a frame sized by its anchors comes back far too small (.53 of the real size
+--    at UI scale .53; honor.lua met it too). Rings are pinned to the frame's own corners, so no size is needed to sit
+--    right, and the lights measure from the frame's edges (GetLeft ... GetBottom).
+-- 2. The wrong height (14 for 26) also sent every glow into one plain cloud meant for thin rows. That cloud is gone:
+--    a thin row gets the picked style, in small. And no style shares a steady cloud with the others any more.
+-- 3. A ring is one frame with nine pieces placed ONCE; swelling moves that frame, fading is its alpha. The lights only
+--    tell the game what changed. 60 draws a second at most.
 local Glow = {}
 Glow.__index = Glow
 function Glow:Place(w, h) self.w, self.h = w, h end
+-- the real size of what it surrounds
+local function Measure(g)
+  local f = g.frame
+  local l, r, t, b = f:GetLeft(), f:GetRight(), f:GetTop(), f:GetBottom()
+  if l and r and t and b and r - l > 1 and t - b > 1 then g.w, g.h = r - l, t - b end
+end
 
-local function Next(g, kind, file)
+local function Alpha(v) return max(0, min(1, v)) end
+local function Tint(t, c, white)
+  white = floor((white or 0) * 20 + .5) / 20
+  if t.c1 == c[1] and t.c2 == c[2] and t.c3 == c[3] and t.white == white then return end
+  t.c1, t.c2, t.c3, t.white = c[1], c[2], c[3], white
+  t:SetVertexColor(c[1] + (1 - c[1]) * white, c[2] + (1 - c[2]) * white, c[3] + (1 - c[3]) * white)
+end
+local function Fade(t, a)
+  a = floor(Alpha(a) * 100 + .5) / 100
+  if t.a ~= a then t.a = a t:SetAlpha(a) end
+end
+local function Wake(t) if not t.on then t.on = true t:Show() end end
+local function Next(g, kind)
   local n = (g.used[kind] or 0) + 1
   g.used[kind] = n
   local pool = g[kind]
   if not pool then pool = {} g[kind] = pool end
-  local t = pool[n]
+  return pool[n], pool, n
+end
+
+-- a soft light of any size at a point of the frame (y down from its top)
+local function Dot(g, x, y, w, h, c, alpha, white)
+  local t, pool, n = Next(g, "dots")
   if not t then
-    t = g.frame:CreateTexture(nil, kind == "dots" and "OVERLAY" or "ARTWORK")
-    t:SetTexture(file)
+    t = g.frame:CreateTexture(nil, "OVERLAY")
+    t:SetTexture(PATH .. "spark")
     t:SetBlendMode("ADD")
     pool[n] = t
   end
-  t:Show()
-  return t
-end
-local function Alpha(v) return max(0, min(1, v)) end
-local function Tint(t, c, white)
-  white = white or 0
-  t:SetVertexColor(c[1] + (1 - c[1]) * white, c[2] + (1 - c[2]) * white, c[3] + (1 - c[3]) * white)
-end
--- a soft light of any size at a point of the frame (y down from its top)
-local function Dot(g, x, y, w, h, c, alpha, white)
-  if g.soft then return end
-  local t = Next(g, "dots", PATH .. "spark")
   Tint(t, c, white)
-  t:SetAlpha(Alpha(alpha))
-  t:SetWidth(w)
-  t:SetHeight(h)
-  t:ClearAllPoints()
-  t:SetPoint("CENTER", g.frame, "TOPLEFT", x, -y)
-end
--- one piece of a picture, between two points of the frame (y down from its top)
-local function Piece(g, kind, file, c, alpha, white, x1, x2, y1, y2, u1, u2, v1, v2)
-  local t = Next(g, kind, file)
-  Tint(t, c, white)
-  t:SetAlpha(alpha)
-  t:SetTexCoord(u1, u2, v1, v2)
-  t:ClearAllPoints()
-  t:SetPoint("TOPLEFT", g.frame, "TOPLEFT", x1, -y1)
-  t:SetPoint("BOTTOMRIGHT", g.frame, "TOPLEFT", x2, -y2)
-end
-local function Row(g, kind, file, c, alpha, white, x0, x1, x2, x3, y1, y2, v1, v2)
-  Piece(g, kind, file, c, alpha, white, x0, x1, y1, y2, 0, .25, v1, v2)
-  if x2 - x1 > .5 then Piece(g, kind, file, c, alpha, white, x1, x2, y1, y2, .25, .75, v1, v2) end
-  Piece(g, kind, file, c, alpha, white, x2, x3, y1, y2, .75, 1, v1, v2)
-end
--- (22 Dec 2026, user's picture of "Clean screen while idle": the glow lay over the first letter and the switch) the
--- pictures are 128 x 64; stretched whole over a long row their round ends grew to 90 px and slid over what is on it.
--- Now the corners (32 x 32 of the picture) keep their shape and only what is between them stretches.
--- pad = how far the picture's line lies from its rim
-local function Around9(g, kind, file, pad, grow, c, alpha, white)
-  local w, h = g.w + grow * 2, g.h + grow * 2
-  if w <= 0 or h <= 0 then return end
-  alpha = Alpha(alpha)
-  local s = min(2.4, min(w, h) / (64 - 2 * pad))
-  local out, cap = grow + pad * s, 32 * s
-  local x0, x3, y0, y3 = -out, g.w + out, -out, g.h + out
-  local x1, x2, y1, y2 = x0 + cap, x3 - cap, y0 + cap, y3 - cap
-  if y2 - y1 > .5 then
-    Row(g, kind, file, c, alpha, white, x0, x1, x2, x3, y0, y1, 0, .5)
-    Row(g, kind, file, c, alpha, white, x0, x1, x2, x3, y1, y2, .49, .51)
-    Row(g, kind, file, c, alpha, white, x0, x1, x2, x3, y2, y3, .5, 1)
-  else
-    Row(g, kind, file, c, alpha, white, x0, x1, x2, x3, y0, y3, 0, 1)
+  Fade(t, alpha)
+  if t.w0 ~= w then t.w0 = w t:SetWidth(w) end
+  if t.h0 ~= h then t.h0 = h t:SetHeight(h) end
+  if t.x0 ~= x or t.y0 ~= y then
+    t.x0, t.y0 = x, y
+    t:SetPoint("CENTER", g.frame, "TOPLEFT", x, -y)
   end
+  Wake(t)
 end
--- the edge, "grow" pixels outside the frame (its line sits 8 px in from the picture's rim)
-local function Edge(g, grow, c, alpha, white)
-  if g.soft then return end
-  Around9(g, "edges", PATH .. "glow", 8, grow, c, alpha, white)
+
+-- A ring: the picture (128 x 64) in nine pieces on a frame of its own. The corners (32 x 32 of it) keep their shape and
+-- hang on the ring's corners, the sides stretch between them - so its ends never slide over what is on a long row.
+-- pad = how far the picture's line lies from its rim.
+local function Ring(g, kind, file, pad, grow, c, alpha, white)
+  local r, pool, n = Next(g, kind)
+  if not r then
+    r = CreateFrame("Frame", nil, g.frame)
+    r:SetFrameLevel(g.frame:GetFrameLevel())
+    r:EnableMouse(false)
+    r.bits = {}
+    for i = 1, 9 do
+      local col, row = mod(i - 1, 3), floor((i - 1) / 3)
+      local t = r:CreateTexture(nil, "ARTWORK")
+      t:SetTexture(file)
+      t:SetBlendMode("ADD")
+      t:SetTexCoord(col == 0 and 0 or col == 1 and .25 or .75, col == 0 and .25 or col == 1 and .75 or 1,
+        row == 0 and 0 or row == 1 and .49 or .5, row == 0 and .5 or row == 1 and .51 or 1)
+      r.bits[i] = t
+    end
+    pool[n] = r
+  end
+  local s = floor(min(1.5, min(g.w, g.h) / (64 - 2 * pad)) * 50 + .5) / 50
+  local cap = 32 * s
+  -- (half pixels: a slow swell moves it a few times a second, not on every draw)
+  local out = floor((grow + pad * s) * 2 + .5) / 2
+  -- the sides between the corners only where there is real room for them; else the corners meet in the middle (a side
+  -- a pixel thin lay over both corners and shone as a small tick)
+  local tall, wide = g.h + 2 * out - 2 * cap > cap * .5, g.w + 2 * out - 2 * cap > cap * .5
+  if r.cap ~= cap or r.tall ~= tall or r.wide ~= wide then
+    r.cap, r.tall, r.wide = cap, tall, wide
+    -- the four lines each way: { side of the ring ("" = its middle), pixels from it }
+    local X = { { "LEFT", 0 }, wide and { "LEFT", cap } or { "", 0 }, wide and { "RIGHT", -cap } or { "", 0 }, { "RIGHT", 0 } }
+    local Y = { { "TOP", 0 }, tall and { "TOP", -cap } or { "", 0 }, tall and { "BOTTOM", cap } or { "", 0 }, { "BOTTOM", 0 } }
+    local function At(x, y) local p = y[1] .. x[1] return p == "" and "CENTER" or p end
+    for i, t in ipairs(r.bits) do
+      local col, row = mod(i - 1, 3) + 1, floor((i - 1) / 3) + 1
+      if (row ~= 2 or tall) and (col ~= 2 or wide) then
+        t:SetPoint("TOPLEFT", r, At(X[col], Y[row]), X[col][2], Y[row][2])
+        t:SetPoint("BOTTOMRIGHT", r, At(X[col + 1], Y[row + 1]), X[col + 1][2], Y[row + 1][2])
+        t:Show()
+      else
+        t:Hide()
+      end
+    end
+  end
+  if r.out ~= out then
+    r.out = out
+    r:SetPoint("TOPLEFT", g.frame, "TOPLEFT", -out, out)
+    r:SetPoint("BOTTOMRIGHT", g.frame, "BOTTOMRIGHT", out, -out)
+  end
+  white = floor((white or 0) * 20 + .5) / 20
+  if r.c1 ~= c[1] or r.c2 ~= c[2] or r.c3 ~= c[3] or r.white ~= white then
+    r.c1, r.c2, r.c3, r.white = c[1], c[2], c[3], white
+    for _, t in ipairs(r.bits) do
+      t:SetVertexColor(c[1] + (1 - c[1]) * white, c[2] + (1 - c[2]) * white, c[3] + (1 - c[3]) * white)
+    end
+  end
+  Fade(r, alpha)
+  Wake(r)
 end
+-- the line, "grow" pixels outside the frame (it sits 8 px in from the picture's rim)
+local function Edge(g, grow, c, alpha, white) Ring(g, "edges", PATH .. "glow", 8, grow, c, alpha, white) end
 -- the soft cloud round it (its clear middle hugs the frame)
-local function Halo(g, grow, c, alpha, white)
-  Around9(g, "halos", PATH .. "halo", 16, grow, c, alpha, white)
-end
+local function Halo(g, grow, c, alpha, white) Ring(g, "halos", PATH .. "halo", 16, grow, c, alpha, white) end
 -- light inside, from x1 to x2 (0-1) of the width
 local function Fill(g, c, alpha, x1, x2)
-  if g.soft then return end
-  local t = Next(g, "fills", "Interface\\Buttons\\WHITE8X8")
-  t:SetVertexColor(c[1], c[2], c[3])
-  t:SetAlpha(Alpha(alpha))
-  t:ClearAllPoints()
-  t:SetPoint("TOPLEFT", g.frame, "TOPLEFT", 3 + (g.w - 6) * (x1 or 0), -3)
-  t:SetPoint("BOTTOMRIGHT", g.frame, "BOTTOMLEFT", 3 + (g.w - 6) * (x2 or 1), 3)
+  local t, pool, n = Next(g, "fills")
+  if not t then
+    t = g.frame:CreateTexture(nil, "ARTWORK")
+    t:SetTexture("Interface\\Buttons\\WHITE8X8")
+    t:SetBlendMode("ADD")
+    pool[n] = t
+  end
+  Tint(t, c)
+  Fade(t, alpha)
+  x1, x2 = floor(1 + (g.w - 2) * (x1 or 0) + .5), floor(1 + (g.w - 2) * (x2 or 1) + .5)
+  if t.x1 ~= x1 or t.x2 ~= x2 then
+    t.x1, t.x2 = x1, x2
+    t:SetPoint("TOPLEFT", g.frame, "TOPLEFT", x1, -1)
+    t:SetPoint("BOTTOMRIGHT", g.frame, "BOTTOMLEFT", x2, 1)
+  end
+  Wake(t)
 end
--- (12 Dec 2026, user: "they are small still") every light runs ON the frame's edge, not 3 px inside it, and every
--- style has a cloud round the whole frame, so each one is as big as Breathe
+
 local function Around(g) return 2 * (g.w + g.h) end
 -- a point p pixels round the border, clockwise from the top left
 local function Border(g, p)
@@ -140,120 +191,107 @@ local function Wave(t, seconds) return .5 + .5 * sin(t * 2 * pi / seconds) end
 local function Runner(g, at, c, size, bright, tail, step, back)
   for k = 0, tail - 1 do
     local x, y = Border(g, at + (back and k or -k) * step)
-    local s = (24 - k * 16 / tail) * size
-    Dot(g, x, y, s, s, c, bright * (1 - k * .9 / tail), k == 0 and .75 or 0)
+    local s = (26 - k * 18 / tail) * size
+    Dot(g, x, y, s, s, c, bright * (1 - k * .9 / tail), k == 0 and .8 or 0)
   end
 end
 
+-- each style has its own shape: which of line, cloud, lights and fill it uses is what tells them apart
 G.STYLES = {
-  { key = "chase", name = "Chase", tip = "Two lights chase each other round it while it breathes.",
+  { key = "chase", name = "Chase", tip = "Two lights chase each other round a thin line.",
     draw = function(g, t, c, size, bright)
-      local pulse = Wave(t, .91)
-      local flash = t < .7 and 1 - t / .7 or 0
-      Halo(g, (1 + 2 * pulse + 6 * flash) * size, c, (.45 + .55 * pulse + flash) * bright, flash)
-      Edge(g, 0, c, (.65 + .35 * pulse) * bright, .35 * pulse)
+      Edge(g, 0, c, .4 * bright)
       local around = Around(g)
-      Runner(g, t / 1.6 * around, c, size, bright, 5, 5)
-      Runner(g, (t / 1.6 + .5) * around, c, size, bright, 5, 5)
+      Runner(g, t / 2 * around, c, size, bright, 7, 5 * size)
+      Runner(g, (t / 2 + .5) * around, c, size, bright, 7, 5 * size)
     end },
   { key = "breathe", name = "Breathe", tip = "A soft cloud that slowly swells and fades. The calmest one.",
     draw = function(g, t, c, size, bright)
       local pulse = Wave(t, 2.6)
-      Halo(g, (1 + 6 * pulse) * size, c, (.15 + .85 * pulse) * bright)
-      Halo(g, (3 + 9 * pulse) * size, c, .5 * pulse * bright)
-      Edge(g, 0, c, (.35 + .5 * pulse) * bright)
+      Halo(g, 5 * pulse * size, c, (.2 + .8 * pulse) * bright)
     end },
-  { key = "comet", name = "Comet", tip = "One bright comet with a long tail.",
+  { key = "comet", name = "Comet", tip = "One bright comet with a long tail, nothing else.",
     draw = function(g, t, c, size, bright)
-      Halo(g, 3 * size, c, .45 * bright)
-      Edge(g, 0, c, .5 * bright)
-      Runner(g, t / 1.5 * Around(g), c, size * 1.15, bright, 18, 5)
+      Runner(g, t / 1.7 * Around(g), c, size * 1.3, bright, 20, 6 * size)
     end },
   { key = "marquee", name = "Marquee", tip = "A row of small bulbs marching round, like a theatre sign.",
     draw = function(g, t, c, size, bright)
       local around = Around(g)
-      local count = min(26, max(8, floor(around / 14)))
-      Halo(g, 3 * size, c, .4 * bright)
-      Edge(g, 0, c, .5 * bright)
+      local count = 3 * min(10, max(3, floor(around / (42 * size))))
+      local turn = floor(t * 5)
       for k = 0, count - 1 do
-        local x, y = Border(g, (k / count) * around + t * 22)
-        local lit = mod(k + floor(t * 5), 3) == 0
-        local s = (lit and 16 or 10) * size
-        Dot(g, x, y, s, s, c, (lit and 1 or .4) * bright, lit and .5 or 0)
+        local x, y = Border(g, k / count * around)
+        local lit = mod(k + 900000 - turn, 3) == 0
+        local s = (lit and 17 or 9) * size
+        Dot(g, x, y, s, s, c, (lit and 1 or .55) * bright, lit and .7 or 0)
       end
     end },
-  { key = "flash", name = "Flash", tip = "It blinks hard, twice, then rests. Impossible to miss.",
+  { key = "flash", name = "Flash", tip = "All of it blinks hard, twice, then rests. Impossible to miss.",
     draw = function(g, t, c, size, bright)
-      local at = mod(t, 1.3)
-      local on = (at < .16 or (at > .28 and at < .44)) and 1 or max(0, .6 - abs(at - .44))
-      Fill(g, c, .42 * on * bright)
-      Edge(g, 0, c, (.35 + .65 * on) * bright, .5 * on)
-      Halo(g, (2 + 7 * on) * size, c, (.25 + .75 * on) * bright)
+      local at = mod(t, 1.4)
+      local on = (at < .16 or (at > .28 and at < .44)) and 1 or max(0, .5 - abs(at - .44))
+      Fill(g, c, .55 * on * bright)
+      Edge(g, 0, c, (.25 + .75 * on) * bright, .6 * on)
+      Halo(g, 0, c, .9 * on * bright)
     end },
   { key = "ripple", name = "Ripple", tip = "Rings spread out, one after the other.",
     draw = function(g, t, c, size, bright)
-      Halo(g, 3 * size, c, .4 * bright)
-      Edge(g, 0, c, .8 * bright)
       for k = 0, 2 do
-        local at = mod(t / 1.8 + k / 3, 1)
-        Edge(g, at * 20 * size, c, (1 - at) * bright, .3 * (1 - at))
+        local at = mod(t / 2 + k / 3, 1)
+        Edge(g, at * 16 * size, c, (1 - at) * bright, .4 * (1 - at))
       end
     end },
   { key = "twinkle", name = "Twinkle", tip = "Little stars light up and fade all along the edge.",
     draw = function(g, t, c, size, bright)
-      Halo(g, 3 * size, c, .4 * bright)
-      Edge(g, 0, c, .55 * bright)
       local around = Around(g)
       for k = 1, 12 do
         local life = t * .9 + k * .37
         local turn = floor(life)
-        local at = life - turn
+        local up = sin((life - turn) * pi)
         local x, y = Border(g, mod(turn * 97 + k * 61.7, 101) / 101 * around)
-        local s = (6 + 24 * sin(at * pi)) * size
-        Dot(g, x, y, s, s, c, sin(at * pi) * bright, .6 * sin(at * pi))
+        -- a star: a small light with a thin ray each way
+        Dot(g, x, y, 12 * size, 12 * size, c, up * bright, .8)
+        Dot(g, x, y, 34 * size, 6 * size, c, up * bright, .3)
+        Dot(g, x, y, 6 * size, 34 * size, c, up * bright, .3)
       end
     end },
   { key = "shine", name = "Shine", tip = "A band of light sweeps across it.",
     draw = function(g, t, c, size, bright)
-      local at = mod(t / 1.7, 1) * 1.5 - .25
-      local mid = max(0, 1 - abs(at - .5) * 2)
-      Halo(g, (3 + 4 * mid) * size, c, (.35 + .5 * mid) * bright)
-      Edge(g, 0, c, (.55 + .4 * mid) * bright)
+      local at = mod(t / 2, 1) * 1.6 - .3
+      Edge(g, 0, c, .3 * bright)
       for k = -4, 4 do
-        local x = at + k * .035 * size
-        local x1, x2 = max(0, x), min(1, x + .035 * size)
-        if x2 > x1 then Fill(g, c, (1 - abs(k) / 5) * .6 * bright, x1, x2) end
+        local x1, x2 = max(0, at + k * .03), min(1, at + (k + 1) * .03)
+        if x2 > x1 then Fill(g, c, (1 - abs(k) / 5) * .8 * bright, x1, x2) end
       end
     end },
-  { key = "corners", name = "Corners", tip = "Four corner lights close in and open again, like a target.",
+  { key = "corners", name = "Corners", tip = "Four corner brackets close in and open again, like a target.",
     draw = function(g, t, c, size, bright)
-      local pulse = Wave(t, 1.1)
-      local out = (2 + 6 * pulse) * size
+      local out = (1 + 6 * Wave(t, 1.3)) * size
       local w, h = g.w, g.h
-      local spots = { { -out, -out }, { w + out, -out }, { w + out, h + out }, { -out, h + out } }
+      -- (a bracket never reaches past the middle of a small icon)
+      local lx, ly = min(30 * size, w * .5), min(26 * size, h * .6)
       for k = 1, 4 do
-        local x, y = spots[k][1], spots[k][2]
-        local dx, dy = (k == 1 or k == 4) and 1 or -1, k < 3 and 1 or -1
-        Dot(g, x, y, 26 * size, 26 * size, c, bright, .6)
-        Dot(g, x + dx * 14 * size, y, 38 * size, 11 * size, c, .9 * bright)
-        Dot(g, x, y + dy * 10 * size, 11 * size, 30 * size, c, .9 * bright)
+        local left, top = k == 1 or k == 4, k < 3
+        local x, y = left and -out or w + out, top and -out or h + out
+        local dx, dy = left and 1 or -1, top and 1 or -1
+        Dot(g, x + dx * lx * .4, y, lx, 7 * size, c, bright, .5)
+        Dot(g, x + dx * lx * .4, y, lx, 7 * size, c, bright, .2)
+        Dot(g, x, y + dy * ly * .4, 7 * size, ly, c, bright, .5)
+        Dot(g, x, y + dy * ly * .4, 7 * size, ly, c, bright, .2)
       end
-      Halo(g, (2 + 5 * (1 - pulse)) * size, c, (.3 + .4 * (1 - pulse)) * bright)
-      Edge(g, 0, c, (.8 - .5 * pulse) * bright)
     end },
   { key = "clash", name = "Clash", tip = "Two lights race in opposite directions and burst where they meet.",
     draw = function(g, t, c, size, bright)
       local around = Around(g)
       local start = g.w / 2
-      local lap = mod(t / 1.8, 1)
-      Runner(g, start + lap * around, c, size, bright, 7, 5)
-      Runner(g, start - lap * around, c, size, bright, 7, 5, true)
+      local lap = mod(t / 2, 1)
+      Runner(g, start + lap * around, c, size, bright, 7, 5 * size)
+      Runner(g, start - lap * around, c, size, bright, 7, 5 * size, true)
       local near = min(abs(lap - .5), min(lap, 1 - lap))
-      local burst = max(0, 1 - near / .12)
+      local burst = max(0, 1 - near / .1)
       local x, y = Border(g, start + (abs(lap - .5) < .25 and around / 2 or 0))
-      if burst > 0 then Dot(g, x, y, 60 * burst * size, 34 * burst * size, c, burst * bright, .5 * burst) end
-      Halo(g, (3 + 5 * burst) * size, c, (.35 + .6 * burst) * bright)
-      Edge(g, 0, c, (.35 + .6 * burst) * bright, .4 * burst)
+      Dot(g, x, y, 80 * size, 34 * size, c, burst * bright, .6)
+      Halo(g, 0, c, .9 * burst * bright)
     end },
 }
 function G.Style(key)
@@ -265,34 +303,27 @@ local POOLS = { "dots", "edges", "halos", "fills" }
 -- style, colour: only the previews on the Glow page pass them
 function Glow:Draw(t, style, colour)
   local cf = G.Config()
-  self.used = {}
-  local w, h = self.frame:GetWidth(), self.frame:GetHeight()
-  if w and w > 0 then self.w, self.h = w, h end
-  -- (12 Dec 2026, user: "the glow should size accordingly to what it is over ... it is smart") every spark, cloud and
-  -- ring grows with the thing it surrounds: a 16 px icon gets a small glow, a tall card a big one (26 px = 1)
-  local fit = min(self.w or 26, self.h or 26) / 26
-  fit = max(.45, min(2.4, fit))
-  -- (14 Dec 2026, user on a sidebar row's glow: "this little square rectangle bullshit shouldnt be there the glow should
-  -- look alot better ... when i imported to forever these glows worked ALOT better") the 1.12 client draws the edge
-  -- line and the sparks hard and blocky on a thin row (under 26 px): there the glow is only its soft cloud, breathing
-  -- in the style's rhythm - no edge line, no sparks, no fill. Bigger things keep the full style.
-  self.soft = (self.h or 26) < 26
-  if self.soft then
-    local c = colour or G.Colour()
-    local pulse = .5 + .5 * sin(t * cf.speed * 2 * pi / 1.6)
-    local size = cf.size * max(.7, fit)
-    Halo(self, (2 + 4 * pulse) * size, c, (.35 + .45 * pulse) * cf.bright)
-    Halo(self, (5 + 7 * pulse) * size, c, .3 * pulse * cf.bright)
-  else
-    G.Style(style or cf.style).draw(self, t * cf.speed, colour or G.Colour(), cf.size * fit, cf.bright)
+  -- (what it surrounds can change size: looked at four times a second)
+  if not self.sized or t - self.sized > .25 or t < self.sized then
+    self.sized = t
+    Measure(self)
   end
+  for _, k in ipairs(POOLS) do self.used[k] = 0 end
+  -- (12 Dec 2026, user: "the glow should size accordingly to what it is over ... it is smart") lights grow with the
+  -- thing they surround: a 16 px icon gets small ones, a tall card big ones (26 px = 1)
+  local fit = max(.5, min(1.6, min(self.w, self.h) / 26))
+  G.Style(style or cf.style).draw(self, t * cf.speed, colour or G.Colour(), cf.size * fit, cf.bright)
   for _, k in ipairs(POOLS) do
     local pool = self[k]
-    if pool then for n = (self.used[k] or 0) + 1, table.getn(pool) do pool[n]:Hide() end end
+    if pool then
+      for n = self.used[k] + 1, table.getn(pool) do
+        if pool[n].on then pool[n].on = nil pool[n]:Hide() end
+      end
+    end
   end
-  self.frame:Show()
+  if not self.shown then self.shown = true self.frame:Show() end
 end
-function Glow:Hide() self.frame:Hide() end
+function Glow:Hide() self.shown = nil self.frame:Hide() end
 
 -- parent: the frame it surrounds. Lit glows are drawn by one shared timer while their frame is seen.
 G.lit = {}
@@ -303,7 +334,8 @@ function G.New(parent, w, h)
   -- (over the frame's own controls too: "over everything")
   g.frame:SetFrameLevel(parent:GetFrameLevel() + 12)
   g.frame:EnableMouse(false)
-  g:Place(w or parent:GetWidth() or 80, h or parent:GetHeight() or 24)
+  w, h = w or parent:GetWidth(), h or parent:GetHeight()
+  g:Place(w and w > 1 and w or 80, h and h > 1 and h or 24)
   return g
 end
 -- keep it drawing (style/colour for a preview); off: hidden
@@ -316,11 +348,15 @@ function G.Light(g, on, style, colour)
     g:Hide()
   end
 end
+G.RATE = 60
 local timer = CreateFrame("Frame")
 timer:SetScript("OnUpdate", function()
   local now = GetTime()
+  if (this.at or 0) > now then return end
+  -- (a little under a 60th: at 60 frames a second every frame draws)
+  this.at = now + .9 / G.RATE
+  -- (a glow whose frame is hidden is hidden with it: nothing to do)
   for g in pairs(G.lit) do
-    local p = g.frame:GetParent()
-    if p and p:IsVisible() then g:Draw(now - g.start, g.style, g.colour) else g.frame:Hide() end
+    if g.frame:GetParent():IsVisible() then g:Draw(now - g.start, g.style, g.colour) end
   end
 end)

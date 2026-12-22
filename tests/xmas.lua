@@ -143,6 +143,9 @@ if Mock.Shot then
     if s[4] then pfUI.octoui.Store().skin = s[4] X.Restyle() end
     O:Select(s[2])
     if s[3] and s[3] ~= "" and pfUI.barsOcto.BSetSection then pfUI.barsOcto.BSetSection(s[3]) end
+    -- (the other pages with tabs: UI look, "stlook:glow")
+    local tabbed = O.pages[s[2]] or O.pages[string.sub(s[2], 3)]
+    if s[3] and s[3] ~= "" and tabbed and tabbed.tabs then O.TabSet(tabbed, s[3]) end
     -- (the cards take their height on the next frames, as in game)
     for _ = 1, 8 do
       Mock.shotTick = Mock.shotTick + 1
@@ -163,7 +166,7 @@ if Mock.Shot then
         if p.GetRight and p:GetRight() and p:GetLeft() then
           g.frame:SetWidth(p:GetRight() - p:GetLeft()) g.frame:SetHeight(p:GetTop() - p:GetBottom())
         end
-        g:Draw(tonumber(os.getenv("PFUI_SHOT_NEW")) or 1)
+        g:Draw(tonumber(os.getenv("PFUI_SHOT_NEW")) or 1, g.style, g.colour)
       end
     end
     Mock.Shot(s[1], gui)

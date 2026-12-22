@@ -2621,34 +2621,56 @@ do
         if not s then okAll, err = false, st.key .. ": " .. tostring(e) end
       end
       ok(GL and table.getn(GL.STYLES) == 10 and okAll, "all ten glow styles draw: " .. tostring(err))
-      -- (22 Dec 2026) the ends keep their shape, however long the row is: they never slide over what is on it
-      for _, size in ipairs({ { 500, 30 }, { 120, 18 }, { 24, 24 }, { 60, 300 }, { 700, 400 } }) do
-        local w, h = size[1], size[2]
-        local box = CreateFrame("Frame", nil, UIParent)
-        box:SetWidth(w) box:SetHeight(h)
-        local g = GL.New(box, w, h)
-        g.frame:SetWidth(w) g.frame:SetHeight(h)
-        local spots, coords = {}, {}
-        local make = g.frame.CreateTexture
-        g.frame.CreateTexture = function(f, a, b)
-          local t = make(f, a, b)
-          t.SetPoint = function(_, p, _, _, x, y) spots[t] = spots[t] or {} spots[t][p] = { x, y } end
-          t.SetTexCoord = function(_, u1, u2, v1, v2) coords[t] = { u1, u2, v1, v2 } end
-          return t
-        end
-        g:Draw(1.3, "breathe")
-        local n, bad = 0, nil
-        for t, c in pairs(coords) do
-          n = n + 1
-          local a, b = spots[t].TOPLEFT, spots[t].BOTTOMRIGHT
-          local pw, ph = b[1] - a[1], a[2] - b[2]
-          if c[2] - c[1] == .25 and c[4] - c[3] >= .5 and math.abs(pw / ph - 32 / (64 * (c[4] - c[3]))) > .05 then
-            bad = pw .. " x " .. ph
+      -- (22 Dec 2026, the user's pictures) the client says a 187 x 26 button is 100 x 14 (GetWidth of an anchored frame):
+      -- the glow must still sit on its corners, its lights reach all round it, and every style look different
+      local shapes, same = {}, nil
+      for _, size in ipairs({ { 187, 26 }, { 122, 18 }, { 24, 24 }, { 500, 30 }, { 60, 300 }, { 700, 400 } }) do
+        local w, h, bad = size[1], size[2], nil
+        for _, st in ipairs(GL.STYLES) do
+          local box = CreateFrame("Frame", nil, UIParent)
+          local g = GL.New(box, w * .53, h * .53)
+          local f = g.frame
+          f.GetWidth = function() return w * .53 end f.GetHeight = function() return h * .53 end
+          f.GetLeft = function() return 50 end f.GetRight = function() return 50 + w end
+          f.GetTop = function() return 900 end f.GetBottom = function() return 900 - h end
+          local maxx, maxy, minx, miny = 0, 0, 9999, 9999
+          local most = { dots = 0, edges = 0, halos = 0, fills = 0 }
+          for at = 0, 240 do
+            g:Draw(at / 60, st.key)
+            for k in pairs(most) do most[k] = math.max(most[k], g.used[k]) end
+            for n = 1, g.used.dots do
+              local d = g.dots[n]
+              maxx, maxy = math.max(maxx, d.x0), math.max(maxy, d.y0)
+              minx, miny = math.min(minx, d.x0), math.min(miny, d.y0)
+            end
           end
-          if a[1] < -60 or b[1] > w + 60 or a[2] > 60 or b[2] < -h - 60 then bad = "reaches too far" end
+          if most.dots > 0 and (maxx < w * .97 or maxy < h * .9 or minx > w * .03 or miny > h * .1) then bad = st.key .. ": lights end at " .. maxx .. ", " .. maxy end
+          if maxx > w + 20 or maxy > h + 20 then bad = st.key .. ": lights too far out" end
+          for _, kind in ipairs({ "edges", "halos" }) do
+            for _, r in ipairs(g[kind] or {}) do
+              local tl, br
+              for _, p in ipairs(r.points) do if p[1] == "TOPLEFT" then tl = p elseif p[1] == "BOTTOMRIGHT" then br = p end end
+              if not (tl and br and tl[2] == f and br[2] == f and br[3] == "BOTTOMRIGHT" and tl[4] == -br[4] and tl[4] < 0) then bad = st.key .. ": a ring is not pinned to both corners" end
+              if not r.tall and h + 2 * r.out > 2.5 * r.cap or not r.wide and w + 2 * r.out > 2.5 * r.cap then bad = st.key .. ": round ends out of shape" end
+              if 2 * r.cap > h + 2 * r.out + 1.5 or 2 * r.cap > w + 2 * r.out + 1.5 then bad = st.key .. ": round ends on top of each other" end
+              if r.out > 60 then bad = st.key .. ": reaches too far" end
+            end
+          end
+          if size[1] == 187 then
+            local sig = (most.dots > 0 and most.dots or "-") .. "/" .. most.edges .. "/" .. most.halos .. "/" .. most.fills
+            if shapes[sig] then same = st.key .. " = " .. shapes[sig] end
+            shapes[sig] = st.key
+          end
         end
-        ok(n >= 4 and not bad, "glow on " .. w .. " x " .. h .. ": round ends in proportion (" .. n .. " pieces) " .. (bad or ""))
+        ok(not bad, "glows fit a " .. w .. " x " .. h .. " box though GetWidth says half: " .. (bad or "all ten"))
       end
+      ok(not same, "no two glow styles are made the same way: " .. tostring(same))
+      -- a ring's nine pieces are placed once, not on every draw
+      local g = GL.New(CreateFrame("Frame", nil, UIParent), 187, 26)
+      g:Draw(.1, "breathe")
+      local placed, moves = table.getn(g.halos[1].bits[1].points), 0
+      for at = 1, 156 do local out = g.halos[1].out g:Draw(.1 + at / 60, "breathe") if out ~= g.halos[1].out then moves = moves + 1 end end
+      ok(table.getn(g.halos[1].bits[1].points) == placed and moves < 40, "a swelling cloud moves one frame, not its pieces (" .. moves .. " moves in 156 draws)")
     end
     -- PFUI_DUMP_CARDS=<file>: every page's cards and their settings, for the Simple mode audit (12 Dec 2026)
     local dumpTo = os.getenv("PFUI_DUMP_CARDS")
