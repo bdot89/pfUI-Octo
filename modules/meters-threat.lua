@@ -56,11 +56,44 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
   -- Only ever true out of a group: nothing grouped uses the estimate.
   local function Solo() return not InGroup() and C.meters.threatsolo ~= "0" and UnitExists("pet") end
 
+  -- (22 Dec 2026, Bread: "a threat meter for healing?") a healer has the tank targeted, not the mob. With
+  -- C.meters.threatassist on and a friend targeted, the numbers are for the friend's enemy: TH.unit is its unit
+  -- ("targettarget"), nil = your own target. The server answers about the asker's own target, so nothing is asked then:
+  -- its answers to the tank and the damage dealers reach the whole group, and those are read. TH.follow: the friend
+  -- whose target it was, so healing yourself or another healer for a moment does not empty the meter.
+  function TH.U() return TH.unit or "target" end
+  local function Foe(u)
+    return UnitExists(u) and not UnitIsPlayer(u) and UnitCanAttack("player", u) and UnitAffectingCombat(u) and true or false
+  end
+  local function GroupToken(u)
+    local raid = GetNumRaidMembers()
+    for i = 1, raid > 0 and raid or GetNumPartyMembers() do
+      local t = (raid > 0 and "raid" or "party") .. i
+      if UnitIsUnit(u, t) then return t end
+    end
+  end
+  function TH.FindUnit()
+    if C.meters.threatassist ~= "1" or not InGroup() or not UnitExists("target") or UnitCanAttack("player", "target") then return end
+    if Foe("targettarget") then
+      TH.follow = GroupToken("target") or TH.follow
+      return "targettarget"
+    end
+    if TH.follow and Foe(TH.follow .. "target") then return TH.follow .. "target" end
+  end
+  -- whose numbers are these: true when the mob is another one than before (or none)
+  function TH.Retarget()
+    TH.unit = TH.FindUnit()
+    local lc = pfUI.api and pfUI.api.libclient
+    TH.targetGuid = lc and lc.GUID and lc.GUID(TH.U()) or nil
+    local was = TH.mob
+    TH.mob = Foe(TH.U()) and (TH.targetGuid or TH.unit and UnitName(TH.unit)) or nil
+    return not TH.mob or TH.mob ~= was
+  end
+
   -- in a group, the target a mob you can attack, in combat
   function TH.Wanted()
     if not InGroup() and not Solo() then return false end
-    if not UnitExists("target") or UnitIsPlayer("target") or not UnitCanAttack("player", "target") then return false end
-    return UnitAffectingCombat("target") and true or false
+    return Foe(TH.U())
   end
 
   -- ---------------------------------------------------------------- solo estimate
@@ -101,8 +134,8 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
   -- gave up after 4 s, for the whole session - GratisNinja's "no data from the server" in a party. Now normal
   -- mobs are never asked about (they get the estimate), and a silent elite only costs that one target.
   function TH.ServerKind()
-    if not UnitExists("target") then return false end
-    local c = UnitClassification and UnitClassification("target")
+    if not UnitExists(TH.U()) then return false end
+    local c = UnitClassification and UnitClassification(TH.U())
     return (c == "elite" or c == "worldboss" or c == "rareelite") and true or false
   end
   -- (7 Nov 2026, "can we implement so normal mobs work too") Normal mobs are tried too, a few asks per
@@ -111,7 +144,7 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
   function TH.NormalOK() return C.meters.normalok == "1" end
   function TH.Asks() return TH.ServerKind() or TH.NormalOK() end
   function TH.UseEst()
-    return Solo() or (InGroup() and (TH.gaveUp or not TH.Asks())) and true or false
+    return Solo() or (InGroup() and (TH.gaveUp or TH.unit or not TH.Asks())) and true or false
   end
   -- flat threat some warrior hits carry on top of their damage (highest rank: lower ranks give a little less)
   -- and the taunts that put the caster at the top (the mob's next hit then goes to them)
@@ -131,7 +164,7 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     local me, pet = UnitName("player"), UnitName("pet")
     -- a taunt puts its caster at the top of that mob's list
     if r.spl and TH.TAUNTS[r.spl] and r.src and (r.kind == "cast" or r.kind == "dmg") and (r.src == me or Member(r.src)) then
-      local mob = r.tgt or UnitName("target")
+      local mob = r.tgt or UnitName(TH.U())
       local t = mob and TH.est[mob]
       if t then
         local top = 0
@@ -146,9 +179,9 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
         TH.EstAdd(r.tgt, r.src, r.amt * (mine and 1 or TH.K(r.src)) + (TH.BONUS[r.spl or ""] or 0))
       end
     elseif r.kind == "heal" and r.amt and r.src and UnitExists("target") and (r.src == me or (not Solo() and Member(r.src))) then
-      TH.EstAdd(UnitName("target"), r.src, r.amt / 2)
+      TH.EstAdd(UnitName(TH.U()), r.src, r.amt / 2)
     elseif (r.kind == "cast" or r.kind == "dmg" or r.kind == "miss") and r.src == pet and TH.FIXED[r.spl or ""] then
-      TH.EstAdd(r.tgt or UnitName("target"), pet, TH.Fixed(r.spl))
+      TH.EstAdd(r.tgt or UnitName(TH.U()), pet, TH.Fixed(r.spl))
     end
   end
   if M.Record and not M.octoEstHooked then
@@ -163,7 +196,8 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
   end
   -- the target's numbers as the server's list would give them
   function TH.Estimate()
-    local mob = UnitName("target")
+    local u = TH.U()
+    local mob = UnitName(u)
     local t = mob and TH.est[mob]
     local me, pet = UnitName("player"), UnitName("pet")
     if not me then return end
@@ -181,15 +215,17 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     if pet and Solo() then Add(pet, 0) end
     -- the tank: whoever the mob is attacking, else the top
     local holder
-    if UnitIsUnit("targettarget", "player") then holder = me
-    elseif UnitIsUnit("targettarget", "pet") then holder = pet
-    else holder = UnitName("targettarget") end
+    if UnitIsUnit(u .. "target", "player") then holder = me
+    elseif UnitIsUnit(u .. "target", "pet") then holder = pet
+    else holder = UnitName(u .. "target") end
+    -- (a healer's own number must not stand in for a tank not seen yet)
+    if TH.unit and holder then Add(holder, 0) end
     if not holder or not seen[holder] then holder = topName end
     local tankT = 0
     for _, e in ipairs(list) do if e.name == holder then e.tank = true tankT = e.threat end end
     for _, e in ipairs(list) do
       if e.tank then e.perc = 100 elseif tankT > 0 then e.perc = math.floor(e.threat / tankT * 1000 + .5) / 10 end
-      if e.name == me then e.melee = CheckInteractDistance("target", 3) and true or false end
+      if e.name == me then e.melee = CheckInteractDistance(u, 3) and true or false end
     end
     table.sort(list, function(a, b) return a.threat > b.threat end)
     TH.list, TH.at, TH.estimated = list, GetTime(), true
@@ -211,7 +247,7 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     if g and r.tgtGuid and string.len(g) == string.len(r.tgtGuid) and string.sub(g, 1, 2) == string.sub(r.tgtGuid, 1, 2) then
       return g == r.tgtGuid
     end
-    return r.tgt and r.tgt == UnitName("target")
+    return r.tgt and r.tgt == UnitName(TH.U())
   end
   -- what changes a player's threat: Defensive Stance / Bear Form x1.3, Salvation x0.7
   -- (read from the buff pictures, group members only, every 3 s)
@@ -342,6 +378,11 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     -- default 0.2, no longer every 0.5; an answer anyone got in half that time is used instead)
     local rate = TH.Rate()
     if GetTime() - TH.askAt < rate or GetTime() - TH.at < rate * .5 then return end
+    -- a friend targeted: the group's answers when they come, else the estimate (never asked: it would be about the friend)
+    if TH.unit then
+      if not TH.list or TH.estimated or GetTime() - TH.at > 2.5 then TH.Estimate() end
+      return
+    end
     -- solo with a pet: the estimate (the server answers groups only)
     if Solo() then TH.Estimate() return end
     -- (the server sent nothing in a group: the estimate for everyone, from the hits and heals the meters read)
@@ -367,6 +408,10 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
 
   -- what the window shows when there are no numbers
   function TH.Status()
+    if TH.unit and TH.Wanted() then return "Estimated from the fight until the server's numbers for your group come in" end
+    if InGroup() and C.meters.threatassist ~= "1" and UnitExists("target") and UnitIsFriend("player", "target") then
+      return "Target a mob in combat, or switch on \"Also while I target a friend\" (Threat meter)"
+    end
     if InGroup() and TH.Wanted() and not TH.ServerKind() then return "Estimated from the fight (asking the server too: it has sent threat for elites and bosses)" end
     if TH.gaveUp then return T["No threat data from this server"] .. " - estimating from the fight" end
     if not InGroup() and not Solo() then return T["Threat shows in a group, or solo with a pet"] end
@@ -479,7 +524,7 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
   local dotsSeen, dotsAt, dotsFor = {}, -100, nil
   function TH.ReadMyDots(now)
     local out = {}
-    if not UnitExists("target") then return out end
+    if TH.unit or not UnitExists("target") then return out end
     local D = pfUI.dots
     if D and D.Read and D.Guid then
       dotU.guid = D.Guid("target") or "target"
@@ -772,6 +817,11 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     local list
     for _, msg in ipairs(box) do
       local part = TH.Parse(msg)
+      -- (a friend targeted) an answer about a mob on somebody else is not about the friend's enemy
+      if part and TH.unit then
+        local holder = UnitName(TH.unit .. "target")
+        for _, e in ipairs(part) do if e.tank and holder and e.name ~= holder then part = nil break end end
+      end
       if part then list = list and TH.Join(list, part) or part end
     end
     if not list then return end
@@ -797,6 +847,12 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
       TH.drawNow = true
     end
   end
+  function TH.Empty()
+    TH.list, TH.warned, TH.estimated = nil, nil, nil
+    TH.base, TH.baseBy, TH.dmg, TH.shown = nil, nil, {}, {}
+    TH.samples, TH.predWarned, TH.others, TH.hist, TH.all = {}, nil, {}, {}, nil
+    TH.inbox = {}
+  end
   f:SetScript("OnEvent", function()
     if event == "CHAT_MSG_ADDON" then
       if not TH.FromServer(arg2, arg3) then return end
@@ -815,15 +871,15 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
       -- (7 Nov 2026, GratisNinja: the meter did not go back to solo when the group was dismissed) a new group,
       -- or none: the server gets asked again, and an estimate of the old one goes
       TH.gaveUp, TH.silent, TH.answers = nil, 0, 0
+      TH.follow, TH.unit, TH.mob = nil, nil, nil
       TH.list, TH.base, TH.estimated, TH.est = nil, nil, nil, {}
       M.Changed()
     elseif event == "ZONE_CHANGED_NEW_AREA" then
       TH.gaveUp, TH.silent, TH.answers = nil, 0, 0
     else
-      TH.list, TH.warned, TH.estimated = nil, nil, nil
-      TH.base, TH.baseBy, TH.dmg, TH.shown = nil, nil, {}, {}
-      TH.samples, TH.predWarned, TH.others, TH.hist, TH.all = {}, nil, {}, {}, nil
-      TH.inbox = {}
+      -- (from the tank to its enemy and back: the same mob, its numbers stay)
+      if event == "PLAYER_TARGET_CHANGED" and not TH.Retarget() then TH.askAt = 0 return end
+      TH.Empty()
       -- (a fight over: the solo tallies start again)
       -- (and "a tank in this fight" is forgotten: the next fight decides again)
       if event == "PLAYER_REGEN_ENABLED" then TH.est, TH.tankFight, TH.tankAt = {}, nil, nil end
@@ -831,8 +887,6 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
       if event == "PLAYER_TARGET_CHANGED" then
         TH.askAt = 0
         TH.gaveUp, TH.silent, TH.probes = nil, 0, 0   -- every target gets its own try
-        local lc = pfUI.api and pfUI.api.libclient
-        TH.targetGuid = lc and lc.GUID and lc.GUID("target") or nil
         TH.scanAt = 0
       end
       M.Changed()
@@ -873,6 +927,11 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     end
     if (this.stale or 0) > now then return end
     this.stale = now + .25
+    -- the friend turned to another mob, or their fight began: no event tells
+    if C.meters.threatassist == "1" and not M.testOn and (TH.unit or TH.FindUnit()) and TH.Retarget() then
+      TH.Empty()
+      M.Changed()
+    end
     -- answers older than 3 s are stale
     if TH.list and now - TH.at > 3 then
       TH.list, TH.base = nil, nil
@@ -1135,7 +1194,11 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     local Fx = pfUI.plates and pfUI.plates.Fx
     if not Fx or not Fx.Plates then return end
     for _, plate in ipairs(Fx.Plates()) do
-      if plate.istarget and not (plate.parent and plate.parent.preview) then return plate end
+      -- (a friend targeted: their enemy's plate, known by its id with SuperWoW)
+      if TH.unit then
+        local real = not (plate.parent and plate.parent.preview) and plate.parent
+        if TH.targetGuid and real and real.GetName and real:GetName(1) == TH.targetGuid then return plate end
+      elseif plate.istarget and not (plate.parent and plate.parent.preview) then return plate end
     end
   end
 
@@ -1286,7 +1349,7 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
   -- with each answer from the server
   function TH.Warn()
     if TH.list then TH.TakeSample(GetTime()) end
-    if TH.list and TH.Wanted() then TH.Popups(TH.Judge(TH.list)) end
+    if TH.list and TH.Wanted() and not (TH.unit and TH.estimated) then TH.Popups(TH.Judge(TH.list)) end
     TH.Draw()
   end
 

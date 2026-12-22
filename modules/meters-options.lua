@@ -1364,6 +1364,8 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     Sld(p, "Lines on the Threat chart", "How many lines the Threat tab draws: the one you opened, the tank, then the "
       .. "highest. The table under the lines always lists everyone kept.", 1, 40, 1, G, "threatloglines",
       function(v) return v .. "" end, function() end)
+    Chk(p, "Also while I target a friend", "For healers: target the tank and see the threat on the tank's enemy. Uses the numbers the server "
+      .. "sends your group; until some come in, an estimate from the fight.", G, "threatassist")
     Chk(p, "Solo with a pet too", "Out of a group with your pet tanking (Voidwalker, hunter pet): you and your pet's "
       .. "threat on your target, ESTIMATED from your hits (the server sends threat to groups only). In a group the "
       .. "server's exact numbers are used as before.", G, "threatsolo")

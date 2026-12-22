@@ -153,6 +153,17 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.16
+
+No new game files: /reload is enough.
+
+- 💚 **Threat meter for healers:** target the tank and see your threat on the tank's enemy, from the numbers the server sends your group. Until some come in you get an estimate. Switch on "Also while I target a friend" under Meters > Threat window > Threat meter; it is on by itself for new characters (Bread).
+- 💰 **Prices show once:** Sell and Buy no longer appear twice in a tooltip, and the lines stop jumping (Lo5t1ncyb3r, Deathanu).
+- 🪟 **Character window error fixed:** no more "CharacterFrameTab7 is dependent on this" when you open it (Deathanu).
+- 📖 **Quest text is readable with any style:** quests, gossip, books and mail take your font and size, but no longer an outline or 3D edge that turned black letters into blots (Anasterian).
+- 🎨 **Painted art uses less memory:** the gallery only loads the pictures you can see. Before, the dragons tab loaded all 96 at once, which could help push the game into "Not enough memory" (Lurtzimus).
+- 🔧 **DLL bat from the GitHub zip:** "Install pfUI Octo DLLs.bat" puts the raid marks over heads and the login screen in again. The zip was missing the two scripts for it.
+
 ## 📜 New in 1.7.15
 
 No new pfUI files: /reload is enough. The graphics fix comes with **Octo Installer 3.5.1**.

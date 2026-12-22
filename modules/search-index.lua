@@ -3139,6 +3139,7 @@ Ask the server for threat	After a reload.
 Keep threat in fight reports	Everyone's threat on your target is kept with each fight, once a second. Open a player in the meter and pick the Threat tab: the top 5 through the fight, with the tank's line, so you can see who burst and when. Only while the server sends threat (in a group, target in combat).
 Players kept per fight	How many people's threat each fight keeps (the highest at each moment). 40 = the whole raid. Applies to fights from now on.
 Lines on the Threat chart	How many lines the Threat tab draws: the one you opened, the tank, then the highest. The table under the lines always lists everyone kept.
+Also while I target a friend	For healers: target the tank and see the threat on the tank's enemy. Uses the numbers the server sends your group; until some come in, an estimate from the fight.
 Solo with a pet too	Out of a group with your pet tanking (Voidwalker, hunter pet): you and your pet's threat on your target, ESTIMATED from your hits (the server sends threat to groups only). In a group the server's exact numbers are used as before.
 % of the pull point	Each player's % is of where THEY pull aggro (110% of the tank in melee range, 130% at range): 100% = the boss turns to them. Nobody but the one the boss is on ever shows 100%. Off: % of the tank's threat.
 Update speed	How often the server is asked (seconds). Lower = faster numbers, a little more traffic. Each answer is on screen the moment it arrives.

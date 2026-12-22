@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "threatassist", page = "thwindow", label = "Also while I target a friend", ver = "1.7.16",
+    text = "Threat meter for healers: target the tank and see the threat on the tank's enemy." },
   { id = "swinglook", page = "stbars", card = "Look", label = "Shadow", ver = "1.7.9",
     text = "Swing Timer: sharp borders and shadows, four new styles, and full control over texture, border, spark and text." },
   { id = "swingflash", page = "stbars", card = "Spark and hit", label = "Flash on a hit", ver = "1.7.9",

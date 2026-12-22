@@ -2,6 +2,14 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.16", {
+    { "Threat meter for healers", "target the tank and see your threat on the tank's enemy, from the numbers the server sends your group. Until some come in you get an estimate. Switch on \"Also while I target a friend\" under Meters > Threat window > Threat meter; it is on by itself for new characters (Bread)." },
+    { "Prices show once", "Sell and Buy no longer appear twice in a tooltip, and the lines stop jumping (Lo5t1ncyb3r, Deathanu)." },
+    { "Character window error fixed", "no more \"CharacterFrameTab7 is dependent on this\" when you open it (Deathanu)." },
+    { "Quest text is readable with any style", "quests, gossip, books and mail take your font and size, but no longer an outline or 3D edge that turned black letters into blots (Anasterian)." },
+    { "Painted art uses less memory", "the gallery only loads the pictures you can see. Before, the dragons tab loaded all 96 at once, which could help push the game into \"Not enough memory\" (Lurtzimus)." },
+    { "DLL bat from the GitHub zip", "\"Install pfUI Octo DLLs.bat\" puts the raid marks over heads and the login screen in again. The zip was missing the two scripts for it." },
+  } },
   { "1.7.15", {
     { "Graphics version stays on New", "the game no longer goes back to Standard because you closed it early or opened a second client. Only two failed starts in a row do that now. If it had put you back, it tries New once more by itself." },
     { "Bagshui support", "pfUI asks which bags you want to use and switches only the other ones off. Bag keys keep opening Bagshui, and tooltips can sit on top of its window. If you remove Bagshui, pfUI offers its own bags back." },
@@ -188,10 +196,5 @@ pfUI.octoNotes = {
   { "1.4.77", {
     { "Micro menu and bag bar are back", "the micro menu is on by default and a new movable bag bar (backpack, four bags, key ring) sits under it; switch them off under Chat & Panels > Panels." },
     { "Chat sizes in Layout Mode", "a typed width or height on Chat Left / Chat Right changes only that side." },
-  } },
-  { "1.4.76", {
-    { "Auction items with charges told apart", "the Stack column shows charges (\"1/5 ch\" in red when short), and Buyout each, Of usual and the usual price count per charge, so a 1-charge Brilliant Mana Oil at a full oil's price shows 500% (Lobo)." },
-    { "Chat & Panels page opens without an error", "when pfUI's chat is switched off ()." },
-    { "Pet happiness only when unhappy works", "a happy pet's icon stays hidden (on for new characters; Unit Frames > Icons) ()." },
   } },
 }

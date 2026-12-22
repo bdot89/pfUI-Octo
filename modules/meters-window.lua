@@ -1790,7 +1790,8 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
     end
     if win.mode == "threat" then
       -- (12 Nov 2026) the mob the numbers are for, beside the title
-      local mob = UnitExists("target") and UnitName("target")
+      local mu = M.threat and M.threat.U and M.threat.U() or "target"
+      local mob = UnitExists(mu) and UnitName(mu)
       -- (20 Nov 2026) "Target  NN%": your own % beside the mob's name (Aggro while it is on you)
       local tag = ""
       local THm = M.threat
@@ -1829,7 +1830,8 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
     end
     -- (the mob's name too long for the title: in full on the first line, with its health)
     if mobLine and win.mode == "threat" then
-      local hp, hpmax = UnitHealth("target") or 0, UnitHealthMax("target") or 0
+      local mu = TH and TH.U and TH.U() or "target"
+      local hp, hpmax = UnitHealth(mu) or 0, UnitHealthMax(mu) or 0
       local f = hpmax > 0 and hp / hpmax or 0
       table.insert(rows, 1, { name = mobLine, pullrow = "mob", value = f, max = 1, gap = 1, at = 1,
                               label = "|cffe6e6e6" .. mobLine .. "|r", text = floor(f * 100 + .5) .. "%" })

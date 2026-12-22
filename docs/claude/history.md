@@ -2181,3 +2181,9 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
   pictures (24 MB of files) and tabs kept theirs: AM.InView loads what is in view and lets go of the rest. What else filled it: unknown.
 - The release zip left out tools\Sync-RaidMarks.ps1 and Sync-LoginScreen.ps1 (launcher copy: the second), so the DLL bat skipped both.
   .gitattributes and Publish-Launcher.ps1 $keep hold the same three tools now.
+## Threat while a friend is targeted (22 Dec 2026, Bread, for 1.7.16, NOT seen in game)
+- C.meters.threatassist (opt-in, thwindow page "Also while I target a friend"). TH.unit = "targettarget" or TH.follow .. "target" (the group member
+  followed last, so a heal on yourself keeps the mob), nil = your own target; use TH.U() for the mob, never "target".
+- The server answers about the ASKER's target, to the whole group. So nothing is asked in this mode; others' answers are read (TWThreat, BigWigs,
+  pfUI), only when their tank is the one the mob attacks. None for 2.5 s = the estimate (no popups from it). An answer has only as many players as
+  the asker wanted (limit=), so a healer far down the list can be missing. Two mobs on one tank cannot be told apart.

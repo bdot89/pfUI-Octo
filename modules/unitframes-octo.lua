@@ -1256,7 +1256,8 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     if f.config.o_threatpct ~= "1" or not UnitExists("target") or not UnitAffectingCombat("player") then fs:Hide() return end
     local TH = pfUI.meters and pfUI.meters.threat
     local list = TH and TH.list
-    if not list or GetTime() - (TH.at or 0) > 2 then fs:Hide() return end
+    -- (the numbers are for the friend's enemy then, not for the frame's unit)
+    if not list or TH.unit or GetTime() - (TH.at or 0) > 2 then fs:Hide() return end
     local me, perc = UnitName("player")
     for _, e in ipairs(list) do if e.name == me then perc = e.perc end end
     if not perc then fs:Hide() return end

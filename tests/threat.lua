@@ -138,6 +138,98 @@ do
   for k, v in pairs(sv) do _G[k] = v end
 end
 
+-- (22 Dec 2026, Bread) a healer with the tank targeted: the numbers of the tank's enemy
+do
+  local mc, sv = pfUI_config.meters, {}
+  local NAMES = { "UnitName", "UnitExists", "UnitIsPlayer", "UnitCanAttack", "UnitAffectingCombat", "UnitIsUnit", "UnitClassification", "UnitIsFriend",
+    "GetNumPartyMembers", "GetNumRaidMembers", "SendAddonMessage", "GetTime", "CheckInteractDistance" }
+  for _, k in ipairs(NAMES) do sv[k] = rawget(_G, k) end
+  local lc, was, who = pfUI.api.libclient, mc.threatassist, pfUI.meters.Who
+  local guid = lc.GUID
+  lc.GUID = function() end
+  pfUI.meters.Who = function(n) return { kind = (n == "Ragnaros" or n == "Son") and "OTHER" or "PLAYER" } end
+  -- who has whom targeted
+  local at = { player = "Tank", Tank = "Ragnaros", Ragnaros = "Tank", Son = "Tank", Priest = "Priest" }
+  local names = { player = "Priest", party1 = "Tank", party2 = "Rogue" }
+  local function N(u)
+    local base, rest = nil, ""
+    for k in pairs(names) do if string.sub(u, 1, string.len(k)) == k then base, rest = names[k], string.sub(u, string.len(k) + 1) end end
+    if not base then base, rest = "Priest", u end
+    while rest ~= "" do
+      rest = string.sub(rest, 7)
+      base = base == "Priest" and at.player or at[base]
+      if not base then return end
+    end
+    return base
+  end
+  local foe = { Ragnaros = true, Son = true }
+  local now, sent = 9000, 0
+  _G.UnitName = N
+  _G.UnitExists = function(u) return N(u) and true or false end
+  _G.UnitIsPlayer = function(u) return N(u) and not foe[N(u)] end
+  _G.UnitIsFriend = function(_, u) return N(u) and not foe[N(u)] end
+  _G.UnitCanAttack = function(_, u) return foe[N(u) or ""] end
+  _G.UnitAffectingCombat = function() return true end
+  _G.UnitIsUnit = function(a, b) return N(a) and N(a) == N(b) end
+  _G.UnitClassification = function() return "worldboss" end
+  _G.GetNumPartyMembers = function() return 2 end
+  _G.GetNumRaidMembers = function() return 0 end
+  _G.SendAddonMessage = function() sent = sent + 1 end
+  _G.CheckInteractDistance = function() return false end
+  _G.GetTime = function() return now end
+  local fr = _G.pfMetersThreat
+  local function Ev(e, a, b)
+    local o = { _G.this, _G.event, _G.arg2, _G.arg3 }
+    _G.this, _G.event, _G.arg2, _G.arg3 = fr, e, a, b
+    fr:GetScript("OnEvent")()
+    _G.this, _G.event, _G.arg2, _G.arg3 = o[1], o[2], o[3], o[4]
+  end
+  local function Answer(m) now = now + 1 Ev("CHAT_MSG_ADDON", m, "PARTY") end
+  local function Me() for _, e in ipairs(TH.list or {}) do if e.name == "Priest" then return e end end end
+  mc.threatassist = "0"
+  Ev("PARTY_MEMBERS_CHANGED") Ev("PLAYER_TARGET_CHANGED")
+  Answer("TWTv4=Tank:1:1000:100:1;Priest:0:400:40:0;")
+  ok(not TH.Wanted() and not TH.list, "option off, the tank targeted: nothing, as before")
+  mc.threatassist = "1"
+  Ev("PLAYER_TARGET_CHANGED")
+  ok(TH.unit == "targettarget" and TH.Wanted(), "the tank targeted: the tank's enemy is watched")
+  TH.EstRecord({ kind = "heal", src = "Priest", tgt = "Tank", amt = 900 })
+  now = now + 1
+  TH.Ask()
+  ok(sent == 0, "the server is not asked (it would answer about the tank)")
+  local tank for _, e in ipairs(TH.list or {}) do if e.tank then tank = e.name end end
+  ok(TH.estimated and tank == "Tank" and Me() and Me().threat == 450, "until answers come: an estimate, the tank stays the tank")
+  Answer("TWTv4=Tank:1:1000:100:1;Priest:0:400:40:0;")
+  ok(not TH.estimated and Me() and Me().perc == 40, "the group's answer: your real threat on the tank's enemy")
+  now = now + 1
+  TH.Ask()
+  ok(not TH.estimated, "and the estimate does not come back over it")
+  Answer("TWTv4=Rogue:1:700:100:1;Priest:0:10:1:0;")
+  ok(Me() and Me().perc == 40, "an answer about a mob on somebody else is left out")
+  at.player = "Ragnaros"
+  Ev("PLAYER_TARGET_CHANGED")
+  ok(not TH.unit and TH.Wanted(), "the boss itself targeted: your own target counts again")
+  at.player = "Tank" Ev("PLAYER_TARGET_CHANGED")
+  Answer("TWTv4=Tank:1:1000:100:1;Priest:0:400:40:0;")
+  at.player = "Priest" Ev("PLAYER_TARGET_CHANGED")
+  ok(TH.unit == "party1target" and Me() and Me().perc == 40, "healing yourself for a moment: the tank's enemy stays, its numbers too")
+  at.player = "Tank" Ev("PLAYER_TARGET_CHANGED")
+  at.Tank = "Son"
+  now = now + 1
+  fr.tick, fr.stale = 0, 0
+  local th = _G.this
+  _G.this = fr
+  fr:GetScript("OnUpdate")()
+  _G.this = th
+  ok(not Me() or TH.estimated, "the tank turns to another mob: the old mob's numbers go")
+  for _, k in ipairs(NAMES) do rawset(_G, k, sv[k]) end
+  lc.GUID, mc.threatassist, pfUI.meters.Who = guid, was, who
+  TH.follow, TH.unit, TH.mob, TH.est, TH.answers, TH.askAt, TH.at, TH.takenAt = nil, nil, nil, {}, 0, 0, 0, nil
+  TH.drawAt, TH.drewAt, TH.scanAt = nil, nil, nil
+  fr.tick, fr.stale = 0, 0
+  TH.Empty()
+end
+
 -- taunts and flat threat in the estimate
 do
   local sv = { UnitName = rawget(_G, "UnitName"), UnitExists = rawget(_G, "UnitExists"), GetNumPartyMembers = rawget(_G, "GetNumPartyMembers"), GetNumRaidMembers = rawget(_G, "GetNumRaidMembers"), Who = pfUI.meters.Who }
