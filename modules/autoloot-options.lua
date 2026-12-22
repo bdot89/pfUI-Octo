@@ -49,6 +49,7 @@ pfUI:RegisterModule("autoloot-options", "vanilla", function ()
     Chk(p, "A mob dies near you", "Loots right after a kill. Only mobs inside loot range count.", "death")
     Chk(p, "You stop moving", "Loots whatever is around you each time you come to a stop.", "stop")
     Chk(p, "During combat", "Off: waits until the fight is over, then does one pass.", "combat")
+    Chk(p, "Remind me when loot is left", "Once a session, when one of your rules leaves loot on a corpse, a small window says which rule and can switch it off. Never in a fight.", "remind")
 
     W.Card(p, "In a group", { icon = "Interface\\Icons\\INV_Misc_Bag_10_Blue",
       tip = "Under the group's loot threshold anyone may take an item. This is what Auto Loot and the loot key take of it." })

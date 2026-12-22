@@ -733,6 +733,7 @@ function pfUI:LoadConfig()
   -- (10 Dec 2026) the loot keys, one click, master looting (closewin is gone: it only ever shut your own window).
   -- key and click do nothing until you press / click, so they are on for everyone
   pfUI:UpdateConfig("autoloot",   nil,           "grouptake",        "all") -- all | green | coins
+  pfUI:UpdateConfig("autoloot",   nil,           "remind",           "1") -- once a session: your rules left loot behind
   pfUI:UpdateConfig("autoloot",   nil,           "key",              "1")
   pfUI:UpdateConfig("autoloot",   nil,           "click",            "1")
   pfUI:UpdateConfig("autoloot",   nil,           "mlleave",          "4") -- 0 none | 4 epics | 3 blues and epics | all

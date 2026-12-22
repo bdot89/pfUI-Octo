@@ -2001,3 +2001,7 @@ Solid frames, no fading (10 Dec 2026, dennis + user: "NO FADING ... MAKE ALL THE
   Your window is shut the moment its slots are empty instead of after .3 s. A corpse where you left something: known for 60 s.
 - Master looter: same area loot first, then MasterQueue / the hand-out rules as before.
 - Still corpse by corpse: your own Leave rules, "In a group, take" not on Everything, master looter whose leave quality is under the threshold.
+- Reminder (same day, user: "pop up and remind you once a session as it leaves loot", all such rules OFF as standard): AL.LeftOne marks it when a
+  rule of yours left an item, StepRemind asks after the fight: "Switch off" (AL.LeftBy: Leave rules off, In a group = Everything, master looter
+  back to Leave epics, then loots again) / "Keep it". Session = pfUI_cache.lootremind[name], a load within 120 s of leaving is a /reload.
+  C.autoloot.remind = "1". Master looter's "Leave epics" is the standard and does not remind.

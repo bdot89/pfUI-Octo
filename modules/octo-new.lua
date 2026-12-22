@@ -72,6 +72,8 @@ local SEED = {
     text = "Nameplates > Look: width, height and how high plates sit, together at the top." },
   { id = "questdark", page = "stgeneral", label = "Dark quest and gossip window", ver = "1.4.44",
     text = "Settings > Scale, profiles and look: a dark page with light text in the quest and gossip windows, instead of the parchment." },
+  { id = "lootremind", page = "autoloot", card = "When to loot", label = "Remind me when loot is left", ver = "1.7.3",
+    text = "Auto Loot: once a session a small window tells you which of your rules leaves loot behind, with a button to switch it off." },
   { id = "grouptake", page = "autoloot", card = "In a group", label = "In a group, take", ver = "1.4.42",
     text = "Auto Loot > In a group, take: leave greys and whites on the corpse while you are in a party or raid." },
   { id = "textpage", page = "sttext", ver = "1.4.42",

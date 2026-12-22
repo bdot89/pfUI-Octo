@@ -477,6 +477,56 @@ do
   S.death, S.stop = keepdeath, keepstop
   LF.Active, LF.Leaves, LF.Keep, AL.origCapi, _G.IsShiftKeyDown = act, leaves, lfkeep, orig, shift
 end
+-- (22 Dec 2026) once a session: your rules leave loot
+do
+  local act, leaves, lfkeep, list = LF.Active, LF.Leaves, LF.Keep, LF.List
+  local env = getfenv(AL.LeftBy)
+  local ask, unshown = rawget(env, "CreateQuestionDialog"), rawget(_G, "pfQuestionDialog")
+  _G.pfQuestionDialog = nil
+  local shown, text, yes = 0
+  env.CreateQuestionDialog = function(t, y) shown, text, yes = shown + 1, t, y[2] end
+  local rule = { on = "1", act = "skip", name = "Grey items" }
+  LF.List = function() return { rule } end
+  LF.Leaves = function() return rule.on == "1" end
+  LF.Active = LF.Leaves
+  LF.Keep = function(it) if rule.on == "1" and it.id == 7 then return false, "Grey items" end return true end
+  local function Fresh(o) if pfUI_cache then pfUI_cache.lootremind = nil end st.reminded, st.remind = nil, nil World(o) end
+  local take, ml, open0 = S.grouptake, S.mlleave, S.mlopen
+  S.grouptake, S.mlopen = "all", "0"
+  Fresh() Corpse("0xA", Item(1, 1)) AL.Want("death", .05) Run(2)
+  ok(shown == 0, "nothing left behind: no reminder")
+  Fresh() combat = true Corpse("0xA", Item(1, 1), Item(7, 0)) AL.Want("death", .05) Run(2)
+  ok(shown == 0 and st.remind, "a rule left something in a fight: not now")
+  combat = false Run(1)
+  ok(shown == 1 and string.find(text, "Loot Filter: Grey items", 1, true), "...after it, with the rule's name (" .. tostring(text) .. ")")
+  Corpse("0xB", Item(7, 0)) AL.Want("death", .05) Run(2)
+  ok(shown == 1, "...and once only")
+  Fire("PLAYER_LEAVING_WORLD") st.reminded = nil Fire("PLAYER_ENTERING_WORLD")
+  Corpse("0xC", Item(7, 0)) AL.Want("death", .05) Run(3)
+  ok(shown == 1, "a /reload is the same session")
+  pfUI_cache.lootremind[(UnitName("player"))] = time() - 600
+  st.reminded = nil Fire("PLAYER_ENTERING_WORLD") Corpse("0xD", Item(7, 0)) AL.Want("death", .05) Run(3)
+  ok(shown == 2, "a new login reminds again")
+  yes() Run(3)
+  ok(rule.on == "0" and Find("0xD").n == 0, "Switch off: the rule is off and what it left is looted")
+  S.remind = "0" rule.on = "1"
+  Fresh() Corpse("0xA", Item(7, 0)) AL.Want("death", .05) Run(3)
+  ok(shown == 2, "reminder switched off: none")
+  S.remind, rule.on = "1", "0"
+  -- master looter
+  S.mlleave = "4" Fresh({ master = "me" }) Corpse("0xA", Item(1, 1), Item(44, 4)) AL.Want("death", .05) Run(3)
+  ok(shown == 2, "master looter, the standard: no reminder")
+  S.mlleave = "3" Fresh({ master = "me" }) Corpse("0xA", Item(1, 1), Item(41, 3)) AL.Want("death", .05) Run(3)
+  ok(shown == 3 and string.find(text, "blues and epics", 1, true), "master looter who leaves blues too: reminded")
+  yes() ok(S.mlleave == "4", "...and back to the standard")
+  S.grouptake = "green" Fresh({ master = "other" }) Corpse("0xA", Item(1, 1)) AL.Want("death", .05) Run(3)
+  ok(shown == 4 and string.find(text, "greens and better", 1, true), "in a group only greens: reminded")
+  S.grouptake, S.mlleave, S.mlopen = take, ml, open0
+  env.CreateQuestionDialog = ask
+  _G.pfQuestionDialog = unshown
+  st.reminded, st.remind = nil, nil
+  LF.Active, LF.Leaves, LF.Keep, LF.List = act, leaves, lfkeep, list
+end
 -- our request got no answer, you clicked another corpse: its window is yours
 do
   LF.Active = function() return true end
