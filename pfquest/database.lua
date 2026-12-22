@@ -957,6 +957,7 @@ function pfDatabase:GetIDByName(name, db, partial, server)
   end
 
   -- Slow path: full scan for partial matches (browser/slash commands) and quests
+  local lname = name and strlower(name) -- pfUI Octo: once, not for every name
   for id, loc in pairs(pfDB[db]["loc"]) do
     if db == "quests" then
       loc = loc["T"]
@@ -964,9 +965,9 @@ function pfDatabase:GetIDByName(name, db, partial, server)
 
     local custom = server and pfQuest_server[db] and pfQuest_server[db][id] or not server
     if loc and name then
-      if partial == true and strfind(strlower(loc), strlower(name), 1, true) and custom then
+      if partial == true and strfind(strlower(loc), lname, 1, true) and custom then
         ret[id] = loc
-      elseif partial == "LOWER" and strlower(loc) == strlower(name) and custom then
+      elseif partial == "LOWER" and strlower(loc) == lname and custom then
         ret[id] = loc
       elseif loc == name and custom then
         ret[id] = loc

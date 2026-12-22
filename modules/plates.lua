@@ -1063,9 +1063,27 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   do
     local login = CreateFrame("Frame")
     login:RegisterEvent("PLAYER_ENTERING_WORLD")
+    -- (22 Dec 2026, Morlitanan: "every login I need to go to nameplate settings and touch nameplate distance knob to
+    -- actually make it work") the number was saved and written back, but the game took no notice: the same number again is
+    -- no change to it, and right at login may be too early. So it is moved by one yard and back, at login and twice after.
+    function P.TouchPlateRange()
+      local set = tonumber(S.drawrange)
+      for _, c in ipairs(P.PlateRangeCVars()) do
+        local v = set and set + (tonumber(S.drawmargin) or 0) or c[2]
+        if v then
+          pcall(SetCVar, c[1], tostring(v - 1))
+          pcall(SetCVar, c[1], tostring(v))
+        end
+      end
+    end
     login:SetScript("OnEvent", function()
-      this:UnregisterAllEvents()
-      if tonumber(S.drawrange) then P.SetPlateRange(S.drawrange) end
+      this.left, this.at = 3, GetTime()
+      this:SetScript("OnUpdate", function()
+        if GetTime() < this.at then return end
+        P.TouchPlateRange()
+        this.left, this.at = this.left - 1, GetTime() + 3
+        if this.left <= 0 then this:SetScript("OnUpdate", nil) end
+      end)
     end)
   end
 

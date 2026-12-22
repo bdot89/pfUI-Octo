@@ -16,5 +16,11 @@ try {
   # OctoShare death / crit feeds: their own tiny host (combat-log patterns)
   & $exe "tests/octoshare-deaths.lua" | Select-Object -Last 1
   $deaths = $LASTEXITCODE
+  # modules\search-index.lua ("Find a setting") is up to date, and a search builds no page
+  $env:PFUI_SEARCHINDEX = "check"
+  & $exe "tests/run.lua" | Select-Object -Last 11
+  $index = $LASTEXITCODE
+  Remove-Item Env:PFUI_SEARCHINDEX
+  if ($index -ne 0) { exit $index }
   if ($main -ne 0) { exit $main } elseif ($stats -ne 0) { exit $stats } else { exit $deaths }
 } finally { Pop-Location }

@@ -61,6 +61,7 @@ end
 
 local function DB() return B.db.sct end
 local function PL() return B.db.sct.plates end
+local SayRows
 local function Sec1(v) return string.format("%.1f s", v) end
 local function Times(v) return string.format("%.2fx", v) end
 
@@ -78,8 +79,8 @@ local function Wheres(withPlate, withHide)
 end
 
 -- The master switch on every combat text page: off hands the game's own numbers back.
-local MASTER = { function() return B.db.sct.enabled end, function(v) CT:SetEnabled(v) end,
-                 "Combat text on or off. Off: pfUI shows none and the game's own damage and healing numbers come back. Same on every combat text page." }
+local MASTER = { function() return B.db.sct.enabled and not B.db.sct.testOnly end, function(v) CT:SetEnabled(v) end,
+                 "Combat text on or off. Off: pfUI shows none, and the game's own numbers are as they were before. Same on every combat text page." }
 
 -- (16 Nov 2026, user: "it should be clear if we have name plate or scrolling enabled or a mixture ... the settings
 -- together and easy to see") Where text goes is each message's own setting (Messages page); these read it back as
@@ -264,6 +265,7 @@ local function StatusBoard(p)
   local line
   -- the headline: master, plates, how many areas in use
   W.Live(p, function()
+    if B.db.sct.testOnly then return "|cffffd24dCombat text is OFF|r - on for this test only." end
     if not B.db.sct.enabled then return "|cffff5555Combat text is OFF|r - switch it on with the ON box above." end
     local use, n = CT.Usage(), 0
     for _, k in ipairs(CT.AREA_ORDER) do if use[k] and B.db.sct.areas[k].enabled then n = n + 1 end end
@@ -623,12 +625,14 @@ local function ApplyLook(key)
         -- (a look's crits move its way: no own crit movement left over)
         db.areas[ak].critPath, db.areas[ak].critOwn = nil, nil
         NoOwn(db.areas[ak])
+        db.areas[ak].spellNames = nil
         for k, v in pairs(l[4]) do db.areas[ak][k] = v end
         for k, v in pairs((l[6] and l[6][ak]) or {}) do db.areas[ak][k] = v end
         CT:PlaceArea(ak)
       end
       db.plates.critPath, db.plates.critOwn = nil, nil
       NoOwn(db.plates)
+      db.plates.spellNames = nil
       for k, v in pairs(l[5]) do db.plates[k] = v end
     end
   end
@@ -907,6 +911,7 @@ BUILD.ctareas = function(p)
   AimRow(p, A, function() return A().anim end, false, Place)
   Sld(p, "Text size", "How big the text is in this area.", 8, 48, 1, A, "size", Place, Px)
   Sld(p, "Time on screen", "How long each text stays.", 0.5, 8, 0.1, A, "time", nil, Sec1)
+  SayRows(p, function() return AREA.cur end, A)
   W.Dropdown(p, "Crits", "How every crit looks, here and over plates.", CT.CRIT_STYLES, function() return CT.CritStyleNow() end,
     function(v) CT.CritPreset(v) O:Refresh() end)
   W.Card(p, "Movement in detail", { folded = true, text = "How far the text travels and how the movement feels." })
@@ -1080,6 +1085,13 @@ end
 local function SetOwnCrit(T) return function(r, g, b) local t = T() t.critR, t.critG, t.critB, t.critTint = r, g, b, "own" end end
 local function CritDefault() local L = B.DEFAULTS.sct.critLook return L.r, L.g, L.b, 1 end
 -- one place's crits, glow and crit colour as settings for its right-click menu: the page's own rows, nothing drawn
+-- what a place writes next to the number: the same two ticks as its right-click menu
+function SayRows(p, key, T)
+  W.Check(p, "Mob or player name", "\"Elder Mottled Boar: 133\" here.", function() return CT.EV.Says(key(), "names") end,
+    function(v) T().names = v end)
+  W.Check(p, "Spell name", "\"133 (Shoot)\" here.", function() return CT.EV.Says(key(), "spellNames") end,
+    function(v) T().spellNames = v end)
+end
 function CT.PlaceCtls(what, key)
   local function T() return key == "plate" and PL() or B.db.sct.areas[key] or {} end
   local function Sample() SampleCritIn(key) end
@@ -1430,7 +1442,16 @@ BUILD.ctfilters = function(p)
   Chk(p, "Only damage on my target", "Your damage to anyone else is not shown (SCT - Damage).", DB, "targetOnly")
   Chk(p, "Merge hits", "Several hits of one spell within a moment become one text with the total and \"x3\".", DB, "merge")
   Chk(p, "Short numbers", "12.3k, 1.2m.", DB, "abbreviate")
-  Chk(p, "Spell names", "\"2468 (Shadow Bolt)\".", DB, "spellNames")
+  -- (for every place at once: an area's own choice is dropped)
+  local function All(what, label, tip)
+    W.Check(p, label, tip, function() return DB()[what] end, function(v)
+      DB()[what], PL()[what] = v, nil
+      for _, k in ipairs(CT.AREA_ALL) do DB().areas[k][what] = nil end
+    end)
+  end
+  All("spellNames", "Spell names", "\"2468 (Shadow Bolt)\". One area can differ: right-click it in the preview.")
+  All("names", "Mob and player names", "\"Elder Mottled Boar: 512\" in the scrolling areas (nameplates already show who). "
+    .. "One area can differ: right-click it in the preview.")
   -- (9 Nov 2026, user: a friend's texts spam weapon procs - "ignore spells we
   -- choose or damage procs ? easily")
   W.Card(p, "Spells left out", { folded = true, icon = "Interface\\Icons\\Spell_Fire_FlameShock",
@@ -1502,7 +1523,6 @@ BUILD.ctfilters = function(p)
   W.Card(p, "What the texts say", { folded = true, text = "What is written next to the numbers." })
   Chk(p, "Damage school", "\"<Fire>\" after spell damage.", DB, "schoolNames")
   Chk(p, "Colour spells by school", "Fire orange, frost blue, shadow purple... instead of the message colour.", DB, "schoolColors")
-  Chk(p, "Who hit you / you hit", "\"Name: 512\" on screen areas (nameplates already show who).", DB, "names")
   Chk(p, "Healer names", "\"+1300 (Healbot)\" on heals you get.", DB, "healerNames")
   Chk(p, "Resisted, blocked, absorbed", "\"-300 (120 resisted)\".", DB, "showResist")
   Chk(p, "Glancing ~ and crushing ^", "A ~ after glancing hits and a ^ after crushing ones.", DB, "showGlance")

@@ -2262,6 +2262,7 @@ if dumpFile and pfUI.octoui and pfUI.octoui.W then
 end
 ok(broken == 0, "every options page builds (" .. broken .. " failed)")
 if os.getenv("PFUI_AUDIT_OPTIONS") then dofile("tests/options-audit.lua") end
+if os.getenv("PFUI_SEARCHINDEX") then dofile(DIR .. "/tests/searchindex.lua") end -- (writes or checks modules\search-index.lua, then ends)
 
 -- Map Style: a preset button changes the style and the page's controls follow
 do
@@ -4646,7 +4647,8 @@ do
       Mock.Run(Row(W.tree.sub, "Killing blows"), "OnClick", "LeftButton")
       ok(ev.killBlow.area == "out" and Row(W.tree.sub, "Killing blows").d.on and W.tree:IsShown(), "a click sends it here, ticked, the menu stays")
       Mock.Run(Row(W.tree.sub, "Killing blows"), "OnClick", "LeftButton")
-      ok(ev.killBlow.area == "note", "a second click sends it home")
+      ok(not ev.killBlow.on and not Row(W.tree.sub, "Killing blows").d.on, "a second click switches it off")
+      ev.killBlow.on, ev.killBlow.area = true, "note"
       ev.killBlow.area = wasArea
       -- (22 Dec 2026, user: "could we also get the glow and crit and colour behaviour in this menu")
       local mel = ev.outMelee.area
@@ -4927,6 +4929,18 @@ do
         pfUI_config.plates.drawmargin = "2"
         ok(P.SetPlateRange(41) == 1 and cv.NameplateRange == "43", "a 2 yd margin: 43 (" .. tostring(cv.NameplateRange) .. ")")
         pfUI_config.plates.drawmargin = "0"
+        -- (22 Dec 2026) at login it is really changed, also when the saved number is the same
+        local seen = {}
+        pfUI.env.SetCVar = function(n, v) S1(n, v) table.insert(seen, v) end
+        local kr = pfUI_config.plates.drawrange
+        pfUI_config.plates.drawrange = "43"
+        P.TouchPlateRange()
+        ok(seen[1] == "42" and seen[2] == "43" and cv.NameplateRange == "43", "login: the plate distance is moved and put back")
+        pfUI_config.plates.drawrange = ""
+        cv.NameplateRange, seen = "30", {}
+        P.TouchPlateRange()
+        ok(cv.NameplateRange == "30" and table.getn(seen) == 2, "none picked: the game's own number is kept")
+        pfUI_config.plates.drawrange = kr
         _G.GetCVar, _G.SetCVar, pfUI.env.GetCVar, pfUI.env.SetCVar = gcv, scv, egc, esc
       end
       -- cast bar: a stopped cast flashes red and says who did it
@@ -5658,8 +5672,12 @@ do
         ok(rok, "page " .. pg[1] .. " refreshes: " .. tostring(rerr))
       end
     end
-    -- menus show textures and fonts
+    -- menus show textures and fonts (made on the first click, 22 Dec 2026)
     local textured, fonted = 0, 0
+    local boxes, unmade = {}, table.getn(pfUI.octoui.W.menus)
+    for _, f in ipairs(Mock.frames) do if rawget(f, "MenuOf") then table.insert(boxes, f) end end
+    ok(unmade < table.getn(boxes), "a page makes no list before it is clicked (" .. unmade .. " lists for " .. table.getn(boxes) .. " boxes)")
+    for _, f in ipairs(boxes) do f.MenuOf() end
     for _, m in ipairs(pfUI.octoui.W.menus) do
       for _, e in ipairs({ m:GetChildren() }) do
         for _, r in ipairs(e._kids or {}) do
@@ -5676,7 +5694,7 @@ do
     local octo, legacy = 0, 0
     for _, e in ipairs(O.results or {}) do
       if e.legacy and string.find(e.where, "^Nameplates") then legacy = legacy + 1 end
-      if not e.legacy and e.page and string.sub(e.page.key or "", 1, 2) == "np" then octo = octo + 1 end
+      if not e.legacy and string.sub(e.key or "", 1, 2) == "np" then octo = octo + 1 end
     end
     ok(octo > 0 and legacy == 0, "Find: nameplate settings on the new pages only (" .. octo .. " / " .. legacy .. ")")
     O.quickFind:SetText("")

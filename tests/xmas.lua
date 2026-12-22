@@ -172,6 +172,22 @@ if Mock.Shot then
       end
     end
     -- (PFUI_SHOT_MENU="Buffs": the right-click menu of that card open over the page; a second word after "/" = that list)
+    -- (PFUI_SHOT_FIND="we": that typed in Find a setting)
+    local typed = os.getenv("PFUI_SHOT_FIND")
+    if typed then
+      O:Search(typed)
+      for _ = 1, 8 do Mock.shotTick = Mock.shotTick + 1 Mock.Run(O.searchPage.body, "OnUpdate", .05) end
+    end
+    -- (PFUI_SHOT_AREA="Glow": the right-click menu of the Outgoing combat text area, that list open)
+    local area = os.getenv("PFUI_SHOT_AREA")
+    if area then
+      local W, CT = pfUI.octoui.W, pfUI.sctB.SCT
+      CT.AreaMenu({ Refresh = function() end }, "out")
+      for _, m in ipairs({ W.tree, W.tree.sub }) do m:SetParent(gui) end
+      W.tree:ClearAllPoints()
+      W.tree:SetPoint("TOPLEFT", gui, "TOPLEFT", 420, -150)
+      for _, r in ipairs(W.tree.rows) do if r.d and r.d.label == area then W.TreeSub(r) end end
+    end
     local want = os.getenv("PFUI_SHOT_MENU")
     if want then
       local W = pfUI.octoui.W

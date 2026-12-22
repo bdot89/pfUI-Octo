@@ -33,6 +33,8 @@ pfUI:RegisterModule("sct", "vanilla", function ()
   -- (16 Dec 2026) NEW: plate off screen -> scrolling area; on for a new character, off where pfUI was set up already
   if pfUI.UpdateConfigOptIn then pfUI:UpdateConfigOptIn("sct", "plates", "offScreen", true, false) end
   Fill(pfUI_config.sct, B.DEFAULTS.sct)
+  -- (a test was still running at logout)
+  if pfUI_config.sct.testOnly then pfUI_config.sct.enabled, pfUI_config.sct.testOnly = false, nil end
   B.db = { sct = pfUI_config.sct, pos = {}, locked = true }
 
   -- OctoBG's combat text settings, copied once. OctoBG may load after pfUI

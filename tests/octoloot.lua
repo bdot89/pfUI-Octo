@@ -52,6 +52,14 @@ local res = OL.Search("perdition")
 local found
 for _, r in ipairs(res) do if r.kind == "item" and r.item.id == 18816 and r.src.boss == rag then found = true end end
 ok(found, "searching an item names the boss that drops it")
+-- typed: the same list, a part a frame (22 Dec 2026)
+do
+  local steps = 0
+  local co = coroutine.create(function() return OL.Search("perdition", coroutine.yield) end)
+  local good, r
+  repeat good, r = coroutine.resume(co) steps = steps + 1 until coroutine.status(co) == "dead" or steps > 100
+  ok(good and type(r) == "table" and table.getn(r) == table.getn(res) and steps > 1, "typing searches in " .. steps .. " parts, same results")
+end
 local res2 = OL.Search("onyxia")
 local inst
 for _, r in ipairs(res2) do if r.kind == "inst" then inst = r.inst end end

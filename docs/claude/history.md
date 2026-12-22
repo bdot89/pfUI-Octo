@@ -2045,3 +2045,20 @@ use right click options on preview to help reduce UI load and make it clear what
   bars, totem set, target bar) keep them. W.HowTo adds "Right-click" to every bar by itself.
 - Unit Frames preview: fitted from the first picture (M.guessed), then drawn at quarter steps of the real size (Whole).
 - tests\xmas.lua: PFUI_SHOT_MENU="Buffs/Where" draws a page with that menu open.
+
+## Fast search, combat text off is off, names per area (22 Dec 2026, NOT seen in game; NEW FILE modules\search-index.lua = full client restart)
+- "Find a setting" was slow because the second letter built all 53 pages (22,000 frames). Now it reads modules\search-index.lua, made by
+  tools\Make-SearchIndex.ps1: RUN IT after adding or renaming a setting and before every release (PFUI_SEARCHINDEX=check fails
+  otherwise; part of tests\run.ps1). O:Reveal builds only the page you click. Dropdown lists are made on the first click (W.MiniDrop f.MenuOf).
+- Same lag elsewhere: OctoLoot (OL.StartSearch, a part a frame), /db browser (one kind a frame, also in tools\Sync-pfQuest.ps1), key
+  bindings, gear icon picker, bags (item texts read a few a frame from the click on).
+- Area / nameplate menus: Crits, Glow, Colours (CT.PlaceCtls), "Mob or player name" and "Spell name" (EV.Says(place, "names" / "spellNames"):
+  the place's own value, else db.names / db.spellNames; the switches on Text and filters clear the own values).
+- Discord "I have it turned off" / "I cant tick it off", four causes: (1) Test switched it on for good - now db.testOnly, off again after
+  the test or at login; (2) the sidebar's switch (C.blizz.combattext) and db.enabled were apart - CT.SameSwitch, off wins at login; (3) off
+  switched Blizzard's scrolling text on for everyone - off now puts back db.gameHad, and db.gameOff keeps what you switched off;
+  (4) unticking a message in a menu sent it to its usual place (CT:Unsend) - now it is off.
+- Nameplate distance needed a touch every login (Morlitanan): P.TouchPlateRange moves the CVar by 1 yd and back, 3 times after login.
+  A guess at the cause: the DLL takes no notice of the same number again. Ask if it holds.
+- Open: ProcDoc shows Lacerate on any target. It looks for a BUTTON with Lacerate's icon and asks IsUsableAction: a macro showing that icon
+  counts as usable with any target (likely, not proven). OctoProcs asks by spell name. Also open: the game's own numbers miss last hits.

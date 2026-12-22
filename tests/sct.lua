@@ -483,6 +483,12 @@ Tick(5)
 
 -- ---------------------------------------------------------------- on / off, crits, Blizzard numbers, sounds, fonts
 CT:SetEnabled(false)
+ok(Mock.cvars.CombatDamage == "0", "off: damage numbers you switched off yourself stay off")
+CT:SetEnabled(true)
+B.db.sct.gameOff = {}
+CT:SetEnabled(false)
+B.db.sct.gameHad = nil
+CT:SetEnabled(false)
 ok(not B.db.sct.enabled and Mock.cvars.CombatDamage == "1" and Mock.cvars.PetMeleeDamage == "1", "off: the game's own numbers are back")
 CT:Show("nope", 1, 1, 1, "out", {})
 ok(not LiveText("nope"), "off: nothing shown")
@@ -509,7 +515,42 @@ LoadAddOn = function(name)
     Fire("ADDON_LOADED", "Blizzard_CombatText")
   end
 end
+-- (22 Dec 2026, Discord) off does not switch on what you never had
 SHOW_COMBAT_TEXT = "0"
+CT:SetEnabled(false)
+ok(SHOW_COMBAT_TEXT == "0" and not CombatText, "off: Blizzard's scrolling text stays off when you never had it")
+CT:TestMode(true)
+ok(B.db.sct.enabled and CT:Testing(), "a test runs while it is off")
+CT:TestMode(false)
+ok(not B.db.sct.enabled, "and leaves it off")
+CT:TestMode(true)
+Tick(61)
+ok(not CT:Testing() and not B.db.sct.enabled, "off again when the test runs out")
+-- the sidebar's switch and the page's are one
+do
+  local keep = pfUI_config.blizz
+  pfUI_config.blizz = {}
+  CT:SetEnabled(true)
+  ok(pfUI_config.blizz.combattext == "0", "on: the sidebar says on")
+  CT:SetEnabled(false)
+  ok(pfUI_config.blizz.combattext == "1", "off: the sidebar says off")
+  CT:TestMode(true)
+  Fire("PLAYER_ENTERING_WORLD")
+  ok(pfUI_config.blizz.combattext == "1" and CT:Testing(), "a test does not touch it")
+  CT:TestMode(false)
+  B.db.sct.enabled = true
+  Fire("PLAYER_ENTERING_WORLD")
+  ok(not B.db.sct.enabled and pfUI_config.blizz.combattext == "1", "saved as on and off at once (before 1.7.5): off at login")
+  pfUI_config.blizz = keep
+end
+Mock.cvars.CombatDamage = "0"
+CT:SetEnabled(true)
+CT:SetEnabled(false)
+ok(Mock.cvars.CombatDamage == "0", "damage numbers you had off stay off")
+Mock.cvars.CombatDamage = "1"
+CT:SetEnabled(true)
+CT:GameNumbers("fct", true)
+CT:SetEnabled(true)
 CT:SetEnabled(false)
 ok(SHOW_COMBAT_TEXT == "1" and fctUpdates >= 1, "off: Blizzard's scrolling text back on and updated")
 CombatText_AddMessage("+875 [0x00000000000000A1]")
@@ -624,6 +665,24 @@ do
   o.fs.SetFont, o.fs.SetTextHeight, o.fs.SetPoint = setf, seth, setp
   CT:Clear()
 end
+-- names per area
+do
+  local db = B.db.sct
+  local ka, kn, ks = db.events.outSpell.area, db.names, db.spellNames
+  db.events.outSpell.area, db.names, db.spellNames, db.areas.out.names = "out", true, true, nil
+  local hit = { amount = 133, spell = "Shoot", name = "Elder Mottled Boar" }
+  CT.EV:Fire("outSpell", hit)
+  ok(LiveText("Elder Mottled Boar: 133 (Shoot)"), "the name and the spell")
+  local line
+  for _, l in ipairs(CT.AreaLines({ Refresh = function() end }, "out")) do if l.label == "Mob or player name" then line = l end end
+  ok(line and line.on, "the area's menu has the name, ticked")
+  line.fn()
+  hit.amount = 134
+  CT.EV:Fire("outSpell", hit)
+  ok(LiveText("134 (Shoot)") and db.names, "unticked: no name here, the others keep theirs")
+  db.areas.out.names, db.events.outSpell.area, db.names, db.spellNames = nil, ka, kn, ks
+  CT:Clear()
+end
 -- areas of your own
 do
   local db = B.db.sct
@@ -635,9 +694,9 @@ do
   CT.EV:Fire("honor", { amount = 77 })
   ok(LiveText("+77 Honor") and LiveText("+77 Honor").areaKey == key, "a message sent there shows there")
   CT:Unsend("honor")
-  ok(db.events.honor.area == "note" and db.events.honor.on, "taken away: back in its usual place")
-  CT:Unsend("honor")
-  ok(not db.events.honor.on, "taken away from its usual place: off")
+  ok(not db.events.honor.on, "unticked: off")
+  CT.EV:Fire("honor", { amount = 78 })
+  ok(not LiveText("+78 Honor"), "and it shows nowhere")
   CT:Send("honor", key)
   CT:Send("outSpell", key)
   CT:RemoveArea(key)

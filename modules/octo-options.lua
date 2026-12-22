@@ -1709,7 +1709,12 @@ X.NAV_W = NAV_W
     hint:SetPoint("LEFT", find, "LEFT", 7, 0)
     hint:SetText("Find a setting")
     local function Hint() if find.typing or (find:GetText() or "") ~= "" then hint:Hide() else hint:Show() end end
-    find.OnFocus = Hint
+    -- (22 Dec 2026) the list of settings is read when the box is clicked, so the first letters cost nothing
+    find.OnFocus = function(on)
+      Hint()
+      if on then O:SearchReady() O:SearchPage() end
+    end
+    find:SetScript("OnHide", function() O.FreeSearch() end)
     find:SetScript("OnEscapePressed", function()
       this:SetText("")
       this:ClearFocus()
@@ -2889,7 +2894,155 @@ X.NAV_W = NAV_W
 
   local RESULT_ROWS = 60
 
-  -- Every page built once (hidden), so the search knows every setting.
+  -- (22 Dec 2026, user: "there is a slight delay when using the search option find out why and make it FAST") The second
+  -- letter used to build every page of the window (22,000 frames in one go), and every letter wrote 3,800 texts anew to
+  -- look in them. Now modules\search-index.lua holds every setting's name, card and help (made by
+  -- tools\Make-SearchIndex.ps1; tests check it is up to date), read when the box is clicked: no page is built until a
+  -- result is picked, and a longer word only looks through what the shorter one found.
+  local IDX -- { list, seen, at }: entries { key, label, cardName, where, hay }, pfUI's own { legacy, key, label, where, hay }
+  local last -- { text, hits, n }
+  local function Lower(label, where, desc) return string.lower((label or "") .. "\1" .. (where or "") .. "\1" .. (desc or "")) end
+  local function AddEntry(e, desc)
+    e.hay = Lower(e.label, e.where, desc)
+    table.insert(IDX.list, e)
+  end
+  local function CatName(cat) return cat and cat.text and cat.text:GetText() end
+  -- the shipped list
+  local function AddShipped(data)
+    local key, title, card, cat, page, off
+    for line in string.gfind(data, "([^\n]+)") do
+      local _, _, kind, a, b = string.find(line, "^#(%u)\t([^\t]*)\t?(.*)$")
+      if kind == "P" then
+        key, title, card, cat = a, W.T(b), nil, nil
+        off = not O.BUILD[key]
+        IDX.seen[key] = IDX.seen[key] or {}
+      elseif kind == "C" then
+        card = W.T(a)
+      elseif kind == "L" then
+        cat, page = T[a], b ~= "" and T[b] or nil
+        off = O.replaced[cat] or O.replaced[O.En(cat)]
+        IDX.cats[cat] = true
+      elseif not off then
+        local _, _, label, desc = string.find(line, "^([^\t]*)\t?(.*)$")
+        if cat then
+          AddEntry({ legacy = true, label = T[label], where = cat .. (page and (" > " .. page) or ""), key = "l:" .. cat .. (page and ("/" .. page) or "") })
+        else
+          label = W.T(label)
+          IDX.seen[key][label] = true
+          if string.find(desc, "\\n", 1, true) then desc = string.gsub(desc, "\\n", "\n") end
+          AddEntry({ key = key, label = label, cardName = card or "", where = (title or key) .. " > " .. (card and card ~= "" and card or "Preview") }, W.T(desc))
+        end
+      end
+    end
+  end
+  -- settings of pages built since that the list does not have (your own areas, specs, bars...)
+  local function AddLive()
+    local n = table.getn(W.index)
+    if n < IDX.at then
+      -- (a page was made again: its old entries go)
+      local keep = {}
+      for _, e in ipairs(IDX.list) do if not e.live then table.insert(keep, e) elseif IDX.seen[e.key] then IDX.seen[e.key][e.label] = nil end end
+      IDX.list, IDX.at, last = keep, 0, nil
+    end
+    for i = IDX.at + 1, n do
+      local x = W.index[i]
+      local key = x.page and x.page.key
+      if key and x.label then
+        IDX.seen[key] = IDX.seen[key] or {}
+        if not IDX.seen[key][x.label] then
+          IDX.seen[key][x.label] = true
+          local card = x.card and x.card.title or ""
+          AddEntry({ key = key, label = x.label, cardName = W.T(card), live = x,
+            where = W.T(x.page.title or key) .. " > " .. (card ~= "" and W.T(card) or "Preview") }, x.desc)
+        end
+      end
+    end
+    IDX.at = n
+  end
+  -- pfUI's own settings the list does not have (another add-on's pages in pfUI's window)
+  local function AddOld()
+    for _, obj in pairs(g.searchDB or {}) do
+      local cap, n = obj[0], table.getn(obj)
+      local cname, pname = CatName(obj[n]), n > 1 and CatName(obj[1]) or nil
+      if cap and cname and not IDX.cats[cname] and not O.replaced[cname] and not O.replaced[O.En(cname)] then
+        AddEntry({ legacy = true, label = cap, where = cname .. (pname and (" > " .. pname) or ""),
+          key = "l:" .. cname .. (pname and ("/" .. pname) or ""), region = obj[-1] })
+      end
+    end
+  end
+  -- pfUI's pages fill searchDB when first shown
+  local function BuildOld(cat)
+    if not cat.area then return end
+    local was = cat.area:IsShown()
+    cat.area:Show()
+    for _, child in ipairs(cat.children or {}) do
+      if child.area and not child.area:IsShown() then
+        child.area:Show()
+        child.area:Hide()
+      end
+    end
+    if not was then cat.area:Hide() end
+  end
+  function O:SearchReady()
+    if not IDX then
+      IDX, last = { list = {}, seen = {}, cats = {}, at = 0 }, nil
+      if pfUI.octoSearchIndex then
+        AddShipped(pfUI.octoSearchIndex)
+        for _, cat in ipairs(g.frames.order or {}) do
+          local name = CatName(cat)
+          if name and not IDX.cats[name] and not O.replaced[name] and not O.replaced[O.En(name)] then BuildOld(cat) end
+        end
+      else
+        self:BuildAll() -- (the list is a new file: not there until the game was closed once)
+      end
+      AddOld()
+    end
+    if table.getn(W.index) ~= IDX.at then AddLive() end
+    return IDX.list
+  end
+  -- (closed: the read list goes, about a megabyte)
+  function O.FreeSearch() IDX, last = nil, nil end
+  -- every setting matching text, best first (only the ones that can be shown are put in order)
+  local function Find(text)
+    local list = O:SearchReady()
+    local words = {}
+    for w in string.gfind(text, "%S+") do table.insert(words, w) end
+    local n = table.getn(list)
+    if last and last.n == n and string.sub(text, 1, string.len(last.text)) == last.text then list = last.hits end
+    local hits, find, nw = {}, string.find, table.getn(words)
+    for _, e in ipairs(list) do
+      local hay, all = e.hay, true
+      for i = 1, nw do if not find(hay, words[i], 1, true) then all = false break end end
+      if all then table.insert(hits, e) end
+    end
+    last = { text = text, hits = hits, n = n }
+    local tally = {}
+    for i, e in ipairs(hits) do
+      local _, _, l, w, d = find(e.hay, "^([^\1]*)\1([^\1]*)\1(.*)$")
+      e.score, e.order = W.Score(text, l, w, d) or 0, i
+      local s = math.floor(e.score)
+      tally[s] = (tally[s] or 0) + 1
+    end
+    -- the score the last shown one has: only those are sorted, the rest follows
+    local scores, sum, least = {}, 0, nil
+    for s in pairs(tally) do table.insert(scores, s) end
+    table.sort(scores, function(a, b) return a > b end)
+    for _, s in ipairs(scores) do
+      sum = sum + tally[s]
+      least = s
+      if sum >= RESULT_ROWS then break end
+    end
+    local out, rest = {}, {}
+    for _, e in ipairs(hits) do table.insert(e.score >= least and out or rest, e) end
+    table.sort(out, function(a, b)
+      if a.score ~= b.score then return a.score > b.score end
+      return a.order < b.order
+    end)
+    for _, e in ipairs(rest) do table.insert(out, e) end
+    return out
+  end
+
+  -- Every page built once (hidden): only when the shipped list is not there.
   function O:BuildAll()
     if self.allBuilt then return end
     for key in pairs(self.BUILD) do
@@ -2897,19 +3050,7 @@ X.NAV_W = NAV_W
       if self.current ~= "o:" .. key then p.frame:Hide() end
     end
     -- pfUI's pages fill searchDB when first shown
-    for _, cat in ipairs(g.frames.order or {}) do
-      if cat.area then
-        local was = cat.area:IsShown()
-        cat.area:Show()
-        for _, child in ipairs(cat.children or {}) do
-          if child.area and not child.area:IsShown() then
-            child.area:Show()
-            child.area:Hide()
-          end
-        end
-        if not was then cat.area:Hide() end
-      end
-    end
+    for _, cat in ipairs(g.frames.order or {}) do BuildOld(cat) end
     self.allBuilt = true
     if self.current and not self.searching then self:Select(self.current) end
   end
@@ -2942,27 +3083,6 @@ X.NAV_W = NAV_W
     return p
   end
 
-  -- pfUI's own labels that hold the text: { label, where, frame, key }
-  local function FindLegacy(text, out)
-    local db = g.searchDB
-    if not db then return end
-    for _, obj in pairs(db) do
-      local cap = obj[0]
-      local n = table.getn(obj)
-      local cat, page = obj[n], (n > 1) and obj[1] or nil
-      local cname = cap and cat and cat.text and cat.text:GetText()
-      local pname = page and page.text and page.text:GetText()
-      if cname and not O.replaced[cname] and not O.replaced[O.En(cname)] then
-        local where = cname .. (pname and (" > " .. pname) or "")
-        local s = W.Score(text, cap, where)
-        if s then
-          table.insert(out, { legacy = true, label = cap, where = where, score = s,
-                              key = "l:" .. cname .. (pname and ("/" .. pname) or ""), region = obj[-1] })
-        end
-      end
-    end
-  end
-
   function O:Search(text)
     if not self.frame then return end
     text = string.gsub(text or "", "^%s*(.-)%s*$", "%1")
@@ -2974,15 +3094,7 @@ X.NAV_W = NAV_W
       end
       return
     end
-    self:BuildAll()
-    local res = W.Find(text)
-    FindLegacy(string.lower(text), res)
-    -- best match first; equal ones keep the window's order
-    for i, e in ipairs(res) do e.order = i end
-    table.sort(res, function(a, b)
-      if a.score ~= b.score then return a.score > b.score end
-      return a.order < b.order
-    end)
+    local res = Find(string.lower(text))
     self.results = res
     local p = self:SearchPage()
     local n = table.getn(res)
@@ -2996,20 +3108,19 @@ X.NAV_W = NAV_W
       local row, e = p.rows[i], res[i]
       if e then
         row.b.entry = e
-        local where
-        if e.legacy then
-          where = e.where
-        else
-          where = e.page.title or e.page.key
-          if e.card then where = where .. " > " .. (e.card.title or "Preview") end
+        local line = e.label .. "   |cff999999" .. e.where .. "|r"
+        if row.b.line ~= line then
+          row.b.line = line
+          row.b.text:SetText(line)
         end
-        row.b.text:SetText(e.label .. "   |cff999999" .. where .. "|r")
         row:Show()
       else
         row.b.entry = nil
         row:Hide()
       end
     end
+    -- (the next letters: the results page is up already)
+    if self.searching and p.frame:IsShown() then W.Refresh(p) return end
     for _, b in pairs(self.nav) do if b.bar and not b.group then NavMark(b, false) elseif b.sel then b.sel:Hide() end end
     self.frame.title:SetText("Find a setting")
     self.frame.version:SetText("")
@@ -3018,19 +3129,58 @@ X.NAV_W = NAV_W
   end
 
   -- Opens a search result's page (and card), scrolls to it and makes it glow.
+  -- the setting on its page (built now if it was not): the same words in the same card, else the same words
+  local function OnPage(e)
+    if e.live and O.pages[e.key] == e.live.page then return e.live end
+    local p, near = O:Page(e.key), nil
+    for _, x in ipairs(W.index) do
+      if x.page == p and (x.label == e.label or W.T(x.label) == e.label) then
+        if W.T(x.card and x.card.title or "") == e.cardName then return x end
+        near = near or x
+      end
+    end
+    return near
+  end
+  local function OldRegion(e)
+    for _, obj in pairs(g.searchDB or {}) do
+      if obj[0] == e.label then
+        local n = table.getn(obj)
+        local cname, pname = CatName(obj[n]), n > 1 and CatName(obj[1]) or nil
+        if cname and "l:" .. cname .. (pname and ("/" .. pname) or "") == e.key then return obj[-1] end
+      end
+    end
+  end
   function O:Reveal(e)
+    if e and e.key and not e.legacy then
+      local x = OnPage(e)
+      if not x then
+        self.searching = nil
+        self:Select("o:" .. e.key)
+        return
+      end
+      e = x
+    end
     -- a find on a card Simple hides: show every option (12 Dec 2026)
     if e and e.card and W.SimpleHidden and W.SimpleHidden(e.card) then W.SetSimple(false) end
     self.searching = nil
     if e.legacy then
       self:Select(e.key)
-      local region = e.region
-      local sf = region and region:GetParent() and region:GetParent().parent
-      if sf and sf.SetVerticalScroll then
-        local top, at = region:GetParent():GetTop(), region:GetTop()
-        if top and at then sf:SetVerticalScroll(math.max(0, top - at - 40)) end
-      end
-      if region then W.Flash(region) end
+      -- (a page shown for the first time has its places a moment later)
+      local wait = O.oldWait or CreateFrame("Frame", nil, self.frame)
+      O.oldWait = wait
+      wait.n = 0
+      wait:SetScript("OnUpdate", function()
+        this.n = this.n + 1
+        if this.n < 2 then return end
+        this:SetScript("OnUpdate", nil)
+        local region = e.region or OldRegion(e)
+        local sf = region and region:GetParent() and region:GetParent().parent
+        if sf and sf.SetVerticalScroll then
+          local top, at = region:GetParent():GetTop(), region:GetTop()
+          if top and at then sf:SetVerticalScroll(math.max(0, top - at - 40)) end
+        end
+        if region then W.Flash(region) end
+      end)
       return
     end
     local p = e.page

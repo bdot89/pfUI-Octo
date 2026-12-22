@@ -172,19 +172,32 @@ pfUI:RegisterModule("gear-options", "vanilla", function ()
     -- the list: the extra pictures first, then every macro icon (once each)
     function picker:Fill()
       local find = string.lower(self.search:GetText() or "")
-      local list, seen = {}, {}
-      local function Add(path)
-        if not path or path == "" or seen[path] then return end
-        seen[path] = true
-        if find == "" or string.find(string.lower(path), find, 1, true) then table.insert(list, path) end
+      -- (22 Dec 2026) every icon's name is read once an opening; a letter only looks through them, the wheel not even that
+      if not self.all then
+        local all, low, seen = {}, {}, {}
+        local function Add(path)
+          if not path or path == "" or seen[path] then return end
+          seen[path] = true
+          table.insert(all, path)
+          table.insert(low, string.lower(path))
+        end
+        for _, path in ipairs(self.extra or {}) do Add(path) end
+        for i = 1, (GetNumMacroIcons and GetNumMacroIcons() or 0) do
+          local path = GetMacroIconInfo(i)
+          -- (a bare icon name gets its folder)
+          if path and not string.find(path, "\\", 1, true) then path = "Interface\\Icons\\" .. path end
+          Add(path)
+        end
+        self.all, self.low, self.found = all, low, nil
       end
-      for _, path in ipairs(self.extra or {}) do Add(path) end
-      for i = 1, (GetNumMacroIcons and GetNumMacroIcons() or 0) do
-        local path = GetMacroIconInfo(i)
-        -- (a bare icon name gets its folder)
-        if path and not string.find(path, "\\", 1, true) then path = "Interface\\Icons\\" .. path end
-        Add(path)
+      if self.found ~= find then
+        self.found = find
+        self.list = find == "" and self.all or {}
+        if find ~= "" then
+          for i, l in ipairs(self.low) do if string.find(l, find, 1, true) then table.insert(self.list, self.all[i]) end end
+        end
       end
+      local list = self.list
       self.shown = list
       local ar, ag, ab = Accent()
       for i, b in ipairs(self.buttons) do
@@ -206,7 +219,7 @@ pfUI:RegisterModule("gear-options", "vanilla", function ()
   -- open it beside owner; extra = pictures to put first; onPick(path)
   function GO.IconPicker(owner, current, extra, onPick)
     local f = Picker()
-    f.onPick, f.current, f.extra, f.top = onPick, current, extra, 0
+    f.onPick, f.current, f.extra, f.top, f.all = onPick, current, extra, 0, nil
     f.search:SetText("")
     f:ClearAllPoints()
     f:SetPoint("TOPLEFT", owner, "BOTTOMLEFT", 0, -4)

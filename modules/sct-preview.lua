@@ -101,7 +101,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
             local s = e.group == gk and DB().events[e.key]
             if s and not (s.on and s.area == key) then full = false end
           end
-          local l = { { label = full and "None of these here" or "All of these here", fn = function()
+          local l = { { label = full and "Switch all of these off" or "All of these here", fn = function()
             for _, e in ipairs(CT.EVENTS) do
               if e.group == gk then if full then CT:Unsend(e.key) else CT:Send(e.key, key) end end
             end
@@ -116,7 +116,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
               local short = string.gsub(e.label, "%s*%(.-%)", "")
               local now = not s.on and "off" or Name(s.area)
               table.insert(l, { label = short .. (on and "" or ("  |cff8a8f99" .. now .. "|r")), on = on,
-                tip = e.label .. "\n" .. (on and "Shows here. Click: not here any more." or "Click: show it here. Now: " .. now .. "."), fn = function()
+                tip = e.label .. "\n" .. (on and "Shows here. Click: off." or "Click: show it here. Now: " .. now .. "."), fn = function()
                   if on then CT:Unsend(e.key) else CT:Send(e.key, key) end
                   Changed(M)
                 end })
@@ -144,9 +144,19 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       table.insert(l, { label = W.T(o.label), on = now == k, tip = W.T(o.tip), fn = function() c.set(k) Changed(M) end })
     end
   end
+  local function OnOff(v) return v and "|cff55dd66" .. W.T("On") .. "|r" or "|cffe07070" .. W.T("Off") .. "|r" end
   function CT.LookLines(M, key)
     local function T() return key == "plate" and DB().plates or DB().areas[key] end
+    -- (22 Dec 2026, user: "right click menu and in options to remove or add the name")
+    local function Say(label, what, tip)
+      return { label = label, tip = tip, on = CT.EV.Says(key, what) and true or false, val = OnOff(CT.EV.Says(key, what)), fn = function()
+        T()[what] = not CT.EV.Says(key, what)
+        Changed(M)
+      end }
+    end
     return {
+      Say("Mob or player name", "names", "\"Elder Mottled Boar: 133\". Ticked: the name is written here."),
+      Say("Spell name", "spellNames", "\"133 (Shoot)\". Ticked: the spell is written here."),
       { label = "Crits", tip = "How crits appear here, how big, and which way they go.", sub = function() return Lines("crits", key) end },
       { label = "Glow", tip = "The flash behind the text here.", sub = function()
         local l = { w = 340 }
@@ -211,7 +221,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       return l
     end })
     for _, l in ipairs(CT.LookLines(M, key)) do table.insert(out, l) end
-    table.insert(out, { label = "Show this area", on = a.enabled, fn = function() Set("enabled", not a.enabled) end })
+    table.insert(out, { label = "Show this area", on = a.enabled, val = OnOff(a.enabled), fn = function() Set("enabled", not a.enabled) end })
     table.insert(out, { label = "Test it", fn = function()
       CT:Show("1234", 1, 1, 1, key, {})
       CT:Show("5678", 1, .82, .2, key, { crit = true })

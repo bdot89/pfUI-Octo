@@ -362,6 +362,8 @@ function EV.Sample(key)
   local r = S_AMT[key] or { 150, 2400 }
   local text = Fill(fmt, EV.Num(math.random(r[1], r[2])), S_SPELL[key] or "Fireball", "Defias Pillager", S_KIND[key] or "")
   local hit = string.find(fmt, "%%a") and CT.EVENT[key].group ~= "reward" and CT.EVENT[key].group ~= "warn" and key ~= "inPower"
+  if hit and EV.Says(ev.area, "spellNames") and string.find(key, "Spell") then text = text .. " (Fireball)" end
+  if hit and EV.Says(ev.area, "names") then text = "Defias Pillager: " .. text end
   return text, ev.r, ev.g, ev.b, ev.crit or (hit and math.random() < .25) or false
 end
 
@@ -467,6 +469,15 @@ function EV:LateKills()
   end
 end
 
+-- Does a place write this ("names" = who, "spellNames")? Its own choice, else the one for all combat text.
+function EV.Says(where, what)
+  local db = B.db.sct
+  local t = where == "plate" and db.plates or db.areas[where]
+  if t and t[what] ~= nil then return t[what] end
+  if what == "names" and where == "plate" then return false end
+  return db[what]
+end
+
 function EV:Fire(key, info)
   local db = B.db.sct
   if not db.enabled then return end
@@ -513,9 +524,9 @@ function EV:Fire(key, info)
     if info.suffix then text = text .. " " .. info.suffix end
     if info.glance and db.showGlance then text = text .. "~" end
     if info.crush and db.showGlance then text = text .. "^" end
-    if spell and db.spellNames and not string.find(fmt, "%%s") then text = text .. " (" .. spell .. ")" end
+    if spell and EV.Says(where, "spellNames") and not string.find(fmt, "%%s") then text = text .. " (" .. spell .. ")" end
     if info.school and db.schoolNames and SCHOOL[info.school] and info.school > 0 then text = text .. " <" .. SCHOOL[info.school] .. ">" end
-    if info.name and db.names and not string.find(fmt, "%%n") and where ~= "plate" then text = info.name .. ": " .. text end
+    if info.name and EV.Says(where, "names") and not string.find(fmt, "%%n") then text = info.name .. ": " .. text end
     if info.healer and db.healerNames then text = text .. " (" .. info.healer .. ")" end
     if info.extra and db.showResist then text = text .. " " .. info.extra end
     return text
@@ -1381,6 +1392,13 @@ local function FctSet(on)
 end
 
 function CT:GameNumbers(which, on)
+  -- what you picked on the page is kept, with our combat text on or off
+  local db = B.db and B.db.sct
+  if db then
+    db.gameWanted, db.gameOff = db.gameWanted or {}, db.gameOff or {}
+    db.gameWanted[which] = on and true or nil
+    db.gameOff[which] = not on and true or nil
+  end
   if which == "fct" then
     FctSet(on)
     return
@@ -1388,12 +1406,6 @@ function CT:GameNumbers(which, on)
   local cvar = GAME_CVARS[which] or "CombatDamage"
   local ok = pcall(SetCVar, cvar, on and "1" or "0")
   if not ok then B:Print(cvar .. ": not on this client") end
-  -- what you picked on the page is kept (CT:KeepGameNumbersOff leaves the ones you want alone)
-  local db = B.db and B.db.sct
-  if db then
-    db.gameWanted = db.gameWanted or {}
-    db.gameWanted[which] = on and true or nil
-  end
 end
 
 -- (19 Nov 2026, user in a raid: "i have normal heal text coming now" - SuperWoW's heal numbers over every
@@ -1402,7 +1414,13 @@ end
 -- heal numbers are kept off at every login, unless you switched one on yourself on the Combat Text page.
 function CT:KeepGameNumbersOff()
   local db = B.db.sct
-  if not db.enabled then return end
+  -- (ours off: the ones you switched off yourself stay off - SuperWoW's heal numbers came back at every start)
+  if not db.enabled then
+    for w in pairs(db.gameOff or {}) do
+      if GAME_CVARS[w] and CT:GameNumbersOn(w) then pcall(SetCVar, GAME_CVARS[w], "0") end
+    end
+    return
+  end
   local wanted = db.gameWanted or {}
   local off = {}
   for _, w in ipairs({ "dmg", "pet", "heal" }) do
@@ -1426,33 +1444,59 @@ B:On("ADDON_LOADED", function() CT:FixHealerNames() end)
 -- The master switch (top of every combat text page, the quick bar, /obg sct
 -- on | off): off gives the game's own numbers back, on takes them away again
 -- so nothing shows twice.
+-- (22 Dec 2026, Discord: "I got new combat text, although I have it turned off") off puts back what you had before ours
+-- came, no more: it used to switch Blizzard's scrolling text over your character on for everyone.
+-- (22 Dec 2026, a picture from Discord: the sidebar said off, the page "Combat text is ON") the sidebar's switch /
+-- "pfUI Octo - Blizzard" (C.blizz.combattext) and this one were saved apart: they are one now.
+function CT.SameSwitch()
+  local bl, db = pfUI_config.blizz, B.db.sct
+  if type(bl) ~= "table" then return end
+  bl.combattext = db.enabled and not db.testOnly and "0" or "1"
+  if pfUI.blizz and pfUI.blizz.state then pfUI.blizz.state.combattext = bl.combattext == "1" and "blizz" or "octo" end
+end
+
 function CT:SetEnabled(on)
   local db = B.db.sct
-  db.enabled = on and true or false
+  local was = db.enabled and not db.testOnly and true or false
+  on = on and true or false
+  db.enabled, db.testOnly, db.fctFixed = on and true or false, nil, true
+  CT.SameSwitch()
+  if on and not was then
+    db.gameHad = {}
+    for _, w in ipairs({ "dmg", "pet", "heal", "fct" }) do db.gameHad[w] = self:GameNumbersOn(w) and true or false end
+  end
   if not on then
     self:Clear()
     if self:Testing() then self:TestMode(false) end
   end
+  local had, wanted = db.gameHad or {}, db.gameWanted or {}
   for _, w in ipairs({ "dmg", "pet", "heal" }) do
-    pcall(SetCVar, GAME_CVARS[w], on and "0" or "1")   -- HealingText exists only with SuperWoW
+    pcall(SetCVar, GAME_CVARS[w], not on and (had[w] ~= false or wanted[w]) and not (db.gameOff or {})[w] and "1" or "0")   -- HealingText exists only with SuperWoW
   end
-  FctSet(not on)   -- Blizzard's scrolling text over your character
-  B:Print("combat text " .. (on and "|cff55ff55on|r - the game's own numbers are off" or
-    "|cffff5555off|r - the game's own damage and healing numbers are back"))
+  local fct = not on and (had.fct or wanted.fct) and true or false
+  if fct or SHOW_COMBAT_TEXT == "1" then FctSet(fct) end   -- Blizzard's scrolling text over your character
+  if on ~= was then B:Print("combat text " .. (on and "|cff55ff55on|r - the game's own numbers are off" or
+    "|cffff5555off|r - the game's own numbers are as they were before")) end
   if B.Options then B.Options:Refresh() end
 end
 
 -- Spy-style nameplates: the plates must be up for text to rise from them.
 B:On("PLAYER_ENTERING_WORLD", function()
   local db = B.db.sct
+  -- one of the two switches off (saved apart before 1.7.5): off
+  local bl = pfUI_config.blizz
+  if db.enabled and not db.testOnly and type(bl) == "table" and bl.combattext == "1" then CT:SetEnabled(false) end
+  CT.SameSwitch()
   if db.enabled and db.plates.autoShow and ShowNameplates then ShowNameplates() end
   -- once: the game's own damage / SuperWoW healing numbers would show twice
   -- (SCT - Damage switched the game's off by default too)
   if db.enabled and not db.gameNumbersDone then
     db.gameNumbersDone = true
     local off = {}
-    if CT:GameNumbersOn("dmg") then CT:GameNumbers("dmg", false) table.insert(off, "damage") end
-    if CT:GameNumbersOn("heal") then CT:GameNumbers("heal", false) table.insert(off, "healing") end
+    db.gameHad = db.gameHad or {}
+    for _, w in ipairs({ "dmg", "pet", "heal" }) do if db.gameHad[w] == nil then db.gameHad[w] = CT:GameNumbersOn(w) and true or false end end
+    if CT:GameNumbersOn("dmg") then pcall(SetCVar, GAME_CVARS.dmg, "0") table.insert(off, "damage") end
+    if CT:GameNumbersOn("heal") then pcall(SetCVar, GAME_CVARS.heal, "0") table.insert(off, "healing") end
     if off[1] then
       B:Print("combat text: the game's own " .. table.concat(off, " and ") .. " numbers are off so nothing shows twice - "
         .. "/obg sct to switch them back on")
@@ -1464,11 +1508,20 @@ B:On("PLAYER_ENTERING_WORLD", function()
   if db.enabled and not db.gameFctDone then
     db.gameFctDone = true
     if CT:GameNumbersOn("fct") then
-      CT:GameNumbers("fct", false)
+      db.gameHad = db.gameHad or {}
+      db.gameHad.fct = true
+      FctSet(false)
       B:Print("combat text: the game's scrolling text over your character is off so heals don't show twice - "
         .. "/obg sct off gives the game's text back")
     end
   end
+  -- once: ours is off and our old switch had put the game's scrolling text on
+  if not db.enabled and not db.fctFixed and CT:GameNumbersOn("fct") and not (db.gameWanted or {}).fct then
+    FctSet(false)
+    B:Print("combat text: the game's scrolling text over your character is off again (an older version switched it on). "
+      .. "To have it: /pfui, Combat Text, The game's own numbers.")
+  end
+  db.fctFixed = true
   CT:FixHealerNames()
   -- (20 Nov 2026, Lobo: "i stopped getting the announcement text when overpower / revenge can be used") the
   -- AUTO_ATTACK_* events - your swings and the ones at you, so dodges and parries: Overpower, Revenge, Riposte,
@@ -1556,12 +1609,20 @@ function CT:Testing()
   return self.testUntil and GetTime() < self.testUntil
 end
 
+function CT.EndTest()
+  local db = B.db.sct
+  if not db.testOnly then return end
+  db.testOnly, db.enabled = nil, false
+  CT:Clear()
+end
+
 -- Test mode: a round every 0.8 s for a minute (or until switched off).
 function CT:TestMode(on)
   if on then
     if not B.db.sct.enabled then
-      B.db.sct.enabled = true
-      B:Print("combat text switched on for the test")
+      -- (22 Dec 2026: it stayed on for good) testOnly: off again when the test ends, or at the next login
+      B.db.sct.enabled, B.db.sct.testOnly = true, true
+      B:Print("combat text is on for this test only")
     end
     self.testUntil = GetTime() + 60
     if B.Threat then B.Threat:Sample(60) end
@@ -1570,6 +1631,7 @@ function CT:TestMode(on)
     end
   else
     self.testUntil = nil
+    CT.EndTest()
     if B.Threat then B.Threat.sampleUntil = nil end
   end
   if B.Options then B.Options:Refresh() end
@@ -1579,6 +1641,7 @@ B:Every(0.8, function()
   if not CT.testUntil then return end
   if GetTime() >= CT.testUntil then
     CT.testUntil = nil
+    CT.EndTest()
     if B.Options then B.Options:Refresh() end
     return
   end

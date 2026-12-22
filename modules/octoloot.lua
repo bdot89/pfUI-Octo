@@ -729,7 +729,17 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
   -- ---------------------------------------------------------------- search
 
   -- instances, bosses and items whose name has the text: { { kind = "inst" | "boss" | "item", ... } }
-  function OL.Search(text)
+  -- (22 Dec 2026, user: "find any other lag like this and repair it") some 35,000 names are looked through: pause (typing
+  -- in the box) is called every 3,000 of them, so the window stays smooth; without it the whole search runs at once
+  function OL.Search(text, pause)
+    local looked = 0
+    local function Step()
+      looked = looked + 1
+      if looked >= 3000 then
+        looked = 0
+        pause()
+      end
+    end
     local db = OL.LoadPages()
     local out = {}
     if not db or not text or string.len(text) < 2 then return out end
@@ -746,6 +756,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     local src = OL.Sources()
     local items = {}
     for id, line in pairs(OL.ItemIndex()) do
+      if pause then Step() end
       -- the name is the 4th field; a plain find on the line, then the field checked
       if string.find(string.lower(line), q, 1, true) then
         local it = OL.Item(id)
@@ -770,6 +781,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
       if type(qn) == "table" then
         local found = {}
         for id, l in pairs(qn) do
+          if pause then Step() end
           if type(l) == "table" and l.T and has(l.T) then
             table.insert(found, { id = id, t = l.T })
             if table.getn(found) >= 150 then break end
@@ -783,6 +795,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
       if type(inames) == "table" then
         local extra = {}
         for id, n in pairs(inames) do
+          if pause then Step() end
           if type(n) == "string" and not src[id] and has(n) then
             table.insert(extra, OL.AnyItem(id, n))
             if table.getn(extra) >= 150 then break end
@@ -1058,7 +1071,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     sb:SetScript("OnTextChanged", function()
       local t = this:GetText() or ""
       if t ~= "" then hint:Hide() end
-      OL.searchAt = GetTime() + .25
+      OL.searchAt, OL.searchCo = GetTime() + .1, nil
       OL.searchText = t
     end)
     f.search = sb
@@ -1454,11 +1467,13 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     map:Hide()
     f.map = map
 
-    -- the search's wait (.25 s after the last key) - only while the window is open
+    -- the search's wait (.1 s after the last key) - only while the window is open
     f:SetScript("OnUpdate", function()
       if OL.searchAt and GetTime() >= OL.searchAt then
         OL.searchAt = nil
-        OL.RunSearch(OL.searchText)
+        OL.StartSearch(OL.searchText)
+      elseif OL.searchCo then
+        OL.StepSearch()
       end
       if OL.iconAt and GetTime() >= OL.iconAt then
         -- pictures the game learns while the window is open
@@ -2131,7 +2146,25 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     OL.PaintItems()
   end
 
+  -- typing: the same search a part a frame; a new letter starts over
+  function OL.StartSearch(text)
+    if not text or string.len(text) < 2 then OL.RunSearch(text) return end
+    OL.searchCo = coroutine.create(function() return OL.Search(text, coroutine.yield) end)
+    OL.StepSearch()
+  end
+  function OL.StepSearch()
+    local co = OL.searchCo
+    if not co then return end
+    local good, res = coroutine.resume(co)
+    if good and coroutine.status(co) ~= "dead" then return end
+    OL.searchCo = nil
+    if not good then error(res, 0) end
+    OL.results = res
+    OL.itemTop = 0
+    OL.PaintMain()
+  end
   function OL.RunSearch(text)
+    OL.searchCo = nil
     if not text or string.len(text) < 2 then
       if OL.results then OL.results = nil OL.PaintMain() end
       return
@@ -2141,7 +2174,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     OL.PaintMain()
   end
   function OL.ClearSearch()
-    OL.results = nil
+    OL.results, OL.searchCo, OL.searchAt = nil, nil, nil
     if OL.frame then
       OL.frame.search:SetText("")
       OL.frame.search:ClearFocus()

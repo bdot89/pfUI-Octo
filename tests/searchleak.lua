@@ -26,6 +26,10 @@ O:Open()
 O.allBuilt = nil
 for _, p in pairs(O.pages) do p.frame:Hide() end
 O.pages = {}
+-- (22 Dec 2026: a search builds no page any more; without the shipped list it still builds them all)
+O.FreeSearch()
+local shipped = pfUI.octoSearchIndex
+pfUI.octoSearchIndex = nil
 O:Search("font")
 
 ok(preview and not preview:IsShown(), "Find a setting: a preview kept above its page is put away when the search builds the page")
@@ -58,5 +62,7 @@ ok(table.getn(leaks) == 0, "Find a setting: no frame of the pages it builds stay
 
 O:Search("")
 O.BUILD.zzsearchleak = nil
+O.FreeSearch()
+pfUI.octoSearchIndex = shipped
 if O.pages.zzsearchleak then O.pages.zzsearchleak.frame:Hide() O.pages.zzsearchleak = nil end
 pfUI.gui:Hide()

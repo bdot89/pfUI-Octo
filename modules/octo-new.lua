@@ -24,6 +24,8 @@ N.LIST = N.LIST or {}
 local SEED = {
   { id = "ctplaceglow", page = "ctareas", label = "Glow", card = "Glow and crit colour", ver = "1.7.5",
     text = "Combat text: every area and the nameplates can have their own glow and crit colour. Right-click an area in the preview: Crits, Glow, Colours." },
+  { id = "ctnames", page = "ctareas", label = "Mob or player name", card = "This area", ver = "1.7.5",
+    text = "Combat text: write or hide the mob's name and the spell's name in each area. Right-click an area in the preview." },
   { id = "ctownareas", page = "ctareas", label = "Name", card = "This area", ver = "1.7.3",
     text = "Combat Text > Scrolling areas: make areas of your own, and right-click any area in the preview to pick which messages show there." },
   { id = "ctkills", page = "ctevents", label = "Your killing blows", card = "Killing blows", ver = "1.7.3",

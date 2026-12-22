@@ -77,6 +77,8 @@ see "Roadmap" below.
 - Unknown widget fields return a no-op function only when named like a method (Set*, Get*, Is*...,
   `IsMethodName` in mock.lua): pfUI stores data under CamelCase keys (gui.frames["General"]).
 - `..\OctoBG\tools\LuaCheck.ps1 -Files @(<full paths>) -Globals` on every changed Lua file.
+- After adding or renaming any setting, and before every release: `tools\Make-SearchIndex.ps1` (the list "Find a setting"
+  reads; the tests fail when it is out of date).
 - Releases: after writing the README "New in x.y.z" section, run `tools\Make-UpdateNotes.ps1` (writes
   modules\updatenotes.lua, the update window's "what's new"; tests\updatepopup.lua fails when its newest version is not
   the toc's). Older clients get the titles over the addon channel ("N:<ver>" asks, "W^<ver>^title^..." answers).
@@ -217,3 +219,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L1996: Loot: the whole pile in one (22 Dec 2026, NOT seen in game; loot filter defaults kept area looting off)
 - L2009: Pages squared up, combat text overhaul (22 Dec 2026, NOT seen in game; own areas, right-click menus W.TreeMenu, skull on kills, Clean look, whole-pixel letters)
 - L2028: Section buttons and right-click menus on every preview (22 Dec 2026, NOT seen in game; O.SECTIONS, W.PartMenu, W.PartClick)
+- L2049: Fast search, combat text off is off, names per area (22 Dec 2026, NOT seen in game; NEW FILE = full client restart; Make-SearchIndex.ps1, CT.SameSwitch, EV.Says)

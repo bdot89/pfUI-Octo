@@ -1020,8 +1020,44 @@ pfUI:RegisterModule("bags", "vanilla:tbc", function ()
         frame.search.edit:SetText(T["Search"])
         frame.search.edit:SetTextColor(.5,.5,.5,1)
 
+        -- an item's whole tooltip in small letters, kept
+        frame.search.Read = function(itemLink, bag, slot)
+          local db = frame.search.db
+          if not db[itemLink] then
+            scanner:SetBagItem(bag, slot)
+            local str = ""
+            for k, v in pairs(scanner:Text()) do
+              str = str .. (v[1] or "") .. (v[2] or "")
+            end
+            db[itemLink] = strlower(str)
+          end
+          return db[itemLink]
+        end
+        -- (22 Dec 2026) read a few a frame from the click on, not all at the first letter
+        frame.search.Warm = function()
+          local n = 0
+          while n < 6 do
+            local bag, slot = this.bag, this.slot + 1
+            if slot > (bag == -2 and 0 or GetContainerNumSlots(bag) or 0) then
+              this.bag, this.slot = bag + 1, 0
+              if this.bag > 11 then this:SetScript("OnUpdate", nil) return end
+            else
+              this.slot = slot
+              local link = GetContainerItemLink(bag, slot)
+              if link and not this.db[link] then
+                this.Read(link, bag, slot)
+                n = n + 1
+              end
+            end
+          end
+        end
+
         frame.search.edit:SetScript("OnEditFocusGained", function()
           this:SetText("")
+          if C.appearance.bags.fulltext == "1" then
+            frame.search.bag, frame.search.slot = -1, 0
+            frame.search:SetScript("OnUpdate", frame.search.Warm)
+          end
         end)
 
         frame.search.edit:SetScript("OnEditFocusLost", function()
@@ -1048,19 +1084,7 @@ pfUI:RegisterModule("bags", "vanilla:tbc", function ()
                 local itemstring = string.sub(itemLink, string.find(itemLink, "%[")+1, string.find(itemLink, "%]")-1)
 
                 if C.appearance.bags.fulltext == "1" then
-                  if not frame.search.db[itemLink] then
-                    scanner:SetBagItem(bag, slot)
-                    local text = scanner:Text()
-
-                    local str = ""
-                    for k, v in pairs(text) do
-                      str = str .. (v[1] or "") .. (v[2] or "")
-                    end
-
-                    frame.search.db[itemLink] = strlower(str)
-                  end
-
-                  if strfind(frame.search.db[itemLink], strlower(this:GetText()), 1, true) then
+                  if strfind(frame.search.Read(itemLink, bag, slot), strlower(this:GetText()), 1, true) then
                     pfUI.bags[bag].slots[slot].frame:SetAlpha(1)
                   end
                 end

@@ -310,7 +310,7 @@ pfUI:RegisterModule("keybinds", "vanilla", function ()
       find.OnFocus()
       KB.search = string.lower(this:GetText() or "")
       if string.len(KB.search) < 2 then KB.search = nil end
-      KB:Layout()
+      KB:Layout(true)
     end)
     find:SetScript("OnEscapePressed", function() this:SetText("") this:ClearFocus() end)
     self.find = find
@@ -471,9 +471,10 @@ pfUI:RegisterModule("keybinds", "vanilla", function ()
   end
 
   -- stacks the categories and their rows (folded ones as a bar only)
-  function KB:Layout()
+  -- (typing: the list read when the window opened is still right)
+  function KB:Layout(typing)
     if not self.frame then return end
-    self.sections = KB.Read()
+    if not typing or not self.sections then self.sections = KB.Read() end
     for _, r in ipairs(self.rows) do r:Hide() end
     for _, h in ipairs(self.heads) do h:Hide() end
     local y, nr, nh = 0, 0, 0

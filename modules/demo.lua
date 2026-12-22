@@ -1748,8 +1748,8 @@ pfUI:RegisterModule("demo", "vanilla", function ()
     local CT = pfUI.sct and pfUI.sct.CT
     local B = pfUI.sct and pfUI.sct.B
     if S().ctext == "1" and CT and B and B.db and B.db.sct then
-      if on and not B.db.sct.enabled then DM.ctOn = true B.db.sct.enabled = true
-      elseif not on and DM.ctOn then DM.ctOn = nil B.db.sct.enabled = false end
+      if on and not B.db.sct.enabled then DM.ctOn = true B.db.sct.enabled, B.db.sct.testOnly = true, true
+      elseif not on and DM.ctOn then DM.ctOn = nil B.db.sct.enabled, B.db.sct.testOnly = false, nil end
     end
   end
 
@@ -2321,7 +2321,7 @@ pfUI:RegisterModule("demo", "vanilla", function ()
     DM.on, DM.fight, DM.boss, DM.pack, DM.kit = false, false, nil, nil, nil
     -- the one saved setting the demo may have switched for itself: combat text on
     local B = pfUI.sct and pfUI.sct.B
-    if DM.ctOn and B and B.db and B.db.sct then B.db.sct.enabled = false end
+    if DM.ctOn and B and B.db and B.db.sct then B.db.sct.enabled, B.db.sct.testOnly = false, nil end
     DM.ctOn = nil
     -- pfUI's own functions back (rawset into pfUI's environment, no calls)
     DM.Uninstall(true)

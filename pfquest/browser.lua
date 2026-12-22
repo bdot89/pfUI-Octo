@@ -835,6 +835,8 @@ end)
 -- This script updates all the search tabs when the search text changes
 local searchPending = false
 local searchText = ""
+local searchElapsed = 0
+local searchStep -- pfUI Octo: which kind is looked through next
 pfBrowser.input:SetScript("OnTextChanged", function()
   local text = this:GetText()
   if text == pfQuest_Loc["Search"] then
@@ -842,12 +844,12 @@ pfBrowser.input:SetScript("OnTextChanged", function()
   end
   searchText = text
   searchPending = true
+  searchElapsed, searchStep = 0, nil
 end)
 
 -- Deferred search runner: fires at most once per 0.5s after the last keystroke.
 -- Scanning the database four times synchronously on every keystroke caused
 -- visible stuttering; this collapses rapid typing into a single search.
-local searchElapsed = 0
 pfBrowser:SetScript("OnUpdate", function()
   this.elapsed = (this.elapsed or 0) + arg1
   if this.elapsed < 0.1 then
@@ -877,15 +879,17 @@ pfBrowser:SetScript("OnUpdate", function()
   -- run pending search once debounce interval has elapsed
   if searchPending then
     searchElapsed = searchElapsed + 0.1
-    if searchElapsed >= 0.5 then
+    if searchElapsed >= 0.2 then
       searchElapsed = 0
-      searchPending = false
+      -- pfUI Octo: one kind a frame (all four at once froze the screen for a moment)
+      searchStep = (searchStep or 0) + 1
+      if searchStep >= 4 then searchPending = false else searchElapsed, this.elapsed = 0.2, 0.1 end
 
       local text = searchText
       local custom = string.find(text, "^custom:")
       text = string.gsub(text, "^custom:", "")
 
-      for _, caption in ipairs({ "Units", "Objects", "Items", "Quests" }) do
+      for _, caption in ipairs({ ({ "Units", "Objects", "Items", "Quests" })[searchStep] }) do
         local searchType = strlower(caption)
         local data = (strlen(text) >= 3 or custom) and pfDatabase:GetIDByName(text, searchType, true, custom)
           or pfBrowser_fav[searchType]

@@ -651,8 +651,7 @@ function CT:BringHealing()
   self:PlaceArea("heal")
 end
 
--- One message to an area ("plate" = over nameplates), switched on there; Unsend: back to its usual place, or off
--- when this is its usual place.
+-- One message to an area ("plate" = over nameplates), switched on there; Unsend: off.
 function CT:Send(ev, key)
   local s = B.db.sct.events[ev]
   if not s then return end
@@ -660,12 +659,10 @@ function CT:Send(ev, key)
   local a = B.db.sct.areas[key]
   if a and not a.enabled then a.enabled = true self:Order() self:PlaceArea(key) end
 end
+-- (22 Dec 2026, Discord: "I cant tick it off") unticked is off. It used to go back to its usual place and still showed there.
 function CT:Unsend(ev)
-  local s, d = B.db.sct.events[ev], B.DEFAULTS.sct.events[ev]
-  if not s then return end
-  local home = d and d.area
-  if not home or home == s.area or (home ~= "plate" and (not B.db.sct.areas[home] or (B.db.sct.gone or {})[home])) then s.on = false
-  else s.area = home end
+  local s = B.db.sct.events[ev]
+  if s then s.on = false end
 end
 
 function CT:BuildPanels()

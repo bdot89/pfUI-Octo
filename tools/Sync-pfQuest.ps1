@@ -169,6 +169,77 @@ $patches = @{
   }
   # (21 Nov 2026, user: "when i do a /db it should bring up the database window") plain /db opens and closes the
   # database window; the command list moves to /db help
+  # (see the note under it) the search box: a shorter wait, one kind a frame, small letters made once (22 Dec 2026)
+  "browser.lua" = { param($t)
+    $t = $t.Replace("`r`n", "`n")
+    $t = Must $t (@'
+local searchPending = false
+local searchText = ""
+'@.Replace("`r`n", "`n")) (@'
+local searchPending = false
+local searchText = ""
+local searchElapsed = 0
+local searchStep -- pfUI Octo: which kind is looked through next
+'@.Replace("`r`n", "`n"))
+    $t = Must $t (@'
+  searchText = text
+  searchPending = true
+'@.Replace("`r`n", "`n")) (@'
+  searchText = text
+  searchPending = true
+  searchElapsed, searchStep = 0, nil
+'@.Replace("`r`n", "`n"))
+    $t = Must $t (@'
+local searchElapsed = 0
+pfBrowser:SetScript(
+'@.Replace("`r`n", "`n")) (@'
+pfBrowser:SetScript(
+'@.Replace("`r`n", "`n"))
+    $t = Must $t (@'
+    if searchElapsed >= 0.5 then
+      searchElapsed = 0
+      searchPending = false
+
+      local text = searchText
+'@.Replace("`r`n", "`n")) (@'
+    if searchElapsed >= 0.2 then
+      searchElapsed = 0
+      -- pfUI Octo: one kind a frame (all four at once froze the screen for a moment)
+      searchStep = (searchStep or 0) + 1
+      if searchStep >= 4 then searchPending = false else searchElapsed, this.elapsed = 0.2, 0.1 end
+
+      local text = searchText
+'@.Replace("`r`n", "`n"))
+    $t = Must $t (@'
+      for _, caption in ipairs({ "Units", "Objects", "Items", "Quests" }) do
+        local searchType = strlower(caption)
+        local data = (
+'@.Replace("`r`n", "`n")) (@'
+      for _, caption in ipairs({ ({ "Units", "Objects", "Items", "Quests" })[searchStep] }) do
+        local searchType = strlower(caption)
+        local data = (
+'@.Replace("`r`n", "`n"))
+    $t
+  }
+  "database.lua" = { param($t)
+    $t = $t.Replace("`r`n", "`n")
+    $t = Must $t (@'
+  -- Slow path: full scan for partial matches (browser/slash commands) and quests
+'@.Replace("`r`n", "`n")) (@'
+  -- Slow path: full scan for partial matches (browser/slash commands) and quests
+  local lname = name and strlower(name) -- pfUI Octo: once, not for every name
+'@.Replace("`r`n", "`n"))
+    $t = Must $t (@'
+      if partial == true and strfind(strlower(loc), strlower(name), 1, true) and custom then
+        ret[id] = loc
+      elseif partial == "LOWER" and strlower(loc) == strlower(name) and custom then
+'@.Replace("`r`n", "`n")) (@'
+      if partial == true and strfind(strlower(loc), lname, 1, true) and custom then
+        ret[id] = loc
+      elseif partial == "LOWER" and strlower(loc) == lname and custom then
+'@.Replace("`r`n", "`n"))
+    $t
+  }
   "slashcmd.lua" = { param($t)
     $new = @(
       '  -- (pfUI Octo) plain /db opens and closes the database window; the command list is /db help',

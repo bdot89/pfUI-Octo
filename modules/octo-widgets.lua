@@ -2608,7 +2608,7 @@ do
   end
   function W.TreeRefresh()
     local m = W.tree
-    Fill(m, m.lines(), 210)
+    Fill(m, m.lines(), 236)
     for i, r in ipairs(m.rows) do r.i = i end
     local r = m.subAt and m.rows[m.subAt]
     if m.sub:IsShown() and r and r.d and r.d.sub then Fill(m.sub, r.d.sub(), 250) else m.sub:Hide() end
@@ -2915,7 +2915,8 @@ function W.MiniDrop(parent, width, options, get, set, menuWidth)
       Changed()
     end)
   end
-  Build()
+  -- (22 Dec 2026) the list is made on the first click: a page used to make every list of every box on it when it opened
+  -- (Messages and sounds alone: over a thousand frames nobody had asked for)
   local function Toggle()
     Build()
     local open = menu:IsShown()
@@ -2923,6 +2924,7 @@ function W.MiniDrop(parent, width, options, get, set, menuWidth)
     if not open then menu:Show() end
   end
   btn:SetScript("OnClick", Toggle)
+  f.MenuOf = function() Build() return menu end
   -- (octo) the picked texture shows in the box too
   local sample = f:CreateTexture(nil, "BORDER")
   sample:SetPoint("TOPLEFT", f, "TOPLEFT", 2, -2)
@@ -3831,20 +3833,4 @@ function W.Score(text, label, where, desc)
   elseif string.find(where, text, 1, true) then score = score + 60 end
   -- shorter names first among equals ("Buffs" before "Buff timer colour")
   return score - string.len(clean) / 100
-end
-
--- Index entries matching text, best first (e.score set).
-function W.Find(text)
-  local out = {}
-  text = string.lower(text or "")
-  if string.len(text) < 2 then return out end
-  for i = 1, table.getn(W.index) do
-    local e = W.index[i]
-    local s = W.Score(text, e.label, (e.card and e.card.title or "") .. " " .. (e.page.title or ""), e.desc)
-    if s then
-      e.score = s
-      table.insert(out, e)
-    end
-  end
-  return out
 end
