@@ -227,4 +227,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2084: Hidden buffs (Ctrl + right-click), one price line, timer bar lists (22 Dec 2026, NOT seen in game)
 - L2095: Swing timer redrawn, saved lists that sleep as text (22 Dec 2026, NOT seen in game; pfUI.SleepPack, pfUI.Profile, DXVK notes)
 - L2113: OctoWoW's own Stats tab skinned, ours steps aside (22 Dec 2026, seen in game)
-- L2118: Graphics version: standard or new DXVK, picked in game (22 Dec 2026, NOT started in the game yet; OctoGfx.dll, ~/tools/OctoGfx)
+- L2118: Graphics version: standard or new DXVK, picked in game (22 Dec 2026, user: better in game; OctoGfx.dll, ~/tools/OctoGfx, Octo Installer 3.5.0)

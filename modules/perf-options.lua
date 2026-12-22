@@ -149,9 +149,9 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       W.Card(p, "Graphics version", { icon = "Interface\\Icons\\INV_Misc_Gem_Variety_01",
         tip = "Which version of DXVK draws the game. Both stay on your PC. If the game won't start with New, start it again: "
           .. "it goes back to Standard by itself. Holding Shift while it starts does the same." })
-      W.Dropdown(p, "Version", "Standard: the one OctoWoW comes with. New: DXVK 3.2, made for less stutter and fewer memory "
+      W.Dropdown(p, "Version", "Standard: the one you have always had. New: DXVK 3.2, made for less stutter and fewer memory "
         .. "crashes. Changes at the next game start.",
-        { { key = "1", label = "Standard (2.7.1)" }, { key = "2", label = "New (3.2)" } },
+        { { key = "1", label = "Standard" }, { key = "2", label = "New (3.2)" } },
         function() local g = PF.Gfx() return tostring(g and g.want or 1) end,
         function(v)
           if not PF.SetGfx(tonumber(v)) then
