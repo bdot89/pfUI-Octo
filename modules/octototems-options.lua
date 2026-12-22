@@ -49,7 +49,10 @@ pfUI:RegisterModule("octototems-options", "vanilla", function ()
       .. "on your bars. The small number is the order it is thrown in.", function(pp)
       local box = W.Box(pp, 52 + 6 * ROWH)
       local holder = CreateFrame("Frame", nil, box)
-      holder:SetAllPoints(box)
+      -- (22 Dec 2026) in the middle of the wide window, the names close to their icons
+      holder:SetPoint("CENTER", box, "CENTER", 0, 0)
+      holder:SetWidth(math.min(640, box:GetWidth()))
+      holder:SetHeight(52 + 6 * ROWH)
       holder:SetFrameStrata("FULLSCREEN")
       TO.grid = holder
       holder.chips, holder.rows = {}, {}

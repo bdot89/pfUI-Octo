@@ -24,7 +24,7 @@ pfUI:RegisterModule("flight-options", "vanilla", function ()
         .. "it, a route's time is a guess until you have flown it once. Every flight is timed and remembered." })
 
     W.Pin(p, "Your bar", "A made-up flight from Orgrimmar to Ratchet running in a loop. Shift + wheel: longer / shorter line.", function(pp)
-      local box = (W.ZoomBox or W.Box)(pp, 96)
+      local box = (W.ZoomBox or W.Box)(pp, 144, nil, 1.5)
       local holder = CreateFrame("Frame", nil, box)
       holder:SetAllPoints(box)
       holder:SetFrameStrata("FULLSCREEN")

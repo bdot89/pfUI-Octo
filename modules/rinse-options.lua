@@ -662,13 +662,54 @@ pfUI:RegisterModule("rinse-options", "vanilla", function ()
     if not R then Off(p) return end
     W.Pin(p, "Your bar", "The bar with made-up debuffs. Test shows it on the screen for 20 seconds; Move frames lets you "
       .. "drag it.", function(pp)
-      local status = W.Row(pp, 46, 0, 4)
+      -- (22 Dec 2026, user: previews "need to be perfect and unique to their page") the bar itself in the picked look
+      -- with your sizes, drawn by the bar's own code - there were only the two lines of text here
+      local box = (W.ZoomBox or W.Box)(pp, 210)
+      local holder = CreateFrame("Frame", nil, box)
+      holder:SetAllPoints(box)
+      holder:SetFrameStrata("FULLSCREEN")
+      local bar = CreateFrame("Frame", nil, holder)
+      local head = CreateFrame("Frame", nil, bar)
+      head:SetHeight(20)
+      head.bg = head:CreateTexture(nil, "BACKGROUND")
+      head.bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+      head.bg:SetAllPoints(head)
+      head.line = head:CreateTexture(nil, "ARTWORK")
+      head.line:SetTexture("Interface\\Buttons\\WHITE8X8")
+      head.line:SetHeight(1)
+      head.line:SetPoint("BOTTOMLEFT", head, "BOTTOMLEFT", 0, 0)
+      head.line:SetPoint("BOTTOMRIGHT", head, "BOTTOMRIGHT", 0, 0)
+      head.text = head:CreateFontString(nil, "OVERLAY")
+      head.text:SetPoint("LEFT", head, "LEFT", 6, 0)
+      head.boss = head:CreateFontString(nil, "OVERLAY")
+      head.boss:SetPoint("RIGHT", head, "RIGHT", -6, 0)
+      local mini = { mini = true, frame = bar, head = head, buttons = {} }
+      function mini.Paint()
+        R.LayoutInto(mini)
+        R.SampleInto(mini.buttons, mini.shown)
+        head.boss:SetText("|cffffd24dChromaggus|r")
+        bar:SetScale(math.max(.4, math.min(1.4, ((box:GetWidth() or 600) - 20) / bar:GetWidth(), ((box:GetHeight() or 210) - 16) / bar:GetHeight())))
+        bar:ClearAllPoints()
+        bar:SetPoint("CENTER", box, "CENTER", 0, 0)
+        mini.again = GetTime() + 14
+      end
+      R.mini = mini
+      mini.Paint()
+      holder:SetScript("OnUpdate", function()
+        local now = GetTime()
+        if (this.tick or 0) > now then return end
+        this.tick = now + .05
+        -- (the made-up debuffs run out: start them over)
+        if now > (mini.again or 0) then mini.Paint() end
+        for i = 1, mini.shown or 0 do R.Measure(mini.buttons[i], now) end
+      end)
+      local status = W.Row(pp, 34, 0, 4)
       local t = Fs(status, 12)
-      t:SetPoint("TOPLEFT", status, "TOPLEFT", 10, -4)
-      t:SetPoint("RIGHT", status, "RIGHT", -10, 0)
+      t:SetPoint("TOP", status, "TOP", 0, -2)
+      t:SetJustifyH("CENTER")
       local t2 = Fs(status, 11, K.dim[1], K.dim[2], K.dim[3])
-      t2:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -6)
-      t2:SetPoint("RIGHT", status, "RIGHT", -10, 0)
+      t2:SetPoint("TOP", t, "BOTTOM", 0, -4)
+      t2:SetJustifyH("CENTER")
       local function Paint()
         local cures = ""
         for _, sc in ipairs(R.SCHOOLS) do

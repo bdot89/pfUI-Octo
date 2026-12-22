@@ -63,9 +63,12 @@ if O and O.navFrame then
     local pa, pb = a.points and a.points[1], b.points and b.points[1]
     return (pa and pa[5] or 0) > (pb and pb[5] or 0)
   end)
-  -- (10 Dec 2026) the header bar has OctoRanks now; the sidebar keeps OctoLoot, then Install
-  ok(table.getn(entries) == 2 and string.find(entries[1].pic.texture, "xmas\\ic-chest", 1, true)
-    and string.find(entries[2].pic.texture, "icons\\install", 1, true), "the sidebar's top: OctoLoot, then Install")
+  -- (22 Dec 2026) OctoLoot over the list, Install at the sidebar's foot
+  local inst = entries[1] ~= O.lootButton and entries[1] or entries[2]
+  local ipt = inst and inst.points and inst.points[1]
+  ok(table.getn(entries) == 2 and string.find(O.lootButton.pic.texture, "xmas\\ic-chest", 1, true)
+    and string.find(inst.pic.texture, "icons\\install", 1, true) and ipt and ipt[3] == "BOTTOMRIGHT",
+    "the sidebar: OctoLoot on top, Install at the foot")
   ok(O.TOPENTRY["OctoRanks"] and O.BUILD["orank"], "its page exists and opens from the big entry")
 end
 

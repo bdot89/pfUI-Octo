@@ -1518,8 +1518,9 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
 
   -- (26 Nov 2026) class colours that stay readable on a dark row (shaman blue, warlock purple were too dark)
   R.BRIGHTHEX = { SHAMAN = "3d9bff", WARLOCK = "a98bf0", PRIEST = "ffffff", MAGE = "7fdcff" }
-  local function NewButton(i)
-    local b = CreateFrame("Button", "pfRinseButton" .. i, frame)
+  local function NewButton(i, parent)
+    local b = CreateFrame("Button", not parent and "pfRinseButton" .. i or nil, parent or frame)
+    if parent then b:EnableMouse(false) end
     b:RegisterForClicks("LeftButtonDown")
     b.bg = b:CreateTexture(nil, "BACKGROUND")
     b.bg:SetTexture("Interface\\Buttons\\WHITE8X8")
@@ -1608,7 +1609,9 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
     for _, l in ipairs(R.LOOKS) do if l.key == C.rinse.look then return l end end
     return R.LOOKS[1]
   end
-  function R.ApplyLayout()
+  -- T = { frame, head, buttons }: the bar on the screen, or the options page's sample (T.mini; 22 Dec 2026)
+  function R.LayoutInto(T)
+    local frame, head, buttons = T.frame, T.head, T.buttons
     local L = R.Look()
     local w, h = Num("width", 200), Num("rowh", 32)
     if L.small then h = math.max(16, math.floor(h * .66)) end
@@ -1625,9 +1628,11 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
     -- (17 Nov 2026, user: the size "keeps resetting ... should be set always to where i put it and what size can never
     -- change") one scale only: layout mode's saved one (C.position.pfRinse.scale) wins and is mirrored into C.rinse.scale;
     -- the bar used to set its own option's scale on every option change and undo the layout mode size
-    local pos = C.position and C.position["pfRinse"]
-    if pos and tonumber(pos.scale) then C.rinse.scale = tostring(pos.scale) end
-    frame:SetScale(Num("scale", 1))
+    if not T.mini then
+      local pos = C.position and C.position["pfRinse"]
+      if pos and tonumber(pos.scale) then C.rinse.scale = tostring(pos.scale) end
+      frame:SetScale(Num("scale", 1))
+    end
     frame:SetAlpha(Num("alpha", 1))
     frame:SetWidth(L.grid and math.max(L.wrap and 0 or w, cols * (isz + gap) - gap) or w)
     local showHead = On("header")
@@ -1649,8 +1654,8 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
     head.boss:SetFont(font, fs - 1, "OUTLINE")
     local y = hh + 2
     for i = 1, n do
-      local b = R.buttons[i] or NewButton(i)
-      R.buttons[i] = b
+      local b = buttons[i] or NewButton(i, T.mini and frame)
+      buttons[i] = b
       b:ClearAllPoints()
       b.look = L
       -- this row's height, words and line layout (Spotlight: the first big, the rest slim on one line)
@@ -1746,15 +1751,23 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
         b.tag:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -6, 2)
       end
     end
-    for i = n + 1, table.getn(R.buttons) do R.buttons[i]:Hide() R.buttons[i].unit = nil end
-    R.shown = n
+    for i = n + 1, table.getn(buttons) do buttons[i]:Hide() buttons[i].unit = nil end
+    T.shown = n
     if L.grid then frame:SetHeight(hh + 2 + math.ceil(n / cols) * (isz + fs + 6))
     else frame:SetHeight(y) end
+    if T.mini then return end
+    R.shown = n
     -- Calm: rows keep their places (C.rinse.sticky does the same for any look)
     R.sticky = L.calm or On("sticky")
     R.slotOf = R.slotOf or {}
     for k in pairs(R.slotOf) do R.slotOf[k] = nil end
     R.dirty = true
+  end
+  local MAIN = {}
+  function R.ApplyLayout()
+    MAIN.frame, MAIN.head, MAIN.buttons = frame, head, R.buttons
+    R.LayoutInto(MAIN)
+    if R.mini and R.mini.Paint then R.mini.Paint() end
   end
 
   local function Say(msg)
@@ -1978,16 +1991,19 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
   }
   -- (the samples' made-up time left and health, so Timer bars / Health bars show what they do)
   local SAMPLELEFT, SAMPLEHP = { 6, 14, 3, 18, 9 }, { .62, .28, .9, .45, .75 }
-  function R.Sample()
+  function R.SampleInto(buttons, n)
     local now = GetTime()
-    for i = 1, (R.shown or 0) do
+    for i = 1, n do
       local k = math.mod(i - 1, table.getn(R.SAMPLE)) + 1
       local d = R.SAMPLE[k]
       d.dur, d.ends, d.hp = 20, now + SAMPLELEFT[k], SAMPLEHP[k]
-      Fill(R.buttons[i], d)
-      R.buttons[i].unit = nil
-      R.buttons[i]:SetAlpha(i == 4 and .45 or 1)
+      Fill(buttons[i], d)
+      buttons[i].unit = nil
+      buttons[i]:SetAlpha(i == 4 and .45 or 1)
     end
+  end
+  function R.Sample()
+    R.SampleInto(R.buttons, R.shown or 0)
     head.boss:SetText("|cffffd24dChromaggus|r")
   end
   function R.Test(secs) R.testUntil = GetTime() + (secs or 20) frame:Show() R.Sample() end

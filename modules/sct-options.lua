@@ -226,6 +226,7 @@ local function StatusBoard(p)
   }
   for _, w in ipairs(where) do w.tip = WHERE_TIP[w.key] end
   mixedOpt.tip = WHERE_TIP.mixed
+  local line
   -- the headline: master, plates, how many areas in use
   W.Live(p, function()
     if not B.db.sct.enabled then return "|cffff5555Combat text is OFF|r - switch it on with the ON box above." end
@@ -236,7 +237,13 @@ local function StatusBoard(p)
   end)
   for g = 1, table.getn(GROUPS()) do
     local gk, gl = GROUPS()[g][1], GROUPS()[g][2]
-    local row = W.Row(p, 24, 0, 1)
+    -- (22 Dec 2026, the wide window) two to a line
+    if math.mod(g, 2) == 1 then line = W.Row(p, 24, 0, 1) end
+    local row = CreateFrame("Frame", nil, line)
+    local half = math.floor((line:GetWidth() - 14) / 2)
+    row:SetWidth(half)
+    row:SetHeight(24)
+    row:SetPoint("LEFT", line, "LEFT", math.mod(g, 2) == 1 and 0 or half + 14, 0)
     local cb = W.CheckBox(row, 16)
     cb:SetPoint("LEFT", row, "LEFT", 4, 0)
     cb:SetScript("OnClick", function()
@@ -323,11 +330,21 @@ local CritCards, CritLookCards
 -- wheel for its text size, right-click to put it back.
 local function Preview(p)
   if not CT.Mini then return end
+  -- (22 Dec 2026, user: "unique to their page") over plates = a big nameplate; looks and letters = the letters
+  local mode = p.key == "ctplates" and "plate" or p.key == "ctgeneral" and "letters" or nil
+  if mode then
+    W.Pin(p, "Preview", mode == "plate" and "An enemy's nameplate with your numbers rising from it, as you set them below."
+      or "Hits, crits, healing and alerts in your letters, sizes and movements.", function(p)
+      local mini = CT.Mini((W.ZoomBox or W.Box)(p, 200), nil, mode)
+      table.insert(p.items, { Refresh = function() mini.Refresh() end })
+    end)
+    return
+  end
   -- (pinned at the top of the page: the options scroll under it)
   W.Pin(p, "Preview", "A small copy of your screen: every scroll area where it sits, an enemy nameplate, and "
     .. "sample texts moving as you set them. Click an area for its options, drag it to move it, hold Shift and scroll "
     .. "the mouse wheel over it for its text size, right-click it to put it back. Click this bar to fold it away.", function(p)
-  local mini = CT.Mini((W.ZoomBox or W.Box)(p, 150), function(key)
+  local mini = CT.Mini((W.ZoomBox or W.Box)(p, 240, nil, 1.2), function(key)
     if key == "plate" then
       O:Open("ctplates")
     else
@@ -534,9 +551,10 @@ local function Looks(p)
     local cur = CurrentLook()
     for _, b in ipairs(btns) do W.Pick(b, b.key == cur) end
   end
+  local lw = (rows[1]:GetWidth() - 30) / 6 -- (six to a line, to the card's edge)
   for i, l in ipairs(LOOKS) do
-    local b = W.Button(rows[math.floor((i - 1) / 6) + 1], l[2], 180, 22)
-    b:SetPoint("LEFT", b:GetParent(), "LEFT", math.mod(i - 1, 6) * 186, 0)
+    local b = W.Button(rows[math.floor((i - 1) / 6) + 1], l[2], lw, 22)
+    b:SetPoint("LEFT", b:GetParent(), "LEFT", math.mod(i - 1, 6) * (lw + 6), 0)
     b.key = l[1]
     b:SetScript("OnClick", function()
       ApplyLook(this.key)

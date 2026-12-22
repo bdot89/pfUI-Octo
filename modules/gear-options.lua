@@ -730,7 +730,7 @@ pfUI:RegisterModule("gear-options", "vanilla", function ()
     W.Pin(p, "Preview", "Left: every slot - click one to put it on your bar or take it off (or Alt-click it in your "
       .. "character window). Right: your bar as it will look; Shift + wheel over it for bigger or smaller buttons. "
       .. "Click this bar to fold it away.", function(pp)
-      local box = (W.ZoomBox or W.Box)(pp, 168)
+      local box = (W.ZoomBox or W.Box)(pp, 218, nil, 1.3, 760)
       local holder = CreateFrame("Frame", nil, box)
       holder:SetAllPoints(box)
       holder:SetFrameStrata("FULLSCREEN")
@@ -745,7 +745,10 @@ pfUI:RegisterModule("gear-options", "vanilla", function ()
         return fs
       end
       Head("1. Your equipment slots - click one to add it to the bar", 12)
-      Head("2. Your slot bar", 300)
+      -- over the middle of its half (the bar is centred there)
+      local h2 = Head("2. Your slot bar", 300)
+      h2:ClearAllPoints()
+      h2:SetPoint("TOP", box, "TOPLEFT", 290 + ((box:GetWidth() or 600) - 300) / 2, -9)
       local note = holder:CreateFontString(nil, "OVERLAY")
       note:SetFont(W.UIFont(), 10, "")
       note:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 12, 8)

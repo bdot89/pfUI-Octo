@@ -515,7 +515,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       end
     end
     local function Lay()
-      local inner = W.CW - 2
+      local inner = W.PW - 2
       -- the names must fit one row: a size smaller (and tighter) when they would not
       local size, pad, total = 12, 22, 0
       for pass = 1, 4 do
@@ -533,7 +533,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       for _, b in ipairs(tabs) do if not b.shared then n = n + 1 end end
       local per = 0
       if n > 0 and total < inner then per = math.min(math.floor((inner - total) / n), 30) end
-      local x, right = 1, W.CW - 1
+      local x, right = 1, W.PW - 1
       for _, b in ipairs(tabs) do
         b:ClearAllPoints()
         if b.shared then
@@ -669,7 +669,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     local x0, y0 = 0, -16
     if inline then
       lab:SetPoint("LEFT", blk, "LEFT", 0, 0)
-      x0, y0 = math.floor((lab:GetStringWidth() or 100) + 10), 0
+      x0, y0 = math.max(86, math.floor((lab:GetStringWidth() or 100) + 10)), 0
       note:SetPoint("LEFT", blk, "LEFT", x0, 0)
     else
       lab:SetPoint("TOPLEFT", blk, "TOPLEFT", 0, 0)
@@ -1709,7 +1709,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       UF.Pick = Pick
       -- (22 Dec 2026, the wide window) every frame on one line
       local units = {}
-      local bw = math.floor((W.CW - (table.getn(UF.UNITS) - 1) * 6) / table.getn(UF.UNITS))
+      local bw = math.floor((W.PW - (table.getn(UF.UNITS) - 1) * 6) / table.getn(UF.UNITS))
       for _, u in ipairs(UF.UNITS) do
         local key = u[1]
         table.insert(units, { FrameName(key), function() Pick(key) end, math.min(122, bw),
@@ -1717,7 +1717,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
           on = function() return UF.cur == key end })
       end
       W.Buttons(p, units)
-      UFMID_W = W.CW - 2 * UFSIDE_W - 2 * UFGAP
+      UFMID_W = W.PW - 2 * UFSIDE_W - 2 * UFGAP
       local mid = W.Row(p, UFH, 0, 6)
       cols[1] = W.SideColumn(p, mid, 0, UFSIDE_W, UFH, UFLeft)
       local box = CreateFrame("Frame", nil, mid)
@@ -1761,7 +1761,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       W.Tip(reset, "Back to a standard frame", "Take all painted art off this frame, or put everything on it back to standard. Both can be undone here.")
       reset:SetScript("OnClick", function() UF.ResetMenu(this) end)
       UF.resetButton = reset
-      local together = UF.TogetherBlock(p, tools, W.CW - 88 - 66 - 22 - 24 - 10, true)
+      local together = UF.TogetherBlock(p, tools, W.PW - 88 - 66 - 22 - 24 - 10, true)
       together:SetPoint("LEFT", reset, "RIGHT", 12, 0)
       together:SetFrameLevel(strip:GetFrameLevel() + 2)
       local HELP = {

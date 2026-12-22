@@ -344,6 +344,35 @@ do
     _G.arg1 = 1
     pfUI.plates.PassWheel(stage)
     ok(V.z > 1.3, "the stage's own wheel too")
+    -- (22 Dec 2026) a box that draws its samples bigger: the stage is that much smaller inside, and fits again to it
+    do
+      local s2 = W.ZoomBox(pg, 150, nil, 1.5, 400)
+      ok(s2:GetScale() == 1.5 and s2:GetHeight() == 100 and s2:GetWidth() == math.min(400, s2.outer:GetWidth() / 1.5),
+        "a preview at 1.5 times: scaled stage, same box")
+      s2.view.Zoom(1)
+      ok(math.abs(s2:GetScale() - 1.8) < .001, "the wheel zooms on from there")
+      s2.view.Fit()
+      ok(s2:GetScale() == 1.5, "Fit goes back to 1.5, not to 1")
+    end
+    -- buttons under a preview stand in the middle, and never run past the edge
+    do
+      local p2 = W.Page(UIParent)
+      local function Ends(list)
+        local r = W.Buttons(p2, list)
+        local a, z
+        for _, b in ipairs({ r:GetChildren() }) do
+          local _, _, _, x = b:GetPoint(1)
+          a, z = math.min(a or x, x), math.max(z or 0, x + b:GetWidth())
+        end
+        return a, r:GetWidth() - z
+      end
+      local l, r = Ends({ mid = true, { "One", function() end, 100 }, { "Two", function() end, 100 } })
+      ok(l > 0 and math.abs(l - r) <= 1, "buttons centred (" .. l .. " / " .. r .. ")")
+      local many = {}
+      for i = 1, 12 do many[i] = { "B" .. i, function() end, math.floor(p2.width / 12) - 4 } end
+      l, r = Ends(many)
+      ok(l == 0 and r >= -.01, "twelve wide buttons stay on the line (" .. r .. ")")
+    end
     -- dragging empty space moves the view
     Mock.cx, Mock.cy = 0, 0
     _G.this = V.pan

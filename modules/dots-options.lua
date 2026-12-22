@@ -58,11 +58,12 @@ pfUI:RegisterModule("dots-options", "vanilla", function ()
   -- ---------------------------------------------------------------- preview
 
   -- the real rows on made-up mobs (Ragnaros and friends); click a part = its settings
-  local function Preview(p)
+  -- close (22 Dec 2026, "unique to their page"): Display shows three of them close up, so sizes and letters can be judged
+  local function Preview(p, close)
     W.Pin(p, "Preview", "Five made-up enemies drawn by the real tracker code with your settings: your DoTs, the raid's "
       .. "debuffs, a missing one in grey, a resist, a crowd-controlled mob (faded) and one out of range (stripes). Click a row "
       .. "for its look. Click this bar to fold it away.", function(pp)
-      local box = (W.ZoomBox or W.Box)(pp, 190)
+      local box = (W.ZoomBox or W.Box)(pp, 240, nil, 1.25)
       local holder = CreateFrame("Frame", nil, box)
       holder:SetAllPoints(box)
       holder:SetFrameStrata("FULLSCREEN")
@@ -71,7 +72,7 @@ pfUI:RegisterModule("dots-options", "vanilla", function ()
       inner:SetHeight(10)
       local rows = {}
       local units = D.FakeUnits(GetTime())
-      for i = 1, table.getn(units) do
+      for i = 1, close and 3 or table.getn(units) do
         local row = D.NewRow(inner)
         row.preview = true
         row.onPick = function() SO.Open("dotdisplay", "Sizes") end
@@ -83,7 +84,9 @@ pfUI:RegisterModule("dots-options", "vanilla", function ()
         end
         rows[i] = row
       end
+      local lo, hi
       local function Layout()
+        lo, hi = nil, nil
         local gap = tonumber(C.dots.spacing) or 3
         local y, w = 0, 50
         for i, row in ipairs(rows) do
@@ -96,19 +99,47 @@ pfUI:RegisterModule("dots-options", "vanilla", function ()
         inner:SetWidth(w)
         inner:SetHeight(math.max(10, y))
         local bw, bh = (box:GetWidth() or 600) - 30, (box:GetHeight() or 190) - 20
-        local sc = math.min(1.6, bw / w, bh / math.max(10, y))
+        local sc = math.min(close and 2.4 or 1.6, bw / w, bh / math.max(10, y))
         inner:SetScale(sc)
         inner:ClearAllPoints()
         inner:SetPoint("CENTER", box, "CENTER", 0, 0)
       end
-      SO.Layout = Layout
+      -- (22 Dec 2026, user: "Centre stuff") a row keeps room for its most icons, so the samples stood left of the middle:
+      -- what is really drawn goes in the middle (only ever wider, so it does not jump when a debuff ends)
+      local function Middle()
+        local l, r = lo, hi
+        for _, row in ipairs(rows) do
+          l, r = math.min(l or row.left, row.left), math.max(r or row.right, row.right)
+          for i, f in ipairs(row.icons) do
+            if f:IsShown() and f.place then
+              local _, _, _, x = f:GetPoint(1)
+              if x then l, r = math.min(l, x), math.max(r, x + (f:GetWidth() or 18)) end
+            end
+          end
+        end
+        if l == lo and r == hi then return end
+        lo, hi = l, r
+        local bw, bh = (box:GetWidth() or 600) - 30, (box:GetHeight() or 190) - 20
+        inner:SetScale(math.min(close and 2.4 or 1.6, bw / math.max(10, r - l), bh / inner:GetHeight()))
+        inner:ClearAllPoints()
+        inner:SetPoint("CENTER", box, "CENTER", inner:GetWidth() / 2 - (l + r) / 2, 0)
+      end
+      -- (every page's preview follows, not only the one built last)
+      SO.layouts = SO.layouts or {}
+      SO.layouts[close and "close" or "all"] = Layout
+      SO.Layout = function() for _, fn in pairs(SO.layouts) do fn() end end
       Layout()
-      holder:SetScript("OnUpdate", function()
-        if (this.tick or 0) > GetTime() then return end
-        this.tick = GetTime() + .1
+      local function Draw()
         local t = GetTime()
         D.FakeTick(units, t)
         for i, row in ipairs(rows) do D.PaintRow(row, units[i], t) end
+        Middle()
+      end
+      Draw() -- (at once: in the middle from the first look)
+      holder:SetScript("OnUpdate", function()
+        if (this.tick or 0) > GetTime() then return end
+        this.tick = GetTime() + .1
+        Draw()
       end)
       W.Buttons(pp, {
         { "Test on my tracker (20 s)", function()
@@ -466,7 +497,7 @@ pfUI:RegisterModule("dots-options", "vanilla", function ()
   local function Display(p)
     W.Heading(p, "Display", { about = "Sizes, spacing and text of the tracker." })
     if not D then Off(p) return end
-    Preview(p)
+    Preview(p, true)
     W.Card(p, "UI frame", { icon = ICON .. "INV_Misc_Spyglass_03" })
     Sld(p, "Scale", nil, .5, 2, .05, "scale", X)
     Sld(p, "Opacity", nil, 0, 1, .05, "alpha", Pct)

@@ -480,7 +480,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
       -- test buttons: one effect on the sample now, or all of them on your bars
       do
         local row = W.Row(p, 24, 0, 6)
-        local x = 0
+        local x = math.max(0, math.floor((row:GetWidth() - table.getn(TESTS) * 124 - 140) / 2))
         for _, tt in ipairs(TESTS) do
           local bt = W.Button(row, "Test: " .. tt[2], 118, 22)
           bt:SetPoint("LEFT", row, "LEFT", x, 0)
@@ -492,7 +492,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
           x = x + 124
         end
         local mine = W.Button(row, "Test on my bars", 140, 22)
-        mine:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+        mine:SetPoint("LEFT", row, "LEFT", x, 0)
         if W.Tint then W.Tint(mine, "go") end
         mine:SetScript("OnClick", function() if GetTime() < (AB.testUntil or 0) then AB.testUntil = 0 else AB.Test(6) end end)
         W.Tip(mine, "Test on my bars", "For 6 seconds every button on your bars glows, runs a cooldown and flashes its press look. Click again to stop.")
@@ -514,7 +514,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
   -- Key Map), and that bar's buttons in one row under it, big, in your look,
   -- with their key letters. Click a button: that bar's settings. The Buttons
   -- page keeps the small screen and the sample button (Preview).
-  local ROWBTN, ROWGAP = 44, 4
+  local ROWBTN, ROWGAP = 64, 6
   local function BarRow(p)
     W.Pin(p, "Preview", "One bar at a time, drawn in your look with its own icons and keys. Pick the bar above it; "
       .. "click a button for that bar's settings, hold Shift and scroll the mouse wheel over it for bigger or smaller "
@@ -622,7 +622,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
           local tex = btn.icon and btn.icon:GetTexture()
           if tex and tex ~= "" then mb.icon:SetTexture(tex) mb.icon:Show() else mb.icon:Hide() end
           local k = btn.keybind and btn.keybind:GetText()
-          mb.key:SetFont(font, 11, "OUTLINE")
+          mb.key:SetFont(font, 15, "OUTLINE")
           mb.key:SetText(k or "")
           if fresh or redraw then
             mb.drawn = true
@@ -954,7 +954,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
   local function ButtonTabs(p)
     local row = W.Row(p, 24, 0, 6)
     local n = table.getn(AB.BSECTIONS)
-    local w = math.floor((W.CW - (n - 1) * 4) / n)
+    local w = math.floor((W.PW - (n - 1) * 4) / n)
     local tabs = {}
     for i, s in ipairs(AB.BSECTIONS) do
       local b = W.Button(row, s[2], w, 22)
@@ -1196,7 +1196,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
   local function GryPreview(p)
     W.Pin(p, "Preview", "A bar with your end art, as it will look. Click a picture under it to use it; hold Shift and "
       .. "scroll the mouse wheel over the art for a bigger or smaller one. Click this bar to fold it away.", function(pp)
-      local box = (W.ZoomBox or W.Box)(pp, 130)
+      local box = (W.ZoomBox or W.Box)(pp, 195, nil, 1.5)
       local holder = CreateFrame("Frame", nil, box)
       holder:SetAllPoints(box)
       holder:SetFrameStrata("FULLSCREEN")

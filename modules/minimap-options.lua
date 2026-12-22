@@ -207,7 +207,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
       .. "or the map - to move it, hold Shift and scroll the mouse wheel over it to make it bigger or smaller, right-click "
       .. "it to put it back. Parts set to Never are left out until you pick them."
     W.Pin(p, "Preview", tip, function(pp)
-      local box = (W.ZoomBox or W.Box)(pp, 190)
+      local box = (W.ZoomBox or W.Box)(pp, 247, nil, 1.3)
       local holder = CreateFrame("Frame", nil, box)
       holder:SetAllPoints(box)
       holder:SetFrameStrata("FULLSCREEN")

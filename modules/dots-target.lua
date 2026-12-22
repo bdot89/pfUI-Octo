@@ -572,7 +572,7 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
       TB.Which, function(v) TB.SetWhich(v) W.Refresh(p) end)
     W.Pin(p, "Preview", "Made-up debuffs drawn by the real bar code with your settings; the grey one is a tracked debuff "
       .. "that is missing. Click this bar to fold it away.", function(pp)
-      local box = (W.ZoomBox or W.Box)(pp, 70)
+      local box = (W.ZoomBox or W.Box)(pp, 112, nil, 1.6)
       local holder = CreateFrame("Frame", nil, box)
       holder:SetFrameStrata("FULLSCREEN")
       holder:SetPoint("CENTER", box, "CENTER", 0, 0)

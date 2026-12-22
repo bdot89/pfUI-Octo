@@ -186,7 +186,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     local x = 0
     for i, l in ipairs(LEGEND) do
       -- a new line when this one is full
-      if x > W.CW - 110 then
+      if x > W.PW - 110 then
         row = W.Row(p, 16, 0, 1)
         x = 0
       end
@@ -202,8 +202,8 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     end
     -- (8 Nov 2026) the line centred under the preview, not hanging left
     -- (on one line; a wrapped legend keeps the left edge)
-    if row == items[1]:GetParent() and x < W.CW then
-      local shift = math.floor((W.CW - x + 14) / 2)
+    if row == items[1]:GetParent() and x < W.PW then
+      local shift = math.floor((W.PW - x + 14) / 2)
       for _, ic in ipairs(items) do
         local pt, rel, rp, ox, oy = ic:GetPoint(1)
         if pt then
@@ -238,7 +238,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   -- A column builds its options the first time its plate is picked (nothing built for plates never looked at).
   -- (22 Dec 2026, the wide window) the columns are wider, the preview takes the rest: SideWidths, once the page's width is known
   local SIDE_W, MID_W, SIDE_GAP, SIDE_H = 320, 528, 6, 240
-  local function SideWidths() MID_W = W.CW - 2 * SIDE_W - 2 * SIDE_GAP end
+  local function SideWidths() MID_W = W.PW - 2 * SIDE_W - 2 * SIDE_GAP end
   local function KG() return P.KindSet(P.PreviewKind()) or {} end
   local function Sec(p, text) return W.SideHead(p, text) end
   local function BarList(first)
@@ -381,19 +381,30 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     local full = not p.key or p.key == "npgeneral" or p.key == "nplook"
     -- (3 Dec 2026, user: "show one at a time ... you choose which you want to see") the sample to show; its kind is
     -- the one the side columns edit
+    -- (22 Dec 2026, user: "unique to their page") only the Look page has a plate's own options beside it; every other
+    -- page gets the whole width and opens on the plate it is about: colours = the mob going through the threat
+    -- colours, target and casts and auras = your target, extras = the rare quest mob
+    local own = not full and { pick = ({ npthreat = 2, npquest = 6 })[p.key] or 1 } or nil
+    local function Picked() return own and own.pick or P.PreviewPick() end
     local cols = {}
     local picks = {}
     for i, d in ipairs(P.SAMPLES or {}) do
       local n = i
       table.insert(picks, { d.label or d.name, function()
+        if own then own.pick = n O:Refresh() return end
         C.plates.previewpick = tostring(n)
         U()
         for _, col in ipairs(cols) do col.Show(n) end
         O:Refresh()
-      end, 118, "Show this plate and its own options beside it (" .. (P.KINDNAME[d.kind] or d.kind) .. ").",
-        on = function() return P.PreviewPick() == n end })
+      end, 118, own and ("Show this plate (" .. (P.KINDNAME[d.kind] or d.kind) .. ").")
+        or "Show this plate and its own options beside it (" .. (P.KINDNAME[d.kind] or d.kind) .. ").",
+        on = function() return Picked() == n end })
     end
     W.Buttons(p, picks)
+    local box
+    if own then
+      box = (W.ZoomBox or W.Box)(p, 220, nil, 1.5)
+    else
     -- left column | the preview | right column
     SideWidths()
     local row = W.Row(p, SIDE_H, 0, 6)
@@ -405,12 +416,13 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     local was = p.cur
     -- (W.Box puts itself 9 px down: y0 takes it back so the square starts at the row's top)
     p.cur = { parent = mid, x0 = 0, y0 = -9, lastX = 0, width = MID_W, inPin = true }
-    local box = (W.ZoomBox or W.Box)(p, SIDE_H)
+    box = (W.ZoomBox or W.Box)(p, SIDE_H, nil, 1.35)
     p.cur = was
     cols[2] = SideColumn(p, row, SIDE_W + MID_W + 2 * SIDE_GAP, RightSections)
     for _, col in ipairs(cols) do col.Show(P.PreviewPick()) end
     P.sideCols = cols -- (the last built; tests\run.lua builds every plate's columns through it)
-    local samples = P.AttachPreview(box)
+    end
+    local samples = P.AttachPreview(box, own)
     -- Shift + wheel anywhere on the box sizes the part under the mouse; the
     -- plain wheel scrolls the page
     box:EnableMouseWheel(true)
@@ -505,9 +517,10 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       local cur = P.CurrentLook()
       for _, b in ipairs(btns) do W.Pick(b, b.key == cur) end
     end
+    local lw = (rows[1]:GetWidth() - 18) / 4 -- (four to a line, to the card's edge)
     for i, pr in ipairs(P.PRESETS) do
-      local b = W.Button(rows[math.floor((i - 1) / 4) + 1], pr[2], 160, 22)
-      b:SetPoint("LEFT", b:GetParent(), "LEFT", math.mod(i - 1, 4) * 166, 0)
+      local b = W.Button(rows[math.floor((i - 1) / 4) + 1], pr[2], lw, 22)
+      b:SetPoint("LEFT", b:GetParent(), "LEFT", math.mod(i - 1, 4) * (lw + 6), 0)
       b.key = pr[1]
       b:SetScript("OnClick", function()
         P.ApplyPreset(this.key)

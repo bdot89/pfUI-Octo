@@ -2703,7 +2703,8 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
       -- the preview: dragging the grip sets the window's size setting
       if win.preview then
         local cx, cy = GetCursorPosition()
-        win.psize = { cx, cy, win:GetWidth() or 260, win:GetHeight() or 160 }
+        -- (cutH: the part of the height the preview leaves out)
+        win.psize = { cx, cy, win:GetWidth() or 260, (win:GetHeight() or 160) + (win.cutH or 0) }
         return
       end
       if win.free and S(win).lock ~= "1" then
@@ -2740,7 +2741,7 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
         local h = max(60, min(500, floor(p[4] - (cy - p[2]) / k + .5)))
         S(win).width, S(win).height = tostring(w), tostring(h)
         win:SetWidth(w)
-        win:SetHeight(h)
+        win:SetHeight(max(60, h - (win.cutH or 0)))
         Refresh(win)
         return
       end

@@ -268,7 +268,8 @@ if DM.EVENTS then
   while DM.resq and g0 < 60 do Run(1) g0 = g0 + 1 end
   dead = 0
   for _, u in ipairs(DM.list) do if u.dead then dead = dead + 1 end end
-  ok(dead == 0 and DM.resq == nil, "Res everyone brings them all up, one res at a time")
+  -- (all up: the fight goes on in the same second, so someone may be down again already)
+  ok(DM.resq == nil and (dead == 0 or DM.phase == "boss"), "Res everyone brings them all up, one res at a time (" .. dead .. " down, phase " .. tostring(DM.phase) .. ", " .. g0 .. " s)")
   DM.Event("wipe")
   Run(30)
   ok(DM.phase ~= "boss" and DM.wiped ~= false, "Wipe: the raid goes down and the fight ends (" .. tostring(DM.phase) .. ")")

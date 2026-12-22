@@ -64,8 +64,12 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     _G.this = old
   end
 
-  function CT.Mini(box, onPick)
-    local M = { live = {}, pool = {}, rects = {}, next = {} }
+  -- mode (22 Dec 2026, user: "they all need to be perfect and unique to their page"):
+  --   nil        the small screen with every area (Scrolling areas)
+  --   "plate"    one big enemy nameplate, its numbers rising from it at their real size (Over plates)
+  --   "letters"  hits, crits, healing and alerts side by side at their real size (Looks and letters)
+  function CT.Mini(box, onPick, mode)
+    local M = { live = {}, pool = {}, rects = {}, next = {}, mode = mode }
     local BW, BH = box:GetWidth() or 640, box:GetHeight() or 320
     local SW, SH = UIParent:GetWidth() or 1920, UIParent:GetHeight() or 1080
     if SW < 100 then SW, SH = 1920, 1080 end
@@ -73,11 +77,14 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     M.k = k
     -- text is drawn a little bigger than true scale so it can be read
     local tk = math.min(1, k * 1.8)
+    -- the drawn screen's size; a mode's stage is the whole box, its texts near their real size
+    local VW, VH = SW * k, SH * k
+    if mode then VW, VH, tk = BW - 12, BH - 12, .95 end
 
     -- the pretend screen: dark, a middle cross, your character, an enemy plate
     local scr = CreateFrame("Frame", nil, box)
-    scr:SetWidth(SW * k)
-    scr:SetHeight(SH * k)
+    scr:SetWidth(VW)
+    scr:SetHeight(VH)
     scr:SetPoint("CENTER", box, "CENTER", 0, 0)
     local bg = scr:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints(scr)
@@ -91,8 +98,10 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       t:SetHeight(h)
       t:SetPoint("CENTER", scr, "CENTER", x, y)
     end
-    Line(SW * k, 1, 0, 0, .25)
-    Line(1, SH * k, 0, 0, .25)
+    if not mode then
+      Line(VW, 1, 0, 0, .25)
+      Line(1, VH, 0, 0, .25)
+    end
     local me = scr:CreateTexture(nil, "ARTWORK")
     me:SetTexture("Interface\\AddOns\\pfUI\\img\\plates\\cp-orb")
     me:SetVertexColor(.6, .65, .75, 1)
@@ -103,6 +112,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     meLabel:SetPoint("TOP", me, "BOTTOM", 0, -1)
     meLabel:SetText("you")
     meLabel:SetTextColor(.6, .65, .75)
+    if mode then me:Hide() meLabel:Hide() end
 
     -- the enemy's nameplate (text set to "Nameplate" rises from it)
     local plate = CreateFrame("Button", nil, scr)
@@ -123,6 +133,20 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     pname:SetText("Enemy")
     pname:SetTextColor(1, 1, 1)
     M.plate = plate
+    if mode == "plate" then
+      plate:SetWidth(190)
+      plate:SetHeight(15)
+      plate:ClearAllPoints()
+      plate:SetPoint("CENTER", scr, "CENTER", 0, -VH * .26)
+      pbar:SetPoint("BOTTOMRIGHT", plate, "BOTTOMRIGHT", -50, 1)
+      -- (the numbers rise over it, so its name goes under it)
+      pname:ClearAllPoints()
+      pname:SetPoint("TOP", plate, "BOTTOM", 0, -3)
+      pname:SetText("Defias Pillager")
+      plate:EnableMouse(false)
+    elseif mode == "letters" then
+      plate:Hide()
+    end
 
     -- the area boxes
     local over = CreateFrame("Frame", nil, scr)
@@ -178,7 +202,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       r.label:SetTextColor(c[1], c[2], c[3], on and 1 or .5)
     end
 
-    for i = 1, table.getn(CT.AREA_ORDER) do
+    for i = 1, mode and 0 or table.getn(CT.AREA_ORDER) do
       local key = CT.AREA_ORDER[i]
       local r = CreateFrame("Button", nil, over)
       r.key = key
@@ -253,6 +277,28 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     top:SetAllPoints(scr)
     top:SetFrameLevel(scr:GetFrameLevel() + 12)
 
+    -- where samples come from: { key, crit = always / never, anchor }
+    local spots = {}
+    if mode == "plate" then
+      spots[1] = { key = "plate" }
+    elseif mode == "letters" then
+      local cw = VW / 4
+      for i, d in ipairs({ { "Hits", "out", false }, { "Crits", "out", true }, { "Healing", "heal", false }, { "Alerts", "note", false } }) do
+        local a = CreateFrame("Frame", nil, scr)
+        a:SetWidth(cw * .8)
+        a:SetHeight(VH * .6)
+        a:SetPoint("CENTER", scr, "LEFT", cw * (i - .5), VH * .04)
+        local l = scr:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        l:SetPoint("BOTTOM", scr, "BOTTOMLEFT", cw * (i - .5), 4)
+        l:SetText(W.T(d[1]))
+        l:SetTextColor(.6, .65, .75)
+        spots[i] = { key = d[2], crit = d[3], anchor = a, wide = cw * .7 }
+      end
+    else
+      for i, key in ipairs({ "inc", "out", "heal", "note", "extra", "plate" }) do spots[i] = { key = key } end
+    end
+    M.spots = spots
+
     local function Get()
       local o = table.remove(M.pool)
       if not o then
@@ -262,14 +308,21 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     end
 
     -- a sample text in an area (or on the plate)
-    function M.Spawn(key)
+    function M.Spawn(spot)
+      if type(spot) == "string" then spot = { key = spot } end
+      local key = spot.key
       local db = DB()
       local a = key ~= "plate" and db.areas[key]
       local P = db.plates
-      if a and not a.enabled then return end
+      if key ~= "plate" and not a or not a and not P then return end
+      if a and not a.enabled and not mode then return end
+      -- (a mode shrinks only what would leave its stage: a path as high as set, up to six tenths of the box)
+      local k = k
+      if mode then k = math.min(1, VH * .6 / math.max(20, (a or P).height or 100)) end
       local list = SAMPLES[key]
       local s = list[random(1, table.getn(list))]
       local crit = random() < .3
+      if spot.crit ~= nil then crit = spot.crit end
       local o = Get()
       o.key = key
       local move, cs, size, dur, alpha
@@ -295,6 +348,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
           o.H, o.W = (critT.critHeight or o.H / k) * k, (critT.critWidth or o.W / k) * k
         end
       end
+      if spot.wide then o.W = math.min(o.W, spot.wide) end
       if db.style == "blizzard" and not a then
         move = "vertical"
         if crit then cs = "blizzard" end
@@ -331,7 +385,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       if crit and db.critLook and db.critLook.tint then r, g, b = db.critLook.r, db.critLook.g, db.critLook.b end
       o.fs:SetTextColor(r, g, b)
       if db.shadow then o.fs:SetShadowOffset(1, -1) else o.fs:SetShadowOffset(0, 0) end
-      o.anchor = a and M.rects[key] or plate
+      o.anchor = spot.anchor or a and M.rects[key] or plate
       o.start = GetTime()
       o.fs:Show()
       table.insert(M.live, o)
@@ -374,7 +428,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       if ax and sx then
         local px = ax - sx + x
         local py = ay - sy + y + ((o.origin == "TOP") and o.anchor:GetHeight() / 2 or (o.origin == "BOTTOM") and -o.anchor:GetHeight() / 2 or 0)
-        if math.abs(px) > SW * k / 2 - 4 or math.abs(py) > SH * k / 2 - 4 then al = 0 end
+        if math.abs(px) > VW / 2 - 4 or math.abs(py) > VH / 2 - 4 then al = 0 end
       end
       o.fs:SetAlpha(al)
       return true
@@ -383,10 +437,12 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     scr:SetScript("OnUpdate", function()
       local now = GetTime()
       -- a new text in each area now and then
-      for _, key in ipairs({ "inc", "out", "heal", "note", "extra", "plate" }) do
-        if (M.next[key] or 0) < now then
-          M.next[key] = now + .55 + random() * .8 + ((key == "note") and 1 or 0)
-          M.Spawn(key)
+      for i, spot in ipairs(spots) do
+        if (M.next[i] or 0) < now then
+          local wait = .55 + random() * .8 + ((spot.key == "note") and 1 or 0)
+          if mode == "plate" then wait = .3 + random() * .45 end
+          M.next[i] = now + wait
+          M.Spawn(spot)
         end
       end
       local i = 1

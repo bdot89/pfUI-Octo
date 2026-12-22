@@ -93,6 +93,28 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
   M.PreviewSized = function(win) MO.Apply() end
 
   -- the preview window follows the chosen window's settings
+  -- (22 Dec 2026, user: "make previews better") a tall window was shrunk until its words could not be read. It is shown at
+  -- least at .85 of its size now: first cut to the bars it shows, then - still too tall - to the bars that fit the box.
+  -- Never past 1 (see MO.Sync). cutH: how much is left out, so the corner grip still sets the real height.
+  function MO.FitWindow(pw, box, w, h, pad)
+    local aw, ah = (box:GetWidth() or 600) - 20, (box:GetHeight() or 200) - pad
+    pw.previewH, pw.cutH = h, 0
+    pw:SetWidth(w)
+    pw:SetHeight(h)
+    pcall(pw.Refresh, pw)
+    local shown = math.min(h, pw:GetHeight() or h)
+    if ah / shown < .85 then
+      shown = math.floor(ah / .85)
+      pw.previewH = shown
+      pw:SetHeight(shown)
+      pcall(pw.Refresh, pw)
+      shown = pw:GetHeight() or shown
+    end
+    pw.cutH = math.max(0, h - shown)
+    local k = math.max(.4, math.min(1, aw / w, ah / math.max(1, shown)))
+    pw:SetScale(k)
+    return k
+  end
   function MO.Sync()
     local pw = MO.preview
     if not pw then return end
@@ -102,21 +124,18 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     pw.segment = "current"
     M.ApplyStyle(pw)
     local w, h = tonumber(s.width) or 260, tonumber(s.height) or 160
-    if not pw.psize then
-      pw:SetWidth(w)
-      pw:SetHeight(h)
-    end
-    pw.previewH = h
     -- fits the box (the window keeps its own size; the view scales)
     local box = MO.box
     -- (11 Nov 2026, Wolfahrt on Discord: crash #132 ACCESS_VIOLATION at 0x005A0959 in the client's
     -- drawing code when the Height slider went under ~120 px. That is exactly where this view
     -- started to blow the window up past 1 (box 150 - 30 = 120): it only ever shrinks now.
     -- Zooming in is the box's own wheel zoom.)
-    local k = math.min(1, ((box:GetWidth() or 600) - 20) / w, ((box:GetHeight() or 200) - 30) / h)
-    pw:SetScale(math.max(.4, k))
-    pw:ClearAllPoints()
-    pw:SetPoint("CENTER", box, "CENTER", 0, -6 / math.max(.4, k))
+    -- (while its corner is dragged the grip sizes it)
+    if not pw.psize then
+      local k = MO.FitWindow(pw, box, w, h, 30)
+      pw:ClearAllPoints()
+      pw:SetPoint("CENTER", box, "CENTER", 0, -6 / k)
+    end
     pw:Show()
     pw:SetAlpha(1)
     pw.Refresh(pw)
@@ -235,8 +254,8 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
           b.removeBtn = x
         end
       end
-      local new = W.Button(row, "+ New window", 108, 22)
-      new:SetPoint("LEFT", row, "LEFT", M.MAXWIN * 96 + 4, 0)
+      local new = W.Button(row, "+ New window", 110, 22)
+      new:SetPoint("RIGHT", row, "RIGHT", 0, 0) -- (over Match others)
       new:SetScript("OnClick", function()
         local w = M.AddWindow()
         if w then MO.cur = w.id end
@@ -297,7 +316,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
       end
       -- (8 Nov 2026, user: the preview took most of the window - "previews ... should be slender": 150 high, the
       -- window is scaled to fit it)
-      local box = (W.ZoomBox or W.Box)(p, 150, true)
+      local box = (W.ZoomBox or W.Box)(p, 250, true)
       MO.box = box
       -- the preview window, a real one
       local pw = M.CreateWindow(MO.cur, { parent = box, cfg = MO.cur })
@@ -375,9 +394,10 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
       local cur = M.CurrentLook({ cfg = MO.cur })
       for _, b in ipairs(btns) do W.Pick(b, b.key == cur) end
     end
+    local lw = (rows[1]:GetWidth() - 5 * 6) / 6 -- (six to a line, to the card's edge)
     for i, l in ipairs(M.LOOKS) do
-      local b = W.Button(rows[math.floor((i - 1) / 6) + 1], l[2], 186, 22)
-      b:SetPoint("LEFT", b:GetParent(), "LEFT", math.mod(i - 1, 6) * 192, 0)
+      local b = W.Button(rows[math.floor((i - 1) / 6) + 1], l[2], lw, 22)
+      b:SetPoint("LEFT", b:GetParent(), "LEFT", math.mod(i - 1, 6) * (lw + 6), 0)
       b.key = l[1]
       b:SetScript("OnClick", function()
         M.ApplyLook({ cfg = MO.cur }, this.key)
@@ -1059,7 +1079,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     local TH = M.threat
     W.Pin(p, "Preview", "A nameplate with your threat label, going through safe, near your cap, past it and aggro. "
       .. "Click the label or the plate for their settings, drag the label to move it.", function(pp)
-      local box = (W.ZoomBox or W.Box)(pp, 120, true)
+      local box = (W.ZoomBox or W.Box)(pp, 180, true, 1.5)
       local holder = CreateFrame("Frame", nil, box)
       holder:SetAllPoints(box)
       holder:SetFrameStrata("FULLSCREEN")
@@ -1239,11 +1259,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     local s = C.meters["win" .. pw.cfg] or {}
     M.ApplyStyle(pw)
     local w, h = tonumber(s.width) or 260, math.max(200, tonumber(s.height) or 160)
-    pw:SetWidth(w)
-    pw:SetHeight(h)
-    pw.previewH = h
-    local k = math.min(1, ((box:GetWidth() or 600) - 20) / w, ((box:GetHeight() or 220) - 20) / h)
-    pw:SetScale(math.max(.4, k))
+    MO.FitWindow(pw, box, w, h, 20)
     pw:ClearAllPoints()
     pw:SetPoint("CENTER", box, "CENTER", 0, 0)
     pw:Show()
@@ -1254,7 +1270,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     W.Pin(p, "Preview", "Your threat window as it shows: the pull line on top (red with \"DoTs pull in 4 s\" when the "
       .. "threat already on its way pulls you), the line for what your DoTs still add, then everyone - the tank in dark red. "
       .. "In a fight (or a demo) it shows the real numbers. Click it for its look.", function(pp)
-      local box = (W.ZoomBox or W.Box)(pp, 230, true)
+      local box = (W.ZoomBox or W.Box)(pp, 270, true)
       MO.threatBox = box
       local tw = M.ThreatWindow and M.ThreatWindow(false)
       local id = tw and tw.id or 1

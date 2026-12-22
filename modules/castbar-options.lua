@@ -458,7 +458,7 @@ pfUI:RegisterModule("castbar-options", "vanilla:tbc", function ()
       W.Tip(copy, "Copy from another cast bar", "This cast bar gets the size, texts, icon and offsets of another one. "
         .. "Whether it is on stays its own. The last copy can be undone here.")
       copy:SetScript("OnClick", function() CB.CopyMenu(this) end)
-      local mini = CB.Mini((W.ZoomBox or W.Box)(p, 110))
+      local mini = CB.Mini((W.ZoomBox or W.Box)(p, 165, nil, 1.5))
       table.insert(p.items, { Refresh = function()
         for _, b in ipairs(tabs) do W.Pick(b, b.key == CB.cur) end
         mini.Refresh()

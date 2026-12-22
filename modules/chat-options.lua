@@ -331,7 +331,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
         x = x + w + 4
       end
 
-      local box = (W.ZoomBox or W.Box)(pp, 230)
+      local box = (W.ZoomBox or W.Box)(pp, 276, nil, 1.2, 840)
       local holder = CreateFrame("Frame", nil, box)
       holder:SetAllPoints(box)
       holder:SetFrameStrata("FULLSCREEN")
@@ -571,9 +571,11 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
   local function Looks(p)
     local row = W.Row(p, 24, 0, 6)
     local btns = {}
+    local n = table.getn(CH.LOOKS)
+    local lw = (row:GetWidth() - (n - 1) * 6) / n
     for i, l in ipairs(CH.LOOKS) do
-      local b = W.Button(row, l[2], 150, 22)
-      b:SetPoint("LEFT", row, "LEFT", (i - 1) * 156, 0)
+      local b = W.Button(row, l[2], lw, 22)
+      b:SetPoint("LEFT", row, "LEFT", (i - 1) * (lw + 6), 0)
       b.key = l[1]
       b:SetScript("OnClick", function() CH.ApplyLook(this.key) O:Refresh() end)
       W.Tip(b, l[2], "Timestamps, channel names, colours, background and dock in one click.")
@@ -800,10 +802,12 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
         .. (cb and cb.Name() or "") .. "|r frame."
     end)
     if cb and cb.Preview then
-      local row = W.Row(p, 140, 0, 6)
-      cb.Preview(row, math.min(row:GetWidth() or 560, 600), 140, { inset = 12 })
+      -- (22 Dec 2026, user: "Centre stuff ... make previews better") bigger, in the middle of the page
+      local row = W.Row(p, 170, 0, 6)
+      local pw = math.min(row:GetWidth() or 560, 760)
+      cb.Preview(row, pw, 170, { inset = 12, x = math.floor(((row:GetWidth() or pw) - pw) / 2) })
     end
-    W.Buttons(p, {
+    W.Buttons(p, { mid = true,
       { "Show test lines in my chat", CH.TestLines, 200, "A line of every kind in your real chat. Only you see them." },
       { "Reset this frame", function() if CBm() then CBm().ResetLook() end O:Refresh() end, 150,
         "Its colours, opacity and lettering back to how the frame came. Other frames keep theirs.", role = "danger" },
@@ -991,7 +995,8 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     W.Card(p, "Text on the strips", { tip = "Both strips' words. Auto: the new chat's frame lettering (pfUI's own on the old chat)." })
     if cb and cb.Preview then
       local row = W.Row(p, 132, 0, 6)
-      cb.Preview(row, math.min(row:GetWidth() or 560, 600), 132, { inset = 12 })
+      local pw = math.min(row:GetWidth() or 560, 760)
+      cb.Preview(row, pw, 132, { inset = 12, x = math.floor(((row:GetWidth() or pw) - pw) / 2) })
     end
     local fonts = { { key = "auto", label = "Auto (the frame's / pfUI's)" } }
     for _, f in ipairs((cb and cb.FONTS) or {}) do table.insert(fonts, { key = f.key, label = f.label }) end

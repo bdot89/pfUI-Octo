@@ -23,7 +23,7 @@ pfUI:RegisterModule("bulwark-options", "vanilla", function ()
         .. "worked out from your maximum health, so it is marked ~." })
 
     W.Pin(p, "Your bar", "A made-up bulwark filling up, then absorbing. Shift + wheel: wider / narrower.", function(pp)
-      local box = (W.ZoomBox or W.Box)(pp, 80)
+      local box = (W.ZoomBox or W.Box)(pp, 128, nil, 1.6)
       local holder = CreateFrame("Frame", nil, box)
       holder:SetAllPoints(box)
       holder:SetFrameStrata("FULLSCREEN")

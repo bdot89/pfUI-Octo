@@ -308,7 +308,7 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
         item:ClearAllPoints()
         item:SetPoint("TOPLEFT", stage, "TOPLEFT", mw + SPACE, 0)
         local bw, bh = (box:GetWidth() or 760) - 40, BOXH - 30
-        local s = math.min(1.15, bw / math.max(1, sw), bh / math.max(1, sh))
+        local s = math.min(1.4, bw / math.max(1, sw), bh / math.max(1, sh))
         stage:SetScale(s)
         stage:ClearAllPoints()
         stage:SetPoint("CENTER", holder, "CENTER", 0, 0)

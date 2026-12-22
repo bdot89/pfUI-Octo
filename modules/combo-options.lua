@@ -42,7 +42,7 @@ pfUI:RegisterModule("combo-options", "vanilla", function ()
   local function Preview(p)
     W.Pin(p, "Preview", "Your combo points as you set them: on a sample plate (left) and the bar on the screen (right). "
       .. "They count up, hold five, then are spent - the buttons under it play one effect.", function(pp)
-      local box = (W.ZoomBox or W.Box)(pp, 120)
+      local box = (W.ZoomBox or W.Box)(pp, 192, nil, 1.6)
       local holder = CreateFrame("Frame", nil, box)
       holder:SetAllPoints(box)
       holder:SetFrameStrata("FULLSCREEN")

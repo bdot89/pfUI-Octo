@@ -446,6 +446,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       tip = "Each family of art: how many pictures, what is in use now, and Open to change it." })
     local TW, TH = 236, 112
     local grid = W.Box(p, 3 * (TH + 8) + 12)
+    TW = math.floor(((grid:GetWidth() or 984) - 16 + 8) / 4) - 8 -- (four to a line, to the edge)
     local tiles = {}
     for _, fam in ipairs(AM.FAMILIES) do
       local t = CreateFrame("Button", nil, grid)
@@ -511,7 +512,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       end
     end
     local function LayTiles()
-      local per = math.max(1, math.floor(((grid:GetWidth() or 740) - 12) / (TW + 8)))
+      local per = math.max(1, math.floor(((grid:GetWidth() or 740) - 8) / (TW + 8)))
       for i, t in ipairs(tiles) do
         t:ClearAllPoints()
         t:SetPoint("TOPLEFT", grid, "TOPLEFT", 8 + math.mod(i - 1, per) * (TW + 8), -8 - math.floor((i - 1) / per) * (TH + 8))

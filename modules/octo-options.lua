@@ -92,8 +92,12 @@ X.NAV_W = NAV_W
   -- (24 Nov 2026: a sixth - OctoRanks - above Move Frames; the entries 20 px apart)
   -- (26 Nov 2026: a seventh - OctoLoot - under OctoRanks; the entries 18 px apart, so the list starts where it did)
   -- (27 Nov 2026: an eighth - Realm Leaderboards - above OctoRanks; the entries 16 px apart, the list starts 2 px lower)
-  local NAV_TOP, TAB_TOP, SIDE_TOP = 186, 78, 12
-  local BIG = 40 -- the OctoLoot button over the sidebar's entries
+  -- (22 Dec 2026) Install went to the sidebar's foot, beside the version: the list starts right under OctoLoot
+  local TAB_TOP, SIDE_TOP = 78, 12
+  local NAV_X, NAV_IN = 7, 14 -- the one left edge of everything in the sidebar, and what both sides take off its width
+  local BIG = 40 -- the OctoLoot button over the sidebar's list
+  local NAV_TOP = SIDE_TOP + BIG + 8
+  local EDGE_R = 44 -- from the window's right edge to the cards' (the scroll bar stands in it)
   -- the sidebar's small headings: { heading, { section titles from O.NAV } };
   -- sections not named here go under the last heading
   -- (in O.NAV's order: a heading shows above the first section it holds)
@@ -295,7 +299,7 @@ X.NAV_W = NAV_W
       h:SetHeight(12)
       if h.SetNonSpaceWrap then h:SetNonSpaceWrap(false) end
       h:SetText(d[2] or "")
-      if string.len(d[2] or "") > 60 then W.Tip(b, d[1], d[2]) end
+      if string.len(d[2] or "") * 5 > tw - 54 then W.Tip(b, d[1], d[2]) end
       b.fn = d[4]
       b:SetScript("OnClick", function() if this.fn then this.fn() end end)
       b.tile = true
@@ -517,7 +521,11 @@ X.NAV_W = NAV_W
   W.ZOOM_MIN, W.ZOOM_MAX = 1, 5
   -- locked: (15 Dec 2026, user on the meter preview pulled off to the right at 207%: "should NEVER do this ever keep
   -- it locked central") zoom stays on the centre and the view cannot be dragged
-  function W.ZoomBox(p, h, locked)
+  -- base: (22 Dec 2026, user: "make previews better") how much bigger than life the samples are drawn; the stage is that
+  -- much smaller inside, so what a page places by the box's edges and size still fits. wide: the most room the samples
+  -- get across (in their own units), so parts at the left and right stay together in the middle of the wide window.
+  function W.ZoomBox(p, h, locked, base, wide)
+    base = base or 1
     p.hasZoom = true
     p.zoomLocked = locked
     local box = W.Box(p, h)
@@ -538,11 +546,12 @@ X.NAV_W = NAV_W
     -- dark: their parts sit on levels 1-4, under the canvas, so that fill lay
     -- over them. Nothing in the clip may draw a fill.)
     local stage = CreateFrame("Frame", nil, canvas)
-    stage:SetWidth(bw)
-    stage:SetHeight(h)
+    stage:SetWidth(math.min(bw / base, wide or bw))
+    stage:SetHeight(h / base)
+    stage:SetScale(base)
     stage:SetPoint("CENTER", canvas, "CENTER", 0, 0)
     stage.outer = box
-    local V = { z = 1, x = 0, y = 0, stage = stage, box = box, locked = locked }
+    local V = { z = 1, x = 0, y = 0, stage = stage, box = box, locked = locked, base = base }
     stage.view = V
 
     -- the mouse's spot on the canvas, from its centre (canvas units)
@@ -578,10 +587,11 @@ X.NAV_W = NAV_W
       Walk(stage)
     end
     local function Place()
-      stage:SetScale(V.z)
+      local s = V.z * base
+      stage:SetScale(s)
       stage:ClearAllPoints()
       -- (offsets are in the stage's own units: scaled by the zoom)
-      stage:SetPoint("CENTER", canvas, "CENTER", V.x / V.z, V.y / V.z)
+      stage:SetPoint("CENTER", canvas, "CENTER", V.x / s, V.y / s)
       V.shield = 2
       if V.fit then
         local zoomed = V.z > 1.001 or V.x ~= 0 or V.y ~= 0
@@ -1074,7 +1084,7 @@ X.NAV_W = NAV_W
     -- window's one tone, split from the page by thin accent lines; the page
     -- itself is a darker well. Title 28 px, a grey line under it.
     f.title:ClearAllPoints()
-    f.title:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 34 + PadL(), -14)
+    f.title:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 32 + PadL(), -14)
     W.Font(f.title, 34, K.text[1], K.text[2], K.text[3])
     -- (8 Nov 2026, user: "the header shows in BIG what page you are on")
     -- a bold face for the big title, where the language has its letters
@@ -1085,7 +1095,7 @@ X.NAV_W = NAV_W
     end
     f.title:SetText("")
     f.version:ClearAllPoints()
-    f.version:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 2, -6)
+    f.version:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -6)
     W.Font(f.version, 13, .72, .73, .77)
     f.version:SetText("")
     -- (10 Dec 2026) the Christmas picture round the window, then the header bar's working parts on it
@@ -1321,6 +1331,8 @@ X.NAV_W = NAV_W
       f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / new, y / new)
     end
     B.Store().winscale = s
+    -- the sidebar's rows are whole screen pixels at this scale
+    if self.groups and self.navFrame then self:LayoutNav() end
     -- the header's Window Scale slider follows (the grip changes it too)
     if self.winScale then
       self.winScale.loading = true
@@ -1407,26 +1419,12 @@ X.NAV_W = NAV_W
   function O:BuildSideTop(nav)
     -- the version sits at the sidebar's foot (8 Nov 2026)
     local ver = W.Font(nav:CreateFontString(nil, "OVERLAY"), 10, K.dim[1], K.dim[2], K.dim[3])
-    ver:SetPoint("BOTTOMLEFT", nav, "BOTTOMLEFT", 14, 12)
+    ver:SetPoint("LEFT", nav, "BOTTOMLEFT", NAV_X + 8, 17)
     ver:SetText("v" .. ((pfUI.version and pfUI.version.octo) or "?"))
-    local function Rule(y)
-      local l = W.Fill(nav, K.line, 1, "ARTWORK")
-      l:SetHeight(1)
-      l:SetPoint("TOPLEFT", nav, "TOPLEFT", 8, y)
-      l:SetPoint("TOPRIGHT", nav, "TOPRIGHT", -8, y)
-      return l
-    end
-    local y = -SIDE_TOP
-    -- (6 Dec 2026, user: "space the side bar out a little better making the most of all the room perfect central and
-    -- spaced") O:LayoutNav spaces these entries out (16 px, up to 22 when the window has room)
-    self.sideEntries = {}
+    -- (22 Dec 2026) the small entry at the foot, right of the version
     local function Entry(text, icon, tip, fn)
       local b = CreateFrame("Button", nil, nav)
-      table.insert(O.sideEntries, b)
-      -- (26 Nov 2026: 18 px apart, was 20 - seven entries in the room of six, so a 600 px window keeps every row)
-      b:SetHeight(16)
-      b:SetPoint("TOPLEFT", nav, "TOPLEFT", 6, y)
-      b:SetPoint("TOPRIGHT", nav, "TOPRIGHT", -6, y)
+      b:SetHeight(20)
       local hl = W.Fill(b, { 1, 1, 1 }, 0.05, "HIGHLIGHT")
       hl:SetAllPoints(b)
       b.pic = b:CreateTexture(nil, "ARTWORK")
@@ -1436,21 +1434,22 @@ X.NAV_W = NAV_W
       b.pic:SetWidth(15)
       b.pic:SetHeight(15)
       b.pic:SetPoint("LEFT", b, "LEFT", 8, 0)
-      b.text = W.Font(b:CreateFontString(nil, "OVERLAY"), 13, K.text[1], K.text[2], K.text[3])
-      b.text:SetPoint("LEFT", b.pic, "RIGHT", 9, 0)
+      b.text = W.Font(b:CreateFontString(nil, "OVERLAY"), 12, K.text[1], K.text[2], K.text[3])
+      b.text:SetPoint("LEFT", b.pic, "RIGHT", 6, 0)
       b.text:SetText(text)
+      b:SetWidth(8 + 15 + 6 + math.floor((b.text:GetStringWidth() or 40) + .5) + 8)
+      b:SetPoint("RIGHT", nav, "BOTTOMRIGHT", -NAV_X, 17)
       b:SetScript("OnClick", function() GameTooltip:Hide() fn() end)
       QuickTip(b, text, tip)
-      y = y - 16
       return b
     end
     -- (10 Dec 2026) two entries are left: the rest moved onto the header and footer bars
     -- (10 Dec 2026, user: "Octo loot should be bigger and stand out") the red and gold button of the bars, as wide as
     -- the sidebar, big gold words, a chest, and a light that swells and fades with the window's own lights
     local ol = W.Button(nav, "OctoLoot", 100, 40)
-    X.Button(ol, (NAV_W - 14) / X.FS, "chest", BIG, 28)
+    X.Button(ol, (NAV_W - NAV_IN) / X.FS, "chest", BIG, 28)
     ol.text = ol.label
-    ol:SetPoint("TOPLEFT", nav, "TOPLEFT", 7, y)
+    ol:SetPoint("TOPLEFT", nav, "TOPLEFT", NAV_X, -SIDE_TOP)
     W.Font(ol.label, 18)
     X.Fit(ol, 18)
     ol.label:SetTextColor(K.title[1], K.title[2], K.title[3])
@@ -1468,9 +1467,7 @@ X.NAV_W = NAV_W
       this:SetAlpha(on and .55 * X.Glow(GetTime(), 0, X.lights.period) or .2)
     end)
     self.lootButton = ol
-    y = y - BIG - 6
     Entry(T["Install"], "install", "Run the setup again: profile, layout, chat (/pfui install).", O.RunInstall)
-    self.sideRule = Rule(y - 2)
   end
 
   -- The header bar on the picture: players online, the server's time, five buttons, Window Scale. Places are the
@@ -1628,20 +1625,21 @@ X.NAV_W = NAV_W
   -- The page tabs (the open section's pages) and Find at their right.
   function O:BuildTabs(f)
     local row = CreateFrame("Frame", nil, f)
-    row:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 20 + PadL(), -TAB_TOP)
+    row:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 32 + PadL(), -TAB_TOP)
     -- (8 Nov 2026) the whole width: Find moved up into the header
-    row:SetWidth(WIDTH - NAV_W - 20 - 14 - 4 - PadL())
+    row:SetWidth(WIDTH - NAV_W - 32 - EDGE_R - PadL())
     row:SetHeight(24)
     self.tabRow = row
     local line = W.Fill(f, K.accent, .45, "ARTWORK")
     line:SetHeight(1)
-    line:SetPoint("TOPLEFT", row, "BOTTOMLEFT", -6, 0)
-    line:SetPoint("RIGHT", f, "RIGHT", -12, 0)
+    -- (22 Dec 2026) from the cards' left edge to their right edge, and Find ends there too
+    line:SetPoint("TOPLEFT", row, "BOTTOMLEFT", 0, 0)
+    line:SetPoint("RIGHT", f, "RIGHT", -EDGE_R, 0)
     self.tabLine = line
 
     -- find a setting
     local find = W.EditBox(f, 144, "pfOctoQuickFind") -- (230 less the Simple / All button, 12 Dec 2026)
-    find:SetPoint("TOPRIGHT", f, "TOPRIGHT", -24, -22)
+    find:SetPoint("TOPRIGHT", f, "TOPRIGHT", -EDGE_R, -22)
     local hint = W.Font(find:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
     hint:SetPoint("LEFT", find, "LEFT", 7, 0)
     hint:SetText("Find a setting")
@@ -1689,7 +1687,7 @@ X.NAV_W = NAV_W
     -- line under the big title stops before Find: one line, cut with "..." when longer, the whole text on hover
     local v = f.version
     if v then
-      local room = WIDTH - (NAV_W + 34 + 2) - 12 - 230 - 16 - PadL()
+      local room = WIDTH - (NAV_W + 32) - EDGE_R - 230 - 16 - PadL()
       v:SetWidth(room)
       v:SetHeight(16)
       v:SetJustifyH("LEFT")
@@ -1740,7 +1738,7 @@ X.NAV_W = NAV_W
       return 1
     end
     local size, pad = 15, 30
-    for _, try in ipairs({ { 15, 30 }, { 14, 24 }, { 13, 20 }, { 12, 16 } }) do
+    for _, try in ipairs({ { 15, 30 }, { 14, 24 }, { 13, 20 }, { 12, 16 }, { 12, 10 } }) do
       size, pad = try[1], try[2]
       local total = 0
       for _, b in ipairs(list) do
@@ -2023,7 +2021,7 @@ X.NAV_W = NAV_W
     hl:SetAllPoints(h)
     h.text = W.Font(h:CreateFontString(nil, "OVERLAY"), 13, O.NavColor(label))
     h.label = label
-    h.text:SetPoint("LEFT", h, "LEFT", 20, 0)
+    h.text:SetPoint("LEFT", h, "LEFT", 16, 0)
     h.text:SetPoint("RIGHT", h, "RIGHT", -26, 0)
     h.text:SetJustifyH("LEFT")
     h.text:SetText(label)
@@ -2230,13 +2228,17 @@ X.NAV_W = NAV_W
         -- accent colour, the sections' words indented under them
         -- (16 Nov 2026, user: "stuff just blends in") small capitals in the accent colour with a thin line
         -- running to the edge, so each group reads as its own block
-        hf.text = W.Font(hf:CreateFontString(nil, "OVERLAY"), 11, K.accent[1], K.accent[2], K.accent[3])
-        hf.text:SetPoint("BOTTOMLEFT", hf, "BOTTOMLEFT", 8, 3)
+        -- (22 Dec 2026, user: "the titles should be better to see") a square strip as wide as the rows under it, an
+        -- accent edge, and the heading in the bright title colour; it was 11 px on the bare panel with a thin line
+        hf.back = W.Fill(hf, K.accent, .2, "BACKGROUND")
+        hf.back:SetAllPoints(hf)
+        hf.edge = W.Fill(hf, K.accent, 1, "BORDER")
+        hf.edge:SetWidth(2)
+        hf.edge:SetPoint("TOPLEFT", hf, "TOPLEFT", 0, 0)
+        hf.edge:SetPoint("BOTTOMLEFT", hf, "BOTTOMLEFT", 0, 0)
+        hf.text = W.Font(hf:CreateFontString(nil, "OVERLAY"), 13, K.title[1], K.title[2], K.title[3])
+        hf.text:SetPoint("LEFT", hf, "LEFT", 9, 0)
         hf.text:SetText(string.upper(hname))
-        hf.line = W.Fill(hf, K.accent, .28, "ARTWORK")
-        hf.line:SetHeight(1)
-        hf.line:SetPoint("LEFT", hf.text, "RIGHT", 8, 0)
-        hf.line:SetPoint("RIGHT", hf, "RIGHT", -8, 0)
         hf:EnableMouseWheel(true)
         hf:SetScript("OnMouseWheel", self.navFrame:GetScript("OnMouseWheel"))
         grp.headFrame = hf
@@ -2294,7 +2296,7 @@ X.NAV_W = NAV_W
     local d = CreateFrame("Button", nil, h)
     d:SetWidth(18)
     d:SetHeight(18)
-    d:SetPoint("RIGHT", h, "RIGHT", -4, 0)
+    d:SetPoint("RIGHT", h, "RIGHT", -3, 0)
     d:SetFrameLevel(h:GetFrameLevel() + 2)
     -- (8 Nov 2026) a power glyph of our own (img\octo\icons\power), green on / red off
     d.dot = d:CreateTexture(nil, "OVERLAY")
@@ -2396,66 +2398,23 @@ X.NAV_W = NAV_W
       if grp.top then grp.header:Hide() else n = n + 1 end
       if grp.headFrame then m = m + 1 end
     end
-    -- (6 Dec 2026, user: "space the side bar out a little better making the most of all the room perfect central and
-    -- spaced no more options will go in") Every pixel of the column is shared out: rows are placed at exact (not
-    -- rounded-down) steps, so the list ends right above the version instead of up to a row's worth short; the big
-    -- entries at the top grow from 16 to 22 px with the room; room left when the rows reach their largest goes to the
-    -- gaps between the headings, and what is left after that is split above and below, so the list sits in the middle.
-    local ents = self.sideEntries or {}
-    local ne = table.getn(ents)
-    -- the list starts under the logo (SIDE_TOP), the entries, and the rule under them (16 = 2 to the rule + 14 under it)
-    local function TopFor(es) return (ne > 0) and (SIDE_TOP + BIG + 6 + ne * es + 16) or NAV_TOP end
-    local hh, gap = 20, 10
-    local function Rows(top) return (fit - top - m * hh - math.max(0, m - 1) * gap) / math.max(n, 1) end
-    local es = 16
-    local rx = Rows(TopFor(es))
-    if rx < 24 then
-      hh, gap = 15, 2
-      rx = Rows(TopFor(es))
-    end
-    if rx > 20 then
-      es = math.max(16, math.min(22, math.floor(rx * .8)))
-      rx = Rows(TopFor(es))
-    end
-    local navTop = TopFor(es)
-    -- rows fill the column (bigger in a tall window), never below 13 (15 until the Auctions section,
-    -- 15 Nov 2026: 22 sections no longer fitted a 600 px window at 15)
-    -- (17 Nov 2026: OctoRinse made 24 rows - 12 px, 11 px text, keeps them all on a 600 px window)
-    -- (19 Nov 2026: Demo Mode made 27 rows - 11 px at the smallest window)
-    -- (5 Dec 2026: BigWigs made 28 rows - 10 px at the smallest window)
-    local rh = math.max(10, math.min(32, rx))
-    -- what the rows could not take: to the gaps between headings (up to 24 px each), the rest half above, half below
+    -- (22 Dec 2026, user: "make this row better ... should be squred pixel perfect easier to read") Every step is a
+    -- whole number of the screen's pixels at the window's scale, the same for all rows and the same for all headings:
+    -- rows were placed at fractions and rounded one by one, so they came out 19 and 20 px in turn. What does not
+    -- divide goes to the room over the headings.
+    local px = pfUI.api.ScreenPixel(nav:GetEffectiveScale()) or 1
+    local function Whole(v, least) return math.max(least or 1, math.floor(v / px + .001)) * px end
+    local navTop = NAV_TOP
+    local nh = math.max(1, m)
+    -- a small window: thinner headings close together, so the rows keep their room
+    -- (every section must show without scrolling: 27 rows and 7 headings in a 600 px window)
+    local hh, gap = Whole(20), Whole(4)
+    local all = fit - navTop
+    if (all - m * hh - (nh - 1) * gap) / math.max(n, 1) < 17 then hh, gap = Whole(15), Whole(1) end
+    local rh = Whole(math.min(28, math.max(10, (all - m * hh - (nh - 1) * gap) / math.max(n, 1))))
+    local spare = all - m * hh - (nh - 1) * gap - n * rh
+    if spare > 0 and m > 1 then gap = gap + math.min(Whole(spare / (m - 1), 0), Whole(20)) end
     local start = navTop
-    local spare = (rx - rh) * n
-    if spare > 0 then
-      if m > 1 then
-        local add = math.min(spare / (m - 1), 24 - gap)
-        if add > 0 then gap = gap + add spare = spare - add * (m - 1) end
-      end
-      start = start + spare / 2
-    end
-    -- the big entries: evenly spaced, the rule under them
-    if ne > 0 and self.navEs ~= es then
-      self.navEs = es
-      for i, b in ipairs(ents) do
-        local ty = -(SIDE_TOP + BIG + 6 + (i - 1) * es)
-        b:SetHeight(es)
-        b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", nav, "TOPLEFT", 6, ty)
-        b:SetPoint("TOPRIGHT", nav, "TOPRIGHT", -6, ty)
-      end
-      if self.sideRule then
-        local ry = -(SIDE_TOP + BIG + 6 + ne * es + 2)
-        self.sideRule:ClearAllPoints()
-        self.sideRule:SetPoint("TOPLEFT", nav, "TOPLEFT", 8, ry)
-        self.sideRule:SetPoint("TOPRIGHT", nav, "TOPRIGHT", -8, ry)
-      end
-      if nav.up then
-        nav.up:ClearAllPoints()
-        nav.up:SetPoint("TOP", nav, "TOP", 0, -navTop + 8)
-      end
-    end
-    local rhi = math.floor(rh + .5)
     local rows, y = {}, start
     for _, grp in ipairs(self.groups) do
       -- (a section with a big entry at the top - Quality of Life - is opened from there, not a row here)
@@ -2463,25 +2422,22 @@ X.NAV_W = NAV_W
       if grp.headFrame then
         y = y + ((y > start) and gap or 0)
         grp.headFrame:SetHeight(hh)
-        table.insert(rows, { grp.headFrame, 0, math.floor(y + .5), hh })
+        W.Font(grp.headFrame.text, hh >= 18 and 13 or 11)
+        table.insert(rows, { grp.headFrame, 0, y, hh })
         y = y + hh
       end
       local h = grp.header
-      if h.rowH ~= rhi then
-        h.rowH = rhi
-        h:SetHeight(rhi - 1)
+      if h.rowH ~= rh then
+        h.rowH = rh
+        h:SetHeight(rh - px)
         -- (8 Nov 2026) plain words under the headings, no pictures
-        h.text:ClearAllPoints()
-        h.text:SetPoint("LEFT", h, "LEFT", 20, 0)
-        h.text:SetPoint("RIGHT", h, "RIGHT", -26, 0)
-        W.Font(h.text, (rhi >= 26) and 14 or ((rhi >= 21) and 13 or ((rhi >= 13) and 12 or 11)))
+        W.Font(h.text, (rh >= 24) and 15 or ((rh >= 19) and 14 or ((rh >= 13) and 12 or 11)))
       end
-      table.insert(rows, { h, 0, math.floor(y + .5), rhi - 1 })
+      table.insert(rows, { h, 0, y, rh - px })
       y = y + rh
       self:PowerFor(grp)
       end
     end
-    y = math.floor(y + .5)
     local room = known
     if room >= 100 then nav.laidH = room + 10 end
     if room < 100 then
@@ -2514,8 +2470,8 @@ X.NAV_W = NAV_W
         b:Hide()
       else
         b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", nav, "TOPLEFT", 6 + r[2], -top)
-        b:SetWidth(NAV_W - 12 - r[2])
+        b:SetPoint("TOPLEFT", nav, "TOPLEFT", NAV_X + r[2], -top)
+        b:SetWidth(NAV_W - NAV_IN - r[2])
         b:Show()
       end
     end
@@ -2651,7 +2607,7 @@ X.NAV_W = NAV_W
     swap:SetPoint("TOPLEFT", self.frame, "TOPLEFT", NAV_W + 18 + PadL(), -top)
     swap:SetPoint("TOPRIGHT", self.frame, "TOPRIGHT", -12, -top)
     self.content:SetPoint("TOPLEFT", self.frame, "TOPLEFT", NAV_W + 18 + PadL(), -(top + 36))
-    local x = 10
+    local x = 14 -- (the cards' left edge)
     for i, part in ipairs(swap.parts) do
       local id = ids[i]
       local s = id and BZ.S[id]
@@ -3797,13 +3753,14 @@ X.NAV_W = NAV_W
 
     -- ------------------------------------------------ Skin
     W.Card(p, "Skin", { basic = true, tip = "The frame round the options window." })
-    local row = W.Row(p, math.ceil(table.getn(pfUI.xmas.SKIN_ORDER) / 6) * 196)
+    local row = W.Row(p, math.ceil(table.getn(pfUI.xmas.SKIN_ORDER) / 4) * 250 - 12)
+    local tw = math.floor((W.CW - 3 * 12) / 4)
     local tiles = {}
     for i, key in ipairs(pfUI.xmas.SKIN_ORDER) do
-      local b = W.Button(row, "", 176, 186)
-      b:SetPoint("TOPLEFT", row, "TOPLEFT", math.mod(i - 1, 6) * 188, -math.floor((i - 1) / 6) * 196)
+      local b = W.Button(row, "", tw, 238)
+      b:SetPoint("TOPLEFT", row, "TOPLEFT", math.mod(i - 1, 4) * (tw + 12), -math.floor((i - 1) / 4) * 250)
       b.key = key
-      local mini = Mini(b, key, 150)
+      local mini = Mini(b, key, 204)
       mini:SetPoint("TOP", b, "TOP", 0, -6)
       b.label:ClearAllPoints()
       b.label:SetPoint("BOTTOM", b, "BOTTOM", 0, 8)

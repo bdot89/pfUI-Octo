@@ -1728,7 +1728,8 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     return g
   end
 
-  function P.AttachPreview(box)
+  -- own (22 Dec 2026): { pick = n } = this preview's own sample instead of the Look page's choice
+  function P.AttachPreview(box, own)
     local list = {}
     local n = table.getn(SAMPLES)
     -- one row of four in a wide box (compact: the options below keep their
@@ -1774,7 +1775,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       -- once the box has been out of view for a moment)
       if whole then this.outSince = nil elseif not this.outSince then this.outSince = GetTime() end
       local hide = this.outSince and GetTime() - this.outSince > .25
-      local pick = P.PreviewPick()
+      local pick = own and own.pick or P.PreviewPick()
       for i, game in ipairs(list) do
         local off = hide or i ~= pick
         if off then

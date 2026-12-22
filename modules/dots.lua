@@ -917,6 +917,7 @@ pfUI:RegisterModule("dots", "vanilla", function ()
     row.bar:SetPoint("LEFT", row, "LEFT", barx, 0)
     row.mark:SetPoint("LEFT", row, "LEFT", markx, 0)
     row.mainx, row.otherx = mainx, otherx
+    row.left, row.right = math.min(barx, mw > 0 and markx or barx), math.max(barx + w, mw > 0 and markx + msz or 0)
     row.bar:SetStatusBarTexture(D.Texture())
     local barAlpha = s.healthbar == "1" and 1 or 0
     local bt = row.bar:GetStatusBarTexture()

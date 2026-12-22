@@ -139,6 +139,8 @@ if Mock.Shot then
     shots = {}
     for w in string.gfind(os.getenv("PFUI_SHOT_SKIN"), "%S+") do table.insert(shots, { "skin-" .. w, key[2], key[3], w }) end
   end
+  -- (PFUI_SHOT_IN=<skin>: all the pages in that skin)
+  if os.getenv("PFUI_SHOT_IN") then pfUI.octoui.Store().skin = os.getenv("PFUI_SHOT_IN") X.Restyle() end
   for _, s in ipairs(shots) do
     if s[4] then pfUI.octoui.Store().skin = s[4] X.Restyle() end
     O:Select(s[2])

@@ -4572,6 +4572,17 @@ do
     local picked
     local good, M = pcall(CT.Mini, box, function(k) picked = k end)
     ok(good and M and M.rects.inc and M.rects.note, "the mini screen has every area: " .. tostring(good and "" or M))
+    -- (22 Dec 2026, user: "unique to their page") Over plates and Looks and letters have their own
+    for _, mode in ipairs({ "plate", "letters" }) do
+      local g2, M2 = pcall(CT.Mini, box, nil, mode)
+      ok(g2 and M2 and not next(M2.rects) and table.getn(M2.spots) == (mode == "plate" and 1 or 4), "the " .. mode .. " preview builds: " .. tostring(g2 and "" or M2))
+      if g2 and M2 then
+        local top = 0
+        for i = 1, 30 do Mock.now = Mock.now + .1 Mock.Run(M2.scr, "OnUpdate", .1) top = math.max(top, table.getn(M2.live)) end
+        ok(top > 0, "  its sample texts move (" .. top .. " at once)")
+        M2.scr:Hide()
+      end
+    end
     if good and M then
       -- texts spawn and move
       for i = 1, 20 do
@@ -5436,6 +5447,38 @@ do
     O.frame.GetHeight = fgh
     nav.GetHeight = gh
     O:LayoutNav()
+    -- (22 Dec 2026, user: "make this row better ... should be squred pixel perfect") at any window scale every row and
+    -- every heading is a whole number of screen pixels, all the same, one left edge, one width
+    do
+      local sp, bad = pfUI.api.ScreenPixel, {}
+      for _, px in ipairs({ 1, .711, 1.094, 1.641 }) do
+        pfUI.api.ScreenPixel = function() return px end
+        O:LayoutNav()
+        local rowh, headh, prev
+        for _, grp in ipairs(O.groups) do
+          if not grp.top then
+            for _, f in ipairs({ grp.headFrame or false, grp.header }) do
+              if f then
+                local _, _, _, x, y = f:GetPoint(1)
+                local h, isHead = f:GetHeight(), f == grp.headFrame
+                local steps = (-y - 60) / px
+                if math.abs(steps - math.floor(steps + .5)) > .01 then table.insert(bad, grp.name .. " off a pixel at " .. px) end
+                if x ~= O.lootButton.points[1][4] and x ~= 7 then table.insert(bad, grp.name .. " left edge " .. tostring(x)) end
+                if f:GetWidth() ~= 190 then table.insert(bad, grp.name .. " width " .. f:GetWidth()) end
+                if isHead then headh = headh or h if math.abs(h - headh) > .001 then table.insert(bad, grp.name .. " heading") end
+                else rowh = rowh or h if math.abs(h - rowh) > .001 then table.insert(bad, grp.name .. " row") end end
+                if prev and -y < prev - .001 then table.insert(bad, grp.name .. " overlaps") end
+                prev = -y + h
+              end
+            end
+          end
+        end
+        if nav.down:IsShown() or not prev or prev > 767 then table.insert(bad, "does not fit at " .. px) end
+      end
+      pfUI.api.ScreenPixel = sp
+      O:LayoutNav()
+      ok(table.getn(bad) == 0, "sidebar: equal whole-pixel rows on one edge (" .. table.concat(bad, ", ", 1, math.min(4, table.getn(bad))) .. ")")
+    end
     -- (8 Nov 2026, user: a long menu "just picks any" after scrolling) the click takes focus from the
     -- filter box first; that must not put the list back at the top under the mouse
     do
@@ -8162,6 +8205,15 @@ do
       s.height = was
       pcall(MO.Sync)
       ok(worst <= 1, "meter preview: never scaled past 1 at any height (" .. worst .. ")")
+      -- (22 Dec 2026) a tall window is cut to its bars, not shrunk until nobody can read it; the grip still knows the rest
+      s.height = "420"
+      pcall(MO.Sync)
+      local pw = MO.preview
+      ok(pw:GetScale() >= .8, "meter preview: a 420 high window stays readable (" .. pw:GetScale() .. ")")
+      ok(pw:GetHeight() * pw:GetScale() <= MO.box:GetHeight() and math.abs(pw:GetHeight() + pw.cutH - 420) < 1, "  and fits its box, "
+        .. pw.cutH .. " left out")
+      s.height = was
+      pcall(MO.Sync)
     end
   end
 end
@@ -8846,3 +8898,23 @@ do
 end
 print(string.format("%d checks, %d failed", checks, fails))
 if fails > 0 then os.exit(1) end
+
+-- OctoRinse's page shows the bar itself, in every look, inside its box (22 Dec 2026)
+do
+  local R = pfUI.rinse
+  local OO = pfUI.octoui and pfUI.octoui.Options
+  if R and OO and R.LOOKS then
+    local g, e = pcall(function() OO:Page("rinsegeneral") end)
+    local was, bad = pfUI_config.rinse.look, nil
+    for _, l in ipairs(R.LOOKS) do
+      pfUI_config.rinse.look = l.key
+      local g2, e2 = pcall(R.ApplyLayout)
+      local m = R.mini
+      if not g2 then bad = l.key .. " " .. tostring(e2)
+      elseif not m or not m.buttons[1] or not m.buttons[1]:IsShown() or m.frame:GetHeight() * m.frame:GetScale() > 212 then bad = l.key end
+    end
+    pfUI_config.rinse.look = was
+    pcall(R.ApplyLayout)
+    ok(g and not bad, "OctoRinse's preview draws every look (" .. tostring(bad or e or "") .. ")")
+  end
+end

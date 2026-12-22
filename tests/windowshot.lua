@@ -29,6 +29,16 @@ function P:SetVertexColor(r, g, b, a) self.vc = { tonumber(r), tonumber(g), tonu
 function P:SetTexCoord(a, b, c, d, e, f, g, h) self.tc = e and { a, b, c, d, e, f, g, h } or { a, b, c, d } end
 function P:SetBlendMode(b) self.blend = b end
 function P:SetDrawLayer(l) self.layer = l end
+-- (22 Dec 2026) W.HowTo hides the old help line it replaces through these: without them a picture showed both
+function P:GetDrawLayer() return self.layer end
+function P:GetRegions()
+  local out = {}
+  for _, k in ipairs(self._kids or {}) do if k.kind == "Texture" or k.kind == "FontString" then
+    if k.kind == "Texture" then rawset(k, "GetText", false) end
+    table.insert(out, k)
+  end end
+  return unpack(out)
+end
 function P:SetBackdrop(b) self.bdrop = b and true or nil end
 function P:SetBackdropColor(r, g, b, a) self.bdc = { r, g, b, a or 1 } end
 function P:SetBackdropBorderColor(r, g, b, a) self.bbc = { r, g, b, a or 1 } end
@@ -73,6 +83,7 @@ function P:GetBottom() return Geo(self)[2] end
 function P:GetRight() local g = Geo(self) return g[1] + g[3] end
 function P:GetTop() local g = Geo(self) return g[2] + g[4] end
 function P:SetHeight(v) self.h = tonumber(v) or v Mock.shotTick = Mock.shotTick + 1 end
+function P:SetGradient(_, r, g, b, r2, g2, b2) self.vc = { ((r or 1) + (r2 or 1)) / 2, ((g or 1) + (g2 or 1)) / 2, ((b or 1) + (b2 or 1)) / 2, 1 } end
 function P:SetGradientAlpha(_, r, g, b, a, r2, g2, b2, a2) self.vc = { r, g, b, ((a or 1) + (a2 or 0)) / 2 } end
 function P:SetText(t) Method("SetText")(self.fstr or self, t) end
 function P:SetScrollChild(c) self.sc = c end
@@ -134,12 +145,12 @@ function Mock.Shot(name, root)
       table.insert(pts, J({ p[1], Id(rel) or 0, p[3] or p[1], p[4] or 0, p[5] or 0 }))
     end
     local thumb = w.kind == "Slider" and rawget(w, "thumb")
-    table.insert(out, string.format('{"draw":%s,"p":%s,"k":%s,"w":%s,"h":%s,"pts":[%s],"t":%s,"solid":%s,"vc":%s,"tc":%s,"bl":%s,"la":%s,"lv":%s,"st":%s,"al":%s,"tx":%s,"f":%s,"c":%s,"jh":%s,"bd":%s,"bdc":%s,"bbc":%s,"so":%s,"shc":%s,"sc":%s,"th":%s,"val":%s,"chk":%s}',
+    table.insert(out, string.format('{"draw":%s,"p":%s,"k":%s,"w":%s,"h":%s,"pts":[%s],"t":%s,"solid":%s,"vc":%s,"tc":%s,"bl":%s,"la":%s,"lv":%s,"st":%s,"al":%s,"tx":%s,"f":%s,"c":%s,"jh":%s,"bd":%s,"bdc":%s,"bbc":%s,"so":%s,"shc":%s,"sc":%s,"th":%s,"val":%s,"chk":%s,"s":%s}',
       tostring(i <= seen), J(w._parent and Id(w._parent)), J(w.kind), J(tonumber(w.w) or 0), J(tonumber(w.h) or 0), table.concat(pts, ","),
       J(w.texture), J(w.solid), J(w.vc), J(w.tc), J(w.blend), J(w.layer), J(w._level or 0), J(w._strata), J(tonumber(w.alpha) or 1),
       J(w.text), J(w.font), J(w.color), J(w.jh), tostring(w.bdrop or false), J(w.bdc), J(w.bbc), J(w.so), J(w.shc), J(w.sc and Id(w.sc)), J(thumb and Id(thumb)),
       J(w.min and w.max and w.value and w.max > w.min and (w.value - w.min) / (w.max - w.min) or 0),
-      J(rawget(w, "ctex") and Id(w.ctex) * (w.checked and 1 or -1) or 0)))
+      J(rawget(w, "ctex") and Id(w.ctex) * (w.checked and 1 or -1) or 0), J(tonumber(rawget(w, "_scale")) or 1)))
     i = i + 1
   end
   local f = io.open(dir .. "/" .. name .. ".js", "w")
