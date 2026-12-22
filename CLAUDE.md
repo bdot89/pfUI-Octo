@@ -244,4 +244,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2199: Ready-made layouts per class and spec (22 Dec 2026, NOT seen in game; NEW FILES = full client restart; layouts-ready.lua, powerbar.lua, cdm bar.fit)
 - L2212: Layouts & Art area, save-first pop-up, pictures of saved screens (22 Dec 2026, NOT seen in game; new texture = full client restart; RL.Paint, RL.Shoot, RL.SaveFirst, L.Go)
 - L2225: Shared screens (upload, filters, creators, stars) + mailbox takes one mail only (22 Dec 2026, NOT seen in game; new file = full client restart; needs the ScreenDesk bot jar)
-- L2239: Login froze: a loop that wrote to its own counter (22 Dec 2026, NOT seen in game; tests\loopvars.lua, libclient clock)
+- L2239: Login froze: a loop that wrote to its own counter (22 Dec 2026, user: it loads; tests\loopvars.lua, libclient clock)

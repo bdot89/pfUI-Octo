@@ -2236,7 +2236,7 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
   another mail stands there (M.IsMail); clicks check the mail they were made on; a double click never takes the twin.
 - Test with the real bot code: build\desk-test (DeskMain.java + desk.sh, OCTO_DESK / OCTO_DESK_DIR).
 
-## Login froze: a loop that wrote to its own counter (22 Dec 2026, NOT seen in game)
+## Login froze: a loop that wrote to its own counter (22 Dec 2026, user: it loads)
 Unreleased (1.7.18 working copy only, commit 94f7f2fe): with pfUI on, the game hung at 100 % of one core on the first frame.
 libclient's shared clock had `for k = from, tick do k = mod(k, RING)`; in Lua 5.0 the visible variable IS the counter, so it
 went back below 128 on every turn. LuaJIT keeps its own counter: all 7710 checks passed. Now the clock takes a counted
