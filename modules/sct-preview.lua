@@ -6,7 +6,8 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
   -- and sample texts moving with the engine's own movements (CT.MOVE), sizes,
   -- crit styles, directions, times and speed. Every area box can be clicked
   -- (its options), dragged (moves the real area), Shift + wheel (text size)
-  -- and right-clicked (back to where it started). CT.Mini(box, onPick).
+  -- and right-clicked (22 Dec 2026: a menu - which messages show here, movement, size, remove); right-click the empty
+  -- screen for an area of your own there. CT.Mini(box, onPick).
   local B = pfUI.sctB
   local CT = B and B.SCT
   local W = pfUI.octoui and pfUI.octoui.W
@@ -23,6 +24,13 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     plate = { { "1840", 1, 1, 1 }, { "977", 1, 1, 0 }, { "Miss", .8, .8, .8 } },
   }
   local EDGE = { inc = { 1, .35, .35 }, out = { 1, 1, 1 }, heal = { .35, 1, .35 }, note = { 1, .82, 0 }, extra = { .6, .6, 1 } }
+  -- your own areas, each its own colour
+  local OWN = { { .4, .85, 1 }, { 1, .6, .2 }, { .8, .5, 1 }, { .4, 1, .75 }, { 1, .5, .8 }, { .75, .85, .4 } }
+  local function EdgeOf(key)
+    local _, _, n = string.find(key, "^own(%d+)$")
+    if n then return OWN[math.mod(tonumber(n) - 1, table.getn(OWN)) + 1] end
+    return EDGE[key] or { 1, 1, 1 }
+  end
   local STRAIGHT_ORIGIN = { vertical = true, parabola = true, sway = true, wave = true, zigzag = true, spiral = true }
   local POOL = CT.RANDOM_POOL or { "vertical", "rainbow", "horizontal", "sprinkler", "parabola", "fountain", "rainfall", "sway",
                  "wave", "zigzag", "spiral", "bounce", "comet" }
@@ -64,6 +72,134 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     _G.this = old
   end
 
+  -- ---------------------------------------------------------------- the right-click menus
+  -- (22 Dec 2026, user: "choose what messages go where all in the easy preview with right clicks on areas similar to
+  -- our cdm preview")
+  local function Name(key) return key == "plate" and "Over nameplates" or CT.AREA_LABEL[key] or "?" end
+  local function Changed(M)
+    M.Refresh()
+    local O = pfUI.octoui and pfUI.octoui.Options
+    if O and O.Refresh then O:Refresh() end
+  end
+  -- one line per kind of message, its messages beside it: ticked = shows here
+  function CT.MessageLines(M, key)
+    local out = {}
+    for _, grp in ipairs(CT.GROUPS) do
+      if grp[1] ~= "obg" or IsAddOnLoaded("OctoBG") then
+        local gk = grp[1]
+        local here, all = 0, 0
+        for _, e in ipairs(CT.EVENTS) do
+          if e.group == gk then
+            local s = DB().events[e.key]
+            all = all + 1
+            if s and s.on and s.area == key then here = here + 1 end
+          end
+        end
+        table.insert(out, { label = grp[2] .. (here > 0 and ("  |cff40d977" .. here .. "|r") or ""), on = here > 0, sub = function()
+          local full = true
+          for _, e in ipairs(CT.EVENTS) do
+            local s = e.group == gk and DB().events[e.key]
+            if s and not (s.on and s.area == key) then full = false end
+          end
+          local l = { { label = full and "None of these here" or "All of these here", fn = function()
+            for _, e in ipairs(CT.EVENTS) do
+              if e.group == gk then if full then CT:Unsend(e.key) else CT:Send(e.key, key) end end
+            end
+            Changed(M)
+          end }, { rule = true } }
+          for _, ev in ipairs(CT.EVENTS) do
+            if ev.group == gk then
+              local e = ev
+              local s = DB().events[e.key]
+              local on = s.on and s.area == key
+              -- (a short name: what is in brackets goes to the tooltip)
+              local short = string.gsub(e.label, "%s*%(.-%)", "")
+              local now = not s.on and "off" or Name(s.area)
+              table.insert(l, { label = short .. (on and "" or ("  |cff8a8f99" .. now .. "|r")), on = on,
+                tip = e.label .. "\n" .. (on and "Shows here. Click: not here any more." or "Click: show it here. Now: " .. now .. "."), fn = function()
+                  if on then CT:Unsend(e.key) else CT:Send(e.key, key) end
+                  Changed(M)
+                end })
+            end
+          end
+          return l
+        end })
+      end
+    end
+    return out
+  end
+  function CT.AreaLines(M, key, onPick)
+    local a = DB().areas[key]
+    local out = { { label = Name(key), head = true } }
+    if key ~= "plate" and not a then return out end
+    table.insert(out, { rule = true })
+    for _, l in ipairs(CT.MessageLines(M, key)) do table.insert(out, l) end
+    table.insert(out, { rule = true })
+    if key == "plate" then
+      table.insert(out, { label = "Its options", close = true, fn = function() if onPick then onPick("plate") end end })
+      return out
+    end
+    local function Set(k, v) a[k] = v CT:PlaceArea(key) Changed(M) end
+    table.insert(out, { label = "Movement", sub = function()
+      local l = {}
+      for _, m in ipairs(CT.MOVES) do
+        local mm = m
+        table.insert(l, { label = mm.label, on = a.anim == mm.key, tip = mm.tip, fn = function() Set("anim", mm.key) end })
+      end
+      return l
+    end })
+    table.insert(out, { label = "Text size: " .. a.size, sub = function()
+      local l = {}
+      for _, n in ipairs({ 12, 14, 16, 18, 20, 22, 24, 28, 32 }) do
+        local nn = n
+        table.insert(l, { label = tostring(nn), on = a.size == nn, fn = function() Set("size", nn) end })
+      end
+      return l
+    end })
+    table.insert(out, { label = "Show this area", on = a.enabled, fn = function() Set("enabled", not a.enabled) end })
+    table.insert(out, { label = "Test it", fn = function()
+      CT:Show("1234", 1, 1, 1, key, {})
+      CT:Show("5678", 1, .82, .2, key, { crit = true })
+    end })
+    table.insert(out, { label = "Name and more options", close = true, fn = function() if onPick then onPick(key) end end })
+    local def = B.DEFAULTS.sct.areas[key]
+    if def then
+      table.insert(out, { label = "Put it back in its place", fn = function()
+        a.x, a.y = def.x, def.y
+        CT:PlaceArea(key)
+        Changed(M)
+      end })
+    end
+    if CT:CanRemove(key) then
+      table.insert(out, { rule = true })
+      table.insert(out, { label = "Remove this area", red = true, close = true, tip = "Its messages go back to their usual places.", fn = function()
+        CT:RemoveArea(key)
+        if onPick then onPick("inc") end
+        Changed(M)
+      end })
+    end
+    return out
+  end
+  function CT.AreaMenu(M, key, onPick) return W.TreeMenu(function() return CT.AreaLines(M, key, onPick) end) end
+  function CT.ScreenLines(M, x, y, onPick)
+    local out = { { label = "Scrolling areas", head = true }, { rule = true } }
+    if table.getn(DB().own or {}) < CT.MAX_OWN then
+      table.insert(out, { label = "New area here", close = true, tip = "An area of your own. Right-click it to pick what shows in it.", fn = function()
+        local key = CT:NewArea(x, y)
+        Changed(M)
+        if key and onPick then onPick(key) end
+      end })
+    else
+      table.insert(out, { label = CT.MAX_OWN .. " own areas is the most", head = true })
+    end
+    if (DB().gone or {}).heal then
+      table.insert(out, { label = "Bring back Healing and power", fn = function() CT:BringHealing() Changed(M) end })
+    end
+    table.insert(out, { label = CT:Testing() and "Stop the test" or "Test everything", fn = function() CT:TestMode(not CT:Testing()) end })
+    return out
+  end
+  function CT.ScreenMenu(M, x, y, onPick) return W.TreeMenu(function() return CT.ScreenLines(M, x, y, onPick) end) end
+
   -- mode (22 Dec 2026, user: "they all need to be perfect and unique to their page"):
   --   nil        the small screen with every area (Scrolling areas)
   --   "plate"    one big enemy nameplate, its numbers rising from it at their real size (Over plates)
@@ -80,6 +216,24 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     -- the drawn screen's size; a mode's stage is the whole box, its texts near their real size
     local VW, VH = SW * k, SH * k
     if mode then VW, VH, tk = BW - 12, BH - 12, .95 end
+    -- (22 Dec 2026) the map shows the part of the screen your areas are in, over the whole box, so they stand apart;
+    -- measured again when one was moved
+    local k0 = k
+    local function Fit()
+      local ex, ey = 160, 120
+      for _, key in ipairs(CT:Order() or CT.AREA_ORDER) do
+        local a = DB().areas[key]
+        local h = (a.anim == "static") and (a.size + 8) or a.height
+        ex = math.max(ex, math.abs(a.x) + a.width / 2)
+        ey = math.max(ey, math.abs(a.y) + h / 2)
+      end
+      k = math.max(k0, math.min((BW - 40) / 2 / ex, (BH - 48) / 2 / ey))
+      M.k, tk = k, math.min(1, k * 1.8)
+    end
+    if not mode then
+      Fit()
+      VW, VH = BW - 12, BH - 12
+    end
 
     -- the pretend screen: dark, a middle cross, your character, an enemy plate
     local scr = CreateFrame("Frame", nil, box)
@@ -107,9 +261,9 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     me:SetVertexColor(.6, .65, .75, 1)
     me:SetWidth(14)
     me:SetHeight(14)
-    me:SetPoint("CENTER", scr, "CENTER", 0, -SH * k * .08)
+    me:SetPoint("CENTER", scr, "CENTER", 0, 0)
     local meLabel = scr:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    meLabel:SetPoint("TOP", me, "BOTTOM", 0, -1)
+    meLabel:SetPoint("LEFT", me, "RIGHT", 3, 0)
     meLabel:SetText("you")
     meLabel:SetTextColor(.6, .65, .75)
     if mode then me:Hide() meLabel:Hide() end
@@ -133,6 +287,13 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     pname:SetText("Enemy")
     pname:SetTextColor(1, 1, 1)
     M.plate = plate
+    -- (your character and the enemy at their places on the map)
+    local function PlaceUnits()
+      me:SetPoint("CENTER", scr, "CENTER", 0, 0)
+      plate:SetWidth(math.max(40, 110 * k))
+      plate:SetPoint("CENTER", scr, "CENTER", 420 * k, 150 * k)
+    end
+    if not mode then PlaceUnits() end
     if mode == "plate" then
       plate:SetWidth(190)
       plate:SetHeight(15)
@@ -157,13 +318,13 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       f:SetScript("OnEnter", function()
         this.hl:Show()
         GameTooltip:SetOwner(this, "ANCHOR_TOP")
-        GameTooltip:AddLine(title)
+        GameTooltip:AddLine(this.key ~= "plate" and CT.AREA_LABEL[this.key] or title)
         GameTooltip:AddLine("Click: its options", 1, 1, 1)
         if this.key ~= "plate" then
           GameTooltip:AddLine("Drag: move it (the real area moves)", 1, 1, 1)
           GameTooltip:AddLine("Shift + mouse wheel: text size", 1, 1, 1)
-          GameTooltip:AddLine("Right-click: put it back", 1, 1, 1)
         end
+        GameTooltip:AddLine("Right-click: which messages show here, and more", 1, 1, 1)
         GameTooltip:Show()
       end)
       f:SetScript("OnLeave", function()
@@ -182,7 +343,22 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     Highlight(plate)
     plate.key = "plate"
     Tip(plate, "Nameplate text")
-    plate:SetScript("OnClick", function() if onPick then onPick("plate") end end)
+    plate:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    plate:SetScript("OnClick", function()
+      if arg1 == "RightButton" then CT.AreaMenu(M, "plate", onPick) return end
+      if onPick then onPick("plate") end
+    end)
+    -- the empty screen: an area of your own where you click
+    if not mode then
+      scr:EnableMouse(true)
+      scr:SetScript("OnMouseUp", function()
+        if arg1 ~= "RightButton" then return end
+        local cx, cy = GetCursorPosition()
+        local sx, sy = scr:GetCenter()
+        local s = scr:GetEffectiveScale() or 1
+        CT.ScreenMenu(M, sx and (cx / s - sx) / k or 0, sy and (cy / s - sy) / k or 0, onPick)
+      end)
+    end
 
     -- an area's box from its settings
     function M.Place(key)
@@ -194,7 +370,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       r:SetHeight(math.max(6, h * k))
       r:ClearAllPoints()
       r:SetPoint("CENTER", scr, "CENTER", a.x * k, a.y * k)
-      local c = EDGE[key] or { 1, 1, 1 }
+      local c = EdgeOf(key)
       local on = a.enabled
       r:SetBackdropColor(c[1], c[2], c[3], on and .08 or .03)
       r:SetBackdropBorderColor(c[1], c[2], c[3], on and .85 or .3)
@@ -202,8 +378,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       r.label:SetTextColor(c[1], c[2], c[3], on and 1 or .5)
     end
 
-    for i = 1, mode and 0 or table.getn(CT.AREA_ORDER) do
-      local key = CT.AREA_ORDER[i]
+    local function Rect(key)
       local r = CreateFrame("Button", nil, over)
       r.key = key
       r:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1,
@@ -242,17 +417,13 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       r:SetScript("OnMouseUp", function()
         this.from = nil
         this:SetScript("OnUpdate", nil)
-        if this.dragged then CT:PlaceArea(this.key) end
+        if this.dragged then CT:PlaceArea(this.key) M.Sync() end
       end)
       r:SetScript("OnClick", function()
         if this.dragged then this.dragged = nil return end
         local key = this.key
         if arg1 == "RightButton" then
-          local def = B.DEFAULTS.sct.areas[key]
-          local a = DB().areas[key]
-          a.x, a.y = def.x, def.y
-          M.Place(key)
-          CT:PlaceArea(key)
+          CT.AreaMenu(M, key, onPick)
         elseif onPick then
           onPick(key)
         end
@@ -269,8 +440,25 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
         end
       end)
       M.rects[key] = r
-      M.Place(key)
+      return r
     end
+    -- a box for every area there is now, none for one that was removed
+    function M.Sync()
+      if mode then return end
+      Fit()
+      PlaceUnits()
+      local have = {}
+      for i = 1, table.getn(CT.AREA_ORDER) do
+        local key = CT.AREA_ORDER[i]
+        have[key] = true
+        local r = M.rects[key] or Rect(key)
+        M.Place(key)
+        r:Show()
+      end
+      for key, r in pairs(M.rects) do if not have[key] then r:Hide() end end
+      M.have = have
+    end
+    M.Sync()
 
     -- the moving texts, on top of everything
     local top = CreateFrame("Frame", nil, scr)
@@ -294,10 +482,34 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
         l:SetTextColor(.6, .65, .75)
         spots[i] = { key = d[2], crit = d[3], anchor = a, wide = cw * .7 }
       end
-    else
-      for i, key in ipairs({ "inc", "out", "heal", "note", "extra", "plate" }) do spots[i] = { key = key } end
     end
     M.spots = spots
+    -- (the map: one spot per area there is, and the plate)
+    local function Spots()
+      if mode then return spots end
+      local n = table.getn(CT.AREA_ORDER)
+      for i = 1, n + 1 do
+        spots[i] = spots[i] or {}
+        spots[i].key = CT.AREA_ORDER[i] or "plate"
+      end
+      for i = table.getn(spots), n + 2, -1 do table.remove(spots, i) end
+      return spots
+    end
+    -- the messages that go to an area now (looked up again after a change)
+    local function Goes(key)
+      local now = GetTime()
+      if not M.goes or now - M.goesAt > 1 or now < M.goesAt then
+        M.goes, M.goesAt = {}, now
+        for _, e in ipairs(CT.EVENTS) do
+          local s = DB().events and DB().events[e.key]
+          if s and s.on and e.group ~= "obg" then
+            M.goes[s.area] = M.goes[s.area] or {}
+            table.insert(M.goes[s.area], e.key)
+          end
+        end
+      end
+      return M.goes[key]
+    end
 
     local function Get()
       local o = table.remove(M.pool)
@@ -319,9 +531,19 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       -- (a mode shrinks only what would leave its stage: a path as high as set, up to six tenths of the box)
       local k = k
       if mode then k = math.min(1, VH * .6 / math.max(20, (a or P).height or 100)) end
-      local list = SAMPLES[key]
-      local s = list[random(1, table.getn(list))]
-      local crit = random() < .3
+      local s, crit
+      if mode == "letters" then
+        local list = SAMPLES[key]
+        s = list[random(1, table.getn(list))]
+        crit = random() < .3
+      else
+        -- a line of one of the messages that really go there; none go there: no text
+        local g = Goes(key)
+        if not g then return end
+        local text, sr, sg, sb, sc = CT.EV.Sample(g[random(1, table.getn(g))])
+        if not text then return end
+        s, crit = { text, sr, sg, sb }, sc
+      end
       if spot.crit ~= nil then crit = spot.crit end
       local o = Get()
       o.key = key
@@ -377,7 +599,11 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       local font = (a and a.font ~= "" and a.font) or db.font
       local outline = (a and a.outline ~= "" and a.outline) or db.outline
       if crit and db.critLook and db.critLook.font ~= "" then font = db.critLook.font end
-      o.fs:SetFont(B.SpyData.Font(font, db.font), o.size, outline)
+      if crit and db.critLook and db.critLook.outline ~= "same" then outline = db.critLook.outline end
+      if db.style == "blizzard" then font, outline = CT.GameDamageFont(), "OUTLINE" end
+      -- (the engine's own letters: whole pixels, never stretched)
+      o.font, o.outline, o.pxl, o.sc, o.fsSize = B.SpyData.Font(font, db.font), outline, CT.Pixel(top), nil, nil
+      CT.Letters(o, o.pxl, 1)
       local text = s[1]
       if crit and db.critLook then text = CT.Mark(db.critLook.mark, text) end
       o.fs:SetText(text)
@@ -416,10 +642,11 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       else
         x = dx
       end
-      if sc ~= o.sc then o.fs:SetTextHeight(o.size * sc) o.sc = sc end
+      if sc ~= o.sc then CT.Letters(o, o.pxl, sc) o.sc = sc end
       local al = o.alpha
       local fo = math.max(.05, math.min(.9, DB().fade or .25))
       if e < .06 then al = al * e / .06 elseif t > 1 - fo then al = al * (1 - t) / fo end
+      x, y = CT.Snap(o.pxl, x, y, -(o.fs:GetStringWidth() or 0) / 2, -(o.fsSize or 0) / 2)
       o.fs:ClearAllPoints()
       o.fs:SetPoint("CENTER", o.anchor, o.origin, x, y)
       -- texts that would leave the pretend screen are not drawn
@@ -437,7 +664,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     scr:SetScript("OnUpdate", function()
       local now = GetTime()
       -- a new text in each area now and then
-      for i, spot in ipairs(spots) do
+      for i, spot in ipairs(Spots()) do
         if (M.next[i] or 0) < now then
           local wait = .55 + random() * .8 + ((spot.key == "note") and 1 or 0)
           if mode == "plate" then wait = .3 + random() * .45 end
@@ -460,7 +687,8 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
 
     -- settings changed elsewhere: every box again
     function M.Refresh()
-      for key in pairs(M.rects) do M.Place(key) end
+      M.goes = nil
+      M.Sync()
     end
     scr:SetScript("OnShow", function() M.Refresh() end)
     M.scr = scr

@@ -74,6 +74,7 @@ pfUI:RegisterModule("sct", "vanilla", function ()
   f:SetScript("OnEvent", function()
     if event == "PLAYER_LOGIN" then
       Try("import from OctoBG", ImportOctoBG)
+      if CT.Upgrade then Try("new combat text", CT.Upgrade) end
       B:Fire("OBG_INIT")
       if pfUI_config.sct.fromOctoBG and not pfUI_config.sct.toldMoved then
         pfUI_config.sct.toldMoved = true

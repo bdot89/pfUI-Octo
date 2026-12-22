@@ -22,6 +22,10 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "ctownareas", page = "ctareas", label = "Name", card = "This area", ver = "1.7.3",
+    text = "Combat Text > Scrolling areas: make areas of your own, and right-click any area in the preview to pick which messages show there." },
+  { id = "ctkills", page = "ctevents", label = "Your killing blows", card = "Killing blows", ver = "1.7.3",
+    text = "A kill is a small skull on the hit that did it - no more big message in the middle of the screen." },
   { id = "themes", page = "themes", label = "Octo Dark", ver = "1.6.0",
     text = "Settings > Themes: one click changes the look of everything - ready-made themes, your own, and theme strings to share. Also /pftheme." },
   { id = "cleanscreen", page = "home", label = "Clean screen while idle", ver = "1.6.0",

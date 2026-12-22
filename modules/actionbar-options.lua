@@ -1265,20 +1265,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
       AB.PaintGry = Paint
       Paint()
       if p.items then table.insert(p.items, { Refresh = Paint }) end
-      -- one click per picture
-      local list = ArtList()
-      local rows = { {}, {} }
-      for i, e in ipairs(list) do
-        local key = e.key
-        table.insert(rows[i <= 4 and 1 or 2], { e.label, function()
-          GRY().texture = key
-          UG()
-          Paint()
-          O:Refresh()
-        end, nil, e.label, on = function() return GRY().texture == key end })
-      end
-      W.Buttons(pp, rows[1])
-      W.Buttons(pp, rows[2])
+      -- (22 Dec 2026: the art is picked in the Art menu below, with pictures; 37 buttons here said the same twice)
     end)
   end
 

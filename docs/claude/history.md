@@ -2005,3 +2005,17 @@ Solid frames, no fading (10 Dec 2026, dennis + user: "NO FADING ... MAKE ALL THE
   rule of yours left an item, StepRemind asks after the fight: "Switch off" (AL.LeftBy: Leave rules off, In a group = Everything, master looter
   back to Leave epics, then loots again) / "Keep it". Session = pfUI_cache.lootremind[name], a load within 120 s of leaving is a /reload.
   C.autoloot.remind = "1". Master looter's "Leave epics" is the standard and does not remind.
+
+## Pages squared up, combat text overhaul (22 Dec 2026, NOT seen in game; /reload is enough; user: "everyone hates killing blow message", "own scroll areas ... right clicks on areas similar to our cdm preview")
+- Pages (f730292d): menu row, centred pages, each page its own preview. CT.Mini(box, onPick, mode): nil = map, "plate", "letters".
+- Killing blow: db.killStyle "number" = a skull on the hit that killed (EV:Kill / EV:Hit / EV:LateKills, .5 s wait, else a normal line in
+  Messages), "line" = the message. Never big by default. Rewards add up in one line for 3 s, the same message counts "x2" for 1.5 s.
+- Sharp letters: CT.Letters sets the font at whole screen pixels (never SetTextHeight), CT.Snap puts texts on whole pixels; nothing is sent
+  while nothing changes.
+- Own areas: db.own / names / gone, CT:NewArea, RenameArea, RemoveArea, Send, Unsend, BringHealing; at most 6. CT.AREA_ORDER = shown now,
+  CT.AREA_ALL = all with settings; both are made by CT:Order(), so never keep a copy.
+- Right-click menus: W.TreeMenu(lines) in octo-widgets.lua (list + list beside it, stays open after a tick); CT.AreaMenu, CT.ScreenMenu in
+  sct-preview.lua. The map is fitted to the areas (Fit), measured again after a drag; its samples are messages that really go there (EV.Sample).
+- Look "Clean" is the new standard. CT.Upgrade (db.system = 2, once): untouched settings get Clean, picked or changed ones stay; the old
+  big + crit killing blow is switched off for everyone. The old standard is the look "Fountain Octo".
+- Gryphons page: 37 art buttons removed, the Art menu has them all.

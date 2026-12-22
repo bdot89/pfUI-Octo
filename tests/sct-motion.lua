@@ -168,7 +168,7 @@ return function(B, CT, Tick, FOE, plate)
   CT:Clear()
   CT:Show("yoff", 1, 1, 1, "plate", { guid = FOE, target = true, kind = "hit" })
   local oy = CT.live[CT.nlive]
-  ok(oy and oy.py == 45 and oy.fs.point and oy.fs.point[5] >= 45, "Height above the plate: the text starts that high")
+  ok(oy and oy.py == 45 and oy.fs.point and oy.fs.point[5] >= 44, "Height above the plate: the text starts that high")
   P.yOffset = 20
   plate.GetCenter, plate.GetTop = nil, nil
   P.xVariance = 40

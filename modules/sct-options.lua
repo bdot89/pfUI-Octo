@@ -66,6 +66,7 @@ local function Times(v) return string.format("%.2fx", v) end
 
 -- Where a message can go: the screen areas and the nameplate.
 local function Wheres(withPlate, withHide)
+  CT:Order()
   local list = {}
   for i = 1, table.getn(CT.AREA_ORDER) do
     local k = CT.AREA_ORDER[i]
@@ -210,21 +211,25 @@ local function GroupState(gk)
   return on, mixed and "mixed" or where
 end
 local function StatusBoard(p)
-  local where = Wheres(true, false)
-  local mixedOpt = { key = "mixed", label = "Different places" }
   -- (14 Dec 2026, user: "add hover overs to everything explaining what each does")
   local WHERE_TIP = {
     inc = "Incoming: a scrolling area for what happens TO you (left of your character by default).",
     out = "Outgoing: a scrolling area for what YOU do to others (right of your character by default).",
     heal = "Healing and power: a scrolling area for heals, mana, rage and energy you get.",
-    note = "Notifications: messages that stand still and fade, above your character - killing blows, procs, warnings.",
+    note = "Messages: lines that stand still and fade, above your character - killing blows, procs, warnings.",
     extra = "Extra: a spare area, off until something is sent to it. Place it anywhere in Move Frames.",
     plate = "Nameplate: rises from the nameplate of whoever it is about (the enemy you hit, who hit you). "
       .. "Enemy nameplates must be showing (V).",
     mixed = "These messages go to different places. Set each one on the Messages and sounds page. "
       .. "Picking a place here sends them all there.",
   }
-  for _, w in ipairs(where) do w.tip = WHERE_TIP[w.key] end
+  -- (read again each time: areas come and go)
+  local function Where()
+    local l = Wheres(true, false)
+    for _, w in ipairs(l) do w.tip = WHERE_TIP[w.key] or "An area of your own." end
+    return l
+  end
+  local mixedOpt = { key = "mixed", label = "Different places" }
   mixedOpt.tip = WHERE_TIP.mixed
   local line
   -- the headline: master, plates, how many areas in use
@@ -263,10 +268,8 @@ local function StatusBoard(p)
     -- ("Different places" is only in the list while these messages really go to different places)
     local function Opts()
       local _, w = GroupState(gk)
-      if w ~= "mixed" then return where end
-      local l = {}
-      for _, o in ipairs(where) do table.insert(l, o) end
-      table.insert(l, mixedOpt)
+      local l = Where()
+      if w == "mixed" then table.insert(l, mixedOpt) end
       return l
     end
     local wf, wRefresh = W.MiniDrop(row, 170, Opts, function() local _, w = GroupState(gk) return w end, function(v)
@@ -343,7 +346,7 @@ local function Preview(p)
   -- (pinned at the top of the page: the options scroll under it)
   W.Pin(p, "Preview", "A small copy of your screen: every scroll area where it sits, an enemy nameplate, and "
     .. "sample texts moving as you set them. Click an area for its options, drag it to move it, hold Shift and scroll "
-    .. "the mouse wheel over it for its text size, right-click it to put it back. Click this bar to fold it away.", function(p)
+    .. "the mouse wheel over it for its text size, right-click it to pick what shows there. Right-click an empty spot for an area of your own. Click this bar to fold it away.", function(p)
   local mini = CT.Mini((W.ZoomBox or W.Box)(p, 240, nil, 1.2), function(key)
     if key == "plate" then
       O:Open("ctplates")
@@ -368,8 +371,8 @@ local function Preview(p)
   how:SetPoint("RIGHT", band, "RIGHT", -8, 0)
   how:SetJustifyH("LEFT")
   local key = string.format("|cff%02x%02x%02x", math.floor(ar * 255), math.floor(ag * 255), math.floor(ab * 255))
-  how:SetText(key .. "Click|r an area  options     " .. key .. "Drag|r  move     " .. key .. "Shift + wheel|r  text size     "
-    .. key .. "Right-click|r  put it back")
+  how:SetText(key .. "Right-click|r  pick what shows in an area, or make a new one     " .. key .. "Click|r  its options     "
+    .. key .. "Drag|r  move it     " .. key .. "Shift + wheel|r  text size")
   W.HowTo(p, band, how:GetText(), nil, 0)
   end)
 end
@@ -468,10 +471,24 @@ end
 -- One-click looks for all combat text: { key, label, top keys, every area's keys, plate keys, area keys by area }
 -- 5th field = what the look is like, for its tooltip. (16 Nov 2026: five more looks with the new movements,
 -- entrances and feels; every look sets the feel too, so picking one always gives exactly that look.)
+-- (22 Dec 2026, user: "make new system for sct look online how others do it") Clean is the new standard: as MSBT, xCT+
+-- and NameplateSCT are set up by most - numbers without spell names, the icon beside them, one tidy column that never
+-- overlaps, crits a little bigger with a short pop, no flashes, small messages.
+-- 8th field = what a look sets besides (crit look, area / plate extras); looks without one get BASE_LOOK's.
+local WEST = { enUS = true, enGB = true, deDE = true, frFR = true, esES = true, esMX = true, itIT = true, ptBR = true }
+local CLEANFONT = WEST[GetLocale and GetLocale() or "enUS"] and "Interface\\AddOns\\" .. (pfUI.name or "pfUI") .. "\\fonts\\Expressway.ttf"
+  or "Fonts\\FRIZQT__.TTF"
+local BASE_LOOK = { spellNames = true, critScale = 1.5, noteCrit = 1.25, note = 22, plateCrit = 1.6,
+  critLook = { font = "", outline = "THICKOUTLINE", tint = false, glow = true, glowSize = 1, mark = "none", hold = 1.25, numberOnly = false } }
 local LOOKS = {
-  { "octo", "pfUI Octo", { style = "octo", font = "Fonts\\FRIZQT__.TTF", outline = "OUTLINE", speed = 1, icons = true },
+  { "clean", "Clean", { style = "octo", font = CLEANFONT, outline = "OUTLINE", speed = 1, icons = true },
+    { anim = "vertical", crit = "sticky", feel = "steady" }, { hit = "vertical", crit = "sticky", feel = "steady" }, { note = { anim = "static" } },
+    "The new standard: tidy columns, sharp letters, a short pop on crits, small messages.",
+    { spellNames = false, critScale = 1.3, noteCrit = 1.1, note = 18, plateCrit = 1.35,
+      critLook = { font = "", outline = "same", tint = false, glow = false, glowSize = 1, mark = "none", hold = 1.15, numberOnly = true } } },
+  { "octo", "Fountain Octo", { style = "octo", font = "Fonts\\FRIZQT__.TTF", outline = "OUTLINE", speed = 1, icons = true },
     { anim = "vertical", crit = "sticky", feel = "steady" }, { hit = "fountain", crit = "pow", feel = "steady" }, { note = { anim = "static" } },
-    "Ours: straight lines on screen, a fountain off the enemy, crits that slam in." },
+    "The old standard: straight lines on screen, a fountain off the enemy, crits that slam in." },
   { "sct", "Classic SCT", { style = "octo", font = "Fonts\\FRIZQT__.TTF", outline = "OUTLINE", speed = 1, icons = false },
     { anim = "vertical", crit = "flash", feel = "steady" }, { hit = "vertical", crit = "flash", feel = "steady" }, { note = { anim = "static" } },
     "The old SCT add-on: everything straight up, crits shrink in from big." },
@@ -509,7 +526,13 @@ local function ApplyLook(key)
   for _, l in ipairs(LOOKS) do
     if l[1] == key then
       for k, v in pairs(l[3]) do db[k] = v end
-      for _, ak in ipairs(CT.AREA_ORDER) do
+      local more = l[8] or BASE_LOOK
+      for k, v in pairs(more.critLook) do db.critLook[k] = v end
+      db.spellNames = more.spellNames
+      db.areas.note.size, db.plates.critScale = more.note, more.plateCrit
+      CT:Order()
+      for _, ak in ipairs(CT.AREA_ALL) do
+        db.areas[ak].critScale = ak == "note" and more.noteCrit or more.critScale
         for k, v in pairs(l[4]) do db.areas[ak][k] = v end
         for k, v in pairs((l[6] and l[6][ak]) or {}) do db.areas[ak][k] = v end
         -- (a look's crits move its way: no own crit movement left over)
@@ -528,7 +551,7 @@ local function CurrentLook()
   for _, l in ipairs(LOOKS) do
     local same = true
     for k, v in pairs(l[3]) do if db[k] ~= v then same = false end end
-    for _, ak in ipairs(CT.AREA_ORDER) do
+    for _, ak in ipairs(CT.AREA_ALL) do
       local want = {}
       for k, v in pairs(l[4]) do want[k] = v end
       for k, v in pairs((l[6] and l[6][ak]) or {}) do want[k] = v end
@@ -537,11 +560,37 @@ local function CurrentLook()
     end
     for k, v in pairs(l[5]) do if db.plates[k] ~= v then same = false end end
     if db.plates.critPath or db.plates.critOwn then same = false end
+    for k, v in pairs(l[8] and l[8].critLook or {}) do if db.critLook[k] ~= v then same = false end end
     if same then return l[1], l[2] end
   end
 end
 
 CT.ApplyLook, CT.CurrentLook, CT.LOOKS = ApplyLook, CurrentLook, LOOKS
+
+-- (22 Dec 2026) once per character set: a new one, or one still on the old standard, gets Clean; anyone who picked or
+-- changed a look keeps it. The big flashing killing blow goes for everyone (a skull on the last hit instead).
+local function Untouched()
+  local db, D = B.db.sct, B.DEFAULTS.sct
+  if CurrentLook() == "octo" and db.critLook.glow and db.critLook.mark == "none" and not db.critLook.tint then return true end
+  for _, k in ipairs({ "style", "font", "outline", "speed", "scale", "icons", "spellNames" }) do if db[k] ~= D[k] then return false end end
+  for k, v in pairs(D.critLook) do if db.critLook[k] ~= v then return false end end
+  for _, k in ipairs({ "hit", "crit", "size", "critScale", "feel", "critPath", "critOwn" }) do if db.plates[k] ~= D.plates[k] then return false end end
+  for _, ak in ipairs({ "inc", "out", "heal", "note" }) do
+    for _, k in ipairs({ "anim", "crit", "size", "critScale", "font", "outline", "feel", "critPath", "critOwn" }) do
+      if db.areas[ak][k] ~= D.areas[ak][k] then return false end
+    end
+  end
+  return true
+end
+function CT.Upgrade()
+  local db = B.db and B.db.sct
+  if not db or db.system == 2 then return end
+  db.system = 2
+  local k = db.events.killBlow
+  if k.big and k.crit then k.big, k.crit = false, false end
+  if Untouched() then ApplyLook("clean") end
+end
+CT.Upgrade()
 
 -- the looks, six to a row; the picked one is lit
 local function Looks(p)
@@ -644,7 +693,8 @@ end
 
 -- ---------------------------------------------------------------- areas
 
-local AREA_TAB = { inc = "Incoming", out = "Outgoing", heal = "Healing", note = "Notes", extra = "Extra" }
+local AREA_TAB = { heal = "Healing" }
+local function TabName(k) return (B.db.sct.names or {})[k] or AREA_TAB[k] or CT.AREA_LABEL[k] or k end
 local AREA_INFO = {
   inc = "damage, misses and debuffs you take start here.",
   out = "your damage when it is not on nameplates, and your heals on others.",
@@ -654,37 +704,67 @@ local AREA_INFO = {
 }
 
 BUILD.ctareas = function(p)
-  local function A() return B.db.sct.areas[AREA.cur] end
+  local function A()
+    -- (the picked area was removed, or another set of settings came in)
+    if not B.db.sct.areas[AREA.cur] then AREA.cur = "inc" end
+    return B.db.sct.areas[AREA.cur]
+  end
   local function Place() CT:PlaceArea(AREA.cur) end
   W.Heading(p, "Scrolling areas", {
     on = MASTER,
-    text = "Five places on the screen text can scroll in. Pick one below to change it; each message picks its area on Messages.",
+    text = "Places on the screen text scrolls in: Incoming, Outgoing, Messages - and areas of your own. Right-click one in the preview to pick what shows there.",
     about = "Move frames at the top shows the areas as blue boxes to drag and size. Each message type picks an area "
       .. "(Messages page) or the nameplate of the other unit." })
   StatusBoard(p)
   local row = W.Row(p, 26, 0, 8)
+  -- (22 Dec 2026) a tab per area there is now, and one that makes a new one; they share the whole line
   local tabs = {}
-  for i = 1, table.getn(CT.AREA_ORDER) do
-    local key = CT.AREA_ORDER[i]
-    local b = W.Button(row, AREA_TAB[key], 96, 22, "pfOctoCtTab" .. i)
-    b:SetPoint("LEFT", row, "LEFT", (i - 1) * 101, 0)
-    b.key = key
+  local add
+  local function Tab(i)
+    if tabs[i] then return tabs[i] end
+    local b = W.Button(row, "", 96, 22, "pfOctoCtTab" .. i)
     b:SetScript("OnClick", function()
       AREA.cur = this.key
       O:Refresh()
     end)
     tabs[i] = b
+    return b
   end
+  add = W.Button(row, "+ New area", 96, 22)
+  add:SetScript("OnClick", function()
+    local key = CT:NewArea(0, -60)
+    if key then AREA.cur = key end
+    O:Refresh()
+  end)
+  W.Tip(add, "New area", "An area of your own. Then right-click it in the preview to pick what shows in it. Up to " .. CT.MAX_OWN .. ".")
   -- (16 Nov 2026) each tab says how many kinds of message come to it; an area nothing uses is greyed
   local function PaintTabs()
+    CT:Order()
+    if not B.db.sct.areas[AREA.cur] or (AREA.cur == "heal" and B.db.sct.gone.heal) then AREA.cur = "inc" end
     local use = CT.Usage()
-    for i = 1, table.getn(tabs) do
-      local k = tabs[i].key
+    local n = table.getn(CT.AREA_ORDER)
+    local more = table.getn(B.db.sct.own) < CT.MAX_OWN
+    local cells = n + (more and 1 or 0)
+    local w = math.min(120, math.floor((row:GetWidth() + 5) / cells) - 5)
+    for i = 1, n do
+      local b, k = Tab(i), CT.AREA_ORDER[i]
+      b.key = k
+      b:SetWidth(w)
+      b:ClearAllPoints()
+      b:SetPoint("LEFT", row, "LEFT", (i - 1) * (w + 5), 0)
       local u = use[k]
       local on = B.db.sct.areas[k].enabled
-      tabs[i]:SetText((u and on) and (AREA_TAB[k] .. "  |cff40d977" .. u.n .. "|r") or ("|cff8a8f99" .. AREA_TAB[k] .. "|r"))
-      W.Pick(tabs[i], k == AREA.cur)
+      b:SetText((u and on) and (TabName(k) .. "  |cff40d977" .. u.n .. "|r") or ("|cff8a8f99" .. TabName(k) .. "|r"))
+      W.Pick(b, k == AREA.cur)
+      b:Show()
     end
+    for i = n + 1, table.getn(tabs) do tabs[i]:Hide() end
+    if more then
+      add:SetWidth(w)
+      add:ClearAllPoints()
+      add:SetPoint("LEFT", row, "LEFT", n * (w + 5), 0)
+      add:Show()
+    else add:Hide() end
   end
   table.insert(p.items, { Refresh = PaintTabs })
   row:SetScript("OnUpdate", function()
@@ -694,16 +774,16 @@ BUILD.ctareas = function(p)
   end)
   -- in use or not, in words, right under the tabs
   W.Live(p, function()
+    local a = A()
     local u = CT.Usage()[AREA.cur]
-    local a = B.db.sct.areas[AREA.cur]
     local head = "|cffffd100" .. CT.AREA_LABEL[AREA.cur] .. "|r  "
     if u and not a.enabled then
       return head .. "|cffff5555Switched off|r - but " .. table.concat(u.groups, ", ") .. " are sent here and do not show. Switch it on under Movement."
     elseif u then
       return head .. "|cff40d977In use|r - shows " .. table.concat(u.groups, ", ") .. " (" .. u.n .. " kinds of message)."
     end
-    return head .. "|cff8a8f99Not in use|r - no message is sent here. Pick this area for a message on Messages and sounds. ("
-      .. AREA_INFO[AREA.cur] .. ")"
+    return head .. "|cff8a8f99Not in use|r - nothing is sent here yet. Right-click it in the preview and pick what shows here."
+      .. (AREA_INFO[AREA.cur] and (" (" .. AREA_INFO[AREA.cur] .. ")") or "")
   end)
   -- (13 Dec 2026, Džiovanis on Discord: "no matter what changes I do ... it remains in the center above target") with
   -- Mix / On nameplates your damage rises from the enemy's nameplate, so this tab's settings never touch it. Said
@@ -736,12 +816,23 @@ BUILD.ctareas = function(p)
   W.Buttons(p, { { "Over plates  >", function() O:Open("ctplates") end, 120, "The numbers that rise from nameplates.", role = "open" }, TEST, { "Test this area", Shot("area", function()
     CT:Show("1234", 1, 1, 1, AREA.cur, {})
     CT:Show("5678", 1, 0.3, 0.3, AREA.cur, { crit = true })
-  end), 120, "A hit and a crit in the area picked above.", on = Shooting("area") } })
+  end), 120, "A hit and a crit in the area picked above.", on = Shooting("area") },
+    { "Remove this area", function()
+      if not CT:CanRemove(AREA.cur) then return end
+      CT:RemoveArea(AREA.cur)
+      AREA.cur = "inc"
+      O:Refresh()
+    end, 130, "Healing, Extra and your own areas can go; their messages return to their usual places. Incoming, Outgoing and Messages always stay." } })
   Preview(p)
   -- (14 Dec 2026, user: "get it simple") the picked area's few main settings; the rest folds away
   W.Card(p, "This area", { basic = true, text = "Pick an area with the tabs above (or click it in the preview). Drag it in the preview to move it.",
     on = { function() return A().enabled end, function(v) A().enabled = v end,
     "Use this area. Off: messages sent here are not shown." } })
+  W.Edit(p, "Name", "What this area is called here and in Move Frames. Empty: its usual name.",
+    function() A() return CT.AREA_LABEL[AREA.cur] end, function(v)
+      CT:RenameArea(AREA.cur, v)
+      O:Refresh()
+    end, 180)
   Drop(p, "Movement", "The way the text travels: straight up, in an arc, sideways, bouncing... Point at a name in the list to see what it does.",
     CT.MOVES, A, "anim", Place)
   AimRow(p, A, function() return A().anim end, false, Place)
@@ -828,7 +919,7 @@ BUILD.ctplates = function(p)
     function() return TM().on end, function(v) TM().on = v and true or false CT.EV:Roster() end)
   W.Card(p, "Basics", { folded = true, text = "Plates at login, and where text goes when there is no plate." })
   Chk(p, "Show plates when I log in", "Switches the enemy plates on (V) - turn them off yourself (SCT - Damage did the same).", PL, "autoShow")
-  Drop(p, "No plate showing", "Where nameplate messages go when the unit has no plate.", Wheres(false, true), PL, "fallback")
+  Drop(p, "No plate showing", "Where nameplate messages go when the unit has no plate.", function() return Wheres(false, true) end, PL, "fallback")
   W.Card(p, "Movement in detail", { folded = true, text = "Hits, misses and heals each their own way, time, travel and feel." })
   Drop(p, "Hits", "How your hits move. The choices under the lists change to the ways it can go.", CT.MOVES, PL, "hit")
   Drop(p, "Misses", "How Dodge, Parry, Resist and the like move.", CT.MOVES, PL, "miss")
@@ -950,30 +1041,34 @@ local function CritPreset(which)
   P.critPath, P.critOwn = nil, nil
   -- (16 Dec 2026) only Blizzard turns "Only the number" on: every other look turns it back off
   L.numberOnly = false
-  for _, k in ipairs(CT.AREA_ORDER) do B.db.sct.areas[k].critPath, B.db.sct.areas[k].critOwn = nil, nil end
+  for _, k in ipairs(CT.AREA_ALL) do B.db.sct.areas[k].critPath, B.db.sct.areas[k].critOwn = nil, nil end
   if which == "loud" then
     L.outline, L.tint, L.r, L.g, L.b, L.glow, L.glowSize, L.mark, L.hold = "THICKOUTLINE", true, 1, 0.82, 0.1, true, 1.3, "bang", 1.4
     P.crit, P.critScale = "pow", 1.8
-    for _, k in ipairs(CT.AREA_ORDER) do B.db.sct.areas[k].crit, B.db.sct.areas[k].critScale = "pow", 1.7 end
+    for _, k in ipairs(CT.AREA_ALL) do B.db.sct.areas[k].crit, B.db.sct.areas[k].critScale = "pow", 1.7 end
+  elseif which == "pop" then
+    L.outline, L.tint, L.glow, L.mark, L.hold, L.numberOnly = "same", false, false, "none", 1.15, true
+    P.crit, P.critScale = "sticky", 1.35
+    for _, k in ipairs(CT.AREA_ALL) do B.db.sct.areas[k].crit, B.db.sct.areas[k].critScale = "sticky", k == "note" and 1.1 or 1.3 end
   elseif which == "clean" then
     L.outline, L.tint, L.glow, L.mark, L.hold = "same", false, false, "none", 1
     P.crit, P.critScale = "normal", 1.4
-    for _, k in ipairs(CT.AREA_ORDER) do B.db.sct.areas[k].crit, B.db.sct.areas[k].critScale = "normal", 1.4 end
+    for _, k in ipairs(CT.AREA_ALL) do B.db.sct.areas[k].crit, B.db.sct.areas[k].critScale = "normal", 1.4 end
   elseif which == "springy" then
     L.outline, L.tint, L.r, L.g, L.b, L.glow, L.glowSize, L.mark, L.hold = "THICKOUTLINE", true, 1, 0.82, 0.1, true, 1, "none", 1.25
     P.crit, P.critScale = "elastic", 1.7
-    for _, k in ipairs(CT.AREA_ORDER) do B.db.sct.areas[k].crit, B.db.sct.areas[k].critScale = "elastic", 1.6 end
+    for _, k in ipairs(CT.AREA_ALL) do B.db.sct.areas[k].crit, B.db.sct.areas[k].critScale = "elastic", 1.6 end
   else   -- the game's
     L.outline, L.tint, L.glow, L.mark, L.hold, L.numberOnly = "same", false, false, "none", 1, true
     P.crit, P.critScale = "blizzard", 1.5
-    for _, k in ipairs(CT.AREA_ORDER) do B.db.sct.areas[k].crit = "blizzard" end
+    for _, k in ipairs(CT.AREA_ALL) do B.db.sct.areas[k].crit = "blizzard" end
   end
   SampleCrit()
 end
 CT.CritPreset = CritPreset
 
 -- (14 Dec 2026) the four crit looks as one list for the simple cards; "own" when something was changed by hand
-CT.CRIT_STYLES = { { key = "loud", label = "Loud (gold, slams in, flash)", tip = "Thick gold numbers that slam in with a starburst and a !" }, { key = "clean", label = "Clean (just bigger)", tip = "Crits are only bigger: no flash, no colour change." },
+CT.CRIT_STYLES = { { key = "pop", label = "Pop (a little bigger, short pop)", tip = "Crits pop in a little bigger and settle at once: no flash, no colour change." }, { key = "loud", label = "Loud (gold, slams in, flash)", tip = "Thick gold numbers that slam in with a starburst and a !" }, { key = "clean", label = "Clean (just bigger)", tip = "Crits are only bigger: no flash, no colour change." },
   { key = "blizzard", label = "Blizzard (the game's pop)", tip = "Like the game's own crits: the number pops big and moves on." }, { key = "springy", label = "Springy (elastic, flash)", tip = "Gold crits that spring in with a bounce and a flash." },
   { key = "own", label = "Your own mix", tip = "You changed crit settings by hand (Crits in detail). Pick a style to replace them." } }
 CT.CritPreset = function(v) if v ~= "own" then CritPreset(v) end end
@@ -982,6 +1077,7 @@ CT.CritStyleNow = function()
   if P.crit == "pow" and L.mark == "bang" then return "loud" end
   if P.crit == "normal" and not L.glow then return "clean" end
   if P.crit == "blizzard" then return "blizzard" end
+  if P.crit == "sticky" and not L.glow then return "pop" end
   if P.crit == "elastic" then return "springy" end
   return "own"
 end
@@ -994,6 +1090,8 @@ function CritLookCards(p)
     tip = "How crits appear and move in each place is on that place's tab: Scroll areas (each area) and Nameplates." })
   W.Buttons(p, {
     { "Show a crit", Shot("crit", SampleCrit), 100, "A crit in the Outgoing area and on your target's nameplate.", on = Shooting("crit") },
+    { "Pop", function() CritPreset("pop") end, 70, "A little bigger with a short pop, no flash.",
+      on = function() return B.db.sct.plates.crit == "sticky" and not B.db.sct.critLook.glow end },
     { "Loud", function() CritPreset("loud") end, 70, "Thick gold numbers that slam in with a flash and a !",
       on = function() return B.db.sct.plates.crit == "pow" and B.db.sct.critLook.mark == "bang" end },
     { "Clean", function() CritPreset("clean") end, 70, "Just bigger, no flash.",
@@ -1017,8 +1115,8 @@ function CritLookCards(p)
   Sld(p, "Flash size", "How big the flash behind crits is.", 0.5, 2, 0.1, CL, "glowSize", nil, Pct)
   Sld(p, "Crits stay longer", "Time on screen of a crit compared with a hit.", 1, 2.5, 0.05, CL, "hold", nil, Times)
   Drop(p, "Mark crits", "A sign beside crit numbers, like ! or *", CT.MARKS, CL, "mark", SampleCrit)
-  W.Card(p, "Big messages", { folded = true, text = "Messages ticked 'big' on the Messages page (killing blows are) show bigger with a flash.",
-    tip = "On the Messages page any message can be ticked big (killing blows are): it shows bigger, with the same flash." })
+  W.Card(p, "Big messages", { folded = true, text = "Messages ticked 'big' on the Messages page show bigger with a flash.",
+    tip = "On the Messages page any message can be ticked big: it shows bigger, with the same flash." })
   Sld(p, "Big size", "How much bigger big messages are.", 1, 2.5, 0.05, DB, "bigScale", nil, Times)
   Chk(p, "Flash behind big ones", "The same flash crits get.", DB, "bigGlow")
 end
@@ -1105,7 +1203,7 @@ local function EventRow(p, key)
     ShowUIPanel(ColorPickerFrame)
   end)
   -- where it scrolls from
-  local wf, whereRefresh = W.MiniDrop(row, 104, Wheres(true, false), function() return S().area end,
+  local wf, whereRefresh = W.MiniDrop(row, 104, function() return Wheres(true, false) end, function() return S().area end,
     function(v) S().area = v end, 140)
   wf:SetPoint("LEFT", row, "LEFT", COL.where + 4, 0)
   -- always crit
@@ -1171,6 +1269,14 @@ BUILD.ctevents = function(p)
       O:Refresh()
     end)
   end
+  W.Card(p, "Killing blows", { basic = true, text = "How a kill of yours shows." })
+  Drop(p, "Your killing blows", "A skull beside the number that killed, or a line of its own in the Messages area.",
+    { { key = "number", label = "A skull on the last hit", tip = "The number that killed gets a skull. No extra message." },
+      { key = "line", label = "A line in Messages", tip = "\"Killing Blow!\" with the name, as one of the messages." } }, DB, "killStyle", function()
+      CT:Show("1840", 1, 1, 1, "out", {})
+      if DB().killStyle == "number" and CT.live[CT.nlive] then CT:MarkKill(CT.live[CT.nlive])
+      else CT:Show("Killing Blow! Defias Pillager", 1, .25, .25, "note", {}) end
+    end)
   W.Buttons(p, {
     { "Defaults", function()
       B.db.sct.events = {}
@@ -1317,7 +1423,7 @@ BUILD.ctfilters = function(p)
   Sld(p, "Small hits below", "Smaller text for hits under this amount (0 = off).", 0, 2000, 10, DB, "smallBelow")
   Sld(p, "Small hit size", "How small the small hits are.", 0.4, 1, 0.05, DB, "smallScale", nil, Pct)
   W.Card(p, "Buffs, procs and cooldowns", { folded = true, text = "Lists of names, separated by commas, as the game spells them. Press Enter to save." })
-  W.Edit(p, "Proc buffs", "These buffs show as a proc alert (\"Clearcasting!\", crit size, Notifications) instead of a plain buff.",
+  W.Edit(p, "Proc buffs", "These buffs show as a proc alert (\"Clearcasting!\", Messages area) instead of a plain buff.",
     function() return B.db.sct.procs end, function(v) B.db.sct.procs = v end, 280)
   W.Edit(p, "Hidden auras", "Never shown as gained or fading (long buffs, auras you do not care about).",
     function() return B.db.sct.hideAuras end, function(v) B.db.sct.hideAuras = v end, 280)

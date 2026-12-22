@@ -65,7 +65,7 @@ local LIST = {
   { "outShield", "Your damage shields (Thorns...)", "out", "plate", 0.6, 0.85, 0.4, "%a" },
   { "outMiss", "Your misses (dodge, parry, resist...)", "out", "plate", 0.75, 0.75, 0.75, "%t" },
   { "outInterrupt", "You interrupt someone", "out", "note", 1, 0.6, 0.1, "Interrupted %n: %s" },
-  { "killBlow", "Killing blows", "out", "note", 1, 0.25, 0.25, "Killing Blow! %n", true, nil, true },
+  { "killBlow", "Killing blows", "out", "note", 1, 0.25, 0.25, "Killing Blow! %n" },
   -- your healing and dispels
   { "outHeal", "Your heals on others", "outheal", "out", 0.2, 1, 0.4, "+%a" },
   { "outHot", "Your heals over time on others", "outheal", "out", 0.15, 0.8, 0.3, "+%a", false },
@@ -98,7 +98,7 @@ for i = 1, table.getn(LIST) do
   CT.EVENT[l[1]] = e
   B.DEFAULTS.sct.events[l[1]] = { on = (l[9] ~= false), r = l[5], g = l[6], b = l[7], area = l[4], fmt = l[8],
                                   sound = l[10] or "none", crit = l[11] and true or false,
-                                  big = (l[1] == "killBlow") }   -- big: bigger, with the flash (Messages page)
+                                  big = false }   -- big: bigger, with the flash (Messages page)
 end
 CT.GROUPS = { { "in", "Damage you take" }, { "heal", "Healing, power and buffs you get" }, { "out", "Your damage" },
               { "outheal", "Your healing" }, { "warn", "Alerts and warnings" }, { "reward", "Rewards" },
@@ -347,6 +347,24 @@ local function Listed(list, name)
 end
 EV.Listed = Listed
 
+-- A made-up line of one message as it would show: text, r, g, b, crit (the options preview: every area shows the
+-- messages that really go there)
+local S_AMT = { inPower = { 12, 60 }, combo = { 2, 5 }, skill = { 280, 300 }, honor = { 15, 198 }, rep = { 10, 35 },
+                xp = { 60, 240 }, outDot = { 60, 300 }, inDot = { 60, 200 }, inHot = { 80, 300 }, outHot = { 80, 300 } }
+local S_SPELL = { buffGain = "Renew", buffFade = "Renew", debuffGain = "Frost Nova", debuffFade = "Frost Nova", dispel = "Polymorph",
+                  outInterrupt = "Frostbolt", reactive = "Overpower", proc = "Clearcasting", cdReady = "Recklessness",
+                  rep = "Stormwind", skill = "Swords", money = "42 Silver", loot = "Linen Cloth" }
+local S_KIND = { inPower = "Mana", inEnv = "Falling", outMiss = "Dodge", inImmune = "Immune" }
+function EV.Sample(key)
+  local ev = B.db.sct.events[key]
+  if not ev then return nil end
+  local fmt = (ev.fmt and ev.fmt ~= "") and ev.fmt or CT.EVENT[key].fmt or "%a"
+  local r = S_AMT[key] or { 150, 2400 }
+  local text = Fill(fmt, EV.Num(math.random(r[1], r[2])), S_SPELL[key] or "Fireball", "Defias Pillager", S_KIND[key] or "")
+  local hit = string.find(fmt, "%%a") and CT.EVENT[key].group ~= "reward" and CT.EVENT[key].group ~= "warn" and key ~= "inPower"
+  return text, ev.r, ev.g, ev.b, ev.crit or (hit and math.random() < .25) or false
+end
+
 -- ---------------------------------------------------------------- spells left out
 -- (9 Nov 2026, user: a friend's texts spam weapon / item procs - "options to be
 -- able to ignore spells we choose or damage procs ? easily")
@@ -408,11 +426,56 @@ end
 -- info: amount, spell (name), spellId, icon, name (other unit), guid (other
 -- unit, for the nameplate), school, crit, kind (%t), extra, glance, crush,
 -- heal (side), periodic, count
+-- (22 Dec 2026, user: "everyone hates killing blow message for example being big and on its own there") a killing
+-- blow puts a skull on the hit that did it. The game's "You have slain" line may come just before or just after that
+-- hit: it waits a moment for it, and with no hit on screen it is a normal line in its area.
+EV.kills, EV.lastOut, EV.nLast = {}, {}, 0
+local KILLWAIT = .5
+local function Alive(rec, now) return rec and rec.o.serial == rec.serial and now - rec.at < 1.5 end
+function EV:Kill(info)
+  local now = GetTime()
+  local rec = info.name and self.lastOut[info.name]
+  if Alive(rec, now) and not rec.o.kill then CT:MarkKill(rec.o) return true end
+  table.insert(self.kills, { info = info, at = now })
+end
+-- a hit of yours that shows: remembered by the name it hit
+function EV:Hit(name, o)
+  local now = GetTime()
+  for i = 1, table.getn(self.kills) do
+    if self.kills[i].info.name == name then
+      table.remove(self.kills, i)
+      CT:MarkKill(o)
+      return
+    end
+  end
+  local rec = self.lastOut[name]
+  if not rec then
+    if self.nLast >= 60 then self.lastOut, self.nLast = {}, 0 end
+    rec = {}
+    self.lastOut[name] = rec
+    self.nLast = self.nLast + 1
+  end
+  rec.o, rec.serial, rec.at = o, o.serial, now
+end
+-- kills nothing on screen could carry
+function EV:LateKills()
+  local now = GetTime()
+  while self.kills[1] and now - self.kills[1].at >= KILLWAIT do
+    local k = table.remove(self.kills, 1)
+    k.info.alone = true
+    self:Fire("killBlow", k.info)
+  end
+end
+
 function EV:Fire(key, info)
   local db = B.db.sct
   if not db.enabled then return end
   local ev = db.events[key]
   if not ev or not ev.on then return end
+  if key == "killBlow" and db.killStyle == "number" and not info.alone then
+    if self:Kill(info) and ev.sound and ev.sound ~= "none" then CT.PlaySound(ev.sound) end
+    return
+  end
   if info.spell and EV.Ignored(key, info.spell) then return end
   local where = ev.area
   local amount = info.amount
@@ -485,8 +548,19 @@ function EV:Fire(key, info)
       opts.mergeKey = key .. ":" .. (info.spellId or info.spell or "") .. ":" .. info.guid .. (info.crit and ":c" or "")
       opts.amount, opts.rebuild = amount, Build
     end
+  elseif db.merge then
+    -- (22 Dec 2026, as MSBT and xCT+ do it) honor, reputation, experience one after the other add up in one line, and
+    -- the same message again counts up instead of taking another line
+    if grp == "reward" and amount and key ~= "skill" then
+      opts.mergeKey, opts.window, opts.amount = key .. ":" .. (info.kind or "") .. (key == "rep" and info.spell or ""), 3, amount
+      opts.rebuild = function(total) return Build(total) end
+    elseif not amount then
+      opts.mergeKey, opts.window = key .. ":" .. text, 1.5
+      opts.rebuild = function(_, count) return text .. " x" .. count end
+    end
   end
-  CT:Show(text, r, g, b, where, opts)
+  local o = CT:Show(text, r, g, b, where, opts)
+  if o and amount and info.name and grp == "out" then self:Hit(info.name, o) end
   if ev.sound and ev.sound ~= "none" then CT.PlaySound(ev.sound) end
   -- crit sounds (ClassicNumbers' crit / huge crit)
   if info.crit and amount and (key == "outMelee" or key == "outSpell" or key == "outPet" or key == "outTotem") then
@@ -541,6 +615,7 @@ B:Every(0.05, function()
       end
     end
   end
+  if EV.kills[1] then EV:LateKills() end
   -- power gains held back for "throttle" seconds, then shown as one total
   local th = B.db.sct.throttlePower
   for kind, p in pairs(EV.power) do

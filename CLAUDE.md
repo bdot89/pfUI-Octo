@@ -215,3 +215,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L1978: Buff time gone, small coins, cast bar jumping back (22 Dec 2026, NOT seen in game; timer start == now, ClassicAPI cast vs libcast copy)
 - L1986: Loot: black empty box, corpse asked twice (22 Dec 2026, NOT seen in game; loottrace now names items and server errors)
 - L1996: Loot: the whole pile in one (22 Dec 2026, NOT seen in game; loot filter defaults kept area looting off)
+- L2009: Pages squared up, combat text overhaul (22 Dec 2026, NOT seen in game; own areas, right-click menus W.TreeMenu, skull on kills, Clean look, whole-pixel letters)

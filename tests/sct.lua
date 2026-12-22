@@ -226,8 +226,9 @@ Fire("CHAT_MSG_COMBAT_FACTION_CHANGE", "Your Warsong Outriders reputation has in
 ok(LiveText("35 Warsong Outriders"), "reputation gain")
 Fire("CHAT_MSG_SKILL", "Your skill in Swords has increased to 287.")
 ok(LiveText("Swords: 287"), "skill gain")
+B.db.sct.killStyle = "line"
 Fire("CHAT_MSG_COMBAT_HOSTILE_DEATH", "You have slain Punchbag!")
-ok(LiveText("Killing Blow! Punchbag"), "killing blow")
+ok(LiveText("Killing Blow! Punchbag") and not LiveText("Killing Blow! Punchbag").crit, "killing blow as a line: a normal one, not big")
 B.db.sct.events.loot.on, B.db.sct.events.money.on, B.db.sct.events.xp.on = true, true, true
 Fire("CHAT_MSG_LOOT", "You receive loot: |cff1eff00|Hitem:2589:0:0:0|h[Linen Cloth]|h|rx3.")
 ok(LiveText("+Linen Cloth x3"), "loot with count")
@@ -535,6 +536,7 @@ Fire("SPELL_DAMAGE_EVENT_SELF", FOE, ME, 133, 2222, "0,0,0", 2, 2, "0,0,0,0")
 ok(LiveText("2222") and LiveText("2222").fs.text == "2222", "crits show only the number")
 L.numberOnly = false
 CT:Clear()
+B.db.sct.events.killBlow.big = true
 Fire("CHAT_MSG_COMBAT_HOSTILE_DEATH", "You have slain Punchbag!")
 local okb = LiveText("Killing Blow!")
 ok(okb and okb.hasGlow, "killing blow is ticked big: flash")
@@ -543,8 +545,129 @@ B.db.sct.events.killBlow.big, B.db.sct.events.killBlow.crit = false, false
 CT:Clear()
 Fire("CHAT_MSG_COMBAT_HOSTILE_DEATH", "You have slain Punchbag!")
 ok(LiveText("Killing Blow!") and not LiveText("Killing Blow!").hasGlow, "unticked big and crit: a plain text")
-B.db.sct.events.killBlow.big, B.db.sct.events.killBlow.crit = true, wasCrit
+B.db.sct.events.killBlow.crit = wasCrit
 CT:Clear()
+-- (22 Dec 2026, user: "everyone hates killing blow message") a skull on the hit that killed
+do
+  local db, EV = B.db.sct, CT.EV
+  db.killStyle = "number"
+  local keepArea, keepMerge = db.events.outMelee.area, db.merge
+  db.events.outMelee.area, db.merge = "out", false
+  EV:Fire("outMelee", { amount = 7001, name = "Punchbag" })
+  Fire("CHAT_MSG_COMBAT_HOSTILE_DEATH", "You have slain Punchbag!")
+  local o = LiveText("7001")
+  ok(o and o.kill and o.skull:IsShown() and not LiveText("Killing Blow!"), "the hit, then the kill: a skull on it, no message")
+  CT:Clear()
+  ok(not o.skull:IsShown(), "the skull goes with its number")
+  Fire("CHAT_MSG_COMBAT_HOSTILE_DEATH", "You have slain Punchbag!")
+  EV:Fire("outMelee", { amount = 7002, name = "Punchbag" })
+  ok(LiveText("7002").kill and not LiveText("Killing Blow!"), "the kill line first, then the hit: the same")
+  CT:Clear()
+  EV:Fire("outMelee", { amount = 7003, name = "Punchbag" })
+  ok(not LiveText("7003").kill, "the next hit has no skull")
+  Tick(3)
+  CT:Clear()
+  Fire("CHAT_MSG_COMBAT_HOSTILE_DEATH", "You have slain Punchbag!")
+  ok(not LiveText("Killing Blow!"), "no hit on screen: it waits a moment")
+  Tick(.7)
+  ok(LiveText("Killing Blow! Punchbag"), "then it is a line in Messages")
+  Tick(1)
+  -- rewards add up in one line, the same message counts
+  db.merge = true
+  CT:Clear()
+  EV:Fire("honor", { amount = 20 }) EV:Fire("honor", { amount = 32 })
+  ok(LiveText("+52 Honor") and CT.nlive == 1, "honor twice: one line with the sum")
+  EV:Fire("interrupted", {}) EV:Fire("interrupted", {})
+  ok(LiveText("Interrupted! x2") and CT.nlive == 2, "the same message again counts up")
+  db.events.outMelee.area, db.merge = keepArea, keepMerge
+  CT:Clear()
+end
+-- sharp letters: whole screen pixels at every step, never stretched, and no calls while nothing changes
+do
+  local px = CT.Pixel(pfCombatTextContainer)
+  local sizes, odd, stretched, moves = {}, nil, 0, 0
+  ok(px and px > 0, "a screen pixel's size is known (" .. tostring(px) .. ")")
+  CT:Show("8642", 1, 1, 1, "out", { crit = true })
+  local o = LiveText("8642")
+  o.critStyle = "pow"
+  local setf, seth, setp = o.fs.SetFont, o.fs.SetTextHeight, o.fs.SetPoint
+  o.fs.SetFont = function(f, a, n, c) sizes[n] = true if math.abs(n / px - math.floor(n / px + .5)) > .001 then odd = n end return setf(f, a, n, c) end
+  o.fs.SetTextHeight = function() stretched = stretched + 1 end
+  o.fs.SetPoint = function(f, a, b, c, x, y) moves = moves + 1 return setp(f, a, b, c, x, y) end
+  local t0 = o.start
+  for i = 0, 60 do CT:Step(o, t0 + i * .005) end
+  local n = 0
+  for _ in pairs(sizes) do n = n + 1 end
+  ok(n >= 3 and n <= 16 and not odd, "a slammed-in crit goes through " .. n .. " letter sizes, all whole pixels")
+  ok(stretched == 0, "letters are never stretched")
+  moves = 0
+  for i = 1, 50 do CT:Step(o, t0 + .5 + i * .0001) end
+  ok(moves <= 2, "a text that has not reached the next pixel is not moved (" .. moves .. " of 50 frames)")
+  o.fs.SetFont, o.fs.SetTextHeight, o.fs.SetPoint = setf, seth, setp
+  CT:Clear()
+end
+-- areas of your own
+do
+  local db = B.db.sct
+  local key = CT:NewArea(100, 50)
+  ok(key and db.areas[key] and CT.panels[key] and pfUI.movables[CT.panels[key]:GetName()], "a new area: settings, its box, Move Frames")
+  CT:RenameArea(key, " My |crits ")
+  ok(CT.AREA_LABEL[key] == "My crits", "it takes a name (" .. tostring(CT.AREA_LABEL[key]) .. ")")
+  CT:Send("honor", key)
+  CT.EV:Fire("honor", { amount = 77 })
+  ok(LiveText("+77 Honor") and LiveText("+77 Honor").areaKey == key, "a message sent there shows there")
+  CT:Unsend("honor")
+  ok(db.events.honor.area == "note" and db.events.honor.on, "taken away: back in its usual place")
+  CT:Unsend("honor")
+  ok(not db.events.honor.on, "taken away from its usual place: off")
+  CT:Send("honor", key)
+  CT:Send("outSpell", key)
+  CT:RemoveArea(key)
+  ok(not db.areas[key] and db.events.honor.area == "note" and db.events.outSpell.area == "plate" and not LiveText("+77 Honor")
+    and not pfUI.movables[CT.panels[key]:GetName()], "removed: its messages and texts are gone from it")
+  CT:Show("lost", 1, 1, 1, key, {})
+  ok(LiveText("lost") and LiveText("lost").areaKey == "out", "a message still naming it goes to Outgoing")
+  local n = 0
+  while CT:NewArea() do n = n + 1 end
+  ok(n == CT.MAX_OWN, "up to " .. n .. " areas of your own")
+  for i = n, 1, -1 do CT:RemoveArea(db.own[i]) end
+  ok(table.getn(db.own) == 0 and not CT:CanRemove("inc") and not CT:CanRemove("note"), "all gone again; the usual three stay")
+  local healWas = db.events.inHeal.area
+  CT:RemoveArea("heal")
+  local has
+  for _, k in ipairs(CT.AREA_ORDER) do if k == "heal" then has = true end end
+  ok(not has and db.events.inHeal.area == "inc", "Healing can go: heals show in Incoming")
+  CT:BringHealing()
+  ok(db.events.inHeal.area == "heal" and db.areas.heal.enabled, "and come back")
+  db.events.inHeal.area = healWas
+  CT:Clear()
+end
+-- the move to the new standard, once
+do
+  local db = B.db.sct
+  local keep = {}
+  local function Copy(t) local c = {} for k, v in pairs(t) do c[k] = type(v) == "table" and Copy(v) or v end return c end
+  local saved = Copy(db)
+  local function Reset() for k in pairs(db) do db[k] = nil end for k, v in pairs(Copy(B.DEFAULTS.sct)) do db[k] = v end end
+  Reset()
+  db.events.killBlow.big, db.events.killBlow.crit = true, true
+  CT.Upgrade()
+  ok(CT.CurrentLook() == "clean" and not db.events.killBlow.big and not db.critLook.glow, "never changed: Clean, and no big killing blow")
+  Reset()
+  CT.ApplyLook("msbt")
+  CT.Upgrade()
+  ok(CT.CurrentLook() == "msbt", "a look you picked stays")
+  Reset()
+  db.areas.out.size = 26
+  CT.Upgrade()
+  ok(db.areas.out.size == 26 and db.critLook.glow, "your own mix stays")
+  CT.ApplyLook("clean")
+  CT.ApplyLook("octo")
+  ok(CT.CurrentLook() == "octo" and db.critLook.glow and db.spellNames, "and the old standard is one click away")
+  for k in pairs(db) do db[k] = nil end
+  for k, v in pairs(saved) do db[k] = v end
+  CT:Order()
+end
 local sBefore = table.getn(Mock.sounds)
 CT.PlaySound("gun1")
 ok(Mock.sounds[sBefore + 1] == "Sound\\Item\\Weapons\\Gun\\GunFire01.wav", "gunshot sound")

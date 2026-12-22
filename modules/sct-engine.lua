@@ -40,8 +40,16 @@ local STRAIGHT = { vertical = true, parabola = true, sway = true, wave = true, z
 -- ---------------------------------------------------------------- settings
 
 CT.AREA_ORDER = { "inc", "out", "heal", "note", "extra" }
-CT.AREA_LABEL = { inc = "Incoming", out = "Outgoing", heal = "Healing and power", note = "Notifications",
+CT.AREA_LABEL = { inc = "Incoming", out = "Outgoing", heal = "Healing and power", note = "Messages",
                   extra = "Extra", plate = "Nameplate" }
+-- (22 Dec 2026, user: "make thier own scroll areas after the usyal 3 inc out and messages") AREA_ORDER = the areas you
+-- have now, in the order they are shown: Incoming, Outgoing, Messages, Healing (can be removed), Extra (while it is
+-- used), then your own (db.own). AREA_ALL = every one with settings. Both are refilled in place by CT:Order().
+CT.BASE_AREAS = { "inc", "out", "note", "heal", "extra" }
+CT.AREA_ALL = { "inc", "out", "note", "heal", "extra" }
+CT.MAX_OWN = 6
+local BASE_LABEL = {}
+for k, v in pairs(CT.AREA_LABEL) do BASE_LABEL[k] = v end
 
 local function Area(x, y, anim, more)
   local a = { enabled = true, x = x, y = y, anim = anim, dir = "up", side = "alt", align = "CENTER", size = 20,
@@ -91,6 +99,9 @@ B.DEFAULTS.sct = {
   -- teammates' damage on the nameplate of whoever they hit (AnySCT's targetSCTs)
   team = { on = true, who = "party", names = "", pets = true, misses = false, dots = false, onlyTarget = false,
            scale = 0.75, alpha = 0.85, x = 46, classColor = true, r = 1, g = 0.6, b = 0.2, sourceName = false },
+  -- (22 Dec 2026) a killing blow: "number" = a skull on the hit that killed, "line" = a line in its area
+  killStyle = "number",
+  own = {}, names = {}, gone = {},   -- your own areas' keys, areas you named, base areas you removed
   areas = {
     inc = Area(-200, 60, "vertical"),
     out = Area(200, 60, "vertical"),
@@ -509,9 +520,132 @@ end
 
 local MOVER_NAME = { inc = "Incoming", out = "Outgoing", heal = "Healing", note = "Notes", extra = "Extra" }
 
+local function Refill(t, list)
+  for i = table.getn(t), 1, -1 do table.remove(t, i) end
+  for i = 1, table.getn(list) do table.insert(t, list[i]) end
+end
+-- the areas there are now, read again from the settings
+function CT:Order()
+  local db = B.db and B.db.sct
+  if not db or not db.areas then return end
+  local own, gone, names = db.own or {}, db.gone or {}, db.names or {}
+  local show, all = { "inc", "out", "note" }, { "inc", "out", "note", "heal", "extra" }
+  if not gone.heal then table.insert(show, "heal") end
+  if db.areas.extra and db.areas.extra.enabled then table.insert(show, "extra") end
+  for i = 1, table.getn(own) do
+    if db.areas[own[i]] then
+      table.insert(show, own[i])
+      table.insert(all, own[i])
+    end
+  end
+  Refill(self.AREA_ORDER, show)
+  Refill(self.AREA_ALL, all)
+  for i = 1, table.getn(all) do
+    local k = all[i]
+    self.AREA_LABEL[k] = names[k] or BASE_LABEL[k] or "My area"
+  end
+end
+
+-- An area of your own, beside the middle (or at x, y from it). Returns its key, nil when there are enough.
+function CT:NewArea(x, y)
+  local db = B.db.sct
+  if table.getn(db.own) >= self.MAX_OWN then return nil end
+  local n = 1
+  while db.areas["own" .. n] do n = n + 1 end
+  local key = "own" .. n
+  local like = db.areas.out or {}
+  -- (it looks like Outgoing: the same letters and crits)
+  db.areas[key] = Area(floor((x or 0) + .5), floor((y or -60) + .5), "vertical", { size = like.size, crit = like.crit,
+    critScale = like.critScale, font = like.font, outline = like.outline, feel = like.feel, icon = like.icon })
+  db.names[key] = "My area " .. n
+  table.insert(db.own, key)
+  self:Order()
+  self:BuildPanel(key)
+  return key
+end
+
+function CT:RenameArea(key, name)
+  name = string.gsub(name or "", "^%s*(.-)%s*$", "%1")
+  name = string.sub(string.gsub(name, "|", ""), 1, 24)
+  B.db.sct.names[key] = name ~= "" and name or nil
+  self:Order()
+end
+
+function CT:CanRemove(key)
+  return key ~= "inc" and key ~= "out" and key ~= "note" and B.db.sct.areas[key] ~= nil
+end
+
+-- Takes an area away; its messages go back to their usual place (or Messages / Incoming when that was this one).
+function CT:RemoveArea(key)
+  if not self:CanRemove(key) then return end
+  local db = B.db.sct
+  for i = 1, table.getn(self.EVENTS or {}) do
+    local e = self.EVENTS[i]
+    local s = db.events[e.key]
+    if s and s.area == key then
+      local d = B.DEFAULTS.sct.events[e.key]
+      d = d and d.area
+      if not d or d == key or (d ~= "plate" and (not db.areas[d] or (db.gone or {})[d])) then
+        d = e.group == "heal" and "inc" or "note"
+      end
+      s.area = d
+    end
+  end
+  if db.plates.fallback == key then db.plates.fallback = "out" end
+  for i = self.nlive, 1, -1 do if self.live[i].areaKey == key then self:Drop(i) end end
+  if key == "heal" or key == "extra" then
+    db.gone[key] = key == "heal" and true or nil
+    db.areas[key].enabled = false
+  else
+    for i = table.getn(db.own), 1, -1 do if db.own[i] == key then table.remove(db.own, i) end end
+    db.areas[key], db.names[key] = nil, nil
+  end
+  local f = self.panels[key]
+  if f and pfUI.api.RemoveMovable then
+    pfUI.api.RemoveMovable(f)
+    if pfUI_config.position then pfUI_config.position[f:GetName()] = nil end
+  end
+  self:Order()
+end
+
+function CT:BringHealing()
+  local db = B.db.sct
+  db.gone.heal = nil
+  db.areas.heal.enabled = true
+  for i = 1, table.getn(self.EVENTS or {}) do
+    local k = self.EVENTS[i].key
+    if B.DEFAULTS.sct.events[k].area == "heal" and db.events[k] then db.events[k].area = "heal" end
+  end
+  self:Order()
+  self:PlaceArea("heal")
+end
+
+-- One message to an area ("plate" = over nameplates), switched on there; Unsend: back to its usual place, or off
+-- when this is its usual place.
+function CT:Send(ev, key)
+  local s = B.db.sct.events[ev]
+  if not s then return end
+  s.area, s.on = key, true
+  local a = B.db.sct.areas[key]
+  if a and not a.enabled then a.enabled = true self:Order() self:PlaceArea(key) end
+end
+function CT:Unsend(ev)
+  local s, d = B.db.sct.events[ev], B.DEFAULTS.sct.events[ev]
+  if not s then return end
+  local home = d and d.area
+  if not home or home == s.area or (home ~= "plate" and (not B.db.sct.areas[home] or (B.db.sct.gone or {})[home])) then s.on = false
+  else s.area = home end
+end
+
 function CT:BuildPanels()
-  for i = 1, table.getn(self.AREA_ORDER) do
-    local key = self.AREA_ORDER[i]
+  self:Order()
+  for i = 1, table.getn(self.AREA_ALL) do self:BuildPanel(self.AREA_ALL[i]) end
+  if B.db.sct.gone.heal and pfUI.api.RemoveMovable then pfUI.api.RemoveMovable(self.panels.heal) end
+end
+function CT:BuildPanel(key)
+  -- (an own area made again under an old key: its frame is still there)
+  if self.panels[key] and string.sub(key, 1, 3) == "own" then self:PlaceArea(key) return end
+  do
     local a = self:AreaDB(key)
     local f = U.Panel("pfCombatText" .. (MOVER_NAME[key] or key), "sct_" .. key, "Combat text: " .. self.AREA_LABEL[key], a.width, a.height, "CENTER", a.x, a.y)
     f.area = key
@@ -684,6 +818,8 @@ end
 local function Release(i)
   local o = CT.live[i]
   o.fs:Hide()
+  if o.skull then o.skull:Hide() end
+  o.serial, o.kill = nil, nil
   o.icon:Hide()
   o.glow:Hide()
   if o.stickySlot then CT.sticky[o.stickyKey][o.stickySlot] = nil end
@@ -692,6 +828,77 @@ local function Release(i)
   table.remove(CT.live, i)
   CT.nlive = CT.nlive - 1
   table.insert(CT.pool, o)
+end
+
+function CT:Drop(i) Release(i) end
+
+-- ---------------------------------------------------------------- sharp letters (22 Dec 2026)
+-- User: "have all fonts pixel perfect not outdated piceld messes". Sizes used to be changed with SetTextHeight, which
+-- stretches the picture of letters already drawn: soft or blocky, worst on crits. Now every size is drawn by SetFont at
+-- a whole number of screen pixels, a crit's entrance goes through a few such sizes (steps of 8 %, so the client keeps
+-- few letter sets), and texts are placed on whole pixels.
+local pxAt, pxFrame, pxVal = -10, nil, nil
+function CT.Pixel(frame)
+  local now = GetTime()
+  if frame == container and pxFrame == container and now - pxAt < 2 and now >= pxAt then return pxVal end
+  local sp = pfUI.api.ScreenPixel
+  local ok, v = pcall(sp or error, frame:GetEffectiveScale())
+  v = ok and type(v) == "number" and v > .05 and v < 20 and v or nil
+  if frame == container then pxAt, pxFrame, pxVal = now, frame, v end
+  return v
+end
+-- o.font, o.outline, o.size (units) at this scale; true when the letters changed
+function CT.Letters(o, px, scale)
+  local size
+  if px then
+    local b = math.max(6, floor(o.size / px + .5))
+    local n = b
+    if scale ~= 1 then
+      local st = math.max(1, floor(b * .08 + .5))
+      n = math.max(5, b + st * floor((b * scale - b) / st + .5))
+    end
+    size = n * px
+  else
+    size = math.max(4, floor(o.size * scale + .5))
+  end
+  if size == o.fsSize and o.font == o.fsFont and o.outline == o.fsOut then return false end
+  o.fs:SetFont(o.font, size, o.outline)
+  o.fsSize, o.fsFont, o.fsOut = size, o.font, o.outline
+  return true
+end
+-- x, y moved to the nearest whole pixel; ox, oy = where the letters' corner is when x, y are 0
+function CT.Snap(px, x, y, ox, oy)
+  if not px then return x, y end
+  ox, oy = ox or 0, oy or 0
+  return floor((x + ox) / px + .5) * px - ox, floor((y + oy) / px + .5) * px - oy
+end
+-- where a text's lower left corner is at offset 0: its anchor point on the screen, less half its width
+local function Corner(o)
+  local w = o.fs:GetStringWidth() or 0
+  local x, y = o.ax or 0, o.ay or 0
+  if o.fsPoint == "RIGHT" then x = x - w elseif o.fsPoint ~= "LEFT" then x = x - w / 2 end
+  if o.fsPoint ~= "BOTTOM" then y = y - (o.fsSize or o.size) / 2 end
+  o.ox, o.oy = x, y
+end
+
+-- A skull beside the number that killed (EV:Kill): no message of its own needed
+function CT:MarkKill(o)
+  if not o.skull then
+    o.skull = container:CreateTexture(nil, "OVERLAY")
+    o.skull:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
+    o.skull:SetTexCoord(.75, 1, .25, .5)
+  end
+  local px = o.pxl
+  local s = o.size * 1.05
+  if px then s = floor(s / px + .5) * px end
+  o.skull:SetWidth(s)
+  o.skull:SetHeight(s)
+  o.skull:ClearAllPoints()
+  if o.hasIcon and o.iconSide == "RIGHT" then o.skull:SetPoint("RIGHT", o.fs, "LEFT", -3, 0)
+  else o.skull:SetPoint("LEFT", o.fs, "RIGHT", 3, 0) end
+  o.skull:SetAlpha(o.lastA or 1)
+  o.skull:Show()
+  o.kill = true
 end
 
 -- A free sticky-crit slot of an area: 0, then alternately above and below.
@@ -792,18 +999,22 @@ end
 
 -- An identical hit on the same plate within mergeTime: added to the text
 -- already there (opts.mergeKey, opts.amount, opts.rebuild(total, count)).
-local function MergeInto(plate, opts)
+-- (22 Dec 2026) in screen areas too: rewards add up in the line already there, the same message counts ("x2")
+local function MergeInto(plate, opts, areaKey)
   local now = GetTime()
-  local window = B.db.sct.mergeTime
+  local window = opts.window or B.db.sct.mergeTime
   for i = CT.nlive, 1, -1 do
     local o = CT.live[i]
-    if o.mergeKey == opts.mergeKey and o.plate == plate and now - o.start <= window then
+    if o.mergeKey == opts.mergeKey and o.plate == plate and (not areaKey or o.areaKey == areaKey) and now - o.start <= window then
       o.mtotal, o.mcount = o.mtotal + (opts.amount or 0), o.mcount + 1
       o.fs:SetText(CT.Mark(o.mark, o.rebuild(o.mtotal, o.mcount)))
-      return true
+      Corner(o)
+      -- (a standing line stays its full time after the last one)
+      if o.move == "static" and now - o.start > .1 then o.start = now - .1 end
+      return o
     end
   end
-  return false
+  return nil
 end
 
 -- Shows a text. where: an area key or "plate" (then opts.guid names the unit).
@@ -814,6 +1025,7 @@ function CT:Show(text, r, g, b, where, opts)
   local db = B.db.sct
   if not db.enabled or not text or text == "" then return end
   opts = opts or {}
+  self.scrAt = nil
   local plate, a, areaKey
   if where == "plate" then
     plate = self:Plate(opts.guid) or self:LastSeat(opts.guid)
@@ -828,9 +1040,13 @@ function CT:Show(text, r, g, b, where, opts)
   end
   -- (16 Dec 2026) "No plate showing: Nowhere (hide)" also for messages that never had a plate (no GUID)
   if where == "hide" then return end
-  if plate and opts.mergeKey and db.plates.merge and MergeInto(plate, opts) then return end
+  if plate and opts.mergeKey and db.plates.merge then
+    local m = MergeInto(plate, opts)
+    if m then return m end
+  end
   if not plate then
-    a = db.areas[where] or db.areas.out
+    if not db.areas[where] then where = "out" end
+    a = db.areas[where]
     if not a.enabled then return end
     -- (12 Nov 2026, Lobo: "Hide" on the Notes box in layout mode, and "KILLING BLOW" still showed - the
     -- texts are drawn on one shared frame, not inside the area's box) the box's Hide stops its texts too
@@ -838,6 +1054,10 @@ function CT:Show(text, r, g, b, where, opts)
     local panel = self.panels and self.panels[db.areas[where] and where or "out"]
     if UH and UH.IsHidden and panel and UH.IsHidden(panel) then return end
     areaKey = where
+    if opts.mergeKey and opts.window then
+      local m = MergeInto(nil, opts, areaKey)
+      if m then return m end
+    end
   end
   if self.nlive >= (db.maxLive or MAX_LIVE) then Release(1) end
   local team = opts.team and true or nil
@@ -968,7 +1188,13 @@ function CT:Show(text, r, g, b, where, opts)
     if (not o.mark or o.mark == "none") and db.critMark then o.mark = "stars" end
     text = CT.Mark(o.mark, text)
   end
-  fs:SetFont(B.SpyData.Font(font, db.font), o.size, outline)
+  local px = CT.Pixel(container)
+  o.font, o.outline, o.pxl = B.SpyData.Font(font, db.font), outline, px
+  CT.Letters(o, px, 1)
+  -- (a text engine or another font set since: always the letters asked for)
+  o.scale, o.lastA, o.lx = nil, nil, nil
+  fs:ClearAllPoints()
+  o.glow:SetWidth(1)
   if db.shadow then
     fs:SetShadowColor(0, 0, 0, 1)
     fs:SetShadowOffset(1, -1)
@@ -997,6 +1223,8 @@ function CT:Show(text, r, g, b, where, opts)
   if db.icons and opts.icon and iconSide ~= "NONE" then
     o.icon:SetTexture(opts.icon)
     local is = o.size * db.iconScale
+    if px then is = math.max(1, floor(is / px + .5)) * px end
+    o.iconSide = iconSide
     o.icon:SetWidth(is)
     o.icon:SetHeight(is)
     o.icon:ClearAllPoints()
@@ -1027,6 +1255,16 @@ function CT:Show(text, r, g, b, where, opts)
     Push(o.lane, move, o.size + (plate and 2 or 4))
   end
   o.start = GetTime()
+  -- where its anchor is on the screen (screen areas stand still: letters land on whole pixels)
+  o.ax, o.ay = 0, 0
+  if not plate and px then
+    local X, Y = self:Measure(o.anchor, o.point)
+    local l, b0 = self:Measure(container, "BOTTOMLEFT")
+    if X and l then o.ax, o.ay = X - l, Y - b0 end
+  end
+  Corner(o)
+  self.serial = (self.serial or 0) + 1
+  o.serial = self.serial
   table.insert(self.live, o)
   self.nlive = self.nlive + 1
   self:Step(o, o.start)
@@ -1034,6 +1272,7 @@ function CT:Show(text, r, g, b, where, opts)
   if o.hasIcon then o.icon:Show() end
   if o.hasGlow then o.glow:Show() else o.glow:Hide() end
   container:SetScript("OnUpdate", CT.OnUpdate)
+  return o
 end
 
 -- Places one text for the time now; false when it is over.
@@ -1055,10 +1294,9 @@ function CT:Step(o, now)
     x, y = CT.Bend(o, f(o, te))
     x = x + dx
   end
-  -- (smoother: the text is only re-sized when its size really changes, to a tenth of a pixel)
-  scale = floor(scale * o.size * 10 + 0.5) / (o.size * 10)
+  -- (drawn again only when the size really changes: CT.Letters)
   if scale ~= o.scale then
-    o.fs:SetTextHeight(o.size * scale)
+    if CT.Letters(o, o.pxl, scale) then Corner(o) end
     o.scale = scale
   end
   -- fade in quickly, hold, fade out over the last part (a quarter unless set)
@@ -1092,10 +1330,14 @@ function CT:Step(o, now)
       end
     end
   end
-  o.fs:SetAlpha(a)
-  if o.hasIcon then o.icon:SetVertexColor(1, 1, 1, a) end
+  -- (most of a text's life its opacity stands still: nothing to tell the game then)
+  if a ~= o.lastA then
+    o.lastA = a
+    o.fs:SetAlpha(a)
+    if o.hasIcon then o.icon:SetVertexColor(1, 1, 1, a) end
+    if o.kill then o.skull:SetAlpha(a) end
+  end
   x, y = x + (o.xv or 0) + (o.px or 0), y + (o.py or 0)
-  o.fs:ClearAllPoints()
   -- (16 Dec 2026, FilotiKilla: "Vertical" stood still, "Rainbow arc" only went sideways) the text ALWAYS stays on its
   -- anchor and moves by its own offsets; the edge keeper only adds a nudge (CT:EdgeNudge). It used to place the text in
   -- screen coordinates worked out from the plate's measured top and scale - in game that height came out wrong, hit the
@@ -1107,7 +1349,13 @@ function CT:Step(o, now)
     x, y = x + dx, y + dy
   end
   if o.plate and o.plate.seat then x, y = x + o.plate.x * o.plate.k, y + o.plate.y * o.plate.k end
-  o.fs:SetPoint(o.fsPoint or "CENTER", o.anchor, o.point, x, y)
+  x, y = CT.Snap(o.pxl, x, y, o.ox, o.oy)
+  -- (and only moved when it reaches the next pixel)
+  if x ~= o.lx or y ~= o.ly or o.anchor ~= o.la or o.point ~= o.lp then
+    if o.anchor ~= o.la then o.fs:ClearAllPoints() end
+    o.lx, o.ly, o.la, o.lp = x, y, o.anchor, o.point
+    o.fs:SetPoint(o.fsPoint or "CENTER", o.anchor, o.point, x, y)
+  end
   return true
 end
 
@@ -1130,11 +1378,15 @@ end
 -- of the client hits both alike (16 Dec 2026, FilotiKilla at 4K on 1.4.74: numbers "back on the head of the dummy" -
 -- the plate was measured by probe but the screen by GetWidth / GetHeight, and the edge keeper pushed the text down)
 function CT:Screen()
+  -- (once a frame is enough: every text over a plate asks)
+  local now = GetTime()
+  if self.scrAt == now and self.scrL then return self.scrL, self.scrB, self.scrW, self.scrH end
   local l, b = self:Measure(container, "BOTTOMLEFT")
   local r, t = self:Measure(container, "TOPRIGHT")
   if not (l and b and r and t) then return nil end
   local w, h = r - l, t - b
   if w <= 0 or h <= 0 then return nil end
+  self.scrAt, self.scrL, self.scrB, self.scrW, self.scrH = now, l, b, w, h
   return l, b, w, h
 end
 -- where a frame's point sits, in the container's units (nil when the game cannot place it)
@@ -1209,7 +1461,9 @@ local samples = { inc = { "-1234", 1, 0.2, 0.2 }, out = { "2468", 1, 1, 1 }, hea
                   note = { "Killing Blow!", 1, 0.3, 0.3 }, extra = { "Extra", 0.7, 0.7, 1 } }
 B:Every(1.2, function()
   if not B.test or not B.db.sct.enabled then return end
-  for key, s in pairs(samples) do
+  for i = 1, table.getn(CT.AREA_ORDER) do
+    local key = CT.AREA_ORDER[i]
+    local s = samples[key] or { CT.AREA_LABEL[key], 0.7, 0.7, 1 }
     if B.db.sct.areas[key].enabled then CT:Show(s[1], s[2], s[3], s[4], key, { crit = math.random() < 0.25 }) end
   end
 end)

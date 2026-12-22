@@ -2450,6 +2450,136 @@ function W.LongMenu(anchor, options, width, onPick)
   return menu
 end
 
+-- (22 Dec 2026, user: "right clicks on areas similar to our cdm preview") a menu at the mouse with lists beside it.
+-- lines() -> { label, fn, sub (function -> lines), on (tick), head, rule, red, tip, close (the click shuts it) }.
+-- A pick applies at once and the menu stays open with fresh lines; it goes when the mouse has left it for a moment.
+do
+  local ROW = 19
+  local function Panel()
+    local f = CreateFrame("Frame", nil, UIParent)
+    f:SetFrameStrata("FULLSCREEN_DIALOG")
+    f:SetClampedToScreen(true)
+    f:EnableMouse(true)
+    W.Flat(f, C.card, 1, C.lineHi)
+    f.rows = {}
+    f:Hide()
+    return f
+  end
+  local function Row(f, i)
+    local r = f.rows[i]
+    if r then return r end
+    r = CreateFrame("Button", nil, f)
+    r:SetHeight(ROW)
+    r:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -4 - (i - 1) * ROW)
+    r:SetPoint("RIGHT", f, "RIGHT", -1, 0)
+    r.hl = r:CreateTexture(nil, "BACKGROUND")
+    r.hl:SetAllPoints(r)
+    r.hl:SetTexture(U.WHITE)
+    r.hl:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], .25)
+    r.hl:Hide()
+    r.tick = r:CreateTexture(nil, "ARTWORK")
+    r.tick:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+    r.tick:SetWidth(16)
+    r.tick:SetHeight(16)
+    r.tick:SetPoint("LEFT", r, "LEFT", 5, 0)
+    r.text = W.Font(r:CreateFontString(nil, "OVERLAY"), 12, C.text[1], C.text[2], C.text[3])
+    r.text:SetPoint("LEFT", r, "LEFT", 24, 0)
+    r.text:SetPoint("RIGHT", r, "RIGHT", -22, 0)
+    r.text:SetJustifyH("LEFT")
+    r.more = W.Font(r:CreateFontString(nil, "OVERLAY"), 12, C.dim[1], C.dim[2], C.dim[3])
+    r.more:SetPoint("RIGHT", r, "RIGHT", -8, 0)
+    r.rule = r:CreateTexture(nil, "ARTWORK")
+    r.rule:SetTexture(U.WHITE)
+    r.rule:SetVertexColor(C.line[1], C.line[2], C.line[3], 1)
+    r.rule:SetHeight(1)
+    r.rule:SetPoint("LEFT", r, "LEFT", 8, 0)
+    r.rule:SetPoint("RIGHT", r, "RIGHT", -8, 0)
+    r:SetScript("OnEnter", function()
+      local d = this.d
+      if not d or d.rule then return end
+      if d.fn or d.sub then this.hl:Show() end
+      if d.tip then
+        GameTooltip:SetOwner(this, "ANCHOR_LEFT")
+        GameTooltip:SetText(d.label, C.title[1], C.title[2], C.title[3])
+        GameTooltip:AddLine(d.tip, 1, 1, 1, 1)
+        GameTooltip:Show()
+      end
+      if not d.head then W.TreeSub(this) end
+    end)
+    r:SetScript("OnLeave", function() this.hl:Hide() GameTooltip:Hide() end)
+    r:SetScript("OnClick", function()
+      local d = this.d
+      if not d or not d.fn then return end
+      local m = W.tree
+      if d.close then m:Hide() end
+      d.fn()
+      if not d.close and m:IsShown() then W.TreeRefresh() end
+    end)
+    f.rows[i] = r
+    return r
+  end
+  local function Fill(f, lines, w)
+    f:SetWidth(w)
+    for i, d in ipairs(lines) do
+      local r = Row(f, i)
+      r.d = d
+      r.text:SetText(d.rule and "" or d.label)
+      local c = d.head and C.accent or d.red and { 1, .4, .4 } or C.text
+      r.text:SetTextColor(c[1], c[2], c[3])
+      r.text:SetPoint("LEFT", r, "LEFT", d.head and 9 or 24, 0)
+      r.more:SetText(d.sub and ">" or "")
+      if d.on then r.tick:Show() else r.tick:Hide() end
+      if d.rule then r.rule:Show() else r.rule:Hide() end
+      r:Show()
+    end
+    for i = table.getn(lines) + 1, table.getn(f.rows) do f.rows[i].d = nil f.rows[i]:Hide() end
+    f:SetHeight(table.getn(lines) * ROW + 8)
+  end
+  function W.TreeSub(row)
+    local m = W.tree
+    if row:GetParent() ~= m then return end
+    if not row.d.sub then m.subAt = nil m.sub:Hide() return end
+    m.subAt = row.i
+    Fill(m.sub, row.d.sub(), 250)
+    m.sub:ClearAllPoints()
+    m.sub:SetPoint("TOPLEFT", row, "TOPRIGHT", 2, 4)
+    m.sub:Show()
+  end
+  function W.TreeRefresh()
+    local m = W.tree
+    Fill(m, m.lines(), 210)
+    for i, r in ipairs(m.rows) do r.i = i end
+    local r = m.subAt and m.rows[m.subAt]
+    if m.sub:IsShown() and r and r.d and r.d.sub then Fill(m.sub, r.d.sub(), 250) else m.sub:Hide() end
+  end
+  function W.TreeMenu(lines)
+    local m = W.tree
+    if not m then
+      m = Panel()
+      m.sub = Panel()
+      m.sub:SetFrameLevel(m:GetFrameLevel() + 5)
+      m:SetScript("OnUpdate", function()
+        if MouseIsOver(this) or (this.sub:IsShown() and MouseIsOver(this.sub)) then this.away = 0 return end
+        this.away = (this.away or 0) + (arg1 or 0)
+        if this.away > 1.2 then this:Hide() end
+      end)
+      m:SetScript("OnHide", function() this.sub:Hide() end)
+      table.insert(W.menus, m)
+      W.tree = m
+    end
+    m:Hide()
+    m.lines, m.away, m.subAt = lines, 0, nil
+    m.sub:Hide()
+    W.TreeRefresh()
+    local x, y = GetCursorPosition()
+    local s = UIParent:GetEffectiveScale() or 1
+    m:ClearAllPoints()
+    m:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", (x or 0) / s - 6, (y or 0) / s + 6)
+    m:Show()
+    return m
+  end
+end
+
 function W.Menu(anchor, options, width, onPick)
   if table.getn(options) > LONG_AFTER then return W.LongMenu(anchor, options, width, onPick) end
   local menu = CreateFrame("Frame", nil, UIParent)

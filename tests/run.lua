@@ -4604,9 +4604,33 @@ do
       Mock.Run(r, "OnMouseUp")
       Mock.Run(r, "OnClick", "LeftButton")
       ok(A.x > x0, "dragging an area moves it (" .. x0 .. " -> " .. A.x .. ")")
-      -- right-click: back where it started
+      -- (22 Dec 2026) right-click: a menu - its messages, movement, size, back in its place
+      local W = pfUI.octoui.W
       Mock.Run(r, "OnClick", "RightButton")
-      ok(A.x == pfUI.sctB.DEFAULTS.sct.areas.out.x, "right-click puts the area back")
+      local function Row(panel, what)
+        for _, q in ipairs(panel.rows) do if q.d and q:IsShown() and string.find(q.d.label or "", what, 1, true) then return q end end
+      end
+      ok(W.tree and W.tree:IsShown() and Row(W.tree, "Your damage") and Row(W.tree, "Movement"), "right-click: the area's menu")
+      Mock.Run(Row(W.tree, "Put it back"), "OnClick", "LeftButton")
+      ok(A.x == pfUI.sctB.DEFAULTS.sct.areas.out.x, "it puts the area back")
+      local ev = pfUI.sctB.db.sct.events
+      local wasArea = ev.killBlow.area
+      Mock.Run(Row(W.tree, "Your damage"), "OnEnter")
+      ok(W.tree.sub:IsShown() and Row(W.tree.sub, "Killing blows"), "a kind of message opens its messages beside it")
+      Mock.Run(Row(W.tree.sub, "Killing blows"), "OnClick", "LeftButton")
+      ok(ev.killBlow.area == "out" and Row(W.tree.sub, "Killing blows").d.on and W.tree:IsShown(), "a click sends it here, ticked, the menu stays")
+      Mock.Run(Row(W.tree.sub, "Killing blows"), "OnClick", "LeftButton")
+      ok(ev.killBlow.area == "note", "a second click sends it home")
+      ev.killBlow.area = wasArea
+      W.tree:Hide()
+      -- right-click on the empty screen: an area of your own
+      Mock.Run(M.scr, "OnMouseUp", "RightButton")
+      Mock.Run(Row(W.tree, "New area here"), "OnClick", "LeftButton")
+      local own = pfUI.sctB.db.sct.own[1]
+      ok(own and M.rects[own] and M.rects[own]:IsShown() and picked == own and not W.tree:IsShown(), "New area here: made, shown and picked")
+      Mock.Run(M.rects[own], "OnClick", "RightButton")
+      Mock.Run(Row(W.tree, "Remove this area"), "OnClick", "LeftButton")
+      ok(table.getn(pfUI.sctB.db.sct.own) == 0 and not M.rects[own]:IsShown(), "Remove this area: gone")
       -- Shift + wheel: text size
       local s0 = A.size
       Mock.shift = true
