@@ -2195,127 +2195,15 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
     end)
 
     CreateGUIEntry(T["Settings"], T["General"], function()
-      local header = CreateConfig(nil, T["Profile"], nil, nil, "header")
-      header:GetParent().objectCount = header:GetParent().objectCount - 1
-      header:SetHeight(20)
-
-      CreateConfig(function() return end, T["Select profile"], C.global, "profile", "dropdown", function()
-        local values = {}
-        for name, config in pairs(pfUI_profiles) do table.insert(values, name) end
-        table.sort(values)
-        return values
-      end, false, "Profile")
-
-      -- load profile
-      CreateConfig(nil, T["Load profile"], C.global, "profile", "button", function()
-        if C.global.profile and pfUI_profiles[C.global.profile] then
-          -- octo (12 Nov 2026, Wolfahrt): tick which features of the profile to take
-          local S = pfUI.share
-          if S and S.Pick then
-            local selp = C.global.profile
-            local rchat = C.chat.right.enable
-            local prof = CopyTable(pfUI_profiles[selp])
-            S.Pick(T["Load profile"] .. " '" .. rgbhex(GetAccentColor()) .. selp .. "|r': " .. T["pick the features to apply"], prof, function(picked)
-              S.importPicked(prof, picked)
-              pfUI:UpdateConfig("global", nil, "profile", selp)
-              pfUI_config.global.profile = selp
-              if pfUI_config.chat and pfUI_config.chat.right then pfUI_config.chat.right.enable = rchat end
-              ReloadUI()
-            end)
-            return
-          end
-          CreateQuestionDialog(T["Load profile"] .. " '" .. rgbhex(GetAccentColor()) .. C.global.profile .. "|r'?", function()
-            local selp = C.global.profile
-            local rchat = C.chat.right.enable
-
-            -- load profile
-            _G["pfUI_config"] = CopyTable(pfUI_profiles[C.global.profile])
-
-            -- restore values
-            pfUI:UpdateConfig("global", nil, "profile", selp)
-            pfUI:UpdateConfig("chat", "right", "enable", rchat)
-
-            -- add default values
-            pfUI:LoadConfig()
-
-            ReloadUI()
-          end)
-        end
-      end)
-
-      -- delete profile
-      CreateConfig(nil, T["Delete profile"], C.global, "profile", "button", function()
-        if C.global.profile and pfUI_profiles[C.global.profile] then
-          CreateQuestionDialog(T["Delete profile"] .. " '" .. rgbhex(GetAccentColor()) .. C.global.profile .. "|r'?", function()
-            pfUI_profiles[C.global.profile] = nil
-            this:GetParent():Hide()
-          end)
-        end
-      end, true)
-
-      -- save profile
-      CreateConfig(nil, T["Save profile"], C.global, "profile", "button", function()
-        if C.global.profile and pfUI_profiles[C.global.profile] then
-          CreateQuestionDialog(T["Save current settings to profile"] .. " '" .. rgbhex(GetAccentColor()) .. C.global.profile .. "|r'?", function()
-            if pfUI_profiles[C.global.profile] then
-              pfUI_profiles[C.global.profile] = CopyTable(C)
-            end
-            this:GetParent():Hide()
-          end)
-        end
-      end, true)
-
-      -- create profile
-      CreateConfig(nil, T["Create Profile"], C.global, "profile", "button", function()
-        CreateQuestionDialog(T["Please enter a name for the new profile.\nExisting profiles sharing the same name will be overwritten."],
-        function()
-          local profile = this:GetParent().input:GetText()
-          local bad = string.gsub(profile,"([%w%s]+)","")
-          if bad~="" then
-            message("\"" .. bad .. "\" " .. T["is not allowed in profile name"])
-          else
-            profile = (string.gsub(profile,"^%s*(.-)%s*$", "%1"))
-            if profile and profile ~= "" then
-              pfUI_profiles[profile] = CopyTable(C)
-              this:GetParent():Hide()
-            end
-          end
-        end, false, true)
-      end, true)
-
-      -- add invisible font to disable combat messages
-      local combatfonts = CopyTable(pfUI.gui.dropdowns.fonts)
-      table.insert(combatfonts, "Interface\\AddOns\\pfUI\\fonts\\AdobeBlank.ttf:Invisible")
-
+      -- (22 Dec 2026, user: "make sure all settings are never duplicated and are all in one place") what these old pages
+      -- had twice is gone from here: profiles and UI scale are on Scale, profiles and look, the language in the window's
+      -- foot, fonts on Text & fonts, messages and world map on Quality of Life, numbers and names on Unit Frames
       CreateConfig(nil, T["Settings"], nil, nil, "header")
-      CreateConfig(nil, T["Language"], C.global, "language", "dropdown", pfUI.gui.dropdowns.languages)
-      CreateConfig(U["pixelperfect"], T["Enable UI-Scale"], C.global, "pixelperfect", "dropdown", pfUI.gui.dropdowns.scaling)
-      -- octo (14 Dec 2026, user: "add a slider and a safety to stop it breaking either way") an exact scale, .5 - 1.15,
-      -- applied a moment after the slider stops; a box then asks to keep it and goes back by itself after 15 s
-      do
-        local proxy = { v = string.format("%.2f", UIParent:GetScale() or 1) }
-        CreateConfig(function()
-          if pfUI.pixelperfect and pfUI.pixelperfect.SetSoon then pfUI.pixelperfect.SetSoon(proxy.v) end
-        end, T["UI Scale (exact)"], proxy, "v", "slider", { .5, 1.15, .01 })
-      end
-      CreateConfig(nil, T["Use Original Game Fonts"], C.global, "font_blizzard", "checkbox")
-      -- octo: keep "Screen Captured" out of screenshots (modules/plates-lists.lua)
-      CreateConfig(function() if pfUI.octoShot then pfUI.octoShot() end end, T["Show \"Screen Captured\" After A Screenshot"], C.global, "screenshotmsg", "checkbox")
       -- octo: the login screen's account panel goes in / out as Data\patch-l.mpq before the game starts (tools\Sync-LoginScreen.ps1)
       CreateConfig(nil, T["Login Screen Account Panel (next game start)"], C.global, "loginpanel", "checkbox")
-      CreateConfig(nil, T["Enable Region Compatible Font"], C.global, "force_region", "checkbox")
-      CreateConfig(nil, T["Standard Text Font"], C.global, "font_default", "dropdown", pfUI.gui.dropdowns.fonts)
-      CreateConfig(nil, T["Standard Text Font Size"], C.global, "font_size")
-      CreateConfig(nil, T["3D World Unit Font"], C.global, "font_unit_name", "dropdown", pfUI.gui.dropdowns.fonts)
-      CreateConfig(nil, T["Scrolling Combat Text Font"], C.global, "font_combat", "dropdown", combatfonts)
       CreateConfig(nil, T["Enable Offscreen Frame Positions"], C.global, "offscreen", "checkbox")
-      CreateConfig(nil, T["Display Addon Errors In Chat"], C.global, "errors", "checkbox")
-      CreateConfig(nil, T["Use Single Line UIErrors Frame"], C.global, "errors_limit", "checkbox")
-      CreateConfig(nil, T["Disable Errors in UIErrors Frame"], C.global, "errors_hide", "checkbox")
       CreateConfig(nil, T["Highlight Settings That Require Reload"], C.gui, "reloadmarker", "checkbox")
       CreateConfig(nil, T["Show Incompatible Config Entries"], C.gui, "showdisabled", "checkbox")
-      CreateConfig(nil, T["Abbreviate Numbers (4200 -> 4.2k)"], C.unitframes, "abbrevnum", "checkbox")
-      CreateConfig(nil, T["Abbreviate Unit Names"], C.unitframes, "abbrevname", "checkbox")
       CreateConfig(nil, T["Health Point Estimation"], nil, nil, "header")
       CreateConfig(nil, T["Estimate Enemy Health Points"], C.global, "libhealth", "checkbox")
       CreateConfig(nil, T["Threshold To Trust Health Estimation"], C.global, "libhealth_hit", "dropdown", pfUI.gui.dropdowns.uf_rangecheckinterval)
@@ -2358,11 +2246,6 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
           end)
       end, true)
 
-      CreateConfig(nil, T["Firstrun"], C.global, "profile", "button", function()
-        _G["pfUI_init"] = {}
-        pfUI.gui:Hide()
-        pfUI.firstrun:NextStep()
-      end, true)
     end)
 
     CreateGUIEntry(T["Settings"], T["Appearance"], function()
@@ -2379,11 +2262,6 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       CreateConfig(nil, T["Colors"], nil, nil, "header")
       CreateConfig(nil, T["Background Color"], C.appearance.border, "background", "color")
       CreateConfig(nil, T["Border Color"], C.appearance.border, "color", "color")
-      CreateConfig(U["mapreveal"], T["Map Reveal Color"], C.appearance.worldmap, "mapreveal_color", "color")
-      CreateConfig(U["mapreveal"], T["Map Exploration Points"], C.appearance.worldmap, "mapexploration", "checkbox")
-      CreateConfig(U["mapcolors"], T["Map Group/Raid Circle Size"], C.appearance.worldmap, "groupcircles", "dropdown", pfUI.gui.dropdowns.mapcircle)
-      CreateConfig(U["mapcolors"], T["Colorize player name on WorldMap and BattlefieldMinimap"], C.appearance.worldmap, "colornames", "checkbox")
-      CreateConfig(U["map"], T["Map Tooltip Scale"], C.appearance.worldmap, "tooltipsize", "dropdown", pfUI.gui.dropdowns.maptooltip)
       CreateConfig(nil) -- spacer
       CreateConfig(nil, T["Enable Frame Shadow"], C.appearance.border, "shadow", "checkbox")
       CreateConfig(nil, T["Frame Shadow Intensity"], C.appearance.border, "shadow_intensity", "dropdown", pfUI.gui.dropdowns.uf_debuff_indicator_size)
@@ -2399,45 +2277,6 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       CreateConfig(nil, T["Chat Border Size"], C.appearance.border, "chat", "dropdown", pfUI.gui.dropdowns.border)
       CreateConfig(nil, T["Bags Border Size"], C.appearance.border, "bags", "dropdown", pfUI.gui.dropdowns.border)
       CreateConfig(U["nameplates"], T["Nameplate Border Size"], C.appearance.border, "nameplates", "dropdown", pfUI.gui.dropdowns.border)
-      CreateConfig(nil) -- spacer
-      CreateConfig(U["infight"], T["Enable Combat Glow Effects On Screen Edges"], C.appearance.infight, "screen", "checkbox")
-      CreateConfig(U["infight"], T["Enable Aggro Glow Effects On Screen Edges"], C.appearance.infight, "aggro", "checkbox")
-      CreateConfig(U["infight"], T["Enable Low Health Glow Effects On Screen Edges"], C.appearance.infight, "health", "checkbox")
-      CreateConfig(U["infight"], T["Screen Edge Glow Intensity"], C.appearance.infight, "intensity", "dropdown", pfUI.gui.dropdowns.glowintensity)
-    end)
-
-    CreateGUIEntry(T["Settings"], T["Cooldown"], function()
-      CreateConfig(U["buff"], T["Show Milliseconds When Timer Runs Out"], C.appearance.cd, "milliseconds", "checkbox")
-      CreateConfig(nil, T["Cooldown Color (Less than 3 Sec)"], C.appearance.cd, "lowcolor", "color")
-      CreateConfig(nil, T["Cooldown Color (Seconds)"], C.appearance.cd, "normalcolor", "color")
-      CreateConfig(nil, T["Cooldown Color (Minutes)"], C.appearance.cd, "minutecolor", "color")
-      CreateConfig(nil, T["Cooldown Color (Hours)"], C.appearance.cd, "hourcolor", "color")
-      CreateConfig(nil, T["Cooldown Color (Days)"], C.appearance.cd, "daycolor", "color")
-      CreateConfig(nil, T["Use Dynamic Font Size"], C.appearance.cd, "dynamicsize", "checkbox")
-      CreateConfig(nil, T["Cooldown Text Font"], C.appearance.cd, "font", "dropdown", pfUI.gui.dropdowns.fonts)
-      CreateConfig(nil, T["Cooldown Text Font Size"], C.appearance.cd, "font_size")
-      CreateConfig(nil, T["Cooldown Text Font Size (Blizzard Frames)"], C.appearance.cd, "font_size_blizz")
-      CreateConfig(nil, T["Cooldown Text Font Size (Foreign Frames)"], C.appearance.cd, "font_size_foreign")
-      CreateConfig(nil, T["Cooldown Text Time Threshold"], C.appearance.cd, "threshold")
-      CreateConfig(nil, T["Display Debuff Durations"], C.appearance.cd, "debuffs", "checkbox")
-      CreateConfig(nil, T["Enable Durations On Blizzard Frames"], C.appearance.cd, "blizzard", "checkbox")
-      CreateConfig(nil, T["Enable Durations On Foreign Frames"], C.appearance.cd, "foreign", "checkbox")
-      CreateConfig(nil, T["Hide Foreign Cooldown Animations"], C.appearance.cd, "hideanim", "checkbox")
-    end)
-
-    CreateGUIEntry(T["Settings"], T["Screenshot"], function()
-      CreateConfig(nil, T["Timer In Minutes"], C.screenshot, "interval")
-      CreateConfig(nil, T["Level Up"], C.screenshot, "levelup", "checkbox")
-      CreateConfig(nil, T["PvP Rank"], C.screenshot, "pvprank", "checkbox")
-      CreateConfig(nil, T["Reputation Level"], C.screenshot, "faction", "checkbox")
-      CreateConfig(nil, T["Honorable Kill"], C.screenshot, "hk", "checkbox")
-      CreateConfig(nil, T["Battleground Statistics"], C.screenshot, "battleground", "dropdown", pfUI.gui.dropdowns.screenshot_battle)
-      CreateConfig(nil, T["Item Looted"], C.screenshot, "loot", "dropdown", pfUI.gui.dropdowns.screenshot_loot)
-      CreateConfig(nil, T["Options"], nil, nil, "header")
-      CreateConfig(nil, T["Show Description"], C.screenshot, "caption", "checkbox")
-      CreateConfig(nil, T["Description Font"], C.screenshot, "caption_font", "dropdown", pfUI.gui.dropdowns.fonts)
-      CreateConfig(nil, T["Description Font Size"], C.screenshot, "caption_size")
-      CreateConfig(nil, T["Hide All UI Elements"], C.screenshot, "hideui", "checkbox")
     end)
 
     CreateGUIEntry(T["Settings"], T["GM-Mode"], function()
@@ -2719,8 +2558,6 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
     CreateGUIEntry(T["Bags & Bank"], nil, function()
       CreateConfig(nil, T["Disable Item Quality Color For \"Common\" Items"], C.appearance.bags, "borderlimit", "checkbox")
       CreateConfig(nil, T["Enable Item Quality Color For Equipment Only"], C.appearance.bags, "borderonlygear", "checkbox")
-      CreateConfig(nil, T["Highlight Unusable Items"], C.appearance.bags, "unusable", "checkbox")
-      CreateConfig(nil, T["Unusable Item Color"], C.appearance.bags, "unusable_color", "color")
       CreateConfig(nil, T["Enable Movable Bags"], C.appearance.bags, "movable", "checkbox")
       CreateConfig(nil, T["Anchor Bags Above Chat"], C.appearance.bags, "abovechat", "checkbox")
       CreateConfig(nil, T["Hide Chat When Bags Are Opened"], C.appearance.bags, "hidechat", "checkbox")
@@ -2728,18 +2565,6 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       CreateConfig(nil, T["Bankslots Per Row"], C.appearance.bags, "bankrowlength")
       CreateConfig(nil, T["Enable Full-Text Search"], C.appearance.bags, "fulltext")
       CreateConfig(nil, T["Item Slot Size"], C.appearance.bags, "icon_size")
-      CreateConfig(nil, T["Auto Sell Grey Items"], C.global, "autosell", "checkbox")
-      CreateConfig(nil, T["Auto Repair Items"], C.global, "autorepair", "checkbox")
-    end)
-
-    CreateGUIEntry(T["Loot"], nil, function()
-      CreateConfig(nil, T["Enable Auto-Resize Loot Frame"], C.loot, "autoresize", "checkbox")
-      CreateConfig(nil, T["Disable Loot Confirmation Dialog (Without Group)"], C.loot, "autopickup", "checkbox")
-      CreateConfig(nil, T["Enable Loot Window On MouseCursor"], C.loot, "mousecursor", "checkbox")
-      CreateConfig(nil, T["Enable Advanced Master Loot Menu"], C.loot, "advancedloot", "checkbox")
-      CreateConfig(nil, T["Random Roll Announcement Rarity"], C.loot, "rollannouncequal", "dropdown", pfUI.gui.dropdowns.loot_rarity)
-      CreateConfig(nil, T["Detailed Random Roll Announcement"], C.loot, "rollannounce", "checkbox")
-      CreateConfig(nil, T["Use Item Rarity Color For Loot-Roll Timer"], C.loot, "raritytimer", "checkbox")
     end)
 
     CreateGUIEntry(T["Minimap"], T["Minimap"], function()
@@ -3322,7 +3147,8 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
     CreateGUIEntry(T["Components"], T["Modules"], function()
       table.sort(pfUI.modules)
       for i,m in pairs(pfUI.modules) do
-        if m ~= "gui" then
+        -- (a module with its own switch on one of our pages is not listed a second time)
+        if m ~= "gui" and not (pfUI.octoui and pfUI.octoui.Options and pfUI.octoui.Options.HasSwitch and pfUI.octoui.Options.HasSwitch(m)) then
           -- create disabled entry if not existing and display
           pfUI:UpdateConfig("disabled", nil, m, "0")
           CreateConfig(nil, T["Disable Module"] .. " " .. m, C.disabled, m, "checkbox")
@@ -3331,7 +3157,6 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
     end)
 
     CreateGUIEntry(T["Components"], T["Skins"], function()
-      CreateConfig(nil, T["Dark quest and gossip window"], C.appearance, "questdark", "checkbox")
       table.sort(pfUI.skins)
       for i,m in pairs(pfUI.skins) do
         -- create disabled entry if not existing and display

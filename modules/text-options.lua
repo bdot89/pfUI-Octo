@@ -115,6 +115,35 @@ pfUI:RegisterModule("text-options", "vanilla:tbc", function ()
       E.Draw(fs, m, font, size, "OUTLINE", probe.SetFont, probe.SetShadowOffset, probe.SetShadowColor)
     end
 
+    -- ---------------- ready-made (was on UI look > Text too, 22 Dec 2026: one place)
+    W.Card(p, "Ready-made", { basic = true, tip = "A whole look for every text in one click. As drawn = each part's own fonts." })
+    do
+      local FT = "Interface\\AddOns\\pfUI\\fonts\\"
+      local list = {}
+      for _, rd in ipairs({
+        { "Clear", { font = FT .. "Roboto.ttf", style = "shadow", size = "0" } },
+        { "Crisp", { font = FT .. "Expressway.ttf", style = "outline", size = "0" } },
+        { "Large", { font = FT .. "Roboto.ttf", style = "shadow", size = "2" } },
+        { "Strong", { font = FT .. "FiraSansCondensed-SemiBold.ttf", style = "thick", size = "1" } },
+        { "Storybook", { font = "Fonts\\FRIZQT__.TTF", style = "raised", size = "1" } },
+        { "As drawn" },
+      }) do
+        local set = rd[2]
+        table.insert(list, { rd[1], function()
+          if set then
+            C.text.all = { font = set.font, style = set.style, size = set.size, shade = "" }
+            E.Forget()
+            E.Apply()
+          else
+            E.Reset()
+          end
+          W.Refresh(p)
+          paint()
+        end, 110 })
+      end
+      W.Buttons(p, list)
+    end
+
     -- ---------------- where
     W.Card(p, "1  Where", { text = "Everything changes the whole UI. A place you change on its own keeps its own font, style and colour; its size is added to Everything's." })
     local function Place(b, d)
@@ -192,8 +221,27 @@ pfUI:RegisterModule("text-options", "vanilla:tbc", function ()
       { "Reset this place", function() E.Reset(picked) W.Refresh(p) paint() end, 150, "Back to how pfUI sets it." },
       { "Reset all text", function() E.Reset() W.Refresh(p) paint() end, 150, "Everything and every place back to how pfUI sets them." },
     })
-    W.Note(p, "Names floating over players' heads and the game's own damage numbers are drawn by the game: their font is on "
-      .. "Settings > General and changes after you log in again.")
+    -- (from pfUI's old Settings > General page) the fonts under all of it
+    W.Card(p, "Game fonts", { tip = "The font every text starts from, and the texts the game draws itself. Changes after a reload; names and damage numbers after you log in again." })
+    local function Fonts(extra)
+      local out = {}
+      local list = pfUI.gui and pfUI.gui.dropdowns and pfUI.gui.dropdowns.fonts or {}
+      for _, e in ipairs(list) do
+        local _, _, k, l = string.find(e, "^(.-):(.*)$")
+        if k then table.insert(out, { key = k, label = l }) end
+      end
+      if extra then table.insert(out, extra) end
+      return out
+    end
+    local function GG() return C.global end
+    local function Later() pfUI.gui.settingChanged = true end
+    O.Drop(p, "Main font", "Every text without a font of its own.", Fonts(), GG, "font_default", Later)
+    O.PfSld(p, "Main size", nil, 6, 24, 1, GG, "font_size", Later, function(v) return v .. " px" end)
+    O.Drop(p, "Names over heads", "Drawn by the game.", Fonts(), GG, "font_unit_name", Later)
+    O.Drop(p, "Damage numbers", "The game's own numbers over units. Invisible hides them.",
+      Fonts({ key = "Interface\\AddOns\\pfUI\\fonts\\AdobeBlank.ttf", label = "Invisible" }), GG, "font_combat", Later)
+    O.PfChk(p, "Keep the game's own fonts", "pfUI leaves every font as the game has it.", GG, "font_blizzard", Later)
+    O.PfChk(p, "Font for my language", "Picks a font that has your client language's letters.", GG, "force_region", Later)
 
     function paint()
       for _, b in ipairs(tiles.place) do

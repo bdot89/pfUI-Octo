@@ -727,7 +727,7 @@ pfUI:RegisterModule("rinse-options", "vanilla", function ()
         end, "pick" })
       if table.getn(tiles) == 3 then W.Tiles(p, tiles) tiles = {} end
     end
-    if table.getn(tiles) > 0 then W.Tiles(p, tiles) end
+    if table.getn(tiles) > 0 then W.Tiles(p, tiles, 3) end
 
     -- (17 Nov 2026, user: "this bar should be fully hidable until hover over fast to do in options") first card
     W.Card(p, "Title bar", { icon = ICON .. "INV_Misc_Spyglass_02", tip = "The strip with OctoRinse's name and the Boss lists / "

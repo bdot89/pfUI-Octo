@@ -66,26 +66,49 @@ local function Dot(g, x, y, w, h, c, alpha, white)
   t:ClearAllPoints()
   t:SetPoint("CENTER", g.frame, "TOPLEFT", x, -y)
 end
--- the edge, "grow" pixels outside the frame (its line sits 8 px in from the 128 x 64 picture)
+-- one piece of a picture, between two points of the frame (y down from its top)
+local function Piece(g, kind, file, c, alpha, white, x1, x2, y1, y2, u1, u2, v1, v2)
+  local t = Next(g, kind, file)
+  Tint(t, c, white)
+  t:SetAlpha(alpha)
+  t:SetTexCoord(u1, u2, v1, v2)
+  t:ClearAllPoints()
+  t:SetPoint("TOPLEFT", g.frame, "TOPLEFT", x1, -y1)
+  t:SetPoint("BOTTOMRIGHT", g.frame, "TOPLEFT", x2, -y2)
+end
+local function Row(g, kind, file, c, alpha, white, x0, x1, x2, x3, y1, y2, v1, v2)
+  Piece(g, kind, file, c, alpha, white, x0, x1, y1, y2, 0, .25, v1, v2)
+  if x2 - x1 > .5 then Piece(g, kind, file, c, alpha, white, x1, x2, y1, y2, .25, .75, v1, v2) end
+  Piece(g, kind, file, c, alpha, white, x2, x3, y1, y2, .75, 1, v1, v2)
+end
+-- (22 Dec 2026, user's picture of "Clean screen while idle": the glow lay over the first letter and the switch) the
+-- pictures are 128 x 64; stretched whole over a long row their round ends grew to 90 px and slid over what is on it.
+-- Now the corners (32 x 32 of the picture) keep their shape and only what is between them stretches.
+-- pad = how far the picture's line lies from its rim
+local function Around9(g, kind, file, pad, grow, c, alpha, white)
+  local w, h = g.w + grow * 2, g.h + grow * 2
+  if w <= 0 or h <= 0 then return end
+  alpha = Alpha(alpha)
+  local s = min(2.4, min(w, h) / (64 - 2 * pad))
+  local out, cap = grow + pad * s, 32 * s
+  local x0, x3, y0, y3 = -out, g.w + out, -out, g.h + out
+  local x1, x2, y1, y2 = x0 + cap, x3 - cap, y0 + cap, y3 - cap
+  if y2 - y1 > .5 then
+    Row(g, kind, file, c, alpha, white, x0, x1, x2, x3, y0, y1, 0, .5)
+    Row(g, kind, file, c, alpha, white, x0, x1, x2, x3, y1, y2, .49, .51)
+    Row(g, kind, file, c, alpha, white, x0, x1, x2, x3, y2, y3, .5, 1)
+  else
+    Row(g, kind, file, c, alpha, white, x0, x1, x2, x3, y0, y3, 0, 1)
+  end
+end
+-- the edge, "grow" pixels outside the frame (its line sits 8 px in from the picture's rim)
 local function Edge(g, grow, c, alpha, white)
   if g.soft then return end
-  local t = Next(g, "edges", PATH .. "glow")
-  Tint(t, c, white)
-  local sx, sy = (g.w + grow * 2) / 112, (g.h + grow * 2) / 48
-  t:SetAlpha(Alpha(alpha))
-  t:ClearAllPoints()
-  t:SetPoint("TOPLEFT", g.frame, "TOPLEFT", -grow - 8 * sx, grow + 8 * sy)
-  t:SetPoint("BOTTOMRIGHT", g.frame, "BOTTOMRIGHT", grow + 8 * sx, -grow - 8 * sy)
+  Around9(g, "edges", PATH .. "glow", 8, grow, c, alpha, white)
 end
 -- the soft cloud round it (its clear middle hugs the frame)
 local function Halo(g, grow, c, alpha, white)
-  local t = Next(g, "halos", PATH .. "halo")
-  Tint(t, c, white)
-  local sx, sy = (g.w + grow * 2) / 96, (g.h + grow * 2) / 32
-  t:SetAlpha(Alpha(alpha))
-  t:ClearAllPoints()
-  t:SetPoint("TOPLEFT", g.frame, "TOPLEFT", -grow - 16 * sx, grow + 16 * sy)
-  t:SetPoint("BOTTOMRIGHT", g.frame, "BOTTOMRIGHT", grow + 16 * sx, -grow - 16 * sy)
+  Around9(g, "halos", PATH .. "halo", 16, grow, c, alpha, white)
 end
 -- light inside, from x1 to x2 (0-1) of the width
 local function Fill(g, c, alpha, x1, x2)

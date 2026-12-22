@@ -236,7 +236,9 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   -- tabs to change make it AMAZING") the picked sample in a square in the middle; beside it, two columns with that
   -- plate's own options: its bar and texts on the left, its cast bar, colours, marks and threat stages on the right.
   -- A column builds its options the first time its plate is picked (nothing built for plates never looked at).
-  local SIDE_W, MID_W, SIDE_GAP, SIDE_H = 250, 256, 6, 292
+  -- (22 Dec 2026, the wide window) the columns are wider, the preview takes the rest: SideWidths, once the page's width is known
+  local SIDE_W, MID_W, SIDE_GAP, SIDE_H = 320, 528, 6, 240
+  local function SideWidths() MID_W = W.CW - 2 * SIDE_W - 2 * SIDE_GAP end
   local function KG() return P.KindSet(P.PreviewKind()) or {} end
   local function Sec(p, text) return W.SideHead(p, text) end
   local function BarList(first)
@@ -244,15 +246,10 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     for _, b in ipairs(Bars()) do table.insert(out, b) end
     return out
   end
-  local DPS_STAGES = { { "c_aggro", "On you" }, { "c_pulling", "You pull it" }, { "c_safe", "On others" } }
-  local TANK_STAGES = { { "c_tankaggro", "On you" }, { "c_losing", "Losing it" }, { "c_offtank", "Other tank" },
-    { "c_lost", "Lost" }, { "c_taking", "Taking it" } }
-  local function Stages(p, list)
-    for _, st in ipairs(list) do
-      Color(p, st[2], "The bar's colour at this stage.", S, st[1])
-      Drop(p, "  texture", "The bar's texture at this stage (Plate's own = as the plate).", BarList("Plate's own"), S, "tx_" .. st[1])
-    end
-  end
+  -- the bar's texture at each threat stage
+  local STAGES = { { "c_aggro", "On you" }, { "c_pulling", "Pulling" }, { "c_safe", "On someone else" },
+    { "c_tankaggro", "Tank: on you" }, { "c_losing", "Tank: losing it" }, { "c_offtank", "Tank: on another tank" },
+    { "c_lost", "Tank: lost" }, { "c_taking", "Tank: taking it" } }
 
   -- (3 Dec 2026, user: "there should be sub menus for threat or whatever make it simple and CLEAR") each side column
   -- is a few small sections with a tab each, one section showing at a time. A section: { tab label, build(p, d) }.
@@ -260,9 +257,6 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   local function LeftBar(p, d)
     local kind = d.kind
     Sec(p, KindName(d) .. " - bar")
-    W.Slider(p, "Size", "% of the health bar's width and height for " .. KindName(d) .. ".", 40, 160, 5,
-      function() return tonumber(C.plates["size_" .. kind]) or 100 end,
-      function(v) C.plates["size_" .. kind] = tostring(v) U() end, Pct)
     Drop(p, "Texture", "A bar texture for this kind only.", BarList("As every plate"), KG, "bar")
     Drop(p, "Colour", "As every plate: threat / pfUI colours. When none: yours when no threat, NPC or quest colour "
       .. "applies. Always: yours over everything.", {
@@ -285,74 +279,40 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Sld(p, "Name size", "0 = as every plate.", 0, 24, 1, KG, "namesize", function(v) return v == 0 and "all" or (v .. "px") end)
     Chk(p, "Level", "The level on these plates.", KG, "level")
     Chk(p, "Health text", "The health text on these plates.", KG, "hptext")
-    Color(p, "Health text", "The health text's colour (every plate).", S, "hptextcolor")
-    if d.kind == "enemyplayer" then
-      Chk(p, "Class colours", "Enemy players in their class colour.", N, "enemyclassc")
-    elseif d.kind == "friendlyplayer" then
-      Chk(p, "Class colours", "Friendly players in their class colour.", N, "friendclassc")
-      Chk(p, "Guild names", "The guild under a player's name.", N, "showguildname")
-    end
   end
-  local function RightCast(p, d)
+  -- (22 Dec 2026, no option twice) the right column held copies of the cast bar, target, threat and mark cards below it;
+  -- it now has this kind's cast bar switch and a button to each of those cards
+  local LINKS = {
+    { "Health bar and text", "nplook", "Health bar" },
+    { "Size of every kind", "nplook", "Size by kind" },
+    { "Cast bar", "npcast", "Bar" },
+    { "Class and name colours", "npthreat", "Class and name colours" },
+    { "Your target", "nptarget", "Target", "target" },
+    { "Threat colours", "npthreat", "Damage and healer colours", "threat" },
+    { "Tank colours", "npthreat", "Tank colours", "threat" },
+    { "Elite and rare marks", "npquest", "Elite, rare and boss marks", "rare" },
+    { "Quest mobs", "npquest", "Quests", "rare" },
+    { "Execute range", "nptarget", "Execute", "rare" },
+  }
+  local function RightMore(p, d)
     Sec(p, "Cast bar")
     Chk(p, "Show", "Cast bars on this kind.", KG, "cast")
-    if d.kind == "enemynpc" or d.kind == "enemyplayer" then
-      W.Dropdown(p, "Layout", "Plater: icon left, spell name in the bar, time at the right. pfUI: icon right of both "
-        .. "bars, spell name in the middle, time left of the bar.",
-        { { key = "plater", label = "Plater" }, { key = "pfui", label = "pfUI" } },
-        function() return C.plates.castlayout end, function(v) C.plates.castlayout = v; U() end)
-      Sld(p, "Height", nil, 4, 24, 1, S, "castheight", Px)
-      Color(p, "Casting", nil, S, "c_cast")
-      Color(p, "Channelling", nil, S, "c_channel")
-      Color(p, "Done", nil, S, "c_done")
-      Color(p, "Stopped", nil, S, "c_stopped")
+    Sec(p, "The same on every plate")
+    -- (what this plate shows off first)
+    local two = {}
+    for pass = 1, 2 do
+      for _, l in ipairs(LINKS) do
+        local key, card, role = l[2], l[3], l[4]
+        if (pass == 1 and role and role == d.role) or (pass == 2 and not role) then
+          table.insert(two, { l[1], function() P.OpenSection(key, card) end, 142, "Opens its settings." })
+          if table.getn(two) == 2 then W.Buttons(p, two) two = {} end
+        end
+      end
     end
-  end
-  local function RightTarget(p)
-    Sec(p, "Your target")
-    W.Dropdown(p, "Marker", "Beside or around your target's bar.",
-      { { key = "arrows", label = "Arrows" }, { key = "chevrons", label = "Double arrows" }, { key = "corners", label = "Corners" },
-        { key = "underglow", label = "Light under" }, { key = "none", label = "None" } },
-      function() return C.plates.indicator end, function(v) C.plates.indicator = v; U() end)
-    Color(p, "Marker colour", "When the accent colour is off.", S, "targetcolor")
-    Chk(p, "Accent colour", "The marker in pfUI Octo's accent colour.", S, "targetaccent")
-    Sld(p, "Target size", nil, 80, 160, 5, S, "size_target", Pct)
-    Sec(p, "Elite")
-    MarkDrop(p, "Mark", "markelite", "elitecolor")
-    Color(p, "Mark colour", nil, S, "elitecolor")
-  end
-  local function RightThreat(p)
-    Sec(p, "Threat")
-    Chk(p, "Threat colours", "Aggro colours on the bars of mobs fighting you.", S, "threat")
-    Chk(p, "Aggro glow", nil, S, "aggroglow")
-    W.Live(p, function() return "You count as: " .. (P.Role() == "tank" and "|cff55aaffTank|r" or "|cffff7755Damage / healer|r") end)
-    Sec(p, "Damage / healer stages")
-    Stages(p, DPS_STAGES)
-  end
-  local function RightTank(p)
-    Sec(p, "Tank stages")
-    Stages(p, TANK_STAGES)
-  end
-  local function RightRare(p)
-    Sec(p, "Rare")
-    MarkDrop(p, "Mark", "markrare", "rarecolor")
-    Color(p, "Mark colour", nil, S, "rarecolor")
-    Sec(p, "Quest mob")
-    MarkDrop(p, "Mark", "questobjstyle", "questcolor")
-    Color(p, "Mark colour", nil, S, "questcolor")
-    Sec(p, "Execute range")
-    Color(p, "Bar colour", "Once the mob is low enough to execute.", S, "executecolor")
+    if two[1] then W.Buttons(p, two) end
   end
   local function LeftSections() return { { "Bar", LeftBar }, { "Text", LeftText } } end
-  local function RightSections(d)
-    local list = { { "Cast bar", RightCast } }
-    if d.role == "target" then table.insert(list, 1, { "Target", RightTarget })
-    elseif d.role == "threat" then
-      table.insert(list, 1, { "Tank", RightTank })
-      table.insert(list, 1, { "Threat", RightThreat })
-    elseif d.role == "rare" then table.insert(list, 1, { "Marks", RightRare }) end
-    return list
-  end
+  local function RightSections() return { { "More for this plate", RightMore } } end
 
   -- a side column with its section tabs on top: Show(i) shows plate i's first section, Section(s) another one
   local TAB_H = 24
@@ -434,7 +394,8 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
         on = function() return P.PreviewPick() == n end })
     end
     W.Buttons(p, picks)
-    -- left column | the square preview | right column
+    -- left column | the preview | right column
+    SideWidths()
     local row = W.Row(p, SIDE_H, 0, 6)
     cols[1] = SideColumn(p, row, 0, LeftSections)
     local mid = CreateFrame("Frame", nil, row)
@@ -843,6 +804,8 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Color(p, "Lost", nil, S, "c_lost")
     Color(p, "Taking it from a tank", "On another tank, and you are near its threat (your target).", S, "c_taking")
     Edit(p, "Other tanks", "Names separated by #. pfUI's raid frame tank marks count too.", N, "combatofftanks")
+    Card(p, "Bar texture by threat", { advanced = true, folded = true, tip = "Another bar texture for a stage. Plate's own = as the plate." })
+    for _, st in ipairs(STAGES) do Drop(p, st[2], nil, BarList("Plate's own"), S, "tx_" .. st[1]) end
     Card(p, "Class and name colours", { advanced = true })
     Chk(p, "Class colours on enemies", nil, N, "enemyclassc")
     Chk(p, "Class colours on friends", "On: friendly players in their class colour (the Friendly players colour below is then not used).", N, "friendclassc")

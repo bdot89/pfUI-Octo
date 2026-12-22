@@ -360,6 +360,11 @@ pfUI:RegisterModule("bags-options", "vanilla:tbc", function ()
         pfUI.gui.settingChanged = true
         Up()
       end)
+    W.Color(p, "Its colour", nil, function() return GetStringColor(C.appearance.bags.unusable_color) end, function(r, g, b, a)
+      C.appearance.bags.unusable_color = string.format("%.2f,%.2f,%.2f,%.2f", r, g, b, a or 1)
+      pfUI.gui.settingChanged = true
+      Up()
+    end)
     W.Buttons(p, { { "Clear new items", function() BO.ClearNew() Up() end, nil, "Stops every new-item glow now." } })
 
     W.Card(p, "Slot order", { icon = "Interface\\Icons\\INV_Misc_Note_01", tip = "How the slots fill the grid." })

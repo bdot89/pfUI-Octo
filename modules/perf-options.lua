@@ -9,7 +9,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
   local function Chk(p, label, desc, key, after) return O.PfChk(p, label, desc, G, key, after) end
   local function FX() if PF.ApplyFX then PF.ApplyFX() end end
 
-  -- (5 Dec 2026) the DucielPerf card: on the Performance page and on its own DucielPerf tab next to it
+  -- (5 Dec 2026) the DucielPerf card, on its own DucielPerf tab (22 Dec 2026: Performance only has a button to it)
   local function DucielCard(p)
     W.Card(p, "DucielPerf (faster game)", { icon = "Interface\\Icons\\INV_Gizmo_02",
       tip = "Hapto's DLL for OctoWoW: makes the game itself faster - loading, add-ons, the interface, raids, view distance - "
@@ -24,10 +24,15 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     else
       W.Live(p, function()
         local v = PF.DucielVersion()
-        local on = 0
-        for _, g in ipairs(PF.DUCIEL) do if PF.DucielGroup(g) == "on" then on = on + 1 end end
+        local on, part = 0, {}
+        for _, g in ipairs(PF.DUCIEL) do
+          local s = PF.DucielGroup(g)
+          if s == "on" then on = on + 1 elseif s == "custom" then table.insert(part, W.T(g[2])) end
+        end
         return "DucielPerf" .. (v and (" " .. v) or "") .. " is loaded: |cff55ff55" .. on .. " of " .. table.getn(PF.DUCIEL)
-          .. "|r speed groups fully on." .. (PF.DucielGC() and "\nIt holds the memory clean-up while your group fights (Smooth fights below steps aside)." or "")
+          .. "|r speed groups fully on."
+          .. (table.getn(part) > 0 and "\nPartly on (some of their settings are off in its window): " .. table.concat(part, ", ") or "")
+          .. (PF.DucielGC() and "\nIt holds the memory clean-up while your group fights." or "")
       end, 2)
       W.Note(p, "Each switch is one of DucielPerf's groups (several of its settings). They are saved in ducielperf.cfg for "
         .. "every character; most work at once. All on is what DucielPerf ships with and what we recommend.")
@@ -161,7 +166,8 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       .. "spell or zone is DXVK building its shader cache - it goes away.")
 
     -- (5 Dec 2026) DucielPerf, the speed DLL (PerfBoost's card is gone: an archived DLL never tried on OctoWoW)
-    DucielCard(p)
+    W.Card(p, "DucielPerf (faster game)", { icon = "Interface\\Icons\\INV_Gizmo_02", tip = "Hapto's DLL that makes the game itself faster." })
+    W.Buttons(p, { { "DucielPerf settings", function() O:Open("stdperf") end, 170, "Its switches, its window and how to get it: the DucielPerf tab." } })
 
     W.Card(p, "Smooth fights", { icon = "Interface\\Icons\\Spell_Nature_TimeStop",
       tip = "The game cleans its Lua memory all at once and the picture stops while it does: kept out of fights here." })
@@ -349,11 +355,11 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
   O:AddPage("Settings", "straid", W.C.titleHex .. "Raid Settings!|r", BuildRaid)
 
   -- (5 Dec 2026, user: "add a tab at the top next to performance that opens this perf window it should be important and
-  -- connected to the performance tab as an extra easy to see") a gold DucielPerf tab right after Performance: clicking
-  -- it opens DucielPerf's own window, and its page holds the same card as the Performance page.
+  -- connected to the performance tab as an extra easy to see") a gold DucielPerf tab right after Performance.
+  -- (22 Dec 2026: its window opened by itself over this page; now the page's button opens it)
   O:AddPage("Settings", "stdperf", W.C.titleHex .. "DucielPerf|r", function(p)
-    W.Heading(p, "DucielPerf", { about = "Hapto's speed DLL for OctoWoW, part of Performance: its window opens with this "
-      .. "tab (its minimap button or /dperf open it too). Below: what it does, its speed groups and buttons." })
+    W.Heading(p, "DucielPerf", { about = "Hapto's speed DLL for OctoWoW, part of Performance: its speed groups, "
+      .. "and a button to its own window with every setting (its minimap button or /dperf open that too)." })
     DucielCard(p)
     W.Buttons(p, { { "Back to Performance", function() O:Open("stperf") end, 170, "The rest of the Performance settings." } })
   end)
@@ -361,12 +367,6 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
   if pfUI.weirdutils and pfUI.weirdutils.Build then
     O:AddPage("Settings", "weirdutils", W.C.titleHex .. "WeirdUtils|r", pfUI.weirdutils.Build)
   end
-  local oldSelect = O.Select
-  O.Select = function(self, key)
-    oldSelect(self, key)
-    if key == "o:stdperf" and self.current == "o:stdperf" and PF.HasDuciel() then PF.OpenDuciel() end
-  end
-
   -- ---------------------------------------------------------------- nampower's own settings (20 Nov 2026)
   -- (user: "can we not bring the settings into our pfui ?") nampower.dll keeps its settings as NP_* CVars (saved by the
   -- game in Config.wtf, for every character - not part of pfUI profiles or layouts). Names, defaults and meanings from

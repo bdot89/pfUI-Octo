@@ -526,17 +526,17 @@ end
 
 CT.ApplyLook, CT.CurrentLook, CT.LOOKS = ApplyLook, CurrentLook, LOOKS
 
--- the looks, three to a row; the picked one is lit
+-- the looks, six to a row; the picked one is lit
 local function Looks(p)
   local btns, rows = {}, {}
-  for r = 1, math.ceil(table.getn(LOOKS) / 3) do rows[r] = W.Row(p, 24, 0, 6) end
+  for r = 1, math.ceil(table.getn(LOOKS) / 6) do rows[r] = W.Row(p, 24, 0, 6) end
   local function Paint()
     local cur = CurrentLook()
     for _, b in ipairs(btns) do W.Pick(b, b.key == cur) end
   end
   for i, l in ipairs(LOOKS) do
-    local b = W.Button(rows[math.floor((i - 1) / 3) + 1], l[2], 180, 22)
-    b:SetPoint("LEFT", b:GetParent(), "LEFT", math.mod(i - 1, 3) * 186, 0)
+    local b = W.Button(rows[math.floor((i - 1) / 6) + 1], l[2], 180, 22)
+    b:SetPoint("LEFT", b:GetParent(), "LEFT", math.mod(i - 1, 6) * 186, 0)
     b.key = l[1]
     b:SetScript("OnClick", function()
       ApplyLook(this.key)

@@ -584,12 +584,17 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     { "fixes", "Game bug fixes", "Crash and freeze fixes: big textures, the exit error, text freezes, the transmog stutter, a Lua memory leak.",
       { "exitfix", "hangfix", "texguard", "transmogfix", "weakfix", "uifixes", "glyphcache" }, true },
   }
+  -- (22 Dec 2026) a setting DucielPerf leaves to WeirdUtils, when both are in the game, is not DucielPerf's to count or set
+  local function Theirs(k)
+    local WU = pfUI.weirdutils
+    return k == "transmogfix" and WU and WU.Loaded and WU.Loaded() or false
+  end
   -- "on", "off" or "custom" (some on), nil when DucielPerf doesn't know any of them
   function PF.DucielGroup(g)
     local on, n = 0, 0
     for _, k in ipairs(g[4]) do
       local v = PF.DucielGet(k)
-      if v ~= nil and tonumber(v) ~= -1 then n = n + 1 if DOn(v) then on = on + 1 end end
+      if v ~= nil and tonumber(v) ~= -1 and not Theirs(k) then n = n + 1 if DOn(v) then on = on + 1 end end
     end
     if n == 0 then return end
     if on == n then return "on" elseif on == 0 then return "off" end
@@ -598,7 +603,7 @@ pfUI:RegisterModule("perf", "vanilla", function ()
   function PF.SetDucielGroup(g, on)
     for _, k in ipairs(g[4]) do
       local v = PF.DucielGet(k)
-      if v ~= nil and tonumber(v) ~= -1 then PF.DucielSet(k, on and 1 or 0) end
+      if v ~= nil and tonumber(v) ~= -1 and not Theirs(k) then PF.DucielSet(k, on and 1 or 0) end
     end
   end
   -- DucielPerf holds the clean-up while the group fights: pfUI's own fight hold then steps aside
@@ -609,10 +614,48 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     end
     return PF.HasDuciel() and DOn(PF.DucielGet("gcdefer"))
   end
-  -- its window (/dperf)
+  -- its window (/dperf). (22 Dec 2026, user's picture: it opened half see-through on top of the options window, both
+  -- texts running through each other) it gets a solid back, stands in the middle, and the options window steps aside
+  -- while it is open and comes back when it closes.
+  function PF.TidyDuciel()
+    local d = _G.DucielPerfFrame
+    if not d or d.pfTidy or not d.CreateTexture then return d end
+    d.pfTidy = true
+    local bg = d:CreateTexture(nil, "BACKGROUND")
+    bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+    bg:SetVertexColor(.03, .035, .045, 1)
+    bg:SetPoint("TOPLEFT", d, "TOPLEFT", 8, -8)
+    bg:SetPoint("BOTTOMRIGHT", d, "BOTTOMRIGHT", -8, 8)
+    local old = d:GetScript("OnHide")
+    d:SetScript("OnHide", function()
+      if old then old() end
+      if PF.dpBack then
+        PF.dpBack = nil
+        if pfUI.gui then pfUI.gui:Show() end
+      end
+    end)
+    return d
+  end
   function PF.OpenDuciel()
     for k, fn in pairs(_G.SlashCmdList or {}) do
-      if _G["SLASH_" .. k .. "1"] == "/dperf" or _G["SLASH_" .. k .. "1"] == "/ducielperf" then fn("") return true end
+      if _G["SLASH_" .. k .. "1"] == "/dperf" or _G["SLASH_" .. k .. "1"] == "/ducielperf" then
+        local d = _G.DucielPerfFrame
+        if not (d and d:IsShown()) then fn("") end
+        d = PF.TidyDuciel()
+        if d and d:IsShown() then
+          d:ClearAllPoints()
+          d:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+          local g = pfUI.gui
+          if g and g.IsShown and g:IsShown() then
+            -- (a waiting "reload now?" waits until the options are back)
+            g.delaySettingChanged = g.settingChanged
+            g.settingChanged = nil
+            g:Hide()
+            PF.dpBack = true
+          end
+        end
+        return true
+      end
     end
   end
 

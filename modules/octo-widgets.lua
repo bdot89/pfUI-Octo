@@ -54,14 +54,21 @@ function B.Store()
 end
 
 -- (octo, 22 Oct 2026: wider, so the options breathe - "easier on the eye")
-W.WIDTH = 800      -- page body width
 local X = 6        -- page margin
-W.CW = 768         -- width inside a card
-local HALF = 376   -- a cell of the two-column grid
-local COL2 = 390   -- where the right-hand column starts
+local COLS, CGAP = 3, 14 -- (22 Dec 2026, the wide window) settings side by side in a card, and the room between them
+local HALF         -- the width of one of them (a cell of the grid)
+local COL2         -- from one column's left edge to the next
+-- w = page body width; W.CW = width inside a card
+function W.SetWidth(w)
+  W.WIDTH = w
+  W.CW = w - 32
+  HALF = math.floor((W.CW - (COLS - 1) * CGAP) / COLS)
+  COL2 = HALF + CGAP
+end
+W.SetWidth(1212)
 local CTRL = 196   -- whole-row controls start here, after their label
-local CARD_HEAD = 30 -- the card's capitals label line (22 until 6 Dec 2026: the stone plate behind it)
-local CARD_TOP = 36 -- card top to its first control (28 until 6 Dec 2026)
+local CARD_HEAD = 26 -- the card's label line (30 with a stone plate behind it, 6 - 22 Dec 2026)
+local CARD_TOP = 30 -- card top to its first control
 local PIN_HEAD = 16 -- (24 Nov 2026) the pinned preview's top line: only a quiet "Hide preview" at the right
 local ROW = 32      -- (8 Nov 2026) every setting row: label left, control right (32: more air, EllesmereUI-like)
 
@@ -612,10 +619,11 @@ local function Track(p, item)
 end
 
 -- Labelled widgets are found by the window's search box.
-local function Index(p, label, desc, region)
+local function Index(p, label, desc, region, button)
   if not label or not p.key then return end
   -- (found by the words on screen: the search box matches the translated text)
-  table.insert(W.index, { page = p, card = p.cur, label = W.T(label), desc = W.T(desc), region = region })
+  table.insert(W.index, { page = p, card = p.cur, label = W.T(label), desc = W.T(desc), region = region,
+    button = button })   -- (button: one of several in its row; the NEW mark goes on it, not on the whole row)
 end
 
 local function Changed()
@@ -1086,21 +1094,28 @@ local function Put(c, region, x, gap)
   return region
 end
 
--- A cell of the two-column grid: left on a new line, or right of the cell
--- waiting there. The taller of the two carries the line on.
+-- every other line of settings a little lighter, so the eye keeps to its line
+local function Stripe(c, cell, new)
+  if new then c.odd = not c.odd end
+  if cell.wash then cell.wash:SetAlpha(c.odd and .05 or .02) end
+end
+
+-- A cell of the grid: left on a new line, or right of the cells waiting there. The tallest carries the line on.
 local function PutHalf(c, cell, gap)
-  -- (24 Nov 2026) a "..." panel holds one column
-  if c.single then return Put(c, cell, 0, gap) end
   local left = c.half
-  if left then
-    cell:ClearAllPoints()
-    cell:SetPoint("TOPLEFT", left, "TOPLEFT", COL2, 0)
-    if cell:GetHeight() > left:GetHeight() then c.last, c.lastX = cell, c.lastX + COL2 end
-    c.half = nil
-  else
+  -- (24 Nov 2026) a "..." panel holds one column
+  if c.single or not left then
     Put(c, cell, 0, gap)
-    c.half = cell
+    Stripe(c, cell, true)
+    if not c.single and c.width >= COL2 + HALF then c.half, c.col = cell, 1 end
+    return cell
   end
+  cell:ClearAllPoints()
+  cell:SetPoint("TOPLEFT", left, "TOPLEFT", COL2 * c.col, 0)
+  Stripe(c, cell)
+  if cell:GetHeight() > c.last:GetHeight() then c.last, c.lastX = cell, COL2 * c.col end
+  c.col = c.col + 1
+  if c.col >= COLS or COL2 * c.col + HALF > c.width + 1 then c.half = nil end
   return cell
 end
 
@@ -1448,6 +1463,7 @@ W.GUIDE = {
   octoshare = { "Shared data with the realm bots.", "Better prices and times for everyone.", "Tick what is shared." },
   arcade = { "Minigames for flights.", "Something to do while you fly.", "Pick when it opens." },
   qolcursor = { "A ring round your mouse and a crosshair.", "Never lose your mouse in a fight.", "Turn on the ring or crosshair." },
+  lootwin = { "The loot window and roll bars.", "Loot where your mouse is and see who won.", "Tick what you want; it takes a reload." },
   autoloot = { "Looting by itself.", "Loot everything without clicking.", "Pick when to loot." },
   lootfilter = { "Rules for what gets looted.", "Skip junk you do not want.", "Turn rules on or add one." },
   gather = { "A box of herbs and ore near you.", "Find gathering nodes faster.", "Tick what to look for." },
@@ -1590,32 +1606,12 @@ end
 -- cast bar preview came out dark, user screenshot.) :Show() / :Hide().
 local function Panel(f, top)
   local parts = {}
-  local function Tex(layer, col, a)
-    local t = f:CreateTexture(nil, layer)
-    t:SetTexture(U.WHITE)
-    t:SetVertexColor(col[1], col[2], col[3], a)
-    table.insert(parts, t)
-    return t
-  end
-  local bg = Tex("BACKGROUND", C.card, 0.72) -- (.72: the faint Octo mark shows through, 8 Nov 2026)
+  -- (22 Dec 2026, "as clean as" EllesmereUI's) no box round a card any more: a soft shade that keeps the words clear of
+  -- a skin's painted page
+  local bg = W.Fill(f, C.card, .62, "BACKGROUND")
+  table.insert(parts, bg)
   bg:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -top)
   bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
-  local e = Tex("BORDER", C.cardLine, 1)
-  e:SetHeight(1)
-  e:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -top)
-  e:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -top)
-  e = Tex("BORDER", C.cardLine, 1)
-  e:SetHeight(1)
-  e:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, 0)
-  e:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
-  e = Tex("BORDER", C.cardLine, 1)
-  e:SetWidth(1)
-  e:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -top)
-  e:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, 0)
-  e = Tex("BORDER", C.cardLine, 1)
-  e:SetWidth(1)
-  e:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -top)
-  e:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
   local p = {}
   function p.Show() for i = 1, table.getn(parts) do parts[i]:Show() end end
   function p.Hide() for i = 1, table.getn(parts) do parts[i]:Hide() end end
@@ -1699,52 +1695,23 @@ function W.Card(p, title, o)
   local card = CreateFrame("Frame", nil, p.body)
   card:SetWidth(W.WIDTH - 2 * X)
   card:SetHeight(CARD_HEAD)
-  Put(p, card, 0, (table.getn(p.cards) == 0) and 10 or 14)
-  local panel = Panel(card, CARD_HEAD)
+  Put(p, card, 0, (table.getn(p.cards) == 0) and 8 or 16)
+  local panel = Panel(card, 0)
   local head = CreateFrame("Button", nil, card)
   head:SetPoint("TOPLEFT", card, "TOPLEFT", 0, 0)
   head:SetPoint("TOPRIGHT", card, "TOPRIGHT", 0, 0)
   head:SetHeight(CARD_HEAD)
-  -- (6 Dec 2026, user's button sheet, "1 and 2") the empty plate behind the label line, in three slices (the
-  -- ends kept, middle stretched): img\xmas\plate.tga, 421x63 used in 512x64, ends 64 px of it
-  local ph = CARD_HEAD
-  local pk = ph / 63
-  local function Slice(x0, x1)
-    local s = head:CreateTexture(nil, "BACKGROUND")
-    s:SetTexture(XMAS .. "plate")
-    s:SetTexCoord(x0 / 512, x1 / 512, 0, 63 / 64)
-    s:SetHeight(ph)
-    return s
-  end
-  local pl, pm, pr = Slice(0, 64), Slice(64, 357), Slice(357, 421)
-  pl:SetWidth(64 * pk)
-  pr:SetWidth(64 * pk)
-  pl:SetPoint("LEFT", head, "LEFT", 0, 0)
-  pr:SetPoint("RIGHT", head, "RIGHT", 0, 0)
-  pm:SetPoint("LEFT", pl, "RIGHT", 0, 0)
-  pm:SetPoint("RIGHT", pr, "LEFT", 0, 0)
-  local icon = W.Arrow(head, 8, "down")
-  icon:SetPoint("LEFT", head, "LEFT", 22, 0)
+  -- (22 Dec 2026, "as clean as" EllesmereUI's: no plate, no picture) the arrow, the name, one thin line
+  local icon = W.Arrow(head, 7, "down", C.dim)
+  icon:SetPoint("LEFT", head, "LEFT", 4, 0)
   local t = W.Font(head:CreateFontString(nil, "OVERLAY"), 11, C.label[1], C.label[2], C.label[3])
-  t:SetPoint("LEFT", icon, "RIGHT", 6, 0)
-  -- (25 Oct 2026) o.icon: a picture before the title, a game icon path (small now)
-  if o.icon then
-    local pic = head:CreateTexture(nil, "ARTWORK")
-    pic:SetTexture(o.icon)
-    pic:SetTexCoord(.08, .92, .08, .92)
-    pic:SetWidth(14)
-    pic:SetHeight(14)
-    pic:SetPoint("LEFT", icon, "RIGHT", 6, 0)
-    t:ClearAllPoints()
-    t:SetPoint("LEFT", pic, "RIGHT", 6, 0)
-  end
+  t:SetPoint("LEFT", icon, "RIGHT", 7, 0)
   t:SetText(W.Caps(title))
   -- the thin line from the label to the right edge (or to the switch)
   local rule = W.Fill(head, C.cardLine, 1, "ARTWORK")
   rule:SetHeight(1)
   rule:SetPoint("LEFT", t, "RIGHT", 10, 0)
-  rule:SetPoint("RIGHT", head, "RIGHT", o.on and -76 or -2, 0)
-  rule:Hide() -- (6 Dec 2026: the stone plate is the line now)
+  rule:SetPoint("RIGHT", head, "RIGHT", o.on and -48 or 0, 0)
   -- hover: the label turns white
   head:SetScript("OnEnter", function()
     t:SetTextColor(C.text[1], C.text[2], C.text[3])
@@ -1781,7 +1748,7 @@ function W.Card(p, title, o)
   end
   if o.on then
     local sw = W.Switch(head, o.on[1], o.on[2], o.on[3])
-    sw:SetPoint("RIGHT", head, "RIGHT", -26, 0) -- (clear of the plate's gem end)
+    sw:SetPoint("RIGHT", head, "RIGHT", -4, 0)
     Track(p, { Refresh = sw.Refresh })
   end
   -- (octo, user 20 Oct: "get rid of so much text") the card's line of
@@ -1854,7 +1821,8 @@ local SIMPLE_LIST = {
   stbars = { "Look", "Your swing", "Target's swing", "Auto Shot and wand" },
   autoloot = { "When to loot", "In a group", "Loot key", "Master looter" },
   gather = { "What to look for", "Priority", "The box", "Remembered on the map" },
-  qolgeneral = { "Quiver", "World buffs", "Vendor and loot", "Map and tooltips", "Screen and messages", "Auto attack", "Helpers" },
+  lootwin = { "Loot window", "Rolls" },
+  qolgeneral = { "Quiver", "World buffs", "Vendor", "Map and tooltips", "Screen and messages", "Auto attack", "Helpers" },
   chdesign = { "1   Layout", "2   Frame", "3   Sidebar", "4   Colours" },
   chwindows = { "Windows", "Looks", "Left window", "Lines", "Fade when idle" },
   chmessages = { "Timestamps", "Channel names", "Names", "Highlights" },
@@ -2044,12 +2012,10 @@ local function SettingRow(p, label, full)
   fs:SetJustifyH("LEFT")
   fs:SetText(label)
   -- (8 Nov 2026, EllesmereUI-like: "subtle row backgrounds") a faint wash per row
-  local wash = W.Fill(row, { 1, 1, 1 }, 0.025, "BACKGROUND")
+  local wash = W.Fill(row, { 1, 1, 1 }, 1, "BACKGROUND")
+  wash:SetAlpha(.03)
   wash:SetAllPoints(row)
-  local line = W.Fill(row, C.rowLine, 1, "BACKGROUND")
-  line:SetHeight(1)
-  line:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
-  line:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 0)
+  row.wash = wash
   row.label = fs
   return row, c, fs
 end
@@ -2112,7 +2078,7 @@ end
 function W.Check(p, label, desc, get, set, full)
   local row, c, fs = SettingRow(p, label, full)
   if not full and LabelWidth(fs) > HALF - 68 then full = true end
-  row:SetWidth((full or c.width < HALF) and c.width or HALF)
+  row:SetWidth(full and math.min(c.width, COL2 + HALF) or math.min(c.width, HALF))
   local cb = W.CheckPill(row)
   cb:SetPoint("RIGHT", row, "RIGHT", -10, 0)
   local function Click()
@@ -2217,7 +2183,7 @@ function W.Slider(p, label, desc, min, max, step, get, set, fmt)
     -- a narrow column: the slider takes what the label leaves
     full = false
     sw = math.max(50, c.width - LabelWidth(lab) - 52 - 44)
-  elseif full then row:SetWidth(c.width) sw = 220 end
+  elseif full then row:SetWidth(math.min(c.width, COL2 + HALF)) sw = 220 end
   local s = W.SliderBar(row, sw, Name("Slider"))
   s:SetPoint("RIGHT", val, "LEFT", -8, 0)
   s:SetMinMaxValues(min, max)
@@ -2739,7 +2705,7 @@ function W.Dropdown(p, label, desc, options, get, set)
     -- a narrow column: the box takes what the label leaves
     full = false
     dw = math.max(80, c.width - LabelWidth(lab) - 36)
-  elseif full then row:SetWidth(c.width) dw = 280 end
+  elseif full then row:SetWidth(math.min(c.width, COL2 + HALF)) dw = 280 end
   RowHit(row, lab, label, desc)
   local f, Refresh, hit = W.MiniDrop(row, dw, options, get, set)
   f:SetPoint("RIGHT", row, "RIGHT", -10, 0)
@@ -3342,7 +3308,7 @@ function W.Buttons(p, list)
       Changed()
     end)
     W.Tip(b, d[4] and d[1], d[4])
-    Index(p, d[1], d[4], row)
+    Index(p, d[1], d[4], row, b)
     if b.on then table.insert(lit, b) end
     x = x + w + 6
   end
@@ -3367,6 +3333,7 @@ end
 function W.Edit(p, label, desc, get, set, width)
   -- (21 Dec 2026) the same row as every other setting: label on its line, the box ending where the controls end
   local row, c, lab = SettingRow(p, label, true)
+  row:SetWidth(math.min(c.width, COL2 + HALF))
   Put(c, row, 0, 1)
   RowHit(row, lab, label, desc)
   local eb = W.EditBox(row, math.max(80, math.min(width or 220, c.width - LabelWidth(lab) - 36)), Name("Edit"))

@@ -897,7 +897,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
   AB.BSECTIONS = {
     { "look", "Look", "INV_Misc_StoneTablet_05", { "Button", "Highlights", "Equipped items" } },
     { "hover", "Hover and press", "Spell_Holy_SearingLight", { "Hover and press" } },
-    { "cd", "Cooldowns", "INV_Misc_PocketWatch_02", { "Cooldown swipe", "Countdown number", "When it is ready" } },
+    { "cd", "Cooldowns", "INV_Misc_PocketWatch_02", { "Cooldown swipe", "Countdown number", "When it is ready", "Everywhere else" } },
     { "glow", "Proc glow", "Spell_Holy_PowerInfusion", { "Proc glow" } },
     { "text", "Letters", "INV_Misc_Note_01", { "Letters" } },
   }
@@ -1059,9 +1059,24 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
       KeyColour("Last 5 seconds", "When it is nearly ready.", CD, "lowcolor", nil, Re),
       KeyColour("Minutes", nil, CD, "minutecolor", nil, Re),
       KeyColour("Hours", nil, CD, "hourcolor", nil, Re),
+      KeyColour("Days", nil, CD, "daycolor", nil, Re),
       Tick("Tenths at the end", "Shows 4.2 instead of 4 in the last 5 seconds.", CD, "milliseconds", Re),
       Tick("Grow at the end", "The number gets bigger in the last 5 seconds.", CD, "lowgrow", Re),
       Tick("Size from the button", "The number follows the button's size (never smaller than Number size).", CD, "dynamicsize", Re),
+    })
+
+    -- (22 Dec 2026, from pfUI's old Settings > Cooldown page: the only parts of it this page did not have)
+    W.Card(p, "Everywhere else", { icon = ICON .. "INV_Misc_PocketWatch_01", tip = "The same countdown on other icons: buffs, bags, the game's own windows and other add-ons. Takes a reload." })
+    local function Load() pfUI.gui.settingChanged = true Re() end
+    Drop(p, "Number font", nil, DD("fonts"), CD, "font", Load)
+    Sld(p, "Number size", "On pfUI's other icons.", 6, 30, 1, CD, "font_size", Px, Load)
+    Sld(p, "Size in the game's windows", nil, 6, 30, 1, CD, "font_size_blizz", Px, Load)
+    Sld(p, "Size on other add-ons", nil, 6, 30, 1, CD, "font_size_foreign", Px, Load)
+    Grid(p, 3, {
+      Tick("In the game's windows", "A countdown on the game's own icons.", CD, "blizzard", Load),
+      Tick("On other add-ons", "A countdown on icons of other add-ons.", CD, "foreign", Load),
+      Tick("On debuffs", "Shows how long debuffs last.", CD, "debuffs", Load),
+      Tick("No swipe on other add-ons", "Hides the turning shade there; the number stays.", CD, "hideanim", Load),
     })
 
     W.Card(p, "When it is ready", { icon = ICON .. "Spell_Holy_HolyNova", tip = "An effect on the button the moment its cooldown ends." })

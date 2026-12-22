@@ -12,7 +12,15 @@ for _, n in ipairs({ "frame1", "frame2", "frame3", "frame4", "hand-hour", "hand-
   if f then f:close() end
   ok(f ~= nil, "skin picture exists: " .. n)
 end
-ok(math.abs(X.HEIGHT / X.WIDTH - (X.B - X.T) / (X.R - X.L)) < .002, "the window has the shape of the picture's opening")
+ok(math.abs((X.MapX(X.R) - X.MapX(X.L)) * X.FS - X.WIDTH) < 1 and math.abs((X.MapY(X.B) - X.MapY(X.T)) * X.FS - X.HEIGHT) < 1,
+  "the wide frame's opening is the window")
+do
+  local good, was = true, -1
+  for x = 0, 1024, 4 do local m = X.MapX(x, 300) if m <= was then good = false end was = m end
+  was = -1
+  for y = 0, 1024, 4 do local m = X.MapY(y) if m <= was then good = false end was = m end
+  ok(good, "the wide frame's pieces keep their order")
+end
 
 -- buttons: not over each other, inside the picture's bars
 local function Row(list, from, to, what)
@@ -25,9 +33,18 @@ local function Row(list, from, to, what)
   end
   ok(good and last <= to, what .. " buttons side by side (end at " .. math.floor(last) .. " of " .. to .. ")")
 end
-Row(O.headButtons, 270, 814, "header")
+Row(O.headButtons, 270, 814 + X.EX, "header")
+-- (none over the crest and its clock in the middle)
+do
+  local mid, good = (1024 + X.EX) / 2, true
+  for _, b in ipairs(O.headButtons) do
+    local x = b.points[1][4] / X.FS
+    if x < mid + 80 and x + b:GetWidth() / X.FS > mid - 80 then good = false end
+  end
+  ok(good, "no header button over the clock")
+end
 Row({ O.reload, O.moveButton, O.addonsButton }, 58, 380, "left footer")
-Row({ O.saveButton }, 762, 864, "Save Layout")
+Row({ O.saveButton }, 762 + X.EX, 864 + X.EX, "Save Layout")
 
 local function Click(b) Mock.Run(b, "OnClick") end
 local function Section() local g = O.groupOf[O.current] return g and g.name end
@@ -116,7 +133,14 @@ if Mock.Shot then
   end
   -- (PFUI_SHOT_SIMPLE=1: as in Simple mode, what most people see)
   if os.getenv("PFUI_SHOT_SIMPLE") then pfUI.octoui.W.SetSimple(true) end
+  -- (22 Dec 2026) PFUI_SHOT_SKIN="octo gothic ...": the first page in each of these skins instead
+  if os.getenv("PFUI_SHOT_SKIN") then
+    local key = shots[1]
+    shots = {}
+    for w in string.gfind(os.getenv("PFUI_SHOT_SKIN"), "%S+") do table.insert(shots, { "skin-" .. w, key[2], key[3], w }) end
+  end
   for _, s in ipairs(shots) do
+    if s[4] then pfUI.octoui.Store().skin = s[4] X.Restyle() end
     O:Select(s[2])
     if s[3] and s[3] ~= "" and pfUI.barsOcto.BSetSection then pfUI.barsOcto.BSetSection(s[3]) end
     -- (the cards take their height on the next frames, as in game)
@@ -129,6 +153,19 @@ if Mock.Shot then
     Mock.Run(X.lights, "OnUpdate", .05)
     X.online = 1127
     X.PaintHeader()
+    -- (PFUI_SHOT_NEW=1: with the NEW marks and their glow, as someone sees who just updated)
+    if os.getenv("PFUI_SHOT_NEW") and pfUI.octonew.Paint then
+      local st = pfUI.octonew.Store()
+      st.seen, st.tab, st.hdr, st.off = {}, {}, {}, nil
+      pfUI.octonew.Paint()
+      for g in pairs(pfUI.glow.lit) do
+        local p = g.frame:GetParent()
+        if p.GetRight and p:GetRight() and p:GetLeft() then
+          g.frame:SetWidth(p:GetRight() - p:GetLeft()) g.frame:SetHeight(p:GetTop() - p:GetBottom())
+        end
+        g:Draw(tonumber(os.getenv("PFUI_SHOT_NEW")) or 1)
+      end
+    end
     Mock.Shot(s[1], gui)
   end
 end

@@ -366,18 +366,18 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     end)
   end
 
-  -- the looks, three to a row; the one in use is lit
+  -- the looks, six to a row; the one in use is lit
   local function Looks(p)
     local btns, rows = {}, {}
     local n = table.getn(M.LOOKS)
-    for r = 1, math.ceil(n / 3) do rows[r] = W.Row(p, 24, 0, 6) end
+    for r = 1, math.ceil(n / 6) do rows[r] = W.Row(p, 24, 0, 6) end
     local function Paint()
       local cur = M.CurrentLook({ cfg = MO.cur })
       for _, b in ipairs(btns) do W.Pick(b, b.key == cur) end
     end
     for i, l in ipairs(M.LOOKS) do
-      local b = W.Button(rows[math.floor((i - 1) / 3) + 1], l[2], 200, 22)
-      b:SetPoint("LEFT", b:GetParent(), "LEFT", math.mod(i - 1, 3) * 206, 0)
+      local b = W.Button(rows[math.floor((i - 1) / 6) + 1], l[2], 186, 22)
+      b:SetPoint("LEFT", b:GetParent(), "LEFT", math.mod(i - 1, 6) * 192, 0)
       b.key = l[1]
       b:SetScript("OnClick", function()
         M.ApplyLook({ cfg = MO.cur }, this.key)

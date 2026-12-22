@@ -395,7 +395,7 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
     W.Card(p, CARD.time, { tip = "How the time left shows on your buffs, debuffs and weapon buffs. The preview shows each change." })
     W.Dropdown(p, "Time style", "How the time left is written.", TIMEFMT, function() return B().timefmt or "pfui" end,
       function(v) B().timefmt = v UB() end)
-    W.Dropdown(p, "Time colour", "pfUI colours: the colours of Settings > Cooldowns (minutes, hours, the last seconds). "
+    W.Dropdown(p, "Time colour", "pfUI colours: the colours of Action Bars > Buttons > Cooldowns (minutes, hours, the last seconds). "
       .. "Fade: green when fresh, yellow at half, red at the end.", TIMECOLOR,
       function() return B().timecolor or "pfui" end, function(v) B().timecolor = v UB() end)
     Color(p, "My time colour", "Used with Time colour: My colour.", B, "timecolorc", UB)

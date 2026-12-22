@@ -1030,7 +1030,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     W.Check(p, "Dividers between slots", "A thin line between the three things a strip shows.",
       function() return PN().otdivs == "1" end, function(v) PN().otdivs = v and "1" or "0" StripUp() end)
 
-    W.Card(p, "What each slot shows", { tip = "Three slots on each strip, one on the minimap's. Takes a reload." })
+    W.Card(p, "What each slot shows", { tip = "Three slots on each strip. The bar under the map: Minimap > Buttons and text. Takes a reload." })
     local vals = SlotValues()
     local function Slot(label, group, key)
       W.Dropdown(p, label, nil, vals, function() return group()[key] end, function(v) group()[key] = v Reload() end)
@@ -1041,7 +1041,6 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     Slot("Right strip: left", function() return C.panel.right end, "left")
     Slot("Right strip: middle", function() return C.panel.right end, "center")
     Slot("Right strip: right", function() return C.panel.right end, "right")
-    Slot("Minimap strip", function() return C.panel.other end, "minimap")
 
     W.Card(p, "Size", { tip = "0 = as before (the chat's width, pfUI's height). Takes a reload." })
     local function Size(label, group, key, max)

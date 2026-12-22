@@ -47,11 +47,22 @@ if O and O.BUILD and O.BUILD.stdperf then
   -- (5 Dec 2026, user: "Make a Raid settings tab at the top ... move all of gold titles to the start performance just after")
   ok(order.straid == 1 and order.stdperf == 2 and order.weirdutils == 3 and order.stperf == 4 and order.stdlls == 5 and order.sttext == 6 and order.stgeneral == 7,
     "Raid Settings!, DucielPerf, WeirdUtils, then Performance, DLLs, Text & fonts, then Scale, profiles and look")
-  local opened = 0
-  _G.SlashCmdList.DPERFTEST = function() opened = opened + 1 end
+  -- (22 Dec 2026) its window opens from the button only, alone and solid: the options window steps aside, then comes back
+  local opened, d = 0, CreateFrame("Frame", "DucielPerfFrame", UIParent)
+  d:Hide()
+  _G.DucielPerfFrame = d
+  _G.SlashCmdList.DPERFTEST = function() opened = opened + 1 d:Show() end
   _G.SLASH_DPERFTEST1 = "/dperf"
   _G.DucielPerf_GetVersion = function() return 0, 9, 67 end
+  pfUI.gui:Show()
   pcall(function() O:Select("o:stdperf") end)
-  ok(opened == 1, "picking the tab opens DucielPerf's window")
+  ok(opened == 0, "picking the tab leaves DucielPerf's window shut")
+  pfUI.gui.settingChanged = true
+  ok(pfUI.perf.OpenDuciel() and opened == 1 and d.pfTidy, "the button opens it with a solid back")
+  ok(not pfUI.gui:IsShown(), "the options window steps aside")
+  d:Hide()
+  ok(pfUI.gui:IsShown() and pfUI.gui.settingChanged, "closing it brings the options back, a waiting reload kept")
+  pfUI.gui.settingChanged = nil
+  _G.DucielPerfFrame = nil
   _G.SlashCmdList.DPERFTEST, _G.SLASH_DPERFTEST1, _G.DucielPerf_GetVersion = nil, nil, nil
 end

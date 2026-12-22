@@ -1628,7 +1628,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   -- (3 Dec 2026, user: "When i change unit frame none of the options change with it ... make this amazing like we
   -- just have the other" - the nameplate page) the picked frame in a square in the middle; its own main settings
   -- in a column each side, headed with its name. Each frame's columns are built the first time it is picked.
-  local UFSIDE_W, UFMID_W, UFGAP, UFH = 250, 256, 6, 236
+  local UFSIDE_W, UFMID_W, UFGAP, UFH = 320, 528, 6, 236 -- (the middle: what the page leaves, below)
   local SHORT = { tttarget = "ToT's target" }
   local function FrameName(k) return SHORT[k] or (BY[k] and BY[k][2]) or k end
   local function UFLeft(p, key)
@@ -1657,7 +1657,6 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
           function() return CL.PictureOf(UF.cur) or "3d" end,
           function(v) Go(function(units) CL.Picture(units, v, UF.AfterLook) end) end)
       end
-      Sld(p, "On the bar: opacity", "For a portrait inside the health bar.", 0, 1, .05, G, "portraitalpha", function(v) return math.floor(v * 100 + .5) .. "%" end, UF.ApplyAll)
     end
     W.SideHead(p, "Icons")
     Chk(p, "Raid mark", nil, U, "raidicon")
@@ -1708,16 +1707,17 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
         O:Refresh()
       end
       UF.Pick = Pick
-      local rows = { {}, {} }
-      local half = math.ceil(table.getn(UF.UNITS) / 2)
-      for i, u in ipairs(UF.UNITS) do
+      -- (22 Dec 2026, the wide window) every frame on one line
+      local units = {}
+      local bw = math.floor((W.CW - (table.getn(UF.UNITS) - 1) * 6) / table.getn(UF.UNITS))
+      for _, u in ipairs(UF.UNITS) do
         local key = u[1]
-        table.insert(rows[i <= half and 1 or 2], { FrameName(key), function() Pick(key) end, 122,
+        table.insert(units, { FrameName(key), function() Pick(key) end, math.min(122, bw),
           "Edit the " .. u[2] .. " frame: size, icons and buffs beside the preview, everything else in the tabs under it.",
           on = function() return UF.cur == key end })
       end
-      W.Buttons(p, rows[1])
-      W.Buttons(p, rows[2])
+      W.Buttons(p, units)
+      UFMID_W = W.CW - 2 * UFSIDE_W - 2 * UFGAP
       local mid = W.Row(p, UFH, 0, 6)
       cols[1] = W.SideColumn(p, mid, 0, UFSIDE_W, UFH, UFLeft)
       local box = CreateFrame("Frame", nil, mid)
@@ -1986,10 +1986,10 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     -- the six texts: one tab each (a click on a text in the preview picks it)
     Card(p, "Texts", { tip = "Three texts on the health bar and three on the power bar. Pick one with the tabs, "
       .. "or click it in the preview." })
-    local trows, tbtns = { W.Row(p, 24, 0, 4), W.Row(p, 24, 0, 4) }, {}
+    local trow, tbtns = W.Row(p, 24, 0, 4), {}
     for i, t in ipairs(UF.TEXTS) do
-      local b = W.Button(trows[i <= 3 and 1 or 2], t[2], 150, 22)
-      b:SetPoint("LEFT", b:GetParent(), "LEFT", math.mod(i - 1, 3) * 156, 0)
+      local b = W.Button(trow, t[2], 150, 22)
+      b:SetPoint("LEFT", trow, "LEFT", (i - 1) * 156, 0)
       b.key = t[1]
       b:SetScript("OnClick", function() UF.text = this.key O:Refresh() end)
       tbtns[i] = b

@@ -64,9 +64,9 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     { "Auctions", { "Auctions", "Mail" } },
     { "ItemRack", { "ItemRack" } },
     { "OctoLazy", { "OctoLazy" } },
-    { "Bags & Loot", { "Bags", "Bags & Bank", "Loot" } },
+    { "Bags & Loot", { "Bags", "Bags & Bank", "Loot", "Auto Loot", "Loot Filter" } },
     -- Helpers
-    { "Quality of Life", { "Quality of Life", "Cursor", "Auto Loot", "Loot Filter", "Gathering", "Flight Timer", "Frame Fade", "Honor" } },
+    { "Quality of Life", { "Quality of Life", "Cursor", "Gathering", "Flight Timer", "Frame Fade", "Honor" } },
     { "pfQuest", { "pfQuest" } },
     { "SCRM", { "SCRM" } },
     -- More
@@ -256,28 +256,30 @@ X.NAV_W = NAV_W
   -- page as a row of tiles, each a picture, a title and a one-line hint on a
   -- soft wash of its role's colour. list: { { title, hint, icon, fn, role } }
   -- (role from the title's words when not given).
-  function W.Tiles(p, list)
-    local n = table.getn(list)
+  -- per: how many fit on a line (else as many as there are); plain = true in an entry: no picture
+  function W.Tiles(p, list, per)
+    local n = per or table.getn(list)
     local row = W.Row(p, 46, 0, 8)
     local gap = 10
     local tw = math.floor((row:GetWidth() - gap * (n - 1)) / math.max(n, 1))
-    for i = 1, n do
+    for i = 1, table.getn(list) do
       local d = list[i]
       local col = W.ROLE[d[5] or W.RoleOf(d[1]) or "open"] or W.ROLE.open
       local b = CreateFrame("Button", nil, row)
       b:SetWidth(tw)
       b:SetHeight(46)
       b:SetPoint("TOPLEFT", row, "TOPLEFT", (i - 1) * (tw + gap), 0)
-      W.Flat(b, K.field, .9, { col[1] * .45, col[2] * .45, col[3] * .45 })
-      local wash = W.Fill(b, col, .07, "BORDER")
+      -- (22 Dec 2026, "as clean as" EllesmereUI's) one quiet box for every tile; its colour comes with the mouse
+      W.Flat(b, K.field, .8, K.cardLine)
+      local wash = W.Fill(b, { 1, 1, 1 }, .02, "BORDER")
       wash:SetPoint("TOPLEFT", b, "TOPLEFT", 1, -1)
       wash:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -1, 1)
-      local hl = W.Fill(b, col, .10, "HIGHLIGHT")
+      local hl = W.Fill(b, col, .16, "HIGHLIGHT")
       hl:SetAllPoints(wash)
       local ic = b:CreateTexture(nil, "ARTWORK")
-      ic:SetTexture(d[3] or W.CardArt(d[1]))
+      if not d.plain then ic:SetTexture(d[3] or W.CardArt(d[1])) end
       ic:SetTexCoord(.08, .92, .08, .92)
-      ic:SetWidth(26)
+      ic:SetWidth(d.plain and 1 or 26)
       ic:SetHeight(26)
       ic:SetPoint("LEFT", b, "LEFT", 10, 0)
       local t = W.Font(b:CreateFontString(nil, "OVERLAY"), 12, 1, 1, 1)
@@ -289,7 +291,11 @@ X.NAV_W = NAV_W
       h:SetPoint("BOTTOMLEFT", ic, "BOTTOMRIGHT", 10, 0)
       h:SetPoint("RIGHT", b, "RIGHT", -8, 0)
       h:SetJustifyH("LEFT")
+      -- (one line: a longer one ends in "...", the mouse shows all of it)
+      h:SetHeight(12)
+      if h.SetNonSpaceWrap then h:SetNonSpaceWrap(false) end
       h:SetText(d[2] or "")
+      if string.len(d[2] or "") > 60 then W.Tip(b, d[1], d[2]) end
       b.fn = d[4]
       b:SetScript("OnClick", function() if this.fn then this.fn() end end)
       b.tile = true
@@ -849,6 +855,16 @@ X.NAV_W = NAV_W
   -- ON / OFF for a whole pfUI module (user, 24 Oct 2026: "things like this
   -- should be simply able to be toggled on and off"). pfUI starts or skips a
   -- module at load, so the change asks for a reload when the window closes.
+  -- (22 Dec 2026) the modules with a switch of their own: the QoL page's helpers and every section with a power dot
+  -- (pfUI's Components > Modules lists the rest)
+  O.OWNSWITCH = { autoshift = true, feigndeath = true, itemclick = true, mouseover = true, farmmode = true, afkcam = true,
+    chatcopy = true, whisperproxy = true, socialmod = true, macrotweak = true, minigames = true }
+  function O.HasSwitch(mod)
+    if O.OWNSWITCH[mod] then return true end
+    for _, m in pairs(O.POWERMOD) do if m[1] == mod then return true end end
+    for _, s in ipairs(O.STANDIN) do if s[1] == mod then return true end end
+    return false
+  end
   function O.ModuleSwitch(mod, what)
     return { function() return not (C.disabled and C.disabled[mod] == "1") end, function(v)
       C.disabled = C.disabled or {}
@@ -1113,11 +1129,12 @@ X.NAV_W = NAV_W
     local content = CreateFrame("Frame", nil, f)
     content:SetPoint("TOPLEFT", f, "TOPLEFT", NAV_W + 18 + PadL(), -(TAB_TOP + 32))
     X.builtPillar = PadL() > 0
-    -- the pages are laid out for the page's real width (the pillar takes 40 of it)
-    W.WIDTH = 800 - PadL()
+    -- the pages are laid out for the page's real width (the pillar takes 40 of it): three settings side by side
+    W.SetWidth(WIDTH - (NAV_W + 18 + PadL()) - 14 - 32)
     X.ContentW = function() return WIDTH - (NAV_W + 18 + PadL()) - 14 end
     content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -14, 12)
     W.Flat(content, K.panel, 1, K.line)
+    W.PAINTED[content] = nil -- (no box is drawn round the page: a skin change must not paint one)
     self.content = content
     -- (8 Nov 2026, user: "even this logo in the background looks nice we could
     -- add the octo label in the same way") our own octopus emblem, very faint,
@@ -1129,7 +1146,7 @@ X.NAV_W = NAV_W
     mark:SetWidth(380)
     mark:SetHeight(380)
     mark:SetPoint("CENTER", content, "CENTER", 0, 0)
-    mark:SetVertexColor(1, 1, 1, .07)
+    mark:SetVertexColor(1, 1, 1, .045)
     self.mark = mark
     -- (12 Dec 2026, user: "where has my background gone for this skin make sure they all have them back hard saved to
     -- their skin") a skin's own painted page (img\skin-<key>\page.tga, tools\MakeSkinPages.ps1): texture and emblem,
@@ -1143,7 +1160,8 @@ X.NAV_W = NAV_W
       local def = X.Def and X.Def()
       if def and def.page then
         page:SetTexture(def.art .. "page")
-        page:SetVertexColor(1, 1, 1, 1)
+        local tone = def.pagetone or 1
+        page:SetVertexColor(tone, tone, tone, 1)
         page:Show()
       else
         page:Hide()
@@ -1179,6 +1197,7 @@ X.NAV_W = NAV_W
     swap:SetHeight(32)
     -- (8 Nov 2026) no box: the switches sit on the header's tone, like the tabs
     W.Flat(swap, K.panel, 1, K.line)
+    W.PAINTED[swap] = nil
     swap:SetBackdropColor(0, 0, 0, 0)
     swap:SetBackdropBorderColor(0, 0, 0, 0)
     swap:Hide()
@@ -1348,13 +1367,18 @@ X.NAV_W = NAV_W
       if arg1 == "RightButton" then O:ApplyScale(1) end
     end)
     self.grip = grip
+    local sw, sh = UIParent:GetWidth() or WIDTH, UIParent:GetHeight() or HEIGHT
+    -- (the whole picture, octopus to bells, is about 1000 of its 1024 px)
+    local fit = math.min(1, (sw - 20) / ((1000 + X.EX) * X.FS), (sh - 10) / ((1000 + X.EY) * X.FS))
+    -- (22 Dec 2026) a size picked for the narrower window: once, no bigger than what fits now
+    if not B.Store().widewin then
+      B.Store().widewin = true
+      if tonumber(B.Store().winscale) and fit > .4 then B.Store().winscale = math.min(tonumber(B.Store().winscale), fit) end
+    end
     if tonumber(B.Store().winscale) then
       f:SetScale(math.max(.4, math.min(O.MaxScale(), tonumber(B.Store().winscale))))
     else
       -- never bigger than the screen the first time it opens
-      local sw, sh = UIParent:GetWidth() or WIDTH, UIParent:GetHeight() or HEIGHT
-      -- (the whole picture, octopus to bells, is about 1000 of its 1024 px)
-      local fit = math.min(1, (sw - 40) / WIDTH, (sh - 10) / (1000 * X.FS))
       if fit > .4 and fit < 1 then f:SetScale(fit) end
     end
   end
@@ -1446,7 +1470,7 @@ X.NAV_W = NAV_W
     local function Add(text, icon, w, x, tip, fn)
       local b = W.Button(bar, text, 80, 26)
       X.Button(b, w, icon)
-      X.At(b, x, 150, "LEFT")
+      X.Spot(b, x, 150, "LEFT")
       -- (12 Dec 2026) where it sits on the Christmas picture; a skin with its own painted header places it itself
       b.headX, b.headW, b.headKey = x, w, table.getn(list) + 1
       if fn then b:SetScript("OnClick", function() GameTooltip:Hide() fn() end) end
@@ -1454,12 +1478,12 @@ X.NAV_W = NAV_W
       table.insert(list, b)
       return b
     end
-    local lb = Add("Leaderboards & OctoRanks", "crown", 174, 275, "This week's best players on every realm, and your own "
+    local lb = Add("Leaderboards & OctoRanks", "crown", 178, 292, "This week's best players on every realm, and your own "
       .. "5-man runs timed and ranked.")
     MenuButton(lb, { { key = "boards", label = "Realm Leaderboards" }, { key = "ranks", label = "OctoRanks" } }, 174 * X.FS,
       function(k) if k == "boards" then O.ShowBoards() else O:OpenGroup("OctoRanks") end end)
     self.leaderboards = lb
-    local kb = Add(T["Keybinds"], "key", 84, 455, "Pick how to bind keys: hover an action button and press a key, or a "
+    local kb = Add(T["Keybinds"], "key", 92, 480, "Pick how to bind keys: hover an action button and press a key, or a "
       .. "picture of your keyboard to drag spells onto (/keymap).")
     MenuButton(kb, {
       { key = "hover", label = "Original hover binding" },
@@ -1475,13 +1499,13 @@ X.NAV_W = NAV_W
         pfUI.hoverbind:Show()
       end
     end)
-    Add(T["Profiles"], "person", 78, 545, "Named profiles for every character on this account, and profile strings to share.", function()
+    Add(T["Profiles"], "person", 86, 796, "Named profiles for every character on this account, and profile strings to share.", function()
       -- (31 Oct 2026, GratisNinja: this once pressed Export by itself and froze the game; it only opens the Profiles card)
       if pfUI.plates and pfUI.plates.OpenSection then pfUI.plates.OpenSection("stgeneral", "Profiles") else O:Open("stgeneral") end
     end)
-    Add(T["Quality of Life"], "star", 108, 629, "Small helpers in one place: vendor, loot, raid tools, screenshots, auto loot, "
+    Add(T["Quality of Life"], "star", 116, 892, "Small helpers in one place: vendor, loot, raid tools, screenshots, auto loot, "
       .. "gathering, flight times and frame fade.", function() O:OpenGroup("Quality of Life") end)
-    Add("Home", "home", 68, 743, "The first page: the quickest way to everything.", function() O:OpenGroup("Home") end)
+    Add("Home", "home", 78, 1018, "The first page: the quickest way to everything.", function() O:OpenGroup("Home") end)
     self.headButtons = list
     X.headList = list
     X.FitAll(list)
@@ -1489,11 +1513,11 @@ X.NAV_W = NAV_W
 
     local ws = W.SliderBar(bar, 136 * X.FS, "pfOctoWinScale")
     X.Slider(ws)
-    X.At(ws, 819, 158, "LEFT")
+    X.Spot(ws, 819 + X.EX, 158, "LEFT")
     ws:SetMinMaxValues(.4, O.MaxScale())
     ws:SetValueStep(.05)
     local wsl = W.Font(bar:CreateFontString(nil, "OVERLAY"), 12, K.text[1], K.text[2], K.text[3])
-    X.At(wsl, 820, 143, "LEFT")
+    X.Spot(wsl, 820 + X.EX, 143, "LEFT")
     wsl:SetText("Window Scale")
     local wsv = W.Font(bar:CreateFontString(nil, "OVERLAY"), 12, K.title[1], K.title[2], K.title[3])
     wsv:SetPoint("LEFT", wsl, "RIGHT", 6, 0)
@@ -1626,15 +1650,16 @@ X.NAV_W = NAV_W
     self.quickFind = find
     -- (12 Dec 2026, user: "we are going to start simplifying the whole addon") Simple / All: Simple hides the
     -- extra cards on every page; Find a setting still finds them (and switches to All when one is picked)
-    local simple = W.Button(f, "", 78, 20)
-    simple:SetPoint("RIGHT", find, "LEFT", -8, 0)
-    local function SimplePaint()
-      local on = W.IsSimple()
-      simple:SetText(on and "Simple" or "All options")
-      W.Pick(simple, on)
-    end
+    -- (22 Dec 2026) an on / off switch: the button said "All options" while they showed, which read as "click for all"
+    local simple = W.CheckPill(f)
+    simple:SetPoint("RIGHT", find, "LEFT", -16, 0)
+    local sl = W.Font(f:CreateFontString(nil, "OVERLAY"), 11, K.dim[1], K.dim[2], K.dim[3])
+    sl:SetPoint("RIGHT", simple, "LEFT", -7, 0)
+    sl:SetText("All options")
+    local function SimplePaint() simple:SetChecked(not W.IsSimple() and 1 or nil) end
     simple:SetScript("OnClick", function()
       W.SetSimple(not W.IsSimple())
+      SimplePaint()
     end)
     W.onSimple = function()
       SimplePaint()
@@ -1642,7 +1667,7 @@ X.NAV_W = NAV_W
       if grp then O:LayoutTabs(grp) end
     end
     SimplePaint()
-    QuickTip(simple, "Simple / All options", "Simple: only the settings most people change. All options: every setting. "
+    QuickTip(simple, "All options", "On: every setting. Off: only the settings most people change. "
       .. "Nothing is lost either way - hidden settings keep working, and Find a setting still finds them.")
     self.simpleButton = simple
     -- (19 Nov 2026, user: "text goes behind search bar i notice this on a few pages stop this") the section's
@@ -1736,7 +1761,7 @@ X.NAV_W = NAV_W
     -- Reload UI: gold while a change waits for a reload
     local rl = W.Button(bar, "Reload UI", 120, 26)
     X.Button(rl, 90)
-    X.At(rl, 61, FY, "LEFT")
+    X.Spot(rl, 61, FY, "LEFT")
     rl:SetScript("OnClick", function() ReloadUI() end)
     QuickTip(rl, "Reload UI", "Reloads the interface. Turns gold when a change you made only takes effect after a reload.")
     local watch = CreateFrame("Frame", nil, bar)
@@ -1761,20 +1786,20 @@ X.NAV_W = NAV_W
 
     local mv = W.Button(bar, T["Move Frames"], 100, 26)
     X.Button(mv, 92)
-    X.At(mv, 157, FY, "LEFT")
+    X.Spot(mv, 157, FY, "LEFT")
     mv:SetScript("OnClick", function() GameTooltip:Hide() O.MoveFrames() end)
     QuickTip(mv, "Move Frames", "Every frame gets a box you can drag. Boxes snap to each other and to the grid. "
       .. "Alt-click two boxes to give the second the first one's size; right-click a box for its options.")
     local ad = W.Button(bar, T["Add-ons"] or "Add-ons", 100, 26)
     X.Button(ad, 90)
-    X.At(ad, 255, FY, "LEFT")
+    X.Spot(ad, 255, FY, "LEFT")
     ad:SetScript("OnClick", function() GameTooltip:Hide() O:OpenGroup("Add-ons") end)
     QuickTip(ad, "Add-ons", "How pfUI dresses other add-ons, and which of its own parts are on.")
     self.moveButton, self.addonsButton = mv, ad
 
     -- background opacity of this window
     local bl = W.Font(bar:CreateFontString(nil, "OVERLAY"), 12, K.dim[1], K.dim[2], K.dim[3])
-    X.At(bl, 385, FY, "LEFT")
+    X.Spot(bl, 385 + X.EX / 2, FY, "LEFT")
     bl:SetText("Background")
     local s = W.SliderBar(bar, 90, "pfOctoQuickAlpha")
     X.Slider(s)
@@ -1799,7 +1824,7 @@ X.NAV_W = NAV_W
     local ll = W.Font(bar:CreateFontString(nil, "OVERLAY"), 12, K.dim[1], K.dim[2], K.dim[3])
     ll:SetPoint("RIGHT", lang, "LEFT", -8, 0)
     ll:SetText("Language:")
-    X.At(lang, 640, FY, "LEFT")
+    X.Spot(lang, 640 + X.EX / 2, FY, "LEFT")
     lang.flag = lang:CreateTexture(nil, "ARTWORK")
     lang.flag:SetWidth(22)
     lang.flag:SetHeight(14)
@@ -1826,14 +1851,14 @@ X.NAV_W = NAV_W
 
     local close = W.Button(bar, "Close", 120, 26)
     X.Button(close, 80)
-    X.At(close, 866, FY, "LEFT")
+    X.Spot(close, 866 + X.EX, FY, "LEFT")
     close:SetScript("OnClick", function() g:Hide() end)
     QuickTip(close, "Close", "Escape closes it too. If a change needs a reload, you are asked.")
 
     -- Save Layout: everything as it is now kept in the UI layout you are in (octo-layouts.lua)
     local sl = W.Button(bar, "Save Layout", 100, 26)
     X.Button(sl, 92)
-    X.At(sl, 768, FY, "LEFT")
+    X.Spot(sl, 768 + X.EX, FY, "LEFT")
     sl:SetScript("OnClick", function()
       GameTooltip:Hide()
       local L = pfUI.layouts
@@ -3506,6 +3531,18 @@ X.NAV_W = NAV_W
           CreateQuestionDialog("Load profile '" .. n .. "'? The UI reloads; your UI layouts stay.", function() O.ProfileLoad(n) end)
         end
       end, 80, "This character takes the picked profile's settings (reloads)." },
+      { "Load parts...", function()
+        local n, S = O.prof.pick, pfUI.share
+        if not (n and pfUI_profiles[n] and S and S.Pick and S.importPicked) then return end
+        local rchat = C.chat.right.enable
+        local prof = CopyTable(pfUI_profiles[n])
+        S.Pick(T["Load profile"] .. " '" .. n .. "': " .. T["pick the features to apply"], prof, function(picked)
+          S.importPicked(prof, picked)
+          pfUI_config.global.profile = n
+          if pfUI_config.chat and pfUI_config.chat.right then pfUI_config.chat.right.enable = rchat end
+          ReloadUI()
+        end)
+      end, 110, "Pick which parts of the profile you want: bars, unit frames, chat and so on." },
       { "Save", function()
         local n = O.prof.pick
         if n then CreateQuestionDialog("Save your settings over profile '" .. n .. "'?", function() O.ProfileSave(n) end) end
@@ -3734,17 +3771,17 @@ X.NAV_W = NAV_W
       { "skin", "Skin", "INV_Misc_Gem_Variety_01", { "Skin" } },
       { "colours", "Colours", "INV_Fabric_Silk_02", { "Profiles", "Pick any colour", "Every shade it uses", "My profiles" } },
       { "glow", "Glow", "Spell_Holy_HolyNova", { "Glow on new things", "Glow colour", "Movement" } },
-      { "text", "Text", "INV_Scroll_03", { "This window's text", "Ready-made", "What do you want to change?", "Font", "Look", "Text colours" } },
+      { "text", "Text", "INV_Scroll_03", { "This window's text", "Text colours" } },
       { "sizes", "Sizes", "INV_Misc_Spyglass_03", { "All windows", "Each window" } },
     })
 
     -- ------------------------------------------------ Skin
     W.Card(p, "Skin", { basic = true, tip = "The frame round the options window." })
-    local row = W.Row(p, 2 * 196)
+    local row = W.Row(p, math.ceil(table.getn(pfUI.xmas.SKIN_ORDER) / 6) * 196)
     local tiles = {}
     for i, key in ipairs(pfUI.xmas.SKIN_ORDER) do
       local b = W.Button(row, "", 176, 186)
-      b:SetPoint("TOPLEFT", row, "TOPLEFT", math.mod(i - 1, 3) * 188, -math.floor((i - 1) / 3) * 196)
+      b:SetPoint("TOPLEFT", row, "TOPLEFT", math.mod(i - 1, 6) * 188, -math.floor((i - 1) / 6) * 196)
       b.key = key
       local mini = Mini(b, key, 150)
       mini:SetPoint("TOP", b, "TOP", 0, -6)
@@ -4075,124 +4112,12 @@ X.NAV_W = NAV_W
       end, 150, "Lights the buttons at the top of this window for six seconds." } })
     end
 
-    -- ------------------------------------------------ Text (12 Dec 2026, OctoOps' Settings > Text; user: "they must work
-    -- to stuff in pfui") a front for pfUI's text engine (text-engine.lua, the Text & fonts page): every choice goes into
-    -- C.text and shows on pfUI's frames at once. Text & fonts keeps the one-place-at-a-time detail.
-    local E = pfUI.text
-    if E and C.text then
-      local FT = "Interface\\AddOns\\pfUI\\fonts\\"
-      local FONTLIST = {
-        { "Fonts\\FRIZQT__.TTF", "Game font" }, { FT .. "Roboto.ttf", "Roboto" }, { FT .. "FiraSansCondensed-Regular.ttf", "Fira Condensed" },
-        { FT .. "PT-Sans-Narrow-Regular.ttf", "PT Sans Narrow" }, { FT .. "Myriad-Pro.ttf", "Myriad Pro" }, { FT .. "Expressway.ttf", "Expressway" },
-        { FT .. "Share.ttf", "Share" }, { FT .. "Continuum.ttf", "Continuum" }, { FT .. "BigNoodleTitling.ttf", "Big Noodle" },
-        { FT .. "Homespun.ttf", "Homespun" }, { FT .. "Sniglet.ttf", "Sniglet" }, { FT .. "LondrinaSolid.ttf", "Londrina" },
-      }
-      local fonts = {}
-      for _, ft in ipairs(FONTLIST) do if not W.FontOK or W.FontOK(ft[1]) then table.insert(fonts, ft) end end
-      -- which places a choice goes to: everything, or one group of the engine's places
-      local GROUPS = {
-        { "all", "All text" }, { "unit", "Unit frames" }, { "fight", "Fighting" }, { "rest", "Chat and the rest" }, { "game", "Game windows" },
-      }
-      local textOn = "all"
-      local function Places()
-        if textOn == "all" then return { "all" } end
-        if textOn == "game" then return { "game" } end
-        local out = {}
-        for _, pl in ipairs(E.PLACES) do if pl[3] == textOn and pl[1] ~= "game" then table.insert(out, pl[1]) end end
-        return out
-      end
-      local function TSet(key, v)
-        for _, place in ipairs(Places()) do
-          C.text[place] = C.text[place] or {}
-          C.text[place][key] = v
-        end
-        E.Forget()
-        E.Apply()
-        p.Show()
-      end
-      local function TGet(key)
-        local first = Places()[1]
-        return C.text[first] and C.text[first][key] or ""
-      end
-      local READY = {
-        { "Clear", { font = FT .. "Roboto.ttf", style = "shadow", size = "0" } },
-        { "Crisp", { font = FT .. "Expressway.ttf", style = "outline", size = "0" } },
-        { "Large", { font = FT .. "Roboto.ttf", style = "shadow", size = "2" } },
-        { "Strong", { font = FT .. "FiraSansCondensed-SemiBold.ttf", style = "thick", size = "1" } },
-        { "Storybook", { font = "Fonts\\FRIZQT__.TTF", style = "raised", size = "1" } },
-        { "As drawn", nil },
-      }
-      -- (15 Dec 2026, Ervi) the words of this window and pfUI Octo's other windows bigger, the window's size kept
-      W.Card(p, "This window's text", { basic = true, tip = "Bigger letters in this window and pfUI Octo's other windows, without making the windows bigger. Good when Window Scale is low to fit your screen." })
-      W.Slider(p, "Text size", "How big the words in pfUI Octo's windows are. The windows stay the same size.", W.TEXT_MIN, W.TEXT_MAX, .05,
-        function() return W.TextScale() end, function(v) W.SetTextScale(v) end, function(v) return math.floor(v * 100 + .5) .. "%" end)
-      W.Card(p, "Ready-made", { basic = true, tip = "A whole look for every text of pfUI in one click. As drawn = each part's own fonts." })
-      local rl = {}
-      for _, rd in ipairs(READY) do
-        local set = rd[2]
-        table.insert(rl, { rd[1], function()
-          if set then
-            C.text.all = { font = set.font, style = set.style, size = set.size, shade = "" }
-            E.Forget()
-            E.Apply()
-          elseif E.Reset then
-            E.Reset()
-          end
-          p.Show()
-        end, 110 })
-      end
-      W.Buttons(p, rl)
-
-      W.Card(p, "What do you want to change?", { basic = true, tip = "Everything at once, or one part of pfUI. Text & fonts has every single place." })
-      local wrow = W.Row(p, 28)
-      local wbtn = {}
-      for i, gr in ipairs(GROUPS) do
-        local key = gr[1]
-        local b = W.Button(wrow, gr[2], 140, 24)
-        b:SetPoint("TOPLEFT", wrow, "TOPLEFT", (i - 1) * 146, 0)
-        b:SetScript("OnClick", function() textOn = key p.Show() end)
-        wbtn[i] = b
-      end
-      OnShow(function() for i, b in ipairs(wbtn) do W.Lit(b, GROUPS[i][1] == textOn) end end)
-
-      W.Card(p, "Font", { basic = true, tip = "Each tile is written in its own font." })
-      local frow = W.Row(p, math.ceil(table.getn(fonts) / 4) * 36)
-      local fw = math.floor(((frow:GetWidth() or 760) - 3 * 6) / 4)
-      local ftiles = {}
-      for i, ft in ipairs(fonts) do
-        local path = ft[1]
-        local b = CreateFrame("Button", nil, frow)
-        b:SetWidth(fw)
-        b:SetHeight(30)
-        b:SetPoint("TOPLEFT", frow, "TOPLEFT", math.mod(i - 1, 4) * (fw + 6), -math.floor((i - 1) / 4) * 36)
-        W.Flat(b, { .03, .035, .04 }, 1, K.line)
-        local fs = b:CreateFontString(nil, "OVERLAY")
-        fs:SetFont(path, 14, "")
-        fs:SetPoint("CENTER", b, "CENTER", 0, 0)
-        fs:SetText(ft[2])
-        b.path = path
-        b:SetScript("OnClick", function() TSet("font", this.path) end)
-        table.insert(ftiles, b)
-      end
-      OnShow(function()
-        local cur = TGet("font")
-        for _, b in ipairs(ftiles) do
-          local c = (cur == b.path) and K.accent or K.line
-          b:SetBackdropBorderColor(c[1], c[2], c[3], 1)
-        end
-      end)
-
-      W.Card(p, "Look", { basic = true, tip = "Bigger or smaller than each part's own size, and how the letters are drawn." })
-      W.Slider(p, "Size", "Added to each text's own size.", -6, 10, 1, function() return tonumber(TGet("size")) or 0 end,
-        function(v) TSet("size", tostring(math.floor(v + .5))) end, function(v) return (v > 0 and "+" or "") .. math.floor(v + .5) end)
-      local slist = {}
-      for _, st in ipairs(E.STYLES) do
-        local key = st.key
-        table.insert(slist, { st.label, function() TSet("style", key) end, 96, st.tip, on = function() return TGet("style") == key end })
-      end
-      W.Buttons(p, slist)
-      W.Buttons(p, { { "Open Text & fonts", function() O:Open("sttext") end, 170, "Every place of the UI one at a time, colours and more fonts." } })
-    end
+    -- ------------------------------------------------ Text: only this window's own (every text of the UI: Text & fonts)
+    -- (15 Dec 2026, Ervi) the words of this window and pfUI Octo's other windows bigger, the window's size kept
+    W.Card(p, "This window's text", { basic = true, tip = "Bigger letters in this window and pfUI Octo's other windows, without making the windows bigger. Good when Window Scale is low to fit your screen." })
+    W.Slider(p, "Text size", "How big the words in pfUI Octo's windows are. The windows stay the same size.", W.TEXT_MIN, W.TEXT_MAX, .05,
+      function() return W.TextScale() end, function(v) W.SetTextScale(v) end, function(v) return math.floor(v * 100 + .5) .. "%" end)
+    W.Buttons(p, { { "Text of the whole UI", function() O:Open("sttext") end, 170, "Fonts, style, size and colour of everything else: Text & fonts." } })
 
     -- ------------------------------------------------ Sizes (12 Dec 2026, OctoOps' Settings > Sizes) pfUI's own windows
     local SZ = pfUI.winsizes

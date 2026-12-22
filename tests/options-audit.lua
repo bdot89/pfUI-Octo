@@ -111,6 +111,61 @@ end
 DEFAULT_CHAT_FRAME.AddMessage = add
 W.Card, W.Sub, W.Check, W.Slider, W.Dropdown, W.Color = oCard, oCard, oCheck, oSlider, oDrop, oColor
 
+-- (22 Dec 2026, user: "make sure all settings are never duplicated") pfUI's own old pages too, those with a tab: what
+-- each CreateConfig line changes is the table it is given + its key
+do
+  local paths = {}
+  local function Walk(t, pre)
+    if paths[t] then return end
+    paths[t] = pre
+    for k, v in pairs(t) do if type(v) == "table" then Walk(v, pre .. "." .. tostring(k)) end end
+  end
+  Walk(pfUI_config, "C")
+  -- (CreateConfig is a local of gui.lua: reached through the functions that use it)
+  local function Up(fn, name)
+    for i = 1, 60 do
+      local n, v = debug.getupvalue(fn, i)
+      if not n then return end
+      if n == name then return v, i end
+    end
+  end
+  local real = pfUI.gui.CreateConfig
+  local where, head = "?", "-"
+  local Spy = function(fn, caption, category, key, widget, a, b, c, d, e)
+    if widget == "header" then head = tostring(caption)
+    elseif caption and category and key and widget ~= "button" then
+      table.insert(rows, { where, head, "old " .. (widget or "text"), caption, (paths[category] or "?") .. "." .. tostring(key) })
+    end
+    return real(fn, caption, category, key, widget, a, b, c, d, e)
+  end
+  for _, grp in ipairs(OO.groups or {}) do
+    for _, b in ipairs(grp.buttons or {}) do
+      if b.key and string.sub(b.key, 1, 2) ~= "o:" then
+        where, head = grp.name .. " > " .. tostring(b.text and b.text:GetText()) .. " (old)", "-"
+        local n = table.getn(rows)
+        -- (the page fills in the first time it shows: asked to fill in once more)
+        local L = OO.legacy[b.key] or {}
+        local btn = L.page or L.cat
+        if type(btn) == "string" then btn = pfUI.gui.frames[btn] end
+        local page = btn and btn.area and btn.area.scroll and btn.area.scroll.content
+        local good, e = pcall(function()
+          page.setup = nil
+          local keep = _G.this
+          _G.this = page
+          local fill = Up(page:GetScript("OnShow"), "func")
+          local _, i = Up(fill, "CreateConfig")
+          debug.setupvalue(fill, i, Spy)
+          local done, why = pcall(fill)
+          debug.setupvalue(fill, i, real)
+          if not done then error(why) end
+          _G.this = keep
+        end)
+        print("old page " .. where .. " " .. b.key .. ": " .. (table.getn(rows) - n) .. " settings " .. (good and "" or tostring(e)))
+      end
+    end
+  end
+end
+
 -- page -> section
 local sect = {}
 for _, sec in ipairs(OO.octo or {}) do

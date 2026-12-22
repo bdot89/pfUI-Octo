@@ -14,7 +14,10 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
   local K = W.C
   local PATH = "Interface\\AddOns\\pfUI\\img\\xmas\\"
 
-  local X = { PATH = PATH, L = 50, T = 174, R = 974, B = 940, WIDTH = 1080 }
+  -- (22 Dec 2026, user: "would being rectangle landscape fit our info in better ... as clean as" EllesmereUI's) The window
+  -- is wide now: 1480 x 800, was 1080 x 895. The pictures stay as they are; X.PlaceArt cuts them up and only the plain
+  -- strips between the corners and the crest get longer (X.MapX) and the sides shorter (X.MapY).
+  local X = { PATH = PATH, L = 50, T = 174, R = 974, B = 940, WIDTH = 1480, HEIGHT = 800 }
   pfUI.xmas = X
 
   -- (12 Dec 2026, user's picture: "Add this skin into our skins option") the window's skins. Both lay their picture on the
@@ -25,7 +28,8 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
   X.SKINS = {
     -- layers / tone2: the frame is split into colour layers by tools\MakeSkinLayers.ps1 (tone2 = its printed offset);
     -- every skin that comes in gets the same (user, 12 Dec 2026: "this must work for all skins we now import")
-    xmas = { name = "Christmas", art = PATH, lights = true, layers = true, tone2 = 0 },
+    -- side: the picture has things of its own left of x 246 (the line beside the sidebar, the gift, the watch): not stretched
+    xmas = { name = "Christmas", art = PATH, lights = true, layers = true, tone2 = 0, side = true },
     octo = { name = "Octo", art = "Interface\\AddOns\\pfUI\\img\\octoskin\\", flat = true, layers = true, tone2 = -78, bgcolor = { .067, .1, .14 },
       palette = {
         bg = { .067, .1, .14 }, panel = { .075, .11, .14 }, card = { .085, .125, .155 }, head = { .12, .17, .2 },
@@ -39,8 +43,6 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
     pal.bg = bg
     X.SKINS[key] = { name = name, art = "Interface\\AddOns\\pfUI\\img\\skin-" .. key .. "\\", flat = true, layers = true, bgcolor = bg,
       cog = { 923, 113 }, palette = pal, buttonArt = true, page = true,
-      -- the five header buttons where the picture painted them, either side of the clock: { left x, width }
-      header = { { 164.7, 101.6 }, { 277.5, 78.5 }, { 367, 70.5 }, { 627.7, 103.7 }, { 740.5, 63.4 } },
       -- (12 Dec 2026, user: "why have our clocks not gone into the artwork") the painted clock in the middle shows the
       -- server time and its face's hands turn (the painted hands are wiped by MakeOctoSkinArt.ps1); places on the picture
       clock = { face = { 478.6, 149.9 }, cap = { 528, 139.5 }, time = { 527, 154.5 }, hand = 18 } }
@@ -48,6 +50,8 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
   Skin("cartoon", "Cartoon", { .25, .26, .4 }, {
     panel = { .3, .31, .47 }, card = { .33, .34, .5 }, head = { .4, .4, .58 }, field = { .18, .19, .3 }, btn = { .55, .45, .2 },
     line = { .55, .5, .3 }, lineHi = { .95, .78, .3 }, accent = { 1, .82, .3 }, label = { 1, .9, .62 }, title = { 1, .92, .55 } })
+  -- (22 Dec 2026) its bright page at half light: gold headings and white words lie right on the page now
+  X.SKINS.cartoon.pagetone = .42
   Skin("gothic", "Gothic", { .045, .04, .065 }, {
     panel = { .07, .06, .095 }, card = { .085, .075, .11 }, head = { .15, .11, .2 }, field = { .03, .025, .045 }, btn = { .16, .12, .22 },
     line = { .26, .22, .32 }, lineHi = { .5, .38, .66 }, accent = { .66, .45, .95 }, label = { .8, .72, .92 }, title = { .9, .82, 1 } })
@@ -73,6 +77,7 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
   local E_ = X.SKINS.error
   E_.tall, E_.anim, E_.ghost, E_.buttonArt, E_.scene = true, "error", true, nil, true
   E_.cog, E_.close = { 925, 58 }, { 990, 40 }
+  E_.row = { 88, 176, 418, 606 }
   E_.header = { { 61.8, 145.2 }, { 219.7, 87.3 }, { 321.7, 88.3 }, { 613.1, 89.3 }, { 715.1, 90.3 } }
   E_.headY, E_.headH = 127.9, 59
   E_.online = { 106, 52 }
@@ -91,9 +96,35 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
     return "xmas"
   end
   function X.Def() return X.SKINS[X.Skin()] end
-  X.FS = X.WIDTH / (X.R - X.L)
-  X.HEIGHT = math.floor((X.B - X.T) * X.FS + .5)
+  X.FS = 1080 / (X.R - X.L)
   local FS = X.FS
+  -- how much wider and taller (less than 0: shorter) the frame is than its picture, in picture pixels
+  X.EX = X.WIDTH / FS - (X.R - X.L)
+  X.EY = X.HEIGHT / FS - (X.B - X.T)
+  -- where the corner at the left ends at height y
+  local function LeftEnd(y) return X.Def().side and y and y > 125 and 246 or 60 end
+  -- a place on the picture -> the same place on the wide frame (corners, crest and what is in them keep their shape)
+  -- the middle that keeps its shape: x from, to (a skin with painted buttons has a narrower one in their row:
+  -- row = { y from, y to, x from, x to }, so all of them get wider by the same)
+  local function Middle(y)
+    local r = X.Def().row
+    if r and y and y > r[1] and y < r[2] then return r[3], r[4] end
+    return 300, 724
+  end
+  function X.MapX(x, y)
+    local a, half = LeftEnd(y), X.EX / 2
+    local l, r = Middle(y)
+    if x <= a then return x end
+    if x < l then return a + (x - a) * (l + half - a) / (l - a) end
+    if x <= r then return x + half end
+    if x < 964 then return r + half + (x - r) * (964 - r + half) / (964 - r) end
+    return x + X.EX
+  end
+  function X.MapY(y)
+    if y <= 240 then return y end
+    if y < 870 then return 240 + (y - 240) * (630 + X.EY) / 630 end
+    return y + X.EY
+  end
 
   -- ---------------------------------------------------------------- the lights
   -- every bulb in the picture { x, y, 1 = a pale blue one }, in order round the window. In frame.tga they are unlit;
@@ -152,7 +183,7 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
       t:SetBlendMode("ADD")
       t:SetWidth(40 * FS)
       t:SetHeight(40 * FS)
-      t:SetPoint("CENTER", art, "TOPLEFT", (b[1] + .5) * FS, -(b[2] + .5) * FS)
+      t:SetPoint("CENTER", art, "TOPLEFT", (X.MapX(b[1], b[2]) + .5) * FS, -(X.MapY(b[2]) + .5) * FS)
       t.blue, t.group = b[3] == 1, math.mod(i, 3)
       table.insert(h.bulbs, t)
     end
@@ -173,7 +204,71 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
   -- x, y on the picture -> an anchor on the window's art
   function X.At(frame, x, y, point)
     frame:ClearAllPoints()
-    frame:SetPoint(point or "CENTER", X.art, "TOPLEFT", x * FS, -y * FS)
+    frame:SetPoint(point or "CENTER", X.art, "TOPLEFT", X.MapX(x, y) * FS, -X.MapY(y) * FS)
+  end
+  -- the same with x on the wide frame itself (our own bars, which follow nothing painted)
+  function X.Spot(frame, x, y, point)
+    frame:ClearAllPoints()
+    frame:SetPoint(point or "CENTER", X.art, "TOPLEFT", x * FS, -X.MapY(y) * FS)
+  end
+
+  -- one picture drawn in pieces: takes the calls of a single texture
+  local Many = {}
+  Many.__index = Many
+  for _, m in ipairs({ "SetTexture", "SetVertexColor", "SetAlpha", "Show", "Hide" }) do
+    local name = m
+    Many[name] = function(self, a, b, c, d)
+      for _, t in ipairs(self) do t[name](t, a, b, c, d) end
+      if name == "Show" then self.shown = true elseif name == "Hide" then self.shown = nil end
+    end
+  end
+  function Many:IsShown() return self.shown end
+  -- the pieces of picture i (1-4: 510 px squares from x 2, y 6; 5-6: the two 254 px tall ones above them)
+  local function Pieces(i, layer)
+    local list = setmetatable({ shown = true }, Many)
+    local col = math.mod(i - 1, 2)
+    local rows = (i > 4) and { { -248, 6 } } or (i < 3 and { { 6, 125 }, { 125, 240 }, { 240, 516 } } or { { 516, 870 }, { 870, 1026 } })
+    for _, r in ipairs(rows) do
+      for k = 1, 3 do
+        -- (the page's opening is see-through: nothing to draw there)
+        local open = r[1] >= 240 and r[2] <= 870 and ((col == 0 and k > 1) or (col == 1 and k < 3))
+        if not open then
+          local t = X.art:CreateTexture(nil, layer)
+          t.x0, t.y0, t.high = 2 + col * 510, (i > 4) and -248 or (i > 2 and 516 or 6), (i > 4) and 256 or 512
+          t.y1, t.y2, t.k, t.col = r[1], r[2], k, col
+          table.insert(list, t)
+        end
+      end
+    end
+    return list
+  end
+  -- every piece at its place (again when a skin with another left corner is picked)
+  function X.PlaceArt()
+    local row = X.Def().row
+    local function Do(list)
+      for _, t in ipairs(list) do
+        -- (the two cuts across the top sit where the skin's button row is)
+        t.r1 = t.y1 == 125 and row and row[1] or t.y1 == 240 and row and row[2] or t.y1
+        t.r2 = t.y2 == 125 and row and row[1] or t.y2 == 240 and row and row[2] or t.y2
+        local a = LeftEnd((t.r1 + t.r2) / 2)
+        local l, r = Middle((t.r1 + t.r2) / 2)
+        local cuts = (t.col == 0) and { 2, a, l, 512 } or { 512, r, 964, 1022 }
+        local x1, x2 = cuts[t.k], cuts[t.k + 1]
+        t:SetTexCoord((x1 - t.x0 + 1) / 512, (x2 - t.x0 + 1) / 512, (t.r1 - t.y0 + 1) / t.high, (t.r2 - t.y0 + 1) / t.high)
+        t:ClearAllPoints()
+        local mid = (t.r1 + t.r2) / 2
+        t:SetPoint("TOPLEFT", X.art, "TOPLEFT", X.MapX(x1, mid) * FS, -X.MapY(t.r1) * FS)
+        t:SetPoint("BOTTOMRIGHT", X.art, "TOPLEFT", X.MapX(x2, mid) * FS, -X.MapY(t.r2) * FS)
+      end
+    end
+    for _, set in ipairs({ X.tiles, X.layerA, X.layerB, X.layerC }) do
+      for _, list in pairs(set) do Do(list) end
+    end
+    for i, t in ipairs(X.lights and X.lights.bulbs or {}) do
+      local b = X.BULBS[i]
+      t:ClearAllPoints()
+      t:SetPoint("CENTER", X.art, "TOPLEFT", (X.MapX(b[1], b[2]) + .5) * FS, -(X.MapY(b[2]) + .5) * FS)
+    end
   end
 
   function X.Frame(f)
@@ -181,50 +276,26 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
     local art = CreateFrame("Frame", nil, f)
     X.art = art
     art:SetFrameLevel(f:GetFrameLevel() + 8)
-    art:SetWidth(1024 * FS)
-    art:SetHeight(1024 * FS)
+    art:SetWidth((1024 + X.EX) * FS)
+    art:SetHeight((1024 + X.EY) * FS)
     art:SetPoint("TOPLEFT", f, "TOPLEFT", -X.L * FS, X.T * FS)
     -- four pictures of 512 x 512 (10 Dec 2026): the game unpacks every picture into one 512 x 512 buffer without a check,
     -- so the one of 1024 x 1024 crashed it (#132 at 004492E5) unless ClassicAPI or DucielPerf made that buffer bigger.
     -- Each shows 510 of its 512; the 1 px round it is its neighbour's, so no seam shows.
-    for i = 0, 3 do
-      local col, row = math.mod(i, 2), math.floor(i / 2)
-      local tex = art:CreateTexture(nil, "ARTWORK")
-      tex:SetTexture(X.Def().art .. "frame" .. (i + 1))
-      tex:SetTexCoord(1 / 512, 511 / 512, 1 / 512, 511 / 512)
-      tex:SetWidth(510 * FS)
-      tex:SetHeight(510 * FS)
-      tex:SetPoint("TOPLEFT", art, "TOPLEFT", (2 + col * 510) * FS, -(6 + row * 510) * FS)
-      X.tiles = X.tiles or {}
-      X.tiles[i + 1] = tex
+    -- (12 Dec 2026) a tall skin (ERROR) rises above the window: pictures 5 and 6 of 512 x 256 over the four
+    X.tiles, X.layerA, X.layerB, X.layerC = {}, {}, {}, {}
+    for i = 1, 6 do
+      X.tiles[i] = Pieces(i, "ARTWORK")
+      X.tiles[i]:SetTexture(X.Def().art .. "frame" .. i)
+      if i > 4 then X.tiles[i]:Hide() end
       -- the colour layers over it (shown by X.Restyle when a colour profile is picked)
-      X.layerA, X.layerB, X.layerC = X.layerA or {}, X.layerB or {}, X.layerC or {}
       for _, which in ipairs({ "A", "B", "C" }) do
-        local l = art:CreateTexture(nil, "OVERLAY")
-        l:SetTexCoord(1 / 512, 511 / 512, 1 / 512, 511 / 512)
-        l:SetAllPoints(tex)
-        l:Hide()
-        X["layer" .. which][i + 1] = l
-      end
-    end
-    -- (12 Dec 2026) a tall skin (ERROR) rises above the window: two more pictures of 512 x 256 over the four
-    for i = 5, 6 do
-      local tex = art:CreateTexture(nil, "ARTWORK")
-      -- (rows 8..261 of the tall canvas: a 1 px apron round them, so the edge never blends with the clear sky row)
-      tex:SetTexCoord(1 / 512, 511 / 512, 1 / 256, 255 / 256)
-      tex:SetWidth(510 * FS)
-      tex:SetHeight(254 * FS)
-      tex:SetPoint("TOPLEFT", art, "TOPLEFT", (2 + (i - 5) * 510) * FS, 248 * FS)
-      tex:Hide()
-      X.tiles[i] = tex
-      for _, which in ipairs({ "A", "B", "C" }) do
-        local l = art:CreateTexture(nil, "OVERLAY")
-        l:SetTexCoord(1 / 512, 511 / 512, 1 / 256, 255 / 256)
-        l:SetAllPoints(tex)
+        local l = Pieces(i, "OVERLAY")
         l:Hide()
         X["layer" .. which][i] = l
       end
     end
+    X.PlaceArt()
     -- the pages' dark green, on the window's lowest frame so everything draws over it; O:ApplyAlpha fades it
     local low = f.backdrop or f
     local bg = low:CreateTexture(nil, "BORDER")
@@ -233,12 +304,16 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
     X.bg = bg
     -- the art covers the pages too, so it takes no mouse itself; these solid parts do (you drag the window by them)
     local parts = {}
+    function X.PlacePart(p, x1, y1, x2, y2)
+      p:ClearAllPoints()
+      p:SetPoint("TOPLEFT", art, "TOPLEFT", X.MapX(x1) * FS, -X.MapY(y1) * FS)
+      p:SetWidth((X.MapX(x2) - X.MapX(x1)) * FS)
+      p:SetHeight((X.MapY(y2) - X.MapY(y1)) * FS)
+    end
     local function Part(key, x1, y1, x2, y2)
       local p = CreateFrame("Frame", nil, art)
       p:SetFrameLevel(art:GetFrameLevel() + 1)
-      p:SetPoint("TOPLEFT", art, "TOPLEFT", x1 * FS, -y1 * FS)
-      p:SetWidth((x2 - x1) * FS)
-      p:SetHeight((y2 - y1) * FS)
+      X.PlacePart(p, x1, y1, x2, y2)
       p:EnableMouse(true)
       p:RegisterForDrag("LeftButton")
       p:SetScript("OnDragStart", function() f:StartMoving() end)
@@ -283,7 +358,7 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
     b:SetFrameLevel(f:GetFrameLevel() + 20)
     b:SetWidth(24 * FS)
     b:SetHeight(24 * FS)
-    if X.Def().cog then X.At(b, X.Def().cog[1], X.Def().cog[2]) elseif X.Skin() == "octo" then X.At(b, 949, 114) else X.At(b, 951, 96) end
+    if X.Def().cog then X.At(b, X.Def().cog[1], X.Def().cog[2]) elseif X.Skin() == "octo" then X.Spot(b, 949 + X.EX, 114) else X.Spot(b, 951 + X.EX, 96) end
     local t = b:CreateTexture(nil, "ARTWORK")
     t:SetTexture("Interface\\AddOns\\pfUI\\img\\octoskin\\cog")
     t:SetAllPoints(b)
@@ -396,11 +471,15 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
     local lay = X.Def().header
     for i, b in ipairs(X.headList or {}) do
       local x, w = b.headX, b.headW
-      if lay and lay[i] then x, w = lay[i][1], lay[i][2] end
+      if lay and lay[i] then
+        local y = X.Def().headY or 150
+        x = X.MapX(lay[i][1], y)
+        w = X.MapX(lay[i][1] + lay[i][2], y) - x
+      end
       if x and w then
         b:SetWidth(w * FS)
         b:SetHeight((lay and X.Def().headH or 31) * FS)
-        X.At(b, x, lay and X.Def().headY or 150, "LEFT")
+        X.Spot(b, x, lay and X.Def().headY or 150, "LEFT")
       end
       X.Ghost(b, lay and X.Def().ghost)
     end
@@ -550,7 +629,7 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
     t:ClearAllPoints()
     t:SetWidth(w * FS)
     t:SetHeight(h * FS)
-    t:SetPoint(point or "CENTER", X.art, "TOPLEFT", x * FS, -y * FS)
+    t:SetPoint(point or "CENTER", X.art, "TOPLEFT", X.MapX(x, y) * FS, -X.MapY(y) * FS)
   end
   -- turns a square picture by deg (as the watch hands)
   local function Spin(t, deg)
@@ -671,8 +750,10 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
     if not X.scene then return end
     -- the page's width from the layout itself (GetWidth is 0 or old before the game has placed it)
     local w = (X.ContentW and X.ContentW() or 760) - 2
-    X.scene:SetHeight(w / 1.646)
-    X.scene2:SetHeight(w / 1.646)
+    -- (never higher than the page)
+    local h = math.min(w / 1.646, X.HEIGHT - 124)
+    X.scene:SetHeight(h)
+    X.scene2:SetHeight(h)
   end
   -- (12 Dec 2026, user's mock-up "WITH THE BUTTON GLOW EFFECTS") glowing orange edges round buttons, tabs, heads and
   -- cards: a frame 8 px larger all round with a glow edge (tools\MakeErrorFx.ps1 edge.tga, its line in the middle)
@@ -734,6 +815,7 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
   -- the page colour, the lights, the watch, the cog's place, every button and slider knob
   function X.Restyle()
     local def = X.Def()
+    if X.tiles then X.PlaceArt() end
     -- (12 Dec 2026, as OctoOps: the whole frame takes the picked colour) the picture tinted, the page in the bg shade
     local P = W.Paint
     local prof = P and P.Profile()
@@ -800,10 +882,7 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
       for _, p in pairs(X.parts) do p:Hide() end
       for _, d in ipairs(drag) do
         local p = X.PartAt(d[1], d[2], d[3], d[4], d[5])
-        p:ClearAllPoints()
-        p:SetPoint("TOPLEFT", X.art, "TOPLEFT", d[2] * FS, -d[3] * FS)
-        p:SetWidth((d[4] - d[2]) * FS)
-        p:SetHeight((d[5] - d[3]) * FS)
+        X.PlacePart(p, d[2], d[3], d[4], d[5])
         p:Show()
       end
     end
@@ -822,7 +901,7 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
       StaticPopup_Show("PFUI_OCTO_SKIN_RELOAD")
     end
     if X.cog then
-      if def.cog then X.At(X.cog, def.cog[1], def.cog[2]) elseif X.Skin() == "octo" then X.At(X.cog, 949, 114) else X.At(X.cog, 951, 96) end
+      if def.cog then X.At(X.cog, def.cog[1], def.cog[2]) elseif X.Skin() == "octo" then X.Spot(X.cog, 949 + X.EX, 114) else X.Spot(X.cog, 951 + X.EX, 96) end
       -- a skin with its own painted cog shows that one; the cog picture is for the others
       if X.cog.pic then if def.cog then X.cog.pic:Hide() else X.cog.pic:Show() end end
     end
@@ -873,16 +952,16 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
     if X.onlineVal and X.onlineCap then
       local on = def.online
       if on then X.At(X.onlineCap, on[1], on[2], "LEFT") X.At(X.onlineVal, on[1], on[2] + 16, "LEFT")
-      else X.At(X.onlineCap, 103, 141, "LEFT") X.At(X.onlineVal, 103, 156, "LEFT") end
+      else X.Spot(X.onlineCap, 103, 141, "LEFT") X.Spot(X.onlineVal, 103, 156, "LEFT") end
     end
     local sp = X.scaleParts
     if sp then
       local sc = def.scale
       sp[1].baseW = sp[1].baseW or sp[1]:GetWidth()
       if sc then X.At(sp[2], sc[1], sc[2], "LEFT") X.At(sp[1], sc[3], sc[4], "LEFT")
-      else X.At(sp[2], 820, 143, "LEFT") X.At(sp[1], 819, 158, "LEFT") end
+      else X.Spot(sp[2], 820 + X.EX, 143, "LEFT") X.Spot(sp[1], 819 + X.EX, 158, "LEFT") end
       -- (12 Dec 2026, user: "scale box still fucked") the slider fits inside the skin's painted panel
-      if sc and sc[5] then sp[1]:SetWidth(sc[5] * FS) elseif sp[1].baseW and sp[1].baseW > 0 then sp[1]:SetWidth(sp[1].baseW) end
+      if sc and sc[5] then sp[1]:SetWidth((X.MapX(sc[3] + sc[5], sc[4]) - X.MapX(sc[3], sc[4])) * FS) elseif sp[1].baseW and sp[1].baseW > 0 then sp[1]:SetWidth(sp[1].baseW) end
     end
     local ck = def.clock
     local val, cap = X.clockVal, X.clockCap
@@ -897,8 +976,8 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
         if ck.ink then val:SetTextColor(ck.ink[1], ck.ink[2], ck.ink[3]) cap:SetTextColor(ck.ink[1], ck.ink[2], ck.ink[3])
         else val:SetTextColor(1, 1, 1) cap:SetTextColor(.82, .82, .86) end
       else
-        X.At(cap, 203, 141, "LEFT")
-        X.At(val, 203, 156, "LEFT")
+        X.Spot(cap, 203, 141, "LEFT")
+        X.Spot(val, 203, 156, "LEFT")
         val:SetTextColor(1, 1, 1)
         cap:SetTextColor(K.accent[1], K.accent[2], K.accent[3])
       end
@@ -926,10 +1005,10 @@ pfUI:RegisterModule("xmas-skin", "vanilla:tbc", function ()
   function X.Header(bar)
     local function Pair(x, cap)
       local c = W.Font(bar:CreateFontString(nil, "OVERLAY"), 11, K.accent[1], K.accent[2], K.accent[3])
-      X.At(c, x, 141, "LEFT")
+      X.Spot(c, x, 141, "LEFT")
       c:SetText(cap)
       local v = W.Font(bar:CreateFontString(nil, "OVERLAY"), 17, 1, 1, 1)
-      X.At(v, x, 156, "LEFT")
+      X.Spot(v, x, 156, "LEFT")
       return v, c
     end
     local online, onlineCap = Pair(103, "ONLINE:")

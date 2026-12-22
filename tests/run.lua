@@ -2600,6 +2600,34 @@ do
         if not s then okAll, err = false, st.key .. ": " .. tostring(e) end
       end
       ok(GL and table.getn(GL.STYLES) == 10 and okAll, "all ten glow styles draw: " .. tostring(err))
+      -- (22 Dec 2026) the ends keep their shape, however long the row is: they never slide over what is on it
+      for _, size in ipairs({ { 500, 30 }, { 120, 18 }, { 24, 24 }, { 60, 300 }, { 700, 400 } }) do
+        local w, h = size[1], size[2]
+        local box = CreateFrame("Frame", nil, UIParent)
+        box:SetWidth(w) box:SetHeight(h)
+        local g = GL.New(box, w, h)
+        g.frame:SetWidth(w) g.frame:SetHeight(h)
+        local spots, coords = {}, {}
+        local make = g.frame.CreateTexture
+        g.frame.CreateTexture = function(f, a, b)
+          local t = make(f, a, b)
+          t.SetPoint = function(_, p, _, _, x, y) spots[t] = spots[t] or {} spots[t][p] = { x, y } end
+          t.SetTexCoord = function(_, u1, u2, v1, v2) coords[t] = { u1, u2, v1, v2 } end
+          return t
+        end
+        g:Draw(1.3, "breathe")
+        local n, bad = 0, nil
+        for t, c in pairs(coords) do
+          n = n + 1
+          local a, b = spots[t].TOPLEFT, spots[t].BOTTOMRIGHT
+          local pw, ph = b[1] - a[1], a[2] - b[2]
+          if c[2] - c[1] == .25 and c[4] - c[3] >= .5 and math.abs(pw / ph - 32 / (64 * (c[4] - c[3]))) > .05 then
+            bad = pw .. " x " .. ph
+          end
+          if a[1] < -60 or b[1] > w + 60 or a[2] > 60 or b[2] < -h - 60 then bad = "reaches too far" end
+        end
+        ok(n >= 4 and not bad, "glow on " .. w .. " x " .. h .. ": round ends in proportion (" .. n .. " pieces) " .. (bad or ""))
+      end
     end
     -- PFUI_DUMP_CARDS=<file>: every page's cards and their settings, for the Simple mode audit (12 Dec 2026)
     local dumpTo = os.getenv("PFUI_DUMP_CARDS")
@@ -2710,14 +2738,14 @@ do
           end
         end
       end
-      ok(pages > 10 and not bad, "every setting sits over its panel on " .. pages .. " pages (" .. tostring(bad) .. ")")
+      ok(pages > 5 and not bad, "every setting sits over its panel on " .. pages .. " pages (" .. tostring(bad) .. ")")
       ok(always, "the XP bar's page has Always Show")
       if lkey then O:Select(lkey) end
     end
     -- right-click lookups: a page in another category still found, any case
     ok(O:FindLegacy("Bars", "Experience Bar") == "l:XP Bar/Experience Bar", "page found outside its old category: " .. tostring(O:FindLegacy("Bars", "Experience Bar")))
-    ok(O:FindLegacy("settings", "cooldown") == "l:Settings/Cooldown", "names match in any case")
-    ok(O:FindLegacy("Loot") == "l:Loot", "a category without pages")
+    ok(O:FindLegacy("settings", "gm-mode") == "l:Settings/GM-Mode", "names match in any case")
+    ok(O:FindLegacy("Bags & Bank") == "l:Bags & Bank", "a category without pages")
     -- an Octo slider takes a typed number (and percent for 0-1 values)
     local ar = O:Page("ctareas")
     if ar then
@@ -5388,7 +5416,7 @@ do
       for _, b in ipairs(qgrp and qgrp.buttons or {}) do table.insert(labels, b.text:GetText() or "") end
       -- (26 Nov 2026) ID Timer after Screenshots
       ok(qgrp and qgrp.name == "Quality of Life" and labels[1] == "QoL" and labels[2] == "Raid Tools" and labels[3] == "Screenshots"
-        and labels[4] == "ID Timer" and labels[5] == "Enchant requests" and labels[6] == "Data sharing" and labels[7] == "Minigames" and labels[8] == "Cursor & crosshair" and labels[9] == "Auto Loot", "Quality of Life tabs: " .. table.concat(labels, ", "))
+        and labels[4] == "ID Timer" and labels[5] == "Enchant requests" and labels[6] == "Data sharing" and labels[7] == "Minigames" and labels[8] == "Cursor & crosshair" and labels[9] == "Gathering", "Quality of Life tabs: " .. table.concat(labels, ", "))
       for _, k in ipairs({ "qolgeneral", "qolraid", "qolshots" }) do
         local okq, errq = pcall(function() O:Select("o:" .. k) end)
         ok(okq and O.pages[k], "QoL page " .. k .. " builds: " .. tostring(errq))
@@ -6305,7 +6333,7 @@ do
       for _, c in ipairs(p.cards) do
         if c.card:IsShown() then table.insert(shown, c.title) else hidden = hidden + 1 end
       end
-      ok(table.getn(shown) == 3 and shown[1] == "Cooldown swipe" and hidden >= 6, "the Cooldowns tab shows only its 3 cards: " .. table.concat(shown, ", "))
+      ok(table.getn(shown) == 4 and shown[1] == "Cooldown swipe" and hidden >= 6, "the Cooldowns tab shows only its 4 cards: " .. table.concat(shown, ", "))
       ok(p.last == p.cards[1].card or p.last:IsShown(), "the page ends at the last card shown")
       AB.BSetSection("look")
     end

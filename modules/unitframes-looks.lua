@@ -162,7 +162,8 @@ pfUI:RegisterModule("unitframes-looks", "vanilla:tbc", function ()
     local K = W.C
     W.Card(p, "Pick a look", { icon = "Interface\\Icons\\INV_Misc_Gem_Diamond_01", tip = "Click a picture: the frame wears it at once. "
       .. "Your size, place, texts and buffs stay; painted art comes off." })
-    local CW, CH, per = 250, 80, 3
+    local CH, per = 80, 5
+    local CW = math.floor((W.CW - (per - 1) * 8) / per)
     local n = table.getn(CL.STYLES)
     local rows = math.ceil(n / per)
     local box = W.Row(p, rows * (CH + 6) - 6, 0, 6)

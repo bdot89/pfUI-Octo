@@ -89,7 +89,7 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
         return "|cff888888Seconds from the yell to the buff:|r " .. table.concat(parts, ", ") .. "  |cff888888* a guess until it lands on you once|r"
       end)
     end
-    W.Card(p, "Vendor and loot")
+    W.Card(p, "Vendor")
     Chk(p, "Auto sell grey items", "Grey items are sold when you open a vendor.", "global", nil, "autosell")
     -- (25 Nov 2026, Лев: Automaton's "Always sell" list) items sold with the greys, and greys you keep
     W.Live(p, function()
@@ -138,12 +138,6 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
       { "Take off a list...", function() ListMenu(this) end, 140, "Pick an item on either list to take it off." },
     })
     Chk(p, "Auto repair", "Everything is repaired when you open a vendor that repairs.", "global", nil, "autorepair")
-    Chk(p, "No loot confirmation (solo)", "Bind-on-pickup loot is taken without asking while you are not in a group.", "loot", nil, "autopickup")
-    Chk(p, "Loot window at the mouse", "The loot window opens where your mouse is.", "loot", nil, "mousecursor")
-    Chk(p, "Loot window fits its items", "The loot window grows and shrinks with what is in it.", "loot", nil, "autoresize")
-    Chk(p, "Advanced master loot menu", "A bigger master loot menu.", "loot", nil, "advancedloot")
-    Chk(p, "Announce roll results", "Who won and with what, in chat.", "loot", nil, "rollannounce")
-    Chk(p, "Roll timer in the item's colour", "The loot roll timer bar in the item's rarity colour.", "loot", nil, "raritytimer")
 
     W.Card(p, "Map and tooltips")
     Chk(p, "pfUI Octo minimap button", "A button on the minimap: click opens these options, right-click moves frames, "
@@ -151,6 +145,24 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
       function() if O.ShowMinimap then O.ShowMinimap() end end)
     Chk(p, "Reveal the whole map", "Areas you have not been to show on the world map.", "appearance", "worldmap", "mapreveal")
     Chk(p, "Map exploration points", "Marks the spots that count for exploration.", "appearance", "worldmap", "mapexploration")
+    if C.appearance.worldmap then
+      local function DD(name)
+        local out = {}
+        for _, e in ipairs(pfUI.gui.dropdowns[name] or {}) do
+          local _, _, k, l = string.find(e, "^(.-):(.*)$")
+          if k then table.insert(out, { key = k, label = l }) end
+        end
+        return out
+      end
+      W.Color(p, "Colour of unseen areas", "The tint of the parts you have not been to.",
+        function() return GetStringColor(C.appearance.worldmap.mapreveal_color) end, function(r, g, b, a)
+          C.appearance.worldmap.mapreveal_color = string.format("%.2f,%.2f,%.2f,%.2f", r, g, b, a or 1)
+          Reload()
+        end)
+      Chk(p, "Class colours on the map", "Your group's names on the world map and the battle map.", "appearance", "worldmap", "colornames")
+      Drop(p, "Group dots", "How big your group and raid show on the map.", DD("mapcircle"), "appearance", "worldmap", "groupcircles")
+      Drop(p, "Map tooltip size", nil, DD("maptooltip"), "appearance", "worldmap", "tooltipsize")
+    end
     -- (21 Nov 2026, Lo5t1ncyb3r: Magnify built in)
     Chk(p, "Zoom into the world map", "Mouse wheel over the map zooms in where the cursor is (up to 4x), drag moves the "
       .. "view, a new zone starts whole again (Magnify built in). Shift + wheel: map opacity, Ctrl + wheel: window size. "
@@ -172,6 +184,14 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
     Chk(p, "Glow: in combat", "A soft glow round the screen's edge while you fight.", "appearance", "infight", "screen")
     Chk(p, "Glow: you have aggro", "The edge glows while a mob is on you.", "appearance", "infight", "aggro")
     Chk(p, "Glow: low health", "The edge glows when your health is low.", "appearance", "infight", "health")
+    do
+      local list = {}
+      for _, e in ipairs(pfUI.gui.dropdowns.glowintensity or {}) do
+        local _, _, k, l = string.find(e, "^(.-):(.*)$")
+        if k then table.insert(list, { key = k, label = l }) end
+      end
+      Drop(p, "Glow strength", "For the three glows above.", list, "appearance", "infight", "intensity")
+    end
     -- (3 Dec 2026, no option twice) energy and mana ticks: Unit frames > Frames > All frames: class extras
     Chk(p, "Add-on errors in chat", "Lua errors print in chat instead of a pop-up.", "global", nil, "errors")
     Chk(p, "One line of red errors", "\"Not enough mana\" and friends: one line at a time.", "global", nil, "errors_limit")
@@ -284,10 +304,8 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
       end)
     end
     if C.weirdutils then
-      W.Card(p, "World markers", { tip = "Needs DucielPerf or WeirdUtils (world markers on). WeirdUtils' settings: Settings > WeirdUtils." })
-      O.PfChk(p, "World marker bar", "A bar of the world markers: left-click on you, right-click then click the ground, Shift-click removes.",
-        Group("weirdutils"), "bar", Reload)
-      O.PfChk(p, "Lock the marker bar", "It cannot be dragged.", Group("weirdutils"), "lock", Reload)
+      W.Card(p, "World markers", { tip = "Needs DucielPerf or WeirdUtils (world markers on)." })
+      W.Buttons(p, { { "World markers", function() O:Open("weirdutils") end, 150, "Place and clear them, and the marker bar: the WeirdUtils page." } })
     end
   end
   O:AddPage("Quality of Life", "qolraid", "Raid Tools", BuildRaid)
@@ -308,7 +326,38 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
       function(v) return (v == 0) and "off" or (v .. " min") end)
     W.Card(p, "The picture")
     Chk(p, "A line saying what happened", nil, "screenshot", nil, "caption")
+    local fonts = {}
+    for _, e in ipairs(pfUI.gui.dropdowns.fonts or {}) do
+      local _, _, k, l = string.find(e, "^(.-):(.*)$")
+      if k then table.insert(fonts, { key = k, label = l }) end
+    end
+    Drop(p, "The line's font", nil, fonts, "screenshot", nil, "caption_font")
+    O.PfSld(p, "The line's size", nil, 8, 40, 1, Group("screenshot"), "caption_size", Reload, function(v) return v .. " px" end)
     Chk(p, "Hide the interface", "Everything but the game world is hidden for the picture.", "screenshot", nil, "hideui")
   end
   O:AddPage("Quality of Life", "qolshots", "Screenshots", BuildShots)
+
+  -- ---------------------------------------------------------------- Loot window (Bags & Loot)
+  -- (22 Dec 2026) the loot window's settings were half on QoL > Vendor and loot, all on pfUI's old Loot page
+  local function BuildLoot(p)
+    W.Heading(p, "Loot window and rolls", { about = "The window you loot from, the roll bars and what is said about rolls. "
+      .. "What is picked up by itself: Auto Loot. What is left behind: Loot Filter." })
+    W.Card(p, "Loot window")
+    Chk(p, "Open at the mouse", "The loot window opens where your mouse is.", "loot", nil, "mousecursor")
+    Chk(p, "Fit its items", "The loot window grows and shrinks with what is in it.", "loot", nil, "autoresize")
+    Chk(p, "No loot confirmation (solo)", "Bind-on-pickup loot is taken without asking while you are not in a group.", "loot", nil, "autopickup")
+    Chk(p, "Advanced master loot menu", "A bigger master loot menu.", "loot", nil, "advancedloot")
+    W.Card(p, "Rolls")
+    Chk(p, "Timer in the item's colour", "The roll timer bar in the item's rarity colour.", "loot", nil, "raritytimer")
+    Chk(p, "Announce who won", "Who won and with what, in chat.", "loot", nil, "rollannounce")
+    local list = {}
+    local rar = pfUI.gui.dropdowns.loot_rarity
+    if type(rar) == "function" then rar = rar() end
+    for _, e in ipairs(rar or {}) do
+      local _, _, k, l = string.find(e, "^(.-):(.*)$")
+      if k then table.insert(list, { key = k, label = l }) end
+    end
+    Drop(p, "Announce from", "The lowest quality that is announced.", list, "loot", nil, "rollannouncequal")
+  end
+  O:AddPage("Loot", "lootwin", "Loot window", BuildLoot)
 end)

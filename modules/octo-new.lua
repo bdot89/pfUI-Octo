@@ -58,8 +58,8 @@ local SEED = {
     text = "Unit Frames > Raid layout > Raid pets: the pets' own grid - rows or columns, how many per line, which way it grows." },
   { id = "raidpets", page = "ufframes", card = "All frames: party and raid", label = "Raid pets frame", ver = "1.4.64",
     text = "Unit Frames: a Raid pets frame - every pet in your party or raid in one box, looking like your raid frames." },
-  { id = "uitext", page = "stlook", card = "Ready-made", label = "Ready-made", ver = "1.4.54",
-    text = "Settings > UI look > Text: ready-made text looks for all of pfUI, fonts and sizes in one place." },
+  { id = "uitext", page = "sttext", card = "Ready-made", label = "Ready-made", ver = "1.4.54",
+    text = "Settings > Text & fonts: ready-made text looks for all of pfUI, fonts and sizes in one place." },
   { id = "uisizes", page = "stlook", card = "All windows", label = "Every window", ver = "1.4.54",
     text = "Settings > UI look > Sizes: make pfUI's windows (bags, mail, auction house, loot ...) bigger or smaller, all or each." },
   { id = "uiglow", page = "stlook", card = "Glow on new things", label = "Glow on new things", ver = "1.4.54",
@@ -92,8 +92,8 @@ local SEED = {
     text = "Settings > General: a new account list on the login screen - every account, one-click Play, characters with Horde / Alliance crest, gold, new mail and guild. Started with the Play OctoWoW shortcut." },
   { id = "fixtext", page = "stgeneral", card = "UI scale", label = "UI scale", ver = "1.4.38",
     text = "Settings > General > UI scale: Fix missing letters draws all text again when letters went missing. Also /fixtext." },
-  { id = "quiverfill", page = "lzmore", label = "Fill my quiver", ver = "1.4.28",
-    text = "OctoLazy > Bags, chat & more: your ammo moves from your bags into your quiver or ammo pouch by itself." },
+  { id = "quiverfill", page = "qolgeneral", label = "Fill my quiver", ver = "1.4.28",
+    text = "Quality of Life > QoL > Quiver: your ammo moves from your bags into your quiver or ammo pouch by itself." },
   { id = "packgap", page = "mtdata", label = "New fight after a pause of", ver = "1.4.28",
     text = "Meters > Data: pack to pack, the fight ends after a few seconds without damage and the next pack starts fresh." },
   { id = "xmaslights", page = "home", label = "Twinkle", ver = "1.4.34",
@@ -382,13 +382,15 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
       if e.page == p then
         for _, it in ipairs(items) do
           if e.label == W.T(it.label) and (not it.card or (e.card and e.card.title == it.card)) then
-            local f = FrameOf(e.region)
+            local f = e.button or FrameOf(e.region)
             if f then
               local m = { item = it, region = f, entry = e, card = e.card, page = p }
               m.glow = Glow(f)
               m.badge = Badge(f)
               local lab = f.label or f.text
-              if lab and lab.GetStringWidth then
+              if e.button then
+                m.badge:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", 4, -7)
+              elseif lab and lab.GetStringWidth then
                 m.badge:SetPoint("LEFT", lab, "LEFT", math.floor(lab:GetStringWidth() or 60) + 8, 0)
               else
                 m.badge:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 4, -6)

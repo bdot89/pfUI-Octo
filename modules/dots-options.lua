@@ -566,7 +566,7 @@ pfUI:RegisterModule("dots-options", "vanilla", function ()
       table.insert(tiles, { pr.label, pr.tip, nil, function() P.Preset(k) Up() O:Refresh() end, "pick" })
     end
     W.Tiles(p, { tiles[1], tiles[2], tiles[3], tiles[4] })
-    W.Tiles(p, { tiles[5], tiles[6], tiles[7] })
+    W.Tiles(p, { tiles[5], tiles[6], tiles[7] }, 4)
 
     W.Card(p, "Profile management", { icon = ICON .. "INV_Misc_Note_04" })
     local names = {}

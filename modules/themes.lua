@@ -305,14 +305,16 @@ pfUI:RegisterModule("themes", "vanilla:tbc", function ()
 
     W.Card(p, "Ready-made")
     W.Note(p, "Your look now is saved as |cffffd100Before ...|r under Your themes first, so you can always go back.", 10)
-    for _, bb in ipairs(TH.BUILTIN) do
+    -- (22 Dec 2026) three tiles a line: the name and what it looks like
+    local line = {}
+    for i, bb in ipairs(TH.BUILTIN) do
       local b = bb
-      W.Buttons(p, { { b.label, function()
+      table.insert(line, { b.label, b.text, nil, function()
         CreateQuestionDialog("Use the theme '" .. b.label .. "'? The UI reloads.", function()
           TH.Use(b.theme or TH.Defaults(), b.label, true) ReloadUI()
         end)
-      end, 150, b.text, role = "go" } })
-      W.Note(p, "|cff999999" .. b.text .. "|r", 10)
+      end, plain = true })
+      if table.getn(line) == 3 or i == table.getn(TH.BUILTIN) then W.Tiles(p, line, 3) line = {} end
     end
 
     W.Card(p, "Your themes")
