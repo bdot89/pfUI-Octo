@@ -2,6 +2,16 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.3", {
+    { "No more big killing blow message", "the number that killed gets a small skull instead. Want words? Combat Text > Messages and sounds > \"A line in Messages\"." },
+    { "Your own combat text areas", "on Combat Text > Scrolling areas, right-click an area in the preview to pick which messages show there, or an empty spot to make a new area (up to six)." },
+    { "Clean combat text look", "tidy columns, small messages, a short pop on crits. It is the new standard if you never changed your combat text; anything you set up stays. The old one is called \"Fountain Octo\"." },
+    { "Sharp combat text", "letters are drawn at whole screen pixels and never stretched. Rewards close together add up in one line." },
+    { "One right-click loots the whole pile", "Auto Loot takes every corpse around you, then follows your rules. The rule that left grey items behind is now off as standard." },
+    { "Loot reminder", "once a session you are told when a rule of yours leaves loot behind, with a button to switch it off." },
+    { "Looting fixed", "no empty black loot box any more, and an emptied corpse is not opened again." },
+    { "Tidier options pages", "clearer menu on the left, squared-up pages, and previews made for their own page." },
+  } },
   { "1.7.2", {
     { "Buff time stays", "the time left on your player frame's buffs no longer vanishes when a buff is new or renewed." },
     { "Cast bar runs smoothly to the end", "it no longer drops back just before a cast finishes." },
@@ -177,10 +187,5 @@ pfUI.octoNotes = {
     { "Nameplate names line up", "Nameplates > Look > Name: where it sits > \"Line up\" - Left keeps every name starting at the same spot, whatever its length (Deathanu)." },
     { "Raid pets frame", "Unit Frames: every pet in your party or raid in one box, looking like your raid frames." },
     { "Chat bar highlight", "Chat & Panels > Design: pick the open button's highlight colour, style (glow, line, fill, pill, dot) and strength." },
-  } },
-  { "1.4.63", {
-    { "Smooth player frame fade", "the out-of-combat fade now glides out over a second and comes back in a blink, instead of stepping down in visible jumps (JCriterio)." },
-    { "No more red errors on the Chat & Panels page", "the chat preview there sent an error every moment it was open (JCriterio)." },
-    { "Chat error at login fixed", "\"FloatingChatFrame.lua:1019: attempt to perform arithmetic on a nil value\" no longer fills the chat when a chat window has no place on screen yet." },
   } },
 }

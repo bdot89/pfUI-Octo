@@ -153,6 +153,19 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.3
+
+Coming from 1.6.0 or newer, a /reload is enough. From an older version, close the game fully first.
+
+- 💀 **No more big killing blow message:** the number that killed gets a small skull instead. Want words? Combat Text > Messages and sounds > "A line in Messages".
+- 🧭 **Your own combat text areas:** on Combat Text > Scrolling areas, right-click an area in the preview to pick which messages show there, or an empty spot to make a new area (up to six).
+- ✨ **Clean combat text look:** tidy columns, small messages, a short pop on crits. It is the new standard if you never changed your combat text; anything you set up stays. The old one is called "Fountain Octo".
+- 🔎 **Sharp combat text:** letters are drawn at whole screen pixels and never stretched. Rewards close together add up in one line.
+- 💰 **One right-click loots the whole pile:** Auto Loot takes every corpse around you, then follows your rules. The rule that left grey items behind is now off as standard.
+- 🔔 **Loot reminder:** once a session you are told when a rule of yours leaves loot behind, with a button to switch it off.
+- 📦 **Looting fixed:** no empty black loot box any more, and an emptied corpse is not opened again.
+- 🖼️ **Tidier options pages:** clearer menu on the left, squared-up pages, and previews made for their own page.
+
 ## 📜 New in 1.7.2
 
 Coming from 1.6.0 or newer, a /reload is enough. From an older version, close the game fully first.
