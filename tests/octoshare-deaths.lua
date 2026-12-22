@@ -7,7 +7,7 @@ local function ok(cond, what)
 end
 
 -- a minimal pfUI module host
-pfUI = { octoshare = { Emit = function(kind, payload) table.insert(sent, kind .. "^" .. payload) end,
+pfUI = { api = { libclient = { Every = function() end } }, octoshare = { Emit = function(kind, payload) table.insert(sent, kind .. "^" .. payload) end,
                        Enabled = function() return true end } }
 pfUI_cache = { octoshare = {} }
 local frame = { RegisterEvent = function() end, SetScript = function() end }
