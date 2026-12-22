@@ -153,6 +153,13 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.13
+
+No new files: /reload is enough.
+
+- 💰 **Sell price coins stand still:** they no longer flash while you hover an item in your bags.
+- 👕 **Works with Tmog:** the price is now added after other addons are done with the tooltip, so it should no longer go missing on armor and weapons.
+
 ## 📜 New in 1.7.12
 
 No new files: /reload is enough.

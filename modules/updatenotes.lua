@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.13", {
+    { "Sell price coins stand still", "they no longer flash while you hover an item in your bags." },
+    { "Works with Tmog", "the price is now added after other addons are done with the tooltip, so it should no longer go missing on armor and weapons." },
+  } },
   { "1.7.12", {
     { "One buff, one icon", "a new buff no longer fills every empty place in the buff row. It could happen with hidden buffs and weapon buffs in a row of their own." },
     { "Sell price on armor and weapons", "the coins stay when another addon, like a transmog addon, writes the tooltip again." },
@@ -190,11 +194,5 @@ pfUI.octoNotes = {
   { "1.4.74", {
     { "OctoLoot ticks the quests you finished", "each list opens with how many are done; \"Check completed\" ticks every quest your chains show as done; right-click a quest to tick it by hand (, exotico)." },
     { "Combat text on plates with two or more targets", "every plate shows its numbers again (FilotiKilla)." },
-  } },
-  { "1.4.73", {
-    { "OctoLoot has every instance quest", "2,400+ dungeon, raid and battleground quests (was about 500), from pfQuest's database." },
-    { "Related items in every dungeon and raid", "quest rewards, what tokens and idols turn into, every set and the faction's rewards (ZG enchants, AQ and Naxx tokens) on one page (exotico)." },
-    { "Search finds anything", "every quest and item in the game, with where it drops or who sells it." },
-    { "Enchant links and wishlist fixed", "Shift-click links an enchant, Alt-click puts it on your wishlist (exotico)." },
   } },
 }
