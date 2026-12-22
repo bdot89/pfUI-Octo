@@ -475,6 +475,19 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
   end
 
   -- after pfUI refreshes a frame: what the unit is now
+  -- the frame of the unit you target (22 Dec 2026: on a new target only this is looked at, not all of UO.Update for
+  -- every raid frame)
+  function UO.Selected(f, c, unit, exists)
+    if c.o_selhl == "1" and exists and f.label ~= "target" and UnitIsUnit(unit, "target") then
+      local r, g, b = 1, 1, 1
+      if GetAccentColor then r, g, b = GetAccentColor() end
+      Edges(f.octoSel, 1, r, g, b, 1)
+      f.octoSel:Show()
+    else
+      f.octoSel:Hide()
+    end
+  end
+
   function UO.Update(f)
     local c = f and f.config
     if not c or not f.octoClass then return end
@@ -605,15 +618,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
       f.octoStatusText:Hide()
     end
 
-    -- the frame of the unit you target
-    if c.o_selhl == "1" and exists and f.label ~= "target" and UnitIsUnit(unit, "target") then
-      local r, g, b = 1, 1, 1
-      if GetAccentColor then r, g, b = GetAccentColor() end
-      Edges(f.octoSel, 1, r, g, b, 1)
-      f.octoSel:Show()
-    else
-      f.octoSel:Hide()
-    end
+    UO.Selected(f, c, unit, exists)
 
     -- debuffs in their colour
     if f.octoForceDebuff and GetTime() >= f.octoForceDebuff then f.octoForceDebuff = nil end
@@ -704,7 +709,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     f.octoFlash.start = GetTime()
     f.octoFlash:SetAlpha(1)
     f.octoFlash:Show()
-    if UO.watch then UO.watch.next = 0 end
+    if UO.watch then UO.watch.next, UO.watch.fullAt = 0, 0 end
   end
 
   local ev = CreateFrame("Frame")
@@ -715,11 +720,16 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
       local heal = arg2 == "HEAL"
       if not heal and (arg2 ~= "WOUND" or (tonumber(arg4) or 0) <= 0) then return end
       for _, f in ipairs(pfUI.uf.frames) do
-        if f.config and f.config.o_flash == "1" and Unit(f) == arg1 and f:IsVisible() then UO.Flash(f, heal) end
+        local c = f.config
+        if c and c.o_flash == "1" and Unit(f) == arg1 and f:IsVisible() then UO.Flash(f, heal) end
       end
     elseif event == "PLAYER_TARGET_CHANGED" then
       for _, f in ipairs(pfUI.uf.frames) do
-        if f.config and f.config.o_selhl == "1" and f:IsVisible() then UO.Update(f) end
+        local c = f.config
+        if c and c.o_selhl == "1" and f.octoSel and f:IsVisible() then
+          local unit = Unit(f)
+          UO.Selected(f, c, unit, unit and UnitExists(unit))
+        end
       end
       if C.unitframes.o_targetsound == "1" then
         if not UnitExists("target") then
@@ -750,14 +760,26 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     this.last = now
     local busy = false
     local pulse = .45 + .55 * math.abs(math.sin(now * 4))
-    for _, f in ipairs(pfUI.uf.frames) do
+    -- (22 Dec 2026) in a raid fight some bar is always moving: every frame was walked 30 times a second for it. In
+    -- between the ten full looks a second only the frames that move now (moving) are done.
+    local all = now >= (this.fullAt or 0)
+    local moving, movingN = this.moving, 0
+    if all or not moving then
+      all = true
+      this.fullAt = now + .1
+      moving = {}
+      this.moving = moving
+    end
+    for i, f in ipairs(all and pfUI.uf.frames or moving) do
       local c = f.config
+      local was = busy
+      busy = false
       if c and f:IsVisible() then
         -- combat flash fades over half a second
         local fl = f.octoFlash
-        if fl and fl:IsShown() then
-          local k = (now - (fl.start or 0)) / .5
-          if k >= 1 then fl:Hide() else fl:SetAlpha(1 - k) busy = true end
+        if fl and fl.start then
+          local k = (now - fl.start) / .5
+          if k >= 1 then fl.start = nil fl:Hide() else fl:SetAlpha(1 - k) busy = true end
         end
         -- fading bar
         local gh = f.octoGhost
@@ -811,6 +833,10 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
           f.happinessIcon:SetAlpha((h and h < 3) and pulse or 1)
         end
       end
+      if all then
+        if busy then movingN = movingN + 1 moving[movingN] = f end
+      end
+      busy = busy or was
     end
     -- (moving: 30 times a second is smooth for a fade or a pulse; still: 10)
     this.next = busy and now + 1 / 30 or now + .1
@@ -1127,10 +1153,17 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     return b
   end
   UO.CastBar = CastBar
+  local groupLabel = {}
   local function CastOn(f)
     local c = f.config
     local label = f.label
-    return c and c.o_cast == "1" and label and (string.find(label, "^raid") or string.find(label, "^party"))
+    if not c or c.o_cast ~= "1" or not label then return false end
+    local g = groupLabel[label]
+    if g == nil then
+      g = (string.find(label, "^raid") or string.find(label, "^party")) and true or false
+      groupLabel[label] = g
+    end
+    return g
   end
   function UO.CastTick(f)
     if not CastOn(f) or not f:IsVisible() then
@@ -1174,9 +1207,12 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
       this.solo = nil
     end
     local anyUp
-    for _, f in ipairs(pfUI.uf.frames or {}) do
+    -- (22 Dec 2026) a frame with no bar up is asked "casting?" every third pass (5 times a second), a few per pass
+    this.turn = math.mod((this.turn or 0) + 1, 3)
+    for i, f in ipairs(pfUI.uf.frames or {}) do
       -- (a bar still up is ticked to hide it; otherwise only frames that can be seen)
-      if f.label and ((f.octoCast and f.octoCast:IsShown()) or (CastOn(f) and f:IsVisible())) then
+      if f.label and ((f.octoCast and f.octoCast:IsShown())
+        or ((UO.castEvents or math.mod(i, 3) == this.turn) and CastOn(f) and f:IsVisible())) then
         pcall(UO.CastTick, f)
         if f.octoCast and f.octoCast:IsShown() then anyUp = true end
       end

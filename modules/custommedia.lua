@@ -195,7 +195,11 @@ pfUI:RegisterModule("custommedia", "vanilla:tbc", function ()
   local function Crop(bar, texture, vertical)
     if not texture or not texture.GetTexture then return end
     local path = texture:GetTexture()
-    local custom = type(path) == "string" and string.find(string.lower(path), "custommedia", 1, true)
+    if path ~= bar.cmPath then
+      bar.cmPath = path
+      bar.cmCustom = type(path) == "string" and string.find(string.lower(path), "custommedia", 1, true) and true or false
+    end
+    local custom = bar.cmCustom
     if not custom then
       if bar.cmCropped then bar.cmCropped, bar.cmFrac = nil, nil texture:SetTexCoord(0, 1, 0, 1) end
       return

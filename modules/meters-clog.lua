@@ -19,10 +19,36 @@ pfUI:RegisterModule("meters-clog", "vanilla", function ()
   local DAMAGE = { SWING_DAMAGE = 0, RANGE_DAMAGE = 3, SPELL_DAMAGE = 3, SPELL_PERIODIC_DAMAGE = 3, DAMAGE_SHIELD = 3, DAMAGE_SPLIT = 3 }
 
   -- the flags: affiliation bits 1 (mine) 2 (party) 4 (raid); type bits 0x1000 pet, 0x2000 guardian
+  -- (each flag number once: a raid's log only ever has a few dozen)
+  local groups, servants = {}, {}
   local function Group(flags)
     if not flags then return false end
-    if mod(flags, 8) ~= 0 then return true end
-    return mod(floor(flags / 4096), 4) ~= 0
+    local g = groups[flags]
+    if g == nil then
+      g = mod(flags, 8) ~= 0 or mod(floor(flags / 4096), 4) ~= 0
+      groups[flags] = g
+    end
+    return g
+  end
+  -- a pet or guardian flagged as yours
+  local function Servant(flags)
+    if not flags then return false end
+    local g = servants[flags]
+    if g == nil then
+      g = mod(flags, 2) == 1 and mod(floor(flags / 4096), 4) ~= 0
+      servants[flags] = g
+    end
+    return g
+  end
+  -- the events whose 12th and 13th values are a spell's id and name
+  local spellSub = {}
+  local function HasSpell(sub)
+    local v = spellSub[sub]
+    if v == nil then
+      v = (sub == "DAMAGE_SHIELD" or sub == "DAMAGE_SPLIT" or string.find(sub, "^SPELL_") or string.find(sub, "^RANGE_")) and true or false
+      spellSub[sub] = v
+    end
+    return v
   end
   M.ClogGroup = Group
 
@@ -55,9 +81,14 @@ pfUI:RegisterModule("meters-clog", "vanilla", function ()
     -- pet flagged as yours (affiliation bit 1, type bits 0x3000) is yours when nothing else says
     if M.SetOwner then
       if (sub == "SPELL_SUMMON" or sub == "SPELL_CREATE") and src and tgt then M.SetOwner(tgt, src) end
-      local me = UnitName("player")
-      if src and sf and mod(sf, 2) == 1 and mod(floor(sf / 4096), 4) ~= 0 and src ~= me and not M.owners[src] then M.SetOwner(src, me) end
-      if tgt and df and mod(df, 2) == 1 and mod(floor(df / 4096), 4) ~= 0 and tgt ~= me and not M.owners[tgt] then M.SetOwner(tgt, me) end
+      if src and not M.owners[src] and Servant(sf) then
+        local me = UnitName("player")
+        if src ~= me then M.SetOwner(src, me) end
+      end
+      if tgt and not M.owners[tgt] and Servant(df) then
+        local me = UnitName("player")
+        if tgt ~= me then M.SetOwner(tgt, me) end
+      end
     end
     -- who is worth the work: your group (and pets), anyone with "everyone nearby" on; an enemy's death only
     -- when the group hit it
@@ -68,7 +99,7 @@ pfUI:RegisterModule("meters-clog", "vanilla", function ()
     local r
 
     -- spell names -> ids, for the right picture (breakdown rows: C_Spell.GetSpellTexture(id))
-    if a13 and type(a12) == "number" and a12 > 0 and (DAMAGE[sub] == 3 or string.find(sub, "^SPELL_") or string.find(sub, "^RANGE_")) then
+    if a13 and type(a12) == "number" and a12 > 0 and HasSpell(sub) then
       ids[a13] = a12
     end
     if (sub == "SPELL_INTERRUPT" or sub == "SPELL_DISPEL") and a16 and type(a15) == "number" and a15 > 0 then ids[a16] = a15 end

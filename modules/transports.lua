@@ -909,7 +909,8 @@ pfUI:RegisterModule("transports", "vanilla", function ()
       lookAt = clock + .5
       -- (21 Dec 2026, "super optimize": this measured you against every route twice a second, everywhere) far from
       -- every route and with no transport in sight: a look every 2 seconds is enough to notice either
-      if clock >= rideAt and not TR.InTram() then
+      -- (22 Dec 2026) and none in a fight: nobody boards a boat then
+      if clock >= rideAt and not TR.InTram() and not UnitAffectingCombat("player") then
         local seen = TR.Look(time(), clock)
         TR.Ride(time(), clock)
         rideAt = clock + ((seen or TR.ride.id) and 0 or 2)

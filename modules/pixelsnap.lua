@@ -99,17 +99,45 @@ pfUI:RegisterModule("pixelsnap", "vanilla:tbc", function ()
     end
   end
 
+  -- one frame that moved, and those locked to another one (they move along)
+  function N.PassOne(list)
+    if not On() then return end
+    for f in pairs(list) do
+      if f.backdrop then N.Edge(f.backdrop) end
+      N.Place(f)
+    end
+    for _, f in pairs(pfUI.movables or {}) do
+      local pos = type(f) == "table" and f.GetName and C.position and C.position[f:GetName() or ""]
+      if pos and pos.attach then N.Place(f) end
+    end
+  end
+
   local run = CreateFrame("Frame")
   N.run = run
   run:Hide()
+  local one = {}
   run:SetScript("OnUpdate", function()
     if GetTime() < (this.at or 0) then return end
     -- (never under a moving mouse in layout mode: it waits until that closes)
     if pfUI.unlock and pfUI.unlock.IsShown and pfUI.unlock:IsShown() then this.at = GetTime() + 1 return end
+    -- (22 Dec 2026) the whole screen's borders are a hitch: in a fight they wait for its end
+    if this.full and UnitAffectingCombat("player") then
+      if next(one) then N.PassOne(one) for f in pairs(one) do one[f] = nil end end
+      this.at = GetTime() + 1
+      return
+    end
     this:Hide()
-    N.Pass()
+    if this.full then
+      this.full = nil
+      N.Pass()
+    else
+      N.PassOne(one)
+    end
+    for f in pairs(one) do one[f] = nil end
   end)
-  function N.Soon(wait)
+  -- f: only that frame moved
+  function N.Soon(wait, f)
+    if f then one[f] = true else run.full = true end
     run.at = GetTime() + (wait or .3)
     run:Show()
   end

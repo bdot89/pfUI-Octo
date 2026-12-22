@@ -784,6 +784,14 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
       return
     end
 
+    -- (22 Dec 2026) somebody else's gear changed: not our buttons
+    if event == "UNIT_INVENTORY_CHANGED" and arg1 and arg1 ~= "player" then return end
+    -- (auto attack went on or off: which button glows as active, nothing else)
+    if event == "PLAYER_ENTER_COMBAT" or event == "PLAYER_LEAVE_COMBAT" then
+      eventcache["ACTIONBAR_UPDATE_STATE"] = true
+      return
+    end
+
     -- handle global events
     for id in pairs(buttoncache) do
       updatecache[id] = true
@@ -818,7 +826,9 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
     end
 
     -- run cached usable usable actions
-    if evDue and eventcache["ACTIONBAR_UPDATE_USABLE"] then
+    -- (22 Dec 2026: comes with every mana, rage or energy tick - ten looks a second at most)
+    if evDue and eventcache["ACTIONBAR_UPDATE_USABLE"] and (self.usableAt or 0) <= GetTime() then
+      self.usableAt = GetTime() + .1
       eventcache["ACTIONBAR_UPDATE_USABLE"] = nil
       for id, button in pairs(buttoncache) do
         -- (once ClassicAPI's ACTION_USABLE_CHANGED has come it redoes just the slots that changed - see below;
@@ -845,8 +855,9 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
     end
 
     -- hidden buttons that missed an update catch up once they show
+    -- (22 Dec 2026: their OnShow sets staleAt to 0. Every hidden button was asked "shown now?" 20 times a second)
     if stale and staleAt <= GetTime() then
-      staleAt = GetTime() + .05
+      staleAt = GetTime() + 1
       stale = nil
       for id, button in pairs(buttoncache) do
         if button.stale then
@@ -860,19 +871,34 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
       end
     end
 
-    for id in pairs(updatecache) do
-      -- run updates based on slot
-      if buttoncache[id] then pfUI.bars.ButtonFullUpdate(buttoncache[id]) end
-
-      -- run updates on paging actionbar if required
-      for i=1,12 do
-        if pfUI.bars[1] and pfUI.bars[1][i] and pfUI.bars[1][i].id == id then
-          pfUI.bars.ButtonFullUpdate(pfUI.bars[1][i])
+    -- (22 Dec 2026, "combat needs to be super smooth") a stance, a page or a piece of gear changed: every one of the 120+
+    -- buttons was redone in one drawn frame, hidden ones too - the longest stall of a fight. Now the buttons you see
+    -- of the first bar (it changes with your stance) come at once, the others a dozen per drawn frame; hidden ones
+    -- wait until they show (stale, above).
+    if next(updatecache) then
+      local first, done = pfUI.bars[1], 0
+      if first then
+        for i=1,12 do
+          local b = first[i]
+          if b and b.id and updatecache[b.id] and buttoncache[b.id] ~= b then
+            if b:IsVisible() then pfUI.bars.ButtonFullUpdate(b) done = done + 1 else b.stale = true stale = true end
+          end
         end
       end
-
-      -- clear update cache
-      updatecache[id] = nil
+      for id in pairs(updatecache) do
+        local b = buttoncache[id]
+        if not b then
+          updatecache[id] = nil
+        elseif not b:IsVisible() then
+          b.stale = true
+          stale = true
+          updatecache[id] = nil
+        elseif done < 12 or b.bar == 1 then
+          pfUI.bars.ButtonFullUpdate(b)
+          done = done + 1
+          updatecache[id] = nil
+        end
+      end
     end
 
     -- (octo: once ClassicAPI's range event has come, it re-checks each slot as it changes - the full pass below
@@ -1269,6 +1295,7 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
 
       -- add to buttoncache
       buttoncache[id] = f
+      f:SetScript("OnShow", function() if this.stale then staleAt = 0 end end)
     end
 
     -- set required attributes for regular tbc buttons

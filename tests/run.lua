@@ -196,6 +196,7 @@ if not rawget(_G, "CreateFont") then
     return f
   end)
 end
+if os.getenv("PFUI_FRAMEPROF") == "raid" then rawset(_G, "GetBindingText", function(k) return k or "" end) end
 function geterrorhandler() return Mock.errorhandler or print end
 
 -- (18 Nov 2026) PFUI_MEMPROF=1: memory each file and each module start keeps (after a full collect), the
@@ -305,7 +306,9 @@ if os.getenv("PFUI_FRAMEPROF") then
   pcall(Mock.Fire, "PLAYER_ENTERING_WORLD")
   pcall(Mock.Tick, 1, 1 / 60)
   -- (two halves, to run side by side: "count" = only the exact counts, anything else = only garbage and time)
-  local COUNTONLY = os.getenv("PFUI_FRAMEPROF") == "count"
+  -- (22 Dec 2026) "raid" = a 40-player fight instead (raidprof.lua)
+  local RAID = os.getenv("PFUI_FRAMEPROF") == "raid"
+  local COUNTONLY = os.getenv("PFUI_FRAMEPROF") == "count" or RAID
   local rows = {}
   local list = {}
   for _, f in ipairs(Mock.frames) do
@@ -318,7 +321,7 @@ if os.getenv("PFUI_FRAMEPROF") then
     local full = pfUI.bars.ButtonFullUpdate
     pfUI.bars.ButtonFullUpdate = function(b) fulls = fulls + 1 return full(b) end
   end
-  for _, f in ipairs(list) do
+  for _, f in ipairs(RAID and {} or list) do
     fulls = 0
     local fn = f.scripts.OnUpdate
     local info = debug.getinfo(fn, "S")
@@ -349,6 +352,12 @@ if os.getenv("PFUI_FRAMEPROF") then
   local jitOff = rawget(_G, "jit") and jit.off
   if jitOff then jitOff() jit.flush() end
   local isMock = {}
+  -- (looking up a field a frame does not have, or an unknown global, runs a function here; in the game it does not)
+  local look = {}
+  for _, t in ipairs({ _G, Mock.frames[1] }) do
+    local mt = getmetatable(t)
+    if mt and type(mt.__index) == "function" then look[mt.__index] = true end
+  end
   local function Count(run)
     if not COUNTONLY then return 0, 0 end
     local ops, calls = 0, 0
@@ -366,8 +375,18 @@ if os.getenv("PFUI_FRAMEPROF") then
       return m
     end
     debug.sethook(function(why)
-      if why == "count" then if not Game(2) then ops = ops + 20 end return end
-      if Game(2) and not Game(3) then
+      if why == "count" then
+        if not Game(2) then
+          ops = ops + 20
+          if octo_ops then
+            local i = debug.getinfo(2, "Sl")
+            local at = i.short_src .. ":" .. i.currentline
+            octo_ops[at] = (octo_ops[at] or 0) + 20
+          end
+        end
+        return
+      end
+      if Game(2) and not Game(3) and not look[debug.getinfo(2, "f").func] then
         calls = calls + 1
         if octo_lines then
           local i = debug.getinfo(3, "Sl")
@@ -381,6 +400,7 @@ if os.getenv("PFUI_FRAMEPROF") then
     return ops, calls
   end
   octo_count = Count
+  if RAID then dofile(DIR .. "/tests/raidprof.lua") os.exit(0) end
   local crow, tops, tcalls = {}, 0, 0
   for _, f in ipairs(list) do
     local fn = f.scripts.OnUpdate
@@ -4062,7 +4082,7 @@ do
     -- (the bar's value, as pfUI sets it from the unit)
     f.hp.bar:SetMinMaxValues(0, 100)
     f.hp.bar:SetValue(100)
-    X.watch.next = 0
+    X.watch.next, X.watch.fullAt = 0, 0
     Mock.Run(X.watch, "OnUpdate", .1)
     ok(X.watch.next and X.watch.next > Mock.now, "nothing moving: the watcher waits a tenth of a second")
     f.hp.bar:SetValue(40)
@@ -7924,13 +7944,13 @@ do
       -- a heal bigger than the whole bar: the overheal glows past the bar's end, as long as the frame's
       -- overheal % of the bar, with its amount on it
       LP.UnitGetIncomingHeals = function() return 5000 end
-      pf.predictAt, pf.predictstate = nil, nil
+      pf.predictAt, pf.predictstate, pf.octoIdle = nil, nil, nil
       pcall(pf:GetScript("OnUpdate"))
       local p1, orel, p3 = pf.overHeal:GetPoint(1)
       ok(pf.overHeal:IsShown() and p1 == "TOPRIGHT" and orel == pf.hp.bar and p3 == "TOPRIGHT" and pf.overHeal:GetWidth() == 3,
         "a big overheal is a thin mark inside the bar's end (nothing past it)")
       _G.UnitHealth, _G.UnitHealthMax, LP.UnitGetIncomingHeals = uh, uhm, uig
-      pf.predictAt, pf.predictstate = nil, nil
+      pf.predictAt, pf.predictstate, pf.octoIdle = nil, nil, nil
     end
     LP.ownByCast = own
     -- your own heal lines: the critical ones read right (they used to read the name as the amount)
@@ -8064,6 +8084,7 @@ dofile(DIR .. "/tests/raidpetgrid.lua")
 dofile(DIR .. "/tests/memgrow.lua")
 dofile(DIR .. "/tests/meterkeep.lua")
 dofile(DIR .. "/tests/smallsave.lua")
+dofile(DIR .. "/tests/combat.lua")
 dofile(DIR .. "/tests/fromoriginal.lua")
 dofile(DIR .. "/tests/scrm.lua")
 dofile(DIR .. "/tests/macroicons.lua")

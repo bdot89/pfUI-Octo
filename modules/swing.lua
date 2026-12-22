@@ -601,11 +601,15 @@ pfUI:RegisterModule("swing", "vanilla", function ()
 
   -- (both cached: they ran every frame)
   local hexCache, leftCache = {}, {}
+  local lr, lg, lb, lh -- (the same colour as last time, nearly always)
   local function Hex(r, g, b)
+    if r == lr and g == lg and b == lb then return lh end
+    lr, lg, lb = r, g, b
     local R, G, B = math.floor(r * 255), math.floor(g * 255), math.floor(b * 255)
     local k = R * 65536 + G * 256 + B
     local h = hexCache[k]
     if not h then h = string.format("|cff%02x%02x%02x", R, G, B) hexCache[k] = h end
+    lh = h
     return h
   end
   local function Left(t)

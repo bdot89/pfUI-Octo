@@ -777,7 +777,8 @@ function pfUI.api.LoadMovable(frame, init)
       end
     end
   end
-  if pfUI.pixelsnap then pfUI.pixelsnap.Soon() end
+  -- (22 Dec 2026: this one frame - a buff bar getting a row longer in a fight had every border on the screen measured)
+  if pfUI.pixelsnap then pfUI.pixelsnap.Soon(nil, frame) end
 end
 
 -- [ Save Movable ]
@@ -1155,10 +1156,14 @@ end
 -- pixel wider than the other, or gaps that are not all the same. 'name': a movable frame, its own scale counts.
 local SCALES = { [4] = 1.4222222222222, [5] = 1.1377777777778, [6] = 0.94814814814815, [7] = 0.81269841269841, [8] = 0.71111111111111 }
 pfUI.api.UISCALES = SCALES
+local resText, resHeight
 local function ScreenHeight()
-  local _, _, h = strfind(GetCVar("gxResolution") or "", "%d+x(%d+)")
+  local text = GetCVar("gxResolution") or ""
+  if text == resText then return resHeight end
+  local _, _, h = strfind(text, "%d+x(%d+)")
   h = tonumber(h)
-  return h and h > 0 and h or nil
+  resText, resHeight = text, h and h > 0 and h or nil
+  return resHeight
 end
 function pfUI.api.OwnUIScale()
   local v = tonumber(pfUI_config.global.uiscale or "")

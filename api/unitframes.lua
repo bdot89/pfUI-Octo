@@ -208,11 +208,28 @@ local function PartySize()
   if scanning then return scanParty end
   return GetNumPartyMembers()
 end
+-- (22 Dec 2026, "unwanted loads during combat") the 40 raid slots only change with the roster: for two seconds after a
+-- roster event (or a change of raid, party, layout mode or test mode) every scan looks at all of them, else each one
+-- once a second, a few per scan
+local slotsUntil, scanTurn, scanKey = 0, 0, nil
+local roster = CreateFrame("Frame")
+for _, e in pairs({ "RAID_ROSTER_UPDATE", "PARTY_MEMBERS_CHANGED", "PLAYER_ENTERING_WORLD" }) do roster:RegisterEvent(e) end
+roster:SetScript("OnEvent", function() slotsUntil = GetTime() + 2 end)
 local function VisibilityScan()
   scanning = nil
   scanRaid, scanParty, scanLayout = UnitInRaid("player"), GetNumPartyMembers(), LayoutMode()
+  local now = GetTime()
+  local group = C.unitframes
+  local key = (scanRaid and 1 or 0) + (scanLayout and 2 or 0) + (pfUI.uf.showall and 4 or 0) + (group.selfinraid == "1" and 8 or 0)
+    + (group.raidforgroup == "1" and 16 or 0) + (scanParty or 0) * 32
+  if key ~= scanKey then scanKey, slotsUntil = key, now + 2 end
+  local all = now < slotsUntil
+  scanTurn = math.mod(scanTurn + 1, 5)
   scanning = true
-  for frame in pairs(visibilityscan.frames) do frame:UpdateVisibility() end
+  for frame in pairs(visibilityscan.frames) do
+    local slot = frame.cache_raid
+    if all or not slot or slot == 0 or math.mod(slot, 5) == scanTurn then frame:UpdateVisibility() end
+  end
   scanning = nil
 end
 visibilityscan:SetScript("OnUpdate", function()
@@ -800,7 +817,7 @@ function pfUI.uf:UpdateConfig()
     f.overHeal.r, f.overHeal.g, f.overHeal.b = math.min(1, cr + .2), math.min(1, cg + .2), math.min(1, cb + .2)
     f.overHeal:Hide()
   end
-  f.predictstate = nil
+  f.predictstate, f.predictNone, f.octoIdle = nil, nil, nil
 
   if f.config.verticalbar == "0" then
     f.incHeal:ClearAllPoints()
@@ -1063,6 +1080,7 @@ function pfUI.uf.OnEvent()
     elseif event == "UNIT_FACTION" then
       this.update_pvp = true
     elseif event == "UNIT_COMBAT" then
+      this.hitUntil = GetTime() + 2
       CombatFeedback_OnCombatEvent(arg2, arg3, arg4, arg5)
     else
       -- health / power: the bars only (pfUI ran a full refresh - every aura
@@ -1121,7 +1139,34 @@ pfUI.uf.AURA_EVERY, pfUI.uf.BASE_EVERY = .1, .05
 -- raid and party frames (up to 40 of them, all changing in a raid fight): bars and texts at most 10 times a second
 pfUI.uf.GROUP_EVERY = .1
 
+-- (22 Dec 2026, user: "FIND ALL ISSUES LIKE THIS ANY UNWANTED LOADS DURING COMBAT") 40 raid frames ran this whole
+-- function on every drawn frame to find nothing to do: nothing waiting and neither the heals (predictAt) nor the
+-- five-times-a-second look (lastTick) due = out at once. octoIdle is when the next of the two comes.
+-- pfUI.uf.FULL_PER_FRAME: a roster change marks every raid frame for a full redraw (auras, portrait, texts): 40 in one
+-- drawn frame was the longest stall of a raid. So many per drawn frame, the rest on the next ones (40 = a tenth of a second).
+pfUI.uf.FULL_PER_FRAME = 6
+local fullAt, fullLeft
 function pfUI.uf.OnUpdate()
+  local this = this
+  local idle = this.octoIdle
+  if idle and not this.update_full and not this.update_indicators and not this.update_portrait and not this.update_pvp then
+    local now = GetTime()
+    -- (the number of a hit over the portrait fades on every frame while it is up)
+    if this.hitUntil then
+      CombatFeedback_OnUpdate(arg1)
+      if now > this.hitUntil then this.hitUntil = nil end
+    end
+    if now < idle and not (this.update_aura and now >= (this.auraAt or 0))
+      and not (this.update_base and now >= (this.baseAt or 0)) then return end
+  end
+  this.octoIdle = nil
+  if this.update_full and (this.label == "raid" or this.label == "party") then
+    local now = GetTime()
+    if fullAt ~= now then fullAt, fullLeft = now, pfUI.uf.FULL_PER_FRAME end
+    if fullLeft <= 0 then return end
+    fullLeft = fullLeft - 1
+  end
+
   -- update combat feedback
   if this.feedbackText then CombatFeedback_OnUpdate(arg1) end
 
@@ -1241,9 +1286,12 @@ function pfUI.uf.OnUpdate()
     local unit = this.label .. this.id
     local heal = libpredict:UnitGetIncomingHeals(unit)
     local ress = libpredict:UnitHasIncomingResurrection(unit)
-    local health, maxHealth = UnitHealth(unit), UnitHealthMax(unit)
+    -- (22 Dec 2026) no heal and no resurrection on the way, and that is what is drawn already: nothing to look at
+    local none = heal == 0 and not ress
+    local health, maxHealth = 0, 0
+    if not (none and this.predictNone) then health, maxHealth = UnitHealth(unit), UnitHealthMax(unit) end
 
-    if heal - health - maxHealth ~= this.predictstate then
+    if not (none and this.predictNone) and heal - health - maxHealth ~= this.predictstate then
       local overhealperc = tonumber(this.config.overhealperc)
       this.predictstate = heal - health - maxHealth
 
@@ -1376,17 +1424,23 @@ function pfUI.uf.OnUpdate()
       end
       if this.octoStatusText then this.octoStatusText:Hide() end
       this.ressIcon:Show()
-    else
+    elseif not (none and this.predictNone) then
       this.ressIcon:Hide()
     end
+    this.predictNone = none or nil
   end
 
   -- trigger eventless actions (online/offline/range)
-  if not this.lastTick then this.lastTick = GetTime() + (this.tick or .2) end
-  if this.lastTick and this.lastTick < GetTime() then
+  -- (22 Dec 2026) raid and party frames each start at a moment of their own: all 40 looked in the same drawn frame, a
+  -- small hitch five times a second
+  local group = this.label == "raid" or this.label == "party"
+  if not this.lastTick then
+    this.lastTick = now + (this.tick or .2) * (group and (math.mod(tonumber(this.id) or 0, 10) + 1) / 10 or 1)
+  end
+  if this.lastTick < now then
     local unitstr = this.label .. this.id
 
-    this.lastTick = GetTime() + (this.tick or .2)
+    this.lastTick = now + (this.tick or .2)
 
     -- target target has a huge delay, make sure to not tick during range checks
     -- by waiting for a stable name over three ticks otherwise aborting the update.
@@ -1402,22 +1456,27 @@ function pfUI.uf.OnUpdate()
     end
 
     pfUI.uf:RefreshUnitState(this)
-    pfUI.uf:RefreshIndicators(this)
+    -- (leader, loot, raid mark and PvP icons have events of their own: raid and party frames look once a second)
+    if not group or now >= (this.indAt or 0) then
+      this.indAt = now + 1
+      pfUI.uf:RefreshIndicators(this)
+    end
 
-    if this.config.glowaggro == "1" and pfUI.api.UnitHasAggro(this.label .. this.id) > 0 then
+    local aggro = (this.config.glowaggro == "1" or this.config.squareaggro == "1") and pfUI.api.UnitHasAggro(unitstr) > 0
+    if this.config.glowaggro == "1" and aggro then
       this.glow:SetBackdropBorderColor(1,.2,0)
       this.glow:Show()
-    elseif this.config.glowcombat == "1" and UnitAffectingCombat(this.label .. this.id) then
+    elseif this.config.glowcombat == "1" and UnitAffectingCombat(unitstr) then
       this.glow:SetBackdropBorderColor(1,1,.2)
       this.glow:Show()
     else
       this.glow:Hide()
     end
 
-    if this.config.squareaggro == "1" and pfUI.api.UnitHasAggro(this.label .. this.id) > 0 then
+    if this.config.squareaggro == "1" and aggro then
       this.combat.tex:SetTexture(1,.2,0)
       this.combat:Show()
-    elseif this.config.squarecombat == "1" and UnitAffectingCombat(this.label .. this.id) then
+    elseif this.config.squarecombat == "1" and UnitAffectingCombat(unitstr) then
       this.combat.tex:SetTexture(1,1,.2)
       this.combat:Show()
     else
@@ -1429,6 +1488,9 @@ function pfUI.uf.OnUpdate()
       pfUI.uf:RefreshUnit(this, "all")
     end
   end
+
+  -- when there is something to do next (focus frames look for their unit on every frame)
+  if not this.unitname then this.octoIdle = math.min(this.predictAt or this.lastTick, this.lastTick) end
 end
 
 function pfUI.uf.OnEnter()

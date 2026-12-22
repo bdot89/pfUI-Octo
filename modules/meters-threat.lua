@@ -123,7 +123,11 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
   end
   -- every record the meters read: yours, your pet's and your group's against a mob
   function TH.EstRecord(r)
-    if not TH.UseEst() or not r or M.testOn then return end
+    if not r or M.testOn then return end
+    -- (the kinds that move nobody's threat are out before anything is asked)
+    local kind = r.kind
+    if kind ~= "dmg" and kind ~= "heal" and not (r.spl and (TH.TAUNTS[r.spl] or TH.FIXED[r.spl])) then return end
+    if not TH.UseEst() then return end
     local me, pet = UnitName("player"), UnitName("pet")
     -- a taunt puts its caster at the top of that mob's list
     if r.spl and TH.TAUNTS[r.spl] and r.src and (r.kind == "cast" or r.kind == "dmg") and (r.src == me or Member(r.src)) then
@@ -547,15 +551,20 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     return total, steps
   end
   -- another player's DoTs on your target: the threat still to come and its moments (as TH.OnTheWay)
-  function TH.OthersOnTheWay(name, now)
+  -- room: threat they still have before they pull. All of it together less than that = nobody reads the moments, and
+  -- they are not put in order
+  local NOSTEPS = {}
+  function TH.OthersOnTheWay(name, now, room)
     now = now or GetTime()
     if TH.demoPending then
       local t, s = TH.demoPending(name, now)
       if t then return t, s end
     end
+    local others = TH.others[name]
+    if not others or not next(others) then return 0, NOSTEPS end
     local k = TH.K(name)
     local total, steps = 0, {}
-    for spl, t in pairs(TH.others[name] or {}) do
+    for spl, t in pairs(others) do
       local gap = t.gap or 3
       if t.at and t.amt and now - t.at <= gap * 1.6 then
         local left = (TH.DOTDUR[spl] or 18) - (now - (t.start or t.at))
@@ -573,7 +582,7 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
         end
       end
     end
-    table.sort(steps, function(a, b) return a[1] < b[1] end)
+    if not room or total >= room then table.sort(steps, function(a, b) return a[1] < b[1] end) end
     return total, steps
   end
   -- everyone's threat for a few seconds (TH.hist[name] = { { time, threat }, ... }): how fast each is going
@@ -598,8 +607,12 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
       if not last or now - last[1] >= .1 then
         -- (a taunt or a new holder starts that player's history again)
         if last and e.threat < last[2] then for i = table.getn(h), 1, -1 do h[i] = nil end end
-        table.insert(h, { now, e.threat })
-        while h[1] and now - h[1][1] > 6 do table.remove(h, 1) end
+        -- (the sample that has grown too old is written over, not thrown away)
+        local old
+        while h[1] and now - h[1][1] > 6 do old = table.remove(h, 1) end
+        old = old or {}
+        old[1], old[2] = now, e.threat
+        table.insert(h, old)
       end
     end
     if not mine or not tank or mine.tank then return end
@@ -650,7 +663,9 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     return p
   end
   -- the same for anyone on the list (not the tank): yours = TH.Predict; others from their DoT ticks and pace
-  function TH.PredictFor(name, now)
+  -- (22 Dec 2026) entry, holder: the player's line and the tank's, when the caller has them (TH.PredictAll went through
+  -- the whole list again for every player on it)
+  function TH.PredictFor(name, now, entry, holder)
     if not TH.PredictOn() or not TH.list or not name then return end
     -- (the demo's threat cycle answers for the player it is pulling)
     if TH.demoPredictFor then
@@ -659,20 +674,22 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     end
     if name == UnitName("player") then return TH.Predict(now) end
     now = now or GetTime()
-    local e, tank
-    for _, x in ipairs(TH.list) do
-      if x.name == name then e = x end
-      if x.tank then tank = x end
+    local e, tank = entry, holder
+    if not e then
+      for _, x in ipairs(TH.list) do
+        if x.name == name then e = x end
+        if x.tank then tank = x end
+      end
     end
     if not e or not tank or e.tank then return end
     local mult = e.melee and 1.1 or 1.3
     local room = tank.threat * mult - e.threat
-    local pending, steps = TH.OthersOnTheWay(name, now)
+    local pending, steps = TH.OthersOnTheWay(name, now, room)
     local p = { pending = pending, room = room }
     if room <= 0 then p.aggroIn = 0 return p end
     local tr = (TH.RateOf(tank.name) or 0) * mult
     local got = 0
-    for _, st in ipairs(steps) do
+    for _, st in ipairs(pending >= room and steps or NOSTEPS) do
       got = got + st[2]
       if got >= room + tr * st[1] then
         p.aggroIn, p.stopNow = st[1], true
@@ -688,8 +705,10 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     now = now or GetTime()
     if TH.all and TH.allAt and now >= TH.allAt and now - TH.allAt < .2 and TH.allFor == TH.base then return TH.all end
     local out = {}
+    local tank
+    for _, e in ipairs(TH.list or {}) do if e.tank then tank = e end end
     for _, e in ipairs(TH.list or {}) do
-      if not e.tank then out[e.name] = TH.PredictFor(e.name, now) end
+      if not e.tank then out[e.name] = TH.PredictFor(e.name, now, tank and e, tank) end
     end
     TH.all, TH.allAt, TH.allFor = out, now, TH.base
     return out
@@ -843,7 +862,7 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
         draw = true
       end
       if draw and M.RefreshThreat then
-        TH.drawAt = now + TH.DRAW
+        TH.drawAt, TH.drewAt = now + TH.DRAW, now
         M.RefreshThreat()
       end
     end
@@ -943,10 +962,15 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     local me = UnitName("player")
     local mine
     local others = {}
+    -- (the three highest others are all anyone asks for)
+    local o1, o2, o3
     for _, p in ipairs(list or {}) do
-      if p.name == me then mine = p else table.insert(others, p) end
+      if p.name == me then mine = p
+      elseif not o1 or p.threat > o1.threat then o1, o2, o3 = p, o1, o2
+      elseif not o2 or p.threat > o2.threat then o2, o3 = p, o2
+      elseif not o3 or p.threat > o3.threat then o3 = p end
     end
-    table.sort(others, function(a, b) return a.threat > b.threat end)
+    others[1], others[2], others[3] = o1, o2, o3
     local j = { aggro = mine and mine.tank }
     j.tankMe = TH.IAmTank(mine)
     if j.aggro then

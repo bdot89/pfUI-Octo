@@ -22,17 +22,25 @@ do -- statusbars
   local width, height, point
 
   local animate = CreateFrame("Frame", "pfStatusBarAnimation", UIParent)
+  local gliding
   animate:SetScript("OnUpdate", function()
+    if not next(animations) then return end
     stepsize = tonumber(pfUI_config.unitframes.animation_speed)
     -- (octo, 26 Nov 2026, /pfperf in the raid demo: 12.3 ms a second) the frame rate once a frame, not once a bar
     local minstep = 30 / math.max(GetFramerate() or 60, 1)
 
     for bar in pairs(animations) do
       -- (octo, 25 Nov 2026, /pfperf in the raid demo) a bar nobody can see goes straight to its value: no glide frames
-      if not bar.val_ or abs(bar.val_ - bar.val) < stepsize or bar.instant or not bar:IsVisible() then
+      -- (22 Dec 2026) near_: what is left to go is under half a pixel - there at once, not 20 more frames of nothing
+      -- to see (every raid bar glides all the time in a fight)
+      local left = bar.val_ and bar.val - bar.val_
+      if left and left < 0 then left = -left end
+      if not left or left < stepsize or left < (bar.near_ or 0) or bar.instant or not bar:IsVisible() then
         bar:DisplayValue(bar.val)
-      elseif bar.val ~= bar.val_ then
+      else
+        gliding = true
         bar:DisplayValue(bar.val_ + min((bar.val-bar.val_) / stepsize, max(bar.val-bar.val_, minstep)))
+        gliding = nil
       end
     end
   end)
@@ -53,14 +61,22 @@ do -- statusbars
       if self.mode == "vertical" then
         -- octo (29 Oct 2026; user: "% and Bars must BE ON POINT"): the bar's own edges, in the units its
         -- points use. pfUI divided by the effective scale on vanilla, so every scaled frame filled short.
-        local t, b = self:GetTop(), self:GetBottom()
-        height = (t and b and t > b) and (t - b) or self:GetHeight()
+        -- (its length is measured at the start of a glide, at its end and every quarter second in between)
+        local now = gliding and GetTime()
+        if now and self.lenV_ and now < (self.lenAt_ or 0) then
+          height = self.lenV_
+        else
+          local t, b = self:GetTop(), self:GetBottom()
+          height = (t and b and t > b) and (t - b) or self:GetHeight()
+          self.lenV_, self.lenAt_ = height, now and now + .25 or 0
+        end
+        self.near_ = height > 0 and (self.max - self.min) / height * .45 or 0
 
         point = height / (self.max - self.min) * (val - self.min)
 
         -- keep values in limits
-        point = math.min(height, point)
-        point = math.max(0, point)
+        if point > height then point = height end
+        if not (point > 0) then point = 0 end
 
         -- set point to zero if value and max is zero
         if val == 0 then point = 0 end
@@ -78,14 +94,21 @@ do -- statusbars
         self.bg:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0)
         self.bg:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, point)
       else
-        local l, r = self:GetLeft(), self:GetRight()
-        width = (l and r and r > l) and (r - l) or self:GetWidth()
+        local now = gliding and GetTime()
+        if now and self.lenH_ and now < (self.lenAt_ or 0) then
+          width = self.lenH_
+        else
+          local l, r = self:GetLeft(), self:GetRight()
+          width = (l and r and r > l) and (r - l) or self:GetWidth()
+          self.lenH_, self.lenAt_ = width, now and now + .25 or 0
+        end
+        self.near_ = width > 0 and (self.max - self.min) / width * .45 or 0
 
         point = width / (self.max - self.min) * (val - self.min)
 
         -- keep values in limits
-        point = math.min(width, point)
-        point = math.max(0, point)
+        if point > width then point = width end
+        if not (point > 0) then point = 0 end
 
         -- set point to zero if value and max is zero
         if val == 0 then point = 0 end

@@ -418,7 +418,9 @@ pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
     local now = GetTime()
     for i = 1, n do
       local u = "raid" .. i .. "target"
-      if UnitExists(u) and UnitCanAttack("player", u) and UnitAffectingCombat(u) and not UnitIsDead(u) then
+      local there, uid = UnitExists(u)
+      -- (most of the raid has the same target: seen in this look already)
+      if there and not (uid and done[uid]) and UnitCanAttack("player", u) and UnitAffectingCombat(u) and not UnitIsDead(u) then
         local cls = UnitClassification(u)
         if cls == "worldboss" or (On("elites") and (cls == "elite" or cls == "rareelite")) then
           local _, guid = UnitExists(u)
