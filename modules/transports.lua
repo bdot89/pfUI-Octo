@@ -133,13 +133,29 @@ pfUI:RegisterModule("transports", "vanilla", function ()
     for _, s in ipairs(r.stops) do
       if t >= s.t1 and t < s.t2 then return s.map, s.x, s.y, false, s end
     end
-    for _, l in ipairs(r.legs) do
-      if t >= l[6] and t < l[7] then
+    -- (22 Dec 2026: the leg it was on last time or the one after it; else all of them, some hundreds)
+    local legs = r.legs
+    local at = r.legAt or 1
+    local l = legs[at]
+    if not (l and t >= l[6] and t < l[7]) then
+      at = at + 1
+      l = legs[at]
+      if not (l and t >= l[6] and t < l[7]) then
+        l = nil
+        for i = 1, table.getn(legs) do
+          local e = legs[i]
+          if t >= e[6] and t < e[7] then l, at = e, i break end
+        end
+      end
+    end
+    if l then
+      r.legAt = at
+      do
         local f = (t - l[6]) / math.max(l[7] - l[6], .001)
         return l[1], l[2] + (l[4] - l[2]) * f, l[3] + (l[5] - l[3]) * f, true, nil, l[5] - l[3]
       end
     end
-    local l = r.legs[1]
+    l = legs[1]
     return l[1], l[2], l[3], false
   end
   -- the next stop after loop time t: stop, seconds until it
@@ -155,10 +171,21 @@ pfUI:RegisterModule("transports", "vanilla", function ()
     return best, wait
   end
   -- the loop time on route r nearest to a seen point (within 40 yd), or nil
+  local NOLEGS = {}
   function TR.Match(map, x, y)
     local bestR, bestT, bestD, bestLen
     for _, r in pairs(TR.routes) do
-      for _, l in ipairs(r.legs) do
+      -- (22 Dec 2026: a box round each route, so one you are nowhere near costs four comparisons, not hundreds of legs)
+      local b = r.box
+      if not b then
+        b = { 1e9, 1e9, -1e9, -1e9 }
+        for _, l in ipairs(r.legs) do
+          b[1], b[2] = math.min(b[1], l[2], l[4]), math.min(b[2], l[3], l[5])
+          b[3], b[4] = math.max(b[3], l[2], l[4]), math.max(b[4], l[3], l[5])
+        end
+        r.box = b
+      end
+      for _, l in ipairs(x > b[1] - 40 and x < b[3] + 40 and y > b[2] - 40 and y < b[4] + 40 and r.legs or NOLEGS) do
         if l[1] == map or map == nil then
           local vx, vy = l[4] - l[2], l[5] - l[3]
           local f = ((x - l[2]) * vx + (y - l[3]) * vy) / (vx * vx + vy * vy + .001)
@@ -893,12 +920,8 @@ pfUI:RegisterModule("transports", "vanilla", function ()
       table.insert(out, "Q")
     end
   end)
-  f:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(f, .1, function()
     local clock = GetTime()
-    -- (17 Nov 2026, /pfperf: 1.9 ms a second) 10 looks a second while the world map is shut, 30 while it is open
-    -- (its pins are drawn 5 times a second anyway)
-    if (this.nextAt or 0) > clock then return end
-    this.nextAt = clock + ((WorldMapFrame and WorldMapFrame:IsShown()) and (1 / 30) or .1)
     TR.ShareTick(clock)
     if not TR.On() then
       if layer and layer:IsShown() then layer:Hide() end

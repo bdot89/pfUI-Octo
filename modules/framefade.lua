@@ -342,7 +342,7 @@ pfUI:RegisterModule("framefade", "vanilla:tbc", function ()
     end
     FF.evalAt = 0
   end)
-  drv:SetScript("OnUpdate", function() FF.Tick() end)
+  pfUI.api.libclient.Every(drv, .03, function() FF.Tick() end)
 
   -- the switch: on = from the next check, off = every part back at once
   function FF.Switched()

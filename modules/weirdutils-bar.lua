@@ -279,7 +279,7 @@ pfUI:RegisterModule("weirdutils-bar", "vanilla", function ()
   ev:RegisterEvent("PARTY_LEADER_CHANGED")
   ev:SetScript("OnEvent", function() MB.Apply() end)
   -- Move Frames opening / closing: a bar set to show only in a group still shows while frames are being moved
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .2, function()
     local m = (pfUI.unlock and pfUI.unlock:IsShown()) and true or false
     if m ~= ev.moving then ev.moving = m if S.show ~= "always" then MB.Apply() end end
   end)

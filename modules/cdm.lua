@@ -1281,7 +1281,7 @@ pfUI:RegisterModule("cdm", "vanilla", function ()
     elseif event == "UNIT_INVENTORY_CHANGED" then if arg1 == "player" then CDM.itemsDirty = true end
     else this.book = GetTime() + .5 CDM.talents = nil CDM.slotsAt = nil end
   end)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .05, function()
     local now = GetTime()
     if (this.next or 0) > now then return end
     this.next = now + .1

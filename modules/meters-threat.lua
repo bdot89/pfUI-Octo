@@ -195,18 +195,34 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     end
   end
   -- the target's numbers as the server's list would give them
+  -- (22 Dec 2026, garbage in a raid: 40 new entries seven times a second) two lists take turns, so the one on the screen
+  -- is never the one being written
+  local ESTA, ESTB = { pool = {} }, { pool = {} }
+  local estSeen = {}
+  local function MoreThreat(a, b) return a.threat > b.threat end
+  local ESETN = table.setn and pcall(table.setn, {}, 0) and table.setn
   function TH.Estimate()
     local u = TH.U()
     local mob = UnitName(u)
     local t = mob and TH.est[mob]
     local me, pet = UnitName("player"), UnitName("pet")
     if not me then return end
-    local list, top, topName = {}, 0, nil
-    local seen = {}
+    ESTA, ESTB = ESTB, ESTA
+    if ESTA.list == TH.list or ESTA.list == TH.base then ESTA = { pool = {} } end
+    local list, pool, top, topName = ESTA.list or {}, ESTA.pool, 0, nil
+    ESTA.list = list
+    for i = table.getn(list), 1, -1 do list[i] = nil end
+    if ESETN then ESETN(list, 0) end
+    local seen, n = estSeen, 0
+    for k in pairs(seen) do seen[k] = nil end
     local function Add(name, v)
       if not name or seen[name] then return end
       seen[name] = true
-      table.insert(list, { name = name, tank = false, threat = math.floor(v + .5), perc = 0, melee = true })
+      n = n + 1
+      local e = pool[n]
+      if not e then e = {} pool[n] = e end
+      e.name, e.tank, e.threat, e.perc, e.melee = name, false, math.floor(v + .5), 0, true
+      list[n] = e
       if v > top then top, topName = v, name end
     end
     for name, v in pairs(t or {}) do Add(name, v) end
@@ -227,7 +243,8 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
       if e.tank then e.perc = 100 elseif tankT > 0 then e.perc = math.floor(e.threat / tankT * 1000 + .5) / 10 end
       if e.name == me then e.melee = CheckInteractDistance(u, 3) and true or false end
     end
-    table.sort(list, function(a, b) return a.threat > b.threat end)
+    if ESETN then ESETN(list, n) end
+    table.sort(list, MoreThreat)
     TH.list, TH.at, TH.estimated = list, GetTime(), true
     TH.Warn()
     M.Changed()
@@ -261,6 +278,7 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     local n = GetNumRaidMembers()
     if n > 0 then for i = 1, n do table.insert(units, "raid" .. i) end
     else for i = 1, GetNumPartyMembers() do table.insert(units, "party" .. i) end end
+    local here = {}
     for _, u in ipairs(units) do
       local name = UnitName(u)
       if name then
@@ -274,8 +292,11 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
         end
         if TH.mods[name] and TH.mods[name] ~= m then TH.k[name] = nil end   -- a change: relearn
         TH.mods[name] = m
+        here[name] = true
       end
     end
+    -- (who left the group is forgotten)
+    for name in pairs(TH.mods) do if not here[name] then TH.mods[name], TH.k[name] = nil, nil end end
   end
   -- threat per point of damage: what was learnt, else from the auras
   function TH.K(name) return TH.k[name] or TH.mods[name] or 1 end
@@ -321,11 +342,20 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     if k < TH.KMIN then return TH.KMIN elseif k > TH.KMAX then return TH.KMAX end
     return k
   end
+  -- (22 Dec 2026) two lists take turns here too
+  local REBA, REBB = { pool = {}, list = {} }, { pool = {}, list = {} }
   function TH.Rebuild()
-    local out, tankT, top = {}, 0, 0
-    for _, e in ipairs(TH.base) do
+    REBA, REBB = REBB, REBA
+    if REBA.list == TH.list or REBA.list == TH.base then REBA = { pool = {}, list = {} } end
+    local out, pool, tankT, top = REBA.list, REBA.pool, 0, 0
+    for i = table.getn(out), 1, -1 do out[i] = nil end
+    if ESETN then ESETN(out, 0) end
+    for i, e in ipairs(TH.base) do
       local t = e.threat + GuessK(e.name) * (TH.dmg[e.name] or 0)
-      table.insert(out, { name = e.name, tank = e.tank, threat = t, melee = e.melee, perc = e.perc, sperc = e.perc, sthreat = e.threat })
+      local c = pool[i]
+      if not c then c = {} pool[i] = c end
+      c.name, c.tank, c.threat, c.melee, c.perc, c.sperc, c.sthreat = e.name, e.tank, t, e.melee, e.perc, e.perc, e.threat
+      table.insert(out, c)
       if t > top then top = t end
       if e.tank then tankT = t end
     end
@@ -341,7 +371,7 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
         end
       end
     end
-    table.sort(out, function(a, b) return a.threat > b.threat end)
+    table.sort(out, MoreThreat)
     TH.list = out
   end
   -- bars glide: true when a bar is still on its way
@@ -377,6 +407,8 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     -- (6 Nov 2026, "threat meter updating slow ... INSTANT": asked every C.meters.threatrate seconds,
     -- default 0.2, no longer every 0.5; an answer anyone got in half that time is used instead)
     local rate = TH.Rate()
+    -- (22 Dec 2026, "ALOT LESS") our own estimate is worked out twice a second at most; the server's numbers keep their pace
+    if TH.estimated and TH.list and GetTime() - TH.at < .45 then return end
     if GetTime() - TH.askAt < rate or GetTime() - TH.at < rate * .5 then return end
     -- a friend targeted: the group's answers when they come, else the estimate (never asked: it would be about the friend)
     if TH.unit then
@@ -599,6 +631,33 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
   -- room: threat they still have before they pull. All of it together less than that = nobody reads the moments, and
   -- they are not put in order
   local NOSTEPS = {}
+  local function Sooner(a, b) return a[1] < b[1] end
+  local stepPool, stepList, stepN = {}, {}, 0
+  -- what one DoT still brings; steps = its ticks go in there too
+  local function Ticks(t, spl, now, k, steps)
+    local gap = t.gap or 3
+    if not (t.at and t.amt and now - t.at <= gap * 1.6) then return 0 end
+    local left = (TH.DOTDUR[spl] or 18) - (now - (t.start or t.at))
+    if left < gap then left = gap end   -- still ticking past its length: refreshed, at least one more
+    local each = t.amt * k * (TH.SPELLK[spl] or 1)
+    local first = gap - (now - t.at)
+    if first < 0 then first = 0 end
+    local sum = 0
+    for i = 1, math.ceil(left / gap - .01) do
+      local at = first + (i - 1) * gap
+      if at <= left then
+        sum = sum + each
+        if steps then
+          stepN = stepN + 1
+          local st = stepPool[stepN]
+          if not st then st = {} stepPool[stepN] = st end
+          st[1], st[2] = at, each
+          table.insert(steps, st)
+        end
+      end
+    end
+    return sum
+  end
   function TH.OthersOnTheWay(name, now, room)
     now = now or GetTime()
     if TH.demoPending then
@@ -608,26 +667,18 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     local others = TH.others[name]
     if not others or not next(others) then return 0, NOSTEPS end
     local k = TH.K(name)
-    local total, steps = 0, {}
-    for spl, t in pairs(others) do
-      local gap = t.gap or 3
-      if t.at and t.amt and now - t.at <= gap * 1.6 then
-        local left = (TH.DOTDUR[spl] or 18) - (now - (t.start or t.at))
-        if left < gap then left = gap end   -- still ticking past its length: refreshed, at least one more
-        local n = math.ceil(left / gap - .01)
-        local each = t.amt * k * (TH.SPELLK[spl] or 1)
-        local first = gap - (now - t.at)
-        if first < 0 then first = 0 end
-        for i = 1, n do
-          local at = first + (i - 1) * gap
-          if at <= left then
-            table.insert(steps, { at, each })
-            total = total + each
-          end
-        end
-      end
-    end
-    if not room or total >= room then table.sort(steps, function(a, b) return a[1] < b[1] end) end
+    -- (22 Dec 2026, garbage in a raid: a table for every tick of everyone's DoTs, 14 times a second, mostly thrown away
+    -- unread) the sum first; the ticks one by one only when they are enough to pull, or somebody asks for them
+    local total = 0
+    for spl, t in pairs(others) do total = total + Ticks(t, spl, now, k) end
+    if room and total < room then return total, NOSTEPS end
+    -- (the list is good until the next call)
+    local steps = stepList
+    for i = table.getn(steps), 1, -1 do steps[i] = nil end
+    if ESETN then ESETN(steps, 0) end
+    stepN = 0
+    for spl, t in pairs(others) do Ticks(t, spl, now, k, steps) end
+    table.sort(steps, Sooner)
     return total, steps
   end
   -- everyone's threat for a few seconds (TH.hist[name] = { { time, threat }, ... }): how fast each is going
@@ -649,7 +700,8 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
       local h = TH.hist[e.name] or {}
       TH.hist[e.name] = h
       local last = h[table.getn(h)]
-      if not last or now - last[1] >= .1 then
+      -- (twice a second is enough for a speed over 6 s; ten a second kept 2400 samples of a raid)
+      if not last or now - last[1] >= .45 or e.threat < last[2] then
         -- (a taunt or a new holder starts that player's history again)
         if last and e.threat < last[2] then for i = table.getn(h), 1, -1 do h[i] = nil end end
         -- (the sample that has grown too old is written over, not thrown away)
@@ -710,7 +762,7 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
   -- the same for anyone on the list (not the tank): yours = TH.Predict; others from their DoT ticks and pace
   -- (22 Dec 2026) entry, holder: the player's line and the tank's, when the caller has them (TH.PredictAll went through
   -- the whole list again for every player on it)
-  function TH.PredictFor(name, now, entry, holder)
+  function TH.PredictFor(name, now, entry, holder, p)
     if not TH.PredictOn() or not TH.list or not name then return end
     -- (the demo's threat cycle answers for the player it is pulling)
     if TH.demoPredictFor then
@@ -730,7 +782,8 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     local mult = e.melee and 1.1 or 1.3
     local room = tank.threat * mult - e.threat
     local pending, steps = TH.OthersOnTheWay(name, now, room)
-    local p = { pending = pending, room = room }
+    p = p or {}
+    p.pending, p.room, p.aggroIn, p.stopNow = pending, room, nil, nil
     if room <= 0 then p.aggroIn = 0 return p end
     local tr = (TH.RateOf(tank.name) or 0) * mult
     local got = 0
@@ -745,19 +798,27 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     if rate and rate > tr then p.aggroIn = room / (rate - tr) end
     return p
   end
-  -- everyone's at once, kept for a fifth of a second (the window asks for every row)
+  -- everyone's at once, kept for .4 s (the window asks for every row)
+  local predOut, predPool = {}, {}
   function TH.PredictAll(now)
     now = now or GetTime()
-    if TH.all and TH.allAt and now >= TH.allAt and now - TH.allAt < .2 and TH.allFor == TH.base then return TH.all end
-    local out = {}
-    local tank
-    for _, e in ipairs(TH.list or {}) do if e.tank then tank = e end end
+    if TH.all and TH.allAt and now >= TH.allAt and now - TH.allAt < .4 and TH.allFor == TH.base then return TH.all end
+    -- (one table a player, written over)
+    local out, tank = predOut, nil
+    for k in pairs(out) do out[k] = nil end
+    for _, e in ipairs(TH.list or NOSTEPS) do if e.tank then tank = e end end
     for _, e in ipairs(TH.list or {}) do
-      if not e.tank then out[e.name] = TH.PredictFor(e.name, now, tank and e, tank) end
+      if not e.tank then
+        local p = predPool[e.name]
+        if not p then p = {} predPool[e.name] = p end
+        out[e.name] = TH.PredictFor(e.name, now, tank and e, tank, p)
+      end
     end
     TH.all, TH.allAt, TH.allFor = out, now, TH.base
     return out
   end
+  -- (a new target: who is not on the new list is let go)
+  function TH.DropPreds() for k in pairs(predPool) do predPool[k] = nil end end
   -- who pulls next, and in how long (within the countdown's seconds): name, prediction
   function TH.NextToPull(now)
     local best, bp
@@ -792,7 +853,9 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
   -- TH.TAKE seconds (the newest wins, parts of one answer still join), and the window redraws at most every
   -- TH.DRAW seconds for hits and glides. Nothing is read while the threat is not wanted (no target in a fight).
   TH.inbox = {}
-  TH.TAKE, TH.DRAW = .15, .15
+  -- (22 Dec 2026, user: "threat meter needs to be ALOT LESS") four times a second, not seven: ClassicAPI glides the bars
+  -- in between, and a new holder, a new target or an answer still shows at once
+  TH.TAKE, TH.DRAW = .15, .25
   -- (25 Nov 2026, code review: any guild member could send "TWTv4=Name:1:999999:100:1" on GUILD and the window
   -- showed it, and it switched normal mobs on for good) we ask on RAID / PARTY (TH.Send) and the server answers
   -- in the group: lines on any other channel (guild, officer, whisper, say...) are not the server's. The prefix
@@ -849,8 +912,10 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
   end
   function TH.Empty()
     TH.list, TH.warned, TH.estimated = nil, nil, nil
+    TH.pin, TH.pinNew = nil, nil
     TH.base, TH.baseBy, TH.dmg, TH.shown = nil, nil, {}, {}
     TH.samples, TH.predWarned, TH.others, TH.hist, TH.all = {}, nil, {}, {}, nil
+    TH.DropPreds()
     TH.inbox = {}
   end
   f:SetScript("OnEvent", function()
@@ -893,7 +958,7 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     end
   end)
 
-  f:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(f, .03, function()
     local now = GetTime()
     if (this.tick or 0) > now then return end
     this.tick = now + .03

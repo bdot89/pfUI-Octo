@@ -1307,8 +1307,28 @@ pfUI:RegisterModule("dots", "vanilla", function ()
   -- (on the event frame: the tracker itself hides while it has nothing to show)
   local ev = CreateFrame("Frame")
   D.events = ev
-  ev:SetScript("OnUpdate", function()
+  -- (22 Dec 2026, user: "FIX THE TARGET BAR USING DATA") "target bar only": the mob list nobody sees is not kept up either -
+  -- everyone's targets and every nameplate were looked through once a second and the hidden rows drawn ten times a second.
+  -- A multi-DoT macro looks for the mobs when it is pressed (D.Freshen).
+  function D.Freshen()
+    if D.freshAt and GetTime() - D.freshAt < 1 then return end
+    D.freshAt = GetTime()
+    D.Evict()
+    D.ScanGroup()
+    D.ScanPlates()
+  end
+  pfUI.api.libclient.Every(ev, .05, function()
     local t = GetTime()
+    if S().which == "target" and not D.Testing() then
+      if t < nextSlow then return end
+      nextSlow = t + 5
+      if frame:IsShown() then D.Paint(t) end
+      if D.n > 0 then D.Evict() end
+      for g in pairs(D.auraSeen) do if not D.units[g] then D.auraSeen[g] = nil end end
+      for k, v in pairs(D.pending) do if v < t then D.pending[k] = nil end end
+      return
+    end
+    if nextSlow > t + 1 then nextSlow = t end
     if t >= nextSlow then
       nextSlow = t + 1
       D.Evict()
@@ -1425,7 +1445,7 @@ pfUI:RegisterModule("dots", "vanilla", function ()
     opts = opts or {}
     local t = GetTime()
     TG = D.SuperWoW() and Guid("target") or "target"
-    if not D.SuperWoW() then D.Plain() end
+    if not D.SuperWoW() then D.Plain() elseif S().which == "target" then D.Freshen() end
     local cands = {}
     for g, u in pairs(D.units) do
       D.Info(u)

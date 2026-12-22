@@ -116,7 +116,7 @@ function methods:IsVisible()
   return true
 end
 local function Run(w, script, a1)
-  local fn = w.scripts[script]
+  local fn = w.scripts[script] or (script == "OnUpdate" and rawget(w, "octoEvery")) or nil
   if fn then
     local oldThis, oldArg = this, arg1
     this, arg1 = w, a1
@@ -141,7 +141,9 @@ function methods:SetScript(s, fn)
   assert(fn == nil or type(fn) == "function", s .. " must be a function")
   self.scripts[s] = fn
 end
-function methods:GetScript(s) return self.scripts[s] end
+-- (22 Dec 2026: a part on the shared clock, libclient.Every, has no OnUpdate of its own; a test that runs one by hand gets
+-- what the clock would run)
+function methods:GetScript(s) return self.scripts[s] or (s == "OnUpdate" and Mock.everyAsUpdate ~= false and rawget(self, "octoEvery")) or nil end
 function methods:RegisterEvent(e) self.events[e] = true end
 function methods:UnregisterEvent(e) self.events[e] = nil end
 function methods:UnregisterAllEvents() self.events = {} end

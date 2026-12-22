@@ -126,8 +126,9 @@ end
     end
 
     if self.always then return end
-    if self:GetAlpha() == 0 or MouseIsOver(self) then return end
+    -- (faded out: looked at ten times a second, not on every frame)
     if ( self.tick or 1) > GetTime() then return else self.tick = GetTime() + .01 end
+    if self:GetAlpha() == 0 or MouseIsOver(self) then self.tick = GetTime() + .1 return end
     self:SetAlpha(self:GetAlpha() - .05)
   end
 
@@ -331,7 +332,7 @@ end
     b:RegisterEvent("PLAYER_LEVEL_UP")
     b:RegisterEvent("UPDATE_FACTION")
 
-    b:SetScript("OnUpdate", OnUpdate)
+    pfUI.api.libclient.Every(b, .03, function() OnUpdate(this) end)
     b:SetScript("OnEvent", OnEvent)
     b:SetScript("OnEnter", OnEnter)
     b:SetScript("OnLeave", OnLeave)

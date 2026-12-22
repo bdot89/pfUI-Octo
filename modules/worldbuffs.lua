@@ -193,7 +193,7 @@ pfUI:RegisterModule("worldbuffs", "vanilla", function ()
       WB.Landed()
     end
   end)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .2, function()
     if (this.tick or 0) > GetTime() then return end
     this.tick = GetTime() + .2
     if WB.shown and WB.shown > 0 then WB.Paint() end

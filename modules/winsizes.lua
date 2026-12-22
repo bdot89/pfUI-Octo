@@ -55,7 +55,7 @@ function SZ.Reset()
 end
 
 local tick = CreateFrame("Frame")
-tick:SetScript("OnUpdate", function()
+pfUI.api.libclient.Every(tick, .5, function()
   if (this.at or 0) > GetTime() then return end
   this.at = GetTime() + .5
   for _, w in ipairs(SZ.LIST) do

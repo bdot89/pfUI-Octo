@@ -495,34 +495,50 @@ end
 -- (17 Nov 2026) ClassicAPI's timers and change events (libclient.Every / On / Seen, and their users)
 do
   local LCx = pfUI.api.libclient
-  -- Every without C_Timer: a throttled OnUpdate, `this` = the frame
-  local keepCT = rawget(_G, "C_Timer")
-  _G.C_Timer = nil
+  -- (22 Dec 2026) one clock runs every part: `this` and the time since its last run as an OnUpdate has them
+  -- (the other parts rest meanwhile: they would take the made-up time for theirs)
+  local ats = {}
+  for _, j in ipairs(LCx.jobs) do ats[j] = j.at j.at = 1e12 end
   local fr = CreateFrame("Frame")
-  local runs, who = 0, nil
-  LCx.Every(fr, 1, function() runs = runs + 1 who = _G.this end)
-  local up = fr:GetScript("OnUpdate")
-  local t0 = Mock.now
-  _G.this = fr up()
-  Mock.now = t0 + .5 _G.this = fr up()
-  Mock.now = t0 + 1.1 _G.this = fr up()
-  octo_ok(runs == 2 and who == fr, "Every without ClassicAPI: a throttled OnUpdate (" .. runs .. " runs)")
-  -- with C_Timer: the OnUpdate goes once the ticker has fired; the ticker runs fn with this = the frame
-  local made = {}
-  _G.C_Timer = { NewTicker = function(secs, cb) local t = { secs = secs, cb = cb } table.insert(made, t) return t end }
-  local fr2 = CreateFrame("Frame")
-  local n2, who2 = 0, nil
-  LCx.Every(fr2, .25, function() n2 = n2 + 1 who2 = _G.this end)
-  octo_ok(made[1] and made[1].secs == .25 and fr2:GetScript("OnUpdate") ~= nil, "Every with C_Timer: ticker made, OnUpdate kept until it fires")
+  local runs, who, dt = 0, nil, nil
+  LCx.Every(fr, 1, function() runs = runs + 1 who = _G.this dt = _G.arg1 end)
+  octo_ok(fr.scripts.OnUpdate == nil and LCx.clock:IsShown(), "Every: no OnUpdate of its own, the clock runs")
+  local function At(t) Mock.now = t _G.this = LCx.clock LCx.clock.scripts.OnUpdate() end
+  local t0 = Mock.now + 5
+  At(t0)
+  octo_ok(runs == 1 and who == fr and _G.this == LCx.clock, "Every: first run at once, this = the frame, put back after")
+  At(t0 + .2)
+  octo_ok(runs == 1, "Every: not before its time")
+  At(t0 + 1.1)
+  local seen = runs
+  At(t0 + 1.2)
+  octo_ok(seen == 2 and runs == 2 and math.abs(dt - 1.1) < .001, "Every: once a second, arg1 = the time since its last run")
+  At(t0 + 2.2)
+  fr:Hide()
+  At(t0 + 4)
+  octo_ok(runs == 3, "Every: a hidden frame rests")
+  fr:Show()
+  -- an error in one part does not stop the others
+  local bad, good = CreateFrame("Frame"), 0
+  LCx.Every(bad, .1, function() error("boom") end)
+  local after = CreateFrame("Frame")
+  LCx.Every(after, .1, function() good = good + 1 end)
+  local keepH = _G.geterrorhandler
+  local told = 0
+  _G.geterrorhandler = function() return function() told = told + 1 end end
+  At(t0 + 6)
+  _G.geterrorhandler = keepH
+  octo_ok(good == 1 and told >= 1, "Every: an error is told, the rest runs on (" .. good .. ", " .. told .. ")")
+  LCx.Stop(bad) LCx.Stop(after)
+  local r0, n0 = runs, table.getn(LCx.jobs)
+  LCx.Stop(fr)
+  At(t0 + 70)
+  local still
+  for _, j in ipairs(LCx.jobs) do if j.frame == fr or j.frame == bad or j.frame == after then still = true end end
+  Mock.now = t0 - 5
+  for j, a in pairs(ats) do j.at = a end
+  octo_ok(runs == r0 and not still, "Stop: it is off the clock (" .. runs - r0 .. ", " .. table.getn(LCx.jobs) - n0 .. ")")
   _G.this = nil
-  made[1].cb()
-  octo_ok(n2 == 1 and who2 == fr2 and _G.this == nil, "the ticker runs it with this = the frame (and puts this back)")
-  _G.this = fr2 fr2:GetScript("OnUpdate")()
-  octo_ok(fr2:GetScript("OnUpdate") == nil, "after the ticker has fired the OnUpdate is gone")
-  fr2:Hide()
-  made[1].cb()
-  octo_ok(n2 == 1, "a hidden frame's ticker does nothing (as an OnUpdate would not run)")
-  _G.C_Timer = keepCT
   -- the event hub: counts and hands on
   local got
   LCx.On("OCTO_TEST_EVENT", function(ev, a1) got = a1 end)
@@ -561,6 +577,6 @@ do
   local PWx = pfUI.perf and pfUI.perf.win
   if PWx and PWx.EventLines then
     local lines = PWx.EventLines()
-    octo_ok(string.find(lines[1], "C_Timer", 1, true) and table.getn(lines) == table.getn(PWx.EVENTS) + 1, "/pfperf events lists the timers and events")
+    octo_ok(string.find(lines[1], "One clock", 1, true) and table.getn(lines) == table.getn(PWx.EVENTS) + 1, "/pfperf events lists the timers and events")
   end
 end

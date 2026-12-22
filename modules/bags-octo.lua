@@ -1115,7 +1115,7 @@ pfUI:RegisterModule("bags-octo", "vanilla:tbc", function ()
       this.dirty = true
     end
   end)
-  watch:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(watch, .04, function()
     if next(BO.glowing) then BO.Pulse(GetTime()) end
     if not this.dirty or (this.tick or 0) > GetTime() then return end
     this.tick, this.dirty = GetTime() + .1, nil

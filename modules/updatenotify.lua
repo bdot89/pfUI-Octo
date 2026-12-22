@@ -754,7 +754,7 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
     local up = pfUI.updater
     if UP.Wanted() then up.popAt = math.max(GetTime() + 3, (up.loginAt or 0) + 6) end
   end
-  pfUI.updater:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(pfUI.updater, .1, function()
     UP.SendWaiting()
     -- the realm channel: joined 20 s after the first loading screen, our version said 5 s later, the list asked 3 s
     -- after that

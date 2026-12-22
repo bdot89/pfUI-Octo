@@ -291,7 +291,7 @@ pfUI:RegisterModule("octoshare-feeds", "vanilla:tbc", function ()
     elseif event == "CHAT_MSG_SPELL_SELF_BUFF" then F.Crit(arg1, true)
     else F.Hurt(arg1) end
   end)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .2, function()
     if not OS.Enabled() then return end
     local now = GetTime and GetTime() or 0
     -- the bot's ping, answered after its random delay

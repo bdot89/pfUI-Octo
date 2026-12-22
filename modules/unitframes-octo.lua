@@ -753,7 +753,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
   -- (17 Nov 2026, the live performance window: 11 ms a second walking every frame every frame. Every frame only
   -- while something moves - a flash, a fading bar, a pulsing buff or pet mark; else ten times a second. A flash
   -- (UO.Flash) wakes it at once.)
-  watch:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(watch, .03, function()
     local now = GetTime()
     if (this.next or 0) > now then return end
     local dt = now - (this.last or now)
@@ -1194,7 +1194,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
   end
   local castDriver = CreateFrame("Frame")
   UO.castDriver = castDriver
-  castDriver:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(castDriver, .05, function()
     if (this.t or 0) > GetTime() then return end
     this.t = GetTime() + 1 / 15
     -- (17 Nov 2026, /pfperf) only raid / party frames carry these bars: alone, one last pass hides any still up,
@@ -1238,7 +1238,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
   local tp = CreateFrame("Frame")
   tp.t = 0
   UO.threatText = nil
-  tp:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(tp, .2, function()
     tp.t = tp.t - arg1
     if tp.t > 0 then return end
     tp.t = .2

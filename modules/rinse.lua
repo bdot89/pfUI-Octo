@@ -925,6 +925,7 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
     -- (every token of a changed player has been read now; marks for players not scanned need no keeping either:
     -- they are read anew within R.FULL_EVERY once they can be)
     Wipe(R.auraChanged)
+    R.auraN = 0
     local list = R.debuffs
     for i = 1, count do
       local d = list[i]
@@ -2047,6 +2048,12 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
     if event == "UNIT_AURA" then
       -- only that player is read again (by name: tokens differ between events and the scan)
       local n = arg1 and UnitName(arg1)
+      -- (22 Dec 2026) while nothing is scanned (no cure to give) every name in reach stayed on this list: past 80 the
+      -- list is dropped and everyone is read anew instead
+      if n and not R.auraChanged[n] then
+        R.auraN = (R.auraN or 0) + 1
+        if R.auraN > 80 then for k in pairs(R.auraChanged) do R.auraChanged[k] = nil end R.auraN = 1 R.ForgetReads() end
+      end
       if n then R.auraChanged[n] = true else R.ForgetReads() end
       R.dirty = true
     elseif event == "PLAYER_TARGET_CHANGED" then
@@ -2113,14 +2120,9 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
   -- frame - 140 times a second at 140 fps - for a title fade, a glow pulse and timers that need far less. Now at most
   -- R.LOOP_HZ times a second (an aura change still rescans within 1 / R.LOOP_HZ s); the fade gets the time it missed.
   R.LOOP_HZ = 30
-  local loopAt, loopSum = 0, 0
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, 1 / R.LOOP_HZ, function()
     local now = GetTime()
-    loopSum = loopSum + (arg1 or 0)
-    if now < loopAt then return end
-    loopAt = now + 1 / R.LOOP_HZ
-    R.HeadFade(loopSum)
-    loopSum = 0
+    R.HeadFade(arg1 or 0)
     R.Pulse(now)
     if R.Testing() then
       if not frame:IsShown() then frame:Show() R.Sample() end
@@ -2198,7 +2200,7 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
       table.insert(versions, arg4 .. ": " .. string.sub(arg2, 3))
     end
   end)
-  vf:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(vf, .5, function()
     if R.versionAt and GetTime() >= R.versionAt then
       R.versionAt = nil
       table.sort(versions)

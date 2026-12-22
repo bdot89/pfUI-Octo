@@ -308,7 +308,7 @@ pfUI:RegisterModule("auction-ledger", "vanilla", function ()
     elseif event == "AUCTION_OWNED_LIST_UPDATE" then if AH.open then L.Snapshot() end
     else this.mailAt = GetTime() + .5 end
   end)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .2, function()
     local now = GetTime()
     if this.mailAt and now >= this.mailAt then
       this.mailAt = nil

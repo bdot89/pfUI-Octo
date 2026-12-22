@@ -334,7 +334,7 @@ pfUI:RegisterModule("addonskin", "vanilla", function ()
   end)
   -- windows that are made late (on first open, or by a load-on-demand add-on): looked for every 2 s until they exist
   -- (a few name look-ups; nothing at all once every ticked window is found)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .2, function()
     if not AS.pending or not next(AS.pending) then return end
     local now = GetTime()
     if (this.check or 0) > now then return end

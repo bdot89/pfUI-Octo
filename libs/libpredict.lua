@@ -95,7 +95,7 @@ libpredict:SetScript("OnEvent", function()
   end
 end)
 
-libpredict:SetScript("OnUpdate", function()
+pfUI.api.libclient.Every(libpredict, .5, function()
   -- only housekeeping (readers check the end times themselves): twice a second
   local now = GetTime()
   if (this.tick or 0) > now then return end
@@ -331,7 +331,7 @@ resetcache:RegisterEvent("UNIT_INVENTORY_CHANGED")
 -- set bonuses - ~320 tooltip reads in one frame. Gear changes are now read once, .3 s after
 -- the first one; the other events run at once as before.
 local ScanGear
-resetcache:SetScript("OnUpdate", function()
+pfUI.api.libclient.Every(resetcache, .1, function()
   if this.due and GetTime() >= this.due then
     this.due = nil
     ScanGear()
@@ -460,7 +460,7 @@ libpredict.sender.SendResCommMsg = function(self, msg)
   SendAddonMessage("CTRA", msg, "BATTLEGROUND")
 end
 
-libpredict.sender:SetScript("OnUpdate", function()
+pfUI.api.libclient.Every(libpredict.sender, .05, function()
   -- trigger delayed regrowth timers
   if this.regrowth_timer and GetTime() > this.regrowth_timer  then
     local target = this.regrowth_target or player
@@ -687,6 +687,8 @@ do
 
   -- learned[caster][key] = amount; anyone[key] = amount (key = name or "name rank")
   local learned, anyone, guessed = {}, {}, {}
+  local nlearned = 0
+  local LINES
   -- (user, 28 Oct 2026: own heals must show "acuratly". A typical heal, not the biggest one:
   -- each normal heal moves the size a third of the way to itself; a critical one only counts
   -- (as 1/1.5 of itself) while nothing else is known)
@@ -746,7 +748,15 @@ do
     if libpredict.debug and caster == player then
       Say(string.format("%s landed for |cffffd100%d|r%s", name, amount, crit and " (critical)" or ""))
     end
-    learned[caster] = learned[caster] or {}
+    if not learned[caster] then
+      -- (22 Dec 2026) everyone who ever healed in your sight was kept: past 80 healers it starts anew, yours stay
+      nlearned = nlearned + 1
+      if nlearned > 80 then
+        for who in pairs(learned) do if who ~= player then learned[who] = nil end end
+        nlearned = 2
+      end
+      learned[caster] = {}
+    end
     local mine = learned[caster]
     mine[name] = Blend(mine[name], amount, crit)
     anyone[name] = Blend(anyone[name], amount, crit)
@@ -1017,7 +1027,7 @@ do
     elseif cmatch and arg1 then
       -- the critical lines first: "X's Y critically heals Z" also fits "X's Y heals Z"
       -- (with "Y critically" as the spell)
-      local LINES = { { HEALEDCRITOTHEROTHER, true, true }, { HEALEDCRITOTHERSELF, true }, { HEALEDOTHEROTHER, false, true }, { HEALEDOTHERSELF, false } }
+      LINES = LINES or { { HEALEDCRITOTHEROTHER, true, true }, { HEALEDCRITOTHERSELF, true }, { HEALEDOTHEROTHER, false, true }, { HEALEDOTHERSELF, false } }
       for _, l in ipairs(LINES) do
         if l[1] then
           local who, spell, a3, a4 = cmatch(arg1, l[1])

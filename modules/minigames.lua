@@ -2238,7 +2238,7 @@ pfUI:RegisterModule("minigames", "vanilla", function ()
     win:Hide()
   end
   local watch = CreateFrame("Frame")
-  watch:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(watch, .5, function()
     if (this.next or 0) > GetTime() then return end
     this.next = GetTime() + .5
     local flying = UnitOnTaxi and UnitOnTaxi("player") and true or false
@@ -2331,7 +2331,7 @@ pfUI:RegisterModule("minigames", "vanilla", function ()
   end
   local ev = CreateFrame("Frame")
   local sendTick = CreateFrame("Frame")
-  sendTick:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(sendTick, .1, function()
     if not outq[1] or (this.next or 0) > GetTime() then return end
     this.next = GetTime() + .3
     local e = table.remove(outq, 1)
@@ -2339,7 +2339,7 @@ pfUI:RegisterModule("minigames", "vanilla", function ()
   end)
   local pending = {}
   local askFrame = CreateFrame("Frame")
-  askFrame:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(askFrame, .1, function()
     local now = GetTime()
     for chan, at in pairs(pending) do
       if now >= at then pending[chan] = nil MG.Answer(chan) end
@@ -2508,7 +2508,7 @@ pfUI:RegisterModule("minigames", "vanilla", function ()
   end
   local chanTick = CreateFrame("Frame")
   MG.chanTick = chanTick
-  chanTick:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(chanTick, .1, function()
     local now = GetTime()
     if MG.pushAt and now >= MG.pushAt then
       MG.pushAt = nil
@@ -2550,7 +2550,7 @@ pfUI:RegisterModule("minigames", "vanilla", function ()
       this.sayAt = GetTime() + 20
     end
   end)
-  realm:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(realm, .5, function()
     if not this.sayAt or GetTime() < this.sayAt then return end
     if not this.joinedChan then
       -- join first, say a few seconds later (the channel needs a moment)
@@ -2561,7 +2561,7 @@ pfUI:RegisterModule("minigames", "vanilla", function ()
     end
     this.sayAt = nil
     MG.SayRealm()
-    this:SetScript("OnUpdate", nil)
+    pfUI.api.libclient.Stop(this)
   end)
 
   -- ---------------------------------------------------------------- commands

@@ -394,19 +394,30 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
   -- together kept swapping places every update. Start from the last order and
   -- only move someone up when they lead the one above by 3% of the top.
   M.threatOrder = {}
+  -- (22 Dec 2026, user: "threat meter needs to be ALOT LESS") the working lists of a redraw are kept and written over
+  local OSETN = table.setn and pcall(table.setn, {}, 0) and table.setn
+  local function Empty(t)
+    for i = table.getn(t), 1, -1 do t[i] = nil end
+    if OSETN then OSETN(t, 0) end
+    return t
+  end
+  local soBy, soOut = {}, {}
+  local function HigherPerc(a, b) return a.perc > b.perc end
   function M.SteadyOrder(list, top)
     -- (22 Dec 2026: last time's order is walked, not sorted into again; new names follow, highest first)
-    local by, out, n = {}, {}, 0
+    local by, out, n = soBy, soOut, 0
+    for k in pairs(by) do by[k] = nil end
+    Empty(out)
     for _, e in ipairs(list) do by[e.name] = e end
     for _, name in ipairs(M.threatOrder) do
       local e = by[name]
-      if e then n = n + 1 out[n] = e by[name] = nil end
+      if e then n = n + 1 table.insert(out, e) by[name] = nil end
     end
     if next(by) then
       local new = {}
       for _, e in ipairs(list) do if by[e.name] == e then table.insert(new, e) end end
-      table.sort(new, function(a, b) return a.perc > b.perc end)
-      for _, e in ipairs(new) do n = n + 1 out[n] = e end
+      table.sort(new, HigherPerc)
+      for _, e in ipairs(new) do n = n + 1 table.insert(out, e) end
     end
     local margin = (top or 100) * .03
     -- (a pass starts just before the first swap of the last one: nothing moves above that)
@@ -427,9 +438,8 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
       if not first then break end
       from = first > 1 and first - 1 or 1
     end
-    local order = {}
-    for i = 1, n do order[i] = out[i].name end
-    M.threatOrder = order
+    local order = Empty(M.threatOrder)
+    for i = 1, n do table.insert(order, out[i].name) end
     return out
   end
 
@@ -452,9 +462,47 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
     if cc then return string.format("|cff%02x%02x%02x%s|r", floor(cc.r * 255), floor(cc.g * 255), floor(cc.b * 255), name) end
     return "|cffffffff" .. (name or "") .. "|r"
   end
+  -- (22 Dec 2026) the threat window's working lists, written over at every redraw: 80 new tables, 7 times a second, before
+  local orderPool, offPool, orderList = {}, {}, {}
+  -- own: the window that draws these rows; its row tables are its own and written over at its next redraw. Everyone else
+  -- (reports, the breakdown) gets new ones.
+  -- (nothing in a row is ever set to nil: filling an emptied field makes the game build the table again)
+  local function RowAt(own, n, mode)
+    if not own then return {} end
+    if own.rowMode ~= mode then own.rowMode, own.rowPool = mode, {} end
+    local r = own.rowPool[n]
+    if not r then r = {} own.rowPool[n] = r end
+    return r
+  end
+  local function PullPct(e, perc, pctToPull)
+    if e.tank then return 100 end
+    local v = pctToPull and (perc / (e.melee and 110 or 130) * 100) or perc
+    if v > 99 then v = 99 end
+    return v
+  end
+  local NOPREDS = {}
+  local function HigherValue(x, y) return x.value > y.value end
+  local HEADROW = { name = "", pullrow = "head", value = 0, max = 1 }
+  -- (22 Dec 2026, user: "the top person on threat moves about it should be set everyone below should move") whoever the
+  -- mob is on has the first row, and keeps it: a mob that looks at somebody else for one spell does not swap the top
+  -- for a blink - a new one takes the row after half a second (their "Aggro" shows at once). Nobody else can stand there.
+  M.PINWAIT = .5
+  function M.PinTop(tank)
+    local TH = M.threat
+    if not tank then return end
+    local now = GetTime()
+    if not TH.pin or TH.pin == tank.name then TH.pin, TH.pinNew = tank.name, nil return tank end
+    if TH.pinNew ~= tank.name then TH.pinNew, TH.pinAt = tank.name, now + M.PINWAIT end
+    if now < TH.pinAt then
+      for _, e in ipairs(TH.list) do if e.name == TH.pin then return e end end
+    end
+    TH.pin, TH.pinNew = tank.name, nil
+    return tank
+  end
   -- upto: only the first so many rows are written out (a window shows ten of a raid's forty; the rest only count)
-  function M.Rows(modekey, segkey, upto)
-    local rows = {}
+  function M.Rows(modekey, segkey, upto, own)
+    local rows = own and Empty(own.rowList or {}) or {}
+    if own then own.rowList = rows end
     local mode = MODE[modekey] or MODE.damage
 
     if mode.key == "threat" then
@@ -465,21 +513,19 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
       -- in melee range, 130% at range): 100% = the boss turns to them. The tank - whoever the boss is on - is the
       -- only one at 100; anyone else stops at 99 until the server moves the boss to them.
       local pctToPull = C.meters.tpullpct ~= "0"
-      local function PullPct(e, perc)
-        if e.tank then return 100 end
-        local v = pctToPull and (perc / (e.melee and 110 or 130) * 100) or perc
-        if v > 99 then v = 99 end
-        return v
-      end
       -- (bars glide: TH.shown holds the value on its way to e.perc)
       -- (with ClassicAPI's eased bars the client glides them: the real value)
       local eased = M.Eased()
-      local function Shown(e) return PullPct(e, (not eased and TH.shown and TH.shown[e.name]) or e.perc) end
       local top = 100
       local me = UnitName("player")
       local tankE
       for _, e in ipairs(TH.list) do if e.tank then tankE = e end end
-      local preds = TH.PredictAll and TH.PredictAll() or {}
+      local pin = M.PinTop(tankE)
+      -- the headings, then the pinned row; the lines about pulling and everybody else under it
+      if C.meters.theads ~= "0" then table.insert(rows, HEADROW) end
+      if pin then table.insert(rows, false) end
+      local pinAt = table.getn(rows)
+      local preds = TH.PredictAll and TH.PredictAll() or NOPREDS
       local pred = preds[me]
       local soonSec = TH.SoonSec and TH.SoonSec() or 8
       local function Soon(p) return p and p.aggroIn and p.aggroIn <= soonSec and p.aggroIn end
@@ -537,22 +583,29 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
                                text = math.max(0, math.ceil(p.aggroIn)) .. " s" })
         end
       end
-      -- (20 Nov 2026) small grey headings over the columns, above the first player
-      if C.meters.theads ~= "0" then table.insert(rows, { name = "", pullrow = "head", value = 0, max = 1 }) end
       -- the order goes by the shown %: the one the boss is on first, always
-      local order = {}
-      for _, e in ipairs(TH.list) do table.insert(order, { name = e.name, perc = PullPct(e, e.perc), e = e }) end
+      local order = Empty(orderList)
+      for i, e in ipairs(TH.list) do
+        local o = orderPool[i]
+        if not o then o = {} orderPool[i] = o end
+        o.name, o.perc, o.e = e.name, PullPct(e, e.perc, pctToPull), e
+        if e ~= pin then table.insert(order, o) end
+      end
+      M.SteadyOrder(order, 100)
       local n = 0
-      for _, oe in ipairs(M.SteadyOrder(order, 100)) do
-        local e = oe.e
+      for i = pin and 0 or 1, table.getn(soOut) do
+        local e = i == 0 and pin or soOut[i].e
         local class = ClassOf(e.name, TH)
         n = n + 1
         -- (what does not fit the window is only counted, for its scrolling)
-        if upto and table.getn(rows) >= upto then
-          table.insert(rows, { name = e.name, value = 0, max = top, class = class, rank = n })
+        if i > 0 and upto and table.getn(rows) >= upto then
+          local o = offPool[n]
+          if not o then o = {} offPool[n] = o end
+          o.name, o.value, o.max, o.class, o.rank = e.name, 0, top, class or false, n
+          table.insert(rows, o)
         else
         local p = preds[e.name]
-        local v = Shown(e)
+        local v = PullPct(e, (not eased and TH.shown and TH.shown[e.name]) or e.perc, pctToPull)
         local ghost
         if p and p.pending > 0 and tankE and tankE.threat > 0 then
           local add = p.pending / tankE.threat * 100
@@ -560,12 +613,16 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
           ghost = math.min(100, v + add)
         end
         local soon = Soon(p)
-        local pct = floor(PullPct(e, e.perc)) .. "%"
-        if e.tank then pct = T["Aggro"] end
-        table.insert(rows, { name = e.name, value = v, max = top, class = class, rank = n,
-                             text = pct, cd = soon and (math.ceil(soon) .. "s") or nil,
-                             tps = TH.RateOf and TH.RateOf(e.name) and Num(TH.RateOf(e.name)) or "",
-                             extra = Num(e.threat), tank = e.tank, ghost = ghost, stopNow = p and p.stopNow })
+        local r = RowAt(own, n, mode)
+        r.name, r.value, r.max, r.class, r.rank = e.name, v, top, class or false, n
+        r.tank, r.ghost, r.stopNow = e.tank or false, ghost or false, p and p.stopNow or false
+        r.text = e.tank and T["Aggro"] or floor(PullPct(e, e.perc, pctToPull)) .. "%"
+        r.cd = soon and (math.ceil(soon) .. "s") or false
+        -- (the per-second column is off unless ticked: not worked out for nobody)
+        local rate = C.meters.ttps == "1" and TH.RateOf and TH.RateOf(e.name)
+        r.tps = rate and Num(rate) or ""
+        r.extra = Num(e.threat)
+        if i == 0 then rows[pinAt] = r else table.insert(rows, r) end
         end
       end
       return rows
@@ -577,14 +634,18 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
     if mode.rows then
       rows = mode.rows(seg)
     else
+      local n = 0
       for name, a in pairs(seg.actors) do
         local v = mode.value(a)
         if v and v > 0 then
-          table.insert(rows, { name = name, value = v, class = a.class, actor = a })
+          n = n + 1
+          local r = RowAt(own, n, mode)
+          r.name, r.value, r.class, r.actor = name, v, a.class or false, a
+          table.insert(rows, r)
         end
       end
     end
-    table.sort(rows, function(x, y) return x.value > y.value end)
+    table.sort(rows, HigherValue)
     local total = 0
     for _, r in ipairs(rows) do total = total + r.value end
     for i, r in ipairs(rows) do
@@ -724,7 +785,7 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
     title = gsub(gsub(title, "|r", ""), "%*", "")
     local out = { title }
     -- (the threat window's pull line is yours alone: not in reports)
-    if rows[1] and rows[1].pullrow then table.remove(rows, 1) end
+    for i = table.getn(rows), 1, -1 do if rows[i].pullrow then table.remove(rows, i) end end
     for i = 1, min(table.getn(rows), tonumber(C.meters.reportlines) or 10) do
       local r = rows[i]
       local line = i .. ". " .. r.name .. "  " .. r.text
@@ -1208,17 +1269,20 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
   M.NAMEMIN = 60
   -- (20 Nov 2026, user: "this should be in all meters these changes not just threat") every window uses these columns:
   -- threat = TPS / threat / %, the others = per second / total / % (opts.tps, opts.mid say which it has at all)
-  function M.ThreatCols(win, nsize, rightpad, iconw, opts)
+  -- (use: the bar's own table, written over; w is one table for all)
+  local COLW = {}
+  function M.ThreatCols(win, nsize, rightpad, iconw, opts, use)
     local bw = ((win and win:GetWidth()) or 200) - 4 - (rightpad or 0)
-    local w = { pct = floor(nsize * 3.2), mid = floor(nsize * 3.8), tps = floor(nsize * 3), cd = floor(nsize * 2.2) }
+    local w = COLW
+    w.pct, w.mid, w.tps, w.cd = floor(nsize * 3.2), floor(nsize * 3.8), floor(nsize * 3), floor(nsize * 2.2)
     local need = 4 + (iconw or 0) + floor(nsize * 1.6) + M.NAMEMIN
-    local use = { tps = C.meters.ttps == "1", mid = true }
+    use = use or {}
+    use.tps, use.mid = C.meters.ttps == "1", true
     if opts then use.tps, use.mid = opts.tps and true or false, opts.mid ~= false end
-    local function Room()
-      return bw - need - w.pct - 4 - (use.mid and (w.mid + 4) or 0) - (use.tps and (w.tps + 4) or 0)
-    end
-    if Room() < 0 then use.tps = false end
-    if Room() < 0 then use.mid = false end
+    local room = bw - need - w.pct - 4
+    if room - (w.mid + 4) - (use.tps and (w.tps + 4) or 0) < 0 and use.mid then use.tps = false end
+    if not use.mid and use.tps and room - (w.tps + 4) < 0 then use.tps = false end
+    if use.mid and room - (w.mid + 4) - (use.tps and (w.tps + 4) or 0) < 0 then use.mid = false end
     return use, w
   end
   -- a text, only when it is another one (setting it lays it out again)
@@ -1249,12 +1313,13 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
     local fflag = outline ~= "" and outline or "OUTLINE"
     b.left:SetFont(font, nsize, fflag)
     local head = row.pullrow == "head"
-    for _, fs in ipairs({ b.mid, b.pct, b.cd, b.tps }) do
+    if not b.four then b.four = { b.mid, b.pct, b.cd, b.tps } end
+    for _, fs in ipairs(b.four) do
       fs:SetFont(font, head and math.max(7, nsize - 3) or nsize, fflag)
       if s.shadow == "1" then fs:SetShadowOffset(1, -1) fs:SetShadowColor(0, 0, 0, 1) else fs:SetShadowOffset(0, 0) end
       fs:SetHeight(nsize + 4)
     end
-    local use, w = M.ThreatCols(b.win, nsize, rightpad, iconw, opts)
+    local use, w = M.ThreatCols(b.win, nsize, rightpad, iconw, opts, b.colsUsed)
     b.pct:SetWidth(w.pct)
     b.mid:SetWidth(w.mid)
     b.cd:SetWidth(w.cd)
@@ -1298,6 +1363,7 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
     elseif s.valuecolor == "custom" then b.mid:SetTextColor(Col(s.valuecustom, "1,1,1,1"))
     else b.mid:SetTextColor(1, 1, 1) end
     b.pct:SetTextColor(Col(s.subcolor, "0.67,0.67,0.67,1"))
+    local gapText
     if row.pullrow then
       -- (15 Nov 2026, user: "you cant see the threat you pull aggro at") the name and the number share
       -- the left side, the gap gets the room of both right columns, so nothing is cut off
@@ -1316,7 +1382,7 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
       else
         b.left:SetText("|cffb8b8b8" .. T["Lead on"] .. "|r  " .. (string.gsub(row.name, "^.- on ", "")))
       end
-      row = { pullrow = row.pullrow, gap = row.gap, at = row.at, text = row.text ~= "" and row.text or ("+" .. (row.extra or "")), extra = "" }
+      gapText = row.text ~= "" and row.text or ("+" .. (row.extra or ""))
       b.left:SetTextColor(1, 1, 1)
       b.pct:SetTextColor(M.InfoColor(row))
       b.pct:SetWidth(floor(nsize * 5))
@@ -1331,8 +1397,8 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
         end
       end
     end
-    b.mid:SetText(row.extra or "")
-    b.pct:SetText(row.text or "")
+    b.mid:SetText(gapText and "" or row.extra or "")
+    b.pct:SetText(gapText or row.text or "")
     b.pct:Show()
   end
 
@@ -1826,7 +1892,7 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
       win.previewLive = nil
     else
       rows = M.Rows(win.mode, win.segment, 45 + (win.offset or 0) > (win.visibleRows or 45) + (win.offset or 0) + 6
-        and (win.visibleRows + (win.offset or 0) + 6) or nil)
+        and (win.visibleRows + (win.offset or 0) + 6) or nil, win)
     end
     -- (the mob's name too long for the title: in full on the first line, with its health)
     if mobLine and win.mode == "threat" then
@@ -1914,7 +1980,10 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
         LOOK[1], LOOK[2], LOOK[3], LOOK[4], LOOK[5], LOOK[6] = rev, wide, split, statush, win.mode, row.class or false
         LOOK[7], LOOK[8], LOOK[9], LOOK[10] = row.pullrow or false, row.cd and true or false, row.name == me, row.extra ~= nil
         LOOK[11], LOOK[12], LOOK[13], LOOK[14] = row.pct ~= nil, win.hasPs or false, win.hasPct or false, height
-        local quick = SameLook(b, 14) and (not row.pullrow or row.pullrow == "head")
+        -- (22 Dec 2026) a line at the top is drawn whole only when its words changed
+        local quick = SameLook(b, 14) and (not row.pullrow or row.pullrow == "head"
+          or (b.wLabel == row.label and b.wExtra == row.extra and b.wText == row.text))
+        b.wLabel, b.wExtra, b.wText = row.label, row.extra, row.text
         if quick then
         else
         b:ClearAllPoints()
@@ -2060,13 +2129,13 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
         end
         -- (the pull line has no rank, and the players under it count from 1)
         local rank = row.rank or (i + win.offset - ((rows[1] and rows[1].pullrow) and 1 or 0))
-        if not (quick and headRow) and (b.rankWas ~= rank or b.nameWas ~= row.name or not quick) then
+        if not (quick and row.pullrow) and (b.rankWas ~= rank or b.nameWas ~= row.name or not quick) then
           b.rankWas, b.nameWas = rank, row.name
           b.left:SetText((s.rank ~= "0" and not row.pullrow and (Hex(s.rankcolor, "0.67,0.67,0.67,1") .. rank .. ".|r ") or "") .. row.name)
         end
         if quick and (win.mode == "threat" or C.meters.mcols ~= "0") then
           -- only the numbers (ThreatColumns laid the columns out last time: b.colsUsed)
-          if not headRow then
+          if not row.pullrow then
             local threat = win.mode == "threat"
             local showPct = s.showpct ~= "0" and row.pct
             if row.cd then Put(b, "tCd", b.cd, row.cd) end
@@ -2734,7 +2803,7 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
       if from then M.PinAt(win, from[1], from[2]) else M.Pin(win) end
       Refresh(win)
     end)
-    win.grip:SetScript("OnUpdate", function()
+    pfUI.api.libclient.Every(win.grip, .03, function()
       local p = win.psize
       if p then
         local cx, cy = GetCursorPosition()

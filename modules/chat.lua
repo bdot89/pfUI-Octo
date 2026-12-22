@@ -533,7 +533,7 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
   local dockCheck = CreateFrame("Frame")
   dockCheck:RegisterEvent("PLAYER_ENTERING_WORLD")
   dockCheck:SetScript("OnEvent", function() this.login = GetTime() + 2 end)
-  dockCheck:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(dockCheck, .5, function()
     if (this.t or 0) > GetTime() then return end
     this.t = GetTime() + 1
     -- two seconds after login: the game puts the selected window up and every other docked one away
@@ -549,7 +549,7 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
 
   if C.chat.global.tabmouse == "1" then
     pfUI.chat.mouseovertab = CreateFrame("Frame")
-    pfUI.chat.mouseovertab:SetScript("OnUpdate", function()
+    pfUI.api.libclient.Every(pfUI.chat.mouseovertab, .05, function()
       -- 20 times a second, and the tabs are laid out again only when they
       -- appear (pfUI ran FCF_DockUpdate on every frame while hovering chat)
       if ( this.tick or 0 ) > GetTime() then return else this.tick = GetTime() + .05 end
@@ -888,7 +888,7 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
   -- server never answers (it throttles them) left the friends window's events
   -- switched off for good - FRIENDLIST_UPDATE never reached it. Put back
   -- after 3 s whatever happens.
-  who_query:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(who_query, .5, function()
     if this.pending and this.sent and GetTime() - this.sent > 3 then
       _G.FriendsFrame_OnEvent = original
       this.pending = nil

@@ -316,7 +316,7 @@ pfUI:RegisterModule("addoncompat", function ()
 
   -- run the addonconflict queue when firstrun is ready
   local delay = CreateFrame("Frame")
-  delay:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(delay, .1, function()
     -- throttle to to one query per .1 second
     if ( this.tick or 1) > GetTime() then return else this.tick = GetTime() + .1 end
 
@@ -329,7 +329,7 @@ pfUI:RegisterModule("addoncompat", function ()
 
     Scan()
     RunQueue()
-    this:SetScript("OnUpdate", nil)
+    pfUI.api.libclient.Stop(this)
   end)
 
   -- ---------------------------------------------------------------- ProcDoc (22 Dec 2026)

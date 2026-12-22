@@ -2676,7 +2676,7 @@ pfUI:RegisterModule("panelfade", "vanilla:tbc", function ()
 
   local tick = 0
   local ev = CreateFrame("Frame", "pfPanelFade", UIParent)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .05, function()
     tick = tick + (arg1 or 0)
     if tick < .05 then return end
     local step = tick

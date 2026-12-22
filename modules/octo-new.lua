@@ -320,7 +320,7 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
   -- every visible badge and glow pulses from one timer
   local live = {}
   local pulse = CreateFrame("Frame")
-  pulse:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(pulse, .05, function()
     if (this.at or 0) > GetTime() then return end
     this.at = GetTime() + .05
     local a = .45 + .55 * math.abs(math.sin(GetTime() * 3))

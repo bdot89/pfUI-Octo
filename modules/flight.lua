@@ -633,7 +633,7 @@ pfUI:RegisterModule("flight", "vanilla", function ()
   local ev = CreateFrame("Frame")
   ev:RegisterEvent("CHAT_MSG_ADDON")
   ev:SetScript("OnEvent", function() if arg1 == PREFIX then FL.Receive(arg2, arg4) end end)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .05, function()
     local now = GetTime()
     if (this.next or 0) > now then return end
     this.next = now + ((FL.now or FL.pending) and .05 or .25)

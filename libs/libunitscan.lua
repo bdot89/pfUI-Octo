@@ -31,6 +31,7 @@ if pfUI.api.libunitscan then return end
 
 local units = { players = {}, mobs = {} }
 local queue = { }
+local queued = 0
 
 function GetUnitData(name, active)
   if units["players"][name] then
@@ -40,6 +41,14 @@ function GetUnitData(name, active)
     local ret = units["mobs"][name]
     return ret.class, ret.level, ret.elite, nil, nil
   elseif active then
+    -- (22 Dec 2026) names never found again stayed in line for good: the line holds 40
+    if not queue[name] then
+      queued = queued + 1
+      if queued > 40 then
+        for k in pairs(queue) do queue[k] = nil end
+        queued = 1
+      end
+    end
     queue[name] = true
     libunitscan:Show()
   end

@@ -98,7 +98,11 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
 
       local channel = nil
       local query = this.unitstr ~= "" and this.unitstr or this.unitname
-      if not query then return end
+      -- (22 Dec 2026: no focus set - looked at on every frame, 60k steps a second for a bar that is not there)
+      if not query then
+        if not this.fadeout or this:GetAlpha() <= 0 then this.restUntil = GetTime() + .1 end
+        return
+      end
 
       -- transform all non player unitstrings to unit guids
       if superwow_active and this.unitstr and not UnitIsUnit(this.unitstr, 'player') then

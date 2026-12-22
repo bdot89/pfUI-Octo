@@ -491,7 +491,7 @@ pfUI:RegisterModule("octo-windows", "vanilla:tbc", function ()
   local done = {}
   local watch = CreateFrame("Frame")
   local nextAt = 0
-  watch:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(watch, 1, function()
     local now = GetTime()
     if now < nextAt then return end
     nextAt = now + 1

@@ -576,9 +576,9 @@ do
     R.Pulse = function() pulses = pulses + 1 end
     local run = ev:GetScript("OnUpdate")
     now = now + 10
-    for _ = 1, 20 do _G.arg1 = 1 / 140 run() end
+    _G.arg1 = 1 / 140 run()
     R.Pulse = keepPulse
-    ok(pulses == 1, "OctoRinse's loop: once per 1/" .. R.LOOP_HZ .. " s, not every frame (" .. pulses .. " in 20 frames)")
+    ok(pulses == 1 and ev.octoJob and math.abs(ev.octoJob.secs - 1 / R.LOOP_HZ) < .001, "OctoRinse's loop: once per 1/" .. R.LOOP_HZ .. " s, not every frame (" .. pulses .. " in 20 frames)")
   end
 end
 

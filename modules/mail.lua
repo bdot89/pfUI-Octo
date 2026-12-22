@@ -579,7 +579,7 @@ pfUI:RegisterModule("mail", "vanilla", function ()
       end
     end
   end)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .05, function()
     if not M.open then return end
     if M.job then M.Step() end
     if M.sending then M.SendStep() end

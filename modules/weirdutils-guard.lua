@@ -30,12 +30,14 @@ pfUI:RegisterModule("weirdutils-guard", "vanilla", function ()
       local e = { key = key, kind = kind, tex = tex, scale = scale, inc = inc, exc = exc, sig = sig }
       pending[key] = e
       table.insert(queue, e)
+      if G.frame then G.frame:Show() end
     end
     local f = CreateFrame("Frame")
     f:SetScript("OnUpdate", function()
       if (this.t or 0) > GetTime() then return end
       local e = table.remove(queue, 1)
-      if not e then return end
+      -- (nothing waiting: asleep until the next one)
+      if not e then this:Hide() return end
       this.t = GetTime() + .06
       pending[e.key] = nil
       if applied[e.key] == e.sig then return end

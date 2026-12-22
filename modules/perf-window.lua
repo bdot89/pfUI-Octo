@@ -110,12 +110,36 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
       end
       f = ef(f)
     end
+    PW.ScanJobs()
     PW.scanned = true
     return seen, added
   end
 
+  -- the parts on the shared clock (libclient.Every) one by one; the clock's own line is what running them costs
+  function PW.ScanJobs()
+    local lc = pfUI.api and pfUI.api.libclient
+    local n = 0
+    for _, j in ipairs(lc and lc.jobs or {}) do
+      local f = j.frame
+      if f.octoEvery and not Mine(f) and f.octoEvery ~= PW.jobs[f] then
+        local w = PW.Wrap(f.octoEvery, PW.Rec(Label(f) .. ":OnUpdate()"))
+        PW.jobsOrig[f], PW.jobs[f], f.octoEvery = f.octoEvery, w, w
+        n = n + 1
+      end
+    end
+    return n
+  end
+  PW.jobs, PW.jobsOrig = {}, {}
+  function PW.UnhookJobs()
+    local n = 0
+    for f, w in pairs(PW.jobs) do if f.octoEvery == w then f.octoEvery = PW.jobsOrig[f] n = n + 1 end end
+    PW.jobs, PW.jobsOrig = {}, {}
+    return n
+  end
+
   -- puts back every script still ours; returns how many
   function PW.Unhook()
+    PW.UnhookJobs()
     local n = 0
     for f, h in pairs(PW.hooks) do
       for s, pair in pairs(h) do
@@ -138,6 +162,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
 
   function PW.Reset()
     PW.data = {}
+    if next(PW.jobs) then PW.UnhookJobs() PW.ScanJobs() end
     -- the wrappers hold their record: give them fresh ones by wrapping again
     if PW.scanned then
       local hooks = PW.hooks
@@ -323,9 +348,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
     local lc = pfUI.api and pfUI.api.libclient
     local out = {}
     local secs = math.max(1, GT() - (lc and lc.startAt or 0))
-    local timed = lc and lc.timerSeen or 0
-    table.insert(out, "C_Timer: " .. ((_G.C_Timer and _G.C_Timer.NewTicker) and (timed > 0 and (timed .. " tickers running on it")
-      or "there, not fired yet") or "not there (no ClassicAPI)"))
+    table.insert(out, "One clock (pfUIClock): " .. table.getn(lc and lc.jobs or {}) .. " parts run on it")
     for _, e in ipairs(PW.EVENTS) do
       local n = lc and lc.Seen and lc.Seen(e)
       table.insert(out, e .. ": " .. (n and (n .. " seen, " .. F(n / secs, 1) .. " a second") or "not seen yet"))

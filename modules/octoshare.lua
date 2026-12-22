@@ -409,7 +409,7 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
   end)
 
   -- the drain: one message per gap, never in combat, never during a backoff
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .1, function()
     local now = GetTime and GetTime() or 0
     if OS.qn <= 0 then return end
     if now < OS.silentUntil then return end

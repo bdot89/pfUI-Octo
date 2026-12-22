@@ -408,7 +408,7 @@ pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
   end
   local scan = CreateFrame("Frame")
   scan.t = 0
-  scan:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(scan, .25, function()
     this.t = this.t + arg1
     if this.t < .25 then return end
     this.t = 0
@@ -556,7 +556,7 @@ pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
     end
   end
   ev:SetScript("OnEvent", function() RC.OnEvent(event, arg1, arg2, arg3, arg4) end)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .2, function()
     if RC.manaAt and GetTime() >= RC.manaAt then
       RC.manaAt = nil
       RC.Mana()

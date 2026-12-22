@@ -182,7 +182,7 @@ pfUI:RegisterModule("octoshare-alts", "vanilla", function ()
 
   local ev = CreateFrame("Frame", "pfOctoShareAlts")
   ev.wait = 60                       -- a minute after login, then every ten minutes
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, 1, function()
     this.wait = this.wait - arg1
     if this.wait > 0 then return end
     this.wait = A.Check() and 600 or 10

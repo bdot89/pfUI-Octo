@@ -624,7 +624,7 @@ pfUI:RegisterModule("gather", "vanilla", function ()
     end
     GF.Draw()
   end
-  driver:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(driver, .03, function()
     if not On("enable") and not GF.preview then
       if GF.frame and GF.frame:IsShown() then GF.frame:Hide() end
       if On("record") then GF.Tick(GetTime()) end
@@ -867,7 +867,7 @@ pfUI:RegisterModule("gather", "vanilla", function ()
     pinHost:RegisterEvent("WORLD_MAP_UPDATE")
     pinHost:SetScript("OnEvent", function() GF.pinsDirty = true end)
     pinHost:SetScript("OnShow", function() GF.pinsDirty = true end)
-    pinHost:SetScript("OnUpdate", function()
+    pfUI.api.libclient.Every(pinHost, .1, function()
       if not GF.pinsDirty then return end
       GF.pinsDirty = nil
       GF.DrawPins()
@@ -1020,7 +1020,7 @@ pfUI:RegisterModule("gather", "vanilla", function ()
   local share = CreateFrame("Frame")
   share:RegisterEvent("CHAT_MSG_ADDON")
   share:SetScript("OnEvent", function() if arg1 == PREFIX then GF.Receive(arg2, arg4) end end)
-  share:SetScript("OnUpdate", function() GF.ShareTick(GetTime()) end)
+  pfUI.api.libclient.Every(share, .1, function() GF.ShareTick(GetTime()) end)
 
   -- ---------------------------------------------------------------- marks on the map, switched on the map
   -- (15 Nov 2026; user: remembered herbs "are not hideable ... can we add toggles in the map frame for all

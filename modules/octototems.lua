@@ -1134,7 +1134,7 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
     if event == "PLAYER_TARGET_CHANGED" then TT.Target() end
     this.tick = 0
   end)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .1, function()
     if (this.tick or 0) > GetTime() then return end
     this.tick = GetTime() + .1
     if not TT.shaman then

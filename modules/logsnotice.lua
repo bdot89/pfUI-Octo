@@ -172,7 +172,7 @@ pfUI:RegisterModule("logsnotice", "vanilla:tbc", function ()
   -- /combatlog and other add-ons switch it without an event: look once a second
   local watch = CreateFrame("Frame")
   watch.wait = 0
-  watch:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(watch, 1, function()
     this.wait = this.wait - arg1
     if this.wait > 0 then return end
     this.wait = 1
@@ -351,11 +351,11 @@ pfUI:RegisterModule("logsnotice", "vanilla:tbc", function ()
   if Seen() then return end
   local t = CreateFrame("Frame")
   t.wait = 12
-  t:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(t, 1, function()
     this.wait = this.wait - arg1
     if this.wait > 0 then return end
     if UnitAffectingCombat and UnitAffectingCombat("player") then this.wait = 5 return end
-    this:SetScript("OnUpdate", nil)
+    pfUI.api.libclient.Stop(this)
     if not Seen() then N.Show() end
   end)
 end)

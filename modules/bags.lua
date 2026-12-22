@@ -107,7 +107,7 @@ pfUI:RegisterModule("bags", "vanilla:tbc", function ()
     return pfUI.bag.right
   end
 
-  pfUI.bag:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(pfUI.bag, .05, function()
     -- shut bags caught up as soon as their window shows
     if next(this.waiting) then
       for bag in pairs(this.waiting) do

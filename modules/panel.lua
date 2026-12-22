@@ -495,7 +495,7 @@ pfUI:RegisterModule("panel", "vanilla:tbc", function()
         if event == "UNIT_INVENTORY_CHANGED" and arg1 ~= "player" then return end
         if not this.due then this.due = GetTime() + .2 end
       end)
-      widget:SetScript("OnUpdate", function()
+      pfUI.api.libclient.Every(widget, .2, function()
         if not this.due or GetTime() < this.due then return end
         this.due = nil
 
@@ -1331,7 +1331,7 @@ pfUI:RegisterModule("panel", "vanilla:tbc", function()
       if math.abs((f:GetAlpha() or 1) - want) > .01 then f:SetAlpha(want) end
     end
   end
-  vf:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(vf, .1, function()
     acc = acc + (arg1 or 0)
     if acc < .1 then return end
     acc = 0

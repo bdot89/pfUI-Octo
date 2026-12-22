@@ -224,11 +224,25 @@ local function VisibilityScan()
     + (group.raidforgroup == "1" and 16 or 0) + (scanParty or 0) * 32
   if key ~= scanKey then scanKey, slotsUntil = key, now + 2 end
   local all = now < slotsUntil
-  scanTurn = math.mod(scanTurn + 1, 5)
+  scanTurn = math.mod(scanTurn + 1, 25)
+  local raidTurns = scanRaid and 5 or 25
+  local raidTurn = math.mod(scanTurn, raidTurns)
+  -- (22 Dec 2026: and alone, the party's and raid's frames only change with the roster too: once in five seconds)
+  local alone = not scanRaid and scanParty == 0
   scanning = true
   for frame in pairs(visibilityscan.frames) do
     local slot = frame.cache_raid
-    if all or not slot or slot == 0 or math.mod(slot, 5) == scanTurn then frame:UpdateVisibility() end
+    if all then
+      frame:UpdateVisibility()
+    elseif slot and slot ~= 0 then
+      if math.mod(slot, raidTurns) == raidTurn then frame:UpdateVisibility() end
+    else
+      if frame.octoOfLabel ~= frame.label then
+        frame.octoOfLabel = frame.label
+        frame.octoOfParty = frame.label and string.find(frame.label, "^party") and true or false
+      end
+      if scanTurn == 0 or not (alone and frame.octoOfParty) then frame:UpdateVisibility() end
+    end
   end
   scanning = nil
 end
@@ -261,13 +275,18 @@ end
 local function AggroPass()
   if not aggroTokens then
     aggroTokens = {}
-    for u in pairs(pfValidUnits) do table.insert(aggroTokens, { u, u .. "target", u .. "targettarget" }) end
+    for u in pairs(pfValidUnits) do
+      -- (22 Dec 2026: alone in the world the 80 raid and 8 party tokens were asked too, every second)
+      local _, _, kind, id = string.find(u, "^(%a-)p?e?t?(%d+)")
+      table.insert(aggroTokens, { u, u .. "target", u .. "targettarget", kind, tonumber(id) or 0 })
+    end
   end
+  local raid, party = GetNumRaidMembers(), GetNumPartyMembers()
   for k in pairs(aggroBy) do aggroBy[k] = nil end
   for i = 1, table.getn(aggroTokens) do
     local e = aggroTokens[i]
-    local u, t, tt = e[1], e[2], e[3]
-    if UnitExists(t) then
+    local u, t, tt, kind, id = e[1], e[2], e[3], e[4], e[5]
+    if not (kind == "raid" and id > raid) and not (kind == "party" and id > party) and UnitExists(t) then
       if UnitCanAttack(u, t) then
         local k = AggroKey(t)
         if k then aggroBy[k] = (aggroBy[k] or 0) + 1 end
@@ -1590,7 +1609,13 @@ function pfUI.uf:EnableScripts()
 
   f:SetScript("OnShow", pfUI.uf.OnShow)
   f:SetScript("OnEvent", pfUI.uf.OnEvent)
-  f:SetScript("OnUpdate", pfUI.uf.OnUpdate)
+  -- (22 Dec 2026) 40 raid frames were 2,400 calls a second before any of them did a thing: they run on the shared
+  -- clock, 25 times a second. The others stay on every frame
+  if f.label == "raid" and pfUI.api.libclient then
+    pfUI.api.libclient.Every(f, .04, pfUI.uf.OnUpdate)
+  else
+    f:SetScript("OnUpdate", pfUI.uf.OnUpdate)
+  end
   f:SetScript("OnEnter", pfUI.uf.OnEnter)
   f:SetScript("OnLeave", pfUI.uf.OnLeave)
   f:EnableClickCast()

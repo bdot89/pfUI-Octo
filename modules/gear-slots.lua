@@ -181,6 +181,8 @@ pfUI:RegisterModule("gear-slots", "vanilla", function ()
   local seen
   local look = CreateFrame("Frame")
   libclient.Every(look, .25, function()
+    -- (22 Dec 2026) the bar is off: nothing to look at (every worn item's link was joined into a text 4 times a second)
+    if C.gear.slotbar ~= "1" then seen = nil return end
     local s = ""
     for _, inv in ipairs(GR.SlotList()) do s = s .. inv .. "=" .. (GetInventoryItemLink("player", inv) or "-") .. ";" end
     s = s .. "16=" .. (GetInventoryItemLink("player", 16) or "-")
@@ -190,10 +192,10 @@ pfUI:RegisterModule("gear-slots", "vanilla", function ()
     end
   end)
   local watch = CreateFrame("Frame")
-  watch:SetScript("OnUpdate", function()
+  libclient.Every(watch, .25, function()
     local open = pfUI.unlock and pfUI.unlock:IsShown()
-    if open ~= this.open then
-      this.open = open
+    if open ~= watch.open then
+      watch.open = open
       GR.UpdateSlots()
     end
   end)

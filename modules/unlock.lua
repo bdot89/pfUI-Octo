@@ -215,7 +215,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
   end
   -- (14 Dec 2026) a hidden frame its own code put back on screen goes away again within a second, in layout mode too
   local rehide = CreateFrame("Frame")
-  rehide:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(rehide, 1, function()
     if (this.t or 0) > GetTime() then return end
     this.t = GetTime() + 1
     for name, v in pairs(C.unlock.hidden or {}) do

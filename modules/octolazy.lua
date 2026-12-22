@@ -803,7 +803,7 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
       this.due = GetTime() + .4
     end)
     q.due = GetTime() + 3
-    q:SetScript("OnUpdate", function()
+    pfUI.api.libclient.Every(q, .2, function()
       if not this.due or GetTime() < this.due then return end
       -- (again every 3 s while it is on: a bag that settled late, or the switch just ticked)
       this.due = GetTime() + 3
@@ -1161,7 +1161,7 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
   end)
 
   local roster, combo, comboAt, comboDone = 0, nil, 0, nil
-  f:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(f, .05, function()
     local now = Now()
     -- (17 Nov 2026, /pfperf: 1.8 ms a second) 20 looks a second: roll delays, summons and key combos held
     -- .35 s need no more

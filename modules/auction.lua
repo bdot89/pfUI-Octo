@@ -1080,7 +1080,7 @@ pfUI:RegisterModule("auction", "vanilla", function ()
       AH.onChange(event)
     end
   end)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .05, function()
     if not AH.open then return end
     local now = GetTime()
     if (this.next or 0) > now then return end

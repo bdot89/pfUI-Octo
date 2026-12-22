@@ -308,7 +308,7 @@ pfUI:RegisterModule("bulwark", "vanilla", function ()
   ev:RegisterEvent("PLAYER_AURAS_CHANGED")
   ev:RegisterEvent("PLAYER_ENTERING_WORLD")
   ev:SetScript("OnEvent", function() BW.names = {} this.tick = 0 end)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .1, function()
     if (this.tick or 0) > GetTime() then return end
     this.tick = GetTime() + .1
     if not BW.shaman and not (pfUI.unlock and pfUI.unlock.IsShown and pfUI.unlock:IsShown()) then

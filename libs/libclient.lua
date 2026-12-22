@@ -268,42 +268,115 @@ function libclient.On(ev, fn)
 end
 function libclient.Seen(ev) return libclient.seen[ev] end
 
--- ---------------------------------------------------------------- timers
+-- ---------------------------------------------------------------- one clock for everything that is not drawn every frame
 --  libclient.Every(frame, secs, fn)
---    Runs fn every secs seconds while the frame can be seen, with `this` = the frame (as its OnUpdate had).
---    Starts as a throttled OnUpdate; ClassicAPI's C_Timer.NewTicker is started too, and once it has fired the
---    OnUpdate is taken away - from then on the frame costs nothing between runs (an OnUpdate is called every
---    frame just to ask "is it time yet?"). Without ClassicAPI (or if its ticker never fires) the OnUpdate stays.
+--    Runs fn every secs seconds while the frame can be seen, with `this` = the frame and arg1 = the seconds since its
+--    last run, as an OnUpdate has them. libclient.Stop(frame) ends it.
+--  (22 Dec 2026, user: "deep search and find EVERY SINGLE LEAK AND PLACE WE CAN CUT MEMORY AND PROCESSOR WORK") some 160
+--  parts were called on every single frame, nearly all of them only to ask "is it time yet?" and go. Now one frame,
+--  pfUIClock, asks that once for all of them; with ClassicAPI and without. The parts are spread over the frames, so they
+--  do not all come due on the same one.
 local function Report(err)
   local h = _G.geterrorhandler and _G.geterrorhandler()
   if h then h(err) elseif DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cffff5555pfUI|r " .. tostring(err)) end
 end
+-- how it stays cheap with 130 parts on it: a ring of 128 places, each a sixtieth of a second. A part hangs at the place
+-- of its next turn, so a frame only touches the parts due now, never the others.
+local RING, RATE = 128, 60
+local jobs, ring, done = {}, {}, 0
+for i = 0, RING - 1 do ring[i] = false end
+libclient.jobs = jobs
+local floor, mod, pcall = math.floor, math.mod, pcall
+local function Place(j)
+  local k = floor(j.at * RATE) + 1
+  if k <= done then k = done + 1 elseif k >= done + RING then k = done + RING - 1 end
+  k = mod(k, RING)
+  j.nxt = ring[k]
+  ring[k] = j
+end
+local clock = CreateFrame("Frame", "pfUIClock")
+libclient.clock = clock
+clock:Hide()
+clock:SetScript("OnUpdate", function()
+  local now = GetTime()
+  local tick = floor(now * RATE)
+  if tick == done then return end
+  if tick < done then
+    -- (the time went back: never in the game, often in the tests)
+    done = tick
+    for i = 0, RING - 1 do ring[i] = false end
+    for _, j in ipairs(jobs) do
+      if j.at - now < 1e6 then j.at = now end
+      Place(j)
+    end
+    return
+  end
+  local from = done + 1
+  if tick - done > RING then from = tick - RING + 1 end
+  done = tick
+  local G = _G
+  local keepThis, keepArg = G.this, G.arg1
+  for k = from, tick do
+    k = mod(k, RING)
+    local j = ring[k]
+    ring[k] = false
+    while j do
+      local nxt = j.nxt
+      local f = j.frame
+      -- (a stopped one is not hung up again)
+      if f.octoJob == j then
+        local at = j.at
+        if at <= now then
+          -- (its place between the others: set once, after the first run)
+          at = at + j.secs
+          if at <= now then at = now + (j.spread or j.secs) end
+          j.at, j.spread = at, false
+          if f:IsVisible() then
+            local last = j.last
+            G.this, G.arg1 = f, last and last < now and now - last or 0
+            j.last = now
+            local good, err = pcall(f.octoEvery)
+            if not good then Report(err) end
+          elseif j.secs < .1 then
+            -- (hidden: ten looks a second are enough to see it come back)
+            j.at = now + .1
+          end
+        end
+        if f.octoJob == j then
+          -- (Place, written out: this is the part that runs a thousand times a second)
+          local n = floor(j.at * RATE) + 1
+          if n <= tick then n = tick + 1 elseif n >= tick + RING then n = tick + RING - 1 end
+          n = mod(n, RING)
+          j.nxt = ring[n]
+          ring[n] = j
+        end
+      end
+      j = nxt
+    end
+  end
+  G.this, G.arg1 = keepThis, keepArg
+end)
 function libclient.Every(frame, secs, fn)
   if not frame or not fn then return end
   frame.octoEvery = fn
-  local nextAt = 0
-  frame:SetScript("OnUpdate", function()
-    if frame.octoTimed then frame:SetScript("OnUpdate", nil) return end
-    local now = GetTime()
-    if nextAt > now then return end
-    nextAt = now + secs
-    fn()
-  end)
-  local CT = _G.C_Timer
-  if frame.octoTicker or not CT or type(CT.NewTicker) ~= "function" then return end
-  local ok, t = pcall(CT.NewTicker, secs, function()
-    if not frame.octoTimed then
-      frame.octoTimed = true
-      libclient.timerSeen = (libclient.timerSeen or 0) + 1
-    end
-    if not frame:IsVisible() then return end
-    local keep = _G.this
-    _G.this = frame
-    local good, err = pcall(fn)
-    _G.this = keep
-    if not good then Report(err) end
-  end)
-  if ok and t then frame.octoTicker = t end
+  local j = frame.octoJob
+  if j then
+    j.secs = secs
+  else
+    j = { frame = frame, secs = secs, at = 0, last = false, spread = false, nxt = false }
+    frame.octoJob = j
+    table.insert(jobs, j)
+    j.spread = secs * (.5 + .5 * mod(table.getn(jobs) * .618, 1))
+    Place(j)
+  end
+  frame:SetScript("OnUpdate", nil)
+  clock:Show()
+end
+function libclient.Stop(frame)
+  local j = frame and frame.octoJob
+  if not j then return end
+  frame.octoJob, frame.octoEvery = nil, nil
+  for i = 1, table.getn(jobs) do if jobs[i] == j then table.remove(jobs, i) break end end
 end
 
 -- ---------------------------------------------------------------- moving and standing (ClassicAPI)

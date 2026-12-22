@@ -262,7 +262,7 @@ pfUI:RegisterModule("custommedia", "vanilla:tbc", function ()
       CM.PaintBags()
     end
   end)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .1, function()
     if this.apply and GetTime() >= this.apply then
       this.apply = nil
       CM.Apply()

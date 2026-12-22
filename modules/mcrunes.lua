@@ -224,7 +224,7 @@ pfUI:RegisterModule("mcrunes", "vanilla", function ()
   local f = CreateFrame("Frame")
   MR.frame = f
   local inside
-  f:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(f, .1, function()
     local now = GetTime()
     for k, p in pairs(MR.pending) do
       if now >= p.at then

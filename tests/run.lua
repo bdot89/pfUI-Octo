@@ -204,7 +204,7 @@ if not rawget(_G, "CreateFont") then
     return f
   end)
 end
-if os.getenv("PFUI_FRAMEPROF") == "raid" then rawset(_G, "GetBindingText", function(k) return k or "" end) end
+if os.getenv("PFUI_FRAMEPROF") == "raid" or os.getenv("PFUI_FRAMEPROF") == "leak" then rawset(_G, "GetBindingText", function(k) return k or "" end) end
 function geterrorhandler() return Mock.errorhandler or print end
 
 -- (18 Nov 2026) PFUI_MEMPROF=1: memory each file and each module start keeps (after a full collect), the
@@ -316,7 +316,8 @@ if os.getenv("PFUI_FRAMEPROF") then
   pcall(Mock.Tick, 1, 1 / 60)
   -- (two halves, to run side by side: "count" = only the exact counts, anything else = only garbage and time)
   -- (22 Dec 2026) "raid" = a 40-player fight instead (raidprof.lua)
-  local RAID = os.getenv("PFUI_FRAMEPROF") == "raid"
+  -- ("leak" = a whole evening of fights, then what only ever grew: leakwalk.lua)
+  local RAID = os.getenv("PFUI_FRAMEPROF") == "raid" or os.getenv("PFUI_FRAMEPROF") == "leak"
   local COUNTONLY = os.getenv("PFUI_FRAMEPROF") == "count" or RAID
   local rows = {}
   local list = {}
@@ -378,7 +379,7 @@ if os.getenv("PFUI_FRAMEPROF") then
       local m = isMock[fn]
       if m == nil then
         i = debug.getinfo(level + 1, "S")
-        m = i.what == "C" or string.find(i.short_src, "tests/", 1, true) ~= nil or string.find(i.short_src, "[string", 1, true) ~= nil
+        m = i.what == "C" or string.find(i.short_src, "tests/", 1, true) ~= nil or string.find(i.short_src, "[builtin", 1, true) ~= nil or string.find(i.short_src, "[string", 1, true) ~= nil
         isMock[fn] = m
       end
       return m
@@ -410,6 +411,7 @@ if os.getenv("PFUI_FRAMEPROF") then
   end
   octo_count = Count
   if RAID then dofile(DIR .. "/tests/raidprof.lua") os.exit(0) end
+  local FPS = tonumber(os.getenv("PFUI_FRAMEPROF_FPS")) or 60
   local crow, tops, tcalls = {}, 0, 0
   for _, f in ipairs(list) do
     local fn = f.scripts.OnUpdate
@@ -417,14 +419,17 @@ if os.getenv("PFUI_FRAMEPROF") then
       -- (PFUI_FRAMEPROF_WHO=<frame name>: which lines of it call the game, how often a second)
       local who = os.getenv("PFUI_FRAMEPROF_WHO")
       octo_lines = who and f.name == who and {} or nil
+      octo_ops = octo_lines and {} or nil
       local ops, calls = Count(function()
-        for _ = 1, 60 do
-          Mock.now = Mock.now + 1 / 60
-          Mock.clock = Mock.clock + 1 / 60
-          if f.scripts.OnUpdate ~= fn or not pcall(Mock.Run, f, "OnUpdate", 1 / 60) then break end
+        for _ = 1, FPS do
+          Mock.now = Mock.now + 1 / FPS
+          Mock.clock = Mock.clock + 1 / FPS
+          if f.scripts.OnUpdate ~= fn or not pcall(Mock.Run, f, "OnUpdate", 1 / FPS) then break end
         end
       end)
       for at, n in pairs(octo_lines or {}) do if n >= 10 then print(string.format("COUNTPROF-L %5d  %s", n, at)) end end
+      for at2, n in pairs(octo_ops or {}) do if n >= 3000 then print(string.format("COUNTPROF-O %6d  %s", n, at2)) end end
+      octo_ops = nil
       octo_lines = nil
       local info = debug.getinfo(fn, "S")
       if f.octoEvery then info = debug.getinfo(f.octoEvery, "S") info.short_src = "every " .. info.short_src end
@@ -432,9 +437,33 @@ if os.getenv("PFUI_FRAMEPROF") then
       table.insert(crow, { ops = ops, calls = calls, name = f.name or "?", where = info.short_src .. ":" .. info.linedefined })
     end
   end
+  -- (22 Dec 2026) the parts on the shared clock, each for a second of its own
+  local keepAt = {}
+  for _, j in ipairs(pfUI.api.libclient.jobs) do
+    local f, fn = j.frame, j.frame.octoEvery
+    if fn and f:IsVisible() then
+      local who = os.getenv("PFUI_FRAMEPROF_WHO")
+      local info = debug.getinfo(fn, "S")
+      local at = info.short_src .. ":" .. info.linedefined
+      octo_lines = who and string.find(at, who, 1, true) and {} or nil
+      octo_ops = octo_lines and {} or nil
+      local ops, calls = Count(function()
+        for _ = 1, math.max(1, math.floor(1 / j.secs + .5)) do
+          Mock.now, Mock.clock = Mock.now + math.max(j.secs, .001), Mock.clock + j.secs
+          if not pcall(Mock.Run, f, "OnUpdate", j.secs) then break end
+        end
+      end)
+      if j.secs > 1 then ops, calls = ops / j.secs, calls / j.secs end
+      for at2, n in pairs(octo_lines or {}) do if n >= 5 then print(string.format("COUNTPROF-L %5d  %s", n, at2)) end end
+      for at2, n in pairs(octo_ops or {}) do if n >= 300 then print(string.format("COUNTPROF-O %6d  %s", n, at2)) end end
+      octo_ops = nil
+      octo_lines = nil
+      table.insert(crow, { ops = ops, calls = calls, name = (f.name or "?") .. string.format(" (%.2f s)", j.secs), where = "clock " .. at })
+    end
+  end
   table.sort(crow, function(a, b) return a.ops + a.calls * 20 > b.ops + b.calls * 20 end)
   print(string.format("COUNTPROF idle, a second: %.0fk instructions, %.0f game calls, %d scripts", tops / 1000, tcalls, table.getn(crow)))
-  for i = 1, math.min(40, table.getn(crow)) do
+  for i = 1, math.min(tonumber(os.getenv("PFUI_FRAMEPROF_N") or 40), table.getn(crow)) do
     local r = crow[i]
     print(string.format("COUNTPROF %8.1fk %7.0f calls  %-28s %s", r.ops / 1000, r.calls, r.name, r.where))
   end
@@ -1710,7 +1739,8 @@ if ME then
       w2.Refresh(w2)
       -- (12 Nov 2026) the pull line first, then the players; threat and % in their own columns
       -- (20 Nov 2026) the pull line, the column headings, then the players
-      local b1, bh, b2, b3 = w2.bars[1], w2.bars[2], w2.bars[3], w2.bars[4]
+      -- (22 Dec 2026, "the top person on threat ... should be set") the headings, the holder, then the pull line
+      local bh, b2, b1, b3 = w2.bars[1], w2.bars[2], w2.bars[3], w2.bars[4]
       ok(bh and bh.row and bh.row.pullrow == "head" and bh.pct.text == "%", "the column headings over the players")
       -- (20 Nov 2026, user: "nothing ever goes above tank without [the boss targeting them]") the tank first on Aggro;
       -- Tester's 102% of the tank is 92% of their own pull point (110%)
@@ -2080,7 +2110,7 @@ if MAP and MAP.ApplyStyle then
   Minimap.SetZoom = function(self, z) zoom = z end
   MS.autozoom = "5"
   local hoverFrame
-  for _, f in ipairs(Mock.frames) do if f._parent == MAP and f.alpha ~= nil and f.scripts.OnUpdate and f ~= pfMinimapPing and f ~= pfMinimapClock and f ~= pfMinimapArtAbove and f ~= pfMinimapDock then hoverFrame = f end end
+  for _, f in ipairs(Mock.frames) do if f._parent == MAP and f.alpha ~= nil and f:GetScript("OnUpdate") and f ~= pfMinimapPing and f ~= pfMinimapClock and f ~= pfMinimapArtAbove and f ~= pfMinimapDock then hoverFrame = f end end
   ok(hoverFrame, "map hover / zoom timer found")
   if hoverFrame then
     Mock.now = Mock.now + 1
@@ -6130,8 +6160,7 @@ do
       Mock.Run(X.ev, "OnUpdate", 2.1)
       zone = "Blood Ring"
       Mock.now = Mock.now + 1.5
-      Mock.Run(X.ev, "OnUpdate", 1.5)
-      ok(X.zone == "bg", "the poll is not due yet at 1.5 s")
+      ok(X.zone == "bg" and X.ev.octoJob and X.ev.octoJob.secs == 2, "the poll runs every 2 s")
       Mock.now = Mock.now + 0.6
       Mock.Run(X.ev, "OnUpdate", 0.6)
       ok(X.zone == "arena" and told[table.getn(told)] == "bg>arena", "the 2 s poll corrects it to arena (" .. tostring(X.zone) .. ")")
@@ -8680,6 +8709,8 @@ dofile(DIR .. "/tests/raidsettings.lua")
 -- (5 Dec 2026) cursor ring + crosshair
 dofile(DIR .. "/tests/cursor.lua")
 dofile(DIR .. "/tests/gcdbar.lua")
+dofile(DIR .. "/tests/threatpin.lua")
+dofile(DIR .. "/tests/leaks.lua")
 dofile(DIR .. "/tests/layouts-ready.lua")
 -- dofile(DIR .. "/tests/procs.lua") -- OctoProcs parked 21 Nov 2026 (init\modules.xml)
 dofile(DIR .. "/tests/review.lua")

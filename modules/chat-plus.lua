@@ -97,6 +97,12 @@ pfUI:RegisterModule("chat-plus", "vanilla:tbc", function ()
 
   -- names -> level, from everyone the game shows you
   P.levels = {}
+  -- (22 Dec 2026) at most 1500 people; emptied at a loading screen when it is more
+  local function Trim()
+    local n = 0
+    for _ in pairs(P.levels) do n = n + 1 end
+    if n > 1500 then for k in pairs(P.levels) do P.levels[k] = nil end end
+  end
   local function Learn(unit)
     if UnitExists(unit) and UnitIsPlayer(unit) then
       local n, l = UnitName(unit), UnitLevel(unit)
@@ -107,6 +113,7 @@ pfUI:RegisterModule("chat-plus", "vanilla:tbc", function ()
   for _, e in ipairs({ "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "PARTY_MEMBERS_CHANGED", "RAID_ROSTER_UPDATE",
                        "WHO_LIST_UPDATE", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD" }) do learn:RegisterEvent(e) end
   learn:SetScript("OnEvent", function()
+    if event == "PLAYER_ENTERING_WORLD" then Trim() end
     Learn("player") Learn("target") Learn("mouseover")
     for i = 1, GetNumPartyMembers() do Learn("party" .. i) end
     for i = 1, GetNumRaidMembers() do Learn("raid" .. i) end

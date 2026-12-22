@@ -304,7 +304,7 @@ pfUI:RegisterModule("octoboards", "vanilla", function ()
   -- AFK time, counted every 5 s
   local tick = CreateFrame("Frame")
   tick.at = 0
-  tick:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(tick, 1, function()
     if Now() < this.at then return end
     this.at = Now() + 5
     if UnitIsAFK and UnitIsAFK("player") then LB.Add("af", 5) end

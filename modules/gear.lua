@@ -740,7 +740,7 @@ pfUI:RegisterModule("gear", "vanilla", function ()
     -- sheet, trinkets: each set matched against every bag slot). Now one GR.Changed .1 s after the first.
     if not this.due then this.due = GetTime() + .1 end
   end)
-  ev:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(ev, .1, function()
     if this.due and GetTime() >= this.due then
       this.due = nil
       GR.Changed()

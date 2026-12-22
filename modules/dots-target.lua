@@ -26,12 +26,15 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
     if type(C.dots.tb_seen) ~= "table" then C.dots.tb_seen = {} end
     return C.dots.tb_seen
   end
+  -- a setting changed: read, styled and drawn anew (nothing is styled again otherwise)
+  TB.rev = 0
+  function TB.Touch() TB.rev = TB.rev + 1 TB.dirty = true end
   function TB.State(name) return List()[Low(name)] end
   -- click cycle in the options: nothing -> track -> ignore -> nothing
   function TB.Cycle(name)
     local l, k = List(), Low(name)
     if l[k] == nil then l[k] = "track" elseif l[k] == "track" then l[k] = "ignore" else l[k] = nil end
-    TB.dirty = true
+    TB.Touch()
   end
 
   -- ---------------------------------------------------------------- which spells there are (for the picker)
@@ -83,7 +86,14 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
   TB.unit = u
   -- your debuffs on the target that the settings let through, and the tracked ones missing: { { name, icon, ends, dur,
   -- stacks, missing } } in the chosen order
-  local shown, pool = {}, {}
+  local shown, pool, got = {}, {}, {}
+  -- (made once: this list was sorted ten times a second with a function made anew each time)
+  local byTime
+  local function Before(a, b)
+    if a.missing ~= b.missing then return not a.missing end
+    if byTime and a.ends and b.ends and a.ends ~= b.ends then return a.ends < b.ends end
+    return a.name < b.name
+  end
   function TB.Collect(now)
     for i = table.getn(shown), 1, -1 do shown[i] = nil end
     if table.setn then pcall(table.setn, shown, 0) end
@@ -92,13 +102,14 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
     u.plain = not (D.Classic() or (D.SuperWoW() and string.find(u.guid or "", "^0x")))
     if u.plain then u.guid = "target" end
     D.Read(u, now)
-    local list, mode, got = List(), S().tb_mode or "all", {}
+    local list, mode, seen = List(), S().tb_mode or "all", Seen()
+    for k in pairs(got) do got[k] = nil end
     local n = 0
     for i = 1, u.na do
       local a = u.auras[i]
       if a and a.kind == "mine" and a.name then
         local k = Low(a.name)
-        if a.icon and Seen()[k] ~= a.icon then Seen()[k] = a.icon end
+        if a.icon and seen[k] ~= a.icon then seen[k] = a.icon end
         local st = list[k]
         if st ~= "ignore" and (mode == "all" or st == "track") and not got[k] then
           got[k] = true
@@ -122,12 +133,8 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
         end
       end
     end
-    local order = S().tb_order or "time"
-    table.sort(shown, function(a, b)
-      if a.missing ~= b.missing then return not a.missing end
-      if order == "time" and a.ends and b.ends and a.ends ~= b.ends then return a.ends < b.ends end
-      return a.name < b.name
-    end)
+    byTime = (S().tb_order or "time") == "time"
+    if n > 1 then table.sort(shown, Before) end
     return shown
   end
 
@@ -161,6 +168,8 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
   }
   TB.COLORS = { gold = { 1, .82, .2 }, red = { 1, .25, .2 }, white = { 1, 1, 1 }, green = { .3, 1, .4 },
                 blue = { .3, .65, 1 }, purple = { .75, .4, 1 } }
+  local DEF = {}
+  for _, s in ipairs(TB.SPEC) do DEF[s.key] = s.def end
   local function SpellOpts(name, make)
     if type(C.dots.tb_spell) ~= "table" then C.dots.tb_spell = {} end
     local k = Low(name)
@@ -171,19 +180,17 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
   function TB.Get(name, key)
     local o = SpellOpts(name)
     if o and o[key] ~= nil then return o[key] end
-    for _, s in ipairs(TB.SPEC) do if s.key == key then return s.def end end
+    return DEF[key]
   end
   function TB.Set(name, key, v)
     local o = SpellOpts(name, true)
-    local def
-    for _, s in ipairs(TB.SPEC) do if s.key == key then def = s.def end end
-    if v == def then o[key] = nil else o[key] = v end
+    if v == DEF[key] then o[key] = nil else o[key] = v end
     if not next(o) then C.dots.tb_spell[Low(name)] = nil end
-    TB.dirty = true
+    TB.Touch()
   end
   function TB.ResetSpell(name)
     if type(C.dots.tb_spell) == "table" then C.dots.tb_spell[Low(name)] = nil end
-    TB.dirty = true
+    TB.Touch()
   end
   function TB.Custom(name) return SpellOpts(name) ~= nil end
 
@@ -272,24 +279,25 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
     if not f.busy then f.tex:SetAlpha(1) end
   end
   -- draws one icon from an entry at time t
-  function TB.PaintIcon(f, e, t)
-    local size = Num("tb_size", 34)
+  -- (22 Dec 2026, user: "FIX THE TARGET BAR") sizes, fonts, places and the spell's own choices are put on once - when the
+  -- icon gets another spell or a setting changes - not ten times a second; after that only the time and the shade move
+  local function Style(f, e, size, font)
+    f.styled, f.spell, f.size, f.font = TB.rev, e.name, size, font
     f:SetWidth(size)
     f:SetHeight(size)
-    f.spell = e.name
-    f.tex:SetTexture(e.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
     local tsize = TB.Get(e.name, "tsize")
     local mul = tsize == "small" and .28 or tsize == "big" and .46 or .36
-    f.time:SetFont(Font(), math.max(8, math.floor(size * mul)), "OUTLINE")
+    f.time:SetFont(font, math.max(8, math.floor(size * mul)), "OUTLINE")
     f.time:ClearAllPoints()
     local tpos = TB.Get(e.name, "tpos")
     if tpos == "center" then f.time:SetPoint("CENTER", f, "CENTER", 0, 0)
     elseif tpos == "top" then f.time:SetPoint("TOP", f, "TOP", 0, -2)
     else f.time:SetPoint("BOTTOM", f, "BOTTOM", 0, 2) end
-    f.stack:SetFont(Font(), math.max(7, math.floor(size * .3)), "OUTLINE")
-    f.stack:SetText((e.stacks or 0) > 1 and e.stacks or "")
+    f.stack:SetFont(font, math.max(7, math.floor(size * .3)), "OUTLINE")
     -- glow: its style, when, colour
-    local glow, when = TB.Get(e.name, "glow"), TB.Get(e.name, "when")
+    f.oGlow, f.oWhen, f.oLow, f.oPut = TB.Get(e.name, "glow"), TB.Get(e.name, "when"), TB.Get(e.name, "low"), TB.Get(e.name, "put")
+    local tset = TB.Get(e.name, "timer")
+    f.oTime = (tset == "1") or (tset ~= "0" and On("tb_timer"))
     local col = TB.Get(e.name, "color")
     if col == "class" then
       local cc = RAID_CLASS_COLORS and RAID_CLASS_COLORS[myClass]
@@ -297,43 +305,68 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
     else
       f.glowColor = TB.COLORS[col] or TB.COLORS.gold
     end
+    f.look, f.words, f.nstack, f.pic, f.shadeH = nil, nil, nil, nil, nil
+  end
+  local function Words(f, text)
+    if f.words ~= text then f.words = text f.time:SetText(text) end
+  end
+  local function Shade(f, h)
+    if f.shadeH == h then return end
+    f.shadeH = h
+    if h < .5 then f.shade:Hide() else f.shade:SetHeight(h) f.shade:Show() end
+  end
+  -- its colours: missing | low | up
+  local function Look(f, look)
+    if f.look == look then return end
+    f.look = look
+    if look == "missing" then
+      f.tex:SetVertexColor(.35, .35, .35)
+      f.edge:SetVertexColor(.5, .15, .15, 1)
+    else
+      f.tex:SetVertexColor(1, 1, 1)
+      if look == "low" then f.edge:SetVertexColor(1, .2, .2, 1) f.time:SetTextColor(1, .3, .3)
+      else f.edge:SetVertexColor(0, 0, 0, 1) f.time:SetTextColor(1, 1, 1) end
+    end
+  end
+  function TB.PaintIcon(f, e, t)
+    local size, font = Num("tb_size", 34), Font()
+    if f.styled ~= TB.rev or f.spell ~= e.name or f.size ~= size or f.font ~= font then Style(f, e, size, font) end
+    local pic = e.icon or "Interface\\Icons\\INV_Misc_QuestionMark"
+    if f.pic ~= pic then f.pic = pic f.tex:SetTexture(pic) end
+    local stacks = (e.stacks or 0) > 1 and e.stacks or ""
+    if f.nstack ~= stacks then f.nstack = stacks f.stack:SetText(stacks) end
+    local glow, when = f.oGlow, f.oWhen
     local left = e.ends and (e.ends - t)
     local warn = Num("tb_warn", 3)
     local low = left and left <= warn
     local lit = false
     if e.missing then lit = when == "missing" elseif when == "always" then lit = true elseif when == "low" then lit = low and true or false end
     f.glowStyle = lit and glow or "off"
-    f.lowAnim = (not e.missing and low) and TB.Get(e.name, "low") or "none"
+    f.lowAnim = (not e.missing and low) and f.oLow or "none"
     -- put on / renewed: its end jumped later than it was
-    local put = TB.Get(e.name, "put")
+    local put = f.oPut
     f.putAnim = put
     if put ~= "none" and not e.missing and e.ends and f.lastSpell == e.name and f.lastEnds and e.ends > f.lastEnds + .5 then f.putAt = t end
     if put ~= "none" and not e.missing and f.lastSpell ~= e.name then f.putAt = t end
     f.lastSpell, f.lastEnds = e.name, e.ends
-    f.busy = true
+    -- (one pass of the animation puts everything back once the last glow is over; nothing runs before the first)
+    local moving = f.glowStyle ~= "off" or f.lowAnim ~= "none" or (f.putAt and t - f.putAt < .45) or f.moved or false
+    f.busy = moving or f.wasBusy or false
+    f.wasBusy = moving
     if e.missing then
-      f.tex:SetVertexColor(.35, .35, .35)
-      f.edge:SetVertexColor(.5, .15, .15, 1)
-      f.shade:Hide()
-      f.time:SetText("")
+      Look(f, "missing")
+      Shade(f, 0)
+      Words(f, "")
       return
     end
-    f.tex:SetVertexColor(1, 1, 1)
-    if low then f.edge:SetVertexColor(1, .2, .2, 1) else f.edge:SetVertexColor(0, 0, 0, 1) end
-    local tset = TB.Get(e.name, "timer")
-    local showTime = (tset == "1") or (tset ~= "0" and On("tb_timer"))
-    if showTime and left then
-      f.time:SetText(D.TimeText(left))
-      if low then f.time:SetTextColor(1, .3, .3) else f.time:SetTextColor(1, 1, 1) end
-    else
-      f.time:SetText("")
-    end
+    Look(f, low and "low" or "up")
+    Words(f, f.oTime and left and D.TimeText(left) or "")
     if On("tb_drain") and left and e.dur and e.dur > 0 then
       local gone = math.max(0, math.min(1, 1 - left / e.dur))
-      local h = (size - 2) * gone
-      if h < .5 then f.shade:Hide() else f.shade:SetHeight(h) f.shade:Show() end
+      -- (in half pixels: a long DoT's shade moves once in a while, not ten times a second)
+      Shade(f, math.floor((size - 2) * gone * 2) / 2)
     else
-      f.shade:Hide()
+      Shade(f, 0)
     end
   end
   -- lays a list of entries out on a holder frame (the bar and the options' preview)
@@ -346,14 +379,20 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
       local f = holder.icons[i] or NewIcon(holder)
       holder.icons[i] = f
       TB.PaintIcon(f, list[i], t)
-      f:ClearAllPoints()
       local x = (i - 1) * (size + gap)
-      if grow == "LEFT" then f:SetPoint("TOPRIGHT", holder, "TOPRIGHT", -x, 0)
-      elseif grow == "CENTER" then f:SetPoint("TOPLEFT", holder, "TOP", x - (n * (size + gap) - gap) / 2, 0)
-      else f:SetPoint("TOPLEFT", holder, "TOPLEFT", x, 0) end
-      f:Show()
+      if grow == "CENTER" then x = x - (n * (size + gap) - gap) / 2 end
+      if f.atX ~= x or f.atGrow ~= grow then
+        f.atX, f.atGrow = x, grow
+        f:ClearAllPoints()
+        if grow == "LEFT" then f:SetPoint("TOPRIGHT", holder, "TOPRIGHT", -x, 0)
+        elseif grow == "CENTER" then f:SetPoint("TOPLEFT", holder, "TOP", x, 0)
+        else f:SetPoint("TOPLEFT", holder, "TOPLEFT", x, 0) end
+      end
+      if not f:IsShown() then f:Show() end
     end
-    for i = n + 1, table.getn(holder.icons) do holder.icons[i]:Hide() end
+    for i = n + 1, table.getn(holder.icons) do if holder.icons[i]:IsShown() then holder.icons[i]:Hide() end end
+    if holder.sized == TB.rev and holder.sizedAt == size then return end
+    holder.sized, holder.sizedAt = TB.rev, size
     holder:SetHeight(size)
     -- a box the size of the room you gave it (C.dots.tb_slots icons), so layout mode shows a tidy box and the icons never
     -- shift it about; more icons than that still show, past its edge
@@ -395,7 +434,7 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
   end
   function TB.ApplyLayout()
     bar:SetAlpha(Num("tb_alpha", 1))
-    TB.dirty = true
+    TB.Touch()
     TB.Wake()
   end
   function TB.ResetPosition()
@@ -416,13 +455,28 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
   driver:RegisterEvent("PLAYER_TARGET_CHANGED")
   driver:RegisterEvent("PLAYER_REGEN_DISABLED")
   driver:RegisterEvent("PLAYER_REGEN_ENABLED")
-  driver:SetScript("OnEvent", function() next = 0 end)
+  -- (22 Dec 2026) your debuffs are read when the target's auras or your own casts say so, and twice a second to be safe:
+  -- it was ten times a second, a whole new list from the client each time. In between only the times count down.
+  local readAt, list = 0, nil
+  driver:RegisterEvent("UNIT_AURA")
+  if SUPERWOW_VERSION then pcall(driver.RegisterEvent, driver, "UNIT_CASTEVENT") end
+  driver:SetScript("OnEvent", function()
+    if event == "UNIT_AURA" then
+      if arg1 == "target" or (arg1 and arg1 == u.guid) then readAt = 0 end
+    elseif event == "UNIT_CASTEVENT" then
+      -- (a renewed DoT changes no aura; it is on the target a moment after the cast)
+      if arg3 == "CAST" and arg1 == D.Me() then readAt = math.min(readAt, GetTime() + .15) end
+    else
+      next, readAt = 0, 0
+      if On("tb_on") then this:Show() end
+    end
+  end)
   driver:SetScript("OnUpdate", function()
     local t = GetTime()
     if t < next and not TB.dirty then return end
     next = t + .1
+    if TB.dirty then readAt = 0 end
     TB.dirty = nil
-    local list
     -- (18 Nov 2026, user: "there is no move box when unlocked") in layout mode / the test it shows sample icons even while
     -- switched off - it used to hide itself every tick, taking its layout-mode box with it
     if TB.Testing() then
@@ -432,12 +486,25 @@ pfUI:RegisterModule("dots-target", "vanilla", function ()
       this:Hide()
       return
     else
-      if On("tb_combat") and not UnitAffectingCombat("player") then bar:Hide() return end
-      list = TB.Collect(t)
+      -- (no target, or waiting for a fight: asleep until the next target or fight)
+      if not UnitExists("target") or (On("tb_combat") and not UnitAffectingCombat("player")) then
+        list = nil
+        bar:Hide()
+        this:Hide()
+        return
+      end
+      local over = not list or list ~= shown or t >= readAt
+      if not over then
+        for i = 1, table.getn(shown) do local e = shown[i] if e.ends and e.ends <= t then over = true end end
+      end
+      if over then
+        list = TB.Collect(t)
+        readAt = t + .5
+      end
     end
     if table.getn(list) == 0 then bar:Hide() return end
     TB.Layout(bar, list, t)
-    bar:Show()
+    if not bar:IsShown() then bar:Show() end
   end)
   TB.ApplyLayout()
 

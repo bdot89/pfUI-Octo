@@ -113,6 +113,12 @@ if not TEXT then
   end
   if pfUI.meters.ClogApply then pfUI.meters.ClogApply() end
 end
+if os.getenv("PFUI_FRAMEPROF") == "leak" then
+  octo_mix = MIX
+  collectgarbage = stops
+  fmeta.__index = slow
+  return dofile("tests/leakwalk.lua")
+end
 -- PFUI_RAIDPROF_KB=1: the garbage alone (the counting makes garbage of its own)
 local KB = os.getenv("PFUI_RAIDPROF_KB")
 local part
@@ -154,6 +160,24 @@ local function Where(f, fn, what)
 end
 stops("collect")
 stops("stop")
+-- PFUI_RAIDPROF_IN=meters.threat (with KB): the garbage of each function of that pfUI table, what it calls included
+local INSIDE, inside = os.getenv("PFUI_RAIDPROF_IN"), {}
+if INSIDE then
+  local t = pfUI
+  for part in string.gfind(INSIDE, "[^%.]+") do t = t[part] end
+  for k, fn in pairs(t) do
+    if type(fn) == "function" then
+      local e = { k = k, kb = 0, n = 0 }
+      table.insert(inside, e)
+      t[k] = function(a, b, c, d, f, g2, h)
+        local m = collectgarbage("count")
+        local r1, r2, r3, r4, r5 = fn(a, b, c, d, f, g2, h)
+        e.kb, e.n = e.kb + collectgarbage("count") - m, e.n + 1
+        return r1, r2, r3, r4, r5
+      end
+    end
+  end
+end
 local due, count = {}, 0
 for m = 1, table.getn(MIX) do due[m] = 1 end
 local FR = 60 * SECS
@@ -161,7 +185,20 @@ local FR = 60 * SECS
 local MEASURE
 local realCount = Count
 Count = function(run) if MEASURE then return realCount(run) end run() return 0, 0 end
+-- PFUI_RAIDPROF_LINES=1: the garbage of every single line (own work only, calls into other lines count there)
+local BYLINE, lineKB = os.getenv("PFUI_RAIDPROF_LINES"), {}
 for fr = -29, FR do
+  if fr == 1 and BYLINE then
+    local last, mem
+    local info, cg = debug.getinfo, stops
+    debug.sethook(function(_, line)
+      local m = cg("count")
+      if last then lineKB[last] = (lineKB[last] or 0) + m - mem end
+      local i = info(2, "S")
+      last = i.short_src .. ":" .. line
+      mem = cg("count")
+    end, "l")
+  end
   if fr == 1 then
     MEASURE = true
     Quick()
@@ -191,9 +228,25 @@ for fr = -29, FR do
       end
     end
   end
+  -- (the parts on the shared clock, each on its own; the clock itself is counted with none of them due)
+  local now = Mock.now
+  for _, j in ipairs(pfUI.api.libclient.jobs) do
+    local f = j.frame
+    if f.octoJob == j then
+      j.dueAt = j.dueAt or now + j.secs * math.random()
+      if j.dueAt <= now then
+        j.dueAt = now + j.secs
+        if f:IsVisible() then
+          local dt = now - (j.ranAt or now)
+          j.ranAt = now
+          cost = cost + Run(Where(f, f.octoEvery, "OnUpdate"), function() Mock.Run(f, "OnUpdate", dt) end)
+        end
+      end
+    end
+  end
   for _, f in ipairs(Mock.frames) do
     local fn = f.scripts.OnUpdate
-    if fn and f:IsVisible() then
+    if fn and f ~= pfUI.api.libclient.clock and f:IsVisible() then
       cost = cost + Run(Where(f, fn, "OnUpdate"), function() Mock.Run(f, "OnUpdate", 1 / 60) end)
     end
   end
@@ -253,6 +306,19 @@ if not KB then
     for j = 1, 3 do if p[j] then s = s .. string.format("  | %.0fk %s", p[j][2] / 1000, string.gsub(p[j][1], "  ", " ")) end end
     print(string.format("RAIDPROF-1 %5.0fk %s%s", o[2] / 1000, o[1], s))
   end
+end
+if BYLINE then
+  debug.sethook()
+  local l, sum = {}, 0
+  for k, v in pairs(lineKB) do table.insert(l, { k, v }) sum = sum + v end
+  table.sort(l, function(a, b) return a[2] > b[2] end)
+  print(string.format("RAIDPROF-A %.0f KB a second", sum / SECS))
+  for i = 1, 70 do if l[i] then print(string.format("RAIDPROF-A %7.1f  %s", l[i][2] / SECS, l[i][1])) end end
+end
+table.sort(inside, function(a, b) return a.kb > b.kb end)
+for i = 1, math.min(25, table.getn(inside)) do
+  local e = inside[i]
+  if e.kb > 1 then print(string.format("RAIDPROF-IN %8.1f KB %6.0f calls a second  %s", e.kb / SECS, e.n / SECS, e.k)) end
 end
 local list = {}
 for _, r in pairs(rows) do

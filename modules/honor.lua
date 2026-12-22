@@ -790,7 +790,7 @@ pfUI:RegisterModule("honor", "vanilla", function ()
     hot:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     -- a second's tick while shown (the reset countdown, new honor)
-    p:SetScript("OnUpdate", function()
+    pfUI.api.libclient.Every(p, 1, function()
       if (this.tick or 0) > GetTime() then return end
       this.tick = GetTime() + 1
       HN.Paint()

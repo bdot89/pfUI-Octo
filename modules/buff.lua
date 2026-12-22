@@ -396,7 +396,7 @@ pfUI:RegisterModule("buff", "vanilla:tbc", function ()
   end
 
   -- a buff runs down past the box's minutes without an event: look once a second
-  pfUI.buff:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(pfUI.buff, 1, function()
     if C.buffs.consolidate ~= "1" then return end
     if (this.nextCons or 0) > GetTime() then return end
     this.nextCons = GetTime() + 1

@@ -207,7 +207,7 @@ pfUI:RegisterModule("tooltip", "vanilla:tbc", function ()
     pfUI.tooltipStatusBar:SetClampedToScreen(true)
   end
 
-  pfUI.tooltipStatusBar:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(pfUI.tooltipStatusBar, .05, function()
     local hp = GameTooltipStatusBar:GetValue()
     local _, hpmax = GameTooltipStatusBar:GetMinMaxValues()
     -- the text again only when the health or the unit changed (it was every frame)
@@ -485,7 +485,7 @@ pfUI:RegisterModule("tooltip", "vanilla:tbc", function ()
       -- (bags change in bursts: one scan half a second after the last change)
       this.wait = .5
     end)
-    scanner:SetScript("OnUpdate", function()
+    pfUI.api.libclient.Every(scanner, .05, function()
       if not this.wait then return end
       this.wait = this.wait - arg1
       if this.wait > 0 then return end

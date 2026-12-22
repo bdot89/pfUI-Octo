@@ -87,7 +87,7 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
         Note(fixed)
       end
     end
-    guard:SetScript("OnUpdate", function()
+    pfUI.api.libclient.Every(guard, .1, function()
       this.t = (this.t or 0) + arg1
       -- (the Minimap shown again a moment after pfUI's frame came back)
       if this.reshow and GetTime() >= this.reshow then this.reshow = nil Reshow() end
@@ -460,7 +460,7 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
 
   local hover = CreateFrame("Frame", nil, map)
   hover.alpha = 0
-  hover:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(hover, .05, function()
     -- settled (not fading): the mouse is looked for 20 times a second
     local now = GetTime()
     if hover.alpha == hover.want and (hover.tick or 0) > now then return end
@@ -1165,7 +1165,7 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
   end
   local clip = CreateFrame("Frame")
   clip.t = 0
-  clip:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(clip, .1, function()
     this.t = this.t + arg1
     if this.t < .1 then return end
     this.t = 0

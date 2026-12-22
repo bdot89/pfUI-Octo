@@ -964,7 +964,7 @@ function pfUI.api.SkinArrowButton(button, dir, size)
   if not button.pficonfade then
     local button, state = button, nil
     button.pficonfade = CreateFrame("Frame", nil, button)
-    button.pficonfade:SetScript("OnUpdate", function()
+    pfUI.api.libclient.Every(button.pficonfade, .1, function()
       -- (octo, 22 Nov 2026: ten looks a second, not every frame, for each skinned arrow button)
       local t = GetTime()
       if (this.at or 0) > t then return end

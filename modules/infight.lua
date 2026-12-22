@@ -27,7 +27,7 @@ pfUI:RegisterModule("infight", "vanilla:tbc", function ()
   end
 
   pfUI.infight = CreateFrame("Frame", "pfUICombat", UIParent)
-  pfUI.infight:SetScript("OnUpdate", OnUpdate)
+  pfUI.api.libclient.Every(pfUI.infight, .1, OnUpdate)
 
   pfUI.infight.screen = CreateFrame("Frame", "pfUICombatScreen", WorldFrame)
   pfUI.infight.screen:SetAllPoints(WorldFrame)

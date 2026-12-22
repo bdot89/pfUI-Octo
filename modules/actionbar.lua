@@ -289,7 +289,7 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
     if type(_G.CURRENT_ACTIONBAR_PAGE) ~= "number" then _G.CURRENT_ACTIONBAR_PAGE = 1 return true end
   end
   local pageguard = CreateFrame("Frame")
-  pageguard:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(pageguard, .5, function()
     if (this.tick or 0) > GetTime() then return end
     this.tick = GetTime() + .5
     if FixPage() and type(_G.ChangeActionBarPage) == "function" then pcall(_G.ChangeActionBarPage, 1) end
@@ -830,30 +830,41 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
 
     -- run cached usable usable actions
     -- (22 Dec 2026: comes with every mana, rage or energy tick - ten looks a second at most)
+    local doUsable, doCooldown, doState
     if evDue and eventcache["ACTIONBAR_UPDATE_USABLE"] and (self.usableAt or 0) <= GetTime() then
       self.usableAt = GetTime() + .1
       eventcache["ACTIONBAR_UPDATE_USABLE"] = nil
-      for id, button in pairs(buttoncache) do
-        -- (once ClassicAPI's ACTION_USABLE_CHANGED has come it redoes just the slots that changed - see below;
-        -- the stance and pet bars are not action slots and still follow this event)
-        if self.usableEvents and button.bar ~= 11 and button.bar ~= 12 then
-        elseif button:IsVisible() then ButtonUsableUpdate(button) else button.stale = true; stale = true end
-      end
+      doUsable = true
     end
 
     -- run cached cooldown events
     if evDue and eventcache["ACTIONBAR_UPDATE_COOLDOWN"] then
       eventcache["ACTIONBAR_UPDATE_COOLDOWN"] = nil
-      for id, button in pairs(buttoncache) do
-        if button:IsVisible() then ButtonCooldownUpdate(button, true) else button.stale = true; stale = true end
-      end
+      doCooldown = true
     end
 
     -- run cached action state events
     if evDue and eventcache["ACTIONBAR_UPDATE_STATE"] then
       eventcache["ACTIONBAR_UPDATE_STATE"] = nil
+      doState = true
+    end
+
+    -- (22 Dec 2026) one walk over the buttons for all three, each asked once whether it can be seen; one already
+    -- waiting for its full update is not asked at all
+    if doUsable or doCooldown or doState then
       for id, button in pairs(buttoncache) do
-        if button:IsVisible() then ButtonIsActiveUpdate(button) else button.stale = true; stale = true end
+        if button.stale then
+          stale = true
+        elseif button:IsVisible() then
+          -- (once ClassicAPI's ACTION_USABLE_CHANGED has come it redoes just the slots that changed - see below;
+          -- the stance and pet bars are not action slots and still follow this event)
+          if doUsable and not (self.usableEvents and button.bar ~= 11 and button.bar ~= 12) then ButtonUsableUpdate(button) end
+          if doCooldown then ButtonCooldownUpdate(button, true) end
+          if doState then ButtonIsActiveUpdate(button) end
+        else
+          button.stale = true
+          stale = true
+        end
       end
     end
 
@@ -1158,7 +1169,7 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
       ReadCatStealth()
       if pageswitch.byEvent and Wanted() then PageCheck() end
     end)
-    pageswitch:SetScript("OnUpdate", function()
+    pfUI.api.libclient.Every(pageswitch, .03, function()
       if pageswitch.byEvent or not Wanted() then return end
       PageCheck()
     end)
@@ -1167,7 +1178,7 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
       libclient.On("MODIFIER_STATE_CHANGED", function()
         if not pageswitch.byEvent then
           pageswitch.byEvent = true
-          pageswitch:SetScript("OnUpdate", nil)
+          pfUI.api.libclient.Stop(pageswitch)
         end
         if Wanted() then PageCheck() end
       end)
@@ -1852,6 +1863,7 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
       else
         this.scan = 1
       end
+      this:Show()
     end)
 
     -- limit events to one per second and smoothen action scanning
@@ -1869,7 +1881,11 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
       end
 
       -- queue events to fire only once per second
-      if not this.event then return end
+      -- (22 Dec 2026: nothing asked for = asleep until the next event)
+      if not this.event then
+        if not this.scan then this:Hide() end
+        return
+      end
       if ( this.tick or 1) > GetTime() then return else this.tick = GetTime() + 1 end
 
       -- scan for all reagent item counts

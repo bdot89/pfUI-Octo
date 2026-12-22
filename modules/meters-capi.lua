@@ -111,10 +111,10 @@ pfUI:RegisterModule("meters-capi", "vanilla", function ()
   -- every window asks M.Rows: the DLL answers first where it counts that display
   local ownRows = M.Rows
   M.OwnRows = ownRows
-  M.Rows = function(modekey, segkey)
+  M.Rows = function(modekey, segkey, upto, own)
     local r = CA.Rows(modekey, segkey)
     if r then return r end
-    return ownRows(modekey, segkey)
+    return ownRows(modekey, segkey, upto, own)
   end
 
   -- one source's spells from the DLL: { { spellID, name, total, perSecond, overkill } } (for the tooltip / check)

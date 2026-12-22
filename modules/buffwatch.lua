@@ -425,7 +425,7 @@ pfUI:RegisterModule("buffwatch", "vanilla:tbc", function ()
     frame.RefreshPosition = RefreshPosition
 
     -- OnEvent (UNIT_AURA) doesn't trigger properly on buff refresh
-    frame:SetScript("OnUpdate", BuffBarFrameOnUpdate)
+    pfUI.api.libclient.Every(frame, .2, BuffBarFrameOnUpdate)
 
     return frame
   end

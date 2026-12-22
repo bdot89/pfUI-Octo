@@ -336,7 +336,7 @@ pfUI:RegisterModule("octorank-timer", "vanilla:tbc", function ()
   end
   local tick = 0
   holder.ticker = CreateFrame("Frame")
-  holder.ticker:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(holder.ticker, .25, function()
     tick = tick + (arg1 or 0)
     if tick < .25 then return end
     tick = 0

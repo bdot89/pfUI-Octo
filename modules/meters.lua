@@ -337,7 +337,10 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   local CRUSHING = type(CRUSHING_TRAILER) == "string" and CRUSHING_TRAILER or " (crushing)"
 
   -- reads one combat log line: a record table or nil (reused table)
-  local rec = {}
+  -- (every field it ever gets is there from the start: setting one to nil and another one new made the game build the
+  -- table again, for every line of a fight)
+  local rec = { kind = 1, how = 1, crit = 1, dot = 1, glancing = 1, crushing = 1, src = 1, tgt = 1, spl = 1, amt = 1, sch = 1, aura = 1,
+    pow = 1, up = 1, harm = 1, amt2 = 1, pow2 = 1, leech = 1 }
   -- (21 Dec 2026, "super optimize": six searches on every line for the "(12 absorbed)" kind of ending) where every
   -- one of these endings closes with a bracket, a line that does not end in one has none of them
   local BRACKET = strfind(GLANCING, "%)$") and strfind(CRUSHING, "%)$") and true or false
@@ -605,6 +608,88 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   -- auras still up when a fight ends count up to its end
   local CloseAuras
 
+  -- (22 Dec 2026, user: "FIND ANY OTHER LEAKS") "Overall" and the merged "Trash" fight took in every enemy and every
+  -- stranger of the whole session and never let go: 10 MB after 50 fights of a battleground evening. Between fights they
+  -- are cut to size, one person per frame: the biggest are kept as they are, the small rest is added up as "Others".
+  M.SLIM = { people = 100, foes = 60, list = 40, log = 40 }
+  local slimQ, slimmer = {}, nil
+  local function Weight(v)
+    if type(v) == "number" then return v end
+    return (v.total or 0) + (v.damage or 0) + (v.heal or 0) + (v.taken or 0) + (v.done or 0)
+  end
+  local function Smaller(a, b) return a.w > b.w end
+  -- keeps the `cap` heaviest of a list by name; keep(name) = never dropped
+  local function Cut(list, cap, keep, noOthers)
+    local n = 0
+    for _ in pairs(list) do n = n + 1 end
+    -- (some room to grow, so the same list is not cut after every fight)
+    if n <= cap * 1.25 then return end
+    local others = T["Others"]
+    local rank = {}
+    for k, v in pairs(list) do
+      if k ~= others and not (keep and keep(k)) then table.insert(rank, { k = k, w = Weight(v) }) end
+    end
+    table.sort(rank, Smaller)
+    local rest = 0
+    for i = cap + 1, table.getn(rank) do
+      local k = rank[i].k
+      local v = list[k]
+      if type(v) == "number" then rest = rest + v
+      elseif not noOthers then
+        if not list[others] then list[others] = {} end
+        Merge(list[others], v)
+      end
+      list[k] = nil
+    end
+    if rest > 0 then list[others] = (list[others] or 0) + rest end
+  end
+  local BYNAME = { "targets", "htargets", "sources", "fftargets", "hsources", "tspells", "psources", "from", "to" }
+  local function SlimOne(a)
+    for _, k in ipairs(BYNAME) do if type(a[k]) == "table" then Cut(a[k], M.SLIM.list) end end
+    for _, k in ipairs({ "spells", "hspells" }) do
+      for _, s in pairs(a[k] or {}) do if type(s) == "table" and s.targets then Cut(s.targets, M.SLIM.list) end end
+    end
+    for k in pairs(LISTS) do
+      local l = a[k]
+      local n = type(l) == "table" and table.getn(l) or 0
+      if n > M.SLIM.log * 1.25 then
+        local new = {}
+        for i = n - M.SLIM.log + 1, n do table.insert(new, l[i]) end
+        a[k] = new
+      end
+    end
+  end
+  local function Slimming(seg)
+    -- (your group and you are never dropped)
+    Cut(seg.actors, M.SLIM.people, function(k) return k == player or UnitByName(k) end, true)
+    Cut(seg.foes, M.SLIM.foes, nil, true)
+    Cut(seg.enemies, M.SLIM.foes)
+    for _, b in pairs(seg.byspell) do SlimOne(b) end
+    local todo = {}
+    for _, a in pairs(seg.actors) do table.insert(todo, a) end
+    for _, f in pairs(seg.foes) do table.insert(todo, f) end
+    return todo
+  end
+  -- all = now, in one go (tests)
+  function M.Slim(seg, all)
+    if not seg then return end
+    if all then for _, a in ipairs(Slimming(seg)) do SlimOne(a) end return end
+    for _, q in ipairs(slimQ) do if q.seg == seg then return end end
+    table.insert(slimQ, { seg = seg })
+    if not slimmer then
+      slimmer = CreateFrame("Frame")
+      slimmer:SetScript("OnUpdate", function()
+        if M.current or UnitAffectingCombat("player") then return end
+        local q = slimQ[1]
+        if not q then this:Hide() return end
+        if not q.todo then q.todo = Slimming(q.seg) return end
+        local a = table.remove(q.todo)
+        if a then SlimOne(a) else table.remove(slimQ, 1) M.Changed() end
+      end)
+    end
+    slimmer:Show()
+  end
+
   function M.EndFight()
     local seg = M.current
     if not seg then return end
@@ -630,7 +715,9 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       prev.merged = (prev.merged or 1) + 1
       prev.name = T["Trash"] .. " (" .. prev.merged .. ")"
       table.remove(M.history, 1)
+      M.Slim(prev)
     end
+    M.Slim(M.overall)
     -- or trash is not kept at all (Details' "auto erase trash segments";
     -- the overall keeps it)
     if seg.trash and C.meters.erasetrash == "1" then
@@ -1319,7 +1406,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       -- the other source already counted it; keep its target if it had none
       return
     end
-    castSeen[key] = { t = now, event = fromCastEvent }
+    if seen then seen.t, seen.event = now, fromCastEvent else castSeen[key] = { t = now, event = fromCastEvent } end
     for seg in NextSeg, nil, nil do
       local a = Actor(seg, name, Who(name))
       a.casts[spell] = (a.casts[spell] or 0) + 1
@@ -1441,7 +1528,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     M.Record(M.Read(event, arg1))
   end)
 
-  f:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(f, .05, function()
     if (this.tick or 0) > GetTime() then return end
     this.tick = GetTime() + (tonumber(C.meters.refresh) or .1)
     -- once a second: everyone's damage and healing so far, for the charts
@@ -1472,6 +1559,16 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       for k, p in pairs(lastCaster) do if p.t < older then lastCaster[k] = nil end end
       for k, t in pairs(cdSeen) do if t < older then cdSeen[k] = nil end end
       for k, s in pairs(castSeen) do if s.t < older then castSeen[k] = nil end end
+      -- (22 Dec 2026, user: "FIND ANY OTHER LEAKS") people met: these kept everyone seen since login
+      for k, t in pairs(procAt) do if t < older then procAt[k] = nil end end
+      for k, t in pairs(recentCast) do if t < older then recentCast[k] = nil end end
+      for k, p in pairs(M.lastOwn) do if p.t < older then M.lastOwn[k] = nil end end
+      for k, w in pairs(M.who) do if (w.checked or 0) < older then M.who[k] = nil end end
+      for k, u in pairs(unitcache) do if UnitName(u) ~= k then unitcache[k] = nil end end
+      for k, ring in pairs(M.recent) do
+        local e = ring[math.mod(ring.n - 1, 15) + 1]
+        if not e or e.t < older then M.recent[k] = nil end
+      end
       -- (an aura whose fade was never seen, after 10 minutes)
       for unit, list in pairs(open) do
         for name, o in pairs(list) do

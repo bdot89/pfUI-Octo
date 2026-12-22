@@ -1278,7 +1278,7 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     if AL.origGlobal then AL.origGlobal() else Say("The loot key needs the ClassicAPI DLL.") end
   end
   local acc = 0
-  f:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(f, .05, function()
     acc = acc + (_G.arg1 or 0)
     if acc < .05 then return end
     acc = 0

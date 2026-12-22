@@ -78,7 +78,7 @@ pfUI:RegisterModule("questitem", function ()
     this.run = GetTime() + .5
   end)
 
-  pfUI.questitem:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(pfUI.questitem, .1, function()
     if C.tooltip.questitem.showquest ~= "1" then return end
 
     -- skip if nothing to do

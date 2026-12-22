@@ -1,7 +1,7 @@
 pfUI:RegisterModule("skin", "vanilla:tbc", function ()
   -- align UIParent panels
   pfUI.panelalign = CreateFrame("Frame", "pfUIParentPanelAlign", UIParent)
-  pfUI.panelalign:SetScript("OnUpdate", function()
+  pfUI.api.libclient.Every(pfUI.panelalign, .1, function()
     local left = UIParent.left
     local center = UIParent.center
     local rbpos, ropos
