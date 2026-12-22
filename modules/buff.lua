@@ -283,6 +283,10 @@ pfUI:RegisterModule("buff", "vanilla:tbc", function ()
     end)
 
     buff:SetScript("OnClick", function()
+      if IsControlKeyDown() and this.mode == "HELPFUL" and this.bid and this.bid >= 0 then
+        pfUI.buff:HideBuff(this.bid)
+        return
+      end
       if CancelItemTempEnchantment and this.mode and this.mode == "MAINHAND" then
         CancelItemTempEnchantment(1)
       elseif CancelItemTempEnchantment and this.mode and this.mode == "OFFHAND" then
@@ -371,6 +375,25 @@ pfUI:RegisterModule("buff", "vanilla:tbc", function ()
 
     pfUI.buff:UpdateCons()
   end)
+
+  function pfUI.buff:RefreshHidden()
+    pfUI.buff:GetScript("OnEvent")()
+    if pfUI.uf and pfUI.uf.player and pfUI.uf.RefreshUnit then pfUI.uf:RefreshUnit(pfUI.uf.player, "aura") end
+  end
+
+  -- Ctrl + right-click on a buff: never shown again, until it is taken off the list on the Buffs page
+  function pfUI.buff:HideBuff(bid)
+    local name, inner = pfUI.api.PlayerBuffName(bid)
+    if not name or name == "" then return end
+    if inner then
+      C.buffs.hideserver = "1" -- (by its name the real Berserking would go with it)
+    else
+      C.buffs.hidden = (C.buffs.hidden or "") == "" and name or (C.buffs.hidden .. "#" .. name)
+    end
+    GameTooltip:Hide()
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffcc" .. name .. "|r is hidden now. To show it again: /pfui, Buffs, Hidden buffs.")
+    pfUI.buff:RefreshHidden()
+  end
 
   -- a buff runs down past the box's minutes without an event: look once a second
   pfUI.buff:SetScript("OnUpdate", function()

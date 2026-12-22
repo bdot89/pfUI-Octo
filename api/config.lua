@@ -115,6 +115,8 @@ function pfUI:LoadConfig()
   -- octo (28 Oct 2026; brues-code's fork): a sweep on your buffs, and the sweep's
   -- direction (needs ClassicAPI's cooldown frames) per kind of icon
   pfUI:UpdateConfig("buffs",      nil,           "hidetracking",     "0")
+  pfUI:UpdateConfig("buffs",      nil,           "hidden",           "")  -- names of your buffs never shown, # between them
+  pfUI:UpdateConfigOptIn("buffs", nil,           "hideserver",       "1", "0")
   pfUI:UpdateConfig("buffs",      nil,           "buffgrow",         "left")
   pfUI:UpdateConfig("buffs",      nil,           "debuffgrow",       "left")
   pfUI:UpdateConfig("buffs",      nil,           "wepgrow",          "left")

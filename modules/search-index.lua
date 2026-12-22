@@ -2762,7 +2762,6 @@ Debuffs per row
 Buffs grow	Which way a row of buffs fills from its first icon.
 Debuffs grow
 New rows go	Under the first row, or above it (for buffs at the bottom of the screen).
-Hide the tracking buff	Find Herbs, Find Minerals, Track Beasts... count as buffs on 1.12. On: they stay off the buff bar and your player frame (the tracking button by the map still shows them).
 #C	
 Time left	How the time left shows on your buffs, debuffs and weapon buffs. The preview shows each change.
 #C	Time left
@@ -2777,6 +2776,12 @@ Running out at	The last seconds of a buff: the time turns pfUI's "low" colour (a
 Blink when running out	The icon blinks in the last seconds set just above.
 Time left as a sweep	A clock wipe over each buff as it runs out.
 Sweep the other way	The dark part grows as the time runs out (with ClassicAPI).
+#C	
+Hidden buffs	Hold Ctrl and right-click a buff on your screen to hide it. These never show: not by the minimap, not on your player frame, not on your timer bar.
+#C	Hidden buffs
+Buffs to hide	Ctrl + right-click a buff on your screen and its name is added here. Or write names, with # between them. Take a name out to show that buff again.
+Hide Defensive State and similar	Defensive State, Defensive State 2 and the Berserking a troll gets from being hit. The game means them to be hidden. The real troll Berserking still shows.
+Hide the tracking buff	Find Herbs, Find Minerals, Track Beasts... count as buffs on 1.12. On: they stay off the buff bar and your player frame (the tracking button by the map still shows them).
 #C	
 Weapon buffs	Poisons, oils and sharpening stones on your weapons.
 #C	Weapon buffs
@@ -2818,8 +2823,8 @@ Buff bar filter
 Only your own debuffs	Target's debuffs only (experimental).
 Filter
 Only under	Auras with more time left than this are not shown (seconds).
-Always show	Aura names, separated by #.
-Never show	Aura names, separated by #.
+Always show	On this bar only. Aura names, separated by #.
+Never show	On this bar only. For your buffs everywhere: the Hidden buffs tab. Aura names, separated by #.
 #C	
 Totems	Your shaman totems with their time left.
 #C	Totems

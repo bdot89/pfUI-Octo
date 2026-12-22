@@ -22,6 +22,10 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "buffhide", page = "bfbuffs", card = "Hidden buffs", label = "Buffs to hide", ver = "1.7.8",
+    text = "Hide any buff: Ctrl + right-click it on your screen. The list is on Buffs > Hidden buffs." },
+  { id = "buffserver", page = "bfbuffs", card = "Hidden buffs", label = "Hide Defensive State and similar", ver = "1.7.8",
+    text = "Hides Defensive State and the short Berserking that come up each time you are hit." },
   { id = "charstats", page = "honor", card = "Character window", label = "Stats tab", ver = "1.7.7",
     text = "A Stats tab in your character window: gold, kills, deaths, quests, bosses, travel, PvP and more, counted per character." },
   { id = "ctplaceglow", page = "ctareas", label = "Glow", card = "Glow and crit colour", ver = "1.7.5",

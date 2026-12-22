@@ -2080,3 +2080,15 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
    ProcDoc shows Lacerate on every target (Morlitanan): ProcDoc takes the FIRST bar slot with Lacerate's icon and asks
    IsUsableAction; a macro with that icon can always be usable (likely, not proven on their PC). The real spell 48049 needs
    aura state 6 (a crit). SCRM only publishes the icon. OctoProcs asks by spell name. Also: a usable answer of 0 is a no now.
+
+## Hidden buffs, one price line (22 Dec 2026, NOT seen in game; /reload is enough; Discord, a hunter)
+- Coins "still smaller": measured in their picture, the digits were as tall as the other text (the SetTextFontObject fix works). They looked
+  small between the game's little coin icons, and the same price stood above as "Sell:". sellvalue.lua no longer calls SetTooltipMoney:
+  one "Sell: 5g 91s 86c" text line. At a merchant the game still draws its own coins.
+- Buffs > Hidden buffs: buffs.hidden (whole names, # between them) and buffs.hideserver (opt-in). Ctrl + right-click a buff on the bar hides it.
+  The buff row, the consolidated box, the player frame and "Your buffs" timer bar follow. "Hide the tracking buff" moved to that tab.
+- Server's inner buffs, attribute 0x80 (hidden) in Spell.dbc yet sent by OctoWoW: Defensive State 5301 5302 13358 16092, Defensive State 2
+  24948 24949, Berserking 23270 23301 23303. The troll racial's effect is 26635 and stays. Told apart by id (SuperWoW GetPlayerBuffID,
+  +65536 when negative); without it by the tooltip (inner Berserking has no text line).
+- api.lua PlayerBuffIndex works the slots out once for a pass 1, 2, 3 ... (n ~= last + 1 starts a new one).
+- buffwatch.lua: the bars' Always / Never show lists were read once, so a change did nothing until a reload. They are per bar, never the icons.

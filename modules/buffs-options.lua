@@ -66,6 +66,7 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
   local GROW = { { key = "left", label = "To the left" }, { key = "right", label = "To the right" } }
   local ROWS = { { key = "down", label = "Down" }, { key = "up", label = "Up" } }
   CARD.time = "Time left"
+  CARD.hidden = "Hidden buffs"
   local TIMEFMT = { { key = "pfui", label = "pfUI (59m, 45)" }, { key = "clock", label = "Clock (59:12, 0:45)" },
     { key = "clock10", label = "Clock under 10 min (12m, 9:59, 45)" }, { key = "blizz", label = "Blizzard (59 m, 45 s)" },
     { key = "exact", label = "Exact (6m 12s)" } }
@@ -369,6 +370,7 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
     O.CardTabs(p, {
       { "buffs", "Buffs and debuffs", "Spell_Holy_WordFortitude", { CARD.buffs } },
       { "time", "Time left", "INV_Misc_PocketWatch_02", { CARD.time } },
+      { "hidden", "Hidden buffs", "Ability_Vanish", { CARD.hidden } },
       { "weapons", "Weapon buffs", "INV_Stone_SharpeningStone_01", { CARD.weapons } },
       { "cons", "Consolidated", "INV_Misc_Bag_10", { CARD.cons } },
       { "bar", "Buff bars", "INV_Misc_PocketWatch_01", { CARD.bar } },
@@ -385,7 +387,6 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
     Drop(p, "Buffs grow", "Which way a row of buffs fills from its first icon.", GROW, B, "buffgrow", UB)
     Drop(p, "Debuffs grow", nil, GROW, B, "debuffgrow", UB)
     Drop(p, "New rows go", "Under the first row, or above it (for buffs at the bottom of the screen).", ROWS, B, "rowgrow", UB)
-    Chk(p, "Hide the tracking buff", "Find Herbs, Find Minerals, Track Beasts... count as buffs on 1.12. On: they stay off the buff bar and your player frame (the tracking button by the map still shows them).", B, "hidetracking", function() UB() if pfUI.uf and pfUI.uf.player and pfUI.uf.player.UpdateConfig then pfUI.uf.player:UpdateConfig() end end)
 
     -- (4 Dec 2026, user: "more options to our buff / debuff timers styles in how they show time left") the timer
     -- settings on a tab of their own: style, colour, place, outline, hiding long ones, a warning near the end
@@ -417,6 +418,17 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
     Chk(p, "Blink when running out", "The icon blinks in the last seconds set just above.", B, "timeblink", UB)
     Chk(p, "Time left as a sweep", "A clock wipe over each buff as it runs out.", B, "cooldown_anim", UB)
     Chk(p, "Sweep the other way", "The dark part grows as the time runs out (with ClassicAPI).", B, "cooldown_reverse", UB)
+
+    -- (22 Dec 2026) which buffs never show: one place for the buff row, the player frame and your timer bar
+    W.Card(p, CARD.hidden, { tip = "Hold Ctrl and right-click a buff on your screen to hide it. These never show: not by the minimap, not on your player frame, not on your timer bar." })
+    local function UH()
+      if pfUI.buff and pfUI.buff.RefreshHidden then pcall(pfUI.buff.RefreshHidden, pfUI.buff) end
+      if BO.Layout then BO.Layout() end
+    end
+    W.Edit(p, "Buffs to hide", "Ctrl + right-click a buff on your screen and its name is added here. Or write names, with # between them. Take a name out to show that buff again.",
+      function() return B().hidden or "" end, function(v) B().hidden = v UH() end, 300)
+    Chk(p, "Hide Defensive State and similar", "Defensive State, Defensive State 2 and the Berserking a troll gets from being hit. The game means them to be hidden. The real troll Berserking still shows.", B, "hideserver", UH)
+    Chk(p, "Hide the tracking buff", "Find Herbs, Find Minerals, Track Beasts... count as buffs on 1.12. On: they stay off the buff bar and your player frame (the tracking button by the map still shows them).", B, "hidetracking", function() UB() if pfUI.uf and pfUI.uf.player and pfUI.uf.player.UpdateConfig then pfUI.uf.player:UpdateConfig() end end)
 
     W.Card(p, CARD.weapons, { tip = "Poisons, oils and sharpening stones on your weapons." })
     Chk(p, "Show weapon buffs", nil, B, "weapons", UB)
@@ -459,9 +471,9 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
     Drop(p, "Filter", nil, DD("buffbarfilter"), BB, "filter", UBB)
     Sld(p, "Only under", "Auras with more time left than this are not shown (seconds).", 0, 3600, 10, BB, "threshold", UBB,
       function(v) return v .. " s" end)
-    W.Edit(p, "Always show", "Aura names, separated by #.", function() return BB().whitelist or "" end,
+    W.Edit(p, "Always show", "On this bar only. Aura names, separated by #.", function() return BB().whitelist or "" end,
       function(v) BB().whitelist = v UBB() end)
-    W.Edit(p, "Never show", "Aura names, separated by #.", function() return BB().blacklist or "" end,
+    W.Edit(p, "Never show", "On this bar only. For your buffs everywhere: the Hidden buffs tab. Aura names, separated by #.", function() return BB().blacklist or "" end,
       function(v) BB().blacklist = v UBB() end)
 
     W.Card(p, CARD.totems, { tip = "Your shaman totems with their time left." })

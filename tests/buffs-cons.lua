@@ -3,7 +3,7 @@
 local ok = octo_ok
 local keep = {}
 for _, k in ipairs({ "GetPlayerBuff", "GetPlayerBuffTexture", "GetPlayerBuffTimeLeft", "GetTrackingTexture",
-  "PLAYER_BUFF_START_ID", "GetWeaponEnchantInfo" }) do keep[k] = rawget(_G, k) end
+  "PLAYER_BUFF_START_ID", "GetWeaponEnchantInfo", "GetPlayerBuffApplications" }) do keep[k] = rawget(_G, k) end
 
 local DRAGON = "Interface\\Icons\\INV_Misc_Head_Dragon_01"
 -- slot k (1-based) = { texture, time left }
@@ -12,6 +12,7 @@ _G.PLAYER_BUFF_START_ID = -1
 _G.GetPlayerBuff = function(i) if buffs[i + 1] then return i, 0 end return -1 end
 _G.GetPlayerBuffTexture = function(i) return buffs[i + 1] and buffs[i + 1][1] end
 _G.GetPlayerBuffTimeLeft = function(i) return buffs[i + 1] and buffs[i + 1][2] or 0 end
+_G.GetPlayerBuffApplications = function() return 1 end
 _G.GetTrackingTexture = function() return DRAGON end
 _G.GetWeaponEnchantInfo = function() return nil end
 
@@ -27,6 +28,54 @@ ok(PBI(1, "HELPFUL") == 1 and PBI(2, "HELPFUL") == 2 and PBI(3, "HELPFUL") == 4,
   "tracking hidden: the dragon head buff with a timer stays, the timeless tracking one goes")
 buffs = { { DRAGON, 7000 }, { "Interface\\Icons\\Spell_Holy_WordFortitude", 1500 } }
 ok(PBI(1, "HELPFUL") == 1 and PBI(2, "HELPFUL") == 2, "Onyxia buff alone, tracking something else: both shown")
+
+-- hidden buffs (22 Dec 2026: Defensive State on every hit; the real troll Berserking stays)
+do
+  local ids = { 100, 5302, 24948, 23303, 26635 }
+  local nm = { [100] = "Mark of the Wild", [5302] = "Defensive State", [24948] = "Defensive State 2", [23303] = "Berserking", [26635] = "Berserking" }
+  local gid, si = rawget(_G, "GetPlayerBuffID"), rawget(_G, "SpellInfo")
+  local oh, os = B.hidden, B.hideserver
+  local asked = 0
+  _G.GetPlayerBuffID = function(i) asked = asked + 1 return ids[i + 1] end
+  _G.SpellInfo = function(id) return nm[id] end
+  B.hidetracking = "0"
+  buffs = { { "a", 900 }, { "b", 8 }, { "b", 8 }, { "c", 8 }, { "c", 10 } }
+  B.hidden, B.hideserver = "", "0"
+  ok(PBI(1, "HELPFUL") == 1 and PBI(5, "HELPFUL") == 5 and asked == 0, "nothing hidden: every buff, and nothing extra is asked")
+  B.hideserver = "1"
+  ok(PBI(1, "HELPFUL") == 1 and PBI(2, "HELPFUL") == 5 and PBI(3, "HELPFUL") == 6,
+    "the server's inner buffs are gone, the troll's own Berserking stays")
+  asked = 0
+  for i = 1, 32 do PBI(i, "HELPFUL") end
+  ok(asked <= 5, "a pass over the bar asks each buff once (" .. asked .. ")")
+  B.hideserver, B.hidden = "0", " mark of the wild #Defensive State"
+  ok(PBI(1, "HELPFUL") == 3 and PBI(2, "HELPFUL") == 4 and PBI(3, "HELPFUL") == 5, "names on the list are hidden, the whole name counts")
+  ids[1] = 50000 - 65536
+  nm[50000] = "Mark of the Wild"
+  ok(PBI(1, "HELPFUL") == 3, "a large spell id given as a negative number is known")
+  if pfUI.buff and pfUI.buff.HideBuff then
+    B.hidden, B.hideserver = "", "0"
+    local btn = pfUI.buff.buffs.buttons[1]
+    local ctrl = rawget(_G, "IsControlKeyDown")
+    local cancel, cancelled = rawget(_G, "CancelPlayerBuff"), 0
+    _G.CancelPlayerBuff = function() cancelled = cancelled + 1 end
+    _G.IsControlKeyDown = function() return true end
+    pfUI.buff:GetScript("OnEvent")()
+    local was = _G.this
+    _G.this = btn
+    btn:GetScript("OnClick")()
+    ok(B.hidden == "Mark of the Wild" and cancelled == 0 and btn.bid == 1, "Ctrl + right-click hides the buff at once and does not cancel it (" .. tostring(B.hidden) .. ", " .. tostring(btn.bid) .. ")")
+    btn:GetScript("OnClick")()
+    ok(B.hideserver == "1" and B.hidden == "Mark of the Wild" and btn.bid == 4, "on an inner buff it hides those, not the name")
+    _G.IsControlKeyDown = function() return nil end
+    btn:GetScript("OnClick")()
+    ok(cancelled == 1, "a plain right-click still cancels")
+    _G.this = was
+    _G.IsControlKeyDown, _G.CancelPlayerBuff = ctrl, cancel
+  end
+  B.hidden, B.hideserver = oh, os
+  _G.GetPlayerBuffID, _G.SpellInfo = gid, si
+end
 
 -- consolidation: long buffs into the box
 if pfUI.buff and pfUI.buff.GetScript and pfUI.buff:GetScript("OnEvent") then

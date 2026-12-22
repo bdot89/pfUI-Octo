@@ -8182,6 +8182,40 @@ do
   ok(reversed == true, "a sweep set to the other way turns the other way (ClassicAPI's SetReverse)")
 end
 
+-- the price in an item's tooltip: one line of text, once (22 Dec 2026)
+if rawget(_G, "pfSellData") and pfUI.sellvalue and pfUI.api.libtooltip then
+  local tip, was, coins = _G.GameTooltip, pfSellData[999901], 0
+  local lt = pfUI.api.libtooltip
+  local l1, l2, l3 = lt.GetItemLink, lt.GetItemID, lt.GetItemCount
+  lt.GetItemLink = function() return "x" end
+  lt.GetItemID = function() return 999901 end
+  lt.GetItemCount = function() return 1 end
+  local add, dbl, stm = tip.AddLine, tip.AddDoubleLine, rawget(_G, "SetTooltipMoney")
+  local lines = {}
+  tip.AddLine = function() end
+  tip.AddDoubleLine = function(_, l, r) table.insert(lines, l .. r) end
+  _G.SetTooltipMoney = function() coins = coins + 1 end
+  pfSellData[999901] = "59186,295933"
+  local shown = rawget(_G, "MerchantFrame") and MerchantFrame:IsShown()
+  local sa = pfUI_config.tooltip.vendor.showalways
+  if _G.MerchantFrame then MerchantFrame:Hide() end
+  pfUI_config.tooltip.vendor.showalways = "0"
+  pfUI.sellvalue:GetScript("OnShow")()
+  local first = lines[1] or ""
+  ok(table.getn(lines) == 1 and string.find(first, "Sell") and string.find(first, "91") and coins == 0, "price: one text line, no coin row (" .. first .. ")")
+  lines = {}
+  pfUI_config.tooltip.vendor.showalways = "1"
+  pfUI.sellvalue:GetScript("OnShow")()
+  ok(table.getn(lines) == 2 and coins == 0, "price always shown: Sell and Buy, the sell price not a second time (" .. table.getn(lines) .. ")")
+  pfUI_config.tooltip.vendor.showalways = sa
+  if shown then MerchantFrame:Show() end
+  pfSellData[999901] = was
+  lt.GetItemLink, lt.GetItemID, lt.GetItemCount = l1, l2, l3
+  tip.AddLine, tip.AddDoubleLine, _G.SetTooltipMoney = add, dbl, stm
+else
+  ok(false, "price test: no pfSellData or sellvalue module")
+end
+
 -- the tracking buff can stay off the buff bar and the player frame (29 Oct 2026)
 do
   local PBI = pfUI.api.PlayerBuffIndex

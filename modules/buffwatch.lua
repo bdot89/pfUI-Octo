@@ -10,8 +10,9 @@ pfUI:RegisterModule("buffwatch", "vanilla:tbc", function ()
     local index = tostring(config)
     local mode = config.filter
 
-    if not fcache[index] then
-      fcache[index] = {}
+    -- (22 Dec 2026: a changed list did nothing until a reload)
+    if not fcache[index] or fcache[index].octoText ~= config[mode] or fcache[index].octoMode ~= mode then
+      fcache[index] = { octoText = config[mode], octoMode = mode }
       for _, val in pairs({strsplit("#", config[mode])}) do
         fcache[index][val] = true
       end
@@ -97,6 +98,8 @@ pfUI:RegisterModule("buffwatch", "vanilla:tbc", function ()
           name = scanner:Line(1)
           names[key] = name or ""
         end
+        -- (22 Dec 2026) hidden on the Buffs page = hidden here too; its place still counts
+        if type == "HELPFUL" and pfUI.api.PlayerBuffHidden(bid) then name = "" end
       end
 
       return remaining, texture, name, stacks

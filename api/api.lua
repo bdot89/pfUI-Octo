@@ -788,37 +788,106 @@ end
 -- octo (29 Oct 2026): the slot of your n-th buff to show. On 1.12 a tracking
 -- ability (Find Herbs, Track Beasts...) is a buff too; with C.buffs.hidetracking
 -- it is skipped, so the buff bar and the player frame leave it out.
+-- (22 Dec 2026, a hunter on Discord: "Defensive State" each time they are hit) buffs on the hidden list are skipped too.
 -- 'n'          [number]       which shown buff (1 = first)
 -- 'btype'      [string]       "HELPFUL" or "HARMFUL"
 -- return:      [number]       the index for GetPlayerBuff(PLAYER_BUFF_START_ID + index, btype)
-function pfUI.api.PlayerBuffIndex(n, btype)
-  if btype ~= "HELPFUL" or not C.buffs or C.buffs.hidetracking ~= "1" or not GetTrackingTexture then return n end
-  local track = GetTrackingTexture()
-  if not track then return n end
-  -- (5 Dec 2026, Javelin: Find Minerals still shown with "hide tracking" on) the tracking texture and the
-  -- buff texture can differ in case or path: compare the file names only
-  local function Base(t)
-    t = string.lower(tostring(t or ""))
-    local _, _, b = string.find(t, "([^\\/]+)$")
-    return b or t
+do
+  -- marked as hidden in the game's own spell data, but this server sends them like any buff. The troll racial
+  -- itself is 26635 (its attack and cast speed) and stays.
+  local SERVER = { [5301] = 1, [5302] = 1, [13358] = 1, [16092] = 1, [24948] = 1, [24949] = 1,
+    [23270] = 1, [23301] = 1, [23303] = 1 }
+  local SERVERNAME = { ["defensive state"] = 1, ["defensive state (dnd)"] = 1, ["defensive state 2"] = 1, ["defensive state 2 (dnd)"] = 1 }
+  local names = {} -- spell id -> name
+  local listtext, list
+
+  -- a buff of yours: its name, and whether it is one of the server's inner ones
+  function pfUI.api.PlayerBuffName(bid)
+    local id = GetPlayerBuffID and tonumber(GetPlayerBuffID(bid))
+    if id and id < -1 then id = id + 65536 end -- (SuperWoW gives large ids as negative numbers)
+    if id and id > 0 and SpellInfo then
+      if not names[id] then
+        local name = SpellInfo(id)
+        if type(name) == "string" and name ~= "" then names[id] = name end
+      end
+      if names[id] then return names[id], SERVER[id] and true or false end
+    end
+    -- without SuperWoW: its tooltip. The racial has a text and a time under its name, the inner Berserking no text
+    local tip = pfUI.api.libtipscan and pfUI.api.libtipscan:GetScanner("playerbuff")
+    if not tip then return nil, false end
+    tip:SetPlayerBuff(bid)
+    local name = tip:Line(1)
+    if type(name) ~= "string" then return nil, false end
+    local low = string.lower(name)
+    return name, (SERVERNAME[low] or (low == "berserking" and not tip:Line(3))) and true or false
   end
-  track = Base(track)
-  local seen, skipped = 0, nil
-  for k = 1, 32 do
-    local bid = GetPlayerBuff(PLAYER_BUFF_START_ID + k, "HELPFUL")
-    if not bid or bid < 0 then return k end
-    -- (27 Nov 2026, Javelin: Track Dragonkin shares its icon with the Onyxia /
-    -- Nefarian head buff, which was hidden too.) A tracking buff never runs out:
-    -- only skip a same-icon buff with no time left, and only one of them.
-    local tl = GetPlayerBuffTimeLeft and GetPlayerBuffTimeLeft(bid) or 0
-    local istrack = not skipped and Base(GetPlayerBuffTexture(bid)) == track and (not tl or tl <= 0)
-    if istrack then skipped = true end
-    if not istrack then
-      seen = seen + 1
-      if seen == n then return k end
+
+  local function List()
+    local text = C.buffs.hidden or ""
+    if text ~= listtext then
+      listtext, list = text, nil
+      for w in string.gfind(text, "[^#,;]+") do
+        w = string.gsub(string.gsub(w, "^%s+", ""), "%s+$", "")
+        if w ~= "" then
+          list = list or {}
+          list[string.lower(w)] = true
+        end
+      end
+    end
+    return list
+  end
+
+  function pfUI.api.PlayerBuffHidden(bid)
+    if not C.buffs then return false end
+    local l, server = List(), C.buffs.hideserver == "1"
+    if not l and not server then return false end
+    local name, inner = pfUI.api.PlayerBuffName(bid)
+    if server and inner then return true end
+    return l and name and l[string.lower(name)] and true or false
+  end
+
+  -- the shown buffs' slots are worked out once for a pass over the bar (1, 2, 3 ...), not again for each icon
+  local slots, last, empty = {}, nil, 33
+  local function Build(track)
+    -- (5 Dec 2026, Javelin: Find Minerals still shown with "hide tracking" on) the tracking texture and the
+    -- buff texture can differ in case or path: compare the file names only
+    local function Base(t)
+      t = string.lower(tostring(t or ""))
+      local _, _, b = string.find(t, "([^\\/]+)$")
+      return b or t
+    end
+    track = track and Base(track)
+    local seen, skipped = 0, nil
+    for i = 1, 32 do slots[i] = nil end
+    empty = 33
+    for k = 1, 32 do
+      local bid = GetPlayerBuff(PLAYER_BUFF_START_ID + k, "HELPFUL")
+      if not bid or bid < 0 then empty = k break end
+      -- (27 Nov 2026, Javelin: Track Dragonkin shares its icon with the Onyxia /
+      -- Nefarian head buff, which was hidden too.) A tracking buff never runs out:
+      -- only skip a same-icon buff with no time left, and only one of them.
+      local istrack
+      if track and not skipped and Base(GetPlayerBuffTexture(bid)) == track then
+        local tl = GetPlayerBuffTimeLeft and GetPlayerBuffTimeLeft(bid) or 0
+        istrack = not tl or tl <= 0
+      end
+      if istrack then
+        skipped = true
+      elseif not pfUI.api.PlayerBuffHidden(bid) then
+        seen = seen + 1
+        slots[seen] = k
+      end
     end
   end
-  return 33
+
+  function pfUI.api.PlayerBuffIndex(n, btype)
+    if btype ~= "HELPFUL" or not C.buffs then return n end
+    local track = C.buffs.hidetracking == "1" and GetTrackingTexture and GetTrackingTexture() or nil
+    if not track and C.buffs.hideserver ~= "1" and not List() then last = nil return n end
+    if not last or n ~= last + 1 then Build(track) end
+    last = n
+    return slots[n] or empty
+  end
 end
 
 -- [ Hand Drag ]

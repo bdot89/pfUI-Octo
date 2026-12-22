@@ -5,10 +5,8 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
       sell = tonumber(sell)
       buy = tonumber(buy)
 
-      if not MerchantFrame:IsShown() then
-        if sell > 0 then SetTooltipMoney(frame, sell * count) end
-      end
-
+      -- (22 Dec 2026, Discord: the coins "still smaller than the other text") the price was a row of the game's little
+      -- coins, and with "always" on the same price a second time. Now one line, written like every other line.
       if IsShiftKeyDown() or C.tooltip.vendor.showalways == "1" then
         frame:AddLine(" ")
 
@@ -23,6 +21,9 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
         else
           frame:AddDoubleLine(T["Buy"] .. ":", CreateGoldString(buy), 1, 1, 1)
         end
+      elseif sell > 0 and not MerchantFrame:IsShown() then
+        frame:AddLine(" ")
+        frame:AddDoubleLine(T["Sell"] .. ":", CreateGoldString(sell * count), 1, 1, 1)
       end
       frame:Show()
     end
