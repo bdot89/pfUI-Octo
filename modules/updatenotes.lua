@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.15", {
+    { "Graphics version stays on New", "the game no longer goes back to Standard because you closed it early or opened a second client. Only two failed starts in a row do that now. If it had put you back, it tries New once more by itself." },
+    { "Bagshui support", "pfUI asks which bags you want to use and switches only the other ones off. Bag keys keep opening Bagshui, and tooltips can sit on top of its window. If you remove Bagshui, pfUI offers its own bags back." },
+  } },
   { "1.7.14", {
     { "Pet bar keeps its colour", "it no longer turns blue as if your pet had no focus when it is your own mana that is low. The stance bar had the same bug and is fixed too." },
   } },
@@ -189,9 +193,5 @@ pfUI.octoNotes = {
     { "Auction items with charges told apart", "the Stack column shows charges (\"1/5 ch\" in red when short), and Buyout each, Of usual and the usual price count per charge, so a 1-charge Brilliant Mana Oil at a full oil's price shows 500% (Lobo)." },
     { "Chat & Panels page opens without an error", "when pfUI's chat is switched off ()." },
     { "Pet happiness only when unhappy works", "a happy pet's icon stays hidden (on for new characters; Unit Frames > Icons) ()." },
-  } },
-  { "1.4.75", {
-    { "Combat text on plates at 4K and small UI scales", "numbers stay above the plate instead of dropping onto the target's head (FilotiKilla)." },
-    { "Action buttons that did nothing", "a drag grid left on by the game no longer turns every press into a pick-up (Reddie)." },
   } },
 }

@@ -234,3 +234,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2147: Coins flashing / missing with Tmog (22 Dec 2026, NOT seen in game; bag tooltips are written again every 0.2 s; SV.Hook)
 - L2156: Pet bar blue when YOU have no mana (22 Dec 2026, NOT seen in game; shared oom in ButtonUsableUpdate)
 - L2159: Bagshui next to pfUI (22 Dec 2026, NOT seen in game; pfUI.bagshui in addoncompat.lua, crash cause unknown)
+- L2168: Graphics version went back after good starts (22 Dec 2026, NOT seen in game; OctoGfx.dll v2, two failed starts in a row)

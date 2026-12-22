@@ -485,7 +485,8 @@ if PF.SetDisplay then
     ok(PF.Gfx() == nil and PF.GfxText() == "" and not PF.SetGfx(2), "no OctoGfx.dll: nothing to pick")
     if O and O.BUILD and O.BUILD.stperf then ok(not Card(), "and no Graphics version card") end
     local run, want, there, why, wine, amd = 1, 1, 1, 0, 0, 0
-    _G.OctoGfx_Info = function() return 1, run, want, there, why, wine, amd end
+    local ver = 1
+    _G.OctoGfx_Info = function() return ver, run, want, there, why, wine, amd end
     _G.OctoGfx_Set = function(v) want = v why = 0 return 1 end
     ok(string.find(PF.GfxText(), "Standard", 1, true) and not string.find(PF.GfxText(), "Restart", 1, true), "standard runs, nothing to restart for")
     if O and O.BUILD and O.BUILD.stperf then
@@ -499,6 +500,10 @@ if PF.SetDisplay then
     ok(PF.SetGfx(2) and want == 2 and string.find(PF.GfxText(), "Restart the game to use New", 1, true), "New picked: restart the game")
     run, want, why = 1, 1, 1
     ok(string.find(PF.GfxText(), "went back to Standard", 1, true), "a failed start is told")
+    ok(string.find(PF.GfxText(), "Octo Installer (3.5.1)", 1, true), "the first OctoGfx.dll: often a false alarm, where the fix is")
+    ver = 2
+    ok(string.find(PF.GfxText(), "twice in a row", 1, true) and not string.find(PF.GfxText(), "false alarm", 1, true), "the second one means it")
+    ver = 1
     amd, why = 1, 0
     ok(string.find(PF.GfxText(), "AMD", 1, true), "an old AMD card is warned")
     _G.OctoGfx_Info, _G.OctoGfx_Set, _G.GetCVar = kInfo, kSet, kCV

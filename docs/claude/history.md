@@ -2165,3 +2165,9 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
 - tooltip.lua BagshuiCorner: tooltips step above BagshuiBagsFrame while it covers their corner (place = above the chat).
 - pfUI starts without new errors when its bags module is off (checked in the mock). Bagshui has its own pfUI skin.
 - Tests: tests\bagshui.lua, a stand-in, not the real Bagshui.
+## Graphics version went back to Standard after good starts (22 Dec 2026, OctoGfx.dll v2, Octo Installer 3.5.1, pfUI 1.7.15; NOT seen in game)
+- User: "The last start with New didn't finish" with no crash that day. v1 (see Graphics version above) counted any start closed within 20 s,
+  or a second client opened while the first loads, as failed, and went back after ONE.
+- v2: OctoGfx.txt has trying=<failed starts in a row> and start=<pid>/<made>. Good = the game's device (0xC0ED38 -> +0x38A8) is the new DLL's
+  and its window answers three times in a row, or the interface loads, or 20 s and it answers. Two in a row = Standard. A v1 file with failed=1 tries New once more.
+- Test: ~/tools/OctoGfx/test.sh <empty folder> <d3d9.dll> <dxvk3\d3d9.dll> (16 cases, stand-in game). v1 kept in old-v1.

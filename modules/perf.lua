@@ -542,13 +542,15 @@ pfUI:RegisterModule("perf", "vanilla", function ()
   -- (user: "could we keep both options on table for people and let them choose ingame") OctoGfx.dll (source
   -- ~/tools/OctoGfx) keeps the usual d3d9.dll and a newer DXVK in dxvk3\, and loads the picked one at the next game
   -- start. The choice is in <WoW>\OctoGfx.txt, not in pfUI's settings: it must be readable before the game runs.
-  -- PF.Gfx() = { running, want, there, why, wine, oldamd } or nil without the DLL.
+  -- (v2, 22 Dec 2026: only two failed starts in a row go back; v1 did after one, often a good start closed early or a
+  -- second client)
+  -- PF.Gfx() = { ver, running, want, there, why, wine, oldamd } or nil without the DLL.
   function PF.Gfx()
     local info = _G.OctoGfx_Info
     if type(info) ~= "function" then return end
     local ver, running, want, there, why, wine, oldamd = info()
     if type(ver) ~= "number" then return end
-    return { running = running, want = want, there = there == 1, why = why, wine = wine == 1, oldamd = oldamd == 1 }
+    return { ver = ver, running = running, want = want, there = there == 1, why = why, wine = wine == 1, oldamd = oldamd == 1 }
   end
   function PF.SetGfx(v)
     local set = _G.OctoGfx_Set
@@ -568,7 +570,12 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     if GFXNAME[g.running] and g.want ~= g.running and g.why ~= 3 then
       s = s .. "\n|cffffcc00Restart the game to use " .. (GFXNAME[g.want] or "?") .. ".|r"
     end
-    if GFXWHY[g.why] then s = s .. "\n|cffffcc00" .. GFXWHY[g.why] .. "|r" end
+    local why = GFXWHY[g.why]
+    if g.why == 1 then
+      why = g.ver >= 2 and "New failed to start twice in a row, so the game went back to Standard."
+        or why .. "\nThis was often a false alarm: get the fix with the Octo Installer (3.5.1), then pick New again."
+    end
+    if why then s = s .. "\n|cffffcc00" .. why .. "|r" end
     if g.oldamd then
       s = s .. "\n|cffffcc00Your AMD card (RX 5000 / 6000) is better off with Standard: New is slow with its driver.|r"
     end

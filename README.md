@@ -153,6 +153,13 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.15
+
+No new pfUI files: /reload is enough. The graphics fix comes with **Octo Installer 3.5.1**.
+
+- 🖥️ **Graphics version stays on New:** the game no longer goes back to Standard because you closed it early or opened a second client. Only two failed starts in a row do that now. If it had put you back, it tries New once more by itself.
+- 🎒 **Bagshui support:** pfUI asks which bags you want to use and switches only the other ones off. Bag keys keep opening Bagshui, and tooltips can sit on top of its window. If you remove Bagshui, pfUI offers its own bags back.
+
 ## 📜 New in 1.7.14
 
 No new files: /reload is enough.
