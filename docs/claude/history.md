@@ -2137,3 +2137,10 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
 - addoncompat.lua pfUI.procdocfix (PD): while ProcDocActionFrame's own handler runs, IsUsableAction answers for the SPELL (C_Spell.
   IsSpellUsable by name, off cooldown, only for its window); put back right after, also after an error. ProcDoc's files are untouched.
   Covers every button proc of ProcDoc (PD.SPELLS). OctoProcs (procs.lua) is still parked. tests\procdoc.lua (a stand-in, not ProcDoc itself).
+## One buff in every place, price gone on gear (22 Dec 2026, both from 1.7.8 / 1.7.11, NOT seen in game; /reload is enough; for 1.7.12)
+- Morlitanan's picture: one new buff in every free place of the row (32 icons). pfUI.api.PlayerBuffIndex kept the slot list of the last pass:
+  weapon buffs in a row of their own ask for place 0, so the next pass (1) counted on with the old list, and its "empty" slot now held the
+  new buff. Needs hidden buffs, hideserver or hidetracking on. n <= 1 always reads again, and an empty place is checked to be empty.
+- Price missing on armor and weapons, an empty line where it was: a transmog add-on ("Not collected", not on this PC, source not seen)
+  empties the tooltip and writes the lines again. SV.Write puts a mark (|cffNNNNNN|r) in its line; SV.Look finds it for two frames after a
+  change and hangs the coins on it again. SV.watch is hidden the rest of the time.

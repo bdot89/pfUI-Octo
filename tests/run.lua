@@ -8291,7 +8291,13 @@ if rawget(_G, "pfSellData") and pfUI.sellvalue and pfUI.sellprice and pfUI.api.l
     local n = "GameTooltipTextLeft" .. i
     if not rawget(_G, n) then _G[n] = tip:CreateFontString(n) end
   end
-  tip.AddLine = function(_, t) table.insert(lines, t) _G["GameTooltipTextLeft" .. table.getn(lines)]:SetText(t) end
+  local raw = {}
+  tip.AddLine = function(_, t)
+    table.insert(raw, t)
+    -- (what the player sees: without the colour codes that carry the row's mark)
+    table.insert(lines, (string.gsub(string.gsub(t, "|c%x%x%x%x%x%x%x%x", ""), "|r", "")))
+    _G["GameTooltipTextLeft" .. table.getn(lines)]:SetText(t)
+  end
   tip.AddDoubleLine = function() doubles = doubles + 1 end
   tip.NumLines = function() return table.getn(lines) end
   tip.SetMinimumWidth = function(_, w) wide = w end
@@ -8300,7 +8306,7 @@ if rawget(_G, "pfSellData") and pfUI.sellvalue and pfUI.sellprice and pfUI.api.l
   local sa, st, lb, sh = V.showalways, V.style, V.label, V.show
   ok(V.style == "coins" and V.show == "1" and V.coinsize == "13", "price: coins everywhere to start with")
   local function Clear()
-    lines, wide = {}, 0
+    lines, raw, wide = {}, {}, 0
     _G.this = tip
     GameTooltip_ClearMoney()
   end
@@ -8331,6 +8337,30 @@ if rawget(_G, "pfSellData") and pfUI.sellvalue and pfUI.sellprice and pfUI.api.l
   V.showalways, V.label = "0", "1"
   Go()
   ok(lines[1] == "Sell:" and SV.Used(tip), "the word Sell in front when asked for")
+  -- (22 Dec 2026, Morlitanan: no price on armor and weapons) a transmog add-on empties the tooltip and writes every
+  -- line again with one of its own ("Not collected") in between: the coins find their line again
+  for _, label in ipairs({ "0", "1" }) do
+    V.label = label
+    Go()
+    local copy = raw
+    Clear()
+    ok(not SV.Used(tip), "emptied by another add-on: the coins wait")
+    tip:AddLine("Not collected")
+    for i = 1, table.getn(copy) do tip:AddLine(copy[i]) end
+    tip:AddLine("Non-unique appearance")
+    if SV.Look then SV.Look() end
+    ok(SV.Used(tip) and SV.LineOf and SV.LineOf(tip) == GameTooltipTextLeft2 and wide > 20,
+      "written again by another add-on: the coins are back on their line (label " .. label .. ")")
+    -- a line put in front without emptying it: the coins move along
+    GameTooltipTextLeft3:SetText(raw[2])
+    GameTooltipTextLeft2:SetText("New line")
+    if SV.Look then SV.Look() end
+    ok(SV.LineOf and SV.LineOf(tip) == GameTooltipTextLeft3, "a line put in front: the coins move with theirs")
+    Clear()
+    tip:AddLine("Another item")
+    if SV.Look then SV.Look() SV.Look() SV.Look() end
+    ok(not SV.Used(tip) and SV.watch and not SV.watch:IsShown(), "another tooltip: no old coins, and nothing keeps looking")
+  end
   V.style = "text"
   Go()
   ok(string.find(lines[1], "^Sell: ") and string.find(lines[1], "50") and not SV.Used(tip), "letters: right behind the word (" .. lines[1] .. ")")

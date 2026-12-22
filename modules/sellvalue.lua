@@ -57,12 +57,83 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
     return x - 4
   end
 
+  -- (22 Dec 2026, Morlitanan: no price on armor and weapons) transmog add-ons empty the tooltip and write every line
+  -- again with their own in between; the text came back, the coins did not. Each price line carries a mark in its
+  -- text (a colour code nobody sees), and for two frames after a change the coins look for their line.
+  local watch = CreateFrame("Frame")
+  watch:Hide()
+  SV.watch = watch
+  local serial = 0
+
   function SV.Clear(frame)
     if not rows[frame] then return end
     for _, r in ipairs(rows[frame]) do
+      if r.used then r.look = 2 watch:Show() end
       r.used = nil
       r:Hide()
     end
+  end
+
+  -- Sell and Buy start their amounts at the same place; the tooltip is at least as wide as its rows
+  local function Place(frame)
+    local at, need = 0, 0
+    for _, o in ipairs(rows[frame]) do if o.used and o.label > at then at = o.label end end
+    for _, o in ipairs(rows[frame]) do
+      if o.used then
+        local x = o.label > 0 and at or 0
+        o:ClearAllPoints()
+        o:SetPoint("LEFT", o.line, "LEFT", x, 0)
+        o:Show()
+        if x + o.wide > need then need = x + o.wide end
+      end
+    end
+    frame.pfPriceWidth = need
+    if frame.SetMinimumWidth then frame:SetMinimumWidth(need) end
+    return need
+  end
+
+  local function Find(frame, mark)
+    local name = frame:GetName()
+    for i = 1, frame:NumLines() or 0 do
+      local line = frame.L and frame.L[i] or name and _G[name .. "TextLeft" .. i]
+      local text = line and line:GetText()
+      if text and string.find(text, mark, 1, true) then return line end
+    end
+  end
+
+  function SV.Look()
+    local more
+    for frame, list in pairs(rows) do
+      local moved
+      for _, r in ipairs(list) do
+        if r.look then
+          r.look = r.look > 1 and r.look - 1 or nil
+          more = more or r.look
+          local line = Find(frame, r.mark)
+          if line and (not r.used or line ~= r.line) then
+            r.used, r.line, moved = true, line, true
+          elseif not line and r.used then
+            r.used = nil
+            r:Hide()
+          end
+        end
+      end
+      if moved then
+        local need = Place(frame)
+        -- (the game widens a tooltip only in Show; not again and again, the other add-on may answer to it)
+        if frame:IsShown() and need + 20 > (frame:GetWidth() or 0) and (frame.pfPriceShows or 0) < 3 then
+          frame.pfPriceShows = (frame.pfPriceShows or 0) + 1
+          frame:Show()
+        end
+      end
+    end
+    if not more then watch:Hide() end
+  end
+  watch:SetScript("OnUpdate", SV.Look)
+
+  -- the line the first price stands on
+  function SV.LineOf(frame)
+    for _, r in ipairs(rows[frame] or {}) do if r.used then return r.line end end
   end
 
   function SV.Used(frame)
@@ -78,12 +149,14 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
         .. (each and ("|cff8c8c8c (|r" .. CreateGoldString(each) .. "|cff8c8c8c " .. T["each"] .. ")|r") or ""), 1, 1, 1)
       return
     end
-    frame:AddLine(label and (label .. ":") or " ", 1, 1, 1)
+    serial = mod(serial, 60000) + 1
+    local mark = string.format("|cff%06x|r", serial)
+    frame:AddLine(mark .. (label and (label .. ":") or " "), 1, 1, 1)
     local line = Line(frame)
     if not line then return end
     if not rows[frame] then rows[frame] = {} end
     local r
-    for _, o in ipairs(rows[frame]) do if not o.used and not r then r = o end end
+    for _, o in ipairs(rows[frame]) do if not o.used and not o.look and not r then r = o end end
     if not r then
       r = CreateFrame("Frame", nil, frame)
       r:SetWidth(1)
@@ -92,7 +165,9 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
       table.insert(rows[frame], r)
     end
     for i = 1, table.getn(r.texts) do r.texts[i]:Hide() r.coins[i]:Hide() end
-    r.n, r.used, r.line = 0, true, line
+    r.n, r.used, r.line, r.mark, r.look = 0, true, line, mark, 2
+    frame.pfPriceShows = 0
+    watch:Show()
     r.label = label and (math.ceil(line:GetStringWidth() or 0) + 5) or 0
     r.wide = Coins(r, money, 0)
     if each then
@@ -100,20 +175,7 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
       r.wide = Coins(r, each, r.wide)
       r.wide = Put(r, T["each"] .. ")", nil, r.wide + 4)
     end
-    -- Sell and Buy start their amounts at the same place; the tooltip is at least as wide as its rows
-    local at, need = 0, 0
-    for _, o in ipairs(rows[frame]) do if o.used and o.label > at then at = o.label end end
-    for _, o in ipairs(rows[frame]) do
-      if o.used then
-        local x = o.label > 0 and at or 0
-        o:ClearAllPoints()
-        o:SetPoint("LEFT", o.line, "LEFT", x, 0)
-        o:Show()
-        if x + o.wide > need then need = x + o.wide end
-      end
-    end
-    frame.pfPriceWidth = need
-    if frame.SetMinimumWidth then frame:SetMinimumWidth(need) end
+    Place(frame)
   end
 
   -- the game's own price rows (a merchant's prices for your items, repair costs) drawn the same way

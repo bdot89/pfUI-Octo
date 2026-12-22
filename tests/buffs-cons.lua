@@ -77,6 +77,38 @@ do
   _G.GetPlayerBuffID, _G.SpellInfo = gid, si
 end
 
+-- (22 Dec 2026, Morlitanan: one new buff filled the whole row) a buff gained after the last look: once, not in every empty place
+do
+  local oh, sw, bs = B.hidden, B.separateweapons, B.buffs
+  B.hidetracking, B.hidden, B.buffs = "0", "Something Else", "1"
+  local gid, si = rawget(_G, "GetPlayerBuffID"), rawget(_G, "SpellInfo")
+  _G.GetPlayerBuffID = function(i) return 500 + i end
+  _G.SpellInfo = function(id) return "Buff " .. id end
+  local run = pfUI.buff:GetScript("OnEvent")
+  local function Count()
+    local n = 0
+    for i = 1, 32 do if pfUI.buff.buffs.buttons[i]:IsShown() then n = n + 1 end end
+    return n
+  end
+  for _, sep in ipairs({ "0", "1" }) do
+    B.separateweapons = sep
+    buffs = { { "a", 900 }, { "b", 900 }, { "c", 900 } }
+    run()
+    table.insert(buffs, { "quel", 3 })
+    run()
+    ok(Count() == 4, "a new buff shows once (weapon buffs apart: " .. sep .. ", " .. Count() .. " icons)")
+    table.remove(buffs)
+    run()
+    ok(Count() == 3, "and goes again (" .. Count() .. ")")
+  end
+  -- even a list read a moment too early never puts a buff in an empty place
+  PBI(1, "HELPFUL")
+  table.insert(buffs, { "quel", 3 })
+  ok(PBI(2, "HELPFUL") == 2 and PBI(5, "HELPFUL") > 4, "an empty place stays empty")
+  B.hidden, B.separateweapons, B.buffs = oh, sw, bs
+  _G.GetPlayerBuffID, _G.SpellInfo = gid, si
+end
+
 -- consolidation: long buffs into the box
 if pfUI.buff and pfUI.buff.GetScript and pfUI.buff:GetScript("OnEvent") then
   B.hidetracking = "0"

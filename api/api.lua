@@ -884,8 +884,12 @@ do
     if btype ~= "HELPFUL" or not C.buffs then return n end
     local track = C.buffs.hidetracking == "1" and GetTrackingTexture and GetTrackingTexture() or nil
     if not track and C.buffs.hideserver ~= "1" and not List() then last = nil return n end
-    if not last or n ~= last + 1 then Build(track) end
+    -- (22 Dec 2026, Morlitanan: one new buff filled the whole row) 1 and below always start a new pass: the separate
+    -- weapon buffs ask for 0, and the row after them went on with the list from before the new buff
+    if n <= 1 or not last or n ~= last + 1 then Build(track) end
     last = n
+    -- a place without a buff must really be empty
+    if not slots[n] and empty <= 32 and (GetPlayerBuff(PLAYER_BUFF_START_ID + empty, "HELPFUL") or -1) >= 0 then Build(track) end
     return slots[n] or empty
   end
 end
