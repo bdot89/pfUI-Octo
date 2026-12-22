@@ -7,6 +7,14 @@
 -- (SetSize, SetShown, HookScript...), which raise an error like the client.
 -- Scripts run with this / event / arg1..arg9 globals, as in the client.
 
+-- (22 Dec 2026) the game's Lua 5.0: ipairs(t, x) with a second value is a step of the loop, not its start; "ipairs(F())" with
+-- an F that returns two values stopped the Layouts & Art pages in game. Here it is an error, so the tests show it.
+-- (as text: "..." is Lua 5.1, the test host's)
+ipairs = loadstring([[local real, count, stop = ipairs, select, error
+  return function(t, ...)
+    if count("#", ...) > 0 then stop("ipairs with more than one value: put the call in brackets, ipairs((F()))", 2) end
+    return real(t)
+  end]])()
 Mock = { frames = {}, now = 1000, clock = 1700000000, sent = {}, chat = {}, sounds = {}, printed = {}, units = {} }
 
 local NOT_IN_112 = {
@@ -304,6 +312,8 @@ function GetBindingText(action) return action end
 function PlaySound(s) table.insert(Mock.sounds, s) end
 function PlaySoundFile(s) table.insert(Mock.sounds, s) end
 function SendChatMessage(msg, ch) table.insert(Mock.chat, { msg, ch }) end
+-- Enter in the chat box
+function ChatEdit_SendText(box) if type(box) == "table" and rawget(box, "said") then SendChatMessage(box.said, "SAY") end end
 function SendAddonMessage(p, msg, ch) table.insert(Mock.sent, { p, msg, ch }) end
 function GetChannelName() return 0 end
 function IsAddOnLoaded(n) return Mock.loaded and Mock.loaded[n] end

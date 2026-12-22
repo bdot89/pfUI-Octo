@@ -177,7 +177,8 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       n = tonumber(n) or 0
       if n > most then best, most = i, n end
     end
-    for _, spec in ipairs(RL.Mine()) do if spec.tab == best then return spec end end
+    -- (in brackets: the game's ipairs takes a second value, here the class, as "go on from there" and fails)
+    for _, spec in ipairs((RL.Mine())) do if spec.tab == best then return spec end end
   end
 
   -- ---------------------------------------------------------------- the plan
@@ -1612,7 +1613,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       run = function() RL.Apply(spec, true) end })
   end
   local function SpecOf(key)
-    for _, sp in ipairs(RL.Mine()) do if sp.key == key then return sp end end
+    for _, sp in ipairs((RL.Mine())) do if sp.key == key then return sp end end
   end
   -- made for another screen than the one you have now? its size, or nil
   function RL.Misfit()

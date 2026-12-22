@@ -925,7 +925,7 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
           local pic = RL.Shot(text)
           if not pic then
             -- never on since pictures came: a ready-made one from its plan, else just the view
-            for _, sp in ipairs(RL.Mine()) do if RL.NameOf(sp) == nm then pic = sp end end
+            for _, sp in ipairs((RL.Mine())) do if RL.NameOf(sp) == nm then pic = sp end end
             if not pic and not t.none then
               t.none = W.Font(t.shot:CreateFontString(nil, "OVERLAY"), 11, .9, .91, .94)
               t.none:SetPoint("CENTER", t.shot, "CENTER", 0, 0)

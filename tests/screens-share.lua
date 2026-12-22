@@ -412,6 +412,53 @@ end
 local r2 = SC.FromCode("```" .. SC.Code(text) .. "```\n")
 ok(r2 and table.getn(r2.lines) == table.getn(r.lines), "the same screen as a code, quotes and line ends round it too")
 ok(not SC.FromCode("hello") and not SC.FromCode(string.sub(SC.Code(text), 1, 900)), "half a code is refused")
+-- (22 Dec 2026, seen in game) rankings go out as chat every 4 seconds and OctoOps sends commands: that held every message
+-- of ours for ever. Only what you type yourself may, and not for long while you wait for something
+do
+  OS.UserBusy = oldbusy
+  local boxes = {}
+  for i = 0, 7 do
+    local b = _G[i == 0 and "ChatFrameEditBox" or "ChatFrame" .. i .. "EditBox"]
+    if b and b:IsVisible() then b:Hide() table.insert(boxes, b) end
+  end
+  local function Asked(secs, chat)
+    OS.q, OS.qn, OS.quickUntil, OS.userChatAt = {}, 0, 0, 0
+    SC.ev:Show() SC.wait, SC.asked = nil, nil
+    for i = 1, 40 do OS.Send("pfLB", "Q" .. i, "GUILD") end
+    wire = {}
+    away = true
+    SC.Ask()
+    for i = 1, secs * 10 do
+      Tick(.1)
+      now = GetTime()
+      if chat then chat(i) end
+      for _, w in ipairs(wire) do if string.find(w[2], "scr^idx", 1, true) then return i / 10 end end
+    end
+  end
+  ok(_G.ChatEdit_SendText and OS.enterWrapped, "typed lines are told from sent ones")
+  local t = Asked(20, function(i) if math.mod(i, 3) == 0 then _G.SendChatMessage("R^x", "CHANNEL") end end)
+  ok(t and t <= 3, "the list is asked for at once while other addons fill the chat (" .. tostring(t) .. " s)")
+  _G.ChatEdit_SendText({ said = "hello" })
+  ok(OS.userChatAt > 0 and GetTime() - OS.userChatAt < .2 and not OS.typed, "what you type counts")
+  OS.quickUntil = 0
+  ok(OS.UserBusy() and OS.Why() == "It waits while you type in chat.", "and holds what goes out by itself (" .. tostring(OS.Why()) .. ")")
+  t = Asked(20, function(i) if i == 1 then _G.ChatEdit_SendText({ said = "hello" }) end end)
+  ok(t and t <= 5, "but only for a moment while you wait (" .. tostring(t) .. " s)")
+  -- a server break: the page says so
+  OS.q, OS.qn, SC.wait = {}, 0, nil
+  SC.Cache().rows = ""
+  OS.silentUntil = GetTime() + 30
+  SC.Ask()
+  SC.Step()
+  ok(string.find(SC.status or "", "^Getting the list%.%.%. The server wants a short break"), "the page says why it waits: " .. tostring(SC.status))
+  local n = 0
+  for _ = 1, 200 do Tick(.1) end
+  for _, it in ipairs(OS.q) do if string.find(it[2], "scr^idx", 1, true) then n = n + 1 end end
+  ok(n == 1, "and asks once, not again and again (" .. n .. ")")
+  OS.silentUntil, OS.q, OS.qn, SC.wait, away, wire = 0, {}, 0, nil, nil, {}
+  for _, b in ipairs(boxes) do b:Show() end
+  OS.UserBusy = function() return false end
+end
 -- nothing runs when nothing is on its way
 SC.Open = function() return false end
 Beat(20)

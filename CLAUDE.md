@@ -24,6 +24,8 @@ see "Roadmap" below.
 - NEVER write to a for loop's own variable (`for k = a, b do k = mod(k, 128)`, `for _, v in ipairs(t) do _, x = f()`):
   the game's Lua 5.0 counts on with it, so the loop skips or never ends; the test host cannot show it. 22 Dec 2026 it froze
   the login in libclient's clock. tests\loopvars.lua scans every file for it (part of tests\run.lua).
+- Lua 5.0 (the game): `ipairs(F())` fails when F returns two values ("attempt to call ... a number value"): write
+  `ipairs((F()))`. The tests' ipairs raises an error for it (22 Dec 2026, Layouts & Art).
 - Lua 5.0 (the game): a list filled with table.insert keeps its length after its entries are set to nil,
   so a reused list fills after a run of holes and table.sort hands the order function nil (16 Nov 2026,
   Wolfahrt: "dots.lua:513: attempt to index local `a'"). Empty reused lists with table.setn(t, 0) too
@@ -245,3 +247,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2212: Layouts & Art area, save-first pop-up, pictures of saved screens (22 Dec 2026, NOT seen in game; new texture = full client restart; RL.Paint, RL.Shoot, RL.SaveFirst, L.Go)
 - L2225: Shared screens (upload, filters, creators, stars) + mailbox takes one mail only (22 Dec 2026, NOT seen in game; new file = full client restart; needs the ScreenDesk bot jar)
 - L2239: Login froze: a loop that wrote to its own counter (22 Dec 2026, user: it loads; tests\loopvars.lua, libclient clock)
+- L2248: Layouts & Art stopped, shared list never came (22 Dec 2026, NOT seen in game; ipairs((F())), OS.UserBusy, OS.SendFirst, OS.Why)

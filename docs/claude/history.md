@@ -2244,3 +2244,12 @@ number of places (never over 128) and measures time from the login. libclient.So
 job.at from outside. Same mistake, smaller: group gear sharing skipped slots, a SuperCleveRoid debug command, movers-options.
 Functions made in a loop share its variables: meter "Recent" menu, OctoBoards tooltips, pfQuest sliders got own copies.
 tests\loopvars.lua finds writes in every file; PFUI_CLOSURES idea: M.Scan also reports kind "closure" (read those by hand).
+
+## Layouts & Art stopped, shared list never came (22 Dec 2026, NOT seen in game)
+- "layouts-ready.lua:180: attempt to call field `tab' (a number value)": `ipairs(RL.Mine())`, and Mine returns two values. Lua 5.0's
+  ipairs(t, x) is a step of the loop, not its start, so it gave back 1 and the for loop called it. Write ipairs((F())). The page
+  stopped halfway and the one before stayed under the new tab. tests\mock.lua's ipairs now raises an error for it.
+- "Getting the list..." for ever: OctoShare's queue waits OS.TALKHOLD (10 s) after any chat line, and WhoDidIt / OctoRanks send
+  rankings as channel chat every 1.6 to 4 s, OctoOps its commands. Now only lines typed in the chat box count (ChatEdit_SendText),
+  2 s while OS.quickUntil runs. OS.SendFirst = front of the queue, OS.Why() = why nothing goes out (page status, /octoshare).
+  The sharing test had switched OS.UserBusy off and so could not see it.

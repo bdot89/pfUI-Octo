@@ -392,7 +392,9 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     local bot = Bot()
     if not bot then return end
     OS.quickUntil = max(OS.quickUntil or 0, GetTime() + 10)
-    OS.Send(OS.PREFIX, "scr^" .. text, "WHISPER", bot)
+    -- (the pieces of an upload stay in line, a question goes first)
+    local go = string.find(text, "^put^") and OS.Send or OS.SendFirst
+    go(OS.PREFIX, "scr^" .. text, "WHISPER", bot)
     return true
   end
   local function Status(text, bad)
@@ -725,6 +727,16 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
         Send("get^" .. down.id)
       end
     end
+    if SC.wait then
+      -- still in our own line: say why, and do not ask a second time
+      local mine
+      for _, it in ipairs(OS.q) do if string.find(it[2], "^scr^idx^") then mine = true end end
+      if mine then
+        SC.wait = now + 12
+        local why = OS.Why and OS.Why()
+        if SC.Cache().rows == "" then Status(why and "Getting the list... " .. why or "Getting the list...") end
+      end
+    end
     if SC.wait and now > SC.wait and not held then
       SC.waits = (SC.waits or 0) + 1
       SC.wait = now + 15
@@ -819,7 +831,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
       end
       c.rev, c.at = tonumber(rev), time()
       SC.Save()
-      if SC.status == "Getting the list..." or SC.bad then Status("") end
+      if string.find(SC.status or "", "^Getting the list") or string.find(SC.status or "", "^The share bot is away for") or SC.bad then Status("") end
       if SC.Open and SC.Open() then SC.Filter(SC.page) SC.LevelUp() else SC.Drop() end
     elseif kind == "p" then
       local _, _, id, i, n, text = string.find(rest, "^(%x+)%^(%d+)%^(%d+)%^(.*)$")

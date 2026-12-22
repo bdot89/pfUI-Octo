@@ -285,17 +285,30 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
   -- the player talking: the last time they sent any chat line (not ours), and whether a chat box is open
   OS.TALKHOLD = 10
   OS.userChatAt = 0
+  -- (22 Dec 2026) only what you type yourself counts: an addon that sends commands all the time (OctoOps) kept every
+  -- message of ours waiting for ever
+  local origEnter = _G.ChatEdit_SendText
+  if type(origEnter) == "function" and not OS.enterWrapped then
+    OS.enterWrapped = true
+    _G.ChatEdit_SendText = function(box, history)
+      OS.typed = true
+      local good, err = pcall(origEnter, box, history)
+      OS.typed = nil
+      if not good then error(err, 0) end
+    end
+  end
   local origSend = _G.SendChatMessage
   if type(origSend) == "function" and not OS.sendWrapped then
     OS.sendWrapped = true
     _G.SendChatMessage = function(msg, chan, lang, target)
-      if not OS.IsOurWhisper(msg) then OS.userChatAt = GetTime and GetTime() or 0 end
+      if (OS.typed or not OS.enterWrapped) and not OS.IsOurWhisper(msg) then OS.userChatAt = GetTime and GetTime() or 0 end
       return origSend(msg, chan, lang, target)
     end
   end
   function OS.UserBusy(now)
     now = now or (GetTime and GetTime() or 0)
-    if now - (OS.userChatAt or 0) < OS.TALKHOLD then return true end
+    -- (something you clicked is waiting: two seconds are enough)
+    if now - (OS.userChatAt or 0) < ((OS.quickUntil or 0) > now and 2 or OS.TALKHOLD) then return true end
     for i = 1, (NUM_CHAT_WINDOWS or 7) do
       local box = _G["ChatFrame" .. i .. "EditBox"]
       if box and box.IsVisible and box:IsVisible() then return true end
@@ -353,6 +366,20 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
     if OS.qn >= OS.QCAP then table.remove(OS.q, 1) OS.qn = OS.qn - 1 end
     table.insert(OS.q, { prefix, msg, chan or "GUILD", idx })
     OS.qn = OS.qn + 1
+  end
+
+  -- something you clicked and wait for goes before all that was sent by itself
+  function OS.SendFirst(prefix, msg, chan, idx)
+    local before = OS.qn
+    OS.Send(prefix, msg, chan, idx)
+    if OS.qn > 1 and OS.qn >= before and OS.q[OS.qn] and OS.q[OS.qn][2] == msg then table.insert(OS.q, 1, table.remove(OS.q, OS.qn)) end
+  end
+  -- why is nothing going out? (nil = it is)
+  function OS.Why()
+    local now = GetTime and GetTime() or 0
+    if now < (OS.silentUntil or 0) then return "The server wants a short break: it goes on in " .. math.ceil(OS.silentUntil - now) .. " s." end
+    if (UnitAffectingCombat and UnitAffectingCombat("player")) or now < (OS.combatUntil or 0) then return "You are fighting: it goes on after the fight." end
+    if OS.UserBusy(now) then return "It waits while you type in chat." end
   end
 
   -- the other feed modules call this with their own list of string channels ("GUILD", "RAID"...): every one is paced
@@ -477,6 +504,7 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
       .. "  realm data bot: " .. (OS.Master() or ((GetTime and GetTime() or 0) < OS.masterDownUntil and "offline - paused"
       or "none (guild / raid only)")))
     Say("logged: " .. table.getn(d.log) .. " of " .. OS.MAXLOG .. " (seen " .. (d.n or 0) .. " total).  /octoshare clear empties it.")
+    if OS.Why() then Say(OS.Why()) end
     Say("send queue: " .. OS.qn .. "  one message every " .. OS.Gap() .. "s, paused in combat (throttle-safe).")
   end
 end)
