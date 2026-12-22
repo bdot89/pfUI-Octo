@@ -1143,7 +1143,7 @@ function EV.Usable(name)
   local cs = rawget(_G, "C_Spell")
   if type(cs) == "table" and type(cs.IsSpellUsable) == "function" then
     local ok, usable = pcall(cs.IsSpellUsable, name)
-    if ok and usable ~= nil then return usable and true or false end
+    if ok and usable ~= nil then return usable and usable ~= 0 and true or false end
   end
   local tex = EV.knownIcon[name]
   if not tex or not HasAction then return nil end

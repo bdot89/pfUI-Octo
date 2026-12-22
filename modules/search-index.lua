@@ -4732,6 +4732,7 @@ Window darkness	How dark the window is under the grime.
 Faction crest behind you
 Rank badge by your name
 Glow round rare+ gear	A soft glow in the item's quality colour round each worn item of rare or better.
+Stats tab	A tab in your character window with this character's numbers: gold, kills, deaths, quests, bosses, travel, PvP and more. /pfstats opens it.
 Same look on the other windows	Spellbook, talents, quest log and the profession windows get the worn finish too.
 New profession windows	Trade skills and Enchanting laid out anew: search and filters above the list, categories as gold bars, the profession's picture behind the recipe. Off: pfUI's own skin (needs a reload).
 Missing recipes button	In the new profession windows: a "Missing" button beside the search box lists every recipe you do not know yet, easiest first, with where it comes from (trainer, vendor, drop).
@@ -5084,6 +5085,7 @@ Disable Module castbar
 Disable Module castbar-options
 Disable Module cdm-options
 Disable Module charframe
+Disable Module charpage-stats
 Disable Module chat
 Disable Module chat-bar
 Disable Module chat-history

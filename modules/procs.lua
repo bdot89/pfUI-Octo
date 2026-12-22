@@ -167,7 +167,7 @@ pfUI:RegisterModule("procs", "vanilla", function ()
     local cs = rawget(_G, "C_Spell")
     if type(cs) == "table" and type(cs.IsSpellUsable) == "function" then
       local ok, usable = pcall(cs.IsSpellUsable, name)
-      if ok and usable ~= nil then return usable and P.Ready(name) end
+      if ok and usable ~= nil then return usable and usable ~= 0 and P.Ready(name) or false end
     end
     -- without it: a bar slot with the spell's icon
     local tex = GetSpellTexture(P.book[name], BOOKTYPE_SPELL or "spell")

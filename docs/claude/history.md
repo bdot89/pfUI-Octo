@@ -2065,3 +2065,18 @@ use right click options on preview to help reduce UI load and make it clear what
 - After 1.7.5 (user: "clicking any of these does nothing just closes menu"): the click-outside handler (GLOBAL_MOUSE_DOWN, octo-options.lua)
   did not know W.tree.sub, the list beside a right-click menu, so with ClassicAPI no click in it ever arrived. A menu with a second window
   sets m.sub. W.TreeTip keeps the tooltip off the menu. Broken in 1.7.3 to 1.7.5.
+Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full client restart)
+   User with a picture of another addon's "Stats" tab in the character window: "could we make our own version of this and
+   make it clean and skinned and perfect". That addon was not found (not in AddOns, FrameXML, DLLs). modules/charpage-stats.lua
+   (pfUI.charstatspage = ST, /pfstats, C.charframe.stats, opt-in; option on Quality of Life > Honor, "Character window").
+   - Numbers: OctoBoards' own counts (LB.Me().all / .week) + pfUI_cache.stats[name-realm] (kills by type, bosses, killers,
+     places, gold in / out, groups, battlegrounds) + the game (skills, reputation, mounts, honor, time played) on open.
+   - In a fight only the last line that hurt you is remembered (no parsing); ST.Died reads it .5 s after PLAYER_DEAD.
+   - Time played: RequestTimePlayed once a session with ChatFrame_DisplayTimePlayed silenced until the answer.
+   - The tab is CharacterFrameTab<numTabs + 1>, made at PLAYER_ENTERING_WORLD; stays away if a tab is called "Stats".
+   - tests\charpage-stats.lua; with PFUI_SHOT it writes charstats-*.js pictures.
+   Pet happiness sign "gone out of nowhere since latest update": o_happysad ("only when unhappy") was "1" for everybody and
+   did nothing until 1.4.76 repaired it, so a happy pet's sign went. Default "0" now, old "1" reset once (o_happyonce).
+   ProcDoc shows Lacerate on every target (Morlitanan): ProcDoc takes the FIRST bar slot with Lacerate's icon and asks
+   IsUsableAction; a macro with that icon can always be usable (likely, not proven on their PC). The real spell 48049 needs
+   aura state 6 (a crit). SCRM only publishes the icon. OctoProcs asks by spell name. Also: a usable answer of 0 is a no now.

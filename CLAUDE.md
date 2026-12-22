@@ -223,3 +223,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2009: Pages squared up, combat text overhaul (22 Dec 2026, NOT seen in game; own areas, right-click menus W.TreeMenu, skull on kills, Clean look, whole-pixel letters)
 - L2028: Section buttons and right-click menus on every preview (22 Dec 2026, NOT seen in game; O.SECTIONS, W.PartMenu, W.PartClick)
 - L2049: Fast search, combat text off is off, names per area (22 Dec 2026, NOT seen in game; NEW FILE = full client restart; Make-SearchIndex.ps1, CT.SameSwitch, EV.Says)
+- L2068: Stats tab in the character window, pet mood sign, ProcDoc Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full client restart)

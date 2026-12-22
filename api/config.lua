@@ -942,6 +942,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("charframe",  nil,           "crest",            "1")      -- faction crest behind your character
   pfUI:UpdateConfig("charframe",  nil,           "badge",            "1")      -- rank badge beside your name
   pfUI:UpdateConfig("charframe",  nil,           "glow",             "1")      -- quality glow round rare+ gear
+  pfUI:UpdateConfigOptIn("charframe", nil,       "stats",            "1", "0") -- the Stats tab (charpage-stats.lua)
   pfUI:UpdateConfig("charframe",  nil,           "others",           "1")      -- the same look on spellbook, talents, quests, professions
   pfUI:UpdateConfig("charframe",  nil,           "prof",             "1")      -- the new professions window (professions-octo.lua)
   pfUI:UpdateConfig("charframe",  nil,           "missing",          "1")      -- the Missing recipes button (professions-missing.lua)
@@ -1595,7 +1596,14 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("unitframes", "player",      "o_oocfade",        "0")
   pfUI:UpdateConfig("unitframes", "player",      "o_oocalpha",       ".2")
   pfUI:UpdateConfig("unitframes", "player",      "o_oockeep",        "1")
-  pfUI:UpdateConfig("unitframes", "pet",         "o_happysad",       "1")
+  -- (22 Dec 2026, "Pet happiness sign on unit frame is now gone out of nowhere since latest update") this was "1" for
+  -- everybody and did nothing until 1.4.76 repaired it: from then on a happy pet had no sign. Off now, and set to off
+  -- once where the old "1" was saved.
+  pfUI:UpdateConfig("unitframes", "pet",         "o_happysad",       "0")
+  if pfUI_config.unitframes.pet.o_happyonce ~= "1" then
+    pfUI_config.unitframes.pet.o_happysad = "0"
+    pfUI_config.unitframes.pet.o_happyonce = "1"
+  end
   pfUI:UpdateConfig("unitframes", "pet",         "o_happyflash",     "0")
   pfUI:UpdateConfig("unitframes", nil,           "o_targetsound",    "0")
 

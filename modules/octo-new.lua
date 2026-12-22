@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "charstats", page = "honor", card = "Character window", label = "Stats tab", ver = "1.7.7",
+    text = "A Stats tab in your character window: gold, kills, deaths, quests, bosses, travel, PvP and more, counted per character." },
   { id = "ctplaceglow", page = "ctareas", label = "Glow", card = "Glow and crit colour", ver = "1.7.5",
     text = "Combat text: every area and the nameplates can have their own glow and crit colour. Right-click an area in the preview: Crits, Glow, Colours." },
   { id = "ctnames", page = "ctareas", label = "Mob or player name", card = "This area", ver = "1.7.5",
