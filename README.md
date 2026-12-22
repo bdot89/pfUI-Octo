@@ -153,6 +153,20 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.17
+
+**New files: close the game completely and start it again.** /reload is not enough.
+
+- 📣 **Adverts window:** groups, PvP, trade and guild adverts from your chat channels, sorted into one window, with role filters and a search (type mc to find Molten Core). Your normal chat stays as it is (idea: Bread).
+- 🔘 **One chat button for Raid chat and Adverts:** with both on it opens a small menu to pick from; with one on it opens that one. Right-click always shows both.
+- 💬 **Click to whisper:** clicking an advert puts your own line in the typing box, ready to send. Change the lines under Chat > Adverts.
+- 🔔 **Tell me:** a popup and sound when a group needs your role, or when an advert has your words. Off until you switch it on.
+- ⚡ **Light on your game:** nothing is read during a fight, repeated adverts are not read twice, and switched off it does not run at all.
+
+If you already have pfUI, Adverts starts off: right-click the raid button on the chat bar and pick Adverts, or type /adverts. /adverts test shows made-up ones.
+
+The advert reading is from **OctoScanner by Kropackova** (MIT licence). Thank you!
+
 ## 📜 New in 1.7.16
 
 No new game files: /reload is enough.

@@ -2,6 +2,13 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.17", {
+    { "Adverts window", "groups, PvP, trade and guild adverts from your chat channels, sorted into one window, with role filters and a search (type mc to find Molten Core). Your normal chat stays as it is (idea: Bread)." },
+    { "One chat button for Raid chat and Adverts", "with both on it opens a small menu to pick from; with one on it opens that one. Right-click always shows both." },
+    { "Click to whisper", "clicking an advert puts your own line in the typing box, ready to send. Change the lines under Chat > Adverts." },
+    { "Tell me", "a popup and sound when a group needs your role, or when an advert has your words. Off until you switch it on." },
+    { "Light on your game", "nothing is read during a fight, repeated adverts are not read twice, and switched off it does not run at all." },
+  } },
   { "1.7.16", {
     { "Threat meter for healers", "target the tank and see your threat on the tank's enemy, from the numbers the server sends your group. Until some come in you get an estimate. Switch on \"Also while I target a friend\" under Meters > Threat window > Threat meter; it is on by itself for new characters (Bread)." },
     { "Prices show once", "Sell and Buy no longer appear twice in a tooltip, and the lines stop jumping (Lo5t1ncyb3r, Deathanu)." },
@@ -192,9 +199,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.78", {
     { "Combat text areas in Layout Mode", "the mouse wheel and Size % now make the numbers themselves bigger or smaller (text size and area together), instead of only growing the box. The box always matches where the text shows, and a drag after a resize keeps the new place. A typed width or height changes only that side." },
-  } },
-  { "1.4.77", {
-    { "Micro menu and bag bar are back", "the micro menu is on by default and a new movable bag bar (backpack, four bags, key ring) sits under it; switch them off under Chat & Panels > Panels." },
-    { "Chat sizes in Layout Mode", "a typed width or height on Chat Left / Chat Right changes only that side." },
   } },
 }
