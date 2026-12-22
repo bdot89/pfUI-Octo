@@ -2,6 +2,11 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.6", {
+    { "Right-click menus work again", "clicking anything in the list beside the menu only closed it, for everyone with ClassicAPI. Now the click counts and the menu stays open." },
+    { "Tooltip off the menu", "the help text sits below or above the menu and no longer covers it." },
+    { "At the edge of the screen", "the list opens on the other side when there is no room, not on top of the menu." },
+  } },
   { "1.7.5", {
     { "Fast search", "Find a setting answers while you type. OctoLoot, /db, bag search, key bindings and the gear icon picker no longer stall either." },
     { "Combat text off stays off", "a test no longer leaves it on, the sidebar's switch and the page's switch are one, and Off no longer turns on Blizzard's own scrolling text." },
@@ -188,8 +193,5 @@ pfUI.octoNotes = {
   { "1.4.67", {
     { "Keep target's plate on screen", "Nameplates > Basics. Your target's plate stays at the edge of the screen instead of going off the top on huge bosses like Onyxia or Ragnaros. Off until you tick it (Lobo)." },
     { "WhoDidIt marks in your art", "WhoDidIt's mark icons now use the mark art you picked in pfUI Octo." },
-  } },
-  { "1.4.66", {
-    { "Bigger text, same window", "Settings > UI look > Text > \"Text size\" makes the words in pfUI Octo's windows up to 40% bigger without making the windows bigger, so a small Window Scale stays readable. /pfui text 120 sets it too (Ervi)." },
   } },
 }
