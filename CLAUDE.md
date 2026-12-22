@@ -231,3 +231,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2128: Sell price: coins everywhere, editable (22 Dec 2026, NOT seen in game; SV.Write, SetTooltipMoney taken over)
 - L2134: ProcDoc "Lacerate is ready" at every action (22 Dec 2026, NOT seen in game; pfUI.procdocfix in addoncompat.lua)
 - L2140: One buff in every place, price gone on gear (22 Dec 2026, NOT seen in game; PlayerBuffIndex, SV.Look)
+- L2147: Coins flashing / missing with Tmog (22 Dec 2026, NOT seen in game; bag tooltips are written again every 0.2 s; SV.Hook)

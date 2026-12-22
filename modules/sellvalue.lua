@@ -7,6 +7,7 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
   local SV = {}
   pfUI.sellprice = SV
   local rows = {} -- [tooltip] = { row, ... }
+  SV.rows = rows
   local function CV() return C.tooltip.vendor end
 
   local function Line(frame)
@@ -57,33 +58,45 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
     return x - 4
   end
 
-  -- (22 Dec 2026, Morlitanan: no price on armor and weapons) transmog add-ons empty the tooltip and write every line
-  -- again with their own in between; the text came back, the coins did not. Each price line carries a mark in its
-  -- text (a colour code nobody sees), and for two frames after a change the coins look for their line.
+  -- (22 Dec 2026, Morlitanan: coins missing on gear, then flashing) A bag button writes its tooltip again five times a
+  -- second, and older versions of Tmog empty it and write every line again with their own in between. So: a row is not
+  -- hidden when its tooltip is emptied, only marked stale; the same price written again takes the same row and touches
+  -- nothing; and each price line carries its row's mark (a colour code nobody sees), by which the row finds its line
+  -- when someone moved it. Only a row whose line is really gone by the next frame is hidden.
+  -- row: used = has its line now | stale = still drawn, waiting for it; line = its line, at / atx = where it is drawn
   local watch = CreateFrame("Frame")
   watch:Hide()
   SV.watch = watch
-  local serial = 0
+  local made = 0
+
+  local function Drop(r)
+    r.used, r.stale, r.look, r.at = nil, nil, nil, nil
+    r:Hide()
+  end
 
   function SV.Clear(frame)
-    if not rows[frame] then return end
-    for _, r in ipairs(rows[frame]) do
-      if r.used then r.look = 2 watch:Show() end
-      r.used = nil
-      r:Hide()
+    for _, r in ipairs(rows[frame] or {}) do
+      if r.used then
+        r.used, r.stale, r.look = nil, true, 2
+        watch:Show()
+      end
     end
   end
 
-  -- Sell and Buy start their amounts at the same place; the tooltip is at least as wide as its rows
-  local function Place(frame)
+  -- Sell and Buy start their amounts at the same place; the tooltip is at least as wide as its rows. still = leave rows
+  -- that are drawn already where they are (their line may move once more before the next frame)
+  local function Place(frame, still)
     local at, need = 0, 0
     for _, o in ipairs(rows[frame]) do if o.used and o.label > at then at = o.label end end
     for _, o in ipairs(rows[frame]) do
       if o.used then
         local x = o.label > 0 and at or 0
-        o:ClearAllPoints()
-        o:SetPoint("LEFT", o.line, "LEFT", x, 0)
-        o:Show()
+        if (o.at ~= o.line or o.atx ~= x) and not (still and o.at) then
+          o:ClearAllPoints()
+          o:SetPoint("LEFT", o.line, "LEFT", x, 0)
+          o.at, o.atx = o.line, x
+        end
+        if not o:IsShown() then o:Show() end
         if x + o.wide > need then need = x + o.wide end
       end
     end
@@ -104,24 +117,24 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
   function SV.Look()
     local more
     for frame, list in pairs(rows) do
-      local moved
+      local changed, back
       for _, r in ipairs(list) do
         if r.look then
           r.look = r.look > 1 and r.look - 1 or nil
-          more = more or r.look
           local line = Find(frame, r.mark)
-          if line and (not r.used or line ~= r.line) then
-            r.used, r.line, moved = true, line, true
-          elseif not line and r.used then
-            r.used = nil
-            r:Hide()
+          if line then
+            if r.stale then back = true end
+            r.used, r.stale, r.line, changed = true, nil, line, true
+          else
+            Drop(r)
           end
+          more = more or r.look
         end
       end
-      if moved then
+      if changed then
         local need = Place(frame)
         -- (the game widens a tooltip only in Show; not again and again, the other add-on may answer to it)
-        if frame:IsShown() and need + 20 > (frame:GetWidth() or 0) and (frame.pfPriceShows or 0) < 3 then
+        if back and frame:IsShown() and need + 20 > (frame:GetWidth() or 0) and (frame.pfPriceShows or 0) < 3 then
           frame.pfPriceShows = (frame.pfPriceShows or 0) + 1
           frame:Show()
         end
@@ -131,14 +144,14 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
   end
   watch:SetScript("OnUpdate", SV.Look)
 
-  -- the line the first price stands on
-  function SV.LineOf(frame)
-    for _, r in ipairs(rows[frame] or {}) do if r.used then return r.line end end
-  end
-
   function SV.Used(frame)
     for _, r in ipairs(rows[frame] or {}) do if r.used then return true end end
     return false
+  end
+
+  -- the line the first price stands on
+  function SV.LineOf(frame)
+    for _, r in ipairs(rows[frame] or {}) do if r.used then return r.line end end
   end
 
   -- a price as one more line of a tooltip: label ("Sell" / nil), the whole price, the price of one (or nil)
@@ -149,33 +162,49 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
         .. (each and ("|cff8c8c8c (|r" .. CreateGoldString(each) .. "|cff8c8c8c " .. T["each"] .. ")|r") or ""), 1, 1, 1)
       return
     end
-    serial = mod(serial, 60000) + 1
-    local mark = string.format("|cff%06x|r", serial)
-    frame:AddLine(mark .. (label and (label .. ":") or " "), 1, 1, 1)
-    local line = Line(frame)
-    if not line then return end
     if not rows[frame] then rows[frame] = {} end
-    local r
-    for _, o in ipairs(rows[frame]) do if not o.used and not o.look and not r then r = o end end
+    local font, size = "", ""
+    if GameTooltipText and GameTooltipText.GetFont then font, size = GameTooltipText:GetFont() end
+    local key = (label or "") .. ":" .. money .. ":" .. (each or "") .. ":" .. (CV().coinsize or "") .. ":" .. (CV().color or "")
+      .. ":" .. tostring(font) .. ":" .. tostring(size)
+    -- the row that shows this very price already, else a free one, else one that waits
+    local same, free, waits
+    for _, o in ipairs(rows[frame]) do
+      if not o.used then
+        if o.stale and o.key == key then same = same or o
+        elseif not o.stale then free = free or o
+        else waits = waits or o end
+      end
+    end
+    local r = same or free or waits
     if not r then
       r = CreateFrame("Frame", nil, frame)
+      r:Hide()
       r:SetWidth(1)
       r:SetHeight(13)
       r.n, r.texts, r.coins = 0, {}, {}
+      made = made + 1
+      r.mark = string.format("|cff%06x|r", made)
       table.insert(rows[frame], r)
     end
-    for i = 1, table.getn(r.texts) do r.texts[i]:Hide() r.coins[i]:Hide() end
-    r.n, r.used, r.line, r.mark, r.look = 0, true, line, mark, 2
+    frame:AddLine(r.mark .. (label and (label .. ":") or " "), 1, 1, 1)
+    local line = Line(frame)
+    if not line then return end
+    if not same then
+      for i = 1, table.getn(r.texts) do r.texts[i]:Hide() r.coins[i]:Hide() end
+      r.n, r.at, r.key = 0, nil, key
+      r.label = label and (math.ceil(line:GetStringWidth() or 0) + 5) or 0
+      r.wide = Coins(r, money, 0)
+      if each then
+        r.wide = Put(r, "(", nil, r.wide + 7)
+        r.wide = Coins(r, each, r.wide)
+        r.wide = Put(r, T["each"] .. ")", nil, r.wide + 4)
+      end
+    end
+    r.used, r.stale, r.line, r.look = true, nil, line, 2
     frame.pfPriceShows = 0
     watch:Show()
-    r.label = label and (math.ceil(line:GetStringWidth() or 0) + 5) or 0
-    r.wide = Coins(r, money, 0)
-    if each then
-      r.wide = Put(r, "(", nil, r.wide + 7)
-      r.wide = Coins(r, each, r.wide)
-      r.wide = Put(r, T["each"] .. ")", nil, r.wide + 4)
-    end
-    Place(frame)
+    Place(frame, not frame.L)
   end
 
   -- the game's own price rows (a merchant's prices for your items, repair costs) drawn the same way
@@ -191,6 +220,7 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
       and frame == GameTooltip and libtooltip:GetItemLink()
     -- (with the Buy price shown too, AddVendorPrices writes both)
     if sells and SV.Both() and pfSellData[libtooltip:GetItemID()] then return end
+    if sells and SV.Inside() then SV.later = money return end -- (written once the other add-ons are done, SV.Hook)
     SV.Write(frame, sells and CV().label == "1" and T["Sell"] or nil, money)
   end
   _G.GameTooltip_ClearMoney = function()
@@ -213,13 +243,62 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
     frame:Show()
   end
 
+  local function Item()
+    if not libtooltip:GetItemLink() then return end
+    AddVendorPrices(GameTooltip, libtooltip:GetItemID(), math.max(tonumber(libtooltip:GetItemCount()) or 1, 1))
+  end
+
   pfUI.sellvalue = CreateFrame( "Frame" , "pfGameTooltip", GameTooltip )
   pfUI.sellvalue:SetScript("OnShow", function()
-    if libtooltip:GetItemLink() then
-      local id = libtooltip:GetItemID()
-      local count = tonumber(libtooltip:GetItemCount()) or 1
-      AddVendorPrices(GameTooltip, id, math.max(count, 1))
+    if not SV.Inside() then Item() end
+  end)
+
+  -- The price is written last: after the game and every add-on that hangs on SetBagItem and the like (Tmog hooks them when
+  -- you enter the world, so this waits a moment longer). deep = how many of these calls are running, only good for the
+  -- moment they started in (an error of another add-on must not switch prices off).
+  local deep, since = 0, nil
+  function SV.Inside() return deep > 0 and since == GetTime() end
+  function SV.Hook(frame, methods)
+    for _, m in ipairs(methods) do
+      local theirs, method = frame[m], m
+      if type(theirs) == "function" then
+        frame[method] = function(self, a1, a2, a3, a4)
+          if self ~= frame then return theirs(self, a1, a2, a3, a4) end
+          if not SV.Inside() then deep, since, SV.later = 0, GetTime(), nil end
+          deep = deep + 1
+          local r1, r2, r3, r4, r5, r6 = theirs(self, a1, a2, a3, a4)
+          deep = math.max(deep - 1, 0)
+          if deep == 0 and frame:IsShown() then
+            local money = SV.later
+            SV.later = nil
+            if money then
+              SV.Write(frame, method ~= "SetMerchantItem" and CV().label == "1" and T["Sell"] or nil, money)
+              frame:Show()
+            else
+              Item()
+            end
+          end
+          return r1, r2, r3, r4, r5, r6
+        end
+      end
     end
+  end
+  local start = CreateFrame("Frame")
+  start:Hide()
+  start:RegisterEvent("PLAYER_ENTERING_WORLD")
+  start:SetScript("OnEvent", function()
+    this:UnregisterAllEvents()
+    this.wait = 3
+    this:Show()
+  end)
+  start:SetScript("OnUpdate", function()
+    this.wait = (this.wait or 0) - 1
+    if this.wait > 0 then return end
+    this:Hide()
+    this:SetScript("OnUpdate", nil)
+    SV.Hook(GameTooltip, { "SetBagItem", "SetInventoryItem", "SetHyperlink", "SetLootItem", "SetLootRollItem", "SetMerchantItem",
+      "SetQuestItem", "SetQuestLogItem", "SetInboxItem", "SetCraftItem", "SetCraftSpell", "SetTradeSkillItem", "SetAuctionItem",
+      "SetAuctionSellItem", "SetTradePlayerItem", "SetTradeTargetItem" })
   end)
 
   local HookSetItemRef = SetItemRef

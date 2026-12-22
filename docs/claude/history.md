@@ -2144,3 +2144,12 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
 - Price missing on armor and weapons, an empty line where it was: a transmog add-on ("Not collected", not on this PC, source not seen)
   empties the tooltip and writes the lines again. SV.Write puts a mark (|cffNNNNNN|r) in its line; SV.Look finds it for two frames after a
   change and hangs the coins on it again. SV.watch is hidden the rest of the time.
+## Coins flashing / missing with Tmog (22 Dec 2026, from 1.7.12, NOT seen in game; /reload is enough; for 1.7.13)
+- Morlitanan: coins flashing on about half the items, missing on some. Tmog = github Otari98/Tmog. Versions before 5.0.0 (their picture: "Not
+  collected" as line 2) read every line, empty the tooltip with SetText and write it again on gear; newer ones only add a line.
+- The game's bag button writes its tooltip again every 0.2 s (ContainerFrameItemButton_OnUpdate -> OnEnter -> SetOwner + SetBagItem).
+  1.7.12 hid the coins on every clear and looked for their line a frame later: that was the flashing.
+- sellvalue.lua now: SV.Hook wraps GameTooltip's Set... methods 3 frames after PLAYER_ENTERING_WORLD (after Tmog's own hooks), so the price
+  is written last. SV.Clear only marks rows stale; the same price takes the same row and touches nothing; the line's mark is the safety
+  net for add-ons that hook later. Never hide and show coins on a redraw. tests\sellprice.lua plays the redraw + an older Tmog (a
+  stand-in written from reading its code; the real addon was not run).
