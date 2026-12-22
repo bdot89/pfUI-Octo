@@ -153,6 +153,15 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.8
+
+No new files: /reload is enough.
+
+- 🙈 **Hide any buff:** hold Ctrl and right-click it. It goes from the buff row, your player frame and your timer bar. The list is on Minimap & Buffs > Buffs > Hidden buffs: take a name out to show that buff again.
+- 🛡️ **Defensive State gone:** "Hide Defensive State and similar" on the same tab hides Defensive State, Defensive State 2 and the Berserking trolls get from being hit. The real troll Berserking still shows. Off on existing setups.
+- 💰 **Prices easy to read:** the sell price in a tooltip is one normal line of text instead of tiny coins, and no longer there twice.
+- ⏱️ **Timer bars:** changes to "Always show" and "Never show" work at once, without a reload.
+
 ## 📜 New in 1.7.7
 
 There is a new file: close the game fully before you start it with this version.

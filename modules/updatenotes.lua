@@ -2,6 +2,12 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.8", {
+    { "Hide any buff", "hold Ctrl and right-click it. It goes from the buff row, your player frame and your timer bar. The list is on Minimap & Buffs > Buffs > Hidden buffs: take a name out to show that buff again." },
+    { "Defensive State gone", "\"Hide Defensive State and similar\" on the same tab hides Defensive State, Defensive State 2 and the Berserking trolls get from being hit. The real troll Berserking still shows. Off on existing setups." },
+    { "Prices easy to read", "the sell price in a tooltip is one normal line of text instead of tiny coins, and no longer there twice." },
+    { "Timer bars", "changes to \"Always show\" and \"Never show\" work at once, without a reload." },
+  } },
   { "1.7.7", {
     { "Stats tab in your character window", "gold, kills, deaths, quests, bosses, skills, travel, PvP and more, counted per character. Off on existing setups: Quality of Life > Honor > Character window > \"Stats tab\". /pfstats opens it." },
     { "Pet happiness sign is back", "a happy pet lost its sign after an earlier update. \"Pet happiness only when unhappy\" is now off as standard; switch it on again in Unit Frames if you liked it." },
@@ -189,9 +195,5 @@ pfUI.octoNotes = {
   { "1.4.69", {
     { "A calmer first install", "a new character starts with only the core UI. Every extra (meters, combat text, OctoDoTs, auction house and the rest) is off until you pick it in the installer's Parts step: Minimal, Recommended or Everything, or one tile at a time. Fewer options pages too, since parts that are off hide theirs. Existing characters keep their settings." },
     { "The installer's three chat steps are now one page: 7 steps instead ...", "The installer's three chat steps are now one page: 7 steps instead of 9." },
-  } },
-  { "1.4.68", {
-    { "Threat in fight reports", "each fight keeps everyone's threat on your target, once a second. Open a player in the meter and pick the new Threat tab: lines through the fight for them, the tank and the highest, plus a table of everyone with their peak threat and how close they got to the tank (% of the tank's threat). Settings > Meters > Label & warnings: \"Keep threat in fight reports\", \"Players kept per fight\" (up to the whole raid) and \"Lines on the Threat chart\" (Lobo)." },
-    { "Raid times refreshed (15 Dec).", "Raid times refreshed (15 Dec)." },
   } },
 }
