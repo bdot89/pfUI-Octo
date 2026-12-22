@@ -31,7 +31,7 @@ pfUI:RegisterModule("text-engine", "vanilla:tbc", function ()
       "^pfMirror", "^pfDruidMana", "^pfReagent", "^pfOctoRankTimer", "^pfUICombat" } },
     { "meters",     "Meters and threat", "fight", { "^pfMeter", "^pfThreat" } },
     { "combat",     "Combat text",       "fight", { "^pfCombatText" } },
-    { "chat",       "Chat",              "rest",  { "^ChatFrame%d", "^pfChat", "^pfWhisper", "^pfRaidChat" } },
+    { "chat",       "Chat",              "rest",  { "^ChatFrame%d", "^pfChat", "^pfWhisper", "^pfRaidChat", "^pfAdverts" } },
     { "panels",     "Panels and XP bar", "rest",  { "^pfPanel", "^pfExperience", "^pfReputation", "^pfXP" } },
     { "minimap",    "Minimap",           "rest",  { "^pfMinimap", "^pfFarm", "^pfGather", "^Minimap" } },
     { "tooltip",    "Tooltip",           "rest",  { "^GameTooltip", "^ItemRefTooltip", "^ShoppingTooltip", "^pfGameTooltip", "^pfTooltip" } },

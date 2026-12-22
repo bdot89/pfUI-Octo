@@ -22,6 +22,10 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "adverts", page = "chadverts", ver = "1.7.17",
+    text = "Adverts: groups, PvP, trade and guild adverts from chat, sorted into one window. Shares a chat button with Raid chat." },
+  { id = "advertsbutton", page = "chdesign", card = "6   Buttons", label = "Adverts", ver = "1.7.17",
+    text = "The Adverts button on the chat bar; with Raid chat on too, one button with a menu." },
   { id = "threatassist", page = "thwindow", label = "Also while I target a friend", ver = "1.7.16",
     text = "Threat meter for healers: target the tank and see the threat on the tank's enemy." },
   { id = "swinglook", page = "stbars", card = "Look", label = "Shadow", ver = "1.7.9",

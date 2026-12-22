@@ -917,6 +917,9 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     W.Check(p, "Raid chat", "Opens and shuts our raid chat window (Raid chat tab).",
       function() return CBm() and CBm().ShowKey("raidchat") end,
       function(v) BRs().show_raidchat = v and "1" or "0" BarUp() end)
+    W.Check(p, "Adverts", "Groups, trade and guild adverts, sorted (Adverts tab). Off: it does not run at all. With Raid chat on too, they share one button with a menu.",
+      function() return pfUI.adverts and pfUI.adverts.On() end,
+      function(v) C.chat.adverts.enable = v and "1" or "0" if pfUI.adverts then pfUI.adverts.Apply() end BarUp() end)
     local CHm = pfUI.chatHistory
     for _, kk in ipairs((CHm and CHm.KINDS) or {}) do
       local k = kk
@@ -1405,6 +1408,42 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     end)
   end
   O:AddPage("Chat", "chraid", "Raid chat", BuildRaid)
+
+  -- adverts.lua: group, PvP, trade and guild adverts from chat (22 Dec 2026)
+  local function AD() return C.chat.adverts end
+  local function BuildAdverts(p)
+    local Am = pfUI.adverts
+    W.Heading(p, "Adverts", { on = { function() return AD().enable == "1" end, function(v)
+        AD().enable = v and "1" or "0"
+        if Am then Am.Apply() end
+      end, "Adverts on or off, at once. Off: it does not listen and keeps nothing in memory." },
+      about = "Groups, PvP, trade and guild adverts from the chat channels you are in, sorted into a window of their own. Your chat "
+        .. "stays as it is. Open it with the chat bar's button or /adverts. Reading by OctoScanner (Kropackova)." })
+    W.Buttons(p, {
+      { "Open the window", function() if Am then Am.Toggle() end end, 150, "Opens or shuts it.", on = function() return Am and Am.Shown() end },
+      { "Show test adverts", function() if Am then Am.Test() end end, 150, "Made-up adverts and the popup, to see and place them.",
+        on = function() return Am and Am.testing end },
+      { "End the test", function() if Am then Am.EndTest() end end, 110, "Clears the made-up adverts." },
+    })
+    W.Card(p, "Tell me", { tip = "A popup or sound when an advert fits you. Click the popup to whisper; place it with Move frames." })
+    Chk(p, "Tell me about adverts", "Needs a role or words below.", AD, "alert", function() end)
+    Drop(p, "Groups that need a", nil, { { key = "", label = "Do not look at roles" }, { key = "tank", label = "Tank" },
+      { key = "heal", label = "Healer" }, { key = "damage", label = "Damage dealer" } }, AD, "alertrole", function() end)
+    Edit(p, "Only with these words", "Like: mc, brd, arcane crystal. Dungeon short names work. With a role: both must fit. Empty: every group that needs the role.", AD, "alertwords")
+    Chk(p, "Popup", nil, AD, "alertpopup", function() end)
+    Chk(p, "Sound", nil, AD, "alertsound", function() end)
+    W.Card(p, "Whisper line", { tip = "What a click writes. {level} {class} = yours, {name} = theirs, {what} = the dungeon or item." })
+    Edit(p, "To a group or guild", nil, AD, "whispergroup")
+    Edit(p, "To a trader", nil, AD, "whispertrade")
+    Chk(p, "Send it at once", "Off: the line waits in your typing box until you press Enter.", AD, "sendnow", function() end)
+    W.Card(p, "Window", { tip = "Drag the bar to move it, the corner to size it." })
+    local function Re() if Am then Am.Resize() end end
+    Sld(p, "Keep adverts for", nil, 5, 60, 5, AD, "keep", function(v) return v .. " min" end, Re)
+    Sld(p, "Width", nil, 480, 1000, 10, AD, "width", Px, Re)
+    Sld(p, "Height", nil, 170, 700, 10, AD, "height", Px, Re)
+    Sld(p, "Text size", nil, 9, 16, 1, AD, "fontsize", Px, Re)
+  end
+  O:AddPage("Chat", "chadverts", "Adverts", BuildAdverts)
   O:AddPage("Chat", "chinput", "Typing and tools", BuildInput)
   -- (the panel arrow is a card on Panels now; its old key opens that tab)
   O.ALIAS = O.ALIAS or {}

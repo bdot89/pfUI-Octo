@@ -1444,6 +1444,7 @@ W.GUIDE = {
   chwindows = { "Chat windows, tabs and fading.", "Keep chat readable and out of the way.", "Pick a look, then size the windows." },
   chmessages = { "Timestamps, names and highlights in chat.", "Find what matters in a busy chat.", "Turn on the parts you want." },
   chwhispers = { "Whisper windows of their own.", "Never miss a whisper in a busy chat.", "Pick where whispers go." },
+  chadverts = { "Group and trade adverts, sorted.", "Find a group without watching chat.", "Turn it on, then pick your role." },
   chraid = { "A raid-only chat window.", "Raid calls without the rest of chat.", "Turn on when it opens." },
   chinput = { "The typing box, bubbles and invites.", "Small chat comforts.", "Change what you like." },
   mmmap = { "The minimap's shape, size, border and glow.", "A map that fits the UI.", "Pick a look, then its size." },

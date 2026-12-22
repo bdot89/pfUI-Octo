@@ -2187,3 +2187,12 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
 - The server answers about the ASKER's target, to the whole group. So nothing is asked in this mode; others' answers are read (TWThreat, BigWigs,
   pfUI), only when their tank is the one the mob attacks. None for 2.5 s = the estimate (no popups from it). An answer has only as many players as
   the asker wanted (limit=), so a healer far down the list can be missing. Two mobs on one tank cannot be told apart.
+## Adverts window, one chat button for our windows (22 Dec 2026, Bread + user, for 1.7.17, NOT seen in game; NEW FILES = full client restart)
+- modules/adverts.lua (pfUI.adverts): group / PvP / trade / guild adverts from CHAT_MSG_CHANNEL in a window of its own; no chat function hooked.
+  modules/adverts-words.lua = OctoScanner 1.0.0's reading code (Kropackova, MIT, licence in the file), wrapped: pfUI.BuildAdvertWords() makes the
+  word lists only while switched on. C.chat.adverts.enable (opt-in) works at once, no reload. /adverts, /adverts test; page chadverts.
+- The reader was cut from 48 to 5 KB of garbage a line (Match without a table); compared with the original on 586 sample lines: same results.
+- One line read per .05 s, none in a fight (newest 40 wait), a line said again word for word is not read again, 200 rows at most, lists hold still
+  under the mouse. Not kept over a reload.
+- Chat bar: b.raid is the button for both (RaidWord: Raid / Adverts / Tools; CB.ToolLines, CB.PickTool). Both on = menu; one on = opens it;
+  right-click = always the menu, where picking Adverts while off switches it on.

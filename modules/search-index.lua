@@ -3876,6 +3876,7 @@ Channel names	Letters (G O P) or full words (Guild, Officer). Columns and the do
 Whispers	Your conversations, in the chat.
 History	Everyone you whispered with in the kept days.
 Raid chat	Opens and shuts our raid chat window (Raid chat tab).
+Adverts	Groups, trade and guild adverts, sorted (Adverts tab). Off: it does not run at all. With Raid chat on too, they share one button with a menu.
 Guild	Guild history: read it in the chat and talk there.
 Officer	Officer history: read it in the chat and talk there.
 Party	Party history: read it in the chat and talk there.
@@ -4135,6 +4136,32 @@ Loot from
 #C	
 Window look	Drag the bar to move it, the corner to size it.
 #C	Window look
+Width
+Height
+Text size
+#P	chadverts	Adverts
+#C	
+Adverts	Groups, PvP, trade and guild adverts from the chat channels you are in, sorted into a window of their own. Your chat stays as it is. Open it with the chat bar's button or /adverts. Reading by OctoScanner (Kropackova).
+Open the window	Opens or shuts it.
+Show test adverts	Made-up adverts and the popup, to see and place them.
+End the test	Clears the made-up adverts.
+Tell me	A popup or sound when an advert fits you. Click the popup to whisper; place it with Move frames.
+#C	Tell me
+Tell me about adverts	Needs a role or words below.
+Groups that need a
+Only with these words	Like: mc, brd, arcane crystal. Dungeon short names work. With a role: both must fit. Empty: every group that needs the role.
+Popup
+Sound
+#C	
+Whisper line	What a click writes. {level} {class} = yours, {name} = theirs, {what} = the dungeon or item.
+#C	Whisper line
+To a group or guild
+To a trader
+Send it at once	Off: the line waits in your typing box until you press Enter.
+#C	
+Window	Drag the bar to move it, the corner to size it.
+#C	Window
+Keep adverts for
 Width
 Height
 Text size
@@ -5122,6 +5149,7 @@ Disable Module addonbuttons
 Disable Module addoncompat
 Disable Module addons
 Disable Module addonskin
+Disable Module adverts
 Disable Module art-manager
 Disable Module art-options
 Disable Module auction-ledger

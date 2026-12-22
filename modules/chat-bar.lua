@@ -996,7 +996,14 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
   end
   -- what an instance shows of the channels (history kept for it, its button on)
   local function ChanVisible(I, x) return I.st.ChanOn(x.histKind.key) and CB.ShowKey(x.histKind.key) end
-  local function RaidVisible(I) return I.st.RaidAvail() and CB.ShowKey("raidchat") end
+  -- (22 Dec 2026, user: "in a menu together ... but you can choose which to load") one button for our own windows:
+  -- the raid chat and Adverts. One of them on: it opens that one. Both: a menu of the two
+  local function RaidHas(I) return I.st.RaidAvail() and CB.ShowKey("raidchat") end
+  local function RaidVisible(I) return RaidHas(I) or I.st.AdvertsOn() end
+  local function RaidWord(I, long)
+    if not I.st.AdvertsOn() then return long and "Raid chat" or "Raid" end
+    return RaidHas(I) and "Tools" or "Adverts"
+  end
 
   local function HostW(I)
     local l, r = I.host:GetLeft(), I.host:GetRight()
@@ -1047,12 +1054,13 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     local hashText = b.chanmenu.glyphOnly and "" or "#"
     local words = B().chanlabels == "word"
     b.chat.maxW = nil
+    b.raid.label = RaidWord(I, true)
     if L.mode == "icon" or L.mode == "list" then
       local list = L.mode == "list"
       b.chat:SetLabel(list and CB.Case(st.ChatName(), case) or "")
       b.whispers:SetLabel(list and CB.Case("Whispers", case) or "")
       b.history:SetLabel(list and CB.Case("History", case) or "")
-      b.raid:SetLabel(list and CB.Case("Raid chat", case) or "")
+      b.raid:SetLabel(list and CB.Case(RaidWord(I, true), case) or "")
       b.chanmenu:SetLabel(list and CB.Case("Channels", case) or hashText)
       b.fold:SetLabel(list and CB.Case(st.Folded() and "Open" or "Fold", case) or foldText)
       for _, x in ipairs(I.chans) do x:SetLabel(list and CB.Case(x.histKind.name, case) or x.histKind.short) end
@@ -1063,7 +1071,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
       return total
     end
     -- (rows: the raid button's word, the channels as letters or full words)
-    b.raid:SetLabel(level >= 2 and b.raid.icon and b.raid.icon:IsShown() and "" or CB.Case("Raid", case))
+    b.raid:SetLabel(level >= 2 and b.raid.icon and b.raid.icon:IsShown() and "" or CB.Case(RaidWord(I), case))
     CB.SetCount(b.chanmenu, chanTotal, .9, .9, .9)
     local caret = (level >= 1 or layout == "folder" or layout == "under" or layout == "chips") and "" or CARET
     if L.mode == "title" then
@@ -1516,7 +1524,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
       local lit = (k == "chat" and not showing)
         or (k == "whispers" and showing and not chan)
         or (k == "chanmenu" and chan)
-        or (k == "raid" and st.RaidOn())
+        or (k == "raid" and (st.RaidOn() or st.AdvertsShown()))
         or (string.sub(k, 1, 1) == "#" and showing == k)
       local n = 0
       if k == "whispers" then n = total
@@ -1578,6 +1586,8 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     -- our raid chat window (chat-raid.lua; it loads after this module)
     RaidAvail = function() return pfUI.raidchat and pfUI.raidchat.Show and not (C.disabled and C.disabled["chat-raid"] == "1") and true or false end,
     RaidOn = function() local RC = pfUI.raidchat return RC and RC.frame and RC.frame:IsShown() and true or false end,
+    AdvertsOn = function() return pfUI.adverts and pfUI.adverts.On() or false end,
+    AdvertsShown = function() return pfUI.adverts and pfUI.adverts.Shown() or false end,
   }
   local R = CB.New(chat, { name = "pfChatTopBar", st = CB.realState })
   CB.R = R
@@ -1823,8 +1833,30 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     HookScript(RC.frame, "OnShow", function() if bar:IsShown() then CB.Paint() end end)
     HookScript(RC.frame, "OnHide", function() if bar:IsShown() then CB.Paint() end end)
   end
-  Wire(btns.raid, "Our raid chat window: raid calls, taunts, overaggro, healer mana and loot (Chat & Panels > Raid chat). Click: open or shut it.",
-    function() CB.ToggleRaid() end)
+  function CB.ToolLines()
+    local st, list = CB.realState, {}
+    local function State(on, shown) return shown and "  |cff66ff66open|r" or not on and "  |cff888888off|r" or "" end
+    if st.RaidAvail() then
+      table.insert(list, { key = "raid", label = "|cffff8c26Raid chat|r" .. State(true, st.RaidOn()),
+        tip = "Raid calls, taunts, overaggro, healer mana and loot. Click to open or shut it." })
+    end
+    if pfUI.adverts then
+      table.insert(list, { key = "adverts", label = "|cffffd100Adverts|r" .. State(st.AdvertsOn(), st.AdvertsShown()),
+        tip = st.AdvertsOn() and "Groups, PvP, trade and guild adverts from your chat channels, sorted. Click to open or shut it."
+          or "Groups, PvP, trade and guild adverts from your chat channels, sorted. It is off: click to switch it on and open it." })
+    end
+    return list
+  end
+  function CB.PickTool(k) if k == "raid" then CB.ToggleRaid() elseif pfUI.adverts then pfUI.adverts.Toggle() end end
+  Wire(btns.raid, function()
+    local both = RaidHas(R) and CB.realState.AdvertsOn()
+    return both and "Raid chat and Adverts. Click: pick which one to open."
+      or "Click: open or shut it. Right-click: pick between Raid chat and Adverts."
+  end, function(self, button)
+    local raid, adv = RaidHas(R), CB.realState.AdvertsOn()
+    if (button == "RightButton" or (raid and adv)) and Menu(self, CB.ToolLines(), CB.PickTool) then return end
+    CB.PickTool(raid and "raid" or "adverts")
+  end)
 
   -- (28 Nov 2026, user: "make it clickable and changeable") everything to read in one menu: your chat windows,
   -- Whispers, every channel's history, the raid chat. The small title and the Header's big one open it.
@@ -1847,13 +1879,11 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
           .. (n > 0 and ("  |cff66ff66" .. n .. "|r") or "") })
       end
     end
-    if CB.realState.RaidAvail() then
-      table.insert(list, { key = "raid", label = "|cffff8c26Raid chat|r" .. (CB.realState.RaidOn() and "  |cff888888(open)|r" or "") })
-    end
+    for _, l in ipairs(CB.ToolLines()) do table.insert(list, l) end
     Menu(self, list, function(k)
       if string.sub(k, 1, 1) == "w" and k ~= "whispers" then CB.ShowChat(tonumber(string.sub(k, 2)))
       elseif k == "whispers" then btns.whispers:GetScript("OnClick")()
-      elseif k == "raid" then CB.ToggleRaid()
+      elseif k == "raid" or k == "adverts" then CB.PickTool(k)
       elseif w then
         if w.Showing() == k then CB.Back() else w.OpenChannel(string.sub(k, 2)) end
         CB.Paint()
@@ -2324,6 +2354,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
       hooksecurefunc(RC, "Show", function() CB.HookRaid() if bar:IsShown() then CB.Paint() end end)
     end
     CB.HookRaid()
+    if pfUI.adverts then pfUI.adverts.onChange = function() if CB.On() then CB.Layout() end end end
     if on then
       if w then w.onChange = CB.Paint end
       CB.Layout()
@@ -2461,6 +2492,8 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
     Folded = function() return false end,
     RaidAvail = function() return true end,
     RaidOn = function() return false end,
+    AdvertsOn = function() return CB.realState.AdvertsOn() end,
+    AdvertsShown = function() return false end,
   }
   function CB.Preview(parent, width, height, o)
     o = o or {}
