@@ -2,6 +2,12 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.11", {
+    { "Sell price coins are back", "coins everywhere (bags, item links and vendors), in the same font as the rest of the tooltip and without the big gap." },
+    { "Make the price yours", "right-click it in the preview on the Tooltip page, or open Sell price there. Coins or letters, coin size, number colour, \"Sell:\" in front, the buy price too, and everywhere or only at a vendor." },
+    { "More to right-click", "the item and the mob in the Tooltip page's preview open their own settings too." },
+    { "ProcDoc addon", "it no longer says Lacerate is ready every time you target, mine or smelt. Its alerts for Overpower, Riposte, Baited Shot, Arcane Surge and its other button spells now follow the spell itself too. Nothing to change in ProcDoc." },
+  } },
   { "1.7.10", {
     { "Pick your graphics version", "Settings > Performance > Graphics version. Standard is what you have now and stays on until you change it. New is DXVK 3.2, made for less stutter and fewer memory crashes. It changes at the next game start, and a start that fails goes back to Standard. Windows only; with an AMD RX 5000 or 6000, stay on Standard." },
     { "\"Power\" instead of \"Mana\"", "the unit frame texts now say \"Power - Current\" and so on, because they show rage and energy too. Your settings stay as they are." },
@@ -190,11 +196,5 @@ pfUI.octoNotes = {
   { "1.4.72", {
     { "Combat text stands above the plate", "a number's bottom sits on the plate's top, so it never covers the name; \"Height above the plate\" is the gap under it (FilotiKilla)." },
     { "Plate off screen", "no longer hides every number: the game itself now says where a plate is, at any UI scale." },
-  } },
-  { "1.4.71", {
-    { "Combat text over nameplates moves again", "Vertical rises and Rainbow arcs up and to the side. \"Keep text on screen\" was pinning their height; now it only shifts where a number starts (FilotiKilla)." },
-    { "Plate off screen: use the scrolling area", "(Combat Text > Over plates): numbers of an enemy whose nameplate is off the screen show in the scrolling area instead." },
-    { "Combat text options checked one by one: \"No plate showing: Nowhere\"...", "Combat text options checked one by one: \"No plate showing: Nowhere\" now really hides, Style Blizzard goes straight up on screen areas too, Static on a plate follows Direction Down, crit looks other than Blizzard turn \"Only the number\" off, and Float, Rocket and Helix start at the edge of their area." },
-    { "Auto Loot", "a loot window you open yourself is looted by the same rules and closes when empty. Hold Shift to keep it open (Deathanu)." },
   } },
 }

@@ -153,6 +153,15 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.11
+
+No new files: /reload is enough.
+
+- 💰 **Sell price coins are back:** coins everywhere (bags, item links and vendors), in the same font as the rest of the tooltip and without the big gap.
+- 🎨 **Make the price yours:** right-click it in the preview on the Tooltip page, or open Sell price there. Coins or letters, coin size, number colour, "Sell:" in front, the buy price too, and everywhere or only at a vendor.
+- 🖱️ **More to right-click:** the item and the mob in the Tooltip page's preview open their own settings too.
+- 🩸 **ProcDoc addon:** it no longer says Lacerate is ready every time you target, mine or smelt. Its alerts for Overpower, Riposte, Baited Shot, Arcane Surge and its other button spells now follow the spell itself too. Nothing to change in ProcDoc.
+
 ## 📜 New in 1.7.10
 
 No new files: /reload is enough. The graphics choice also needs Octo Installer 3.5.0.
