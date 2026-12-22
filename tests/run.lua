@@ -3317,7 +3317,7 @@ do
     -- every section with a module, and a stand-in page for each so the dot is still there once it is off
     do
       local missing = {}
-      for _, name in ipairs({ "Swing Timer", "Demo Mode", "Art & Extras" }) do
+      for _, name in ipairs({ "Swing Timer", "Demo Mode" }) do
         if not O.POWERMOD[name] or O:PowerOn({ name = name }) == nil then table.insert(missing, name) end
       end
       for name, m in pairs(O.POWERMOD) do
@@ -5685,7 +5685,7 @@ do
     -- (10 Dec 2026) Home first: no row of its own, the header bar opens it
     ok(table.remove(heads, 1) == "Home", "Home leads the sections")
     -- (12 Dec 2026) the overhaul's seven headings: Look, Frames & bars, Chat & map, Combat, Bags & loot, Helpers, More
-    ok(heads[1] == "Settings" and heads[2] == "UI layouts" and heads[5] == "Unit Frames" and heads[6] == "Nameplates" and heads[13] == "OctoRinse" and heads[20] == "Auctions" and heads[7] == "CoolDownManager" and heads[17] == "BigWigs" and heads[24] == "Quality of Life" and heads[table.getn(heads)] == "About",
+    ok(heads[1] == "Settings" and heads[2] == "Layouts & Art" and heads[4] == "Unit Frames" and heads[5] == "Nameplates" and heads[12] == "OctoRinse" and heads[19] == "Auctions" and heads[6] == "CoolDownManager" and heads[16] == "BigWigs" and heads[23] == "Quality of Life" and heads[table.getn(heads)] == "About",
       "topic list in order of importance (" .. table.concat(heads, ", ") .. ")")
     local castTopic
     for _, grp in ipairs(O.groups) do
@@ -5741,7 +5741,7 @@ do
               if f then
                 local _, _, _, x, y = f:GetPoint(1)
                 local h, isHead = f:GetHeight(), f == grp.headFrame
-                local steps = (-y - 60) / px
+                local steps = (-y - 104) / px
                 if math.abs(steps - math.floor(steps + .5)) > .01 then table.insert(bad, grp.name .. " off a pixel at " .. px) end
                 if x ~= O.lootButton.points[1][4] and x ~= 7 then table.insert(bad, grp.name .. " left edge " .. tostring(x)) end
                 if f:GetWidth() ~= 190 then table.insert(bad, grp.name .. " width " .. f:GetWidth()) end

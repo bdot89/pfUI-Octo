@@ -118,6 +118,7 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     s.colors[new], s.colors[old] = s.colors[old] or (L.DEFCOLOR[old] and tostring(L.DEFCOLOR[old])), nil
     for z, n in pairs(s.byzone) do if n == old then s.byzone[z] = new end end
     if s.current == old then s.current = new end
+    if pfUI.readylayouts and pfUI.readylayouts.Renamed then pfUI.readylayouts.Renamed(old, new) end
     SpecsFollow(old, new)
     L.synced = nil
     Store()
@@ -521,6 +522,12 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     local snap = Snapshot()
     keep.pos, keep.meters = snap.pos, snap.meters
     L.PutCfg(s, keep, snap.cfg)
+    -- its picture for the options (modules/layouts-ready.lua); a frame that cannot be read never stops a save
+    local RL = pfUI.readylayouts
+    if RL and RL.Shoot then
+      local good, pic = pcall(RL.Shoot)
+      if good and pic then keep.pic = pic end
+    end
     -- (a talent spec with its own spells keeps the bars, per layout; L.holdBars
     -- while a spec swap switches layout: the bars on now belong to the spec left)
     if not L.holdBars then
@@ -531,6 +538,7 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     s.saved[s.current] = keep
   end
 
+  L.Copy = Copy
   -- every frame layout mode knows goes where this layout has it
   local function Place()
     for name, frame in pairs(pfUI.movables or {}) do
@@ -547,6 +555,7 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     end
   end
 
+  L.Place = Place
   function L.Switch(name, why)
     local s = Store()
     if not name or name == s.current then return end
@@ -598,6 +607,14 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     -- (parts that only draw their new settings fully after a reload: noted,
     -- never asked - the user wants no reload questions, 26 Oct 2026)
     L.needsReload = (needs and table.getn(needs) > 0) and table.concat(needs, ", ") or nil
+  end
+
+  -- from the options: some parts only draw their new settings after a reload, then it comes by itself, once
+  function L.Go(name)
+    if name == Store().current then return end
+    L.needsReload = nil
+    L.Switch(name)
+    if L.needsReload and not UnitAffectingCombat("player") then ReloadUI() end
   end
 
   function L.Next()
@@ -797,12 +814,22 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     end
   end
   -- the layouts as coloured tiles: click = switch, right-click = its menu
-  local PER, TW, TH, GAP = 4, 183, 84, 8
+  -- (22 Dec 2026) each with a picture of itself, four across the whole page, every edge on a whole pixel
+  local PER, HEAD = 4, 44
   local function Tiles(p)
-    local n = table.getn(L.NAMES) + 1
+    local n = min(12, table.getn(L.NAMES) + 1)
     local rows = math.ceil(n / PER)
-    local box = W.Box(p, rows * (TH + GAP) + GAP)
+    local box = W.Box(p, 10)
+    local px = pfUI.api.ScreenPixel and pfUI.api.ScreenPixel(box:GetEffectiveScale()) or 1
+    if not (px > .01 and px < 10) then px = 1 end
+    local function P(v) return math.floor(v / px + .5) * px end
+    local GAP = P(10)
+    local TW = P((box:GetWidth() - (PER + 1) * GAP) / PER - px / 2)
+    local PH = P(TW * 9 / 16)
+    local TH = PH + P(HEAD)
+    box:SetHeight(rows * (TH + GAP) + GAP)
     local tiles = {}
+    L.tiles = tiles
     local function Tile(i)
       if tiles[i] then return tiles[i] end
       local t = CreateFrame("Button", nil, box)
@@ -814,30 +841,34 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
       t.band = t:CreateTexture(nil, "ARTWORK")
       t.band:SetTexture("Interface\\Buttons\\WHITE8X8")
       t.band:SetPoint("TOPLEFT", t, "TOPLEFT", 1, -1)
-      t.band:SetPoint("BOTTOMRIGHT", t, "TOPRIGHT", -1, -5)
+      t.band:SetPoint("BOTTOMRIGHT", t, "TOPRIGHT", -1, -4)
+      t.shot = CreateFrame("Frame", nil, t)
+      t.shot:SetPoint("TOPLEFT", t, "TOPLEFT", px, -4)
+      t.shot:SetWidth(TW - 2 * px)
+      t.shot:SetHeight(PH - 4)
       t.glow = t:CreateTexture(nil, "BORDER")
       t.glow:SetTexture("Interface\\Buttons\\WHITE8X8")
       t.glow:SetPoint("TOPLEFT", t, "TOPLEFT", 1, -5)
       t.glow:SetPoint("BOTTOMRIGHT", t, "BOTTOMRIGHT", -1, 1)
       t.icon = t:CreateTexture(nil, "OVERLAY")
-      t.icon:SetWidth(40)
-      t.icon:SetHeight(40)
+      t.icon:SetWidth(30)
+      t.icon:SetHeight(30)
       t.icon:SetTexCoord(.07, .93, .07, .93)
-      t.icon:SetPoint("LEFT", t, "LEFT", 10, -2)
+      t.icon:SetPoint("BOTTOMLEFT", t, "BOTTOMLEFT", 7, 7)
       t.name = W.Font(t:CreateFontString(nil, "OVERLAY"), 14, 1, 1, 1)
       t.name:SetShadowColor(0, 0, 0, 1)
       t.name:SetShadowOffset(1, -1)
-      t.name:SetPoint("TOPLEFT", t.icon, "TOPRIGHT", 10, -2)
-      t.name:SetWidth(TW - 70)
+      t.name:SetPoint("TOPLEFT", t.icon, "TOPRIGHT", 8, -1)
+      t.name:SetWidth(TW - 110)
       t.name:SetJustifyH("LEFT")
       t.sub = W.Font(t:CreateFontString(nil, "OVERLAY"), 10, .82, .83, .87)
       t.sub:SetShadowColor(0, 0, 0, 1)
       t.sub:SetShadowOffset(1, -1)
-      t.sub:SetPoint("TOPLEFT", t.name, "BOTTOMLEFT", 0, -4)
-      t.sub:SetWidth(TW - 70)
+      t.sub:SetPoint("TOPLEFT", t.name, "BOTTOMLEFT", 0, -2)
+      t.sub:SetWidth(TW - 56)
       t.sub:SetJustifyH("LEFT")
       t.on = W.Font(t:CreateFontString(nil, "OVERLAY"), 10, 1, 1, 1)
-      t.on:SetPoint("BOTTOMRIGHT", t, "BOTTOMRIGHT", -6, 5)
+      t.on:SetPoint("BOTTOMRIGHT", t, "BOTTOMRIGHT", -8, 24)
       t:RegisterForClicks("LeftButtonUp", "RightButtonUp")
       t:SetScript("OnClick", function()
         local nm = this.layout
@@ -850,7 +881,7 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
             { key = "icon", label = "Picture..." },
             { key = "color", label = "Next colour" },
             { key = "delete", label = "|cffff5555Delete...|r" } }, 150, function(k)
-              if k == "switch" then L.Switch(nm) if L.PaintTiles then L.PaintTiles() end
+              if k == "switch" then L.Go(nm) if L.PaintTiles then L.PaintTiles() end
               elseif k == "rename" then L.AskRename(nm)
               elseif k == "icon" then L.PickIcon(nm, this)
               elseif k == "color" then L.NextColor(nm)
@@ -860,14 +891,14 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
           m:Show()
           return
         end
-        L.Switch(nm)
+        L.Go(nm)
         L.PaintTiles()
       end)
       t:SetScript("OnEnter", function()
         GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
         if this.layout then
           GameTooltip:AddLine(this.layout)
-          GameTooltip:AddLine("Click: switch to it", 1, 1, 1)
+          GameTooltip:AddLine("Click: switch to it. The screen you are in is saved first.", 1, 1, 1)
           GameTooltip:AddLine("Right-click: rename, picture, colour, delete", 1, 1, 1)
         else
           GameTooltip:AddLine("New layout")
@@ -881,8 +912,30 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     end
     function L.PaintTiles()
       local s = Store()
+      -- (the pictures only while somebody looks: the search builds this page unseen)
+      local RL = box:IsVisible() and pfUI.readylayouts
       for i, nm in ipairs(L.NAMES) do
         local t = Tile(i)
+        if RL and RL.Shoot then
+          local text = s.saved[nm] and s.saved[nm].pic
+          if nm == s.current then
+            local good, now = pcall(RL.Shoot)
+            text = good and now or text
+          end
+          local pic = RL.Shot(text)
+          if not pic then
+            -- never on since pictures came: a ready-made one from its plan, else just the view
+            for _, sp in ipairs(RL.Mine()) do if RL.NameOf(sp) == nm then pic = sp end end
+            if not pic and not t.none then
+              t.none = W.Font(t.shot:CreateFontString(nil, "OVERLAY"), 11, .9, .91, .94)
+              t.none:SetPoint("CENTER", t.shot, "CENTER", 0, 0)
+              t.none:SetText("Its picture comes when you use it")
+            end
+          end
+          if t.none then if pic then t.none:Hide() else t.none:Show() end end
+          RL.Paint(t.shot, pic or { W = 1920, H = 1080, boxes = {} }, TW - 2 * px, PH - 4)
+          t.shot:Show()
+        end
         local r, g, b = L.Color(nm)
         t.layout = nm
         t.band:SetVertexColor(r, g, b, 1)
@@ -908,6 +961,8 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
       end
       local add = Tile(table.getn(L.NAMES) + 1)
       add.layout = nil
+      if add.shot then add.shot:Hide() end
+      if add.none then add.none:Hide() end
       add.band:SetVertexColor(.4, .42, .46, 1)
       L.Wash(add.glow, .4, .42, .46)
       add.icon:SetTexture("Interface\\Icons\\Spell_ChargePositive")
@@ -919,11 +974,12 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
       if table.getn(L.NAMES) >= 12 then add:Hide() else add:Show() end
       for i = table.getn(L.NAMES) + 2, table.getn(tiles) do tiles[i]:Hide() end
     end
+    box:SetScript("OnShow", function() L.PaintTiles() end)
     L.PaintTiles()
   end
 
   local function Build(p)
-    W.Heading(p, "UI layouts", {
+    W.Heading(p, "Your screens", {
       on = { function() return Store().button ~= "0" end, function(v) Store().button = v and "1" or "0" L.Paint() end,
         "The layout button on your screen." },
       about = "Layouts - Normal, Raid, PvP and any you make - each remember where every frame is (everything you move "
@@ -932,12 +988,13 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
         .. "button on your screen (click = next, right-click = pick), /layout, or a tile here. Whatever you arrange "
         .. "while in a layout is kept for it. A talent spec can pick a layout too (Gear > Talent specs): changing spec "
         .. "at the Brainwashing Device switches to it, with that spec's own spells in it." })
-    W.Card(p, "Your layouts", { tip = "Click a tile to switch; right-click to rename, change its picture or colour, or delete it." })
+    W.Card(p, "Saved screens", { tip = "Click one to switch: the screen you are in is saved by itself. Right-click to rename it, change its picture or colour, or delete it." })
     Tiles(p)
     W.Buttons(p, {
       { "Move frames", function() if pfUI.unlock then pfUI.unlock:Show() end end, 120,
         "Arrange this layout: what you move is kept for the layout you are in." },
-      { "Copy this layout to the others", function()
+      { "Copy this layout to the others", function() Ask("Make every other saved screen the same as " .. L.Store().current
+        .. "?\nTheir places and settings are replaced, that cannot be undone.", function()
         L.SaveCurrent()
         local s = Store()
         for _, n in ipairs(L.NAMES) do
@@ -948,7 +1005,8 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
           end
         end
         Say("every layout now has the " .. s.current .. " layout's places.")
-      end, 210, "Start the other layouts from this one." },
+        L.PaintTiles()
+      end) end, 210, "Start the other layouts from this one." },
     })
     W.Card(p, "Automatic", { on = { function() return Store().auto == "1" end, function(v) Store().auto = v and "1" or "0" end,
       "Change the layout by itself when you enter these places." } })
@@ -987,5 +1045,5 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     end
   end
 
-  O:AddPage("UI layouts", "layouts", "Layouts", Build)
+  O:AddPage("UI layouts", "layouts", "Your screens", Build)
 end)

@@ -747,7 +747,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       Sld(q, "Up / down", nil, -30, 30, 1, S, "hpoffy", Px)
     end, "Move the health text (or drag it in the preview).")
     -- (3 Dec 2026, no option twice) combo points have their own page (Nameplates > Combo points)
-    -- (12 Dec 2026) the raid mark's place and size: Art & Extras > Raid marks > On nameplates (one place for marks)
+    -- (12 Dec 2026) the raid mark's place and size: Layouts & Art > Raid marks > On nameplates (one place for marks)
     O.TabFilter(p)
   end
 

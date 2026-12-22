@@ -1113,6 +1113,7 @@ local words = {
 ["Alerts"] = "알림",
 ["All demos and their settings"] = "모든 데모와 설정",
 ["Art & Extras"] = "그림 & 기타",
+["Layouts & Art"] = "배치 & 그림",
 ["Auto on / off"] = "자동 켜기 / 끄기",
 ["Bags, bank and loot rolls."] = "가방, 은행, 전리품 주사위.",
 ["Bags, chat & more"] = "가방, 대화 등",

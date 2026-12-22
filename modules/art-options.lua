@@ -251,7 +251,7 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
 
   local function Build(p)
     W.Heading(p, "Art", { about = "Pictures for the elite, rare and boss crests on unit frames, built-in media and button "
-      .. "backgrounds. Raid marks have their own page." })
+      .. "backgrounds. Raid marks have their own page.", on = O.ModuleSwitch("art", "Art") })
 
     -- ======================================================================== elite crests
     W.Card(p, "Elite crests", { icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
@@ -476,5 +476,5 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
   end
 
   O:AddPage("Art", "artmarks", "Raid marks", BuildMarks)
-  O:AddPage("Art", "art", "Art", Build)
+  O:AddPage("Art", "art", "Crests & media", Build)
 end)

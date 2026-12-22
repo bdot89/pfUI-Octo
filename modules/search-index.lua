@@ -207,58 +207,6 @@ Share as text...	A string to give to someone else (Export builds it - large sett
 Character window	The character and inspect windows' look: a dark title shade with a thin line, your race's scenery behind the model and a square Enchants button. Off: pfUI's plain look. Takes a reload.
 #C	Character window
 New character window look
-#P	stlook	UI look
-#C	
-UI look	The skin round this window and its colours, as in OctoOps' settings. The cog at the top right opens this page. Every change shows at once.
-Skin	The frame round the options window.
-Profiles	Ready-made colours. Click one to use it.
-Pick any colour	Drag the colour, its strength and brightness; every shade follows.
-Every shade it uses	Point at one to see where it is used.
-My profiles	Click to use one. Right-click removes it.
-Glow on new things	How NEW options light up until you click them. Click a style to use it.
-Glow colour	The NEW marks' colour. Match my colours = the window's accent.
-Movement	How fast, how big and how bright the glows are.
-#C	Movement
-Speed	How fast the glows move.
-Size	How far the glows reach.
-Intensity	How bright the glows are.
-Show demo	Lights the buttons at the top of this window for six seconds.
-#C	
-This window's text	Bigger letters in this window and pfUI Octo's other windows, without making the windows bigger. Good when Window Scale is low to fit your screen.
-#C	This window's text
-Text size	How big the words in pfUI Octo's windows are. The windows stay the same size.
-Text of the whole UI	Fonts, style, size and colour of everything else: Text & fonts.
-#C	
-All windows	Every window below at once.
-#C	All windows
-Every window	Bigger or smaller, all of pfUI's windows.
-#C	
-Each window	One window at a time, on top of Every window. It shows the next time the window opens (or at once if it is open).
-#C	Each window
-Bags	Your bags.
-Bank	The bank window.
-Auction house	pfUI's auction house.
-Mailbox	pfUI's mailbox.
-Loot	The loot window.
-Loot history	What dropped and who got it.
-OctoLoot	The loot browser.
-Meter details	A meter's full breakdown.
-Leaderboards	The realm leaderboards.
-Talent planner	The talent planner.
-Key map	The keyboard picture to bind keys on.
-Key bindings	Every key binding in a list.
-Add-ons	The add-on list.
-Whispers	The whisper window.
-OctoArcade	The minigames.
-All back to 100%
-#C	
-Text colours	The colours of the words in this window. Right-click a colour: back to the profile's.
-#C	Text colours
-Titles
-Text
-Card names
-Quiet text
-Text back to the profile's colours
 #P	stunitxp	UnitXP
 #C	
 UnitXP	Camera, nameplates, weather, targeting keys and a frame rate cap, from UnitXP_SP3.
@@ -358,6 +306,88 @@ Frame name	The exact frame name (case sensitive), then Enter. /moveany <name> do
 Game windows	Character, spellbook, quest log, talents, trainers, vendors, mail and more.
 #C	Game windows
 Drag to move game windows	They open where you left them from then on.
+#P	stlook	UI look
+#C	
+UI look	The skin round this window and its colours, as in OctoOps' settings. The cog at the top right opens this page. Every change shows at once.
+Skin	The frame round the options window.
+Profiles	Ready-made colours. Click one to use it.
+Pick any colour	Drag the colour, its strength and brightness; every shade follows.
+Every shade it uses	Point at one to see where it is used.
+My profiles	Click to use one. Right-click removes it.
+Glow on new things	How NEW options light up until you click them. Click a style to use it.
+Glow colour	The NEW marks' colour. Match my colours = the window's accent.
+Movement	How fast, how big and how bright the glows are.
+#C	Movement
+Speed	How fast the glows move.
+Size	How far the glows reach.
+Intensity	How bright the glows are.
+Show demo	Lights the buttons at the top of this window for six seconds.
+#C	
+This window's text	Bigger letters in this window and pfUI Octo's other windows, without making the windows bigger. Good when Window Scale is low to fit your screen.
+#C	This window's text
+Text size	How big the words in pfUI Octo's windows are. The windows stay the same size.
+Text of the whole UI	Fonts, style, size and colour of everything else: Text & fonts.
+#C	
+All windows	Every window below at once.
+#C	All windows
+Every window	Bigger or smaller, all of pfUI's windows.
+#C	
+Each window	One window at a time, on top of Every window. It shows the next time the window opens (or at once if it is open).
+#C	Each window
+Bags	Your bags.
+Bank	The bank window.
+Auction house	pfUI's auction house.
+Mailbox	pfUI's mailbox.
+Loot	The loot window.
+Loot history	What dropped and who got it.
+OctoLoot	The loot browser.
+Meter details	A meter's full breakdown.
+Leaderboards	The realm leaderboards.
+Talent planner	The talent planner.
+Key map	The keyboard picture to bind keys on.
+Key bindings	Every key binding in a list.
+Add-ons	The add-on list.
+Whispers	The whisper window.
+OctoArcade	The minigames.
+All back to 100%
+#C	
+Text colours	The colours of the words in this window. Right-click a colour: back to the profile's.
+#C	Text colours
+Titles
+Text
+Card names
+Quiet text
+Text back to the profile's colours
+#P	artoverview	Art & frames
+#C	
+Art & frames	Every picture pfUI Octo has, in one place: what there is, what you use, and a click to change it. Open takes you to the page that edits it.
+Inventory	Each family of art: how many pictures, what is in use now, and Open to change it.
+Your unit frames	The painted art every unit frame uses. Edit opens it on the Unit Frames page.
+#P	artmarks	Raid marks
+#C	
+Raid marks	The eight marks (star, circle, diamond, triangle, moon, square, cross, skull) a leader puts on targets. Everything about how they look is on this page.
+How it works	Why two steps: frames and nameplates are drawn by pfUI, so they change at a reload. The game draws the marks over heads and in its right-click menu from its own picture file, which can only be swapped before the game starts.
+On nameplates	Where the mark sits on a nameplate and how big it is. Changes at once.
+#C	On nameplates
+Place
+Size
+Left / right
+Up / down
+Unit frames: mark on / off	Each unit frame's own raid mark is switched on beside its preview on Unit Frames.
+#P	art	Art
+#C	
+Art	Pictures for the elite, rare and boss crests on unit frames, built-in media and button backgrounds. Raid marks have their own page.
+Elite crests	The badge on a unit frame for elite, rare, rare elite and boss targets. Turn the badge on, or pick another one for a single frame, under Unit Frames > Painted art > Crest.
+#C	Elite crests
+Crest size	On the unit frames.
+#C	
+Custom media	pfUI-CustomMedia by Mr_Rosh (MIT) is built in. Every texture, font and gryphon menu in pfUI Octo has these: long menus scroll and have a box to type a filter.
+Button backgrounds	A picture behind every action button, or every bag slot.
+#C	Button backgrounds
+Action buttons
+Action buttons colour	The picture's colour and see-through-ness.
+Bag slots
+Bag slots colour	The picture's colour and see-through-ness.
 #P	blizzui	Blizzard UI
 #C	
 Blizzard UI	The game's own frames - player and target, action bars, minimap, buffs, chat and the rest - instead of pfUI Octo's, with everything pfUI Octo adds (meters, combat text, gear sets, specs, nameplate extras...) still on. Blizzard's frames move in Move frames like pfUI's, and each UI layout keeps its own places. Changes at once, no reload; Esc menu > "pfUI Octo: undo Blizzard" always goes back.
@@ -2277,41 +2307,18 @@ Share
 #C	Share
 Theme string	Paste a theme string someone sent you, or copy one of yours from here.
 Use pasted theme	Checks the string, saves it under Your themes and puts it on.
-#P	artoverview	Art & frames
+#P	readylayouts	Ready-made screens
 #C	
-Art & frames	Every picture pfUI Octo has, in one place: what there is, what you use, and a click to change it. Open takes you to the page that edits it.
-Inventory	Each family of art: how many pictures, what is in use now, and Open to change it.
-Your unit frames	The painted art every unit frame uses. Edit opens it on the Unit Frames page.
-#P	artmarks	Raid marks
+Ready-made screens	Finished screens for your class, a different one for each spec. Your own screen is saved under a name you pick before anything changes. Every part can be moved and changed afterwards. Parts your spec has no use for are switched off in it, for more FPS. The game loads once.
+What it changes	Used the next time a layout is arranged.
+#C	What it changes
+Map, menu and buffs too	The map in the corner with its icons down the side, the small menu over it, your buffs beside it.
+Hide action bars until the mouse is over them	The main bar stays; the cooldown rows show what is ready.
+#P	layouts	Your screens
 #C	
-Raid marks	The eight marks (star, circle, diamond, triangle, moon, square, cross, skull) a leader puts on targets. Everything about how they look is on this page.
-How it works	Why two steps: frames and nameplates are drawn by pfUI, so they change at a reload. The game draws the marks over heads and in its right-click menu from its own picture file, which can only be swapped before the game starts.
-On nameplates	Where the mark sits on a nameplate and how big it is. Changes at once.
-#C	On nameplates
-Place
-Size
-Left / right
-Up / down
-Unit frames: mark on / off	Each unit frame's own raid mark is switched on beside its preview on Unit Frames.
-#P	art	Art
-#C	
-Art	Pictures for the elite, rare and boss crests on unit frames, built-in media and button backgrounds. Raid marks have their own page.
-Elite crests	The badge on a unit frame for elite, rare, rare elite and boss targets. Turn the badge on, or pick another one for a single frame, under Unit Frames > Painted art > Crest.
-#C	Elite crests
-Crest size	On the unit frames.
-#C	
-Custom media	pfUI-CustomMedia by Mr_Rosh (MIT) is built in. Every texture, font and gryphon menu in pfUI Octo has these: long menus scroll and have a box to type a filter.
-Button backgrounds	A picture behind every action button, or every bag slot.
-#C	Button backgrounds
-Action buttons
-Action buttons colour	The picture's colour and see-through-ness.
-Bag slots
-Bag slots colour	The picture's colour and see-through-ness.
-#P	layouts	UI layouts
-#C	
-UI layouts	Layouts - Normal, Raid, PvP and any you make - each remember where every frame is (everything you move in Move frames), whether the meters show, a gear set and, only if you tick Its own spells, the spells on your action bars. Switch with the button on your screen (click = next, right-click = pick), /layout, or a tile here. Whatever you arrange while in a layout is kept for it. A talent spec can pick a layout too (Gear > Talent specs): changing spec at the Brainwashing Device switches to it, with that spec's own spells in it.
-Your layouts	Click a tile to switch; right-click to rename, change its picture or colour, or delete it.
-#C	Your layouts
+Your screens	Layouts - Normal, Raid, PvP and any you make - each remember where every frame is (everything you move in Move frames), whether the meters show, a gear set and, only if you tick Its own spells, the spells on your action bars. Switch with the button on your screen (click = next, right-click = pick), /layout, or a tile here. Whatever you arrange while in a layout is kept for it. A talent spec can pick a layout too (Gear > Talent specs): changing spec at the Brainwashing Device switches to it, with that spec's own spells in it.
+Saved screens	Click one to switch: the screen you are in is saved by itself. Right-click to rename it, change its picture or colour, or delete it.
+#C	Saved screens
 Move frames	Arrange this layout: what you move is kept for the layout you are in.
 Copy this layout to the others	Start the other layouts from this one.
 #C	
@@ -2340,18 +2347,6 @@ Gear set	Put on when this layout goes on.
 Meters shown
 Its own spells	This layout keeps its own spells, items and macros on the action bars: what you put there while in it comes back when you switch to it. (A talent spec with its own spells keeps them per layout instead.) Off unless you tick it: switching layouts never touches your action bars otherwise.
 Gear set	Put on when this layout goes on.
-#P	readylayouts	Ready-made
-#C	
-Ready-made	Finished screens for your class, a different one for each spec. A click makes a new layout and puts it on; the layout you have now is kept as it is, and Go back returns to it. Everything in it can be moved and changed afterwards. Parts your spec has no use for (totem bars on a mage) are switched off in it, for more FPS. The game reloads once.
-Pick your spec	Click a picture. Your spells, sizes and screen are worked out for you.
-#C	Pick your spec
-Go back to my layout	Your own layout, exactly as it was. The ready-made one stays in your list.
-Move frames	Change what you like: it is kept in the layout you are in.
-#C	
-What it changes	Used the next time you pick a picture (click the one that is on to arrange it anew).
-#C	What it changes
-Map, menu and buffs too	The map in the corner with its icons down the side, the small menu over it, your buffs beside it.
-Hide action bars until the mouse is over them	The main bar stays; the cooldown rows show what is ready.
 #P	dotgeneral	OctoDoTs
 #C	
 OctoDoTs	One row for each enemy: its health, raid mark and every debuff on it - yours and the raid's - with real timers. Cursive Raid, built in and faster. With ClassicAPI the timers are the server's (talents and haste included); with SuperWoW alone they are counted from the casts it sees; without either it shows your target only. /dot cast <spell> spreads a DoT to the best enemy without it.
@@ -3890,7 +3885,7 @@ Chat background opacity	0% = fully see-through; your messages stay.
 Highlight colour	The glow and mark on the open button, and the frame's gold lines and gems. Untouched: the UI's accent colour.
 Highlight style	How the open button is marked. Folder and under tabs keep their tab shape.
 Highlight strength	How bright the glow and fill are.
-UI's colour	The highlight back to the UI's accent colour (Settings > UI look).
+UI's colour	The highlight back to the UI's accent colour (Layouts & Art > Window skins).
 Strip in the frame's colours	Off: the strip under the chat keeps pfUI's panel colours. Its words: Panels tab.
 #C	
 Bar backgrounds	The bar above the chat (its buttons) and the two strips under the chats (Guild / Armor on the left, time / fps on the right): a colour and an opacity each. 0% = see-through; the buttons and words stay. Top bar and left strip: for the frame in use (each frame keeps its own).

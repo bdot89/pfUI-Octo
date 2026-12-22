@@ -82,7 +82,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
         about = "Group frames at the left of your spells, shields first.",
         main = "Power Word: Shield,Power Infusion,Inner Focus,Pain Suppression,Penance,Fear Ward", util = "Psychic Scream,Mana Burn,Desperate Prayer,Elune's Grace,Feedback,Devouring Plague",
         save = "Fade,Desperate Prayer,Psychic Scream" },
-      { key = "holy", tab = 2, name = "Holy", icon = "Spell_Holy_GuardianSpirit", shape = "heal", w = 480, cols = 8, party = true, rows = "main,cast,power",
+      { key = "holy", tab = 2, name = "Holy", icon = "Spell_Holy_HolyBolt", shape = "heal", w = 480, cols = 8, party = true, rows = "main,cast,power",
         about = "All eight groups in the middle, one wide cast bar on top.",
         main = "Lightwell,Holy Nova,Inner Focus,Power Word: Shield,Fear Ward,Desperate Prayer,Holy Fire,Proclaim Champion", util = "Psychic Scream,Elune's Grace,Fade",
         save = "Fade,Psychic Scream,Desperate Prayer" },
@@ -986,6 +986,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     if type(s.ready) ~= "table" then s.ready = {} end
     if type(s.ready.made) ~= "table" then s.ready.made = {} end
     for name in pairs(s.ready.made) do if not L.Has(name) then s.ready.made[name] = nil end end
+    for name in pairs(s.ready.screen or {}) do if not s.ready.made[name] then s.ready.screen[name] = nil end end
     for name in pairs(s.ready.added or {}) do if not s.ready.made[name] then s.ready.added[name] = nil end end
     if s.ready.from and not L.Has(s.ready.from) then s.ready.from = nil end
     return s.ready, s
@@ -1017,18 +1018,75 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     end
     return out
   end
-  function RL.TakeOut(name)
-    local r = RL.Store()
-    for _, at in ipairs(r.added and r.added[name] or {}) do
+  local function Remove(list)
+    for _, at in ipairs(list) do
       local t, n = pfUI_config, table.getn(at)
       for i = 1, n - 1 do t = type(t) == "table" and t[at[i]] or nil end
       if type(t) == "table" then t[at[n]] = nil end
     end
   end
+  function RL.TakeOut(name)
+    local r = RL.Store()
+    Remove(r.added and r.added[name] or {})
+  end
   local function Reload() (RL.Reload or ReloadUI)() end
 
-  -- a spec's layout on. fresh: arranged anew, else a layout made before comes back with what you changed in it
+  -- the screen a layout was made for: "1920 x 1080"
+  function RL.Size()
+    local W, H = RL.Screen()
+    return W .. " x " .. H
+  end
+  -- a ready-made layout took another name (octo-layouts.lua L.Rename): it stays a ready-made one
+  function RL.Renamed(old, new)
+    local r = L.Store().ready
+    if type(r) ~= "table" then return end
+    for _, k in ipairs({ "made", "added", "screen" }) do
+      local t = r[k]
+      if type(t) == "table" and t[old] ~= nil then t[new], t[old] = t[old], nil end
+    end
+    if r.from == old then r.from = new end
+    for z, n in pairs(r.zones or {}) do if n == old then r.zones[z] = new end end
+  end
+
+  -- a spec's layout on. fresh: arranged anew, else a layout made before comes back with what you changed in it.
+  -- Should anything go wrong on the way, the screen you had is put back.
+  local Arrange
   function RL.Apply(spec, fresh)
+    if UnitAffectingCombat("player") then Say("not in combat.") return end
+    -- everything as it is now, in hand: saved, and put back whole if anything fails
+    local s = L.Store()
+    local was = s.current
+    L.SaveCurrent()
+    local cfg, pos, zones, had = L.CfgCopy(), L.Copy(C.position or {}), L.Copy(s.byzone), {}
+    for _, n in ipairs(s.list) do had[n] = true end
+    RL.Store()
+    local ready = L.Copy(s.ready)
+    local good, res = pcall(Arrange, spec, fresh)
+    if good then return res end
+    s = L.Store()
+    s.current = was
+    s.byzone = zones
+    C.position = pos
+    pfUI_config.position = pos
+    pcall(L.ApplyCfg, cfg)
+    -- (settings that were not there before go again)
+    local new = {}
+    for part, v in pairs(L.CfgCopy()) do
+      if part ~= "cdm" and type(v) == "table" and type(cfg[part]) == "table" then Added(cfg[part], v, { part }, new) end
+    end
+    Remove(new)
+    pcall(L.Place)
+    for i = table.getn(s.list), 1, -1 do
+      local n = s.list[i]
+      if not had[n] then
+        pcall(L.Delete, n)
+      end
+    end
+    s.ready = ready
+    L.SaveCurrent()
+    Say("that did not work, your screen is as it was. (" .. tostring(res) .. ")")
+  end
+  Arrange = function(spec, fresh)
     if UnitAffectingCombat("player") then Say("not in combat.") return end
     local W, H, p = RL.Screen()
     if W < 600 or H < 400 then Say("your screen's size is not known yet, try again in a moment.") return end
@@ -1042,9 +1100,11 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       return true
     end
     if not name and table.getn(s.list) >= 12 then
-      Say("you have twelve layouts already: delete one first (UI layouts > Layouts).")
+      Say("you have twelve layouts already: delete one first (Layouts & Art > Your screens).")
       return
     end
+    -- (the one you came from may be deleted since)
+    if r.from and not L.Has(r.from) then r.from = nil end
     -- always from your own layout, so nothing of another ready-made one is left in it
     if r.made[s.current] then
       if r.from then L.Switch(r.from) end
@@ -1078,6 +1138,8 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     if type(C.disabled) ~= "table" then C.disabled = {} end
     RL.Write(pfUI_config, C.position, spec, plan, p, W)
     RL.WriteAround(pfUI_config, C.position, spec, plan, p, W, H)
+    r.screen = r.screen or {}
+    r.screen[name] = RL.Size()
     r.added = r.added or {}
     r.added[name] = {}
     -- (the cooldown rows are swapped whole, the switched-off parts have their own rule: octo-layouts.lua ApplyCfg)
@@ -1094,7 +1156,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   function RL.Back()
     if UnitAffectingCombat("player") then Say("not in combat.") return end
     local r, s = RL.Store()
-    if not r.made[s.current] or not r.from then return end
+    if not r.made[s.current] or not r.from or not L.Has(r.from) then return end
     for z, n in pairs(r.zones or {}) do if L.Has(n) then s.byzone[z] = n end end
     r.zones = nil
     L.Switch(r.from)
@@ -1111,145 +1173,702 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   RL.COL = COL
   RL.QUIET = { textin = true, textout = true, textheal = true, textnote = true, procs = true, tip = true, party = true, raidside = true, focus = true,
     range = true, mobs = true, cures = true, quests = true, food = true, rolls = true, buffdrop = true, flight = true, tools = true, stance = true }
-  -- fills a frame with a spec's boxes, scaled down; spells with their own icons
-  function RL.Paint(f, spec, w, h)
-    f.tex = f.tex or {}
-    local used = 0
-    local function T(x1, y1, x2, y2, r, g, b, icon)
+  -- The picture is a small real screen (22 Dec 2026, user: "the layout area should be FUCKING AMAZING"): a view of the
+  -- world behind it, health bars in class colours, your own spells and action buttons, meters with rows, chat with
+  -- lines. Everything stands on whole screen pixels. Its pieces are made once and used again for the next spec.
+  local WHITE = "Interface\\Buttons\\WHITE8X8"
+  local BARTEX = "Interface\\AddOns\\pfUI\\img\\bar_gradient"
+  RL.VIEW = { WARRIOR = "DireMaul", PALADIN = "Scholomance", HUNTER = "Enviroment", ROGUE = "Deadmines", PRIEST = "Uldaman", SHAMAN = "WailingCaverns",
+    MAGE = "DireMaul", WARLOCK = "MoltenCore", DRUID = "ZulGurub" }
+  local CLASSES = { "MAGE", "ROGUE", "WARRIOR", "WARLOCK", "HUNTER", "PRIEST", "DRUID", "PALADIN" }
+  local NAMES = { "Jaina", "Garona", "Varok", "Gul'dan", "Rexxar", "Tyrande", "Malfurion", "Uther" }
+  local BUFFS = { "Spell_Holy_WordFortitude", "Spell_Nature_Regeneration", "Spell_Holy_MagicalSentry", "Ability_Warrior_BattleShout",
+    "Spell_Holy_GreaterBlessingofKings", "Spell_Holy_PrayerofSpirit", "Spell_Holy_FistOfJustice", "INV_Potion_32", "INV_Misc_Food_63" }
+  local DEBUFFS = { "Ability_Gouge", "Spell_Shadow_AbominationExplosion", "Spell_Shadow_CurseOfSargeras", "Spell_Fire_FlameBolt", "Ability_Warrior_Sunder",
+    "Spell_Nature_FaerieFire" }
+  local TOTEMS = { "Spell_Nature_EarthBindTotem", "Spell_Fire_SearingTotem", "INV_Spear_04", "Spell_Nature_InvisibilityTotem" }
+  local SAY = { { .25, 1, .25, "[Guild] Molten Core at eight, invites soon" }, { 1, .5, 1, "[Uther] whispers: need a tank?" },
+    { .67, .67, 1, "[Party] Pulling in five" }, { 1, .75, .75, "[General] Boat is in" }, { 1, 1, 1, "Rexxar says: Good hunt" },
+    { .25, 1, .25, "[Guild] Grats on sixty!" } }
+  local POWER = { WARRIOR = { .8, .2, .2 }, ROGUE = { .95, .85, .25 } }
+  local function Class(c)
+    local k = RAID_CLASS_COLORS and RAID_CLASS_COLORS[c]
+    if k then return k.r, k.g, k.b end
+    return .6, .6, .65
+  end
+  -- A saved screen's picture (22 Dec 2026): where everything stood when it was last on, a few hundred letters:
+  -- "1920x1080;player,x1,y1,x2,y2;..." in thousandths of the screen. Taken with every save, painted by the same painter.
+  local SHOT = { { "player", "pfPlayer" }, { "pet", "pfPet" }, { "target", "pfTarget" }, { "tot", "pfTargetTarget" }, { "chat", "pfChatLeft" },
+    { "map", "pfMinimap" }, { "buffs", "pfBuffFrame" }, { "bar1", "pfActionBarMain" }, { "bar3", "pfActionBarRight" }, { "bar4", "pfActionBarVertical" },
+    { "bar5", "pfActionBarLeft" }, { "bar6", "pfActionBarTop" }, { "cast", "pfPlayerCastbar" }, { "tcast", "pfTargetCastbar" }, { "power", "pfPowerBar" },
+    { "swing", "pfSwingPlayer" }, { "combo", "pfComboBar" }, { "dots", "pfDotTargetBar" }, { "totems", "pfOctoTotems" } }
+  function RL.Shoot()
+    local W, H = RL.Screen()
+    if not (W and H and W > 600 and H > 400) then return end
+    local us = UIParent:GetEffectiveScale()
+    local uw, uh = UIParent:GetWidth(), UIParent:GetHeight()
+    if not (us and us > 0 and uw and uw > 0 and uh and uh > 0) then return end
+    local out = { W .. "x" .. H }
+    local function Rect(f)
+      if not f or not f.GetLeft then return end
+      local l, r, t, b = f:GetLeft(), f:GetRight(), f:GetTop(), f:GetBottom()
+      if not (l and r and t and b) or r - l < 2 or t - b < 2 then return end
+      local k = f:GetEffectiveScale() / us
+      return l * k / uw * 1000, (uh - t * k) / uh * 1000, r * k / uw * 1000, (uh - b * k) / uh * 1000, r - l, t - b
+    end
+    local function Add(id, x1, y1, x2, y2, n, lines)
+      if not x1 or x2 < 5 or x1 > 995 or y2 < 5 or y1 > 995 then return end
+      table.insert(out, string.format("%s,%d,%d,%d,%d,%d,%d", id, x1 + .5, y1 + .5, x2 + .5, y2 + .5, n or 0, lines or 0))
+    end
+    for _, s in ipairs(SHOT) do
+      local f = _G[s[2]]
+      -- (bars you switched off are not in it; a target or a cast that is not there now is)
+      if f and (not string.find(s[1], "^bar") or f:IsShown()) then
+        local x1, y1, x2, y2, w, h = Rect(f)
+        local n, lines
+        if x1 and (s[1] == "dots" or s[1] == "totems") then n, lines = max(1, floor(w / h + .5)), 1
+        elseif s[1] == "combo" then n, lines = 5, 1
+        elseif s[1] == "buffs" then n, lines = 12, 2 end
+        Add(s[1], x1, y1, x2, y2, n, lines)
+      end
+    end
+    for i, f in pairs(pfUI.cdm and pfUI.cdm.frames or {}) do
+      if f:IsShown() then
+        local x1, y1, x2, y2, w, h = Rect(f)
+        if x1 then
+          if w >= h then Add("cdm", x1, y1, x2, y2, min(16, max(1, floor(w / h + .5))), 1)
+          else Add("cdm", x1, y1, x2, y2, 1, min(16, floor(h / w + .5))) end
+        end
+      end
+    end
+    for i, f in ipairs(pfUI.meters and pfUI.meters.windows or {}) do
+      if i <= 2 and f:IsShown() then local x1, y1, x2, y2 = Rect(f) Add("meter" .. i, x1, y1, x2, y2) end
+    end
+    -- the raid grid as one block
+    local l, t, r, b, w1, h1
+    for i = 1, 40 do
+      local x1, y1, x2, y2 = Rect(_G["pfRaid" .. i])
+      if x1 then
+        w1, h1 = w1 or x2 - x1, h1 or y2 - y1
+        l, t, r, b = min(l or x1, x1), min(t or y1, y1), max(r or x2, x2), max(b or y2, y2)
+      end
+    end
+    if l and w1 > 0 and h1 > 0 then
+      local n, lines = floor((r - l) / w1 + .5), floor((b - t) / h1 + .5)
+      if n >= 1 and lines >= 1 and n * lines <= 80 then Add("raid", l, t, r, b, n, lines) end
+    end
+    if table.getn(out) < 4 then return end
+    return table.concat(out, ";")
+  end
+  -- that text as something RL.Paint can draw
+  function RL.Shot(text)
+    if type(text) ~= "string" then return end
+    local _, _, W, H = string.find(text, "^(%d+)x(%d+);")
+    if not W then return end
+    local s = { W = tonumber(W), H = tonumber(H), boxes = {} }
+    if s.W < 600 or s.H < 400 then return end
+    for id, x1, y1, x2, y2, n, lines in string.gfind(text, ";(%a+%d*),(%-?%d+),(%-?%d+),(%-?%d+),(%-?%d+),(%d+),(%d+)") do
+      n, lines = tonumber(n), tonumber(lines)
+      table.insert(s.boxes, { id = id, x1 = x1 / 1000 * s.W, y1 = y1 / 1000 * s.H, x2 = x2 / 1000 * s.W, y2 = y2 / 1000 * s.H,
+        n = n > 0 and n or nil, lines = lines > 0 and lines or nil })
+    end
+    return s
+  end
+
+  -- what every spec has at the edge of its screen: left out of the small pictures, which come close to the rest
+  local EDGE = { map = true, menu = true, buffs = true, meter1 = true, meter2 = true, chat = true, xp = true }
+  -- (each(b, x1, y1, x2, y2): called for every box drawn, with its place in the picture; big: the whole screen, with
+  -- words; else close up on what is this spec's own)
+  function RL.Paint(f, spec, w, h, each, big)
+    f.tex, f.str = f.tex or {}, f.str or {}
+    local used, words, seq = 0, 0, 0
+    -- (every edge on a whole screen pixel, so all gaps are the same)
+    local px = pfUI.api.ScreenPixel and pfUI.api.ScreenPixel(f:GetEffectiveScale()) or 1
+    if not (px > .01 and px < 10) then px = 1 end
+    local function S(v) return floor(v / px + .5) * px end
+    local function T(x1, y1, x2, y2, tex, r, g, bl, a, cut)
+      x1, y1, x2, y2 = S(x1), S(y1), S(x2), S(y2)
+      if x2 <= x1 or y2 <= y1 or x1 >= w or x2 <= 0 then return end
       used = used + 1
       local t = f.tex[used]
       if not t then
         t = f:CreateTexture(nil, "ARTWORK")
         f.tex[used] = t
       end
-      if icon then
-        t:SetTexture(icon)
-        t:SetTexCoord(.1, .9, .1, .9)
-        t:SetVertexColor(1, 1, 1, 1)
-      else
-        t:SetTexture("Interface\\Buttons\\WHITE8X8")
-        t:SetTexCoord(0, 1, 0, 1)
-        t:SetVertexColor(r, g, b, 1)
-      end
+      t:SetTexture(tex or WHITE)
+      if cut then t:SetTexCoord(cut[1], cut[2], cut[3], cut[4]) else t:SetTexCoord(0, 1, 0, 1) end
+      t:SetVertexColor(r or 1, g or 1, bl or 1, a or 1)
       t:ClearAllPoints()
       t:SetPoint("TOPLEFT", f, "TOPLEFT", x1, -y1)
-      t:SetWidth(max(1, x2 - x1))
-      t:SetHeight(max(1, y2 - y1))
+      t:SetWidth(x2 - x1)
+      t:SetHeight(y2 - y1)
+      t:Show()
+      return t
+    end
+    local CUT = { .08, .92, .08, .92 }
+    local function Pic(x1, y1, x2, y2, icon, dim)
+      T(x1, y1, x2, y2, nil, .02, .02, .03, 1)
+      if icon then T(x1 + px, y1 + px, x2 - px, y2 - px, icon, dim or 1, dim or 1, dim or 1, 1, CUT)
+      else T(x1 + px, y1 + px, x2 - px, y2 - px, nil, .13, .14, .17, .9) end
+    end
+    local function Bar(x1, y1, x2, y2, part, r, g, bl)
+      T(x1, y1, x2, y2, nil, .02, .02, .03, .92)
+      T(x1 + px, y1 + px, x1 + px + (x2 - x1 - 2 * px) * part, y2 - px, BARTEX, r, g, bl, 1)
+    end
+    local function Word(text, size, side, x, y, r, g, bl)
+      if not big then return end
+      words = words + 1
+      local t = f.str[words]
+      if not t then
+        t = (f.over or f):CreateFontString(nil, "OVERLAY")
+        f.str[words] = t
+      end
+      t:SetFont(pfUI.font_default, max(7, floor(size)), "OUTLINE")
+      t:SetText(text)
+      t:SetTextColor(r or 1, g or 1, bl or 1)
+      t:ClearAllPoints()
+      t:SetPoint(side, f, "TOPLEFT", S(x), -S(y))
       t:Show()
     end
-    local W, H = RL.Screen()
+    -- the world
+    local _, mine = UnitClass("player")
+    local W, H = spec.W, spec.H
+    if not W then W, H = RL.Screen() end
+    -- (right after login the screen's size may not be known yet)
+    if not (W and H and W > 600 and H > 400) then W, H = 1920, 1080 end
+    T(0, 0, w, h, "Interface\\Glues\\LoadingScreens\\LoadScreen" .. (RL.VIEW[mine] or "Enviroment"), .62, .64, .7, 1, (big or spec.boxes) and { .14, .86, .27, .78 } or { .05, .95, .4, .77 })
     local k = h / H
     -- (a wide screen: its middle is what counts)
     local off = (W * k - w) / 2
     local book = pfUI.cdm and pfUI.cdm.book or {}
-    for _, b in ipairs(RL.Plan(spec, W, H, RL.Known(), L.Store().readymap ~= "0")) do
+    local pr, pg, pb = Class(mine)
+    local pw = POWER[mine] or { .2, .42, .9 }
+    local function Unit(b, x1, y1, x2, y2, name, r, g, bl, life, right)
+      local hh = y2 - y1
+      local bar = y1 + hh * .76
+      T(x1, y1, x2, y2, nil, .02, .02, .03, .95)
+      T(x1 + px, y1 + px, x1 + px + (x2 - x1 - 2 * px) * life, bar, BARTEX, r, g, bl, 1)
+      if b.id ~= "tot" then T(x1 + px, S(bar) + px, x2 - px, y2 - px, BARTEX, pw[1], pw[2], pw[3], 1) end
+      local mid, size = (y1 + bar) / 2, min(13, hh * .42)
+      if x2 - x1 > 60 then
+        Word(name, size, "LEFT", x1 + 4, mid)
+        if right then Word(right, size, "RIGHT", x2 - 4, mid) end
+      else
+        Word(name, size, "CENTER", (x1 + x2) / 2, mid)
+      end
+    end
+    local plan = spec.boxes or RL.Plan(spec, W, H, RL.Known(), L.Store().readymap ~= "0")
+    local down = 0
+    if not big and not spec.boxes then
+      local l, t, r, u = W, H, 0, 0
+      for _, b in ipairs(plan) do
+        if not (EDGE[b.id] or RL.QUIET[b.id] or string.find(b.id, "^bar")) then
+          l, t, r, u = min(l, b.x1), min(t, b.y1), max(r, b.x2), max(u, b.y2)
+        end
+      end
+      if r > l and u > t then
+        k = min((w - 12) / (r - l), (h - 10) / (u - t), w / 700)
+        off = (l + r) / 2 * k - w / 2
+        down = (t + u) / 2 * k - h / 2
+      end
+    end
+    for _, b in ipairs(plan) do
      -- (what is only there now and then is left out of the picture)
-     if not RL.QUIET[b.id] then
-      local x1, y1, x2, y2 = b.x1 * k - off, b.y1 * k, b.x2 * k - off, b.y2 * k
+     if not RL.QUIET[b.id] and (big or spec.boxes or not (EDGE[b.id] or string.find(b.id, "^bar"))) then
+      local x1, y1, x2, y2 = b.x1 * k - off, b.y1 * k - down, b.x2 * k - off, b.y2 * k - down
       -- (its corners are pushed in to the picture's own)
-      if b.id == "map" or b.id == "menu" or b.id == "buffs" or b.id == "meter1" or b.id == "meter2" then x1, x2 = x1 - off, x2 - off end
-      if b.id == "chat" then x1, x2 = x1 + off, x2 + off end
-      local c = COL[b.id]
-      local cols, lines = b.n or 1, b.lines or 1
-      if string.find(b.id, "^bar") then cols = 12 end
-      if b.id == "dots" or b.spells or b.id == "combo" or b.id == "totems" or b.id == "raid" or b.id == "buffs" or not c then
-        c = c or { .24, .25, .29 }
-        if b.up then cols, lines = 1, b.n end
-        local cw, ch = (x2 - x1) / cols, (y2 - y1) / lines
-        -- (icons of a row with few spells stay square, in its middle)
-        if b.spells and not b.up and cw > ch then x1, cw = x1 + (x2 - x1 - cols * ch) / 2, ch end
-        if b.id == "raid" or b.id == "buffs" then lines = min(lines, b.id == "buffs" and 2 or 8) end
+      if spec.boxes then
+        if x1 + x2 - w > w * .5 then x1, x2 = x1 - off, x2 - off elseif x1 + x2 - w < -w * .5 then x1, x2 = x1 + off, x2 + off end
+      elseif b.id == "map" or b.id == "menu" or b.id == "buffs" or b.id == "meter1" or b.id == "meter2" then x1, x2 = x1 - off, x2 - off
+      elseif b.id == "chat" then x1, x2 = x1 + off, x2 + off end
+      if each then each(b, x1, y1, x2, y2) end
+      local id, bw, bh = b.id, x2 - x1, y2 - y1
+      local cy, cx = (y1 + y2) / 2, (x1 + x2) / 2
+      local small = min(11, bh * .8)
+      if id == "player" then Unit(b, x1, y1, x2, y2, UnitName("player") or "You", pr, pg, pb, 1, "100%")
+      elseif id == "pet" then Unit(b, x1, y1, x2, y2, "Pet", .25, .62, .3, 1, "100%")
+      elseif id == "target" then Unit(b, x1, y1, x2, y2, "Ragnaros", .78, .2, .16, .72, "72%")
+      elseif id == "tot" then
+        local r, g, bl = Class("WARRIOR")
+        Unit(b, x1, y1, x2, y2, "Varok", r, g, bl, .9)
+      elseif id == "power" then Bar(x1, y1, x2, y2, .8, pw[1], pw[2], pw[3]) Word("80", small, "CENTER", cx, cy)
+      elseif id == "xp" then Bar(x1, y1, x2, y2, .45, .48, .26, .72)
+      elseif id == "swing" or id == "shot" then Bar(x1, y1, x2, y2, .62, .85, .85, .9)
+      elseif id == "aim" then Bar(x1, y1, x2, y2, .5, .5, .78, .35)
+      elseif id == "cast" or id == "tcast" then
+        Bar(x1, y1, x2, y2, id == "cast" and .6 or .35, .92, .68, .2)
+        Word(id == "cast" and "1.2" or "2.4", small, "RIGHT", x2 - 4, cy)
+      elseif id == "chat" then
+        T(x1, y1, x2, y2, nil, .02, .03, .04, .62)
+        local n = big and 6 or 4
+        local lh = min(15, (bh - 8) / n)
+        for i = 1, n do
+          local s = SAY[i]
+          local y = y2 - 5 - (n - i + .5) * lh
+          if big then Word(s[4], min(10, lh * .8), "LEFT", x1 + 6, y, s[1], s[2], s[3])
+          else T(x1 + 3, y - px, x1 + 3 + (bw - 8) * (.5 + .13 * math.mod(i * 2, 4)), y + px, nil, s[1], s[2], s[3], .8) end
+        end
+      elseif id == "meter1" or id == "meter2" then
+        T(x1, y1, x2, y2, nil, .02, .03, .04, .7)
+        local head = min(15, bh * .16)
+        T(x1, y1, x2, y1 + head, nil, .1, .11, .14, 1)
+        Word(id == "meter1" and "Damage" or "Threat", head * .72, "LEFT", x1 + 4, y1 + head / 2, 1, .82, .3)
+        local n = min(7, floor((bh - head) / (big and 13 or 5)))
+        local lh = (bh - head) / max(1, n)
+        for i = 1, n do
+          local r, g, bl = Class(CLASSES[id == "meter1" and i or math.mod(i + 1, 8) + 1])
+          local y = y1 + head + (i - 1) * lh
+          T(x1 + px, y, x1 + px + (bw - 2 * px) * (1 - (i - 1) * .11), S(y + lh) - px, BARTEX, r * .85, g * .85, bl * .85, 1)
+          Word(NAMES[id == "meter1" and i or math.mod(i + 1, 8) + 1], min(10, lh * .72), "LEFT", x1 + 4, y + lh / 2)
+        end
+      elseif id == "map" then
+        T(x1, y1, x2, y2, nil, .02, .02, .03, 1)
+        T(x1 + px, y1 + px, x2 - px, y2 - px, "Interface\\WorldMap\\Azeroth\\Azeroth6", 1, 1, 1, 1, { .1, .75, .1, .75 })
+        local m = max(3, bw * .05)
+        T(cx - m / 2, cy - m / 2, cx + m / 2, cy + m / 2, nil, 1, .85, .2, 1)
+      elseif id == "menu" then
+        T(x1, y1, x2, y2, nil, .03, .035, .045, .85)
+        local n = 8
+        for i = 1, n do
+          local x, d = x1 + (i - .5) * bw / n, min(bw / n, bh) * .24
+          T(x - d, cy - d, x + d, cy + d, nil, .78, .8, .85, .9)
+        end
+      elseif id == "raid" then
+        local cols, lines = b.n, b.lines
         for l = 1, lines do
           for i = 1, cols do
-            local e = b.spells and book[string.lower(b.spells[b.up and l or i] or "")]
-            T(x1 + (i - 1) * cw, y1 + (l - 1) * ch, x1 + i * cw - .7, y1 + l * ch - .7, c[1], c[2], c[3], e and e.tex)
+            local n = (l - 1) * cols + i
+            local r, g, bl = Class(CLASSES[math.mod(floor(n * 2.7) + l * 5, 8) + 1])
+            local cw, ch = bw / cols, bh / lines
+            Bar(x1 + (i - 1) * cw, y1 + (l - 1) * ch, S(x1 + i * cw) - px, S(y1 + l * ch) - px, math.mod(n * 7, 5) == 0 and .55 or 1, r * .9, g * .9, bl * .9)
           end
         end
       else
-        T(x1, y1, x2 - .5, y2 - .5, c[1], c[2], c[3])
+        -- rows of icons: spells, action buttons, debuffs, buffs, totems, combo points
+        local cols, lines = b.n or 1, b.lines or 1
+        local _, _, slot = string.find(id, "^bar(%d+)$")
+        if slot then cols, lines = 12, 1 end
+        if b.up then cols, lines = 1, b.n end
+        local cw, ch = bw / cols, bh / lines
+        -- (icons of a row with few spells stay square, in its middle)
+        if b.spells and not b.up and cw > ch then x1, cw = x1 + (bw - cols * ch) / 2, ch end
+        if id == "buffs" then lines = min(lines, 2) end
+        for l = 1, lines do
+          for i = 1, cols do
+            local n = (l - 1) * cols + i
+            local ax, ay, bx, by = x1 + (i - 1) * cw, y1 + (l - 1) * ch, S(x1 + i * cw) - px, S(y1 + l * ch) - px
+            if b.spells then
+              local e = book[string.lower(b.spells[b.up and l or i] or "")]
+              Pic(ax, ay, bx, by, e and e.tex)
+            elseif slot then
+              Pic(ax, ay, bx, by, GetActionTexture and GetActionTexture((tonumber(slot) - 1) * 12 + i) or nil)
+            elseif id == "combo" then
+              Bar(ax, ay, bx - (bx - ax) * .08, by, 1, i <= 3 and 1 or .2, i <= 3 and .78 or .19, i <= 3 and .15 or .16)
+            elseif id == "buffs" then
+              if l == 1 or i > cols / 2 then Pic(ax, ay, bx, by, ICON .. BUFFS[math.mod(n - 1, 9) + 1]) end
+            elseif id == "totems" then Pic(ax, ay, bx, by, ICON .. TOTEMS[math.mod(i - 1, 4) + 1])
+            elseif id == "dots" then
+              if i <= 5 or cols > 9 and i <= 6 then
+                Pic(ax, ay, bx, by, ICON .. DEBUFFS[math.mod(i - 1, 6) + 1])
+                Word(({ "12", "9", "21", "4", "28", "15" })[i], min(13, ch * .45), "CENTER", (ax + bx) / 2, (ay + by) / 2, 1, .9, .4)
+              end
+            elseif id == "cdm" then
+              seq = seq + 1
+              Pic(ax, ay, bx, by, GetActionTexture and GetActionTexture(seq) or nil)
+            else Pic(ax, ay, bx, by) end
+          end
+        end
       end
      end
     end
     for i = used + 1, table.getn(f.tex) do f.tex[i]:Hide() end
+    for i = words + 1, table.getn(f.str) do f.str[i]:Hide() end
     return used
   end
 
-  -- ---------------------------------------------------------------- the page
+  -- ---------------------------------------------------------------- your screen is saved first
 
   local OU = pfUI.octoui
   local W = OU and OU.W
   local O = OU and OU.Options
   if not W or not O or not O.AddPage then return end
 
-  local function Ask(text, fn)
-    local open = _G["pfQuestionDialog"]
-    if open and open:IsShown() then open:Hide() _G["pfQuestionDialog"] = nil end
-    CreateQuestionDialog(text, fn, false)
+  -- The window before any big change (22 Dec 2026, user: "when they click it pops up and tells them to save it and lets
+  -- them name it and tells them where to go to find it again"). d = { title, text, name, go = button's words,
+  -- save = function(name) -> true, or nil and why not; run = function() }
+  local ask
+  function RL.SaveFirst(d)
+    if not ask then
+      ask = CreateFrame("Frame", "pfLayoutSaveFirst", UIParent)
+      RL.ask = ask
+      ask:SetFrameStrata("FULLSCREEN_DIALOG")
+      ask:SetToplevel(true)
+      ask:SetWidth(470)
+      ask:SetHeight(236)
+      ask:SetPoint("CENTER", UIParent, "CENTER", 0, 80)
+      ask:EnableMouse(true)
+      W.Flat(ask, W.C.panel, 1, W.C.titleLine or W.C.accent)
+      table.insert(UISpecialFrames, "pfLayoutSaveFirst")
+      local function Text(size, r, g, b2, y)
+        local t = W.Font(ask:CreateFontString(nil, "OVERLAY"), size, r, g, b2)
+        t:SetPoint("TOPLEFT", ask, "TOPLEFT", 20, y)
+        t:SetPoint("TOPRIGHT", ask, "TOPRIGHT", -20, y)
+        t:SetJustifyH("LEFT")
+        return t
+      end
+      ask.title = Text(18, 1, .82, .3, -18)
+      ask.text = Text(12, .92, .93, .95, -50)
+      ask.edit = W.EditBox(ask, 430, "pfLayoutSaveFirstName")
+      ask.edit:SetHeight(26)
+      ask.edit:SetMaxLetters(20)
+      ask.edit:SetPoint("TOPLEFT", ask, "TOPLEFT", 20, -92)
+      ask.find = Text(12, .92, .93, .95, -130)
+      ask.find:SetText("Find it again any time: |cffffd24dLayouts & Art > Your screens|r.\nThe game loads once. Nothing is lost.")
+      ask.bad = Text(12, 1, .4, .4, -170)
+      ask.go = W.Button(ask, "", 250, 28)
+      ask.go:SetPoint("BOTTOMRIGHT", ask, "BOTTOMRIGHT", -20, 18)
+      ask.no = W.Button(ask, "Cancel", 100, 28)
+      ask.no:SetPoint("BOTTOMLEFT", ask, "BOTTOMLEFT", 20, 18)
+      ask.no:SetScript("OnClick", function() ask:Hide() end)
+      local function Go()
+        local q = ask.d
+        local good, why = q.save(string.gsub(ask.edit:GetText() or "", "^%s*(.-)%s*$", "%1"))
+        if not good then ask.bad:SetText((why or "it needs a name") .. ".") return end
+        ask:Hide()
+        q.run()
+      end
+      ask.go:SetScript("OnClick", Go)
+      ask.edit:SetScript("OnEnterPressed", Go)
+      ask.edit:SetScript("OnEscapePressed", function() ask:Hide() end)
+    end
+    ask.d = d
+    ask.title:SetText(d.title)
+    ask.text:SetText(d.text)
+    ask.bad:SetText("")
+    ask.go.label:SetText(d.go)
+    ask.edit:SetText(d.name)
+    ask:Show()
+    ask.edit:SetFocus()
+    ask.edit:HighlightText()
+    return ask
   end
-  local TW, PH, GAP = 368, 207, 10
+  -- the name a copy gets by itself: "Fury before", "Fury before 2"
+  local function Free(base)
+    base = string.sub(base, 1, 16)
+    local name, i = base, 2
+    while L.Has(name) do name = base .. " " .. i i = i + 1 end
+    return name
+  end
+  local function Fight()
+    if UnitAffectingCombat("player") then Say("not in combat.") return true end
+  end
+  -- a picture was clicked: save and name the screen you have, then that spec's layout goes on
+  function RL.Use(spec)
+    if Fight() then return end
+    local s = L.Store()
+    if not RL.NameOf(spec) and table.getn(s.list) >= 12 then
+      Say("you have twelve screens already: delete one first, here.")
+      O:Open("layouts")
+      return
+    end
+    return RL.SaveFirst({ title = "Use the " .. spec.name .. " layout", name = s.current, go = "Save mine and use " .. spec.name,
+      text = "Your screen as it is now is saved first. Give it a name:",
+      save = function(name)
+        local cur = L.Store().current
+        if name == "" then return nil, "it needs a name" end
+        if name ~= cur then
+          local new, why = L.Rename(cur, name)
+          if not new then return nil, why or "pick another name" end
+        end
+        return true
+      end,
+      run = function() RL.Apply(spec) end })
+  end
+  -- the one that is on, arranged anew (moved too far, or another screen): a copy of it is kept
+  function RL.Redo(spec, title, text)
+    if Fight() then return end
+    local s = L.Store()
+    return RL.SaveFirst({ title = title or ("Arrange " .. spec.name .. " anew"), name = Free(s.current .. " old"), go = "Save a copy and arrange",
+      text = text or "It goes back to how it came. A copy of it as you have it now is saved first. Its name:",
+      save = function(name)
+        local new, why = L.New(name)
+        if not new then return nil, why end
+        return true
+      end,
+      run = function() RL.Apply(spec, true) end })
+  end
+  local function SpecOf(key)
+    for _, sp in ipairs(RL.Mine()) do if sp.key == key then return sp end end
+  end
+  -- made for another screen than the one you have now? its size, or nil
+  function RL.Misfit()
+    local r, s = RL.Store()
+    if not r.made[s.current] then return end
+    r.screen = r.screen or {}
+    local size = RL.Size()
+    if not r.screen[s.current] then r.screen[s.current] = size end
+    if r.screen[s.current] ~= size then return r.screen[s.current], size end
+  end
+  function RL.Fit()
+    local spec = SpecOf(RL.Now())
+    local old, new = RL.Misfit()
+    if not spec or not old then return end
+    return RL.Redo(spec, "Fit " .. L.Store().current .. " to your screen", "It was made for " .. old .. ", your screen is " .. new
+      .. " now. A copy of it is saved first. Its name:")
+  end
+  -- asked once per screen size, a few seconds after login
+  local login = CreateFrame("Frame")
+  RL.login = login
+  login:RegisterEvent("PLAYER_ENTERING_WORLD")
+  login:SetScript("OnEvent", function()
+    this:UnregisterEvent("PLAYER_ENTERING_WORLD")
+    if not RL.Now() then return end
+    local at = GetTime() + 5
+    pfUI.api.libclient.Every(this, 1, function()
+      if GetTime() < at or UnitAffectingCombat("player") then return end
+      pfUI.api.libclient.Stop(this)
+      local old, new = RL.Misfit()
+      local r = RL.Store()
+      if old and r.asked ~= new then
+        r.asked = new
+        RL.Fit()
+      end
+    end)
+  end)
+
+  -- ---------------------------------------------------------------- the page
+
+  -- what a part of the picture is, and the page that changes it
+  RL.PART = { player = { "You", "ufframes" }, pet = { "Pet", "ufframes" }, target = { "Your target", "ufframes" }, tot = { "Target of target", "ufframes" },
+    power = { "Power bar", "ufpower" }, cast = { "Your cast bar", "ufcastbar" }, tcast = { "Target's cast bar", "ufcastbar" },
+    swing = { "Swing timer", "stbars" }, shot = { "Auto shot", "stbars" }, aim = { "Aimed shot", "stbars" }, dots = { "Your debuffs on the target", "dottarget" },
+    combo = { "Combo points", "npcombo" }, totems = { "Totems", "totembars" }, xp = { "Experience and reputation", "chpanels" }, raid = { "Raid frames", "ufframes" },
+    chat = { "Chat", "chdesign" }, meter1 = { "Damage meter", "mtwindows" }, meter2 = { "Threat meter", "thwindow" }, map = { "Minimap", "mmmap" },
+    menu = { "Menu", "abbars" }, buffs = { "Buffs", "bfbuffs" }, main = { "Your main spells", "cdmbars" }, util = { "Helpful spells", "cdmbars" },
+    save = { "Life savers", "cdmbars" } }
+  function RL.PartOf(b)
+    if RL.PART[b.id] then return RL.PART[b.id] end
+    if string.find(b.id, "^bar") then return { "Action bar", "abbars" } end
+    return { b.spells and "Spells" or b.id, b.spells and "cdmbars" or "abbars" }
+  end
+  -- the big picture: every part can be pointed at and clicked
+  local function Spot(shot, i)
+    local h = shot.spots[i]
+    if h then return h end
+    h = CreateFrame("Button", nil, shot)
+    shot.spots[i] = h
+    W.Hover(h, .22)
+    h:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    h:SetScript("OnEnter", function()
+      GameTooltip:SetOwner(this, "ANCHOR_TOP")
+      GameTooltip:AddLine(this.part[1], 1, .82, .3)
+      if shot.live then
+        GameTooltip:AddLine("Click: its settings", 1, 1, 1)
+        GameTooltip:AddLine("Right-click: move it", 1, 1, 1)
+      else
+        GameTooltip:AddLine("Use this layout first, then click here to change it.", 1, 1, 1)
+      end
+      GameTooltip:Show()
+    end)
+    h:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    h:SetScript("OnClick", function()
+      GameTooltip:Hide()
+      if not shot.live then return end
+      if arg1 == "RightButton" then O.MoveFrames() else O:Open(this.part[2]) end
+    end)
+    return h
+  end
+  function RL.PaintBig(shot, spec, w, h, live)
+    shot.spots = shot.spots or {}
+    shot.live = live
+    local n = 0
+    if not shot.over then
+      shot.over = CreateFrame("Frame", nil, shot)
+      shot.over:SetAllPoints(shot)
+    end
+    RL.Paint(shot, spec, w, h, function(b, x1, y1, x2, y2)
+      n = n + 1
+      local s = Spot(shot, n)
+      s.part = RL.PartOf(b)
+      s:ClearAllPoints()
+      s:SetPoint("TOPLEFT", shot, "TOPLEFT", x1, -y1)
+      s:SetWidth(max(4, x2 - x1))
+      s:SetHeight(max(4, y2 - y1))
+      s:Show()
+    end, true)
+    for i = n + 1, table.getn(shot.spots) do shot.spots[i]:Hide() end
+    return n
+  end
   local function Build(p)
     local mine = RL.Mine()
-    local spec = RL.MySpec()
-    local on = RL.Now()
-    local r, s = RL.Store()
-    W.Heading(p, "Ready-made", { about = "Finished screens for your class, a different one for each spec. A click makes a new layout "
-      .. "and puts it on; the layout you have now is kept as it is, and Go back returns to it. Everything in it can be moved and changed "
-      .. "afterwards. Parts your spec has no use for (totem bars on a mage) are switched off in it, for more FPS. The game reloads once." })
-    W.Card(p, "Pick your spec", { tip = "Click a picture. Your spells, sizes and screen are worked out for you." })
     local n = table.getn(mine)
-    local box = W.Box(p, math.ceil(n / 2) * (PH + 58 + GAP) + GAP)
-    RL.tiles = {}
+    W.Heading(p, "Ready-made screens", { about = "Finished screens for your class, a different one for each spec. Your own screen is saved under a "
+      .. "name you pick before anything changes. Every part can be moved and changed afterwards. Parts your spec has no use for are "
+      .. "switched off in it, for more FPS. The game loads once." })
+    if n == 0 then W.Note(p, "No layouts for this class yet.") return end
+    local old, new = RL.Misfit()
+    if old then
+      W.Card(p, "Your screen changed")
+      W.Note(p, "This layout was made for " .. old .. ", your screen is " .. new .. " now.")
+      W.Buttons(p, { { "Fit it to my screen", function() RL.Fit() end, 180, "Arranged for the screen you have now. A copy of it as it is now is kept.", role = "go" } })
+    end
+
+    -- Everything on one view: the big picture, the specs beside it, what it is and its buttons under it
+    local wide = W.Box(p, 10)
+    local px = pfUI.api.ScreenPixel and pfUI.api.ScreenPixel(wide:GetEffectiveScale()) or 1
+    if not (px > .01 and px < 10) then px = 1 end
+    local function P(v) return floor(v / px + .5) * px end
+    local GAP, FOOT = P(10), P(62)
+    local full = P(wide:GetWidth())
+    local BW = P((full - 3 * GAP) * .7)
+    local BH = P(BW * 9 / 16)
+    local SX = GAP + BW + GAP
+    local SW = full - SX - GAP
+    local TH = min(P((BH - (max(3, n) - 1) * GAP) / max(3, n)), P(SW * 9 / 16 + 26))
+    wide:SetHeight(GAP + BH + GAP + FOOT + GAP)
+    local shot = CreateFrame("Frame", nil, wide)
+    RL.big = shot
+    shot:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP, -GAP)
+    shot:SetWidth(BW)
+    shot:SetHeight(BH)
+    local info = CreateFrame("Frame", nil, wide)
+    info:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP, -(GAP + BH + GAP))
+    info:SetWidth(full - 2 * GAP)
+    info:SetHeight(FOOT)
+    local icon = info:CreateTexture(nil, "ARTWORK")
+    icon:SetTexCoord(.07, .93, .07, .93)
+    icon:SetWidth(P(50))
+    icon:SetHeight(P(50))
+    icon:SetPoint("LEFT", info, "LEFT", 0, 0)
+    local name = W.Font(info:CreateFontString(nil, "OVERLAY"), 20, 1, 1, 1)
+    name:SetPoint("TOPLEFT", icon, "TOPRIGHT", 12, 1)
+    local state = W.Font(info:CreateFontString(nil, "OVERLAY"), 12, .33, 1, .47)
+    state:SetPoint("LEFT", name, "RIGHT", 10, -1)
+    local about = W.Font(info:CreateFontString(nil, "OVERLAY"), 12, .88, .89, .92)
+    about:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -5)
+    about:SetJustifyH("LEFT")
+    local buttons = {}
+    local X = pfUI.xmas
+    local function Button(i, text, width, tip, fn)
+      local b = buttons[i]
+      if not b then
+        b = W.Button(info, "", 100, 30)
+        buttons[i] = b
+        if i == 1 and X and X.Button then X.Button(b, 190 / X.FS, "look", 40, 20) end
+        b:SetScript("OnClick", function() GameTooltip:Hide() this.fn() end)
+      end
+      if i > 1 then b:SetWidth(width) end
+      b.fn = fn
+      b.label:SetText(text)
+      if b.xart then X.Fit(b) end
+      W.Tip(b, text, tip)
+      b:Show()
+    end
+    local tiles = {}
+    RL.tiles = tiles
+    -- Painted when the page is looked at, never before: right after login the spell book and the action bars are not
+    -- known yet, and the search opens every page unseen.
+    local function Seen() return wide:IsVisible() end
+    -- sp in the big picture
+    local function Show(sp)
+      RL.picked = sp.key
+      local r, s = RL.Store()
+      local on = RL.Now()
+      local live = on == sp.key
+      if Seen() then RL.PaintBig(shot, sp, BW, BH, live) end
+      icon:SetTexture(ICON .. sp.icon)
+      name:SetText(sp.name)
+      state:SetText(live and "On now" or (RL.MySpec() == sp and "|cffffd24dYour spec|r" or ""))
+      about:SetText(live and "Click a part of the picture for its settings, right-click to move it." or sp.about)
+      for _, b in ipairs(buttons) do b:Hide() end
+      local k = 0
+      local function Add(text, width, tip, fn) k = k + 1 Button(k, text, width, tip, fn) end
+      if live then
+        Add("Move things", 0, "Every part becomes a box you can drag. It is kept in this layout.", function() O.MoveFrames() end)
+        Add("Arrange anew", 120, "Back to how it came. A copy of it as you have it now is saved first.", function() RL.Redo(sp) end)
+      else
+        Add("Use this layout", 0, "Your own screen is saved first, under a name you pick.", function() RL.Use(sp) end)
+      end
+      if on and r.from and L.Has(r.from) then Add("Back to " .. r.from, 150, "Your screen from before, exactly as it was.", function() RL.Back() end) end
+      Add("Your screens", 110, "Every screen you saved: switch, rename, delete.", function() O:Open("layouts") end)
+      -- (the main one at the right end, the others left of it)
+      local x = 0
+      for i = 1, k do
+        buttons[i]:ClearAllPoints()
+        buttons[i]:SetPoint("RIGHT", info, "RIGHT", -x, 0)
+        x = P(x + buttons[i]:GetWidth() + 8)
+      end
+      about:SetWidth(max(120, full - 2 * GAP - P(50) - 12 - x - 8))
+      for _, t in ipairs(tiles) do
+        local c = t.spec == sp and W.C.accent or W.C.line
+        t:SetBackdropBorderColor(c[1], c[2], c[3], 1)
+        t.shade:SetAlpha(t.spec == sp and 0 or .35)
+      end
+    end
+    RL.Show = Show
     for i, one in ipairs(mine) do
       local sp = one
-      local t = CreateFrame("Button", nil, box)
-      RL.tiles[i] = t
-      t:SetWidth(TW)
-      t:SetHeight(PH + 58)
-      t:SetPoint("TOPLEFT", box, "TOPLEFT", GAP + math.mod(i - 1, 2) * (TW + GAP), -GAP - floor((i - 1) / 2) * (PH + 58 + GAP))
+      local t = CreateFrame("Button", nil, wide)
+      tiles[i] = t
+      t.spec = sp
+      t:SetWidth(SW)
+      t:SetHeight(TH)
+      t:SetPoint("TOPLEFT", wide, "TOPLEFT", SX, -(GAP + (i - 1) * (TH + GAP)))
       W.Flat(t, W.C.card, 1, W.C.line)
-      local now = on == sp.key
-      if now then t:SetBackdropBorderColor(.33, 1, .47, 1) end
-      local shot = CreateFrame("Frame", nil, t)
-      shot:SetPoint("TOPLEFT", t, "TOPLEFT", 1, -1)
-      shot:SetWidth(TW - 2)
-      shot:SetHeight(PH - 2)
-      local back = shot:CreateTexture(nil, "BACKGROUND")
-      back:SetTexture("Interface\\Buttons\\WHITE8X8")
-      back:SetVertexColor(.075, .08, .095, 1)
-      back:SetAllPoints(shot)
-      RL.Paint(shot, sp, TW - 2, PH - 2)
-      t.icon = t:CreateTexture(nil, "ARTWORK")
-      t.icon:SetTexture(ICON .. sp.icon)
-      t.icon:SetTexCoord(.07, .93, .07, .93)
-      t.icon:SetWidth(38)
-      t.icon:SetHeight(38)
-      t.icon:SetPoint("BOTTOMLEFT", t, "BOTTOMLEFT", 10, 10)
-      t.name = W.Font(t:CreateFontString(nil, "OVERLAY"), 14, 1, 1, 1)
-      t.name:SetPoint("TOPLEFT", t.icon, "TOPRIGHT", 10, 1)
-      t.name:SetText(sp.name .. ((now and "   |cff55ff77ON NOW|r") or (sp == spec and "   |cffffd24dyour spec|r") or ""))
-      t.sub = W.Font(t:CreateFontString(nil, "OVERLAY"), 11, .82, .83, .87)
-      t.sub:SetPoint("TOPLEFT", t.name, "BOTTOMLEFT", 0, -4)
-      t.sub:SetWidth(TW - 70)
-      t.sub:SetJustifyH("LEFT")
-      t.sub:SetText(sp.about)
+      -- (the picture fills the tile: as wide as it, its middle cut out)
+      local small = CreateFrame("Frame", nil, t)
+      small:SetPoint("TOPLEFT", t, "TOPLEFT", px, -px)
+      small:SetWidth(SW - 2 * px)
+      small:SetHeight(TH - 2 * px - 26)
+      t.small = small
+      local top = CreateFrame("Frame", nil, t)
+      top:SetAllPoints(t)
+      top:SetFrameLevel(small:GetFrameLevel() + 2)
+      t.shade = top:CreateTexture(nil, "BACKGROUND")
+      t.shade:SetTexture(WHITE)
+      t.shade:SetVertexColor(0, 0, 0, 1)
+      t.shade:SetPoint("TOPLEFT", small, "TOPLEFT", 0, 0)
+      t.shade:SetPoint("BOTTOMRIGHT", small, "BOTTOMRIGHT", 0, 0)
+      local ic = top:CreateTexture(nil, "ARTWORK")
+      ic:SetTexture(ICON .. sp.icon)
+      ic:SetTexCoord(.07, .93, .07, .93)
+      ic:SetWidth(18)
+      ic:SetHeight(18)
+      ic:SetPoint("BOTTOMLEFT", t, "BOTTOMLEFT", 5, 5)
+      local nm = W.Font(top:CreateFontString(nil, "OVERLAY"), 13, 1, 1, 1)
+      nm:SetPoint("LEFT", ic, "RIGHT", 7, 0)
+      nm:SetText(sp.name)
+      local tag = W.Font(top:CreateFontString(nil, "OVERLAY"), 11, .33, 1, .47)
+      tag:SetPoint("BOTTOMRIGHT", t, "BOTTOMRIGHT", -8, 8)
+      tag:SetText(RL.Now() == sp.key and "On now" or (RL.MySpec() == sp and "|cffffd24dYour spec|r" or ""))
       W.Hover(t, .06)
-      t:SetScript("OnClick", function()
-        if RL.Now() == sp.key then
-          Ask("Arrange the " .. sp.name .. " layout anew?\n\nWhat you moved in it goes back to the start.", function() RL.Apply(sp, true) end)
-        else
-          RL.Apply(sp)
-        end
-      end)
+      t:SetScript("OnClick", function() Show(sp) end)
+      t:SetScript("OnEnter", function() this.shade:SetAlpha(0) end)
+      t:SetScript("OnLeave", function() this.shade:SetAlpha(RL.picked == sp.key and 0 or .35) end)
     end
-    if n == 0 then W.Note(p, "No layouts for this class yet.") end
-    W.Buttons(p, { { "Go back to " .. (r.from or "my layout"), function() RL.Back() end, 220,
-      "Your own layout, exactly as it was. The ready-made one stays in your list." },
-      { "Move frames", function() if pfUI.unlock then pfUI.unlock:Show() end end, 120, "Change what you like: it is kept in the layout you are in." } })
-    W.Card(p, "What it changes", { tip = "Used the next time you pick a picture (click the one that is on to arrange it anew)." })
+    local first
+    for _, sp in ipairs(mine) do if sp.key == RL.picked then first = sp end end
+    Show(first or SpecOf(RL.Now()) or RL.MySpec() or mine[1])
+    -- (opened again with nothing new: it is still there, no work at all)
+    local seen, seenbook
+    local function Look()
+      local book, key = pfUI.cdm and pfUI.cdm.book, RL.Size() .. (RL.Now() or "") .. (L.Store().readymap or "")
+      if seen == key and seenbook == book then return end
+      seen, seenbook = key, book
+      for _, t in ipairs(tiles) do RL.Paint(t.small, t.spec, SW - 2 * px, TH - 2 * px - 26) end
+      for _, sp in ipairs(mine) do if sp.key == RL.picked then Show(sp) end end
+    end
+    RL.Look = Look
+    wide:SetScript("OnShow", Look)
+    if Seen() then Look() end
+
+    local _, s = RL.Store()
+    W.Card(p, "What it changes", { tip = "Used the next time a layout is arranged." })
     W.Check(p, "Map, menu and buffs too", "The map in the corner with its icons down the side, the small menu over it, your buffs beside it.",
       function() return s.readymap ~= "0" end, function(v) s.readymap = v and "1" or "0" O:Rebuild("readylayouts") end)
     W.Check(p, "Hide action bars until the mouse is over them", "The main bar stays; the cooldown rows show what is ready.",
       function() return s.readybars == "hover" end, function(v) s.readybars = v and "hover" or "" end)
   end
-  O:AddPage("UI layouts", "readylayouts", "Ready-made", Build)
+  O.TABFIRST["UI layouts"] = { "readylayouts", "layouts" }
+  O:AddPage("UI layouts", "readylayouts", "Ready-made screens", Build)
 end)

@@ -132,6 +132,8 @@ if Mock.Shot then
     end
   end
   -- (PFUI_SHOT_SIMPLE=1: as in Simple mode, what most people see)
+  -- (PFUI_SHOT_LUA=<file>: run first, for a spell book or action buttons in the pictures)
+  if os.getenv("PFUI_SHOT_LUA") then dofile(os.getenv("PFUI_SHOT_LUA")) end
   if os.getenv("PFUI_SHOT_SIMPLE") then pfUI.octoui.W.SetSimple(true) end
   -- (22 Dec 2026) PFUI_SHOT_SKIN="octo gothic ...": the first page in each of these skins instead
   if os.getenv("PFUI_SHOT_SKIN") then

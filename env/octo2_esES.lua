@@ -793,6 +793,7 @@ local words = {
 ["Alerts"] = "Alertas",
 ["All demos and their settings"] = "Todas las demos y sus ajustes",
 ["Art & Extras"] = "Arte y extras",
+["Layouts & Art"] = "Diseños y arte",
 ["Auto on / off"] = "Activar / desactivar solo",
 ["Bags, bank and loot rolls."] = "Bolsas, banco y tiradas de botín.",
 ["Bags, chat & more"] = "Bolsas, chat y más",

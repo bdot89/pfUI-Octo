@@ -1299,6 +1299,7 @@ local words = {
 ["Alerts"] = "Warnungen",
 ["All demos and their settings"] = "Alle Demos und ihre Einstellungen",
 ["Art & Extras"] = "Grafik & Extras",
+["Layouts & Art"] = "Layouts & Grafik",
 ["Auto on / off"] = "Automatisch an / aus",
 ["Bags, bank and loot rolls."] = "Taschen, Bank und Beutewürfe.",
 ["Bags, chat & more"] = "Taschen, Chat & mehr",

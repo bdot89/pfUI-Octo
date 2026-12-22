@@ -65,7 +65,7 @@ pfUI:RegisterModule("home-options", "vanilla:tbc", function ()
     W.Card(p, "Set up your screen", { icon = IC .. "INV_Misc_Map_01" })
     W.Tiles(p, {
       { "Move Frames", "Drag every frame", IC .. "Ability_Rogue_Sprint", function() O.MoveFrames() end, "save" },
-      { "UI layouts", "Normal, Raid, PvP", IC .. "INV_Misc_Map_01", Go("UI layouts"), "save" },
+      { "Layouts & Art", "Finished screens, themes", IC .. "INV_Misc_Map_01", Go("Layouts & Art"), "save" },
       { "Unit Frames", "You, target, party", IC .. "INV_Misc_Head_Human_01", Go("Unit Frames"), "save" },
       { "Action Bars", "Bars and buttons", IC .. "Ability_DualWield", Go("Action Bars"), "save" },
     })

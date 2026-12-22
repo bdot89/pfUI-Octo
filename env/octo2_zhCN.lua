@@ -1278,6 +1278,7 @@ local words = {
 ["Alerts"] = "警报",
 ["All demos and their settings"] = "所有演示及其设置",
 ["Art & Extras"] = "美术和附加",
+["Layouts & Art"] = "布局和美术",
 ["Auto on / off"] = "自动开 / 关",
 ["Bags, bank and loot rolls."] = "背包、银行和拾取掷骰。",
 ["Bags, chat & more"] = "背包、聊天等",

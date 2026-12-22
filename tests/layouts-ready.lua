@@ -150,6 +150,94 @@ local okb, err = pcall(function() O:Page("readylayouts") O:Page("ufpower") end)
 ok(okb, "both pages build: " .. tostring(err))
 ok(RL.tiles and RL.tiles[1], "pictures on the page")
 
+-- (22 Dec 2026) your screen is saved and named before anything changes
+local function Click(b) Mock.Run(b, "OnClick") end
+local n0 = reloads
+RL.Use(one)
+ok(RL.ask:IsShown() and s.current == home and reloads == n0, "a click on Use asks first, nothing changes yet")
+ok(RL.ask.edit:GetText() == home, "with the name it has now")
+Click(RL.ask.no)
+ok(not RL.ask:IsShown() and s.current == home and reloads == n0, "Cancel: nothing happened")
+RL.Use(one)
+RL.ask.edit:SetText("  ")
+Click(RL.ask.go)
+ok(RL.ask:IsShown() and s.current == home and RL.ask.bad:GetText() ~= "", "no name: it says so and waits")
+RL.ask.edit:SetText("My old one")
+Click(RL.ask.go)
+ok(not RL.ask:IsShown() and L.Has("My old one") and not L.Has(home) and s.saved["My old one"].cfg ~= nil or s.saved["My old one"].pos ~= nil, "saved under the name you gave it")
+ok(RL.Now() == one.key and reloads == n0 + 1, "then the layout goes on, one reload")
+ok(RL.Store().from == "My old one", "and it knows the way back")
+-- a ready-made one keeps being one under another name
+local now = s.current
+L.Rename(now, "Renamed")
+ok(RL.Now() == one.key and RL.NameOf(one) == "Renamed" and RL.Store().screen.Renamed == RL.Size(), "a renamed ready-made layout is still known")
+-- another screen: offered to fit, a copy first
+ok(not RL.Misfit(), "it fits the screen it was made for")
+RL.Screen = function() return 2560, 1440, .7 end
+local old, new = RL.Misfit()
+ok(old == "1920 x 1080" and new == "2560 x 1440", "another screen is noticed")
+C.unitframes.player.width = "123"
+RL.Fit()
+Click(RL.ask.go)
+ok(L.Has("Renamed old") and C.unitframes.player.width ~= "123" and not RL.Misfit(), "fitted, with a copy of it as it was")
+RL.Screen = function() return 1920, 1080, .7 end
+ok(RL.Back() and s.current == "My old one", "back to your own")
+-- anything going wrong on the way: every setting, place and list as before
+for _, sp in ipairs({ two, one }) do
+  for _, where in ipairs({ "Write", "WriteAround", "Plan" }) do
+    for round = 1, 2 do
+      -- (round 2: the one that is on, arranged anew)
+      if round == 2 then RL.Apply(sp) end
+      local cfg0, pos0, cur, n, zone = L.CfgCopy(), Copy(C.position), s.current, table.getn(s.list), s.byzone.world
+      local real, r0 = RL[where], reloads
+      RL[where] = function(a, b, c, d, e, f, g) if where ~= "Plan" then real(a, b, c, d, e, f, g) end error("broken on purpose") end
+      local good = pcall(RL.Apply, sp, true)
+      RL[where] = real
+      left = {}
+      Cmp(cfg0, L.CfgCopy(), "") Cmp(L.CfgCopy(), cfg0, "+") Cmp(pos0, C.position, "pos") Cmp(C.position, pos0, "pos")
+      ok(good and table.getn(left) == 0 and s.current == cur and table.getn(s.list) == n and s.byzone.world == zone and reloads == r0,
+        sp.name .. " " .. where .. " fails, round " .. round .. ": all as before (" .. table.getn(left) .. " " .. tostring(left[1]) .. ", " .. table.getn(s.list) .. "/" .. n .. ")")
+      if round == 2 then RL.Back() end
+    end
+  end
+end
+-- the one you came from is deleted: no ghost of it comes back
+L.New("Spare")
+RL.Apply(one)
+local mineown = RL.Store().from
+L.Delete(mineown)
+ok(not RL.Back() and s.current ~= mineown and not s.saved[mineown], "no way back to a deleted screen")
+L.Go("Spare")
+left = {}
+for k, v in pairs(C.disabled) do if v == "0" and dis[k] == nil then C.disabled[k] = nil end end
+Cmp(whole, L.CfgCopy(), "") Cmp(L.CfgCopy(), whole, "")
+ok(s.current == "Spare" and table.getn(left) == 0, "a plain switch leaves nothing of the ready-made one behind (" .. table.getn(left) .. " " .. tostring(left[1]) .. ")")
+
+-- a saved screen's picture
+local shot = RL.Shot("1920x1080;player,300,600,400,640,0,0;dots,400,600,500,620,8,1;cdm,1,2,3,4,1,3;junk")
+ok(shot and table.getn(shot.boxes) == 3 and shot.boxes[1].x1 == 576 and shot.boxes[2].n == 8, "a saved picture is read")
+ok(not RL.Shot(nil) and not RL.Shot("x") and not RL.Shot("0x0;player,1,1,2,2,0,0"), "junk is no picture")
+local pf = CreateFrame("Frame", nil, UIParent)
+local okp, errp = pcall(function()
+  RL.Paint(pf, shot, 220, 124)
+  RL.Paint(pf, { W = 1920, H = 1080, boxes = {} }, 220, 124)
+  for _, sp in pairs(keep.specs) do for _, one2 in ipairs(sp) do RL.Paint(pf, one2, 700, 394, nil, true) RL.Paint(pf, one2, 260, 90) end end
+end)
+ok(okp, "every picture draws, big and small: " .. tostring(errp))
+-- whole pixels, inside the picture, and no new pieces the second time
+local used = RL.Paint(pf, one, 700, 394, nil, true)
+local bad, made = 0, table.getn(pf.tex)
+local px = pfUI.api.ScreenPixel(pf:GetEffectiveScale())
+for i = 1, used do
+  local t = pf.tex[i]
+  local _, _, _, x, y = t:GetPoint(1)
+  for _, v in ipairs({ x, y, t:GetWidth(), t:GetHeight() }) do if math.abs(v / px - math.floor(v / px + .5)) > .01 then bad = bad + 1 end end
+end
+ok(bad == 0, "every edge on a whole pixel (" .. bad .. " of " .. used .. ")")
+RL.Paint(pf, one, 700, 394, nil, true)
+ok(table.getn(pf.tex) == made, "drawn again with the same pieces (" .. made .. ")")
+RL.ask:Hide()
+
 RL.Reload = nil
 RL.Screen = realscreen
 RL.SPECS = keep.specs
@@ -159,6 +247,8 @@ L.synced = nil
 L.Store()
 C.position = keep.pos
 L.ApplyCfg(keep.cfg)
+s = L.Store()
+ok(L.Has(home), "the list as it was")
 
 -- power bar: draws, and hears nothing while off
 local f = PB.frame

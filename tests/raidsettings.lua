@@ -110,4 +110,4 @@ for _, grp in ipairs(O.groups or {}) do
 end
 -- (10 Dec 2026: Home leads the list without a row; Settings is the first row)
 local third = O.groups[3] and O.groups[3].name
-ok(first == "Home" and second == "Settings" and third == "UI layouts", "Settings sits above UI layouts (" .. tostring(second) .. ", " .. tostring(third) .. ")")
+ok(first == "Home" and second == "Settings" and third == "Layouts & Art", "Settings sits above Layouts & Art (" .. tostring(second) .. ", " .. tostring(third) .. ")")

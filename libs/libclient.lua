@@ -372,6 +372,11 @@ function libclient.Every(frame, secs, fn)
   frame:SetScript("OnUpdate", nil)
   clock:Show()
 end
+-- its next turn within two seconds (once round the ring), not when it is due
+function libclient.Soon(frame)
+  local j = frame and frame.octoJob
+  if j then j.at = 0 end
+end
 function libclient.Stop(frame)
   local j = frame and frame.octoJob
   if not j then return end

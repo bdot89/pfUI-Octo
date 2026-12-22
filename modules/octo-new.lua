@@ -23,7 +23,8 @@ local N = pfUI.octonew
 N.LIST = N.LIST or {}
 local SEED = {
   { id = "readylayouts", page = "readylayouts", ver = "1.7.18",
-    text = "Ready-made layouts: a finished screen for every class and spec in one click. Your own layout is kept." },
+    text = "Ready-made layouts: a finished screen for every class and spec in one click. Your own layout is saved first, under a name you pick." },
+  { id = "layoutpics", page = "layouts", ver = "1.7.18", text = "Your saved screens as pictures: see which is which, click one to switch." },
   { id = "powerbar", page = "ufpower", ver = "1.7.18", text = "Power bar: your mana, rage or energy as a bar of its own, anywhere on the screen." },
   { id = "cdmfit", page = "cdmbars", label = "Row width", ver = "1.7.18", text = "A cooldown row exactly as wide as you want; its icons share the room." },
   { id = "microflat", page = "abbars", label = "Micro menu look", ver = "1.7.18", text = "The micro menu as small flat icons, with your durability beside them." },
@@ -54,7 +55,7 @@ local SEED = {
   { id = "ctkills", page = "ctevents", label = "Your killing blows", card = "Killing blows", ver = "1.7.3",
     text = "A kill is a small skull on the hit that did it - no more big message in the middle of the screen." },
   { id = "themes", page = "themes", label = "Octo Dark", ver = "1.6.0",
-    text = "Settings > Themes: one click changes the look of everything - ready-made themes, your own, and theme strings to share. Also /pftheme." },
+    text = "Layouts & Art > Themes: one click changes the look of everything - ready-made themes, your own, and theme strings to share. Also /pftheme." },
   { id = "cleanscreen", page = "home", label = "Clean screen while idle", ver = "1.6.0",
     text = "Home: one switch and your frames, bars, buffs, meters and panels fade away while nothing is going on. Off brings everything back." },
   { id = "addonskin", page = "addonskin", label = "Pick a window", ver = "1.5.0",
@@ -92,11 +93,11 @@ local SEED = {
   { id = "uitext", page = "sttext", card = "Ready-made", label = "Ready-made", ver = "1.4.54",
     text = "Settings > Text & fonts: ready-made text looks for all of pfUI, fonts and sizes in one place." },
   { id = "uisizes", page = "stlook", card = "All windows", label = "Every window", ver = "1.4.54",
-    text = "Settings > UI look > Sizes: make pfUI's windows (bags, mail, auction house, loot ...) bigger or smaller, all or each." },
+    text = "Layouts & Art > Window skins > Sizes: make pfUI's windows (bags, mail, auction house, loot ...) bigger or smaller, all or each." },
   { id = "uiglow", page = "stlook", card = "Glow on new things", label = "Glow on new things", ver = "1.4.54",
-    text = "Settings > UI look > Glow: OctoOps' ten glows (Chase, Breathe, Comet ...) for the NEW marks, any colour, speed and size." },
+    text = "Layouts & Art > Window skins > Glow: OctoOps' ten glows (Chase, Breathe, Comet ...) for the NEW marks, any colour, speed and size." },
   { id = "uilook", page = "stlook", card = "Skin", label = "Skin", ver = "1.4.54",
-    text = "Settings > UI look (the cog at the top right): the new Octo skin, ready-made colours and every shade and text colour." },
+    text = "Layouts & Art > Window skins (the cog at the top right): the new Octo skin, ready-made colours and every shade and text colour." },
   { id = "panelfade", page = "chwindows", card = "Fade when idle", label = "Fade the chat panel", ver = "1.4.54",
     text = "Chat > Windows: the chat panel (and the right panel) can fade as one when idle; back on a message, the mouse or Enter." },
   { id = "npbasics", page = "npgeneral", card = "Basics", label = "Raise plates by", ver = "1.4.54",
@@ -136,7 +137,7 @@ local SEED = {
   { id = "whisperfloat", page = "chwhispers", label = "The window sits", ver = "1.4.34",
     text = "Chat & Panels > Whispers: the whisper window inside the chat, or floating on its own - it opens above the chat, move and size it as you like." },
   { id = "artoverview", page = "artoverview", ver = "1.4.21",
-    text = "Art > Overview: every family of art in one place - how many, what you use, Open to change it - and every unit frame's art in one table." },
+    text = "Layouts & Art > All art: every family of art in one place - how many, what you use, Open to change it - and every unit frame's art in one table." },
   { id = "borderflip", page = "ufframes", label = "Mirror the border", ver = "1.4.23",
     text = "Flip a frame's painted border left to right, so its ornament sits on the other side - each frame keeps its own." },
   { id = "relicmarks", page = "art", card = "Raid marks", ver = "1.4.21",
@@ -347,7 +348,7 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
     return b
   end
   local function Glow(region)
-    -- (12 Dec 2026, user: the OctoOps glows "should be over stuff that is new") the glow picked on Settings > UI look >
+    -- (12 Dec 2026, user: the OctoOps glows "should be over stuff that is new") the glow picked on Layouts & Art > Window skins >
     -- Glow (pfUI.glow, octo-glow.lua). The holder is what Paint shows and hides; the glow draws only while it is seen.
     if pfUI.glow and pfUI.glow.New then
       local f = CreateFrame("Frame", nil, region)

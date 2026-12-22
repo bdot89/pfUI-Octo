@@ -23,7 +23,7 @@ do
   ok(AM and O.BUILD.artoverview and not O.BUILD.artunits and O.ALIAS.artunits == "ufframes", "the art overview; unit frame art is on the Unit Frames page")
   local first
   for _, s in ipairs(O.octo or {}) do if s[1] == "Art" then first = s[2][1] and s[2][1][1] end end
-  ok(first == "artoverview", "Overview is the first Art tab (" .. tostring(first) .. ")")
+  ok(first == "stlook", "Window skins is the first Art tab (" .. tostring(first) .. ")")
   local g1, e1 = pcall(function() O:Page("artoverview") end)
   ok(g1, "the Overview page builds" .. (g1 and "" or (": " .. tostring(e1))))
   local g2, e2 = pcall(function() AM.Open("border", "target") end)

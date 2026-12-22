@@ -1425,7 +1425,7 @@ W.GUIDE = {
   ufclick = { "Spells cast by clicking a unit frame.", "Heal or dispel with one click, no targeting.", "Pick the frames, then a spell for each click." },
   ufcastbar = { "The cast bars of you, your target and your focus.", "See what is being cast and when to interrupt.", "Pick a cast bar, then its size and text." },
   ufpower = { "Your mana, rage or energy as a bar of its own.", "Keep it in the middle of your screen, near your spells.", "Turn it on, then move it in Move Frames." },
-  readylayouts = { "Finished layouts for your class, one per spec.", "A clean screen in one click; your own layout is kept.", "Click a picture. Go back any time with one button." },
+  readylayouts = { "Finished layouts for your class, one per spec.", "A clean screen in one click; your own layout is kept.", "Pick a picture, then Use this layout. Your screen is saved first." },
   ufrange = { "A distance box near your target.", "Know when you are in range to cast or hit.", "Turn it on, then pick what it shows." },
   npgeneral = { "How nameplates look: size, names and health.", "Read every enemy at a glance in a fight.", "Set Width, Height and Raise plates by first; the rest is under More." },
   npthreat = { "Nameplate colours from threat.", "See at once who a mob is attacking.", "Pick your role; the colours follow." },
@@ -1914,7 +1914,6 @@ W.SIMPLE_EXTRA_PAGES = {
   qsthelpers = true,                                                  -- pfQuest
   -- (stdlls stays in Simple since 21 Dec 2026: Tripd could not find his DLLs at all, the tab was hidden)
   stdperf = true, weirdutils = true, stnampower = true, stunitxp = true,  -- Settings (system pages)
-  artoverview = true,                                                 -- Art
   gcdbar = true,                                                      -- Swing Timer
   mtdata = true,                                                      -- Meters
 }

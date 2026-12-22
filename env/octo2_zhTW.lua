@@ -1000,6 +1000,7 @@ local words = {
 ["Alerts"] = "警告",
 ["All demos and their settings"] = "所有示範及其設定",
 ["Art & Extras"] = "美術與額外功能",
+["Layouts & Art"] = "版面與美術",
 ["Auto on / off"] = "自動開 / 關",
 ["Bags, bank and loot rolls."] = "背包、銀行與拾取擲骰。",
 ["Bags, chat & more"] = "背包、聊天與更多",

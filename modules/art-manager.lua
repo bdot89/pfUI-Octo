@@ -1,7 +1,7 @@
 pfUI:RegisterModule("art-manager", "vanilla", function ()
   -- pfUI Octo :: the art manager (6 Dec 2026; user: "the art section should now host a full inventory of all our art and
   -- frames and power bars with FULL edit layout to make it easy for them to manage all art in one area make it amazing
-  -- please and easy to use"). One more tab in Art & Extras > Art:
+  -- please and easy to use"). One more tab in Layouts & Art:
   --   Overview     (first tab) every family of art there is - a picture strip, how many, what is in use, Open - then
   --                every unit frame's art in one table with an Edit button, and one switch for all window frames.
   -- and the gallery of a unit frame's painted art, a card of the Unit Frames page (10 Dec 2026; before: a tab here):
@@ -754,9 +754,9 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
 
   -- Overview goes first in the Art tabs
   O.TABFIRST = O.TABFIRST or {}
-  O.TABFIRST["Art"] = { "artoverview" }
+  O.TABFIRST["Art"] = { "stlook", "artoverview", "artmarks", "art" }
   -- (10 Dec 2026) part of the Unit Frames page now
   O.ALIAS = O.ALIAS or {}
   O.ALIAS.artunits = "ufframes"
-  O:AddPage("Art", "artoverview", "Overview", BuildOverview)
+  O:AddPage("Art", "artoverview", "All art", BuildOverview)
 end)

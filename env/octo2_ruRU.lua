@@ -766,6 +766,7 @@ local words = {
 ["Alerts"] = "Оповещения",
 ["All demos and their settings"] = "Все демо и их настройки",
 ["Art & Extras"] = "Оформление и прочее",
+["Layouts & Art"] = "Раскладки и оформление",
 ["Auto on / off"] = "Авто вкл. / выкл.",
 ["Bags, bank and loot rolls."] = "Сумки, банк и броски за добычу.",
 ["Bags, chat & more"] = "Сумки, чат и прочее",

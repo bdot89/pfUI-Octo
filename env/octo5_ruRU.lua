@@ -279,7 +279,7 @@ add({
 ["The chat window, the frame's accent and the strip. The bars round the chat: next card."] = "Окно чата, акцент рамки и полоска. Панели вокруг чата — следующая карточка.",
 ["The chat windows' background, old chat and new."] = "Фон окон чата, старого и нового.",
 ["The glow and mark on the open button, and the frame's gold lines and gems. Untouched: the UI's accent colour."] = "Свечение и отметка открытой кнопки, золотые линии и камни рамки. Без изменений — акцентный цвет интерфейса.",
-["The highlight back to the UI's accent colour (Settings > UI look)."] = "Вернуть выделению акцентный цвет интерфейса (Настройки > Вид интерфейса).",
+["The highlight back to the UI's accent colour (Layouts & Art > Window skins)."] = "Вернуть выделению акцентный цвет интерфейса (Настройки > Вид интерфейса).",
 ["The lettering on the chat's buttons, for this frame."] = "Надписи на кнопках чата для этой рамки.",
 ["The name of what you read, small, in the chat's top line."] = "Название открытого канала мелко в верхней строке чата.",
 ["The right chat gets this bar too, as a top row."] = "Правый чат тоже получит эту панель — верхним рядом.",

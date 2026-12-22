@@ -38,9 +38,10 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   O.NAV = {
     { "Home", { "Home" } },
     -- Look
-    { "Settings", { "Settings", "Themes" } },
-    { "UI layouts", { "UI layouts" } },
-    { "Art & Extras", { "Art", "WeirdUtils" } },
+    { "Settings", { "Settings" } },
+    -- (22 Dec 2026, user: "make a fresh area in the left menu for this ... alot of our ui and art is buried") whole
+    -- screens, themes, window skins and every picture in one place, with a big button of its own (BuildSideTop)
+    { "Layouts & Art", { "UI layouts", "Themes", "Art", "WeirdUtils" } },
     { "Blizzard UI", { "Blizzard UI" } },
     -- Frames and bars
     { "Unit Frames", { "Unit Frames", "Castbar" } },
@@ -96,13 +97,13 @@ X.NAV_W = NAV_W
   local TAB_TOP, SIDE_TOP = 78, 12
   local NAV_X, NAV_IN = 7, 14 -- the one left edge of everything in the sidebar, and what both sides take off its width
   local BIG = 40 -- the OctoLoot button over the sidebar's list
-  local NAV_TOP = SIDE_TOP + BIG + 8
+  local NAV_TOP = SIDE_TOP + 2 * BIG + 4 + 8
   local EDGE_R = 44 -- from the window's right edge to the cards' (the scroll bar stands in it)
   -- the sidebar's small headings: { heading, { section titles from O.NAV } };
   -- sections not named here go under the last heading
   -- (in O.NAV's order: a heading shows above the first section it holds)
   O.NAVGROUPS = {
-    { "Look", { "Settings", "UI layouts", "Art & Extras", "Blizzard UI" } },
+    { "Look", { "Settings", "Blizzard UI" } },
     { "Frames & bars", { "Unit Frames", "Nameplates", "CoolDownManager", "Action Bars", "Swing Timer" } },
     { "Chat & map", { "Chat & Panels", "Minimap & Buffs", "Tooltip" } },
     { "Combat", { "OctoRinse", "OctoDoTs", "OctoTotems", "Meters", "BigWigs", "Combat Text", "OctoConsumes" } },
@@ -116,7 +117,7 @@ X.NAV_W = NAV_W
   -- (26 Nov 2026, user: Atlas-CFM as our own, "We call this OctoLoot") a seventh entry, under OctoRanks
   -- (10 Dec 2026, user: "The side bar had some of these buttons if they are now above or below remove them space the
   -- others out") Quality of Life, OctoRanks and Home are on the header bar, Add-ons on the footer
-  O.TOPENTRY = { ["Home"] = true, ["Quality of Life"] = true, ["OctoRanks"] = true, ["OctoLoot"] = true, ["Add-ons"] = true }
+  O.TOPENTRY = { ["Home"] = true, ["Quality of Life"] = true, ["OctoRanks"] = true, ["OctoLoot"] = true, ["Add-ons"] = true, ["Layouts & Art"] = true }
   function O.NavColor(name, off)
     if name == "Settings" then return K.title[1], K.title[2], K.title[3] end -- (5 Dec 2026, user: "Move settings to the top of its list and make it gold")
     -- (21 Dec 2026, user: "simple and clean ... less cluttered") one tone for every section that is on, grey for one
@@ -130,7 +131,7 @@ X.NAV_W = NAV_W
     -- (20 Nov 2026, user: "add on off switches here like the rest anything that can be turned off should be able to
     -- be done here") every section with a module of its own; pfQuest is built in and loads before any setting can
     -- stop it (its switch is O.POWERCUSTOM below), and Blizzard UI, UI layouts, Settings, Add-ons and About are not things to switch off
-    ["Swing Timer"] = { "swing", "Swing Timer" }, ["Demo Mode"] = { "demo", "Demo mode" }, ["Art & Extras"] = { "art", "Art" } }
+    ["Swing Timer"] = { "swing", "Swing Timer" }, ["Demo Mode"] = { "demo", "Demo mode" } }
   -- (5 Dec 2026, user: "add on off toggles to SCRM and pfquest. big wigs also") switches that are not a pfUI module:
   -- { get, set, tip }. pfQuest = the Questing page's own off switch; BigWigs = its own add-on, on / off in the
   -- add-on list. Both take a reload, offered when the window closes.
@@ -177,11 +178,10 @@ X.NAV_W = NAV_W
     ["Settings"] = "Scale, profiles, fonts and the look of everything.",
     ["Demo Mode"] = "A pretend raid or target dummy on your screen with all your settings running.",
     ["Blizzard UI"] = "Use the game's own frames for any part, switched at once.",
-    ["UI layouts"] = "Whole screens saved by name, switched by hand or by zone.",
+    ["Layouts & Art"] = "Finished screens, your saved ones, themes, window skins and every picture.",
     ["Unit Frames"] = "Player, target, party and raid frames, and their cast bars.",
     ["Action Bars"] = "Bars, buttons, key text, cooldowns and procs.",
     ["Nameplates"] = "Plates over every unit: bars, auras, casts and colours.",
-    ["Art & Extras"] = "Gryphons, panels and small extras.",
     ["Chat & Panels"] = "Chat windows, tabs, the info panels and the XP bar.",
     ["Minimap & Buffs"] = "The minimap, its buttons, and your buffs and debuffs.",
     ["Bags & Loot"] = "Bags, bank and loot rolls.",
@@ -1524,6 +1524,17 @@ X.NAV_W = NAV_W
     ol:SetScript("OnClick", function() GameTooltip:Hide() O.ShowLoot() end)
     QuickTip(ol, "OctoLoot", "Every dungeon, raid and world boss on OctoWoW and what it drops - the server's own "
       .. "drop chances, with each instance's loading screen art. Costs nothing in fights (/ol).")
+    -- (22 Dec 2026) the second one: everything about how it looks
+    local lk = W.Button(nav, "Layouts & Art", 100, 40)
+    X.Button(lk, (NAV_W - NAV_IN) / X.FS, "look", BIG, 24)
+    lk.text = lk.label
+    lk:SetPoint("TOPLEFT", ol, "BOTTOMLEFT", 0, -4)
+    W.Font(lk.label, 16)
+    X.Fit(lk, 16)
+    lk.label:SetTextColor(K.title[1], K.title[2], K.title[3])
+    lk:SetScript("OnClick", function() GameTooltip:Hide() O:OpenGroup("Layouts & Art") end)
+    QuickTip(lk, "Layouts & Art", "Finished screens for your class in one click, your own saved screens, themes, window skins and every picture.")
+    self.lookButton = lk
     local shine = CreateFrame("Frame", nil, ol)
     shine:SetAllPoints(ol)
     ol.Skin("ARTWORK", true, shine)
@@ -4457,7 +4468,7 @@ X.NAV_W = NAV_W
     p.Show()
     W.Done(p)
   end
-  O:AddPage("Settings", "stlook", "UI look", BuildLook)
+  O:AddPage("Art", "stlook", "Window skins", BuildLook)
 
   -- ---------------------------------------------------------------- Blizzard UI
   -- (1 Nov 2026, user: "a Blizzard UI tab on the side ... a hard switch that moves

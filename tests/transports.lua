@@ -278,3 +278,32 @@ if PL and PL.Filtered then
   local O2 = pfUI.octoui and pfUI.octoui.Options
   ok(O2 and O2.BUILD and O2.ALIAS and O2.ALIAS.npbg == "npquest" and O2.BUILD.npquest, "Battlegrounds nameplate cards on Extras (old key kept)")
 end
+
+-- (22 Dec 2026, user: "the transports shouldnt take fuck all") far from every dock: hardly a look, nothing measured
+do
+  local TR = pfUI.transports
+  local keep = {}
+  for _, k in ipairs({ "UnitPosition", "UnitAffectingCombat", "GetRealZoneText" }) do keep[k] = rawget(_G, k) or false end
+  local look, ride, x, y = 0, 0, 50000, 50000
+  local kl, kr, kid, kt = TR.Look, TR.Ride, TR.ride.id, TR.tramIn
+  TR.Look = function() look = look + 1 end
+  TR.Ride = function() ride = ride + 1 end
+  TR.ride.id, TR.tramIn, TR.replyAt = nil, nil, nil
+  _G.UnitPosition = function() return x, y end
+  _G.UnitAffectingCombat = function() return nil end
+  _G.GetRealZoneText = function() return "Winterspring" end
+  local t = GetTime() + 100
+  for i = 1, 60 do t = t + 2 TR.Tick(t) end   -- (what waits to be sent goes out)
+  look, ride = 0, 0
+  ok(TR.Tick(t + 2) == 20 and look == 0 and ride == 0, "far from every dock: the next look in 20 s")
+  local s
+  for _, r in pairs(TR.routes) do s = s or r.stops[1] end
+  x, y = s.x + 850, s.y
+  local d = TR.DockDist(x, y)
+  local wait = TR.Tick(t + 4)
+  ok(look == 0 and wait <= math.max(2, (d - 250) / 60) + .01, "nearer: sooner, before a taxi could be there (" .. wait .. ")")
+  x, y = s.x, s.y
+  ok(TR.Tick(t + 6) <= 2 and look == 1 and ride == 1, "at a dock it watches")
+  TR.Look, TR.Ride, TR.ride.id, TR.tramIn = kl, kr, kid, kt
+  for k, v in pairs(keep) do _G[k] = v or nil end
+end

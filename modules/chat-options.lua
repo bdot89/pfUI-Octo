@@ -884,7 +884,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       function() return tonumber(C.chat.bar.litalpha) or 1 end,
       function(v) C.chat.bar.litalpha = tostring(v) BarUp() end, O.Pct)
     W.Buttons(p, { { "UI's colour", function() DSet("accent", "") O:Refresh() end, 110,
-      "The highlight back to the UI's accent colour (Settings > UI look).", role = "danger" } })
+      "The highlight back to the UI's accent colour (Layouts & Art > Window skins).", role = "danger" } })
     W.Check(p, "Strip in the frame's colours", "Off: the strip under the chat keeps pfUI's panel colours. Its words: Panels tab.",
       function() return DGet("strip") ~= "0" end, function(v) DSet("strip", v and "1" or "0") end)
     BarBackgrounds(p)

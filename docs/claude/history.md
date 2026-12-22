@@ -2209,3 +2209,16 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
   (img/octo/glyphs.tga from tools/MakeGlyphs.ps1).
 - dots-target: its clock frame hides itself while off; TB.Wake (test, options, layout mode) shows it.
 - tests/layouts-ready.lua: no overlap / nothing off screen over 6 screen sizes, all parts placed at 1080p, go back = every setting as before.
+## Layouts & Art area, save-first pop-up, pictures of saved screens (22 Dec 2026, user, for 1.7.18, NOT seen in game; NEW TEXTURE = full client restart)
+- One section "Layouts & Art" (O.NAV sources UI layouts, Themes, Art, WeirdUtils) with its own big button under OctoLoot (O.lookButton, NAV_TOP = two buttons).
+  Window skins (stlook) moved from Settings to Art; Art's switch sits on the page "Crests & media"; All art shows in Simple.
+- layouts-ready.lua: RL.Paint(frame, spec or picture, w, h, each, big) draws a small real screen (game loading screen cut under its logo, class colours, own
+  spells and action buttons), every edge on whole pixels, pieces used again. big = whole screen with words, else close up on the spec's own parts.
+  Painted on OnShow only (RL.Look), and only when the spell book, screen size or layout changed: first open 99k instructions, again 100.
+- RL.Shoot() -> text of where every frame stands, kept as saved[name].pic by L.SaveCurrent; RL.Shot(text) -> RL.Paint input. Used by Your screens.
+- RL.SaveFirst = the pop-up before a change: name box (L.Rename), says where to find it. RL.Use / RL.Redo (copy first) / RL.Fit (another screen size,
+  r.screen[name], asked once per size 5 s after login). L.Go = switch from the options, one reload only if L.needsReload.
+- RL.Apply: everything in hand first (cfg, places, zones, ready); an error puts all of it back and removes settings that were added. Tests break Write,
+  WriteAround and Plan on purpose. L.Rename calls RL.Renamed, else a renamed ready-made layout was forgotten.
+- Transports: TR.Tick returns the seconds to the next look, pins only while the world map is open: 919 calls a second -> 1. libclient.Soon(frame).
+- Pictures: PFUI_SHOT_LUA=<file> runs before the page pictures (spell book, action buttons); the test client fires OnShow only on the frame itself.
