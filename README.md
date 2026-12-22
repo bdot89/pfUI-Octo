@@ -153,6 +153,17 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.5
+
+**Close the game fully before you start it again** (there is a new file, a /reload is not enough).
+
+- ⚡ **Fast search:** Find a setting answers while you type. OctoLoot, /db, bag search, key bindings and the gear icon picker no longer stall either.
+- 🔕 **Combat text off stays off:** a test no longer leaves it on, the sidebar's switch and the page's switch are one, and Off no longer turns on Blizzard's own scrolling text.
+- ☑️ **Ticks in the right-click menu switch off:** unticking a combat text message really hides it. Before, it only moved to another place.
+- 🏷️ **Mob and spell names per area:** right-click a combat text area to show or hide the mob's name and the spell's name. Also in the options, for all areas at once.
+- ✨ **Crits, glow and colours in that menu too:** each area and the nameplates can have their own. Crits no longer sit on top of the other hits in the Clean and Pop looks.
+- 📏 **Nameplate distance:** set again after every login, so you should not have to touch the slider. Tell us if it still does not hold.
+
 ## 📜 New in 1.7.4
 
 Coming from 1.6.0 or newer, a /reload is enough. From an older version, close the game fully first.

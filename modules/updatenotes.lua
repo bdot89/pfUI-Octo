@@ -2,6 +2,14 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.5", {
+    { "Fast search", "Find a setting answers while you type. OctoLoot, /db, bag search, key bindings and the gear icon picker no longer stall either." },
+    { "Combat text off stays off", "a test no longer leaves it on, the sidebar's switch and the page's switch are one, and Off no longer turns on Blizzard's own scrolling text." },
+    { "Ticks in the right-click menu switch off", "unticking a combat text message really hides it. Before, it only moved to another place." },
+    { "Mob and spell names per area", "right-click a combat text area to show or hide the mob's name and the spell's name. Also in the options, for all areas at once." },
+    { "Crits, glow and colours in that menu too", "each area and the nameplates can have their own. Crits no longer sit on top of the other hits in the Clean and Pop looks." },
+    { "Nameplate distance", "set again after every login, so you should not have to touch the slider. Tell us if it still does not hold." },
+  } },
   { "1.7.4", {
     { "No more folded lines", "long options pages have a row of big buttons. Pick one and its settings show, already open." },
     { "Right-click any preview", "a small menu opens with that part's own settings: On or Off, and - value + (the mouse wheel works too). An empty spot gives more of that page's settings." },
@@ -183,11 +191,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.66", {
     { "Bigger text, same window", "Settings > UI look > Text > \"Text size\" makes the words in pfUI Octo's windows up to 40% bigger without making the windows bigger, so a small Window Scale stays readable. /pfui text 120 sets it too (Ervi)." },
-  } },
-  { "1.4.65", {
-    { "Combat text made simple", "Over plates and Scrolling areas come first, each with a \"What's on\" board - one row per kind of message, a tick to show it and where it goes - and one short card of the main settings; the detail folds away under it. Hover anything for what it does." },
-    { "Static hits sit on the plate", "combat text set to Static now stacks upward on each nameplate, instead of sliding down onto the enemy's body (FilotiKilla)." },
-    { "Combat text with ClassicAPI alone", "without nampower, your hits, misses, heals and power gains come from ClassicAPI's combat log (as in MSBT's ClassicAPI Edition)." },
-    { "Character stats boxes", "the two stat boxes on the character window show their page's name again instead of staying blank (Lev)." },
   } },
 }
