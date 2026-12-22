@@ -635,6 +635,9 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
   local function ButtonUsableUpdate(self)
     local self = self or this
     sid = self.id -- 1 to 120
+    -- (22 Dec 2026, Morlitanan: whole pet bar blue) shared by all buttons: the stance and pet bars never set it and showed
+    -- the "no mana" of the button looked at before them
+    oom = nil
 
     if self.bar == 11 then
       _, _, _, usable = GetShapeshiftFormInfo(sid)

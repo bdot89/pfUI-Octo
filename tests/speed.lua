@@ -218,3 +218,40 @@ do
     ws.loading = true ws:SetValue(keepS or 1) ws.loading = nil
   end
 end
+
+-- (22 Dec 2026, Morlitanan) the pet and stance bars took "no mana" over from whichever of your own buttons was looked at
+-- before them: the whole pet bar turned blue in a fight although the pet had its focus
+do
+  local bars = pfUI.bars
+  local own = bars and bars[1] and bars[1][1]
+  local pet, stance = bars and bars[12] and bars[12][1], bars and bars[11] and bars[11][1]
+  ok(own and pet and stance, "own, stance and pet buttons found")
+  if own and pet and stance then
+    local keepU, keepS, oomOn, events = _G.IsUsableAction, _G.GetShapeshiftFormInfo, pfUI_config.bars.showoom, bars.usableEvents
+    local vis, range, thisWas, eventWas = {}, own.outofrange, _G.this, _G.event
+    pfUI_config.bars.showoom, bars.usableEvents, own.outofrange = "1", nil, nil
+    local noMana = 1
+    _G.IsUsableAction = function() return not noMana and 1 or nil, noMana end
+    _G.GetShapeshiftFormInfo = function() return "Interface\\Icons\\Ability_Racial_BearForm", "Bear", nil, 1 end
+    for _, b in ipairs({ own, pet, stance }) do vis[b] = rawget(b, "IsVisible") or false b.IsVisible = function() return true end end
+    -- the game's "something became usable or not", as it comes with every bit of mana
+    local function Tick()
+      _G.this, _G.event = bars, "ACTIONBAR_UPDATE_USABLE"
+      bars:GetScript("OnEvent")()
+      Mock.now = Mock.now + 1
+      _G.this = bars
+      pcall(bars:GetScript("OnUpdate"))
+    end
+    Tick()
+    Tick()
+    ok(own.vertexstate == 2, "no mana: your own button turns blue (" .. tostring(own.vertexstate) .. ")")
+    ok(pet.vertexstate == 0, "your mana is out: the pet button keeps its colour (" .. tostring(pet.vertexstate) .. ")")
+    ok(stance.vertexstate == 0, "and the stance button too (" .. tostring(stance.vertexstate) .. ")")
+    noMana = nil
+    Tick()
+    ok(own.vertexstate == 0 and pet.vertexstate == 0, "mana back: all as normal")
+    for b, v in pairs(vis) do rawset(b, "IsVisible", v or nil) end
+    _G.IsUsableAction, _G.GetShapeshiftFormInfo, pfUI_config.bars.showoom, bars.usableEvents = keepU, keepS, oomOn, events
+    own.outofrange, _G.this, _G.event = range, thisWas, eventWas
+  end
+end

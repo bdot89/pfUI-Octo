@@ -2153,3 +2153,6 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
   is written last. SV.Clear only marks rows stale; the same price takes the same row and touches nothing; the line's mark is the safety
   net for add-ons that hook later. Never hide and show coins on a redraw. tests\sellprice.lua plays the redraw + an older Tmog (a
   stand-in written from reading its code; the real addon was not run).
+## Pet bar blue when YOU have no mana (22 Dec 2026, NOT seen in game; /reload is enough; for 1.7.14)
+- actionbar.lua ButtonUsableUpdate: usable / oom are shared by all buttons, the stance and pet branches never set oom (since pfUI 2018).
+  They kept the answer of the last own button, so the bar's colour changed at random. oom = nil first. tests\speed.lua.
