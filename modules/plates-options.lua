@@ -1255,6 +1255,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   }
   P.GO = GO
   function P.OpenSection(key, title)
+    if W.rightMenu and W.TakeRight(key, title) then return end
     key = (O.ALIAS and O.ALIAS[key]) or key -- (24 Nov 2026: an old tab merged into another)
     -- (the window opens first: callers outside it - the gear menu's Options,
     -- a right-click on a set - found nothing happened, 24 Oct 2026)

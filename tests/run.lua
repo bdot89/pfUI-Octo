@@ -7,6 +7,14 @@
 local DIR = "."
 _G.PFUI_COLLECT = os.getenv("PFUI_DUMP_STRINGS") and true or nil
 dofile(DIR .. "/tests/mock.lua")
+-- the "Put it back" line of the right-click menu that is open
+function Mock.PutBack()
+  local W = pfUI.octoui.W
+  for _, r in ipairs(W.tree and W.tree.rows or {}) do
+    if r.d and r.d.label == "Put it back" then Mock.Run(r, "OnClick", "LeftButton") W.CloseMenus() return end
+  end
+  error("the right-click menu has no Put it back")
+end
 dofile(DIR .. "/tests/globalstrings.lua")
 if os.getenv("PFUI_SHOT") then dofile(DIR .. "/tests/windowshot.lua") end
 
@@ -3179,6 +3187,7 @@ do
       ok(mc.tsize == "14", "Shift + wheel: bigger text")
       _G.arg1 = "RightButton"
       Mock.Run(l, "OnMouseUp", "RightButton")
+      Mock.PutBack()
       ok(mc.tx == "0" and mc.ty == "2" and mc.tsize == "13", "right-click puts it back")
     end
     -- the chat pages: a preview with a line of every kind, cards for each part
@@ -3824,6 +3833,7 @@ do
       ok(ms.trackingscale == "110", "Shift + wheel makes it bigger")
       _G.arg1 = "RightButton"
       Mock.Run(h, "OnClick", "RightButton")
+      Mock.PutBack()
       ok(ms.trackingx == "" and ms.trackingscale == "100", "right-click puts it back")
       -- Never: left out of the preview (unless picked) and off in game
       MMO.SetMode("zone", "hide")
@@ -4450,6 +4460,7 @@ do
       ok(O.current == "o:ufframes", "the drag was not taken as a click")
       _G.arg1 = "RightButton"
       Mock.Run(raidHot, "OnClick", "RightButton")
+      Mock.PutBack()
       ok(pc.raidiconoffx == "0" and pc.raidiconoffy == "20", "right-click puts it back")
     end
     -- buffs drag freely (their corner is a setting on the card);
@@ -4470,6 +4481,20 @@ do
       ok(tonumber(pc.o_buffx) > 0 and tonumber(pc.o_buffy) < 0, "dragging moves the buffs (" .. tostring(pc.o_buffx) .. ", " .. tostring(pc.o_buffy) .. ")")
       _G.arg1 = "RightButton"
       Mock.Run(buffHot, "OnClick", "RightButton")
+      do
+        -- the menu holds the part's own settings, and they work
+        local W, seen = pfUI.octoui.W, {}
+        for _, r in ipairs(W.tree.rows) do if r.d then seen[r.d.label] = r end end
+        ok(seen["Size"] and seen["How many"] and seen["Per row"] and seen["Where"], "right-click on the buffs: their settings in a menu")
+        local b0 = tonumber(pc.buffsize)
+        Mock.Run(seen["Size"].plus, "OnClick", "LeftButton")
+        ok(tonumber(pc.buffsize) == b0 + 1, "+ in the menu makes them bigger (" .. tostring(b0) .. " > " .. tostring(pc.buffsize) .. ")")
+        Mock.Run(seen["Size"].minus, "OnClick", "LeftButton")
+        ok(tonumber(pc.buffsize) == b0, "- makes them smaller again")
+        ok(O.current == "o:ufframes" and not W.rightMenu, "the page stays where it is")
+        ok(W.tree:IsShown() and seen["Where"].d.sub and table.getn(seen["Where"].d.sub()) > 2, "a choice opens its list")
+      end
+      Mock.PutBack()
       ok(pc.o_buffx == "0" and pc.o_buffy == "0", "right-click puts them back")
     end
     ok(UF.PLACES.portrait.pick(.1, .5) == "left" and UF.PLACES.portrait.pick(.9, .5) == "right" and UF.PLACES.portrait.pick(.5, .5) == "bar",
@@ -4549,6 +4574,7 @@ do
       ok(sc.txtleftoffx ~= lx0, "dragging the spell name moves it (" .. tostring(sc.txtleftoffx) .. ")")
       _G.arg1 = "RightButton"
       Mock.Run(nh, "OnClick", "RightButton")
+      Mock.PutBack()
       ok(sc.txtleftoffx == "0" and sc.txtleftoffy == "0", "right-click puts the name back")
       Mock.cx, Mock.cy = nil, nil
       -- tabs
@@ -5358,9 +5384,14 @@ do
           .. tostring(fp.octo.arow.point[4]) .. "," .. tostring(fp.octo.arow.point[5]) .. ")")
         S.nameoffx, S.nameoffy = keepx, keepy
         P.Refresh()
+        P.OnPreviewClick = was
+        _G.arg1 = "RightButton"
         Mock.Run(nh, "OnClick", "RightButton")
+        Mock.PutBack()
         ok(S.nameoffx == "0" and S.nameoffy == "0", "right-click puts the name back")
+        _G.arg1 = "RightButton"
         Mock.Run(cast, "OnClick", "RightButton")
+        Mock.PutBack()
         ok(S.castheight == "12", "right-click puts the cast bar's size back")
         Mock.cx, Mock.cy = nil, nil
       end
@@ -6457,6 +6488,43 @@ do
     ok(found, "Find knows the looks on the Look dropdown")
     pfUI.gui:Hide()
   end
+end
+
+-- (22 Dec 2026, user: "all menus can use right click options on preview") a right-click on any preview opens a menu of
+-- real settings: every page's menu builds, each line can be drawn, and a tick really switches
+do
+  local O, W = pfUI.octoui.Options, pfUI.octoui.W
+  pfUI.gui:Show()
+  local bad, none, cards = {}, {}, 0
+  for _, s in ipairs(O.octo) do
+    for _, pg in ipairs(s[2]) do
+      local key = pg[1]
+      pcall(function() O:Select("o:" .. key) end)
+      local p = O.pages[key]
+      if p and p.howDone and table.getn(p.cards) > 0 then
+        local good, err = pcall(W.PartMenu, key)
+        if not good then table.insert(bad, key .. ": " .. tostring(err)) end
+        local n = 0
+        for _, r in ipairs(W.tree and W.tree.rows or {}) do if r.d and r.d.sub then n = n + 1 end end
+        if n == 0 then table.insert(none, key) end
+        for _, c in ipairs(p.cards) do
+          for _, x in ipairs(c.ctls or {}) do
+            local g2, e2 = pcall(W.CtlLine, x, true)
+            if not g2 then table.insert(bad, key .. "/" .. tostring(x.label) .. ": " .. tostring(e2)) end
+          end
+          if c.ctls then
+            cards = cards + 1
+            local g3, e3 = pcall(W.PartMenu, key, c.title)
+            if not g3 then table.insert(bad, key .. "/" .. c.title .. ": " .. tostring(e3)) end
+          end
+        end
+      end
+    end
+  end
+  W.CloseMenus()
+  ok(cards > 60 and table.getn(bad) == 0, "right-click menus build for " .. cards .. " cards: " .. table.concat(bad, ", "))
+  ok(table.getn(none) == 0, "no preview has an empty right-click menu: " .. table.concat(none, ", "))
+  pfUI.gui:Hide()
 end
 
 -- (22 Dec 2026, user: folded lines "feel hidden and hard to read") section buttons on the long pages: every page in the

@@ -1366,7 +1366,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       GameTooltip:AddLine("Click: its options", 1, 1, 1)
       if P.DRAG[this.what] then GameTooltip:AddLine("Drag: move it", 1, 1, 1) end
       if P.SIZE[this.what] then GameTooltip:AddLine("Shift + mouse wheel: bigger / smaller", 1, 1, 1) end
-      GameTooltip:AddLine("Right-click: put it back", 1, 1, 1)
+      GameTooltip:AddLine("Right-click: its options", 1, 1, 1)
       GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function()
@@ -1376,12 +1376,18 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b:SetScript("OnClick", function()
       -- a drag is not a click
-      if this.dragged then this.dragged = nil return end
+      local dragged = this.dragged
+      this.dragged = nil
+      if dragged and arg1 ~= "RightButton" then return end
       if not this.region:IsVisible() and not this.always then return end
-      if arg1 == "RightButton" then
-        P.PutBack(this.what)
-      elseif P.OnPreviewClick then
-        P.OnPreviewClick(this.what)
+      if P.OnPreviewClick then
+        local what = this.what
+        local W = pfUI.octoui and pfUI.octoui.W
+        if W and W.ByClick then
+          W.ByClick(function() P.OnPreviewClick(what) end, { name = P.HOTLABEL[what], back = function() P.PutBack(what) end })
+        else
+          P.OnPreviewClick(what)
+        end
       end
     end)
     -- Shift + mouse wheel makes the part bigger or smaller; the plain wheel
@@ -1399,6 +1405,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     local drag = P.DRAG[what]
     if drag then
       b:SetScript("OnMouseDown", function()
+        if arg1 == "RightButton" then return end
         local cx, cy = GetCursorPosition()
         local t = drag.pf and C.nameplates or S
         this.down = { cx, cy, tonumber(t[drag[1]]) or 0, drag[2] and tonumber(t[drag[2]]) or 0 }

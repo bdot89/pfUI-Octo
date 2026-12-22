@@ -414,7 +414,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
       dockf:SetFrameLevel(base + 4)
       CreateBackdrop(dockf)
       if W.Underlay then W.Underlay(dockf) end
-      dockf:SetScript("OnClick", function() if MO.OpenDock then MO.OpenDock() end end)
+      W.PartClick(dockf, function() if MO.OpenDock then MO.OpenDock() end end)
       W.Tip(dockf, "Side bar", "The map's buttons in one bar. Click: its settings.")
       dockf:Hide()
       dockf.boxes = {}
@@ -425,7 +425,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
         if W.Underlay then W.Underlay(box) end
         box.text = box:CreateFontString(nil, "OVERLAY")
         box.text:SetPoint("CENTER", box, "CENTER", 0, 1)
-        box:SetScript("OnClick", function() if MO.OpenDock then MO.OpenDock() end end)
+        W.PartClick(box, function() if MO.OpenDock then MO.OpenDock() end end)
         W.Tip(box, "Side bar", "The map's buttons in one bar. Click: its settings.")
         box:Hide()
         dockf.boxes[i] = box
@@ -441,13 +441,13 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
           GameTooltip:AddLine("Click: shape and border", 1, 1, 1)
           GameTooltip:AddLine("Drag: move the map on your screen", 1, 1, 1)
           GameTooltip:AddLine("Shift + mouse wheel: bigger / smaller", 1, 1, 1)
-          GameTooltip:AddLine("Right-click: size back to 140 px", 1, 1, 1)
+          GameTooltip:AddLine("Right-click: its options", 1, 1, 1)
         else
           GameTooltip:AddLine(NAMES[key] or key)
           GameTooltip:AddLine("Click: pick it", 1, 1, 1)
           GameTooltip:AddLine("Drag: move it", 1, 1, 1)
           GameTooltip:AddLine("Shift + mouse wheel: bigger / smaller", 1, 1, 1)
-          GameTooltip:AddLine("Right-click: put it back", 1, 1, 1)
+          GameTooltip:AddLine("Right-click: its options", 1, 1, 1)
           GameTooltip:AddLine("Shows: " .. (MODEWORD[Mode(key)] or "always"), .7, .7, .7)
         end
         GameTooltip:Show()
@@ -478,9 +478,13 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
           end
         end)
         h:SetScript("OnClick", function()
-          if this.dragged then this.dragged = nil return end
+          local dragged = this.dragged
+          this.dragged = nil
+          if dragged and arg1 ~= "RightButton" then return end
           local key = this.key
-          if arg1 == "RightButton" then
+          W.ByClick(function()
+            if key == "map" then MO.OpenMap("Display") else MO.Pick(key) end
+          end, { name = NAMES[key], back = function()
             if key == "map" then
               MM().size = "140"
               MapSize()
@@ -488,10 +492,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
               map.ResetPart(key)
             end
             Layout()
-            O:Refresh()
-            return
-          end
-          if key == "map" then MO.OpenMap("Shape and border") else MO.Pick(key) end
+          end })
         end)
         h:SetScript("OnMouseWheel", function()
           local key = this.key

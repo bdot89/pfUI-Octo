@@ -171,6 +171,18 @@ if Mock.Shot then
         g:Draw(tonumber(os.getenv("PFUI_SHOT_NEW")) or 1, g.style, g.colour)
       end
     end
+    -- (PFUI_SHOT_MENU="Buffs": the right-click menu of that card open over the page; a second word after "/" = that list)
+    local want = os.getenv("PFUI_SHOT_MENU")
+    if want then
+      local W = pfUI.octoui.W
+      local _, _, card, line = string.find(want, "^([^/]*)/?(.*)$")
+      local extra = card == "Buffs" and pfUI.ufOcto and pfUI.ufOcto.Quick and pfUI.ufOcto.Quick("buffs") or nil
+      W.PartMenu(string.sub(s[2], 3), card ~= "" and card or nil, { back = function() end, extra = extra })
+      for _, m in ipairs({ W.tree, W.tree.sub }) do m:SetParent(gui) end
+      W.tree:ClearAllPoints()
+      W.tree:SetPoint("TOPLEFT", gui, "TOPLEFT", 420, -150)
+      for _, r in ipairs(W.tree.rows) do if line ~= "" and r.d and r.d.label == line then W.TreeSub(r) end end
+    end
     Mock.Shot(s[1], gui)
   end
 end

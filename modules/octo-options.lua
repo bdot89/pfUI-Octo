@@ -388,6 +388,7 @@ X.NAV_W = NAV_W
   local Buttons = W.Buttons
   W.Buttons = function(p, list)
     local row = Buttons(p, list)
+    if not row then return end -- (W.Ctls: nothing is drawn)
     local kids = { row:GetChildren() }
     for i = 1, table.getn(list) do
       local b, d = kids[i], list[i]
@@ -641,6 +642,7 @@ X.NAV_W = NAV_W
     end)
     pan:SetScript("OnMouseUp", function() this.from = nil end)
     pan:SetScript("OnDoubleClick", function() V.Fit() end)
+    pan:SetScript("OnClick", function() if arg1 == "RightButton" and p.key then W.PartMenu(p.key) end end)
     pan:SetScript("OnUpdate", function()
       local f = this.from
       if f and V.z > W.ZOOM_MIN + .001 and not V.locked then
@@ -707,6 +709,17 @@ X.NAV_W = NAV_W
     if not band then return end
     local pairs_ = W.HowToPairs(text)
     for _, e in ipairs(W.HowToPairs(text2)) do table.insert(pairs_, e) end
+    -- (22 Dec 2026) a right-click shows the part's settings everywhere; putting it back is a line of that menu
+    if p and p.key then
+      local right
+      for _, e in ipairs(pairs_) do
+        if string.find(string.lower(e[1] or ""), "right", 1, true) then
+          right = true
+          if string.find(string.lower(e[2] or ""), "put", 1, true) or string.find(string.lower(e[2] or ""), "back", 1, true) then e[2] = "all its options" end
+        end
+      end
+      if not right then table.insert(pairs_, 1, { "Right-click", "all its options" }) end
+    end
     if table.getn(pairs_) == 0 then return end
     -- a preview you can zoom: say how (user, 25 Oct 2026: "add how it can be
     -- zoomed in on and dragged make it clear with icons")
@@ -2844,6 +2857,11 @@ X.NAV_W = NAV_W
   -- category (and page) by their shown names.
   function O:Open(key, page)
     if key and self.ALIAS and self.ALIAS[key] then key = self.ALIAS[key] end
+    if W.rightMenu and self.BUILD[key or ""] then
+      if page and self.tabs and self.tabs[key] then self.tabs[key](page) end
+      W.TakeRight(key)
+      return
+    end
     if not g:IsShown() then
       self.opening = true
       g:Show()

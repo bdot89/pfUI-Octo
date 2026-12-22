@@ -829,6 +829,14 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       M.dy = math.max(-hh, math.min(hh, M.dy))
     end
     M.Clamp = Clamp
+    -- (22 Dec 2026, "pixel perfect") fitted by itself the picture is drawn at a quarter step of the real frame's size
+    -- (1x, 1.25x, 1.5x ...), so borders and gaps stay even; the wheel still zooms freely
+    local function Whole(z)
+      z = math.max(.35, math.min(2, z))
+      local k = (holder:GetEffectiveScale() or 1) / ((UIParent and UIParent:GetEffectiveScale()) or 1)
+      if k <= 0 or z * k < .5 then return z end
+      return math.floor(z * k * 4 + .001) / 4 / k
+    end
     local function Zoom(step)
       local z1 = M.zoom
       local z2 = math.max(.5, math.min(3, z1 * (step > 0 and 1.15 or 1 / 1.15)))
@@ -875,7 +883,11 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     local pan = CreateFrame("Button", nil, holder)
     pan:SetAllPoints(box)
     pan:SetFrameLevel(2)
-    pan:RegisterForClicks("LeftButtonUp")
+    pan:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    pan:SetScript("OnClick", function()
+      if arg1 ~= "RightButton" or this.moved then return end
+      W.ByClick(function() UF.Open("frame") end, { name = (BY[UF.cur] and BY[UF.cur][2] or UF.cur) .. " frame", extra = UF.Quick("frame") })
+    end)
     pan:SetScript("OnMouseDown", function()
       this.moved = nil
       PanStart(this)
@@ -1087,10 +1099,10 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
         else GameTooltip:AddLine("Click: its settings", 1, 1, 1) end
         if this.drag then
           GameTooltip:AddLine("Drag: move it", 1, 1, 1)
-          GameTooltip:AddLine("Right-click: put it back", 1, 1, 1)
         else
           GameTooltip:AddLine("Drag: move the view", .7, .7, .7)
         end
+        GameTooltip:AddLine("Right-click: all its options", 1, 1, 1)
         if UF.SIZE[this.what] then GameTooltip:AddLine("Shift + mouse wheel: bigger / smaller", 1, 1, 1) end
         GameTooltip:AddLine("Alt + mouse wheel: zoom", .7, .7, .7)
         GameTooltip:Show()
@@ -1111,21 +1123,19 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
         if this.drag then DragStop(this) end
       end)
       h:SetScript("OnClick", function()
-        if arg1 == "RightButton" then
-          if this.drag then
-            local cfg, d = U(), this.drag
-            if d.pick then
-              cfg[d.key] = Default(d.key)
-            else
-              cfg[d[1]], cfg[d[2]] = d[5], d[6]
-            end
-            Up()
-          end
-          return
-        end
         -- a drag is not a click
-        if this.moved then this.moved = nil return end
-        if this.onclick then this.onclick() else UF.Open(this.what) end
+        local moved = this.moved
+        this.moved = nil
+        if moved and arg1 ~= "RightButton" then return end
+        local what, d, onclick = this.what, this.drag, this.onclick
+        W.ByClick(function() if onclick then onclick() else UF.Open(what) end end, {
+          name = (BY[UF.cur] and BY[UF.cur][2] or UF.cur) .. ": " .. string.lower(UF.HOTLABEL[what] or what),
+          extra = arg1 == "RightButton" and not onclick and UF.Quick(what) or nil,
+          back = d and function()
+            local cfg = U()
+            if d.pick then cfg[d.key] = Default(d.key) else cfg[d[1]], cfg[d[2]] = d[5], d[6] end
+            Up()
+          end or nil })
       end)
       h:EnableMouseWheel(true)
       h:SetScript("OnMouseWheel", function()
@@ -1426,6 +1436,18 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       end
       Place(set, key)
       CastSample(set, key)
+      -- (22 Dec 2026, user: "make this preview squared") fitted from the first picture on, not after the parts are
+      -- measured: the frame, its auras and its cast bar in the middle of the box
+      if not M.manual and M.guessed ~= key then
+        M.guessed = key
+        local w = (stage:GetWidth() or 100) + 20
+        local h = (stage:GetHeight() or 30) + 2 * (tonumber(cfg.buffsize) or 0) + (set.castbar and 24 or 0) + 10
+        M.zoom = Whole(math.min((box:GetWidth() or 256) / w, (box:GetHeight() or 256) / h))
+        M.dx, M.dy = 0, 0
+        stage:SetScale(M.zoom)
+        stage:ClearAllPoints()
+        stage:SetPoint("CENTER", box, "CENTER", 0, 0)
+      end
       local u = BY[key]
       local who = DataUnit(key) == "player" and "your character" or ("your " .. DataUnit(key))
       local off = cfg.visible == "0" and "  |cffff8080(this frame is off: Frame card)|r" or ""
@@ -1506,7 +1528,10 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       local availW, availH = BW - 40 * bk, BH - 34 * bk
       local needW, needH = math.max(1, r - l), math.max(1, t - b)
       local zoom = M.zoom * math.min(availW / needW, availH / needH)
-      zoom = math.max(.35, math.min(2, zoom))
+      -- (a name one letter wider must not flip it a step down and back up)
+      local whole = Whole(zoom)
+      if whole < M.zoom and zoom >= M.zoom * .97 then whole = M.zoom end
+      zoom = whole
       -- the middle of everything on the middle of the box (a little low: the
       -- caption is at the top)
       local cx, cy = (l + r) / 2, (t + b) / 2
@@ -1611,10 +1636,30 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     end
   end
 
+  -- the settings beside the preview that belong to a part: they head its right-click menu
+  UF.QUICK = { frame = { " - size", "Icons" }, hp = { " - size" }, power = { " - size" }, portrait = { "Portrait" },
+    buffs = { "Buffs" }, debuffs = { "Debuffs" }, icons = { "Icons" } }
+  UF.QUICKONLY = { hp = "Health height", power = "Power height" }
+  function UF.Quick(what)
+    local heads, only = UF.QUICK[what], UF.QUICKONLY[what]
+    if not heads then return nil end
+    local key, out = UF.cur, {}
+    for _, build in ipairs({ UFLeft, UFRight }) do
+      local fn, take = build, false
+      for _, c in ipairs(W.Ctls(function(q) fn(q, key) end)) do
+        if c.kind == "head" then
+          take = false
+          for _, h in ipairs(heads) do if string.sub(c.label, -string.len(h)) == h then take = true end end
+        elseif take and (not only or c.label == only) then table.insert(out, c) end
+      end
+    end
+    return out
+  end
+
   local function Preview(p)
     W.Pin(p, "Preview", "The chosen frame, built by pfUI from its settings. Pick a frame with the tabs. Click any part of it "
       .. "for its settings; drag a text, the raid mark, the PvP flag, the power bar, the buffs, the portrait, the class icon or "
-      .. "the elite badge to move it (right-click puts it back); "
+      .. "the elite badge to move it (right-click: all its options, or put it back); "
       .. "hold Shift and scroll over a bar, the buffs or a mark to resize it. Scroll the mouse wheel to zoom, drag empty "
       .. "space to move the view, double-click to fit it again. Click this bar to fold it away.", function(p)
       -- (3 Dec 2026, user with a screenshot: "the preview doesn't need to be this big ... compact, options can go
@@ -1659,7 +1704,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       for _, col in ipairs(cols) do col.Show(UF.cur) end
       UF.sideCols = cols
       -- what the mouse does (22 Dec 2026: the same bar as every page; it was a tiny grey line in the box)
-      W.HowTo(p, W.Row(p, 26, 0, 6), "Click: a part's settings     Drag: move     Shift + wheel: size     Right-click: put back")
+      W.HowTo(p, W.Row(p, 26, 0, 6), "Right-click: all its options     Click: a part's settings     Drag: move     Shift + wheel: size")
       -- Copy from... | Change together chips | ?  - one line, one height
       -- (4 Dec 2026, user: "this bar should be better look neater all square") one framed strip, everything inside
       -- it the same height, square corners, even chips
@@ -1691,7 +1736,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       together:SetFrameLevel(strip:GetFrameLevel() + 2)
       local HELP = {
         { "Click", "a part: its settings" }, { "Faded parts", "switched off: click to pick" },
-        { "Drag", "a part: move it (inside the box)" }, { "Right-click", "a part: put it back" },
+        { "Drag", "a part: move it (inside the box)" }, { "Right-click", "a part: all its options, or put it back" },
         { "Shift + wheel", "a part: its size" }, { "Wheel", "zoom in / out" }, { "Drag", "empty space: move the view" },
         { "Double-click", "fit the view again" }, { "Move frames", "move them on the screen" },
       }
@@ -1869,6 +1914,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       UF.wrapped = true
       local OpenSection = P.OpenSection
       P.OpenSection = function(key, title)
+        if W.rightMenu then return OpenSection(key, title) end
         local sec = key == "ufframes" and UF.SECTION_OF[title]
         if sec then UF.more = true end
         if sec and sec ~= UF.sec then UF.SetSection(sec, true) elseif sec then UF.Filter() end

@@ -75,7 +75,7 @@ pfUI:RegisterModule("dots-options", "vanilla", function ()
       for i = 1, close and 3 or table.getn(units) do
         local row = D.NewRow(inner)
         row.preview = true
-        row.onPick = function() SO.Open("dotdisplay", "Sizes") end
+        row.onPick = function() W.ByClick(function() SO.Open("dotdisplay", "Sizes") end) end
         row.onEnter = function(r)
           GameTooltip:SetOwner(r, "ANCHOR_TOP")
           GameTooltip:AddLine("A tracked enemy")

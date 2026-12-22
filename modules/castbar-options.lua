@@ -179,8 +179,8 @@ pfUI:RegisterModule("castbar-options", "vanilla:tbc", function ()
         if this.what == "bar" then GameTooltip:AddLine("Shift + mouse wheel: taller / shorter", 1, 1, 1) end
         if CB.DRAG[this.what] then
           GameTooltip:AddLine("Drag: move it", 1, 1, 1)
-          GameTooltip:AddLine("Right-click: put it back", 1, 1, 1)
         end
+        GameTooltip:AddLine("Right-click: its options", 1, 1, 1)
         GameTooltip:Show()
       end)
       h:SetScript("OnLeave", function() this.hl:Hide() GameTooltip:Hide() end)
@@ -215,16 +215,14 @@ pfUI:RegisterModule("castbar-options", "vanilla:tbc", function ()
         end)
       end
       h:SetScript("OnClick", function()
-        if arg1 == "RightButton" then
-          local d = CB.DRAG[this.what]
-          if d then
-            S()[d[1]], S()[d[2]] = "0", "0"
-            Up()
-          end
-          return
-        end
-        if this.moved then this.moved = nil return end
-        CB.Open(this.what)
+        local moved = this.moved
+        this.moved = nil
+        if moved and arg1 ~= "RightButton" then return end
+        local what, d = this.what, CB.DRAG[this.what]
+        W.ByClick(function() CB.Open(what) end, { back = d and function()
+          S()[d[1]], S()[d[2]] = "0", "0"
+          Up()
+        end or nil })
       end)
       h:EnableMouseWheel(true)
       h:SetScript("OnMouseWheel", function()

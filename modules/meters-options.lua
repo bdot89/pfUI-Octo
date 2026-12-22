@@ -89,7 +89,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     local title = MO.GO[part] or "The window"
     if pfUI.plates and pfUI.plates.OpenSection then pfUI.plates.OpenSection("mtwindows", title) else O:Open("mtwindows") end
   end
-  M.PreviewClick = function(win, part) MO.Open(part) end
+  M.PreviewClick = function(win, part) W.ByClick(function() MO.Open(part) end) end
   M.PreviewSized = function(win) MO.Apply() end
 
   -- the preview window follows the chosen window's settings
@@ -162,11 +162,11 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
       this.hl:Show()
       GameTooltip:SetOwner(this, "ANCHOR_TOP")
       GameTooltip:AddLine(this.part == "name" and "Name (and rank number)" or "Value: total, per second, percent")
-      GameTooltip:AddLine("Click: its settings", 1, 1, 1)
+      GameTooltip:AddLine("Click: its settings   Right-click: its options here", 1, 1, 1)
       GameTooltip:Show()
     end)
     h:SetScript("OnLeave", function() this.hl:Hide() GameTooltip:Hide() end)
-    h:SetScript("OnClick", function() MO.Open(this.part) end)
+    W.PartClick(h, function() MO.Open(this.part) end)
     MO.spots[key] = h
     return h
   end
@@ -327,7 +327,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
       local bgspot = CreateFrame("Button", nil, pw)
       bgspot:SetAllPoints(pw)
       bgspot:SetFrameLevel(pw:GetFrameLevel())
-      bgspot:SetScript("OnClick", function() MO.Open("window") end)
+      W.PartClick(bgspot, function() MO.Open("window") end)
       bgspot:EnableMouseWheel(true)
       bgspot:SetScript("OnMouseWheel", Wheel)
       -- the status bar opens its card
@@ -335,11 +335,11 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
         local stspot = CreateFrame("Button", nil, pw.status)
         stspot:SetAllPoints(pw.status)
         stspot:SetFrameLevel(pw.status:GetFrameLevel() + 2)
-        stspot:SetScript("OnClick", function() MO.Open("status") end)
+        W.PartClick(stspot, function() MO.Open("status") end)
         stspot:SetScript("OnEnter", function()
           GameTooltip:SetOwner(this, "ANCHOR_TOP")
           GameTooltip:AddLine("Status bar")
-          GameTooltip:AddLine("Click: its settings", 1, 1, 1)
+          GameTooltip:AddLine("Click: its settings   Right-click: its options here", 1, 1, 1)
           GameTooltip:Show()
         end)
         stspot:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1147,14 +1147,13 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
           this.hl:Show()
           GameTooltip:SetOwner(this, "ANCHOR_TOP")
           GameTooltip:AddLine("Threat label")
-          GameTooltip:AddLine("Click: its settings", 1, 1, 1)
+          GameTooltip:AddLine("Click: its settings   Right-click: its options here", 1, 1, 1)
           if C.meters.twhere == "screen" then
             GameTooltip:AddLine("It sits in its own box: move that with Move frames", 1, 1, 1)
           else
             GameTooltip:AddLine("Drag: move it", 1, 1, 1)
           end
           GameTooltip:AddLine("Shift + mouse wheel: text size", 1, 1, 1)
-          GameTooltip:AddLine("Right-click: put it back", 1, 1, 1)
           GameTooltip:Show()
         end)
         l:SetScript("OnLeave", function() this.hl:Hide() GameTooltip:Hide() end)
@@ -1167,9 +1166,10 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
         -- dragging runs in the holder's OnUpdate (the label's own is TH's)
         l:SetScript("OnMouseUp", function()
           if arg1 == "RightButton" then
-            C.meters.tx, C.meters.ty, C.meters.tsize = "0", "2", "13"
-            Place()
-            O:Refresh()
+            W.PartMenu("mtthreat", "Label", { back = function()
+              C.meters.tx, C.meters.ty, C.meters.tsize = "0", "2", "13"
+              Place()
+            end })
             return
           end
           local moved = this.moved
@@ -1280,7 +1280,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
       local spot = CreateFrame("Button", nil, pw)
       spot:SetAllPoints(pw)
       spot:SetFrameLevel(pw:GetFrameLevel())
-      spot:SetScript("OnClick", function() MO.cur = pw.cfg or id O:Open("mtwindows") end)
+      W.PartClick(spot, function() MO.cur = pw.cfg or id O:Open("mtwindows") end)
       local t = 0
       pw:SetScript("OnUpdate", function()
         if GetTime() < t then return end

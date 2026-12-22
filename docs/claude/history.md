@@ -2024,3 +2024,24 @@ Solid frames, no fading (10 Dec 2026, dennis + user: "NO FADING ... MAKE ALL THE
   a scrolling area" under them. W.Pin's 5th argument lead = { height, build }: stays above the preview, also when it is folded.
   W.HowTo draws one bar on every page: gold "EDIT IN THE PREVIEW", a button per key; zoom keys only under "?". Pages without their own line
   get it from W.PINHOW[page key] (octo-options.lua). A new editable preview: call W.HowTo or add its key there.
+
+## Section buttons and right-click menus on every preview (22 Dec 2026, NOT seen in game)
+User on a stack of folded headers: "tidy up and make a new way to display all this info ... hidden and hard to read ...
+overwhelming all menus do"; then on the Unit Frames preview: "make this preview squared fully interactable ... all menus can
+use right click options on preview to help reduce UI load and make it clear what everything does".
+- Cards never fold any more (W.IsOpen is always true; o.folded only still marks a card as an extra for Simple). Title = gold
+  edge + band. Long pages show one group at a time: O.CardTabs draws big equal buttons (max 6 a line).
+- O.SECTIONS (octo-options.lua): page key -> { { button, { card titles, "*" at the end = starts with } } }. O.AutoSections
+  puts the buttons above the first card after a page is built. A NEW card on a listed page goes in that list (else it lands
+  in the last section). Pages calling O.CardTabs themselves (and Unit Frames, Action Bars > Buttons) keep their own lists.
+  tests\run.lua checks every title, that names fit, and Find a setting. O.tabMem = last open section, this session only.
+- Right-click on a preview: W.Check / Slider / Dropdown / Color each leave a record in card.ctls; W.PartMenu(page, card,
+  { back, extra, name }) makes a W.TreeMenu of them (On / Off, - value +, wheel, lists of up to 20 beside it, colours open
+  the picker, Put it back, Open its page). No card = the whole page, card by card. So menu and page can never differ.
+- A preview part: W.PartClick(button, function that opens its card), or W.ByClick(fn, opt) inside an own OnClick. While
+  W.rightMenu is set, plates OpenSection and O:Open show the menu instead of going there. Empty space: W.Pin and W.ZoomBox.
+- W.Ctls(build) = the settings a builder would make, nothing drawn (UF.Quick: the columns beside the preview head the menu).
+- "Put it back" moved from the right-click itself into that menu. Previews with their own menus (combat text areas, cooldown
+  bars, totem set, target bar) keep them. W.HowTo adds "Right-click" to every bar by itself.
+- Unit Frames preview: fitted from the first picture (M.guessed), then drawn at quarter steps of the real size (Whole).
+- tests\xmas.lua: PFUI_SHOT_MENU="Buffs/Where" draws a page with that menu open.

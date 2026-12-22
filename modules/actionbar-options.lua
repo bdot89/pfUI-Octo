@@ -264,11 +264,11 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
         this.hl:Show()
         GameTooltip:SetOwner(this, "ANCHOR_TOP")
         GameTooltip:AddLine(title)
-        GameTooltip:AddLine("Click to change it", 1, 1, 1)
+        GameTooltip:AddLine("Click: its settings   Right-click: its options here", 1, 1, 1)
         GameTooltip:Show()
       end)
       h:SetScript("OnLeave", function() this.hl:Hide() GameTooltip:Hide() end)
-      h:SetScript("OnClick", function()
+      W.PartClick(h, function()
         -- (the note's target follows what the sample is showing)
         local pg, cd = page, card
         if this.follow then pg, cd = b.notePage or page, b.noteCard or card end
@@ -974,6 +974,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
       AB.bwrapped = true
       local OpenSection = P.OpenSection
       P.OpenSection = function(key, title)
+        if W.rightMenu then return OpenSection(key, title) end
         local sec = key == "abbuttons" and AB.BSECTION_OF[title]
         if sec and sec ~= AB.bsec then AB.BSetSection(sec, true) end
         return OpenSection(key, title)

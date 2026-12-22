@@ -632,6 +632,26 @@ local function Changed()
 end
 W.Changed = Changed
 
+-- (22 Dec 2026, user: "all menus can use right click options on preview") every setting of a card is kept in its list
+-- (card.ctls), so a right-click on a preview can show the same settings in a menu (W.PartMenu). While W.rec is a list
+-- nothing is drawn: W.Ctls(build) gives the settings a builder would make.
+local function Ctl(p, d)
+  if W.rec then table.insert(W.rec, d) return true end
+  local c = p.cur
+  if c and c.title then
+    c.ctls = c.ctls or {}
+    table.insert(c.ctls, d)
+  end
+end
+function W.Ctls(build)
+  local was, list = W.rec, {}
+  W.rec = list
+  local good, err = pcall(build, {})
+  W.rec = was
+  if not good then error(err, 0) end
+  return list
+end
+
 -- A flat button; b:SetText works (its font string is the button's).
 function W.Button(parent, text, width, height, name)
   local b = CreateFrame("Button", name, parent)
@@ -919,7 +939,10 @@ function W.Pin(p, title, tip, build, lead)
   p.cur = c
   p.howDone = nil
   build(p)
-  if W.HowTo and not p.howDone and W.PINHOW[p.key or ""] then W.HowTo(p, W.Row(p, 26, 0, 4), W.PINHOW[p.key]) end
+  if W.HowTo and not p.howDone and p.key then W.HowTo(p, W.Row(p, 26, 0, 4), W.PINHOW[p.key] or "Right-click: its options") end
+  -- a right-click where nothing else takes it: every setting of the page
+  inner:EnableMouse(true)
+  inner:SetScript("OnMouseUp", function() if arg1 == "RightButton" and p.key then W.PartMenu(p.key) end end)
   p.cur = was
   local key = p.key or title
   local function Store() local s = B.Store() s.pins = s.pins or {} return s.pins end
@@ -1243,6 +1266,7 @@ function W.CloseMenus()
 end
 
 function W.Space(p, h)
+  if W.rec then return end
   W.Row(p, h or 6, 0, 0)
 end
 
@@ -1301,6 +1325,7 @@ end
 
 -- A small accent heading with a line after it, for a side column.
 function W.SideHead(p, text)
+  if W.rec then table.insert(W.rec, { kind = "head", label = text }) return end
   local r = W.Row(p, 20, 0, 8)
   local fs = W.Font(r:CreateFontString(nil, "OVERLAY"), 11, C.accent[1], C.accent[2], C.accent[3])
   fs:SetPoint("LEFT", r, "LEFT", 4, 0)
@@ -2089,6 +2114,7 @@ end
 
 -- full: take the whole row (a label too long for half a row does by itself).
 function W.Check(p, label, desc, get, set, full)
+  if Ctl(p, { kind = "check", label = label, desc = desc, get = get, set = set }) then return end
   local row, c, fs = SettingRow(p, label, full)
   if not full and LabelWidth(fs) > HALF - 68 then full = true end
   row:SetWidth(full and math.min(c.width, COL2 + HALF) or math.min(c.width, HALF))
@@ -2174,6 +2200,7 @@ end
 
 -- fmt: a function(value) -> text, or nil for a plain number
 function W.Slider(p, label, desc, min, max, step, get, set, fmt)
+  if Ctl(p, { kind = "slider", label = label, desc = desc, get = get, set = set, min = min, max = max, step = step, fmt = fmt }) then return end
   -- (8 Nov 2026) one line: label left, slider and its number box right
   local row, c, lab = SettingRow(p, label)
   local val = W.NumberBox(row, 52)
@@ -2491,6 +2518,32 @@ do
     r.text:SetJustifyH("LEFT")
     r.more = W.Font(r:CreateFontString(nil, "OVERLAY"), 12, C.dim[1], C.dim[2], C.dim[3])
     r.more:SetPoint("RIGHT", r, "RIGHT", -8, 0)
+    -- (a number or a choice: - value +, the wheel too)
+    local function Step(sign, x)
+      local b = W.Button(r, sign, 17, 15)
+      b:SetPoint("RIGHT", r, "RIGHT", x, 0)
+      b.dir = sign == "+" and 1 or -1
+      b:SetScript("OnClick", function()
+        local d = r.d
+        if not d or not d.step then return end
+        d.step(this.dir)
+        W.TreeRefresh()
+      end)
+      b:Hide()
+      return b
+    end
+    r.plus, r.minus = Step("+", -5), Step("-", -122)
+    r.val = W.Font(r:CreateFontString(nil, "OVERLAY"), 11, 1, 1, 1)
+    r.val:SetPoint("LEFT", r.minus, "RIGHT", 2, 0)
+    r.val:SetPoint("RIGHT", r.plus, "LEFT", -2, 0)
+    r.val:SetHeight(12)
+    r.val:SetJustifyH("CENTER")
+    r:SetScript("OnMouseWheel", function()
+      local d = this.d
+      if not d or not d.step then return end
+      d.step((arg1 or 0) > 0 and 1 or -1)
+      W.TreeRefresh()
+    end)
     r.rule = r:CreateTexture(nil, "ARTWORK")
     r.rule:SetTexture(U.WHITE)
     r.rule:SetVertexColor(C.line[1], C.line[2], C.line[3], 1)
@@ -2522,7 +2575,7 @@ do
     return r
   end
   local function Fill(f, lines, w)
-    f:SetWidth(w)
+    f:SetWidth(lines.w or w)
     for i, d in ipairs(lines) do
       local r = Row(f, i)
       r.d = d
@@ -2530,7 +2583,12 @@ do
       local c = d.head and C.accent or d.red and { 1, .4, .4 } or C.text
       r.text:SetTextColor(c[1], c[2], c[3])
       r.text:SetPoint("LEFT", r, "LEFT", d.head and 9 or 24, 0)
-      r.more:SetText(d.sub and ">" or "")
+      if d.step then r.plus:Show() r.minus:Show() else r.plus:Hide() r.minus:Hide() end
+      r:EnableMouseWheel(d.step and true or false)
+      r.val:SetText(d.val or "")
+      r.text:SetPoint("RIGHT", r, "RIGHT", d.val and -142 or -22, 0)
+      r.text:SetHeight(13)
+      r.more:SetText(d.sub and not d.step and ">" or "")
       if d.on then r.tick:Show() else r.tick:Hide() end
       if d.rule then r.rule:Show() else r.rule:Hide() end
       r:Show()
@@ -2580,6 +2638,148 @@ do
     m:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", (x or 0) / s - 6, (y or 0) / s + 6)
     m:Show()
     return m
+  end
+end
+
+-- ---------------------------------------------------------------- right-click on a preview = that part's settings
+-- (22 Dec 2026, user: "fully interactable like the others right click options all menus can use right click options on
+-- preview to help reduce UI load and make it clear what everything does!") The menu is made from the card's own
+-- settings, so it never differs from the page. A part's click handler goes through W.ByClick / W.PartClick: a left
+-- click opens its card as before, a right click turns the same call (plates OpenSection, O:Open) into the menu.
+do
+  local LONG = 20 -- a list longer than this is stepped through or picked on the page
+  local function Options(c)
+    local list = c.options
+    if type(list) == "function" then list = list() end
+    local out = {}
+    for _, o in ipairs(type(list) == "table" and list or {}) do if o.key ~= nil then table.insert(out, o) end end
+    return out
+  end
+  local function Plain(o) return W.T(o.label or tostring(o.key)) end
+  -- one setting as a menu line; top: lists may open beside it
+  function W.CtlLine(c, top)
+    if c.kind == "head" then return { label = string.upper(W.T(c.label)), head = true } end
+    local d = { label = W.T(c.label), tip = c.desc and W.T(c.desc) or nil }
+    if c.kind == "check" then
+      d.val = c.get() and "|cff55dd66" .. W.T("On") .. "|r" or "|cffe07070" .. W.T("Off") .. "|r"
+      d.fn = function() c.set(not c.get()) Changed() end
+    elseif c.kind == "slider" then
+      local step = c.step or 1
+      local v = tonumber(c.get()) or c.min
+      d.val = c.fmt and c.fmt(v) or string.format("%." .. Decimals(step) .. "f", v)
+      -- (a wide range moves in bigger steps: about 40 clicks from end to end)
+      local jump = step * math.max(1, math.floor((c.max - c.min) / step / 40))
+      d.step = function(dir)
+        local n = (tonumber(c.get()) or c.min) + dir * jump
+        n = c.min + math.floor((n - c.min) / step + .5) * step
+        c.set(math.max(c.min, math.min(c.max, n)))
+        Changed()
+      end
+    elseif c.kind == "drop" then
+      local list, at = Options(c), nil
+      local cur = c.get()
+      for i, o in ipairs(list) do if o.key == cur then at = i end end
+      d.val = at and Plain(list[at]) or "-"
+      d.step = function(dir)
+        local n = table.getn(list)
+        if n == 0 then return end
+        local i = (at or (dir > 0 and 0 or 1)) + dir
+        if i > n then i = 1 elseif i < 1 then i = n end
+        c.set(list[i].key)
+        Changed()
+      end
+      if top and table.getn(list) <= LONG then
+        d.sub = function()
+          local out, now = {}, c.get()
+          for _, o in ipairs(Options(c)) do
+            local key = o.key
+            table.insert(out, { label = Plain(o), on = key == now, fn = function() c.set(key) Changed() end })
+          end
+          return out
+        end
+      end
+    elseif c.kind == "color" then
+      d.label = "|cff" .. string.gsub(W.Hex(c.get()), "#", "") .. "\226\150\160|r " .. d.label
+      d.fn, d.close = c.pick, true
+      if not c.pick then return nil end
+    end
+    return d
+  end
+  local function Add(out, ctls, top)
+    local has = {}
+    for _, c in ipairs(ctls or {}) do
+      if c.label and not has[c.label] then
+        local good, d = pcall(W.CtlLine, c, top)
+        if good and d then
+          if not d.head then has[c.label] = true end
+          table.insert(out, d)
+        end
+      end
+    end
+  end
+  -- key: the page; title: its card (nil = every card of the page, each a list); opt: back = function that puts the
+  -- part back where it was, extra = more settings on top (W.Ctls), name = the menu's heading
+  function W.PartMenu(key, title, opt)
+    local O = B.Options
+    if O.ALIAS and O.ALIAS[key] then key = O.ALIAS[key] end
+    if not O.BUILD[key] then return end
+    opt = opt or {}
+    local p = O:Page(key)
+    local card
+    for _, c in ipairs(p.cards) do if c.title == title then card = c end end
+    local function Go()
+      W.CloseMenus()
+      if card and pfUI.plates and pfUI.plates.OpenSection then pfUI.plates.OpenSection(key, title) else O:Open(key) end
+    end
+    return W.TreeMenu(function()
+      local out = { w = 330 }
+      table.insert(out, { label = W.T(opt.name or title or "Options"), head = true })
+      if card then
+        local all = {}
+        for _, c in ipairs(opt.extra or {}) do table.insert(all, c) end
+        local mine = {}
+        for _, c in ipairs(all) do mine[c.label or ""] = true end
+        for _, c in ipairs(card.ctls or {}) do if not mine[c.label or ""] then table.insert(all, c) end end
+        Add(out, all, true)
+      else
+        local many = table.getn(p.cards) > 14
+        for _, c in ipairs(p.cards) do
+          local cc = c
+          if c.ctls and not (many and c.advanced) then
+            table.insert(out, { label = W.T(c.title), sub = function()
+              local list = { w = 330 }
+              Add(list, cc.ctls)
+              return list
+            end })
+          end
+        end
+      end
+      table.insert(out, { label = "", rule = true })
+      if opt.back then
+        table.insert(out, { label = W.T("Put it back"), tip = W.T("Its place and size as they were at first."), fn = function() opt.back() Changed() end })
+      end
+      table.insert(out, { label = W.T(card and "Open its page" or "Open this page"), fn = Go, close = true })
+      return out
+    end)
+  end
+  -- runs fn; on a right click every "open this card" in it shows the menu instead
+  function W.ByClick(fn, opt)
+    if _G.arg1 == "RightButton" then W.rightMenu = opt or {} end
+    local good, err = pcall(fn)
+    W.rightMenu = nil
+    if not good then error(err, 0) end
+  end
+  function W.PartClick(b, fn, opt)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:SetScript("OnClick", function() W.ByClick(fn, opt) end)
+  end
+  -- true when a right click asked: the menu is up, nothing else is to open
+  function W.TakeRight(key, title)
+    local opt = W.rightMenu
+    if not opt then return false end
+    W.rightMenu = nil
+    W.PartMenu(key, title, opt)
+    return true
   end
 end
 
@@ -2840,6 +3040,7 @@ end
 
 -- options: { { key = ..., label = ... }, ... }
 function W.Dropdown(p, label, desc, options, get, set)
+  if Ctl(p, { kind = "drop", label = label, desc = desc, get = get, set = set, options = options }) then return end
   -- (8 Nov 2026) one line: label left, the box right
   local row, c, lab = SettingRow(p, label)
   local dw = 180 -- = slider (120) + gap + number box: right-hand controls share one left edge
@@ -3394,6 +3595,8 @@ function W.More(p, title, build, tip)
 end
 
 function W.Color(p, label, desc, get, set, def)
+  local ctl = { kind = "color", label = label, desc = desc, get = get, set = set }
+  if Ctl(p, ctl) then return end
   -- (8 Nov 2026) label left, the swatch right; the whole row picks
   local row, c, fs = SettingRow(p, label)
   -- (3 Dec 2026, user: "clean and visible") a wide chip and its hex beside it, so the colour reads at a glance
@@ -3404,7 +3607,8 @@ function W.Color(p, label, desc, get, set, def)
   hex:SetPoint("RIGHT", sw, "LEFT", -6, 0)
   sw.hex = hex
   local Apply, tip = BindSwatch(sw, label, desc, get, set, def, W.ColorWhere(p, label))
-  RowHit(row, fs, label, tip, function() sw:Click() end)
+  ctl.pick = function() sw:Click() end
+  RowHit(row, fs, label, tip, ctl.pick)
   c.lastRow, row.ctrlW = row, 100
   PutHalf(c, row, 1)
   Index(p, label, desc, row)
@@ -3433,6 +3637,7 @@ end
 -- the 5th field) lights the button while it returns true. Buttons grow to
 -- fit their words.
 function W.Buttons(p, list)
+  if W.rec then return end
   local mid = Cur(p).inPin or list.mid -- (list.mid: centred outside a preview strip too)
   local row = W.Row(p, 24, 0, 6)
   local x = 0
