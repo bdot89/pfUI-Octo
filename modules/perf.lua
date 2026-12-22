@@ -235,7 +235,7 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     while f and n < 20000 do
       local ok, ms = pcall(_G.GetFrameCPUUsage, f, false)
       if ok and tonumber(ms) and ms > 0 then
-        table.insert(r.frames, { Label(f), ms })
+        table.insert(r.frames, { Label(f), ms, f })
         local tag = PF.tags[f]
         if tag then parts[tag] = (parts[tag] or 0) + ms end
       end
@@ -1356,12 +1356,146 @@ pfUI:RegisterModule("perf", "vanilla", function ()
   _G.SLASH_PFSTRESS1 = "/pfstress"
   _G.SlashCmdList.PFSTRESS = function(msg) PF.Stress(msg) end
 
-  -- /pfperf [on|off|reset|clean]
+  -- ---------------------------------------------------------------- the fight recorder
+  -- (22 Dec 2026, user: "you could use all 80 bots in a raid to test pfui") a pretend fight outside the game counts work,
+  -- only the game itself shows what a fight feels like. /pfperf raid switches it on (with ClassicAPI's measuring; the
+  -- interface reloads); every fight of 10 s or more is then written down: frame rate, the slowest frames with the
+  -- scripts that ran long in them, memory, and what each part of pfUI cost. /pfperf raid again = off. The last 12
+  -- fights are kept in pfUI_cache.fightrec (written to disk at /reload or logout); /pfperf fights lists them.
+  PF.REC_KEEP, PF.REC_MIN, PF.REC_SLOW = 12, 10, .04
+  function PF.Recording() return C.perf.fightrec == "1" end
+  function PF.RecStart()
+    if not PF.Recording() or PF.rec then return end
+    local r = { at = Now(), n = 0, sum = 0, worst = 0, over33 = 0, over50 = 0, over100 = 0, slow = {}, secs = {}, cleans = 0,
+      kb0 = gcinfo and gcinfo() or 0, base = {} }
+    r.kb = r.kb0
+    -- the scripts watched for the slow frames: the busiest of the fight before
+    r.watch = PF.recWatch or {}
+    for i, w in ipairs(r.watch) do r.base[i] = PF.RecCPU(w[2]) end
+    if PF.profiling then PF.Reset() for i in ipairs(r.watch) do r.base[i] = 0 end end
+    PF.rec = r
+    PF.recFrame:Show()
+  end
+  function PF.RecCPU(f)
+    local ok, ms = pcall(_G.GetFrameCPUUsage, f, false)
+    return ok and tonumber(ms) or 0
+  end
+  function PF.RecTick(dt)
+    local r = PF.rec
+    if not r then return end
+    r.n, r.sum = r.n + 1, r.sum + dt
+    if dt > r.worst then r.worst = dt end
+    if dt > .1 then r.over100 = r.over100 + 1 end
+    if dt > .05 then r.over50 = r.over50 + 1 end
+    if dt > .0334 then r.over33 = r.over33 + 1 end
+    -- frames of each second of the fight
+    local s = math.floor(r.sum) + 1
+    r.secs[s] = (r.secs[s] or 0) + 1
+    local kb = gcinfo and gcinfo() or 0
+    local cleaned = kb < r.kb - 1024
+    if cleaned then r.cleans = r.cleans + 1 end
+    r.kb = kb
+    local slow = dt >= PF.REC_SLOW
+    local who
+    if PF.profiling then
+      for i, w in ipairs(r.watch) do
+        local ms = PF.RecCPU(w[2])
+        local d = ms - (r.base[i] or 0)
+        r.base[i] = ms
+        if slow and d >= 1 then who = (who and (who .. ", ") or "") .. w[1] .. string.format(" %.0f ms", d) end
+      end
+    end
+    if slow then
+      table.insert(r.slow, { math.floor(r.sum * 10) / 10, math.floor(dt * 1000 + .5), cleaned and "memory clean-up" or nil, who })
+      if table.getn(r.slow) > 40 then
+        table.sort(r.slow, function(a, b) return a[2] > b[2] end)
+        for i = table.getn(r.slow), 21, -1 do table.remove(r.slow, i) end
+      end
+    end
+  end
+  -- the frame rate of the slowest second (the first and the last one are not whole)
+  local function Lowest(secs)
+    local n, low = table.getn(secs), nil
+    for i = 2, n - 1 do if not low or secs[i] < low then low = secs[i] end end
+    return low or secs[1] or 0
+  end
+  function PF.RecStop()
+    local r = PF.rec
+    if not r then return end
+    PF.rec = nil
+    PF.recFrame:Hide()
+    if r.sum < PF.REC_MIN then return end
+    local top, parts, pf = {}, {}, nil
+    if PF.profiling then
+      local m = PF.Measure()
+      if m then
+        PF.recWatch = {}
+        for i = 1, math.min(40, table.getn(m.frames)) do table.insert(PF.recWatch, { m.frames[i][1], m.frames[i][3] }) end
+        for i = 1, math.min(25, table.getn(m.frames)) do top[i] = string.format("%s  %.2f", m.frames[i][1], m.frames[i][2] / m.secs) end
+        for i = 1, math.min(25, table.getn(m.parts)) do parts[i] = string.format("%s  %.2f", m.parts[i][1], m.parts[i][2] / m.secs) end
+        pf = m.pfui and math.floor(m.pfui / m.secs * 100) / 100
+        -- (the measured frames are not kept: they would hold every frame's line in memory)
+        PF.report = nil
+      end
+    end
+    table.sort(r.slow, function(a, b) return a[2] > b[2] end)
+    local e = {
+      when = date and date("%d %b %H:%M") or "", zone = GetRealZoneText and GetRealZoneText() or "", raid = GetNumRaidMembers(),
+      version = pfUI.version and pfUI.version.octo, secs = math.floor(r.sum), fps = math.floor(r.n / r.sum + .5), low = Lowest(r.secs),
+      worst = math.floor(r.worst * 1000 + .5), over33 = r.over33, over50 = r.over50, over100 = r.over100, cleans = r.cleans,
+      mb0 = math.floor(r.kb0 / 1024), mb1 = math.floor(r.kb / 1024), pfui = pf, top = top, parts = parts, slow = {},
+    }
+    for i = 1, math.min(20, table.getn(r.slow)) do
+      local s = r.slow[i]
+      e.slow[i] = s[1] .. " s: " .. s[2] .. " ms" .. (s[3] and (", " .. s[3]) or "") .. (s[4] and (", " .. s[4]) or "")
+    end
+    pfUI_cache.fightrec = pfUI_cache.fightrec or {}
+    table.insert(pfUI_cache.fightrec, e)
+    while table.getn(pfUI_cache.fightrec) > PF.REC_KEEP do table.remove(pfUI_cache.fightrec, 1) end
+    Say("fight written down - " .. PF.RecLine(e))
+    return e
+  end
+  function PF.RecLine(e)
+    return "|cffffffff" .. e.fps .. "|r FPS, slowest second |cffffffff" .. e.low .. "|r, worst frame |cffffffff" .. e.worst .. " ms|r ("
+      .. e.secs .. " s, " .. (e.zone or "?") .. (e.raid > 0 and (", " .. e.raid .. " in the raid") or "") .. ")"
+  end
+  PF.recFrame = CreateFrame("Frame", "pfFightRecorder")
+  PF.recFrame:Hide()
+  PF.recFrame:SetScript("OnUpdate", function() PF.RecTick(arg1 or 0) end)
+  do
+    local e = CreateFrame("Frame")
+    e:RegisterEvent("PLAYER_REGEN_DISABLED")
+    e:RegisterEvent("PLAYER_REGEN_ENABLED")
+    e:SetScript("OnEvent", function()
+      if event == "PLAYER_REGEN_DISABLED" then PF.RecStart() else PF.RecStop() end
+    end)
+  end
+  function PF.RecSwitch(on)
+    C.perf.fightrec = on and "1" or "0"
+    if PF.CanMeasure() and PF.profiling ~= on then PF.SetProfiling(on) return end
+    if on then
+      Say("the fight recorder is on: every fight of " .. PF.REC_MIN .. " s or more is written down. Type /pfperf raid again when you are done.")
+      if not PF.CanMeasure() then Say("(without ClassicAPI only the frame rate and memory, not which script was slow)") end
+    else
+      PF.RecStop()
+      Say("the fight recorder is off. /pfperf fights shows them.")
+    end
+  end
+
+  -- /pfperf [on|off|reset|clean|raid|fights]
   _G.SLASH_PFPERF1 = "/pfperf"
   _G.SlashCmdList.PFPERF = function(msg)
     msg = string.lower(msg or "")
     if msg == "on" then PF.SetProfiling(true) return end
     if msg == "off" then PF.SetProfiling(false) return end
+    if msg == "raid" then PF.RecSwitch(not PF.Recording()) return end
+    if msg == "fights" then
+      local list = pfUI_cache.fightrec or {}
+      if table.getn(list) == 0 then Say("no fights written down yet. /pfperf raid switches the recorder on.") return end
+      Say("the last fights:")
+      for _, e in ipairs(list) do DEFAULT_CHAT_FRAME:AddMessage("  " .. (e.when or "") .. "  " .. PF.RecLine(e)) end
+      return
+    end
     if msg == "reset" then PF.Reset() Say("numbers reset.") return end
     if msg == "clean" then PF.Clean("by hand") Say("memory cleaned: " .. (PF.last and PF.last.freed or 0) .. " KB freed.") return end
     if not PF.CanMeasure() then Say("measuring needs ClassicAPI.") return end

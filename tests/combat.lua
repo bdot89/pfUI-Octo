@@ -90,3 +90,33 @@ if M and M.SteadyOrder then
   ok(o[1].name == "A" and o[2].name == "B" and o[3].name == "C", "well above goes all the way up")
   M.threatOrder = keep
 end
+
+-- memory: the vendor prices are one text, answered like a table; the options' sidebar is not built at login
+do
+  local list = pfUI.PackedList(":1=2,3:40=5,60:41=7,0:1000=11,12")
+  ok(list[1] == "2,3" and list[41] == "7,0" and list[1000] == "11,12" and not list[2] and not list[4] and not list["x"], "packed prices are found, others are not")
+  ok(rawget(list, 41) == "7,0", "and remembered")
+  local many, last = {}, nil
+  for i = 1, 3000 do many[i] = ":" .. (i * 3) .. "=" .. i .. "," .. (i + 1) end
+  list = pfUI.PackedList(table.concat(many))
+  local good = true
+  for i = 1, 9100 do
+    local want = math.mod(i, 3) == 0 and i <= 9000 and (i / 3) .. "," .. (i / 3 + 1) or nil
+    if (list[i] or nil) ~= want then good, last = false, i end
+  end
+  ok(good, "every one of 3,000 packed prices, and none between them (" .. tostring(last) .. ")")
+end
+
+-- pfUI's own category list never shows behind an options page (22 Dec 2026: seen in a picture)
+do
+  local g = pfUI.gui
+  local was = g:IsShown()
+  g:Show()
+  local seen
+  for _, cat in ipairs(g.frames.order or {}) do
+    local name = cat.text and cat.text:GetText()
+    if cat:IsVisible() then seen = (seen and seen .. ", " or "") .. tostring(name) end
+  end
+  ok(not seen, "the old category list stays out of sight (" .. tostring(seen) .. ")")
+  if not was then g:Hide() end
+end

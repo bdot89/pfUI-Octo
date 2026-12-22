@@ -1946,3 +1946,22 @@ Solid frames, no fading (10 Dec 2026, dennis + user: "NO FADING ... MAKE ALL THE
 - TH.Keep saves the look you have as "Before <theme>" and never writes over a kept one; the same look is not kept twice.
 - Everything a ready-made theme sets must be captured (tests\themes.lua checks it), or going back leaves it changed.
 - Buttons read the text boxes themselves: W.Edit only stores on Enter.
+
+## Wide options window, combat pass, memory (22 Dec 2026, NOT seen in game; no new game files = /reload is enough)
+- User: "COMBAT NEEDS TO BE SUPER SMOOTH", settings "never duplicated", "save memory anywhere", window "as clean as" EllesmereUI's.
+- Window: landscape, cards in up to three columns, one place per setting (tests\options-audit.lua, PFUI_AUDIT_OPTIONS=<file>).
+- Measure a fight: `PFUI_FRAMEPROF=raid` + LuaHost tests\run.lua (tests\raidprof.lua, ~15 s, 40 players, ~480 events a second).
+  PFUI_RAIDPROF_WHO=<part of a handler's name> = its lines (-O instructions, -L game calls); PFUI_RAIDPROF_KB=1 = garbage only;
+  PFUI_RAIDPROF_DLL=1 = ClassicAPI's combat log feeds the meters (what most players have). RAIDPROF-1 = single moments (stance, roster,
+  gear). "RAIDPROF meters" must stay 41 people / 182129 damage (523509 with DLL). Compare only runs of the same raidprof.lua.
+- Rules it left: raid frames leave OnUpdate at once (octoIdle); uf.FULL_PER_FRAME full redraws per drawn frame; action buttons 12 per
+  frame, hidden ones go stale; meter lines get only new numbers while their look is the same (LookRev / SameLook: a NEW look setting
+  must be in C.meters or the window's table to be noticed); one meter window per frame; pixelsnap looks at one frame in a fight.
+  tests\combat.lua guards them.
+- Fight recorder: /pfperf raid (on, reloads; again = off), /pfperf fights. Saved in pfUI_cache.fightrec (account SavedVariables pfUI.lua,
+  after /reload): fps, low = slowest second, slow = the 20 slowest frames with the scripts in them, top / parts in ms a second. For the
+  80-bot raid on the test realm: play a fight, /reload, read that file.
+- Memory 12.3 -> 9.8 MB (PFUI_MEMWALK=1; PFUI_MEMWALK_IN=<pfUI key> shows what is inside one owner): the options' sidebar was rebuilt
+  for every page added at login (10,000 pieces); now O:NavDirty() + built on first read. pfSellData is one text (pfUI.PackedList, ids
+  must go up); never pairs() over it. pfUI.module[x] is `true` once started.
+- Look at the options pages as pictures after touching the sidebar: pfUI's old category list stood over the page for an hour.

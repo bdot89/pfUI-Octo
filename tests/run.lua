@@ -256,6 +256,7 @@ for k, v in pairs(pfUI_locale) do allLocales[k] = v end
 -- module and page below can be tested
 local realSetPart, partsOff = pfUI.SetPart, 0
 pfUI.SetPart = function(p, on) if not on then partsOff = partsOff + 1 end end
+pfUI.keepStarts = true
 Mock.Fire("ADDON_LOADED", "pfUI")
 pfUI.SetPart = realSetPart
 ok(partsOff == table.getn(pfUI.PARTS), "a new character starts with every extra part off (" .. partsOff .. ")")

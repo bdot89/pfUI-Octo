@@ -512,7 +512,8 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
     -- (4 Dec 2026, user: "once you have clicked on this part where the new is it removes the new from this part
     -- only") a tab's NEW goes once its page was opened, a section's once the section was; the settings keep theirs
     local s = N.Store()
-    for _, grp in ipairs(O.groups or {}) do
+    -- (not made yet: nothing to mark - BuildNav calls this again)
+    for _, grp in ipairs(rawget(O, "groups") or {}) do
       local any = false
       for _, b in ipairs(grp.buttons or {}) do
         local key = b.key and string.sub(b.key, 1, 2) == "o:" and string.sub(b.key, 3)

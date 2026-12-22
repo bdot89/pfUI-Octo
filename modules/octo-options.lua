@@ -969,8 +969,23 @@ X.NAV_W = NAV_W
       sec[2] = out
     end
     self.BUILD[key] = build
-    if self.frame then self:BuildNav() end
+    if self.frame then
+      if g:IsShown() and not self.starting then self:BuildNav() else self:NavDirty() end
+    end
   end
+  -- (22 Dec 2026, "see if we can save memory anywhere") the sidebar was built again for every page a module added at
+  -- login - 30 times over, ten thousand pieces, and the game never frees one. A new page now only marks the lists as
+  -- old; whoever reads one of them first (the window opening, a page opened from elsewhere) gets it built, once.
+  local NAVLISTS = { nav = true, groups = true, groupOf = true, legacy = true, navItems = true }
+  function O:NavDirty()
+    for _, it in ipairs(rawget(self, "navItems") or {}) do it:Hide() end
+    for k in pairs(NAVLISTS) do self[k] = nil end
+  end
+  setmetatable(O, { __index = function(t, k)
+    if not NAVLISTS[k] or not rawget(t, "navFrame") then return nil end
+    t:BuildNav()
+    return rawget(t, k)
+  end })
 
   -- ---------------------------------------------------------------- the shell
 
@@ -1259,7 +1274,7 @@ X.NAV_W = NAV_W
 
     self:BuildGrip(f)
     self:ApplyAlpha()
-    self:BuildNav()
+    -- (the sidebar's list is made when the window opens: NavDirty)
   end
 
   -- The window's size (user, 22 Oct 2026: "a window resize slider on the
@@ -2070,6 +2085,12 @@ X.NAV_W = NAV_W
     local out = {}
     for _, cat in ipairs(g.frames.order or {}) do
       local name = cat.text and cat.text:GetText()
+      -- (22 Dec 2026) one that an Octo section took over is put away too: it stood over the page, now that this list is
+      -- made once, after every section has come
+      if name and name ~= SEARCH and cat:GetParent() ~= hidden then
+        cat:SetParent(hidden)
+        for _, child in ipairs(cat.children or {}) do child:SetParent(hidden) end
+      end
       if name and name ~= SEARCH and not O.replaced[name] and not O.replaced[O.En(name)] then
         local entry = { name = name, en = O.En(name), cat = cat, pages = {} }
         for _, child in ipairs(cat.children or {}) do
@@ -2084,8 +2105,7 @@ X.NAV_W = NAV_W
   -- (re)builds the topic list: Octo sections first, then pfUI's categories
   function O:BuildNav()
     if not self.navFrame then return end
-    self.navItems = self.navItems or {}
-    for _, it in ipairs(self.navItems) do it:Hide() end
+    for _, it in ipairs(rawget(self, "navItems") or {}) do it:Hide() end
     self.navItems, self.groups, self.nav, self.groupOf, self.legacy = {}, {}, {}, {}, {}
 
     local function Group(name, single)
@@ -4285,13 +4305,19 @@ X.NAV_W = NAV_W
   local onShow = g:GetScript("OnShow")
   g:SetScript("OnShow", function()
     -- (26 Nov 2026) the options pages that waited at login start now, before the list is made
+    O.starting = true
     local late = pfUI.StartDeferred and pfUI.StartDeferred()
+    O.starting = nil
     if late then O.navCount = nil end
     if onShow then onShow() end
     -- categories added since (late modules, the search page) join the list
     -- (stand-in pages for switched-off features, once every module has run)
-    if not O.standinsAdded then O.standinsAdded = true O:AddStandIns() end
-    if O.navCount ~= O:CountLegacy() then O:BuildNav() end
+    if not O.standinsAdded then
+      O.standinsAdded, O.starting = true, true
+      O:AddStandIns()
+      O.starting = nil
+    end
+    if O.navCount ~= O:CountLegacy() or not rawget(O, "groups") then O:BuildNav() end
     O.first = O.first or (O.octo[1] and O.octo[1][2][1] and ("o:" .. O.octo[1][2][1][1]))
     O:RefreshQuick()
     O:LayoutNav()

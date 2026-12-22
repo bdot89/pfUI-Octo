@@ -708,12 +708,20 @@ function pfUI.StartDeferred()
   return true
 end
 
+-- (22 Dec 2026, memory) a start function runs once: afterwards only "it is there" is kept, and its code can go
+-- (pfUI.keepStarts: the tests start some of them again)
 function pfUI:LoadModule(m)
-  Start("module", m, pfUI.module[m])
+  local fn = pfUI.module[m]
+  if type(fn) ~= "function" then return end
+  Start("module", m, fn)
+  if not pfUI.keepStarts then pfUI.module[m] = true end
 end
 
 function pfUI:LoadSkin(s)
-  Start("skin", s, pfUI.skin[s])
+  local fn = pfUI.skin[s]
+  if type(fn) ~= "function" then return end
+  Start("skin", s, fn)
+  if not pfUI.keepStarts then pfUI.skin[s] = true end
 end
 
 pfUI:SetScript("OnEvent", function()

@@ -110,3 +110,67 @@ for i = 1, math.min(tonumber(os.getenv("PFUI_MEMWALK_N") or "") or 60, table.get
   local r = rows[i]
   print(string.format("MEMWALK %8.0f KB  %7d tables %7d strings  %s", r.b / 1024, r.t, r.s, r.name))
 end
+
+-- PFUI_MEMWALK_IN=<owner key of pfUI>: what is inside one owner, by the way it is reached (breadth first, so each thing
+-- is counted on its shortest way), summed over the first steps of that way
+do
+  local want = os.getenv("PFUI_MEMWALK_IN")
+  if want then
+    local been, from, step = {}, {}, {}
+    for _, v in ipairs({ _G, pfUI, pfUI.env, Mock, string, table, math, os, io, debug, coroutine }) do if v then been[v] = true end end
+    for k, v in pairs(pfUI) do if tostring(k) < want and (type(v) == "table" or type(v) == "function") then
+      -- (what the owners before it hold is theirs)
+      local st, m = { v }, 1
+      while m > 0 do
+        local x = st[m] st[m] = nil m = m - 1
+        if (type(x) == "table" or type(x) == "function") and not been[x] then
+          been[x] = true
+          if type(x) == "table" then
+            for a, b in pairs(x) do m = m + 1 st[m] = a m = m + 1 st[m] = b end
+          else
+            for i = 1, 255 do local n, u = debug.getupvalue(x, i) if not n then break end m = m + 1 st[m] = u end
+          end
+        end
+      end
+    end end
+    local q, head, tail, sum = { pfUI[want] }, 1, 1, {}
+    been[pfUI[want]] = true
+    from[1] = want
+    local DEEP = tonumber(os.getenv("PFUI_MEMWALK_DEEP") or "") or 4
+    step[1] = 0
+    while head <= tail do
+      local x, path, d = q[head], from[head], step[head]
+      q[head] = nil
+      head = head + 1
+      local bytes = 40
+      local function Go(k, v)
+        if type(v) == "string" then
+          if not been[v] then been[v] = true bytes = bytes + 24 + string.len(v) end
+        elseif (type(v) == "table" or type(v) == "function") and not been[v] then
+          been[v] = true
+          tail = tail + 1
+          q[tail] = v
+          step[tail] = d + 1
+          from[tail] = d < DEEP and (path .. " > " .. string.sub(tostring(type(k) == "number" and "#" or type(k) == "table" and "(table)" or k), 1, 34)) or path
+        end
+      end
+      if type(x) == "table" then
+        local widget = getmetatable(x) == WMETA
+        for k, v in pairs(x) do
+          if widget and MOCKFIELD[k] then
+            if k == "scripts" then for n, fn in pairs(v) do Go(n, fn) end end
+          else bytes = bytes + 40 Go("key", k) Go(k, v) end
+        end
+      else
+        for i = 1, 255 do local n, u = debug.getupvalue(x, i) if not n then break end bytes = bytes + 8 Go("^" .. n, u) end
+      end
+      local r = sum[path] or { 0, 0 }
+      sum[path] = r
+      r[1], r[2] = r[1] + bytes, r[2] + 1
+    end
+    local list = {}
+    for p, r in pairs(sum) do table.insert(list, { p, r[1], r[2] }) end
+    table.sort(list, function(a, b) return a[2] > b[2] end)
+    for i = 1, math.min(70, table.getn(list)) do print(string.format("MEMWALK-IN %7.0f KB %7d  %s", list[i][2] / 1024, list[i][3], list[i][1])) end
+  end
+end

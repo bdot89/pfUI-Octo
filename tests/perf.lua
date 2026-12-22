@@ -745,3 +745,31 @@ do
   DEFAULT_CHAT_FRAME.AddMessage = keepMsg
   ok(said == 2, "memory warning: at 360 MB, not again at 380, again at 470 (" .. said .. ")")
 end
+
+-- (22 Dec 2026) the fight recorder: /pfperf raid, a fight, its frame rate and slow frames written down
+do
+  local PF = pfUI.perf
+  local C = pfUI_config
+  local cache, prof, can = pfUI_cache.fightrec, PF.profiling, PF.CanMeasure
+  pfUI_cache.fightrec, PF.profiling = nil, false
+  PF.CanMeasure = function() return false end
+  C.perf.fightrec = "0"
+  PF.RecStart()
+  ok(PF.rec == nil, "the recorder is off unless asked for")
+  SlashCmdList.PFPERF("raid")
+  ok(C.perf.fightrec == "1", "/pfperf raid switches it on")
+  PF.RecStart()
+  for i = 1, 20 * 60 do PF.RecTick(i == 300 and .12 or 1 / 60) end
+  local e = PF.RecStop()
+  ok(e and e.fps == 60 and e.over100 == 1 and e.worst == 120 and table.getn(e.slow) == 1, "20 s at 60 FPS with one slow frame ("
+    .. tostring(e and e.fps) .. ", " .. tostring(e and e.worst) .. " ms)")
+  ok(pfUI_cache.fightrec and table.getn(pfUI_cache.fightrec) == 1, "kept for the next /reload")
+  PF.RecStart()
+  for i = 1, 60 do PF.RecTick(1 / 60) end
+  PF.RecStop()
+  ok(table.getn(pfUI_cache.fightrec) == 1, "a fight of a second is not")
+  SlashCmdList.PFPERF("fights")
+  SlashCmdList.PFPERF("raid")
+  ok(C.perf.fightrec == "0" and not PF.rec, "and off again")
+  pfUI_cache.fightrec, PF.profiling, PF.CanMeasure = cache, prof, can
+end
