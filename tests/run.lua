@@ -8276,36 +8276,83 @@ do
   ok(reversed == true, "a sweep set to the other way turns the other way (ClassicAPI's SetReverse)")
 end
 
--- the price in an item's tooltip: one line of text, once (22 Dec 2026)
-if rawget(_G, "pfSellData") and pfUI.sellvalue and pfUI.api.libtooltip then
-  local tip, was, coins = _G.GameTooltip, pfSellData[999901], 0
+-- the price in an item's tooltip: coins everywhere, in the tooltip's font, no gap (22 Dec 2026)
+if rawget(_G, "pfSellData") and pfUI.sellvalue and pfUI.sellprice and pfUI.api.libtooltip then
+  local tip, was, SV, V = _G.GameTooltip, pfSellData[999901], pfUI.sellprice, pfUI_config.tooltip.vendor
   local lt = pfUI.api.libtooltip
   local l1, l2, l3 = lt.GetItemLink, lt.GetItemID, lt.GetItemCount
+  local count = 1
   lt.GetItemLink = function() return "x" end
   lt.GetItemID = function() return 999901 end
-  lt.GetItemCount = function() return 1 end
-  local add, dbl, stm = tip.AddLine, tip.AddDoubleLine, rawget(_G, "SetTooltipMoney")
-  local lines = {}
-  tip.AddLine = function() end
-  tip.AddDoubleLine = function(_, l, r) table.insert(lines, l .. r) end
-  _G.SetTooltipMoney = function() coins = coins + 1 end
-  pfSellData[999901] = "59186,295933"
+  lt.GetItemCount = function() return count end
+  local add, dbl, num, smw = tip.AddLine, tip.AddDoubleLine, tip.NumLines, rawget(tip, "SetMinimumWidth")
+  local lines, doubles, wide = {}, 0, 0
+  for i = 1, 6 do
+    local n = "GameTooltipTextLeft" .. i
+    if not rawget(_G, n) then _G[n] = tip:CreateFontString(n) end
+  end
+  tip.AddLine = function(_, t) table.insert(lines, t) _G["GameTooltipTextLeft" .. table.getn(lines)]:SetText(t) end
+  tip.AddDoubleLine = function() doubles = doubles + 1 end
+  tip.NumLines = function() return table.getn(lines) end
+  tip.SetMinimumWidth = function(_, w) wide = w end
+  pfSellData[999901] = "750,3000"
   local shown = rawget(_G, "MerchantFrame") and MerchantFrame:IsShown()
-  local sa = pfUI_config.tooltip.vendor.showalways
+  local sa, st, lb, sh = V.showalways, V.style, V.label, V.show
+  ok(V.style == "coins" and V.show == "1" and V.coinsize == "13", "price: coins everywhere to start with")
+  local function Clear()
+    lines, wide = {}, 0
+    _G.this = tip
+    GameTooltip_ClearMoney()
+  end
+  local function Go() Clear() pfUI.sellvalue:GetScript("OnShow")() end
+  V.showalways, V.label = "0", "0"
   if _G.MerchantFrame then MerchantFrame:Hide() end
-  pfUI_config.tooltip.vendor.showalways = "0"
+  Go()
+  ok(table.getn(lines) == 1 and doubles == 0 and lines[1] == " " and SV.Used(tip) and wide > 20, "no vendor: one row of coins, the tooltip as wide as it")
+  local away = wide
+  Clear()
+  ok(not SV.Used(tip), "a new tooltip starts without the old coins")
+  if _G.MerchantFrame then MerchantFrame:Show() end
+  SetTooltipMoney(tip, 750)
   pfUI.sellvalue:GetScript("OnShow")()
-  local first = lines[1] or ""
-  ok(table.getn(lines) == 1 and string.find(first, "Sell") and string.find(first, "91") and coins == 0, "price: one text line, no coin row (" .. first .. ")")
-  lines = {}
-  pfUI_config.tooltip.vendor.showalways = "1"
+  ok(table.getn(lines) == 1 and wide == away, "at a vendor: the same row, once")
+  Clear()
+  V.showalways = "1"
+  SetTooltipMoney(tip, 750)
   pfUI.sellvalue:GetScript("OnShow")()
-  ok(table.getn(lines) == 2 and coins == 0, "price always shown: Sell and Buy, the sell price not a second time (" .. table.getn(lines) .. ")")
-  pfUI_config.tooltip.vendor.showalways = sa
+  ok(table.getn(lines) == 2 and lines[1] == "Sell:" and lines[2] == "Buy:" and doubles == 0, "Buy too: Sell and Buy, the sell price not twice")
+  if _G.MerchantFrame then MerchantFrame:Hide() end
+  Go()
+  local one = wide
+  count = 5
+  Go()
+  ok(table.getn(lines) == 2 and wide > one, "a stack: the price of one behind it")
+  count = 1
+  V.showalways, V.label = "0", "1"
+  Go()
+  ok(lines[1] == "Sell:" and SV.Used(tip), "the word Sell in front when asked for")
+  V.style = "text"
+  Go()
+  ok(string.find(lines[1], "^Sell: ") and string.find(lines[1], "50") and not SV.Used(tip), "letters: right behind the word (" .. lines[1] .. ")")
+  V.style, V.show = "coins", "vendor"
+  Go()
+  ok(table.getn(lines) == 0, "only at a vendor: nothing elsewhere")
+  local O, TO, W = pfUI.octoui.Options, pfUI.tooltipOcto, pfUI.octoui.W
+  O:Rebuild("tttips")
+  O:Page("tttips")
+  TO.Draw()
+  local menu, asked = W.PartMenu, nil
+  W.PartMenu = function(key, title) asked = key .. ":" .. tostring(title) end
+  _G.this, _G.arg1 = TO.priceHot, "RightButton"
+  TO.priceHot:GetScript("OnClick")()
+  W.PartMenu = menu
+  ok(asked == "tttips:Sell price", "right-click the sample's price: its settings (" .. tostring(asked) .. ")")
+  Clear()
+  V.showalways, V.style, V.label, V.show = sa, st, lb, sh
   if shown then MerchantFrame:Show() end
   pfSellData[999901] = was
   lt.GetItemLink, lt.GetItemID, lt.GetItemCount = l1, l2, l3
-  tip.AddLine, tip.AddDoubleLine, _G.SetTooltipMoney = add, dbl, stm
+  tip.AddLine, tip.AddDoubleLine, tip.NumLines, tip.SetMinimumWidth = add, dbl, num, smw
 else
   ok(false, "price test: no pfSellData or sellvalue module")
 end

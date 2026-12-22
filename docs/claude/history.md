@@ -2125,3 +2125,9 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
   the next start = back to standard. Also back: Shift held, no usable graphics card, a broken file. All tried with test.exe.
 - On the user's PC since 22 Dec, set to Standard; before: <game>\DLL-backups\before-OctoGfx-2026-12-22. In the Octo Installer since 3.5.0 ("Graphics choice",
   ticked, Standard until picked; DXVK from its makers' release, SHA-256 checked). No FPS numbers were measured. Shift way back not tried.
+## Sell price: coins everywhere, editable (22 Dec 2026, NOT seen in game; /reload is enough; for 1.7.11)
+- Morlitanan: "I really like and want the coins look ... just with UI font"; the text line of 1.7.8 with its gap was wrong. User: "make them
+  able to edit it also". sellvalue.lua SV.Write draws every price: bags, links and the game's own row at a merchant (_G.SetTooltipMoney
+  is taken over for GameTooltip / ItemRefTooltip, _G.GameTooltip_ClearMoney empties the rows). Width: the game's SetMinimumWidth.
+- C.tooltip.vendor: show 1 | vendor, style coins | text, label, coinsize, color, showalways (Buy too, price of one for a stack).
+  Tooltip page > What shows > Sell price; the preview uses SV.Write too. Right-click a sample = its card's menu (Hot in tooltip-options.lua).

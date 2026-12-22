@@ -5053,11 +5053,19 @@ Drops listed	How many creatures "Drops from" names before "N more - hold Shift".
 Disenchants into	What the item turns into, the Enchanting it needs and what that is worth at the auction house.
 Item IDs	The item's number in its tooltip (and the spell's on auras).
 How many you have	Bags, bank and worn counts (and your other characters'). Takes a reload.
-Vendor price always	The sell price in every item tooltip, not only at a vendor.
 Always compare items	The item you wear shows next to every item tooltip.
 Compare base stats	The comparison lists the base stats too.
 Quest of a quest item	Quest items name their quest.
 Quest item count	How many a quest wants.
+#C	
+Sell price	What a vendor gives you for an item, on its tooltip. The same look in your bags, on links and at the vendor.
+#C	Sell price
+Sell price	Where it shows. At a vendor the game always shows it.
+Price style	Coins, or letters: 12s 84c.
+"Sell:" in front	The word before the price.
+Buy price too	Sell and Buy, with the price of one for a stack. Off: hold Shift to see them.
+Coin size
+Number colour	The numbers before the coins. Their font and size are the tooltip's (Font and box).
 #C	
 Herbs, ore and skinning	Gathering and skinning: the skill it needs against yours (red can't, orange / yellow / green how often it teaches you) and what it gives.
 #C	Herbs, ore and skinning

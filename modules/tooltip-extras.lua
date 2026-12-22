@@ -682,6 +682,8 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
         if w > need then need = w end
       end
     end
+    -- (the price's coins hang on a line, the game does not measure them)
+    if pfUI.sellprice and tt.pfPriceWidth and pfUI.sellprice.Used(tt) then need = math.max(need, tt.pfPriceWidth) end
     need = math.ceil(need + TX.FIT_PAD)
     if need > TX.FIT_PAD + TX.FIT_GAP and need > (tt:GetWidth() or 0) + .5 then
       tt:SetWidth(need)

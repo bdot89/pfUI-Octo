@@ -50,7 +50,8 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
   local function Drop(p, label, desc, options, group, key, after)
     return W.Dropdown(p, label, desc, options, function() return group()[key] end, function(v) group()[key] = v; (after or Draw)() end)
   end
-  local function Color(p, label, desc, key)
+  local function Color(p, label, desc, key, group)
+    local CT = group or CT
     return W.Color(p, label, desc, function()
       local r, g, b, a = GetStringColor(CT()[key] or "1,1,1,1")
       return tonumber(r) or 1, tonumber(g) or 1, tonumber(b) or 1, tonumber(a) or 1
@@ -224,6 +225,18 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
       local mob = NewTip(stage)
       local item = NewTip(stage)
       TO.mob, TO.item = mob, item
+      -- (22 Dec 2026) right-click a sample: its settings; the price has its own
+      local function Hot(tip, title, up)
+        local b = CreateFrame("Button", nil, tip)
+        b:SetFrameLevel(tip:GetFrameLevel() + up)
+        b:SetAllPoints(tip)
+        W.PartClick(b, function() if not W.TakeRight("tttips", title) then W.PartMenu("tttips", title) end end)
+        W.Tip(b, W.T(title), W.T("Click: its settings."))
+        return b
+      end
+      Hot(mob, "Enemy mobs", 2)
+      Hot(item, "Items", 2)
+      TO.priceHot = Hot(item, "Sell price", 4)
       -- the health bar above the mob (tooltip.lua's look)
       local bar = CreateFrame("StatusBar", nil, stage)
       bar:SetFrameStrata("FULLSCREEN")
@@ -288,7 +301,25 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
         if c.x_gap ~= "0" and (TX.Want("x_sources") or c.x_disenchant ~= "0") then item:AddLine(" ") end
         if TX.Want("x_sources") then TX.WriteSources(item, SRC) end
         if c.x_disenchant ~= "0" then TX.WriteDisenchant(item, DESAMPLE, 30) end
+        local sp, vc = pfUI.sellprice, c.vendor
+        if sp then
+          sp.Clear(item)
+          item.pfPriceWidth = 0
+          local before = item:NumLines()
+          if vc.showalways == "1" then
+            sp.Write(item, T["Sell"], 1284)
+            sp.Write(item, T["Buy"], 6420)
+          elseif vc.show == "1" or vc.show == "vendor" then
+            sp.Write(item, vc.label == "1" and T["Sell"] or nil, 1284)
+          end
+          local first, last = item.L[before + 1], item.L[item:NumLines()]
+          TO.priceHot:ClearAllPoints()
+          TO.priceHot:SetPoint("TOPLEFT", first, "TOPLEFT", -4, 2)
+          TO.priceHot:SetPoint("BOTTOM", last, "BOTTOM", 0, -2)
+          TO.priceHot:SetPoint("RIGHT", item, "RIGHT", -4, 0)
+        end
         item:Layout()
+        if (item.pfPriceWidth or 0) + PAD * 2 > (item:GetWidth() or 0) then item:SetWidth(item.pfPriceWidth + PAD * 2) end
         if item.backdrop then
           local er, eg, eb = GetStringColor(C.appearance.border.color)
           item.backdrop:SetBackdropBorderColor(tonumber(er) or .2, tonumber(eg) or .2, tonumber(eb) or .2, 1)
@@ -345,7 +376,7 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
 
   -- ---------------------------------------------------------------- page
 
-  local CARD = { units = "Players and NPCs", mobs = "Enemy mobs", items = "Items", nodes = "Herbs, ore and skinning",
+  local CARD = { units = "Players and NPCs", mobs = "Enemy mobs", items = "Items", price = "Sell price", nodes = "Herbs, ore and skinning",
                  values = "How values read", colours = "Colours", box = "Font and box", place = "Where it shows" }
 
   local function Build(p)
@@ -354,7 +385,7 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
       .. "always grows to hold its lines." })
     Preview(p)
     O.CardTabs(p, {
-      { "show", "What shows", "INV_Letter_15", { CARD.units, CARD.mobs, CARD.items, CARD.nodes } },
+      { "show", "What shows", "INV_Letter_15", { CARD.units, CARD.mobs, CARD.items, CARD.price, CARD.nodes } },
       { "look", "How it looks", "INV_Misc_Gem_Pearl_04", { CARD.values, CARD.colours, CARD.box } },
       { "place", "Where it shows", "INV_Misc_Map_01", { CARD.place } },
     })
@@ -390,11 +421,21 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
       .. "auction house.", DE, CT, "x_disenchant")
     Chk(p, "Item IDs", "The item's number in its tooltip (and the spell's on auras).", CT, "itemid")
     Chk(p, "How many you have", "Bags, bank and worn counts (and your other characters'). Takes a reload.", CT, "itemcount", Reload)
-    Chk(p, "Vendor price always", "The sell price in every item tooltip, not only at a vendor.", Sub("vendor"), "showalways")
     Chk(p, "Always compare items", "The item you wear shows next to every item tooltip.", Sub("compare"), "showalways")
     Chk(p, "Compare base stats", "The comparison lists the base stats too.", Sub("compare"), "basestats")
     Chk(p, "Quest of a quest item", "Quest items name their quest.", Sub("questitem"), "showquest")
     Chk(p, "Quest item count", "How many a quest wants.", Sub("questitem"), "showcount")
+
+    -- (22 Dec 2026, user: "make them able to edit it also")
+    W.Card(p, CARD.price, { tip = "What a vendor gives you for an item, on its tooltip. The same look in your bags, on links and at the vendor." })
+    Drop(p, "Sell price", "Where it shows. At a vendor the game always shows it.", { { key = "1", label = "Everywhere" },
+      { key = "vendor", label = "Only at a vendor (or with Shift)" } }, Sub("vendor"), "show")
+    Drop(p, "Price style", "Coins, or letters: 12s 84c.", { { key = "coins", label = "Coins" }, { key = "text", label = "Letters (12s 84c)" } },
+      Sub("vendor"), "style")
+    Chk(p, "\"Sell:\" in front", "The word before the price.", Sub("vendor"), "label")
+    Chk(p, "Buy price too", "Sell and Buy, with the price of one for a stack. Off: hold Shift to see them.", Sub("vendor"), "showalways")
+    Sld(p, "Coin size", nil, 8, 18, 1, Sub("vendor"), "coinsize", nil, O.Px)
+    Color(p, "Number colour", "The numbers before the coins. Their font and size are the tooltip's (Font and box).", "color", Sub("vendor"))
 
     W.Card(p, CARD.nodes, { tip = "Gathering and skinning: the skill it needs against yours (red can't, orange / "
       .. "yellow / green how often it teaches you) and what it gives." })
@@ -457,6 +498,8 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
     local A = pfUI.octonew.Add
     A({ id = "tippage", page = "tttips", ver = "1.3.26",
         text = "Tooltip page: a live preview, Plain / Neat / Everything looks, every part on or off, its colours and form." })
+    A({ id = "tipprice", page = "tttips", card = CARD.price, label = "Price style", ver = "1.7.11",
+        text = "Tooltip: the sell price is coins everywhere again, in your own font, and you can change how it looks." })
     A({ id = "tipfit", page = "tttips", label = "Keep every line inside the box", ver = "1.3.26",
         text = "The tooltip grows so no line runs past its edge." })
     A({ id = "tiphits", page = "tttips", label = "Hits shown as", ver = "1.3.26", text = "Mob hits in full, short, hit only or dps only." })

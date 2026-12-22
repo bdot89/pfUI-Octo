@@ -154,6 +154,10 @@ if Mock.Shot then
       local page = O.pages[s[2]] or O.pages[string.sub(s[2], 3)]
       if page and page.body then Mock.Run(page.body, "OnUpdate", .05) end
     end
+    if s[2] == "o:tttips" and pfUI.tooltipOcto.mob then -- (its samples show only on a real screen)
+      pfUI.tooltipOcto.mob:GetParent():Show()
+      pfUI.tooltipOcto.Draw()
+    end
     X.lights.at = nil
     Mock.Run(X.lights, "OnUpdate", .05)
     X.online = 1127

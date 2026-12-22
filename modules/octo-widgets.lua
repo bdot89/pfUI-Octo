@@ -1881,7 +1881,7 @@ local SIMPLE_LIST = {
   gcdbar = { "Where", "Size and look", "When it shows" },
   honor = { "The page", "Character window" },
   auction = { "Selling", "Window", "Sales, ledger and sharing" },
-  tttips = { "Players and NPCs", "Items", "Font and box", "Where it shows" },
+  tttips = { "Players and NPCs", "Items", "Sell price", "Font and box", "Where it shows" },
   flight = { "What it shows", "Look" },
   consumesbar = { "Warnings", "The bar" },
 }

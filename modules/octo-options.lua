@@ -819,6 +819,7 @@ X.NAV_W = NAV_W
 
   -- previews without a line of their own: what the mouse does there, by page
   W.PINHOW = {
+    tttips = "Right-click a tooltip or its price: its options",
     abbuttons = "Click a part: its settings",
     abgryphons = "Shift + wheel: size",
     bulwark = "Shift + wheel: wider / narrower",
