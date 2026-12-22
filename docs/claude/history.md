@@ -2156,3 +2156,12 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
 ## Pet bar blue when YOU have no mana (22 Dec 2026, NOT seen in game; /reload is enough; for 1.7.14)
 - actionbar.lua ButtonUsableUpdate: usable / oom are shared by all buttons, the stance and pet branches never set oom (since pfUI 2018).
   They kept the answer of the last own button, so the bar's colour changed at random. oom = nil first. tests\speed.lua.
+## Bagshui next to pfUI (22 Dec 2026, NOT seen in game; /reload is enough; for 1.7.15)
+- Big Ouwl: "We need to add Bagshui support in PFUI xD have had to mod the crap out of it to not make the game crash". The CRASH is not
+  found: nothing in Bagshui's or our source explains it, no crash file seen. Ask for Errors\*Crash.txt and which Bagshui version.
+- addoncompat.lua pfUI.bagshui (BG): the login question asks which bags to use. Bagshui = C.disabled.bags "1" (Bagshui's own check
+  reads the same key), pfUI Octo = Bagshui off. Bagshui gone later: pfUI's bags are offered back (pfUI_init.bagshui).
+- octo-blizzard.lua: Bags on Blizzard's put the game's bag functions back at login over Bagshui's hooks. Left alone now (BG.On).
+- tooltip.lua BagshuiCorner: tooltips step above BagshuiBagsFrame while it covers their corner (place = above the chat).
+- pfUI starts without new errors when its bags module is off (checked in the mock). Bagshui has its own pfUI skin.
+- Tests: tests\bagshui.lua, a stand-in, not the real Bagshui.

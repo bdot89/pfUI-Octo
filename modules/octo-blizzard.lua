@@ -566,9 +566,11 @@ pfUI:RegisterModule("octo-blizzard", "vanilla", function ()
     label = "Bags",
     blizz = function()
       if CloseAllBags then pcall(CloseAllBags) end
+      -- (22 Dec 2026) Bagshui hangs on these functions: putting the game's back at login opened the game's bags instead
+      local bagshui = pfUI.bagshui and pfUI.bagshui.On()
       for _, n in ipairs(GLOBALS.bags) do
         local g = BZ.globals[n]
-        if g.blizz then _G[n] = g.blizz end
+        if g.blizz and not bagshui then _G[n] = g.blizz end
       end
       if pfUI.bag then Away(pfUI.bag.right) Away(pfUI.bag.left) end
     end,
@@ -577,9 +579,10 @@ pfUI:RegisterModule("octo-blizzard", "vanilla", function ()
         local cf = _G["ContainerFrame" .. i]
         if cf and cf:IsShown() then cf:Hide() end
       end
+      local bagshui = pfUI.bagshui and pfUI.bagshui.On()
       for _, n in ipairs(GLOBALS.bags) do
         local g = BZ.globals[n]
-        if g.octo then _G[n] = g.octo end
+        if g.octo and not bagshui then _G[n] = g.octo end
       end
       if pfUI.bag then Back(pfUI.bag.right) Back(pfUI.bag.left) end
     end,

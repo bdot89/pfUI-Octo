@@ -132,6 +132,19 @@ pfUI:RegisterModule("tooltip", "vanilla:tbc", function ()
     table.insert(pfUI.tooltip.dodge, "pfBag")
   end
 
+  -- (22 Dec 2026) Bagshui's bag window can stand anywhere: step above it only while it covers the tooltip's corner, with
+  -- room left above it
+  function pfUI.tooltip.BagshuiCorner()
+    local f = pfUI.bagshui and pfUI.bagshui.On() and _G.BagshuiBagsFrame
+    if not f or not f:IsShown() then return end
+    local right, bottom, top = f:GetRight(), f:GetBottom(), f:GetTop()
+    if not right or not bottom or not top then return end
+    local s, u = f:GetEffectiveScale(), UIParent:GetEffectiveScale()
+    local w, h = UIParent:GetWidth(), UIParent:GetHeight()
+    right, bottom, top = right * s / u, bottom * s / u, top * s / u
+    if w - right < 200 and bottom < 200 and h - top > 150 then return f end
+  end
+
   pfUI.tooltip:SetAllPoints()
   pfUI.tooltip:SetScript("OnShow", function()
       pfUI.tooltip:Update()
@@ -151,6 +164,7 @@ pfUI:RegisterModule("tooltip", "vanilla:tbc", function ()
               anchor = _G[frame]
             end
           end
+          anchor = pfUI.tooltip.BagshuiCorner() or anchor
 
           if anchor then
             GameTooltip:SetPoint("BOTTOMRIGHT", anchor, "TOPRIGHT", 0, default_border*3)

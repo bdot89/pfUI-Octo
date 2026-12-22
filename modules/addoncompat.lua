@@ -65,6 +65,24 @@ pfUI:RegisterModule("addoncompat", function ()
   end
   -- (20 Dec 2026) our bags window only counts while it is the one in use
   local function ourbags() return pfUI.bagsOcto and C.bagsocto and C.bagsocto.enable == "1" and true or false end
+  -- (22 Dec 2026, Big Ouwl: "We need to add Bagshui support in PFUI") Bagshui stays if you want it: the question at login
+  -- asks which bags to use, and only the other ones are switched off (BG.Pick). pfUI_init.bagshui = its bags are off for
+  -- Bagshui's sake: once Bagshui is gone they are offered back. octo-blizzard.lua and tooltip.lua ask BG.On().
+  local BG = {}
+  pfUI.bagshui = BG
+  function BG.On() return type(_G.Bagshui) == "table" and type(_G.Bagshui.prototypes) == "table" end
+  -- both would show: pfUI's own bags run, and are not switched to Blizzard's
+  function BG.Clash()
+    return pfUI.bag and not (C.disabled and C.disabled.bags == "1") and not (C.blizz and C.blizz.bags == "1") and true or false
+  end
+  function BG.Pick(name, id, which)
+    if which == "bagshui" then
+      C.disabled.bags = "1"
+      pfUI_init.bagshui = true
+    else
+      DisableAddOn(id)
+    end
+  end
   local octoconflict = {
     ["pfquest"] = { always, nil, "pfQuest (built in; pfUI's copy stays off while this one is on)" },
     ["shagudps"] = { has("meters"), nil, "Meters (damage, healing and more)" },
@@ -72,7 +90,7 @@ pfUI:RegisterModule("addoncompat", function ()
     ["sct"] = { has("sct"), nil, "Combat Text" },
     ["sctd"] = { has("sct"), nil, "Combat Text (your damage on enemies)" },
     ["bagnon"] = { ourbags, nil, "Bags (one window for all bags)" },
-    ["bagshui"] = { has("bagCats"), nil, "Bag categories" },
+    ["bagshui"] = { BG.Clash, nil, "Bags and bag categories", pick = BG.Pick },
     ["itemrack"] = { has("gear"), nil, "Gear sets" },
     ["outfitter"] = { has("gear"), nil, "Gear sets" },
     ["closetgnome"] = { has("gear"), nil, "Gear sets" },
@@ -140,9 +158,11 @@ pfUI:RegisterModule("addoncompat", function ()
   -- scan through all addons
   -- (pfUI Octo: run when the queue starts, so every module has started and the [1] checks can see it)
   local function Scan(again)
+    local bagshui
     for i=1, GetNumAddOns() do
       local name, title, notes, enabled = GetAddOnInfo(i)
       local octo = name and octoconflict[Plain(name)]
+      if enabled and name and Plain(name) == "bagshui" then bagshui = true end
       if again and octo then pfUI_init.addons[name] = nil end
       if enabled and not pfUI_init.addons[name] then
         if hardconflict[name] and hardconflict[name][1]() then
@@ -157,6 +177,11 @@ pfUI:RegisterModule("addoncompat", function ()
         end
       end
     end
+    -- pfUI's bags are off and Bagshui runs (its own question switches them off too): remembered; Bagshui gone: ask
+    local off = C.disabled and C.disabled.bags == "1"
+    if off and bagshui then pfUI_init.bagshui = true end
+    BG.back = off and not bagshui and pfUI_init.bagshui or nil
+    if not off then pfUI_init.bagshui = nil end
   end
 
   local function RunQueue()
@@ -189,6 +214,23 @@ pfUI:RegisterModule("addoncompat", function ()
     local name, id = next(queue_soft)
     if name and id then
       local octo = reason[name]
+      if octo and octo.pick then
+        CreateQuestionDialog(
+          string.format(T["You have \"|cff33ffcc%s|r\". Which bags do you want to use?"], name) .. "\n"
+          .. T["The other ones are switched off."],
+          {name, function()
+            queue_soft[name] = nil
+            octo.pick(name, id, "bagshui")
+            require_reload = true
+          end},
+          {"pfUI Octo", function()
+            queue_soft[name] = nil
+            octo.pick(name, id, "octo")
+            require_reload = true
+          end},
+          nil, RunQueue)
+        return
+      end
       local text
       if octo then
         text = string.format(T["\"|cff33ffcc%s|r\" is already built into pfUI Octo:"], name) .. "\n|cffffd100"
@@ -216,6 +258,22 @@ pfUI:RegisterModule("addoncompat", function ()
 
           -- cache value to not ask again
           pfUI_init.addons[name] = true
+        end},
+        nil, RunQueue)
+      return
+    end
+
+    -- Bagshui is gone: pfUI's bags back?
+    if BG.back then
+      CreateQuestionDialog(
+        T["Bagshui is switched off. Do you want pfUI Octo's bags back?"],
+        {T["Yes"], function()
+          BG.back, pfUI_init.bagshui = nil, nil
+          C.disabled.bags = "0"
+          require_reload = true
+        end},
+        {T["No"], function()
+          BG.back, pfUI_init.bagshui = nil, nil
         end},
         nil, RunQueue)
       return
@@ -251,7 +309,7 @@ pfUI:RegisterModule("addoncompat", function ()
     end,
     Check = function()
       Scan(true)
-      if next(queue_soft) or next(queue_hard) then RunQueue() return true end
+      if next(queue_soft) or next(queue_hard) or BG.back then RunQueue() return true end
       return false
     end,
   }
