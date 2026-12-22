@@ -1729,12 +1729,8 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       cols[2] = W.SideColumn(p, mid, UFSIDE_W + UFMID_W + 2 * UFGAP, UFSIDE_W, UFH, UFRight)
       for _, col in ipairs(cols) do col.Show(UF.cur) end
       UF.sideCols = cols
-      -- what the mouse does, quietly along the bottom of the box
-      local kc = string.format("|cff%02x%02x%02x", math.floor(K.accent[1] * 255), math.floor(K.accent[2] * 255),
-        math.floor(K.accent[3] * 255))
-      local how = W.Font(box:CreateFontString(nil, "OVERLAY"), 10, K.dim[1], K.dim[2], K.dim[3])
-      how:SetPoint("BOTTOM", box, "BOTTOM", 0, 5)
-      how:SetText(kc .. "Click|r settings   " .. kc .. "Drag|r move   " .. kc .. "Wheel|r zoom")
+      -- what the mouse does (22 Dec 2026: the same bar as every page; it was a tiny grey line in the box)
+      W.HowTo(p, W.Row(p, 26, 0, 6), "Click: a part's settings     Drag: move     Shift + wheel: size     Right-click: put back")
       -- Copy from... | Change together chips | ?  - one line, one height
       -- (4 Dec 2026, user: "this bar should be better look neater all square") one framed strip, everything inside
       -- it the same height, square corners, even chips

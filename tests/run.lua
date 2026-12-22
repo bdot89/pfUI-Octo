@@ -7484,6 +7484,31 @@ do
   ok(string.find(W.HowIcon("Wheel", "zoom in"), "Spyglass") and string.find(W.HowIcon("Drag", "move"), "Pickup"), "each key gets a picture")
 end
 
+-- (22 Dec 2026, user: "Make all these CLEAR ... on all pages") a gold tag, a button per key, all inside the bar
+do
+  local W, O = pfUI.octoui.W, pfUI.octoui.Options
+  local p = W.Page(UIParent)
+  for _, t in ipairs({ "Click: options     Drag: move     Shift + wheel: size",
+    "Right-click: messages and a new area on the empty screen     Click: its options and everything else     Drag: move it anywhere     Shift + wheel: the size of the text     Move frames: place it" }) do
+    local band = W.Row(p, 20)
+    W.HowTo(p, band, t, nil, 0)
+    local bar, over = band.bar, nil
+    for _, c in ipairs(bar.caps) do if c.right > W.PW - 28 then over = c.right end end
+    ok(bar.tag and table.getn(bar.caps) == table.getn(W.HowToPairs(t)) and not over, "the preview bar shows every key inside its edges (" .. tostring(over) .. ")")
+  end
+  -- the two big buttons on both combat text pages
+  O:Select("o:ctplates")
+  O:Select("o:ctareas")
+  local CT, w = pfUI.sctB.SCT, pfUI.sctB.SCT.whereButtons
+  ok(w and w.ctplates and w.ctareas, "Over nameplates / Scrolling areas on top of both pages")
+  local was = CT.OnPlates()
+  Mock.Run(w.ctareas[2], "OnClick", "LeftButton")
+  ok(not CT.OnPlates() and w.ctareas[2].picked and not w.ctareas[1].picked, "Scrolling areas: in use and lit")
+  Mock.Run(w.ctareas[1], "OnClick", "LeftButton")
+  ok(CT.OnPlates() and w.ctplates[1].picked and not w.ctplates[2].picked, "Over nameplates: in use and lit")
+  CT.SetWhere(was)
+end
+
 -- the trinket queue from the bar (25 Oct 2026): the cog is a button, right-click
 -- opens a quick menu; item tooltips can be off and never cover the item menu
 do

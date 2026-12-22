@@ -1194,7 +1194,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
   end
   AB.ArtList = ArtList
   local function GryPreview(p)
-    W.Pin(p, "Preview", "A bar with your end art, as it will look. Click a picture under it to use it; hold Shift and "
+    W.Pin(p, "Preview", "A bar with your end art, as it will look. Pick the art below; hold Shift and "
       .. "scroll the mouse wheel over the art for a bigger or smaller one. Click this bar to fold it away.", function(pp)
       local box = (W.ZoomBox or W.Box)(pp, 195, nil, 1.5)
       local holder = CreateFrame("Frame", nil, box)

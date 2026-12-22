@@ -158,6 +158,36 @@ function CT.SetSetup(which)
     if a and not a.enabled then a.enabled = true CT:PlaceArea(area) end
   end
 end
+-- (22 Dec 2026, user: "2 options. OVER NAMEPLATES / SCROLLING AREAS") where your damage shows. Only what stands on the
+-- other side moves, and it comes back to the area it had.
+function CT.OnPlates()
+  for _, k in ipairs(DMG) do if AreaOf(k) == "plate" then return true end end
+  return false
+end
+function CT.SetWhere(plates)
+  local db = B.db.sct
+  db.was = db.was or {}
+  for _, k in ipairs(DMG) do
+    local s = db.events[k]
+    if s and plates and s.area ~= "plate" then
+      db.was[k], s.area = s.area, "plate"
+    elseif s and not plates and s.area == "plate" then
+      s.area = db.was[k] and db.areas[db.was[k]] and db.was[k] or "out"
+    end
+  end
+  for _, k in ipairs(HEALS) do
+    local s = db.events[k]
+    if s and not plates and s.area == "plate" then
+      db.was[k], s.area = "plate", "out"
+    elseif s and plates and db.was[k] == "plate" then
+      db.was[k], s.area = nil, "plate"
+    end
+  end
+  for area in pairs(CT.Usage()) do
+    local a = db.areas[area]
+    if a and not a.enabled then a.enabled = true CT:PlaceArea(area) end
+  end
+end
 local SETUPS = {
   { "plates", "On nameplates", "Your damage and your heals rise from whoever you hit or heal. What happens to you (damage taken, "
     .. "heals you get, alerts) still shows on screen near your character." },
@@ -193,7 +223,7 @@ local function UsageText()
   return head .. "\n" .. table.concat(lines, "\n")
 end
 -- (14 Dec 2026, user: "it makes no sense still to quickly understand when and what is enabled ? the menu is messy")
--- THE answer to "what is on and where does it go", at the top of Over plates and Scrolling areas: one line per kind
+-- THE answer to "what is on and where does it go", at the top of Over nameplates and Scrolling areas: one line per kind
 -- of message - a tick (all its messages on / off), its name, and where it goes, changeable right there. Never folded.
 local GROUP_TEXT
 local function GroupState(gk)
@@ -237,7 +267,7 @@ local function StatusBoard(p)
     if not B.db.sct.enabled then return "|cffff5555Combat text is OFF|r - switch it on with the ON box above." end
     local use, n = CT.Usage(), 0
     for _, k in ipairs(CT.AREA_ORDER) do if use[k] and B.db.sct.areas[k].enabled then n = n + 1 end end
-    return "|cff40d977Combat text is ON|r     Over plates: " .. (use.plate and "|cff40d977on|r" or "|cff8a8f99off|r")
+    return "|cff40d977Combat text is ON|r     Over nameplates: " .. (use.plate and "|cff40d977on|r" or "|cff8a8f99off|r")
       .. "     Scrolling areas in use: |cffffffff" .. n .. "|r"
   end)
   for g = 1, table.getn(GROUPS()) do
@@ -328,6 +358,59 @@ local AREA = { cur = "inc" }
 -- made further down (crits), used by the pages above them
 local CritCards, CritLookCards
 
+-- the choice at the very top of Over nameplates and Scrolling areas: two big buttons, the one in use lit
+local function WhereLead(p)
+  local row = W.Row(p, 42, 0, 0)
+  local w = math.floor((W.PW - 8) / 2)
+  local two = {}
+  for i, d in ipairs({
+    { true, "OVER NAMEPLATES", "Your damage rises from the enemy you hit", "ctplates" },
+    { false, "SCROLLING AREAS", "Your damage scrolls beside your character", "ctareas" },
+  }) do
+    local plates, page = d[1], d[4]
+    local b = W.Button(row, d[2], w, 42)
+    W.Font(b.label, 15, 1, 1, 1)
+    b.label:ClearAllPoints()
+    b.label:SetPoint("TOP", b, "TOP", 0, -6)
+    b.sub = W.Font(b:CreateFontString(nil, "OVERLAY"), 12, W.C.text[1], W.C.text[2], W.C.text[3])
+    b.sub:SetPoint("BOTTOM", b, "BOTTOM", 0, 6)
+    b:SetPoint("TOPLEFT", row, "TOPLEFT", (i - 1) * (w + 8), 0)
+    b.plates, b.subText = plates, d[3]
+    b:SetScript("OnClick", function()
+      if CT.OnPlates() ~= plates then CT.SetWhere(plates) end
+      if p.key ~= page then O:Open(page) end
+      O:Refresh()
+      for _, f in pairs(CT.wherePaint) do f() end
+    end)
+    W.Tip(b, d[2], d[3] .. ".\nClick to use this and see its settings. What happens to you always shows in the scrolling areas.")
+    two[i] = b
+  end
+  local function Paint()
+    local on = CT.OnPlates()
+    for _, b in ipairs(two) do
+      W.Pick(b, b.plates == on)
+      b.sub:SetText((b.plates == on and "|cff40d977In use:|r " or "") .. b.subText)
+    end
+  end
+  Paint()
+  table.insert(p.items, { Refresh = Paint })
+  CT.whereButtons, CT.wherePaint = CT.whereButtons or {}, CT.wherePaint or {}
+  CT.wherePaint[p.key or "?"] = Paint
+  CT.whereButtons[p.key or "?"] = two
+end
+local LEAD_AREAS = { 48, WhereLead }
+local LEAD_PLATES = { 82, function(p)
+  WhereLead(p)
+  W.Space(p, 4)
+  W.Check(p, "Plate off screen? Show it in a scrolling area", "When the enemy's nameplate is not on your screen, the number scrolls in an "
+    .. "area beside your character, so you never miss it (Basics > No plate showing picks the area).\nOff: the number stays at the plate, where you may not see it.",
+    function() return PL().offScreen and PL().fallback ~= "hide" end, function(v)
+      PL().offScreen = v
+      if v and PL().fallback == "hide" then PL().fallback = "out" end
+      O:Refresh()
+    end, true)
+end }
+
 -- A small copy of your screen with every area and sample texts moving as set
 -- (sct-preview.lua): click an area for its options, drag to move it, Shift +
 -- wheel for its text size, right-click to put it back.
@@ -338,16 +421,16 @@ local function Preview(p)
   if mode then
     W.Pin(p, "Preview", mode == "plate" and "An enemy's nameplate with your numbers rising from it, as you set them below."
       or "Hits, crits, healing and alerts in your letters, sizes and movements.", function(p)
-      local mini = CT.Mini((W.ZoomBox or W.Box)(p, 200), nil, mode)
+      local mini = CT.Mini((W.ZoomBox or W.Box)(p, mode == "plate" and 150 or 200), nil, mode)
       table.insert(p.items, { Refresh = function() mini.Refresh() end })
-    end)
+    end, mode == "plate" and LEAD_PLATES or nil)
     return
   end
   -- (pinned at the top of the page: the options scroll under it)
   W.Pin(p, "Preview", "A small copy of your screen: every scroll area where it sits, an enemy nameplate, and "
     .. "sample texts moving as you set them. Click an area for its options, drag it to move it, hold Shift and scroll "
     .. "the mouse wheel over it for its text size, right-click it to pick what shows there. Right-click an empty spot for an area of your own. Click this bar to fold it away.", function(p)
-  local mini = CT.Mini((W.ZoomBox or W.Box)(p, 240, nil, 1.2), function(key)
+  local mini = CT.Mini((W.ZoomBox or W.Box)(p, 210, nil, 1.2), function(key)
     if key == "plate" then
       O:Open("ctplates")
     else
@@ -371,10 +454,10 @@ local function Preview(p)
   how:SetPoint("RIGHT", band, "RIGHT", -8, 0)
   how:SetJustifyH("LEFT")
   local key = string.format("|cff%02x%02x%02x", math.floor(ar * 255), math.floor(ag * 255), math.floor(ab * 255))
-  how:SetText(key .. "Right-click|r  pick what shows in an area, or make a new one     " .. key .. "Click|r  its options     "
-    .. key .. "Drag|r  move it     " .. key .. "Shift + wheel|r  text size")
+  how:SetText(key .. "Right-click|r  messages / new area     " .. key .. "Click|r  options     "
+    .. key .. "Drag|r  move     " .. key .. "Shift + wheel|r  text size")
   W.HowTo(p, band, how:GetText(), nil, 0)
-  end)
+  end, LEAD_AREAS)
 end
 
 -- every movement and crit entrance with what it does, in one folded card
@@ -656,10 +739,8 @@ BUILD.ctgeneral = function(p)
     return table.concat(s, "    ")
   end)
   -- (16 Nov 2026, user: "layout is a bit confusing") the page reads as steps: 1 where, 2 look, 3 crits, then fine-tuning
-  -- (14 Dec 2026) where numbers go is the switch on Over plates now
-  W.Buttons(p, { TEST,
-    { "Over plates  >", function() O:Open("ctplates") end, 170, "Movement, crits and size of the text on nameplates.", role = "open" },
-    { "Scrolling areas  >", function() O:Open("ctareas") end, 170, "Place, movement and crits of each screen area.", role = "open" } })
+  -- (14 Dec 2026) where numbers go is the switch on Over nameplates now
+  W.Buttons(p, { TEST })
   W.Card(p, "Ready-made looks", { tip = "Ready-made styles for all combat text: letters, how each area moves, how crits appear. "
     .. "Colours, messages and places stay as they are." })
   Looks(p)
@@ -785,35 +866,7 @@ BUILD.ctareas = function(p)
     return head .. "|cff8a8f99Not in use|r - nothing is sent here yet. Right-click it in the preview and pick what shows here."
       .. (AREA_INFO[AREA.cur] and (" (" .. AREA_INFO[AREA.cur] .. ")") or "")
   end)
-  -- (13 Dec 2026, Džiovanis on Discord: "no matter what changes I do ... it remains in the center above target") with
-  -- Mix / On nameplates your damage rises from the enemy's nameplate, so this tab's settings never touch it. Said
-  -- here, with the one click that puts it in this area.
-  local function DmgOnPlates()
-    if AREA.cur ~= "out" then return false end
-    for _, k in ipairs(DMG) do if AreaOf(k) == "plate" then return true end end
-    return false
-  end
-  W.Live(p, function()
-    if not DmgOnPlates() then return "" end
-    return "|cffffd100Your damage is not here:|r it rises from the enemy's nameplate (setup \"" ..
-      (CT.Setup() == "plates" and "On nameplates" or "Mix") .. "\"), so its look is on the Nameplates tab. "
-      .. "To scroll it here at the side instead, click \"My damage here\" (or \"Scrolling on screen\")."
-  end)
-  local dmgRow = W.Buttons(p, { { "My damage here", function()
-    for _, k in ipairs(DMG) do
-      local s = B.db.sct.events[k]
-      if s and s.area == "plate" then s.area = "out" end
-    end
-    local a = B.db.sct.areas.out
-    if a and not a.enabled then a.enabled = true CT:PlaceArea("out") end
-    O:Refresh()
-  end, 140, "Your damage scrolls in the Outgoing area, not on nameplates. Undo: the \"Mix\" setup button.",
-    on = function() return not DmgOnPlates() end } })
-  -- (only while there is something to move: the Outgoing tab with your damage on nameplates)
-  local function ShowDmgRow() if DmgOnPlates() then dmgRow:Show() else dmgRow:Hide() end end
-  ShowDmgRow()
-  table.insert(p.items, { Refresh = ShowDmgRow })
-  W.Buttons(p, { { "Over plates  >", function() O:Open("ctplates") end, 120, "The numbers that rise from nameplates.", role = "open" }, TEST, { "Test this area", Shot("area", function()
+  W.Buttons(p, { TEST, { "Test this area", Shot("area", function()
     CT:Show("1234", 1, 1, 1, AREA.cur, {})
     CT:Show("5678", 1, 0.3, 0.3, AREA.cur, { crit = true })
   end), 120, "A hit and a crit in the area picked above.", on = Shooting("area") },
@@ -869,7 +922,7 @@ local WHO = { { key = "party", label = "My party (and its pets)" }, { key = "rai
 
 BUILD.ctplates = function(p)
   local function Roster() CT.EV:Roster() end
-  W.Heading(p, "Over plates", {
+  W.Heading(p, "Over nameplates", {
     on = MASTER,
     text = "Text set to \"Nameplate\" rises from the other unit's plate and follows it - and your team's damage can too.",
     about = "The damage you deal rises from the enemy you hit (every enemy, not just your target), the damage you take "
@@ -881,27 +934,14 @@ BUILD.ctplates = function(p)
   -- (27 Nov 2026, tuki: "test" showed text on plates, real hits nothing) your hits come only from nampower's events
   W.Live(p, function() return CT.NeedsNampower() end)
   StatusBoard(p)
-  -- (16 Nov 2026) in use or not, first thing on the page, with the three setups to change it
-  W.Live(p, function()
-    local u = CT.Usage().plate
-    if u then
-      return "|cff40d977Nameplates in use|r - " .. table.concat(u.groups, ", ") .. " rise from the other unit's plate ("
-        .. u.n .. " kinds of message). The settings below are for that text."
-    end
-    return "|cffff5555Nameplates not in use|r - nothing rises from nameplates now. Switch \"Over plates\" on below to use them."
-  end)
   W.Buttons(p, {
     { "Test on nameplates", Shot("plates", function() CT:TestPlates() end), 140, "A hit, a crit, a miss and a heal on every nameplate on screen.", on = Shooting("plates") },
     TEST,
-    { "Scrolling areas  >", function() O:Open("ctareas") end, 150, "The text that scrolls on screen.", role = "open" },
   })
   Preview(p)
   -- (14 Dec 2026, user: "the SCT is shit to setup ... get it simple") everything most people change, in one card;
   -- the fine detail folds away under it
-  W.Card(p, "Over plates", { basic = true, text = "Numbers rise from whoever you hit. These are all most people need.",
-    on = { function() return CT.Usage().plate and true or false end,
-      function(v) CT.SetSetup(v and "mix" or "screen") O:Refresh() end,
-      "On: your damage rises from the enemy you hit. Off: everything scrolls on screen instead." } })
+  W.Card(p, "Over nameplates", { basic = true, text = "Numbers rise from whoever you hit. These are all most people need." })
   W.Dropdown(p, "Heals too", "Your heals on others: over their plate, or scrolling on screen.",
     { { key = "plates", label = "Over the plate", tip = "Your heals rise from the nameplate of whoever you healed (friendly plates: Shift-V)." },
       { key = "mix", label = "Scrolling on screen", tip = "Your heals scroll in the Outgoing area on screen." } },
@@ -943,8 +983,6 @@ BUILD.ctplates = function(p)
   Chk(p, "Add up the same attack", "The same attack on the same enemy within the merge window (Text and filters) adds "
     .. "to the number already there: \"1840 x3\" instead of three lines.", PL, "merge")
   Chk(p, "Keep text on screen", "Text of a nameplate at the screen edge stays inside the screen.", PL, "clamp")
-  Chk(p, "Plate off screen: use the scrolling area", "When the enemy's nameplate is off the screen, its text shows in "
-    .. "the scrolling area instead (where \"No plate showing\" sends it: Outgoing, Incoming or Healing).", PL, "offScreen")
   W.Card(p, "Teammates in detail", { folded = true, text = "Whose damage, pets, misses, DoTs and extra names." })
   Drop(p, "Whose damage", "A raid in a battleground is a lot of numbers - your party is the tidy choice.", WHO, TM, "who", Roster)
   W.Space(p, 2)
@@ -1450,7 +1488,7 @@ end
 -- ---------------------------------------------------------------- the window's list
 
 -- most used first (user, 22 Oct 2026: "regroup and tidy the combat text pages like the nameplates")
-O:AddPage("Combat Text", "ctplates", "Over plates", BUILD.ctplates)
+O:AddPage("Combat Text", "ctplates", "Over nameplates", BUILD.ctplates)
 O:AddPage("Combat Text", "ctareas", "Scrolling areas", BUILD.ctareas)
 O:AddPage("Combat Text", "ctgeneral", "Looks and letters", BUILD.ctgeneral)
 O:AddPage("Combat Text", "ctevents", "Messages and sounds", BUILD.ctevents)

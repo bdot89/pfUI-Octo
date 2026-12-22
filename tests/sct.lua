@@ -336,6 +336,24 @@ do
   end
   for k, a in pairs(keep) do B.db.sct.events[k].area = a end
 end
+-- (22 Dec 2026, user: "2 options. OVER NAMEPLATES / SCROLLING AREAS") the choice moves your damage and brings it back
+do
+  local ev, keep = B.db.sct.events, {}
+  for k, v in pairs(ev) do keep[k] = v.area end
+  CT.SetSetup("plates")
+  local own = CT:NewArea()
+  ev.outDot.area = own
+  CT.SetWhere(false)
+  ok(not CT.OnPlates() and ev.outMelee.area == "out" and ev.outHeal.area == "out" and ev.outDot.area == own and ev.inMelee.area == keep.inMelee,
+    "Scrolling areas: nothing of yours on plates, your own area and damage taken stay")
+  CT.SetWhere(true)
+  ok(CT.OnPlates() and ev.outMelee.area == "plate" and ev.outHeal.area == "plate", "Over nameplates: damage back on plates, heals too when they were")
+  CT.SetWhere(false)
+  ok(ev.outDot.area == own and ev.outMelee.area == "out", "and each message comes back to the area it had")
+  CT:RemoveArea(own)
+  for k, a in pairs(keep) do ev[k].area = a end
+  B.db.sct.was = nil
+end
 -- (user, 26 Oct 2026: "give crits options for movement same as hits") a crit's
 -- entrance and movement are two settings; old settings keep their look
 do

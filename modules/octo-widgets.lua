@@ -860,7 +860,9 @@ end
 -- above the page's scrolling part, which starts below it. build(p) fills it
 -- with the usual widgets (they go into the strip while it runs). A title bar
 -- folds it away; folded or not is kept per page (B.Store().pins).
-function W.Pin(p, title, tip, build)
+-- lead (22 Dec 2026): { height, build } - settings above the preview that stay when it is folded away
+W.PINHOW = {} -- page key -> what the mouse does on its preview (octo-options.lua)
+function W.Pin(p, title, tip, build, lead)
   local sf = p.frame
   local panel = sf:GetParent()
   local pin = CreateFrame("Frame", nil, sf)
@@ -873,7 +875,8 @@ function W.Pin(p, title, tip, build)
   -- "Hide preview" word at the top right and one thin line under the strip. (8 Nov - 24 Nov it was a capitals
   -- label + soft panel, with a framed box inside.)
   local head = CreateFrame("Button", nil, pin)
-  head:SetPoint("TOPRIGHT", pin, "TOPRIGHT", -X, 0)
+  local LEAD = lead and lead[1] or 0
+  head:SetPoint("TOPRIGHT", pin, "TOPRIGHT", -X, -LEAD)
   head:SetWidth(130)
   head:SetHeight(PIN_HEAD)
   -- (17 Nov 2026, user: "all preview boxes should be collapsable also with easy to see collapse menu")
@@ -899,26 +902,36 @@ function W.Pin(p, title, tip, build)
   rule:SetPoint("BOTTOMRIGHT", pin, "BOTTOMRIGHT", -X, 0)
   local inner = CreateFrame("Frame", nil, pin)
   -- (22 Dec 2026, user: "Square up all pages") the strip starts and ends where the cards under it do
-  inner:SetPoint("TOPLEFT", pin, "TOPLEFT", X, -PIN_HEAD + 4)
+  inner:SetPoint("TOPLEFT", pin, "TOPLEFT", X, -PIN_HEAD + 4 - LEAD)
   inner:SetWidth(W.PW)
   inner:SetHeight(1)
   -- the widgets go into the strip while build runs; inPin: boxes there draw no frame of their own
   local c = { parent = inner, x0 = 0, y0 = 0, lastX = 0, width = W.PW, inPin = true }
   local was = p.cur
+  if lead then
+    local top = CreateFrame("Frame", nil, pin)
+    top:SetPoint("TOPLEFT", pin, "TOPLEFT", X, 0)
+    top:SetWidth(W.PW)
+    top:SetHeight(LEAD)
+    p.cur = { parent = top, x0 = 0, y0 = 0, lastX = 0, width = W.PW, inPin = true }
+    lead[2](p)
+  end
   p.cur = c
+  p.howDone = nil
   build(p)
+  if W.HowTo and not p.howDone and W.PINHOW[p.key or ""] then W.HowTo(p, W.Row(p, 26, 0, 4), W.PINHOW[p.key]) end
   p.cur = was
   local key = p.key or title
   local function Store() local s = B.Store() s.pins = s.pins or {} return s.pins end
   local function Layout()
     local open = not Store()[key]
-    local h = PIN_HEAD
+    local h = LEAD + PIN_HEAD
     if open then
       inner:Show()
       local top, bottom = inner:GetTop(), c.last and c.last:GetBottom()
       local content = (top and bottom) and (top - bottom) or (pin.contentH or 200)
       pin.contentH = content
-      h = PIN_HEAD - 4 + content + 10
+      h = LEAD + PIN_HEAD - 4 + content + 10
       W.Turn(fold.arrow, "up")
       fold.t:SetText("Hide " .. string.lower(title))
     else
@@ -1800,7 +1813,7 @@ local SIMPLE_LIST = {
   abbars = { "Layout", "Visibility" },
   abbuttons = { "Button", "Cooldown swipe", "Proc glow", "Highlights" },
   ctgeneral = { "Ready-made looks", "Letters, size and speed", "Crit look" },
-  ctplates = { "Over plates" },
+  ctplates = { "Over nameplates" },
   ctareas = { "This area" },
   ctevents = { "What shows" },
   ctfilters = { "The main ones" },

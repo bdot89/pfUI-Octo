@@ -714,9 +714,9 @@ X.NAV_W = NAV_W
       local has
       for _, e in ipairs(pairs_) do if string.find(string.lower(e[2] or ""), "zoom") then has = true end end
       if not has then
-        table.insert(pairs_, { "Wheel", "zoom in / out" })
-        if not p.zoomLocked then table.insert(pairs_, { "Drag", "empty space: move the view" }) end
-        table.insert(pairs_, { "Double-click", "fit the view again" })
+        table.insert(pairs_, { "Wheel", "zoom in / out", view = true })
+        if not p.zoomLocked then table.insert(pairs_, { "Drag", "empty space: move the view", view = true }) end
+        table.insert(pairs_, { "Double-click", "fit the view again", view = true })
       end
     end
     -- the old text and colour wash go
@@ -727,33 +727,66 @@ X.NAV_W = NAV_W
         if t and table.getn(W.HowToPairs(t)) > 0 then r:Hide() end
       elseif r.GetDrawLayer and (r:GetDrawLayer() == "BACKGROUND" or r:GetDrawLayer() == "BORDER") then r:Hide() end
     end
-    -- (8 Nov 2026, user with EllesmereUI's Nameplates page: ours "messy",
-    -- theirs has one grey line under the preview - "Click elements to scroll
-    -- to and highlight their options") One centred line of the first three
-    -- hints, "  -  " between them, no box; "?" at its end lists them all.
+    -- (22 Dec 2026, user: "Make all these CLEAR AS FUCK on all pages that they can edit by using previews!") a gold
+    -- "EDIT IN THE PREVIEW" tag, then each key as a button with what it does beside it. A second line when they do not
+    -- fit; the "?" lists them all, zoom too. (8 Nov - 22 Dec it was one grey line of the first three.)
+    if p then p.howDone = true end
     if band.howto then for _, c in ipairs(band.howto) do c:Hide() end end
     band.howto = {}
     if band.SetBackdrop then band:SetBackdrop(nil) end
     if band.howEdge then band.howEdge:Hide() end
-    local words = {}
-    for i = 1, math.min(3, table.getn(pairs_)) do
-      local e = pairs_[i]
-      local act = e[2] or ""
-      act = string.gsub(act, "^:%s*", "")
-      table.insert(words, e[1] .. ((act ~= "") and (": " .. act) or ""))
+    local A = W.C.accent
+    local LINE = 26
+    local bar = CreateFrame("Frame", nil, band)
+    bar:SetAllPoints(band)
+    W.Flat(bar, { A[1] * .16, A[2] * .16, A[3] * .16 }, 1, A)
+    table.insert(band.howto, bar)
+    local tag = CreateFrame("Frame", nil, bar)
+    W.Flat(tag, A, 1, A)
+    tag:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
+    tag:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", 0, 0)
+    local tt = W.Font(tag:CreateFontString(nil, "OVERLAY"), 12, 0, 0, 0)
+    tt:SetShadowOffset(0, 0)
+    tt:SetTextColor(0, 0, 0)
+    tt:SetPoint("CENTER", tag, "CENTER", 0, 0)
+    tt:SetText("EDIT IN THE PREVIEW")
+    local tagW = math.floor((tt:GetStringWidth() or 130) + 16)
+    tag:SetWidth(tagW)
+    bar.tag = tag
+    local x0, right = tagW + 10, (W.PW or 700) - (reserve or 0) - 30
+    local x, ln, caps = x0, 0, {}
+    for _, e in ipairs(pairs_) do
+      local act = string.gsub(e[2] or "", "^:%s*", "")
+      act = string.gsub(act, "%s%s+", ": ")
+      -- (zoom and view: only under the "?")
+      if not e.view then
+        local cap = CreateFrame("Frame", nil, bar)
+        cap:SetHeight(18)
+        W.Flat(cap, W.C.btn, 1, A)
+        local kt = W.Font(cap:CreateFontString(nil, "OVERLAY"), 12, 1, 1, 1)
+        kt:SetPoint("CENTER", cap, "CENTER", 0, 0)
+        kt:SetText(e[1])
+        local kw = math.floor((kt:GetStringWidth() or 40) + 14)
+        cap:SetWidth(kw)
+        local at = W.Font(bar:CreateFontString(nil, "OVERLAY"), 12, 1, 1, 1)
+        at:SetPoint("LEFT", cap, "RIGHT", 6, 0)
+        at:SetText(act)
+        local w = kw + 6 + math.floor(at:GetStringWidth() or 60)
+        if x > x0 and x + w > right then x, ln = x0, ln + 1 end
+        cap:SetPoint("TOPLEFT", bar, "TOPLEFT", x, -4 - ln * LINE)
+        cap.right = x + w
+        table.insert(caps, cap)
+        x = x + w + 14
+      end
     end
-    local line = CreateFrame("Frame", nil, band)
-    line:SetAllPoints(band)
-    local fs = W.Font(line:CreateFontString(nil, "OVERLAY"), 12, .66, .67, .71)
-    fs:SetPoint("CENTER", band, "CENTER", -((reserve or 0) / 2) - 10, 0)
-    fs:SetText(table.concat(words, "     "))
-    table.insert(band.howto, line)
+    bar.caps = caps
     local all = pairs_
-    local q = CreateFrame("Button", nil, band)
+    local q = CreateFrame("Button", nil, bar)
     q:SetWidth(18)
     q:SetHeight(18)
-    q:SetPoint("LEFT", fs, "RIGHT", 10, 0)
-    local qt = W.Font(q:CreateFontString(nil, "OVERLAY"), 12, W.C.accent[1], W.C.accent[2], W.C.accent[3])
+    q:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -6 - (reserve or 0), -4)
+    W.Flat(q, W.C.btn, 1, A)
+    local qt = W.Font(q:CreateFontString(nil, "OVERLAY"), 12, 1, 1, 1)
     qt:SetPoint("CENTER", q, "CENTER", 0, 0)
     qt:SetText("?")
     q:SetScript("OnEnter", function()
@@ -764,9 +797,28 @@ X.NAV_W = NAV_W
     end)
     q:SetScript("OnLeave", function() GameTooltip:Hide() end)
     table.insert(band.howto, q)
-    band:SetHeight(22)
+    band:SetHeight(LINE * (ln + 1))
+    band.bar = bar
     if p and W.Measure then pcall(W.Measure, p) end
   end
+
+  -- previews without a line of their own: what the mouse does there, by page
+  W.PINHOW = {
+    abbuttons = "Click a part: its settings",
+    abgryphons = "Shift + wheel: size",
+    bulwark = "Shift + wheel: wider / narrower",
+    cdmbars = "Click an icon: pick it     Right-click: its menu     Shift + wheel: icon size",
+    consumes = "Shift + wheel: icon size",
+    consumesbar = "Shift + wheel: icon size",
+    dotdisplay = "Click a row: its look",
+    dotgeneral = "Click a row: its look",
+    dottarget = "Click an icon: its glow, numbers and animations",
+    flight = "Shift + wheel: longer / shorter",
+    framefade = "Click a box: fade it or not",
+    gearslots = "Click a slot: on / off your bar     Shift + wheel: button size",
+    thwindow = "Click: its look",
+    totemsets = "Click a totem: in / out of the set     Right-click: hide it on your bars",
+  }
 
   -- a picture on every card (user: "add more artwork throughout"): one given
   -- by the page, else one found from the card's words (names checked in the

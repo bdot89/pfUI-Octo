@@ -200,7 +200,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
 
   -- (17 Nov 2026, user: "make this preview window just the map and smaller it should be clean so we can see
   -- everything underneath"; then: the parts must stay - "where have the buttons and name etc gone that i could move")
-  -- Both pages: the map with every part, in a shorter box. mapOnly = the Map page: no help strip or button under it.
+  -- Both pages: the map with every part, in a shorter box. mapOnly = the Map page: no button under it.
   local function Preview(p, mapOnly)
     local MAPPX = 130
     local tip = "Your map with every part around it, where it sits in game. Click a part to pick it, drag it - "
@@ -564,7 +564,6 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
         Layout()
       end)
       Layout()
-      if mapOnly then return end
 
       -- what the mouse does, on screen
       local band = W.Row(pp, 20, 0, 3)
@@ -579,6 +578,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
       how:SetText(k .. "Click|r  pick     " .. k .. "Drag|r  move (the map too)     " .. k .. "Shift + wheel|r  bigger / smaller     "
         .. k .. "Right-click|r  put it back")
       W.HowTo(pp, band, how:GetText(), nil, 0)
+      if mapOnly then return end
       W.Buttons(pp, {
         { "Put every part back", function()
           for _, part in ipairs(map.PARTS or {}) do map.ResetPart(part.key) end

@@ -2019,3 +2019,8 @@ Solid frames, no fading (10 Dec 2026, dennis + user: "NO FADING ... MAKE ALL THE
 - Look "Clean" is the new standard. CT.Upgrade (db.system = 2, once): untouched settings get Clean, picked or changed ones stay; the old
   big + crit killing blow is switched off for everyone. The old standard is the look "Fountain Octo".
 - Gryphons page: 37 art buttons removed, the Art menu has them all.
+- Same day, after 1.7.3 (NOT seen in game; user: "2 options. OVER NAMEPLATES / SCROLLING AREAS", "Make all these CLEAR AS FUCK"): WhereLead =
+  two big buttons on top of ctplates and ctareas (CT.OnPlates / SetWhere; db.was = the area each message had), "Plate off screen? Show it in
+  a scrolling area" under them. W.Pin's 5th argument lead = { height, build }: stays above the preview, also when it is folded.
+  W.HowTo draws one bar on every page: gold "EDIT IN THE PREVIEW", a button per key; zoom keys only under "?". Pages without their own line
+  get it from W.PINHOW[page key] (octo-options.lua). A new editable preview: call W.HowTo or add its key there.
