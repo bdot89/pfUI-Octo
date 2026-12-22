@@ -2679,7 +2679,7 @@ do
       local list, at = Options(c), nil
       local cur = c.get()
       for i, o in ipairs(list) do if o.key == cur then at = i end end
-      d.val = at and Plain(list[at]) or "-"
+      d.val = at and string.gsub(Plain(list[at]), "%s*%(.-%)", "") or "-"
       d.step = function(dir)
         local n = table.getn(list)
         if n == 0 then return end

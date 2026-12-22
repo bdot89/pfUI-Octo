@@ -4648,6 +4648,44 @@ do
       Mock.Run(Row(W.tree.sub, "Killing blows"), "OnClick", "LeftButton")
       ok(ev.killBlow.area == "note", "a second click sends it home")
       ev.killBlow.area = wasArea
+      -- (22 Dec 2026, user: "could we also get the glow and crit and colour behaviour in this menu")
+      local mel = ev.outMelee.area
+      ev.outMelee.area = "out"
+      Mock.Run(r, "OnClick", "RightButton")
+      Mock.Run(Row(W.tree, "Crits"), "OnEnter")
+      local cs = A.critScale
+      Mock.Run(Row(W.tree.sub, "Crit size").plus, "OnClick", "LeftButton")
+      ok(A.critScale > cs and Row(W.tree.sub, "Entrance") and Row(W.tree.sub, "Crit movement"), "Crits: size, entrance and movement in the menu")
+      A.critScale = cs
+      Mock.Run(Row(W.tree, "Glow"), "OnEnter")
+      Mock.Run(Row(W.tree.sub, "Every message"), "OnClick", "LeftButton")
+      ok(A.glow == "all" and Row(W.tree.sub, "Every message").d.on and Row(W.tree.sub, "Glow size").d.step, "Glow: picked and ticked, its size under it")
+      for i = 1, 20 do Mock.now = Mock.now + .1 Mock.Run(M.scr, "OnUpdate", .1) end
+      local lit
+      for _, o in ipairs(M.live) do if o.key == "out" and o.shines then lit = true end end
+      ok(lit, "the preview shows the glow")
+      Mock.Run(Row(W.tree.sub, "Same as all"), "OnClick", "LeftButton")
+      ok(A.glow == nil, "Same as all: back to the common setting")
+      Mock.Run(Row(W.tree, "Colours"), "OnEnter")
+      ok(Row(W.tree.sub, "A colour of their own") and Row(W.tree.sub, "MESSAGES HERE"), "Colours: the crits' and the messages'")
+      local dot = Row(W.tree.sub, "\226\150\160")
+      Mock.Run(Row(W.tree.sub, "The message's colour"), "OnClick", "LeftButton")
+      ok(A.critTint == "msg", "crits in their message's colour")
+      A.critTint = nil
+      local line
+      for _, q in ipairs(W.tree.sub.rows) do
+        if q:IsShown() and q.d and q.d.tip and string.find(q.d.tip, "pick its colour", 1, true) and not line then line = q end
+      end
+      ok(dot and line, "a coloured line for each message here")
+      -- (the client's picker: holds a colour)
+      ColorPickerFrame.SetColorRGB = function(f, r, g, b) f.pr, f.pg, f.pb = r, g, b end
+      ColorPickerFrame.GetColorRGB = function(f) return f.pr or 1, f.pg or 1, f.pb or 1 end
+      Mock.Run(line, "OnClick", "LeftButton")
+      ok(ColorPickerFrame.func and not W.tree:IsShown(), "a click opens the colour picker")
+      if ColorPickerFrame.cancelFunc then ColorPickerFrame.cancelFunc() end
+      Mock.Run(M.plate, "OnClick", "RightButton")
+      ok(Row(W.tree, "Crits") and Row(W.tree, "Glow") and Row(W.tree, "Colours"), "the nameplate's menu has them too")
+      ev.outMelee.area = mel
       W.tree:Hide()
       -- right-click on the empty screen: an area of your own
       Mock.Run(M.scr, "OnMouseUp", "RightButton")

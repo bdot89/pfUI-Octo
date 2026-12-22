@@ -723,6 +723,56 @@ if t1 then t1.side = -t1.side end
 CT:Show("tick two", 0, 1, 0, "healing", {})
 local t2 = LiveText("tick two")
 ok(t1 and t2 and t1.lane == t2.lane and t1.start < t2.start, "two texts at once in one area keep a line apart, whatever their side")
+-- (22 Dec 2026, user's picture: "300 (Corruption)" on top of a crit) hits and crits in one line never meet
+do
+  local db = B.db.sct
+  local X = db.areas.extra
+  local keep, L = {}, {}
+  for k, v in pairs(X) do keep[k] = v end
+  for k, v in pairs(db.critLook) do L[k] = v end
+  X.enabled, X.anim, X.dir, X.feel, X.size, X.crit, X.critPath, X.critOwn = true, "vertical", "up", "steady", 20, "sticky", "same", nil
+  X.critScale, X.time, X.height, X.lean = 1.5, 2.4, 180, nil
+  db.critLook.hold = 1.25
+  CT:Clear()
+  local least = 999
+  for i = 1, 24 do
+    CT:Show("n" .. i, 1, 1, 1, "extra", { crit = math.mod(i, 3) == 0 })
+    for t = 1, 3 do
+      Tick(.1)
+      local list = {}
+      for n = 1, CT.nlive do table.insert(list, CT.live[n]) end
+      table.sort(list, function(a, b) return a.ly < b.ly end)
+      for n = 2, table.getn(list) do
+        least = math.min(least, list[n].ly - list[n - 1].ly - (list[n].size + list[n - 1].size) / 2)
+      end
+    end
+  end
+  ok(least > -1 and least < 900, "a mix of hits and crits: every line clear of the next (closest gap " .. string.format("%.1f", least) .. ")")
+  -- a place's own glow and crit colour
+  CT:Clear()
+  db.critLook.glow, db.critLook.tint = false, false
+  CT:Show("g1", 1, 0, 0, "extra", { crit = true })
+  ok(not LiveText("g1").hasGlow, "no glow, as Looks and letters says")
+  X.glow, X.glowSize = "crit", 2
+  CT:Show("g2", 1, 0, 0, "extra", { crit = true })
+  CT:Show("g3", 1, 0, 0, "extra", {})
+  ok(LiveText("g2").hasGlow and not LiveText("g3").hasGlow, "Crits only: just the crit glows")
+  X.glow = "all"
+  CT:Show("g4", 1, 0, 0, "extra", {})
+  ok(LiveText("g4").hasGlow, "Every message: a hit glows")
+  X.glow, db.critLook.glow = "none", true
+  CT:Show("g5", 1, 0, 0, "extra", { crit = true, big = true })
+  ok(not LiveText("g5").hasGlow, "No glow: not even a big crit")
+  X.critTint, X.critR, X.critG, X.critB = "own", 0, 1, 0
+  local r, g = CT.CritColour(X, 1, 0, 0)
+  ok(r == 0 and g == 1, "a crit colour of its own")
+  X.critTint, db.critLook.tint = "msg", true
+  ok(CT.CritColour(X, 1, 0, 0) == 1, "the message's colour, also when all crits have theirs")
+  for k in pairs(X) do X[k] = nil end
+  for k, v in pairs(keep) do X[k] = v end
+  for k, v in pairs(L) do db.critLook[k] = v end
+  CT:Clear()
+end
 -- the notification area: a big crit message (killing blow) and a normal one take lines
 do
   local note = B.db.sct.areas.note

@@ -565,7 +565,8 @@ local BASE_LOOK = { spellNames = true, critScale = 1.5, noteCrit = 1.25, note = 
   critLook = { font = "", outline = "THICKOUTLINE", tint = false, glow = true, glowSize = 1, mark = "none", hold = 1.25, numberOnly = false } }
 local LOOKS = {
   { "clean", "Clean", { style = "octo", font = CLEANFONT, outline = "OUTLINE", speed = 1, icons = true },
-    { anim = "vertical", crit = "sticky", feel = "steady" }, { hit = "vertical", crit = "sticky", feel = "steady" }, { note = { anim = "static" } },
+    { anim = "vertical", crit = "sticky", critPath = "same", feel = "steady" },
+    { hit = "vertical", crit = "sticky", critPath = "same", feel = "steady" }, { note = { anim = "static" } },
     "The new standard: tidy columns, sharp letters, a short pop on crits, small messages.",
     { spellNames = false, critScale = 1.3, noteCrit = 1.1, note = 18, plateCrit = 1.35,
       critLook = { font = "", outline = "same", tint = false, glow = false, glowSize = 1, mark = "none", hold = 1.15, numberOnly = true } } },
@@ -604,6 +605,9 @@ local LOOKS = {
     "Numbers hang for a beat, then blast off upwards." },
 }
 
+-- a place's own glow and crit colour: a look or a crit style starts clean
+local function NoOwn(t) t.glow, t.glowSize, t.critTint = nil, nil, nil end
+local function HasOwn(t) return (t.glow or "") ~= "" or (t.critTint or "") ~= "" end
 local function ApplyLook(key)
   local db = B.db.sct
   for _, l in ipairs(LOOKS) do
@@ -616,14 +620,16 @@ local function ApplyLook(key)
       CT:Order()
       for _, ak in ipairs(CT.AREA_ALL) do
         db.areas[ak].critScale = ak == "note" and more.noteCrit or more.critScale
-        for k, v in pairs(l[4]) do db.areas[ak][k] = v end
-        for k, v in pairs((l[6] and l[6][ak]) or {}) do db.areas[ak][k] = v end
         -- (a look's crits move its way: no own crit movement left over)
         db.areas[ak].critPath, db.areas[ak].critOwn = nil, nil
+        NoOwn(db.areas[ak])
+        for k, v in pairs(l[4]) do db.areas[ak][k] = v end
+        for k, v in pairs((l[6] and l[6][ak]) or {}) do db.areas[ak][k] = v end
         CT:PlaceArea(ak)
       end
-      for k, v in pairs(l[5]) do db.plates[k] = v end
       db.plates.critPath, db.plates.critOwn = nil, nil
+      NoOwn(db.plates)
+      for k, v in pairs(l[5]) do db.plates[k] = v end
     end
   end
 end
@@ -639,10 +645,10 @@ local function CurrentLook()
       for k, v in pairs(l[4]) do want[k] = v end
       for k, v in pairs((l[6] and l[6][ak]) or {}) do want[k] = v end
       for k, v in pairs(want) do if db.areas[ak][k] ~= v then same = false end end
-      if db.areas[ak].critPath or db.areas[ak].critOwn then same = false end
+      if db.areas[ak].critPath ~= want.critPath or db.areas[ak].critOwn or HasOwn(db.areas[ak]) then same = false end
     end
     for k, v in pairs(l[5]) do if db.plates[k] ~= v then same = false end end
-    if db.plates.critPath or db.plates.critOwn then same = false end
+    if db.plates.critPath ~= l[5].critPath or db.plates.critOwn or HasOwn(db.plates) then same = false end
     for k, v in pairs(l[8] and l[8].critLook or {}) do if db.critLook[k] ~= v then same = false end end
     if same then return l[1], l[2] end
   end
@@ -667,8 +673,18 @@ local function Untouched()
 end
 function CT.Upgrade()
   local db = B.db and B.db.sct
-  if not db or db.system == 2 then return end
-  db.system = 2
+  if not db or db.system == 3 then return end
+  local was = db.system
+  db.system = 3
+  if was == 2 then
+    -- (22 Dec 2026) Clean's and Pop's crits stood still in the middle and the hits ran through them: they go along now
+    if not db.critLook.glow then
+      local list = { db.plates }
+      for _, a in pairs(db.areas) do table.insert(list, a) end
+      for _, t in ipairs(list) do if t.crit == "sticky" and not t.critPath and not t.critOwn then t.critPath = "same" end end
+    end
+    return
+  end
   local k = db.events.killBlow
   if k.big and k.crit then k.big, k.crit = false, false end
   if Untouched() then ApplyLook("clean") end
@@ -1040,9 +1056,7 @@ O.tabs = O.tabs or {}
 
 -- A place's crits: entrance, size, movement and its turns, and (folded) their own time and travel.
 -- T() = the area's or the plates' settings, plate = true for nameplates, sample() = show one.
-function CritCards(p, T, plate, sample)
-  W.Card(p, "Crits in detail", { folded = true, text = "How crits appear and move here. Point at a name in a list to see what it does.",
-    tip = "The crit look for every crit (letters, colour, flash, mark) is on the General tab." })
+local function CritRows(p, T, plate, sample)
   Drop(p, "Entrance", "How a crit appears: slam in, pop, spring in, punch, heartbeat, jiggle... Point at a name to see what it does.",
     CT.CRITS, T, "crit", sample)
   Sld(p, "Crit size", "How much bigger crits are than normal hits here.", 1, 3, 0.05, T, "critScale", nil, Times)
@@ -1051,6 +1065,41 @@ function CritCards(p, T, plate, sample)
       T().critPath = v
       sample()
     end)
+end
+-- a place's own glow and crit colour (CT.GlowOf, CT.CritColour)
+local function GlowRows(p, T, sample)
+  W.Dropdown(p, "Glow", "What gets a flash behind it here: nothing, crits, or every message.", CT.GLOWS,
+    function() return T().glow or "" end, function(v) T().glow = v ~= "" and v or nil sample() end)
+  W.Slider(p, "Glow size", "How big the flash is here.", 0.5, 2, 0.1, function() return T().glowSize or CL().glowSize or 1 end,
+    function(v) T().glowSize = v end, Pct)
+end
+local function CritColourRows(p, T, sample)
+  W.Dropdown(p, "Crit colour here", "Crits here: as all crits, in their message's colour, or one colour of their own.", CT.CRIT_COLOURS,
+    function() return T().critTint or "" end, function(v) T().critTint = v ~= "" and v or nil sample() end)
+end
+local function SetOwnCrit(T) return function(r, g, b) local t = T() t.critR, t.critG, t.critB, t.critTint = r, g, b, "own" end end
+local function CritDefault() local L = B.DEFAULTS.sct.critLook return L.r, L.g, L.b, 1 end
+-- one place's crits, glow and crit colour as settings for its right-click menu: the page's own rows, nothing drawn
+function CT.PlaceCtls(what, key)
+  local function T() return key == "plate" and PL() or B.db.sct.areas[key] or {} end
+  local function Sample() SampleCritIn(key) end
+  return W.Ctls(function(p)
+    if what == "crits" then CritRows(p, T, key == "plate", Sample)
+    elseif what == "glow" then GlowRows(p, T, Sample)
+    else CritColourRows(p, T, Sample) end
+  end)
+end
+function CT.PickOwnCrit(key, after)
+  local function T() return key == "plate" and PL() or B.db.sct.areas[key] or {} end
+  local r, g, b = CT.OwnCrit(T())
+  local how = T().critTint
+  CT.PickRGB("Crit colour here", r, g, b, SetOwnCrit(T), CritDefault, after, function() T().critTint = how end)
+end
+
+function CritCards(p, T, plate, sample)
+  W.Card(p, "Crits in detail", { folded = true, text = "How crits appear and move here. Point at a name in a list to see what it does.",
+    tip = "The crit look for every crit (letters, colour, flash, mark) is on the General tab." })
+  CritRows(p, T, plate, sample)
   AimRow(p, T, function() return CT.CritPath(T(), plate) end, true, sample,
     "Crits go the same way as the hits here. Pick a crit movement above to turn crits their own way.")
   W.Card(p, "Crits: own time and travel", { folded = true,
@@ -1071,15 +1120,24 @@ function CritCards(p, T, plate, sample)
     function() return T().critHeight or T().height end, function(v) T().critHeight = v end, Px)
   W.Slider(p, "Travel width", "How far sideways crits can travel.", 20, 600, 5,
     function() return T().critWidth or T().width end, function(v) T().critWidth = v end, Px)
+  W.Card(p, "Glow and crit colour", { folded = true, text = "Just for this place. 'Same as all' follows Looks and letters. Each message's own colour is on Messages and sounds." })
+  GlowRows(p, T, sample)
+  CritColourRows(p, T, sample)
+  W.Color(p, "Own crit colour", "The colour of crits here. Picking one switches it on.", function() return CT.OwnCrit(T()) end, SetOwnCrit(T), CritDefault)
 end
 
 -- One-click looks for crits.
 local function CritPreset(which)
   local L, P = B.db.sct.critLook, B.db.sct.plates
-  P.critPath, P.critOwn = nil, nil
+  local path = which == "pop" and "same" or nil -- (in the line of the hits; the others as their entrance goes)
+  P.critPath, P.critOwn = path, nil
+  NoOwn(P)
   -- (16 Dec 2026) only Blizzard turns "Only the number" on: every other look turns it back off
   L.numberOnly = false
-  for _, k in ipairs(CT.AREA_ALL) do B.db.sct.areas[k].critPath, B.db.sct.areas[k].critOwn = nil, nil end
+  for _, k in ipairs(CT.AREA_ALL) do
+    B.db.sct.areas[k].critPath, B.db.sct.areas[k].critOwn = path, nil
+    NoOwn(B.db.sct.areas[k])
+  end
   if which == "loud" then
     L.outline, L.tint, L.r, L.g, L.b, L.glow, L.glowSize, L.mark, L.hold = "THICKOUTLINE", true, 1, 0.82, 0.1, true, 1.3, "bang", 1.4
     P.crit, P.critScale = "pow", 1.8
@@ -1191,6 +1249,36 @@ end
 
 local COL = { check = 0, label = 22, color = 172, where = 198, crit = 314, big = 342, sound = 370 }
 
+-- the colour picker for one colour: set(r, g, b) live, def() its default, after() when it changed; Cancel puts it back
+-- (undo: what else to put back then)
+function CT.PickRGB(what, r, g, b, set, def, after, undo)
+  local function Go(nr, ng, nb)
+    set(nr, ng, nb)
+    if after then after() end
+  end
+  if W.PickerDefault then W.PickerDefault(def()) end
+  if W.PickerWhat then W.PickerWhat("Combat text  >  " .. W.T(what)) end
+  ColorPickerFrame.func = function() Go(ColorPickerFrame:GetColorRGB()) end
+  ColorPickerFrame.opacityFunc = nil
+  ColorPickerFrame.cancelFunc = function()
+    Go(r, g, b)
+    if undo then undo() end
+  end
+  ColorPickerFrame.hasOpacity = nil
+  ColorPickerFrame:SetColorRGB(r, g, b)
+  ColorPickerFrame:SetFrameStrata("FULLSCREEN_DIALOG")
+  ShowUIPanel(ColorPickerFrame)
+end
+function CT.MessageDefault(key)
+  local d = B.DEFAULTS.sct.events[key]
+  if d and d.r then return d.r, d.g, d.b, 1 end
+end
+function CT.PickMessage(key, after)
+  local s = B.db.sct.events[key]
+  CT.PickRGB(CT.EVENT[key].label or "Colour", s.r, s.g, s.b, function(r, g, b) s.r, s.g, s.b = r, g, b end,
+    function() return CT.MessageDefault(key) end, after)
+end
+
 local function EventRow(p, key)
   local e = CT.EVENT[key]
   local function S() return B.db.sct.events[key] end
@@ -1209,36 +1297,16 @@ local function EventRow(p, key)
   sw:SetPoint("LEFT", row, "LEFT", COL.color, 0)
   local fill = sw.fill
   -- (23 Nov 2026, Javelin) right-click = the message's default colour; the picker has Default and a hex box
-  local function Def()
-    local d = B.DEFAULTS.sct.events[key]
-    if d and d.r then return d.r, d.g, d.b, 1 end
-  end
   sw:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   W.Tip(sw, e.label, "Click: pick its colour (Default and a hex box are under the picker).\nRight-click: back to the default colour.")
   sw:SetScript("OnClick", function()
-    local s = S()
+    local function Paint() local s = S() fill:SetVertexColor(s.r, s.g, s.b) end
     if arg1 == "RightButton" then
-      local dr, dg, db = Def()
-      if dr then s.r, s.g, s.b = dr, dg, db fill:SetVertexColor(dr, dg, db) end
+      local s, dr, dg, db = S(), CT.MessageDefault(key)
+      if dr then s.r, s.g, s.b = dr, dg, db Paint() end
       return
     end
-    if W.PickerDefault then W.PickerDefault(Def()) end
-    if W.PickerWhat then W.PickerWhat("Combat text  >  " .. W.T(e.label or "Colour")) end
-    local r, g, b = s.r, s.g, s.b
-    ColorPickerFrame.func = function()
-      local nr, ng, nb = ColorPickerFrame:GetColorRGB()
-      s.r, s.g, s.b = nr, ng, nb
-      fill:SetVertexColor(nr, ng, nb)
-    end
-    ColorPickerFrame.opacityFunc = nil
-    ColorPickerFrame.cancelFunc = function()
-      s.r, s.g, s.b = r, g, b
-      fill:SetVertexColor(r, g, b)
-    end
-    ColorPickerFrame.hasOpacity = nil
-    ColorPickerFrame:SetColorRGB(r, g, b)
-    ColorPickerFrame:SetFrameStrata("FULLSCREEN_DIALOG")
-    ShowUIPanel(ColorPickerFrame)
+    CT.PickMessage(key, Paint)
   end)
   -- where it scrolls from
   local wf, whereRefresh = W.MiniDrop(row, 104, function() return Wheres(true, false) end, function() return S().area end,

@@ -3430,10 +3430,10 @@ X.NAV_W = NAV_W
   -- their cards one under the other. tests\run.lua checks the titles.
   O.SECTIONS = {
     ctplates = { { "Numbers", { "Over nameplates", "Basics", "Keep it tidy" } }, { "Movement", { "Movement in detail" } },
-      { "Crits", { "Crits in detail", "Crits: own time and travel" } }, { "Look", { "Look in detail" } },
+      { "Crits", { "Crits in detail", "Crits: own time and travel" } }, { "Look", { "Look in detail", "Glow and crit colour" } },
       { "Teammates", { "Teammates in detail", "Teammates' look" } }, { "Help", { "Every *" } } },
     ctareas = { { "This area", { "This area", "Place" } }, { "Movement", { "Movement in detail" } },
-      { "Crits", { "Crits in detail", "Crits: own time and travel" } }, { "Look", { "Look in detail" } }, { "Help", { "Every *" } } },
+      { "Crits", { "Crits in detail", "Crits: own time and travel" } }, { "Look", { "Look in detail", "Glow and crit colour" } }, { "Help", { "Every *" } } },
     ctgeneral = { { "Looks", { "Ready-made looks", "Letters, size and speed" } }, { "Crits", { "Crit look", "Big messages" } },
       { "Game numbers", { "The game's own numbers" } }, { "Help", { "Every *" } } },
     ctevents = { { "On and off", { "What shows", "Killing blows" } }, { "Damage you take", { "Damage you take" } },

@@ -362,6 +362,37 @@ function CT.CritPath(t, plate)
   if plate then return t.critMove or "same" end
   return "same"
 end
+-- (22 Dec 2026, user: "could we also get the glow and crit and colour behaviour in this menu") a place's own glow and
+-- crit colour (t = an area's settings, or the plates'); not set = as Looks and letters says for all of them.
+CT.GLOWS = { { key = "", label = "Same as all", tip = "As set on Looks and letters: behind crits, behind big messages, or none." },
+             { key = "none", label = "No glow", tip = "Nothing glows here, crits and big messages too." },
+             { key = "crit", label = "Crits only", tip = "A flash in the number's colour behind every crit here." },
+             { key = "all", label = "Every message", tip = "A flash behind everything that shows here." } }
+CT.CRIT_COLOURS = { { key = "", label = "Same as all", tip = "As set on Looks and letters." },
+                    { key = "msg", label = "The message's colour", tip = "Crits keep the colour of their message here." },
+                    { key = "own", label = "A colour of their own", tip = "Every crit here gets the crit colour picked for this place." } }
+-- does it glow, and how big
+function CT.GlowOf(t, crit, big)
+  local db = B.db.sct
+  local g, size = t and t.glow or "", t and t.glowSize or db.critLook.glowSize or 1
+  if g == "none" then return false, size end
+  if g == "all" then return true, size end
+  if g == "crit" then return crit and true or false, size end
+  return (crit and db.critLook.glow or big and db.bigGlow) and true or false, size
+end
+-- a crit's colour here
+function CT.CritColour(t, r, g, b)
+  local L = B.db.sct.critLook
+  local how = t and t.critTint or ""
+  if how == "msg" then return r, g, b end
+  if how == "own" then return CT.OwnCrit(t) end
+  if L.tint then return L.r, L.g, L.b end
+  return r, g, b
+end
+function CT.OwnCrit(t)
+  local L = B.db.sct.critLook
+  return t.critR or L.r, t.critG or L.g, t.critB or L.b
+end
 CT.MARKS = { { key = "none", label = "No mark" }, { key = "bang", label = "2468!" }, { key = "word", label = "CRIT! 2468" },
              { key = "stars", label = "*2468*" }, { key = "arrows", label = ">> 2468 <<" } }
 CT.STYLES = { { key = "octo", label = "pfUI Octo (as set up on these pages)" },
@@ -976,23 +1007,26 @@ end
 -- screen are pushed on when a new one appears too soon (SCT's MinPoint,
 -- AnySCT's line tower on nameplates). Lanes: an area and side, or a plate
 -- (your texts and teammates' texts apart).
-local function Push(lane, move, gap)
+-- (22 Dec 2026, user's picture: "300 (Corruption)" on top of a crit) crits that go the way of the hits are in the line
+-- too (o.solo = a crit with a movement of its own, or one that stands still); two lines are as far apart as the bigger
+-- of the two needs, and each text moves on by the same distance, not the same time.
+local function Push(lane, size, pad, plate)
   local newest
   for i = 1, CT.nlive do
     local o = CT.live[i]
-    if o.lane == lane and not o.crit then
-      if not newest or o.start > newest.start then newest = o end
+    if o.lane == lane and not o.solo and (o.H or 0) > 0 then
+      if not newest or o.start > newest.start or (o.start == newest.start and o.serial > newest.serial) then newest = o end
     end
   end
   if not newest then return end
   local now = GetTime()
+  local gap = (plate and math.max(size, newest.size) or (size + newest.size) / 2) + pad
   local moved = (now - newest.start) / newest.dur * newest.H
   if moved >= gap then return end
-  local shift = (gap - moved) / newest.H * newest.dur
   for i = 1, CT.nlive do
     local o = CT.live[i]
-    if o.lane == lane and not o.crit and o.move ~= "pin" and o.move ~= "static" then
-      o.start = o.start - shift
+    if o.lane == lane and not o.solo and (o.H or 0) > 0 and o.move ~= "static" then
+      o.start = o.start - (gap - moved) / o.H * o.dur
     end
   end
 end
@@ -1135,10 +1169,15 @@ function CT:Show(text, r, g, b, where, opts)
   end
   local L = db.critLook
   local critLook = crit and not team
-  if critLook then dur = dur * (L.hold or 1) end
+  local solo = crit and not team and (move == "pin" or critAim and (not blizz or critT.critOwn)) or nil
+  if critLook then
+    dur = dur * (L.hold or 1)
+    -- (a crit in the line of the hits stays longer by going further at their speed: slower, the next hits ran into it)
+    if not solo and STRAIGHT[move] then o.H = o.H * (L.hold or 1) end
+  end
   if opts.big then size = size * (db.bigScale or 1.4) end
   if move == "random" then move = RANDOM_POOL[random(1, table.getn(RANDOM_POOL))] end
-  o.move, o.crit, o.critStyle = move, crit, critStyle
+  o.move, o.crit, o.critStyle, o.solo = move, crit, critStyle, solo
   -- (16 Nov 2026) how the movement feels (CT.FEELS), and the fade-out read once, not every frame
   local feelT = (plate and P) or a
   o.feel = (not team) and feelT and feelT.feel or "steady"
@@ -1183,7 +1222,7 @@ function CT:Show(text, r, g, b, where, opts)
   if critLook then
     if L.font ~= "" then font = L.font end
     if L.outline ~= "same" then outline = L.outline end
-    if L.tint then r, g, b = L.r, L.g, L.b end
+    r, g, b = CT.CritColour(plate and P or a, r, g, b)
     o.mark = L.mark
     if (not o.mark or o.mark == "none") and db.critMark then o.mark = "stars" end
     text = CT.Mark(o.mark, text)
@@ -1204,8 +1243,9 @@ function CT:Show(text, r, g, b, where, opts)
   fs:SetText(text)
   fs:SetTextColor(r or 1, g or 1, b or 1)
   -- the flash behind crits / big messages, sized to the text
-  if (critLook and L.glow) or (opts.big and db.bigGlow) then
-    local gs = L.glowSize or 1
+  local glows, gs = false, 1
+  if not team then glows, gs = CT.GlowOf(plate and P or a, critLook, opts.big) end
+  if glows then
     o.glowW = math.max((fs:GetStringWidth() or 0) * 1.35, o.size * 2.5) * gs
     o.glowH = o.size * 2.4 * gs
     o.gr, o.gg, o.gb = r or 1, g or 1, b or 1
@@ -1251,8 +1291,8 @@ function CT:Show(text, r, g, b, where, opts)
   -- (1 Nov 2026, GratisNinja: "multiple messages in one area at the same time ... all
   -- lying on top of each other ... like MSBT": every moving style keeps them a line
   -- apart now, not only the straight ones)
-  elseif (STRAIGHT[move] or (o.H or 0) > 0) and (not plate or P.stack ~= false) then
-    Push(o.lane, move, o.size + (plate and 2 or 4))
+  elseif not solo and (STRAIGHT[move] or (o.H or 0) > 0) and (not plate or P.stack ~= false) then
+    Push(o.lane, o.size, plate and 2 or 4, plate)
   end
   o.start = GetTime()
   -- where its anchor is on the screen (screen areas stand still: letters land on whole pixels)
