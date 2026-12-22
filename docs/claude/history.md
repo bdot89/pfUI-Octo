@@ -2131,3 +2131,9 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
   is taken over for GameTooltip / ItemRefTooltip, _G.GameTooltip_ClearMoney empties the rows). Width: the game's SetMinimumWidth.
 - C.tooltip.vendor: show 1 | vendor, style coins | text, label, coinsize, color, showalways (Buy too, price of one for a stack).
   Tooltip page > What shows > Sell price; the preview uses SV.Write too. Right-click a sample = its card's menu (Hot in tooltip-options.lua).
+## ProcDoc: "Lacerate is ready" at every action (22 Dec 2026, NOT seen in game; /reload is enough; for 1.7.11)
+- Morlitanan uses the real ProcDoc addon (2.5.10). It takes the FIRST button with the spell's icon and asks IsUsableAction (likely a macro
+  there: always yes; not proven on their PC), and its alert, gone after 4 s, comes back at every button event (target, mining, smelting).
+- addoncompat.lua pfUI.procdocfix (PD): while ProcDocActionFrame's own handler runs, IsUsableAction answers for the SPELL (C_Spell.
+  IsSpellUsable by name, off cooldown, only for its window); put back right after, also after an error. ProcDoc's files are untouched.
+  Covers every button proc of ProcDoc (PD.SPELLS). OctoProcs (procs.lua) is still parked. tests\procdoc.lua (a stand-in, not ProcDoc itself).

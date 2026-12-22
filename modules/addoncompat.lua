@@ -273,4 +273,94 @@ pfUI:RegisterModule("addoncompat", function ()
     RunQueue()
     this:SetScript("OnUpdate", nil)
   end)
+
+  -- ---------------------------------------------------------------- ProcDoc (22 Dec 2026)
+  -- (Morlitanan: "every targetting or any action I do, even mining or smelting forces procdoc to think Lacerate spell is
+  -- ready") ProcDoc takes the first button with the spell's icon and asks IsUsableAction. For a macro with that icon the
+  -- game always says yes, and ProcDoc's alert, gone after its 4 seconds, comes back at every button event. While
+  -- ProcDoc's own handler runs it gets the spell's answer instead: can the SPELL be cast now, off its cooldown, and only
+  -- for as long as its window lasts. Everything else, and every other add-on, asks the game as before.
+  local PD = {}
+  pfUI.procdocfix = PD
+  local _, class = UnitClass("player")
+  -- icon -> spell, seconds its window lasts (nil: as long as it can be cast)
+  PD.SPELLS = ({
+    HUNTER = { spell_lacerate_1c = { "Lacerate", 4 }, inv_misc_food_66 = { "Baited Shot", 4 } },
+    ROGUE = { ability_warrior_challange = { "Riposte", 5 }, ability_rogue_surpriseattack = { "Surprise Attack", 5 } },
+    WARRIOR = { ability_meleedamage = { "Overpower", 5 }, inv_sword_48 = { "Execute" },
+      ability_warrior_riposte = { "Counterattack", 5 }, ability_warrior_revenge = { "Revenge", 5 } },
+    MAGE = { inv_enchant_essencemysticallarge = { "Arcane Surge", 4 } },
+    PALADIN = { ability_thunderclap = { "Hammer of Wrath" } },
+  })[class] or {}
+  PD.since = {}
+
+  local function BookIndex(name)
+    if not PD.book then
+      PD.book = {}
+      for i = 1, 400 do
+        local n = GetSpellName(i, BOOKTYPE_SPELL or "spell")
+        if not n then break end
+        PD.book[n] = i
+      end
+    end
+    return PD.book[name]
+  end
+
+  -- can the spell be cast? true / false
+  function PD.Can(slot, name)
+    local i = BookIndex(name)
+    if not i then return false end
+    local start, dur = GetSpellCooldown(i, BOOKTYPE_SPELL or "spell")
+    if start and start > 0 and (dur or 0) > 1.5 then return false end
+    local cs = _G.C_Spell
+    if type(cs) == "table" and type(cs.IsSpellUsable) == "function" then
+      local good, usable = pcall(cs.IsSpellUsable, name)
+      if good and usable ~= nil then return usable and usable ~= 0 and true or false end
+    end
+    -- without ClassicAPI: a button with the spell itself, never a macro
+    local tex = GetActionTexture(slot)
+    for s = 1, 120 do
+      if HasAction(s) and not GetActionText(s) and GetActionTexture(s) == tex then
+        local usable = PD.game(s)
+        return usable and usable ~= 0 and true or false
+      end
+    end
+    return false
+  end
+
+  function PD.Answer(slot)
+    local tex = GetActionTexture(slot)
+    local _, _, icon = string.find(string.lower(tex or ""), "([^\\]+)$")
+    local e = icon and PD.SPELLS[icon]
+    if not e then return PD.game(slot) end
+    if not PD.Can(slot, e[1]) then
+      PD.since[e[1]] = nil
+      return nil
+    end
+    local now = GetTime()
+    PD.since[e[1]] = PD.since[e[1]] or now
+    if e[2] and now - PD.since[e[1]] >= e[2] then return nil end
+    return 1
+  end
+
+  function PD.Hook()
+    local f = _G.ProcDocActionFrame
+    if PD.done or not f or not f.GetScript or not next(PD.SPELLS) then return end
+    local theirs = f:GetScript("OnEvent")
+    if not theirs then return end
+    PD.done = true
+    f:SetScript("OnEvent", function()
+      local game = _G.IsUsableAction
+      PD.game = game
+      _G.IsUsableAction = PD.Answer
+      local good, err = pcall(theirs)
+      _G.IsUsableAction = game
+      if not good then error(err, 0) end
+    end)
+    local book = CreateFrame("Frame")
+    book:RegisterEvent("SPELLS_CHANGED")
+    book:RegisterEvent("LEARNED_SPELL_IN_TAB")
+    book:SetScript("OnEvent", function() PD.book = nil end)
+  end
+  HookAddonOrVariable("ProcDoc", PD.Hook)
 end)
