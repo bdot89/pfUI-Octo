@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.12", {
+    { "One buff, one icon", "a new buff no longer fills every empty place in the buff row. It could happen with hidden buffs and weapon buffs in a row of their own." },
+    { "Sell price on armor and weapons", "the coins stay when another addon, like a transmog addon, writes the tooltip again." },
+  } },
   { "1.7.11", {
     { "Sell price coins are back", "coins everywhere (bags, item links and vendors), in the same font as the rest of the tooltip and without the big gap." },
     { "Make the price yours", "right-click it in the preview on the Tooltip page, or open Sell price there. Coins or letters, coin size, number colour, \"Sell:\" in front, the buy price too, and everywhere or only at a vendor." },
@@ -192,9 +196,5 @@ pfUI.octoNotes = {
     { "Related items in every dungeon and raid", "quest rewards, what tokens and idols turn into, every set and the faction's rewards (ZG enchants, AQ and Naxx tokens) on one page (exotico)." },
     { "Search finds anything", "every quest and item in the game, with where it drops or who sells it." },
     { "Enchant links and wishlist fixed", "Shift-click links an enchant, Alt-click puts it on your wishlist (exotico)." },
-  } },
-  { "1.4.72", {
-    { "Combat text stands above the plate", "a number's bottom sits on the plate's top, so it never covers the name; \"Height above the plate\" is the gap under it (FilotiKilla)." },
-    { "Plate off screen", "no longer hides every number: the game itself now says where a plate is, at any UI scale." },
   } },
 }

@@ -153,6 +153,13 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.12
+
+No new files: /reload is enough.
+
+- 🧿 **One buff, one icon:** a new buff no longer fills every empty place in the buff row. It could happen with hidden buffs and weapon buffs in a row of their own.
+- 💰 **Sell price on armor and weapons:** the coins stay when another addon, like a transmog addon, writes the tooltip again.
+
 ## 📜 New in 1.7.11
 
 No new files: /reload is enough.
