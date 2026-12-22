@@ -494,7 +494,9 @@ X.NAV_W = NAV_W
   W.globalClicks = pcall(clicks.RegisterEvent, clicks, "GLOBAL_MOUSE_DOWN") and C_EventUtils ~= nil or nil
   clicks:SetScript("OnEvent", function()
     for _, m in ipairs(W.menus or {}) do
-      if m:IsShown() and not MouseIsOver(m)
+      -- (22 Dec 2026, user: "clicking any of these does nothing just closes menu") m.sub: the list beside a right-click
+      -- menu is a window of its own - a click in it counted as outside, and the menu was gone before the click arrived
+      if m:IsShown() and not MouseIsOver(m) and not (m.sub and m.sub:IsShown() and MouseIsOver(m.sub))
         and not (m.anchor and m.anchor.IsVisible and m.anchor:IsVisible() and MouseIsOver(m.anchor)) then
         m:Hide()
       end

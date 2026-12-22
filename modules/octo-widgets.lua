@@ -2555,10 +2555,11 @@ do
       if not d or d.rule then return end
       if d.fn or d.sub then this.hl:Show() end
       if d.tip then
-        GameTooltip:SetOwner(this, "ANCHOR_LEFT")
-        GameTooltip:SetText(d.label, C.title[1], C.title[2], C.title[3])
+        GameTooltip:SetOwner(this, "ANCHOR_NONE")
+        GameTooltip:SetText(d.title or d.label, C.title[1], C.title[2], C.title[3])
         GameTooltip:AddLine(d.tip, 1, 1, 1, 1)
         GameTooltip:Show()
+        W.TreeTip(this:GetParent())
       end
       if not d.head then W.TreeSub(this) end
     end)
@@ -2596,6 +2597,16 @@ do
     for i = table.getn(lines) + 1, table.getn(f.rows) do f.rows[i].d = nil f.rows[i]:Hide() end
     f:SetHeight(table.getn(lines) * ROW + 8)
   end
+  -- the tooltip never lies on the menu: under the panel the mouse is in, over it when there is no room
+  function W.TreeTip(f)
+    GameTooltip:ClearAllPoints()
+    local s = (f:GetEffectiveScale() or 1) / (GameTooltip:GetEffectiveScale() or 1)
+    if (f:GetBottom() or 0) * s > (GameTooltip:GetHeight() or 60) + 8 then
+      GameTooltip:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 0, -4)
+    else
+      GameTooltip:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 0, 4)
+    end
+  end
   function W.TreeSub(row)
     local m = W.tree
     if row:GetParent() ~= m then return end
@@ -2603,7 +2614,13 @@ do
     m.subAt = row.i
     Fill(m.sub, row.d.sub(), 250)
     m.sub:ClearAllPoints()
-    m.sub:SetPoint("TOPLEFT", row, "TOPRIGHT", 2, 4)
+    -- (no room at the right edge of the screen: on the other side, never over the menu)
+    if (m:GetRight() or 0) + (m.sub:GetWidth() or 0) + 4 > (UIParent:GetRight() or UIParent:GetWidth() or 0)
+      and (m:GetLeft() or 0) > (m.sub:GetWidth() or 0) then
+      m.sub:SetPoint("TOPRIGHT", row, "TOPLEFT", -2, 4)
+    else
+      m.sub:SetPoint("TOPLEFT", row, "TOPRIGHT", 2, 4)
+    end
     m.sub:Show()
   end
   function W.TreeRefresh()

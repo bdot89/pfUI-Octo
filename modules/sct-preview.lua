@@ -116,7 +116,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
               local short = string.gsub(e.label, "%s*%(.-%)", "")
               local now = not s.on and "off" or Name(s.area)
               table.insert(l, { label = short .. (on and "" or ("  |cff8a8f99" .. now .. "|r")), on = on,
-                tip = e.label .. "\n" .. (on and "Shows here. Click: off." or "Click: show it here. Now: " .. now .. "."), fn = function()
+                title = e.label, tip = (on and "Shows here. Click: off." or "Click: show it here. Now: " .. now .. "."), fn = function()
                   if on then CT:Unsend(e.key) else CT:Send(e.key, key) end
                   Changed(M)
                 end })

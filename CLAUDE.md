@@ -77,6 +77,9 @@ see "Roadmap" below.
 - Unknown widget fields return a no-op function only when named like a method (Set*, Get*, Is*...,
   `IsMethodName` in mock.lua): pfUI stores data under CamelCase keys (gui.frames["General"]).
 - `..\OctoBG\tools\LuaCheck.ps1 -Files @(<full paths>) -Globals` on every changed Lua file.
+- Menus: test a REAL click - Mock.Fire("GLOBAL_MOUSE_DOWN") with MouseIsOver on the line first, then OnClick only if the line is
+  still visible (tests\run.lua, "a real click"). Running OnClick alone hid a dead menu for three releases. In tests\run.lua a plain
+  Fire(...) outside its own block is a stand-in that does nothing: use Mock.Fire.
 - After adding or renaming any setting, and before every release: `tools\Make-SearchIndex.ps1` (the list "Find a setting"
   reads; the tests fail when it is out of date).
 - Releases: after writing the README "New in x.y.z" section, run `tools\Make-UpdateNotes.ps1` (writes

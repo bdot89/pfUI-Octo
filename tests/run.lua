@@ -4649,6 +4649,55 @@ do
       Mock.Run(Row(W.tree.sub, "Killing blows"), "OnClick", "LeftButton")
       ok(not ev.killBlow.on and not Row(W.tree.sub, "Killing blows").d.on, "a second click switches it off")
       ev.killBlow.on, ev.killBlow.area = true, "note"
+      -- (22 Dec 2026) as in game: the mouse goes down over the line first (ClassicAPI's GLOBAL_MOUSE_DOWN closes menus the
+      -- mouse is not in), and the click only arrives when the line is still there
+      do
+        local env = pfUI.env
+        local kg, ke, over = rawget(_G, "MouseIsOver"), rawget(env, "MouseIsOver"), nil
+        local function Over(f) local x = over while x do if x == f then return true end x = x._parent end return false end
+        _G.MouseIsOver = Over
+        rawset(env, "MouseIsOver", Over)
+        local function Click(f)
+          over = f
+          Mock.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+          if f:IsVisible() then Mock.Run(f, "OnClick", "LeftButton") return true end
+          return false
+        end
+        ok(Click(Row(W.tree.sub, "Killing blows")) and ev.killBlow.area == "out" and W.tree:IsShown(), "a real click in the list beside the menu: done, the menu stays")
+        ok(Click(Row(W.tree.sub, "Killing blows")) and not ev.killBlow.on and W.tree:IsShown(), "a real click again: off")
+        ev.killBlow.on, ev.killBlow.area = true, "note"
+        ok(Click(Row(W.tree, "Show this area")) and not A.enabled and W.tree:IsShown(), "a real click in the menu itself")
+        A.enabled = true
+        -- every line that opens a list: each line and each - / + in it takes its click
+        local lists, bad = 0, nil
+        for i = 1, table.getn(W.tree.rows) do
+          local q = W.tree.rows[i]
+          if q:IsShown() and q.d and q.d.sub then
+            Mock.Run(q, "OnEnter")
+            lists = lists + 1
+            for _, s in ipairs(W.tree.sub.rows) do
+              if s:IsShown() and s.d and (s.d.fn or s.d.step) then
+                over = s.d.step and s.plus or s
+                Mock.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+                if not over:IsVisible() then bad = q.d.label .. " > " .. s.d.label end
+              end
+            end
+          end
+        end
+        ok(lists >= 9 and not bad, "every list beside the menu stays under the mouse (" .. lists .. " lists" .. (bad and ", not: " .. bad or "") .. ")")
+        -- the menus made from a page's own settings
+        W.PartMenu("ctareas")
+        local opened
+        for _, q in ipairs(W.tree.rows) do if not opened and q:IsShown() and q.d and q.d.sub then Mock.Run(q, "OnEnter") opened = W.tree.sub.rows[1] end end
+        over = opened
+        Mock.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+        ok(opened and opened:IsVisible(), "a page's menu: its lists stay too")
+        over = UIParent
+        Mock.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+        ok(not W.tree:IsShown(), "a click outside closes it")
+        _G.MouseIsOver = kg
+        rawset(env, "MouseIsOver", ke)
+      end
       ev.killBlow.area = wasArea
       -- (22 Dec 2026, user: "could we also get the glow and crit and colour behaviour in this menu")
       local mel = ev.outMelee.area

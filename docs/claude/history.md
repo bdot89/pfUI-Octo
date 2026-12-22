@@ -2062,3 +2062,6 @@ use right click options on preview to help reduce UI load and make it clear what
   A guess at the cause: the DLL takes no notice of the same number again. Ask if it holds.
 - Open: ProcDoc shows Lacerate on any target. It looks for a BUTTON with Lacerate's icon and asks IsUsableAction: a macro showing that icon
   counts as usable with any target (likely, not proven). OctoProcs asks by spell name. Also open: the game's own numbers miss last hits.
+- After 1.7.5 (user: "clicking any of these does nothing just closes menu"): the click-outside handler (GLOBAL_MOUSE_DOWN, octo-options.lua)
+  did not know W.tree.sub, the list beside a right-click menu, so with ClassicAPI no click in it ever arrived. A menu with a second window
+  sets m.sub. W.TreeTip keeps the tooltip off the menu. Broken in 1.7.3 to 1.7.5.
