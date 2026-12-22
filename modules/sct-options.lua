@@ -15,6 +15,25 @@ local OU = pfUI.octoui
 local W = OU and OU.W
 local O = OU and OU.Options
 if not CT or not W or not O or not O.AddPage then return end
+-- (21 Dec 2026, Nyctanassa: sct-options.lua:182 "index field db" while typing in Find a setting)
+-- combat text did not start (module off or failed): the pages and the search
+-- still read B.db, so give them the saved settings with every default filled
+local function EnsureDB()
+  if B.db and B.db.sct then return end
+  if type(pfUI_config.sct) ~= "table" then pfUI_config.sct = {} end
+  local function F(dst, src)
+    for k, v in pairs(src or {}) do
+      if type(v) == "table" then
+        if type(dst[k]) ~= "table" then dst[k] = {} end
+        F(dst[k], v)
+      elseif dst[k] == nil then dst[k] = v end
+    end
+  end
+  F(pfUI_config.sct, B.DEFAULTS and B.DEFAULTS.sct)
+  B.db = B.db or { pos = {}, locked = true }
+  B.db.sct = pfUI_config.sct
+end
+EnsureDB()
 local U = B.U
 local BUILD = {}
 local Chk, Sld, Drop, Pct, Px, On = O.Chk, O.Sld, O.Drop, O.Pct, O.Px, O.On

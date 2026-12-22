@@ -1938,3 +1938,11 @@ Solid frames, no fading (10 Dec 2026, dennis + user: "NO FADING ... MAKE ALL THE
 - Home > "Clean screen while idle" = FF.Clean (frame fade with bars, buffs, meters, panels; own choices are kept). Off by default.
 - Pictures of any page: PFUI_SHOT_PAGES="abbuttons:glow npgeneral" and PFUI_SHOT_SIMPLE=1 with PFUI_SHOT (tests\xmas.lua). A white box
   there is only W.flash caught mid-flash.
+
+## Themes for everything (21-22 Dec 2026, NOT seen in game; NEW FILE modules\themes.lua = full client restart)
+- Settings > Themes, /pftheme. A theme = every LOOK setting of every module (TH.IsLook: name has a look word, no size / place /
+  switch word; SKIPKEY = look words that are switches or the user's own lists; EXTRA = looks whose names say nothing).
+- TH.Apply writes only look settings that exist: a pasted theme string cannot switch features on. A font this PC lacks is skipped.
+- TH.Keep saves the look you have as "Before <theme>" and never writes over a kept one; the same look is not kept twice.
+- Everything a ready-made theme sets must be captured (tests\themes.lua checks it), or going back leaves it changed.
+- Buttons read the text boxes themselves: W.Edit only stores on Enter.

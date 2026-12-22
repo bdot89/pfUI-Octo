@@ -386,6 +386,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
     { key = "pulse", label = "Pulsing inner glow" },
     { key = "shine", label = "Circling sparks" },
     { key = "border", label = "Soft outer glow" },
+    { key = "none", label = "No glow" },
   }
 
   -- ants: dashes running round the edge

@@ -1358,6 +1358,7 @@ W.GUIDE = {
   stnampower = { "nampower: spell queueing and safety switches.", "Spells go off sooner, with fewer missed key presses.", "Leave Spell queue on; change the rest only if you need to." },
   stunitxp = { "UnitXP: range and line-of-sight data.", "Range fades and distance numbers need it.", "Install it with the Octo Installer if it is missing." },
   stdlls = { "Which game DLLs you have and their versions.", "Old DLLs cause crashes and missing features.", "If one is old, run the Octo Installer." },
+  themes = { "One look for every module at once: ready-made, your own, or shared.", "Change the whole UI in one click instead of page by page, and go back just as fast.", "Pick a ready-made theme, or save your look and press Share." },
   addonskin = { "Other add-ons' windows in pfUI's look.", "One look across your whole screen, without writing a skin.", "Press Pick a window and point at it." },
   stmovers = { "Move, fade and size any game frame.", "Put every frame exactly where you want it.", "Open layout mode, then drag the boxes." },
   blizzui = { "Each part of the UI: pfUI Octo's or the game's own.", "Keep a Blizzard part you like, or go all pfUI.", "Flip a part's switch; it changes at once." },

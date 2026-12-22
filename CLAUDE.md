@@ -209,3 +209,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L1885: Clean names and marks over friends (10 Dec 2026, NOT seen in game; Nameplates > Look)
 - L1888: Filtered loot without a scan, stuck loot requests, loot trace (10 Dec 2026, NOT seen in game; /autoloot trace)
 - L1924: Speed, macro icons, proc glow, calmer options window, Clean screen while idle (21 Dec 2026, NOT seen in game; NEW FILE = full client restart)
+- L1942: Themes for everything (21-22 Dec 2026, NOT seen in game; NEW FILE = full client restart; Settings > Themes, /pftheme)

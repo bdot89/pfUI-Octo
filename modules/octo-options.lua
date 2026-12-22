@@ -38,7 +38,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   O.NAV = {
     { "Home", { "Home" } },
     -- Look
-    { "Settings", { "Settings" } },
+    { "Settings", { "Settings", "Themes" } },
     { "UI layouts", { "UI layouts" } },
     { "Art & Extras", { "Art", "WeirdUtils" } },
     { "Blizzard UI", { "Blizzard UI" } },

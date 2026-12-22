@@ -22,7 +22,9 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
-  { id = "cleanscreen", page = "home", label = "Clean screen while idle", ver = "1.5.1",
+  { id = "themes", page = "themes", label = "Octo Dark", ver = "1.6.0",
+    text = "Settings > Themes: one click changes the look of everything - ready-made themes, your own, and theme strings to share. Also /pftheme." },
+  { id = "cleanscreen", page = "home", label = "Clean screen while idle", ver = "1.6.0",
     text = "Home: one switch and your frames, bars, buffs, meters and panels fade away while nothing is going on. Off brings everything back." },
   { id = "addonskin", page = "addonskin", label = "Pick a window", ver = "1.5.0",
     text = "Add-ons > Skin any add-on: point at another add-on's window and it takes pfUI's look - kept for every login. Also /pfskin." },

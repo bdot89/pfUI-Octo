@@ -151,6 +151,21 @@ All optional: pfUI Octo works without them.
 | `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import`, `/pfshare` | share your whole setup |
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
+| `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
+
+## 📜 New in 1.6.0
+
+Close the game fully before you start this version: it has new files.
+
+- 🎨 **Themes:** Settings > Themes changes the look of all of pfUI in one click: colours, borders, fonts, bar textures and glows. Six are ready-made. Save your own, or share one as a text string. Sizes, places and switches stay as they are, and your look is saved first, so you can always go back. Or type `/pftheme`.
+- 🧹 **Calmer options window:** fewer signs, colours and repeated texts. The What / Why / How box is now a tip on "How it works" (switch the box back on in Settings), and Settings has one line of tabs in Simple mode.
+- 🌙 **Clean screen while idle:** a new switch on Home. Your frame, bars, buffs, meters and panels fade away while nothing is going on; chat and minimap stay. Off until you switch it on.
+- ⚡ **Lighter:** about 28% fewer game calls while idle, and fewer on every hit in a fight (measured in our test setup).
+- 🖼️ **Blank macro icons fixed** (Big Ouwl): the game saved some macro icons as a number, so the button showed nothing. pfUI now shows the right picture, also with the built-in SuperCleveRoidMacros off.
+- ⚔️ **/startattack** now goes by whether you are really swinging.
+- ✨ **Proc glow:** the running lines go round the corners, macros glow for the spell they cast (needs ClassicAPI), and there is a "No glow" choice.
+- 🖱️ **Window Scale:** the mouse stays on the slider while the window changes size.
+- 🔍 **Find a setting** no longer gives an error when Combat Text did not start (Nyctanassa).
 
 ## 📜 New in 1.5.0
 
