@@ -2222,3 +2222,16 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
   WriteAround and Plan on purpose. L.Rename calls RL.Renamed, else a renamed ready-made layout was forgotten.
 - Transports: TR.Tick returns the seconds to the next look, pins only while the world map is open: 919 calls a second -> 1. libclient.Soon(frame).
 - Pictures: PFUI_SHOT_LUA=<file> runs before the page pictures (spell book, action buttons); the test client fires OnShow only on the frame itself.
+## Shared screens + mailbox fix (22 Dec 2026, user + Lobo, for 1.7.18, NOT seen in game; NEW FILE = full client restart; needs the new bot jar)
+- modules/screens-share.lua (pfUI.screens = SC), page sharedscreens. A screen = title~CLASS.spec.role~picture~info~settings, sent in 150-letter pieces
+  (scr^put) over octoshare's paced line to the realm bot (ScreenDesk.scala, source in C:\OctoWoW HQ\4 - Bots\build; protocol in its header).
+- Never more than 2 pieces in OS.q (SC.Feed), 1 a second only on the TW route (OS.quickUntil). Bot away / kicked / reload: chk asks what is missing,
+  only that goes again; pfUI_cache.screenup resumes 30 s after login. Bot: /who sweep + talent checks wait while a screen is under way (holdWho, 5 min at most).
+- The list is kept here (pfUI_cache.screens.rows, one string, 600 = under 40 KB); idx^rev asks only for what is new; filters never ask the bot
+  (0.05-0.15 ms for 600). Tables exist only while the page is open (SC.Drop). Pictures: last 48 as text.
+- Untrusted: SC.Read (size cap in S.decompress(input, max), last line "." = whole), SC.Fits, SC.Write (whitelist SC.PARTS, own kind of value, own art paths).
+- Another class's screen: only the looks of the cooldown rows. Parts it was made with go on (disabled is kept per layout, so yours comes back).
+- Creators: pfUI_cache.creator (key = one name for all your characters), stars only after using, level = all stars (SC.LEVELS).
+- Mail: M.TakeOne went on by PLACE in the list; the server removes an emptied letter and the next slides in. Now the job ends when the list got shorter or
+  another mail stands there (M.IsMail); clicks check the mail they were made on; a double click never takes the twin.
+- Test with the real bot code: build\desk-test (DeskMain.java + desk.sh, OCTO_DESK / OCTO_DESK_DIR).

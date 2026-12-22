@@ -401,3 +401,69 @@ do
     _G.pfMail:Hide()
   end
 end
+
+-- (22 Dec 2026, Lobo) taking one payment never goes on down the list, and never takes the next mail's item
+do
+  local k2 = {}
+  for _, k in ipairs({ "GetInboxHeaderInfo", "GetInboxItem", "GetInboxNumItems", "GetInboxText", "TakeInboxItem", "TakeInboxMoney", "DeleteInboxItem", "GetTime" }) do k2[k] = rawget(_G, k) end
+  local oldOpen, oldFree = M.open, M.FreeSlots
+  M.open, M.FreeSlots = true, function() return 50 end
+  local now, box, log, due = 500, {}, "", nil
+  _G.GetTime = function() return now end
+  _G.GetInboxNumItems = function() return table.getn(box) end
+  _G.GetInboxHeaderInfo = function(i)
+    local b = box[i]
+    if b then return "pack", "stat", b.from, b.subj, b.money, 0, 29.5, b.item and 1 or nil, 1, nil, 1, b.from == "Me" and 1 or nil, nil end
+  end
+  _G.GetInboxItem = function(i) return box[i].item, "tex", 20, 1 end
+  _G.GetInboxText = function() return "" end
+  _G.TakeInboxMoney = function(i) log = log .. "g" .. box[i].id due = function() box[i].money = 0 end end
+  _G.TakeInboxItem = function(i) log = log .. "i" .. box[i].id due = function() box[i].item = nil end end
+  _G.DeleteInboxItem = function(i) log = log .. "d" .. box[i].id table.remove(box, i) end
+  -- late: how many beats after it is empty the server throws a letter away by itself (nil: never)
+  local function Play(late, click)
+    log, due, M.job, M.pending, M.waitUntil, M.lastOne = "", nil, nil, nil, nil, nil
+    click()
+    local emptyAt
+    for beat = 1, 60 do
+      now = now + .1
+      if due then due() due = nil emptyAt = beat end
+      if late and emptyAt and beat >= emptyAt + late then
+        for i = table.getn(box), 1, -1 do if box[i].money == 0 and not box[i].item then table.remove(box, i) end end
+      end
+      M.Step()
+    end
+    return log
+  end
+  local function Pay(id) return { id = id, from = "Stormwind Auction House", subj = "Auction successful: Runecloth", money = 5000 } end
+  local function Item(id, money) return { id = id, from = "Me", subj = "Runecloth", money = money or 0, item = "Runecloth" } end
+  for _, late in ipairs({ 0, 1, 3, 9 }) do
+    box = { Pay(1), Pay(2), Pay(3), Item(4), Item(5) }
+    local got = Play(late, function() M.TakeOne(1) end)
+    ok(string.find(got, "^g1d?1?$") and table.getn(box) == 4, "one payment is one payment (letter gone after " .. late .. ": " .. got .. ")")
+    box = { Pay(3), Item(4), Item(5) }
+    got = Play(late, function() M.TakeOne(1) end)
+    ok(string.find(got, "^g3d?3?$") and box[1].item and box[2].item, "the last payment leaves the item under it alone (" .. got .. ")")
+    box = { Item(4), Item(5), Item(6) }
+    got = Play(late, function() M.TakeOne(1, M.Header(1)) end)
+    ok(got == "i4" and box[table.getn(box)].item, "one runecloth mail is one (" .. got .. ")")
+  end
+  box = { Item(7, 300), Item(8) }
+  ok(string.find(Play(nil, function() M.TakeOne(1) end), "^g7i7"), "gold and item of the same letter both come")
+  box = { Item(4), Item(5) }
+  local seen = M.Header(1)
+  Play(0, function() M.TakeOne(1, seen) end)
+  M.lastOne.at = now
+  M.TakeOne(1, seen)
+  ok(not M.job and table.getn(box) == 1, "a double click does not take its twin")
+  now = now + 1
+  M.TakeOne(1, M.Header(1))
+  ok(M.job and true or false, "a click a moment later does")
+  M.job = nil
+  box = { Pay(9) }
+  M.TakeOne(1, seen)
+  ok(not M.job, "a click on a row that has moved takes nothing")
+  M.job, M.pending, M.waitUntil, M.lastOne = nil, nil, nil, nil
+  for k, v in pairs(k2) do _G[k] = v end
+  M.open, M.FreeSlots = oldOpen, oldFree
+end

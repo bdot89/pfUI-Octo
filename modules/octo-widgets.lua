@@ -1425,6 +1425,7 @@ W.GUIDE = {
   ufclick = { "Spells cast by clicking a unit frame.", "Heal or dispel with one click, no targeting.", "Pick the frames, then a spell for each click." },
   ufcastbar = { "The cast bars of you, your target and your focus.", "See what is being cast and when to interrupt.", "Pick a cast bar, then its size and text." },
   ufpower = { "Your mana, rage or energy as a bar of its own.", "Keep it in the middle of your screen, near your spells.", "Turn it on, then move it in Move Frames." },
+  sharedscreens = { "Screens other players made, as pictures.", "New ones show up right away, no update needed.", "Click one to use it. Your own screen is saved first." },
   readylayouts = { "Finished layouts for your class, one per spec.", "A clean screen in one click; your own layout is kept.", "Pick a picture, then Use this layout. Your screen is saved first." },
   ufrange = { "A distance box near your target.", "Know when you are in range to cast or hit.", "Turn it on, then pick what it shows." },
   npgeneral = { "How nameplates look: size, names and health.", "Read every enemy at a glance in a fight.", "Set Width, Height and Raise plates by first; the rest is under More." },

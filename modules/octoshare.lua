@@ -340,7 +340,13 @@ pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
   OS.BACKOFF = 45
   OS.combatUntil = 0
   OS.silentUntil = 0
-  function OS.Gap() return tonumber(Cfg().gap) or 2 end
+  -- (22 Dec 2026) OS.quickUntil: you clicked something that is being sent or asked for (a shared screen): one a second
+  OS.quickUntil = 0
+  function OS.Gap()
+    local gap = tonumber(Cfg().gap) or 2
+    if OS.quickUntil > (GetTime and GetTime() or 0) and gap > 1 and OS.TwRoute() then return 1 end
+    return gap
+  end
   function OS.Send(prefix, msg, chan, idx)
     if type(SendAddonMessage) ~= "function" or type(prefix) ~= "string" or type(msg) ~= "string" then return end
     if string.find(msg, "|") then return end           -- a "|" makes the server drop the message (and can look like spam)

@@ -2314,6 +2314,14 @@ What it changes	Used the next time a layout is arranged.
 #C	What it changes
 Map, menu and buffs too	The map in the corner with its icons down the side, the small menu over it, your buffs beside it.
 Hide action bars until the mouse is over them	The main bar stays; the cooldown rows show what is ready.
+#P	sharedscreens	Shared screens
+#C	
+Shared screens	Screens made by other players. Pick class, spec, role or date, or type a name. Click one to use it: your own is saved first, under a name you pick. It is fitted to your screen. Right-click for more.
+With a friend, by code	The same screen as text, for Discord or the forum. Works on every realm.
+#C	With a friend, by code
+Screen code	Paste a code here, or copy yours from here.
+Use this code	Checks it, saves your own screen first and puts it on.
+My screen as a code	Your screen as it is now, as text to send.
 #P	layouts	Your screens
 #C	
 Your screens	Layouts - Normal, Raid, PvP and any you make - each remember where every frame is (everything you move in Move frames), whether the meters show, a gear set and, only if you tick Its own spells, the spells on your action bars. Switch with the button on your screen (click = next, right-click = pick), /layout, or a tile here. Whatever you arrange while in a layout is kept for it. A talent spec can pick a layout too (Gear > Talent specs): changing spec at the Brainwashing Device switches to it, with that spec's own spells in it.
@@ -5355,6 +5363,7 @@ Disable Module range
 Disable Module range-options
 Disable Module rinse-options
 Disable Module roll
+Disable Module screens-share
 Disable Module screenshot
 Disable Module scrm-options
 Disable Module sct

@@ -260,7 +260,8 @@ pfUI:RegisterModule("mail-window", "vanilla", function ()
       if not m then return end
       if arg1 == "RightButton" then
         if M.job then return end
-        M.TakeOne(m.i)
+        M.TakeOne(m.i, m)
+        if UI.sel == m.sig then UI.sel = nil end
       elseif IsShiftKeyDown() and m.item and ChatFrameEditBox and ChatFrameEditBox:IsVisible() and m.itemName then
         ChatFrameEditBox:Insert(m.itemName)
       else
@@ -314,7 +315,9 @@ pfUI:RegisterModule("mail-window", "vanilla", function ()
   L.item:SetScript("OnLeave", function() GameTooltip:Hide() end)
   L.item:SetScript("OnClick", function()
     if not (UI.cur and UI.cur.item) or M.job then return end
+    if not M.IsMail(UI.cur.i, UI.cur) then return end
     if UI.cur.cod > 0 then M.PayCOD(UI.cur.i) else TakeInboxItem(UI.cur.i) end
+    UI.sel, UI.cur = nil, nil
   end)
   L.cash = Text(L, 13)
   L.cash:SetPoint("LEFT", L.item, "RIGHT", 10, 0)
@@ -322,7 +325,9 @@ pfUI:RegisterModule("mail-window", "vanilla", function ()
     local m = UI.cur
     if not m or M.job then return end
     if m.cod > 0 then M.PayCOD(m.i) return end
-    M.TakeOne(m.i)
+    M.TakeOne(m.i, m)
+    -- (else the next mail just like it would stand here, one click from being taken too)
+    UI.sel = nil
   end, "Takes the gold and the item, then throws the letter away if it is empty. Cash on delivery: pays it and takes the item.")
   L.take:SetPoint("BOTTOMLEFT", L, "BOTTOMLEFT", 10, 10)
   L.reply = Btn(L, "Reply", 64, function()

@@ -464,7 +464,8 @@ pfUI:RegisterModule("share", "vanilla:tbc", function ()
     return table.concat(result)
   end
 
-  local function decompress(input)
+  -- max: the most letters it may unpack to (text from other players), nil past it
+  local function decompress(input, max)
     -- based on Rochet2's lzw compression
     if type(input) ~= "string" or strlen(input) < 1 then
       return nil
@@ -496,6 +497,7 @@ pfUI:RegisterModule("share", "vanilla:tbc", function ()
     local last = strsub(input, 1, 2)
     result[n] = dict[last]
     n = n+1
+    local size = 1
     for i = 3, len, 2 do
       local code = strsub(input, i, i+1)
       local lastStr = dict[last]
@@ -531,6 +533,10 @@ pfUI:RegisterModule("share", "vanilla:tbc", function ()
         a = a+1
       end
       last = code
+      if max then
+        size = size + strlen(result[n - 1])
+        if size > max then return nil end
+      end
     end
     return table.concat(result)
   end

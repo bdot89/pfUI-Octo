@@ -1051,7 +1051,9 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   -- a spec's layout on. fresh: arranged anew, else a layout made before comes back with what you changed in it.
   -- Should anything go wrong on the way, the screen you had is put back.
   local Arrange
-  function RL.Apply(spec, fresh)
+  function RL.Apply(spec, fresh) return RL.Guard(Arrange, spec, fresh) end
+  -- fn puts another screen on; an error on the way undoes all of it
+  function RL.Guard(fn, a1, a2)
     if UnitAffectingCombat("player") then Say("not in combat.") return end
     -- everything as it is now, in hand: saved, and put back whole if anything fails
     local s = L.Store()
@@ -1061,7 +1063,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     for _, n in ipairs(s.list) do had[n] = true end
     RL.Store()
     local ready = L.Copy(s.ready)
-    local good, res = pcall(Arrange, spec, fresh)
+    local good, res = pcall(fn, a1, a2)
     if good then return res end
     s = L.Store()
     s.current = was
@@ -1149,9 +1151,12 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       end
     end
     L.SaveCurrent()
+    -- (nothing has moved yet: that picture is of the screen before)
+    s.saved[name].pic = nil
     Reload()
     return true
   end
+  RL.DoReload = Reload
   -- your own layout again; the ready-made ones stay in the list
   function RL.Back()
     if UnitAffectingCombat("player") then Say("not in combat.") return end
@@ -1523,7 +1528,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       ask.edit:SetMaxLetters(20)
       ask.edit:SetPoint("TOPLEFT", ask, "TOPLEFT", 20, -92)
       ask.find = Text(12, .92, .93, .95, -130)
-      ask.find:SetText("Find it again any time: |cffffd24dLayouts & Art > Your screens|r.\nThe game loads once. Nothing is lost.")
+      ask.findtext = ("Find it again any time: |cffffd24dLayouts & Art > Your screens|r.\nThe game loads once. Nothing is lost.")
       ask.bad = Text(12, 1, .4, .4, -170)
       ask.go = W.Button(ask, "", 250, 28)
       ask.go:SetPoint("BOTTOMRIGHT", ask, "BOTTOMRIGHT", -20, 18)
@@ -1545,8 +1550,17 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     ask.title:SetText(d.title)
     ask.text:SetText(d.text)
     ask.bad:SetText("")
+    ask.find:SetText(d.find or ask.findtext)
     ask.go.label:SetText(d.go)
     ask.edit:SetText(d.name)
+    -- (d.pick puts its own buttons right of the name: ask.picks)
+    if d.pick then d.pick(ask) end
+    for _, b in ipairs(ask.picks or {}) do if d.pick then b:Show() else b:Hide() end end
+    ask.edit:SetWidth(d.pick and 190 or 430)
+    ask:SetHeight(d.pick and 566 or 236)
+    ask.bad:ClearAllPoints()
+    ask.bad:SetPoint("BOTTOMLEFT", ask, "BOTTOMLEFT", 20, 50)
+    if ask.shot then if d.pick then ask.shot:Show() ask.info:Show() else ask.shot:Hide() ask.info:Hide() end end
     ask:Show()
     ask.edit:SetFocus()
     ask.edit:HighlightText()
@@ -1862,6 +1876,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     wide:SetScript("OnShow", Look)
     if Seen() then Look() end
 
+    if pfUI.screens and pfUI.screens.Box then pfUI.screens.Box(p, true) end
     local _, s = RL.Store()
     W.Card(p, "What it changes", { tip = "Used the next time a layout is arranged." })
     W.Check(p, "Map, menu and buffs too", "The map in the corner with its icons down the side, the small menu over it, your buffs beside it.",
@@ -1869,6 +1884,6 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     W.Check(p, "Hide action bars until the mouse is over them", "The main bar stays; the cooldown rows show what is ready.",
       function() return s.readybars == "hover" end, function(v) s.readybars = v and "hover" or "" end)
   end
-  O.TABFIRST["UI layouts"] = { "readylayouts", "layouts" }
+  O.TABFIRST["UI layouts"] = { "readylayouts", "sharedscreens", "layouts" }
   O:AddPage("UI layouts", "readylayouts", "Ready-made screens", Build)
 end)

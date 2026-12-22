@@ -24,6 +24,8 @@ N.LIST = N.LIST or {}
 local SEED = {
   { id = "readylayouts", page = "readylayouts", ver = "1.7.18",
     text = "Ready-made layouts: a finished screen for every class and spec in one click. Your own layout is saved first, under a name you pick." },
+  { id = "sharedscreens", page = "sharedscreens", ver = "1.7.18",
+    text = "Shared screens: share your own screen with everybody, or use one another player made. No update needed." },
   { id = "layoutpics", page = "layouts", ver = "1.7.18", text = "Your saved screens as pictures: see which is which, click one to switch." },
   { id = "powerbar", page = "ufpower", ver = "1.7.18", text = "Power bar: your mana, rage or energy as a bar of its own, anywhere on the screen." },
   { id = "cdmfit", page = "cdmbars", label = "Row width", ver = "1.7.18", text = "A cooldown row exactly as wide as you want; its icons share the room." },

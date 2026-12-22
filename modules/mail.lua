@@ -264,6 +264,7 @@ pfUI:RegisterModule("mail", "vanilla", function ()
   function M.Stop(note)
     local j = M.job
     M.job, M.pending = nil, nil
+    if j and j.mail then M.lastOne = { sig = j.mail.sig, at = GetTime() } end
     if j and S().report ~= "0" then
       local text = note or Report(j)
       DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r mail: " .. text)
@@ -306,6 +307,10 @@ pfUI:RegisterModule("mail", "vanilla", function ()
     end
     if M.waitUntil and now < M.waitUntil then return end
     local n = GetInboxNumItems() or 0
+    -- (22 Dec 2026, Lobo: "it goes down the list up to the last one that has money, it'll then loot the next item and
+    -- stop") the server throws an emptied letter away by itself and the next mail slides into its place: once this one
+    -- is gone, or another stands there, one mail is done
+    if j.only and (n ~= j.n or not M.IsMail(j.only, j.mail, true)) then M.Stop() return end
     for i = 1, n do
       local m = M.Header(i)
       -- (take one: only its own place in the list)
@@ -318,7 +323,7 @@ pfUI:RegisterModule("mail", "vanilla", function ()
             GetInboxText(i)
             TakeInboxMoney(i)
             what, amount = "money", m.money
-          elseif m.item and j.kind ~= "gold" then
+          elseif m.item and j.kind ~= "gold" and (not j.only or j.mail.item) then
             if j.full or M.FreeSlots() <= (tonumber(S().reserve) or 0) then
               j.full = true
               Skip(m, "bags full")
@@ -360,14 +365,27 @@ pfUI:RegisterModule("mail", "vanilla", function ()
     return true
   end
 
-  function M.TakeOne(i)
+  -- is the mail at i still the one m was made from? (taken: its gold may be out already)
+  function M.IsMail(i, m, taken)
+    local h = M.Header(i)
+    if not h or h.sender ~= m.sender or h.subject ~= m.subject or h.cod ~= m.cod or (h.itemName or "") ~= (m.itemName or "") then return false end
+    if h.money == m.money then return not (taken and M.job and M.job.gold > 0) end
+    return taken and h.money == 0 or false
+  end
+  -- seen: the mail as the window showed it when it was clicked (the list may have moved since)
+  function M.TakeOne(i, seen)
     local m = M.Header(i)
     if not m then return end
+    if seen then
+      if not M.IsMail(i, seen) then return end
+      -- a double click never takes the twin that slid into the place of the first one
+      if M.lastOne and M.lastOne.sig == m.sig and GetTime() - M.lastOne.at < .6 then return end
+    end
     if m.cod > 0 then return M.PayCOD(i) end
     -- (5 Dec 2026, Lobo: "bought 9 GFPP ... clicked to grab one, the mail automatically grabs them all" then a
     -- disconnect) nine auction mails of one item have the same sig, so picking "the one" by sig took all nine. Now by
     -- its place in the list: only mail i, and the job ends once its item (or the empty letter) is done.
-    M.job = { kind = "one", only = i, gold = 0, items = 0, deleted = 0, skipped = 0, why = {} }
+    M.job = { kind = "one", only = i, mail = m, n = GetInboxNumItems() or 0, gold = 0, items = 0, deleted = 0, skipped = 0, why = {} }
     M.skip = {}
   end
 
