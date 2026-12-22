@@ -469,6 +469,42 @@ if PF.SetDisplay then
   end
   _G.DucielPerf_GetVersion, _G.DucielPerf_GetSetting, _G.DucielPerf_SetSetting = nil, nil, nil
 
+  -- (22 Dec 2026) two graphics versions (OctoGfx.dll)
+  do
+    local kInfo, kSet, kCV = rawget(_G, "OctoGfx_Info"), rawget(_G, "OctoGfx_Set"), _G.GetCVar
+    _G.GetCVar = function(c) local good, v = pcall(kCV, c) return good and v or nil end
+    local function Card()
+      O:Rebuild("stperf")
+      O:Page("stperf")
+      for _, e in ipairs(pfUI.octoui.W.index) do
+        if e.page == O.pages.stperf and e.label == "Version" then return true end
+      end
+      return false
+    end
+    _G.OctoGfx_Info, _G.OctoGfx_Set = nil, nil
+    ok(PF.Gfx() == nil and PF.GfxText() == "" and not PF.SetGfx(2), "no OctoGfx.dll: nothing to pick")
+    if O and O.BUILD and O.BUILD.stperf then ok(not Card(), "and no Graphics version card") end
+    local run, want, there, why, wine, amd = 1, 1, 1, 0, 0, 0
+    _G.OctoGfx_Info = function() return 1, run, want, there, why, wine, amd end
+    _G.OctoGfx_Set = function(v) want = v why = 0 return 1 end
+    ok(string.find(PF.GfxText(), "Standard", 1, true) and not string.find(PF.GfxText(), "Restart", 1, true), "standard runs, nothing to restart for")
+    if O and O.BUILD and O.BUILD.stperf then
+      ok(Card(), "with the DLL the card is there")
+      there = 0
+      ok(not Card(), "not without the new version's file")
+      there, wine = 1, 1
+      ok(not Card(), "not on Linux")
+      wine = 0
+    end
+    ok(PF.SetGfx(2) and want == 2 and string.find(PF.GfxText(), "Restart the game to use New", 1, true), "New picked: restart the game")
+    run, want, why = 1, 1, 1
+    ok(string.find(PF.GfxText(), "went back to Standard", 1, true), "a failed start is told")
+    amd, why = 1, 0
+    ok(string.find(PF.GfxText(), "AMD", 1, true), "an old AMD card is warned")
+    _G.OctoGfx_Info, _G.OctoGfx_Set, _G.GetCVar = kInfo, kSet, kCV
+    if O and O.BUILD and O.BUILD.stperf then O:Rebuild("stperf") end
+  end
+
   if PF.keepBox then PF.keepBox:Hide() end
   PF.keepOld = nil
   pfUI_cache.perflinux = nil

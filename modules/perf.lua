@@ -538,6 +538,43 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     }
   end
 
+  -- ---------------------------------------------------------------- graphics version (22 Dec 2026)
+  -- (user: "could we keep both options on table for people and let them choose ingame") OctoGfx.dll (source
+  -- ~/tools/OctoGfx) keeps the usual d3d9.dll and a newer DXVK in dxvk3\, and loads the picked one at the next game
+  -- start. The choice is in <WoW>\OctoGfx.txt, not in pfUI's settings: it must be readable before the game runs.
+  -- PF.Gfx() = { running, want, there, why, wine, oldamd } or nil without the DLL.
+  function PF.Gfx()
+    local info = _G.OctoGfx_Info
+    if type(info) ~= "function" then return end
+    local ver, running, want, there, why, wine, oldamd = info()
+    if type(ver) ~= "number" then return end
+    return { running = running, want = want, there = there == 1, why = why, wine = wine == 1, oldamd = oldamd == 1 }
+  end
+  function PF.SetGfx(v)
+    local set = _G.OctoGfx_Set
+    return type(set) == "function" and set(v) == 1
+  end
+  local GFXNAME = { "Standard", "New" }
+  local GFXWHY = {
+    "The last start with New didn't finish, so the game went back to Standard.",
+    "New found no graphics card it can use, so the game went back to Standard. A newer graphics driver may help.",
+    "New couldn't be used: another DLL had loaded the graphics first.",
+    "Shift was held while the game started, so it went back to Standard.",
+  }
+  function PF.GfxText()
+    local g = PF.Gfx()
+    if not g then return "" end
+    local s = "Running now: |cffffffff" .. (GFXNAME[g.running] or "not known") .. "|r"
+    if GFXNAME[g.running] and g.want ~= g.running and g.why ~= 3 then
+      s = s .. "\n|cffffcc00Restart the game to use " .. (GFXNAME[g.want] or "?") .. ".|r"
+    end
+    if GFXWHY[g.why] then s = s .. "\n|cffffcc00" .. GFXWHY[g.why] .. "|r" end
+    if g.oldamd then
+      s = s .. "\n|cffffcc00Your AMD card (RX 5000 / 6000) is better off with Standard: New is slow with its driver.|r"
+    end
+    return s
+  end
+
   -- ---------------------------------------------------------------- DucielPerf (5 Dec 2026)
   -- (user: "change anything in our addon that uses perfboost ... to use the new one ... Anything on the old one can
   -- go".) PerfBoost (an archived perf_boost.dll, never tried on OctoWoW) is gone from pfUI; Hapto's DucielPerf

@@ -2115,3 +2115,13 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
   skins\blizzard\character.lua dresses it; its per-frame tab fit (OS.fitter, OS.FitCheck) is off, ours runs on open / PetTab_Update.
 - charpage-stats.lua: ST.Attach stops there when OctoStatisticsFrame exists (no tab, no counting); /pfstats opens the game's.
 - tests\gamestats.lua; OCTOSTATS_DIR=<OctoStatisticsData.lua + OctoStatistics.lua from patch-5> runs the game's real code.
+## Graphics version: standard or new DXVK, picked in game (22 Dec 2026, stand-in program only, NOT started in the game; for 1.7.10)
+- User: "could we keep both options on table for people and let them choose ingame". Settings > Performance > Graphics version
+  (perf.lua PF.Gfx / SetGfx / GfxText). No card without OctoGfx.dll, without dxvk3\d3d9.dll, or on Wine.
+- OctoGfx.dll v1, source ~/tools/OctoGfx (build.sh, test.c = stand-in for the game). VanillaFixes calls its Load() before the game asks
+  for "d3d9.dll"; with New picked it loads <game>\dxvk3\d3d9.dll (DXVK 3.2 x32, SHA-256 6DB168CD...) first, and Windows gives the game
+  the module already loaded under that name. The usual d3d9.dll is never touched.
+- Choice in <game>\OctoGfx.txt (want, trying, failed). trying=1 from the start until the world's interface loads or 20 s; found there at
+  the next start = back to standard. Also back: Shift held, no usable graphics card, a broken file. All tried with test.exe.
+- On the user's PC since 22 Dec, set to Standard; before: <game>\DLL-backups\before-OctoGfx-2026-12-22. NOT in the Octo Installer yet:
+  first compare FPS and stutter of both in game.

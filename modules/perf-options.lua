@@ -143,6 +143,24 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       W.Note(p, "1.12 has no frame cap of its own: vsync caps at your Hz, or with vsync off DXVK can cap it (the two copy buttons).")
     end
 
+    -- (22 Dec 2026) two graphics versions side by side (OctoGfx.dll); without it, or on Linux, no card
+    local gfx = PF.Gfx()
+    if gfx and gfx.there and not gfx.wine then
+      W.Card(p, "Graphics version", { icon = "Interface\\Icons\\INV_Misc_Gem_Variety_01",
+        tip = "Which version of DXVK draws the game. Both stay on your PC. If the game won't start with New, start it again: "
+          .. "it goes back to Standard by itself. Holding Shift while it starts does the same." })
+      W.Dropdown(p, "Version", "Standard: the one OctoWoW comes with. New: DXVK 3.2, made for less stutter and fewer memory "
+        .. "crashes. Changes at the next game start.",
+        { { key = "1", label = "Standard (2.7.1)" }, { key = "2", label = "New (3.2)" } },
+        function() local g = PF.Gfx() return tostring(g and g.want or 1) end,
+        function(v)
+          if not PF.SetGfx(tonumber(v)) then
+            DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: the choice could not be saved in the game folder.")
+          end
+        end)
+      W.Live(p, PF.GfxText, 1)
+    end
+
     -- (20 Nov 2026) Linux (Wine / Proton / Lutris)
     W.Card(p, "Playing on Linux", { icon = "Interface\\Icons\\INV_Misc_Gear_01",
       tip = "For the game run through Wine, Proton or Lutris. The game can't tell, so switch it on yourself." })
@@ -229,6 +247,13 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
   end
 
   O:AddPage("Settings", "stperf", "Performance", Build)
+  do -- its NEW mark only where the card is there
+    local g = PF.Gfx()
+    if g and g.there and not g.wine and pfUI.octonew and pfUI.octonew.Add then
+      pfUI.octonew.Add({ id = "gfxversion", page = "stperf", card = "Graphics version", label = "Version", ver = "1.7.10",
+        text = "Performance: pick the standard or a newer graphics version for the game." })
+    end
+  end
 
   -- ---------------------------------------------------------------- Raid Settings! (5 Dec 2026)
   -- (user: "Make a Raid settings tab at the top make it gold with a ! ... Make it clear what raid settings does and how
