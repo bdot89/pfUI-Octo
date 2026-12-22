@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.7", {
+    { "Stats tab in your character window", "gold, kills, deaths, quests, bosses, skills, travel, PvP and more, counted per character. Off on existing setups: Quality of Life > Honor > Character window > \"Stats tab\". /pfstats opens it." },
+    { "Pet happiness sign is back", "a happy pet lost its sign after an earlier update. \"Pet happiness only when unhappy\" is now off as standard; switch it on again in Unit Frames if you liked it." },
+  } },
   { "1.7.6", {
     { "Right-click menus work again", "clicking anything in the list beside the menu only closed it, for everyone with ClassicAPI. Now the click counts and the menu stays open." },
     { "Tooltip off the menu", "the help text sits below or above the menu and no longer covers it." },
@@ -189,9 +193,5 @@ pfUI.octoNotes = {
   { "1.4.68", {
     { "Threat in fight reports", "each fight keeps everyone's threat on your target, once a second. Open a player in the meter and pick the new Threat tab: lines through the fight for them, the tank and the highest, plus a table of everyone with their peak threat and how close they got to the tank (% of the tank's threat). Settings > Meters > Label & warnings: \"Keep threat in fight reports\", \"Players kept per fight\" (up to the whole raid) and \"Lines on the Threat chart\" (Lobo)." },
     { "Raid times refreshed (15 Dec).", "Raid times refreshed (15 Dec)." },
-  } },
-  { "1.4.67", {
-    { "Keep target's plate on screen", "Nameplates > Basics. Your target's plate stays at the edge of the screen instead of going off the top on huge bosses like Onyxia or Ragnaros. Off until you tick it (Lobo)." },
-    { "WhoDidIt marks in your art", "WhoDidIt's mark icons now use the mark art you picked in pfUI Octo." },
   } },
 }
