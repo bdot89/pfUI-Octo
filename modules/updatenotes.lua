@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.14", {
+    { "Pet bar keeps its colour", "it no longer turns blue as if your pet had no focus when it is your own mana that is low. The stance bar had the same bug and is fixed too." },
+  } },
   { "1.7.13", {
     { "Sell price coins stand still", "they no longer flash while you hover an item in your bags." },
     { "Works with Tmog", "the price is now added after other addons are done with the tooltip, so it should no longer go missing on armor and weapons." },
@@ -190,9 +193,5 @@ pfUI.octoNotes = {
   { "1.4.75", {
     { "Combat text on plates at 4K and small UI scales", "numbers stay above the plate instead of dropping onto the target's head (FilotiKilla)." },
     { "Action buttons that did nothing", "a drag grid left on by the game no longer turns every press into a pick-up (Reddie)." },
-  } },
-  { "1.4.74", {
-    { "OctoLoot ticks the quests you finished", "each list opens with how many are done; \"Check completed\" ticks every quest your chains show as done; right-click a quest to tick it by hand (, exotico)." },
-    { "Combat text on plates with two or more targets", "every plate shows its numbers again (FilotiKilla)." },
   } },
 }

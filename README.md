@@ -153,6 +153,12 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.14
+
+No new files: /reload is enough.
+
+- 🐾 **Pet bar keeps its colour:** it no longer turns blue as if your pet had no focus when it is your own mana that is low. The stance bar had the same bug and is fixed too.
+
 ## 📜 New in 1.7.13
 
 No new files: /reload is enough.
