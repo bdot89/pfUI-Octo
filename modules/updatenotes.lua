@@ -2,6 +2,12 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.9", {
+    { "OctoWoW's own Stats tab", "the game now has a Stats tab in the character window, and it gets pfUI's look. /pfstats opens it. pfUI's own Stats tab stays away when the game has one, so there is only ever one." },
+    { "Swing timer redrawn", "sharp borders and shadows, four new styles, and your own texture, border and direction for each bar. The old dark blue that hid every texture is now a lighter blue." },
+    { "More on the swing bars", "an icon beside each bar, a flash when your swing lands and a colour change just before it." },
+    { "Less work and memory", "the swing timer does much less work in a big fight, and saved lists you are not using take less memory." },
+  } },
   { "1.7.8", {
     { "Hide any buff", "hold Ctrl and right-click it. It goes from the buff row, your player frame and your timer bar. The list is on Minimap & Buffs > Buffs > Hidden buffs: take a name out to show that buff again." },
     { "Defensive State gone", "\"Hide Defensive State and similar\" on the same tab hides Defensive State, Defensive State 2 and the Berserking trolls get from being hit. The real troll Berserking still shows. Off on existing setups." },
@@ -191,9 +197,5 @@ pfUI.octoNotes = {
     { "Quick setup on Home", "Minimal (core UI only), Recommended, Everything, or Pick parts one by one - the first thing the options window shows." },
     { "Combat text stays on the plate you see", "numbers over nameplates follow pfUI's own plate, so a vertical offset, overlapping plates or raised friendly names no longer drop them onto the body (FilotiKilla)." },
     { "Meter previews stay centred", "zooming keeps the preview in the middle and it can no longer be dragged off to the side." },
-  } },
-  { "1.4.69", {
-    { "A calmer first install", "a new character starts with only the core UI. Every extra (meters, combat text, OctoDoTs, auction house and the rest) is off until you pick it in the installer's Parts step: Minimal, Recommended or Everything, or one tile at a time. Fewer options pages too, since parts that are off hide theirs. Existing characters keep their settings." },
-    { "The installer's three chat steps are now one page: 7 steps instead ...", "The installer's three chat steps are now one page: 7 steps instead of 9." },
   } },
 }

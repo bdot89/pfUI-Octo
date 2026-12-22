@@ -326,6 +326,108 @@ pfUI:RegisterSkin("Character", "vanilla:tbc", function ()
     SkillDetailStatusBarUnlearnButton:SetNormalTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
   end
 
+  -- octo (22 Dec 2026, Lo5t1ncyb3r's picture): OctoWoW's own Stats tab, in the client since its patch of 15 Dec 2026
+  -- (FrameXML\OctoStatistics, frame OctoStatisticsFrame, its tab the last CharacterFrameTab<n>). Its lists are the
+  -- game's; only the art and the tab row are ours.
+  if rawget(_G, "OctoStatisticsFrame") and type(rawget(_G, "OctoStatistics")) == "table" then
+    local OS = _G.OctoStatistics
+    local sr, sg, sb = 1, .82, 0
+    if GetAccentColor then sr, sg, sb = GetAccentColor() end
+
+    StripTextures(OctoStatisticsFrame)
+    if _G.OctoStatisticsDivider then _G.OctoStatisticsDivider:SetTexture(1, 1, 1, .12) end
+    for _, name in ipairs({ "OctoStatisticsCategoryScroll", "OctoStatisticsRowScroll" }) do
+      if _G[name] then
+        StripTextures(_G[name])
+        SkinScrollbar(_G[name .. "ScrollBar"])
+      end
+    end
+
+    -- the categories: a flat highlight, a bar on the chosen one, a small +/- box
+    local cats = {}
+    for i = 1, 40 do
+      local b = _G["OctoStatisticsCategory" .. i]
+      if not b then break end
+      local hl = b:GetHighlightTexture()
+      if hl then hl:SetTexture(sr, sg, sb, .25) end
+      b.octoBar = b:CreateTexture(nil, "OVERLAY")
+      b.octoBar:SetTexture(sr, sg, sb, 1)
+      b.octoBar:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
+      b.octoBar:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)
+      b.octoBar:SetWidth(2)
+      b.octoBar:Hide()
+      b.octoSign = CreateFrame("Frame", nil, b)
+      b.octoSign:SetWidth(9)
+      b.octoSign:SetHeight(9)
+      b.octoSign:SetPoint("LEFT", b, "LEFT", 5, 0)
+      CreateBackdrop(b.octoSign)
+      b.octoSign.text = b.octoSign:CreateFontString(nil, "OVERLAY")
+      b.octoSign.text:SetFontObject(GameFontWhite)
+      b.octoSign.text:SetPoint("CENTER", 0, 0)
+      b.octoSign:Hide()
+      cats[i] = b
+    end
+    local function PaintCategories()
+      for i, b in ipairs(cats) do
+        local icon = _G["OctoStatisticsCategory" .. i .. "Icon"]
+        if icon then icon:Hide() end
+        if b.catId and b.hasKids then
+          b.octoSign.text:SetText(OS.open == b.catId and "-" or "+")
+          b.octoSign:Show()
+        else
+          b.octoSign:Hide()
+        end
+        if b.catId and b.catId == OS.selected then b.octoBar:Show() else b.octoBar:Hide() end
+      end
+    end
+    local update = OS.UpdateCategories
+    if update then
+      OS.UpdateCategories = function()
+        update()
+        PaintCategories()
+      end
+    end
+    for i = 1, 40 do
+      local hilite = _G["OctoStatisticsRow" .. i .. "Hilite"]
+      if not hilite then break end
+      hilite:SetTexture(sr, sg, sb, .2)
+    end
+
+    -- the tab row: the game fits it every frame by its own tabs' sizes (that would fight ours): ours does it instead,
+    -- when the window opens and when the pet's tab comes or goes
+    local tab = OS.tab
+    if tab then
+      if OS.fitter then OS.fitter:SetScript("OnUpdate", nil) end
+      OS.FitCheck = function() end
+      SkinTab(tab)
+      local gap = border * 2 + 1
+      local fit = CreateFrame("Frame", nil, CharacterFrame)
+      fit:SetScript("OnUpdate", function()
+        this:Hide()
+        local shown, sum, last = {}, 0, nil
+        for i = 1, CharacterFrame.numTabs or 6 do
+          local t = _G["CharacterFrameTab" .. i]
+          if t and t:IsShown() then
+            table.insert(shown, t)
+            sum = sum + (t:GetTextWidth() or 0)
+            if t ~= tab then last = t end
+          end
+        end
+        local n = table.getn(shown)
+        if n == 0 then return end
+        -- (six tabs can be wider than the window: all give up a little of their side space then)
+        local pad = math.max(6, math.min(20, (340 - (n - 1) * gap - sum) / n))
+        for _, t in ipairs(shown) do t:SetWidth(math.floor((t:GetTextWidth() or 0) + pad)) end
+        if last then
+          tab:ClearAllPoints()
+          tab:SetPoint("LEFT", last, "RIGHT", gap, 0)
+        end
+      end)
+      HookScript(CharacterFrame, "OnShow", function() fit:Show() end)
+      if rawget(_G, "PetTab_Update") then hooksecurefunc("PetTab_Update", function() fit:Show() end) end
+    end
+  end
+
   -- octo (31 Oct 2026, user: "give it a new look that is professional add some
   -- art ... even better character stats also and the gear planner should all
   -- look together as one ... make the character stats button more obvious").

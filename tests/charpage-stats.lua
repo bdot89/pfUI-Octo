@@ -173,6 +173,17 @@ pfUI_config.charframe.stats = "0"
 ST.Attach()
 ok(not ST.tab and not ST.page, "switched off: nothing is made")
 pfUI_config.charframe.stats = "1"
+-- OctoWoW's own Stats tab: ours stays away whatever its label says, and /pfstats opens the game's
+Put("OctoStatisticsFrame", CreateFrame("Frame", "OctoStatisticsFrame", cf))
+local unreg, opened = ST.events.UnregisterAllEvents, nil
+local stopped
+ST.events.UnregisterAllEvents = function() stopped = true end
+ST.Attach()
+Put("ToggleCharacter", function(n) opened = n end)
+SlashCmdList.PFSTATS("")
+ok(not ST.tab and ST.game and stopped and opened == "OctoStatisticsFrame", "the game's own Stats tab wins; /pfstats opens it")
+ST.events.UnregisterAllEvents, ST.game = unreg, nil
+rawset(_G, "OctoStatisticsFrame", nil)
 tabs[5]:SetText("Stats")
 ST.Attach()
 ok(not ST.tab and ST.other, "another addon's Stats tab: ours stays away")
@@ -237,3 +248,5 @@ pfUI_config.unitframes.pet.o_happysad = "1"
 pfUI:LoadConfig()
 ok(pfUI_config.unitframes.pet.o_happysad == "1", "and stays on for whoever switches it on afterwards")
 pfUI_config.unitframes.pet.o_happysad = "0"
+
+dofile("tests/gamestats.lua")   -- the game's own Stats tab in our look

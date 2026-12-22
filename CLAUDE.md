@@ -226,3 +226,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2068: Stats tab in the character window, pet mood sign, ProcDoc Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full client restart)
 - L2084: Hidden buffs (Ctrl + right-click), one price line, timer bar lists (22 Dec 2026, NOT seen in game)
 - L2095: Swing timer redrawn, saved lists that sleep as text (22 Dec 2026, NOT seen in game; pfUI.SleepPack, pfUI.Profile, DXVK notes)
+- L2113: OctoWoW's own Stats tab skinned, ours steps aside (22 Dec 2026, seen in game)

@@ -7,7 +7,7 @@ pfUI:RegisterModule("charpage-stats", "vanilla", function ()
   --   fights   nothing is worked out in a fight: the last line that hurt you is only remembered, and read when you die.
   --   page     categories on the left, label and number on the right; drawn once a second, only while it is open.
   -- C.charframe.stats (Quality of Life > Honor, "Character window"); /pfstats. Attached at PLAYER_ENTERING_WORLD: if
-  -- another addon has a "Stats" tab there by then, ours stays away.
+  -- another addon has a "Stats" tab there by then, ours stays away. The game's own (OctoStatisticsFrame) too.
   local ST = {}
   pfUI.charstatspage = ST
   local FLAT = "Interface\\Buttons\\WHITE8X8"
@@ -669,6 +669,13 @@ pfUI:RegisterModule("charpage-stats", "vanilla", function ()
   function ST.Attach()
     local cf = _G.CharacterFrame
     if not cf then return end
+    -- OctoWoW has its own Stats tab since its patch of 15 Dec 2026 (skins\blizzard\character.lua dresses it): one is
+    -- enough, and the realm counts better than we can. Nothing is counted here then.
+    if rawget(_G, "OctoStatisticsFrame") then
+      ST.game = true
+      ev:UnregisterAllEvents()
+      return
+    end
     if not ST.On() then
       if ST.tab and ST.tab:IsShown() then
         if ST.page:IsVisible() then ToggleCharacter("PaperDollFrame") end
@@ -707,6 +714,7 @@ pfUI:RegisterModule("charpage-stats", "vanilla", function ()
 
   _G.SLASH_PFSTATS1 = "/pfstats"
   _G.SlashCmdList.PFSTATS = function()
+    if ST.game then ToggleCharacter("OctoStatisticsFrame") return end
     if ST.tab and ST.tab:IsShown() then ToggleCharacter("pfStatsPage") return end
     if ST.other then
       DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: another addon already has a Stats tab in your character window.")

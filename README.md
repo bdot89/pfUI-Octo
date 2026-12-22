@@ -153,6 +153,15 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.9
+
+No new files: /reload is enough.
+
+- 📊 **OctoWoW's own Stats tab:** the game now has a Stats tab in the character window, and it gets pfUI's look. /pfstats opens it. pfUI's own Stats tab stays away when the game has one, so there is only ever one.
+- ⚔️ **Swing timer redrawn:** sharp borders and shadows, four new styles, and your own texture, border and direction for each bar. The old dark blue that hid every texture is now a lighter blue.
+- ✨ **More on the swing bars:** an icon beside each bar, a flash when your swing lands and a colour change just before it.
+- 🚀 **Less work and memory:** the swing timer does much less work in a big fight, and saved lists you are not using take less memory.
+
 ## 📜 New in 1.7.8
 
 No new files: /reload is enough.

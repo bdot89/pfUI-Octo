@@ -2110,3 +2110,8 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
 - VanillaFixes only works at start (it measures the processor's clock for half a second, then stops the game's timer thread): nothing to
   gain per frame. The client's DXVK is 2.7.1 gplasync; 3.x makes the old fixed-function shaders ahead of time and limits upload memory
   (needs a Vulkan 1.4 driver; AMD RX 5000 / 6000 on Windows should stay on 2.x). tests\sleep.lua, tests\run.lua.
+## OctoWoW's own Stats tab (22 Dec 2026, user saw it in game: "Looks good")
+- In the client since its patch of 15 Dec 2026: FrameXML\OctoStatistics in patch-5 (OctoStatisticsFrame, last CharacterFrameTab<n>).
+  skins\blizzard\character.lua dresses it; its per-frame tab fit (OS.fitter, OS.FitCheck) is off, ours runs on open / PetTab_Update.
+- charpage-stats.lua: ST.Attach stops there when OctoStatisticsFrame exists (no tab, no counting); /pfstats opens the game's.
+- tests\gamestats.lua; OCTOSTATS_DIR=<OctoStatisticsData.lua + OctoStatistics.lua from patch-5> runs the game's real code.
