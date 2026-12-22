@@ -3671,6 +3671,8 @@ do
       -- the clip zone: hunters' Auto Shot only (in game it covered half a wand bar)
       local ucWas = UnitClass
       _G.UnitClass = function(u) if u == "player" then return "Hunter", "HUNTER" end return ucWas(u) end
+      local swClass = SW.class
+      SW.class = "HUNTER"
       st.wand = false
       SW.Paint(rf, "ranged", now0)
       ok(rf.main.clip:IsShown() and math.abs(rf.main.clip:GetWidth() - 60) < 1, "the Multi-Shot clip zone: the reload's last half second ("
@@ -3681,25 +3683,117 @@ do
       ok(not rf.main.clip:IsShown(), "no clip zone for a wand")
       st.wand = false
       _G.UnitClass = function(u) if u == "player" then return "Priest", "PRIEST" end return ucWas(u) end
+      SW.class = "PRIEST"
       SW.Paint(rf, "ranged", now0)
       ok(not rf.main.clip:IsShown(), "no clip zone for other classes")
       _G.UnitClass = ucWas
-      -- Cooldown Manager border: round ends at their own shape, a straight back
-      pfUI_config.swing.look.border = "cdm"
-      SW.ApplyLayout()
+      SW.class = swClass
+      -- (22 Dec 2026, "make it all perfect pixel") every edge, gap and size a whole number of screen pixels, at any scale
       local pb = SW.bars.player.main
-      local h0 = tonumber(pfUI_config.swing.player.height) or 12
-      ok(pb.border.capL:IsShown() and math.abs(pb.border.capL:GetWidth() - (h0 + 8) / 2) < .01 and pb.back:GetTexture() == "Interface\\Buttons\\WHITE8X8",
-        "Cooldown Manager border: ends not stretched, straight back (" .. tostring(pb.border.capL:GetWidth()) .. ")")
-      -- the round ends sit outside the bar (its square ends stay inside the straight part)
-      local _, _, _, bx = pb.border:GetPoint(1)
-      ok(math.abs((bx or 0) + (h0 + 8) / 2) < .01 and pb.backL:IsShown() and pb.backR:IsShown(),
-        "round ends outside the bar, filled dark (frame starts " .. tostring(bx) .. " px left of the bar)")
-      pfUI_config.swing.look.border = "pixel"
+      local function Whole(v, px) return math.abs(v / px - math.floor(v / px + .5)) < .001 end
+      local badpx = {}
+      for _, scale in ipairs({ 1, .711, .64, .9 }) do
+        for _, part in ipairs({ SW.bars.player, SW.bars.player.main, SW.bars.player.off }) do part.GetEffectiveScale = function() return scale end end
+        local px = pfUI.api.ScreenPixel(scale)
+        for _, bo in ipairs(SW.BORDERS) do
+          pfUI_config.swing.look.border = bo.key
+          SW.ApplyLayout()
+          if not Whole(pb.w, px) or not Whole(pb.h, px) or not Whole(pb.ext, px) then table.insert(badpx, bo.key .. " size") end
+          for _, ring in ipairs({ pb.inner, pb.line, pb.outer }) do
+            if ring[1]:IsShown() then
+              local _, _, _, x, y = ring[1]:GetPoint(1)
+              if not Whole(x, px) or not Whole(y, px) or not Whole(ring[1]:GetHeight(), px) or not Whole(ring[3]:GetWidth(), px)
+                or ring[1]:GetHeight() < px * .99 then table.insert(badpx, bo.key .. " at " .. scale) end
+            end
+          end
+        end
+      end
+      for _, part in ipairs({ SW.bars.player, SW.bars.player.main, SW.bars.player.off }) do part.GetEffectiveScale = nil end
+      ok(table.getn(badpx) == 0, "every swing bar border lies on whole pixels: " .. table.concat(badpx, ", "))
+      pfUI_config.swing.look.border = "none"
       SW.ApplyLayout()
-      ok(not pb.border.capL:IsShown() and not pb.backL:IsShown(), "other borders have no end pieces")
+      ok(not pb.line[1]:IsShown() and not pb.outer[1]:IsShown(), "no border: no lines")
       pfUI_config.swing.look.border = "cdm"
       SW.ApplyLayout()
+      -- the texture picked in the menu, with a real click (Discord: "u can't change Swing bar texture")
+      do
+        local lk = pfUI_config.swing.look
+        local was = lk.bar
+        local row
+        for _, e in ipairs(pfUI.octoui.W.index) do
+          if e.label == "Bar" and e.page and e.page.key == "stbars" and not row then row = e.region end
+        end
+        local tex = "Interface\\AddOns\\pfUI\\img\\bar_striped"
+        ok(row ~= nil, "the Bar line is on the Swing Timer page")
+        lk.bar = tex
+        SW.ApplyLayout()
+        pfUI.swingOcto.Layout()
+        ok(pb.fill:GetTexture() == tex and pfUI.swingOcto.bars.player.main.fill:GetTexture() == tex, "a picked texture is on the real bar and in the preview")
+        pfUI_config.swing.player.tex = "plain"
+        SW.ApplyLayout()
+        ok(pb.fill:GetTexture() == "Interface\\Buttons\\WHITE8X8" and SW.bars.target.main.fill:GetTexture() == tex, "one bar can have its own texture")
+        pfUI_config.swing.player.tex = ""
+        lk.bar = was
+        SW.ApplyLayout()
+      end
+      -- options that change the drawing
+      do
+        local lk, pl = pfUI_config.swing.look, pfUI_config.swing.player
+        local function Try(t, k, v, fn, what)
+          local was = t[k]
+          t[k] = v
+          SW.ApplyLayout()
+          SW.Draw(pb, .5, 1, 0, 0, 1, "Main hand", 1.3, 2.6, true, 100)
+          local good, err = pcall(fn)
+          ok(good and err, what .. " " .. tostring(err))
+          t[k] = was
+          SW.ApplyLayout()
+        end
+        Try(lk, "timefmt", "2", function() return pb.right:GetText() == "1.30" end, "time with two decimals")
+        Try(lk, "timefmt", "of", function() return pb.right:GetText() == "1.3 / 2.6" end, "time of the whole swing")
+        Try(pl, "dir", "left", function() return (pb.fill:GetPoint(1)) == "TOPRIGHT" end, "a bar that grows to the left")
+        Try(pl, "namepos", "above", function() return (pb.left:GetPoint(1)) == "BOTTOMLEFT" end, "the name above the bar")
+        Try(lk, "shadow", "0", function() return not pb.shadow:IsShown() end, "no shadow")
+        Try(lk, "borderown", "1", function() return pb.line[1]:IsShown() end, "a border in your own colour")
+        Try(pl, "icon", "1", function() return pb.icon:IsShown() and pb.iconw end, "an icon beside the bar")
+        lk.flash = "1"
+        SW.ApplyLayout()
+        SW.Draw(pb, .98, 1, 0, 0, 1, "", 0, 2.6, true, 100)
+        SW.Draw(pb, .01, 1, 0, 0, 1, "", 2.5, 2.6, true, 100.05)
+        ok(pb.flash:IsShown(), "a flash as the swing lands")
+        SW.Draw(pb, .2, 1, 0, 0, 1, "", 2.1, 2.6, true, 100.6)
+        ok(not pb.flash:IsShown(), "and it goes again")
+        lk.flash = "0"
+        SW.ApplyLayout()
+      end
+      -- a picture of every style, half full (only in picture mode)
+      if Mock.Shot and os.getenv("PFUI_SHOT") then
+        local root = CreateFrame("Frame", nil, UIParent)
+        root:SetWidth(760) root:SetHeight(620)
+        root:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 10, -10)
+        local bg = root:CreateTexture(nil, "BACKGROUND")
+        bg:SetTexture("Interface\\Buttons\\WHITE8X8") bg:SetVertexColor(.42, .47, .40, 1) bg:SetAllPoints(root)
+        local keepAll = {}
+        for g, t in pairs(pfUI_config.swing) do if type(t) == "table" then keepAll[g] = {} for k, v in pairs(t) do keepAll[g][k] = v end end end
+        for i, sty in ipairs(SW.STYLES) do
+          SW.ApplyStyle(sty.key)
+          local f = SW.NewBar(nil, root)
+          f:SetPoint("TOPLEFT", root, "TOPLEFT", 60 + math.mod(i - 1, 2) * 370, -30 - math.floor((i - 1) / 2) * 52)
+          SW.Layout(f, pfUI_config.swing.player, false)
+          f.main.icon:SetTexture("Interface\\Icons\\INV_Sword_04")
+          local r, g, b = pfUI.api.GetStringColor(pfUI_config.swing.player.maincolor)
+          SW.Draw(f.main, .6, tonumber(r), tonumber(g), tonumber(b), 1, sty.label, 1.4, 2.6, true)
+        end
+        Mock.Shot("swing-styles", root)
+        root:Hide()
+        for g, t in pairs(keepAll) do for k, v in pairs(t) do pfUI_config.swing[g][k] = v end end
+        SW.ApplyLayout()
+      end
+      -- nampower's queue: the queued colour at once
+      SW.OnEvent("SPELL_QUEUE_EVENT", 0, 78)
+      ok(st.queued == "queue" and st.dirty, "Heroic Strike queued: drawn on the next frame")
+      SW.OnEvent("SPELL_QUEUE_EVENT", 1, 78)
+      ok(not st.queued, "and gone when it went off")
       -- the texts sit over the border art
       ok(rf.main.text and rf.main.text:GetFrameLevel() > rf.main.border:GetFrameLevel() and rf.main.left:GetParent() == rf.main.text,
         "bar texts above the border")
@@ -8476,6 +8570,7 @@ dofile(DIR .. "/tests/auction.lua")
 dofile(DIR .. "/tests/auction-ledger.lua")
 dofile(DIR .. "/tests/octolazy.lua")
 dofile(DIR .. "/tests/perf.lua")
+dofile(DIR .. "/tests/sleep.lua")
 dofile(DIR .. "/tests/octousers.lua")
 dofile(DIR .. "/tests/updatepopup.lua")
 dofile(DIR .. "/tests/mail.lua")

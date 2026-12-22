@@ -105,7 +105,7 @@ S.gccap = "1"
 PF.held, PF.live, PF.lastKb = false, nil, nil
 
 -- raid graphics: lowered inside a raid, the player's own values back on leaving
-local cvars = { ffxGlow = "1", weatherDensity = "3", particleDensity = "1", showfootprintparticles = "1", farclip = "777" }
+local cvars = { gxResolution = "1920x1080", ffxGlow = "1", weatherDensity = "3", particleDensity = "1", showfootprintparticles = "1", farclip = "777" }
 _G.GetCVar = function(n) if cvars[n] == nil then error("no such cvar") end return cvars[n] end
 _G.SetCVar = function(n, v) cvars[n] = tostring(v) end
 pfUI_cache.perfsaved = nil

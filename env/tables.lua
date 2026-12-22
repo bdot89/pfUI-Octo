@@ -70,6 +70,111 @@ for i=1,4 do pfValidUnits["partypet" .. i .. "target"] = true end
 for i=1,40 do pfValidUnits["raid" .. i .. "target"] = true end
 for i=1,40 do pfValidUnits["raidpet" .. i .. "target"] = true end
 
+-- (22 Dec 2026, "no memory usage", "instant load speeds") Saved lists nobody is looking at sleep as text: profiles,
+-- gathering spots of other zones, other characters' honor, other realms' prices. A table of 27,000 small tables and
+-- values is read, kept and walked by every memory clean-up; the same as text is a few strings.
+--   pfUI.SleepPack(t)     a sleeping copy { pfsleep = 1, "text", "text" ... }, or nil when it cannot be kept EXACTLY
+--                         (it is woken and compared before anyone may throw the original away)
+--   pfUI.SleepWake(p)     the table again; anything that is not asleep comes back as it is
+-- Packed only at logout (table work only: no unit calls there), so nothing is felt in play.
+do
+  local function Esc(c) return string.format("%%%02X", string.byte(c)) end
+  local function Unesc(h) return string.char(tonumber(h, 16)) end
+  local function Put(out, v, deep)
+    local kind = type(v)
+    if kind == "string" then
+      table.insert(out, "s" .. string.gsub(v, "[%%;{}\"\\%c]", Esc) .. ";")
+    elseif kind == "number" then
+      if v ~= v or v == v + 1 and v == v * 2 and v ~= 0 then return false end
+      local text = string.format("%.14g", v)
+      if tonumber(text) ~= v then text = string.format("%.17g", v) end
+      table.insert(out, "n" .. text .. ";")
+    elseif kind == "boolean" then
+      table.insert(out, v and "t;" or "f;")
+    elseif kind == "table" and deep < 30 then
+      table.insert(out, "{")
+      for k, w in pairs(v) do
+        if type(k) == "table" or not Put(out, k, deep) or not Put(out, w, deep + 1) then return false end
+      end
+      table.insert(out, "}")
+    else
+      return false
+    end
+    return true
+  end
+  local function Same(a, b)
+    if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+    for k, v in pairs(a) do if not Same(v, b[k]) then return false end end
+    for k in pairs(b) do if a[k] == nil then return false end end
+    return true
+  end
+  function pfUI.Asleep(t) return type(t) == "table" and rawget(t, "pfsleep") ~= nil end
+  function pfUI.SleepWake(p)
+    if not pfUI.Asleep(p) then return p end
+    local root, stack, depth = {}, {}, 0
+    local cur, key, have = root, nil, false
+    string.gsub(table.concat(p), "([^;{}]*)([;{}])", function(w, c)
+      if c == "}" then
+        cur = stack[depth]
+        depth = depth - 1
+        return ""
+      end
+      local v
+      if c == "{" then v = {} else
+        local kind = string.sub(w, 1, 1)
+        if kind == "s" then
+          v = string.sub(w, 2)
+          if string.find(v, "%", 1, true) then v = string.gsub(v, "%%(%x%x)", Unesc) end
+        elseif kind == "n" then v = tonumber(string.sub(w, 2))
+        else v = kind == "t" end
+      end
+      if not have then key, have = v, true else
+        cur[key] = v
+        have = false
+        if c == "{" then
+          depth = depth + 1
+          stack[depth] = cur
+          cur = v
+        end
+      end
+      return ""
+    end)
+    return root[1]
+  end
+  function pfUI.SleepPack(t)
+    if type(t) ~= "table" or pfUI.Asleep(t) then return nil end
+    local out = { "n1;" }
+    if not Put(out, t, 0) then return nil end
+    local text = table.concat(out)
+    local p = { pfsleep = 1 }
+    -- (pieces: no single text in the saved file grows huge)
+    for i = 1, string.len(text), 8000 do table.insert(p, string.sub(text, i, i + 7999)) end
+    if not Same(t, pfUI.SleepWake(p)) then return nil end
+    return p
+  end
+  -- a saved profile as a table (a copy of its own when it was asleep)
+  function pfUI.Profile(name)
+    return name and pfUI_profiles and pfUI.SleepWake(pfUI_profiles[name])
+  end
+  -- fn() puts one owner's lists to sleep; each may fail alone
+  pfUI.sleepers = {}
+  local BUILTIN = { Modern = 1, Nostalgia = 1, Legacy = 1, Adapta = 1, Light = 1, Slim = 1, Octo = 1 }
+  table.insert(pfUI.sleepers, function()
+    for name, prof in pairs(pfUI_profiles or {}) do
+      if not BUILTIN[name] then
+        local p = pfUI.SleepPack(prof)
+        if p then pfUI_profiles[name] = p end
+      end
+    end
+  end)
+  function pfUI.SleepAll()
+    for i = 1, table.getn(pfUI.sleepers) do pcall(pfUI.sleepers[i]) end
+  end
+  local f = CreateFrame("Frame")
+  f:RegisterEvent("PLAYER_LOGOUT")
+  f:SetScript("OnEvent", pfUI.SleepAll)
+end
+
 -- itemid = "sell,buy"
 -- (22 Dec 2026, "see if we can save memory anywhere") 17,700 prices as a table of 17,700 texts were over
 -- 1 MB; as one text they are 280 KB. The list answers list[id] as before: an entry is cut out of the text when it is

@@ -431,7 +431,7 @@ function pfUI:LoadConfig()
     pfUI:UpdateConfig("blizz",    nil,           k,                  "0")
   end
   -- octo swing.lua: WeaponSwingTimer's own defaults (sizes, places, colours)
-  for _, k in pairs({ { "player", "-200", ".1,.1,.9,1" }, { "target", "-230", ".8,.1,.1,1" }, { "ranged", "-260", nil }, { "cast", "-290", nil } }) do
+  for _, k in pairs({ { "player", "-200", ".25,.5,1,1" }, { "target", "-230", ".8,.1,.1,1" }, { "ranged", "-260", nil }, { "cast", "-290", nil } }) do
     local bar = k[1]
     pfUI:UpdateConfig("swing",    bar,           "enabled",          "1")
     pfUI:UpdateConfig("swing",    bar,           "width",            "300")
@@ -462,6 +462,25 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("swing",      "look",        "border",           "cdm")
   pfUI:UpdateConfig("swing",      "look",        "spark",            "1")
   pfUI:UpdateConfig("swing",      "look",        "backalpha",        ".5")
+  -- (22 Dec 2026, user: "should be full control")
+  for _, o in ipairs({ { "shadow", "3" }, { "shadowalpha", ".6" }, { "backcolor", "0,0,0,1" }, { "backtex", "0" }, { "borderown", "0" },
+    { "bordercolor", ".9,.75,.3,1" }, { "bordersize", "0" }, { "sparkstyle", "soft" }, { "sparksize", "1" }, { "sparkcolor", "1,1,1,1" },
+    { "soon", "0" }, { "sooncolor", "1,.85,.2,1" }, { "font", "" }, { "outline", "OUTLINE" }, { "timefmt", "1" }, { "gap", "4" } }) do
+    pfUI:UpdateConfig("swing",    "look",        o[1],               o[2])
+  end
+  pfUI:UpdateConfigOptIn("swing", "look",        "flash",            "1", "0")
+  for _, bar in ipairs({ "player", "target", "ranged", "cast" }) do
+    -- (tex / border "" = the shared look)
+    for _, o in ipairs({ { "tex", "" }, { "border", "" }, { "icon", "0" }, { "dir", "right" }, { "namepos", "left" }, { "timepos", "right" },
+      { "textcolor", "1,1,1,1" }, { "fill", "1" } }) do
+      pfUI:UpdateConfig("swing",  bar,           o[1],               o[2])
+    end
+  end
+  pfUI:UpdateConfig("swing",      "player",      "colormode",        "own")
+  -- (22 Dec 2026, Discord: "u can't change Swing bar texture": it did change, but the old standard dark blue hid every
+  -- texture. Only that exact colour is made brighter, once; a colour of your own stays)
+  if pfUI_config.swing.player.maincolor == ".1,.1,.9,1" or pfUI_config.swing.player.maincolor == "0.10,0.10,0.90,1.00" then pfUI_config.swing.player.maincolor = ".25,.5,1,1" end
+  if pfUI_config.swing.player.offcolor == ".1,.1,.9,1" or pfUI_config.swing.player.offcolor == "0.10,0.10,0.90,1.00" then pfUI_config.swing.player.offcolor = ".25,.5,1,1" end
   pfUI:UpdateConfig("swing",      "warrior",     "queuecolor",       ".9,.6,.1,1")
   pfUI:UpdateConfig("swing",      "warrior",     "cleavecolor",      ".1,.8,.2,1")
   pfUI:UpdateConfig("swing",      "warrior",     "maulcolor",        ".67,.47,.47,1")

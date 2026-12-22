@@ -281,7 +281,7 @@ pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
     local others = { "Modern", "Slim", "Nostalgia", "Legacy" }
     for i, name in ipairs(others) do
       local profile = name
-      local b = Button(f, profile, 90, function() Load(CopyTable(pfUI_profiles[profile])) end)
+      local b = Button(f, profile, 90, function() Load(CopyTable(pfUI.Profile(profile))) end)
       b:SetPoint("TOP", (i - 2.5) * 96, -34)
       f[profile] = b
     end

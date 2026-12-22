@@ -104,15 +104,25 @@ pfUI:RegisterModule("honor", "vanilla", function ()
     return setmetatable(p, EMETA)
   end
   local packed = {}
+  local myKey
+  -- your other characters' records sleep (pfUI.SleepPack). Yours stay awake: they are read in play
+  table.insert(pfUI.sleepers, function()
+    for k, s in pairs(pfUI_cache.honor or {}) do
+      if myKey and k ~= myKey and type(s) == "table" and type(s.log) == "table" and table.getn(s.log) > 20 then
+        s.log = pfUI.SleepPack(s.log) or s.log
+      end
+    end
+  end)
   function HN.Store()
     pfUI_cache.honor = pfUI_cache.honor or {}
     local k = HN.Key()
+    myKey = k
     local s = pfUI_cache.honor[k]
     if not s then
       s = { log = {}, weeks = {} }
       pfUI_cache.honor[k] = s
     end
-    s.log = s.log or {}
+    s.log = pfUI.SleepWake(s.log) or {}
     s.weeks = s.weeks or {}
     if packed[s] ~= s.log then
       local log = s.log

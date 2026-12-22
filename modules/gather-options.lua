@@ -90,7 +90,7 @@ pfUI:RegisterModule("gather-options", "vanilla", function ()
     W.Live(p, function()
       local nodes, zones = GF.Count()
       local key = GF.ZoneKey()
-      local z = key and pfUI_cache.gathernodes and pfUI_cache.gathernodes[key]
+      local z = GF.ZoneOf(key)
       local here = ""
       if z then
         here = "   This zone: " .. table.getn(z.nodes) .. (z.fit and "" or "  |cffffcc00(walk about 40 yards each way so the map can place them)|r")

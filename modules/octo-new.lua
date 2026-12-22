@@ -22,6 +22,12 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "swinglook", page = "stbars", card = "Look", label = "Shadow", ver = "1.7.9",
+    text = "Swing Timer: sharp borders and shadows, four new styles, and full control over texture, border, spark and text." },
+  { id = "swingflash", page = "stbars", card = "Spark and hit", label = "Flash on a hit", ver = "1.7.9",
+    text = "Swing Timer: the bar can flash as your swing lands, and change colour just before it." },
+  { id = "swingicon", page = "stbars", card = "Your swing", label = "Icon", ver = "1.7.9",
+    text = "Swing Timer: your weapon's icon, your target's face or the shot beside each bar." },
   { id = "buffhide", page = "bfbuffs", card = "Hidden buffs", label = "Buffs to hide", ver = "1.7.8",
     text = "Hide any buff: Ctrl + right-click it on your screen. The list is on Buffs > Hidden buffs." },
   { id = "buffserver", page = "bfbuffs", card = "Hidden buffs", label = "Hide Defensive State and similar", ver = "1.7.8",

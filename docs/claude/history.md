@@ -2092,3 +2092,21 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
   +65536 when negative); without it by the tooltip (inner Berserking has no text line).
 - api.lua PlayerBuffIndex works the slots out once for a pass 1, 2, 3 ... (n ~= last + 1 starts a new one).
 - buffwatch.lua: the bars' Always / Never show lists were read once, so a change did nothing until a reload. They are per bar, never the icons.
+## Swing timer redrawn, saved lists that sleep (22 Dec 2026, NOT seen in game; no new files = /reload is enough)
+- User: "should be full control", "look at the edges of the bars also the shadowing etc make it all perfect pixel"; Discord: "u can't
+  change Swing bar texture" - it did change; the old standard colour .1,.1,.9 hid every texture. That exact colour becomes .25,.5,1.
+- modules\swing.lua drawing: Pixel(f) = one screen pixel in the frame's units; every size, gap and offset goes through Snap. Borders are
+  ST.RINGS (rings of plain lines, cut = round corner), no stretched pictures; the shadow is a frame of its own (img:glow2). ST.LookOf(set)
+  reads a bar's look once per layout: a new look setting belongs there. ST.Align puts a dragged bar back on whole pixels.
+- Draw touches a texture only when the fill is a pixel longer, the text only when a digit changes. s.dirty = draw on the very next frame
+  (swing, shot, target, queued attack). In the 40-player fight: 3079 -> 1713 game calls a second.
+- Swings also from nampower: AUTO_ATTACK_SELF / _OTHER (hit info 4 = off hand), only without SuperWoW / ClassicAPI; SPELL_QUEUE_EVENT for
+  the queued colour.
+- Page: Look has its own button; own texture / border / direction per bar behind the "..." on Show it. PFUI_SHOT draws every style
+  ("swing-styles").
+- env\tables.lua pfUI.SleepPack / SleepWake / pfUI.sleepers: saved lists nobody looks at are kept as text, packed at logout (table work
+  only) after waking and comparing them. Asleep: own profiles (read them with pfUI.Profile(name), never pfUI_profiles[name]), gathering
+  zones (GF.ZoneOf(key)), other characters' honor logs, other realms' auction prices. On the user's file: 24,452 -> 13,964 tables.
+- VanillaFixes only works at start (it measures the processor's clock for half a second, then stops the game's timer thread): nothing to
+  gain per frame. The client's DXVK is 2.7.1 gplasync; 3.x makes the old fixed-function shaders ahead of time and limits upload memory
+  (needs a Vulkan 1.4 driver; AMD RX 5000 / 6000 on Windows should stay on 2.x). tests\sleep.lua, tests\run.lua.

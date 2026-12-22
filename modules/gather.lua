@@ -656,6 +656,25 @@ pfUI:RegisterModule("gather", "vanilla", function ()
     pfUI_cache.gathernodes = pfUI_cache.gathernodes or {}
     return pfUI_cache.gathernodes
   end
+  -- a zone's list, woken when it slept (pfUI.SleepPack); nil when there is none
+  function GF.ZoneOf(key)
+    local s = Store()
+    local z = key and s[key]
+    if z and pfUI.Asleep(z) then
+      z = pfUI.SleepWake(z)
+      s[key] = z
+    end
+    return z
+  end
+  -- (a zone with few spots stays as it is; the count is kept beside the sleeping text)
+  table.insert(pfUI.sleepers, function()
+    for key, z in pairs(pfUI_cache.gathernodes or {}) do
+      if type(z) == "table" and type(z.nodes) == "table" and table.getn(z.nodes) > 20 then
+        local p = pfUI.SleepPack(z)
+        if p then p.count = table.getn(z.nodes) pfUI_cache.gathernodes[key] = p end
+      end
+    end
+  end)
   function GF.ZoneKey()
     if WorldMapFrame and WorldMapFrame:IsShown() then return nil end
     local c, z = GetCurrentMapContinent and GetCurrentMapContinent(), GetCurrentMapZone and GetCurrentMapZone()
@@ -663,9 +682,12 @@ pfUI:RegisterModule("gather", "vanilla", function ()
     return c .. ":" .. z
   end
   local function Zone(key)
-    local s = Store()
-    s[key] = s[key] or { nodes = {}, samples = {} }
-    return s[key]
+    local z = GF.ZoneOf(key)
+    if not z then
+      z = { nodes = {}, samples = {} }
+      Store()[key] = z
+    end
+    return z
   end
 
   -- a straight line m = a * w + c through pairs { w, m }: a, c, worst miss, spread of w
@@ -757,7 +779,8 @@ pfUI:RegisterModule("gather", "vanilla", function ()
   function GF.Count()
     local zones, nodes = 0, 0
     for _, z in pairs(Store()) do
-      if table.getn(z.nodes) > 0 then zones = zones + 1 nodes = nodes + table.getn(z.nodes) end
+      local n = pfUI.Asleep(z) and (z.count or 0) or table.getn(z.nodes or {})
+      if n > 0 then zones = zones + 1 nodes = nodes + n end
     end
     return nodes, zones
   end
@@ -817,7 +840,7 @@ pfUI:RegisterModule("gather", "vanilla", function ()
     if not pinHost then return 0 end
     local shown = 0
     local c, z = GetCurrentMapContinent(), GetCurrentMapZone()
-    local zone = (On("mappins") and c and z and z > 0) and Store()[c .. ":" .. z] or nil
+    local zone = (On("mappins") and c and z and z > 0) and GF.ZoneOf(c .. ":" .. z) or nil
     if zone and zone.fit then
       local w, h = WorldMapButton:GetWidth(), WorldMapButton:GetHeight()
       local size = Num("pinsize", 12)
@@ -901,13 +924,13 @@ pfUI:RegisterModule("gather", "vanilla", function ()
     local now = GetTime()
     if not force and GF.asked[key] and now - GF.asked[key] < ASKEVERY then return true end
     GF.asked[key] = now
-    local z = Store()[key]
+    local z = GF.ZoneOf(key)
     Queue("Q^" .. Locale() .. "^" .. key .. "^" .. (z and table.getn(z.nodes) or 0) .. "^" .. ((z and z.fit) and 1 or 0))
     return true
   end
   -- a zone's nodes (and fit) as messages
   function GF.Pack(key, withFit)
-    local z = Store()[key]
+    local z = GF.ZoneOf(key)
     local list = {}
     if not z then return list end
     local f = z.fit
@@ -933,7 +956,7 @@ pfUI:RegisterModule("gather", "vanilla", function ()
     if not name or string.len(name) < 1 or string.len(name) > 48 or (string.find(name, "|", 1, true) or string.find(name, "^", 1, true)) then return false end
     if not (GF.PROF[prof] or prof == FISH or prof == CHEST) then return false end
     if not wx or not wy or math.abs(wx) > 20000 or math.abs(wy) > 20000 then return false end
-    local z = Store()[key]
+    local z = GF.ZoneOf(key)
     if z and table.getn(z.nodes) >= ZONEMAX then return false end
     if GF.Remember(key, name, prof, wx, wy, from) then GF.got = GF.got + 1 return true end
     return false
@@ -953,7 +976,7 @@ pfUI:RegisterModule("gather", "vanilla", function ()
       replies[key] = nil
       for _, t in ipairs(Split(p[4] or "", ";")) do GoodNode(key, t, from) end
     elseif kind == "F" then
-      local z = Store()[key]
+      local z = GF.ZoneOf(key)
       local xi, yi, ax, cx, ay, cy = tonumber(p[4]), tonumber(p[5]), tonumber(p[6]), tonumber(p[7]), tonumber(p[8]), tonumber(p[9])
       if (not z or not z.fit) and ax and cx and ay and cy and ax ~= 0 and ay ~= 0
         and ((xi == 1 and yi == 2) or (xi == 2 and yi == 1)) and math.abs(ax) < 1 and math.abs(ay) < 1 then
@@ -961,7 +984,7 @@ pfUI:RegisterModule("gather", "vanilla", function ()
         GF.pinsDirty = true
       end
     elseif kind == "Q" then
-      local z = Store()[key]
+      local z = GF.ZoneOf(key)
       if not z then return end
       local theirs, fit = tonumber(p[4]) or 0, p[5] == "1"
       local more = table.getn(z.nodes) > theirs

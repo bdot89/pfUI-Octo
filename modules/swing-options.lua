@@ -44,6 +44,7 @@ pfUI:RegisterModule("swing-options", "vanilla", function ()
     return out
   end
 
+  local ORDER = { "player", "target", "ranged", "cast" }
   local CARD = { player = "Your swing", target = "Target's swing", ranged = "Auto Shot and wand", cast = "Aimed and Multi-Shot" }
   function SO.Open(card)
     if pfUI.plates and pfUI.plates.OpenSection then pfUI.plates.OpenSection("stbars", card) else O:Open("stbars") end
@@ -68,8 +69,7 @@ pfUI:RegisterModule("swing-options", "vanilla", function ()
       st.wand = cls ~= "HUNTER"
       SO.state = st
       local bars = {}
-      local ys = { player = -14, target = -64, ranged = -98, cast = -140 }
-      for _, bar in ipairs({ "player", "target", "ranged", "cast" }) do
+      for _, bar in ipairs(ORDER) do
         local f = ST.NewBar(nil, holder)
         f:SetFrameStrata("FULLSCREEN")
         f.bar = bar
@@ -103,17 +103,26 @@ pfUI:RegisterModule("swing-options", "vanilla", function ()
       SO.bars = bars
 
       local function Layout()
-        local fit = math.min(1, ((box:GetWidth() or 600) - 40) / 300)
-        for bar, f in pairs(bars) do
-          local set = C.swing[bar]
+        -- (22 Dec 2026) spread evenly from top to bottom, however high the bars are
+        local room, total = 238 / 1.4, 0
+        for _, bar in ipairs(ORDER) do
+          local f, set = bars[bar], C.swing[bar]
           local two = (bar == "player" and set.offhand == "1") or (bar == "ranged" and set.onebar ~= "1" and not st.wand)
+          f:SetScale(math.min(1, ((box:GetWidth() or 600) / 1.4 - 60) / math.max(1, tonumber(set.width) or 300)))
           ST.Layout(f, set, two)
-          f:SetScale(math.min(1, ((box:GetWidth() or 600) - 40) / math.max(1, tonumber(set.width) or 300)))
-          f:ClearAllPoints()
-          f:SetPoint("TOP", box, "TOP", 0, ys[bar] / (f:GetScale() or 1))
           f:SetAlpha(set.enabled == "1" and 1 or .3)
+          total = total + f:GetHeight() * f:GetScale()
         end
-        SO.fit = fit
+        local gap = math.max(6, (room - total) / (table.getn(ORDER) + 1))
+        local y = gap
+        for _, bar in ipairs(ORDER) do
+          local f = bars[bar]
+          f:ClearAllPoints()
+          f:SetPoint("TOP", box, "TOP", 0, -y / f:GetScale())
+          y = y + f:GetHeight() * f:GetScale() + gap
+          ST.Align(f)
+        end
+        ST.Icons(bars)
       end
       SO.Layout = Layout
       Layout()
@@ -166,10 +175,31 @@ pfUI:RegisterModule("swing-options", "vanilla", function ()
 
   -- ---------------------------------------------------------------- page
 
+  local function LookSet() return C.swing.look end
+  local function PlusShared(list)
+    local out = { { key = "", label = "Same as Look" } }
+    for _, e in ipairs(list) do table.insert(out, e) end
+    return out
+  end
+  local NAMEPOS = { { key = "left", label = "Left" }, { key = "center", label = "Middle" }, { key = "right", label = "Right" },
+    { key = "above", label = "Above the bar" }, { key = "outside", label = "Beside the bar" } }
+  local function NamePos(p, g, label)
+    W.More(p, label, function(q) Drop(q, "Where", nil, NAMEPOS, g, "namepos") end, "Where this text goes.")
+  end
+  local function TimePos(p, g, label)
+    W.More(p, label, function(q) Drop(q, "Where", nil, NAMEPOS, g, "timepos") end, "Where the time goes.")
+  end
+
   -- the cards every bar has
   local function Common(p, bar)
     local g = G(bar)
     Chk(p, "Show it", nil, g, "enabled")
+    W.More(p, "A look of its own", function(q)
+      Drop(q, "Texture", "Only for this bar.", PlusShared(BarList()), g, "tex")
+      Drop(q, "Border", "Only for this bar.", PlusShared(ST.BORDERS), g, "border")
+      Drop(q, "Grows to the", nil, { { key = "right", label = "Right" }, { key = "left", label = "Left" } }, g, "dir")
+    end, "Its own texture and border, and which way it runs.")
+    Chk(p, "Icon", "A picture beside the bar: your weapon, your target's face or the shot.", g, "icon")
     Sld(p, "Width", nil, 50, 600, 1, g, "width", Px)
     Sld(p, "Height", "Or Shift + wheel over it in the preview.", 4, 40, 1, g, "height", Px)
     -- (3 Dec 2026, simpler cards) text size and the fading behind the "..." on Height
@@ -183,32 +213,62 @@ pfUI:RegisterModule("swing-options", "vanilla", function ()
 
   local function Build(p)
     W.Heading(p, "Swing Timer", { on = O.ModuleSwitch("swing", "Swing Timer"), about = "Bars counting down to your next swing, your target's next swing and your next Auto "
-      .. "Shot or wand shot - WeaponSwingTimer's bars, built in. Swings come from SuperWoW when it runs (the exact hand), "
+      .. "Shot or wand shot - WeaponSwingTimer's bars, built in. Swings come from SuperWoW, ClassicAPI or nampower when one runs (the exact hand), "
       .. "else from the combat log." })
     Preview(p)
-    -- (31 Oct 2026, user: menus "overwhelming"; Look shows under every tab)
+    -- (22 Dec 2026, "should be full control") Look has its own button now, it was under every tab
     O.CardTabs(p, {
-      { "melee", "Melee", "INV_Sword_04", { "Your swing", "Queued attacks", "Target's swing" } },
+      { "look", "Look", "INV_Misc_Gem_Sapphire_02", { "Look", "Spark and hit", "Text" } },
+      { "melee", "Your swing", "INV_Sword_04", { "Your swing", "Queued attacks" } },
+      { "target", "Target", "Ability_Warrior_Challange", { "Target's swing" } },
       { "ranged", "Ranged", "INV_Weapon_Bow_02", { "Auto Shot and wand", "Aimed and Multi-Shot" } },
       { "class", "Class marks", "Ability_Warrior_DecisiveStrike", { "Warrior: Slam", "Paladin: seal twisting" } },
     })
 
     W.Card(p, "Look", { tip = "The same looks for every bar." })
-    if ST.STYLES then
-      local styles = {}
-      for _, s in ipairs(ST.STYLES) do
-        local tex = s.bar
-        for _, b in ipairs(ST.BARS) do if b.key == s.bar then tex = b.tex end end
-        table.insert(styles, { key = s.key, label = s.label, texture = tex })
-      end
-      W.Dropdown(p, "Style", "A whole look in one pick: bar, border, spark and how dark the empty part is. "
-        .. "The settings under it change one piece at a time.", styles,
-        function() return ST.CurrentStyle() end, function(v) ST.ApplyStyle(v) Up() end)
+    local styles = {}
+    for _, s in ipairs(ST.STYLES) do
+      local tex = s.bar
+      for _, b in ipairs(ST.BARS) do if b.key == s.bar then tex = b.tex end end
+      table.insert(styles, { key = s.key, label = s.label, texture = tex })
     end
-    Drop(p, "Bar", "Classic, Plain, Minimalist, Cooldown Manager, or any pfUI bar texture.", BarList(), function() return C.swing.look end, "bar")
-    Drop(p, "Border", nil, ST.BORDERS, function() return C.swing.look end, "border")
-    Chk(p, "Spark", "A bright line where the bar ends.", function() return C.swing.look end, "spark")
-    Sld(p, "Back opacity", "The empty part of the bar.", 0, 1, .05, function() return C.swing.look end, "backalpha", Pct)
+    W.Dropdown(p, "Style", "A whole look in one pick: texture, border, shadow, spark, height and colours. "
+      .. "The settings under it change one piece at a time.", styles,
+      function() return ST.CurrentStyle() end, function(v) ST.ApplyStyle(v) Up() O:Refresh() end)
+    Drop(p, "Bar", "The bars' texture: any of pfUI's bar textures.", BarList(), LookSet, "bar")
+    Drop(p, "Border", nil, ST.BORDERS, LookSet, "border")
+    W.More(p, "Border", function(q)
+      Sld(q, "Thickness", "In screen pixels. 0 = the border's own.", 0, 6, 1, LookSet, "bordersize", Px)
+      Chk(q, "My own colour", nil, LookSet, "borderown")
+      Color(q, "Border colour", nil, LookSet, "bordercolor")
+    end, "How thick the border is, and its colour.")
+    Sld(p, "Shadow", "A soft shadow round the bars. 0 = none.", 0, 12, 1, LookSet, "shadow", Px)
+    W.More(p, "Shadow", function(q) Sld(q, "How dark", nil, .1, 1, .05, LookSet, "shadowalpha", Pct) end, "How dark the shadow is.")
+    Sld(p, "Back opacity", "The empty part of the bar.", 0, 1, .05, LookSet, "backalpha", Pct)
+    W.More(p, "Empty part", function(q)
+      Color(q, "Back colour", nil, LookSet, "backcolor")
+      Chk(q, "Texture on it too", "The empty part shows the bar's texture instead of a flat colour.", LookSet, "backtex")
+    end, "The empty part's colour and texture.")
+    Sld(p, "Gap between hands", "The space between the main and the off hand bar.", 0, 20, 1, LookSet, "gap", Px)
+
+    W.Card(p, "Spark and hit", { tip = "What shows as the bar moves and as the swing lands." })
+    Chk(p, "Spark", "A bright line where the bar ends.", LookSet, "spark")
+    W.More(p, "Spark", function(q)
+      Drop(q, "Kind", nil, { { key = "soft", label = "Soft glow" }, { key = "line", label = "Sharp line" } }, LookSet, "sparkstyle")
+      Sld(q, "Size", nil, .5, 3, .1, LookSet, "sparksize", Pct)
+      Color(q, "Spark colour", nil, LookSet, "sparkcolor")
+    end, "The spark's kind, size and colour.")
+    Chk(p, "Flash on a hit", "The bar lights up for a moment as the swing lands.", LookSet, "flash")
+    Sld(p, "Warn before the hit", "The bar changes colour this long before the swing. 0 = off.", 0, 1, .05, LookSet, "soon",
+      function(v) return v <= 0 and "off" or string.format("%.2f s", v) end)
+    Color(p, "Warning colour", nil, LookSet, "sooncolor")
+
+    W.Card(p, "Text", { tip = "The letters on every bar. Their size is on each bar's Height line." })
+    local fonts = { { key = "", label = "Same as pfUI" } }
+    for _, e in ipairs(W.Fonts()) do table.insert(fonts, e) end
+    Drop(p, "Font", nil, fonts, LookSet, "font")
+    Drop(p, "Outline", nil, { { key = "none", label = "Soft shadow" }, { key = "OUTLINE", label = "Thin" }, { key = "THICKOUTLINE", label = "Thick" } }, LookSet, "outline")
+    Drop(p, "Time as", nil, { { key = "1", label = "1.4" }, { key = "2", label = "1.42" }, { key = "of", label = "1.4 / 2.6" } }, LookSet, "timefmt")
 
     W.Card(p, "Your swing", { tip = "Main hand on top; the off hand under it when you dual wield." })
     Common(p, "player")
@@ -216,8 +276,12 @@ pfUI:RegisterModule("swing-options", "vanilla", function ()
     Chk(p, "Both in one bar", "The off hand as a thin bar inside the main hand's.", G("player"), "combined")
     Chk(p, "Bar fills up", "Off: the bar empties as the swing comes.", G("player"), "fill")
     O.Part(p, "Your swing: text")
-    Chk(p, "Left text", "Main hand / Off hand.", G("player"), "lefttext")
+    Chk(p, "Hand's name", "Main hand / Off hand.", G("player"), "lefttext")
+    NamePos(p, G("player"), "Hand's name")
     Chk(p, "Time left", nil, G("player"), "righttext")
+    TimePos(p, G("player"), "Time left")
+    W.Dropdown(p, "Colours", nil, { { key = "own", label = "My own" }, { key = "class", label = "Class colour" } },
+      function() return C.swing.player.colormode end, function(v) C.swing.player.colormode = v Up() end)
     Color(p, "Main hand", nil, G("player"), "maincolor")
     Color(p, "Off hand", nil, G("player"), "offcolor")
     Color(p, "Text", nil, G("player"), "textcolor")
@@ -238,14 +302,22 @@ pfUI:RegisterModule("swing-options", "vanilla", function ()
     Common(p, "target")
     Chk(p, "Bar fills up", nil, G("target"), "fill")
     Chk(p, "Name", nil, G("target"), "lefttext")
+    NamePos(p, G("target"), "Name")
     Chk(p, "Time left", nil, G("target"), "righttext")
+    TimePos(p, G("target"), "Time left")
     Color(p, "Bar", nil, G("target"), "maincolor")
     Color(p, "Text", nil, G("target"), "textcolor")
 
     W.Card(p, "Auto Shot and wand", { tip = "A wand: one bar, full when the next shot is ready. Auto Shot (hunters): the reload, then the half-second aim (moving restarts it)." })
     Common(p, "ranged")
     Chk(p, "One bar", "Auto Shot: reload and aim in one bar (its colour changes for the aim). A wand is always one bar.", G("ranged"), "onebar")
+    Chk(p, "Bar fills up", nil, G("ranged"), "fill")
     Chk(p, "Texts", nil, G("ranged"), "text")
+    W.More(p, "Texts", function(q)
+      Drop(q, "Name", nil, NAMEPOS, G("ranged"), "namepos")
+      Drop(q, "Time", nil, NAMEPOS, G("ranged"), "timepos")
+      Color(q, "Text", nil, G("ranged"), "textcolor")
+    end, "Where the texts go, and their colour.")
     Color(p, "Reload / wand", nil, G("ranged"), "cooldowncolor")
     Color(p, "Aim", nil, G("ranged"), "castcolor")
     Chk(p, "Multi-Shot clip zone", "A red zone on the reload: a Multi-Shot started in it pushes your next Auto Shot back.", G("cast"), "clip")
@@ -255,7 +327,13 @@ pfUI:RegisterModule("swing-options", "vanilla", function ()
     Common(p, "cast")
     Chk(p, "Aimed Shot", nil, G("cast"), "aimed")
     Chk(p, "Multi-Shot", nil, G("cast"), "multi")
+    Chk(p, "Bar fills up", nil, G("cast"), "fill")
     Chk(p, "Texts", "The shot's name and the time left.", G("cast"), "text")
+    W.More(p, "Texts", function(q)
+      Drop(q, "Name", nil, NAMEPOS, G("cast"), "namepos")
+      Drop(q, "Time", nil, NAMEPOS, G("cast"), "timepos")
+      Color(q, "Text", nil, G("cast"), "textcolor")
+    end, "Where the texts go, and their colour.")
     Chk(p, "Latency", "A red part at the cast's end as long as your latency: you can move once the bar reaches it.", G("cast"), "latency")
     Color(p, "Bar", nil, G("cast"), "castcolor")
     Color(p, "Latency part", nil, G("cast"), "latencycolor")

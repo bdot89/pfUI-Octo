@@ -3790,7 +3790,7 @@ X.NAV_W = NAV_W
     pfUI_profiles[name] = copy
   end
   function O.ProfileLoad(name)
-    local src = name and pfUI_profiles[name]
+    local src = pfUI.Profile(name)
     if not src then return end
     local keep = { layouts = C.layouts }
     _G.pfUI_config = CopyTable(src)
@@ -3840,7 +3840,7 @@ X.NAV_W = NAV_W
         local n, S = O.prof.pick, pfUI.share
         if not (n and pfUI_profiles[n] and S and S.Pick and S.importPicked) then return end
         local rchat = C.chat.right.enable
-        local prof = CopyTable(pfUI_profiles[n])
+        local prof = CopyTable(pfUI.Profile(n))
         S.Pick(T["Load profile"] .. " '" .. n .. "': " .. T["pick the features to apply"], prof, function(picked)
           S.importPicked(prof, picked)
           pfUI_config.global.profile = n

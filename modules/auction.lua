@@ -91,9 +91,16 @@ pfUI:RegisterModule("auction", "vanilla", function ()
     if not storeKey or not storeAt or now - storeAt > 5 or now < storeAt then
       storeKey, storeAt = (GetRealmName and GetRealmName() or "?") .. "-" .. (UnitFactionGroup and UnitFactionGroup("player") or "?"), now
     end
-    pfUI_cache.auction[storeKey] = pfUI_cache.auction[storeKey] or { h = {} }
-    return pfUI_cache.auction[storeKey]
+    local st = pfUI.SleepWake(pfUI_cache.auction[storeKey]) or { h = {} }
+    pfUI_cache.auction[storeKey] = st
+    return st
   end
+  -- the prices of realms and sides you are not on sleep (pfUI.SleepPack)
+  table.insert(pfUI.sleepers, function()
+    for k, st in pairs(pfUI_cache.auction or {}) do
+      if storeKey and k ~= storeKey then pfUI_cache.auction[k] = pfUI.SleepPack(st) or st end
+    end
+  end)
   -- "item:1234:0:567:0" in a link -> "1234" or "1234:567" (random suffix)
   function AH.ItemKey(link)
     if type(link) ~= "string" then return nil end

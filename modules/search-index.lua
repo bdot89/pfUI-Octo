@@ -3210,20 +3210,47 @@ Sound
 Which sound	Picking one plays it.
 #P	stbars	Swing Timer
 #C	
-Swing Timer	Bars counting down to your next swing, your target's next swing and your next Auto Shot or wand shot - WeaponSwingTimer's bars, built in. Swings come from SuperWoW when it runs (the exact hand), else from the combat log.
+Swing Timer	Bars counting down to your next swing, your target's next swing and your next Auto Shot or wand shot - WeaponSwingTimer's bars, built in. Swings come from SuperWoW, ClassicAPI or nampower when one runs (the exact hand), else from the combat log.
 Test on my bars (20 s)	Your real bars run a made-up fight for 20 seconds, so you can place them. Click again to stop.
 Move frames	Drag the bars where you want them.
 Look	The same looks for every bar.
 #C	Look
-Style	A whole look in one pick: bar, border, spark and how dark the empty part is. The settings under it change one piece at a time.
-Bar	Classic, Plain, Minimalist, Cooldown Manager, or any pfUI bar texture.
+Style	A whole look in one pick: texture, border, shadow, spark, height and colours. The settings under it change one piece at a time.
+Bar	The bars' texture: any of pfUI's bar textures.
 Border
-Spark	A bright line where the bar ends.
+Thickness	In screen pixels. 0 = the border's own.\n(behind the "..." on Border)
+My own colour	(behind the "..." on Border)
+Border colour	(behind the "..." on Border)
+Shadow	A soft shadow round the bars. 0 = none.
+How dark	(behind the "..." on Shadow)
 Back opacity	The empty part of the bar.
+Back colour	(behind the "..." on Back opacity)
+Texture on it too	The empty part shows the bar's texture instead of a flat colour.\n(behind the "..." on Back opacity)
+Gap between hands	The space between the main and the off hand bar.
+#C	
+Spark and hit	What shows as the bar moves and as the swing lands.
+#C	Spark and hit
+Spark	A bright line where the bar ends.
+Kind	(behind the "..." on Spark)
+Size	(behind the "..." on Spark)
+Spark colour	(behind the "..." on Spark)
+Flash on a hit	The bar lights up for a moment as the swing lands.
+Warn before the hit	The bar changes colour this long before the swing. 0 = off.
+Warning colour
+#C	
+Text	The letters on every bar. Their size is on each bar's Height line.
+#C	Text
+Font
+Outline
+Time as
 #C	
 Your swing	Main hand on top; the off hand under it when you dual wield.
 #C	Your swing
 Show it
+Texture	Only for this bar.\n(behind the "..." on Show it)
+Border	Only for this bar.\n(behind the "..." on Show it)
+Grows to the	(behind the "..." on Show it)
+Icon	A picture beside the bar: your weapon, your target's face or the shot.
 Width
 Height	Or Shift + wheel over it in the preview.
 Text size	(behind the "..." on Height)
@@ -3236,8 +3263,10 @@ Bar fills up	Off: the bar empties as the swing comes.
 #C	
 Your swing: text
 #C	Your swing: text
-Left text	Main hand / Off hand.
+Hand's name	Main hand / Off hand.
+Where	(behind the "..." on Hand's name)
 Time left
+Colours
 Main hand
 Off hand
 Text
@@ -3252,6 +3281,10 @@ Maul
 Target's swing	Your target's swing at you; shows while you fight it.
 #C	Target's swing
 Show it
+Texture	Only for this bar.\n(behind the "..." on Show it)
+Border	Only for this bar.\n(behind the "..." on Show it)
+Grows to the	(behind the "..." on Show it)
+Icon	A picture beside the bar: your weapon, your target's face or the shot.
 Width
 Height	Or Shift + wheel over it in the preview.
 Text size	(behind the "..." on Height)
@@ -3260,6 +3293,7 @@ Opacity out of combat	(behind the "..." on Height)
 Fade when idle	Goes to its out-of-combat opacity a moment after the last swing.\n(behind the "..." on Height)
 Bar fills up
 Name
+Where	(behind the "..." on Name)
 Time left
 Bar
 Text
@@ -3267,6 +3301,10 @@ Text
 Auto Shot and wand	A wand: one bar, full when the next shot is ready. Auto Shot (hunters): the reload, then the half-second aim (moving restarts it).
 #C	Auto Shot and wand
 Show it
+Texture	Only for this bar.\n(behind the "..." on Show it)
+Border	Only for this bar.\n(behind the "..." on Show it)
+Grows to the	(behind the "..." on Show it)
+Icon	A picture beside the bar: your weapon, your target's face or the shot.
 Width
 Height	Or Shift + wheel over it in the preview.
 Text size	(behind the "..." on Height)
@@ -3274,7 +3312,11 @@ Opacity in combat	(behind the "..." on Height)
 Opacity out of combat	(behind the "..." on Height)
 Fade when idle	Goes to its out-of-combat opacity a moment after the last swing.\n(behind the "..." on Height)
 One bar	Auto Shot: reload and aim in one bar (its colour changes for the aim). A wand is always one bar.
+Bar fills up
 Texts
+Name	(behind the "..." on Texts)
+Time	(behind the "..." on Texts)
+Text	(behind the "..." on Texts)
 Reload / wand
 Aim
 Multi-Shot clip zone	A red zone on the reload: a Multi-Shot started in it pushes your next Auto Shot back.
@@ -3283,6 +3325,10 @@ Clip zone
 Aimed and Multi-Shot	A cast bar for your Aimed Shot and Multi-Shot.
 #C	Aimed and Multi-Shot
 Show it
+Texture	Only for this bar.\n(behind the "..." on Show it)
+Border	Only for this bar.\n(behind the "..." on Show it)
+Grows to the	(behind the "..." on Show it)
+Icon	A picture beside the bar: your weapon, your target's face or the shot.
 Width
 Height	Or Shift + wheel over it in the preview.
 Text size	(behind the "..." on Height)
@@ -3291,7 +3337,11 @@ Opacity out of combat	(behind the "..." on Height)
 Fade when idle	Goes to its out-of-combat opacity a moment after the last swing.\n(behind the "..." on Height)
 Aimed Shot
 Multi-Shot
+Bar fills up
 Texts	The shot's name and the time left.
+Name	(behind the "..." on Texts)
+Time	(behind the "..." on Texts)
+Text	(behind the "..." on Texts)
 Latency	A red part at the cast's end as long as your latency: you can move once the bar reaches it.
 Bar
 Latency part
