@@ -19,8 +19,19 @@ local items = {
 }
 _G.GetItemInfo = function(id) local t = items[tonumber(id)] if t then return unpack(t) end end
 
+-- (22 Dec 2026) the starting rules leave nothing: area looting in one go. An untouched old list is changed once.
 LF.Reset()
-ok(LF.Active(), "the starting rules are on")
+ok(LF.Active() and not LF.Leaves() and LF.Keep({ id = 4865 }), "the starting rules leave nothing behind")
+LF.List()[2].on = "1" pfUI_config.lootfilter.greyoff = nil
+ok(not LF.Leaves() and LF.List()[2].on == "0", "an old list nobody changed: the grey rule goes off")
+LF.List()[2].on = "1"
+ok(LF.Leaves(), "...switched on again by you: it stays on")
+LF.List()[3].on = "1" pfUI_config.lootfilter.greyoff = nil
+ok(LF.Leaves() and LF.List()[2].on == "1", "a list you changed is left alone")
+local plainReset = LF.Reset
+LF.Reset = function() plainReset() LF.List()[2].on = "1" end
+LF.Reset()
+ok(LF.Active(), "the grey rule is on")
 ok(not LF.Keep({ id = 4865 }), "grey items are left")
 ok(LF.Keep({ id = 2589 }) and LF.Keep({ id = 5000 }), "other items are taken")
 ok(LF.Keep({ id = 5002 }), "a grey quest item is taken: Quest items come first")
@@ -220,5 +231,9 @@ _G.GetNumRaidMembers = function() return 0 end
 for _, r in ipairs(LF.List()) do r.on = "0" end
 ok(not AL.ItemMode(), "alone with no rules on: LootAllCorpses as before")
 LF.Reset()
+ok(AL.ItemMode(), "a Leave rule: corpse by corpse")
+LF.Reset = plainReset
+LF.Reset()
+ok(not AL.ItemMode(), "the starting rules: everything in one go")
 
 for k, v in pairs(saved) do _G[k] = v end

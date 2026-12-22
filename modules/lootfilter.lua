@@ -14,7 +14,7 @@ pfUI:RegisterModule("lootfilter", "vanilla", function ()
 
   LF.DEFAULTS = {
     { on = "1", act = "keep", name = "Quest items", rule = 'Quest()' },
-    { on = "1", act = "skip", name = "Grey items (vendor trash)", rule = 'Quality("poor")' },
+    { on = "0", act = "skip", name = "Grey items (vendor trash)", rule = 'Quality("poor")' },
     { on = "0", act = "skip", name = "White armour and weapons", rule = 'Quality("common") and (Type("Armor") or Type("Weapon"))' },
     { on = "0", act = "keep", name = "Cloth, ore, bars and herbs", rule = 'Name("Cloth", "Ore", "Bar") or Subtype("Herb") or Tooltip("Herbalism")' },
   }
@@ -29,6 +29,18 @@ pfUI:RegisterModule("lootfilter", "vanilla", function ()
   function LF.List()
     C.lootfilter = C.lootfilter or {}
     if type(C.lootfilter.list) ~= "table" then C.lootfilter.list = Copy(LF.DEFAULTS) end
+    -- (22 Dec 2026, user: "one auto loot should loot EVERYTHING IN ONE") the grey rule was on for everybody and kept
+    -- area looting off. A list nobody changed gets it switched off, once; your own rules stay as they are.
+    if C.lootfilter.greyoff ~= "1" then
+      C.lootfilter.greyoff = "1"
+      local list, same = C.lootfilter.list, true
+      for i = 1, math.max(table.getn(list), table.getn(LF.DEFAULTS)) do
+        local a, b = list[i], LF.DEFAULTS[i]
+        if not a or not b or a.name ~= b.name or a.act ~= b.act or a.rule ~= b.rule or a.on ~= (i <= 2 and "1" or "0")
+          or (type(a.items) == "table" and table.getn(a.items) > 0) then same = false break end
+      end
+      if same then list[2].on = "0" end
+    end
     return C.lootfilter.list
   end
   function LF.Reset() C.lootfilter = C.lootfilter or {} C.lootfilter.list = Copy(LF.DEFAULTS) end
@@ -36,6 +48,14 @@ pfUI:RegisterModule("lootfilter", "vanilla", function ()
   function LF.Active()
     local list = LF.List()
     for i = 1, table.getn(list) do if list[i].on == "1" then return true end end
+    return false
+  end
+
+  -- is there a rule that leaves something? Only then must every corpse be opened by itself (Take rules alone
+  -- change nothing: everything is taken anyway)
+  function LF.Leaves()
+    local list = LF.List()
+    for i = 1, table.getn(list) do if list[i].on == "1" and list[i].act == "skip" then return true end end
     return false
   end
 

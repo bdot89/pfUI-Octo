@@ -15,7 +15,8 @@ for _, k in ipairs(names) do saved[k] = rawget(_G, k) end
 local set = {}
 for k, v in pairs(S) do set[k] = v end
 local LF = pfUI.lootfilter
-local lfActive, slotBoP = LF.Active, AL.SlotBoP
+local lfActive, slotBoP, lfLeaves = LF.Active, AL.SlotBoP, LF.Leaves
+LF.Leaves = nil -- (LF.Active alone decides in the tests below)
 
 local LAT = .2
 local looks = 0
@@ -433,6 +434,49 @@ for _, how in ipairs({ "click", "pass" }) do
   ok(looks > n, "...still lootable later: looked at again")
   LF.Keep = lfk
 end
+-- (22 Dec 2026) five mobs in a pile: everything in one
+do
+  local act, leaves, lfkeep = LF.Active, LF.Leaves, LF.Keep
+  LF.Keep = function() return true end
+  local shift = _G.IsShiftKeyDown
+  local held = false
+  _G.IsShiftKeyDown = function() return held end
+  local sweeps = 0
+  local orig = AL.origCapi
+  AL.origCapi = function(m) sweeps = sweeps + 1 return orig(m) end
+  LF.Active, LF.Leaves = function() return true end, function() return false end
+  local function Pile(o)
+    World(o)
+    sweeps = 0
+    for i = 1, 5 do Corpse("0xF" .. i, Coin(), Item(i, 0)) end
+  end
+  local function Go(sec) -- with the driver's own OnUpdate, which shuts the window
+    for i = 1, sec * 10 do Run(.1) _G.arg1 = .1 AL.driver:GetScript("OnUpdate")() end
+    _G.arg1 = nil
+  end
+  Pile() AL.Want("death", .05) Go(3)
+  ok(table.getn(log) == 10 and sweeps == 1, "a death: the pile in one area loot (" .. sweeps .. ", " .. Log() .. ")")
+  local keepdeath, keepstop = S.death, S.stop
+  S.death, S.stop = "0", "0" -- (nothing else may start a pass)
+  Pile() Click("0xF2") Go(3)
+  ok(table.getn(log) == 10 and sweeps == 1 and not open, "one click: that corpse and the pile (" .. sweeps .. ", " .. Log() .. ")")
+  Pile() held = true Click("0xF2") Go(3)
+  ok(open and sweeps == 0, "Shift: only that corpse, its window stays")
+  held = false _G.CloseLoot()
+  Pile() S.enable = "0" Click("0xF2") Go(3)
+  ok(sweeps == 0, "Auto Loot off: a click opens only its corpse")
+  _G.CloseLoot() S.enable = "1"
+  -- the master looter: the area loot takes the trash, what is to hand out stays
+  S.mlopen = "0"
+  Pile({ master = "me" }) Corpse("0xG", Item(40, 4, true)) AL.Want("death", .05) Go(3)
+  ok(table.getn(log) == 10 and sweeps == 1 and Find("0xG").n == 1, "master looter: the pile in one area loot, the epic stays (" .. Log() .. ")")
+  Pile({ master = "me" }) Corpse("0xG", Item(9, 1), Item(40, 4, true)) Click("0xG") Go(2)
+  ok(open and open.guid == "0xG" and Log() == "9", "master looter, clicked: the epic waits in its window")
+  _G.CloseLoot() Go(3)
+  ok(table.getn(log) == 11 and sweeps == 1 and not open and Find("0xG").n == 1, "...closed: the rest in one area loot, it does not open again (" .. Log() .. ")")
+  S.death, S.stop = keepdeath, keepstop
+  LF.Active, LF.Leaves, LF.Keep, AL.origCapi, _G.IsShiftKeyDown = act, leaves, lfkeep, orig, shift
+end
 -- our request got no answer, you clicked another corpse: its window is yours
 do
   LF.Active = function() return true end
@@ -628,7 +672,7 @@ end
 
 open, held, scan = nil, nil, nil
 Fire("PLAYER_LEAVING_WORLD")
-AL.SlotBoP, LF.Active = slotBoP, lfActive
+AL.SlotBoP, LF.Active, LF.Leaves = slotBoP, lfActive, lfLeaves
 for k in pairs(S) do if set[k] == nil then S[k] = nil end end
 for k, v in pairs(set) do S[k] = v end
 for _, k in ipairs(names) do _G[k] = saved[k] end

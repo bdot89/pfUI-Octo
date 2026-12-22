@@ -15,7 +15,8 @@ pfUI:RegisterModule("lootfilter-options", "vanilla", function ()
     local LF = pfUI.lootfilter
     W.Heading(p, "Loot filter", { on = O.ModuleSwitch("lootfilter", "Loot filter"),
       about = "Auto Loot asks these rules about every item on the corpses around you. Top to bottom, the first rule that "
-        .. "matches decides: take it or leave it on the corpse. An item no rule matches is taken. Nothing is looted and "
+        .. "matches decides: take it or leave it on the corpse. An item no rule matches is taken. With a Leave rule on, corpses "
+        .. "are opened one after the other instead of all in one go. Nothing is looted and "
         .. "then thrown away. In a group, items at or over the loot threshold are always left for the master looter or the roll." })
     if not LF then
       W.Note(p, "The loot filter is switched off. Switch it on above and reload; until then Auto Loot takes everything (in a group, everything under the loot threshold).", nil, true)

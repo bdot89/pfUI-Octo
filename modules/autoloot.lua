@@ -22,7 +22,7 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
   local function On(key) return G()[key] == "1" end
   local function Num(key, d) return tonumber(G()[key]) or d end
 
-  local PRIORITY = { retry = 1, stop = 2, death = 3, key = 9 }
+  local PRIORITY = { retry = 1, stop = 2, death = 3, pile = 4, key = 9 }
   local SETTLE_MIN, SETTLE_MAX = .35, 1.25
   local WALK_TIMEOUT = 6
 
@@ -290,7 +290,7 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
   end
   function AL.ItemMode()
     local LF = pfUI.lootfilter
-    if LF and LF.Active and LF.Active() then return true end
+    if LF and LF.Active and LF.Active() and (not LF.Leaves or LF.Leaves()) then return true end
     if AL.GroupTake() then return true end
     -- the master looter leaves blues but the threshold is epic: a sweep would take them
     local th = AL.Threshold()
@@ -1040,6 +1040,9 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     -- Shift to keep it open and pick by hand; the master looter's window stays open while it holds items to hand out.
     if On("enable") then
       if _G.IsShiftKeyDown and _G.IsShiftKeyDown() then AL.TakeCoins() return end
+      -- (22 Dec 2026, user: "kill 5 mobs in a pile one auto loot should loot EVERYTHING IN ONE") the corpses around
+      -- it come too, in one area loot, as soon as this window is shut (OnClosed)
+      st.pile = true
       AL.TakeYours(now)
     end
   end
@@ -1058,6 +1061,9 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
         -- (17 Dec 2026, Dziovanis: "while mining it opens loot table and closes it again") everything goes: the
         -- window stays invisible until it is shut; it shows again if something is still in it then (full bags)
         AL.Veil(true)
+      elseif unknown == 0 and st.winGuid then
+        -- (what stays was your choice to look at: the area loot after it does not open this one again)
+        st.known[Key(st.winGuid)] = now + 60
       end
     end
   end
@@ -1084,6 +1090,11 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     st.again, st.bind = nil, nil
     st.nextAt, st.handAt = now + .2, now
     if st.click then st.click.old = nil end
+    if st.pile then
+      st.pile = nil
+      -- (a moment for the server to say that this corpse is empty)
+      if On("enable") then AL.Want("pile", .1 + 2 * Lag()) end
+    end
   end
 
   -- --------------------------------------------------------------- events
@@ -1155,7 +1166,7 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     elseif e == "PLAYER_LEAVING_WORLD" then
       st.want, st.due, st.walking, st.manual, st.cast, st.lost, st.wasMoving = nil, nil, nil, nil, nil, nil, nil
       st.queue, st.opening, st.hand, st.handWin, st.click, st.late, st.down = nil, nil, nil, nil, nil, nil, nil
-      st.seen, st.itemPass, st.passKey, st.max, st.winGuid = nil, nil, nil, nil, nil
+      st.seen, st.itemPass, st.passKey, st.max, st.winGuid, st.pile = nil, nil, nil, nil, nil, nil
       st.known, st.tried, st.lastAsk, st.lookAt, st.shutAt = {}, {}, nil, nil, nil
     elseif e == "PLAYER_ENTERING_WORLD" then
       AL.Hook()
@@ -1183,7 +1194,8 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     acc = acc + (_G.arg1 or 0)
     if acc < .05 then return end
     acc = 0
-    if st.shutYours and GetTime() >= st.shutYours then
+    -- (shut the moment the server has given everything: the rest of the pile waits for it)
+    if st.shutYours and (GetTime() >= st.shutYours or (st.manual and AL.LeftInWindow() == 0)) then
       local left = st.manual and AL.LeftInWindow() or 0
       if left > 0 and GetTime() < (st.shutLast or 0) then st.shutYours = GetTime() + .1
       else

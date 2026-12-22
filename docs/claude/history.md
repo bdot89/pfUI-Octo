@@ -1992,3 +1992,12 @@ Solid frames, no fading (10 Dec 2026, dennis + user: "NO FADING ... MAKE ALL THE
 - NOT explained: some corpses still held one slot after "took 1 of 1". Read on GitHub: ClassicAPI src/loot (an empty window on a lootable
   corpse = loot for someone else) and vmangos (take, coins and release share one queue, in order: closing early loses nothing there).
   The trace now names the items ("3 slots: coin 2589q1") and the server's reason ("error ... Inventory is full."): READ IT on the next report.
+
+## Loot: the whole pile in one (22 Dec 2026, NOT seen in game; /reload is enough; user: "one auto loot should loot EVERYTHING IN ONE")
+- Cause: the loot filter's starting rules (Quest items = take, Grey items = leave) were on for everybody, and ANY rule on made
+  AL.ItemMode() true: corpse by corpse, never ClassicAPI's LootAllCorpses. Now only a Leave rule does (LF.Leaves), and the grey rule
+  starts off; an untouched old list gets it switched off once (C.lootfilter.greyoff). Changed lists are left alone.
+- One right-click loots the pile: OnOpened (yours, Auto Loot on, no Shift) sets st.pile, OnClosed asks for a pass ("pile").
+  Your window is shut the moment its slots are empty instead of after .3 s. A corpse where you left something: known for 60 s.
+- Master looter: same area loot first, then MasterQueue / the hand-out rules as before.
+- Still corpse by corpse: your own Leave rules, "In a group, take" not on Everything, master looter whose leave quality is under the threshold.
