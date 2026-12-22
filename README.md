@@ -153,6 +153,13 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.10
+
+No new files: /reload is enough. The graphics choice also needs Octo Installer 3.5.0.
+
+- 🎮 **Pick your graphics version:** Settings > Performance > Graphics version. Standard is what you have now and stays on until you change it. New is DXVK 3.2, made for less stutter and fewer memory crashes. It changes at the next game start, and a start that fails goes back to Standard. Windows only; with an AMD RX 5000 or 6000, stay on Standard.
+- 🔋 **"Power" instead of "Mana":** the unit frame texts now say "Power - Current" and so on, because they show rage and energy too. Your settings stay as they are.
+
 ## 📜 New in 1.7.9
 
 No new files: /reload is enough.

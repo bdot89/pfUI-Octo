@@ -2,6 +2,10 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.10", {
+    { "Pick your graphics version", "Settings > Performance > Graphics version. Standard is what you have now and stays on until you change it. New is DXVK 3.2, made for less stutter and fewer memory crashes. It changes at the next game start, and a start that fails goes back to Standard. Windows only; with an AMD RX 5000 or 6000, stay on Standard." },
+    { "\"Power\" instead of \"Mana\"", "the unit frame texts now say \"Power - Current\" and so on, because they show rage and energy too. Your settings stay as they are." },
+  } },
   { "1.7.9", {
     { "OctoWoW's own Stats tab", "the game now has a Stats tab in the character window, and it gets pfUI's look. /pfstats opens it. pfUI's own Stats tab stays away when the game has one, so there is only ever one." },
     { "Swing timer redrawn", "sharp borders and shadows, four new styles, and your own texture, border and direction for each bar. The old dark blue that hid every texture is now a lighter blue." },
@@ -192,10 +196,5 @@ pfUI.octoNotes = {
     { "Plate off screen: use the scrolling area", "(Combat Text > Over plates): numbers of an enemy whose nameplate is off the screen show in the scrolling area instead." },
     { "Combat text options checked one by one: \"No plate showing: Nowhere\"...", "Combat text options checked one by one: \"No plate showing: Nowhere\" now really hides, Style Blizzard goes straight up on screen areas too, Static on a plate follows Direction Down, crit looks other than Blizzard turn \"Only the number\" off, and Float, Rocket and Helix start at the edge of their area." },
     { "Auto Loot", "a loot window you open yourself is looted by the same rules and closes when empty. Hold Shift to keep it open (Deathanu)." },
-  } },
-  { "1.4.70", {
-    { "Quick setup on Home", "Minimal (core UI only), Recommended, Everything, or Pick parts one by one - the first thing the options window shows." },
-    { "Combat text stays on the plate you see", "numbers over nameplates follow pfUI's own plate, so a vertical offset, overlapping plates or raised friendly names no longer drop them onto the body (FilotiKilla)." },
-    { "Meter previews stay centred", "zooming keeps the preview in the middle and it can no longer be dragged off to the side." },
   } },
 }
