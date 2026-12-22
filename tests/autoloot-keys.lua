@@ -417,6 +417,43 @@ do
   _G.C_Loot.ScanNearbyLoot = sc
   LF.Keep = function() return false, "grey" end
 end
+-- (22 Dec 2026, video + the user's trace) a corpse just emptied is not asked again while the server still shows it lootable
+for _, how in ipairs({ "click", "pass" }) do
+  LF.Active = function() return true end
+  local lfk = LF.Keep
+  LF.Keep = function() return true end
+  World() Corpse("0xA", Item(1, 1))
+  if how == "click" then Click("0xA") else AL.Want("death", .05) end
+  Run(.5) corpses[1].others = true -- (the flag has not gone yet)
+  if open then _G.CloseLoot() end
+  local n = looks
+  AL.Want("stop", .05) Run(1)
+  ok(Log() == "1" and looks == n, "emptied by a " .. how .. ": not asked again at once (" .. looks - n .. " more)")
+  Run(14)
+  ok(looks > n, "...still lootable later: looked at again")
+  LF.Keep = lfk
+end
+-- our request got no answer, you clicked another corpse: its window is yours
+do
+  LF.Active = function() return true end
+  local lfk = LF.Keep
+  LF.Keep = function() return false, "grey" end
+  World({ master = "other" }) Corpse("0xA", Item(7, 0)) mute = 1
+  AL.Want("death", .05) Run(.8)
+  ok(st.opening == "0xA", "our request waits for an answer")
+  Corpse("0xB", Item(8, 0)) Click("0xB")
+  open, held, answer = Find("0xB"), nil, nil
+  Fire("LOOT_OPENED")
+  ok(st.manual and open, "the window of the corpse you clicked meanwhile stays yours")
+  Run(2)
+  ok(open and open.guid == "0xB", "...and open")
+  st.lookedAt = GetTime()
+  Fire("UI_ERROR_MESSAGE", "Inventory is full.")
+  local tr = pfUI_cache.loottrace
+  ok(string.find(tr[table.getn(tr)], "Inventory is full", 1, true), "the server's reason is in the trace")
+  _G.CloseLoot()
+  LF.Keep = lfk
+end
 -- the key says what it left
 World({ master = "other" }) Corpse("0xA", Item(7, 0), Item(40, 4))
 do
@@ -479,6 +516,19 @@ do
     _G.this = L
     L:GetScript("OnUpdate")()
     ok(not L.waiting and L.slots[1] and L.slots[1].quality == 4, "...then drawn with its name and colour")
+    -- no slot at all, right after a corpse that had one: no empty box
+    local alpha
+    local sa = L.SetAlpha
+    L.SetAlpha = function(_, v) alpha = v end
+    local gn = _G.GetNumLootItems
+    _G.this, _G.event, _G.arg1 = L, "LOOT_OPENED", nil
+    L:GetScript("OnEvent")()
+    ok(alpha == 1 and L:HasRows(), "a window with a row is seen (" .. tostring(alpha) .. ")")
+    _G.GetNumLootItems = function() return 0 end
+    _G.this = L
+    L:GetScript("OnEvent")()
+    ok(alpha == 0 and not L:HasRows(), "a window with nothing in it is not (" .. tostring(alpha) .. ")")
+    _G.GetNumLootItems, L.SetAlpha = gn, sa
     _G.GetLootSlotInfo = info
   end
 end

@@ -853,6 +853,13 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
     return false
   end
 
+  -- (22 Dec 2026, video: an empty black box over a corpse for a quarter of a second) a window without a single row is
+  -- not to be seen; Auto Loot's own veil stays as it is
+  function pfUI.loot:ShowRows()
+    if pfUI.autoloot and pfUI.autoloot.state.veiled then return end
+    self:SetAlpha(self:HasRows() and 1 or 0)
+  end
+
   pfUI.loot:SetScript("OnUpdate", function()
     if pfUI.loot.placeAgain then
       pfUI.loot.placeAgain = nil
@@ -874,6 +881,7 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
     if not this.waiting or GetTime() - this.waiting < .1 then return end
     this.waiting = nil -- set again while something is still missing
     pfUI.loot:UpdateLootFrame()
+    pfUI.loot:ShowRows()
   end)
 
   pfUI.loot:SetScript("OnHide", function()
@@ -913,7 +921,10 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
         pfUI.loot.placeAgain = true
       end
 
+      -- (rows of the last corpse never stand in for this one: with no slot at all nothing below draws)
+      for _, v in pairs(pfUI.loot.slots) do v:Hide() end
       pfUI.loot:UpdateLootFrame()
+      pfUI.loot:ShowRows()
     end
 
     if event == "LOOT_SLOT_CLEARED" and arg1 then
@@ -921,6 +932,7 @@ pfUI:RegisterModule("loot", "vanilla:tbc", function ()
       for _, v in pairs(pfUI.loot.slots) do
         if v:IsShown() and v:GetID() == arg1 then v:Hide() end
       end
+      pfUI.loot:ShowRows()
     end
 
     if event == "LOOT_CLOSED" then

@@ -174,6 +174,28 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     table.insert(t, string.format("%.2f %s %s %s", GetTime(), what, guid and string.sub(tostring(guid), -6) or "-", tostring(more or "")))
     while table.getn(t) > 300 do table.remove(t, 1) end
   end
+  -- what the open window holds, for the trace: item number, quality, "coin", "?" = not known to the client yet
+  local function Holds()
+    local s = ""
+    for i = 1, (_G.GetNumLootItems and _G.GetNumLootItems() or 0) do
+      if _G.LootSlotIsCoin and _G.LootSlotIsCoin(i) then s = s .. " coin"
+      else
+        local tex, _, _, q = _G.GetLootSlotInfo(i)
+        local link = _G.GetLootSlotLink and _G.GetLootSlotLink(i)
+        local _, _, id = string.find(type(link) == "string" and link or "", "item:(%d+)")
+        s = s .. " " .. (id and (id .. "q" .. tostring(q)) or tex and "?" or "gone")
+      end
+    end
+    return s
+  end
+  -- (22 Dec 2026, user's trace: looted, .1 s later a pass asked the same corpse again, no answer, and for a second the
+  -- client refused every other loot) the server takes a moment to say a corpse is empty: until then it is left alone.
+  -- Still lootable after that (a full bag): asked again as before.
+  local function Rest(guid, sec)
+    if not guid then return end
+    local g, till = Key(guid), GetTime() + sec
+    if not st.known[g] or st.known[g] < till then st.known[g] = till end
+  end
   -- A loot request the server never answers stays held by the client: with no window open CloseLoot does not free it, and
   -- it refuses every later loot (ClassicAPI issue #113). ClassicAPI's LootUnitItem frees it: asked for an item that is
   -- not there it waits, then releases what went unanswered.
@@ -969,7 +991,15 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     local guid, kind = st.opening, st.openKind
     if not guid and not st.click and st.late and now < st.late.till then guid, kind = st.late.guid, st.late.kind end
     st.late = nil
-    Trace("window", guid or (st.click and st.click.guid), (guid and kind or "yours") .. ", " .. tostring(_G.GetNumLootItems and _G.GetNumLootItems()) .. " slots")
+    -- our request had no answer for long and you clicked another corpse since: this window is that one, not ours
+    -- (it was taken for ours, hidden and shut)
+    if guid and st.opening and st.click and not st.click.far and Key(st.click.guid) ~= Key(guid)
+      and st.click.from > st.openAt and now - st.openAt > .3 + 2 * Lag() then
+      Trace("yours, not", guid)
+      guid, st.opening = nil, nil
+    end
+    st.lookedAt = now
+    Trace("window", guid or (st.click and st.click.guid), (guid and kind or "yours") .. ", " .. tostring(_G.GetNumLootItems and _G.GetNumLootItems()) .. " slots:" .. Holds())
     -- the very corpse you clicked meanwhile: yours
     if guid and st.click and Key(st.click.guid) == Key(guid) then guid, st.opening = nil, nil end
     if guid then
@@ -993,7 +1023,7 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
           -- the server is telling the client about it right now: this corpse again in a moment
           t.till = now + .5
           AL.Want("retry", .5)
-        end
+        elseif unknown == 0 and e.refused == 0 and n > 0 then Rest(guid, 2) end
         Close()
         st.nextAt = now
       end
@@ -1021,6 +1051,8 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
       Trace("took", st.winGuid or "-", n .. " (yours), left " .. left .. ", bop " .. bop .. ", unknown " .. unknown)
       st.again = unknown > 0 and try < 8 and { at = now + .25, try = try + 1 } or nil
       if left == 0 and bop == 0 and unknown == 0 and refused == 0 then
+        -- (nothing in it at all: what is left there is someone else's)
+        Rest(st.winGuid, n > 0 and 2 or 10)
         st.shutYours = now + .3
         st.shutLast = now + .5 + 2 * Lag() -- (a slow connection: the slots empty later than .3 s)
         -- (17 Dec 2026, Dziovanis: "while mining it opens loot table and closes it again") everything goes: the
@@ -1059,7 +1091,7 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
   AL.driver = f
   local events = { "LOOT_OPENED", "LOOT_CLOSED", "LOOT_BIND_CONFIRM", "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "PLAYER_REGEN_ENABLED",
     "CHAT_MSG_LOOT", "PLAYER_MONEY", "SPELLCAST_START", "SPELLCAST_CHANNEL_START", "SPELLCAST_STOP", "SPELLCAST_CHANNEL_STOP",
-    "SPELLCAST_INTERRUPTED", "SPELLCAST_FAILED", "PARTY_LOOT_METHOD_CHANGED" }
+    "SPELLCAST_INTERRUPTED", "SPELLCAST_FAILED", "PARTY_LOOT_METHOD_CHANGED", "UI_ERROR_MESSAGE" }
   for _, e in ipairs(events) do f:RegisterEvent(e) end
   local function Valid(e) return _G.C_EventUtils and type(_G.C_EventUtils.IsEventValid) == "function" and _G.C_EventUtils.IsEventValid(e) end
   if Valid("UNIT_DIED") then f:RegisterEvent("UNIT_DIED") else f:RegisterEvent("CHAT_MSG_COMBAT_HOSTILE_DEATH") end
@@ -1110,6 +1142,9 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
     elseif e == "SPELLCAST_START" or e == "SPELLCAST_CHANNEL_START" then st.cast = GetTime()
     elseif e == "SPELLCAST_STOP" or e == "SPELLCAST_CHANNEL_STOP" or e == "SPELLCAST_INTERRUPTED" or e == "SPELLCAST_FAILED" then
       st.cast = nil
+    elseif e == "UI_ERROR_MESSAGE" then
+      -- (why the server kept something back: in the trace)
+      if st.lookedAt and GetTime() - st.lookedAt < 1.5 then Trace("error", nil, _G.arg1) end
     elseif e == "PLAYER_CONTROL_LOST" then st.lost = true
     elseif e == "PLAYER_CONTROL_GAINED" then st.lost = nil
     elseif e == "PARTY_LOOT_METHOD_CHANGED" then st.known = {}

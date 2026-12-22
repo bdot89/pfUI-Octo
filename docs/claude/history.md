@@ -1982,3 +1982,13 @@ Solid frames, no fading (10 Dec 2026, dennis + user: "NO FADING ... MAKE ALL THE
 - Cast bar 98% -> 92% -> 100%: with ClassicAPI the cast ends a moment before libcast's own copy (from SPELLCAST_START, later by the
   latency), and the bar fell back to that copy. libcast.lua FromLog: a cast ClassicAPI has shown is over when ClassicAPI says so.
 - Coins in tooltips: SmallMoneyFrame writes in NumberFontNormal; tooltip.lua gives its buttons GameTooltipText (SetTextFontObject).
+
+## Loot: black empty box, corpse asked twice (22 Dec 2026, NOT seen in game; /reload is enough; user's video + own loottrace)
+- Video (friend, Dreadmaul Brute): kneels three times, an empty box for .25 s twice, the corpse keeps sparkling, the third time it goes.
+  loot.lua showed its window with no row in it; now ShowRows makes it invisible (alpha 0) until a row is there.
+- User's trace: "took ... left 0", .1 s later "ask" the same corpse, "no answer" for 1.1 s. A request without an answer blocks ALL looting.
+  autoloot.lua Rest(guid, 2): a corpse just emptied is left alone 2 s (10 s when nothing at all was in it), by st.known.
+- A click made while our request hangs: its window was taken for ours, hidden and shut. OnOpened now gives it to you.
+- NOT explained: some corpses still held one slot after "took 1 of 1". Read on GitHub: ClassicAPI src/loot (an empty window on a lootable
+  corpse = loot for someone else) and vmangos (take, coins and release share one queue, in order: closing early loses nothing there).
+  The trace now names the items ("3 slots: coin 2589q1") and the server's reason ("error ... Inventory is full."): READ IT on the next report.
