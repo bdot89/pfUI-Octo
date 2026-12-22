@@ -235,3 +235,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2156: Pet bar blue when YOU have no mana (22 Dec 2026, NOT seen in game; shared oom in ButtonUsableUpdate)
 - L2159: Bagshui next to pfUI (22 Dec 2026, NOT seen in game; pfUI.bagshui in addoncompat.lua, crash cause unknown)
 - L2168: Graphics version went back after good starts (22 Dec 2026, NOT seen in game; OctoGfx.dll v2, two failed starts in a row)
+- L2174: Prices twice, Tab7 error, parchment text, art gallery memory, zip tools (22 Dec 2026, NOT seen in game; GetTime is a live clock)

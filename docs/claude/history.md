@@ -2171,3 +2171,13 @@ Stats tab, pet mood, Lacerate (22 Dec 2026, NOT seen in game; NEW FILE = full cl
 - v2: OctoGfx.txt has trying=<failed starts in a row> and start=<pid>/<made>. Good = the game's device (0xC0ED38 -> +0x38A8) is the new DLL's
   and its window answers three times in a row, or the interface loads, or 20 s and it answers. Two in a row = Standard. A v1 file with failed=1 tries New once more.
 - Test: ~/tools/OctoGfx/test.sh <empty folder> <d3d9.dll> <dxvk3\d3d9.dll> (16 cases, stand-in game). v1 kept in old-v1.
+## Prices twice, tab error, blots on parchment, art gallery memory, zip without the marks scripts (22 Dec 2026, for 1.7.16, NOT seen in game)
+- Price lines twice / jumping (Lo5t1ncyb3r, Deathanu): SV.Inside compared GetTime(), which reads the live clock in 1.12 (WoW.exe 515EA0 ->
+  42B790), so OnShow wrote the price and SV.Hook wrote it again. Now SV.deep alone, put back to 0 by the next frame (SV.Look); SV.Once /
+  SV.Has never write a price that stands there. NEVER use "same GetTime()" as "same frame".
+- character.lua:423 "CharacterFrameTab7 is dependent on this" (Deathanu): the game's Stats tab only hangs on tabs before it.
+- Quest / gossip text as black blots (Anasterian): E.PAPER fonts take font and size, never outline / 3D (text-engine.lua).
+- "Not enough memory", M2.cpp:111, on Linux (Lurtzimus): a creature model did not fit any more. The dragons tab of Painted art loaded all 96
+  pictures (24 MB of files) and tabs kept theirs: AM.InView loads what is in view and lets go of the rest. What else filled it: unknown.
+- The release zip left out tools\Sync-RaidMarks.ps1 and Sync-LoginScreen.ps1 (launcher copy: the second), so the DLL bat skipped both.
+  .gitattributes and Publish-Launcher.ps1 $keep hold the same three tools now.

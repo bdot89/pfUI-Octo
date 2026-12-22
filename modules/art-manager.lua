@@ -377,11 +377,14 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
   AM.tab = "border"
 
   -- one tile's picture
+  -- (22 Dec 2026, Lurtzimus: "Not enough memory" on this gallery) the dragons alone are 96 pictures, 24 MB, and a tab once
+  -- opened kept them: a tile only knows its picture here, and has it loaded while it is in view (AM.InView)
+  local function Later(b, pic, file) b.pic, b.file = pic, file end
   local function DrawTile(b, t, e)
     local X = UO()
     if e.key == "" or e.key == "none" then
       local pic = b:CreateTexture(nil, "ARTWORK")
-      pic:SetTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
+      Later(b, pic, "Interface\\Buttons\\UI-GroupLoot-Pass-Up")
       pic:SetWidth(20) pic:SetHeight(20)
       pic:SetPoint("CENTER", b, "CENTER", 0, 6)
       pic:SetVertexColor(.8, .35, .35)
@@ -393,7 +396,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       local tex, tw, th = nil, nil, nil
       if pfUI.art and pfUI.art.Crest then tex, tw, th = pfUI.art.Crest(e.crest ~= "" and e.crest or nil, "elite") end
       local pic = b:CreateTexture(nil, "ARTWORK")
-      pic:SetTexture(tex or (BARS .. "uf-elite"))
+      Later(b, pic, tex or (BARS .. "uf-elite"))
       if not tex then pic:SetVertexColor(1, .82, .3) end
       if tex and tw == th then pic:SetWidth(38) pic:SetHeight(38) else pic:SetWidth(44) pic:SetHeight(22) end
       pic:SetPoint("CENTER", b, "CENTER", 0, 7)
@@ -401,25 +404,25 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       local pw, ph = t.w - 12, (t.w - 12) / (e.aspect or 2)
       if ph > t.h - 20 then ph = t.h - 20 pw = ph * (e.aspect or 2) end
       local pic = b:CreateTexture(nil, "ARTWORK")
-      pic:SetTexture(e.tex)
+      Later(b, pic, e.tex)
       pic:SetTexCoord(e.coords[1], e.coords[2], e.coords[3], e.coords[4])
       pic:SetWidth(pw) pic:SetHeight(ph)
       pic:SetPoint("TOP", b, "TOP", 0, -4)
     elseif e.fill then
       local pic = b:CreateTexture(nil, "ARTWORK")
-      pic:SetTexture(e.tex)
+      Later(b, pic, e.tex)
       pic:SetWidth(t.w - 12) pic:SetHeight(12)
       pic:SetPoint("TOP", b, "TOP", 0, -5)
     elseif e.dragon then
       local d = e.dragon
       local pic = b:CreateTexture(nil, "ARTWORK")
       if d.tex then
-        pic:SetTexture(e.col and (d.tex .. "-" .. e.col) or X.DragonTex(d, "elite"))
+        Later(b, pic, e.col and (d.tex .. "-" .. e.col) or X.DragonTex(d, "elite"))
         pic:SetTexCoord(0, d.r, 0, d.b)
         local h = t.h - 22
         pic:SetHeight(h) pic:SetWidth(math.min(t.w - 8, h * d.r / d.b))
       else
-        pic:SetTexture(X.DRAGON .. "TOP_GOLD_RIGHT")
+        Later(b, pic, X.DRAGON .. "TOP_GOLD_RIGHT")
         pic:SetWidth(t.h - 22) pic:SetHeight(t.h - 22)
       end
       pic:SetPoint("TOP", b, "TOP", 0, -3)
@@ -427,7 +430,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       -- an outline: the whole picture, as wide as the tile
       local pw = t.w - 10
       local pic = b:CreateTexture(nil, "ARTWORK")
-      pic:SetTexture(e.tex)
+      Later(b, pic, e.tex)
       pic:SetWidth(pw) pic:SetHeight(math.min(t.h - 18, pw / (e.aspect or 8)))
       pic:SetPoint("TOP", b, "TOP", 0, -3)
     end
@@ -632,6 +635,22 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
     tipLine:SetPoint("TOPRIGHT", box, "TOPRIGHT", -10, -7)
     tipLine:SetJustifyH("LEFT")
 
+    -- the pictures in view (and a row above and below) are loaded, the others let go
+    function AM.InView(none)
+      local top = gsf:GetVerticalScroll() or 0
+      for tab, set in pairs(tiles) do
+        local h = AM.TABS[tab].h
+        for _, b in pairs(set) do
+          local want = not none and tab == AM.tab and b.y + h > top - h and b.y < top + GALLERY_H + h
+          if not b.pic then want = nil elseif want and not b.loaded then b.pic:SetTexture(b.file) elseif b.loaded and not want then b.pic:SetTexture(nil) end
+          if b.pic then b.loaded = want or nil end
+        end
+      end
+    end
+    HookScript(gsf, "OnVerticalScroll", function() AM.InView() end)
+    gsf:SetScript("OnShow", function() AM.InView() end)
+    gsf:SetScript("OnHide", function() AM.InView(true) end)
+
     LayGallery = function()
       local t = AM.TABS[AM.tab] or AM.TABS[1]
       AM.tab = t.key
@@ -663,7 +682,8 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
           set[e.key] = b
         end
         b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", grid, "TOPLEFT", 8 + math.mod(n, per) * (t.w + 6), -4 - math.floor(n / per) * (t.h + 6))
+        b.y = 4 + math.floor(n / per) * (t.h + 6)
+        b:SetPoint("TOPLEFT", grid, "TOPLEFT", 8 + math.mod(n, per) * (t.w + 6), -b.y)
         b:Show()
         if e.key == cur then sel.On(b) end
         n = n + 1
@@ -672,6 +692,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
       -- a new tab starts at the top; the scroll bar's range follows the tiles
       if gsf.UpdateScrollChildRect then gsf:UpdateScrollChildRect() end
       if AM.laidTab ~= t.key then gsf:SetVerticalScroll(0) AM.laidTab = t.key end
+      AM.InView()
     end
     box:SetScript("OnSizeChanged", function()
       grid:SetWidth((box:GetWidth() or 740) - 18)

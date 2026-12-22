@@ -151,6 +151,21 @@ if good then
   Mock.Run(kids[table.getn(kids)], "OnUpdate", .1)
   local sum = 5 * 7
   for i = 1, 6 do sum = sum + _G["CharacterFrameTab" .. i]:GetWidth() end
+  -- (22 Dec 2026, Deathanu) another add-on's seventh tab hangs on this one: hanging this one on it is an error in the game
+  local t7 = CreateFrame("Button", "CharacterFrameTab7", cf)
+  t7:SetText("More") t7:Show()
+  t7.GetTextWidth = function() return 28 end
+  local on
+  local set = OS.tab.SetPoint
+  OS.tab.SetPoint = function(s, a, to, b, x, y) on = to return set(s, a, to, b, x, y) end
+  cf.numTabs = 7
+  kids[table.getn(kids)]:Show()
+  Mock.Run(kids[table.getn(kids)], "OnUpdate", .1)
+  cf.numTabs = 6
+  OS.tab.SetPoint = set
+  ok(on == _G.CharacterFrameTab5, "a seventh tab: the Stats tab stays behind the fifth")
+  t7:Hide()
+  rawset(_G, "CharacterFrameTab7", nil)
   ok(sum <= 344, "six tabs stay inside the window (" .. sum .. ")")
   if real then
     OS.answered = true

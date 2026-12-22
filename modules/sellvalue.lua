@@ -105,16 +105,17 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
     return need
   end
 
-  local function Find(frame, mark)
+  local function Find(frame, mark, whole)
     local name = frame:GetName()
     for i = 1, frame:NumLines() or 0 do
       local line = frame.L and frame.L[i] or name and _G[name .. "TextLeft" .. i]
       local text = line and line:GetText()
-      if text and string.find(text, mark, 1, true) then return line end
+      if text and (text == mark or not whole and string.find(text, mark, 1, true)) then return line end
     end
   end
 
   function SV.Look()
+    SV.deep = 0 -- (a new frame: no call of the last one runs any more, SV.Hook)
     local more
     for frame, list in pairs(rows) do
       local changed, back
@@ -154,19 +155,26 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
     for _, r in ipairs(rows[frame] or {}) do if r.used then return r.line end end
   end
 
+  local function Text(label, money, each)
+    return (label and (label .. ": ") or "") .. CreateGoldString(money)
+      .. (each and ("|cff8c8c8c (|r" .. CreateGoldString(each) .. "|cff8c8c8c " .. T["each"] .. ")|r") or "")
+  end
+  local function Key(label, money, each)
+    local font, size = "", ""
+    if GameTooltipText and GameTooltipText.GetFont then font, size = GameTooltipText:GetFont() end
+    return (label or "") .. ":" .. money .. ":" .. (each or "") .. ":" .. (CV().coinsize or "") .. ":" .. (CV().color or "")
+      .. ":" .. tostring(font) .. ":" .. tostring(size)
+  end
+
   -- a price as one more line of a tooltip: label ("Sell" / nil), the whole price, the price of one (or nil)
   function SV.Write(frame, label, money, each)
     money = tonumber(money) or 0
     if CV().style == "text" then
-      frame:AddLine((label and (label .. ": ") or "") .. CreateGoldString(money)
-        .. (each and ("|cff8c8c8c (|r" .. CreateGoldString(each) .. "|cff8c8c8c " .. T["each"] .. ")|r") or ""), 1, 1, 1)
+      frame:AddLine(Text(label, money, each), 1, 1, 1)
       return
     end
     if not rows[frame] then rows[frame] = {} end
-    local font, size = "", ""
-    if GameTooltipText and GameTooltipText.GetFont then font, size = GameTooltipText:GetFont() end
-    local key = (label or "") .. ":" .. money .. ":" .. (each or "") .. ":" .. (CV().coinsize or "") .. ":" .. (CV().color or "")
-      .. ":" .. tostring(font) .. ":" .. tostring(size)
+    local key = Key(label, money, each)
     -- the row that shows this very price already, else a free one, else one that waits
     local same, free, waits
     for _, o in ipairs(rows[frame]) do
@@ -207,6 +215,28 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
     Place(frame, not frame.L)
   end
 
+  -- (22 Dec 2026, Lo5t1ncyb3r: "double coin lines", Deathanu: "some lines kept jumping") a price that stands in the
+  -- tooltip already is not written again, whoever asks
+  function SV.Has(frame, label, money, each)
+    money = tonumber(money) or 0
+    if CV().style == "text" then return Find(frame, Text(label, money, each), true) and true or false end
+    local key = Key(label, money, each)
+    for _, r in ipairs(rows[frame] or {}) do
+      if r.key == key and (r.used or r.stale) then
+        local line = Find(frame, r.mark)
+        if line then
+          r.used, r.stale, r.line, r.look = true, nil, line, 2
+          watch:Show()
+          return true
+        end
+      end
+    end
+    return false
+  end
+  function SV.Once(frame, label, money, each)
+    if not SV.Has(frame, label, money, each) then SV.Write(frame, label, money, each) end
+  end
+
   -- the game's own price rows (a merchant's prices for your items, repair costs) drawn the same way
   local OURS = {}
   for _, n in ipairs({ "GameTooltip", "ItemRefTooltip" }) do if _G[n] then OURS[_G[n]] = true end end
@@ -235,10 +265,10 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
     local _, _, sell, buy = strfind(pfSellData[id], "(.*),(.*)")
     sell, buy = tonumber(sell) or 0, tonumber(buy) or 0
     if SV.Both() then
-      SV.Write(frame, T["Sell"], sell * count, count > 1 and sell or nil)
-      SV.Write(frame, T["Buy"], buy * count, count > 1 and buy or nil)
+      SV.Once(frame, T["Sell"], sell * count, count > 1 and sell or nil)
+      SV.Once(frame, T["Buy"], buy * count, count > 1 and buy or nil)
     elseif CV().show == "1" and sell > 0 and not (MerchantFrame and MerchantFrame:IsShown()) then
-      SV.Write(frame, CV().label == "1" and T["Sell"] or nil, sell * count)
+      SV.Once(frame, CV().label == "1" and T["Sell"] or nil, sell * count)
     end
     frame:Show()
   end
@@ -254,25 +284,27 @@ pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
   end)
 
   -- The price is written last: after the game and every add-on that hangs on SetBagItem and the like (Tmog hooks them when
-  -- you enter the world, so this waits a moment longer). deep = how many of these calls are running, only good for the
-  -- moment they started in (an error of another add-on must not switch prices off).
-  local deep, since = 0, nil
-  function SV.Inside() return deep > 0 and since == GetTime() end
+  -- you enter the world, so this waits a moment longer). SV.deep = how many of these calls are running; the next
+  -- frame starts at 0 again (an error of another add-on must not switch prices off). Never by GetTime: 1.12 reads the clock
+  -- at every call, so a tooltip that takes a millisecond to fill was "over" halfway, and its price was written twice.
+  SV.deep = 0
+  function SV.Inside() return SV.deep > 0 end
   function SV.Hook(frame, methods)
     for _, m in ipairs(methods) do
       local theirs, method = frame[m], m
       if type(theirs) == "function" then
         frame[method] = function(self, a1, a2, a3, a4)
           if self ~= frame then return theirs(self, a1, a2, a3, a4) end
-          if not SV.Inside() then deep, since, SV.later = 0, GetTime(), nil end
-          deep = deep + 1
+          if SV.deep == 0 then SV.later = nil end
+          SV.deep = SV.deep + 1
+          watch:Show()
           local r1, r2, r3, r4, r5, r6 = theirs(self, a1, a2, a3, a4)
-          deep = math.max(deep - 1, 0)
-          if deep == 0 and frame:IsShown() then
+          SV.deep = math.max(SV.deep - 1, 0)
+          if SV.deep == 0 and frame:IsShown() then
             local money = SV.later
             SV.later = nil
             if money then
-              SV.Write(frame, method ~= "SetMerchantItem" and CV().label == "1" and T["Sell"] or nil, money)
+              SV.Once(frame, method ~= "SetMerchantItem" and CV().label == "1" and T["Sell"] or nil, money)
               frame:Show()
             else
               Item()

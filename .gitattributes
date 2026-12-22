@@ -4,6 +4,8 @@ docs export-ignore
 tests export-ignore
 tools/** export-ignore
 tools/install_dlls.ps1 -export-ignore
+tools/Sync-RaidMarks.ps1 -export-ignore
+tools/Sync-LoginScreen.ps1 -export-ignore
 .github export-ignore
 CLAUDE.md export-ignore
 TODO.md export-ignore

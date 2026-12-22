@@ -48,6 +48,11 @@ pfUI:RegisterModule("text-engine", "vanilla:tbc", function ()
     "GameFontRed", "NumberFontNormal", "NumberFontNormalSmall", "NumberFontNormalLarge", "NumberFontNormalHuge", "QuestTitleFont",
     "QuestFont", "QuestFontHighlight", "ItemTextFontNormal", "MailTextFontNormal", "SubSpellFont", "DialogButtonNormalText",
     "ZoneTextFont", "SubZoneTextFont", "InvoiceTextFontNormal", "InvoiceTextFontSmall", "TextStatusBarTextSmall" }
+  -- dark letters on the game's parchment (quests, gossip, books, mail): they take your font and size, never an outline or a
+  -- 3D side - black on black made them blots (22 Dec 2026, Anasterian)
+  E.PAPER = {}
+  for _, n in ipairs({ "GameFontBlack", "QuestTitleFont", "QuestFont", "QuestFontHighlight", "ItemTextFontNormal", "MailTextFontNormal",
+    "SubSpellFont", "InvoiceTextFontNormal", "InvoiceTextFontSmall" }) do E.PAPER[n] = true end
   E.TIPFONTS = { "GameTooltipText", "GameTooltipTextSmall", "GameTooltipHeaderText" }
 
   E.BYKEY, E.KEYS = {}, {}
@@ -131,9 +136,15 @@ pfUI:RegisterModule("text-engine", "vanilla:tbc", function ()
     end
     return s
   end
+  local function Look(o)
+    local m = E.Get(mine[o] or "all")
+    if not o.octoBase.paper or not m.style then return m end
+    m.paper = m.paper or { font = m.font, size = m.size, on = (m.font or m.size ~= 0) and true or false }
+    return m.paper
+  end
   local function Style(o)
     local b = o.octoBase
-    local m = E.Get(mine[o] or "all")
+    local m = Look(o)
     if m.on then
       local s = E.Draw(o, m, b.font, b.size, b.flags, b.SetFont, b.SetShadowOffset, b.SetShadowColor)
       if not m.style and b.styled and b.SetShadowOffset then
@@ -166,7 +177,7 @@ pfUI:RegisterModule("text-engine", "vanilla:tbc", function ()
     local b = self.octoBase
     if type(font) ~= "string" or not tonumber(size) then return b.SetFont(self, font, size, flags) end
     b.font, b.size, b.flags = font, tonumber(size), flags
-    if E.Get(mine[self] or "all").on then Style(self) return 1 end
+    if Look(self).on then Style(self) return 1 end
     return b.SetFont(self, font, size, flags or "")
   end
   local function NewGet(self)
@@ -185,11 +196,11 @@ pfUI:RegisterModule("text-engine", "vanilla:tbc", function ()
     if not b.styled then b.SetShadowColor(self, b.sr, b.sg, b.sb, b.sa) end
   end
 
-  function E.Tag(o, place)
+  function E.Tag(o, place, paper)
     if not o or mine[o] or not o.SetFont or not o.GetFont then return end
     local font, size, flags = o:GetFont()
     if type(font) ~= "string" or not size or size <= 0 then return end
-    local b = { font = font, size = size, flags = flags, SetFont = o.SetFont, GetFont = o.GetFont }
+    local b = { font = font, size = size, flags = flags, SetFont = o.SetFont, GetFont = o.GetFont, paper = paper }
     if o.SetShadowOffset and o.SetShadowColor and o.GetShadowOffset and o.GetShadowColor then
       local x, y = o:GetShadowOffset()
       local r, g, bl, a = o:GetShadowColor()
@@ -267,7 +278,7 @@ pfUI:RegisterModule("text-engine", "vanilla:tbc", function ()
   end)
   function E.Pass()
     if type(EnumerateFrames) ~= "function" or not E.Active() then walk:Hide() return end
-    for _, n in ipairs(E.GAMEFONTS) do if _G[n] then E.Tag(_G[n], "game") end end
+    for _, n in ipairs(E.GAMEFONTS) do if _G[n] then E.Tag(_G[n], "game", E.PAPER[n]) end end
     for _, n in ipairs(E.TIPFONTS) do if _G[n] then E.Tag(_G[n], "tooltip") end end
     walk.f, walk.at = nil, 0
     walk:Show()

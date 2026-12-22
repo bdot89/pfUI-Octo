@@ -22,6 +22,7 @@ lt.GetItemLink = function() return "x" end
 lt.GetItemID = function() return 999901 end
 lt.GetItemCount = function() return 1 end
 
+local T_SELL, T_BUY = pfUI.env.T["Sell"], pfUI.env.T["Buy"]
 -- the game's tooltip
 local n, shown, money = 0, false, nil
 for i = 1, 30 do
@@ -139,11 +140,37 @@ tip:SetOwner()
 tip:SetText("A wolf")
 for _ = 1, 3 do if SV.watch:IsShown() then SV.Look() end end
 ok(Seen() == 0 and not SV.watch:IsShown(), "another tooltip: no coins left, nothing keeps looking")
+-- (22 Dec 2026, Lo5t1ncyb3r, Deathanu) the clock runs on while a tooltip is filled, and add-ons write their lines before or
+-- behind: each price once, always on the same line, as coins and as letters
+do
+  local tick = 0
+  _G.GetTime = function() tick = tick + .001 return now + tick end
+  V.showalways = "1"
+  for _, style in ipairs({ "coins", "text" }) do
+    V.style = style
+    tip.SetBagItem = Game
+    SV.Hook(tip, { "SetBagItem" })
+    local inner = tip.SetBagItem
+    tip.SetBagItem = function(self, a, b) local r = inner(self, a, b) tip:AddLine("Pathfinder") tip:Hide() tip:Show() return r end
+    tip:SetOwner()
+    tip:SetBagItem(0, 1)
+    local prices, at = 0, 0
+    for i = 1, n do
+      local s = Left(i):GetText() or ""
+      if string.find(s, T_SELL .. ":", 1, true) or string.find(s, T_BUY .. ":", 1, true) then prices = prices + 1 at = i end
+    end
+    ok(prices == 2 and at == table.getn(item) + 2, "Sell and Buy once each while the clock runs, " .. style .. " (" .. prices .. " lines, last on " .. at .. ")")
+    for _ = 1, 3 do if SV.watch:IsShown() then SV.Look() end end
+  end
+  V.style, V.showalways = "coins", "0"
+  _G.GetTime = function() return now end
+end
 -- an error in another add-on's part does not switch prices off for good
 tip.SetBagItem = function() error("theirs") end
 SV.Hook(tip, { "SetBagItem" })
 pcall(tip.SetBagItem, tip, 0, 1)
 now = now + 1
+if SV.watch:IsShown() then SV.Look() end
 tip.SetBagItem = Game
 tip:SetOwner()
 tip:SetBagItem(0, 1)

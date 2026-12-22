@@ -89,6 +89,26 @@ do
     c.o_border = s and s.key or ""
     c.o_borderflip = "1"
     ok(pfUI.ufOcto.cur == "target" and pfUI.ufOcto.sec == "art" and AM.tab == "border", "...on that frame, at its borders")
+    -- (22 Dec 2026, Lurtzimus: "Not enough memory") only the pictures in view are loaded
+    do
+      local function Loaded() local l = 0 for _, set in pairs(AM.tiles) do for _, b in pairs(set) do if b.loaded then l = l + 1 end end end return l end
+      AM.tab = "dragon"
+      AM.Refresh()
+      local all = 0
+      for _ in pairs(AM.tiles.dragon) do all = all + 1 end
+      local first = Loaded()
+      ok(all > 90 and first > 0 and first < 60, "dragons: " .. first .. " of " .. all .. " pictures loaded")
+      local g, get = AM.galleryScroll, AM.galleryScroll.GetVerticalScroll
+      g.GetVerticalScroll = function() return 600 end
+      AM.InView()
+      ok(Loaded() > 0 and Loaded() < 60, "scrolled down: the ones in view, the others let go (" .. Loaded() .. ")")
+      g.GetVerticalScroll = get
+      g:GetScript("OnHide")()
+      ok(Loaded() == 0, "gallery closed: none kept")
+      AM.tab = "border"
+      AM.Refresh()
+      ok(Loaded() > 0 and Loaded() <= table.getn(AM.TABS.border.list()), "another tab: only its own (" .. Loaded() .. ")")
+    end
     local g6, e6 = pcall(pfUI.ufOcto.Apply, "target")
     ok(g6, "the preview paints with art on" .. (g6 and "" or (": " .. tostring(e6))))
     c.o_borderflip = "0"

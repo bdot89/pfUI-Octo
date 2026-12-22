@@ -24,7 +24,7 @@ $drop = @("docs", "tests", "tools", ".github", "CLAUDE.md", "TODO.md",
   "pfquest/db/enUS/items-turtle.lua", "pfquest/db/enUS/units-turtle.lua", "pfquest/db/enUS/objects-turtle.lua",
   "pfquest/db/enUS/quests-turtle.lua", "pfquest/db/quests.lua", "pfquest/db/quests-turtle.lua")
 # (12 Dec 2026, Big Ouwl: "tools\Sync-RaidMarks.ps1 isn't in your pfUI folder") install_dlls.ps1 runs it at the end
-$keep = @("tools/install_dlls.ps1", "tools/Sync-RaidMarks.ps1")
+$keep = @("tools/install_dlls.ps1", "tools/Sync-RaidMarks.ps1", "tools/Sync-LoginScreen.ps1")
 
 Push-Location $repo
 try {

@@ -76,7 +76,16 @@ do
   E.Tag(low, "bars")
   ok(low.h > 18, "a box too low for bigger letters grows (else it shows ...)")
 
+  -- (22 Dec 2026, Anasterian) quest and gossip text is black on parchment: your font, never a black edge
+  local quest = Text(UIParent)
+  quest.font[3] = ""
+  E.Tag(quest, "game", E.PAPER.QuestFont)
+  ok(E.PAPER.QuestFont and quest.font[1] == FIRA and quest.font[3] == "" and quest.sh[1] == 0, "parchment text: your font, no outline, no 3D side")
+  quest:SetFont("mod.ttf", 13, "")
+  ok(quest.font[1] == FIRA and quest.font[3] == "", "also when a module sets it again")
+
   E.Reset()
+  ok(quest.font[1] == "mod.ttf", "and Reset gives it back")
   ok(a.font[1] == "mod.ttf" and a.font[2] == 10 and a.sh[1] == 0, "Reset: the module's own font and shadow are back")
   ok(b.font[1] == "base.ttf" and b.font[2] == 12 and low.h == 12 and not E.Active(), "everywhere, boxes too")
 end

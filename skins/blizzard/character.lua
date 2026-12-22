@@ -404,13 +404,15 @@ pfUI:RegisterSkin("Character", "vanilla:tbc", function ()
       local fit = CreateFrame("Frame", nil, CharacterFrame)
       fit:SetScript("OnUpdate", function()
         this:Hide()
-        local shown, sum, last = {}, 0, nil
+        local shown, sum, last, seen = {}, 0, nil, nil
         for i = 1, CharacterFrame.numTabs or 6 do
           local t = _G["CharacterFrameTab" .. i]
           if t and t:IsShown() then
             table.insert(shown, t)
             sum = sum + (t:GetTextWidth() or 0)
-            if t ~= tab then last = t end
+            -- (22 Dec 2026, Deathanu: "CharacterFrameTab7 is dependent on this") only the tabs before it: another add-on's tab
+            -- behind it hangs on it, and the two cannot hang on each other
+            if t == tab then seen = true elseif not seen then last = t end
           end
         end
         local n = table.getn(shown)
