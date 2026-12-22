@@ -18,6 +18,18 @@ pfUI:RegisterModule("tooltip", "vanilla:tbc", function ()
     end
   end
   pfUI.tooltip.TipScale = TipScale
+  -- (22 Dec 2026, Morlitanan: the price in a tooltip "much smaller and lesser quality than the other text ... painful to
+  -- read") the game writes the coins' numbers in its own small font: they use the tooltip's font object, so they follow
+  -- its font and size, changed in the options too
+  for _, n in ipairs({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2" }) do
+    for _, coin in ipairs({ "Gold", "Silver", "Copper" }) do
+      local b = _G[n .. "MoneyFrame" .. coin .. "Button"]
+      if b and b.SetTextFontObject and GameTooltipText then
+        b:SetTextFontObject(GameTooltipText)
+        b:SetTextColor(1, 1, 1)
+      end
+    end
+  end
   -- (every way the box is sized - the wheel, a reset, a UI layout - goes through SetScale)
   local setScale = pfUI.tooltip.anchorframe.SetScale
   pfUI.tooltip.anchorframe.SetScale = function(self, scale)

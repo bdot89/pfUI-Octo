@@ -204,9 +204,12 @@ pfUI:RegisterModule("cooldown", "vanilla:tbc", function ()
       this:SetAlpha(parent:GetAlpha())
     end
 
-    if this.start < GetTime() then
+    -- (22 Dec 2026, Morlitanan: the time on the player's buffs "90% of the time it's not there") a timer started this
+    -- very frame has start == now: "<" sent it into the wrap-round below, which gave less than nothing and hid the text
+    -- for good. Only a start more than a day ahead is the wrap-round.
+    if this.start - GetTime() < 86400 then
       -- calculating remaining time as it should be
-      local remaining = this.duration - (GetTime() - this.start)
+      local remaining = math.min(this.duration, this.duration - (GetTime() - this.start))
       if remaining >= 0 then
         CDX.SetText(this, remaining)
         Grow(this, remaining)

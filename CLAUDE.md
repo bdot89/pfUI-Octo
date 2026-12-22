@@ -212,3 +212,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L1942: Themes for everything (21-22 Dec 2026, NOT seen in game; NEW FILE = full client restart; Settings > Themes, /pftheme)
 - L1950: Wide options window, combat pass, memory (22 Dec 2026, NOT seen in game; measure a raid fight, /pfperf raid recorder)
 - L1969: Glows fitted, ten different ones, light (22 Dec 2026, NOT seen in game; never GetWidth on an anchored frame)
+- L1978: Buff time gone, small coins, cast bar jumping back (22 Dec 2026, NOT seen in game; timer start == now, ClassicAPI cast vs libcast copy)

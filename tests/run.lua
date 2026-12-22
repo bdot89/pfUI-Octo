@@ -7826,6 +7826,21 @@ do
     _G.CooldownFrame_SetTimer = st
     _G.GetPlayerBuffTimeLeft, _G.GetPlayerBuffTexture, _G.GetPlayerBuffApplications = gl, gt, gb
   end
+  -- (22 Dec 2026, Morlitanan) a timer that starts this very frame keeps its text, and a start a hair ahead does too
+  do
+    local par = CreateFrame("Frame", "OctoCdNow", UIParent)
+    local cd = CreateFrame("Frame", "OctoCdNowCooldown", par)
+    cd:SetParent(par)
+    cd.pfCooldownType, cd.pfCooldownStyleText = "ALL", 1
+    for _, ahead in ipairs({ 0, .001, -20 }) do
+      CooldownFrame_SetTimer(cd, GetTime() + ahead, 1800, 1)
+      local t = cd.pfCooldownText
+      cd:Show() t.tick = 0
+      _G.this = t
+      t:GetScript("OnUpdate")()
+      ok(t:IsShown() and (t.text:GetText() or "") ~= "", "buff time: text there for a timer started " .. ahead .. " s from now (" .. tostring(t.text:GetText()) .. ")")
+    end
+  end
   -- the direction: ClassicAPI's SetReverse when the frame has it
   local cdf = CreateFrame("Frame", "OctoRevTestCooldown", UIParent)
   local parent = CreateFrame("Frame", "OctoRevTest", UIParent)

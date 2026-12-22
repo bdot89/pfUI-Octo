@@ -912,6 +912,7 @@ function pfUI.uf:UpdateConfig()
       f.buffs[i].cd = f.buffs[i].cd or CreateFrame(COOLDOWN_FRAME_TYPE, f.buffs[i]:GetName() .. "Cooldown", f.buffs[i], "CooldownFrameTemplate")
       f.buffs[i].cd.pfCooldownType = "ALL"
       f.buffs[i].cd.pfCooldownStyleText = cooldown_text
+      f.buffs[i].cdStart = nil -- (a changed setting shows at once: CooldownSoon must not skip it)
       f.buffs[i].cd.pfCooldownStyleAnimation = cooldown_anim
       f.buffs[i].cd.pfCooldownReverse = tonumber(f.config.cooldown_reverse) or 0
       f.buffs[i].id = i
@@ -996,6 +997,7 @@ function pfUI.uf:UpdateConfig()
       f.debuffs[i].cd = f.debuffs[i].cd or CreateFrame(COOLDOWN_FRAME_TYPE, f.debuffs[i]:GetName() .. "Cooldown", f.debuffs[i], "CooldownFrameTemplate")
       f.debuffs[i].cd.pfCooldownType = "ALL"
       f.debuffs[i].cd.pfCooldownStyleText = cooldown_text
+      f.debuffs[i].cdStart = nil
       f.debuffs[i].cd.pfCooldownStyleAnimation = cooldown_anim
       f.debuffs[i].cd.pfCooldownReverse = tonumber(f.config.cooldown_reverse) or 0
       f.debuffs[i].id = i

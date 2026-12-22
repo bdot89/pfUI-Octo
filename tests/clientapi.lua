@@ -135,6 +135,23 @@ cast.channel = true
 ok(env.UnitChannelInfo("target") == "Polymorph" and env.UnitCastingInfo("target") == nil, "a channel is not a cast")
 cast = nil
 ok(env.UnitCastingInfo("target") == nil, "no ClassicAPI cast: libcast's own data (none)")
+-- (22 Dec 2026, Morlitanan) the same cast is known twice, the events' one ends later: the bar must not fall back to it
+do
+  local db = pfUI.api.libcast.db
+  local tn = UnitName("target") or "target" -- (as libcast looks it up)
+  local t = GetTime()
+  local was = db[tn]
+  cast = { name = "Frostbolt", icon = "i", s = (t - 2.45) * 1000, e = (t + .05) * 1000 }
+  db[tn] = { cast = "Frostbolt", start = t - 2.3, casttime = 2500, icon = "i" }
+  ok(env.UnitCastingInfo("target") == "Frostbolt", "the cast from ClassicAPI")
+  cast = nil
+  ok(env.UnitCastingInfo("target") == nil and env.UnitChannelInfo("target") == nil, "over for ClassicAPI: not shown again from the later copy")
+  db[tn] = { cast = "Aimed Shot", start = t, casttime = 3000, icon = "i" }
+  ok(env.UnitCastingInfo("target") == "Aimed Shot", "a cast ClassicAPI does not know still shows")
+  db[tn] = { cast = "Frostbolt", start = t + .06, casttime = 2500, icon = "i" }
+  ok(env.UnitCastingInfo("target") == "Frostbolt", "the next cast of the same spell still shows")
+  db[tn] = was
+end
 
 -- the target cast bar paints a can't-interrupt cast in its colour
 local cb = pfUI.castbar and pfUI.castbar.target

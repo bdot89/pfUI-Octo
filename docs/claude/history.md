@@ -1974,3 +1974,11 @@ Solid frames, no fading (10 Dec 2026, dennis + user: "NO FADING ... MAKE ALL THE
 - octo-glow.lua: a ring = one frame with nine pieces placed once; swelling moves that frame. 1,220 -> 125 game calls per draw for the
   ten previews, 60 draws a second at most. Each style has its own mix of line / cloud / lights / fill (tests\run.lua checks no two match).
 - Pictures: PFUI_SHOT_NEW=<seconds> PFUI_SHOT_PAGES="stlook:glow" (":tab" now works on every page with tabs).
+
+## Buff time gone, small coins, cast bar jumping back (22 Dec 2026, NOT seen in game; /reload is enough; Morlitanan on Discord)
+- Buff time text: a timer started this very frame has start == GetTime(). cooldown.lua's "start < now" sent it into the 2^32 wrap-round,
+  less than nothing left, text hidden. CooldownSoon (22 Nov) sets a timer only once, so it never came back. RULE: start == now is normal;
+  only a start more than a day ahead is the wrap-round. UpdateConfig also clears cdStart, so a changed setting shows at once.
+- Cast bar 98% -> 92% -> 100%: with ClassicAPI the cast ends a moment before libcast's own copy (from SPELLCAST_START, later by the
+  latency), and the bar fell back to that copy. libcast.lua FromLog: a cast ClassicAPI has shown is over when ClassicAPI says so.
+- Coins in tooltips: SmallMoneyFrame writes in NumberFontNormal; tooltip.lua gives its buttons GameTooltipText (SetTextFontObject).

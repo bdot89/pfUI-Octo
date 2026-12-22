@@ -424,24 +424,43 @@ if C_Spell and (C_Spell.UnitCastingInfo or C_Spell.UnitChannelInfo) then
   local logCast, logChannel = UnitCastingInfo, UnitChannelInfo
   local Cast = libclient.Cast
 
+  -- (22 Dec 2026, Morlitanan: the cast bar "drops from 98% to like 92% and then goes to 100%. every time every spell")
+  -- ClassicAPI's cast is over a moment before the one from the events above, which starts later by your latency: for
+  -- that moment the bar was drawn from the late one. A cast ClassicAPI has shown is over when ClassicAPI says so.
+  local seenName, seenEnd, seenCount = {}, {}, 0
+  local function Saw(unit, name, endMs)
+    if not seenName[unit] then
+      seenCount = seenCount + 1
+      if seenCount > 200 then seenName, seenEnd, seenCount = {}, {}, 1 end
+    end
+    seenName[unit], seenEnd[unit] = name, endMs
+  end
+  local function FromLog(read, unit)
+    local name, rank, text, texture, startMs, endMs, trade = read(unit)
+    if name and unit and seenName[unit] == name and startMs < seenEnd[unit] then return end
+    return name, rank, text, texture, startMs, endMs, trade
+  end
+
   UnitCastingInfo = function(unit)
     local name, texture, startMs, endMs, channel, noint, delay = Cast(unit)
+    if name then Saw(unit, name, endMs) end
     if name and not channel then
       local logName, rank = logCast(unit)
       return name, (logName == name and rank) or "", "", texture, startMs, endMs, nil, noint, delay
     end
     if name then return end
-    return logCast(unit)
+    return FromLog(logCast, unit)
   end
 
   UnitChannelInfo = function(unit)
     local name, texture, startMs, endMs, channel, noint = Cast(unit)
+    if name then Saw(unit, name, endMs) end
     if name and channel then
       local logName, rank = logChannel(unit)
       return name, (logName == name and rank) or "", "", texture, startMs, endMs, nil, noint
     end
     if name then return end
-    return logChannel(unit)
+    return FromLog(logChannel, unit)
   end
 end
 
