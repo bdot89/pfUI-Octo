@@ -51,6 +51,60 @@ ok(n == 28, "28 layouts (feral has a cat and a bear one)")
 for i = 1, math.min(12, table.getn(bad)) do print("   " .. bad[i]) end
 ok(table.getn(bad) == 0, "ready-made layouts: nothing overlaps or leaves the screen, none looks like another (" .. table.getn(bad) .. ")")
 
+-- (22 Dec 2026, user's own: 2560 x 1600 at scale .711, where UIParent:GetWidth() leaves the scale out) the whole screen
+do
+  local U, keep, cv = UIParent, {}, Mock.cvars.gxResolution
+  local pix, real, bd, bt = pfUI.pixel, pfUI.realpixel, pfUI.backdrop, pfUI.backdrop_thin
+  for _, k in ipairs({ "GetWidth", "GetHeight", "GetEffectiveScale" }) do keep[k] = rawget(U, k) end
+  local cases = { { 2560, 1600, .71111111111111, 768 }, { 2560, 1600, .71111111111111, 1080 }, { 1920, 1080, .71111111111111, 768 }, { 3840, 2160, .64, 768 }, { 3440, 1440, .9, 768 }, { 1366, 768, 1, 768 } }
+  for _, c in ipairs(cases) do
+    Mock.cvars.gxResolution = c[1] .. "x" .. c[2]
+    U.GetHeight = function() return c[4] end
+    U.GetWidth = function() return c[4] * c[1] / c[2] end
+    U.GetEffectiveScale = function() return c[3] end
+    pfUI.realpixel = pfUI.api.ScreenPixel(c[3])
+    local w, h = RL.Screen()
+    ok(w == c[1] and h == c[2], "the screen is " .. c[1] .. " x " .. c[2] .. " at scale " .. string.format("%.2f", c[3]) .. " (" .. w .. " x " .. h .. ")")
+  end
+  Mock.cvars.gxResolution = cv
+  for _, k in ipairs({ "GetWidth", "GetHeight", "GetEffectiveScale" }) do U[k] = keep[k] end
+  pfUI.pixel, pfUI.realpixel, pfUI.backdrop, pfUI.backdrop_thin = pix, real, bd, bt
+end
+-- every class with every other class's layout: your spells, only rows you have a use for, nothing over anything else
+do
+  local cls, tal, count, wrong = pfUI.env.UnitClass, pfUI.env.GetTalentTabInfo, 0, {}
+  local g1 = _G.UnitClass
+  for _, class in ipairs(RL.ORDER) do
+    _G.UnitClass = function() return class, class end
+    pfUI.env.UnitClass = _G.UnitClass
+    for _, from in ipairs(RL.ORDER) do
+      for _, raw in ipairs(RL.SPECS[from]) do
+        local d = RL.ForMe(raw)
+        if from == class then if d ~= raw then table.insert(wrong, "own one changed") end
+        else
+          count = count + 1
+          local at = class .. " with " .. from .. " " .. raw.name
+          if d.main ~= d.like.main or d.like.class ~= class or string.len(d.name) > 20 or RL.SpecOf(d.key) ~= d then table.insert(wrong, at .. ": not yours") end
+          for _, scr in ipairs({ { 1920, 1080 }, { 2560, 1600 }, { 3440, 1440 }, { 1366, 768 } }) do
+            local plan = RL.Plan(d, scr[1], scr[2], nil, true)
+            if plan.combo and class ~= "ROGUE" and class ~= "DRUID" or plan.totems and class ~= "SHAMAN" or (plan.shot or plan.aim) and class ~= "HUNTER" then table.insert(wrong, at .. ": a row of theirs") end
+            for i, a in ipairs(plan) do
+              if a.x1 < 0 or a.y1 < 0 or a.x2 > scr[1] or a.y2 > scr[2] then table.insert(wrong, at .. " " .. scr[1] .. ": " .. a.id .. " off the screen") end
+              for j = i + 1, table.getn(plan) do
+                local c = plan[j]
+                if a.x1 < c.x2 and c.x1 < a.x2 and a.y1 < c.y2 and c.y1 < a.y2 then table.insert(wrong, at .. " " .. scr[1] .. ": " .. a.id .. " over " .. c.id) end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+  _G.UnitClass, pfUI.env.UnitClass, pfUI.env.GetTalentTabInfo = g1, cls, tal
+  for i = 1, math.min(40, table.getn(wrong)) do print("   " .. wrong[i]) end
+  ok(count == 28 * 8 and table.getn(wrong) == 0, "every class can use every layout (" .. count .. ", " .. table.getn(wrong) .. " wrong)")
+end
+
 -- what each needs: DoTs for DoT specs, no swing timer for casters, group frames for healers
 local function Has(class, key, row)
   for _, sp in ipairs(RL.SPECS[class]) do if sp.key == key then return RL.Plan(sp, 1920, 1080)[row] and true or false end end
@@ -144,11 +198,34 @@ Cmp(whole, L.CfgCopy(), "") Cmp(L.CfgCopy(), whole, "")
 for i = 1, math.min(10, table.getn(left)) do print("   over: " .. left[i]) end
 ok(table.getn(left) == 0, "go back: every setting exactly as before (" .. table.getn(left) .. ")")
 
+-- another class's: put on, known again, and back
+do
+  local other = RL.ForMe(keep.specs[class == "DRUID" and "MAGE" or "DRUID"][3])
+  ok(other.from and RL.Apply(other) and RL.Now() == other.key and RL.SpecOf(RL.Now()) == other and s.current == other.name, "another class's layout goes on (" .. tostring(s.current) .. ")")
+  ok(RL.Back() and s.current == home, "and back")
+  L.Delete(other.name)
+end
+
 -- the page
 ok(O.BUILD.readylayouts and O.BUILD.ufpower, "both pages registered")
 local okb, err = pcall(function() O:Page("readylayouts") O:Page("ufpower") end)
 ok(okb, "both pages build: " .. tostring(err))
 ok(RL.tiles and RL.tiles[1], "pictures on the page")
+do
+  local okv, errv = pcall(function()
+    RL.View("ALL")
+    local n = 0
+    for _, t in ipairs(RL.grid) do if t:IsShown() then n = n + 1 end end
+    assert(n == 28, n .. " of 28")
+    assert(not RL.big:IsShown(), "the big one is away")
+    Mock.Run(RL.grid[28], "OnClick")
+    assert(RL.view == "DRUID" and RL.big:IsShown() and not RL.grid[1]:IsShown() and RL.picked == RL.grid[28].spec.key, "a click opens it big: " .. tostring(RL.view) .. " " .. tostring(RL.picked))
+    local made = table.getn(RL.tiles)
+    for _, class in ipairs(RL.ORDER) do RL.View(class) end
+    assert(table.getn(RL.tiles) == made and made == 4, "the same tiles again (" .. made .. ")")
+  end)
+  ok(okv, "all classes on the page: " .. tostring(errv))
+end
 
 -- (22 Dec 2026) your screen is saved and named before anything changes
 local function Click(b) Mock.Run(b, "OnClick") end
@@ -281,3 +358,19 @@ if okl then
   ok(sum == 100 and holder:GetWidth() == 100, "three icons share 100 pixels to the last one (" .. sum .. ")")
 end
 pfUI.realpixel = keepreal
+
+-- the screen is never measured with UIParent:GetWidth() / GetHeight() (they leave the UI scale out)
+do
+  local found, seen = {}, 0
+  for line in io.lines("init/modules.xml") do
+    local _, _, file = string.find(line, 'file="%.%.\\modules\\([%w%-_]+%.lua)"')
+    local h = file and io.open("modules/" .. file, "rb")
+    if h then
+      seen = seen + 1
+      local text = h:read("*a")
+      h:close()
+      if string.find(text, "UIParent:GetWidth()", 1, true) or string.find(text, "UIParent:GetHeight()", 1, true) then table.insert(found, file) end
+    end
+  end
+  ok(seen > 100 and table.getn(found) == 0, "the screen's size comes from pfUI.api.ScreenSize (" .. seen .. " files, " .. tostring(found[1]) .. ")")
+end

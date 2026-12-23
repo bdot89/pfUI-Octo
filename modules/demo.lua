@@ -1647,8 +1647,8 @@ pfUI:RegisterModule("demo", "vanilla", function ()
     local p = f:GetParent()
     if p and p.IsVisible and not p:IsVisible() then return "what it sits on is hidden (" .. (p:GetName() or "a hidden frame") .. ")" end
     local l, r = f:GetLeft(), f:GetRight()
-    local w = UIParent:GetWidth() or 0
-    if l and r and (r < 0 or l > w) then return "it is off the edge of the screen (Move Frames to bring it back)" end
+    local w = pfUI.api.ScreenSize()
+    if l and r and (r < 0 or w > 0 and l > w) then return "it is off the edge of the screen (Move Frames to bring it back)" end
     return "something hid it"
   end
   -- shows every frame the demo needs; report = say in chat which still are not there

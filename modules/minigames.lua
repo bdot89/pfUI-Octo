@@ -2188,7 +2188,8 @@ pfUI:RegisterModule("minigames", "vanilla", function ()
     MG.PaintLauncher()
     this:ClearAllPoints()
     local x, y = S().lx, S().ly
-    this.home = { x or 0, y or (UIParent:GetHeight() / 2 - 130 - L_H / 2) }
+    local _, high = pfUI.api.ScreenSize()
+    this.home = { x or 0, y or (high / 2 - 130 - L_H / 2) }
     this.t0 = GetTime()
     this:SetAlpha(0)
     this:SetPoint("CENTER", UIParent, "CENTER", this.home[1], this.home[2] + 30)

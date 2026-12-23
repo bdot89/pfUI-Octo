@@ -272,7 +272,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
   function CT.Mini(box, onPick, mode)
     local M = { live = {}, pool = {}, rects = {}, next = {}, mode = mode }
     local BW, BH = box:GetWidth() or 640, box:GetHeight() or 320
-    local SW, SH = UIParent:GetWidth() or 1920, UIParent:GetHeight() or 1080
+    local SW, SH = pfUI.api.ScreenSize()
     if SW < 100 then SW, SH = 1920, 1080 end
     local k = math.min((BW - 12) / SW, (BH - 12) / SH)
     M.k = k

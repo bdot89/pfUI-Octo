@@ -2253,3 +2253,12 @@ tests\loopvars.lua finds writes in every file; PFUI_CLOSURES idea: M.Scan also r
   rankings as channel chat every 1.6 to 4 s, OctoOps its commands. Now only lines typed in the chat box count (ChatEdit_SendText),
   2 s while OS.quickUntil runs. OS.SendFirst = front of the queue, OS.Why() = why nothing goes out (page status, /octoshare).
   The sharing test had switched OS.UserBusy off and so could not see it.
+
+## Layout too small for the screen, layouts of every class (23 Dec 2026, NOT seen in game)
+- Shadow on 2560 x 1600 at UI scale .711 stood in the left 73%: UIParent:GetWidth() / GetHeight() leave the UI scale out here
+  (1229 x 768 for a screen of 1728 x 1080; the layout said "1820 x 1138"). pfUI.api.ScreenSize() (api.lua) works it out: the
+  screen is 768 high at scale 1. NEVER UIParent:GetWidth() for the screen. Replaced in 16 modules (shared screens, UI scale
+  change keeping places, fullscreen map, combat text map, options window on screen, hover sides). GetScreenWidth() is untouched.
+- A layout made for a wrong size is offered to be fitted by itself 5 s after login (RL.Misfit, RL.Fit; a copy first).
+- Ready-made screens has a row of classes and "All" (28 small pictures, one painted a frame). RL.ForMe(spec) = another
+  class's arrangement with your own spec's spells, timers and points; key "DRUID.resto", RL.SpecOf(key) finds it.

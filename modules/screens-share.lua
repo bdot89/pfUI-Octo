@@ -137,7 +137,8 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     local pic = RL.Shoot()
     if not pic then return nil, "your screen could not be read, try again in a moment" end
     local def, out = S.defaults(), {}
-    table.insert(out, "@" .. floor(UIParent:GetWidth() + .5) .. SEP .. floor(UIParent:GetHeight() + .5))
+    local sw, sh = pfUI.api.ScreenSize()
+    table.insert(out, "@" .. floor(sw + .5) .. SEP .. floor(sh + .5))
     for _, part in ipairs(SC.PARTS) do
       if type(pfUI_config[part]) == "table" and type(def[part]) == "table" then Diff(def[part], pfUI_config[part], part, out) end
     end
@@ -229,7 +230,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
   -- a read screen into settings (cfg) and places (pos); def = the standard settings
   function SC.Write(s, cfg, pos, def, mine)
     local w1, h1
-    local w2, h2 = UIParent:GetWidth(), UIParent:GetHeight()
+    local w2, h2 = pfUI.api.ScreenSize()
     local allowed, set, bars, sent = {}, {}, {}, {}
     for _, p in ipairs(SC.PARTS) do allowed[p] = true end
     for _, line in ipairs(s.lines) do

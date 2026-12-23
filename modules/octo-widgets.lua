@@ -2619,7 +2619,7 @@ do
     Fill(m.sub, row.d.sub(), 250)
     m.sub:ClearAllPoints()
     -- (no room at the right edge of the screen: on the other side, never over the menu)
-    if (m:GetRight() or 0) + (m.sub:GetWidth() or 0) + 4 > (UIParent:GetRight() or UIParent:GetWidth() or 0)
+    if (m:GetRight() or 0) + (m.sub:GetWidth() or 0) + 4 > (UIParent:GetRight() or (pfUI.api.ScreenSize()))
       and (m:GetLeft() or 0) > (m.sub:GetWidth() or 0) then
       m.sub:SetPoint("TOPRIGHT", row, "TOPLEFT", -2, 4)
     else

@@ -84,7 +84,9 @@ pfUI:RegisterModule("pixelperfect", "vanilla:tbc", function ()
     -- stays in that corner, the bars on the bottom stay on the bottom, only smaller. The options window too.
     -- (every place and the scale as they are, for layout mode's Put back)
     if pfUI.unlock and pfUI.unlock.Snapshot then pcall(pfUI.unlock.Snapshot, T["Before a UI scale change"]) end
-    local sw, sh = UIParent:GetWidth() * UIParent:GetEffectiveScale(), UIParent:GetHeight() * UIParent:GetEffectiveScale()
+    local es0 = UIParent:GetEffectiveScale()
+    local sw, sh = pfUI.api.ScreenSize()
+    sw, sh = sw * es0, sh * es0
     local keep = {}
     local function Take(frame, name)
       if type(frame) ~= "table" or not frame.GetLeft or not frame:GetLeft() then return end
@@ -109,7 +111,8 @@ pfUI:RegisterModule("pixelperfect", "vanilla:tbc", function ()
     applied.pp, applied.us = C.global.pixelperfect, C.global.uiscale
     if math.abs((UIParent:GetScale() or before) - before) < .0005 then return end
     local pes = UIParent:GetEffectiveScale()
-    local pw, ph = UIParent:GetWidth() * pes, UIParent:GetHeight() * pes
+    local pw, ph = pfUI.api.ScreenSize()
+    pw, ph = pw * pes, ph * pes
     for frame, k in pairs(keep) do
       local es = frame:GetEffectiveScale()
       local p = k[1]

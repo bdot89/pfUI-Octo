@@ -1389,7 +1389,8 @@ X.NAV_W = NAV_W
       if hold then x, y = hold[1] - hold[3] * new, hold[2] + hold[4] * new end
       -- a big window may not fit: keep its top left (title bar, this slider) on screen
       local us = UIParent:GetEffectiveScale() or 1
-      local sw, sh = (UIParent:GetWidth() or 0) * us, (UIParent:GetHeight() or 0) * us
+      local sw, sh = pfUI.api.ScreenSize()
+      sw, sh = sw * us, sh * us
       if sw > 0 and sh > 0 then
         x = math.max(0, math.min(x, sw - (f:GetWidth() or 0) * new))
         y = math.min(sh, y)
@@ -1462,7 +1463,8 @@ X.NAV_W = NAV_W
       if arg1 == "RightButton" then O:ApplyScale(1) end
     end)
     self.grip = grip
-    local sw, sh = UIParent:GetWidth() or WIDTH, UIParent:GetHeight() or HEIGHT
+    local sw, sh = pfUI.api.ScreenSize()
+    if sw <= 0 then sw, sh = WIDTH, HEIGHT end
     -- (the whole picture, octopus to bells, is about 1000 of its 1024 px)
     local fit = math.min(1, (sw - 20) / ((1000 + X.EX) * X.FS), (sh - 10) / ((1000 + X.EY) * X.FS))
     -- (22 Dec 2026) a size picked for the narrower window: once, no bigger than what fits now

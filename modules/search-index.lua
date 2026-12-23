@@ -2309,7 +2309,7 @@ Theme string	Paste a theme string someone sent you, or copy one of yours from he
 Use pasted theme	Checks the string, saves it under Your themes and puts it on.
 #P	readylayouts	Ready-made screens
 #C	
-Ready-made screens	Finished screens for your class, a different one for each spec. Your own screen is saved under a name you pick before anything changes. Every part can be moved and changed afterwards. Parts your spec has no use for are switched off in it, for more FPS. The game loads once.
+Ready-made screens	Finished screens, a different one for each spec of every class. Another class's takes your own spells. Your own screen is saved under a name you pick before anything changes. Every part can be moved and changed afterwards. Parts your spec has no use for are switched off in it, for more FPS. The game loads once.
 What it changes	Used the next time a layout is arranged.
 #C	What it changes
 Map, menu and buffs too	The map in the corner with its icons down the side, the small menu over it, your buffs beside it.

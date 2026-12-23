@@ -140,7 +140,7 @@ pfUI:RegisterModule("tooltip", "vanilla:tbc", function ()
     local right, bottom, top = f:GetRight(), f:GetBottom(), f:GetTop()
     if not right or not bottom or not top then return end
     local s, u = f:GetEffectiveScale(), UIParent:GetEffectiveScale()
-    local w, h = UIParent:GetWidth(), UIParent:GetHeight()
+    local w, h = pfUI.api.ScreenSize()
     right, bottom, top = right * s / u, bottom * s / u, top * s / u
     if w - right < 200 and bottom < 200 and h - top > 150 then return f end
   end

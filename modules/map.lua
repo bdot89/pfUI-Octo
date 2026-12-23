@@ -538,7 +538,8 @@ pfUI:RegisterModule("map", "vanilla:tbc", function ()
     local wm = _G.WorldMapFrame
     if not wm or not wm:GetWidth() or wm:GetWidth() <= 0 then return end
     if FS.On() then
-      local pw, ph = UIParent:GetWidth(), UIParent:GetHeight()
+      local pw, ph = pfUI.api.ScreenSize()
+      if pw <= 0 then return end
       local s = math.min(pw / wm:GetWidth(), ph / wm:GetHeight())
       wm:SetScale(s)
       wm:ClearAllPoints()

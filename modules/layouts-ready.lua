@@ -156,6 +156,9 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   for class, list in pairs(RL.SPECS) do
     for _, spec in ipairs(list) do spec.class = class end
   end
+  RL.ORDER = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
+  RL.CLASSNAME = {}
+  for _, c in ipairs(RL.ORDER) do RL.CLASSNAME[c] = string.sub(c, 1, 1) .. string.lower(string.sub(c, 2)) end
   local lists = {}
   function RL.List(str)
     if not str then return {} end
@@ -179,6 +182,49 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     end
     -- (in brackets: the game's ipairs takes a second value, here the class, as "go on from there" and fails)
     for _, spec in ipairs((RL.Mine())) do if spec.tab == best then return spec end end
+  end
+
+  -- Another class's layout for you (22 Dec 2026, user: "view ALL layouts on here not just for my class"): their
+  -- arrangement with the spells of your own spec. Rows only their class has (combo points, totems, shots) go, yours come.
+  -- like = your spec whose spells it has, from = the class it was made for
+  local OWN = { combo = "ROGUE,DRUID", totems = "SHAMAN", shot = "HUNTER", aim = "HUNTER", swing = "", dots = "" }
+  local made = {}
+  function RL.ForMe(spec)
+    local mine, class = RL.Mine()
+    if not spec or spec.class == class or not mine[1] then return spec end
+    local like = RL.MySpec() or mine[1]
+    local key = spec.class .. "." .. spec.key
+    local d = made[key]
+    if d and d.like == like then return d end
+    d = {}
+    for k, v in pairs(spec) do d[k] = v end
+    d.key, d.class, d.from, d.like, d.pet = key, class, spec.class, like, nil
+    d.short, d.name = spec.name, RL.CLASSNAME[spec.class] .. " " .. spec.name
+    d.main, d.util, d.save, d.track = like.main, like.util, like.save, like.track
+    -- your own timers and points take the places of theirs, the rest of them stand before the power bar
+    local own = {}
+    for _, row in ipairs(RL.List(like.rows)) do if OWN[row] then table.insert(own, row) end end
+    local rows, i = {}, 1
+    for _, row in ipairs(RL.List(spec.rows)) do
+      if OWN[row] then
+        if own[i] then table.insert(rows, own[i]) i = i + 1 end
+      else table.insert(rows, row) end
+    end
+    local at = 1
+    for n, row in ipairs(rows) do if row == "power" then at = n end end
+    while own[i] do table.insert(rows, at, own[i]) at, i = at + 1, i + 1 end
+    d.rows = table.concat(rows, ",")
+    if d.big and OWN[d.big] and not string.find("," .. d.rows .. ",", "," .. d.big .. ",", 1, true) then d.big = nil end
+    made[key] = d
+    return d
+  end
+  -- the spec of a saved key: "fury", or "DRUID.resto" for another class's
+  function RL.SpecOf(key)
+    if not key then return end
+    local _, _, class, own = string.find(key, "^(%u+)%.(.+)$")
+    for _, sp in ipairs(class and RL.SPECS[class] or not class and (RL.Mine()) or {}) do
+      if sp.key == (own or key) then return RL.ForMe(sp) end
+    end
   end
 
   -- ---------------------------------------------------------------- the plan
@@ -342,6 +388,12 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       local x1 = g.cx - floor(w / 2)
       local x2 = x1 + w
       local y = foot - Tall(g, w, skip) - Px(g, 40)
+      -- (another class's rows may be few: your frame, the savers and a pet under it still end over the bars)
+      if g.spec.like then
+        local under = Px(g, 46) + Px(g, 40)
+        if g.spec.class == "HUNTER" or g.spec.class == "WARLOCK" then under = under + Px(g, 34) end
+        y = min(y, foot - under - Px(g, 6))
+      end
       Rows(g, x1, y, x2, skip)
       local side = Px(g, 230)
       g.add("player", x1 - side, y, x1, y + h)
@@ -517,6 +569,8 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   local HEAL = { PALADINholy = true, PRIESTdisc = true, PRIESTholy = true, SHAMANresto = true, DRUIDresto = true }
   local CASTS = { MAGE = true, WARLOCK = true, PRIEST = true, SHAMANele = true, DRUIDbalance = true }
   function RL.Role(spec)
+    -- (another class's layout: what you do counts, not what they do)
+    if spec.like then return RL.Role(spec.like) end
     if spec.shape == "guard" then return "tank" end
     if HEAL[spec.class .. spec.key] then return "heal" end
     if spec.class == "HUNTER" then return "shot" end
@@ -617,7 +671,8 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   end
   function RL.Screen()
     local p = RL.Pixel()
-    return floor(UIParent:GetWidth() / p + .5), floor(UIParent:GetHeight() / p + .5), p
+    local w, h = pfUI.api.ScreenSize()
+    return floor(w / p + .5), floor(h / p + .5), p
   end
   function RL.Known()
     local book = pfUI.cdm and pfUI.cdm.book
@@ -1119,7 +1174,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     local before = L.CfgCopy()
     if not name then
       name = spec.name
-      if L.Has(name) then name = spec.name .. " (ready)" end
+      if L.Has(name) then name = string.sub(spec.name, 1, 12) .. " (ready)" end
       local err
       name, err = L.New(name)
       if not name then Say(err or "no layout made.") return end
@@ -1212,7 +1267,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     local W, H = RL.Screen()
     if not (W and H and W > 600 and H > 400) then return end
     local us = UIParent:GetEffectiveScale()
-    local uw, uh = UIParent:GetWidth(), UIParent:GetHeight()
+    local uw, uh = pfUI.api.ScreenSize()
     if not (us and us > 0 and uw and uw > 0 and uh and uh > 0) then return end
     local out = { W .. "x" .. H }
     local function Rect(f)
@@ -1342,7 +1397,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     if not W then W, H = RL.Screen() end
     -- (right after login the screen's size may not be known yet)
     if not (W and H and W > 600 and H > 400) then W, H = 1920, 1080 end
-    T(0, 0, w, h, "Interface\\Glues\\LoadingScreens\\LoadScreen" .. (RL.VIEW[mine] or "Enviroment"), .62, .64, .7, 1, (big or spec.boxes) and { .14, .86, .27, .78 } or { .05, .95, .4, .77 })
+    T(0, 0, w, h, "Interface\\Glues\\LoadingScreens\\LoadScreen" .. (RL.VIEW[spec.from or mine] or "Enviroment"), .62, .64, .7, 1, (big or spec.boxes) and { .14, .86, .27, .78 } or { .05, .95, .4, .77 })
     local k = h / H
     -- (a wide screen: its middle is what counts)
     local off = (W * k - w) / 2
@@ -1586,7 +1641,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       O:Open("layouts")
       return
     end
-    return RL.SaveFirst({ title = "Use the " .. spec.name .. " layout", name = s.current, go = "Save mine and use " .. spec.name,
+    return RL.SaveFirst({ title = "Use the " .. spec.name .. " layout", name = s.current, go = "Save mine and use " .. (spec.short or spec.name),
       text = "Your screen as it is now is saved first. Give it a name:",
       save = function(name)
         local cur = L.Store().current
@@ -1612,8 +1667,13 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       end,
       run = function() RL.Apply(spec, true) end })
   end
-  local function SpecOf(key)
-    for _, sp in ipairs((RL.Mine())) do if sp.key == key then return sp end end
+  local SpecOf = RL.SpecOf
+  local function ClassCol(sp)
+    if not sp.from then return 1, 1, 1 end
+    -- (shaman blue and warlock purple are too dark to read here)
+    local r, g, b = Class(sp.from)
+    local up = max(0, .62 - (r * .3 + g * .55 + b * .15))
+    return min(1, r + up), min(1, g + up), min(1, b + up)
   end
   -- made for another screen than the one you have now? its size, or nil
   function RL.Misfit()
@@ -1717,7 +1777,8 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   local function Build(p)
     local mine = RL.Mine()
     local n = table.getn(mine)
-    W.Heading(p, "Ready-made screens", { about = "Finished screens for your class, a different one for each spec. Your own screen is saved under a "
+    local _, me = UnitClass("player")
+    W.Heading(p, "Ready-made screens", { about = "Finished screens, a different one for each spec of every class. Another class's takes your own spells. Your own screen is saved under a "
       .. "name you pick before anything changes. Every part can be moved and changed afterwards. Parts your spec has no use for are "
       .. "switched off in it, for more FPS. The game loads once." })
     if n == 0 then W.Note(p, "No layouts for this class yet.") return end
@@ -1737,17 +1798,18 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     local full = P(wide:GetWidth())
     local BW = P((full - 3 * GAP) * .7)
     local BH = P(BW * 9 / 16)
+    -- (the row of classes over it)
+    local TOP = P(28) + GAP
     local SX = GAP + BW + GAP
     local SW = full - SX - GAP
-    local TH = min(P((BH - (max(3, n) - 1) * GAP) / max(3, n)), P(SW * 9 / 16 + 26))
-    wide:SetHeight(GAP + BH + GAP + FOOT + GAP)
+    wide:SetHeight(TOP + GAP + BH + GAP + FOOT + GAP)
     local shot = CreateFrame("Frame", nil, wide)
     RL.big = shot
-    shot:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP, -GAP)
+    shot:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP, -(TOP + GAP))
     shot:SetWidth(BW)
     shot:SetHeight(BH)
     local info = CreateFrame("Frame", nil, wide)
-    info:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP, -(GAP + BH + GAP))
+    info:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP, -(TOP + GAP + BH + GAP))
     info:SetWidth(full - 2 * GAP)
     info:SetHeight(FOOT)
     local icon = info:CreateTexture(nil, "ARTWORK")
@@ -1793,8 +1855,10 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       if Seen() then RL.PaintBig(shot, sp, BW, BH, live) end
       icon:SetTexture(ICON .. sp.icon)
       name:SetText(sp.name)
+      name:SetTextColor(ClassCol(sp))
       state:SetText(live and "On now" or (RL.MySpec() == sp and "|cffffd24dYour spec|r" or ""))
-      about:SetText(live and "Click a part of the picture for its settings, right-click to move it." or sp.about)
+      about:SetText(live and "Click a part of the picture for its settings, right-click to move it."
+        or sp.like and "Their arrangement, with your own " .. sp.like.name .. " spells in it." or sp.about)
       for _, b in ipairs(buttons) do b:Hide() end
       local k = 0
       local function Add(text, width, tip, fn) k = k + 1 Button(k, text, width, tip, fn) end
@@ -1821,20 +1885,13 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       end
     end
     RL.Show = Show
-    for i, one in ipairs(mine) do
-      local sp = one
+    -- one small picture with its name under it; painted only when its layout, spells or screen are new
+    local function Tile()
       local t = CreateFrame("Button", nil, wide)
-      tiles[i] = t
-      t.spec = sp
-      t:SetWidth(SW)
-      t:SetHeight(TH)
-      t:SetPoint("TOPLEFT", wide, "TOPLEFT", SX, -(GAP + (i - 1) * (TH + GAP)))
       W.Flat(t, W.C.card, 1, W.C.line)
       -- (the picture fills the tile: as wide as it, its middle cut out)
       local small = CreateFrame("Frame", nil, t)
       small:SetPoint("TOPLEFT", t, "TOPLEFT", px, -px)
-      small:SetWidth(SW - 2 * px)
-      small:SetHeight(TH - 2 * px - 26)
       t.small = small
       local top = CreateFrame("Frame", nil, t)
       top:SetAllPoints(t)
@@ -1845,37 +1902,147 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       t.shade:SetPoint("TOPLEFT", small, "TOPLEFT", 0, 0)
       t.shade:SetPoint("BOTTOMRIGHT", small, "BOTTOMRIGHT", 0, 0)
       local ic = top:CreateTexture(nil, "ARTWORK")
-      ic:SetTexture(ICON .. sp.icon)
       ic:SetTexCoord(.07, .93, .07, .93)
       ic:SetWidth(18)
       ic:SetHeight(18)
-      ic:SetPoint("BOTTOMLEFT", t, "BOTTOMLEFT", 5, 5)
-      local nm = W.Font(top:CreateFontString(nil, "OVERLAY"), 13, 1, 1, 1)
-      nm:SetPoint("LEFT", ic, "RIGHT", 7, 0)
-      nm:SetText(sp.name)
-      local tag = W.Font(top:CreateFontString(nil, "OVERLAY"), 11, .33, 1, .47)
-      tag:SetPoint("BOTTOMRIGHT", t, "BOTTOMRIGHT", -8, 8)
-      tag:SetText(RL.Now() == sp.key and "On now" or (RL.MySpec() == sp and "|cffffd24dYour spec|r" or ""))
+      ic:SetPoint("BOTTOMLEFT", t, "BOTTOMLEFT", 5, 4)
+      t.icon = ic
+      t.name = W.Font(top:CreateFontString(nil, "OVERLAY"), 13, 1, 1, 1)
+      t.name:SetPoint("LEFT", ic, "RIGHT", 7, 0)
+      t.tag = W.Font(top:CreateFontString(nil, "OVERLAY"), 11, .33, 1, .47)
+      t.tag:SetPoint("BOTTOMRIGHT", t, "BOTTOMRIGHT", -8, 8)
       W.Hover(t, .06)
-      t:SetScript("OnClick", function() Show(sp) end)
       t:SetScript("OnEnter", function() this.shade:SetAlpha(0) end)
-      t:SetScript("OnLeave", function() this.shade:SetAlpha(RL.picked == sp.key and 0 or .35) end)
+      t:SetScript("OnLeave", function() this.shade:SetAlpha((this.all or RL.picked == this.spec.key) and 0 or .35) end)
+      return t
     end
-    local first
-    for _, sp in ipairs(mine) do if sp.key == RL.picked then first = sp end end
-    Show(first or SpecOf(RL.Now()) or RL.MySpec() or mine[1])
+    local function Set(t, sp, x, y, tw, th, all)
+      t.spec, t.all, t.pw, t.ph = sp, all, tw - 2 * px, th - 2 * px - 26
+      t:SetWidth(tw)
+      t:SetHeight(th)
+      t:ClearAllPoints()
+      t:SetPoint("TOPLEFT", wide, "TOPLEFT", x, -y)
+      t.small:SetWidth(t.pw)
+      t.small:SetHeight(t.ph)
+      t.icon:SetTexture(ICON .. sp.icon)
+      t.name:SetText(sp.short or sp.name)
+      t.name:SetTextColor(ClassCol(sp))
+      local on = RL.Now() == sp.key
+      t.tag:SetText(on and (all and "On" or "On now") or not all and RL.MySpec() == sp and "|cffffd24dYour spec|r" or "")
+      t.shade:SetAlpha(all and 0 or .35)
+      t:Show()
+    end
+    local function Stamp()
+      local like = RL.MySpec()
+      return RL.Size() .. (RL.Now() or "") .. (L.Store().readymap or "") .. (like and like.key or "")
+    end
+    local function Draw(t)
+      local book, key = pfUI.cdm and pfUI.cdm.book, Stamp() .. t.spec.class .. t.spec.key .. t.ph
+      if t.drawn == key and t.book == book then return end
+      t.drawn, t.book = key, book
+      RL.Paint(t.small, t.spec, t.pw, t.ph)
+      return true
+    end
+    -- the row of classes: one class with its layouts beside the big picture, or all of them at once
+    local tabs, grid, View = {}, {}, nil
+    RL.grid, RL.tabs = grid, tabs
+    local painter = CreateFrame("Frame", nil, wide)
+    painter:Hide()
+    -- (all 28 at once would be a hitch: one picture a frame, each only the first time)
+    painter:SetScript("OnUpdate", function()
+      for _, t in ipairs(grid) do if Draw(t) then return end end
+      this:Hide()
+    end)
+    View = function(which, pick)
+      RL.view = which
+      local all = which == "ALL"
+      for _, b in ipairs(tabs) do
+        local c = b.key == which and W.C.accent or W.C.line
+        b:SetBackdropBorderColor(c[1], c[2], c[3], 1)
+        b.label:SetAlpha(b.key == which and 1 or .85)
+      end
+      if all then
+        shot:Hide() info:Hide()
+        for _, t in ipairs(tiles) do t:Hide() end
+        local COLS, LINES = 7, 4
+        local gw = P((full - (COLS + 1) * GAP) / COLS)
+        local gh = floor((BH + GAP + FOOT - (LINES - 1) * GAP) / LINES / px) * px
+        local i = 0
+        for _, class in ipairs(RL.ORDER) do
+          for _, raw in ipairs(RL.SPECS[class] or {}) do
+            i = i + 1
+            local t = grid[i]
+            if not t then
+              t = Tile()
+              grid[i] = t
+              t:SetScript("OnClick", function() View(this.home, this.spec) end)
+            end
+            t.home = class
+            Set(t, RL.ForMe(raw), GAP + math.mod(i - 1, COLS) * (gw + GAP), TOP + GAP + floor((i - 1) / COLS) * (gh + GAP), gw, gh, true)
+          end
+        end
+        painter:Show()
+        return
+      end
+      painter:Hide()
+      for _, t in ipairs(grid) do t:Hide() end
+      shot:Show() info:Show()
+      local list = RL.SPECS[which] or {}
+      local rows = max(3, table.getn(list))
+      local TH = min(P((BH - (rows - 1) * GAP) / rows), P(SW * 9 / 16 + 26))
+      local first
+      for i, raw in ipairs(list) do
+        local sp = RL.ForMe(raw)
+        local t = tiles[i]
+        if not t then
+          t = Tile()
+          tiles[i] = t
+          t:SetScript("OnClick", function() Show(this.spec) end)
+        end
+        Set(t, sp, SX, TOP + GAP + (i - 1) * (TH + GAP), SW, TH)
+        if Seen() then Draw(t) end
+        if sp == pick or not pick and (sp.key == RL.picked or not first and (sp.key == RL.Now() or sp == RL.MySpec())) then first = sp end
+      end
+      for i = table.getn(list) + 1, table.getn(tiles) do tiles[i]:Hide() end
+      Show(first or RL.ForMe(list[1]))
+    end
+    RL.View = View
+    local keys = { "ALL" }
+    for _, class in ipairs(RL.ORDER) do table.insert(keys, class) end
+    local tw = P((full - 11 * GAP) / 10)
+    for i, key in ipairs(keys) do
+      local b = CreateFrame("Button", nil, wide)
+      tabs[i] = b
+      b.key = key
+      b:SetWidth(tw)
+      b:SetHeight(P(28))
+      b:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP + (i - 1) * (tw + GAP), -GAP)
+      W.Flat(b, W.C.card, 1, W.C.line)
+      b.label = W.Font(b:CreateFontString(nil, "OVERLAY"), 12, 1, 1, 1)
+      b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
+      b.label:SetText(key == "ALL" and "All" or RL.CLASSNAME[key])
+      if key ~= "ALL" then b.label:SetTextColor(ClassCol({ from = key })) end
+      W.Hover(b, .08)
+      W.Tip(b, key == "ALL" and "All layouts" or RL.CLASSNAME[key], key == "ALL" and "Every class on one page. Click one to see it big."
+        or key == me and "Made for your class." or "Any class can use them: your own spells go into the arrangement.")
+      b:SetScript("OnClick", function() View(this.key) end)
+    end
     -- (opened again with nothing new: it is still there, no work at all)
     local seen, seenbook
     local function Look()
-      local book, key = pfUI.cdm and pfUI.cdm.book, RL.Size() .. (RL.Now() or "") .. (L.Store().readymap or "")
+      local book, key = pfUI.cdm and pfUI.cdm.book, Stamp()
       if seen == key and seenbook == book then return end
       seen, seenbook = key, book
-      for _, t in ipairs(tiles) do RL.Paint(t.small, t.spec, SW - 2 * px, TH - 2 * px - 26) end
-      for _, sp in ipairs(mine) do if sp.key == RL.picked then Show(sp) end end
+      View(RL.view)
     end
     RL.Look = Look
     wide:SetScript("OnShow", Look)
-    if Seen() then Look() end
+    -- the one that is on first, also when it came from another class
+    if not RL.view then
+      local on = SpecOf(RL.Now())
+      RL.view = on and on.from or me
+    end
+    if Seen() then Look() else View(RL.view) end
 
     if pfUI.screens and pfUI.screens.Box then pfUI.screens.Box(p, true) end
     local _, s = RL.Store()

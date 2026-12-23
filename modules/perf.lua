@@ -1083,7 +1083,8 @@ pfUI:RegisterModule("perf", "vanilla", function ()
         table.insert(st.fx, t)
       end
     end
-    local w, h = UIParent:GetWidth() or 1024, UIParent:GetHeight() or 768
+    local w, h = pfUI.api.ScreenSize()
+    if w <= 0 then w, h = 1024, 768 end
     st.w, st.h = w, h
     -- the boss: your target, when there is one that is not a player
     local boss = _G.UnitExists and _G.UnitExists("target") and not (_G.UnitIsPlayer and _G.UnitIsPlayer("target"))

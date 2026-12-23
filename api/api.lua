@@ -1261,6 +1261,14 @@ function pfUI.api.ScreenPixel(scale)
   if not h or not scale or scale <= 0 then return end
   return 768 / h / scale
 end
+-- ScreenSize: UIParent's width and height in its own units, what places are counted in. Never UIParent:GetWidth(): this
+-- client gives that without the UI scale (22 Dec 2026, scale .711 on 2560 x 1600: 1229 x 768 for a screen of 1728 x 1080, so
+-- a ready-made layout was arranged for a screen too small). The screen is always 768 high at scale 1; 0, 0 = not known yet.
+function pfUI.api.ScreenSize()
+  local s, w, h = UIParent:GetEffectiveScale(), UIParent:GetWidth(), UIParent:GetHeight()
+  if not (s and s > 0 and w and h and w > 0 and h > 0) then return 0, 0 end
+  return w / h * 768 / s, 768 / s
+end
 function pfUI.api.Px(v, name)
   local n = tonumber(v)
   if not n or n <= 0 then return n or v end

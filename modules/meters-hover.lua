@@ -204,7 +204,7 @@ pfUI:RegisterModule("meters-hover", "vanilla", function ()
     -- beside the window, on the side with room
     f:ClearAllPoints()
     local x = win:GetCenter()
-    local sw = UIParent:GetWidth() or 1024
+    local sw = pfUI.api.ScreenSize()
     if x and x * (win:GetEffectiveScale() or 1) / (UIParent:GetEffectiveScale() or 1) > sw / 2 then
       f:SetPoint("TOPRIGHT", bar, "TOPLEFT", -8, 0)
     else

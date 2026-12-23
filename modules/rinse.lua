@@ -1507,7 +1507,7 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
     quick:ClearAllPoints()
     -- beside the bar, on the side with room
     local x = frame:GetCenter()
-    local sw = UIParent:GetWidth() or 1024
+    local sw = pfUI.api.ScreenSize()
     if x and x * (frame:GetEffectiveScale() or 1) / (UIParent:GetEffectiveScale() or 1) > sw / 2 then
       quick:SetPoint("TOPRIGHT", frame, "TOPLEFT", -4, 0)
     else
