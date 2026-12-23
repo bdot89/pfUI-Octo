@@ -2298,3 +2298,11 @@ tests\loopvars.lua finds writes in every file; PFUI_CLOSURES idea: M.Scan also r
 - (23 Dec, user) Click casting belongs to the character: unitframes.clickcast* and <unit>.clickcast are never in a layout (StripShared), a shared layout or a ready-made one leaves them alone (SC.Write), loading a profile keeps yours if you have rules (L.HasClicks / L.KeepClicks). L.FindClicks takes them once from an older layout that still has them. tests\clicks.lua.
 - (23 Dec, Bread) Cast bars: C.castbar.<bar>.decimals "2" = timer as 1.25 / 2.50 (cb.decimals), one decimal is the standard. For the version after 1.7.19.
 - (23 Dec, J...) Combat text db.names was used twice since 1.7.3: the mob name switch AND the names of your areas; a list is "on", and every login made it a list again. Area names are db.areaNames now, CT.SortNames moves saved lists. Lua: a key twice in one table constructor = the last one wins, silently.
+
+### World boss timers (23 Dec 2026, Fqte on Discord; NOT seen in game; new file = full client restart)
+- modules/bosstimers.lua (pfUI.bosstimers = BT), tests/bosstimers.lua, options: Quality of Life > Raid Tools > World bosses, /bosses.
+- GUILD only: raw SendAddonMessage(prefix "pfBT", GUILD), never OctoShare (that also reaches the realm bots). Kept per realm^guild in
+  pfUI_cache.bosstimers; another guild = empty page and the waiting messages are dropped.
+- A kill counts only in the boss's own zone (Kurinnaxx is in the raid too). Seen alive = your target. "gone" = taken out, old kills stay out.
+- No respawn times built in: none published for this realm. The guild sets earliest / latest hours; they travel with the kills (K, W).
+- Fqte's trinket wish was there already: ItemRack > Trinket queue (gear-queue.lua, READY = 30).

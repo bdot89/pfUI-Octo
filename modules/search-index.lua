@@ -3697,6 +3697,15 @@ Molten Core runes	Rune douses in raid chat. Takes a reload to switch on or off.
 Say it	Who posts a douse in raid chat.
 Ask for douses	After each boss with a rune, asks the raid (twice) to douse it, unless it is done.
 #C	
+World bosses	Notes when a world boss dies near you or is your target alive, and tells your guild - nobody else. Everyone in the guild with this on sees the same list. /bosses
+#C	World bosses
+World boss timers	Shared with your guild only.
+Show the list	A small window, there only when a boss is on it. Move it in layout mode.
+Tell me in chat	A line when a boss dies or is seen.
+Respawn times of	How long this boss stays dead. The game does not say, so your guild fills it in once.
+Back at the earliest	Hours after the kill. Goes to your guild too.
+Back at the latest	Hours after the kill. Goes to your guild too.
+#C	
 World markers	Needs DucielPerf or WeirdUtils (world markers on).
 #C	World markers
 World markers	Place and clear them, and the marker bar: the WeirdUtils page.
@@ -5217,6 +5226,7 @@ Disable Module bags-octo
 Disable Module bags-options
 Disable Module bigwigs
 Disable Module bigwigs-options
+Disable Module bosstimers
 Disable Module bubbles
 Disable Module buff
 Disable Module buffs-options

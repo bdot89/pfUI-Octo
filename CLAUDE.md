@@ -252,3 +252,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2248: Layouts & Art stopped, shared list never came (22 Dec 2026, NOT seen in game; ipairs((F())), OS.UserBusy, OS.SendFirst, OS.Why)
 - L2257: Layout too small for the screen, layouts of every class (23 Dec 2026, NOT seen in game; pfUI.api.ScreenSize, RL.ForMe, RL.View)
 - L2280: Combat text and BigWigs per layout, 36 layouts for everyone, frame leaks (23 Dec 2026, NOT seen in game; RL.TEXT, RL.GROUPS, Near, BW.Place, RL.VERSION)
+- L2302: World boss timers, guild only (23 Dec 2026, NOT seen in game; new file = full client restart; BT.Killed, BT.Receive, BT.Window)

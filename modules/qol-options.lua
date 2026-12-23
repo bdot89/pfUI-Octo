@@ -303,6 +303,33 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
         return "|cff888888Runes doused this lockout:|r " .. MR.Count() .. "/" .. MR.TOTAL .. "  |cff888888/douse for the list|r"
       end)
     end
+    -- (23 Dec 2026, Fqte: "World boss tracker that only shares timer with people in your guild")
+    if C.bosstimers then
+      W.Card(p, "World bosses", { icon = "Interface\\Icons\\INV_Misc_Head_Dragon_Blue", tip = "Notes when a world boss dies near you or is your "
+        .. "target alive, and tells your guild - nobody else. Everyone in the guild with this on sees the same list. /bosses" })
+      local function BTUp() if pfUI.bosstimers then pfUI.bosstimers.Apply() end end
+      local function Known()
+        local BT = pfUI.bosstimers
+        local d = BT and BT.Store()
+        return BT, d, d and d.win[BT.pick or "azuregos"]
+      end
+      O.PfChk(p, "World boss timers", "Shared with your guild only.", Group("bosstimers"), "enable", BTUp)
+      O.PfChk(p, "Show the list", "A small window, there only when a boss is on it. Move it in layout mode.", Group("bosstimers"), "window", BTUp)
+      O.PfChk(p, "Tell me in chat", "A line when a boss dies or is seen.", Group("bosstimers"), "tell", BTUp)
+      if pfUI.bosstimers then
+        local list = {}
+        for _, b in ipairs(pfUI.bosstimers.BOSSES) do table.insert(list, { key = b[1], label = b[2] }) end
+        W.Dropdown(p, "Respawn times of", "How long this boss stays dead. The game does not say, so your guild fills it in once.", list,
+          function() return pfUI.bosstimers.pick or "azuregos" end, function(v) pfUI.bosstimers.pick = v O:Refresh() end)
+        local function Hours(v) return v == 0 and "not set" or v .. " h" end
+        W.Slider(p, "Back at the earliest", "Hours after the kill. Goes to your guild too.", 0, 336, 1,
+          function() local _, _, w = Known() return w and w[1] or 0 end,
+          function(v) local BT, _, w = Known() if BT then BT.Window(BT.pick or "azuregos", v, math.max(v, w and w[2] or 0)) end end, Hours)
+        W.Slider(p, "Back at the latest", "Hours after the kill. Goes to your guild too.", 0, 336, 1,
+          function() local _, _, w = Known() return w and w[2] or 0 end,
+          function(v) local BT, _, w = Known() if BT then BT.Window(BT.pick or "azuregos", math.min(v, w and w[1] or 0), v) end end, Hours)
+      end
+    end
     if C.weirdutils then
       W.Card(p, "World markers", { tip = "Needs DucielPerf or WeirdUtils (world markers on)." })
       W.Buttons(p, { { "World markers", function() O:Open("weirdutils") end, 150, "Place and clear them, and the marker bar: the WeirdUtils page." } })
