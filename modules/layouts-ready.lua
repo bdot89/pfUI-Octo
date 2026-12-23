@@ -1708,6 +1708,21 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     return RL.Redo(spec, "Fit " .. L.Store().current .. " to your screen", "It was made for " .. old .. ", your screen is " .. new
       .. " now. A copy of it is saved first. Its name:")
   end
+  -- (23 Dec 2026, user picked Small, reloaded, and nothing was smaller: "didnt work") the layout that is on was made with
+  -- another button size than the one picked: asked at once when it is picked, and once after a login
+  function RL.OtherSize()
+    local r, s = RL.Store()
+    return r.made[s.current] and (r.btn or {})[s.current] ~= RL.Button() and true or false
+  end
+  function RL.Resize()
+    local spec = SpecOf(RL.Now())
+    if not spec or not RL.OtherSize() then return end
+    local size = L.Store().readysize or "normal"
+    local ask = RL.Redo(spec, "Make the buttons " .. size .. "?", L.Store().current .. " is arranged again with " .. size
+      .. " buttons. A copy of it as it is now is saved first. Its name:")
+    if ask then ask.go.label:SetText("Make them " .. size) end
+    return ask
+  end
   -- asked once per screen size, a few seconds after login
   local login = CreateFrame("Frame")
   RL.login = login
@@ -1722,8 +1737,11 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       local old, new = RL.Misfit()
       local r = RL.Store()
       if old and r.asked ~= new then
-        r.asked = new
+        r.asked, r.askedsize = new, RL.Button()
         RL.Fit()
+      elseif not old and RL.OtherSize() and r.askedsize ~= RL.Button() then
+        r.askedsize = RL.Button()
+        RL.Resize()
       end
     end)
   end)
@@ -1880,8 +1898,8 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       local k = 0
       local function Add(text, width, tip, fn) k = k + 1 Button(k, text, width, tip, fn) end
       -- (made with other button sizes than picked now)
-      local other = live and (r.btn or {})[s.current] ~= RL.Button()
-      if other then Add("Use this button size", 0, "Your layout is arranged anew with the size in the picture. A copy of it as it is now is saved first.", function() RL.Redo(sp) end) end
+      local other = live and RL.OtherSize()
+      if other then Add("Use this button size", 0, "Your layout is arranged anew with the size in the picture. A copy of it as it is now is saved first.", function() RL.Resize() end) end
       if live then
         Add("Move things", 120, "Every part becomes a box you can drag. It is kept in this layout.", function() O.MoveFrames() end)
         if not other then Add("Arrange anew", 120, "Back to how it came. A copy of it as you have it now is saved first.", function() RL.Redo(sp) end) end
@@ -2068,7 +2086,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     W.Card(p, "What it changes", { tip = "Used the next time a layout is arranged." })
     W.Dropdown(p, "Button size", "How big the spell and action buttons are. The pictures above show it.",
       { { key = "small", label = "Small" }, { key = "normal", label = "Normal" }, { key = "large", label = "Large" } }, function() return s.readysize or "normal" end,
-      function(v) s.readysize = v ~= "normal" and v or nil if RL.Look then RL.Look() end end)
+      function(v) s.readysize = v ~= "normal" and v or nil if RL.Look then RL.Look() end RL.Resize() end)
     W.Check(p, "Map, menu and buffs too", "The map in the corner with its icons down the side, the small menu over it, your buffs beside it.",
       function() return s.readymap ~= "0" end, function(v) s.readymap = v and "1" or "0" O:Rebuild("readylayouts") end)
     W.Check(p, "Hide action bars until the mouse is over them", "The main bar stays; the cooldown rows show what is ready.",

@@ -214,10 +214,14 @@ do
   local was = C.cdm.bars[1].size
   ok(RL.Store().btn[s.current] == RL.NORMAL, "it knows its button size")
   s.readysize = "small"
-  RL.Apply(one, true)
+  RL.Resize()
+  ok(RL.ask:IsShown() and RL.ask.go.label:GetText() == "Make them small", "picking a size asks at once")
+  Mock.Run(RL.ask.go, "OnClick")
+  ok(not RL.OtherSize() and not RL.Resize(), "done, and not asked again")
   ok(tonumber(C.cdm.bars[1].size) < tonumber(was) and RL.Store().btn[s.current] == RL.SIZES.small, "smaller buttons (" .. was .. " to " .. C.cdm.bars[1].size .. ")")
   s.readysize = nil
   RL.Back()
+  for i = table.getn(s.list), 1, -1 do if string.find(s.list[i], " old", 1, true) then L.Delete(s.list[i]) end end
 end
 -- another class's: put on, known again, and back
 do

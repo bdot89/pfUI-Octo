@@ -2266,3 +2266,4 @@ tests\loopvars.lua finds writes in every file; PFUI_CLOSURES idea: M.Scan also r
   bars too; ready.btn[layout] = the size it was made with, the page offers "Use this button size" when it differs.
 - RL.Paint: textures of ONE draw layer have no fixed order in the game (the view covered bar backs, empty slots, some icons).
   Whatever overlaps needs different layers (T's last argument); a test checks no two pieces of a layer overlap.
+- (23 Dec) Picking a Button size asks at once and once after login (RL.Resize, RL.OtherSize): the user had picked Small, reloaded, and nothing changed.
