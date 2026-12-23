@@ -2273,3 +2273,6 @@ tests\loopvars.lua finds writes in every file; PFUI_CLOSURES idea: M.Scan also r
   letters (6 at least); worked out once per key, size and font.
 - Leveling choice (C.layouts.readylevel yes / no / nil = by level, RL.Leveling, ready.lvl[layout]): big experience bar with numbers, more
   quests, one meter, no raid parts; picking asks at once, reaching 60 asks at the next login.
+- Your screens: a click on a tile asks (L.AskSwitch), its right-click menu (L.TileMenu) opens at the mouse, kept on the tile.
+- Beast Training (Morlitanan): professions-octo.lua PO.Plain (profession look off: 21 rows, search and ticks under the list) and
+  PO.Points (own training points text; the client only shows its own with iconIndex 3 and it lay under the panels).

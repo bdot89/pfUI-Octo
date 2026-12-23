@@ -2327,7 +2327,7 @@ My screen as a code	Your screen as it is now, as text to send.
 #P	layouts	Your screens
 #C	
 Your screens	Layouts - Normal, Raid, PvP and any you make - each remember where every frame is (everything you move in Move frames), whether the meters show, a gear set and, only if you tick Its own spells, the spells on your action bars. Switch with the button on your screen (click = next, right-click = pick), /layout, or a tile here. Whatever you arrange while in a layout is kept for it. A talent spec can pick a layout too (Gear > Talent specs): changing spec at the Brainwashing Device switches to it, with that spec's own spells in it.
-Saved screens	Click one to switch: the screen you are in is saved by itself. Right-click to rename it, change its picture or colour, or delete it.
+Saved screens	Click one to switch: it asks first, and the screen you are in is saved. Right-click to rename it, change its picture or colour, or delete it.
 #C	Saved screens
 Move frames	Arrange this layout: what you move is kept for the layout you are in.
 Copy this layout to the others	Start the other layouts from this one.

@@ -343,6 +343,42 @@ for k, v in pairs(C.disabled) do if v == "0" and dis[k] == nil then C.disabled[k
 Cmp(whole, L.CfgCopy(), "") Cmp(L.CfgCopy(), whole, "")
 ok(s.current == "Spare" and table.getn(left) == 0, "a plain switch leaves nothing of the ready-made one behind (" .. table.getn(left) .. " " .. tostring(left[1]) .. ")")
 
+-- your saved screens: a click asks, only its Switch button switches; right-click has everything, delete too
+do
+  L.New("Asked")
+  O:Page("layouts")
+  L.PaintTiles()
+  local function T(name) for _, t in ipairs(L.tiles) do if t.layout == name then return t end end end
+  local function Q() local d = _G["pfQuestionDialog"] return d and d:IsShown() and d or nil end
+  local function Press(f, btn) local a = _G.arg1 _G.arg1 = btn Mock.Run(f, "OnClick", btn) _G.arg1 = a end
+  local function Line(m, key) for _, e in ipairs({ m:GetChildren() }) do if rawget(e, "key") == key then return e end end end
+  local home, n0 = s.current, table.getn(s.list)
+  Press(T("Asked"), "LeftButton")
+  ok(Q() and s.current == home, "a click only asks")
+  Press(Q().no, "LeftButton")
+  ok(not Q() and s.current == home, "Cancel: still in the same screen")
+  Press(T(home), "LeftButton")
+  ok(not Q(), "the one you are in asks nothing")
+  Press(T("Asked"), "RightButton")
+  local m = T("Asked").menu
+  ok(m:IsShown() and Line(m, "switch") and Line(m, "rename") and Line(m, "icon") and Line(m, "color") and Line(m, "delete"), "right-click: every option")
+  Press(T("Asked"), "RightButton")
+  ok(T("Asked").menu == m, "the menu is made once")
+  Press(T(home), "RightButton")
+  ok(not Line(T(home).menu, "delete") and not Line(T(home).menu, "switch") and Line(T(home).menu, "rename"), "the one you are in: no delete, no switch")
+  T(home).menu:Hide()
+  Press(T("Asked"), "LeftButton")
+  Press(Q().yes, "LeftButton")
+  ok(s.current == "Asked" and not Q(), "Switch switches")
+  L.Go(home)
+  L.PaintTiles()
+  Press(T("Asked"), "RightButton")
+  Press(Line(T("Asked").menu, "delete"), "LeftButton")
+  ok(Q() and L.Has("Asked"), "Delete asks")
+  Press(Q().yes, "LeftButton")
+  ok(not L.Has("Asked") and table.getn(s.list) == n0 - 1 and s.current == home, "and deletes only that one")
+end
+
 -- a saved screen's picture
 local shot = RL.Shot("1920x1080;player,300,600,400,640,0,0;dots,400,600,500,620,8,1;cdm,1,2,3,4,1,3;junk")
 ok(shot and table.getn(shot.boxes) == 3 and shot.boxes[1].x1 == 576 and shot.boxes[2].n == 8, "a saved picture is read")
