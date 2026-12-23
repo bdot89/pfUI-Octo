@@ -2,6 +2,24 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.18", {
+    { "64 finished screens, one click", "open Layouts & Art > Ready-made screens and pick one. 28 are made for every class and spec, and 36 are for everyone: tanks, healers, melee, ranged, anyone, ultrawide, small screens, slow PCs and fast PCs." },
+    { "The whole screen, not just the frames", "every layout places your frames, cooldowns, action bars, meters, loot rolls, OctoDoTs and BigWigs to fit your own screen size. Each has its own combat text too: its own places, sizes, letters, movement and crits." },
+    { "Made to fit you", "use any class's layout and your own spells go in. Choose small, normal or large buttons, and a leveling or a level 60 version." },
+    { "Share your UI live, no codes", "press Share my screen and our realm bot carries your whole layout to other pfUI Octo players on your realm. Nothing to copy, no website and no addon update. They find it under Shared screens, see a picture first, and use it with a click. It fits itself to their screen." },
+    { "Find the best ones", "filter shared screens by class, spec, role and date. Give stars to the ones you use, and open a creator's page to see everything they made. Creators level up with their stars." },
+    { "Your own UI is safe", "it is saved under a name you pick before anything changes, and you can go back to it at any time. Your BigWigs places come back with it." },
+    { "Your saved screens as pictures", "see which is which. A click asks before it switches; right-click has the other options, like rename and delete." },
+    { "Far less work every frame", "134 parts of pfUI now share one clock. 160 scripts used to run on every single frame; now it is 27." },
+    { "Far less memory churn in raids", "a 40-player fight leaves about 280 KB of throwaway memory a second instead of 776, about 64% less. That means less cleaning up in the middle of a fight, which is what causes small stutters." },
+    { "Long evenings stay light", "switching layouts and new whispers no longer leave old windows behind. 15 layout switches used to leave 2,562 of them; now it is 2. Long lists have a limit." },
+    { "Lighter threat meter and DoT bar", "the threat meter does much less work, and the target DoT bar rests while nothing changes." },
+    { "Power bar", "your mana, rage or energy as a bar of its own, anywhere on the screen." },
+    { "Key names fit small buttons", "long ones are shortened, so they stay readable." },
+    { "Mailbox fixed", "taking one mail no longer takes the item of the next one too (Lobo)." },
+    { "Beast Training fixed", "the search box is off the list and your pet's training points show again (Morlitanan)." },
+    { "Right places at any UI scale", "parts that work out the screen size no longer get it wrong at some UI scales." },
+  } },
   { "1.7.17", {
     { "Adverts window", "groups, PvP, trade and guild adverts from your chat channels, sorted into one window, with role filters and a search (type mc to find Molten Core). Your normal chat stays as it is (idea: Bread)." },
     { "One chat button for Raid chat and Adverts", "with both on it opens a small menu to pick from; with one on it opens that one. Right-click always shows both." },
@@ -196,8 +214,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.79", {
     { "Auto Loot without the flash (thanks Diovanis)", "mining, herbs, skinning, chests and corpses you open yourself no longer flash the loot window when Auto Loot takes everything. It only shows if something is left (a full bag, Bind on Pickup) or you hold Shift." },
-  } },
-  { "1.4.78", {
-    { "Combat text areas in Layout Mode", "the mouse wheel and Size % now make the numbers themselves bigger or smaller (text size and area together), instead of only growing the box. The box always matches where the text shows, and a drag after a resize keeps the new place. A typed width or height changes only that side." },
   } },
 }

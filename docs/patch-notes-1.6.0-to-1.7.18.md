@@ -1,8 +1,8 @@
 # pfUI Octo: everything since the speed work started (21 to 23 December 2026)
 
-1.6.0 to 1.7.17 are released. **1.7.18 is not released yet.** Numbers marked * were measured in our test setup, not in the game.
+Numbers marked * were measured in our test setup, not in the game.
 
-## 1.7.18 (coming)
+## 1.7.18
 
 New files: close the game completely and start it again.
 
@@ -36,7 +36,6 @@ New files: close the game completely and start it again.
 - Fight history, chat and advert lists have limits, so they cannot grow all evening.
 
 **Fixed**
-- Login freeze from an earlier test build of 1.7.18.
 - Taking one mail no longer takes the item of the next mail too (Lobo).
 - Beast Training: the search box lay over the list and the training points were hidden (Morlitanan).
 - Places on the screen were worked out wrong at some UI scales.
