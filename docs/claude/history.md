@@ -2293,3 +2293,4 @@ tests\loopvars.lua finds writes in every file; PFUI_CLOSURES idea: M.Scan also r
 - Leaks: api/unitframes.lua dropped 32 buff buttons when buffs went "off" and made new ones when on (170 frames per layout switch);
   now kept in f.buffspool / f.debuffspool. chat-whispers.lua made a window per person: a closed one is used again, 30 open at most
   (never one with unread lines).
+- (23 Dec) The view behind the pictures is a faint hint (RL.DIM; user: "this back ground makes stuff hard to see"); timer numbers only on icons of 15 or more.

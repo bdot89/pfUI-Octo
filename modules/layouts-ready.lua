@@ -1763,6 +1763,8 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   -- lines. Everything stands on whole screen pixels. Its pieces are made once and used again for the next spec.
   local WHITE = "Interface\\Buttons\\WHITE8X8"
   local BARTEX = "Interface\\AddOns\\pfUI\\img\\bar_gradient"
+  -- (23 Dec 2026, user: "this back ground makes stuff hard to see") the view is only a hint: at .62 its lines fought with the bars
+  RL.DIM = { .2, .21, .25 }
   RL.VIEW = { WARRIOR = "DireMaul", PALADIN = "Scholomance", HUNTER = "Enviroment", ROGUE = "Deadmines", PRIEST = "Uldaman", SHAMAN = "WailingCaverns",
     MAGE = "DireMaul", WARLOCK = "MoltenCore", DRUID = "ZulGurub" }
   local CLASSES = { "MAGE", "ROGUE", "WARRIOR", "WARLOCK", "HUNTER", "PRIEST", "DRUID", "PALADIN" }
@@ -1926,7 +1928,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     if not W then W, H = RL.Screen() end
     -- (right after login the screen's size may not be known yet)
     if not (W and H and W > 600 and H > 400) then W, H = 1920, 1080 end
-    T(0, 0, w, h, "Interface\\Glues\\LoadingScreens\\LoadScreen" .. (RL.VIEW[spec.from or mine] or "Enviroment"), .62, .64, .7, 1, (big or spec.boxes) and { .14, .86, .27, .78 } or { .05, .95, .4, .77 }, "BACKGROUND")
+    T(0, 0, w, h, "Interface\\Glues\\LoadingScreens\\LoadScreen" .. (RL.VIEW[spec.from or mine] or "Enviroment"), RL.DIM[1], RL.DIM[2], RL.DIM[3], 1, (big or spec.boxes) and { .14, .86, .27, .78 } or { .05, .95, .4, .77 }, "BACKGROUND")
     local k = h / H
     -- (a wide screen: its middle is what counts)
     local off = (W * k - w) / 2
@@ -2084,7 +2086,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
             elseif id == "dots" then
               if i <= 5 or cols > 9 and i <= 6 then
                 Pic(ax, ay, bx, by, ICON .. DEBUFFS[math.mod(i - 1, 6) + 1])
-                Word(({ "12", "9", "21", "4", "28", "15" })[i], min(13, ch * .45), "CENTER", (ax + bx) / 2, (ay + by) / 2, 1, .9, .4)
+                if ch >= 15 then Word(({ "12", "9", "21", "4", "28", "15" })[i], min(13, ch * .45), "CENTER", (ax + bx) / 2, (ay + by) / 2, 1, .9, .4) end
               end
             elseif id == "cdm" then
               seq = seq + 1
