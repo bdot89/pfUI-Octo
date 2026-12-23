@@ -527,6 +527,63 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
     end
   end
 
+  -- (23 Dec 2026, Morlitanan on Discord: "the beast training window is broken ... i also cant see how many training points
+  -- pet has") pfUI's own skin (the profession look off) made the list longer and left OctoWoW's search box and ticks on
+  -- it: the list ends two rows sooner there, search and ticks under it
+  function PO.Plain(k)
+    local f, list, search = _G[k.frame], _G[k.list], _G[k.search]
+    if not f or f.octoProf or not list or not list.backdrop or not search then return end
+    local mats, skill = _G[k.mats], _G[k.skill]
+    if not f.octoPlain then
+      f.octoPlain = true
+      _G[k.displayed] = 21
+      list:SetHeight(338)
+      for i = 22, 30 do if _G[k.row .. i] then _G[k.row .. i]:Hide() end end
+      Place(search, "TOPLEFT", list, "BOTTOMLEFT", -4, -9)
+      search:SetHeight(18)
+      if mats then mats:SetScale(.8) Place(mats, "TOPLEFT", list, "BOTTOMLEFT", 124 / .8, -8 / .8) end
+      if skill then skill:SetScale(.8) Place(skill, "TOPLEFT", list, "BOTTOMLEFT", 232 / .8, -8 / .8) end
+      local lvl = f:GetFrameLevel() + 6
+      for _, b in ipairs({ search, mats or search, skill or search }) do b:SetFrameLevel(lvl) end
+      if f:IsShown() and _G[k.update] then pcall(_G[k.update]) end
+    end
+    -- (Beast Training has no ticks: the box takes the whole width)
+    local w = mats and mats:IsShown() and 118 or 328
+    if search.octoWide ~= w then search.octoWide = w search:SetWidth(w) end
+  end
+
+  -- the pet's training points, left of Train. The game's own words lie under the window's panels, and only come when the
+  -- game finds which spell opened the window; ours ask the pet
+  function PO.Points()
+    local f, create, list = _G.CraftFrame, _G.CraftCreateButton, _G.CraftListScrollFrame
+    if not f or not create or not (f.octoProf or list and list.backdrop) then return end
+    local _, class = UnitClass("player")
+    local total, spent
+    if class == "HUNTER" and GetPetTrainingPoints and not (GetCraftDisplaySkillLine and GetCraftDisplaySkillLine()) then
+      total, spent = GetPetTrainingPoints()
+    end
+    local p = f.octoPoints
+    if not total or not UnitExists("pet") then
+      if p then p:Hide() end
+      return
+    end
+    if not p then
+      p = CreateFrame("Frame", nil, f)
+      f.octoPoints = p
+      p:SetWidth(170)
+      p:SetHeight(20)
+      p:SetPoint("RIGHT", create, "LEFT", -10, 0)
+      p.text = p:CreateFontString(nil, "OVERLAY")
+      p.text:SetFont(pfUI.font_default, tonumber(C.global.font_size) or 12, "OUTLINE")
+      p.text:SetPoint("RIGHT", p, "RIGHT", 0, 0)
+      p.text:SetJustifyH("RIGHT")
+    end
+    p:SetFrameLevel(create:GetFrameLevel())
+    p.text:SetText("|cffffd100" .. (_G.TRAINING_POINTS or "Training Points:") .. "|r " .. (total - (spent or 0)))
+    for _, n in ipairs({ "CraftFramePointsText", "CraftFramePointsLabel" }) do if _G[n] then _G[n]:Hide() end end
+    p:Show()
+  end
+
   for _, k in pairs(PO.KINDS) do
     local kind = k
     local function Hook()
@@ -538,7 +595,18 @@ pfUI:RegisterModule("professions-octo", "vanilla", function ()
         PO.Size(kind)
         if pfUI.profart and pfUI.profart.Paint then pfUI.profart.Paint(kind) end
         PO.Paint(kind)
+        PO.Plain(kind)
+        if kind.frame == "CraftFrame" then PO.Points() end
       end)
+      if hooksecurefunc and _G[kind.update] then
+        hooksecurefunc(kind.update, PO.Guard("plain", function()
+          if f.octoPlain then PO.Plain(kind) end
+          if kind.frame == "CraftFrame" then PO.Points() end
+        end))
+      end
+      if hooksecurefunc and kind.frame == "CraftFrame" and _G.Craft_UpdateTrainingPoints then
+        hooksecurefunc("Craft_UpdateTrainingPoints", function() PO.Points() end)
+      end
     end
     if HookAddonOrVariable then HookAddonOrVariable(kind.addon, Hook) else Hook() end
   end

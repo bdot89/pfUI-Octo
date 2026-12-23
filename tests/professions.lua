@@ -76,6 +76,41 @@ do
   fs.SetTextColor, b1.SetTextColor = nil, nil
 end
 
+-- (23 Dec 2026, Morlitanan) pfUI's plain skin: the search box under the list, not on it; the pet's training points
+do
+  local old = {}
+  for _, n in ipairs({ "UnitClass", "UnitExists", "GetPetTrainingPoints" }) do old[n] = rawget(_G, n) end
+  local list = _G[k.list]
+  local bd, look = list.backdrop, f.octoProf
+  list.backdrop, f.octoProf = CreateFrame("Frame", nil, f), nil
+  _G[k.mats]:Hide()
+  PO.Plain(k)
+  local p = _G[k.search].points[1]
+  ok(_G.CRAFTS_DISPLAYED == 21 and list:GetHeight() == 338 and p[2] == list and p[3] == "BOTTOMLEFT" and p[5] < 0 and not _G[k.row .. 22]:IsShown(),
+    "plain window: the search box is under the list")
+  ok(_G[k.search]:GetWidth() == 328, "no ticks: the whole width")
+  _G[k.mats]:Show()
+  PO.Plain(k)
+  ok(_G[k.search]:GetWidth() == 118, "beside the ticks: a small one")
+  local e = pfUI.env
+  local uc, ue = rawget(e, "UnitClass"), rawget(e, "UnitExists")
+  e.UnitClass = function() return "Hunter", "HUNTER" end
+  e.UnitExists = function(u) return u == "pet" end
+  _G.GetPetTrainingPoints = function() return 300, 265 end
+  _G.GetCraftDisplaySkillLine = function() return nil end
+  PO.Points()
+  ok(f.octoPoints and f.octoPoints:IsShown() and string.find(f.octoPoints.text:GetText(), " 35$"), "Beast Training: 35 points left")
+  _G.GetPetTrainingPoints = function() return 0, 0 end
+  PO.Points()
+  ok(string.find(f.octoPoints.text:GetText(), " 0$"), "none left says 0")
+  _G.GetCraftDisplaySkillLine = function() return "Enchanting", 225, 225 end
+  PO.Points()
+  ok(not f.octoPoints:IsShown(), "a hunter's Enchanting: none")
+  e.UnitClass, e.UnitExists = uc, ue
+  list.backdrop, f.octoProf, f.octoPlain = bd, look, nil
+  for _, n in ipairs({ "UnitClass", "UnitExists", "GetPetTrainingPoints" }) do rawset(_G, n, old[n]) end
+end
+
 -- the worn look on another window
 local sb = CreateFrame("Frame", nil, UIParent)
 pfUI.api.CreateBackdrop(sb)
