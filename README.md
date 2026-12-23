@@ -153,6 +153,15 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.19
+
+Coming from 1.7.18, a /reload is enough. From an older version, close the game completely first.
+
+- 🖱️ **Click casting stays the same in every layout:** your click casting now belongs to your character. Switching layouts, using a shared layout or loading a profile no longer changes it. If your rules are only left in one of your older layouts, pfUI brings them back once by itself.
+- 🌍 **Layouts work across realms:** Y'Shaarj and N'Zoth share one list, so a layout shared on one can be used on the other. Share yours once and use it on your other characters too. (On C'Thun, share with a code for now.)
+- 🏆 **Become a creator:** open Layouts & Art > Shared layouts > My creator page, pick a name and write a few words about yourself, then press Share my layout. Players who use your layouts can give 1 to 5 stars, and all your stars together raise your creator level.
+- 🏷️ **Clearer names:** Ready-made layouts, Shared layouts, Your layouts and Share my layout. "Screen" was confusing (Big Ouwl).
+
 ## 📜 New in 1.7.18
 
 **New files: close the game completely and start it again.** /reload is not enough.
