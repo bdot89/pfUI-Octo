@@ -2,6 +2,9 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.21", {
+    { "Mob names in combat text stay off", "since 1.7.3 the names came back on at every login, whatever you had picked. Now your choice stays. Names start off for everyone after this update: want them? Tick \"Mob and player names\" on the Combat Text page once. Names you gave your own areas are kept (J...)." },
+  } },
   { "1.7.20", {
     { "Cast bar with two decimals", "switch on \"Two decimals\" under Unit Frames > Cast bars and the timer shows 1.25 / 2.50 instead of 1.2 / 2.5. Your own, your target's and your focus' cast bar each have their own switch. Off until you switch it on (Bread and a friend)." },
   } },
@@ -213,8 +216,5 @@ pfUI.octoNotes = {
   { "1.4.82", {
     { "Raid pets get their own layout", "Unit Frames > Raid layout > Raid pets: rows or columns, how many pets per line and which way it grows (or keep it like the raid frames). Right-clicking the Raid Pets box in Layout Mode opens that card." },
     { "UI layouts leave Auto Loot alone", "switching or loading a layout no longer turns Auto Loot on or off; it stays as you set it." },
-  } },
-  { "1.4.81", {
-    { "Micro menu and bag bar live with the action bars", "their settings (on / off, when they show, how faded) are now on Action Bars > Bars, with \"Micro menu\" and \"Bag bar\" buttons under the bar tabs. Right-clicking either one in Layout Mode opens that card straight away." },
   } },
 }

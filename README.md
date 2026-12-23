@@ -153,6 +153,12 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.21
+
+Coming from 1.7.18 or newer, a /reload is enough. From an older version, close the game completely first.
+
+- 🏷️ **Mob names in combat text stay off:** since 1.7.3 the names came back on at every login, whatever you had picked. Now your choice stays. Names start off for everyone after this update: want them? Tick "Mob and player names" on the Combat Text page once. Names you gave your own areas are kept (J...).
+
 ## 📜 New in 1.7.20
 
 Coming from 1.7.18 or 1.7.19, a /reload is enough. From an older version, close the game completely first.
