@@ -2295,3 +2295,4 @@ tests\loopvars.lua finds writes in every file; PFUI_CLOSURES idea: M.Scan also r
   (never one with unread lines).
 - (23 Dec) The view behind the pictures is a faint hint (RL.DIM; user: "this back ground makes stuff hard to see"); timer numbers only on icons of 15 or more.
 - (23 Dec, Big Ouwl) What players read says "layout", never "screen", and never names the bots: Ready-made / Shared / Your layouts, Share my layout. Ids, files and saved keys keep their names. For the version after 1.7.18.
+- (23 Dec, user) Click casting belongs to the character: unitframes.clickcast* and <unit>.clickcast are never in a layout (StripShared), a shared layout or a ready-made one leaves them alone (SC.Write), loading a profile keeps yours if you have rules (L.HasClicks / L.KeepClicks). L.FindClicks takes them once from an older layout that still has them. tests\clicks.lua.

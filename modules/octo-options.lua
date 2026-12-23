@@ -3807,7 +3807,11 @@ X.NAV_W = NAV_W
     local src = pfUI.Profile(name)
     if not src then return end
     local keep = { layouts = C.layouts }
+    local frames = pfUI_config.unitframes
     _G.pfUI_config = CopyTable(src)
+    -- (23 Dec 2026) your own click casting stays; a character without any takes the profile's
+    local LY = pfUI.layouts
+    if LY and LY.HasClicks and LY.HasClicks(frames) then LY.KeepClicks(frames, pfUI_config.unitframes) end
     -- (a profile saved before 2 Dec 2026 has no layouts: this character's saved layout spots go,
     -- so a layout switch cannot put the old frames back; each layout starts from the profile)
     if type(pfUI_config.layouts) ~= "table" then

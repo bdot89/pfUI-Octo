@@ -243,7 +243,12 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     if not (w1 and h1 and w1 > 300 and h1 > 200) then w1, h1 = w2, h2 end
     -- every shared part starts from the standard settings, then theirs
     for p in pairs(allowed) do
-      if type(def[p]) == "table" then cfg[p] = L.Copy(def[p]) end
+      if type(def[p]) == "table" then
+        local was = cfg[p]
+        cfg[p] = L.Copy(def[p])
+        -- (your click casting stays yours)
+        if p == "unitframes" then L.KeepClicks(was, cfg[p]) end
+      end
     end
     local places = 0
     for _, line in ipairs(s.lines) do
@@ -294,7 +299,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
             end
             last = k
           end
-          if t and last and deep > 1 and not Private(last) and d[last] ~= nil then
+          if t and last and deep > 1 and not Private(last) and not string.find(last, "^clickcast") and d[last] ~= nil then
             local good = SC.Fits(d[last], v)
             if good ~= nil then t[last] = good end
           end

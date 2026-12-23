@@ -258,6 +258,7 @@ SC.win:Hide()
 for k, v in pairs(keep.cfg) do if type(v) == "table" then C[k] = Copy(v) end end
 C.position = Copy(keep.pos)
 C.unitframes.player.width = "111"
+C.unitframes.clickcast_shift, C.unitframes.player.clickcast = "Flash Heal(Rank 7)", "1"
 local home = s.current
 C.disabled = C.disabled or {}
 C.disabled.swing = "1"
@@ -269,6 +270,8 @@ ok(not SC.win:IsShown(), "it goes when it is here")
 ok(RL.ask:IsShown() and s.current == home and C.unitframes.player.width == "111", "Bob is asked to save his own first (" .. tostring(SC.status) .. ")")
 Mock.Run(RL.ask.go, "OnClick")
 ok(s.current == "Alice's arms" and C.unitframes.player.width == "287" and reloads == 1, "then it is on, one reload (" .. tostring(s.current) .. ")")
+ok(C.unitframes.clickcast_shift == "Flash Heal(Rank 7)" and C.unitframes.player.clickcast == "1", "Bob keeps his own click casting")
+C.unitframes.clickcast_shift, C.unitframes.player.clickcast = "", "0"
 ok(C.position.pfTarget and C.position.pfTarget.scale == 1.1 and L.Has(home), "places and sizes too, Bob's own is kept")
 local _, class = UnitClass("player")
 ok(C.cdm.bars[1].size == "41" and C.cdm.bars[1].spells[1].name == "Mortal Strike" and C.cdm.bars[1].spells[2].name == "Bloodrage" and not C.cdm.bars[1].spells[3], "and the cooldown row")

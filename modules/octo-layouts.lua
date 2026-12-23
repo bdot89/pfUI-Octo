@@ -291,7 +291,42 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
   -- settings every layout shares: the world map's marks. A layout switch (by zone, at login) put back the marks the layout
   -- was saved with. Never saved with a layout, never put back from one (older saved layouts still hold them: skipped).
   L.SHAREDKEYS = { gather = { mappins = true, pinherbs = true, pinore = true, pinfish = true } }
+  -- (23 Dec 2026, user: "click casting rules change on profiles switch they should be the same") the spells on your clicks
+  -- belong to the character: the rules (unitframes.clickcast...) and which frames use them (unitframes.<unit>.clickcast)
+  local function Clicks(u, fn)
+    if type(u) ~= "table" then return end
+    for k, v in pairs(u) do
+      if type(k) == "string" and string.find(k, "^clickcast") then fn(nil, k, v)
+      elseif type(v) == "table" and v.clickcast ~= nil then fn(k, "clickcast", v.clickcast) end
+    end
+  end
+  -- any rule of your own? (left = target and right = menu are the standard)
+  function L.HasClicks(u)
+    local own
+    Clicks(u, function(unit, k, v)
+      if not unit and k ~= "clickcasttarget" and v ~= "" and not (k == "clickcast" and v == "target") and not (k == "clickcast2" and v == "menu") then own = true end
+    end)
+    return own
+  end
+  -- the click casting of one set of unit frame settings into another
+  function L.KeepClicks(from, to)
+    if type(from) ~= "table" or type(to) ~= "table" or from == to then return end
+    Clicks(from, function(unit, k, v)
+      if not unit then to[k] = v elseif type(to[unit]) == "table" then to[unit][k] = v end
+    end)
+  end
   local function StripShared(out)
+    if type(out.unitframes) == "table" then
+      local t = {}
+      for k, v in pairs(out.unitframes) do
+        if type(v) == "table" and v.clickcast ~= nil then
+          local u = {}
+          for k2, v2 in pairs(v) do if k2 ~= "clickcast" then u[k2] = v2 end end
+          t[k] = u
+        elseif not (type(k) == "string" and string.find(k, "^clickcast")) then t[k] = v end
+      end
+      out.unitframes = t
+    end
     for part, keys in pairs(L.SHAREDKEYS) do
       if type(out[part]) == "table" then
         local t = {}
@@ -401,6 +436,28 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
   for _, p in pairs(_G.pfUI_profiles or {}) do
     if type(p) == "table" and type(p.layouts) == "table" then L.Pack(p.layouts) end
   end
+  -- (23 Dec 2026) once: rules that only an older saved layout still has come over to the character
+  function L.FindClicks()
+    local s = Store()
+    if s.clicks == "1" then return end
+    s.clicks = "1"
+    if type(pfUI_config.unitframes) ~= "table" or L.HasClicks(pfUI_config.unitframes) then return end
+    for _, name in ipairs(s.list or {}) do
+      local cfg = L.Cfg(s, s.saved and s.saved[name])
+      if cfg and L.HasClicks(cfg.unitframes) then
+        L.KeepClicks(cfg.unitframes, pfUI_config.unitframes)
+        return name
+      end
+    end
+  end
+  if L.FindClicks() then
+    local f = CreateFrame("Frame")
+    f:RegisterEvent("PLAYER_ENTERING_WORLD")
+    f:SetScript("OnEvent", function()
+      this:UnregisterAllEvents()
+      if L.LIVE and L.LIVE.unitframes then pcall(L.LIVE.unitframes) end
+    end)
+  end
   -- into the live settings in place: modules keep their own handles on parts
   -- of pfUI_config, so tables are filled, never swapped; a setting the saved
   -- copy does not have (newer than it) keeps its value
@@ -478,10 +535,11 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     if type(cfg.bigwigs) == "table" and type(pfUI_config.bigwigs) == "table" then pfUI_config.bigwigs.place = Copy(cfg.bigwigs.place) end
     local live = {}
     for part in pairs(L.SHAREDKEYS) do live[part] = pfUI_config[part] end
+    live.unitframes = pfUI_config.unitframes
     live = StripShared(live)
     for k, v in pairs(cfg) do
       local now = pfUI_config[k]
-      if L.SHAREDKEYS[k] then now = live[k] end
+      if live[k] ~= nil then now = live[k] end
       if not L.SHARED[k] and not Same(now, v) then changed[k] = true end
     end
     -- (the bottom bars' own texts take a reload; the arrow's settings do not)
