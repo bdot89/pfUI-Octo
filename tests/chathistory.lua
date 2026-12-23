@@ -110,6 +110,26 @@ if WH and WH.OpenChannel then
   local bc = WH.windows.Bidwell
   ok(bc and bc.day, "an old whisper opens with its kept lines and day dividers")
   WH.CloseAll()
+  -- (23 Dec 2026) an evening of whispers: closed windows are used again, the tabs never pile up
+  do
+    for i = 1, 5 do WH.Add("Passing" .. i, "in", "hi " .. i) WH.Close("Passing" .. i) end
+    local n = table.getn(Mock.frames)
+    for i = 6, 60 do WH.Add("Passing" .. i, "in", "hi " .. i) WH.Close("Passing" .. i) end
+    ok(table.getn(Mock.frames) == n, "60 people, closed after: no new windows (" .. table.getn(Mock.frames) - n .. ")")
+    local c = WH.windows.Passing60
+    ok(c and c.who == "Passing60" and c.tab.who == "Passing60" and c.tab.x.who == "Passing60" and not WH.windows.Passing50, "the window is that person's now")
+    WH.CloseAll()
+    for i = 1, 60 do WH.Add("Open" .. i, "in", "hi") WH.Seen(WH.windows["Open" .. i]) end
+    local open = 0
+    for _, w in pairs(WH.windows) do if w.open and not w.chan then open = open + 1 end end
+    ok(open <= WH.MAXOPEN + 1, "read ones close by themselves over " .. WH.MAXOPEN .. " (" .. open .. ")")
+    WH.CloseAll()
+    for i = 1, 60 do WH.Add("Unread" .. i, "in", "hi") end
+    local got = 0
+    for i = 1, 60 do if WH.windows["Unread" .. i] then got = got + 1 end end
+    ok(got == 60, "one you have not read is never closed (" .. got .. ")")
+    WH.CloseAll()
+  end
 end
 
 -- NEW STYLE (chat-bar.lua): the chat does not start in the mock, so a stand-in left chat with its tab strip,

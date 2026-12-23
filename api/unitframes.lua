@@ -902,6 +902,9 @@ function pfUI.uf:UpdateConfig()
   if f.config.buffs == "off" then
     for i=1, 32 do
       if f.buffs and f.buffs[i] then
+        -- (23 Dec 2026) kept, not dropped: a frame can never be freed, so off and on again made a whole new set each time
+        f.buffspool = f.buffspool or {}
+        f.buffspool[i] = f.buffs[i]
         f.buffs[i]:Hide()
         f.buffs[i] = nil
       end
@@ -916,6 +919,10 @@ function pfUI.uf:UpdateConfig()
       local perrow = f.config.buffperrow
       local row = floor((i-1) / perrow)
 
+      if not f.buffs[i] and f.buffspool and f.buffspool[i] then
+        f.buffs[i] = f.buffspool[i]
+        f.buffs[i]:Show()
+      end
       f.buffs[i] = f.buffs[i] or CreateFrame("Button", "pfUI" .. f.fname .. "Buff" .. i, f)
       f.buffs[i].texture = f.buffs[i].texture or f.buffs[i]:CreateTexture()
       f.buffs[i].texture:SetTexCoord(.08, .92, .08, .92)
@@ -991,6 +998,8 @@ function pfUI.uf:UpdateConfig()
   if f.config.debuffs == "off" then
     for i=1, 32 do
       if f.debuffs and f.debuffs[i] then
+        f.debuffspool = f.debuffspool or {}
+        f.debuffspool[i] = f.debuffs[i]
         f.debuffs[i]:Hide()
         f.debuffs[i] = nil
       end
@@ -1002,6 +1011,10 @@ function pfUI.uf:UpdateConfig()
     for i=1, 32 do
       if i > tonumber(f.config.debufflimit) then break end
 
+      if not f.debuffs[i] and f.debuffspool and f.debuffspool[i] then
+        f.debuffs[i] = f.debuffspool[i]
+        f.debuffs[i]:Show()
+      end
       f.debuffs[i] = f.debuffs[i] or CreateFrame("Button", "pfUI" .. f.fname .. "Debuff" .. i, f)
       f.debuffs[i].texture = f.debuffs[i].texture or f.debuffs[i]:CreateTexture()
       f.debuffs[i].texture:SetTexCoord(.08, .92, .08, .92)

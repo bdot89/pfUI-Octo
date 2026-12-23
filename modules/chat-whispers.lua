@@ -757,10 +757,42 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
   WH.MAXLINES = 1500
 
   -- someone's tab: made (with the kept lines) and in the list; name "#guild" etc. = a channel's page
+  -- (23 Dec 2026) a frame can never be freed, and every new person made ten: someone new takes over a closed
+  -- conversation's window (its lines are kept, History). More than MAXOPEN tabs: the oldest one you have read closes.
+  WH.MAXOPEN = 30
+  local function Reuse(name)
+    local people, closed = 0, nil
+    for i = table.getn(WH.order), 1, -1 do
+      local n = WH.order[i]
+      local c = WH.windows[n]
+      if c and not c.chan and not c.test then
+        if c.open then people = people + 1 elseif not closed then closed = n end
+      end
+    end
+    if not closed and people >= WH.MAXOPEN then
+      for i = table.getn(WH.order), 1, -1 do
+        local n = WH.order[i]
+        local c = WH.windows[n]
+        if not closed and c and c.open and not c.chan and not c.test and (c.unread or 0) == 0 and WH.active ~= n then
+          WH.Close(n)
+          closed = n
+        end
+      end
+    end
+    if not closed then return end
+    local c = WH.windows[closed]
+    WH.windows[closed] = nil
+    for i, n in ipairs(WH.order) do if n == closed then table.remove(WH.order, i) break end end
+    c.day, c.since, c.last, c.chan, c.open = nil, nil, nil, nil, nil
+    c.who, c.unread, c.count, c.days = name, 0, 0, {}
+    c.tab.who, c.tab.x.who = name, name
+    if c.msg.Clear then c.msg:Clear() end
+    return c
+  end
   local function Ensure(name, skip)
     local c = WH.windows[name]
     if not c then
-      c = Make(name)
+      c = string.sub(name, 1, 1) ~= "#" and Reuse(name) or Make(name)
       WH.windows[name] = c
       table.insert(WH.order, name)
       local CHH = pfUI.chatHistory

@@ -2276,3 +2276,20 @@ tests\loopvars.lua finds writes in every file; PFUI_CLOSURES idea: M.Scan also r
 - Your screens: a click on a tile asks (L.AskSwitch), its right-click menu (L.TileMenu) opens at the mouse, kept on the tile.
 - Beast Training (Morlitanan): professions-octo.lua PO.Plain (profession look off: 21 rows, search and ticks under the list) and
   PO.Points (own training points text; the client only shows its own with iconIndex 3 and it lay under the panels).
+
+## Combat text and BigWigs per layout, 36 layouts for everyone, two frame leaks (23 Dec 2026, NOT seen in game)
+- User: "none of the layouts changed my combat text or bigwigs and octo dots will colide". Combat text was switched OFF in the
+  user's own layout and a ready-made one never switched it on; BigWigs was not touched; the DoT tracker only had a place in DoT specs.
+- RL.TEXT[class][key] / spec.text = each layout's own combat text (places RL.PLACES, movement, sizes, crit, letters, colour, plate or
+  beside you), read by RL.StyleOf. Arrange: CT:SetEnabled(true) (C.layouts.readytext "0" = leave it). L.LIVE.sct follows the switch both ways.
+- Around(): Near(id, x, y, w, h) = the free spot nearest to where RL.EDGES[shape] wants it. RL.SMALL = the small frames (threat box,
+  errors, raid warning, breath bars, durability, OctoRank timer, bag bar ...). Fixed ones are put first, Near ones after.
+- BigWigs: C.bigwigs.place (per layout), BW.Place at login / switch, BW.Keep before a save, C.layouts.bwown = the user's own places,
+  put back in a layout without. BigWigs' own files are never touched.
+- RL.VERSION (2): raise it when what a layout arranges changes; layouts made before are offered "Update it" once after login.
+- RL.GROUPS: TANKS, HEALERS, MELEE, RANGED, ANYONE, SCREENS, six each, keys "TANKS.wall". RL.ListOf(which) = SPECS or GROUPS. Not in
+  RL.SPECS on purpose (shared screens count places in that). job = the spells of your spec that does it. New shapes: eyes, cross, crown,
+  split, dock, classic, tiny, story, gridlow; bars "line"; spec.pull (ultrawide: edges come in), light (1 | 2), rich, hover, edge.
+- Leaks: api/unitframes.lua dropped 32 buff buttons when buffs went "off" and made new ones when on (170 frames per layout switch);
+  now kept in f.buffspool / f.debuffspool. chat-whispers.lua made a window per person: a closed one is used again, 30 open at most
+  (never one with unread lines).

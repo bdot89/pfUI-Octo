@@ -2309,11 +2309,12 @@ Theme string	Paste a theme string someone sent you, or copy one of yours from he
 Use pasted theme	Checks the string, saves it under Your themes and puts it on.
 #P	readylayouts	Ready-made screens
 #C	
-Ready-made screens	Finished screens, a different one for each spec of every class. Another class's takes your own spells. Your own screen is saved under a name you pick before anything changes. Every part can be moved and changed afterwards. Parts your spec has no use for are switched off in it, for more FPS. The game loads once.
+Ready-made screens	Finished screens, a different one for each spec of every class, and under them six sets for everyone. Another class's takes your own spells. Your own screen is saved under a name you pick before anything changes. Every part can be moved and changed afterwards. Parts your spec has no use for are switched off in it, for more FPS. The game loads once.
 What it changes	Used the next time a layout is arranged.
 #C	What it changes
 Button size	How big the spell and action buttons are. The pictures above show it.
 Leveling	Leveling: a big experience bar with numbers, more room for quests, one damage meter, no raid parts. Level 60: both meters, raid grid, raid tools, food and flasks. Automatic goes by your level.
+Combat text too	Every layout has its own: places, sizes, letters, movement and crits made for that spec. Off: combat text stays switched as it is.
 Map, menu and buffs too	The map in the corner with its icons down the side, the small menu over it, your buffs beside it.
 Hide action bars until the mouse is over them	The main bar stays; the cooldown rows show what is ready.
 #P	sharedscreens	Shared screens

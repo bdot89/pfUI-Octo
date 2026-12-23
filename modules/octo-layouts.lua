@@ -450,7 +450,16 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     -- (the user wants no reload questions, 26 Oct 2026: parts read at login take
     -- the new settings now and draw them fully at the next reload by themselves)
     buffs = function() if pfUI.buff and pfUI.buff.UpdateConfig then pfUI.buff:UpdateConfig() end end,
-    buffbar = function() end, sct = function() end, global = function() end, tooltip = function() end,
+    buffbar = function() end, sct = function()
+      -- (23 Dec 2026) the areas go where this layout has them at once; switched off here and on there: the game's own
+      -- numbers follow
+      local CT = pfUI.sct and pfUI.sct.CT
+      local db, bl = pfUI_config.sct, pfUI_config.blizz
+      if not CT or not CT.panels or type(db) ~= "table" then return end
+      if type(bl) == "table" and CT.SetEnabled and (db.enabled and true or false) ~= (bl.combattext == "0") then CT:SetEnabled(db.enabled) end
+      if CT.Order then CT:Order() end
+      for key in pairs(CT.panels) do if db.areas and db.areas[key] then CT:PlaceArea(key) end end
+    end, global = function() end, tooltip = function() end,
     appearance = function()
       if pfUI.ufOcto and pfUI.ufOcto.ApplyAll then pcall(pfUI.ufOcto.ApplyAll) end
       if pfUI.bars and pfUI.bars.UpdateConfig then pcall(pfUI.bars.UpdateConfig, pfUI.bars) end
@@ -465,6 +474,8 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     for k, v in pairs(cfg) do copy[k] = v end
     cfg = StripShared(copy)
     local changed, needs = {}, {}
+    -- (BigWigs' places belong to one layout: never left over in one without)
+    if type(cfg.bigwigs) == "table" and type(pfUI_config.bigwigs) == "table" then pfUI_config.bigwigs.place = Copy(cfg.bigwigs.place) end
     local live = {}
     for part in pairs(L.SHAREDKEYS) do live[part] = pfUI_config[part] end
     live = StripShared(live)
@@ -518,6 +529,7 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
   end
   function L.SaveCurrent()
     local s = Store()
+    if pfUI.bigwigs and pfUI.bigwigs.Keep then pcall(pfUI.bigwigs.Keep) end
     local keep = s.saved[s.current] or {}
     local snap = Snapshot()
     keep.pos, keep.meters = snap.pos, snap.meters
@@ -602,6 +614,7 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
       end
     end
     if target.gear and target.gear ~= "" and pfUI.gear and C.gear.sets[target.gear] then pfUI.gear.Equip(target.gear) end
+    if pfUI.bigwigs and pfUI.bigwigs.Place then pcall(pfUI.bigwigs.Place) end
     L.Paint()
     Say(name .. (why and (" (" .. why .. ")") or "") .. ".")
     -- (parts that only draw their new settings fully after a reload: noted,

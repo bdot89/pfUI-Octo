@@ -558,12 +558,78 @@ pfUI:RegisterModule("bigwigs", "vanilla:tbc", function ()
     end
   end
 
+  -- (23 Dec 2026, user: "none of the layouts changed my ... bigwigs") a layout can bring places and sizes for BigWigs'
+  -- timers, big timers, messages and warning picture: C.bigwigs.place = { Bars = { its own settings }, ... }. Put in once
+  -- per layout, so what you drag after that stays (Keep saves it with the layout); a layout without: yours come back.
+  BW.PLACED = { Bars = { "posx", "posy", "emphasizePosX", "emphasizePosY", "width", "height", "scale", "emphasizeScale" },
+    Messages = { "posx", "posy", "scale" }, WarningSign = { "posx", "posy", "scale" } }
+  local function Read()
+    local out = {}
+    for name, keys in pairs(BW.PLACED) do
+      local pr = P("BigWigs" .. name)
+      if pr then
+        out[name] = {}
+        for _, k in ipairs(keys) do out[name][k] = pr[k] end
+      end
+    end
+    return out
+  end
+  local function Move(f, x, y)
+    if not f or not x or not y then return end
+    local s = f:GetEffectiveScale()
+    if not s or s <= 0 then return end
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / s, y / s)
+  end
+  local function Put(t)
+    for name, keys in pairs(BW.PLACED) do
+      local m = _G["BigWigs" .. name]
+      local pr = P("BigWigs" .. name)
+      if pr and t[name] then
+        for _, k in ipairs(keys) do pr[k] = t[name][k] end
+        local fr = m.frames
+        if fr then
+          if name == "Bars" then
+            if fr.anchor and not pr.posx and m.ResetAnchor then pcall(m.ResetAnchor, m, "normal") else Move(fr.anchor, pr.posx, pr.posy) end
+            if fr.emphasizeAnchor and not pr.emphasizePosX and m.ResetAnchor then pcall(m.ResetAnchor, m, "emphasize")
+            else Move(fr.emphasizeAnchor, pr.emphasizePosX, pr.emphasizePosY) end
+          else
+            local back = m.ResetPosition or m.ResetAnchor
+            if fr.anchor and not pr.posx and back then pcall(back, m) else Move(fr.anchor, pr.posx, pr.posy) end
+            local show = name == "Messages" and m.msgframe or fr.sign
+            if show and pr.scale then show:SetScale(pr.scale) end
+          end
+        end
+      end
+    end
+  end
+  function BW.Place()
+    local st = C.layouts
+    if type(st) ~= "table" or not P("BigWigsBars") then return end
+    local want = S().place
+    if type(want) ~= "table" then
+      if type(st.bwown) == "table" then Put(st.bwown) end
+      st.bwown, st.bwat = nil, nil
+      return
+    end
+    if st.bwat == st.current then return end
+    if type(st.bwown) ~= "table" then st.bwown = Read() end
+    Put(want)
+    st.bwat = st.current
+  end
+  function BW.Keep()
+    local st = C.layouts
+    if type(st) ~= "table" or st.bwat ~= st.current or type(S().place) ~= "table" or not P("BigWigsBars") then return end
+    S().place = Read()
+  end
+
   local f = CreateFrame("Frame")
   f:RegisterEvent("PLAYER_ENTERING_WORLD")
   f:RegisterEvent("ADDON_LOADED")
   f:SetScript("OnEvent", function()
     if event == "ADDON_LOADED" and arg1 ~= "BigWigs" then return end
     BW.Hook()
+    if event == "PLAYER_ENTERING_WORLD" then pcall(BW.Place) end
   end)
   BW.Hook()
 end)

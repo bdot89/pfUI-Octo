@@ -117,6 +117,72 @@ do
   ok(count == 28 * 8 and table.getn(wrong) == 0, "every class can use every layout (" .. count .. ", " .. table.getn(wrong) .. " wrong)")
 end
 
+-- (23 Dec 2026) the sets for everyone: every class with every one, on every kind of screen; no two alike
+do
+  local cls, g1, tal, wrong, n, looks, words = pfUI.env.UnitClass, _G.UnitClass, pfUI.env.GetTalentTabInfo, {}, 0, {}, {}
+  local role = { TANKS = "tank", HEALERS = "heal", MELEE = "melee" }
+  for _, set in ipairs(RL.SETS) do
+    ok(table.getn(RL.GROUPS[set]) == 6 and RL.SETNAME[set] and RL.SETTIP[set], "six for " .. set)
+    for _, sp in ipairs(RL.GROUPS[set]) do
+      if string.len(sp.name) > 20 or string.len(sp.about) > 90 then table.insert(wrong, sp.name .. ": too long") end
+      if words[sp.text] or words[sp.name] then table.insert(wrong, sp.name .. ": combat text or name twice") end
+      words[sp.text], words[sp.name] = true, true
+    end
+  end
+  for _, list in pairs(RL.TEXT) do for _, t in pairs(list) do if words[t] then table.insert(wrong, "combat text twice: " .. t) end words[t] = true end end
+  for _, class in ipairs(RL.ORDER) do
+    _G.UnitClass = function() return class, class end
+    pfUI.env.UnitClass = _G.UnitClass
+    for _, set in ipairs(RL.SETS) do
+      for _, raw in ipairs(RL.GROUPS[set]) do
+        local d = RL.ForMe(raw)
+        n = n + 1
+        local who = class .. " " .. set .. " " .. raw.name
+        if d.key ~= set .. "." .. raw.key or RL.SpecOf(d.key) ~= d or d.name ~= raw.name or d.like.class ~= class then table.insert(wrong, who .. ": not yours") end
+        if role[set] == "tank" and (class == "WARRIOR" or class == "PALADIN" or class == "DRUID") and RL.Role(d) ~= "tank" then table.insert(wrong, who .. ": not the tank spells") end
+        for no, scr in ipairs({ { 1920, 1080 }, { 2560, 1600 }, { 3440, 1440 }, { 5120, 1440 }, { 1366, 768 }, { 1680, 1050 }, { 1920, 1080 }, { 1920, 1080 }, { 1920, 1080 } }) do
+          L.Store().readysize = no == 7 and "small" or no == 8 and "large" or nil
+          L.Store().readylevel = no == 9 and "yes" or nil
+          local plan = RL.Plan(d, scr[1], scr[2], nil, true)
+          local at = who .. " " .. scr[1] .. " (" .. no .. ")"
+          for i, a in ipairs(plan) do
+            if a.x1 < 0 or a.y1 < 0 or a.x2 > scr[1] or a.y2 > scr[2] or a.x2 <= a.x1 or a.y2 <= a.y1 then table.insert(wrong, at .. ": " .. a.id .. " off the screen") end
+            for j = i + 1, table.getn(plan) do
+              local c = plan[j]
+              if a.x1 < c.x2 and c.x1 < a.x2 and a.y1 < c.y2 and c.y1 < a.y2 then table.insert(wrong, at .. ": " .. a.id .. " over " .. c.id) end
+            end
+          end
+          for _, id in ipairs({ "player", "target", "tot", "cast", "tcast", "bar1", "xp", "map", "main", "power", "textin", "textout", "textheal", "textnote", "bwbars", "bwtext", "bwbig", "bwsign", "chat", "meter1", "rolls", "quests" }) do
+            if not plan[id] then table.insert(wrong, at .. ": no " .. id) end
+          end
+          if no == 1 then
+            for _, id in ipairs({ "tip", "focus", "food", "buffdrop", "flight", "tools", "procs" }) do if not plan[id] then table.insert(wrong, at .. ": no " .. id) end end
+            if set == "HEALERS" and not plan.raid and not plan.raidside then table.insert(wrong, at .. ": no raid") end
+            if class == "WARRIOR" then
+              local t = {}
+              for _, b in ipairs(plan) do if RL.PART[b.id] and b.id ~= "map" and b.id ~= "menu" and b.id ~= "buffs" then table.insert(t, b.id .. b.x1 .. "," .. b.y1 .. "," .. b.x2) end end
+              t = table.concat(t, " ")
+              if looks[t] then table.insert(wrong, who .. " looks like " .. looks[t]) end
+              looks[t] = who
+              local cfg, pos = Copy(pfUI_config), {}
+              cfg.disabled = cfg.disabled or {}
+              RL.Write(cfg, pos, d, plan, 768 / 1080 / .7, 1920)
+              RL.WriteAround(cfg, pos, d, plan, 768 / 1080 / .7, 1920, 1080)
+              for name, a in pairs(pos) do if not (a.anchor and a.xpos and a.ypos) then table.insert(wrong, who .. ": place of " .. name) end end
+              if raw.light and (cfg.disabled.art ~= "1" or cfg.sct.maxLive > 22 or cfg.sct.icons or cfg.meters.smooth ~= "0") then table.insert(wrong, who .. ": not light") end
+            end
+          end
+          if no == 4 and raw.pull and plan.map.x2 > 5120 - 900 then table.insert(wrong, at .. ": not pulled in") end
+        end
+      end
+    end
+  end
+  L.Store().readysize, L.Store().readylevel = nil, nil
+  _G.UnitClass, pfUI.env.UnitClass, pfUI.env.GetTalentTabInfo = g1, cls, tal
+  for i = 1, math.min(40, table.getn(wrong)) do print("   " .. wrong[i]) end
+  ok(n == 36 * 9 and table.getn(wrong) == 0, "36 for everyone fit every class and screen (" .. n .. ", " .. table.getn(wrong) .. " wrong)")
+end
+
 -- what each needs: DoTs for DoT specs, no swing timer for casters, group frames for healers
 local function Has(class, key, row)
   for _, sp in ipairs(RL.SPECS[class]) do if sp.key == key then return RL.Plan(sp, 1920, 1080)[row] and true or false end end
@@ -259,6 +325,60 @@ do
   L.Delete(other.name)
 end
 
+-- (23 Dec 2026) combat text that was off goes on with a layout and off again with your own; BigWigs' places go along
+do
+  local CT, BW = pfUI.sct and pfUI.sct.CT, pfUI.bigwigs
+  ok(CT and CT.SetEnabled and BW and BW.Place and BW.Keep, "combat text and BigWigs can be placed")
+  local keepg, fr = {}, function()
+    local f = CreateFrame("Frame", nil, UIParent)
+    f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    return f
+  end
+  for _, n in ipairs({ "BigWigsBars", "BigWigsMessages", "BigWigsWarningSign" }) do keepg[n] = rawget(_G, n) end
+  _G.BigWigsBars = { db = { profile = { posx = 111, posy = 222, scale = 1.5, width = 180 } }, frames = { anchor = fr() } }
+  _G.BigWigsMessages = { db = { profile = { posx = 333, posy = 444 } }, frames = { anchor = fr() } }
+  _G.BigWigsWarningSign = { db = { profile = { posx = 800, posy = 645 } }, frames = {} }
+  local bars, msgs = _G.BigWigsBars.db.profile, _G.BigWigsMessages.db.profile
+  local was, wasbl = C.sct.enabled, C.blizz and C.blizz.combattext
+  CT:SetEnabled(false)
+  RL.Apply(one, true)
+  ok(C.sct.enabled and C.blizz.combattext == "0", "combat text is on in a ready-made layout")
+  ok(type(C.bigwigs.place) == "table" and C.bigwigs.place.Bars.posx and C.bigwigs.place.WarningSign.scale, "it has places for BigWigs")
+  BW.Place()
+  ok(bars.posx == C.bigwigs.place.Bars.posx and bars.posx ~= 111 and msgs.posx ~= 333, "BigWigs stands there")
+  local first = bars.posx
+  bars.posx = 77
+  BW.Place()
+  ok(bars.posx == 77, "what you drag after that stays")
+  L.SaveCurrent()
+  RL.Apply(two, true) BW.Place()
+  ok(bars.posx ~= 77 and bars.width ~= nil, "another layout: its own places")
+  RL.Apply(one) BW.Place()
+  ok(bars.posx == 77, "back to the first: where you dragged it (" .. tostring(bars.posx) .. ", " .. first .. ")")
+  RL.Back() BW.Place()
+  ok(bars.posx == 111 and bars.posy == 222 and bars.scale == 1.5 and bars.width == 180 and msgs.posx == 333 and C.bigwigs.place == nil and C.layouts.bwown == nil, "your own layout: BigWigs as you had it (" .. tostring(bars.posx) .. ")")
+  ok(not C.sct.enabled and C.blizz.combattext == "1", "and combat text off again, the game's numbers back")
+  -- made by an older version: offered the new one, once
+  RL.Apply(one)
+  RL.Store().ver[s.current] = nil
+  ok(RL.Old(), "a layout from before is noticed")
+  RL.Resize()
+  ok(RL.ask:IsShown() and RL.ask.go.label:GetText() == "Update it", "and offered the new places")
+  Mock.Run(RL.ask.no, "OnClick")
+  RL.Back() BW.Place()
+  s.readytext = "0"
+  RL.Apply(one, true)
+  ok(not C.sct.enabled, "Combat text too off: it stays switched as it was")
+  s.readytext = nil
+  RL.Back() BW.Place()
+  CT:SetEnabled(was)
+  if C.blizz then C.blizz.combattext = wasbl end
+  C.sct.gameHad = nil
+  L.SaveCurrent()
+  for n, v in pairs(keepg) do _G[n] = v end
+  for _, n in ipairs({ "BigWigsBars", "BigWigsMessages", "BigWigsWarningSign" }) do if not keepg[n] then _G[n] = nil end end
+end
+
 -- the page
 ok(O.BUILD.readylayouts and O.BUILD.ufpower, "both pages registered")
 local okb, err = pcall(function() O:Page("readylayouts") O:Page("ufpower") end)
@@ -390,6 +510,18 @@ local okp, errp = pcall(function()
   for _, sp in pairs(keep.specs) do for _, one2 in ipairs(sp) do RL.Paint(pf, one2, 700, 394, nil, true) RL.Paint(pf, one2, 260, 90) end end
 end)
 ok(okp, "every picture draws, big and small: " .. tostring(errp))
+do
+  local odd = {}
+  for _, set in ipairs(RL.SETS) do for _, sp in ipairs(RL.GROUPS[set]) do
+    local d = RL.ForMe(sp)
+    RL.Paint(pf, d, 260, 90)
+    for _, b in ipairs(RL.Plan(d, 1920, 1080, nil, true)) do
+      if not (RL.QUIET[b.id] or RL.SAMPLE[b.id] or RL.COL[b.id] or b.spells or string.find(b.id, "^bar")) then odd[b.id] = true end
+    end
+    -- every combat text differs from a class one's where it is seen
+  end end
+  ok(not next(odd), "no empty boxes in the picture (" .. tostring(next(odd)) .. ")")
+end
 -- whole pixels, inside the picture, and no new pieces the second time
 local used = RL.Paint(pf, one, 700, 394, nil, true)
 local bad, made = 0, table.getn(pf.tex)

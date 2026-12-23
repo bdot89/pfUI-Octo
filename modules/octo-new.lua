@@ -24,6 +24,8 @@ N.LIST = N.LIST or {}
 local SEED = {
   { id = "readylayouts", page = "readylayouts", ver = "1.7.18",
     text = "Ready-made layouts: a finished screen for every class and spec in one click. Your own layout is saved first, under a name you pick." },
+  { id = "readytext", page = "readylayouts", label = "Combat text too", ver = "1.7.18",
+    text = "Every ready-made layout has its own combat text now: places, sizes, letters, movement and crits made for it." },
   { id = "sharedscreens", page = "sharedscreens", ver = "1.7.18",
     text = "Shared screens: share your own screen with everybody, or use one another player made. No update needed." },
   { id = "layoutpics", page = "layouts", ver = "1.7.18", text = "Your saved screens as pictures: see which is which, click one to switch." },

@@ -3442,6 +3442,8 @@ do
           return fr
         end
         WHm.windows.Thrall2 = nil
+        -- (a window made fresh, not a closed one used again)
+        for _, w in pairs(WHm.windows) do if not w.open then w.test = true end end
         pfUI_cache.whispers = pfUI_cache.whispers or {}
         for _, list in pairs(pfUI_cache.whispers) do list.Thrall2 = { { t = 1, dir = "in", msg = "kept line" } } end
         local tw = WHm.Open("Thrall2", true)
