@@ -153,6 +153,12 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.20
+
+Coming from 1.7.18 or 1.7.19, a /reload is enough. From an older version, close the game completely first.
+
+- ⏱️ **Cast bar with two decimals:** switch on "Two decimals" under Unit Frames > Cast bars and the timer shows 1.25 / 2.50 instead of 1.2 / 2.5. Your own, your target's and your focus' cast bar each have their own switch. Off until you switch it on (Bread and a friend).
+
 ## 📜 New in 1.7.19
 
 Coming from 1.7.18, a /reload is enough. From an older version, close the game completely first.
