@@ -24,7 +24,9 @@ for _, class in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHA
     sig = table.concat(sig, " ")
     if seen[sig] then table.insert(bad, who .. " looks like " .. seen[sig]) end
     seen[sig] = who
-    for _, scr in ipairs(screens) do
+    for size = 1, 3 do
+     L.Store().readysize = ({ "small", nil, "large" })[size]
+     for _, scr in ipairs(screens) do
       for _, known in ipairs({ false, function() return false end, function(x) return math.mod(string.len(x), 2) == 0 end }) do
         local plan = RL.Plan(sp, scr[1], scr[2], known or nil, true)
         local at = who .. " " .. scr[1] .. "x" .. scr[2]
@@ -42,8 +44,13 @@ for _, class in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHA
         for _, id in ipairs({ "player", "target", "tot", "cast", "tcast", "bar1", "xp", "map" }) do
           if not plan[id] then table.insert(bad, at .. ": no " .. id) end
         end
+        -- (user, 2560 x 1600: buttons of 97 pixels) spells no bigger than a 1/25 of the screen's height, unless asked for
+        local m = plan.main
+        if m and size < 3 and (m.up and m.x2 - m.x1 or m.y2 - m.y1) > scr[2] / 25 then table.insert(bad, at .. ": big spell buttons") end
       end
+     end
     end
+    L.Store().readysize = nil
   end
   ok(trees[1] and trees[2] and trees[3], class .. ": all three trees")
 end
@@ -85,7 +92,8 @@ do
           count = count + 1
           local at = class .. " with " .. from .. " " .. raw.name
           if d.main ~= d.like.main or d.like.class ~= class or string.len(d.name) > 20 or RL.SpecOf(d.key) ~= d then table.insert(wrong, at .. ": not yours") end
-          for _, scr in ipairs({ { 1920, 1080 }, { 2560, 1600 }, { 3440, 1440 }, { 1366, 768 } }) do
+          for no, scr in ipairs({ { 1920, 1080 }, { 2560, 1600 }, { 3440, 1440 }, { 1366, 768 }, { 1920, 1080 }, { 1920, 1080 } }) do
+            L.Store().readysize = no == 5 and "small" or no == 6 and "large" or nil
             local plan = RL.Plan(d, scr[1], scr[2], nil, true)
             if plan.combo and class ~= "ROGUE" and class ~= "DRUID" or plan.totems and class ~= "SHAMAN" or (plan.shot or plan.aim) and class ~= "HUNTER" then table.insert(wrong, at .. ": a row of theirs") end
             for i, a in ipairs(plan) do
@@ -100,6 +108,7 @@ do
       end
     end
   end
+  L.Store().readysize = nil
   _G.UnitClass, pfUI.env.UnitClass, pfUI.env.GetTalentTabInfo = g1, cls, tal
   for i = 1, math.min(40, table.getn(wrong)) do print("   " .. wrong[i]) end
   ok(count == 28 * 8 and table.getn(wrong) == 0, "every class can use every layout (" .. count .. ", " .. table.getn(wrong) .. " wrong)")
@@ -198,6 +207,18 @@ Cmp(whole, L.CfgCopy(), "") Cmp(L.CfgCopy(), whole, "")
 for i = 1, math.min(10, table.getn(left)) do print("   over: " .. left[i]) end
 ok(table.getn(left) == 0, "go back: every setting exactly as before (" .. table.getn(left) .. ")")
 
+-- another button size: the page offers it, the layout is made anew with it
+do
+  RL.Apply(one)
+  RL.Apply(one, true)
+  local was = C.cdm.bars[1].size
+  ok(RL.Store().btn[s.current] == RL.NORMAL, "it knows its button size")
+  s.readysize = "small"
+  RL.Apply(one, true)
+  ok(tonumber(C.cdm.bars[1].size) < tonumber(was) and RL.Store().btn[s.current] == RL.SIZES.small, "smaller buttons (" .. was .. " to " .. C.cdm.bars[1].size .. ")")
+  s.readysize = nil
+  RL.Back()
+end
 -- another class's: put on, known again, and back
 do
   local other = RL.ForMe(keep.specs[class == "DRUID" and "MAGE" or "DRUID"][3])
@@ -311,6 +332,23 @@ for i = 1, used do
   for _, v in ipairs({ x, y, t:GetWidth(), t:GetHeight() }) do if math.abs(v / px - math.floor(v / px + .5)) > .01 then bad = bad + 1 end end
 end
 ok(bad == 0, "every edge on a whole pixel (" .. bad .. " of " .. used .. ")")
+-- two pieces of one layer never lie over each other: the game picks which is on top
+do
+  local over, at = 0, {}
+  for i = 1, used do
+    local t = pf.tex[i]
+    local _, _, _, x, y = t:GetPoint(1)
+    at[i] = { x, -y, x + t:GetWidth(), -y + t:GetHeight(), t.layer }
+    for j = 1, i - 1 do
+      local a, b = at[i], at[j]
+      if a[5] == b[5] and a[1] < b[3] - .1 and b[1] < a[3] - .1 and a[2] < b[4] - .1 and b[2] < a[4] - .1 then
+        over = over + 1
+        if over < 6 then print("   " .. a[5] .. " " .. tostring(pf.tex[i]:GetTexture()) .. " over " .. tostring(pf.tex[j]:GetTexture()) .. " at " .. math.floor(a[1]) .. "," .. math.floor(a[2])) end
+      end
+    end
+  end
+  ok(over == 0 and at[1][5] == "BACKGROUND", "every piece of the picture is seen (" .. over .. " covered)")
+end
 RL.Paint(pf, one, 700, 394, nil, true)
 ok(table.getn(pf.tex) == made, "drawn again with the same pieces (" .. made .. ")")
 RL.ask:Hide()

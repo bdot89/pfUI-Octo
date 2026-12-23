@@ -232,7 +232,13 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   -- row heights (spell rows: as high as their icons are wide, up to this)
   RL.HIGH = { swing = 10, shot = 12, aim = 14, power = 14, main = 48, util = 32, save = 34, dots = 34, cast = 20, combo = 28, totems = 36, gap = 8 }
   -- (in the middle block a spell row fills the whole width, so its icons may be bigger)
-  RL.WIDE = { main = 68, util = 56, save = 56 }
+  RL.WIDE = { main = 52, util = 42, save = 42 }
+  -- (23 Dec 2026, user: "look how big buttons are when i pick the layouts") how big spell and action buttons are:
+  -- C.layouts.readysize = small | large, nil = normal
+  RL.SIZES = { small = .6, large = 1 }
+  RL.NORMAL = .7
+  local ICONS = { main = true, util = true, save = true, dots = true, totems = true }
+  function RL.Button() return RL.SIZES[L.Store().readysize or ""] or RL.NORMAL end
   RL.BIG = { swing = 20, aim = 22, dots = 46, power = 24 }
 
   -- g: { k, cx, W, H, add(id, x1, y1, x2, y2, more), spec, known(name) }
@@ -248,13 +254,14 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   -- one row of the middle block; returns its bottom
   local function Row(g, kind, x1, y, x2)
     local w = x2 - x1
-    local h = Px(g, (g.spec.big == kind and RL.BIG[kind]) or RL.HIGH[kind])
+    local f = ICONS[kind] and g.f or 1
+    local h = Px(g, ((g.spec.big == kind and RL.BIG[kind]) or RL.HIGH[kind]) * f)
     if kind == "gap" then return y + h end
     if kind == "main" or kind == "util" or kind == "save" then
       local list = Spells(g, kind)
       local n = table.getn(list)
       if n == 0 then return y end
-      h = min(g.mid and Px(g, RL.WIDE[kind]) or h, floor(w / n))
+      h = min(g.mid and Px(g, RL.WIDE[kind] * f) or h, floor(w / n))
       g.add(kind, x1, y, x2, y + h, { n = n, spells = list })
     elseif kind == "dots" then
       g.add(kind, x1, y, x2, y + h, { n = max(1, min(12, floor(w / h))) })
@@ -347,8 +354,10 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       local y = foot - Tall(g, w) - Px(g, 60)
       local x1 = g.cx - floor(w / 2)
       Rows(g, x1, y, x1 + w)
+      -- (small action bars: the frames keep clear of the rows, and stay on the screen)
+      g.barhalf = max(g.barhalf, floor(w / 2 + .5))
       local half = g.barhalf + Px(g, 6)
-      local top = foot
+      local top = min(foot, g.H - h - Px(g, 24))
       g.add("player", g.cx - half - side, top, g.cx - half, top + h)
       Target(g, g.cx + half, top, g.cx + half + side, top + h)
       g.petx = g.cx - half - side
@@ -384,7 +393,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     -- spell rows stand up left and right of your character, the rest lies under it
     pillars = function(g, w, foot)
       local skip = { main = true, util = true }
-      local size, h = Px(g, 42), Px(g, 46)
+      local size, h = Px(g, 48 * g.f), Px(g, 46)
       local x1 = g.cx - floor(w / 2)
       local x2 = x1 + w
       local y = foot - Tall(g, w, skip) - Px(g, 40)
@@ -488,12 +497,12 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   local function Bars(g, how)
     local bottom = g.H - Px(g, 5)
     local xp = Px(g, 14)
-    local cell = Px(g, 44)
+    local cell = Px(g, 44 * g.f)
     local w = 12 * cell
     local x1 = g.cx - w / 2
     if how == "wide" then
       -- two blocks of two rows side by side
-      cell = Px(g, 36)
+      cell = Px(g, 36 * g.f)
       w = 24 * cell
       x1 = g.cx - w / 2
       local y = bottom - xp - 2 * cell
@@ -527,7 +536,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   -- known(name) picks the spells; all = the map and the buffs too
   function RL.Plan(spec, W, H, known, all)
     local out = {}
-    local g = { W = W, H = H, k = H / 1125, cx = floor(W / 2), spec = spec, known = known }
+    local g = { W = W, H = H, k = H / 1125, cx = floor(W / 2), spec = spec, known = known, f = RL.Button() }
     g.add = function(id, x1, y1, x2, y2, more)
       local b = more or {}
       b.id, b.x1, b.y1, b.x2, b.y2 = id, floor(x1 + .5), floor(y1 + .5), floor(x2 + .5), floor(y2 + .5)
@@ -644,7 +653,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       local t = out.target
       local x, y = (t.x2 - g.cx) / k, t.y1 / k
       Put("range", "C", { { x - 80, y - 36, 80, 32 }, { x + 6, y, 80, 32 }, { x + 6, y + 30, 80, 32 }, { x - 80, y - 66, 80, 32 }, { x + 6, y - 40, 80, 32 },
-        { x + 130, y, 80, 32 } })
+        { x + 130, y, 80, 32 }, { x + 6, y - 72, 80, 32 }, { x + 6, y - 110, 80, 32 }, { x + 130, y - 72, 80, 32 } })
     end
     -- every enemy with your DoTs on it, a cure list, and what you should eat and drink
     if g.needs.moblist then Put("mobs", "C", { { -640, 420, 250, 180 }, { -600, 380, 250, 180 }, { -640, 300, 230, 180 }, { 390, 420, 250, 180 } }) end
@@ -1043,6 +1052,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     if type(s.ready.made) ~= "table" then s.ready.made = {} end
     for name in pairs(s.ready.made) do if not L.Has(name) then s.ready.made[name] = nil end end
     for name in pairs(s.ready.screen or {}) do if not s.ready.made[name] then s.ready.screen[name] = nil end end
+    for name in pairs(s.ready.btn or {}) do if not s.ready.made[name] then s.ready.btn[name] = nil end end
     for name in pairs(s.ready.added or {}) do if not s.ready.made[name] then s.ready.added[name] = nil end end
     if s.ready.from and not L.Has(s.ready.from) then s.ready.from = nil end
     return s.ready, s
@@ -1096,7 +1106,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   function RL.Renamed(old, new)
     local r = L.Store().ready
     if type(r) ~= "table" then return end
-    for _, k in ipairs({ "made", "added", "screen" }) do
+    for _, k in ipairs({ "made", "added", "screen", "btn" }) do
       local t = r[k]
       if type(t) == "table" and t[old] ~= nil then t[new], t[old] = t[old], nil end
     end
@@ -1198,6 +1208,8 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     RL.WriteAround(pfUI_config, C.position, spec, plan, p, W, H)
     r.screen = r.screen or {}
     r.screen[name] = RL.Size()
+    r.btn = r.btn or {}
+    r.btn[name] = RL.Button()
     r.added = r.added or {}
     r.added[name] = {}
     -- (the cooldown rows are swapped whole, the switched-off parts have their own rule: octo-layouts.lua ApplyCfg)
@@ -1347,7 +1359,11 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     local px = pfUI.api.ScreenPixel and pfUI.api.ScreenPixel(f:GetEffectiveScale()) or 1
     if not (px > .01 and px < 10) then px = 1 end
     local function S(v) return floor(v / px + .5) * px end
-    local function T(x1, y1, x2, y2, tex, r, g, bl, a, cut)
+    -- (23 Dec 2026, user: "look at preview": backs, empty slots and some icons were missing) the game draws the pieces of
+    -- one layer in an order of its own, so what lies under something else has a lower layer: the view BACKGROUND, dark
+    -- backs BORDER, the rest ARTWORK, dots on top OVERLAY
+    local function T(x1, y1, x2, y2, tex, r, g, bl, a, cut, layer)
+      layer = layer or (not tex and r and r < .05 and "BORDER") or "ARTWORK"
       x1, y1, x2, y2 = S(x1), S(y1), S(x2), S(y2)
       if x2 <= x1 or y2 <= y1 or x1 >= w or x2 <= 0 then return end
       used = used + 1
@@ -1356,6 +1372,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
         t = f:CreateTexture(nil, "ARTWORK")
         f.tex[used] = t
       end
+      if t.layer ~= layer then t:SetDrawLayer(layer) t.layer = layer end
       t:SetTexture(tex or WHITE)
       if cut then t:SetTexCoord(cut[1], cut[2], cut[3], cut[4]) else t:SetTexCoord(0, 1, 0, 1) end
       t:SetVertexColor(r or 1, g or 1, bl or 1, a or 1)
@@ -1397,7 +1414,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     if not W then W, H = RL.Screen() end
     -- (right after login the screen's size may not be known yet)
     if not (W and H and W > 600 and H > 400) then W, H = 1920, 1080 end
-    T(0, 0, w, h, "Interface\\Glues\\LoadingScreens\\LoadScreen" .. (RL.VIEW[spec.from or mine] or "Enviroment"), .62, .64, .7, 1, (big or spec.boxes) and { .14, .86, .27, .78 } or { .05, .95, .4, .77 })
+    T(0, 0, w, h, "Interface\\Glues\\LoadingScreens\\LoadScreen" .. (RL.VIEW[spec.from or mine] or "Enviroment"), .62, .64, .7, 1, (big or spec.boxes) and { .14, .86, .27, .78 } or { .05, .95, .4, .77 }, "BACKGROUND")
     local k = h / H
     -- (a wide screen: its middle is what counts)
     local off = (W * k - w) / 2
@@ -1486,7 +1503,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
         T(x1, y1, x2, y2, nil, .02, .02, .03, 1)
         T(x1 + px, y1 + px, x2 - px, y2 - px, "Interface\\WorldMap\\Azeroth\\Azeroth6", 1, 1, 1, 1, { .1, .75, .1, .75 })
         local m = max(3, bw * .05)
-        T(cx - m / 2, cy - m / 2, cx + m / 2, cy + m / 2, nil, 1, .85, .2, 1)
+        T(cx - m / 2, cy - m / 2, cx + m / 2, cy + m / 2, nil, 1, .85, .2, 1, nil, "OVERLAY")
       elseif id == "menu" then
         T(x1, y1, x2, y2, nil, .03, .035, .045, .85)
         local n = 8
@@ -1862,9 +1879,12 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       for _, b in ipairs(buttons) do b:Hide() end
       local k = 0
       local function Add(text, width, tip, fn) k = k + 1 Button(k, text, width, tip, fn) end
+      -- (made with other button sizes than picked now)
+      local other = live and (r.btn or {})[s.current] ~= RL.Button()
+      if other then Add("Use this button size", 0, "Your layout is arranged anew with the size in the picture. A copy of it as it is now is saved first.", function() RL.Redo(sp) end) end
       if live then
-        Add("Move things", 0, "Every part becomes a box you can drag. It is kept in this layout.", function() O.MoveFrames() end)
-        Add("Arrange anew", 120, "Back to how it came. A copy of it as you have it now is saved first.", function() RL.Redo(sp) end)
+        Add("Move things", 120, "Every part becomes a box you can drag. It is kept in this layout.", function() O.MoveFrames() end)
+        if not other then Add("Arrange anew", 120, "Back to how it came. A copy of it as you have it now is saved first.", function() RL.Redo(sp) end) end
       else
         Add("Use this layout", 0, "Your own screen is saved first, under a name you pick.", function() RL.Use(sp) end)
       end
@@ -1934,7 +1954,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     end
     local function Stamp()
       local like = RL.MySpec()
-      return RL.Size() .. (RL.Now() or "") .. (L.Store().readymap or "") .. (like and like.key or "")
+      return RL.Size() .. (RL.Now() or "") .. (L.Store().readymap or "") .. RL.Button() .. (like and like.key or "")
     end
     local function Draw(t)
       local book, key = pfUI.cdm and pfUI.cdm.book, Stamp() .. t.spec.class .. t.spec.key .. t.ph
@@ -2044,13 +2064,16 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     end
     if Seen() then Look() else View(RL.view) end
 
-    if pfUI.screens and pfUI.screens.Box then pfUI.screens.Box(p, true) end
     local _, s = RL.Store()
     W.Card(p, "What it changes", { tip = "Used the next time a layout is arranged." })
+    W.Dropdown(p, "Button size", "How big the spell and action buttons are. The pictures above show it.",
+      { { key = "small", label = "Small" }, { key = "normal", label = "Normal" }, { key = "large", label = "Large" } }, function() return s.readysize or "normal" end,
+      function(v) s.readysize = v ~= "normal" and v or nil if RL.Look then RL.Look() end end)
     W.Check(p, "Map, menu and buffs too", "The map in the corner with its icons down the side, the small menu over it, your buffs beside it.",
       function() return s.readymap ~= "0" end, function(v) s.readymap = v and "1" or "0" O:Rebuild("readylayouts") end)
     W.Check(p, "Hide action bars until the mouse is over them", "The main bar stays; the cooldown rows show what is ready.",
       function() return s.readybars == "hover" end, function(v) s.readybars = v and "hover" or "" end)
+    if pfUI.screens and pfUI.screens.Box then pfUI.screens.Box(p, true) end
   end
   O.TABFIRST["UI layouts"] = { "readylayouts", "sharedscreens", "layouts" }
   O:AddPage("UI layouts", "readylayouts", "Ready-made screens", Build)

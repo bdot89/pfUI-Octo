@@ -2312,6 +2312,7 @@ Use pasted theme	Checks the string, saves it under Your themes and puts it on.
 Ready-made screens	Finished screens, a different one for each spec of every class. Another class's takes your own spells. Your own screen is saved under a name you pick before anything changes. Every part can be moved and changed afterwards. Parts your spec has no use for are switched off in it, for more FPS. The game loads once.
 What it changes	Used the next time a layout is arranged.
 #C	What it changes
+Button size	How big the spell and action buttons are. The pictures above show it.
 Map, menu and buffs too	The map in the corner with its icons down the side, the small menu over it, your buffs beside it.
 Hide action bars until the mouse is over them	The main bar stays; the cooldown rows show what is ready.
 #P	sharedscreens	Shared screens

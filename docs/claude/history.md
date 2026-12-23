@@ -2262,3 +2262,7 @@ tests\loopvars.lua finds writes in every file; PFUI_CLOSURES idea: M.Scan also r
 - A layout made for a wrong size is offered to be fitted by itself 5 s after login (RL.Misfit, RL.Fit; a copy first).
 - Ready-made screens has a row of classes and "All" (28 small pictures, one painted a frame). RL.ForMe(spec) = another
   class's arrangement with your own spec's spells, timers and points; key "DRUID.resto", RL.SpecOf(key) finds it.
+- Buttons far too big (97 px spells on 1600): RL.Button() = size factor (normal .7, C.layouts.readysize small / large), action
+  bars too; ready.btn[layout] = the size it was made with, the page offers "Use this button size" when it differs.
+- RL.Paint: textures of ONE draw layer have no fixed order in the game (the view covered bar backs, empty slots, some icons).
+  Whatever overlaps needs different layers (T's last argument); a test checks no two pieces of a layer overlap.
