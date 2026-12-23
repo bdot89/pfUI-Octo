@@ -1649,7 +1649,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     end
     s.ready = ready
     L.SaveCurrent()
-    Say("that did not work, your screen is as it was. (" .. tostring(res) .. ")")
+    Say("that did not work, your layout is as it was. (" .. tostring(res) .. ")")
   end
   Arrange = function(spec, fresh)
     if UnitAffectingCombat("player") then Say("not in combat.") return end
@@ -1665,7 +1665,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       return true
     end
     if not name and table.getn(s.list) >= 12 then
-      Say("you have twelve layouts already: delete one first (Layouts & Art > Your screens).")
+      Say("you have twelve layouts already: delete one first (Layouts & Art > Your layouts).")
       return
     end
     -- (the one you came from may be deleted since)
@@ -2139,7 +2139,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       ask.edit:SetMaxLetters(20)
       ask.edit:SetPoint("TOPLEFT", ask, "TOPLEFT", 20, -92)
       ask.find = Text(12, .92, .93, .95, -130)
-      ask.findtext = ("Find it again any time: |cffffd24dLayouts & Art > Your screens|r.\nThe game loads once. Nothing is lost.")
+      ask.findtext = ("Find it again any time: |cffffd24dLayouts & Art > Your layouts|r.\nThe game loads once. Nothing is lost.")
       ask.bad = Text(12, 1, .4, .4, -170)
       ask.go = W.Button(ask, "", 250, 28)
       ask.go:SetPoint("BOTTOMRIGHT", ask, "BOTTOMRIGHT", -20, 18)
@@ -2192,12 +2192,12 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     if Fight() then return end
     local s = L.Store()
     if not RL.NameOf(spec) and table.getn(s.list) >= 12 then
-      Say("you have twelve screens already: delete one first, here.")
+      Say("you have twelve layouts already: delete one first, here.")
       O:Open("layouts")
       return
     end
     return RL.SaveFirst({ title = "Use the " .. spec.name .. " layout", name = s.current, go = "Save mine and use " .. (spec.short or spec.name),
-      text = "Your screen as it is now is saved first. Give it a name:",
+      text = "Your layout as it is now is saved first. Give it a name:",
       save = function(name)
         local cur = L.Store().current
         if name == "" then return nil, "it needs a name" end
@@ -2373,7 +2373,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     local mine = RL.Mine()
     local n = table.getn(mine)
     local _, me = UnitClass("player")
-    W.Heading(p, "Ready-made screens", { about = "Finished screens, a different one for each spec of every class, and under them six sets for everyone. Another class's takes your own spells. Your own screen is saved under a "
+    W.Heading(p, "Ready-made layouts", { about = "Finished layouts, a different one for each spec of every class, and under them six sets for everyone. Another class's takes your own spells. Your own layout is saved under a "
       .. "name you pick before anything changes. Every part can be moved and changed afterwards. Parts your spec has no use for are "
       .. "switched off in it, for more FPS. The game loads once." })
     if n == 0 then W.Note(p, "No layouts for this class yet.") return end
@@ -2465,10 +2465,10 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
         Add("Move things", 120, "Every part becomes a box you can drag. It is kept in this layout.", function() O.MoveFrames() end)
         if not other then Add("Arrange anew", 120, "Back to how it came. A copy of it as you have it now is saved first.", function() RL.Redo(sp) end) end
       else
-        Add("Use this layout", 0, "Your own screen is saved first, under a name you pick.", function() RL.Use(sp) end)
+        Add("Use this layout", 0, "Your own layout is saved first, under a name you pick.", function() RL.Use(sp) end)
       end
-      if on and r.from and L.Has(r.from) then Add("Back to " .. r.from, 150, "Your screen from before, exactly as it was.", function() RL.Back() end) end
-      Add("Your screens", 110, "Every screen you saved: switch, rename, delete.", function() O:Open("layouts") end)
+      if on and r.from and L.Has(r.from) then Add("Back to " .. r.from, 150, "Your layout from before, exactly as it was.", function() RL.Back() end) end
+      Add("Your layouts", 110, "Every layout you saved: switch, rename, delete.", function() O:Open("layouts") end)
       -- (the main one at the right end, the others left of it)
       local x = 0
       for i = 1, k do
@@ -2666,5 +2666,5 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     if pfUI.screens and pfUI.screens.Box then pfUI.screens.Box(p, true) end
   end
   O.TABFIRST["UI layouts"] = { "readylayouts", "sharedscreens", "layouts" }
-  O:AddPage("UI layouts", "readylayouts", "Ready-made screens", Build)
+  O:AddPage("UI layouts", "readylayouts", "Ready-made layouts", Build)
 end)

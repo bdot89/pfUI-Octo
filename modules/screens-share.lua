@@ -24,7 +24,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
   SC.CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
   local CLASS = {}
   for _, c in ipairs(SC.CLASSES) do CLASS[c] = string.sub(c, 1, 1) .. string.lower(string.sub(c, 2)) end
-  local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r screens: " .. t) end
+  local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r layouts: " .. t) end
   -- what a screen is for: "WARRIOR.2.m" = class, place in RL.SPECS, role
   local ROLE = { tank = "t", heal = "h", melee = "m", caster = "r", shot = "r" }
   SC.ROLES = { t = "Tank", h = "Healer", m = "Melee", r = "Ranged" }
@@ -135,7 +135,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     title = SC.Title(title)
     if string.len(title) < 2 then return nil, "it needs a name (letters and numbers)" end
     local pic = RL.Shoot()
-    if not pic then return nil, "your screen could not be read, try again in a moment" end
+    if not pic then return nil, "your layout could not be read, try again in a moment" end
     local def, out = S.defaults(), {}
     local sw, sh = pfUI.api.ScreenSize()
     table.insert(out, "@" .. floor(sw + .5) .. SEP .. floor(sh + .5))
@@ -180,7 +180,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
 
   -- text -> { title, class, pic, lines }; nil and why not
   function SC.Read(text)
-    if type(text) ~= "string" or string.len(text) > 14000 then return nil, "that is no screen" end
+    if type(text) ~= "string" or string.len(text) > 14000 then return nil, "that is no layout" end
     local _, _, title, class, pic, info, body = string.find(text, "^([^~]+)~(%u+)%.%d%.[thmr]~([^~]+)~([^~]+)~([%w+/=]+)$")
     if not title or SC.Title(title) ~= title or string.len(title) < 2 or not CLASS[class] or not RL.Shot(pic) then return nil, "it is not whole" end
     local raw = S.dec(body)
@@ -189,7 +189,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     local lines = {}
     for line in string.gfind(plain, "[^\n]+") do
       table.insert(lines, line)
-      if table.getn(lines) > 3000 then return nil, "that is no screen" end
+      if table.getn(lines) > 3000 then return nil, "that is no layout" end
     end
     if table.remove(lines) ~= "." then return nil, "it is not whole" end
     return { title = title, class = class, pic = pic, info = info, lines = lines }
@@ -353,9 +353,9 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
   function SC.Use(s)
     if UnitAffectingCombat("player") then Say("not in combat.") return end
     local lay = L.Store()
-    if table.getn(lay.list) >= 12 then Say("you have twelve screens already: delete one first (Layouts & Art > Your screens).") return end
+    if table.getn(lay.list) >= 12 then Say("you have twelve layouts already: delete one first (Layouts & Art > Your layouts).") return end
     return RL.SaveFirst({ title = "Use " .. s.title, name = lay.current, go = "Save mine and use it",
-      text = "Your screen as it is now is saved first. Give it a name:",
+      text = "Your layout as it is now is saved first. Give it a name:",
       save = function(name)
         local cur = L.Store().current
         if name == "" then return nil, "it needs a name" end
@@ -375,7 +375,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
   function SC.FromCode(code)
     code = string.gsub(code or "", "[%c`\"]", "")
     local _, last = string.find(code, CODE, 1, true)
-    if not last then return nil, "this is no screen code" end
+    if not last then return nil, "this is no layout code" end
     return SC.Read(string.gsub(string.sub(code, last + 1), "%s+$", ""))
   end
 
@@ -413,7 +413,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
   -- text: one that was on its way when you logged out or reloaded, it goes on
   function SC.Upload(title, text, quiet)
     if SC.up then return nil, "one is on its way already" end
-    if not Bot() then return nil, "the share bot of this realm is not there now" end
+    if not Bot() then return nil, "sharing is not available on this realm right now" end
     local why
     if not text then text, why = SC.Build(title, SC.spec, SC.forclass) end
     if not text then return nil, why end
@@ -525,8 +525,8 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
   end
   function SC.ShareMine()
     if SC.up or SC.down then SC.Window() return end
-    if not Bot() then Status("The share bot of this realm is not there now. A code works everywhere.", true) return end
-    return RL.SaveFirst({ title = "Share your screen", name = SC.Title(L.Store().current), go = "Share it with everybody",
+    if not Bot() then Status("Sharing is not available on this realm right now. A code works everywhere.", true) return end
+    return RL.SaveFirst({ title = "Share your layout", name = SC.Title(L.Store().current), go = "Share it with everybody",
       text = "Everybody with pfUI Octo can use it right away. Its name:",
       find = "Shared: places, sizes, looks, cooldown spells and your character's name.\nNever: chat, gear, macros or lists. You can take it away again any time.",
       pick = SC.PickSpec, save = SC.Upload, run = function() end })
@@ -534,8 +534,8 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
   -- getting one: down = { id, got, n, parts, till, fn }
   function SC.Get(id, fn, title)
     if SC.down or SC.up then SC.Window() return end
-    if not Send("get^" .. id) then Status("The share bot is not there now.", true) return end
-    SC.down = { id = id, got = 0, parts = {}, till = GetTime() + 20, fn = fn, tries = 0, title = title or "a screen", active = 0 }
+    if not Send("get^" .. id) then Status("Sharing is not available right now.", true) return end
+    SC.down = { id = id, got = 0, parts = {}, till = GetTime() + 20, fn = fn, tries = 0, title = title or "a layout", active = 0 }
     SC.done = nil
     Status("Asking for it...")
     SC.Run()
@@ -673,7 +673,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     local rev = time() - (c.full or 0) < 86400 and c.rev or 0
     SC.asked = GetTime()
     if not Send("idx^" .. rev) then
-      Status(c.rows == "" and "No share bot on this realm right now. Codes still work, at the foot of the page." or "The share bot is away: this is the list from before.", c.rows == "")
+      Status(c.rows == "" and "Sharing is not available on this realm right now. Codes still work, at the foot of the page." or "Sharing is away for now: this is the list from before.", c.rows == "")
       return
     end
     SC.wait, SC.waits, SC.idx = GetTime() + 12, 0, nil
@@ -701,7 +701,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
         local slow = (OS.silentUntil or 0) - now
         if held then Status("You are fighting: it waits and goes on after the fight.")
         elseif slow > 0 then Status("The server wants a short break: it goes on in " .. math.ceil(slow) .. " s.")
-        elseif not Bot() then Status("The share bot is away for a moment. " .. up.title .. " waits and goes on by itself.")
+        elseif not Bot() then Status("Sharing is away for a moment. " .. up.title .. " waits and goes on by itself.")
         else
           up.active = up.active + .5
           Status("Sending " .. up.title .. ".")
@@ -711,9 +711,9 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
         -- (the bot may be kicked or restarting: your screen waits here, then only what is missing goes again)
         up.tries = up.tries + 1
         up.till = now + 15
-        if up.tries > 60 then SC.up = nil Status("The share bot did not answer. It is tried again at your next login.", true)
+        if up.tries > 60 then SC.up = nil Status("No answer yet. It is tried again at your next login.", true)
         else
-          if up.tries > 1 then Status("The share bot is away for a moment. " .. up.title .. " waits and goes on by itself.") end
+          if up.tries > 1 then Status("Sharing is away for a moment. " .. up.title .. " waits and goes on by itself.") end
           Send("chk^" .. up.key)
         end
       end
@@ -722,9 +722,9 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     if down and now > down.till and not held then
       down.tries = down.tries + 1
       down.till = now + 20
-      if down.tries > 15 then SC.down = nil Status("The share bot did not answer. Try again later.", true)
+      if down.tries > 15 then SC.down = nil Status("No answer yet. Try again later.", true)
       else
-        if down.tries > 1 then Status("The share bot is away for a moment. It goes on by itself.") end
+        if down.tries > 1 then Status("Sharing is away for a moment. It goes on by itself.") end
         Send("get^" .. down.id)
       end
     end
@@ -741,9 +741,9 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     if SC.wait and now > SC.wait and not held then
       SC.waits = (SC.waits or 0) + 1
       SC.wait = now + 15
-      if SC.waits > 8 then SC.wait = nil Status("The share bot did not answer. Try again later.", true)
+      if SC.waits > 8 then SC.wait = nil Status("No answer yet. Try again later.", true)
       else
-        if SC.waits > 1 then Status("The share bot is away for a moment. It goes on by itself.") end
+        if SC.waits > 1 then Status("Sharing is away for a moment. It goes on by itself.") end
         SC.idx = nil
         Send("idx^" .. (time() - (SC.Cache().full or 0) < 86400 and SC.Cache().rev or 0))
       end
@@ -832,7 +832,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
       end
       c.rev, c.at = tonumber(rev), time()
       SC.Save()
-      if string.find(SC.status or "", "^Getting the list") or string.find(SC.status or "", "^The share bot is away for") or SC.bad then Status("") end
+      if string.find(SC.status or "", "^Getting the list") or string.find(SC.status or "", "^Sharing is away for") or SC.bad then Status("") end
       if SC.Open and SC.Open() then SC.Filter(SC.page) SC.LevelUp() else SC.Drop() end
     elseif kind == "p" then
       local _, _, id, i, n, text = string.find(rest, "^(%x+)%^(%d+)%^(%d+)%^(.*)$")
@@ -939,7 +939,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     name = string.gsub(string.gsub(name or "", "^%s+", ""), "%s+$", "")
     about = string.gsub(string.gsub(about or "", "[^%w ,!%?'&%+%(%)%-]", " "), "%s+", " ")
     if string.len(name) < 2 or string.len(name) > 16 or SC.Title(name) ~= name then return nil, "The name: letters and numbers, 2 to 16." end
-    if not Bot() then return nil, "The share bot of this realm is not there now." end
+    if not Bot() then return nil, "Sharing is not available on this realm right now." end
     local c = pfUI_cache.creator
     if type(c) ~= "table" or not c.key then
       c = { key = "" }
@@ -973,7 +973,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
         return t
       end
       Text(18, 1, .82, .3, -18, "Your creator page")
-      Text(12, .92, .93, .95, -48, "Players see this name on every screen you share, from any of your characters.")
+      Text(12, .92, .93, .95, -48, "Players see this name on every layout you share, from any of your characters.")
       Text(12, 1, .82, .3, -76, "Creator name")
       f.level = W.Font(f:CreateFontString(nil, "OVERLAY"), 12, .92, .93, .95)
       f.level:SetPoint("TOPLEFT", f, "TOPLEFT", 234, -99)
@@ -1085,24 +1085,24 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
       go, no = "Hide, keep going", "Stop"
       f.noFn = SC.Cancel
       if up then info = "Just keep playing. You can hide this window, it goes on by itself.\nIt waits while you fight, and goes on at your next login if you leave.\n\n"
-        .. "Your own screen does not change: it stays on, saved as |cffffd24d" .. mine .. "|r."
-      else info = "Just wait a moment. You can hide this window, it tells you when it is here.\n\nNothing changes yet: first you are asked to save your own screen under a name.\n"
-        .. "You find it again under |cffffd24dLayouts & Art > Your screens|r." end
+        .. "Your own layout does not change: it stays on, saved as |cffffd24d" .. mine .. "|r."
+      else info = "Just wait a moment. You can hide this window, it tells you when it is here.\n\nNothing changes yet: first you are asked to save your own layout under a name.\n"
+        .. "You find it again under |cffffd24dLayouts & Art > Your layouts|r." end
     elseif on then
       title = on.title .. " is on"
-      info = "Your own screen is saved as |cffffd24d" .. on.old .. "|r. Nothing is lost.\nSwitch any time: |cffffd24dLayouts & Art > Your screens|r.\n\n"
-        .. "Change anything you like, it is yours now. Made a good one? Share it with everybody: |cffffd24dLayouts & Art > Shared screens|r."
+      info = "Your own layout is saved as |cffffd24d" .. on.old .. "|r. Nothing is lost.\nSwitch any time: |cffffd24dLayouts & Art > Your layouts|r.\n\n"
+        .. "Change anything you like, it is yours now. Made a good one? Share it with everybody: |cffffd24dLayouts & Art > Shared layouts|r."
       go, no = "Keep it", "Back to mine"
       f.noFn = function() f:Hide() L.Go(on.old) end
     elseif done then
       title = done .. " is shared"
-      info = "Everybody with pfUI Octo can use it now, no update needed.\n\nChanged your screen later? Share it again under the same name, the new one takes its place.\n"
+      info = "Everybody with pfUI Octo can use it now, no update needed.\n\nChanged your layout later? Share it again under the same name, the new one takes its place.\n"
         .. "Take it away again: pick |cffffd24dShared by me|r on the page and right-click it."
-      go, no = "See shared screens", "Close"
+      go, no = "See shared layouts", "Close"
       f.goFn = function() SC.want = { sort = "new", find = "", mine = true } if not O:IsShown() then O:Show() end O:Open("sharedscreens") end
     else
-      title = "Shared screens"
-      info = "Nothing was changed. Your own screen is saved as |cffffd24d" .. mine .. "|r.\n\nA screen can also go to a friend as a code: foot of the Shared screens page."
+      title = "Shared layouts"
+      info = "Nothing was changed. Your own layout is saved as |cffffd24d" .. mine .. "|r.\n\nA layout can also go to a friend as a code: foot of the Shared layouts page."
       go, no = "Close", ""
     end
     Set(f.title, title)
@@ -1143,29 +1143,29 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     head:SetText("Want to add your UI here?")
     local sub = W.Font(box:CreateFontString(nil, "OVERLAY"), 12, .88, .89, .92)
     sub:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -6)
-    sub:SetText("Share your screen: everybody with pfUI Octo can use it right away, no update needed.")
+    sub:SetText("Share your layout: everybody with pfUI Octo can use it right away, no update needed.")
     local X = pfUI.xmas
-    local go = W.Button(box, "Share my screen", 170, 30)
+    local go = W.Button(box, "Share my layout", 170, 30)
     if X and X.Button then X.Button(go, 190 / X.FS, "look", 40, 20) end
     go:SetPoint("RIGHT", box, "RIGHT", -12, 0)
     go:SetScript("OnClick", function() GameTooltip:Hide() SC.ShareMine() if link then O:Open("sharedscreens") end end)
-    W.Tip(go, "Share my screen", "Places, sizes, looks and cooldown spells, with your character's name. Never your chat, gear, macros or lists.")
+    W.Tip(go, "Share my layout", "Places, sizes, looks and cooldown spells, with your character's name. Never your chat, gear, macros or lists.")
     if link then
-      local see = W.Button(box, "See shared screens", 150, 30)
+      local see = W.Button(box, "See shared layouts", 150, 30)
       see:SetPoint("RIGHT", go, "LEFT", -8, 0)
       see:SetScript("OnClick", function() GameTooltip:Hide() O:Open("sharedscreens") end)
-      W.Tip(see, "Shared screens", "Screens other players made.")
+      W.Tip(see, "Shared layouts", "Layouts other players made.")
     else
       local my = W.Button(box, "My creator page", 150, 30)
       my:SetPoint("RIGHT", go, "LEFT", -8, 0)
       my:SetScript("OnClick", function() GameTooltip:Hide() SC.Creator() end)
-      W.Tip(my, "My creator page", "Your name and a few words about you, on every screen you share.")
+      W.Tip(my, "My creator page", "Your name and a few words about you, on every layout you share.")
     end
     return box
   end
 
   local function Build(p)
-    W.Heading(p, "Shared screens", { about = "Screens made by other players. Pick class, spec, role or date, or type a name. Click one to use it: your own is saved first, under a name "
+    W.Heading(p, "Shared layouts", { about = "Layouts made by other players. Pick class, spec, role or date, or type a name. Click one to use it: your own is saved first, under a name "
       .. "you pick. It is fitted to your screen. Right-click for more." })
     SC.Box(p)
     local box = W.Box(p, 10)
@@ -1210,7 +1210,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
       return b
     end
     local filters = {
-      Filter(1, "Class", "Screens of one class, of every class, or your own.", "class", function()
+      Filter(1, "Class", "Layouts of one class, of every class, or your own.", "class", function()
         local o = { { key = "ALL", label = "Every class" }, { key = "MINE", label = "Shared by me" } }
         for _, c in ipairs(SC.CLASSES) do table.insert(o, { key = c, label = CLASS[c] }) end
         return o
@@ -1270,11 +1270,11 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
           if it.by == by then screens, uses, stars, votes = screens + 1, uses + it.uses, stars + it.stars * it.votes, votes + it.votes end
         end
         local level, have, need = SC.Level(by)
-        t = "|cffffd24d" .. by .. "|r, level " .. level .. " creator" .. (need and (" (" .. (need - have) .. " more stars to level " .. (level + 1) .. ")") or "") .. "   " .. screens .. (screens == 1 and " screen" or " screens") .. ", used " .. uses .. " times"
+        t = "|cffffd24d" .. by .. "|r, level " .. level .. " creator" .. (need and (" (" .. (need - have) .. " more stars to level " .. (level + 1) .. ")") or "") .. "   " .. screens .. (screens == 1 and " layout" or " layouts") .. ", used " .. uses .. " times"
           .. (votes > 0 and (", " .. string.format("%.1f", stars / votes / 10) .. " of 5 stars") or "")
           .. (SC.about and SC.about.by == by and SC.about.text ~= "" and ("\n" .. SC.about.text) or "")
       elseif t == "" then
-        t = n == 1 and "1 screen" or (n .. " screens")
+        t = n == 1 and "1 layout" or (n .. " layouts")
         if n == 0 then t = SC.all and SC.all[1] and "None like that. Pick something wider." or "None yet. Yours could be the first." end
       end
       Set(status, t)
@@ -1313,7 +1313,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
       t.who:SetPoint("TOPLEFT", t.by, "TOPLEFT", -2, 2)
       t.who:SetPoint("BOTTOMRIGHT", t.by, "BOTTOMRIGHT", 2, -2)
       t.who:SetScript("OnClick", function() GameTooltip:Hide() SC.More(this:GetParent().it) end)
-      W.Tip(t.who, "This creator", "All screens by this creator, and who they are.")
+      W.Tip(t.who, "This creator", "All layouts by this creator, and who they are.")
       t.rate = W.Font(t:CreateFontString(nil, "OVERLAY"), 12, 1, .82, .3)
       t.rate:SetPoint("TOPRIGHT", t, "TOPRIGHT", -8, -PH - 5)
       t.star = t:CreateTexture(nil, "OVERLAY")
@@ -1350,7 +1350,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
               SC.More(it)
             elseif type(k) == "number" then Send("star^" .. it.id .. "^" .. k) Status("Sending your stars...")
             elseif k == "del" then
-              CreateQuestionDialog("Remove '" .. it.title .. "' from the shared screens? Players who use it already keep it.", function() Send("del^" .. it.id) end)
+              CreateQuestionDialog("Remove '" .. it.title .. "' from the shared layouts? Players who use it already keep it.", function() Send("del^" .. it.id) end)
             elseif k == "bad" then
               CreateQuestionDialog("Report '" .. it.title .. "' (a rude name, or it does not work)?", function() Send("bad^" .. it.id) end)
             end
@@ -1419,8 +1419,8 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     if not SC.want.class and not SC.want.mine then SC.want.class = MyClass() end
     if box:IsVisible() then Look() end
 
-    W.Card(p, "With a friend, by code", { tip = "The same screen as text, for Discord or the forum. Works on every realm." })
-    local eb = W.Edit(p, "Screen code", "Paste a code here, or copy yours from here.", function() return SC.code or "" end, function(v) SC.code = v end)
+    W.Card(p, "With a friend, by code", { tip = "The same layout as text, for Discord or the forum. Works on every realm." })
+    local eb = W.Edit(p, "Layout code", "Paste a code here, or copy yours from here.", function() return SC.code or "" end, function(v) SC.code = v end)
     function SC.ShowCode(text)
       SC.code = SC.Code(text)
       eb:SetText(SC.code)
@@ -1436,11 +1436,11 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
       { "Use this code", function()
         local s, why = SC.FromCode(eb:GetText())
         if s then SC.Use(s) else Status(string.upper(string.sub(why, 1, 1)) .. string.sub(why, 2) .. ".", true) end
-      end, 140, "Checks it, saves your own screen first and puts it on.", role = "go" },
-      { "My screen as a code", function()
+      end, 140, "Checks it, saves your own layout first and puts it on.", role = "go" },
+      { "My layout as a code", function()
         local text, why = SC.Build(L.Store().current)
         if text then SC.ShowCode(text) else Status(why .. ".", true) end
-      end, 160, "Your screen as it is now, as text to send." } })
+      end, 160, "Your layout as it is now, as text to send." } })
   end
-  O:AddPage("UI layouts", "sharedscreens", "Shared screens", Build)
+  O:AddPage("UI layouts", "sharedscreens", "Shared layouts", Build)
 end)

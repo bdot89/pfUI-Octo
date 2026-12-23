@@ -800,7 +800,7 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
   function L.AskSwitch(name)
     local now = Store().current
     if name == now then return end
-    Ask("Switch to " .. name .. "?\n\n" .. now .. ", the screen you are in, is saved first.", function()
+    Ask("Switch to " .. name .. "?\n\n" .. now .. ", the layout you are in, is saved first.", function()
       L.Go(name)
       if L.PaintTiles then L.PaintTiles() end
     end, nil, nil, "Switch")
@@ -1018,7 +1018,7 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
   end
 
   local function Build(p)
-    W.Heading(p, "Your screens", {
+    W.Heading(p, "Your layouts", {
       on = { function() return Store().button ~= "0" end, function(v) Store().button = v and "1" or "0" L.Paint() end,
         "The layout button on your screen." },
       about = "Layouts - Normal, Raid, PvP and any you make - each remember where every frame is (everything you move "
@@ -1027,12 +1027,12 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
         .. "button on your screen (click = next, right-click = pick), /layout, or a tile here. Whatever you arrange "
         .. "while in a layout is kept for it. A talent spec can pick a layout too (Gear > Talent specs): changing spec "
         .. "at the Brainwashing Device switches to it, with that spec's own spells in it." })
-    W.Card(p, "Saved screens", { tip = "Click one to switch: it asks first, and the screen you are in is saved. Right-click to rename it, change its picture or colour, or delete it." })
+    W.Card(p, "Saved layouts", { tip = "Click one to switch: it asks first, and the layout you are in is saved. Right-click to rename it, change its picture or colour, or delete it." })
     Tiles(p)
     W.Buttons(p, {
       { "Move frames", function() if pfUI.unlock then pfUI.unlock:Show() end end, 120,
         "Arrange this layout: what you move is kept for the layout you are in." },
-      { "Copy this layout to the others", function() Ask("Make every other saved screen the same as " .. L.Store().current
+      { "Copy this layout to the others", function() Ask("Make every other saved layout the same as " .. L.Store().current
         .. "?\nTheir places and settings are replaced, that cannot be undone.", function()
         L.SaveCurrent()
         local s = Store()
@@ -1084,5 +1084,5 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
     end
   end
 
-  O:AddPage("UI layouts", "layouts", "Your screens", Build)
+  O:AddPage("UI layouts", "layouts", "Your layouts", Build)
 end)

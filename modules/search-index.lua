@@ -2307,9 +2307,9 @@ Share
 #C	Share
 Theme string	Paste a theme string someone sent you, or copy one of yours from here.
 Use pasted theme	Checks the string, saves it under Your themes and puts it on.
-#P	readylayouts	Ready-made screens
+#P	readylayouts	Ready-made layouts
 #C	
-Ready-made screens	Finished screens, a different one for each spec of every class, and under them six sets for everyone. Another class's takes your own spells. Your own screen is saved under a name you pick before anything changes. Every part can be moved and changed afterwards. Parts your spec has no use for are switched off in it, for more FPS. The game loads once.
+Ready-made layouts	Finished layouts, a different one for each spec of every class, and under them six sets for everyone. Another class's takes your own spells. Your own layout is saved under a name you pick before anything changes. Every part can be moved and changed afterwards. Parts your spec has no use for are switched off in it, for more FPS. The game loads once.
 What it changes	Used the next time a layout is arranged.
 #C	What it changes
 Button size	How big the spell and action buttons are. The pictures above show it.
@@ -2317,19 +2317,19 @@ Leveling	Leveling: a big experience bar with numbers, more room for quests, one 
 Combat text too	Every layout has its own: places, sizes, letters, movement and crits made for that spec. Off: combat text stays switched as it is.
 Map, menu and buffs too	The map in the corner with its icons down the side, the small menu over it, your buffs beside it.
 Hide action bars until the mouse is over them	The main bar stays; the cooldown rows show what is ready.
-#P	sharedscreens	Shared screens
+#P	sharedscreens	Shared layouts
 #C	
-Shared screens	Screens made by other players. Pick class, spec, role or date, or type a name. Click one to use it: your own is saved first, under a name you pick. It is fitted to your screen. Right-click for more.
-With a friend, by code	The same screen as text, for Discord or the forum. Works on every realm.
+Shared layouts	Layouts made by other players. Pick class, spec, role or date, or type a name. Click one to use it: your own is saved first, under a name you pick. It is fitted to your screen. Right-click for more.
+With a friend, by code	The same layout as text, for Discord or the forum. Works on every realm.
 #C	With a friend, by code
-Screen code	Paste a code here, or copy yours from here.
-Use this code	Checks it, saves your own screen first and puts it on.
-My screen as a code	Your screen as it is now, as text to send.
-#P	layouts	Your screens
+Layout code	Paste a code here, or copy yours from here.
+Use this code	Checks it, saves your own layout first and puts it on.
+My layout as a code	Your layout as it is now, as text to send.
+#P	layouts	Your layouts
 #C	
-Your screens	Layouts - Normal, Raid, PvP and any you make - each remember where every frame is (everything you move in Move frames), whether the meters show, a gear set and, only if you tick Its own spells, the spells on your action bars. Switch with the button on your screen (click = next, right-click = pick), /layout, or a tile here. Whatever you arrange while in a layout is kept for it. A talent spec can pick a layout too (Gear > Talent specs): changing spec at the Brainwashing Device switches to it, with that spec's own spells in it.
-Saved screens	Click one to switch: it asks first, and the screen you are in is saved. Right-click to rename it, change its picture or colour, or delete it.
-#C	Saved screens
+Your layouts	Layouts - Normal, Raid, PvP and any you make - each remember where every frame is (everything you move in Move frames), whether the meters show, a gear set and, only if you tick Its own spells, the spells on your action bars. Switch with the button on your screen (click = next, right-click = pick), /layout, or a tile here. Whatever you arrange while in a layout is kept for it. A talent spec can pick a layout too (Gear > Talent specs): changing spec at the Brainwashing Device switches to it, with that spec's own spells in it.
+Saved layouts	Click one to switch: it asks first, and the layout you are in is saved. Right-click to rename it, change its picture or colour, or delete it.
+#C	Saved layouts
 Move frames	Arrange this layout: what you move is kept for the layout you are in.
 Copy this layout to the others	Start the other layouts from this one.
 #C	

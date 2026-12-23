@@ -178,7 +178,7 @@ X.NAV_W = NAV_W
     ["Settings"] = "Scale, profiles, fonts and the look of everything.",
     ["Demo Mode"] = "A pretend raid or target dummy on your screen with all your settings running.",
     ["Blizzard UI"] = "Use the game's own frames for any part, switched at once.",
-    ["Layouts & Art"] = "Finished screens, your saved ones, themes, window skins and every picture.",
+    ["Layouts & Art"] = "Finished layouts, your saved ones, themes, window skins and every picture.",
     ["Unit Frames"] = "Player, target, party and raid frames, and their cast bars.",
     ["Action Bars"] = "Bars, buttons, key text, cooldowns and procs.",
     ["Nameplates"] = "Plates over every unit: bars, auras, casts and colours.",
@@ -1535,7 +1535,7 @@ X.NAV_W = NAV_W
     X.Fit(lk, 16)
     lk.label:SetTextColor(K.title[1], K.title[2], K.title[3])
     lk:SetScript("OnClick", function() GameTooltip:Hide() O:OpenGroup("Layouts & Art") end)
-    QuickTip(lk, "Layouts & Art", "Finished screens for your class in one click, your own saved screens, themes, window skins and every picture.")
+    QuickTip(lk, "Layouts & Art", "Finished layouts for your class in one click, your own saved layouts, themes, window skins and every picture.")
     self.lookButton = lk
     local shine = CreateFrame("Frame", nil, ol)
     shine:SetAllPoints(ol)
