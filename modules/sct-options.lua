@@ -795,7 +795,7 @@ end
 -- ---------------------------------------------------------------- areas
 
 local AREA_TAB = { heal = "Healing" }
-local function TabName(k) return (B.db.sct.names or {})[k] or AREA_TAB[k] or CT.AREA_LABEL[k] or k end
+local function TabName(k) return (B.db.sct.areaNames or {})[k] or AREA_TAB[k] or CT.AREA_LABEL[k] or k end
 local AREA_INFO = {
   inc = "damage, misses and debuffs you take start here.",
   out = "your damage when it is not on nameplates, and your heals on others.",

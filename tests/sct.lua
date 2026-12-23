@@ -665,6 +665,35 @@ do
   o.fs.SetFont, o.fs.SetTextHeight, o.fs.SetPoint = setf, seth, setp
   CT:Clear()
 end
+-- (23 Dec 2026, J...) mob names switched off stay off at the next login, and names you gave your areas are kept
+do
+  local db = B.db.sct
+  local function Fill(dst, src)
+    for k, v in pairs(src) do
+      if type(v) == "table" then if type(dst[k]) ~= "table" then dst[k] = {} end Fill(dst[k], v) elseif dst[k] == nil then dst[k] = v end
+    end
+  end
+  ok(B.DEFAULTS.sct.names == false and type(B.DEFAULTS.sct.areaNames) == "table", "mob names start off, area names are their own list")
+  for _, v in ipairs({ false, true }) do
+    local s = { names = v }
+    CT.SortNames(s) Fill(s, B.DEFAULTS.sct)
+    ok(s.names == v, "mob names " .. tostring(v) .. ": the same after a login")
+  end
+  local s = { names = { out = "Mine" } }
+  CT.SortNames(s) Fill(s, B.DEFAULTS.sct)
+  ok(s.names == false and s.areaNames.out == "Mine", "a list saved by 1.7.3 to 1.7.20 becomes area names, mob names off")
+  -- an old layout that still holds the list
+  local keep, keepA = db.names, db.areaNames
+  local L = pfUI.layouts
+  local cfg = L.CfgCopy()
+  cfg.sct.names, cfg.sct.areaNames = { inc = "Hurt" }, nil
+  db.names = false
+  L.ApplyCfg(cfg)
+  ok(db.names == false and CT.AREA_LABEL.inc == "Hurt", "nor does a switch to an older layout turn them on (" .. tostring(db.names) .. ", " .. tostring(CT.AREA_LABEL.inc) .. ")")
+  CT:RenameArea("inc", "")
+  db.names, db.areaNames = keep, keepA
+  CT:Order()
+end
 -- names per area
 do
   local db = B.db.sct

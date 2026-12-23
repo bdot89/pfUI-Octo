@@ -101,7 +101,7 @@ B.DEFAULTS.sct = {
            scale = 0.75, alpha = 0.85, x = 46, classColor = true, r = 1, g = 0.6, b = 0.2, sourceName = false },
   -- (22 Dec 2026) a killing blow: "number" = a skull on the hit that killed, "line" = a line in its area
   killStyle = "number",
-  own = {}, names = {}, gone = {},   -- your own areas' keys, areas you named, base areas you removed
+  own = {}, areaNames = {}, gone = {},   -- your own areas' keys, areas you named, base areas you removed
   areas = {
     inc = Area(-200, 60, "vertical"),
     out = Area(200, 60, "vertical"),
@@ -555,11 +555,20 @@ local function Refill(t, list)
   for i = table.getn(t), 1, -1 do table.remove(t, i) end
   for i = 1, table.getn(list) do table.insert(t, list[i]) end
 end
+-- (23 Dec 2026, J...: "turns itself on every time you enter the game") 1.7.3 kept the names of your areas in db.names,
+-- the switch for mob names: a list counts as on, and every login made it a list again. Saved lists move to areaNames.
+function CT.SortNames(db)
+  if type(db.names) ~= "table" then return end
+  if type(db.areaNames) ~= "table" then db.areaNames = {} end
+  for k, v in pairs(db.names) do if type(v) == "string" and db.areaNames[k] == nil then db.areaNames[k] = v end end
+  db.names = false
+end
 -- the areas there are now, read again from the settings
 function CT:Order()
   local db = B.db and B.db.sct
   if not db or not db.areas then return end
-  local own, gone, names = db.own or {}, db.gone or {}, db.names or {}
+  CT.SortNames(db)
+  local own, gone, names = db.own or {}, db.gone or {}, db.areaNames or {}
   local show, all = { "inc", "out", "note" }, { "inc", "out", "note", "heal", "extra" }
   if not gone.heal then table.insert(show, "heal") end
   if db.areas.extra and db.areas.extra.enabled then table.insert(show, "extra") end
@@ -588,7 +597,7 @@ function CT:NewArea(x, y)
   -- (it looks like Outgoing: the same letters and crits)
   db.areas[key] = Area(floor((x or 0) + .5), floor((y or -60) + .5), "vertical", { size = like.size, crit = like.crit,
     critScale = like.critScale, font = like.font, outline = like.outline, feel = like.feel, icon = like.icon })
-  db.names[key] = "My area " .. n
+  db.areaNames[key] = "My area " .. n
   table.insert(db.own, key)
   self:Order()
   self:BuildPanel(key)
@@ -598,7 +607,7 @@ end
 function CT:RenameArea(key, name)
   name = string.gsub(name or "", "^%s*(.-)%s*$", "%1")
   name = string.sub(string.gsub(name, "|", ""), 1, 24)
-  B.db.sct.names[key] = name ~= "" and name or nil
+  B.db.sct.areaNames[key] = name ~= "" and name or nil
   self:Order()
 end
 
@@ -629,7 +638,7 @@ function CT:RemoveArea(key)
     db.areas[key].enabled = false
   else
     for i = table.getn(db.own), 1, -1 do if db.own[i] == key then table.remove(db.own, i) end end
-    db.areas[key], db.names[key] = nil, nil
+    db.areas[key], db.areaNames[key] = nil, nil
   end
   local f = self.panels[key]
   if f and pfUI.api.RemoveMovable then
