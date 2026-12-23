@@ -8711,6 +8711,22 @@ dofile(DIR .. "/tests/cursor.lua")
 dofile(DIR .. "/tests/gcdbar.lua")
 dofile(DIR .. "/tests/threatpin.lua")
 dofile(DIR .. "/tests/leaks.lua")
+do -- key names that fit their button (actionbar.lua SetKey)
+  local K = pfUI.keyname
+  ok(K and K.Short("SHIFT-SPACE") == "sSp" and K.Short("SHIFT-BUTTON5") == "sM5" and K.Short("SHIFT-MOUSEWHEELDOWN") == "sWD" and K.Short("CTRL-ALT-NUMPAD5") == "caN5"
+    and K.Short("ALT-E") == "aE" and K.Short("-") == "-" and K.Short("CTRL--") == "c-" and K.Short("5") == "5", "short key names")
+  local box = {}
+  local fs = { SetText = function(_, t) box.text = t end, SetFont = function(_, _, s) box.size = s end }
+  local keep = pfUI_config.bars.bar1.icon_size
+  for _, c in ipairs({ { "60", "S-W" }, { "12", "SHIFT-MOUSEWHEELDOWN" }, { "5", "CTRL-ALT-NUMPAD5" } }) do
+    pfUI_config.bars.bar1.icon_size = c[1]
+    local okk, err = pcall(K.Set, { bar = 1, keybind = fs }, c[2])
+    ok(okk and box.text and box.size and box.size >= 6 and box.size <= 20, "a key on a " .. c[1] .. " button: " .. tostring(okk and box.text or err) .. " " .. tostring(box.size))
+  end
+  K.Set({ bar = 1, keybind = fs }, nil)
+  ok(box.text == "", "no key, no letters")
+  pfUI_config.bars.bar1.icon_size = keep
+end
 dofile(DIR .. "/tests/layouts-ready.lua")
 dofile(DIR .. "/tests/screens-share.lua")
 -- dofile(DIR .. "/tests/procs.lua") -- OctoProcs parked 21 Nov 2026 (init\modules.xml)

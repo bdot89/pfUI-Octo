@@ -357,7 +357,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       -- (small action bars: the frames keep clear of the rows, and stay on the screen)
       g.barhalf = max(g.barhalf, floor(w / 2 + .5))
       local half = g.barhalf + Px(g, 6)
-      local top = min(foot, g.H - h - Px(g, 24))
+      local top = min(foot, g.H - h - Px(g, 14))
       g.add("player", g.cx - half - side, top, g.cx - half, top + h)
       Target(g, g.cx + half, top, g.cx + half + side, top + h)
       g.petx = g.cx - half - side
@@ -495,7 +495,9 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
 
   -- the action bars at the bottom: rows of twelve, two bars of half size on top
   local function Bars(g, how)
-    local bottom = g.H - Px(g, 5)
+    -- (23 Dec 2026, user: "the gap across the whole bottom row") the buttons stand on the screen's edge. The experience bar
+    -- lies over them: at level 60 there is none, and under them it left a gap
+    local bottom = g.H
     local xp = Px(g, 14)
     local cell = Px(g, 44 * g.f)
     local w = 12 * cell
@@ -505,31 +507,31 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       cell = Px(g, 36 * g.f)
       w = 24 * cell
       x1 = g.cx - w / 2
-      local y = bottom - xp - 2 * cell
+      local y = bottom - 2 * cell
       g.add("bar1", x1, y + cell, x1 + w / 2, y + 2 * cell)
       g.add("bar6", x1, y, x1 + w / 2, y + cell)
       g.add("bar5", x1 + w / 2, y + cell, x1 + w, y + 2 * cell)
       g.add("bar3", x1 + w / 2, y, x1 + w, y + cell)
-      g.add("xp", x1, bottom - xp, x1 + w, bottom)
+      g.add("xp", x1, y - xp, x1 + w, y)
       g.barhalf = w / 2
-      return y
+      return y - xp
     end
     local rows = how == "low" and { "bar6", "bar1" } or { "bar6", "bar1", "bar5" }
-    local y = bottom - xp - table.getn(rows) * cell
+    local y = bottom - table.getn(rows) * cell
     local top = y
     for _, id in ipairs(rows) do
       g.add(id, x1, y, x1 + w, y + cell)
       y = y + cell
     end
-    g.add("xp", x1, bottom - xp, x1 + w, bottom)
     local small = cell / 2
     if small ~= floor(small) then small = floor(small) end
+    g.add("xp", x1, top - small - xp, x1 + w, top - small)
     local sx = g.cx - 12 * small
     g.add("bar3", sx, top - small, g.cx, top)
     if how == "low" then g.add("bar5", g.cx, top - small, g.cx + 12 * small, top)
     else g.add("bar4", g.cx, top - small, g.cx + 12 * small, top) end
     g.barhalf = w / 2
-    return top - small
+    return top - small - xp
   end
 
   -- a spec's boxes: { { id, x1, y1, x2, y2, n, spells, lines, up } } in screen pixels from the top left.
@@ -554,7 +556,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     -- stances and pet spells: left of the action bars, over the frame when that stands there
     local cell = Px(g, 22)
     local sx = g.cx - g.barhalf - Px(g, 8) - 10 * cell
-    local sy = H - Px(g, 5) - cell
+    local sy = H - cell
     if g.stancey then sy = g.stancey - cell - Px(g, 6) end
     g.add("stance", sx, sy, sx + 10 * cell, sy + cell, { n = 10 })
     if all then
@@ -614,6 +616,8 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
         local w, h = P(t[3]), P(t[4])
         local x = from == "L" and P(t[1]) or from == "R" and W - P(t[1]) - w or g.cx + P(t[1])
         local y = P(t[2])
+        -- (a pixel lost in rounding: on the edge, not over it)
+        if y + h > H and y + h <= H + 2 then y = H - h end
         if Free(out, x, y, x + w, y + h, W, H) then g.add(id, x, y, x + w, y + h, more) return true end
       end
     end
@@ -632,12 +636,12 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     Put("textnote", "C", { { -150, 205, 300, 110 }, { -150, 180, 300, 110 } })
     Put("procs", "C", { { -32, 470, 64, 64 }, { -32, 440, 64, 64 }, { -32, 400, 64, 64 } })
     -- the bottom corners: chat left, two meters right, the tooltip on top of them
-    local low = { 968, 900, 830, 760, 690, 620 }
-    Put("chat", "L", Steps({}, 6, low, { 400, 360, 330, 300, 270 }, 150))
-    Put("meter1", "R", Steps({}, 6, low, { 250, 225, 205 }, 150))
+    local low = { 975, 900, 830, 760, 690, 620 }
+    Put("chat", "L", Steps({}, 0, low, { 400, 360, 330, 300, 270 }, 150))
+    Put("meter1", "R", Steps({}, 0, low, { 250, 225, 205 }, 150))
     if out.meter1 then
       local mw, my = (out.meter1.x2 - out.meter1.x1) / k, out.meter1.y1 / k
-      Put("meter2", "R", { { 6 + mw, my, mw, 150 }, { 6, my - 154, mw, 150 }, { 6, my - 230, mw, 150 } })
+      Put("meter2", "R", { { mw, my, mw, 150 }, { 0, my - 154, mw, 150 }, { 0, my - 230, mw, 150 } })
       local top = min(out.meter1.y1, out.meter2 and out.meter2.y1 or H) / k
       Put("tip", "R", { { 6, top - 166, 264, 160 }, { 6, top - 236, 264, 160 }, { 6, top - 300, 264, 160 } })
     end
@@ -1829,9 +1833,10 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     local px = pfUI.api.ScreenPixel and pfUI.api.ScreenPixel(wide:GetEffectiveScale()) or 1
     if not (px > .01 and px < 10) then px = 1 end
     local function P(v) return floor(v / px + .5) * px end
-    local GAP, FOOT = P(10), P(62)
+    local GAP, FOOT = P(8), P(52)
     local full = P(wide:GetWidth())
-    local BW = P((full - 3 * GAP) * .7)
+    -- (23 Dec 2026, user: "why is it off the bottom of the page") small enough that the settings under it are seen too
+    local BW = P((full - 3 * GAP) * .52)
     local BH = P(BW * 9 / 16)
     -- (the row of classes over it)
     local TOP = P(28) + GAP
@@ -1975,7 +1980,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       return RL.Size() .. (RL.Now() or "") .. (L.Store().readymap or "") .. RL.Button() .. (like and like.key or "")
     end
     local function Draw(t)
-      local book, key = pfUI.cdm and pfUI.cdm.book, Stamp() .. t.spec.class .. t.spec.key .. t.ph
+      local book, key = pfUI.cdm and pfUI.cdm.book, Stamp() .. t.spec.class .. t.spec.key .. t.ph .. "x" .. t.pw
       if t.drawn == key and t.book == book then return end
       t.drawn, t.book = key, book
       RL.Paint(t.small, t.spec, t.pw, t.ph)
@@ -2026,8 +2031,8 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       for _, t in ipairs(grid) do t:Hide() end
       shot:Show() info:Show()
       local list = RL.SPECS[which] or {}
-      local rows = max(3, table.getn(list))
-      local TH = min(P((BH - (rows - 1) * GAP) / rows), P(SW * 9 / 16 + 26))
+      -- two and two; the last of three is as wide as both
+      local TW, TH = floor((SW - GAP) / 2 / px) * px, floor((BH - GAP) / 2 / px) * px
       local first
       for i, raw in ipairs(list) do
         local sp = RL.ForMe(raw)
@@ -2037,7 +2042,8 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
           tiles[i] = t
           t:SetScript("OnClick", function() Show(this.spec) end)
         end
-        Set(t, sp, SX, TOP + GAP + (i - 1) * (TH + GAP), SW, TH)
+        local wideone = i == table.getn(list) and math.mod(i, 2) == 1
+        Set(t, sp, SX + math.mod(i - 1, 2) * (TW + GAP), TOP + GAP + floor((i - 1) / 2) * (TH + GAP), wideone and SW or TW, TH)
         if Seen() then Draw(t) end
         if sp == pick or not pick and (sp.key == RL.picked or not first and (sp.key == RL.Now() or sp == RL.MySpec())) then first = sp end
       end

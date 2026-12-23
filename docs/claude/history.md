@@ -2267,3 +2267,7 @@ tests\loopvars.lua finds writes in every file; PFUI_CLOSURES idea: M.Scan also r
 - RL.Paint: textures of ONE draw layer have no fixed order in the game (the view covered bar backs, empty slots, some icons).
   Whatever overlaps needs different layers (T's last argument); a test checks no two pieces of a layer overlap.
 - (23 Dec) Picking a Button size asks at once and once after login (RL.Resize, RL.OtherSize): the user had picked Small, reloaded, and nothing changed.
+- Layouts stand on the bottom edge: experience bar over the buttons (none at 60 = a gap under them), chat in the corner.
+- The page fits without scrolling: picture .52 of the width, the specs two by two beside it.
+- Key names on action buttons: actionbar.lua SetKey: a name that does not fit gets a short one (sSp, sM5, sWD), then smaller
+  letters (6 at least); worked out once per key, size and font.

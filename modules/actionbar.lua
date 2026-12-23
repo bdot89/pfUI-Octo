@@ -67,6 +67,61 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
     return txt
   end
 
+  -- (23 Dec 2026, small buttons: "s-Spacebar" was cut to "Spa...", "s-MB5" stood on two lines) a key name that does not fit
+  -- its button gets a short one (sSp, sM5, sWD), and smaller letters when that is still too wide. One that fits stays.
+  local KEYSHORT = { SPACE = "Sp", BACKSPACE = "Bs", MOUSEWHEELUP = "WU", MOUSEWHEELDOWN = "WD", MIDDLEBUTTON = "M3", PAGEUP = "PU",
+    PAGEDOWN = "PD", INSERT = "Ins", DELETE = "Del", HOME = "Hm", END = "End", ENTER = "Ent", TAB = "Tab", CAPSLOCK = "Cap", ESCAPE = "Esc",
+    UP = "Up", DOWN = "Dn", LEFT = "Lt", RIGHT = "Rt", NUMLOCK = "NL", NUMPADPLUS = "N+", NUMPADMINUS = "N-", NUMPADMULTIPLY = "N*",
+    NUMPADDIVIDE = "N/", NUMPADDECIMAL = "N.", PRINTSCREEN = "Prt", SCROLLLOCK = "SL", PAUSE = "Pau" }
+  local function ShortKey(key)
+    local pre, cut = "", 1
+    while cut do
+      cut = nil
+      for _, m in ipairs({ { "ALT-", "a" }, { "CTRL-", "c" }, { "SHIFT-", "s" } }) do
+        local n = string.len(m[1])
+        if string.len(key) > n and string.sub(key, 1, n) == m[1] then pre, key, cut = pre .. m[2], string.sub(key, n + 1), 1 end
+      end
+    end
+    if KEYSHORT[key] then return pre .. KEYSHORT[key] end
+    local _, _, b = string.find(key, "^BUTTON(%d+)$")
+    if b then return pre .. "M" .. b end
+    _, _, b = string.find(key, "^NUMPAD(%d)$")
+    return pre .. (b and "N" .. b or key)
+  end
+  local ruler
+  local function KeyWidth(text, font, size)
+    if not ruler then ruler = UIParent:CreateFontString(nil, "ARTWORK", "GameFontNormal") ruler:Hide() end
+    ruler:SetFont(font, size, "OUTLINE")
+    ruler:SetText(text)
+    return ruler:GetStringWidth() or 0
+  end
+  -- worked out once per key, size and font; every later update of the button only compares
+  local keyfits = {}
+  local function SetKey(self, key)
+    if not key then self.keybind:SetText("") return end
+    local font, size = pfUI.media[C.bars.font], tonumber(C.bars.bind_size) or 8
+    if size <= 0 then size = 1 end
+    local room = (tonumber(C.bars["bar" .. self.bar].icon_size) or 20) - 1
+    local id = key .. " " .. room .. " " .. size .. " " .. tostring(C.bars.font)
+    local fit = keyfits[id]
+    if not fit then
+      local text = GetBindingText(key, "KEY_", 1) or ""
+      local s = size
+      if KeyWidth(text, font, s) > room then
+        text = ShortKey(key)
+        while s > 6 and KeyWidth(text, font, s) > room do s = s - 1 end
+      end
+      fit = { text, s }
+      keyfits[id] = fit
+    end
+    if self.keysize ~= fit[2] or self.keyfont ~= font then
+      self.keysize, self.keyfont = fit[2], font
+      self.keybind:SetFont(font, fit[2], "OUTLINE")
+    end
+    self.keybind:SetText(fit[1])
+  end
+  pfUI.keyname = { Short = ShortKey, Set = SetKey }
+
   kill(MainMenuBar)
 
   local blizzard_elements = { MultiBarBottomLeft,
@@ -623,9 +678,9 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
 
     -- keybinds
     if not self.hide and self.bar == 1 and self.bar ~= 11 and self.bar ~= 12 then
-      self.keybind:SetText(GetBindingText(GetBindingKey("ACTIONBUTTON"..id), "KEY_", 1))
+      SetKey(self, (GetBindingKey("ACTIONBUTTON"..id)))
     elseif not self.hide and buttontypes[self.bar] then
-      self.keybind:SetText(GetBindingText(GetBindingKey(buttontypes[self.bar]..id), "KEY_", 1))
+      SetKey(self, (GetBindingKey(buttontypes[self.bar]..id)))
     else
       self.keybind:SetText("")
     end
@@ -1373,6 +1428,7 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
     if showkybind == "1" then f.keybind:Show() else f.keybind:Hide() end
     SetAllPointsOffset(f.keybind, f, font_offset, -font_offset)
     f.keybind:SetFont(font, bind_size, "OUTLINE")
+    f.keysize = nil -- (the next update fits its key to the button: SetKey)
     f.keybind:SetTextColor(unpack(bind_color))
     f.keybind:SetJustifyH("RIGHT")
     f.keybind:SetJustifyV("TOP")

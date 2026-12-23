@@ -45,6 +45,8 @@ for _, class in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHA
           if not plan[id] then table.insert(bad, at .. ": no " .. id) end
         end
         -- (user, 2560 x 1600: buttons of 97 pixels) spells no bigger than a 1/25 of the screen's height, unless asked for
+        if plan.bar1.y2 ~= scr[2] and not (plan.bar5 and plan.bar5.y2 == scr[2]) then table.insert(bad, at .. ": a gap under the buttons") end
+        if size < 3 and plan.chat and scr[1] / scr[2] > 1.5 and (plan.chat.y2 ~= scr[2] or plan.chat.x1 ~= 0) then table.insert(bad, at .. ": a gap under the chat") end
         local m = plan.main
         if m and size < 3 and (m.up and m.x2 - m.x1 or m.y2 - m.y1) > scr[2] / 25 then table.insert(bad, at .. ": big spell buttons") end
       end
