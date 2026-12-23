@@ -2029,6 +2029,7 @@ Text	The spell's name (and rank) on the left, the timer on the right.
 Spell name
 Spell rank
 Timer
+Two decimals	The timer as 1.25 / 2.50 instead of 1.2 / 2.5.
 Name: across
 Name: up / down
 Timer: across

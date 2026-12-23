@@ -8604,6 +8604,11 @@ do
     ok(good and math.abs((cb.delay or 0) - .5) < .01, "a pushed-back cast on your target counts its pushback (" .. tostring(cb.delay) .. " " .. tostring(err) .. ")")
     ok(cb.bar.push:IsShown(), "and shows it as a red stretch at the end of the bar")
     ok(string.find(cb.bar.right:GetText() or "", "+0.5", 1, true), "and as +0.5 in the timer (" .. tostring(cb.bar.right:GetText()) .. ")")
+    ok(string.find(cb.bar.right:GetText() or "", "%d%.%d / %d"), "one decimal as before")
+    cb.decimals, cb.lasttenth = true, nil
+    pcall(cb:GetScript("OnUpdate"))
+    ok(string.find(cb.bar.right:GetText() or "", "%d%.%d%d / %d%.%d%d$"), "two decimals when picked (" .. tostring(cb.bar.right:GetText()) .. ")")
+    cb.decimals = nil
     _G.UnitCastingInfo, _G.UnitExists, _G.UnitIsUnit, _G.UnitChannelInfo = uci, ue, uiu, uch
     cb.showpush, cb.showtimer, cb.castStart, cb.origEnd, cb.delay = was[1], was[2], was[3], was[4], was[5]
   end

@@ -212,15 +212,18 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
           this.bar.push:Hide()
         end
 
-        -- the timer text only when its tenth of a second (or the delay) changes
-        local tenth = math.floor(cur * 10)
+        -- the timer text only when its last digit (or the delay) changes
+        -- (23 Dec 2026, Bread's friend) two decimals if you like: C.castbar.<bar>.decimals
+        local two = this.decimals
+        local tenth = math.floor(cur * (two and 100 or 10))
         if this.showtimer and (tenth ~= this.lasttenth or this.delay ~= this.lastdelay) then
           this.lasttenth, this.lastdelay = tenth, this.delay
+          local text = two and string.format("%.2f / %.2f", cur, max) or string.format("%.1f",cur) .. " / " .. round(max,1)
           if this.delay and this.delay > 0 then
             local delay = "|cffffaaaa" .. (channel and "-" or "+") .. round(this.delay,1) .. " |r "
-            this.bar.right:SetText(delay .. string.format("%.1f",cur) .. " / " .. round(max,1))
+            this.bar.right:SetText(delay .. text)
           else
-            this.bar.right:SetText(string.format("%.1f",cur) .. " / " .. round(max,1))
+            this.bar.right:SetText(text)
           end
         end
 
@@ -306,6 +309,7 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
     pfUI.castbar.player.showicon = C.castbar.player.showicon == "1" and true or nil
     pfUI.castbar.player.showname = C.castbar.player.showname == "1" and true or nil
     pfUI.castbar.player.showtimer = C.castbar.player.showtimer == "1" and true or nil
+    pfUI.castbar.player.decimals = C.castbar.player.decimals == "2" and true or nil
     pfUI.castbar.player.showlag = C.castbar.player.showlag == "1" and true or nil
     pfUI.castbar.player.showpush = C.castbar.player.showpush ~= "0" and true or nil
     pfUI.castbar.player.showrank = C.castbar.player.showrank == "1" and true or nil
@@ -385,6 +389,7 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
     pfUI.castbar.target.showicon = C.castbar.target.showicon == "1" and true or nil
     pfUI.castbar.target.showname = C.castbar.target.showname == "1" and true or nil
     pfUI.castbar.target.showtimer = C.castbar.target.showtimer == "1" and true or nil
+    pfUI.castbar.target.decimals = C.castbar.target.decimals == "2" and true or nil
     pfUI.castbar.target.showlag = C.castbar.target.showlag == "1" and true or nil
     pfUI.castbar.target.showpush = C.castbar.target.showpush ~= "0" and true or nil
     pfUI.castbar.target.showrank = C.castbar.target.showrank == "1" and true or nil
@@ -414,6 +419,7 @@ pfUI:RegisterModule("castbar", "vanilla:tbc", function ()
     pfUI.castbar.focus.showicon = C.castbar.focus.showicon == "1" and true or nil
     pfUI.castbar.focus.showname = C.castbar.focus.showname == "1" and true or nil
     pfUI.castbar.focus.showtimer = C.castbar.focus.showtimer == "1" and true or nil
+    pfUI.castbar.focus.decimals = C.castbar.focus.decimals == "2" and true or nil
     pfUI.castbar.focus.showlag = C.castbar.focus.showlag == "1" and true or nil
     pfUI.castbar.focus.showpush = C.castbar.focus.showpush ~= "0" and true or nil
     pfUI.castbar.focus.showrank = C.castbar.focus.showrank == "1" and true or nil

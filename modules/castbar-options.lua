@@ -52,6 +52,7 @@ pfUI:RegisterModule("castbar-options", "vanilla:tbc", function ()
       cb.showicon = s.showicon == "1" and true or nil
       cb.showname = s.showname == "1" and true or nil
       cb.showtimer = s.showtimer == "1" and true or nil
+      cb.decimals, cb.lasttenth = s.decimals == "2" and true or nil, nil
       cb.showlag = s.showlag == "1" and true or nil
       cb.showpush = s.showpush ~= "0" and true or nil
       cb.showrank = s.showrank == "1" and true or nil
@@ -341,7 +342,7 @@ pfUI:RegisterModule("castbar-options", "vanilla:tbc", function ()
         local left = (s.showname == "1" and sp[1] .. " " or "")
         if s.showrank == "1" then left = left .. "|cffaaffcc[" .. sp[2] .. "]|r" end
         cb.bar.left:SetText(left)
-        cb.bar.right:SetText(s.showtimer == "1" and (string.format("%.1f", cur) .. " / " .. dur) or "")
+        cb.bar.right:SetText(s.showtimer == "1" and (s.decimals == "2" and string.format("%.2f / %.2f", cur, dur) or string.format("%.1f", cur) .. " / " .. dur) or "")
       else
         -- done: it fades out as pfUI's does
         cb.bar:SetValue(dur)
@@ -496,6 +497,10 @@ pfUI:RegisterModule("castbar-options", "vanilla:tbc", function ()
     Chk(p, "Spell name", nil, S, "showname")
     Chk(p, "Spell rank", nil, S, "showrank")
     Chk(p, "Timer", nil, S, "showtimer")
+    W.Check(p, "Two decimals", "The timer as 1.25 / 2.50 instead of 1.2 / 2.5.", function() return S().decimals == "2" end, function(v)
+      S().decimals = v and "2" or "1"
+      Up()
+    end)
     Sld(p, "Name: across", nil, -50, 50, 1, S, "txtleftoffx", Px)
     Sld(p, "Name: up / down", nil, -30, 30, 1, S, "txtleftoffy", Px)
     Sld(p, "Timer: across", nil, -50, 50, 1, S, "txtrightoffx", Px)

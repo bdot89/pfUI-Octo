@@ -22,6 +22,7 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "castdecimals", page = "ufcastbar", label = "Two decimals", ver = "1.7.20", text = "Cast bars: the timer with two decimals, 1.25 / 2.50." },
   { id = "readylayouts", page = "readylayouts", ver = "1.7.18",
     text = "Ready-made layouts: a finished layout for every class and spec in one click. Your own layout is saved first, under a name you pick." },
   { id = "readytext", page = "readylayouts", label = "Combat text too", ver = "1.7.18",
