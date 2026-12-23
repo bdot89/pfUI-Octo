@@ -24,8 +24,9 @@ for _, class in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHA
     sig = table.concat(sig, " ")
     if seen[sig] then table.insert(bad, who .. " looks like " .. seen[sig]) end
     seen[sig] = who
-    for size = 1, 3 do
+    for size = 1, 4 do
      L.Store().readysize = ({ "small", nil, "large" })[size]
+     L.Store().readylevel = size == 4 and "yes" or nil
      for _, scr in ipairs(screens) do
       for _, known in ipairs({ false, function() return false end, function(x) return math.mod(string.len(x), 2) == 0 end }) do
         local plan = RL.Plan(sp, scr[1], scr[2], known or nil, true)
@@ -52,7 +53,7 @@ for _, class in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHA
       end
      end
     end
-    L.Store().readysize = nil
+    L.Store().readysize, L.Store().readylevel = nil, nil
   end
   ok(trees[1] and trees[2] and trees[3], class .. ": all three trees")
 end
@@ -222,6 +223,31 @@ do
   ok(not RL.OtherSize() and not RL.Resize(), "done, and not asked again")
   ok(tonumber(C.cdm.bars[1].size) < tonumber(was) and RL.Store().btn[s.current] == RL.SIZES.small, "smaller buttons (" .. was .. " to " .. C.cdm.bars[1].size .. ")")
   s.readysize = nil
+  RL.Back()
+  for i = table.getn(s.list), 1, -1 do if string.find(s.list[i], " old", 1, true) then L.Delete(s.list[i]) end end
+end
+-- leveling or not
+do
+  local plan = RL.Plan(one, 1920, 1080, nil, true)
+  ok(not RL.Leveling() and plan.meter2 and plan.food and plan.tools, "level 60 by itself: all the raid parts")
+  RL.Apply(one, true)
+  ok(C.panel.xp.xp_always == "0" and not RL.OtherSize(), "no experience bar standing there at 60")
+  s.readylevel = "yes"
+  local p2 = RL.Plan(one, 1920, 1080, nil, true)
+  ok(p2.level and not p2.meter2 and not p2.food and not p2.tools and not p2.raidside and p2.quests.y2 - p2.quests.y1 > plan.quests.y2 - plan.quests.y1
+    and p2.xp.y2 - p2.xp.y1 > plan.xp.y2 - plan.xp.y1, "leveling: more quests, a bigger bar, no raid parts")
+  RL.Resize()
+  ok(RL.ask:IsShown() and RL.ask.go.label:GetText() == "Arrange for leveling", "picking it asks at once")
+  Mock.Run(RL.ask.go, "OnClick")
+  ok(C.panel.xp.xp_always == "1" and C.panel.xp.xp_text == "1" and C.disabled.raidtools == "1" and C.consumes.bar == "0" and C.meters.windows == "1" and not RL.OtherSize(), "and arranges it")
+  local ul, cap = pfUI.env.UnitLevel, rawget(_G, "MAX_PLAYER_LEVEL")
+  _G.MAX_PLAYER_LEVEL = 60
+  s.readylevel = nil
+  pfUI.env.UnitLevel = function() return 23 end
+  ok(RL.Leveling() and not RL.OtherSize(), "by itself below 60")
+  pfUI.env.UnitLevel = function() return 60 end
+  ok(not RL.Leveling() and RL.OtherSize(), "at 60 it offers the other one")
+  pfUI.env.UnitLevel, _G.MAX_PLAYER_LEVEL = ul, cap
   RL.Back()
   for i = table.getn(s.list), 1, -1 do if string.find(s.list[i], " old", 1, true) then L.Delete(s.list[i]) end end
 end

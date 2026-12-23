@@ -2313,6 +2313,7 @@ Ready-made screens	Finished screens, a different one for each spec of every clas
 What it changes	Used the next time a layout is arranged.
 #C	What it changes
 Button size	How big the spell and action buttons are. The pictures above show it.
+Leveling	Leveling: a big experience bar with numbers, more room for quests, one damage meter, no raid parts. Level 60: both meters, raid grid, raid tools, food and flasks. Automatic goes by your level.
 Map, menu and buffs too	The map in the corner with its icons down the side, the small menu over it, your buffs beside it.
 Hide action bars until the mouse is over them	The main bar stays; the cooldown rows show what is ready.
 #P	sharedscreens	Shared screens

@@ -239,6 +239,16 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   RL.NORMAL = .7
   local ICONS = { main = true, util = true, save = true, dots = true, totems = true }
   function RL.Button() return RL.SIZES[L.Store().readysize or ""] or RL.NORMAL end
+  -- (23 Dec 2026, user: "give the menus options for if you are leveling or not") C.layouts.readylevel = yes | no, nil = by
+  -- your level. Leveling: a tall experience bar with its numbers, room for more quests, one damage meter; no threat
+  -- meter, raid grid, raid tools or food and flask bar. Else the experience bar only shows when reputation comes in.
+  function RL.Leveling()
+    local v = L.Store().readylevel
+    if v == "yes" then return true elseif v == "no" then return false end
+    local n = UnitLevel("player") or 60
+    return n > 0 and n < (_G.MAX_PLAYER_LEVEL or 60)
+  end
+  function RL.Choice() return RL.Button() .. (RL.Leveling() and "l" or "") end
   RL.BIG = { swing = 20, aim = 22, dots = 46, power = 24 }
 
   -- g: { k, cx, W, H, add(id, x1, y1, x2, y2, more), spec, known(name) }
@@ -498,7 +508,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     -- (23 Dec 2026, user: "the gap across the whole bottom row") the buttons stand on the screen's edge. The experience bar
     -- lies over them: at level 60 there is none, and under them it left a gap
     local bottom = g.H
-    local xp = Px(g, 14)
+    local xp = Px(g, g.level and 18 or 10)
     local cell = Px(g, 44 * g.f)
     local w = 12 * cell
     local x1 = g.cx - w / 2
@@ -538,7 +548,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   -- known(name) picks the spells; all = the map and the buffs too
   function RL.Plan(spec, W, H, known, all)
     local out = {}
-    local g = { W = W, H = H, k = H / 1125, cx = floor(W / 2), spec = spec, known = known, f = RL.Button() }
+    local g = { W = W, H = H, k = H / 1125, cx = floor(W / 2), spec = spec, known = known, f = RL.Button(), level = RL.Leveling() }
     g.add = function(id, x1, y1, x2, y2, more)
       local b = more or {}
       b.id, b.x1, b.y1, b.x2, b.y2 = id, floor(x1 + .5), floor(y1 + .5), floor(x2 + .5), floor(y2 + .5)
@@ -569,7 +579,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       g.add("buffs", bx - n * one, Px(g, 54), bx, Px(g, 54) + 4 * one, { n = n, lines = 4 })
     end
     g.needs = RL.Needs(spec, out)
-    out.needs = g.needs
+    out.needs, out.level = g.needs, g.level
     RL.Around(g, out)
     return out
   end
@@ -641,14 +651,14 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     Put("meter1", "R", Steps({}, 0, low, { 250, 225, 205 }, 150))
     if out.meter1 then
       local mw, my = (out.meter1.x2 - out.meter1.x1) / k, out.meter1.y1 / k
-      Put("meter2", "R", { { mw, my, mw, 150 }, { 0, my - 154, mw, 150 }, { 0, my - 230, mw, 150 } })
+      if not g.level then Put("meter2", "R", { { mw, my, mw, 150 }, { 0, my - 154, mw, 150 }, { 0, my - 230, mw, 150 } }) end
       local top = min(out.meter1.y1, out.meter2 and out.meter2.y1 or H) / k
       Put("tip", "R", { { 6, top - 166, 264, 160 }, { 6, top - 236, 264, 160 }, { 6, top - 300, 264, 160 } })
     end
     -- your group on the left: five in a column, or the raid over the chat
     if not out.raid then
       local over = out.chat and out.chat.y1 / k or 960
-      Put("raidside", "L", Steps({}, 6, { over - 176, over - 240, over - 300 }, { 400, 352, 304 }, 170), { n = 8, lines = 5 })
+      if not g.level then Put("raidside", "L", Steps({}, 6, { over - 176, over - 240, over - 300 }, { 400, 352, 304 }, 170), { n = 8, lines = 5 }) end
       Put("party", "L", { { 20, 190, 190, 260 }, { 20, 150, 190, 260 }, { 20, 60, 190, 260 } }, { n = 1, lines = 5 })
     end
     -- focus beside the block, distance by your target
@@ -665,13 +675,14 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       Put("cures", "C", { { 460, 420, 210, 200 }, { 460, 380, 210, 200 }, { 400, 340, 210, 200 }, { -700, 420, 210, 200 }, { -640, 380, 210, 200 } })
     end
     local right = out.map and 26 or 220
-    Put("quests", "R", { { right, 300, 230, 260 }, { right, 270, 230, 220 }, { right, 262, 230, 160 } })
-    Put("food", "R", { { 253, 190, 330, 34 }, { 253, 190, 250, 34 }, { 280, 230, 250, 34 } }, { n = 8 })
+    if g.level then Put("quests", "R", { { right, 300, 230, 400 }, { right, 270, 230, 330 } }) end
+    if not out.quests then Put("quests", "R", { { right, 300, 230, 260 }, { right, 270, 230, 220 }, { right, 262, 230, 160 } }) end
+    if not g.level then Put("food", "R", { { 253, 190, 330, 34 }, { 253, 190, 250, 34 }, { 280, 230, 250, 34 } }, { n = 8 }) end
     -- now and then: loot rolls, buff timers, the flight bar, raid tools
     Put("rolls", "C", { { 190, 180, 350, 144 }, { -540, 180, 350, 144 }, { 190, 240, 300, 144 } }, { n = 1, lines = 4 })
     Put("buffdrop", "C", { { -120, 40, 240, 24 } })
     Put("flight", "C", { { -250, 80, 500, 48 } })
-    Put("tools", "L", { { 230, 30, 252, 130 }, { 20, 30, 252, 130 } })
+    if not g.level then Put("tools", "L", { { 230, 30, 252, 130 }, { 20, 30, 252, 130 } }) end
   end
   RL.Around = Around
 
@@ -856,7 +867,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       At(name, st.x1, st.y1)
     end
     local xp, xs = plan.xp, cfg.panel.xp
-    xs.xp_mode, xs.xp_always = "HORIZONTAL", "1"
+    xs.xp_mode, xs.xp_always, xs.xp_text = "HORIZONTAL", plan.level and "1" or "0", plan.level and "1" or "0"
     xs.xp_width, xs.xp_height = N(xp.x2 - xp.x1 - 2 * b), N(xp.y2 - xp.y1 - 2 * b)
     At("pfExperienceBar", xp.x1 + b, xp.y1 + b)
     pos["pfReputationBar"] = nil
@@ -901,6 +912,10 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       if not plan.needs[m] then dis[m] = "1" elseif m ~= "rinse" then dis[m] = "0" end
     end
     if plan.combo then dis["combopoints"] = "1" end
+    if plan.level then
+      dis["raidtools"] = "1"
+      cfg.consumes.bar = "0"
+    end
     cfg.range.enable = plan.range and "1" or "0"
     if plan.range then At("pfTargetRange", plan.range) end
     for _, u in ipairs({ "tttarget", "ptarget", "focustarget", "grouptarget", "grouppet" }) do cfg.unitframes[u].visible = "0" end
@@ -921,7 +936,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       if box and s then
         n = n + 1
         s.width, s.height = N(box.x2 - box.x1 - 2 * b), N(box.y2 - box.y1 - 2 * b)
-        s.mode = (modes[role] or { "damage", "threat" })[i]
+        s.mode = plan.level and "damage" or (modes[role] or { "damage", "threat" })[i]
         At("pfMeter" .. i, box, b)
       end
     end
@@ -1057,6 +1072,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     for name in pairs(s.ready.made) do if not L.Has(name) then s.ready.made[name] = nil end end
     for name in pairs(s.ready.screen or {}) do if not s.ready.made[name] then s.ready.screen[name] = nil end end
     for name in pairs(s.ready.btn or {}) do if not s.ready.made[name] then s.ready.btn[name] = nil end end
+    for name in pairs(s.ready.lvl or {}) do if not s.ready.made[name] then s.ready.lvl[name] = nil end end
     for name in pairs(s.ready.added or {}) do if not s.ready.made[name] then s.ready.added[name] = nil end end
     if s.ready.from and not L.Has(s.ready.from) then s.ready.from = nil end
     return s.ready, s
@@ -1110,7 +1126,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   function RL.Renamed(old, new)
     local r = L.Store().ready
     if type(r) ~= "table" then return end
-    for _, k in ipairs({ "made", "added", "screen", "btn" }) do
+    for _, k in ipairs({ "made", "added", "screen", "btn", "lvl" }) do
       local t = r[k]
       if type(t) == "table" and t[old] ~= nil then t[new], t[old] = t[old], nil end
     end
@@ -1214,6 +1230,8 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     r.screen[name] = RL.Size()
     r.btn = r.btn or {}
     r.btn[name] = RL.Button()
+    r.lvl = r.lvl or {}
+    r.lvl[name] = RL.Leveling() or nil
     r.added = r.added or {}
     r.added[name] = {}
     -- (the cooldown rows are swapped whole, the switched-off parts have their own rule: octo-layouts.lua ApplyCfg)
@@ -1456,12 +1474,12 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     end
     for _, b in ipairs(plan) do
      -- (what is only there now and then is left out of the picture)
-     if not RL.QUIET[b.id] and (big or spec.boxes or not (EDGE[b.id] or string.find(b.id, "^bar"))) then
+     if (not RL.QUIET[b.id] or b.id == "quests" and plan.level and big) and not (b.id == "xp" and not plan.level and not spec.boxes) and (big or spec.boxes or not (EDGE[b.id] or string.find(b.id, "^bar"))) then
       local x1, y1, x2, y2 = b.x1 * k - off, b.y1 * k - down, b.x2 * k - off, b.y2 * k - down
       -- (its corners are pushed in to the picture's own)
       if spec.boxes then
         if x1 + x2 - w > w * .5 then x1, x2 = x1 - off, x2 - off elseif x1 + x2 - w < -w * .5 then x1, x2 = x1 + off, x2 + off end
-      elseif b.id == "map" or b.id == "menu" or b.id == "buffs" or b.id == "meter1" or b.id == "meter2" then x1, x2 = x1 - off, x2 - off
+      elseif b.id == "map" or b.id == "menu" or b.id == "buffs" or b.id == "meter1" or b.id == "meter2" or b.id == "quests" then x1, x2 = x1 - off, x2 - off
       elseif b.id == "chat" then x1, x2 = x1 + off, x2 + off end
       if each then each(b, x1, y1, x2, y2) end
       local id, bw, bh = b.id, x2 - x1, y2 - y1
@@ -1475,6 +1493,12 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
         Unit(b, x1, y1, x2, y2, "Varok", r, g, bl, .9)
       elseif id == "power" then Bar(x1, y1, x2, y2, .8, pw[1], pw[2], pw[3]) Word("80", small, "CENTER", cx, cy)
       elseif id == "xp" then Bar(x1, y1, x2, y2, .45, .48, .26, .72)
+        if plan.level then Word("45%", small, "CENTER", cx, cy) end
+      elseif id == "quests" then
+        for i, q in ipairs({ "Lost in Battle", "- Mankrik's wife: 0/1", "Plainstrider Menace", "- Plainstrider Beak: 5/7", "The Zhevra", "- Zhevra Hooves: 2/4" }) do
+          local head = math.mod(i, 2) == 1
+          Word(q, 8, "RIGHT", x2 - 4, y1 + 6 + (i - 1) * 11, head and 1 or .8, head and .82 or .8, head and .1 or .8)
+        end
       elseif id == "swing" or id == "shot" then Bar(x1, y1, x2, y2, .62, .85, .85, .9)
       elseif id == "aim" then Bar(x1, y1, x2, y2, .5, .5, .78, .35)
       elseif id == "cast" or id == "tcast" then
@@ -1716,12 +1740,22 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   -- another button size than the one picked: asked at once when it is picked, and once after a login
   function RL.OtherSize()
     local r, s = RL.Store()
-    return r.made[s.current] and (r.btn or {})[s.current] ~= RL.Button() and true or false
+    if not r.made[s.current] then return false end
+    if (r.btn or {})[s.current] ~= RL.Button() then return true end
+    return ((r.lvl or {})[s.current] or false) ~= RL.Leveling()
   end
   function RL.Resize()
     local spec = SpecOf(RL.Now())
     if not spec or not RL.OtherSize() then return end
-    local size = L.Store().readysize or "normal"
+    local r, s = RL.Store()
+    if (r.btn or {})[s.current] == RL.Button() then
+      local up = RL.Leveling()
+      local ask2 = RL.Redo(spec, up and "Arrange it for leveling?" or "Arrange it for level 60?", s.current .. " is arranged again" .. (up and " with a big experience bar and more room for quests."
+        or " with both meters, the raid grid and your food and flasks.") .. " A copy of it as it is now is saved first. Its name:")
+      if ask2 then ask2.go.label:SetText(up and "Arrange for leveling" or "Arrange for level 60") end
+      return ask2
+    end
+    local size = s.readysize or "normal"
     local ask = RL.Redo(spec, "Make the buttons " .. size .. "?", L.Store().current .. " is arranged again with " .. size
       .. " buttons. A copy of it as it is now is saved first. Its name:")
     if ask then ask.go.label:SetText("Make them " .. size) end
@@ -1741,10 +1775,10 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       local old, new = RL.Misfit()
       local r = RL.Store()
       if old and r.asked ~= new then
-        r.asked, r.askedsize = new, RL.Button()
+        r.asked, r.askedsize = new, RL.Choice()
         RL.Fit()
-      elseif not old and RL.OtherSize() and r.askedsize ~= RL.Button() then
-        r.askedsize = RL.Button()
+      elseif not old and RL.OtherSize() and r.askedsize ~= RL.Choice() then
+        r.askedsize = RL.Choice()
         RL.Resize()
       end
     end)
@@ -1836,7 +1870,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     local GAP, FOOT = P(8), P(52)
     local full = P(wide:GetWidth())
     -- (23 Dec 2026, user: "why is it off the bottom of the page") small enough that the settings under it are seen too
-    local BW = P((full - 3 * GAP) * .52)
+    local BW = P((full - 3 * GAP) * .47)
     local BH = P(BW * 9 / 16)
     -- (the row of classes over it)
     local TOP = P(28) + GAP
@@ -1904,7 +1938,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       local function Add(text, width, tip, fn) k = k + 1 Button(k, text, width, tip, fn) end
       -- (made with other button sizes than picked now)
       local other = live and RL.OtherSize()
-      if other then Add("Use this button size", 0, "Your layout is arranged anew with the size in the picture. A copy of it as it is now is saved first.", function() RL.Resize() end) end
+      if other then Add("Use these choices", 0, "Your layout is arranged anew as in the picture. A copy of it as it is now is saved first.", function() RL.Resize() end) end
       if live then
         Add("Move things", 120, "Every part becomes a box you can drag. It is kept in this layout.", function() O.MoveFrames() end)
         if not other then Add("Arrange anew", 120, "Back to how it came. A copy of it as you have it now is saved first.", function() RL.Redo(sp) end) end
@@ -1977,7 +2011,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     end
     local function Stamp()
       local like = RL.MySpec()
-      return RL.Size() .. (RL.Now() or "") .. (L.Store().readymap or "") .. RL.Button() .. (like and like.key or "")
+      return RL.Size() .. (RL.Now() or "") .. (L.Store().readymap or "") .. RL.Choice() .. (like and like.key or "")
     end
     local function Draw(t)
       local book, key = pfUI.cdm and pfUI.cdm.book, Stamp() .. t.spec.class .. t.spec.key .. t.ph .. "x" .. t.pw
@@ -2093,6 +2127,9 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     W.Dropdown(p, "Button size", "How big the spell and action buttons are. The pictures above show it.",
       { { key = "small", label = "Small" }, { key = "normal", label = "Normal" }, { key = "large", label = "Large" } }, function() return s.readysize or "normal" end,
       function(v) s.readysize = v ~= "normal" and v or nil if RL.Look then RL.Look() end RL.Resize() end)
+    W.Dropdown(p, "Leveling", "Leveling: a big experience bar with numbers, more room for quests, one damage meter, no raid parts. Level 60: both meters, raid grid, raid tools, food and flasks. Automatic goes by your level.",
+      { { key = "auto", label = "Automatic" }, { key = "yes", label = "Leveling" }, { key = "no", label = "Level 60" } }, function() return s.readylevel or "auto" end,
+      function(v) s.readylevel = v ~= "auto" and v or nil if RL.Look then RL.Look() end RL.Resize() end)
     W.Check(p, "Map, menu and buffs too", "The map in the corner with its icons down the side, the small menu over it, your buffs beside it.",
       function() return s.readymap ~= "0" end, function(v) s.readymap = v and "1" or "0" O:Rebuild("readylayouts") end)
     W.Check(p, "Hide action bars until the mouse is over them", "The main bar stays; the cooldown rows show what is ready.",

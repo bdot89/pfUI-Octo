@@ -2271,3 +2271,5 @@ tests\loopvars.lua finds writes in every file; PFUI_CLOSURES idea: M.Scan also r
 - The page fits without scrolling: picture .52 of the width, the specs two by two beside it.
 - Key names on action buttons: actionbar.lua SetKey: a name that does not fit gets a short one (sSp, sM5, sWD), then smaller
   letters (6 at least); worked out once per key, size and font.
+- Leveling choice (C.layouts.readylevel yes / no / nil = by level, RL.Leveling, ready.lvl[layout]): big experience bar with numbers, more
+  quests, one meter, no raid parts; picking asks at once, reaching 60 asks at the next login.
