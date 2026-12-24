@@ -228,10 +228,6 @@ pfQuest:SetScript("OnUpdate", function()
   if this.lock and this.lock > GetTime() then
     return
   end
-  if not pfDatabase.localized then
-    return
-  end
-
   if (this.tick or 0.05) > GetTime() then
     return
   else
@@ -253,7 +249,6 @@ pfQuest:SetScript("OnUpdate", function()
   -- clients that miss an event, but do not rebuild every active quest once
   -- per second while the player is idle.
   if (this.qlogtick or 60) < GetTime() then
-    local t0 = GetTime()
     if pfQuest:UpdateQuestlog() then
       -- The map renderer is not always active while playing. Refresh the
       -- standalone tracker here too, so newly accepted unwatched quests do
@@ -263,13 +258,11 @@ pfQuest:SetScript("OnUpdate", function()
         pfQuest.tracker.DoLayout()
       end
       this.currentZoneRefreshAt = GetTime() + 0.75
-      pfQuest:Debug(format("Update Quest|cff33ffccLog|r [|cffff3333Tick|r] %.4fs", GetTime() - t0))
     end
     this.qlogtick = GetTime() + 60
   end
 
   if this.updateQuestLog == true and pfQuest.queueCount == 0 then
-    local t0 = GetTime()
     if pfQuest:UpdateQuestlog() then
       if pfQuest.tracker then
         pfQuest.tracker.Reset()
@@ -277,7 +270,6 @@ pfQuest:SetScript("OnUpdate", function()
       end
       this.currentZoneRefreshAt = GetTime() + 0.75
     end
-    pfQuest:Debug(format("Update Quest|cff33ffccLog %.4fs", GetTime() - t0))
     this.updateQuestLog = false
   end
 
@@ -288,9 +280,7 @@ pfQuest:SetScript("OnUpdate", function()
     -- thousands of nodes while the client is still loading.
     if pfQuest_config["welcome"] == "1" and pfQuest_config["trackingmethod"] ~= 4 and pfQuest_config["allquestgivers"] == "1" then
       local meta = { ["addon"] = "PFQUEST" }
-      local t0 = GetTime()
       pfDatabase:SearchQuests(meta)
-      pfQuest:Debug(format("|cffff3333TIMER SearchQuests: %.4fs", GetTime() - t0))
     end
     this.updateQuestGivers = false
   end
@@ -308,7 +298,11 @@ pfQuest:SetScript("OnUpdate", function()
       -- AddNode merges matching coordinates, while deleting here could erase
       -- a valid objective set when the delayed payload is still incomplete.
       -- Regular RELOAD events retain the full delete-and-rebuild behavior.
-      local retryMaps = pfDatabase:SearchQuestID(retry.questid, { ["addon"] = "PFQUEST", ["qlogid"] = retry.qlogid })
+      -- (24 Dec 2026: only when its lines say something else by now; Current Zone Only needs the maps back)
+      pfQuest:UpdateQuestlog()
+      active = pfQuest.questlog[retry.questid]
+      local again = not active or active.look ~= retry.look or tonumber(pfQuest_config["trackingmethod"]) == 5
+      local retryMaps = again and pfDatabase:SearchQuestID(retry.questid, { ["addon"] = "PFQUEST", ["qlogid"] = retry.qlogid })
       -- Current Zone Only normally receives entries while UpdateNodes walks
       -- rendered pins. Confirm the quest is truly in the log before adding a
       -- same-zone fallback for item/object objectives.
@@ -373,36 +367,28 @@ pfQuest:SetScript("OnUpdate", function()
 
       if pfQuest_config["trackingmethod"] ~= 4 then
         -- delete nodes by title
-        local t0 = GetTime()
         pfMap:DeleteNode("PFQUEST", entry[1])
 
         -- also delete nodes by quest ids for servers with different names
         if entry[2] and pfDB["quests"]["loc"][entry[2]] and pfDB["quests"]["loc"][entry[2]].T then
           pfMap:DeleteNode("PFQUEST", pfDB["quests"]["loc"][entry[2]].T)
         end
-        pfQuest:Debug(format("|cffffff00TIMER DeleteNode(REMOVE): %.4fs", GetTime() - t0))
       end
 
       -- Multiple quests can leave the log in one unordered queue batch. An
       -- unrelated removal must not consume the identity of the quest the
       -- player explicitly abandoned.
       if abandoned then pfQuest.abandon = "" end
+      -- (the next part of a chain has the same name: its pins went too when it was taken first)
+      pfDatabase:RestoreActive(entry[1], entry[2])
     elseif entry[4] == "REINDEX" then
       -- Accepting one quest can shift the Quest Log index of every quest
       -- below it. The quest data itself has not changed, so patch the
       -- cached qlogid on existing map nodes instead of a full delete/rebuild.
       pfQuest:Debug("Reindex Quest: " .. entry[1] .. " (" .. entry[2] .. ")")
-      if pfMap and pfMap.nodes and pfMap.nodes.PFQUEST then
-        for _, coordinates in pairs(pfMap.nodes.PFQUEST) do
-          for _, titles in pairs(coordinates) do
-            for _, node in pairs(titles) do
-              if node and tonumber(node.questid) == tonumber(entry[2]) then
-                node.qlogid = entry[3]
-              end
-            end
-          end
-        end
-      end
+      local known = pfDB["quests"]["loc"][entry[2]]
+      pfMap:SetQuestLine(entry[1], tonumber(entry[2]), entry[3])
+      if known and known.T and known.T ~= entry[1] then pfMap:SetQuestLine(known.T, tonumber(entry[2]), entry[3]) end
       pfMap.queue_update = GetTime()
     else
       if entry[4] == "NEW" then
@@ -414,14 +400,12 @@ pfQuest:SetScript("OnUpdate", function()
       -- update quest nodes
       if pfQuest_config["trackingmethod"] ~= 4 then
         -- delete node by title
-        local t0 = GetTime()
         pfMap:DeleteNode("PFQUEST", entry[1])
 
         -- delete nodes by quest ids for servers with different names
         if entry[2] and pfDB["quests"]["loc"][entry[2]] and pfDB["quests"]["loc"][entry[2]].T then
           pfMap:DeleteNode("PFQUEST", pfDB["quests"]["loc"][entry[2]].T)
         end
-        pfQuest:Debug(format("|cffffff00TIMER DeleteNode(NEW/RELOAD): %.4fs", GetTime() - t0))
 
         -- skip quest objective detection on manual and tracked mode
         if
@@ -429,7 +413,6 @@ pfQuest:SetScript("OnUpdate", function()
           and (pfQuest_config["trackingmethod"] ~= 2 or IsQuestWatched(entry[3]))
         then
           local meta = { ["addon"] = "PFQUEST", ["qlogid"] = entry[3] }
-          local t1 = GetTime()
           pfDatabase:SearchQuestID(entry[2], meta)
           -- SearchQuestID marks map nodes dirty, but does not itself request a
           -- render. Queue one after the quest batch settles so the tracker
@@ -440,11 +423,13 @@ pfQuest:SetScript("OnUpdate", function()
               questid = entry[2],
               qlogid = entry[3],
               title = entry[1],
+              look = pfQuest.questlog[entry[2]] and pfQuest.questlog[entry[2]].look,
               at = GetTime() + 0.5,
             }
           end
-          pfQuest:Debug(format("|cffff8800TIMER SearchQuestID: %.4fs", GetTime() - t1))
         end
+        -- (somebody offers another quest of this name: its pins went too)
+        if pfDatabase:SharesPins(entry[1], entry[2]) then this.needsQuestGiverUpdate = true end
       end
     end
 
@@ -501,13 +486,18 @@ function pfQuest:UpdateQuestlog()
       -- Completion can change without adding or removing objective rows (for
       -- example, a simple talk/report quest). Keep it in the change token so
       -- its ender pin is rebuilt from the client state.
+      -- look = what the map shows of it (24 Dec 2026): "3/10" instead of "2/10" moves no pin, so the pins stay as they
+      -- are. They were all made again at every kill and every looted item, up to 14,000 for a cloth donation.
       local stateParts = { watched and "track" or "", complete and "complete" or "incomplete" }
+      local look = stateParts[1] .. stateParts[2]
       if objectives then
         for i = 1, objectives, 1 do
           local text, _, done = GetQuestLogLeaderBoard(i, qlogid)
           stateParts[getn(stateParts) + 1] = i
           stateParts[getn(stateParts) + 1] = text or ""
           stateParts[getn(stateParts) + 1] = done and "done" or "todo"
+          local _, _, name, have, need = strfind(text or "", "^(.-)(%d+)%s*/%s*(%d+)%s*$")
+          look = look .. i .. (name or text or "") .. ((done or have and have + 0 >= need + 0) and "done" or "todo")
         end
       end
       state = concat(stateParts)
@@ -519,25 +509,26 @@ function pfQuest:UpdateQuestlog()
           title = title,
           qlogid = qlogid,
           state = state,
+          look = look,
         }
         change = true
-      elseif pfQuest.questlog[questid].qlogid ~= qlogid then
-        -- Accepting one quest can shift the Quest Log index of every quest
-        -- below it. The quest data itself has not changed, so keep its map
-        -- nodes and update only the index used for live objective reads.
-        queueAdd({ title, questid, qlogid, "REINDEX" })
-        pfQuest.questlog_tmp[questid] = pfQuest.questlog[questid]
-        pfQuest.questlog_tmp[questid].qlogid = qlogid
-        pfQuest.questlog_tmp[questid].state = state
-        change = true
-      elseif pfQuest.questlog[questid].state ~= state then
-        queueAdd({ title, questid, qlogid, "RELOAD" })
-        pfQuest.questlog_tmp[questid] = pfQuest.questlog[questid]
-        pfQuest.questlog_tmp[questid].qlogid = qlogid
-        pfQuest.questlog_tmp[questid].state = state
-        change = true
       else
-        pfQuest.questlog_tmp[questid] = pfQuest.questlog[questid]
+        local known = pfQuest.questlog[questid]
+        pfQuest.questlog_tmp[questid] = known
+        if known.state ~= state or known.qlogid ~= qlogid then
+          if not known.state or known.look ~= look then
+            queueAdd({ title, questid, qlogid, "RELOAD" })
+          elseif known.qlogid ~= qlogid then
+            -- Accepting one quest can shift the Quest Log index of every quest
+            -- below it. The quest data itself has not changed, so keep its map
+            -- nodes and update only the index used for live objective reads.
+            queueAdd({ title, questid, qlogid, "REINDEX" })
+          else
+            pfMap.queue_update = GetTime()
+          end
+          known.qlogid, known.state, known.look = qlogid, state, look
+          change = true
+        end
       end
 
       found = found + 1
@@ -755,8 +746,8 @@ function pfQuest:AddQuestLogIntegration()
       local QuestLogDetailScrollFrame = EQL3_QuestLogDetailScrollFrame or QuestLogDetailScrollFrame
 
       QuestLogQuestTitle:SetText(pfDatabase:FormatQuestText(pfDB["quests"][lang][id]["T"]))
-      QuestLogObjectivesText:SetText(pfDatabase:FormatQuestText(pfDB["quests"][lang][id]["O"]))
-      QuestLogQuestDescription:SetText(pfDatabase:FormatQuestText(pfDB["quests"][lang][id]["D"]))
+      QuestLogObjectivesText:SetText(pfDatabase:FormatQuestText(pfDB["quests"][lang][id]["O"] or ""))
+      QuestLogQuestDescription:SetText(pfDatabase:FormatQuestText(pfDB["quests"][lang][id]["D"] or ""))
       QuestLogDetailScrollFrame:UpdateScrollChildRect()
     end
   end)
@@ -1207,7 +1198,6 @@ local pfHookAddQuestWatch = AddQuestWatch
 AddQuestWatch = function(questIndex)
   local ret = pfHookAddQuestWatch(questIndex)
   pfQuest.updateQuestLog = true
-  pfQuest.updateQuestGivers = true
   return ret
 end
 
@@ -1340,12 +1330,8 @@ if not GetQuestLink then -- Allow to send questlinks from questlog
       id = tonumber(id)
 
       if not id or id == 0 then
-        for scanID, data in pairs(pfDB["quests"]["loc"]) do
-          if data.T == questTitle then
-            id = scanID
-            break
-          end
-        end
+        local ids = pfQuestPack.Ids("quests", questTitle)
+        id = ids and ids[1]
       end
 
       -- read and set title

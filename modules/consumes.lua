@@ -509,14 +509,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("consumes", "vanilla", functi
       if n == want then return id end
       if not partial and string.find(n, want, 1, true) then partial = id end
     end
-    local db = pfDB and pfDB["items"]
-    db = db and (db["loc"] or db["enUS"])
-    if type(db) == "table" then
-      for id, n in pairs(db) do
-        if type(n) == "string" and Lower(n) == want then return id end
-      end
+    local found
+    for id, n in pairs(pfUI.api.ItemsNamed(want)) do
+      if Lower(n) == want and (not found or id < found) then found = id end
     end
-    return partial
+    return found or partial
   end
 
   -- the item on the cursor (ClassicAPI GetCursorInfo, else the bag slot it was picked up from)

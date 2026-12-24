@@ -1,4 +1,4 @@
-pfQuest built into pfUI Octo - made by tools\Sync-pfQuest.ps1, do not edit by hand.
+UpsiQuest: pfQuest built into UpsiUI - made by tools\Sync-pfQuest.ps1 and tools\pfquest.patch.
 
 pfQuest and pfQuest-turtle as the OctoWoW launcher installs them (octowow.st/git/lightblade),
 by Shagu, Rivi, txtsd and contributors (MIT, see the LICENSE files).

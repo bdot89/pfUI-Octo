@@ -121,21 +121,5 @@ local function InstallConfigResize()
   return true
 end
 
-local loader = CreateFrame("Frame")
-loader:RegisterEvent("PLAYER_LOGIN")
-loader:SetScript("OnEvent", function()
-  local elapsed = 0
-  loader:SetScript("OnUpdate", function()
-    elapsed = elapsed + arg1
-    if elapsed >= 0.2 and not loader.configRebuilt and pfQuest and pfQuest.RebuildConfigUI then
-      pfQuest.RebuildConfigUI()
-      loader.configRebuilt = true
-    end
-    -- The feature config rebuild runs for a few frames after VARIABLES_LOADED.
-    -- Wait for it before applying the persisted scale.
-    if elapsed >= 1 and (InstallConfigResize() or elapsed > 5) then
-      loader:SetScript("OnUpdate", nil)
-      loader:UnregisterAllEvents()
-    end
-  end)
-end)
+-- (config.lua calls it when the window opens for the first time)
+pfQuestConfig.InstallResize = InstallConfigResize

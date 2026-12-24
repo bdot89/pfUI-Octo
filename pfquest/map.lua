@@ -76,22 +76,24 @@ local minimap_zoom = {
   },
 }
 
+-- [quest] = the places of its objectives, for the clusters: only while SearchQuestID is at work
 local unifiedcache = {}
 
--- used to store/cache combined meta data across nodes of
--- the same kind to avoid duplicating data for each pin
--- the objects here get directly attached to the pfMap nodes
-local similar_nodes = {}
-
--- Coordinate parse cache (shared between UpdateNodes and UpdateMinimap)
-local coord_cache = {}
-
-local function IsEmpty(tabl)
-  for k, v in pairs(tabl) do
-    return false
+-- Where "x|y" is: the numbers are read once (shared between UpdateNodes and UpdateMinimap)
+local coord_cache, coord_count = {}, 0
+local function Position(coords)
+  local at = coord_cache[coords]
+  if not at then
+    if coord_count > 4000 then coord_cache, coord_count = {}, 0 end
+    local _, _, x, y = strfind(coords, "(.*)|(.*)")
+    at = { x + 0, y + 0 }
+    coord_cache[coords], coord_count = at, coord_count + 1
   end
-  return true
+  return at[1], at[2]
 end
+
+-- sets of tables that may go when nobody else needs them any more
+local function Set() return setmetatable({}, { __mode = "k" }) end
 
 -- Ensure pfQuestConfig.path exists (fallback if config.lua failed)
 local addon_path = (pfQuestConfig and pfQuestConfig.path) or "Interface\\AddOns\\pfQuest"
@@ -149,7 +151,7 @@ local function minimap_indoor()
     state = 0
   end
 
-  pfMap.drawlayer:SetZoom(pfMap.drawlayer:GetZoom() + tempzoom)
+  if tempzoom ~= 0 then pfMap.drawlayer:SetZoom(pfMap.drawlayer:GetZoom() + tempzoom) end
   return state
 end
 
@@ -254,10 +256,10 @@ pfMap.tooltipIndex = {}
 -- Set of node tables that have been modified since the last UpdateNodes call.
 -- Keyed by node table reference so the node table itself stays clean.
 -- AddNode/DeleteNode insert here; UpdateNodes reads and clears entries.
-pfMap.dirtyNodes = {}
+pfMap.dirtyNodes = Set()
 -- World-map rendering clears dirtyNodes. Keep minimap work separate so opening
 -- the World Map cannot consume an objective refresh before the minimap sees it.
-pfMap.dirtyMinimapNodes = {}
+pfMap.dirtyMinimapNodes = Set()
 
 -- Set of map IDs that have at least one dirty node table.
 -- Keyed by zone map ID (integer). Allows WORLD_MAP_UPDATE to cheaply check
@@ -566,12 +568,21 @@ function pfMap:GetMapNameByID(id)
   return pfDB["zones"]["loc"][id] or nil
 end
 
+-- The zone with this name. (24 Dec 2026: remembered - the minimap asks up to 20 times a second and all 1,564 names were
+-- gone through each time. A name can belong to several places: the one that has a map of its own, the server's before
+-- the old one.)
+local mapids = {}
 function pfMap:GetMapIDByName(search)
-  for id, name in pairs(pfDB["zones"]["loc"]) do
-    if name == search then
-      return id
+  if not search then return end
+  local id = mapids[search]
+  if id == nil then
+    id = false
+    for _, zone in ipairs(pfQuestPack.Ids("zones", search) or {}) do
+      if not id or minimap_sizes[zone] then id = zone end
     end
+    mapids[search] = id
   end
+  return id or nil
 end
 
 function pfMap:ShowMapID(map)
@@ -674,86 +685,114 @@ function pfMap:IsZoneMapID(id)
   return false
 end
 
-function pfMap:AddNode(meta)
-  if not meta then
-    return
+-- What the map keeps of a pin. (24 Dec 2026: pins that say the same - all the wolves of one quest - share one table,
+-- kept once instead of once per place; where it is stands in the map's own lists. So a pin that has to change on its own
+-- gets another table, never a change in the shared one.)
+local NOITEM = {}
+local LEFTOUT = { x = true, y = true, zone = true, description = true, item = true }
+local function Keep(meta, item)
+  local node = {}
+  for key, val in pairs(meta) do
+    if not LEFTOUT[key] then node[key] = val end
   end
-  if not meta["zone"] then
-    return
+  node.item = item
+  return node
+end
+-- the same pin with one more thing on it: what = an item, or somebody else who stands there too
+local grown = Set()
+local function Grow(node, kind, what)
+  local own = grown[node] or {}
+  grown[node] = own
+  local key = kind .. what
+  if not own[key] then
+    local new, list = Keep(node, node.item), {}
+    if kind == "item" then
+      for i, name in ipairs(node.item) do list[i] = name end
+      table.insert(list, what)
+      new.item = list
+    else
+      list[node.spawn] = true
+      for name in pairs(node.sharedspawns or list) do list[name] = true end
+      list[what] = true
+      new.sharedspawns = list
+    end
+    own[key] = new
   end
-  if not meta["title"] then
-    return
-  end
+  return own[key]
+end
 
-  -- only compute description if the caller hasn't already done it
-  -- (SearchMobID / SearchObjectID hoist this call outside their coord loops)
-  if meta["description"] == nil then
-    meta["description"] = pfDatabase:BuildQuestDescription(meta)
+local function Dirty(map, spot)
+  pfMap.dirtyNodes[spot] = true
+  pfMap.dirtyMinimapNodes[spot] = true
+  pfMap.dirtyMaps[map] = true
+end
+
+local function AddTooltip(spawn, title, map, node, again)
+  local tips = pfMap.tooltips
+  tips[spawn] = tips[spawn] or {}
+  tips[spawn][title] = tips[spawn][title] or {}
+  if again or not tips[spawn][title][map] then tips[spawn][title][map] = node end
+
+  -- maintain reverse tooltip index for O(1) DeleteNode
+  pfMap.tooltipIndex[title] = pfMap.tooltipIndex[title] or {}
+  pfMap.tooltipIndex[title][spawn] = true
+end
+
+-- Puts a pin on the map. same = the table of the pin before, when nothing but the place is different; returns the table
+-- of the new one (nil: there was one already).
+function pfMap:AddNode(meta, same)
+  if not meta or not meta["zone"] or not meta["title"] then
+    return
   end
 
   local addon = meta["addon"] or "PFDB"
-  local map = meta["zone"]
+  local map, title = meta["zone"], meta["title"]
   local coords = meta["x"] .. "|" .. meta["y"]
-  local title = meta["title"]
   local layer = GetLayerByTexture(meta["texture"])
-  local spawn = meta["spawn"]
-  local item = meta["item"]
-
-  local sindex = string.format(
-    "%s:%s:%s:%s:%s:%s",
-    (addon or ""),
-    (map or ""),
-    (coords or ""),
-    (title or ""),
-    (layer or ""),
-    (spawn or ""),
-    (item or "")
-  )
+  local spawn, item = meta["spawn"], meta["item"]
 
   -- use prioritized clusters
   if layer >= 9 and meta["priority"] then
     layer = layer + (10 - min(meta["priority"], 10))
   end
 
-  if not pfMap.nodes[addon] then
-    pfMap.nodes[addon] = {}
-  end
-  if not pfMap.nodes[addon][map] then
-    pfMap.nodes[addon][map] = {}
-  end
-  if not pfMap.nodes[addon][map][coords] then
-    pfMap.nodes[addon][map][coords] = {}
-  end
+  local maps = pfMap.nodes[addon]
+  if not maps then maps = {} pfMap.nodes[addon] = maps end
+  if not maps[map] then maps[map] = {} end
+  local spot = maps[map][coords]
+  if not spot then spot = {} maps[map][coords] = spot end
+  local existing = spot[title]
 
   -- skip early on existing nodes
-  if pfMap.nodes[addon][map][coords][title] then
-    local existing = pfMap.nodes[addon][map][coords][title]
-
+  if existing then
     -- Quest progress can change an ender from the incomplete grey question
     -- mark to the completed yellow question mark without changing its title,
     -- coordinate, or priority layer. Treat that as a real node update before
     -- the same-layer early return below, otherwise the minimap keeps the
     -- stale texture until a reload or unrelated map rebuild.
-    if existing.questid and meta.questid and existing.questid == meta.questid
+    if existing.questid and existing.questid == meta.questid
         and (existing.texture ~= meta.texture or existing.vertex ~= meta.vertex) then
+      if existing.spawn ~= spawn then
+        -- (somebody else on the same place: only this place changes)
+        existing = Keep(existing, existing.item)
+        spot[title] = existing
+        Dirty(map, spot)
+      end
       existing.texture = meta.texture
       existing.vertex = meta.vertex
       existing.QTYPE = meta.QTYPE
       existing.qlogid = meta.qlogid
-      existing.description = meta.description
       existing.layer = layer
+      grown[existing] = nil
       -- Combined node metadata can be shared by several coordinates. Mark
       -- every container referencing this same node so all of its world-map
       -- and minimap frames repaint, not only the coordinate encountered first.
       for indexedMap, indexedCoords in pairs(
           pfMap.titleIndex[addon] and pfMap.titleIndex[addon][title] or {}) do
         for indexedCoord in pairs(indexedCoords) do
-          local container = pfMap.nodes[addon][indexedMap]
-            and pfMap.nodes[addon][indexedMap][indexedCoord]
+          local container = maps[indexedMap] and maps[indexedMap][indexedCoord]
           if container and container[title] == existing then
-            pfMap.dirtyNodes[container] = true
-            pfMap.dirtyMinimapNodes[container] = true
-            pfMap.dirtyMaps[indexedMap] = true
+            Dirty(indexedMap, container)
           end
         end
       end
@@ -761,138 +800,85 @@ function pfMap:AddNode(meta)
       return
     end
 
-    if item and table.getn(pfMap.nodes[addon][map][coords][title].item) > 0 then
-      -- check if item already exists
-      for id, name in pairs(pfMap.nodes[addon][map][coords][title].item) do
-        if name == item then
-          -- Several creatures can share the exact same spawn coordinate and
-          -- quest-item node (for example Tunnel Rat Vermin and Scout). Keep
-          -- a tooltip alias for every matching creature even though the map
-          -- pin itself is intentionally merged into one node.
-          if spawn and title then
-            local existing = pfMap.nodes[addon][map][coords][title]
-            existing.sharedspawns = existing.sharedspawns or { [existing.spawn] = true }
-            existing.sharedspawns[spawn] = true
-
-            pfMap.tooltips[spawn] = pfMap.tooltips[spawn] or {}
-            pfMap.tooltips[spawn][title] = pfMap.tooltips[spawn][title] or {}
-            pfMap.tooltips[spawn][title][map] = existing
-
-            pfMap.tooltipIndex[title] = pfMap.tooltipIndex[title] or {}
-            pfMap.tooltipIndex[title][spawn] = true
-
-            -- The map pin stays visually merged, but its tooltip needs to
-            -- refresh so it can list every creature sharing this location.
-            pfMap.dirtyNodes[pfMap.nodes[addon][map][coords]] = true
-            pfMap.dirtyMinimapNodes[pfMap.nodes[addon][map][coords]] = true
-            pfMap.dirtyMaps[map] = true
-          end
-          return
-        end
+    if item and existing.item[1] then
+      local known
+      for _, name in ipairs(existing.item) do if name == item then known = true end end
+      if not known then
+        -- add new item and refresh both map surfaces before exiting.
+        spot[title] = Grow(existing, "item", item)
+        local tips = pfMap.tooltips[existing.spawn or ""]
+        if tips and tips[title] and tips[title][map] == existing then tips[title][map] = spot[title] end
+        Dirty(map, spot)
+      elseif spawn and spawn ~= existing.spawn and not (existing.sharedspawns and existing.sharedspawns[spawn]) then
+        -- Several creatures can share the exact same spawn coordinate and
+        -- quest-item node (for example Tunnel Rat Vermin and Scout). Keep
+        -- a tooltip alias for every matching creature even though the map
+        -- pin itself is intentionally merged into one node.
+        spot[title] = Grow(existing, "spawn", spawn)
+        AddTooltip(spawn, title, map, spot[title], true)
+        Dirty(map, spot)
       end
-
-      -- add new item and refresh both map surfaces before exiting.
-      table.insert(pfMap.nodes[addon][map][coords][title].item, item)
-      pfMap.dirtyNodes[pfMap.nodes[addon][map][coords]] = true
-      pfMap.dirtyMinimapNodes[pfMap.nodes[addon][map][coords]] = true
-      pfMap.dirtyMaps[map] = true
       return
     end
 
-    if
-      pfMap.nodes[addon][map][coords][title]
-      and pfMap.nodes[addon][map][coords][title].layer
-      and layer
-      and pfMap.nodes[addon][map][coords][title].layer >= layer
-    then
+    if existing.layer and existing.layer >= layer then
       -- identical node already exists, exit here
       return
     end
   end
 
-  -- create new combined data node from given meta data
-  if not similar_nodes[sindex] then
-    similar_nodes[sindex] = {}
-    for key, val in pairs(meta) do
-      similar_nodes[sindex][key] = val
-    end
-    similar_nodes[sindex].item = { [1] = item }
-  end
-
-  -- set current node to combined node
-  pfMap.nodes[addon][map][coords][title] = similar_nodes[sindex]
+  local node = same or Keep(meta, item and { item } or NOITEM)
+  spot[title] = node
 
   -- mark this coord's node table dirty so UpdateNodes knows to reprocess it
-  pfMap.dirtyNodes[pfMap.nodes[addon][map][coords]] = true
-  pfMap.dirtyMinimapNodes[pfMap.nodes[addon][map][coords]] = true
-  pfMap.dirtyMaps[map] = true
+  Dirty(map, spot)
 
   -- maintain reverse title index for O(1) DeleteNode
-  if not pfMap.titleIndex[addon] then
-    pfMap.titleIndex[addon] = {}
-  end
-  if not pfMap.titleIndex[addon][title] then
-    pfMap.titleIndex[addon][title] = {}
-  end
-  if not pfMap.titleIndex[addon][title][map] then
-    pfMap.titleIndex[addon][title][map] = {}
-  end
-  pfMap.titleIndex[addon][title][map][coords] = true
+  local index = pfMap.titleIndex
+  index[addon] = index[addon] or {}
+  index[addon][title] = index[addon][title] or {}
+  index[addon][title][map] = index[addon][title][map] or {}
+  index[addon][title][map][coords] = true
 
-  -- add node to unified cluster cache
-  if not meta["cluster"] and not meta["texture"] then
-    local node_index = meta.item or meta.spawn or UNKNOWN
-    local x, y = tonumber(meta.x), tonumber(meta.y)
-
-    -- create prerequisite table structure
-    unifiedcache[title] = unifiedcache[title] or {}
-    unifiedcache[title][map] = unifiedcache[title][map] or {}
-
-    if not unifiedcache[title][map][node_index] then
-      -- create new unified node from given meta data
+  -- the places of a quest's objectives, for its clusters (SearchQuestID asks for them)
+  local places = unifiedcache[title]
+  if places and not meta["cluster"] and not meta["texture"] then
+    local what = item or spawn or UNKNOWN
+    places[map] = places[map] or {}
+    if not places[map][what] then
       local unified_meta = {}
-      for key, val in pairs(meta) do
-        unified_meta[key] = val
-      end
-
-      -- save node to unified cache
-      unifiedcache[title][map][node_index] = { meta = unified_meta, coords = {} }
+      for key, val in pairs(meta) do unified_meta[key] = val end
+      places[map][what] = { meta = unified_meta, coords = {} }
     end
-
-    -- append new coords to unified cache unified cache
-    table.insert(unifiedcache[title][map][node_index].coords, { x, y })
+    local at = places[map][what].coords
+    table.insert(at, tonumber(meta["x"]))
+    table.insert(at, tonumber(meta["y"]))
   end
 
   -- add to gametooltips
-  if spawn and title then
-    pfMap.tooltips[spawn] = pfMap.tooltips[spawn] or {}
-    pfMap.tooltips[spawn][title] = pfMap.tooltips[spawn][title] or {}
-    pfMap.tooltips[spawn][title][map] = pfMap.tooltips[spawn][title][map] or similar_nodes[sindex]
-
-    -- maintain reverse tooltip index for O(1) DeleteNode
-    if not pfMap.tooltipIndex[title] then
-      pfMap.tooltipIndex[title] = {}
-    end
-    pfMap.tooltipIndex[title][spawn] = true
-  end
+  if spawn then AddTooltip(spawn, title, map, node) end
 
   pfMap.queue_update = GetTime()
+  return node
 end
 
-function pfMap:GetNodes(addon, title)
-  local nodes = {}
-
-  if title and pfMap.nodes[addon] then
-    for map, foo in pairs(pfMap.nodes[addon]) do
-      for coords, node in pairs(pfMap.nodes[addon][map]) do
-        if pfMap.nodes[addon][map][coords][title] then
-          table.insert(nodes, pfMap.nodes[addon][map][coords][title])
-        end
+-- Accepting a quest shifts the quest log line of every quest below it: only the number changes on its pins
+function pfMap:SetQuestLine(title, questid, qlogid)
+  for map, places in pairs(pfMap.titleIndex.PFQUEST and pfMap.titleIndex.PFQUEST[title] or {}) do
+    for coords in pairs(places) do
+      local spot = pfMap.nodes.PFQUEST and pfMap.nodes.PFQUEST[map] and pfMap.nodes.PFQUEST[map][coords]
+      local node = spot and spot[title]
+      if node and tonumber(node.questid) == questid and node.qlogid ~= qlogid then
+        node.qlogid = qlogid
+        grown[node] = nil
       end
     end
   end
-
-  return nodes
+  for spawn in pairs(pfMap.tooltipIndex[title] or {}) do
+    for _, node in pairs(pfMap.tooltips[spawn] and pfMap.tooltips[spawn][title] or {}) do
+      if node.qlogid and node.addon == "PFQUEST" and tonumber(node.questid) == questid then node.qlogid = qlogid end
+    end
+  end
 end
 
 function pfMap:DeleteNode(addon, title)
@@ -902,8 +888,8 @@ function pfMap:DeleteNode(addon, title)
     pfMap.nodes = {}
     pfMap.titleIndex = {}
     pfMap.tooltipIndex = {}
-    pfMap.dirtyNodes = {}
-    pfMap.dirtyMinimapNodes = {}
+    pfMap.dirtyNodes = Set()
+    pfMap.dirtyMinimapNodes = Set()
     pfMap.dirtyMaps = {}
   elseif not title then
     -- wipe all nodes for this addon; clean up both reverse indexes
@@ -915,7 +901,7 @@ function pfMap:DeleteNode(addon, title)
           for spawn in pairs(spawns) do
             if pfMap.tooltips[spawn] then
               pfMap.tooltips[spawn][t] = nil
-              if IsEmpty(pfMap.tooltips[spawn]) then
+              if not next(pfMap.tooltips[spawn]) then
                 pfMap.tooltips[spawn] = nil
               end
             end
@@ -937,7 +923,7 @@ function pfMap:DeleteNode(addon, title)
         for coords in pairs(coords_set) do
           if pfMap.nodes[addon][map][coords] then
             pfMap.nodes[addon][map][coords][title] = nil
-            if IsEmpty(pfMap.nodes[addon][map][coords]) then
+            if not next(pfMap.nodes[addon][map][coords]) then
               pfMap.nodes[addon][map][coords] = nil
             else
               -- coord survives with remaining titles; reprocess on next UpdateNodes
@@ -956,7 +942,7 @@ function pfMap:DeleteNode(addon, title)
       for spawn in pairs(spawns) do
         if pfMap.tooltips[spawn] then
           pfMap.tooltips[spawn][title] = nil
-          if IsEmpty(pfMap.tooltips[spawn]) then
+          if not next(pfMap.tooltips[spawn]) then
             pfMap.tooltips[spawn] = nil
           end
         end
@@ -1024,56 +1010,7 @@ function pfMap:BeginNodeTooltip(frame)
   self.nodeTooltipFrame = frame
 end
 
-function pfMap:NodeEnter()
-  pfMap:BeginNodeTooltip(this)
-  -- wotlk: need to disable blop tooltips first
-  if compat.client >= 30300 then
-    WorldMapPOIFrame.allowBlobTooltip = false
-  end
-
-  local tooltip = this.worldmap and WorldMapTooltip or GameTooltip
-  tooltip:SetOwner(this, "ANCHOR_LEFT")
-  this.spawn = this.spawn or UNKNOWN
-  tooltip:SetText(
-    this.spawn .. (pfQuest_config.showids == "1" and " |cffcccccc(" .. this.spawnid .. ")|r" or ""),
-    0.3,
-    1,
-    0.8
-  )
-  tooltip:AddDoubleLine(pfQuest_Loc["Level"] .. ":", (this.level or UNKNOWN), 0.8, 0.8, 0.8, 1, 1, 1)
-  tooltip:AddDoubleLine(pfQuest_Loc["Type"] .. ":", (this.spawntype or UNKNOWN), 0.8, 0.8, 0.8, 1, 1, 1)
-  tooltip:AddDoubleLine(pfQuest_Loc["Respawn"] .. ":", (this.respawn or UNKNOWN), 0.8, 0.8, 0.8, 1, 1, 1)
-
-  for title, meta in pairs(this.node) do
-    pfMap:ShowTooltip(meta, tooltip)
-  end
-
-  -- add tooltip help if setting is enabled
-  if pfQuest_config["tooltiphelp"] == "1" then
-    local text = string.gsub(pfQuest_Loc["Use <Shift>-Click To Remove Nodes"], "^Use ", "")
-    local shifttext
-
-    if this.cluster then
-      text = pfQuest_Loc["Hold <Ctrl> To Hide Cluster"]
-    elseif tooltip == GameTooltip then
-      text = pfQuest_Loc["Hold <Ctrl> To Hide Minimap Nodes"]
-      shifttext = this.questid and this.texture and this.layer < 5
-        and string.gsub(pfQuest_Loc["Use <Shift>-Click To Mark Quest As Done"], "^Use ", "")
-        or string.gsub(pfQuest_Loc["Use <Shift>-Click To Remove Nodes"], "^Use ", "")
-    elseif not this.texture then
-      text = pfQuest_Loc["Click Node To Change Color"]
-    elseif this.questid and this.texture and this.layer < 5 then
-      text = string.gsub(pfQuest_Loc["Use <Shift>-Click To Mark Quest As Done"], "^Use ", "")
-    end
-
-    -- update tooltip and sizes
-    tooltip:AddLine(text, 0.6, 0.6, 0.6)
-    if shifttext then tooltip:AddLine(shifttext, 0.6, 0.6, 0.6) end
-    tooltip:Show()
-  end
-
-  pfMap.highlight = pfQuest_config["mouseover"] == "1" and this.title
-end
+-- (pfMap.NodeEnter is in turtle-patchtable.lua)
 
 -- Pins may disappear during a refresh without receiving OnLeave. Tooltip
 -- addons can also alter mouse focus, so keep cleanup independent of that event.
@@ -1303,7 +1240,6 @@ function pfMap:UpdateNode(frame, node, color, obj, distance)
       frame.title = title
       frame.func = tab.func
       frame.cluster = tab.cluster
-      frame.description = tab.description
       frame.priority = tab.priority
       frame.quest = tab.quest
       frame.qlvl = tab.qlvl
@@ -1637,14 +1573,7 @@ function pfMap:UpdateNodes()
       pfMap.lastRouteMap = map
     end
     for coords, node in pairs(questNodes or {}) do
-      local x, y
-      if coord_cache[coords] then
-        x, y = coord_cache[coords][1], coord_cache[coords][2]
-      else
-        local _, _, strx, stry = strfind(coords, "(.*)|(.*)")
-        x, y = strx + 0, stry + 0
-        coord_cache[coords] = { x, y }
-      end
+      local x, y = Position(coords)
       local routeNode
       local routeLayer = 0
       for title, meta in pairs(node) do
@@ -1699,14 +1628,7 @@ function pfMap:UpdateNodes()
     local partyNodes = pfMap.nodes.PFPARTY and pfMap.nodes.PFPARTY[map]
     if partyNodes and pfQuest_config["showPartyQuestPinsRoutable"] ~= "0" then
       for coords, node in pairs(partyNodes) do
-        local x, y
-        if coord_cache[coords] then
-          x, y = coord_cache[coords][1], coord_cache[coords][2]
-        else
-          local _, _, strx, stry = strfind(coords, "(.*)|(.*)")
-          x, y = strx + 0, stry + 0
-          coord_cache[coords] = { x, y }
-        end
+        local x, y = Position(coords)
         for title, meta in pairs(node) do
           if meta.spawn and not meta.texture then
             table.insert(rawObjectiveCandidates, { x, y, meta, nil, true })
@@ -1731,7 +1653,6 @@ function pfMap:UpdateNodes()
   end
 
   -- refresh all nodes
-  local n_pins, n_skipped = 0, 0
   -- hoist map dimensions: same for every pin this call, and if the map
   -- is resized between calls the new values will invalidate cached px/py.
   local mapW = WorldMapButton:GetWidth()
@@ -1775,19 +1696,10 @@ function pfMap:UpdateNodes()
           or pfMap.pins[i].showTrackingIcon ~= not (pfMap.pins[i].tracking and pfQuest_config.trackingicons == "0") then
           pfMap:UpdateNode(pfMap.pins[i], node, color)
           pfMap.dirtyNodes[node] = nil
-        else
-          n_skipped = n_skipped + 1
         end
 
         -- set position (use cached coord parse to avoid strfind alloc)
-        local x, y
-        if coord_cache[coords] then
-          x, y = coord_cache[coords][1], coord_cache[coords][2]
-        else
-          local _, _, strx, stry = strfind(coords, "(.*)|(.*)")
-          x, y = strx + 0, stry + 0
-          coord_cache[coords] = { x, y }
-        end
+        local x, y = Position(coords)
 
         -- QTYPE lives only on the raw per-title meta table, not on the pin
         -- frame (UpdateNode never copies it there), so a PFPARTY raw-objective
@@ -1864,13 +1776,11 @@ function pfMap:UpdateNodes()
           end
         end
 
-        n_pins = n_pins + 1
         i = i + 1
       end
     end
   end
   pfQuest.route:SetRawObjectiveCandidates(rawObjectiveCandidates)
-  pfQuest:Debug(format("UpdateNodes pins=%d skipped=%d", n_pins, n_skipped))
 
   -- hide remaining pins
   for j = i, table.getn(pfMap.pins) do
@@ -1974,8 +1884,8 @@ function pfMap:UpdateMinimap()
   -- hide nodes and skip further processing in dungeons or before a usable
   -- real-zone position has been captured.
   if xPlayer == 0 and yPlayer == 0 then
-    for pins, pin in pairs(pfMap.mpins) do
-      pin:Hide()
+    for _, pin in pairs(pfMap.mpins) do
+      if pin:IsShown() then pin:Hide() end
     end
     return
   end
@@ -2052,14 +1962,7 @@ function pfMap:UpdateMinimap()
     -- hide minimap nodes in continent view
     if data[mapID] and minimap_sizes[mapID] and pfMap:HasMinimap(mapID) then
       for coords, node in pairs(data[mapID]) do
-        local x, y
-        if coord_cache[coords] then
-          x, y = coord_cache[coords][1], coord_cache[coords][2]
-        else
-          local _, _, strx, stry = strfind(coords, "(.*)|(.*)")
-          x, y = strx + 0, stry + 0
-          coord_cache[coords] = { x, y }
-        end
+        local x, y = Position(coords)
 
         local xPos = (x - xPlayer) * xDraw
         local yPos = (y - yPlayer) * yDraw
@@ -2308,7 +2211,7 @@ function pfMap:PrepareHiddenMapPins()
     self.hiddenPinJob = nil
     return
   end
-  local map = self:GetMapID(GetCurrentMapContinent(), GetCurrentMapZone())
+  local map = next(self.dirtyMaps) and self:GetMapID(GetCurrentMapContinent(), GetCurrentMapZone())
   if not map or not self.dirtyMaps[map] then self.hiddenPinJob = nil; return end
   local width, height = WorldMapButton:GetWidth(), WorldMapButton:GetHeight()
   if width <= 0 or height <= 0 then return end
@@ -2344,14 +2247,7 @@ function pfMap:PrepareHiddenMapPins()
       self:UpdateNode(pin, node, color)
       self.dirtyNodes[node] = nil
     end
-    local x, y
-    if coord_cache[coords] then
-      x, y = coord_cache[coords][1], coord_cache[coords][2]
-    else
-      local _, _, sx, sy = strfind(coords, "(.*)|(.*)")
-      x, y = sx + 0, sy + 0
-      coord_cache[coords] = { x, y }
-    end
+    local x, y = Position(coords)
     local px, py = x / 100 * width, y / 100 * height
     if pin.lastX ~= px or pin.lastY ~= py then
       pin:ClearAllPoints()
@@ -2379,6 +2275,8 @@ end
 
 local nodeUpdateDriver = CreateFrame("Frame", nil, UIParent)
 nodeUpdateDriver:SetScript("OnUpdate", function()
+  -- (whether there is anything to prepare: asked 20 times a second, not at every frame)
+  local tick = (this.throttle or 0) <= GetTime()
   -- Keep preparation bounded to six pins per rendered frame, rather than
   -- six per50ms: dense zones otherwise need several seconds to get ready.
   local preparingBusy = pfQuest and ((pfQuest.queueCount or 0) > 0
@@ -2386,11 +2284,11 @@ nodeUpdateDriver:SetScript("OnUpdate", function()
   if pfMap.queue_update or preparingBusy then
     pfMap.hiddenPinJob = nil
     pfMap.hiddenPinsReady = nil
-  elseif not WorldMapFrame:IsShown() then
+  elseif (tick or pfMap.hiddenPinJob and not pfMap.hiddenPinJob.finished) and not WorldMapFrame:IsShown() then
     pfMap:PrepareHiddenMapPins()
   end
 
-  if (this.throttle or 0) > GetTime() then return end
+  if not tick then return end
   this.throttle = GetTime() + 0.05
   pfMap:UpdateNodeTooltip()
 

@@ -9,21 +9,6 @@ tools/Sync-LoginScreen.ps1 -export-ignore
 .github export-ignore
 CLAUDE.md export-ignore
 TODO.md export-ignore
-pfquest/db/items.lua export-ignore
-pfquest/db/units.lua export-ignore
-pfquest/db/objects.lua export-ignore
-pfquest/db/refloot.lua export-ignore
-pfquest/db/items-turtle.lua export-ignore
-pfquest/db/units-turtle.lua export-ignore
-pfquest/db/objects-turtle.lua export-ignore
-pfquest/db/refloot-turtle.lua export-ignore
-pfquest/db/enUS/items.lua export-ignore
-pfquest/db/enUS/units.lua export-ignore
-pfquest/db/enUS/objects.lua export-ignore
-pfquest/db/enUS/quests.lua export-ignore
-pfquest/db/enUS/items-turtle.lua export-ignore
-pfquest/db/enUS/units-turtle.lua export-ignore
-pfquest/db/enUS/objects-turtle.lua export-ignore
-pfquest/db/enUS/quests-turtle.lua export-ignore
-pfquest/db/quests.lua export-ignore
-pfquest/db/quests-turtle.lua export-ignore
+# (24 Dec 2026) the packed quest database is read letter by letter: git must not change its line ends
+pfquest/db/pack-*.lua -text
+tools/pfquest.patch -text

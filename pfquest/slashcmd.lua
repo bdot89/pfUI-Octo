@@ -87,10 +87,8 @@ SlashCmdList["PFDB"] = function(input, editbox)
   if arg1 == "version" then
     DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest base: |cff66ccffv" .. tostring(pfQuestConfig.version or "unknown") .. "|r")
 
-    if pfDB and pfDB["quests"] and pfDB["quests"]["data-turtle"] then
-      local turtleVersion = pfQuestOctoMeta("pfQuest-turtle", "Version") or "unknown"
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest Turtle: |cff66ccffv" .. tostring(turtleVersion) .. "|r")
-    end
+    local turtleVersion = pfQuestOctoMeta("pfQuest-turtle", "Version") or "unknown"
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest Turtle: |cff66ccffv" .. tostring(turtleVersion) .. "|r")
     return
   end
 
@@ -164,7 +162,7 @@ SlashCmdList["PFDB"] = function(input, editbox)
     -- show available lists
     if not list or list == "" then
       local available = nil
-      for list in pairs(pfDB["meta"]) do
+      for list in pairs(pfQuestPack.meta) do
         available = (available and available .. ", " or "") .. '"|cff33ffcc' .. list .. '|r"'
       end
 
@@ -179,7 +177,7 @@ SlashCmdList["PFDB"] = function(input, editbox)
 
     -- clean all tracking results
     if commandlist[2] == "clean" then
-      for list in pairs(pfDB["meta"]) do
+      for list in pairs(pfQuestPack.meta) do
         pfDatabase:TrackMeta(list, false)
       end
 
@@ -386,7 +384,7 @@ SlashCmdList["PFDB"] = function(input, editbox)
 
   -- argument: locale
   if arg1 == "locale" then
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffcc" .. pfQuest_Loc["Locales"] .. "|r:" .. pfDatabase.dbstring)
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffcc" .. pfQuest_Loc["Locales"] .. "|r: English")
     return
   end
 

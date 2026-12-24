@@ -8,22 +8,8 @@
 -- Rewards stay as Atlas-CFM gave them (octoloot-data.lua Q lines); pfQuest has no reward lists, so new quests have none
 -- and the quest guide reads the rest (name, objective, chain) live from pfDB as before.
 local out = (arg and arg[1]) or ((os.getenv("OCTOLOOT_WORK") or (os.getenv("TEMP") .. "/octoloot-work")) .. "/allquests.txt")
-pfDB = setmetatable({}, { __index = function(t, k) local v = {} rawset(t, k, v) return v end })
-local function load(p) local f = assert(loadfile("pfquest/db/" .. p)) f() end
-load("merged-quests-data.lua")
--- units / objects / items: pfQuest's lazy texts (Turtle already merged in), one record a text
-pfQuestOctoRaw = { items = {}, units = {}, objects = {}, refloot = {} }
-load("lazy-units.lua") load("lazy-objects.lua") load("lazy-items.lua")
-load("enUS/zones.lua") load("enUS/zones-turtle.lua")
-for kind, raw in pairs(pfQuestOctoRaw) do
-  local t = {}
-  for id, text in pairs(raw) do
-    local fn = loadstring("return " .. text)
-    local ok, v = pcall(fn or function() end)
-    if ok and type(v) == "table" then t[id] = v end
-  end
-  pfDB[kind]["data"] = t
-end
+-- (24 Dec 2026) the whole database with every fix-up, from pfQuest's own files (tools\pfquest-src)
+pfDB = dofile("tools/pfquest-pack/state.lua").State(".")
 pfUI = {}
 local f = assert(loadfile("modules/octoloot-data.lua")) f()
 local g = assert(loadfile("modules/octoloot-pages.lua")) g()

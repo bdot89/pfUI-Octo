@@ -150,6 +150,7 @@ pfQuest.route.arrow:SetScript("OnUpdate", function()
     else
         if wasDeadLastFrame then
             wasDeadLastFrame = false
+            this.textsAt, this.distance.number = nil, nil
             corpseMessage = ""
         end
     end

@@ -8866,7 +8866,7 @@ dofile(DIR .. "/tests/gather.lua")
 
 -- pfQuest built in (9 Nov 2026)
 dofile(DIR .. "/tests/pfquest.lua")
-dofile(DIR .. "/tests/pfquest-lazy.lua")
+dofile(DIR .. "/tests/pfquest-pack.lua")
 dofile(DIR .. "/tests/needle.lua")
 
 -- add-ons pfUI Octo already does (11 Nov 2026): found by any folder name, asked about, "No" remembered

@@ -72,12 +72,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("professions-missing", "vanil
     if not db or not db.items then return nil end
     if not byName then
       byName = {}
-      local names = db.items.loc or db.items.enUS or {}
-      for id, n in pairs(names) do
-        if type(n) == "string" then
-          local _, _, pre, rest = string.find(n, "^(%a+): (.+)$")
-          if pre and PREFIX[pre] and not byName[rest] then byName[rest] = id end
-        end
+      for id, n in pairs(pfUI.api.ItemsNamed(": ")) do
+        local _, _, pre, rest = string.find(n, "^(%a+): (.+)$")
+        if pre and PREFIX[pre] and (not byName[rest] or id < byName[rest]) then byName[rest] = id end
       end
     end
     return byName[name]

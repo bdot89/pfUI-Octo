@@ -1,0 +1,4522 @@
+diff --git a/pfquest/changelog-data.lua b/pfquest/changelog-data.lua
+index a2fa20f..e7a8081 100644
+--- a/pfquest/changelog-data.lua
++++ b/pfquest/changelog-data.lua
+@@ -59,7 +59,7 @@ pfQuestChangelog:Register("pfQuest", {
+ "Added generic extension hooks that let database addons register their own tracking categories without exposing addon-specific options to vanilla users."
+ } },
+ { ["version"] = "8.0.38", ["date"] = "2026-09-26", ["notes"] = {
+-"Added rendering and routing support for UpsiQuest's new party quest map pins (recolorable marker, route-arrow support, including while the World Map is closed)."
++"Added rendering and routing support for pfQuest-turtle's new party quest map pins (recolorable marker, route-arrow support, including while the World Map is closed)."
+ } },
+ { ["version"] = "8.0.37", ["date"] = "2026-09-24", ["notes"] = {
+ "Added an optional Turtle boundary-alias hook so Current Zone Only can suppress quest entities duplicated between custom zones and older base maps."
+diff --git a/pfquest/config.lua b/pfquest/config.lua
+index 8b678db..39ffc91 100644
+--- a/pfquest/config.lua
++++ b/pfquest/config.lua
+@@ -244,6 +244,14 @@ pfQuestConfig:SetScript("OnMouseUp", function()
+ end)
+ 
+ pfQuestConfig:SetScript("OnShow", function()
++  -- (24 Dec 2026) the settings are drawn when the window opens for the first time; they were drawn three times at
++  -- every login, and the frames of the first two rounds can never be given back
++  if not this.built then
++    this.built = true
++    this:CreateConfigEntries(pfQuest_defconfig)
++    this:SetScale(math.min(1.0, 0.6 / UIParent:GetEffectiveScale()))
++    if this.InstallResize then this.InstallResize() end
++  end
+   this:UpdateConfigEntries()
+   if pfQuestChangelog then pfQuestChangelog:UpdateButton() end
+ end)
+@@ -897,6 +905,7 @@ function pfQuestConfig:UpdateConfigEntries()
+ end
+ 
+ function pfQuestConfig:RebuildConfigUI()
++  if not self.built then return true end
+   return self:CreateConfigEntries(pfQuest_defconfig)
+ end
+ 
+@@ -912,7 +921,6 @@ pfQuestConfig:SetScript("OnEvent", function()
+     end
+     pfQuestConfig.reloadRequired = nil
+     pfQuestConfig:MigrateHistory()
+-    pfQuestConfig:CreateConfigEntries(pfQuest_defconfig)
+ 
+     pfQuest_questcache = pfQuest_questcache or {}
+     pfQuest_history = pfQuest_history or {}
+diff --git a/pfquest/database.lua b/pfquest/database.lua
+index 59dabc7..47c66f5 100644
+--- a/pfquest/database.lua
++++ b/pfquest/database.lua
+@@ -8,10 +8,11 @@ local pairs, ipairs, next = pairs, ipairs, next
+ local strfind, strlower, strlen = strfind, strlower, strlen
+ local format = string.format
+ local min, max, abs = math.min, math.max, math.abs
++local strbyte = string.byte
+ local floor, ceil = floor or math.floor, ceil or math.ceil
+ local band = bit.band
+ local getn, insert, concat = table.getn, table.insert, table.concat
+-local tostring, tonumber, type = tostring, tonumber, type
++local tonumber, type = tonumber, type
+ local unpack = unpack
+ local GetTime = GetTime
+ local UnitLevel, UnitRace, UnitClass = UnitLevel, UnitRace, UnitClass
+@@ -26,252 +27,90 @@ if not pfQuestConfig.path then
+   pfQuestConfig.path = "Interface\\AddOns\\pfQuest"
+ end
+ 
+-pfDatabase = { icons = {} }
+-
+-local loc = GetLocale()
+-local dbs =
+-  { "items", "quests", "quests-itemreq", "objects", "units", "zones", "professions", "areatrigger", "refloot" }
+-local noloc = { items = true, quests = true, objects = true, units = true }
+-
+-pfDB.locales = {
+-  ["enUS"] = "English",
+-  ["koKR"] = "Korean",
+-  ["frFR"] = "French",
+-  ["deDE"] = "German",
+-  ["zhCN"] = "Chinese (Simplified)",
+-  ["zhTW"] = "Chinese (Traditional)",
+-  ["esES"] = "Spanish",
+-  ["ruRU"] = "Russian",
+-  ["ptBR"] = "Portuguese",
+-}
++-- the data come packed (db\pack.lua): Pack finds names and walks through them, items[id] and the others make a record
++-- when it is asked for
++local Pack = pfQuestPack
++local items, units, objects, quests = pfDB["items"]["data"], pfDB["units"]["data"], pfDB["objects"]["data"], pfDB["quests"]["data"]
++local zones, refloot, areatrigger = pfDB["zones"]["data"], pfDB["refloot"]["data"], pfDB["areatrigger"]["data"]
++local itemreq = pfDB["quests-itemreq"]["data"]
++local professions = pfDB["professions"]["enUS"]
++pfDB["professions"]["loc"] = professions
++pfDB.locales = { ["enUS"] = "English" }
+ 
+--- Patch databases to further expansions
+-local function patchtable(base, diff)
+-  for k, v in pairs(diff) do
+-    if type(v) == "string" and v == "_" then
+-      base[k] = nil
+-    else
+-      base[k] = v
+-    end
+-  end
+-end
++pfDatabase = { icons = {} }
+ 
+--- Return the best cluster point for a coordiante table
+-local best, neighbors = { index = 1, neighbors = 0 }, 0
+-local cache, cacheindex = {}, nil
+-local cache_count = 0
+-local CLUSTER_CACHE_MAX = 200
+-local ymin, ymax, xmin, xmax
+-local function getcluster(tbl, name)
+-  local count = 0
+-  best.index, best.neighbors = 1, 0
+-  cacheindex = format("%s:%s", name, getn(tbl))
+-
+-  -- calculate new cluster if nothing is cached
+-  if not cache[cacheindex] then
++-- The place of a cluster pin: the spot with the most others less than 5 away. at = x and y of every spot, one after the
++-- other. (24 Dec 2026: only the spots in the squares around are looked at. Each was compared with every other one, which
++-- took half a second for a cloth donation; the answer is the same.)
++local cache, cache_count, CLUSTER_CACHE_MAX = {}, 0, 200
++local function getcluster(at, name)
++  local size = getn(at)
++  local key = name .. ":" .. size
++  local known = cache[key]
++  if not known then
+     -- evict cache if too large
+-    if cache_count >= CLUSTER_CACHE_MAX then
+-      cache = {}
+-      cache_count = 0
+-    end
+-    for index, data in pairs(tbl) do
+-      -- precalculate the limits, and compare directly.
+-      -- This way is much faster than the math.abs function.
+-      xmin, xmax = data[1] - 5, data[1] + 5
+-      ymin, ymax = data[2] - 5, data[2] + 5
+-      neighbors = 0
+-      count = count + 1
+-
+-      for _, compare in pairs(tbl) do
+-        if compare[1] > xmin and compare[1] < xmax and compare[2] > ymin and compare[2] < ymax then
+-          neighbors = neighbors + 1
++    if cache_count >= CLUSTER_CACHE_MAX then cache, cache_count = {}, 0 end
++    local squares = {}
++    for i = 1, size, 2 do
++      local square = floor(at[i] / 5) * 1000 + floor(at[i + 1] / 5)
++      local list = squares[square]
++      if not list then list = {} squares[square] = list end
++      insert(list, i)
++    end
++    local best, most = 1, 0
++    for i = 1, size, 2 do
++      local x, y, near = at[i], at[i + 1], 0
++      local xmin, xmax, ymin, ymax = x - 5, x + 5, y - 5, y + 5
++      local square = floor(x / 5) * 1000 + floor(y / 5)
++      for column = square - 1000, square + 1000, 1000 do
++        for cell = column - 1, column + 1 do
++          local list = squares[cell]
++          if list then
++            for n = 1, getn(list) do
++              local other = list[n]
++              local ox, oy = at[other], at[other + 1]
++              if ox > xmin and ox < xmax and oy > ymin and oy < ymax then near = near + 1 end
++            end
++          end
+         end
+       end
+-
+-      if neighbors > best.neighbors then
+-        best.neighbors = neighbors
+-        best.index = index
+-      end
++      if near > most then best, most = i, near end
+     end
+-
+-    cache[cacheindex] = { tbl[best.index][1] + 0.001, tbl[best.index][2] + 0.001, count }
++    known = { at[best] + 0.001, at[best + 1] + 0.001, size / 2 }
++    cache[key] = known
+     cache_count = cache_count + 1
+   end
+-
+-  return cache[cacheindex][1], cache[cacheindex][2], cache[cacheindex][3]
+-end
+-
+--- Detects if a non indexed table is empty
+-local function isempty(tbl)
+-  return next(tbl) == nil
+-end
+-
+--- Returns the levenshtein distance between two strings
+--- based on: https://gist.github.com/Badgerati/3261142
+-local len1, len2, cost, lev_best
+-local levcache = {}
+-local levcache_count = 0
+-local LEVCACHE_MAX = 500
+-
+--- Pre-allocate matrix for strings up to 100 chars (reused across calls)
+-local lev_matrix = {}
+-for i = 0, 100 do
+-  lev_matrix[i] = {}
++  return known[1], known[2], known[3]
+ end
+ 
++-- The Levenshtein distance of two texts as far as it is below the limit ("limit" = that or more). Based on
++-- https://gist.github.com/Badgerati/3261142; only the cells near the diagonal are worked out: further off than the limit
++-- nothing can get below it.
++local above, row = {}, {}
+ local function lev(str1, str2, limit)
+-  local key = str1 .. ":" .. str2
+-  if levcache[key] then
+-    return levcache[key]
+-  end
+-
+-  len1, len2, cost = strlen(str1), strlen(str2), 0
+-
+-  -- abort early on empty strings
+-  if len1 == 0 then
+-    return len2
+-  elseif len2 == 0 then
+-    return len1
+-  elseif str1 == str2 then
+-    return 0
+-  end
+-
+-  -- initialise the base matrix (reuse pre-allocated matrix)
+-  local matrix = lev_matrix
+-  for i = 0, len1, 1 do
+-    if not matrix[i] then
+-      matrix[i] = {}
+-    end
+-    matrix[i][0] = i
+-    for j = 1, len2 do
+-      matrix[i][j] = nil
+-    end
+-  end
+-
+-  for j = 0, len2, 1 do
+-    matrix[0][j] = j
+-  end
+-
+-  -- levenshtein algorithm
+-  for i = 1, len1, 1 do
+-    lev_best = limit
+-
+-    for j = 1, len2, 1 do
+-      cost = string.byte(str1, i) == string.byte(str2, j) and 0 or 1
+-      matrix[i][j] = min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost)
+-
+-      if limit and matrix[i][j] < limit then
+-        lev_best = matrix[i][j]
+-      end
+-    end
+-
+-    if limit and lev_best >= limit then
+-      -- evict cache if too large before adding
+-      if levcache_count >= LEVCACHE_MAX then
+-        levcache = {}
+-        levcache_count = 0
+-      end
+-      levcache[key] = limit
+-      levcache_count = levcache_count + 1
+-      return limit
+-    end
+-  end
+-
+-  -- evict cache if too large before adding
+-  if levcache_count >= LEVCACHE_MAX then
+-    levcache = {}
+-    levcache_count = 0
+-  end
+-
+-  -- return the levenshtein distance
+-  levcache[key] = matrix[len1][len2]
+-  levcache_count = levcache_count + 1
+-  return matrix[len1][len2]
++  if str1 == str2 then return 0 end
++  local len1, len2, wide = strlen(str1), strlen(str2), ceil(limit) - 1
++  if abs(len1 - len2) >= limit then return limit end
++  for j = 0, wide + 1 do above[j] = j end
++  for i = 1, len1 do
++    local from, to = max(i - wide, 1), min(i + wide, len2)
++    local byte, best = strbyte(str1, i), limit
++    row[from - 1] = from == 1 and i or limit
++    for j = from, to do
++      local cost = above[j - 1]
++      if byte ~= strbyte(str2, j) then cost = cost + 1 end
++      if above[j] + 1 < cost then cost = above[j] + 1 end
++      if row[j - 1] + 1 < cost then cost = row[j - 1] + 1 end
++      row[j] = cost
++      if cost < best then best = cost end
++    end
++    row[to + 1] = limit
++    if best >= limit then return limit end
++    above, row = row, above
++  end
++  return min(above[len2], limit)
+ end
+ 
+-local loc_core, loc_update
+-for _, exp in pairs({ "-tbc", "-wotlk" }) do
+-  for _, db in pairs(dbs) do
+-    if pfDB[db]["data" .. exp] then
+-      patchtable(pfDB[db]["data"], pfDB[db]["data" .. exp])
+-    end
+-
+-    for loc, _ in pairs(pfDB.locales) do
+-      if pfDB[db][loc] and pfDB[db][loc .. exp] then
+-        loc_update = pfDB[db][loc .. exp] or pfDB[db]["enUS" .. exp]
+-        patchtable(pfDB[db][loc], loc_update)
+-      end
+-    end
+-  end
+-
+-  loc_core = pfDB["professions"][loc] or pfDB["professions"]["enUS"]
+-  loc_update = pfDB["professions"][loc .. exp] or pfDB["professions"]["enUS" .. exp]
+-  if loc_update then
+-    patchtable(loc_core, loc_update)
+-  end
+-
+-  if pfDB["minimap" .. exp] then
+-    patchtable(pfDB["minimap"], pfDB["minimap" .. exp])
+-  end
+-  if pfDB["meta" .. exp] then
+-    patchtable(pfDB["meta"], pfDB["meta" .. exp])
+-  end
+-end
+-
+--- detect installed locales
+-for key, name in pairs(pfDB.locales) do
+-  if not pfDB["quests"][key] then
+-    pfDB.locales[key] = nil
+-  end
+-end
+-
+--- detect localized databases
+-pfDatabase.dbstring = ""
+-for id, db in pairs(dbs) do
+-  -- assign existing locale
+-  pfDB[db]["loc"] = pfDB[db][loc] or pfDB[db]["enUS"] or {}
+-  pfDatabase.dbstring = pfDatabase.dbstring
+-    .. " |cffcccccc[|cffffffff"
+-    .. db
+-    .. "|cffcccccc:|cff33ffcc"
+-    .. (pfDB[db][loc] and loc or "enUS")
+-    .. "|cffcccccc]"
+-end
+-
+--- Free unused locale data to reduce memory (~65MB savings)
+--- The "loc" reference already points to the correct table, so we can safely
+--- nil out all other locale tables and let them be garbage collected
+-for id, db in pairs(dbs) do
+-  for locale in pairs(pfDB.locales) do
+-    -- Keep Russian quest text available as an optional translation on
+-    -- English-only Turtle clients. Other non-active locale tables are still
+-    -- discarded, so this does not retain full foreign item/NPC databases.
+-    local keepTranslation = db == "quests" and locale == "ruRU"
+-    if pfDB[db][locale] and pfDB[db][locale] ~= pfDB[db]["loc"] and not keepTranslation then
+-      pfDB[db][locale] = nil
+-    end
+-  end
+-  -- Also free enUS if it's not the active locale (enUS may not be in pfDB.locales)
+-  if pfDB[db]["enUS"] and pfDB[db]["enUS"] ~= pfDB[db]["loc"] then
+-    pfDB[db]["enUS"] = nil
+-  end
+-  -- Free expansion patch data (already merged into base tables)
+-  pfDB[db]["data-tbc"] = nil
+-  pfDB[db]["data-wotlk"] = nil
+-  for locale in pairs(pfDB.locales) do
+-    pfDB[db][locale .. "-tbc"] = nil
+-    pfDB[db][locale .. "-wotlk"] = nil
+-  end
+-  pfDB[db]["enUS-tbc"] = nil
+-  pfDB[db]["enUS-wotlk"] = nil
+-end
+-
+--- Free expansion meta/minimap tables (already merged)
+-pfDB["minimap-tbc"] = nil
+-pfDB["minimap-wotlk"] = nil
+-pfDB["meta-tbc"] = nil
+-pfDB["meta-wotlk"] = nil
+-
+ -- track all previous meta selections on login
+ pfDatabase.tracking = CreateFrame("Frame", "pfDatabaseMetaTracking", UIParent)
+ pfDatabase.tracking:RegisterEvent("PLAYER_ENTERING_WORLD")
+@@ -281,10 +120,6 @@ pfDatabase.tracking:SetScript("OnEvent", function()
+     return
+   end
+ 
+-  -- build static reject set now that all addon Lua is loaded and
+-  -- UnitRace/UnitClass/GetBitByRace are all available
+-  pfDatabase:BuildStaticRejectSet()
+-
+   -- enable all tracked
+   for name, data in pairs(pfQuest_track) do
+     pfDatabase:SearchMetaRelation(data[1], data[2])
+@@ -300,7 +135,41 @@ pfDatabase.itemlist.update = 0
+ pfDatabase.itemlist.db = {}
+ pfDatabase.itemlist.db_tmp = {}
+ pfDatabase.itemlist.registry = {}
++
++-- the names of everything in the bags and worn
++local function ReadBags(db)
++  for bag = 4, 0, -1 do
++    for slot = 1, GetContainerNumSlots(bag) do
++      local link = GetContainerItemLink(bag, slot)
++      local _, _, parse = strfind((link or ""), "(%d+):")
++      if parse then
++        local item = GetItemInfo(parse)
++        if item then
++          db[item] = true
++        end
++      end
++    end
++  end
++
++  for i = 1, 19 do
++    local link = GetInventoryItemLink("player", i)
++    if link then
++      local _, _, link = strfind(link, "(item:%d+:%d+:%d+:%d+)")
++      local item = GetItemInfo(link)
++      if item then
++        db[item] = true
++      end
++    end
++  end
++end
++
+ pfDatabase.TrackQuestItemDependency = function(self, item, qid)
++  -- (24 Dec 2026) the bags are read while a quest waits for something in them, not at every change of a bag: the first
++  -- one reads them now, SearchQuestID asks right away
++  if not next(self.itemlist.registry) then
++    self.itemlist.db = {}
++    ReadBags(self.itemlist.db)
++  end
+   self.itemlist.registry[item] = qid
+   -- only set the deadline if a scan isn't already pending
+   if not self.itemlist.pending then
+@@ -310,10 +179,11 @@ pfDatabase.TrackQuestItemDependency = function(self, item, qid)
+   end
+ end
+ 
++pfDatabase.itemlist:Hide()
+ pfDatabase.itemlist:RegisterEvent("BAG_UPDATE")
+ pfDatabase.itemlist:SetScript("OnEvent", function()
+   -- only set the deadline on the first event in a burst
+-  if not this.pending then
++  if not this.pending and next(this.registry) then
+     this.update = GetTime() + 0.5
+     this.pending = true
+     this:Show()
+@@ -345,30 +215,7 @@ pfDatabase.itemlist:SetScript("OnUpdate", function()
+     this.db[k] = nil
+   end
+ 
+-  -- fill new item db with bag items
+-  for bag = 4, 0, -1 do
+-    for slot = 1, GetContainerNumSlots(bag) do
+-      local link = GetContainerItemLink(bag, slot)
+-      local _, _, parse = strfind((link or ""), "(%d+):")
+-      if parse then
+-        local item = GetItemInfo(parse)
+-        if item then
+-          this.db[item] = true
+-        end
+-      end
+-    end
+-  end
+-
+-  -- fill new item db with equipped items
+-  for i = 1, 19 do
+-    if GetInventoryItemLink("player", i) then
+-      local _, _, link = string.find(GetInventoryItemLink("player", i), "(item:%d+:%d+:%d+:%d+)")
+-      local item = GetItemInfo(link)
+-      if item then
+-        this.db[item] = true
+-      end
+-    end
+-  end
++  ReadBags(this.db)
+ 
+   -- find new items
+   for item in pairs(this.db) do
+@@ -389,195 +236,11 @@ pfDatabase.itemlist:SetScript("OnUpdate", function()
+   this:Hide()
+ end)
+ 
+--- check for unlocalized servers and fallback to enUS databases when the server
+--- returns item names that are different to the database ones. (check via. Hearthstone)
+-CreateFrame("Frame", "pfQuestLocaleCheck", UIParent):SetScript("OnUpdate", function()
+-  -- throttle to to one item per second
+-  if (this.tick or 0) > GetTime() then
+-    return
+-  else
+-    this.tick = GetTime() + 0.1
+-  end
+-
+-  if not this.dryrun then
+-    -- give the server one iteration to return the itemname.
+-    -- this is required for clients that use a clean wdb folder.
+-    ItemRefTooltip:SetOwner(UIParent, "ANCHOR_PRESERVE")
+-    ItemRefTooltip:SetHyperlink("item:6948:0:0:0")
+-    ItemRefTooltip:Hide()
+-    this.dryrun = true
+-    return
+-  end
+-
+-  -- try to load hearthstone into tooltip
+-  ItemRefTooltip:SetOwner(UIParent, "ANCHOR_PRESERVE")
+-  ItemRefTooltip:SetHyperlink("item:6948:0:0:0")
+-
+-  -- check tooltip for results
+-  if ItemRefTooltip:IsShown() and ItemRefTooltipTextLeft1 and ItemRefTooltipTextLeft1:IsVisible() then
+-    -- once the tooltip shows up, read the name and hide it
+-    local name = ItemRefTooltipTextLeft1:GetText()
+-    ItemRefTooltip:Hide()
+-
+-    -- check for noloc
+-    if name and name ~= "" and pfDB["items"][loc] and pfDB["items"][loc][6948] then
+-      if not strfind(name, pfDB["items"][loc][6948], 1) then
+-        pfDatabase.dbstring = ""
+-        for id, db in pairs(dbs) do
+-          -- assign existing locale and update dbstring
+-          pfDB[db]["loc"] = noloc[db] and pfDB[db]["enUS"] or pfDB[db][loc] or {}
+-          pfDatabase.dbstring = pfDatabase.dbstring
+-            .. " |cffcccccc[|cffffffff"
+-            .. db
+-            .. "|cffcccccc:|cff33ffcc"
+-            .. (noloc[db] and "enUS" or loc)
+-            .. "|cffcccccc]"
+-        end
+-      end
+-
+-      pfDatabase.localized = true
+-      pfDatabase:BuildNameIndex()
+-      pfDatabase:BuildStaticRejectSet()
+-      this:Hide()
+-    end
+-  end
+-
+-  -- set a detection timeout to 15 seconds
+-  if GetTime() > 15 then
+-    pfDatabase.localized = true
+-    pfDatabase:BuildNameIndex()
+-    pfDatabase:BuildStaticRejectSet()
+-    this:Hide()
+-  end
+-end)
+-
+--- sanity check the databases
+-if isempty(pfDB["quests"]["loc"]) then
+-  CreateFrame("Frame"):SetScript("OnUpdate", function()
+-    if GetTime() < 3 then
+-      return
+-    end
+-    DEFAULT_CHAT_FRAME:AddMessage(
+-      "|cffff5555 !! |cffffaaaaWrong version of |cff33b3ffUpsi|cffffffffQuest|cffffaaaa detected.|cffff5555 !!"
+-    )
+-    DEFAULT_CHAT_FRAME:AddMessage("|cffffccccThe language pack does not match the gameclient's language.")
+-    DEFAULT_CHAT_FRAME:AddMessage(
+-      "|cffffccccYou'd either need to pick the complete or the " .. GetLocale() .. "-version."
+-    )
+-    DEFAULT_CHAT_FRAME:AddMessage("|cffffccccFor more details, see: https://shagu.org/pfQuest")
+-    this:Hide()
+-  end)
+-end
+-
+--- add database shortcuts
+-local items, units, objects, quests, zones, refloot, itemreq, areatrigger, professions
+-pfDatabase.Reload = function()
+-  items = pfDB["items"]["data"]
+-  units = pfDB["units"]["data"]
+-  objects = pfDB["objects"]["data"]
+-  quests = pfDB["quests"]["data"]
+-  zones = pfDB["zones"]["data"]
+-  refloot = pfDB["refloot"]["data"]
+-  itemreq = pfDB["quests-itemreq"]["data"]
+-  areatrigger = pfDB["areatrigger"]["data"]
+-  professions = pfDB["professions"]["loc"]
+-end
+-
+-pfDatabase.Reload()
+-
+--- Inverted name index: maps name → {id, id, ...} for O(1) exact-match lookups.
+--- Built once after locale is known. Used by GetIDByName to skip full-table scans
+--- for exact matches (the hot path in SearchQuestID). Partial-match calls (browser,
+--- slash commands) still use the full scan since they can't use this index.
+-pfDatabase.nameIndex = {}
++-- (others ask for it: the data are there, in the only language they come in)
++pfDatabase.localized = true
++-- which quests have their pins on the map, and how those look (SearchQuests)
+ pfDatabase.lastQuestGiversSet = {}
+ 
+--- Pre-computed set of quest IDs that will never pass QuestFilter for this
+--- character, regardless of level, questlog, or config changes.
+--- Populated by BuildStaticRejectSet, called from PLAYER_ENTERING_WORLD
+--- and from the locale-detection OnUpdate (covers locale swaps).
+--- Covers: wrong race, wrong class, missing loc name.
+-pfDatabase.staticRejectSet = {}
+-
+-function pfDatabase:BuildNameIndex()
+-  local idx = self.nameIndex
+-  -- clear existing index in-place
+-  for db in pairs(idx) do
+-    for name in pairs(idx[db]) do
+-      idx[db][name] = nil
+-    end
+-    idx[db] = nil
+-  end
+-
+-  for _, db in pairs({ "units", "objects", "items" }) do
+-    idx[db] = {}
+-    for id, loc in pairs(pfDB[db]["loc"]) do
+-      if loc then
+-        if not idx[db][loc] then
+-          idx[db][loc] = {}
+-        end
+-        insert(idx[db][loc], id)
+-      end
+-    end
+-  end
+-
+-  -- Quest localizations contain title/objective/description tables rather
+-  -- than plain strings. Index their titles separately so same-name chain
+-  -- resolution does not scan the whole quest database on every turn-in.
+-  idx.quests = {}
+-  for id, loc in pairs(pfDB["quests"]["loc"]) do
+-    if quests[id] and loc and loc.T then
+-      if not idx.quests[loc.T] then
+-        idx.quests[loc.T] = {}
+-      end
+-      insert(idx.quests[loc.T], id)
+-    end
+-  end
+-
+-  -- locale tables may have changed; force SearchQuests to re-add all nodes
+-  for id in pairs(self.lastQuestGiversSet) do
+-    self.lastQuestGiversSet[id] = nil
+-  end
+-end
+-
+--- BuildStaticRejectSet
+--- Pre-computes the set of quest IDs that can never pass QuestFilter for this
+--- character, independent of level, questlog, history, config, or skills.
+--- Called from PLAYER_ENTERING_WORLD (guaranteed after all Lua is loaded)
+--- and from the locale-detection OnUpdate (covers locale swaps).
+--- Checks: wrong race bitmask, wrong class bitmask, missing loc name.
+-function pfDatabase:BuildStaticRejectSet()
+-  local reject = self.staticRejectSet
+-  for id in pairs(reject) do
+-    reject[id] = nil
+-  end
+-
+-  -- UnitRace/UnitClass may return nil before PLAYER_ENTERING_WORLD.
+-  -- In that case skip race/class checks; BuildNameIndex is called again
+-  -- from the locale-detection OnUpdate after login, which will populate them.
+-  local _, race = UnitRace("player")
+-  local _, class = UnitClass("player")
+-  local prace = race and pfDatabase:GetBitByRace(race) or nil
+-  local pclass = class and pfDatabase:GetBitByClass(class) or nil
+-
+-  for id in pairs(quests) do
+-    -- missing loc name
+-    if not pfDB.quests.loc[id] or not pfDB.quests.loc[id].T then
+-      reject[id] = true
+-
+-    -- wrong race (only when prace is known)
+-    elseif prace and quests[id]["race"] and not (bit.band(quests[id]["race"], prace) == prace) then
+-      reject[id] = true
+-
+-    -- wrong class (only when pclass is known)
+-    elseif pclass and quests[id]["class"] and not (bit.band(quests[id]["class"], pclass) == pclass) then
+-      reject[id] = true
+-    end
+-  end
+-end
+-
+-pfDatabase:BuildNameIndex()
+-
+ -- Reusable parse_obj table (cleared and reused each SearchQuestID call)
+ local parse_obj = { ["U"] = {}, ["O"] = {}, ["I"] = {} }
+ local function clear_parse_obj()
+@@ -592,12 +255,6 @@ local function clear_parse_obj()
+   end
+ end
+ 
+--- Pre-defined vertex color tables (avoid creating new tables each quest)
+-local VERTEX_BLACK = { 0, 0, 0 }
+-local VERTEX_RED = { 1, 0.6, 0.6 }
+-local VERTEX_WHITE = { 1, 1, 1 }
+-local VERTEX_BLUE = { 0.2, 0.8, 1 }
+-
+ -- factionMap for GetRaceMaskByID (avoid recreation per call)
+ local factionMap = { ["A"] = 77, ["H"] = 178, ["AH"] = 255, ["HA"] = 255 }
+ 
+@@ -638,88 +295,80 @@ local bitclasses = {
+ pfDB.bitclasses = bitclasses
+ 
+ function pfDatabase:IsFriendly(id)
+-  if id and units[id] and units[id].fac then
+-    local faction = string.lower(UnitFactionGroup("player") or "")
+-    faction = faction == "horde" and "H" or faction == "alliance" and "A" or "UNKNOWN"
+-
+-    if string.find(units[id].fac, faction) then
+-      return true
+-    end
+-  end
+-
+-  return false
+-end
++  local _, fac = Pack.About("units", id)
++  local side = UnitFactionGroup("player")
++  side = side == "Horde" and "H" or side == "Alliance" and "A"
++  return fac and side and strfind(fac, side) and true or false
++end
++
++-- Who drops, holds or gives an item, by name: { { name, level, chance }, ... }, the best chance first
++function pfDatabase:GetItemSources(id)
++  local item, list, known = items[id], {}, {}
++  local function Add(kind, source, chance)
++    local name = pfDB[kind]["loc"][source]
++    if not name then return end
++    if not known[name] then
++      known[name] = { name = name, level = kind == "objects" and "Object" or Pack.About("units", source) or "?", chance = chance }
++      insert(list, known[name])
++    elseif chance > known[name].chance then
++      known[name].chance = chance
++    end
++  end
++  local function AddAll(from, chance)
++    for source, own in pairs(from and from["U"] or {}) do Add("units", source, chance or own) end
++    for source, own in pairs(from and from["O"] or {}) do Add("objects", source, chance or own) end
++  end
++  AddAll(item)
++  for ref, chance in pairs(item and item["R"] or {}) do AddAll(refloot[ref], chance) end
++  table.sort(list, function(a, b)
++    if a.chance ~= b.chance then return a.chance > b.chance end
++    return a.name < b.name
++  end)
++  return list
++end
++
++-- What a pin asks you to do: the text for its kind and what goes into it
++local SAYS = {
++  ["NPC_START"] = { "Speak with |cff33ffcc%s|r to obtain |cffffcc00[!]|cff33ffcc %s|r", "spawn", "quest" },
++  ["OBJECT_START"] = { "Interact with |cff33ffcc%s|r to obtain |cffffcc00[!]|cff33ffcc %s|r", "spawn", "quest" },
++  ["ITEM_START"] = { "Loot |cff33ffcc[%s]|r%s to obtain |cff66ff66[!]|cff33ffcc %s|r", "spawn", "from", "quest" },
++  ["NPC_END"] = { "Speak with |cff33ffcc%s|r to complete |cffffcc00[?]|cff33ffcc %s|r", "spawn", "quest" },
++  ["OBJECT_END"] = { "Interact with |cff33ffcc%s|r to complete |cffffcc00[?]|cff33ffcc %s|r", "spawn", "quest" },
++  ["UNIT_OBJECTIVE"] = { "Kill |cff33ffcc%s|r", "spawn" },
++  ["UNIT_OBJECTIVE_ITEMREQ"] = { "Use |cff33ffcc%s|r on |cff33ffcc%s|r", "itemreq", "spawn" },
++  ["OBJECT_OBJECTIVE"] = { "Interact with |cff33ffcc%s|r", "spawn" },
++  ["OBJECT_OBJECTIVE_ITEMREQ"] = { "Use |cff33ffcc%s|r at |cff33ffcc%s|r", "itemreq", "spawn" },
++  ["ITEM_OBJECTIVE_LOOT"] = { "Loot |cff33ffcc[%s]|r from |cff33ffcc%s|r", "item", "spawn" },
++  ["ITEM_OBJECTIVE_USE"] = { "Loot and/or Use |cff33ffcc[%s]|r from |cff33ffcc%s|r", "item", "spawn" },
++  ["AREATRIGGER_OBJECTIVE"] = { "Explore |cff33ffcc%s|r", "spawn" },
++  ["ZONE_OBJECTIVE"] = { "Use Quest Item at |cff33ffcc%s|r", "spawn" },
++}
+ 
++-- (only the arrow asks, for the pin it points at: the text is not kept with every pin)
+ function pfDatabase:BuildQuestDescription(meta)
+-  if not meta.title or not meta.quest or not meta.QTYPE then
+-    return meta.description
+-  end
+-
+-  if meta.QTYPE == "NPC_START" then
+-    return string.format(
+-      pfQuest_Loc["Speak with |cff33ffcc%s|r to obtain |cffffcc00[!]|cff33ffcc %s|r"],
+-      (meta.spawn or UNKNOWN),
+-      (meta.quest or UNKNOWN)
+-    )
+-  elseif meta.QTYPE == "OBJECT_START" then
+-    return string.format(
+-      pfQuest_Loc["Interact with |cff33ffcc%s|r to obtain |cffffcc00[!]|cff33ffcc %s|r"],
+-      (meta.spawn or UNKNOWN),
+-      (meta.quest or UNKNOWN)
+-    )
+-  elseif meta.QTYPE == "NPC_END" then
+-    return string.format(
+-      pfQuest_Loc["Speak with |cff33ffcc%s|r to complete |cffffcc00[?]|cff33ffcc %s|r"],
+-      (meta.spawn or UNKNOWN),
+-      (meta.quest or UNKNOWN)
+-    )
+-  elseif meta.QTYPE == "OBJECT_END" then
+-    return string.format(
+-      pfQuest_Loc["Interact with |cff33ffcc%s|r to complete |cffffcc00[?]|cff33ffcc %s|r"],
+-      (meta.spawn or UNKNOWN),
+-      (meta.quest or UNKNOWN)
+-    )
+-  elseif meta.QTYPE == "UNIT_OBJECTIVE" then
+-    local talk = pfDB.quests.talkObjectives and pfDB.quests.talkObjectives[meta.questid]
+-    if talk and talk[meta.spawnid] then
+-      return string.format(pfQuest_Loc["Talk to |cff33ffcc%s|r"], (meta.spawn or UNKNOWN))
+-    end
+-    if pfDatabase:IsFriendly(meta.spawnid) then
+-      return string.format(pfQuest_Loc["Talk to |cff33ffcc%s|r"], (meta.spawn or UNKNOWN))
+-    else
+-      return string.format(pfQuest_Loc["Kill |cff33ffcc%s|r"], (meta.spawn or UNKNOWN))
+-    end
+-  elseif meta.QTYPE == "UNIT_OBJECTIVE_ITEMREQ" then
+-    return string.format(
+-      pfQuest_Loc["Use |cff33ffcc%s|r on |cff33ffcc%s|r"],
+-      (meta.itemreq or UNKNOWN),
+-      (meta.spawn or UNKNOWN)
+-    )
+-  elseif meta.QTYPE == "OBJECT_OBJECTIVE" then
+-    return string.format(pfQuest_Loc["Interact with |cff33ffcc%s|r"], (meta.spawn or UNKNOWN))
+-  elseif meta.QTYPE == "OBJECT_OBJECTIVE_ITEMREQ" then
+-    return string.format(
+-      pfQuest_Loc["Use |cff33ffcc%s|r at |cff33ffcc%s|r"],
+-      (meta.itemreq or UNKNOWN),
+-      (meta.spawn or UNKNOWN)
+-    )
+-  elseif meta.QTYPE == "ITEM_OBJECTIVE_LOOT" then
+-    return string.format(
+-      pfQuest_Loc["Loot |cff33ffcc[%s]|r from |cff33ffcc%s|r"],
+-      (meta.item or UNKNOWN),
+-      (meta.spawn or UNKNOWN)
+-    )
+-  elseif meta.QTYPE == "ITEM_OBJECTIVE_USE" then
+-    return string.format(
+-      pfQuest_Loc["Loot and/or Use |cff33ffcc[%s]|r from |cff33ffcc%s|r"],
+-      (meta.item or UNKNOWN),
+-      (meta.spawn or UNKNOWN)
+-    )
+-  elseif meta.QTYPE == "AREATRIGGER_OBJECTIVE" then
+-    return string.format(pfQuest_Loc["Explore |cff33ffcc%s|r"], (meta.spawn or UNKNOWN))
+-  elseif meta.QTYPE == "ZONE_OBJECTIVE" then
+-    return string.format(pfQuest_Loc["Use Quest Item at |cff33ffcc%s|r"], (meta.spawn or UNKNOWN))
+-  end
++  local says = meta.title and meta.quest and SAYS[meta.QTYPE or ""]
++  if not says then return end
++  local text, words = pfQuest_Loc[says[1]], {}
++  for i = 2, getn(says) do
++    local word = meta[says[i]]
++    -- (a pin holds a list of its items)
++    if type(word) == "table" then word = word[1] end
++    words[i - 1] = word or UNKNOWN
++  end
++  if meta.QTYPE == "UNIT_OBJECTIVE" then
++    local talk = pfDB.quests.talkObjectives[meta.questid]
++    if talk and talk[meta.spawnid] or pfDatabase:IsFriendly(meta.spawnid) then
++      text = pfQuest_Loc["Talk to |cff33ffcc%s|r"]
++    end
++  elseif meta.QTYPE == "ITEM_START" then
++    -- the three best places to get it from
++    local from = pfDatabase:GetItemSources(meta.spawnid)
++    local count = getn(from)
++    for i = 1, count do from[i] = from[i].name end
++    words[2] = count > 0 and " from |cff33ffcc" .. concat(from, ", ", 1, min(count, 3))
++      .. (count > 3 and " (+" .. (count - 3) .. " more)" or "") .. "|r" or ""
++  end
++  return format(text, words[1], words[2], words[3])
+ end
+ 
+ -- ShowExtendedTooltip
+@@ -893,106 +542,43 @@ function pfDatabase:GetHexDifficultyColor(level, force)
+ end
+ 
+ -- GetRaceMaskByID
++-- The races a quest is for; without any of its own, the side of whoever starts it
+ function pfDatabase:GetRaceMaskByID(id, db)
+-  -- Uses module-level factionMap: A=77, H=178, AH/HA=255
+-  local raceMask = 0
+-
+-  if db == "quests" then
+-    raceMask = quests[id]["race"] or raceMask
+-
+-    if quests[id]["start"] then
+-      local questStartRaceMask = 0
+-
+-      -- get quest starter faction
+-      if quests[id]["start"]["U"] then
+-        for _, startUnitId in ipairs(quests[id]["start"]["U"]) do
+-          if units[startUnitId] and units[startUnitId]["fac"] and factionMap[units[startUnitId]["fac"]] then
+-            questStartRaceMask = bit.bor(factionMap[units[startUnitId]["fac"]])
+-          end
+-        end
+-      end
+-
+-      -- get quest object starter faction
+-      if quests[id]["start"]["O"] then
+-        for _, startObjectId in ipairs(quests[id]["start"]["O"]) do
+-          if objects[startObjectId] and objects[startObjectId]["fac"] and factionMap[objects[startObjectId]["fac"]] then
+-            questStartRaceMask = bit.bor(factionMap[objects[startObjectId]["fac"]])
+-          end
+-        end
+-      end
+-
+-      -- apply starter faction as racemask
+-      if raceMask == 0 and questStartRaceMask > 0 and questStartRaceMask ~= raceMask then
+-        raceMask = questStartRaceMask
++  local quest = db == "quests" and quests[id]
++  local mask = quest and quest["race"] or 0
++  if mask == 0 and quest and quest["start"] then
++    for _, kind in ipairs({ "units", "objects" }) do
++      for _, starter in ipairs(quest["start"][kind == "units" and "U" or "O"] or {}) do
++        local _, fac = Pack.About(kind, starter)
++        mask = factionMap[fac or ""] or mask
+       end
+     end
+-  elseif pfDB[db] and pfDB[db]["data"] and pfDB[db]["data"]["fac"] then
+-    raceMask = factionMap[pfDB[db]["data"]["fac"]]
+   end
+-
+-  return raceMask
++  return mask
+ end
+ 
+ -- GetIDByName
+--- Scans localization tables for matching IDs
+--- Returns table with all IDs
++-- Finds every id with this name: exactly, with partial = "LOWER" whatever the capitals, with true every name it is a
++-- part of. server = only what /db scan found on this server. Returns { [id] = name }
+ function pfDatabase:GetIDByName(name, db, partial, server)
+   if not pfDB[db] then
+     return nil
+   end
+   local ret = {}
++  if not name then return ret end
+ 
+-  -- Fast path: O(1) index lookup for exact case-sensitive matches with no
+-  -- server filter. This is the hot path called from SearchQuestID for monster
+-  -- and item objective lookups. Quests are excluded because their loc is a
+-  -- table ({T=, O=, D=}) and are not indexed.
+-  if not partial and not server and db ~= "quests" then
+-    local ids = pfDatabase.nameIndex[db] and pfDatabase.nameIndex[db][name]
+-    if ids then
+-      for _, id in pairs(ids) do
+-        ret[id] = pfDB[db]["loc"][id]
+-      end
+-    end
+-    return ret
+-  end
+-
+-  -- Slow path: full scan for partial matches (browser/slash commands) and quests
+-  local lname = name and strlower(name) -- pfUI Octo: once, not for every name
+-  for id, loc in pairs(pfDB[db]["loc"]) do
+-    if db == "quests" then
+-      loc = loc["T"]
++  if partial then
++    local lname = strlower(name)
++    for id, found in pairs(Pack.Search(db, lname)) do
++      if partial == true or strlower(found) == lname then ret[id] = found end
+     end
+-
+-    local custom = server and pfQuest_server[db] and pfQuest_server[db][id] or not server
+-    if loc and name then
+-      if partial == true and strfind(strlower(loc), lname, 1, true) and custom then
+-        ret[id] = loc
+-      elseif partial == "LOWER" and strlower(loc) == lname and custom then
+-        ret[id] = loc
+-      elseif loc == name and custom then
+-        ret[id] = loc
+-      end
+-    end
+-  end
+-  return ret
+-end
+-
+--- GetIDByIDPart
+--- Scans localization tables for matching IDs
+--- Returns table with all IDs
+-function pfDatabase:GetIDByIDPart(idPart, db)
+-  if not pfDB[db] then
+-    return nil
++  else
++    for _, id in ipairs(Pack.Ids(db, name) or {}) do ret[id] = name end
+   end
+-  local ret = {}
+-
+-  for id, loc in pairs(pfDB[db]["loc"]) do
+-    if db == "quests" then
+-      loc = loc["T"]
+-    end
+ 
+-    if idPart and loc and strfind(tostring(id), idPart) then
+-      ret[id] = loc
++  if server then
++    for id in pairs(ret) do
++      if not pfQuest_server[db] or not pfQuest_server[db][id] then ret[id] = nil end
+     end
+   end
+   return ret
+@@ -1055,44 +641,46 @@ function pfDatabase:SearchAreaTriggerID(id, meta, maps, prio)
+   return maps
+ end
+ 
++-- A pin at every place of a unit or object. All the pins that say the same share one table (24 Dec 2026: a quest with
++-- 200 wolves kept 200 copies), one for each respawn time.
++local function AddPlaces(coords, meta, maps, prio)
++  local shared = {}
++  for _, data in ipairs(coords) do
++    local zone, respawn = data[3], data[4] or 0
++
++    if zone > 0 then
++      meta["x"], meta["y"], meta["zone"] = data[1], data[2], zone
++      -- Summoned creatures can have a location without a respawn timer.
++      if not shared[respawn] then
++        meta["respawn"] = respawn > 0 and SecondsToTime(respawn) or pfQuest_Loc["N/A"]
++      end
++
++      maps[zone] = (maps[zone] or 0) + prio
++      shared[respawn] = pfMap:AddNode(meta, shared[respawn]) or shared[respawn]
++    end
++  end
++  return maps
++end
++
+ -- SearchMobID
+ -- Scans for all mobs with a specified ID
+ -- Adds map nodes for each and returns its map table
+ function pfDatabase:SearchMobID(id, meta, maps, prio)
+-  if not units[id] or not units[id]["coords"] then
++  local unit = units[id]
++  if not unit then
+     return maps
+   end
+ 
+-  local maps = maps or {}
+-  local prio = prio or 1
+   meta = meta or {}
+-
+-  -- hoist invariant fields outside the coord loop; these are the same for
+-  -- every spawn point of this mob so there is no need to set them per-coord
+   meta["spawn"] = pfDB.units.loc[id]
+   meta["spawnid"] = id
+   meta["title"] = meta["quest"] or meta["item"] or meta["spawn"]
+-  meta["level"] = units[id]["lvl"] or UNKNOWN
+   meta["spawntype"] = pfQuest_Loc["Unit"]
+-  -- description only depends on the above invariant fields + QTYPE/quest/item
+-  -- compute once here; AddNode will skip its own BuildQuestDescription call
+-  meta["description"] = pfDatabase:BuildQuestDescription(meta)
+-
+-  for _, data in pairs(units[id]["coords"]) do
+-    local x, y, zone, respawn = unpack(data)
+-
+-    if zone > 0 then
+-      meta["zone"] = zone
+-      meta["x"] = x
+-      meta["y"] = y
+-      -- Summoned creatures can have a location without a respawn timer.
+-      meta["respawn"] = respawn and respawn > 0 and SecondsToTime(respawn) or pfQuest_Loc["N/A"]
+-
+-      maps[zone] = maps[zone] and maps[zone] + prio or prio
+-      pfMap:AddNode(meta)
+-    end
+-  end
+-
++  -- (put back afterwards: an object after it shows no level of its own)
++  local level = meta["level"]
++  meta["level"] = unit["lvl"] or UNKNOWN
++  maps = AddPlaces(unit["coords"], meta, maps or {}, prio or 1)
++  meta["level"] = level
+   return maps
+ end
+ 
+@@ -1290,21 +878,6 @@ function pfDatabase:SearchZoneID(id, meta, maps, prio)
+   return maps
+ end
+ 
+--- SearchZone
+--- Scans for all zones with a specified name
+--- Adds map nodes for each and returns its map table
+-function pfDatabase:SearchZone(obj, meta, partial)
+-  local maps = {}
+-
+-  for id in pairs(pfDatabase:GetIDByName(obj, "zones", partial)) do
+-    if zones[id] then
+-      maps = pfDatabase:SearchZoneID(id, meta, maps)
+-    end
+-  end
+-
+-  return maps
+-end
+-
+ function pfDatabase:SearchObjectSkill(id)
+   if not id or not tonumber(id) then
+     return
+@@ -1325,38 +898,21 @@ end
+ -- Scans for all objects with a specified ID
+ -- Adds map nodes for each and returns its map table
+ function pfDatabase:SearchObjectID(id, meta, maps, prio)
+-  if not objects[id] or not objects[id]["coords"] then
++  local object = objects[id]
++  if not object then
+     return maps
+   end
+ 
+   local skill, caption = pfDatabase:SearchObjectSkill(id)
+-  local maps = maps or {}
+-  local prio = prio or 1
+   meta = meta or {}
+-
+-  -- hoist invariant fields outside the coord loop
+   meta["spawn"] = pfDB.objects.loc[id]
+   meta["spawnid"] = id
+   meta["title"] = meta["quest"] or meta["item"] or meta["spawn"]
+-  meta["level"] = skill and string.format("%s [%s]", skill, caption) or meta["level"]
+   meta["spawntype"] = pfQuest_Loc["Object"]
+-  -- description only depends on invariant fields; compute once
+-  meta["description"] = pfDatabase:BuildQuestDescription(meta)
+-
+-  for _, data in pairs(objects[id]["coords"]) do
+-    local x, y, zone, respawn = unpack(data)
+-
+-    if zone > 0 then
+-      meta["zone"] = zone
+-      meta["x"] = x
+-      meta["y"] = y
+-      meta["respawn"] = respawn and respawn > 0 and SecondsToTime(respawn) or pfQuest_Loc["N/A"]
+-
+-      maps[zone] = maps[zone] and maps[zone] + prio or prio
+-      pfMap:AddNode(meta)
+-    end
+-  end
+-
++  local level = meta["level"]
++  if skill then meta["level"] = format("%s [%s]", skill, caption) end
++  maps = AddPlaces(object["coords"], meta, maps or {}, prio or 1)
++  meta["level"] = level
+   return maps
+ end
+ 
+@@ -1501,6 +1057,90 @@ function pfDatabase:SearchVendor(item, meta, partial)
+   return maps
+ end
+ 
++-- ---- items that start a quest
++-- the grey level: a quest this low gives nothing any more
++function pfDatabase:GetGrayLevel(level)
++  if level <= 5 then return 0 end
++  if level <= 49 then return level - floor(level / 10) - 5 end
++  if level == 50 then return 40 end
++  if level <= 59 then return level - floor(level / 5) - 1 end
++  return level - 9
++end
++
++-- How the pin of a quest giver looks: its icon, its colour and what it lies on. (One table each for all pins: the map
++-- takes another table for a changed pin.)
++local BLACK, RED, WHITE, BLUE = { 0, 0, 0 }, { 1, 0.6, 0.6 }, { 1, 1, 1 }, { 0.2, 0.8, 1 }
++local OFFER, OFFER_PLAIN = pfQuestConfig.path .. "\\img\\available_c", pfQuestConfig.path .. "\\img\\available"
++local LOOK = {
++  now = { OFFER, BLACK, 3 },
++  later = { OFFER_PLAIN, RED, 2 },
++  grey = { OFFER_PLAIN, WHITE, 2 },
++  event = { OFFER_PLAIN, BLUE, 2 },
++  item = { OFFER_PLAIN, nil, 4 },
++}
++local function GiverLook(level, lvl, min, event, again)
++  if event or again then return LOOK.event end
++  if lvl and lvl + 10 < level then return LOOK.grey end
++  if min and min > level then return LOOK.later end
++  return LOOK.now
++end
++local function ItemLook(level, lvl, min, event, again)
++  if again then return LOOK.event end
++  if min and min > level then return LOOK.later end
++  if lvl and lvl <= pfDatabase:GetGrayLevel(level) then return LOOK.grey end
++  if event then return LOOK.event end
++  return LOOK.item
++end
++
++-- Where a quest item comes from: the unit or object that has it and stands in the most places
++local function BestSource(item)
++  local kind, id, most = nil, nil, 0
++  local function Ask(which, from)
++    for source in pairs(from or {}) do
++      local count = Pack.Count(which, source)
++      if count > most or count == most and count > 0 and which == kind and source < id then
++        kind, id, most = which, source, count
++      end
++    end
++  end
++  Ask("units", item["U"])
++  Ask("objects", item["O"])
++  for ref in pairs(item["R"] or {}) do
++    if refloot[ref] then
++      Ask("units", refloot[ref]["U"])
++      Ask("objects", refloot[ref]["O"])
++    end
++  end
++  return kind and pfDB[kind]["data"][id]
++end
++
++-- One pin in every zone it is found in. (Who drops it and how often is looked up when the mouse is on the pin.)
++local function AddItemStart(id, item, meta, maps, look)
++  local source = items[item] and BestSource(items[item])
++  if not source then return maps end
++  local quest, level = quests[id], UnitLevel("player")
++  look = look or ItemLook(level, quest["lvl"], quest["min"], quest["event"], pfDB.quests.repeatable[id])
++  local name = pfDB["items"]["loc"][item]
++  local pin = {
++    addon = meta["addon"], quest = meta["quest"], questid = id, title = meta["quest"] or name or UNKNOWN,
++    QTYPE = "ITEM_START", texture = look[1], vertex = look[2], layer = look[3],
++    spawn = name or UNKNOWN, spawnid = item, item = name, spawntype = "Item Drop",
++    level = pfQuest_Loc["N/A"], respawn = pfQuest_Loc["N/A"], qlvl = quest["lvl"], qmin = quest["min"],
++  }
++  local seen, same = {}, nil
++  maps = maps or {}
++  for _, data in ipairs(source["coords"]) do
++    local zone = data[3]
++    if zone > 0 and not seen[zone] then
++      seen[zone] = true
++      pin.x, pin.y, pin.zone = data[1], data[2], zone
++      maps[zone] = (maps[zone] or 0) + 1
++      same = pfMap:AddNode(pin, same) or same
++    end
++  end
++  return maps
++end
++
+ -- SearchQuestID
+ -- Scans for all quests with a specified ID
+ -- Adds map nodes for each objective and involved units
+@@ -1517,10 +1157,8 @@ function pfDatabase:SearchQuestID(id, meta, maps)
+   meta["qlvl"] = quests[id]["lvl"]
+   meta["qmin"] = quests[id]["min"]
+ 
+-  -- clear previous unified quest nodes
+-  if meta.quest then
+-    pfMap.unifiedcache[meta.quest] = {}
+-  end
++  -- the map notes this quest's places for the cluster pins while this list is there
++  if meta.quest then pfMap.unifiedcache[meta.quest] = {} end
+ 
+   if pfQuest_config["currentquestgivers"] == "1" then
+     -- search quest-starter
+@@ -1585,6 +1223,13 @@ function pfDatabase:SearchQuestID(id, meta, maps)
+     end
+   end
+ 
++  -- the items that start it
++  if pfQuest_config["currentquestgivers"] == "1" and not meta["qlogid"] and quests[id]["start"] then
++    for _, item in pairs(quests[id]["start"]["I"] or {}) do
++      maps = AddItemStart(id, item, meta, maps)
++    end
++  end
++
+   -- Clear and reuse the module-level parse_obj table
+   clear_parse_obj()
+ 
+@@ -1593,6 +1238,7 @@ function pfDatabase:SearchQuestID(id, meta, maps)
+     local objectives = GetNumQuestLeaderBoards(meta["qlogid"])
+     local _, _, _, _, _, complete = compat.GetQuestLogTitle(meta["qlogid"])
+     if complete then
++      if meta.quest then pfMap.unifiedcache[meta.quest] = nil end
+       return maps
+     end
+ 
+@@ -1747,10 +1393,11 @@ function pfDatabase:SearchQuestID(id, meta, maps)
+ 
+   -- prepare unified quest location markers
+   local addon = meta["addon"] or "PFDB"
+-  if pfMap.nodes[addon] then
++  local quest = meta.quest
++  if quest and pfMap.nodes[addon] and pfMap.unifiedcache[quest] then
+     for map in pairs(pfMap.nodes[addon]) do
+-      if meta.quest and pfMap.unifiedcache[meta.quest] and pfMap.unifiedcache[meta.quest][map] then
+-        for hash, data in pairs(pfMap.unifiedcache[meta.quest][map]) do
++      if pfMap.unifiedcache[quest][map] then
++        for hash, data in pairs(pfMap.unifiedcache[quest][map]) do
+           meta = data.meta
+           meta["title"] = meta["quest"]
+           meta["cluster"] = true
+@@ -1761,20 +1408,22 @@ function pfDatabase:SearchQuestID(id, meta, maps)
+           if meta.item then
+             meta["x"], meta["y"], meta["priority"] = getcluster(data.coords, meta["quest"] .. hash .. map)
+             meta["texture"] = pfQuestConfig.path .. "\\img\\cluster_item" .. icon
+-            pfMap:AddNode(meta, true)
++            pfMap:AddNode(meta)
+           elseif meta.spawntype and meta.spawntype == pfQuest_Loc["Unit"] and meta.spawn and not meta.itemreq then
+             meta["x"], meta["y"], meta["priority"] = getcluster(data.coords, meta["quest"] .. hash .. map)
+             meta["texture"] = pfQuestConfig.path .. "\\img\\cluster_mob" .. icon
+-            pfMap:AddNode(meta, true)
++            pfMap:AddNode(meta)
+           else
+             meta["x"], meta["y"], meta["priority"] = getcluster(data.coords, meta["quest"] .. hash .. map)
+             meta["texture"] = pfQuestConfig.path .. "\\img\\cluster_misc" .. icon
+-            pfMap:AddNode(meta, true)
++            pfMap:AddNode(meta)
+           end
+         end
+       end
+     end
+   end
++  -- (the clusters are on the map now, their coordinates are not needed any more)
++  if quest then pfMap.unifiedcache[quest] = nil end
+ 
+   return maps
+ end
+@@ -1793,18 +1442,15 @@ function pfDatabase:SearchQuest(quest, meta, partial)
+   return maps
+ end
+ 
++-- ---- which quests somebody offers you (24 Dec 2026: Pack says it for whole groups of quests with the same level,
++-- races, classes ..., so the 6,700 quests take about as long as a few hundred)
++
+ -- Optional introductions stop being offered while their destination is
+ -- active or completed. Abandonment restores them when no completion is saved.
+-local breadcrumbDestinations = { [2981] = 2975 }
+-function pfDatabase:IsBreadcrumbBlocked(id)
+-  local destination = breadcrumbDestinations[tonumber(id)]
+-  return destination and ((pfQuest.questlog and pfQuest.questlog[destination])
+-    or pfQuest_history[destination]) and true or false
+-end
+-
++local INTRODUCES = { [2981] = 2975 }
+ function pfDatabase:QuestChangesBreadcrumbAvailability(id)
+   id = tonumber(id)
+-  for _, destination in pairs(breadcrumbDestinations) do
++  for _, destination in pairs(INTRODUCES) do
+     if destination == id then return true end
+   end
+   return false
+@@ -1812,337 +1458,197 @@ end
+ 
+ -- Retain old quest records for lookup/history, but do not advertise offers
+ -- confirmed absent from the current server.
+-local unavailableQuestOffers = { [6221] = true }
+-function pfDatabase:IsQuestOfferExcluded(id)
+-  return unavailableQuestOffers[tonumber(id)] and true or false
+-end
+-
+--- Alternate offers in a mutually exclusive group disappear when another
+--- member is active or completed. Ignore the row's self-reference.
+-function pfDatabase:IsQuestExclusiveBlocked(id)
+-  id = tonumber(id)
+-  local quest = quests[id]
+-  local group = pfDB.quests.exclusive and pfDB.quests.exclusive[id]
+-    or (type(quest) == "table" and quest.close)
+-  for _, other in pairs(group or {}) do
+-    other = tonumber(other)
+-    if other and other ~= id and (pfQuest_history[other]
+-      or (pfQuest.questlog and pfQuest.questlog[other])) then return true end
+-  end
+-  return false
+-end
+-
+-function pfDatabase:QuestFilter(id, plevel, pclass, prace)
+-  if pfDatabase:IsQuestOfferExcluded(id) then return end
+-  if self:IsBreadcrumbBlocked(id) then return end
+-  if self:IsQuestExclusiveBlocked(id) then return end
+-  -- fast reject: race, class, and missing loc name are session-constants,
+-  -- pre-computed in BuildStaticRejectSet to avoid repeating bit ops per call
+-  if pfDatabase.staticRejectSet[id] then
+-    return
+-  end
+-
+-  -- hide active quest
+-  if pfQuest.questlog[id] then
+-    return
+-  end
+-
+-  local repeatable = pfDB.quests.repeatable and pfDB.quests.repeatable[id]
+-  if repeatable and pfQuest_config["showrepeatable"] ~= "1" then return end
+-
+-  -- Repeatable quests remain available after a prior turn-in.
+-  if pfQuest_history[id] and not repeatable then
+-    return
+-  end
+-
+-  -- hide missing pre-quests
+-  local requiredPre = quests[id]["preall"]
+-    or (pfDB["quests"]["preall"] and pfDB["quests"]["preall"][id])
+-  if requiredPre then
+-    -- Convergence quests require every listed branch to be complete.
+-    for _, prequest in pairs(requiredPre) do
+-      if not pfQuest_history[prequest] then return end
+-    end
+-  elseif quests[id]["pre"] then
+-    -- check all pre-quests for one to be completed
+-    local one_complete = nil
+-    for _, prequest in pairs(quests[id]["pre"]) do
+-      if pfQuest_history[prequest] then
+-        one_complete = true
++local NOT_OFFERED = { [6221] = true }
++
++-- the settings that hide quests by name
++local HIDES = {
++  { "hideChickenQuests", "CLUCK!" },
++  { "hideDonationQuests", "A Donation of Wool", "A Donation of Silk", "A Donation of Mageweave", "A Donation of Runecloth", "Additional Runecloth" },
++  { "hideFelwoodFlowers", "Corrupted Windblossom", "Corrupted Whipper Root", "Corrupted Songflower", "Corrupted Night Dragon" },
++  { "hidePvPQuests", "Warsong", "Arathi", "Alterac", "Battleground", "Call to Skirmish" },
++}
++local hiddenby = {}
++local function HiddenBy(id)
++  if hiddenby[id] == nil then
++    hiddenby[id] = false
++    local title = Pack.Name("quests", id)
++    for _, words in ipairs(HIDES) do
++      for i = 2, getn(words) do
++        if strfind(title, words[i], 1, true) and not strfind(title, "Alteraci Shilling", 1, true) then hiddenby[id] = words[1] end
+       end
+     end
+-
+-    -- hide if none of the pre-quests has been completed
+-    if not one_complete then
+-      return
+-    end
+-  end
+-
+-  -- hide non-available quests for your race (redundant when staticRejectSet is warm,
+-  -- retained as fallback for the brief window before locale detection completes)
+-  if quests[id]["race"] and not (bit.band(quests[id]["race"], prace) == prace) then
+-    return
+   end
++  return hiddenby[id]
++end
+ 
+-  -- hide non-available quests for your class
+-  if quests[id]["class"] and not (bit.band(quests[id]["class"], pclass) == pclass) then
+-    return
++-- Who you are and what the settings ask for, read once for each search
++local me = { skills = {} }
++local COLORS = { gray = 1, green = 2, yellow = 3, orange = 4, red = 5 }
++local function ReadPlayer()
++  local _, race = UnitRace("player")
++  local _, class = UnitClass("player")
++  me.level, me.race, me.class = UnitLevel("player"), pfDatabase:GetBitByRace(race), pfDatabase:GetBitByClass(class)
++  for skill in pairs(me.skills) do me.skills[skill] = nil end
++  for i = 0, GetNumSkillLines() do
++    local name, _, _, rank = GetSkillLineInfo(i)
++    if name then me.skills[name] = rank end
+   end
++  local config = pfQuest_config
++  local range = config["questpinlevelrange"] or "off"
++  -- "all" was the original default while this filter was being introduced.
++  me.anylevel = range == "off" or range == "all"
++  me.color, me.higher = COLORS[range], config["questpinleveldirection"] == "higher"
++  me.max = me.level + (config["showhighlevel"] == "1" and 3 or 0)
++  me.low = config["showlowlevel"] == "0" and me.level - 4
++  me.events, me.repeats = config["showfestival"] ~= "0", config["showrepeatable"] == "1"
++end
+ 
+-  -- hide non-available quests for your profession (uses cache when inside SearchQuests)
+-  if not pfDatabase:MeetsQuestProfession(id, quests[id]["skill"]) then
+-    return
+-  end
++-- the client's own quest colours rather than hard-coded level offsets
++local function QuestColor(level)
++  local color = pfQuestCompat.GetDifficultyColor(level)
++  if color.r > .9 then return color.g < .15 and 5 or color.g < .9 and 4 or 3 end
++  return color.g > color.r and 2 or 1
++end
+ 
+-  local levelRange = pfQuest_config["questpinlevelrange"] or "off"
+-  -- "all" was the original default while this filter was being introduced.
+-  -- Treat it as disabled so existing characters return to normal pfQuest
+-  -- high/low-level behavior too.
+-  if levelRange == "all" then levelRange = "off" end
+-  if levelRange ~= "off" and quests[id]["lvl"] then
+-    -- Match the client's own quest-color rules rather than hard-coding level
+-    -- offsets. A selected color includes that color and every easier color.
+-    local color = pfQuestCompat.GetDifficultyColor(tonumber(quests[id]["lvl"]))
+-    local rank
+-    if color.r > .9 and color.g < .15 then
+-      rank = 5 -- red
+-    elseif color.r > .9 and color.g < .9 then
+-      rank = 4 -- orange
+-    elseif color.r > .9 then
+-      rank = 3 -- yellow
+-    elseif color.g > color.r then
+-      rank = 2 -- green
+-    else
+-      rank = 1 -- grey
+-    end
+-    local threshold = ({ red = 5, orange = 4, yellow = 3, green = 2, gray = 1 })[levelRange]
+-    local direction = pfQuest_config["questpinleveldirection"] == "higher" and "higher" or "lower"
+-    if threshold and direction == "lower" and rank > threshold then return end
+-    if threshold and direction == "higher" and rank < threshold then return end
+-  elseif levelRange == "off" then
+-    -- With no Level Range selected, preserve normal pfQuest high-level
+-    -- behavior. The low-level preference is applied independently below.
+-    if quests[id]["min"] and quests[id]["min"] > plevel + (pfQuest_config["showhighlevel"] == "1" and 3 or 0) then
+-      return
+-    end
+-  end
++local function ForMe(race, class)
++  return (not race or band(race, me.race) == me.race) and (not class or band(class, me.class) == me.class)
++end
+ 
+-  -- This remains authoritative even while an optional Level Range is active.
+-  -- Otherwise selecting a range makes the existing checkbox appear broken on
+-  -- both the World Map and minimap.
+-  if quests[id]["lvl"] and quests[id]["lvl"] < plevel - 4 and pfQuest_config["showlowlevel"] == "0" then
+-    return
++local function Wanted(lvl, min, skill, event, again, need, rank)
++  if again and not me.repeats or event and not me.events then return false end
++  if need or skill then
++    local have = me.skills[professions[need or skill] or ""]
++    if not have or have < (rank or 1) then return false end
+   end
+-
+-  -- hide event quests
+-  if quests[id]["event"] and pfQuest_config["showfestival"] == "0" then
+-    return
++  if me.anylevel then
++    if min and min > me.max then return false end
++  elseif lvl and me.color then
++    local color = QuestColor(lvl)
++    if me.higher and color < me.color or not me.higher and color > me.color then return false end
+   end
++  -- This remains authoritative even while an optional Level Range is active.
++  return not (lvl and me.low and lvl < me.low)
++end
+ 
+-  return true
++local function Offered(id, asks, again)
++  local log, done = pfQuest.questlog, pfQuest_history
++  -- (a repeatable quest is offered again after a prior turn-in)
++  if log[id] or NOT_OFFERED[id] or done[id] and not again then return false end
++  local to = INTRODUCES[id]
++  if to and (log[to] or done[to]) then return false end
++  if asks and not Pack.Open(id, done, log) then return false end
++  local setting = HiddenBy(id)
++  return not setting or pfQuest_config[setting] ~= "1"
+ end
+ 
+--- SearchQuests skill cache: built once per SearchQuests call, used by QuestFilter
+--- via pfDatabase:GetPlayerSkillCached(). Avoids scanning all skill lines per quest.
+-pfDatabase.skillcache = {}
+-function pfDatabase:BuildSkillCache()
+-  for k in pairs(self.skillcache) do
+-    self.skillcache[k] = nil
+-  end
+-  for i = 0, GetNumSkillLines() do
+-    local skillName, _, _, skillRank = GetSkillLineInfo(i)
+-    if skillName then
+-      self.skillcache[skillName] = skillRank
+-    end
++-- somebody of your side has to take it, or somebody without a side
++local function HasEnder(id)
++  local enders = quests[id]["end"]
++  if not enders or not enders["U"] then return true end
++  for _, unit in pairs(enders["U"]) do
++    local known, fac = Pack.About("units", unit)
++    if known ~= false and not fac or pfDatabase:IsFriendly(unit) then return true end
+   end
++  return false
+ end
+ 
+-function pfDatabase:GetPlayerSkillCached(skill)
+-  if not professions[skill] then
+-    return false
++-- the pins of one quest giver
++local function AddGiver(id, look, meta, maps)
++  local quest = quests[id]
++  meta["quest"], meta["questid"] = Pack.Name("quests", id), id
++  meta["qlvl"], meta["qmin"] = quest["lvl"], quest["min"]
++  meta["texture"], meta["vertex"], meta["layer"] = look[1], look[2], look[3]
++  local side = UnitFactionGroup("player")
++  side = side == "Horde" and "H" or side == "Alliance" and "A" or "GM"
++  for which, kind in pairs({ U = "units", O = "objects" }) do
++    for _, giver in pairs(quest["start"] and quest["start"][which] or {}) do
++      local known, fac = Pack.About(kind, giver)
++      if known ~= false and (not fac or strfind(fac, side)) then
++        meta["QTYPE"] = kind == "units" and "NPC_START" or "OBJECT_START"
++        if kind == "units" then maps = pfDatabase:SearchMobID(giver, meta, maps)
++        else maps = pfDatabase:SearchObjectID(giver, meta, maps) end
++      end
++    end
+   end
+-  local rank = self.skillcache[professions[skill]]
+-  return rank or false
++  return maps
+ end
+ 
+--- Profession requirements shared by Lua and HearthDB quest availability.
+-function pfDatabase:MeetsQuestProfession(id, skill)
+-  local requirement = pfDB.questProfessionRequirements and pfDB.questProfessionRequirements[tonumber(id)]
+-  local requiredSkill = requirement and requirement[1] or tonumber(skill)
+-  if not requiredSkill then return true end
+-  local rank = self:GetPlayerSkillCached(requiredSkill)
+-  return rank and rank >= (requirement and requirement[2] or 1) or false
++-- Puts the pins of the quests in the log back that went with others of the same name
++function pfDatabase:RestoreActive(title, except)
++  local tracking = tonumber(pfQuest_config["trackingmethod"])
++  if tracking == 3 or tracking == 4 then return end
++  for id, active in pairs(pfQuest.questlog) do
++    if type(id) == "number" and id ~= except and active.qlogid and (active.title == title or Pack.Name("quests", id) == title)
++      and (tracking ~= 2 or IsQuestWatched(active.qlogid)) then
++      self:SearchQuestID(id, { ["addon"] = "PFQUEST", ["qlogid"] = active.qlogid })
++    end
++  end
+ end
+ 
+--- SearchQuests incremental node cache.
+--- Tracks which quest IDs passed QuestFilter on the last run. On subsequent
+--- calls only the delta (quests entering or leaving the passing set) is
+--- processed, so SearchMobID/SearchObjectID are skipped for quests whose
+--- questgiver nodes already exist. Must be cleared whenever pfMap.nodes
+--- ["PFQUEST"] is wiped (e.g. ResetAll).
+--- (Initialised at line ~435 alongside nameIndex so BuildNameIndex can clear it.)
+-
+ -- SearchQuests
+--- Scans for available quests and adds/removes questgiver map nodes.
+--- On the first call processes all quests; on subsequent calls only the
+--- delta between the previous passing set and the current one is touched.
++-- Scans for available quests and adds/removes their pins. Only what changed since the last time is touched:
++-- lastQuestGiversSet[id] = how its pins look (-id: the item that starts it), givertitles[id] = its name, giverplaces[id] =
++-- the map's list of its places (another list there: the pins went with a quest of the same name). Must be cleared
++-- whenever pfMap.nodes["PFQUEST"] is wiped (ResetAll).
++local givertitles, giverplaces = {}, {}
+ function pfDatabase:SearchQuests(meta, maps)
+-  local maps = maps or {}
+-  local meta = meta or {}
+-
+-  local plevel = UnitLevel("player")
+-  local refreshAppearance = self.lastQuestGiverLevel ~= plevel
+-  local pfaction = UnitFactionGroup("player")
+-  if pfaction == "Horde" then
+-    pfaction = "H"
+-  elseif pfaction == "Alliance" then
+-    pfaction = "A"
+-  else
+-    pfaction = "GM"
+-  end
+-
+-  local _, race = UnitRace("player")
+-  local prace = pfDatabase:GetBitByRace(race)
+-  local _, class = UnitClass("player")
+-  local pclass = pfDatabase:GetBitByClass(class)
+-
+-  -- build skill cache once for this scan (used by QuestFilter / GetPlayerSkillCached)
+-  pfDatabase:BuildSkillCache()
+-
+-  local t_filter, t_nodes, t_start = 0, 0, GetTime()
+-
+-  -- Phase 1: build the full set of quests that currently pass the filter.
+-  -- This loop is unavoidable but is the only O(all_quests) work we do.
+-  -- Static rejects (wrong race/class, missing name) are skipped before
+-  -- calling QuestFilter to avoid the function call overhead entirely.
+-  local currentSet = {}
+-  local staticReject = self.staticRejectSet
+-  for id in pairs(quests) do
+-    if not staticReject[id] then
+-      local tf0 = GetTime()
+-      local pass = pfDatabase:QuestFilter(id, plevel, pclass, prace)
+-      t_filter = t_filter + (GetTime() - tf0)
+-      if pass then
+-        currentSet[id] = true
+-      end
++  maps, meta = maps or {}, meta or {}
++  local addon, shown, now = meta["addon"] or "PFDB", self.lastQuestGiversSet, {}
++  local mine, index = addon == "PFQUEST", pfMap.titleIndex
++  ReadPlayer()
++  Pack.EachQuest(ForMe, Wanted, function(id, asks, lvl, min, event, again)
++    if Offered(id, asks, again) then now[id] = GiverLook(me.level, lvl, min, event, again) end
++  end)
++  Pack.EachItemStart(function(id, lvl, min, race, class, skill, event, again, need, rank)
++    if ForMe(race, class) and Wanted(lvl, min, skill, event, again, need, rank) and Offered(id, true, again) and HasEnder(id) then
++      now[-id] = ItemLook(me.level, lvl, min, event, again)
+     end
+-  end
++  end)
+ 
+-  -- Phase 2: remove nodes for quests that left the passing set.
+-  local t_rm0 = GetTime()
+-  local removed = 0
+-  local activeRebuild = {}
+-  for id in pairs(self.lastQuestGiversSet) do
+-    if not currentSet[id] then
+-      local title = (pfDB.quests.loc[id] and pfDB.quests.loc[id].T) or UNKNOWN
+-      pfMap:DeleteNode("PFQUEST", title)
+-      -- Available quest-giver markers and active quest objectives currently
+-      -- share their title/node namespace.  Accepting a quest therefore makes
+-      -- it leave this available set, and the title removal would otherwise
+-      -- also erase its just-added objective pins. Rebuild only that confirmed
+-      -- active quest after the availability delta is complete.
+-      local active = pfQuest.questlog and pfQuest.questlog[id]
+-      if active and active.qlogid then
+-        activeRebuild[id] = active.qlogid
++  -- (/db quests shows them on their own: those that are there already stay as they are)
++  local gone
++  if mine then
++    for key in pairs(shown) do
++      if not now[key] then
++        local title = givertitles[key]
++        shown[key], givertitles[key], giverplaces[key] = nil, nil, nil
++        -- (a quest you just took has its own pins by now)
++        if title and not pfQuest.questlog[abs(key)] then
++          pfMap:DeleteNode(addon, title)
++          gone = gone or {}
++          gone[title] = true
++        end
+       end
+-      removed = removed + 1
+     end
+   end
+-  local t_rm = GetTime() - t_rm0
+-
+-  -- Phase 3: add nodes only for quests newly entering the passing set.
+-  -- Quests already in lastQuestGiversSet are skipped — their nodes exist.
+-  for id in pairs(currentSet) do
+-    if refreshAppearance or not self.lastQuestGiversSet[id] then
+-      -- set metadata
+-      meta["quest"] = (pfDB.quests.loc[id] and pfDB.quests.loc[id].T) or UNKNOWN
+-      meta["questid"] = id
+-      meta["texture"] = pfQuestConfig.path .. "\\img\\available_c"
+-
+-      meta["qlvl"] = quests[id]["lvl"]
+-      meta["qmin"] = quests[id]["min"]
+-
+-      meta["vertex"] = VERTEX_BLACK
+-      meta["layer"] = 3
+-
+-      -- tint high level quests red
+-      if quests[id]["min"] and quests[id]["min"] > plevel then
+-        meta["texture"] = pfQuestConfig.path .. "\\img\\available"
+-        meta["vertex"] = VERTEX_RED
+-        meta["layer"] = 2
+-      end
+-
+-      -- tint low level quests grey
+-      if quests[id]["lvl"] and quests[id]["lvl"] + 10 < plevel then
+-        meta["texture"] = pfQuestConfig.path .. "\\img\\available"
+-        meta["vertex"] = VERTEX_WHITE
+-        meta["layer"] = 2
+-      end
+ 
+-      -- tint event quests as blue
+-      if quests[id]["event"] or (pfDB.quests.repeatable and pfDB.quests.repeatable[id]) then
+-        meta["texture"] = pfQuestConfig.path .. "\\img\\available"
+-        meta["vertex"] = VERTEX_BLUE
+-        meta["layer"] = 2
++  for key, look in pairs(now) do
++    local id = abs(key)
++    local same = shown[key] == look and (not mine or giverplaces[key] == (index[addon] and index[addon][givertitles[key]]))
++    if not same and (mine or not shown[key]) then
++      meta["quest"] = Pack.Name("quests", id)
++      if key > 0 then
++        maps = AddGiver(id, look, meta, maps)
++      else
++        for _, item in pairs(quests[id]["start"]["I"]) do maps = AddItemStart(id, item, meta, maps, look) end
+       end
+-
+-      -- add questgiver nodes
+-      if quests[id]["start"] then
+-        -- units
+-        if quests[id]["start"]["U"] then
+-          meta["QTYPE"] = "NPC_START"
+-          for _, unit in pairs(quests[id]["start"]["U"]) do
+-            if units[unit] and strfind(units[unit]["fac"] or pfaction, pfaction) then
+-              local tn0 = GetTime()
+-              maps = pfDatabase:SearchMobID(unit, meta, maps)
+-              t_nodes = t_nodes + (GetTime() - tn0)
+-            end
+-          end
+-        end
+-
+-        -- objects
+-        if quests[id]["start"]["O"] then
+-          meta["QTYPE"] = "OBJECT_START"
+-          for _, object in pairs(quests[id]["start"]["O"]) do
+-            if objects[object] and strfind(objects[object]["fac"] or pfaction, pfaction) then
+-              local tn0 = GetTime()
+-              maps = pfDatabase:SearchObjectID(object, meta, maps)
+-              t_nodes = t_nodes + (GetTime() - tn0)
+-            end
+-          end
+-        end
++      if mine then
++        shown[key], givertitles[key] = look, meta["quest"]
++        giverplaces[key] = index[addon] and index[addon][meta["quest"]]
+       end
+     end
+   end
+ 
+-  -- Restore active-objective nodes that were removed alongside their former
+-  -- quest-giver marker above. SearchQuestID deduplicates coordinates, so this
+-  -- only repopulates the affected active quests.
+-  for id, qlogid in pairs(activeRebuild) do
+-    pfDatabase:SearchQuestID(id, { ["addon"] = "PFQUEST", ["qlogid"] = qlogid })
+-  end
+-
+-  self.lastQuestGiverLevel = plevel
++  for title in pairs(gone or {}) do self:RestoreActive(title) end
++  return maps
++end
+ 
+-  -- Update lastQuestGiversSet to reflect the current passing set.
+-  -- Reuse the table in-place to avoid allocation.
+-  for id in pairs(self.lastQuestGiversSet) do
+-    self.lastQuestGiversSet[id] = nil
++-- the pins of this quest are gone: did others of the same name go with them?
++function pfDatabase:SharesPins(title, except)
++  for key, own in pairs(givertitles) do
++    if own == title and abs(key) ~= except and self.lastQuestGiversSet[key] then return true end
+   end
+-  for id in pairs(currentSet) do
+-    self.lastQuestGiversSet[id] = true
+-  end
+-
+-  pfQuest:Debug(
+-    format(
+-      "|cffff3333TIMER SearchQuests total=%.4fs  filter=%.4fs  remove=%d(%.4fs)  nodes=%.4fs",
+-      GetTime() - t_start,
+-      t_filter,
+-      removed,
+-      t_rm,
+-      t_nodes
+-    )
+-  )
++  return false
+ end
+ 
+ -- AddCustomIcon
+@@ -2228,16 +1734,7 @@ function pfDatabase:GetQuestIDs(qid, preserveQuestLogSelection)
+       local _, _, id = strfind(questLink, "|c.*|Hquest:([%d]+):([-]?[%d]+)|h%[(.*)%]|h|r")
+       if id then
+         id = tonumber(id)
+-        local linkedQuest = quests[id]
+-        local linkedTitleMatches
+-        for locale in pairs(pfDB.locales or {}) do
+-          local localeData = pfDB.quests[locale] or pfDB.quests[locale .. "-turtle"]
+-          if localeData and localeData[id] and localeData[id].T == title then
+-            linkedTitleMatches = true
+-            break
+-          end
+-        end
+-        if linkedQuest and linkedTitleMatches then
++        if quests[id] and pfDB.quests.loc[id].T == title then
+           return { [1] = id }
+         end
+       end
+@@ -2255,31 +1752,7 @@ function pfDatabase:GetQuestIDs(qid, preserveQuestLogSelection)
+     return pfQuest_questcache[titleKey]
+   end
+ 
+-  local titleCandidates = pfDatabase.nameIndex.quests and pfDatabase.nameIndex.quests[title]
+-  if not titleCandidates then
+-    -- A server may return English quest text while the client and pfQuest use
+-    -- another locale. Search every loaded locale before treating it as an
+-    -- unknown quest. This also maps alternate server IDs back to the canonical
+-    -- database ID used by objectives, starters and enders.
+-    local candidates = {}
+-    local seen = {}
+-    for locale in pairs(pfDB.locales or {}) do
+-      -- Unused base locales are released to save memory. Database extensions
+-      -- load afterward and may still provide their locale-specific delta.
+-      local localeData = pfDB.quests[locale] or pfDB.quests[locale .. "-turtle"]
+-      if localeData then
+-        for id, data in pairs(localeData) do
+-          if quests[id] and data.T == title and not seen[id] then
+-            seen[id] = true
+-            table.insert(candidates, id)
+-          end
+-        end
+-      end
+-    end
+-    if candidates[1] then
+-      titleCandidates = candidates
+-    end
+-  end
++  local titleCandidates = Pack.Ids("quests", title)
+   local exactID = titleCandidates and titleCandidates[1]
+   local exactCount = titleCandidates and table.getn(titleCandidates) or 0
+ 
+@@ -2368,30 +1841,22 @@ function pfDatabase:GetQuestIDs(qid, preserveQuestLogSelection)
+   if tcount == 0 and title then
+     local tlen = string.len(title)
+     local tscore, tbest, ttitle = nil, math.min(tlen / 2, 5), nil
+-    for id, data in pairs(pfDB["quests"]["loc"]) do
+-      if quests[id] and data.T then
+-        tscore = lev(data.T, title, tbest)
+-        if tscore < tbest then
+-          tbest = tscore
+-          ttitle = data.T
+-        end
++    Pack.Each("quests", function(id, name)
++      tscore = lev(name, title, tbest)
++      if tscore < tbest and Pack.Ids("quests", name) then
++        tbest = tscore
++        ttitle = name
+       end
+-    end
++    end)
+ 
+     if not ttitle then
+-      -- return early on unknown quests.
+-      if not pfDatabase.localized then
+-        -- skip cache if locale-checks are still running
+-        return { title }
+-      else
+-        -- flag quest as unknown and return
+-        pfQuest_questcache[identifier] = { title }
+-        return pfQuest_questcache[identifier]
+-      end
++      -- flag quest as unknown and return
++      pfQuest_questcache[identifier] = { title }
++      return pfQuest_questcache[identifier]
+     else
+       -- set title to best result
+       title = ttitle
+-      titleCandidates = pfDatabase.nameIndex.quests and pfDatabase.nameIndex.quests[title]
++      titleCandidates = Pack.Ids("quests", title)
+       tcount = titleCandidates and table.getn(titleCandidates) or 0
+     end
+   end
+@@ -2423,10 +1888,10 @@ function pfDatabase:GetQuestIDs(qid, preserveQuestLogSelection)
+       -- to compare quest text distances in order to estimate the best quest id
+       if tcount > 1 then
+         -- check objective and calculate score
+-        score = score + max(24 - lev(pfDatabase:FormatQuestText(pfDB.quests.loc[id]["O"]), objective, 24), 0)
++        score = score + max(24 - lev(pfDatabase:FormatQuestText(data["O"] or ""), objective or "", 24), 0)
+ 
+         -- check description and calculate score
+-        score = score + max(24 - lev(pfDatabase:FormatQuestText(pfDB.quests.loc[id]["D"]), text, 24), 0)
++        score = score + max(24 - lev(pfDatabase:FormatQuestText(data["D"] or ""), text or "", 24), 0)
+ 
+         -- A matching live item objective distinguishes same-name stages even
+         -- when their title, level, and Turtle quest text are otherwise equal.
+@@ -2466,86 +1931,6 @@ function pfDatabase:GetQuestIDs(qid, preserveQuestLogSelection)
+   return results[best]
+ end
+ 
+--- browser search related defaults and values
+-pfDatabase.lastSearchQuery = ""
+-pfDatabase.lastSearchResults = { ["items"] = {}, ["quests"] = {}, ["objects"] = {}, ["units"] = {} }
+-
+--- BrowserSearch
+--- Search for a list of IDs of the specified `searchType` based on if `query` is
+--- part of the name or ID of the database entry it is compared against.
+---
+--- `query` must be a string. If the string represents a number, the search is
+--- based on IDs, otherwise it compares names.
+---
+--- `searchType` must be one of these strings: "items", "quests", "objects" or
+--- "units"
+---
+--- Returns a table and an integer, the latter being the element count of the
+--- former. The table contains the ID as keys for the name of the search result.
+--- E.g.: {{[5] = "Some Name", [231] = "Another Name"}, 2}
+--- If the query doesn't satisfy the minimum search length requiered for its
+--- type (number/string), the favourites for the `searchType` are returned.
+-function pfDatabase:BrowserSearch(query, searchType)
+-  local queryLength = strlen(query) -- needed for some checks
+-  local queryNumber = tonumber(query) -- if nil, the query is NOT a number
+-  local results = {} -- save results
+-  local resultCount = 0 -- count results
+-
+-  -- Set the DB to be searched
+-  local minChars = 3
+-  local minInts = 1
+-  if (queryLength >= minChars) or (queryNumber and (queryLength >= minInts)) then -- make sure this is no fav display
+-    if
+-      ((queryLength > minChars) or (queryNumber and (queryLength > minInts)))
+-      and (pfDatabase.lastSearchQuery ~= "" and queryLength > strlen(pfDatabase.lastSearchQuery))
+-    then
+-      -- there are previous search results to use
+-      local searchDatabase = pfDatabase.lastSearchResults[searchType]
+-      -- iterate the last search
+-      for id, _ in pairs(searchDatabase) do
+-        local dbLocale = pfDB[searchType]["loc"][id]
+-        if dbLocale then
+-          local compare
+-          local search = query
+-          if queryNumber then
+-            -- do number search
+-            compare = tostring(id)
+-          else
+-            -- do name search
+-            search = strlower(query)
+-            if searchType == "quests" then
+-              compare = strlower(dbLocale["T"])
+-            else
+-              compare = strlower(dbLocale)
+-            end
+-          end
+-          -- search and save on match
+-          if strfind(compare, search) then
+-            results[id] = dbLocale
+-            resultCount = resultCount + 1
+-          end
+-        end
+-      end
+-      return results, resultCount
+-    else
+-      -- no previous results, search whole DB
+-      if queryNumber then
+-        results = pfDatabase:GetIDByIDPart(query, searchType)
+-      else
+-        results = pfDatabase:GetIDByName(query, searchType, true)
+-      end
+-      local resultCount = 0
+-      for _, _ in pairs(results) do
+-        resultCount = resultCount + 1
+-      end
+-      return results, resultCount
+-    end
+-  else
+-    -- minimal search length not satisfied, reset search results and return favourites
+-    return pfBrowser_fav[searchType], -1
+-  end
+-end
+-
+ local function LoadCustomData(always)
+   -- table.getn doesn't work here :/
+   local icount = 0
+@@ -2649,42 +2034,3 @@ end)
+ function pfDatabase:ScanServer()
+   pfServerScan:Show()
+ end
+-
+--- Pre-create frame and handler for QueryServer (avoid creating per call)
+-local queryFrame
+-local function OnQuestQueryComplete(self)
+-  self:UnregisterEvent("QUEST_QUERY_COMPLETE")
+-
+-  -- Retrieve completed quests after the QUEST_QUERY_COMPLETE event
+-  local completedQuests = GetQuestsCompleted()
+-
+-  if type(completedQuests) == "table" then
+-    for questID, _ in pairs(completedQuests) do
+-      pfQuest_history[questID] = { time(), UnitLevel("player") }
+-    end
+-
+-    -- Reset all quest markers after processing completed quests
+-    pfQuest:ResetAll()
+-  elseif completedQuests == nil then
+-    print("Error: GetQuestsCompleted() returned nil.")
+-  else
+-    print("Error: GetQuestsCompleted() did not return a valid table. Value: ", completedQuests)
+-  end
+-end
+-
+-function pfDatabase:QueryServer()
+-  -- break here on incompatible versions
+-  if not QueryQuestsCompleted then
+-    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest: Option is not available on your server.")
+-    return
+-  end
+-
+-  -- Reuse frame instead of creating new one each call
+-  if not queryFrame then
+-    queryFrame = CreateFrame("Frame")
+-    queryFrame:SetScript("OnEvent", OnQuestQueryComplete)
+-  end
+-
+-  queryFrame:RegisterEvent("QUEST_QUERY_COMPLETE")
+-  QueryQuestsCompleted()
+-end
+diff --git a/pfquest/gcmid.lua b/pfquest/gcmid.lua
+index 8f7fdf3..db36c8f 100644
+--- a/pfquest/gcmid.lua
++++ b/pfquest/gcmid.lua
+@@ -1,6 +1,9 @@
+ if pfQuestOctoSkip then return end
+--- pfUI Octo (written by tools\Sync-pfQuest.ps1): the base database is read - clean its read-in garbage now, during
+--- the loading screen, before the Turtle data doubles it (out-of-memory crashes in d3d9.dll, 18 Nov 2026)
++-- UpsiUI (written by tools\Sync-pfQuest.ps1): is the packed database there? (24 Dec 2026) After an update the game only
++-- finds new files once it has been closed completely; with a /reload they are missing. Then the quest part stands
++-- aside, and restore.lua says what to do, instead of an error in every file.
++local P = pfQuestPack
++if not (P and pfDB and P.db == pfDB and next(P.names.zones) and P.looted and next(P.meta) and P.kinds and P.leads) then
++  pfQuestOctoSkip, pfQuestOctoNoData, pfDB, pfQuestPack = true, true, nil, nil
++end
+ if pfUI_LoadMark then pfUI_LoadMark("UpsiQuest's data read") end
+-collectgarbage()
+-if pfUI_LoadMark then pfUI_LoadMark("UpsiQuest's clean-up") end
+\ No newline at end of file
+diff --git a/pfquest/locales.lua b/pfquest/locales.lua
+index 5dc966f..2e7052c 100644
+--- a/pfquest/locales.lua
++++ b/pfquest/locales.lua
+@@ -1,6 +1,7 @@
+ if pfQuestOctoSkip then return end -- pfUI Octo: the standalone pfQuest is loaded
++-- (24 Dec 2026: each language is one text; only the one the game runs in becomes a table)
+ local locales = {
+-  ["ptBR"] = {
++  ["ptBR"] = [[
+     ["Alliance"] = "Aliança",
+     ["All Quests"] = "Todas as Missões",
+     ["and"] = "e",
+@@ -192,8 +193,8 @@ local locales = {
+     ["You already did this quest."] = "Você já concluiu essa missão.",
+     ["You are on this quest."] = "Você está nesta missão.",
+     ["You don't have this quest."] = "Você não tem essa missão.",
+-  },
+-  ["koKR"] = {
++]],
++  ["koKR"] = [[
+     ["Alliance"] = nil,
+     ["All Quests"] = nil,
+     ["and"] = nil,
+@@ -383,8 +384,8 @@ local locales = {
+     ["You already did this quest."] = nil,
+     ["You are on this quest."] = nil,
+     ["You don't have this quest."] = nil,
+-  },
+-  ["frFR"] = {
++]],
++  ["frFR"] = [[
+     ["Alliance"] = nil,
+     ["All Quests"] = nil,
+     ["and"] = nil,
+@@ -574,8 +575,8 @@ local locales = {
+     ["You already did this quest."] = nil,
+     ["You are on this quest."] = nil,
+     ["You don't have this quest."] = nil,
+-  },
+-  ["deDE"] = {
++]],
++  ["deDE"] = [[
+     ["Alliance"] = nil,
+     ["All Quests"] = nil,
+     ["and"] = nil,
+@@ -765,8 +766,8 @@ local locales = {
+     ["You already did this quest."] = nil,
+     ["You are on this quest."] = nil,
+     ["You don't have this quest."] = nil,
+-  },
+-  ["zhCN"] = {
++]],
++  ["zhCN"] = [[
+     ["Save & Close"] = "保存并关闭",
+     ["Alliance"] = "联盟",
+     ["All Quests"] = "所有任务",
+@@ -959,8 +960,8 @@ local locales = {
+     ["You already did this quest."] = "你已经做过这个任务了",
+     ["You are on this quest."] = "你正在做这个任务",
+     ["You don't have this quest."] = "你还没有接到这个任务",
+-  },
+-  ["zhTW"] = {
++]],
++  ["zhTW"] = [[
+     ["Alliance"] = "聯盟",
+     ["All Quests"] = "所有任務",
+     ["and"] = "和其他",
+@@ -1150,8 +1151,8 @@ local locales = {
+     ["You already did this quest."] = "你已經做過這個任務了",
+     ["You are on this quest."] = "你正在做這個任務",
+     ["You don't have this quest."] = "你還沒有接到這個任務",
+-  },
+-  ["esES"] = {
++]],
++  ["esES"] = [[
+     ["Alliance"] = "Alianza",
+     ["All Quests"] = "Todas las misiones",
+     ["and"] = "y ",
+@@ -1341,8 +1342,8 @@ local locales = {
+     ["You already did this quest."] = "Ya completas esta misión",
+     ["You are on this quest."] = "Misión en progresa",
+     ["You don't have this quest."] = "No tienes esta misión",
+-  },
+-  ["ruRU"] = {
++]],
++  ["ruRU"] = [[
+     ["Alliance"] = "Альянс",
+     ["All Quests"] = "Все задания",
+     ["and"] = "и",
+@@ -1532,10 +1533,10 @@ local locales = {
+     ["You already did this quest."] = "Вы уже выполнили это задание.",
+     ["You are on this quest."] = "Вы выполняете это задание.",
+     ["You don't have this quest."] = "У Вас нет этого задания.",
+-  },
++]],
+ }
+ 
+-pfQuest_Loc = setmetatable(locales[GetLocale()] or {}, {
++pfQuest_Loc = setmetatable(locales[GetLocale()] and loadstring("return {" .. locales[GetLocale()] .. "}")() or {}, {
+   __index = function(tab, key)
+     local value = tostring(key)
+     rawset(tab, key, value)
+diff --git a/pfquest/map.lua b/pfquest/map.lua
+index 31913c3..d680526 100644
+--- a/pfquest/map.lua
++++ b/pfquest/map.lua
+@@ -76,23 +76,25 @@ local minimap_zoom = {
+   },
+ }
+ 
++-- [quest] = the places of its objectives, for the clusters: only while SearchQuestID is at work
+ local unifiedcache = {}
+ 
+--- used to store/cache combined meta data across nodes of
+--- the same kind to avoid duplicating data for each pin
+--- the objects here get directly attached to the pfMap nodes
+-local similar_nodes = {}
+-
+--- Coordinate parse cache (shared between UpdateNodes and UpdateMinimap)
+-local coord_cache = {}
+-
+-local function IsEmpty(tabl)
+-  for k, v in pairs(tabl) do
+-    return false
+-  end
+-  return true
++-- Where "x|y" is: the numbers are read once (shared between UpdateNodes and UpdateMinimap)
++local coord_cache, coord_count = {}, 0
++local function Position(coords)
++  local at = coord_cache[coords]
++  if not at then
++    if coord_count > 4000 then coord_cache, coord_count = {}, 0 end
++    local _, _, x, y = strfind(coords, "(.*)|(.*)")
++    at = { x + 0, y + 0 }
++    coord_cache[coords], coord_count = at, coord_count + 1
++  end
++  return at[1], at[2]
+ end
+ 
++-- sets of tables that may go when nobody else needs them any more
++local function Set() return setmetatable({}, { __mode = "k" }) end
++
+ -- Ensure pfQuestConfig.path exists (fallback if config.lua failed)
+ local addon_path = (pfQuestConfig and pfQuestConfig.path) or "Interface\\AddOns\\pfQuest"
+ 
+@@ -149,7 +151,7 @@ local function minimap_indoor()
+     state = 0
+   end
+ 
+-  pfMap.drawlayer:SetZoom(pfMap.drawlayer:GetZoom() + tempzoom)
++  if tempzoom ~= 0 then pfMap.drawlayer:SetZoom(pfMap.drawlayer:GetZoom() + tempzoom) end
+   return state
+ end
+ 
+@@ -254,10 +256,10 @@ pfMap.tooltipIndex = {}
+ -- Set of node tables that have been modified since the last UpdateNodes call.
+ -- Keyed by node table reference so the node table itself stays clean.
+ -- AddNode/DeleteNode insert here; UpdateNodes reads and clears entries.
+-pfMap.dirtyNodes = {}
++pfMap.dirtyNodes = Set()
+ -- World-map rendering clears dirtyNodes. Keep minimap work separate so opening
+ -- the World Map cannot consume an objective refresh before the minimap sees it.
+-pfMap.dirtyMinimapNodes = {}
++pfMap.dirtyMinimapNodes = Set()
+ 
+ -- Set of map IDs that have at least one dirty node table.
+ -- Keyed by zone map ID (integer). Allows WORLD_MAP_UPDATE to cheaply check
+@@ -566,12 +568,21 @@ function pfMap:GetMapNameByID(id)
+   return pfDB["zones"]["loc"][id] or nil
+ end
+ 
++-- The zone with this name. (24 Dec 2026: remembered - the minimap asks up to 20 times a second and all 1,564 names were
++-- gone through each time. A name can belong to several places: the one that has a map of its own, the server's before
++-- the old one.)
++local mapids = {}
+ function pfMap:GetMapIDByName(search)
+-  for id, name in pairs(pfDB["zones"]["loc"]) do
+-    if name == search then
+-      return id
++  if not search then return end
++  local id = mapids[search]
++  if id == nil then
++    id = false
++    for _, zone in ipairs(pfQuestPack.Ids("zones", search) or {}) do
++      if not id or minimap_sizes[zone] then id = zone end
+     end
++    mapids[search] = id
+   end
++  return id or nil
+ end
+ 
+ function pfMap:ShowMapID(map)
+@@ -674,86 +685,114 @@ function pfMap:IsZoneMapID(id)
+   return false
+ end
+ 
+-function pfMap:AddNode(meta)
+-  if not meta then
+-    return
+-  end
+-  if not meta["zone"] then
+-    return
+-  end
+-  if not meta["title"] then
+-    return
++-- What the map keeps of a pin. (24 Dec 2026: pins that say the same - all the wolves of one quest - share one table,
++-- kept once instead of once per place; where it is stands in the map's own lists. So a pin that has to change on its own
++-- gets another table, never a change in the shared one.)
++local NOITEM = {}
++local LEFTOUT = { x = true, y = true, zone = true, description = true, item = true }
++local function Keep(meta, item)
++  local node = {}
++  for key, val in pairs(meta) do
++    if not LEFTOUT[key] then node[key] = val end
++  end
++  node.item = item
++  return node
++end
++-- the same pin with one more thing on it: what = an item, or somebody else who stands there too
++local grown = Set()
++local function Grow(node, kind, what)
++  local own = grown[node] or {}
++  grown[node] = own
++  local key = kind .. what
++  if not own[key] then
++    local new, list = Keep(node, node.item), {}
++    if kind == "item" then
++      for i, name in ipairs(node.item) do list[i] = name end
++      table.insert(list, what)
++      new.item = list
++    else
++      list[node.spawn] = true
++      for name in pairs(node.sharedspawns or list) do list[name] = true end
++      list[what] = true
++      new.sharedspawns = list
++    end
++    own[key] = new
+   end
++  return own[key]
++end
++
++local function Dirty(map, spot)
++  pfMap.dirtyNodes[spot] = true
++  pfMap.dirtyMinimapNodes[spot] = true
++  pfMap.dirtyMaps[map] = true
++end
+ 
+-  -- only compute description if the caller hasn't already done it
+-  -- (SearchMobID / SearchObjectID hoist this call outside their coord loops)
+-  if meta["description"] == nil then
+-    meta["description"] = pfDatabase:BuildQuestDescription(meta)
++local function AddTooltip(spawn, title, map, node, again)
++  local tips = pfMap.tooltips
++  tips[spawn] = tips[spawn] or {}
++  tips[spawn][title] = tips[spawn][title] or {}
++  if again or not tips[spawn][title][map] then tips[spawn][title][map] = node end
++
++  -- maintain reverse tooltip index for O(1) DeleteNode
++  pfMap.tooltipIndex[title] = pfMap.tooltipIndex[title] or {}
++  pfMap.tooltipIndex[title][spawn] = true
++end
++
++-- Puts a pin on the map. same = the table of the pin before, when nothing but the place is different; returns the table
++-- of the new one (nil: there was one already).
++function pfMap:AddNode(meta, same)
++  if not meta or not meta["zone"] or not meta["title"] then
++    return
+   end
+ 
+   local addon = meta["addon"] or "PFDB"
+-  local map = meta["zone"]
++  local map, title = meta["zone"], meta["title"]
+   local coords = meta["x"] .. "|" .. meta["y"]
+-  local title = meta["title"]
+   local layer = GetLayerByTexture(meta["texture"])
+-  local spawn = meta["spawn"]
+-  local item = meta["item"]
+-
+-  local sindex = string.format(
+-    "%s:%s:%s:%s:%s:%s",
+-    (addon or ""),
+-    (map or ""),
+-    (coords or ""),
+-    (title or ""),
+-    (layer or ""),
+-    (spawn or ""),
+-    (item or "")
+-  )
++  local spawn, item = meta["spawn"], meta["item"]
+ 
+   -- use prioritized clusters
+   if layer >= 9 and meta["priority"] then
+     layer = layer + (10 - min(meta["priority"], 10))
+   end
+ 
+-  if not pfMap.nodes[addon] then
+-    pfMap.nodes[addon] = {}
+-  end
+-  if not pfMap.nodes[addon][map] then
+-    pfMap.nodes[addon][map] = {}
+-  end
+-  if not pfMap.nodes[addon][map][coords] then
+-    pfMap.nodes[addon][map][coords] = {}
+-  end
++  local maps = pfMap.nodes[addon]
++  if not maps then maps = {} pfMap.nodes[addon] = maps end
++  if not maps[map] then maps[map] = {} end
++  local spot = maps[map][coords]
++  if not spot then spot = {} maps[map][coords] = spot end
++  local existing = spot[title]
+ 
+   -- skip early on existing nodes
+-  if pfMap.nodes[addon][map][coords][title] then
+-    local existing = pfMap.nodes[addon][map][coords][title]
+-
++  if existing then
+     -- Quest progress can change an ender from the incomplete grey question
+     -- mark to the completed yellow question mark without changing its title,
+     -- coordinate, or priority layer. Treat that as a real node update before
+     -- the same-layer early return below, otherwise the minimap keeps the
+     -- stale texture until a reload or unrelated map rebuild.
+-    if existing.questid and meta.questid and existing.questid == meta.questid
++    if existing.questid and existing.questid == meta.questid
+         and (existing.texture ~= meta.texture or existing.vertex ~= meta.vertex) then
++      if existing.spawn ~= spawn then
++        -- (somebody else on the same place: only this place changes)
++        existing = Keep(existing, existing.item)
++        spot[title] = existing
++        Dirty(map, spot)
++      end
+       existing.texture = meta.texture
+       existing.vertex = meta.vertex
+       existing.QTYPE = meta.QTYPE
+       existing.qlogid = meta.qlogid
+-      existing.description = meta.description
+       existing.layer = layer
++      grown[existing] = nil
+       -- Combined node metadata can be shared by several coordinates. Mark
+       -- every container referencing this same node so all of its world-map
+       -- and minimap frames repaint, not only the coordinate encountered first.
+       for indexedMap, indexedCoords in pairs(
+           pfMap.titleIndex[addon] and pfMap.titleIndex[addon][title] or {}) do
+         for indexedCoord in pairs(indexedCoords) do
+-          local container = pfMap.nodes[addon][indexedMap]
+-            and pfMap.nodes[addon][indexedMap][indexedCoord]
++          local container = maps[indexedMap] and maps[indexedMap][indexedCoord]
+           if container and container[title] == existing then
+-            pfMap.dirtyNodes[container] = true
+-            pfMap.dirtyMinimapNodes[container] = true
+-            pfMap.dirtyMaps[indexedMap] = true
++            Dirty(indexedMap, container)
+           end
+         end
+       end
+@@ -761,138 +800,85 @@ function pfMap:AddNode(meta)
+       return
+     end
+ 
+-    if item and table.getn(pfMap.nodes[addon][map][coords][title].item) > 0 then
+-      -- check if item already exists
+-      for id, name in pairs(pfMap.nodes[addon][map][coords][title].item) do
+-        if name == item then
+-          -- Several creatures can share the exact same spawn coordinate and
+-          -- quest-item node (for example Tunnel Rat Vermin and Scout). Keep
+-          -- a tooltip alias for every matching creature even though the map
+-          -- pin itself is intentionally merged into one node.
+-          if spawn and title then
+-            local existing = pfMap.nodes[addon][map][coords][title]
+-            existing.sharedspawns = existing.sharedspawns or { [existing.spawn] = true }
+-            existing.sharedspawns[spawn] = true
+-
+-            pfMap.tooltips[spawn] = pfMap.tooltips[spawn] or {}
+-            pfMap.tooltips[spawn][title] = pfMap.tooltips[spawn][title] or {}
+-            pfMap.tooltips[spawn][title][map] = existing
+-
+-            pfMap.tooltipIndex[title] = pfMap.tooltipIndex[title] or {}
+-            pfMap.tooltipIndex[title][spawn] = true
+-
+-            -- The map pin stays visually merged, but its tooltip needs to
+-            -- refresh so it can list every creature sharing this location.
+-            pfMap.dirtyNodes[pfMap.nodes[addon][map][coords]] = true
+-            pfMap.dirtyMinimapNodes[pfMap.nodes[addon][map][coords]] = true
+-            pfMap.dirtyMaps[map] = true
+-          end
+-          return
+-        end
++    if item and existing.item[1] then
++      local known
++      for _, name in ipairs(existing.item) do if name == item then known = true end end
++      if not known then
++        -- add new item and refresh both map surfaces before exiting.
++        spot[title] = Grow(existing, "item", item)
++        local tips = pfMap.tooltips[existing.spawn or ""]
++        if tips and tips[title] and tips[title][map] == existing then tips[title][map] = spot[title] end
++        Dirty(map, spot)
++      elseif spawn and spawn ~= existing.spawn and not (existing.sharedspawns and existing.sharedspawns[spawn]) then
++        -- Several creatures can share the exact same spawn coordinate and
++        -- quest-item node (for example Tunnel Rat Vermin and Scout). Keep
++        -- a tooltip alias for every matching creature even though the map
++        -- pin itself is intentionally merged into one node.
++        spot[title] = Grow(existing, "spawn", spawn)
++        AddTooltip(spawn, title, map, spot[title], true)
++        Dirty(map, spot)
+       end
+-
+-      -- add new item and refresh both map surfaces before exiting.
+-      table.insert(pfMap.nodes[addon][map][coords][title].item, item)
+-      pfMap.dirtyNodes[pfMap.nodes[addon][map][coords]] = true
+-      pfMap.dirtyMinimapNodes[pfMap.nodes[addon][map][coords]] = true
+-      pfMap.dirtyMaps[map] = true
+       return
+     end
+ 
+-    if
+-      pfMap.nodes[addon][map][coords][title]
+-      and pfMap.nodes[addon][map][coords][title].layer
+-      and layer
+-      and pfMap.nodes[addon][map][coords][title].layer >= layer
+-    then
++    if existing.layer and existing.layer >= layer then
+       -- identical node already exists, exit here
+       return
+     end
+   end
+ 
+-  -- create new combined data node from given meta data
+-  if not similar_nodes[sindex] then
+-    similar_nodes[sindex] = {}
+-    for key, val in pairs(meta) do
+-      similar_nodes[sindex][key] = val
+-    end
+-    similar_nodes[sindex].item = { [1] = item }
+-  end
+-
+-  -- set current node to combined node
+-  pfMap.nodes[addon][map][coords][title] = similar_nodes[sindex]
++  local node = same or Keep(meta, item and { item } or NOITEM)
++  spot[title] = node
+ 
+   -- mark this coord's node table dirty so UpdateNodes knows to reprocess it
+-  pfMap.dirtyNodes[pfMap.nodes[addon][map][coords]] = true
+-  pfMap.dirtyMinimapNodes[pfMap.nodes[addon][map][coords]] = true
+-  pfMap.dirtyMaps[map] = true
++  Dirty(map, spot)
+ 
+   -- maintain reverse title index for O(1) DeleteNode
+-  if not pfMap.titleIndex[addon] then
+-    pfMap.titleIndex[addon] = {}
+-  end
+-  if not pfMap.titleIndex[addon][title] then
+-    pfMap.titleIndex[addon][title] = {}
+-  end
+-  if not pfMap.titleIndex[addon][title][map] then
+-    pfMap.titleIndex[addon][title][map] = {}
+-  end
+-  pfMap.titleIndex[addon][title][map][coords] = true
+-
+-  -- add node to unified cluster cache
+-  if not meta["cluster"] and not meta["texture"] then
+-    local node_index = meta.item or meta.spawn or UNKNOWN
+-    local x, y = tonumber(meta.x), tonumber(meta.y)
+-
+-    -- create prerequisite table structure
+-    unifiedcache[title] = unifiedcache[title] or {}
+-    unifiedcache[title][map] = unifiedcache[title][map] or {}
+-
+-    if not unifiedcache[title][map][node_index] then
+-      -- create new unified node from given meta data
++  local index = pfMap.titleIndex
++  index[addon] = index[addon] or {}
++  index[addon][title] = index[addon][title] or {}
++  index[addon][title][map] = index[addon][title][map] or {}
++  index[addon][title][map][coords] = true
++
++  -- the places of a quest's objectives, for its clusters (SearchQuestID asks for them)
++  local places = unifiedcache[title]
++  if places and not meta["cluster"] and not meta["texture"] then
++    local what = item or spawn or UNKNOWN
++    places[map] = places[map] or {}
++    if not places[map][what] then
+       local unified_meta = {}
+-      for key, val in pairs(meta) do
+-        unified_meta[key] = val
+-      end
+-
+-      -- save node to unified cache
+-      unifiedcache[title][map][node_index] = { meta = unified_meta, coords = {} }
++      for key, val in pairs(meta) do unified_meta[key] = val end
++      places[map][what] = { meta = unified_meta, coords = {} }
+     end
+-
+-    -- append new coords to unified cache unified cache
+-    table.insert(unifiedcache[title][map][node_index].coords, { x, y })
++    local at = places[map][what].coords
++    table.insert(at, tonumber(meta["x"]))
++    table.insert(at, tonumber(meta["y"]))
+   end
+ 
+   -- add to gametooltips
+-  if spawn and title then
+-    pfMap.tooltips[spawn] = pfMap.tooltips[spawn] or {}
+-    pfMap.tooltips[spawn][title] = pfMap.tooltips[spawn][title] or {}
+-    pfMap.tooltips[spawn][title][map] = pfMap.tooltips[spawn][title][map] or similar_nodes[sindex]
+-
+-    -- maintain reverse tooltip index for O(1) DeleteNode
+-    if not pfMap.tooltipIndex[title] then
+-      pfMap.tooltipIndex[title] = {}
+-    end
+-    pfMap.tooltipIndex[title][spawn] = true
+-  end
++  if spawn then AddTooltip(spawn, title, map, node) end
+ 
+   pfMap.queue_update = GetTime()
++  return node
+ end
+ 
+-function pfMap:GetNodes(addon, title)
+-  local nodes = {}
+-
+-  if title and pfMap.nodes[addon] then
+-    for map, foo in pairs(pfMap.nodes[addon]) do
+-      for coords, node in pairs(pfMap.nodes[addon][map]) do
+-        if pfMap.nodes[addon][map][coords][title] then
+-          table.insert(nodes, pfMap.nodes[addon][map][coords][title])
+-        end
++-- Accepting a quest shifts the quest log line of every quest below it: only the number changes on its pins
++function pfMap:SetQuestLine(title, questid, qlogid)
++  for map, places in pairs(pfMap.titleIndex.PFQUEST and pfMap.titleIndex.PFQUEST[title] or {}) do
++    for coords in pairs(places) do
++      local spot = pfMap.nodes.PFQUEST and pfMap.nodes.PFQUEST[map] and pfMap.nodes.PFQUEST[map][coords]
++      local node = spot and spot[title]
++      if node and tonumber(node.questid) == questid and node.qlogid ~= qlogid then
++        node.qlogid = qlogid
++        grown[node] = nil
+       end
+     end
+   end
+-
+-  return nodes
++  for spawn in pairs(pfMap.tooltipIndex[title] or {}) do
++    for _, node in pairs(pfMap.tooltips[spawn] and pfMap.tooltips[spawn][title] or {}) do
++      if node.qlogid and node.addon == "PFQUEST" and tonumber(node.questid) == questid then node.qlogid = qlogid end
++    end
++  end
+ end
+ 
+ function pfMap:DeleteNode(addon, title)
+@@ -902,8 +888,8 @@ function pfMap:DeleteNode(addon, title)
+     pfMap.nodes = {}
+     pfMap.titleIndex = {}
+     pfMap.tooltipIndex = {}
+-    pfMap.dirtyNodes = {}
+-    pfMap.dirtyMinimapNodes = {}
++    pfMap.dirtyNodes = Set()
++    pfMap.dirtyMinimapNodes = Set()
+     pfMap.dirtyMaps = {}
+   elseif not title then
+     -- wipe all nodes for this addon; clean up both reverse indexes
+@@ -915,7 +901,7 @@ function pfMap:DeleteNode(addon, title)
+           for spawn in pairs(spawns) do
+             if pfMap.tooltips[spawn] then
+               pfMap.tooltips[spawn][t] = nil
+-              if IsEmpty(pfMap.tooltips[spawn]) then
++              if not next(pfMap.tooltips[spawn]) then
+                 pfMap.tooltips[spawn] = nil
+               end
+             end
+@@ -937,7 +923,7 @@ function pfMap:DeleteNode(addon, title)
+         for coords in pairs(coords_set) do
+           if pfMap.nodes[addon][map][coords] then
+             pfMap.nodes[addon][map][coords][title] = nil
+-            if IsEmpty(pfMap.nodes[addon][map][coords]) then
++            if not next(pfMap.nodes[addon][map][coords]) then
+               pfMap.nodes[addon][map][coords] = nil
+             else
+               -- coord survives with remaining titles; reprocess on next UpdateNodes
+@@ -956,7 +942,7 @@ function pfMap:DeleteNode(addon, title)
+       for spawn in pairs(spawns) do
+         if pfMap.tooltips[spawn] then
+           pfMap.tooltips[spawn][title] = nil
+-          if IsEmpty(pfMap.tooltips[spawn]) then
++          if not next(pfMap.tooltips[spawn]) then
+             pfMap.tooltips[spawn] = nil
+           end
+         end
+@@ -1024,56 +1010,7 @@ function pfMap:BeginNodeTooltip(frame)
+   self.nodeTooltipFrame = frame
+ end
+ 
+-function pfMap:NodeEnter()
+-  pfMap:BeginNodeTooltip(this)
+-  -- wotlk: need to disable blop tooltips first
+-  if compat.client >= 30300 then
+-    WorldMapPOIFrame.allowBlobTooltip = false
+-  end
+-
+-  local tooltip = this.worldmap and WorldMapTooltip or GameTooltip
+-  tooltip:SetOwner(this, "ANCHOR_LEFT")
+-  this.spawn = this.spawn or UNKNOWN
+-  tooltip:SetText(
+-    this.spawn .. (pfQuest_config.showids == "1" and " |cffcccccc(" .. this.spawnid .. ")|r" or ""),
+-    0.3,
+-    1,
+-    0.8
+-  )
+-  tooltip:AddDoubleLine(pfQuest_Loc["Level"] .. ":", (this.level or UNKNOWN), 0.8, 0.8, 0.8, 1, 1, 1)
+-  tooltip:AddDoubleLine(pfQuest_Loc["Type"] .. ":", (this.spawntype or UNKNOWN), 0.8, 0.8, 0.8, 1, 1, 1)
+-  tooltip:AddDoubleLine(pfQuest_Loc["Respawn"] .. ":", (this.respawn or UNKNOWN), 0.8, 0.8, 0.8, 1, 1, 1)
+-
+-  for title, meta in pairs(this.node) do
+-    pfMap:ShowTooltip(meta, tooltip)
+-  end
+-
+-  -- add tooltip help if setting is enabled
+-  if pfQuest_config["tooltiphelp"] == "1" then
+-    local text = string.gsub(pfQuest_Loc["Use <Shift>-Click To Remove Nodes"], "^Use ", "")
+-    local shifttext
+-
+-    if this.cluster then
+-      text = pfQuest_Loc["Hold <Ctrl> To Hide Cluster"]
+-    elseif tooltip == GameTooltip then
+-      text = pfQuest_Loc["Hold <Ctrl> To Hide Minimap Nodes"]
+-      shifttext = this.questid and this.texture and this.layer < 5
+-        and string.gsub(pfQuest_Loc["Use <Shift>-Click To Mark Quest As Done"], "^Use ", "")
+-        or string.gsub(pfQuest_Loc["Use <Shift>-Click To Remove Nodes"], "^Use ", "")
+-    elseif not this.texture then
+-      text = pfQuest_Loc["Click Node To Change Color"]
+-    elseif this.questid and this.texture and this.layer < 5 then
+-      text = string.gsub(pfQuest_Loc["Use <Shift>-Click To Mark Quest As Done"], "^Use ", "")
+-    end
+-
+-    -- update tooltip and sizes
+-    tooltip:AddLine(text, 0.6, 0.6, 0.6)
+-    if shifttext then tooltip:AddLine(shifttext, 0.6, 0.6, 0.6) end
+-    tooltip:Show()
+-  end
+-
+-  pfMap.highlight = pfQuest_config["mouseover"] == "1" and this.title
+-end
++-- (pfMap.NodeEnter is in turtle-patchtable.lua)
+ 
+ -- Pins may disappear during a refresh without receiving OnLeave. Tooltip
+ -- addons can also alter mouse focus, so keep cleanup independent of that event.
+@@ -1303,7 +1240,6 @@ function pfMap:UpdateNode(frame, node, color, obj, distance)
+       frame.title = title
+       frame.func = tab.func
+       frame.cluster = tab.cluster
+-      frame.description = tab.description
+       frame.priority = tab.priority
+       frame.quest = tab.quest
+       frame.qlvl = tab.qlvl
+@@ -1637,14 +1573,7 @@ function pfMap:UpdateNodes()
+       pfMap.lastRouteMap = map
+     end
+     for coords, node in pairs(questNodes or {}) do
+-      local x, y
+-      if coord_cache[coords] then
+-        x, y = coord_cache[coords][1], coord_cache[coords][2]
+-      else
+-        local _, _, strx, stry = strfind(coords, "(.*)|(.*)")
+-        x, y = strx + 0, stry + 0
+-        coord_cache[coords] = { x, y }
+-      end
++      local x, y = Position(coords)
+       local routeNode
+       local routeLayer = 0
+       for title, meta in pairs(node) do
+@@ -1699,14 +1628,7 @@ function pfMap:UpdateNodes()
+     local partyNodes = pfMap.nodes.PFPARTY and pfMap.nodes.PFPARTY[map]
+     if partyNodes and pfQuest_config["showPartyQuestPinsRoutable"] ~= "0" then
+       for coords, node in pairs(partyNodes) do
+-        local x, y
+-        if coord_cache[coords] then
+-          x, y = coord_cache[coords][1], coord_cache[coords][2]
+-        else
+-          local _, _, strx, stry = strfind(coords, "(.*)|(.*)")
+-          x, y = strx + 0, stry + 0
+-          coord_cache[coords] = { x, y }
+-        end
++        local x, y = Position(coords)
+         for title, meta in pairs(node) do
+           if meta.spawn and not meta.texture then
+             table.insert(rawObjectiveCandidates, { x, y, meta, nil, true })
+@@ -1731,7 +1653,6 @@ function pfMap:UpdateNodes()
+   end
+ 
+   -- refresh all nodes
+-  local n_pins, n_skipped = 0, 0
+   -- hoist map dimensions: same for every pin this call, and if the map
+   -- is resized between calls the new values will invalidate cached px/py.
+   local mapW = WorldMapButton:GetWidth()
+@@ -1775,19 +1696,10 @@ function pfMap:UpdateNodes()
+           or pfMap.pins[i].showTrackingIcon ~= not (pfMap.pins[i].tracking and pfQuest_config.trackingicons == "0") then
+           pfMap:UpdateNode(pfMap.pins[i], node, color)
+           pfMap.dirtyNodes[node] = nil
+-        else
+-          n_skipped = n_skipped + 1
+         end
+ 
+         -- set position (use cached coord parse to avoid strfind alloc)
+-        local x, y
+-        if coord_cache[coords] then
+-          x, y = coord_cache[coords][1], coord_cache[coords][2]
+-        else
+-          local _, _, strx, stry = strfind(coords, "(.*)|(.*)")
+-          x, y = strx + 0, stry + 0
+-          coord_cache[coords] = { x, y }
+-        end
++        local x, y = Position(coords)
+ 
+         -- QTYPE lives only on the raw per-title meta table, not on the pin
+         -- frame (UpdateNode never copies it there), so a PFPARTY raw-objective
+@@ -1864,13 +1776,11 @@ function pfMap:UpdateNodes()
+           end
+         end
+ 
+-        n_pins = n_pins + 1
+         i = i + 1
+       end
+     end
+   end
+   pfQuest.route:SetRawObjectiveCandidates(rawObjectiveCandidates)
+-  pfQuest:Debug(format("UpdateNodes pins=%d skipped=%d", n_pins, n_skipped))
+ 
+   -- hide remaining pins
+   for j = i, table.getn(pfMap.pins) do
+@@ -1974,8 +1884,8 @@ function pfMap:UpdateMinimap()
+   -- hide nodes and skip further processing in dungeons or before a usable
+   -- real-zone position has been captured.
+   if xPlayer == 0 and yPlayer == 0 then
+-    for pins, pin in pairs(pfMap.mpins) do
+-      pin:Hide()
++    for _, pin in pairs(pfMap.mpins) do
++      if pin:IsShown() then pin:Hide() end
+     end
+     return
+   end
+@@ -2052,14 +1962,7 @@ function pfMap:UpdateMinimap()
+     -- hide minimap nodes in continent view
+     if data[mapID] and minimap_sizes[mapID] and pfMap:HasMinimap(mapID) then
+       for coords, node in pairs(data[mapID]) do
+-        local x, y
+-        if coord_cache[coords] then
+-          x, y = coord_cache[coords][1], coord_cache[coords][2]
+-        else
+-          local _, _, strx, stry = strfind(coords, "(.*)|(.*)")
+-          x, y = strx + 0, stry + 0
+-          coord_cache[coords] = { x, y }
+-        end
++        local x, y = Position(coords)
+ 
+         local xPos = (x - xPlayer) * xDraw
+         local yPos = (y - yPlayer) * yDraw
+@@ -2308,7 +2211,7 @@ function pfMap:PrepareHiddenMapPins()
+     self.hiddenPinJob = nil
+     return
+   end
+-  local map = self:GetMapID(GetCurrentMapContinent(), GetCurrentMapZone())
++  local map = next(self.dirtyMaps) and self:GetMapID(GetCurrentMapContinent(), GetCurrentMapZone())
+   if not map or not self.dirtyMaps[map] then self.hiddenPinJob = nil; return end
+   local width, height = WorldMapButton:GetWidth(), WorldMapButton:GetHeight()
+   if width <= 0 or height <= 0 then return end
+@@ -2344,14 +2247,7 @@ function pfMap:PrepareHiddenMapPins()
+       self:UpdateNode(pin, node, color)
+       self.dirtyNodes[node] = nil
+     end
+-    local x, y
+-    if coord_cache[coords] then
+-      x, y = coord_cache[coords][1], coord_cache[coords][2]
+-    else
+-      local _, _, sx, sy = strfind(coords, "(.*)|(.*)")
+-      x, y = sx + 0, sy + 0
+-      coord_cache[coords] = { x, y }
+-    end
++    local x, y = Position(coords)
+     local px, py = x / 100 * width, y / 100 * height
+     if pin.lastX ~= px or pin.lastY ~= py then
+       pin:ClearAllPoints()
+@@ -2379,6 +2275,8 @@ end
+ 
+ local nodeUpdateDriver = CreateFrame("Frame", nil, UIParent)
+ nodeUpdateDriver:SetScript("OnUpdate", function()
++  -- (whether there is anything to prepare: asked 20 times a second, not at every frame)
++  local tick = (this.throttle or 0) <= GetTime()
+   -- Keep preparation bounded to six pins per rendered frame, rather than
+   -- six per50ms: dense zones otherwise need several seconds to get ready.
+   local preparingBusy = pfQuest and ((pfQuest.queueCount or 0) > 0
+@@ -2386,11 +2284,11 @@ nodeUpdateDriver:SetScript("OnUpdate", function()
+   if pfMap.queue_update or preparingBusy then
+     pfMap.hiddenPinJob = nil
+     pfMap.hiddenPinsReady = nil
+-  elseif not WorldMapFrame:IsShown() then
++  elseif (tick or pfMap.hiddenPinJob and not pfMap.hiddenPinJob.finished) and not WorldMapFrame:IsShown() then
+     pfMap:PrepareHiddenMapPins()
+   end
+ 
+-  if (this.throttle or 0) > GetTime() then return end
++  if not tick then return end
+   this.throttle = GetTime() + 0.05
+   pfMap:UpdateNodeTooltip()
+ 
+diff --git a/pfquest/menu.lua b/pfquest/menu.lua
+index d909d0f..ae3c54f 100644
+--- a/pfquest/menu.lua
++++ b/pfquest/menu.lua
+@@ -246,21 +246,19 @@ do -- tracking menu
+     },
+   }
+ 
+-  pfQuestMenu = CreateMenu(menu, "pfQuestMenu")
++  local MenuShow
++  -- (24 Dec 2026: made once, with the Turtle entry in it - turtle-pfQuest-trees.lua calls this)
+   function pfQuest:RegisterTrackingMenuEntry(tracking, before)
+     local position = table.getn(menu) + 1
+     for index, entry in pairs(menu) do
+       if entry[1] == before then position = index break end
+     end
+     table.insert(menu, position, tracking)
+-    local shown = pfQuestMenu:IsShown()
+-    local onShow = pfQuestMenu:GetScript("OnShow")
+-    pfQuestMenu:Hide()
+-    pfQuestMenu = CreateMenu(menu, "pfQuestMenuExtended")
+-    pfQuestMenu:SetScript("OnShow", onShow)
+-    if shown then pfQuestMenu:Show() end
++    if pfQuestMenu then pfQuestMenu:Hide() end
++    pfQuestMenu = CreateMenu(menu, "pfQuestMenu")
++    pfQuestMenu:SetScript("OnShow", MenuShow)
+   end
+-  pfQuestMenu:SetScript("OnShow", function()
++  MenuShow = function()
+     -- create shortcuts
+     local anchor = this.anchor or pfQuestIcon
+     local config = pfQuest_track
+@@ -291,5 +289,5 @@ do -- tracking menu
+         frame[data[1]].check:SetChecked(config[data[1]] and true or false)
+       end
+     end
+-  end)
++  end
+ end
+diff --git a/pfquest/pfquest.xml b/pfquest/pfquest.xml
+index f37dd0c..dff3dc5 100644
+--- a/pfquest/pfquest.xml
++++ b/pfquest/pfquest.xml
+@@ -1,6 +1,8 @@
+ <Ui xmlns="http://www.blizzard.com/wow/ui/">
+   <Script file="guard.lua"/>
+   <Script file="db\init.lua"/>
++  <!-- UpsiUI (24 Dec 2026): the whole database packed, Turtle data and all fix-ups in it (db\pack.lua; built by
++       tools\pfquest-pack from the other files in db, overwrites.lua and turtle-overwrites.lua, which are not loaded) -->
+   <Script file="db\pack.lua"/>
+   <Script file="db\pack-names.lua"/>
+   <Script file="db\pack-items.lua"/>
+diff --git a/pfquest/quest.lua b/pfquest/quest.lua
+index 1c9ad9e..e06d095 100644
+--- a/pfquest/quest.lua
++++ b/pfquest/quest.lua
+@@ -228,10 +228,6 @@ pfQuest:SetScript("OnUpdate", function()
+   if this.lock and this.lock > GetTime() then
+     return
+   end
+-  if not pfDatabase.localized then
+-    return
+-  end
+-
+   if (this.tick or 0.05) > GetTime() then
+     return
+   else
+@@ -253,7 +249,6 @@ pfQuest:SetScript("OnUpdate", function()
+   -- clients that miss an event, but do not rebuild every active quest once
+   -- per second while the player is idle.
+   if (this.qlogtick or 60) < GetTime() then
+-    local t0 = GetTime()
+     if pfQuest:UpdateQuestlog() then
+       -- The map renderer is not always active while playing. Refresh the
+       -- standalone tracker here too, so newly accepted unwatched quests do
+@@ -263,13 +258,11 @@ pfQuest:SetScript("OnUpdate", function()
+         pfQuest.tracker.DoLayout()
+       end
+       this.currentZoneRefreshAt = GetTime() + 0.75
+-      pfQuest:Debug(format("Update Quest|cff33ffccLog|r [|cffff3333Tick|r] %.4fs", GetTime() - t0))
+     end
+     this.qlogtick = GetTime() + 60
+   end
+ 
+   if this.updateQuestLog == true and pfQuest.queueCount == 0 then
+-    local t0 = GetTime()
+     if pfQuest:UpdateQuestlog() then
+       if pfQuest.tracker then
+         pfQuest.tracker.Reset()
+@@ -277,7 +270,6 @@ pfQuest:SetScript("OnUpdate", function()
+       end
+       this.currentZoneRefreshAt = GetTime() + 0.75
+     end
+-    pfQuest:Debug(format("Update Quest|cff33ffccLog %.4fs", GetTime() - t0))
+     this.updateQuestLog = false
+   end
+ 
+@@ -288,9 +280,7 @@ pfQuest:SetScript("OnUpdate", function()
+     -- thousands of nodes while the client is still loading.
+     if pfQuest_config["welcome"] == "1" and pfQuest_config["trackingmethod"] ~= 4 and pfQuest_config["allquestgivers"] == "1" then
+       local meta = { ["addon"] = "PFQUEST" }
+-      local t0 = GetTime()
+       pfDatabase:SearchQuests(meta)
+-      pfQuest:Debug(format("|cffff3333TIMER SearchQuests: %.4fs", GetTime() - t0))
+     end
+     this.updateQuestGivers = false
+   end
+@@ -308,7 +298,11 @@ pfQuest:SetScript("OnUpdate", function()
+       -- AddNode merges matching coordinates, while deleting here could erase
+       -- a valid objective set when the delayed payload is still incomplete.
+       -- Regular RELOAD events retain the full delete-and-rebuild behavior.
+-      local retryMaps = pfDatabase:SearchQuestID(retry.questid, { ["addon"] = "PFQUEST", ["qlogid"] = retry.qlogid })
++      -- (24 Dec 2026: only when its lines say something else by now; Current Zone Only needs the maps back)
++      pfQuest:UpdateQuestlog()
++      active = pfQuest.questlog[retry.questid]
++      local again = not active or active.look ~= retry.look or tonumber(pfQuest_config["trackingmethod"]) == 5
++      local retryMaps = again and pfDatabase:SearchQuestID(retry.questid, { ["addon"] = "PFQUEST", ["qlogid"] = retry.qlogid })
+       -- Current Zone Only normally receives entries while UpdateNodes walks
+       -- rendered pins. Confirm the quest is truly in the log before adding a
+       -- same-zone fallback for item/object objectives.
+@@ -373,36 +367,28 @@ pfQuest:SetScript("OnUpdate", function()
+ 
+       if pfQuest_config["trackingmethod"] ~= 4 then
+         -- delete nodes by title
+-        local t0 = GetTime()
+         pfMap:DeleteNode("PFQUEST", entry[1])
+ 
+         -- also delete nodes by quest ids for servers with different names
+         if entry[2] and pfDB["quests"]["loc"][entry[2]] and pfDB["quests"]["loc"][entry[2]].T then
+           pfMap:DeleteNode("PFQUEST", pfDB["quests"]["loc"][entry[2]].T)
+         end
+-        pfQuest:Debug(format("|cffffff00TIMER DeleteNode(REMOVE): %.4fs", GetTime() - t0))
+       end
+ 
+       -- Multiple quests can leave the log in one unordered queue batch. An
+       -- unrelated removal must not consume the identity of the quest the
+       -- player explicitly abandoned.
+       if abandoned then pfQuest.abandon = "" end
++      -- (the next part of a chain has the same name: its pins went too when it was taken first)
++      pfDatabase:RestoreActive(entry[1], entry[2])
+     elseif entry[4] == "REINDEX" then
+       -- Accepting one quest can shift the Quest Log index of every quest
+       -- below it. The quest data itself has not changed, so patch the
+       -- cached qlogid on existing map nodes instead of a full delete/rebuild.
+       pfQuest:Debug("Reindex Quest: " .. entry[1] .. " (" .. entry[2] .. ")")
+-      if pfMap and pfMap.nodes and pfMap.nodes.PFQUEST then
+-        for _, coordinates in pairs(pfMap.nodes.PFQUEST) do
+-          for _, titles in pairs(coordinates) do
+-            for _, node in pairs(titles) do
+-              if node and tonumber(node.questid) == tonumber(entry[2]) then
+-                node.qlogid = entry[3]
+-              end
+-            end
+-          end
+-        end
+-      end
++      local known = pfDB["quests"]["loc"][entry[2]]
++      pfMap:SetQuestLine(entry[1], tonumber(entry[2]), entry[3])
++      if known and known.T and known.T ~= entry[1] then pfMap:SetQuestLine(known.T, tonumber(entry[2]), entry[3]) end
+       pfMap.queue_update = GetTime()
+     else
+       if entry[4] == "NEW" then
+@@ -414,14 +400,12 @@ pfQuest:SetScript("OnUpdate", function()
+       -- update quest nodes
+       if pfQuest_config["trackingmethod"] ~= 4 then
+         -- delete node by title
+-        local t0 = GetTime()
+         pfMap:DeleteNode("PFQUEST", entry[1])
+ 
+         -- delete nodes by quest ids for servers with different names
+         if entry[2] and pfDB["quests"]["loc"][entry[2]] and pfDB["quests"]["loc"][entry[2]].T then
+           pfMap:DeleteNode("PFQUEST", pfDB["quests"]["loc"][entry[2]].T)
+         end
+-        pfQuest:Debug(format("|cffffff00TIMER DeleteNode(NEW/RELOAD): %.4fs", GetTime() - t0))
+ 
+         -- skip quest objective detection on manual and tracked mode
+         if
+@@ -429,7 +413,6 @@ pfQuest:SetScript("OnUpdate", function()
+           and (pfQuest_config["trackingmethod"] ~= 2 or IsQuestWatched(entry[3]))
+         then
+           local meta = { ["addon"] = "PFQUEST", ["qlogid"] = entry[3] }
+-          local t1 = GetTime()
+           pfDatabase:SearchQuestID(entry[2], meta)
+           -- SearchQuestID marks map nodes dirty, but does not itself request a
+           -- render. Queue one after the quest batch settles so the tracker
+@@ -440,11 +423,13 @@ pfQuest:SetScript("OnUpdate", function()
+               questid = entry[2],
+               qlogid = entry[3],
+               title = entry[1],
++              look = pfQuest.questlog[entry[2]] and pfQuest.questlog[entry[2]].look,
+               at = GetTime() + 0.5,
+             }
+           end
+-          pfQuest:Debug(format("|cffff8800TIMER SearchQuestID: %.4fs", GetTime() - t1))
+         end
++        -- (somebody offers another quest of this name: its pins went too)
++        if pfDatabase:SharesPins(entry[1], entry[2]) then this.needsQuestGiverUpdate = true end
+       end
+     end
+ 
+@@ -501,13 +486,18 @@ function pfQuest:UpdateQuestlog()
+       -- Completion can change without adding or removing objective rows (for
+       -- example, a simple talk/report quest). Keep it in the change token so
+       -- its ender pin is rebuilt from the client state.
++      -- look = what the map shows of it (24 Dec 2026): "3/10" instead of "2/10" moves no pin, so the pins stay as they
++      -- are. They were all made again at every kill and every looted item, up to 14,000 for a cloth donation.
+       local stateParts = { watched and "track" or "", complete and "complete" or "incomplete" }
++      local look = stateParts[1] .. stateParts[2]
+       if objectives then
+         for i = 1, objectives, 1 do
+           local text, _, done = GetQuestLogLeaderBoard(i, qlogid)
+           stateParts[getn(stateParts) + 1] = i
+           stateParts[getn(stateParts) + 1] = text or ""
+           stateParts[getn(stateParts) + 1] = done and "done" or "todo"
++          local _, _, name, have, need = strfind(text or "", "^(.-)(%d+)%s*/%s*(%d+)%s*$")
++          look = look .. i .. (name or text or "") .. ((done or have and have + 0 >= need + 0) and "done" or "todo")
+         end
+       end
+       state = concat(stateParts)
+@@ -519,25 +509,26 @@ function pfQuest:UpdateQuestlog()
+           title = title,
+           qlogid = qlogid,
+           state = state,
++          look = look,
+         }
+         change = true
+-      elseif pfQuest.questlog[questid].qlogid ~= qlogid then
+-        -- Accepting one quest can shift the Quest Log index of every quest
+-        -- below it. The quest data itself has not changed, so keep its map
+-        -- nodes and update only the index used for live objective reads.
+-        queueAdd({ title, questid, qlogid, "REINDEX" })
+-        pfQuest.questlog_tmp[questid] = pfQuest.questlog[questid]
+-        pfQuest.questlog_tmp[questid].qlogid = qlogid
+-        pfQuest.questlog_tmp[questid].state = state
+-        change = true
+-      elseif pfQuest.questlog[questid].state ~= state then
+-        queueAdd({ title, questid, qlogid, "RELOAD" })
+-        pfQuest.questlog_tmp[questid] = pfQuest.questlog[questid]
+-        pfQuest.questlog_tmp[questid].qlogid = qlogid
+-        pfQuest.questlog_tmp[questid].state = state
+-        change = true
+       else
+-        pfQuest.questlog_tmp[questid] = pfQuest.questlog[questid]
++        local known = pfQuest.questlog[questid]
++        pfQuest.questlog_tmp[questid] = known
++        if known.state ~= state or known.qlogid ~= qlogid then
++          if not known.state or known.look ~= look then
++            queueAdd({ title, questid, qlogid, "RELOAD" })
++          elseif known.qlogid ~= qlogid then
++            -- Accepting one quest can shift the Quest Log index of every quest
++            -- below it. The quest data itself has not changed, so keep its map
++            -- nodes and update only the index used for live objective reads.
++            queueAdd({ title, questid, qlogid, "REINDEX" })
++          else
++            pfMap.queue_update = GetTime()
++          end
++          known.qlogid, known.state, known.look = qlogid, state, look
++          change = true
++        end
+       end
+ 
+       found = found + 1
+@@ -755,8 +746,8 @@ function pfQuest:AddQuestLogIntegration()
+       local QuestLogDetailScrollFrame = EQL3_QuestLogDetailScrollFrame or QuestLogDetailScrollFrame
+ 
+       QuestLogQuestTitle:SetText(pfDatabase:FormatQuestText(pfDB["quests"][lang][id]["T"]))
+-      QuestLogObjectivesText:SetText(pfDatabase:FormatQuestText(pfDB["quests"][lang][id]["O"]))
+-      QuestLogQuestDescription:SetText(pfDatabase:FormatQuestText(pfDB["quests"][lang][id]["D"]))
++      QuestLogObjectivesText:SetText(pfDatabase:FormatQuestText(pfDB["quests"][lang][id]["O"] or ""))
++      QuestLogQuestDescription:SetText(pfDatabase:FormatQuestText(pfDB["quests"][lang][id]["D"] or ""))
+       QuestLogDetailScrollFrame:UpdateScrollChildRect()
+     end
+   end)
+@@ -1207,7 +1198,6 @@ local pfHookAddQuestWatch = AddQuestWatch
+ AddQuestWatch = function(questIndex)
+   local ret = pfHookAddQuestWatch(questIndex)
+   pfQuest.updateQuestLog = true
+-  pfQuest.updateQuestGivers = true
+   return ret
+ end
+ 
+@@ -1340,12 +1330,8 @@ if not GetQuestLink then -- Allow to send questlinks from questlog
+       id = tonumber(id)
+ 
+       if not id or id == 0 then
+-        for scanID, data in pairs(pfDB["quests"]["loc"]) do
+-          if data.T == questTitle then
+-            id = scanID
+-            break
+-          end
+-        end
++        local ids = pfQuestPack.Ids("quests", questTitle)
++        id = ids and ids[1]
+       end
+ 
+       -- read and set title
+diff --git a/pfquest/restore.lua b/pfquest/restore.lua
+index ce74581..8638b8a 100644
+--- a/pfquest/restore.lua
++++ b/pfquest/restore.lua
+@@ -70,7 +70,7 @@ if not pfQuestOctoSkip and (pfMap == nil or brokenTracker or (loadErrors and loa
+       -- (27 Nov 2026, Kahno: "overwrites.lua:10: attempt to index global pfDB") no database file loaded at all: files
+       -- missing from pfUIpfquestdb (a download that stopped, or antivirus) - say what to do, not an error to report
+       if pfDB == nil then
+-        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: |cffff6666UpsiQuest's database files are missing|r from Interface\\AddOns\\pfUI\\pfquest\\db, so quests and map pins are off. "
++        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: |cffff6666UpsiQuest's database files are missing|r from Interface\\AddOns\\" .. UpsiUI_Folder .. "\\pfquest\\db, so quests and map pins are off. "
+           .. "Close the game, delete the pfUI folder and install UpsiUI again (the launcher, or the pfUI.zip download).")
+         return
+       end
+@@ -82,29 +82,20 @@ if not pfQuestOctoSkip and (pfMap == nil or brokenTracker or (loadErrors and loa
+     end
+   end)
+ end
+-
+--- (27 Nov 2026, Lobo's out-of-memory crash) turtle-patchtable.lua copies Turtle's extra tables into pfQuest's own
+--- (items, units, quests, objects, zones... and their enUS names); the "-turtle" copies stayed in memory after that.
+--- They are emptied here, only where the table they were merged into exists (their entries live on in it). An empty
+--- table stays, so "is Turtle data there" checks (/db version) still work. Nothing is removed from the database.
+-if not pfQuestOctoSkip and type(pfDB) == "table" then
+-  for _, t in pairs(pfDB) do
+-    if type(t) == "table" then
+-      for k, v in pairs(t) do
+-        if type(k) == "string" and type(v) == "table" then
+-          local _, _, base = string.find(k, "^(.+)%-turtle$")
+-          if base and type(t[base]) == "table" then t[k] = {} end
+-        end
+-      end
++-- the database is not there (gcmid.lua)
++if pfQuestOctoNoData then
++  local tell = CreateFrame("Frame")
++  tell:RegisterEvent("PLAYER_ENTERING_WORLD")
++  tell:SetScript("OnEvent", function()
++    this:UnregisterAllEvents()
++    if DEFAULT_CHAT_FRAME then
++      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: |cffff6666UpsiQuest is off until you start the game again|r: its database has new files. "
++        .. "Close the game completely and open it again. If this line comes back, install UpsiUI once more.")
+     end
+-  end
+-  for _, k in ipairs({ "minimap", "meta" }) do
+-    if type(pfDB[k .. "-turtle"]) == "table" and type(pfDB[k]) == "table" then pfDB[k .. "-turtle"] = {} end
+-  end
++  end)
+ end
+--- (18 Nov 2026) out-of-memory crashes (#132 in DXVK's d3d9.dll at logins and after /reload): reading pfQuest's 32 MB
+--- of data leaves its read-in garbage behind; Lua 5.0 would let it pile up to twice the database before cleaning.
+--- Cleaned here once, during the loading screen (gcmid.lua does the same after the base database).
+-if pfUI_LoadMark then pfUI_LoadMark("UpsiQuest's data read") end
++-- (18 Nov 2026) out-of-memory crashes (#132 in DXVK's d3d9.dll at logins and after /reload): reading pfQuest's files
++-- leaves garbage behind; Lua 5.0 would let it pile up before cleaning. Cleaned here once, during the loading screen.
++if pfUI_LoadMark then pfUI_LoadMark("UpsiQuest's files") end
+ collectgarbage()
+-if pfUI_LoadMark then pfUI_LoadMark("UpsiQuest's clean-up") end
+\ No newline at end of file
++if pfUI_LoadMark then pfUI_LoadMark("UpsiQuest's clean-up") end
+diff --git a/pfquest/route.lua b/pfquest/route.lua
+index 04498b3..eabf7b4 100644
+--- a/pfquest/route.lua
++++ b/pfquest/route.lua
+@@ -638,7 +638,10 @@ pfQuest.route.arrow:SetScript("OnUpdate", function()
+   this.model:SetVertexColor(r, g, b)
+ 
+   -- recalculate values on target change
+-  if target ~= lasttarget then
++  -- (24 Dec 2026: once a second without a change, they were written again 20 times a second)
++  if target ~= lasttarget or (this.textsAt or 0) <= GetTime() then
++    lasttarget = target
++    this.textsAt = GetTime() + 1
+     -- calculate difficulty color
+     color = defcolor
+     if tonumber(target[3]["qlvl"]) then
+@@ -662,7 +665,8 @@ pfQuest.route.arrow:SetScript("OnUpdate", function()
+     -- update arrow texts
+     local level = target[3].qlvl and "[" .. target[3].qlvl .. "] " or ""
+     this.title:SetText(color .. level .. target[3].title .. "|r")
+-    local desc = target[3].description or ""
++    local pin = target[3]
++    local desc = pfDatabase:BuildQuestDescription(pin.node and pin.node[pin.title] or pin) or ""
+     if not pfUI or not pfUI.uf then
+       this.description:SetTextColor(1, 0.9, 0.7, 1)
+       desc = string.gsub(desc, "ff33ffcc", "ffffffff")
+diff --git a/pfquest/slashcmd.lua b/pfquest/slashcmd.lua
+index e3a3f6d..9710a6f 100644
+--- a/pfquest/slashcmd.lua
++++ b/pfquest/slashcmd.lua
+@@ -14,13 +14,15 @@ SlashCmdList["PFDB"] = function(input, editbox)
+   local params = {}
+   local meta = { ["addon"] = "PFDB" }
+ 
+-  -- (pfUI Octo) plain /db opens and closes the database window; the command list is /db help
++  -- (pfUI Octo, 21 Nov 2026, user: "when i do a /db it should bring up the database window") plain /db opens and
++  -- closes the database window; the command list is /db help
+   if (input == "" or input == nil) and pfBrowser then
+     if pfBrowser:IsShown() then pfBrowser:Hide() else pfBrowser:Show() end
+     return
+   end
+   if input == "" or input == nil or string.lower(input) == "help" then
+     DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest (v" .. pfQuestConfig.version .. "):")
++    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffcc/db|cffffffff |cffcccccc - " .. pfQuest_Loc["Show database interface"] .. " (/db help: this list)")
+     DEFAULT_CHAT_FRAME:AddMessage("|cff33ffcc/db|cffffffff lock |cffcccccc - " .. pfQuest_Loc["Lock map tracker"])
+     DEFAULT_CHAT_FRAME:AddMessage("|cff33ffcc/db|cffffffff tracker |cffcccccc - " .. pfQuest_Loc["Show map tracker"])
+     DEFAULT_CHAT_FRAME:AddMessage("|cff33ffcc/db|cffffffff journal |cffcccccc - " .. pfQuest_Loc["Show quest journal"])
+@@ -85,10 +87,8 @@ SlashCmdList["PFDB"] = function(input, editbox)
+   if arg1 == "version" then
+     DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest base: |cff66ccffv" .. tostring(pfQuestConfig.version or "unknown") .. "|r")
+ 
+-    if pfDB and pfDB["quests"] and pfDB["quests"]["data-turtle"] then
+-      local turtleVersion = pfQuestOctoMeta("pfQuest-turtle", "Version") or "unknown"
+-      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest Turtle: |cff66ccffv" .. tostring(turtleVersion) .. "|r")
+-    end
++    local turtleVersion = pfQuestOctoMeta("pfQuest-turtle", "Version") or "unknown"
++    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest Turtle: |cff66ccffv" .. tostring(turtleVersion) .. "|r")
+     return
+   end
+ 
+@@ -162,7 +162,7 @@ SlashCmdList["PFDB"] = function(input, editbox)
+     -- show available lists
+     if not list or list == "" then
+       local available = nil
+-      for list in pairs(pfDB["meta"]) do
++      for list in pairs(pfQuestPack.meta) do
+         available = (available and available .. ", " or "") .. '"|cff33ffcc' .. list .. '|r"'
+       end
+ 
+@@ -177,7 +177,7 @@ SlashCmdList["PFDB"] = function(input, editbox)
+ 
+     -- clean all tracking results
+     if commandlist[2] == "clean" then
+-      for list in pairs(pfDB["meta"]) do
++      for list in pairs(pfQuestPack.meta) do
+         pfDatabase:TrackMeta(list, false)
+       end
+ 
+@@ -384,7 +384,7 @@ SlashCmdList["PFDB"] = function(input, editbox)
+ 
+   -- argument: locale
+   if arg1 == "locale" then
+-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffcc" .. pfQuest_Loc["Locales"] .. "|r:" .. pfDatabase.dbstring)
++    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffcc" .. pfQuest_Loc["Locales"] .. "|r: English")
+     return
+   end
+ 
+diff --git a/pfquest/turtle-patchtable.lua b/pfquest/turtle-patchtable.lua
+index 873fde2..82e7d42 100644
+--- a/pfquest/turtle-patchtable.lua
++++ b/pfquest/turtle-patchtable.lua
+@@ -1,96 +1,11 @@
+ if pfQuestOctoSkip then return end -- pfUI Octo: the standalone pfQuest is loaded
+ local pfQuestCompat = pfQuestCompat -- pfUI Octo: kept even if the global goes
+--- Initialize all static variables
+-local loc = GetLocale()
+-local dbs = { "items", "quests", "quests-itemreq", "objects", "units", "zones", "professions", "areatrigger", "refloot" }
+-local noloc = { "items", "quests", "objects", "units" }
+-
+--- Patch databases to merge TurtleWoW data
+-local function patchtable(base, diff)
+-  for k, v in pairs(diff) do
+-    if type(v) == "string" and v == "_" then
+-      base[k] = nil
+-    else
+-      base[k] = v
+-    end
+-  end
+-end
+-
+ -- Detect a typo from old clients and re-apply the typo to the zones table
+ -- This is a workaround which is required until all clients are updated
+ for id, name in pairs({GetMapZones(2)}) do
+   if name == "Northwind " then
+-    pfDB["zones"]["enUS-turtle"][5581] = "Northwind "
+-  end
+-end
+-
+-local loc_core, loc_update
+-for _, db in pairs(dbs) do
+-  if pfDB[db]["data-turtle"] then
+-    patchtable(pfDB[db]["data"], pfDB[db]["data-turtle"])
+-  end
+-
+-  for loc, _ in pairs(pfDB.locales) do
+-    if pfDB[db][loc] and pfDB[db][loc.."-turtle"] then
+-      loc_update = pfDB[db][loc.."-turtle"] or pfDB[db]["enUS-turtle"]
+-      patchtable(pfDB[db][loc], loc_update)
+-    end
+-  end
+-end
+-
+-loc_core = pfDB["professions"][loc] or pfDB["professions"]["enUS"]
+-loc_update = pfDB["professions"][loc.."-turtle"] or pfDB["professions"]["enUS-turtle"]
+-if loc_update then patchtable(loc_core, loc_update) end
+-
+-if pfDB["minimap-turtle"] then patchtable(pfDB["minimap"], pfDB["minimap-turtle"]) end
+-if pfDB["meta-turtle"] then patchtable(pfDB["meta"], pfDB["meta-turtle"]) end
+-
+--- The legacy SQL importer represented some reference-loot pointers as though
+--- the reference ID itself were an item drop.  Reference IDs often overlap a
+--- real item ID, so this produces impossible drops in the loot panel (for
+--- example, Lost Soul -> Onyxian Drake).  A leaked pointer has an exact copy of
+--- its reference pool's source list; mark only those exact copies for filtering.
+-local function SameSourceSet(first, second)
+-  if not first or not second then return false end
+-
+-  local count = 0
+-  for id in pairs(first) do
+-    count = count + 1
+-    if not second[id] then return false end
+-  end
+-  if count == 0 then return false end
+-
+-  for id in pairs(second) do
+-    if not first[id] then return false end
+-  end
+-
+-  return true
+-end
+-
+-local function IsReferenceToken(item, reference)
+-  local hasSources = false
+-  for _, sourceType in pairs({ "U", "O" }) do
+-    if item[sourceType] or reference[sourceType] then
+-      if not SameSourceSet(item[sourceType], reference[sourceType]) then
+-        return false
+-      end
+-      hasSources = true
+-    end
++    pfDB["zones"]["enUS"][5581] = "Northwind "
+   end
+-  return hasSources
+-end
+-
+-for id, reference in pairs(pfDB["refloot"]["data"]) do
+-  local item = pfDB["items"]["data"][id]
+-  if item and IsReferenceToken(item, reference) then
+-    item["reference-token"] = true
+-  end
+-end
+-
+--- Detect german client patch and switch some databases
+-if TURTLE_DE_PATCH then
+-  pfDB["zones"]["loc"] = pfDB["zones"]["deDE"] or pfDB["zones"]["enUS"]
+-  pfDB["professions"]["loc"] = pfDB["professions"]["deDE"] or pfDB["professions"]["enUS"]
+ end
+ 
+ -- Update bitmasks to include custom races
+@@ -115,9 +30,6 @@ function pfMap:HasMinimap(map_id)
+   return has_minimap
+ end
+ 
+--- Reload all pfQuest internal database shortcuts
+-pfDatabase:Reload()
+-
+ local function strsplit(delimiter, subject)
+   if not subject then return nil end
+   local delimiter, fields = delimiter or ":", {}
+@@ -201,40 +113,18 @@ end
+ local updatecheck = CreateFrame("Frame")
+ updatecheck:RegisterEvent("PLAYER_ENTERING_WORLD")
+ updatecheck:SetScript("OnEvent", function()
+-  if pfDB["quests"]["data-turtle"] then
+-    -- count all known turtle-wow quests
+-    local count = 0
+-    for k, v in pairs(pfDB["quests"]["data-turtle"]) do
+-      count = count + 1
+-    end
+-
+-    pfQuest:Debug("TurtleWoW loaded with |cff33ffcc" .. count .. "|r quests.")
+-
+-    -- check if the last count differs to the current amount of quests
+-    if not pfQuest_turtlecount or pfQuest_turtlecount ~= count then
+-      -- remove quest cache to force reinitialisation of all quests.
+-      pfQuest:Debug("New quests found. Reloading |cff33ffccCache|r")
+-      pfQuest_questcache = {}
+-    end
+-
+-    -- write current count to the saved variable
+-    pfQuest_turtlecount = count
++  this:UnregisterAllEvents()
++  -- check if the last count differs to the current amount of quests
++  local count = pfQuestPack.QuestCount()
++  if pfQuest_turtlecount ~= count then
++    -- remove quest cache to force reinitialisation of all quests.
++    pfQuest:Debug("New quests found. Reloading |cff33ffccCache|r")
++    pfQuest_questcache = {}
+   end
+-end)
+ 
+-local function GetGrayLevel(charLevel)
+-  if charLevel <= 5 then
+-    return 0
+-  elseif charLevel <= 49 then
+-    return charLevel - math.floor(charLevel / 10) - 5
+-  elseif charLevel == 50 then
+-    return 40
+-  elseif charLevel <= 59 then
+-    return charLevel - math.floor(charLevel / 5) - 1
+-  else
+-    return charLevel - 9
+-  end
+-end
++  -- write current count to the saved variable
++  pfQuest_turtlecount = count
++end)
+ 
+ local RANK_INFO = {
+   ["1"] = { text = "Elite",      r = 1, g = 0.5,  b = 0 },
+@@ -248,9 +138,8 @@ local function AddRankLine(tooltip, spawnid, spawntype)
+   -- in the unit table can therefore show an unrelated creature rank.
+   if not spawnid or spawntype ~= pfQuest_Loc["Unit"] then return end
+ 
+-  local units = pfDB["units"] and pfDB["units"]["data"]
+-  local unit = units and units[spawnid]
+-  local info = unit and unit["rnk"] and RANK_INFO[tostring(unit["rnk"])]
++  local _, _, rank = pfQuestPack.About("units", spawnid)
++  local info = rank and RANK_INFO[tostring(rank)]
+   if not info then return end
+ 
+   tooltip:AddDoubleLine((pfQuest_Loc["Rank"] or "Rank") .. ":", info.text, .8, .8, .8, info.r, info.g, info.b)
+@@ -274,425 +163,7 @@ local function AddSharedSpawnLine(tooltip, sharedspawns, primary)
+   tooltip:AddLine("Shared with: " .. table.concat(names, ", "), .7, .7, .7, true)
+ end
+ 
+--- Helper to gather item drop source info for a quest-starting item
+-local function GetItemDropSources(item, items, units, objects, refloot)
+-  local drop_sources = {}
+-  local sources_with_levels = {}
+-
+-  if items[item]["U"] then
+-    for unit, chance in pairs(items[item]["U"]) do
+-      local unit_name = pfDB["units"]["loc"][unit]
+-      if unit_name and not drop_sources[unit_name] then
+-        drop_sources[unit_name] = true
+-        local unit_level = units[unit] and units[unit]["lvl"] or "?"
+-        sources_with_levels[unit_name] = {level = unit_level, chance = chance}
+-      end
+-    end
+-  end
+-
+-  if items[item]["O"] then
+-    for object, chance in pairs(items[item]["O"]) do
+-      local obj_name = pfDB["objects"]["loc"][object]
+-      if obj_name and not drop_sources[obj_name] then
+-        drop_sources[obj_name] = true
+-        sources_with_levels[obj_name] = {level = "Object", chance = chance}
+-      end
+-    end
+-  end
+-
+-  if items[item]["R"] then
+-    for ref, chance in pairs(items[item]["R"]) do
+-      if refloot[ref] then
+-        if refloot[ref]["U"] then
+-          for unit in pairs(refloot[ref]["U"]) do
+-            local unit_name = pfDB["units"]["loc"][unit]
+-            if unit_name and not drop_sources[unit_name] then
+-              drop_sources[unit_name] = true
+-              local unit_level = units[unit] and units[unit]["lvl"] or "?"
+-              sources_with_levels[unit_name] = {level = unit_level, chance = chance}
+-            end
+-          end
+-        end
+-        if refloot[ref]["O"] then
+-          for object in pairs(refloot[ref]["O"]) do
+-            local obj_name = pfDB["objects"]["loc"][object]
+-            if obj_name and not drop_sources[obj_name] then
+-              drop_sources[obj_name] = true
+-              sources_with_levels[obj_name] = {level = "Object", chance = chance}
+-            end
+-          end
+-        end
+-      end
+-    end
+-  end
+-
+-  -- Build display text (up to 3 sources)
+-  local sources_text = ""
+-  local source_count = 0
+-  local display_count = 0
+-  for _ in pairs(drop_sources) do
+-    source_count = source_count + 1
+-  end
+-
+-  for source_name in pairs(drop_sources) do
+-    display_count = display_count + 1
+-    if display_count > 1 then sources_text = sources_text .. ", " end
+-    sources_text = sources_text .. source_name
+-    if display_count >= 3 then
+-      if source_count > 3 then
+-        sources_text = sources_text .. " (+" .. (source_count - 3) .. " more)"
+-      end
+-      break
+-    end
+-  end
+-
+-  return drop_sources, sources_with_levels, sources_text
+-end
+-
+--- Helper to find the best map source (most spawn points) for an item
+-local function GetBestItemSource(item, items, units, objects, refloot)
+-  local best_source = nil
+-  local best_count = 0
+-
+-  if items[item]["U"] then
+-    for unit, chance in pairs(items[item]["U"]) do
+-      if units[unit] and units[unit]["coords"] then
+-        local count = table.getn(units[unit]["coords"])
+-        if count > best_count then
+-          best_count = count
+-          best_source = {type = "unit", id = unit}
+-        end
+-      end
+-    end
+-  end
+-
+-  if items[item]["O"] then
+-    for object, chance in pairs(items[item]["O"]) do
+-      if objects[object] and objects[object]["coords"] then
+-        local count = table.getn(objects[object]["coords"])
+-        if count > best_count then
+-          best_count = count
+-          best_source = {type = "object", id = object}
+-        end
+-      end
+-    end
+-  end
+-
+-  if items[item]["R"] then
+-    for ref, chance in pairs(items[item]["R"]) do
+-      if refloot[ref] then
+-        if refloot[ref]["U"] then
+-          for unit in pairs(refloot[ref]["U"]) do
+-            if units[unit] and units[unit]["coords"] then
+-              local count = table.getn(units[unit]["coords"])
+-              if count > best_count then
+-                best_count = count
+-                best_source = {type = "unit", id = unit}
+-              end
+-            end
+-          end
+-        end
+-        if refloot[ref]["O"] then
+-          for object in pairs(refloot[ref]["O"]) do
+-            if objects[object] and objects[object]["coords"] then
+-              local count = table.getn(objects[object]["coords"])
+-              if count > best_count then
+-                best_count = count
+-                best_source = {type = "object", id = object}
+-              end
+-            end
+-          end
+-        end
+-      end
+-    end
+-  end
+-
+-  return best_source
+-end
+-
+--- Helper to add item drop map nodes for a given quest/item
+-local function AddItemDropNodes(id, item, meta, maps, quests, items, units, objects, refloot, sources_text, sources_with_levels)
+-  local best_source = GetBestItemSource(item, items, units, objects, refloot)
+-  if not best_source then return maps end
+-
+-  local coords_table = best_source.type == "unit" and units[best_source.id]["coords"] or objects[best_source.id]["coords"]
+-
+-  local zones_coords = {}
+-  for _, data in pairs(coords_table) do
+-    local x, y, zone = unpack(data)
+-    if zone > 0 and not zones_coords[zone] then
+-      zones_coords[zone] = {x, y}
+-    end
+-  end
+-
+-  for zone, coords in pairs(zones_coords) do
+-    local item_meta = {}
+-    for k, v in pairs(meta or {}) do item_meta[k] = v end
+-
+-    item_meta["QTYPE"] = "ITEM_START"
+-    item_meta["layer"] = 4
+-    item_meta["texture"] = pfQuestConfig.path.."\\img\\available"
+-
+-    local plevel = UnitLevel("player")
+-    if quests[id]["min"] and quests[id]["min"] > plevel then
+-      item_meta["vertex"] = { 1, .6, .6 }
+-      item_meta["layer"] = 2
+-    elseif quests[id]["lvl"] and quests[id]["lvl"] <= GetGrayLevel(plevel) then
+-      item_meta["vertex"] = { 1, 1, 1 }
+-      item_meta["layer"] = 2
+-    elseif quests[id]["event"] then
+-      item_meta["vertex"] = { .2, .8, 1 }
+-      item_meta["layer"] = 2
+-    end
+-
+-    if pfDB.quests.repeatable and pfDB.quests.repeatable[id] then
+-      item_meta["vertex"] = { .2, .8, 1 }
+-      item_meta["layer"] = 2
+-    end
+-
+-    item_meta["spawn"] = pfDB["items"]["loc"][item] or UNKNOWN
+-    item_meta["spawnid"] = item
+-    item_meta["item"] = pfDB["items"]["loc"][item]
+-    item_meta["dropsources"] = sources_text
+-    item_meta["dropsources_levels"] = sources_with_levels
+-    item_meta["title"] = item_meta["quest"] or item_meta["spawn"]
+-    item_meta["zone"] = zone
+-    item_meta["x"] = coords[1]
+-    item_meta["y"] = coords[2]
+-    item_meta["level"] = pfQuest_Loc["N/A"]
+-    item_meta["spawntype"] = "Item Drop"
+-    item_meta["respawn"] = pfQuest_Loc["N/A"]
+-    item_meta["qlvl"] = quests[id]["lvl"]
+-    item_meta["qmin"] = quests[id]["min"]
+-    item_meta["description"] = pfDatabase:BuildQuestDescription(item_meta)
+-
+-    maps = maps or {}
+-    maps[zone] = maps[zone] and maps[zone] + 1 or 1
+-    pfMap:AddNode(item_meta)
+-  end
+-
+-  return maps
+-end
+-
+--- Item Drop System: Override SearchQuestID to show item-start quests for current quest givers
+-local originalSearchQuestID = pfDatabase.SearchQuestID
+-pfDatabase.SearchQuestID = function(self, id, meta, maps)
+-  maps = originalSearchQuestID(self, id, meta, maps)
+-
+-  local quests = pfDB["quests"]["data"]
+-  local items = pfDB["items"]["data"]
+-  local units = pfDB["units"]["data"]
+-  local objects = pfDB["objects"]["data"]
+-  local refloot = pfDB["refloot"]["data"]
+-
+-  if not quests[id] then return maps end
+-
+-  if pfQuest_config["currentquestgivers"] == "1" then
+-    if quests[id]["start"] and not meta["qlogid"] then
+-      if quests[id]["start"]["I"] then
+-        for _, item in pairs(quests[id]["start"]["I"]) do
+-          if items[item] then
+-            local _, sources_with_levels, sources_text = GetItemDropSources(item, items, units, objects, refloot)
+-            maps = AddItemDropNodes(id, item, meta, maps, quests, items, units, objects, refloot, sources_text, sources_with_levels)
+-          end
+-        end
+-      end
+-    end
+-  end
+-
+-  return maps
+-end
+-
+-local function ItemDropQuestFilter(id, plevel, pclass, prace)
+-  local quests = pfDB["quests"]["data"]
+-
+-  -- hide active quest
+-  if pfQuest.questlog[id] then return end
+-  local repeatable = pfDB.quests.repeatable and pfDB.quests.repeatable[id]
+-  if repeatable and pfQuest_config["showrepeatable"] ~= "1" then return end
+-  -- Repeatable quests remain available after a prior turn-in.
+-  if pfQuest_history[id] and not repeatable then return end
+-  -- hide broken quests without names
+-  if not pfDB.quests.loc[id] or not pfDB.quests.loc[id].T then return end
+-
+-  local quest = quests[id]
+-  if not quest then return end
+-
+-  -- hide missing pre-quests
+-  if quest["pre"] then
+-    local one_complete = nil
+-    for _, prequest in pairs(quest["pre"]) do
+-      if pfQuest_history[prequest] then
+-        one_complete = true
+-      end
+-    end
+-    if not one_complete then return end
+-  end
+-
+-  -- hide non-available quests for your race
+-  if quest["race"] and not ( bit.band(quest["race"], prace) == prace ) then return end
+-  -- hide non-available quests for your class
+-  if quest["class"] and not ( bit.band(quest["class"], pclass) == pclass ) then return end
+-  -- hide non-available quests for your profession
+-  if quest["skill"] and not pfDatabase:GetPlayerSkill(quest["skill"]) then return end
+-  local levelRange = pfQuest_config["questpinlevelrange"] or "off"
+-  if levelRange == "all" then levelRange = "off" end
+-  if levelRange ~= "off" and quest["lvl"] then
+-    local color = pfQuestCompat.GetDifficultyColor(tonumber(quest["lvl"]))
+-    local rank
+-    if color.r > .9 and color.g < .15 then
+-      rank = 5
+-    elseif color.r > .9 and color.g < .9 then
+-      rank = 4
+-    elseif color.r > .9 then
+-      rank = 3
+-    elseif color.g > color.r then
+-      rank = 2
+-    else
+-      rank = 1
+-    end
+-    local threshold = ({ red = 5, orange = 4, yellow = 3, green = 2, gray = 1 })[levelRange]
+-    local direction = pfQuest_config["questpinleveldirection"] == "higher" and "higher" or "lower"
+-    if threshold and direction == "lower" and rank > threshold then return end
+-    if threshold and direction == "higher" and rank < threshold then return end
+-  elseif quest["min"] and quest["min"] > plevel + (pfQuest_config["showhighlevel"] == "1" and 3 or 0) then
+-    -- Match base pfQuest: the extra three required levels are optional.
+-    return
+-  end
+-
+-  -- Item-start quests are added after base SearchQuests and therefore must
+-  -- enforce the normal low-level preference themselves. Keep this setting
+-  -- authoritative in both optional Level Range directions, matching base
+-  -- quest-giver filtering.
+-  if quest["lvl"] and quest["lvl"] < plevel - 4 and pfQuest_config["showlowlevel"] == "0" then
+-    return
+-  end
+-
+-  return true
+-end
+-
+-local originalSearchQuests = pfDatabase.SearchQuests
+-pfDatabase.SearchQuests = function(self, meta, maps)
+-  maps = originalSearchQuests(self, meta, maps)
+-
+-  local quests = pfDB["quests"]["data"]
+-  local items = pfDB["items"]["data"]
+-  local units = pfDB["units"]["data"]
+-  local objects = pfDB["objects"]["data"]
+-  local refloot = pfDB["refloot"]["data"]
+-
+-  local plevel = UnitLevel("player")
+-  local pfaction = UnitFactionGroup("player")
+-  pfaction = pfaction == "Horde" and "H" or pfaction == "Alliance" and "A" or "GM"
+-
+-  local _, race = UnitRace("player")
+-  local prace = pfDatabase:GetBitByRace(race)
+-  local _, class = UnitClass("player")
+-  local pclass = pfDatabase:GetBitByClass(class)
+-
+-  for id in pairs(quests) do
+-    if quests[id]["start"] and quests[id]["start"]["I"] and ItemDropQuestFilter(id, plevel, pclass, prace) then
+-      -- Additional faction check for quest enders
+-      local validFaction = true
+-      if quests[id]["end"] and quests[id]["end"]["U"] then
+-        validFaction = false
+-        for _, unit in pairs(quests[id]["end"]["U"]) do
+-          local unitData = units[unit]
+-          if pfDatabase:IsFriendly(unit) or (unitData and not unitData["fac"]) then
+-            validFaction = true
+-            break
+-          end
+-        end
+-      end
+-
+-      if validFaction then
+-        for _, item in pairs(quests[id]["start"]["I"]) do
+-          if items[item] then
+-            local _, sources_with_levels, sources_text = GetItemDropSources(item, items, units, objects, refloot)
+-
+-            local quest_meta = {}
+-            for k, v in pairs(meta or {}) do quest_meta[k] = v end
+-            quest_meta["quest"] = pfDB["quests"]["loc"][id] and pfDB["quests"]["loc"][id].T or UNKNOWN
+-            quest_meta["questid"] = id
+-
+-            maps = AddItemDropNodes(id, item, quest_meta, maps, quests, items, units, objects, refloot, sources_text, sources_with_levels)
+-          end
+-        end
+-      end
+-    end
+-  end
+-
+-  return maps
+-end
+-
+--- Override BuildQuestDescription to handle ITEM_START quest type
+-local originalBuildQuestDescription = pfDatabase.BuildQuestDescription
+-pfDatabase.BuildQuestDescription = function(self, meta)
+-  if meta and meta.QTYPE == "ITEM_START" then
+-    if not meta.title or not meta.quest then return meta.description end
+-    if meta.dropsources and meta.dropsources ~= "" then
+-      return string.format("Loot |cff33ffcc[%s]|r from |cff33ffcc%s|r to obtain |cff66ff66[!]|cff33ffcc %s|r", (meta.spawn or UNKNOWN), meta.dropsources, (meta.quest or UNKNOWN))
+-    else
+-      return string.format("Loot |cff33ffcc[%s]|r to obtain |cff66ff66[!]|cff33ffcc %s|r", (meta.spawn or UNKNOWN), (meta.quest or UNKNOWN))
+-    end
+-  end
+-  return originalBuildQuestDescription(self, meta)
+-end
+-
+--- Extend QuestFilter with a few title-based quest hide options (settings
+--- added in pfQuest-worldmap.lua's "Quest Filters" section)
+-local originalQuestFilter = pfDatabase.QuestFilter
+-pfDatabase.QuestFilter = function(self, id, plevel, pclass, prace)
+-  if not originalQuestFilter(self, id, plevel, pclass, prace) then
+-    return
+-  end
+-
+-  local title = pfDB.quests.loc[id] and pfDB.quests.loc[id].T
+-
+-  if title then
+-    -- hide PvP/battleground quests
+-    if pfQuest_config["hidePvPQuests"] == "1" and not string.find(title, "Alteraci Shilling") and (
+-      string.find(title, "Warsong") or
+-      string.find(title, "Arathi") or
+-      string.find(title, "Alterac") or
+-      string.find(title, "Battleground") or
+-      string.find(title, "Call to Skirmish")
+-    ) then
+-      return
+-    end
+-
+-    -- hide cloth donation quests
+-    if pfQuest_config["hideDonationQuests"] == "1" and (
+-      string.find(title, "A Donation of Wool") or
+-      string.find(title, "A Donation of Silk") or
+-      string.find(title, "A Donation of Mageweave") or
+-      string.find(title, "A Donation of Runecloth") or
+-      string.find(title, "Additional Runecloth")
+-    ) then
+-      return
+-    end
+-
+-    -- hide chicken quests
+-    if pfQuest_config["hideChickenQuests"] == "1" and string.find(title, "CLUCK!") then
+-      return
+-    end
+-
+-    -- hide Felwood corrupted flower quests
+-    if pfQuest_config["hideFelwoodFlowers"] == "1" and (
+-      title == "Corrupted Windblossom" or
+-      title == "Corrupted Whipper Root" or
+-      title == "Corrupted Songflower" or
+-      title == "Corrupted Night Dragon"
+-    ) then
+-      return
+-    end
+-  end
+-
+-  return true
+-end
+-
+--- Override NodeEnter to show custom tooltips for ITEM_START nodes
+-local originalNodeEnter = pfMap.NodeEnter
++-- ---- the tooltip of a pin
+ local function AddConfiguredClickModifier(text, tooltip)
+   if pfQuest_config["continentClickThrough"] == "1" and tooltip == WorldMapTooltip then
+     text = string.gsub(text, "<Shift>%-Click", "<Ctrl>%-<Shift>%-Click")
+@@ -710,128 +181,81 @@ local function AddWorldMapHideHint(tooltip)
+   end
+ end
+ 
+-pfMap.NodeEnter = function()
+-  if not this or not this.node then
+-    if originalNodeEnter then originalNodeEnter() end
+-    return
+-  end
++-- (units and objects share their numbers: an object's pin has nothing to do with the unit of that number)
++local function HasLoot(pin)
++  return pin.spawnid and pin.spawntype == pfQuest_Loc["Unit"] and pfQuestLoot and pfQuestLoot.HasDrops and pfQuestLoot.ShowPinned
++    and pfQuestLoot.HasDrops(pin.spawnid)
++end
+ 
+-  if pfMap.BeginNodeTooltip then pfMap:BeginNodeTooltip(this) end
++pfMap.NodeEnter = function()
++  if not this or not this.node then return end
++  pfMap:BeginNodeTooltip(this)
+ 
+-  local hasItemStart = false
+-  local itemStartMeta = nil
+-  for title, meta in pairs(this.node) do
+-    if meta.QTYPE == "ITEM_START" and meta.dropsources_levels then
+-      hasItemStart = true
+-      itemStartMeta = meta
+-      break
+-    end
++  -- an item that starts a quest: where it drops instead of a level
++  local item
++  for _, meta in pairs(this.node) do
++    if meta.QTYPE == "ITEM_START" then item = meta break end
+   end
+ 
+-  if hasItemStart and itemStartMeta then
+-    local tooltip = this.worldmap and WorldMapTooltip or GameTooltip
+-    tooltip:SetOwner(this, "ANCHOR_LEFT")
+-    this.spawn = this.spawn or UNKNOWN
+-    tooltip:SetText(this.spawn..(pfQuest_config.showids == "1" and " |cffcccccc("..this.spawnid..")|r" or ""), .3, 1, .8)
+-    tooltip:AddDoubleLine(pfQuest_Loc["Type"] .. ":", (this.spawntype or UNKNOWN), .8,.8,.8, 1,1,1)
+-    AddRankLine(tooltip, this.spawnid, this.spawntype)
+-    AddSharedSpawnLine(tooltip, this.sharedspawns, this.spawn)
+-
+-    if itemStartMeta.dropsources_levels then
+-      tooltip:AddLine(" ")
+-      tooltip:AddLine("Drops from:", .8,.8,.8)
+-
+-      local sorted_sources = {}
+-      for source_name, data in pairs(itemStartMeta.dropsources_levels) do
+-        table.insert(sorted_sources, {name = source_name, level = data.level, chance = data.chance or 0})
+-      end
+-
+-      table.sort(sorted_sources, function(a, b)
+-        return a.chance > b.chance
+-      end)
+-
+-      local count = 0
+-      for _, source in ipairs(sorted_sources) do
+-        count = count + 1
+-        if count <= 5 then
+-          tooltip:AddLine("  " .. source.name .. " (" .. source.level .. ") - " .. source.chance .. "%", 1,1,1)
+-        end
+-      end
+-
+-      if table.getn(sorted_sources) > 5 then
+-        tooltip:AddLine("  (+" .. (table.getn(sorted_sources) - 5) .. " more)", .7,.7,.7)
+-      end
+-    end
++  local tooltip = this.worldmap and WorldMapTooltip or GameTooltip
++  tooltip:SetOwner(this, "ANCHOR_LEFT")
++  this.spawn = this.spawn or UNKNOWN
++  tooltip:SetText(this.spawn..(pfQuest_config.showids == "1" and " |cffcccccc("..this.spawnid..")|r" or ""), .3, 1, .8)
++  if not item then tooltip:AddDoubleLine(pfQuest_Loc["Level"] .. ":", (this.level or UNKNOWN), .8,.8,.8, 1,1,1) end
++  tooltip:AddDoubleLine(pfQuest_Loc["Type"] .. ":", (this.spawntype or UNKNOWN), .8,.8,.8, 1,1,1)
++  AddRankLine(tooltip, this.spawnid, this.spawntype)
++  AddSharedSpawnLine(tooltip, this.sharedspawns, this.spawn)
+ 
++  if item then
++    tooltip:AddLine(" ")
++    tooltip:AddLine("Drops from:", .8,.8,.8)
++    local sources = pfDatabase:GetItemSources(item.spawnid)
++    local count = table.getn(sources)
++    for i = 1, math.min(count, 5) do
++      local source = sources[i]
++      tooltip:AddLine("  " .. source.name .. " (" .. source.level .. ") - " .. source.chance .. "%", 1,1,1)
++    end
++    if count > 5 then tooltip:AddLine("  (+" .. (count - 5) .. " more)", .7,.7,.7) end
+     tooltip:AddLine(" ")
+-
+-    for title, meta in pairs(this.node) do
+-      pfMap:ShowTooltip(meta, tooltip)
+-    end
+-
+-    if pfQuest_config["tooltiphelp"] == "1" then
+-      local text = string.gsub(pfQuest_Loc["Use <Shift>-Click To Mark Quest As Done"], "^Use ", "")
+-      text = AddConfiguredClickModifier(text, tooltip)
+-      tooltip:AddLine(text, .6, .6, .6)
+-      if tooltip == GameTooltip then
+-        tooltip:AddLine(pfQuest_Loc["Hold <Ctrl> To Hide Minimap Nodes"], .6, .6, .6)
+-      end
+-      AddWorldMapHideHint(tooltip)
+-      tooltip:Show()
+-    end
+-
+-    pfMap.highlight = pfQuest_config["mouseover"] == "1" and this.title
+   else
+-    if pfQuestCompat and pfQuestCompat.client and pfQuestCompat.client >= 30300 then
+-      WorldMapPOIFrame.allowBlobTooltip = false
+-    end
+-
+-    local tooltip = this.worldmap and WorldMapTooltip or GameTooltip
+-    tooltip:SetOwner(this, "ANCHOR_LEFT")
+-    this.spawn = this.spawn or UNKNOWN
+-    tooltip:SetText(this.spawn..(pfQuest_config.showids == "1" and " |cffcccccc("..this.spawnid..")|r" or ""), .3, 1, .8)
+-    tooltip:AddDoubleLine(pfQuest_Loc["Level"] .. ":", (this.level or UNKNOWN), .8,.8,.8, 1,1,1)
+-    tooltip:AddDoubleLine(pfQuest_Loc["Type"] .. ":", (this.spawntype or UNKNOWN), .8,.8,.8, 1,1,1)
+-    AddRankLine(tooltip, this.spawnid, this.spawntype)
+-    AddSharedSpawnLine(tooltip, this.sharedspawns, this.spawn)
+     tooltip:AddDoubleLine(pfQuest_Loc["Respawn"] .. ":", (this.respawn or UNKNOWN), .8,.8,.8, 1,1,1)
++  end
+ 
+-    for title, meta in pairs(this.node) do
+-      pfMap:ShowTooltip(meta, tooltip)
+-    end
+-
+-    if pfQuest_config["tooltiphelp"] == "1" then
+-      local text = string.gsub(pfQuest_Loc["Use <Shift>-Click To Remove Nodes"], "^Use ", "")
+-      local shifttext
+-
+-      if this.cluster then
+-        text = pfQuest_Loc["Hold <Ctrl> To Hide Cluster"]
+-      elseif tooltip == GameTooltip then
+-        text = pfQuest_Loc["Hold <Ctrl> To Hide Minimap Nodes"]
+-        shifttext = this.questid and this.texture and this.layer < 5
+-          and string.gsub(pfQuest_Loc["Use <Shift>-Click To Mark Quest As Done"], "^Use ", "")
+-          or string.gsub(pfQuest_Loc["Use <Shift>-Click To Remove Nodes"], "^Use ", "")
+-      elseif not this.texture then
+-        text = pfQuest_Loc["Click Node To Change Color"]
+-      elseif this.questid and this.texture and this.layer < 5 then
+-        text = string.gsub(pfQuest_Loc["Use <Shift>-Click To Mark Quest As Done"], "^Use ", "")
+-      end
++  for title, meta in pairs(this.node) do
++    pfMap:ShowTooltip(meta, tooltip)
++  end
+ 
+-      text = AddConfiguredClickModifier(text, tooltip)
++  if pfQuest_config["tooltiphelp"] == "1" then
++    local mark = pfQuest_Loc["Use <Shift>-Click To Mark Quest As Done"]
++    local text, shifttext = pfQuest_Loc["Use <Shift>-Click To Remove Nodes"], nil
+ 
+-      tooltip:AddLine(text, .6, .6, .6)
+-      if shifttext then tooltip:AddLine(shifttext, .6, .6, .6) end
+-      AddWorldMapHideHint(tooltip)
++    if item then
++      text = mark
++      shifttext = tooltip == GameTooltip and pfQuest_Loc["Hold <Ctrl> To Hide Minimap Nodes"]
++    elseif this.cluster then
++      text = pfQuest_Loc["Hold <Ctrl> To Hide Cluster"]
++    elseif tooltip == GameTooltip then
++      shifttext = string.gsub(this.questid and this.texture and this.layer < 5 and mark or text, "^Use ", "")
++      text = pfQuest_Loc["Hold <Ctrl> To Hide Minimap Nodes"]
++    elseif not this.texture then
++      text = pfQuest_Loc["Click Node To Change Color"]
++    elseif this.questid and this.texture and this.layer < 5 then
++      text = mark
++    end
+ 
+-      if this.spawnid and pfQuestLoot and pfQuestLoot.HasDrops and pfQuestLoot.HasDrops(this.spawnid) then
+-        tooltip:AddLine(AddConfiguredClickModifier(pfQuest_Loc["Alt-Click To Show Item Drops"] or "Alt-Click To Show Item Drops", tooltip), .6, .6, .6)
+-      end
++    text = string.gsub(text, "^Use ", "")
++    tooltip:AddLine(AddConfiguredClickModifier(text, tooltip), .6, .6, .6)
++    if shifttext then tooltip:AddLine(shifttext, .6, .6, .6) end
++    AddWorldMapHideHint(tooltip)
+ 
+-      tooltip:Show()
++    if not item and HasLoot(this) then
++      tooltip:AddLine(AddConfiguredClickModifier(pfQuest_Loc["Alt-Click To Show Item Drops"] or "Alt-Click To Show Item Drops", tooltip), .6, .6, .6)
+     end
+ 
+-    pfMap.highlight = pfQuest_config["mouseover"] == "1" and this.title
++    tooltip:Show()
+   end
++
++  pfMap.highlight = pfQuest_config["mouseover"] == "1" and this.title
+ end
+ 
+ local originalNodeClick = pfMap.NodeClick
+@@ -840,7 +264,7 @@ pfMap.NodeClick = function()
+     pfQuestLoot.lastClickTrace = "map alt=" .. tostring(IsAltKeyDown()) .. " spawn=" .. tostring(this and this.spawnid)
+   end
+   if IsAltKeyDown() and this.spawnid then
+-    if pfQuestLoot and pfQuestLoot.HasDrops and pfQuestLoot.ShowPinned and pfQuestLoot.HasDrops(this.spawnid) then
++    if HasLoot(this) then
+       local ok, err = pcall(pfQuestLoot.ShowPinned, this)
+       if not ok then
+         DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[UpsiQuest]|r ShowPinned error: " .. tostring(err))
+@@ -864,7 +288,7 @@ local function MinimapLootNodeClick()
+   end
+   this.lootPanelAltMouseDown = nil
+   if altClick and this.spawnid then
+-    if pfQuestLoot and pfQuestLoot.HasDrops and pfQuestLoot.ShowPinned and pfQuestLoot.HasDrops(this.spawnid) then
++    if HasLoot(this) then
+       local ok, err = pcall(pfQuestLoot.ShowPinned, this)
+       if not ok then
+         DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[UpsiQuest]|r ShowPinned error: " .. tostring(err))
+diff --git a/pfquest/turtle-pfQuest-announce.lua b/pfquest/turtle-pfQuest-announce.lua
+index 9f97ac9..ebae170 100644
+--- a/pfquest/turtle-pfQuest-announce.lua
++++ b/pfquest/turtle-pfQuest-announce.lua
+@@ -3,17 +3,8 @@ local pfQuestCompat = pfQuestCompat -- pfUI Octo: kept even if the global goes
+ local objectiveState = {}
+ 
+ local function GetQuestIdByTitle(questTitle)
+-    if not questTitle or not pfDB or not pfDB["quests"] or not pfDB["quests"]["enUS"] then
+-        return nil
+-    end
+-
+-    for questId, localizedData in pairs(pfDB["quests"]["enUS"]) do
+-        if localizedData["T"] == questTitle then
+-            return questId
+-        end
+-    end
+-
+-    return nil
++    local ids = pfQuestPack.Ids("quests", questTitle)
++    return ids and ids[1]
+ end
+ 
+ local function FindQuestForObjective(objectiveName)
+@@ -107,8 +98,9 @@ end
+ 
+ local pendingAnnounces = {}
+ local announceDelayFrame = CreateFrame("Frame")
++announceDelayFrame:Hide()
+ announceDelayFrame:SetScript("OnUpdate", function()
+-    if table.getn(pendingAnnounces) == 0 then return end
++    if table.getn(pendingAnnounces) == 0 then this:Hide() return end
+ 
+     local elapsed = arg1 or 0
+     local i = 1
+@@ -127,6 +119,7 @@ end)
+ 
+ local function ScheduleAnnounce(delay, fn)
+     table.insert(pendingAnnounces, {timer = delay, fn = fn})
++    announceDelayFrame:Show()
+ end
+ 
+ local function OnQuestUpdate(message, previewOnly)
+diff --git a/pfquest/turtle-pfQuest-config-resize.lua b/pfquest/turtle-pfQuest-config-resize.lua
+index bfc5336..f3f5cf0 100644
+--- a/pfquest/turtle-pfQuest-config-resize.lua
++++ b/pfquest/turtle-pfQuest-config-resize.lua
+@@ -121,21 +121,5 @@ local function InstallConfigResize()
+   return true
+ end
+ 
+-local loader = CreateFrame("Frame")
+-loader:RegisterEvent("PLAYER_LOGIN")
+-loader:SetScript("OnEvent", function()
+-  local elapsed = 0
+-  loader:SetScript("OnUpdate", function()
+-    elapsed = elapsed + arg1
+-    if elapsed >= 0.2 and not loader.configRebuilt and pfQuest and pfQuest.RebuildConfigUI then
+-      pfQuest.RebuildConfigUI()
+-      loader.configRebuilt = true
+-    end
+-    -- The feature config rebuild runs for a few frames after VARIABLES_LOADED.
+-    -- Wait for it before applying the persisted scale.
+-    if elapsed >= 1 and (InstallConfigResize() or elapsed > 5) then
+-      loader:SetScript("OnUpdate", nil)
+-      loader:UnregisterAllEvents()
+-    end
+-  end)
+-end)
++-- (config.lua calls it when the window opens for the first time)
++pfQuestConfig.InstallResize = InstallConfigResize
+diff --git a/pfquest/turtle-pfQuest-lootpanel.lua b/pfquest/turtle-pfQuest-lootpanel.lua
+index 6f78c11..8871abb 100644
+--- a/pfquest/turtle-pfQuest-lootpanel.lua
++++ b/pfquest/turtle-pfQuest-lootpanel.lua
+@@ -15,49 +15,28 @@ local RANK_INFO = {
+   ["4"] = { text = "Rare",       r = 1, g = 1,    b = 0 },
+ }
+ 
+-local unitDropsCache = {}
+-
+ -- fixed cutoff for the optional "hide world drops" setting: items/pools
+ -- shared by more units than this are treated as generic world-drops
+ local WORLD_DROP_THRESHOLD = 200
+ 
+-local function CountEntries(t)
+-  local n = 0
+-  for _ in pairs(t) do n = n + 1 end
+-  return n
+-end
+-
+-local function BuildDropsForUnit(unitid)
+-  unitid = tonumber(unitid) or unitid
+-  local cached = unitDropsCache[unitid]
+-  if cached then return cached end
+-
+-  local items = pfDB["items"]["data"]
+-  local refloot = pfDB["refloot"]["data"]
+-  local list = {}
+-  local seen = {}
+-
+-  for itemid, item in pairs(items) do
+-    if not item["reference-token"] and item["U"] and item["U"][unitid] and not seen[itemid] then
+-      seen[itemid] = true
+-      local sourceCount = CountEntries(item["U"])
+-      table.insert(list, { item = itemid, chance = item["U"][unitid] or 0, isRef = false, sourceCount = sourceCount })
+-    elseif not item["reference-token"] and item["R"] and not seen[itemid] then
+-      for ref, chance in pairs(item["R"]) do
+-        local refdata = refloot[ref]
+-        if refdata and refdata["U"] and refdata["U"][unitid] then
+-          seen[itemid] = true
+-          local sourceCount = CountEntries(refdata["U"])
+-          table.insert(list, { item = itemid, chance = chance or 0, isRef = true, sourceCount = sourceCount })
+-          break
+-        end
+-      end
+-    end
+-  end
+-
+-  table.sort(list, function(a, b) return a.chance > b.chance end)
+-  unitDropsCache[unitid] = list
+-  return list
++-- What a unit drops, looked up when it is asked for. (24 Dec 2026: this found nothing since 29 Nov 2026, when the
++-- database began to come in pieces. All 25,000 items have to be looked through, so it is done in small steps.)
++local unitDrops, unitDropsCount = {}, 0
++local search = CreateFrame("Frame")
++search:Hide()
++search:SetScript("OnUpdate", function()
++  local list = this.step(30)
++  if not list then return end
++  this:Hide()
++  this.step = nil
++  if unitDropsCount >= 20 then unitDrops, unitDropsCount = {}, 0 end
++  unitDrops[this.unit], unitDropsCount = list, unitDropsCount + 1
++  this.found()
++end)
++local function FindDrops(unitid, found)
++  if unitDrops[unitid] then found() return end
++  search.unit, search.found, search.step = unitid, found, pfQuestPack.Drops(unitid)
++  search:Show()
+ end
+ 
+ local questStarterItems = {}
+@@ -68,15 +47,9 @@ local function BuildQuestStarterIndex()
+   questStarterIndexBuilt = true
+ 
+   local quests = pfDB["quests"]["data"]
+-  if not quests then return end
+-
+-  for _, quest in pairs(quests) do
+-    if quest["start"] and quest["start"]["I"] then
+-      for _, itemid in pairs(quest["start"]["I"]) do
+-        questStarterItems[itemid] = true
+-      end
+-    end
+-  end
++  pfQuestPack.EachItemStart(function(id)
++    for _, itemid in pairs(quests[id]["start"]["I"]) do questStarterItems[itemid] = true end
++  end)
+ end
+ 
+ -- Vanilla returns type/texture at 5/9; newer APIs add itemLevel and use 6/10.
+@@ -113,7 +86,7 @@ local function PassesCategoryFilters(itemid)
+ end
+ 
+ local function GetVisibleDrops(unitid)
+-  local drops = BuildDropsForUnit(unitid)
++  local drops = unitDrops[unitid]
+   if not drops or table.getn(drops) == 0 then return nil end
+ 
+   local showReference = pfQuest_config and pfQuest_config["lootPanelShowReference"] == "1"
+@@ -280,8 +253,8 @@ local function LayoutButton(button, index, topOffset)
+   button:SetFrameLevel(panel:GetFrameLevel() + 1)
+ end
+ 
+-local function RankText(unitData)
+-  local info = unitData and unitData["rnk"] and RANK_INFO[tostring(unitData["rnk"])]
++local function RankText(rank)
++  local info = rank and RANK_INFO[tostring(rank)]
+   if not info then return nil end
+   return string.format("Rank: |cff%02x%02x%02x%s|r", info.r * 255, info.g * 255, info.b * 255, info.text)
+ end
+@@ -296,6 +269,7 @@ function pfQuestLoot.Hide()
+   pinned = false
+   pinnedUnitId = nil
+   panel.openedFromWorldMap = nil
++  search:Hide()
+   panel:Hide()
+ end
+ 
+@@ -395,7 +369,10 @@ SlashCmdList["PFQUESTLOOTICONS"] = function()
+ end
+ 
+ function pfQuestLoot.HasDrops(unitid)
+-  local drops = unitid and GetVisibleDrops(unitid)
++  if not unitid then return false end
++  -- (not looked up yet: whether it has any at all)
++  if not unitDrops[unitid] then return pfQuestPack.HasDrops(unitid) end
++  local drops = GetVisibleDrops(unitid)
+   return drops ~= nil and table.getn(drops) > 0
+ end
+ 
+@@ -425,22 +402,27 @@ function pfQuestLoot.ShowPinned(nodeFrame)
+     return
+   end
+ 
+-  local unitData = pfDB["units"]["data"][unitid]
+-  if not unitData then
+-    pfQuestLoot.lastShowTrace = "no unit data"
+-    return
+-  end
++  local _, _, rank = pfQuestPack.About("units", unitid)
++  -- (kept: the pin may show something else once the drops are found)
++  local pin = { frame = nodeFrame, unitid = unitid, rank = rank, spawn = nodeFrame.spawn, level = nodeFrame.level,
++    spawntype = nodeFrame.spawntype, respawn = nodeFrame.respawn, left = nodeFrame:GetLeft(), bottom = nodeFrame:GetBottom(),
++    worldmap = nodeFrame.worldmap or nodeFrame:GetParent() == WorldMapButton }
++  FindDrops(unitid, function() pfQuestLoot.Open(pin) end)
++end
+ 
++function pfQuestLoot.Open(pin)
++  local unitid = pin.unitid
++  pfQuestLoot.pin = pin
+   local headerLines = {
+-    "|cff4dffcc" .. (nodeFrame.spawn or UNKNOWN) .. "|r",
+-    (pfQuest_Loc["Level"] or "Level") .. ": " .. (nodeFrame.level or UNKNOWN),
+-    (pfQuest_Loc["Type"] or "Type") .. ": " .. (nodeFrame.spawntype or UNKNOWN),
++    "|cff4dffcc" .. (pin.spawn or UNKNOWN) .. "|r",
++    (pfQuest_Loc["Level"] or "Level") .. ": " .. (pin.level or UNKNOWN),
++    (pfQuest_Loc["Type"] or "Type") .. ": " .. (pin.spawntype or UNKNOWN),
+   }
+ 
+-  local rankText = RankText(unitData)
++  local rankText = RankText(pin.rank)
+   if rankText then table.insert(headerLines, rankText) end
+ 
+-  table.insert(headerLines, (pfQuest_Loc["Respawn"] or "Respawn") .. ": " .. (nodeFrame.respawn or UNKNOWN))
++  table.insert(headerLines, (pfQuest_Loc["Respawn"] or "Respawn") .. ": " .. (pin.respawn or UNKNOWN))
+ 
+   local drops = GetVisibleDrops(unitid)
+   local dropCount = drops and min(table.getn(drops), MAX_ICONS) or 0
+@@ -472,7 +454,7 @@ function pfQuestLoot.ShowPinned(nodeFrame)
+   -- enhanced zone-map surface.  The pin retains its worldmap flag, while its
+   -- parent is no longer WorldMapButton; use that flag so the loot panel stays
+   -- in the visible world-map hierarchy.
+-  panel.openedFromWorldMap = nodeFrame.worldmap or nodeFrame:GetParent() == WorldMapButton
++  panel.openedFromWorldMap = pin.worldmap
+ 
+   panel:SetWidth(contentWidth + PANEL_MARGIN * 2)
+   panel:SetHeight(headerHeight + PANEL_MARGIN + (ok and gridHeight or noItemsHeight))
+@@ -485,12 +467,11 @@ function pfQuestLoot.ShowPinned(nodeFrame)
+     -- the panel part of the map UI so it is visible in front of map pins.
+     panel:SetParent(WorldMapFrame)
+     panel:SetFrameLevel(WorldMapFrame:GetFrameLevel() + 100)
+-    panel:SetPoint("TOPLEFT", nodeFrame, "BOTTOMLEFT", 0, -6)
++    panel:SetPoint("TOPLEFT", pin.frame, "BOTTOMLEFT", 0, -6)
+   else
+     panel:SetParent(UIParent)
+-    local left, bottom = nodeFrame:GetLeft(), nodeFrame:GetBottom()
+-    if left and bottom then
+-      panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, bottom - 6)
++    if pin.left and pin.bottom then
++      panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", pin.left, pin.bottom - 6)
+     else
+       panel:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+     end
+@@ -503,7 +484,7 @@ end
+ 
+ -- Reuse the displayed unit and cached source list when filter controls change.
+ function pfQuestLoot.ApplySettings()
+-  if pinned and pinnedUnitId then pfQuestLoot.RefreshPinned(pinnedUnitId) end
++  if pinned and pfQuestLoot.pin then pfQuestLoot.Open(pfQuestLoot.pin) end
+ end
+ 
+ local pendingQualityElapsed = 0
+@@ -550,14 +531,6 @@ panel:SetScript("OnUpdate", function()
+   end
+ end)
+ 
+-local mapWatcher = CreateFrame("Frame")
+-mapWatcher:RegisterEvent("WORLD_MAP_UPDATE")
+-mapWatcher:SetScript("OnEvent", function()
+-  unitDropsCache = {}
+-  itemQueryAttempts = {}
+-  itemQueryTimes = {}
+-end)
+-
+ if WorldMapFrame then
+   local previousOnHide = WorldMapFrame:GetScript("OnHide")
+   WorldMapFrame:SetScript("OnHide", function()
+@@ -567,7 +540,6 @@ if WorldMapFrame then
+       pfQuestLoot.Hide()
+       panel:SetParent(UIParent)
+     end
+-    unitDropsCache = {}
+     itemQueryAttempts = {}
+     itemQueryTimes = {}
+   end)
+diff --git a/pfquest/turtle-pfQuest-partyprogress.lua b/pfquest/turtle-pfQuest-partyprogress.lua
+index 46c0010..4b9f058 100644
+--- a/pfquest/turtle-pfQuest-partyprogress.lua
++++ b/pfquest/turtle-pfQuest-partyprogress.lua
+@@ -96,11 +96,9 @@ local function RebuildQuestMappings()
+         local localizedData = pfDB["quests"]["enUS"][questId]
+         if localizedData then candidateQuests[questId] = localizedData end
+     end
+-    if next(unresolvedTitles) then
+-        for questId, localizedData in pairs(pfDB["quests"]["enUS"]) do
+-            if localizedData["T"] and unresolvedTitles[localizedData["T"]] then
+-                candidateQuests[questId] = localizedData
+-            end
++    for title in pairs(unresolvedTitles) do
++        for _, questId in ipairs(pfQuestPack.Ids("quests", title) or {}) do
++            candidateQuests[questId] = pfDB["quests"]["enUS"][questId]
+         end
+     end
+ 
+diff --git a/pfquest/turtle-pfQuest-worldmap.lua b/pfquest/turtle-pfQuest-worldmap.lua
+index c044670..64fa065 100644
+--- a/pfquest/turtle-pfQuest-worldmap.lua
++++ b/pfquest/turtle-pfQuest-worldmap.lua
+@@ -627,20 +627,6 @@ function pfMap:UpdateNode(frame, node, color, obj, distance)
+     ResizeContinentNode(frame)
+ end
+ 
+-local function GetGrayLevel(charLevel)
+-    if charLevel <= 5 then
+-        return 0
+-    elseif charLevel <= 49 then
+-        return charLevel - math.floor(charLevel / 10) - 5
+-    elseif charLevel == 50 then
+-        return 40
+-    elseif charLevel <= 59 then
+-        return charLevel - math.floor(charLevel / 5) - 1
+-    else
+-        return charLevel - 9
+-    end
+-end
+-
+ -- Where each continent sits within the combined world-view canvas.
+ -- Same {width, height, left, top} format as the mapData entries above,
+ local IDENTITY_LAYOUT = {1, 1, 0, 0}
+@@ -730,9 +716,9 @@ local function GetContinentItemKeys(node)
+         local qtype = tostring(data.QTYPE or "")
+         local itemSource = data.item and (not data.questid
+             or string.find(qtype, "ITEM_OBJECTIVE", 1, true) == 1)
+-        if not itemSource then return nil end
++        if not itemSource or not data.itemid then return nil end
+ 
+-        local key = tostring(data.questid or "DB") .. ":" .. tostring(data.itemid or data.item)
++        local key = tostring(data.questid or "DB") .. ":" .. data.itemid
+         if not seen[key] then
+             seen[key] = true
+             table.insert(keys, key)
+@@ -749,7 +735,7 @@ local function ThinContinentItemNode(processedQuests, node, continent, x, y)
+     -- overview sparse; zone and minimap nodes are never filtered here.
+     local spacing = continentItemSpacing
+     for _, data in pairs(node) do
+-        if data.itemid == 8831 or data.item == "Purple Lotus" then spacing = 0.04 end
++        if data.itemid == 8831 then spacing = 0.04 end
+     end
+ 
+     processedQuests.itemDensityBuckets = processedQuests.itemDensityBuckets or {}
+@@ -921,7 +907,7 @@ local function PlaceContinentPins(continent, layout, pinCount, playerLevel, proc
+ 
+                             if not isUtilityNPC then
+                                 if pfQuest_config["showlowlevel"] == "0" then
+-                                    if questLevel > 0 and questLevel <= GetGrayLevel(playerLevel) then
++                                    if questLevel > 0 and questLevel <= pfDatabase:GetGrayLevel(playerLevel) then
+                                         if not (data.texture and string.find(data.texture, "complete")) then
+                                             skipNode = true
+                                             break
+@@ -937,7 +923,7 @@ local function PlaceContinentPins(continent, layout, pinCount, playerLevel, proc
+                                 end
+ 
+                                 if pfQuest_config["showlowlevel"] == "0" then
+-                                    if minLevel <= 1 and questLevel <= GetGrayLevel(playerLevel) then
++                                    if minLevel <= 1 and questLevel <= pfDatabase:GetGrayLevel(playerLevel) then
+                                         if not (data.texture and string.find(data.texture, "complete")) then
+                                             skipNode = true
+                                             break
+diff --git a/pfquest/turtle-pfquest-arrow.lua b/pfquest/turtle-pfquest-arrow.lua
+index 4464803..da55fbf 100644
+--- a/pfquest/turtle-pfquest-arrow.lua
++++ b/pfquest/turtle-pfquest-arrow.lua
+@@ -150,6 +150,7 @@ pfQuest.route.arrow:SetScript("OnUpdate", function()
+     else
+         if wasDeadLastFrame then
+             wasDeadLastFrame = false
++            this.textsAt, this.distance.number = nil, nil
+             corpseMessage = ""
+         end
+     end
+diff --git a/pfquest/turtle-pfquest-questlog.lua b/pfquest/turtle-pfquest-questlog.lua
+index b48d92d..3b86d55 100644
+--- a/pfquest/turtle-pfquest-questlog.lua
++++ b/pfquest/turtle-pfquest-questlog.lua
+@@ -216,7 +216,7 @@ local function IsGreetingQuestReady(title)
+             -- action that grants credit and enables completion.
+             if npcName then
+                 for objectiveIndex = 1, objectiveCount do
+-                    local text, _, done = pfQuestCompat.GetQuestLogLeaderBoard(objectiveIndex, qlogid)
++                    local text, _, done = GetQuestLogLeaderBoard(objectiveIndex, qlogid) -- (26 Nov 2026, Lo5t: pfQuestCompat has no such call)
+                     local _, _, target = string.find(text or "", "^(.-):")
+                     local normalizedTarget = target and string.lower(target)
+                     if not done and normalizedTarget

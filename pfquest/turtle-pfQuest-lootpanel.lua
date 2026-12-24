@@ -15,49 +15,28 @@ local RANK_INFO = {
   ["4"] = { text = "Rare",       r = 1, g = 1,    b = 0 },
 }
 
-local unitDropsCache = {}
-
 -- fixed cutoff for the optional "hide world drops" setting: items/pools
 -- shared by more units than this are treated as generic world-drops
 local WORLD_DROP_THRESHOLD = 200
 
-local function CountEntries(t)
-  local n = 0
-  for _ in pairs(t) do n = n + 1 end
-  return n
-end
-
-local function BuildDropsForUnit(unitid)
-  unitid = tonumber(unitid) or unitid
-  local cached = unitDropsCache[unitid]
-  if cached then return cached end
-
-  local items = pfDB["items"]["data"]
-  local refloot = pfDB["refloot"]["data"]
-  local list = {}
-  local seen = {}
-
-  for itemid, item in pairs(items) do
-    if not item["reference-token"] and item["U"] and item["U"][unitid] and not seen[itemid] then
-      seen[itemid] = true
-      local sourceCount = CountEntries(item["U"])
-      table.insert(list, { item = itemid, chance = item["U"][unitid] or 0, isRef = false, sourceCount = sourceCount })
-    elseif not item["reference-token"] and item["R"] and not seen[itemid] then
-      for ref, chance in pairs(item["R"]) do
-        local refdata = refloot[ref]
-        if refdata and refdata["U"] and refdata["U"][unitid] then
-          seen[itemid] = true
-          local sourceCount = CountEntries(refdata["U"])
-          table.insert(list, { item = itemid, chance = chance or 0, isRef = true, sourceCount = sourceCount })
-          break
-        end
-      end
-    end
-  end
-
-  table.sort(list, function(a, b) return a.chance > b.chance end)
-  unitDropsCache[unitid] = list
-  return list
+-- What a unit drops, looked up when it is asked for. (24 Dec 2026: this found nothing since 29 Nov 2026, when the
+-- database began to come in pieces. All 25,000 items have to be looked through, so it is done in small steps.)
+local unitDrops, unitDropsCount = {}, 0
+local search = CreateFrame("Frame")
+search:Hide()
+search:SetScript("OnUpdate", function()
+  local list = this.step(30)
+  if not list then return end
+  this:Hide()
+  this.step = nil
+  if unitDropsCount >= 20 then unitDrops, unitDropsCount = {}, 0 end
+  unitDrops[this.unit], unitDropsCount = list, unitDropsCount + 1
+  this.found()
+end)
+local function FindDrops(unitid, found)
+  if unitDrops[unitid] then found() return end
+  search.unit, search.found, search.step = unitid, found, pfQuestPack.Drops(unitid)
+  search:Show()
 end
 
 local questStarterItems = {}
@@ -68,15 +47,9 @@ local function BuildQuestStarterIndex()
   questStarterIndexBuilt = true
 
   local quests = pfDB["quests"]["data"]
-  if not quests then return end
-
-  for _, quest in pairs(quests) do
-    if quest["start"] and quest["start"]["I"] then
-      for _, itemid in pairs(quest["start"]["I"]) do
-        questStarterItems[itemid] = true
-      end
-    end
-  end
+  pfQuestPack.EachItemStart(function(id)
+    for _, itemid in pairs(quests[id]["start"]["I"]) do questStarterItems[itemid] = true end
+  end)
 end
 
 -- Vanilla returns type/texture at 5/9; newer APIs add itemLevel and use 6/10.
@@ -113,7 +86,7 @@ local function PassesCategoryFilters(itemid)
 end
 
 local function GetVisibleDrops(unitid)
-  local drops = BuildDropsForUnit(unitid)
+  local drops = unitDrops[unitid]
   if not drops or table.getn(drops) == 0 then return nil end
 
   local showReference = pfQuest_config and pfQuest_config["lootPanelShowReference"] == "1"
@@ -280,8 +253,8 @@ local function LayoutButton(button, index, topOffset)
   button:SetFrameLevel(panel:GetFrameLevel() + 1)
 end
 
-local function RankText(unitData)
-  local info = unitData and unitData["rnk"] and RANK_INFO[tostring(unitData["rnk"])]
+local function RankText(rank)
+  local info = rank and RANK_INFO[tostring(rank)]
   if not info then return nil end
   return string.format("Rank: |cff%02x%02x%02x%s|r", info.r * 255, info.g * 255, info.b * 255, info.text)
 end
@@ -296,6 +269,7 @@ function pfQuestLoot.Hide()
   pinned = false
   pinnedUnitId = nil
   panel.openedFromWorldMap = nil
+  search:Hide()
   panel:Hide()
 end
 
@@ -395,7 +369,10 @@ SlashCmdList["PFQUESTLOOTICONS"] = function()
 end
 
 function pfQuestLoot.HasDrops(unitid)
-  local drops = unitid and GetVisibleDrops(unitid)
+  if not unitid then return false end
+  -- (not looked up yet: whether it has any at all)
+  if not unitDrops[unitid] then return pfQuestPack.HasDrops(unitid) end
+  local drops = GetVisibleDrops(unitid)
   return drops ~= nil and table.getn(drops) > 0
 end
 
@@ -425,22 +402,27 @@ function pfQuestLoot.ShowPinned(nodeFrame)
     return
   end
 
-  local unitData = pfDB["units"]["data"][unitid]
-  if not unitData then
-    pfQuestLoot.lastShowTrace = "no unit data"
-    return
-  end
+  local _, _, rank = pfQuestPack.About("units", unitid)
+  -- (kept: the pin may show something else once the drops are found)
+  local pin = { frame = nodeFrame, unitid = unitid, rank = rank, spawn = nodeFrame.spawn, level = nodeFrame.level,
+    spawntype = nodeFrame.spawntype, respawn = nodeFrame.respawn, left = nodeFrame:GetLeft(), bottom = nodeFrame:GetBottom(),
+    worldmap = nodeFrame.worldmap or nodeFrame:GetParent() == WorldMapButton }
+  FindDrops(unitid, function() pfQuestLoot.Open(pin) end)
+end
 
+function pfQuestLoot.Open(pin)
+  local unitid = pin.unitid
+  pfQuestLoot.pin = pin
   local headerLines = {
-    "|cff4dffcc" .. (nodeFrame.spawn or UNKNOWN) .. "|r",
-    (pfQuest_Loc["Level"] or "Level") .. ": " .. (nodeFrame.level or UNKNOWN),
-    (pfQuest_Loc["Type"] or "Type") .. ": " .. (nodeFrame.spawntype or UNKNOWN),
+    "|cff4dffcc" .. (pin.spawn or UNKNOWN) .. "|r",
+    (pfQuest_Loc["Level"] or "Level") .. ": " .. (pin.level or UNKNOWN),
+    (pfQuest_Loc["Type"] or "Type") .. ": " .. (pin.spawntype or UNKNOWN),
   }
 
-  local rankText = RankText(unitData)
+  local rankText = RankText(pin.rank)
   if rankText then table.insert(headerLines, rankText) end
 
-  table.insert(headerLines, (pfQuest_Loc["Respawn"] or "Respawn") .. ": " .. (nodeFrame.respawn or UNKNOWN))
+  table.insert(headerLines, (pfQuest_Loc["Respawn"] or "Respawn") .. ": " .. (pin.respawn or UNKNOWN))
 
   local drops = GetVisibleDrops(unitid)
   local dropCount = drops and min(table.getn(drops), MAX_ICONS) or 0
@@ -472,7 +454,7 @@ function pfQuestLoot.ShowPinned(nodeFrame)
   -- enhanced zone-map surface.  The pin retains its worldmap flag, while its
   -- parent is no longer WorldMapButton; use that flag so the loot panel stays
   -- in the visible world-map hierarchy.
-  panel.openedFromWorldMap = nodeFrame.worldmap or nodeFrame:GetParent() == WorldMapButton
+  panel.openedFromWorldMap = pin.worldmap
 
   panel:SetWidth(contentWidth + PANEL_MARGIN * 2)
   panel:SetHeight(headerHeight + PANEL_MARGIN + (ok and gridHeight or noItemsHeight))
@@ -485,12 +467,11 @@ function pfQuestLoot.ShowPinned(nodeFrame)
     -- the panel part of the map UI so it is visible in front of map pins.
     panel:SetParent(WorldMapFrame)
     panel:SetFrameLevel(WorldMapFrame:GetFrameLevel() + 100)
-    panel:SetPoint("TOPLEFT", nodeFrame, "BOTTOMLEFT", 0, -6)
+    panel:SetPoint("TOPLEFT", pin.frame, "BOTTOMLEFT", 0, -6)
   else
     panel:SetParent(UIParent)
-    local left, bottom = nodeFrame:GetLeft(), nodeFrame:GetBottom()
-    if left and bottom then
-      panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, bottom - 6)
+    if pin.left and pin.bottom then
+      panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", pin.left, pin.bottom - 6)
     else
       panel:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     end
@@ -503,7 +484,7 @@ end
 
 -- Reuse the displayed unit and cached source list when filter controls change.
 function pfQuestLoot.ApplySettings()
-  if pinned and pinnedUnitId then pfQuestLoot.RefreshPinned(pinnedUnitId) end
+  if pinned and pfQuestLoot.pin then pfQuestLoot.Open(pfQuestLoot.pin) end
 end
 
 local pendingQualityElapsed = 0
@@ -550,14 +531,6 @@ panel:SetScript("OnUpdate", function()
   end
 end)
 
-local mapWatcher = CreateFrame("Frame")
-mapWatcher:RegisterEvent("WORLD_MAP_UPDATE")
-mapWatcher:SetScript("OnEvent", function()
-  unitDropsCache = {}
-  itemQueryAttempts = {}
-  itemQueryTimes = {}
-end)
-
 if WorldMapFrame then
   local previousOnHide = WorldMapFrame:GetScript("OnHide")
   WorldMapFrame:SetScript("OnHide", function()
@@ -567,7 +540,6 @@ if WorldMapFrame then
       pfQuestLoot.Hide()
       panel:SetParent(UIParent)
     end
-    unitDropsCache = {}
     itemQueryAttempts = {}
     itemQueryTimes = {}
   end)

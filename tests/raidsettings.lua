@@ -41,7 +41,7 @@ _G.IsInInstance = nil
 ok(Q.InRaidZone() == false, "no IsInInstance is not a raid")
 
 -- FreeData empties quests / units / refloot in place (pfQuest's files hold references), keeps items and objects
-local realDB, realRaw, realFreed, realKB = _G.pfDB, _G.pfQuestOctoRaw, Q.freed, Q.freedKB
+local realDB, realPack, realFreed, realKB = _G.pfDB, rawget(_G, "pfQuestPack"), Q.freed, Q.freedKB
 local questsData = { [1] = { lvl = 10 }, [2] = { lvl = 20 } }
 local questsLoc = { [1] = { T = "One" } }
 local itemsLoc = { [5] = "Thing" }
@@ -53,20 +53,21 @@ _G.pfDB = {
   objects = { data = { [9] = {} }, loc = { [9] = "Peacebloom" } },
   meta = { herbs = { [-9] = 1 } },
 }
-_G.pfQuestOctoRaw = { units = { [7] = "{ lvl = 1 }" }, refloot = { [3] = "{}" }, items = { [5] = "{}" }, objects = { [9] = "{}" } }
+local letGo = {}
+_G.pfQuestPack = { db = _G.pfDB, Free = function(kind) letGo[kind] = true end }
 Q.freed = nil
 Q.FreeData("test")
 ok(next(questsData) == nil and next(questsLoc) == nil, "quests emptied in place (the old references see it empty)")
-ok(next(pfDB.units.loc) == nil and next(pfQuestOctoRaw.units) == nil, "mobs emptied, their text records too")
-ok(next(pfDB.refloot.data) == nil and next(pfQuestOctoRaw.refloot) == nil, "drop lists emptied")
-ok(itemsLoc[5] == "Thing" and pfDB.items.data[5] and pfQuestOctoRaw.items[5], "items kept (Auctions, tooltips, professions)")
-ok(pfDB.objects.loc[9] == "Peacebloom" and pfDB.meta.herbs[-9] and pfQuestOctoRaw.objects[9], "objects + meta kept (Gathering)")
+ok(next(pfDB.units.loc) == nil and letGo.units and letGo.quests, "mobs emptied, their packed records too")
+ok(next(pfDB.refloot.data) == nil and letGo.refloot, "drop lists emptied")
+ok(itemsLoc[5] == "Thing" and pfDB.items.data[5] and not letGo.items, "items kept (Auctions, tooltips, professions)")
+ok(pfDB.objects.loc[9] == "Peacebloom" and pfDB.meta.herbs[-9] and not letGo.objects, "objects + meta kept (Gathering)")
 ok(Q.freed == "test", "FreeData notes why it ran")
 ok(type(Q.freedKB) == "number" and Q.freedKB >= 0, "and how much it freed (" .. tostring(Q.freedKB) .. " KB)")
 questsData[1] = { lvl = 1 }
 Q.FreeData("again")
 ok(questsData[1] ~= nil, "it runs once")
-_G.pfDB, _G.pfQuestOctoRaw, Q.freed, Q.freedKB = realDB, realRaw, realFreed, realKB
+_G.pfDB, _G.pfQuestPack, Q.freed, Q.freedKB = realDB, realPack, realFreed, realKB
 
 -- entering a raid: auto = the countdown box, ask = a question; leaving: a question (never as a ghost)
 local asked = 0

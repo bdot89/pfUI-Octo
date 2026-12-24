@@ -638,7 +638,10 @@ pfQuest.route.arrow:SetScript("OnUpdate", function()
   this.model:SetVertexColor(r, g, b)
 
   -- recalculate values on target change
-  if target ~= lasttarget then
+  -- (24 Dec 2026: once a second without a change, they were written again 20 times a second)
+  if target ~= lasttarget or (this.textsAt or 0) <= GetTime() then
+    lasttarget = target
+    this.textsAt = GetTime() + 1
     -- calculate difficulty color
     color = defcolor
     if tonumber(target[3]["qlvl"]) then
@@ -662,7 +665,8 @@ pfQuest.route.arrow:SetScript("OnUpdate", function()
     -- update arrow texts
     local level = target[3].qlvl and "[" .. target[3].qlvl .. "] " or ""
     this.title:SetText(color .. level .. target[3].title .. "|r")
-    local desc = target[3].description or ""
+    local pin = target[3]
+    local desc = pfDatabase:BuildQuestDescription(pin.node and pin.node[pin.title] or pin) or ""
     if not pfUI or not pfUI.uf then
       this.description:SetTextColor(1, 0.9, 0.7, 1)
       desc = string.gsub(desc, "ff33ffcc", "ffffffff")

@@ -12,24 +12,35 @@
 #   - points pfQuest's folder, its pictures and its version numbers at pfUI
 #   - writes pfquest\pfquest.xml in the add-ons' own load order (read from their
 #     .toc and init\*.xml) and the versions / saved variables into pfUI.toc
-# Run again after updating: .\tools\Sync-pfQuest.ps1 [-Src <pfQuest folder>] [-Turtle <pfQuest-turtle folder>]
+# 24 Dec 2026 (UpsiUI): the data are not shipped as they come any more. They go to tools\pfquest-src, and tools\pfquest-pack
+# packs them into pfquest\db\pack-*.lua (16 MB -> 4 MB of files, 33 MB -> 4 MB of memory). And pfquest\ is edited freely:
+# every difference between the plain copy (all of the steps below) and our files is in tools\pfquest.patch, put on again
+# at the end of a sync. The whole thing is made in a folder of its own; ours are only replaced when all of it worked.
+#   after an edit in pfquest\:  .\tools\Sync-pfQuest.ps1 -Src <pfQuest folder> -Turtle <pfQuest-turtle folder> -MakePatch
+#   a newer pfQuest:            .\tools\Sync-pfQuest.ps1 -Src <pfQuest folder> -Turtle <pfQuest-turtle folder>
 param(
   [string]$AddOns = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)),
   [string]$Src = "",
-  [string]$Turtle = ""
+  [string]$Turtle = "",
+  [switch]$MakePatch,
+  # (for trying it) put the result there, ours stay as they are
+  [string]$Out = ""
 )
 $ErrorActionPreference = "Stop"
 $pfui = Split-Path -Parent $PSScriptRoot
 $src = if ($Src) { $Src } else { Join-Path $AddOns "pfQuest" }
 $turtle = if ($Turtle) { $Turtle } else { Join-Path $AddOns "pfQuest-turtle" }
-$dst = Join-Path $pfui "pfquest"
+$work = Join-Path $env:TEMP ("pfquest-sync-" + [Guid]::NewGuid().ToString("N").Substring(0, 8))
+$dst = Join-Path $work "pfquest"
+$raw = Join-Path $work "tools\pfquest-src"
+$ours = Join-Path $pfui "pfquest"
+$patchFile = Join-Path $PSScriptRoot "pfquest.patch"
 foreach ($p in $src, $turtle) { if (-not (Test-Path $p)) { throw "missing $p" } }
 $srcToc = Join-Path $src "pfQuest.toc"
 $turtleToc = Join-Path $turtle "pfQuest-turtle.toc"
 foreach ($p in $srcToc, $turtleToc) { if (-not (Test-Path $p)) { throw "missing $p" } }
 
-if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
-New-Item -ItemType Directory -Force $dst | Out-Null
+New-Item -ItemType Directory -Force $dst, $raw | Out-Null
 
 $guard = [Text.Encoding]::ASCII.GetBytes("if pfQuestOctoSkip then return end -- pfUI Octo: the standalone pfQuest is loaded`r`n")
 $utf8 = New-Object Text.UTF8Encoding($false)
@@ -54,7 +65,9 @@ function Octo([string]$t) {
   return $t.Replace('Interface\\AddOns\\pfQuest-turtle\\img', 'Interface\\AddOns\\pfUI\\pfquest\\turtle-img')
 }
 function Copy-Lua([string]$from, [string]$rel, [scriptblock]$patch, [bool]$code) {
-  $to = Join-Path $dst $rel
+  # (the data and their fix-ups: only for tools\pfquest-pack)
+  $isRaw = ($rel.StartsWith("db\") -and $rel -ne "db\init.lua") -or $rel -eq "overwrites.lua" -or $rel -eq "turtle-overwrites.lua"
+  $to = if ($isRaw) { Join-Path $raw ($rel -replace '^db\\', '') } else { Join-Path $dst $rel }
   New-Item -ItemType Directory -Force (Split-Path -Parent $to) | Out-Null
   $bytes = [IO.File]::ReadAllBytes($from)
   $start = 0
@@ -72,7 +85,7 @@ function Copy-Lua([string]$from, [string]$rel, [scriptblock]$patch, [bool]$code)
   [Array]::Copy($guard, 0, $out, 0, $guard.Length)
   [Array]::Copy($body, 0, $out, $guard.Length, $body.Length)
   [IO.File]::WriteAllBytes($to, $out)
-  [void]$load.Add($rel)
+  if (-not $isRaw) { [void]$load.Add($rel) }
 }
 # the Lua files an init\*.xml includes, relative to the add-on's folder
 function Xml-Files([string]$root, [string]$xml) {
@@ -282,17 +295,10 @@ foreach ($rel in (Toc-Files $src $srcToc)) {
   $code = -not $rel.StartsWith("db\")
   Copy-Lua (Join-Path $src $rel) $rel $patches[$rel] $code
 }
-# (29 Nov 2026) the lazy data (tools\pfquest-lazy): turtle-overwrites.lua's items and units fix-ups are applied at
-# build time, so in the game they are skipped while the lazy tables are in (pfDB.octoLazy)
-$lazyOverwrites = { param($t)
-  $t = Must $t "do -- items" "if not pfDB.octoLazy then -- items (pfUI Octo: with the lazy data these are applied at build time by tools/pfquest-lazy/build.lua)"
-  Must $t "do -- units/npcs" "if not pfDB.octoLazy then -- units/npcs (pfUI Octo: as above)"
-}
 foreach ($rel in (Toc-Files $turtle $turtleToc)) {
   if ($rel.StartsWith("db\")) { $to = $rel; $code = $false }
   else { $to = "turtle-" + ($rel -replace '\\', '-'); $code = $true }
-  $p = $(if ($to -eq "turtle-overwrites.lua") { $lazyOverwrites } else { $null })
-  Copy-Lua (Join-Path $turtle $rel) $to $p $code
+  Copy-Lua (Join-Path $turtle $rel) $to $null $code
 }
 
 # art and licences
@@ -308,27 +314,10 @@ Copy-Item (Join-Path $turtle "LICENSE") (Join-Path $dst "LICENSE-pfQuest-turtle"
 # versions and saved variables into pfUI.toc
 $qv = Toc-Field $srcToc "Version"
 $tv = Toc-Field $turtleToc "Version"
-$tocPath = Join-Path $pfui "pfUI.toc"
-$toc = [IO.File]::ReadAllText($tocPath)
-$toc = [regex]::Replace($toc, '(?m)^## X-pfQuest-Version:.*$', "## X-pfQuest-Version: $qv")
-if ($toc -match '(?m)^## X-pfQuest-Turtle-Version:') {
-  $toc = [regex]::Replace($toc, '(?m)^## X-pfQuest-Turtle-Version:.*$', "## X-pfQuest-Turtle-Version: $tv")
-} else {
-  $toc = [regex]::Replace($toc, '(?m)^(## X-pfQuest-Version:.*)$', "`$1`r`n## X-pfQuest-Turtle-Version: $tv")
-}
-foreach ($kind in "SavedVariables", "SavedVariablesPerCharacter") {
-  $want = @()
-  foreach ($t in $srcToc, $turtleToc) { $f = Toc-Field $t $kind; if ($f) { $want += ($f -split ',\s*') } }
-  $m = [regex]::Match($toc, '(?m)^## ' + $kind + ': (.*?)\r?$')
-  $have = $m.Groups[1].Value -split ',\s*'
-  $add = $want | Where-Object { $_ -and ($have -notcontains $_) }
-  if ($add) { $toc = $toc.Replace($m.Value.TrimEnd("`r"), ("## " + $kind + ": " + (($have + $add) -join ", "))) }
-}
-[IO.File]::WriteAllText($tocPath, $toc, $utf8)
 
 # where it came from
 $readme = @(
-  "pfQuest built into pfUI Octo - made by tools\Sync-pfQuest.ps1, do not edit by hand.",
+  "UpsiQuest: pfQuest built into UpsiUI - made by tools\Sync-pfQuest.ps1 and tools\pfquest.patch.",
   "",
   "pfQuest and pfQuest-turtle as the OctoWoW launcher installs them (octowow.st/git/lightblade),",
   "by Shagu, Rivi, txtsd and contributors (MIT, see the LICENSE files).",
@@ -568,57 +557,102 @@ if pfUI_LoadMark then pfUI_LoadMark("pfQuest's clean-up") end
 $xml = New-Object Text.StringBuilder
 [void]$xml.Append("<Ui xmlns=`"http://www.blizzard.com/wow/ui/`">`r`n")
 [void]$xml.Append("  <Script file=`"guard.lua`"/>`r`n")
-# (29 Nov 2026) items, units, objects, refloot (+ their -turtle files) are not loaded: db\lazy.lua and the four
-# lazy-*.lua files built from them take their place, right after db\init.lua
-$lazySkip = @("db\items.lua", "db\units.lua", "db\objects.lua", "db\refloot.lua",
-  "db\items-turtle.lua", "db\units-turtle.lua", "db\objects-turtle.lua", "db\refloot-turtle.lua",
-  # (5 Dec 2026) English names + quest texts: one merged file each (tools\pfquest-lazy\merge-names.lua, run below)
-  "db\enUS\items-turtle.lua", "db\enUS\units-turtle.lua", "db\enUS\objects-turtle.lua", "db\enUS\quests-turtle.lua",
-  # (5 Dec 2026) quest data: one merged file (tools\pfquest-lazy\merge-quests.lua, run below)
-  "db\quests-turtle.lua")
-$mergedNames = @{ "db\quests.lua" = "db\merged-quests-data.lua";"db\enUS\items.lua" = "db\enUS\merged-items.lua"; "db\enUS\units.lua" = "db\enUS\merged-units.lua";
-  "db\enUS\objects.lua" = "db\enUS\merged-objects.lua"; "db\enUS\quests.lua" = "db\enUS\merged-quests.lua" }
 foreach ($rel in $load) {
-  if ($lazySkip -contains $rel) { continue }
-  if ($mergedNames.ContainsKey($rel)) { [void]$xml.Append("  <Script file=`"$($mergedNames[$rel])`"/>`r`n"); continue }
   [void]$xml.Append("  <Script file=`"$rel`"/>`r`n")
   if ($rel -eq "db\init.lua") {
-    foreach ($l in "db\lazy.lua", "db\lazy-items.lua", "db\lazy-units.lua", "db\lazy-objects.lua", "db\lazy-refloot.lua") {
-      [void]$xml.Append("  <Script file=`"$l`"/>`r`n")
-    }
+    foreach ($l in "", "-names", "-items", "-places", "-quests", "-texts") { [void]$xml.Append("  <Script file=`"db\pack$l.lua`"/>`r`n") }
+    [void]$xml.Append("  <Script file=`"gcmid.lua`"/>`r`n")
   }
-  if ($rel -eq "db\enUS\professions.lua") { [void]$xml.Append("  <Script file=`"gcmid.lua`"/>`r`n") }
 }
 [void]$xml.Append("  <Script file=`"restore.lua`"/>`r`n")
 [void]$xml.Append("</Ui>`r`n")
 [IO.File]::WriteAllText((Join-Path $dst "pfquest.xml"), $xml.ToString(), $utf8)
 
-# the lazy data: lazy.lua (kept in tools\pfquest-lazy), then the four lazy-*.lua files built from the data just copied
-Copy-Item (Join-Path $pfui "tools\pfquest-lazy\lazy.lua") (Join-Path $dst "db\lazy.lua")
-$luaHost = Join-Path $pfui "..\DmorphOcto\tools\LuaHost\bin\LuaHost.exe"
-if (-not (Test-Path $luaHost)) { throw "LuaHost not built (DmorphOcto\tools\run_tests.ps1): the lazy pfQuest data cannot be made" }
-Push-Location $pfui
-try {
-  & $luaHost "tools\pfquest-lazy\build.lua"
-  if ($LASTEXITCODE -ne 0) { throw "tools\pfquest-lazy\build.lua failed" }
-  & $luaHost "tools\pfquest-lazy\merge-names.lua"
-  if ($LASTEXITCODE -ne 0) { throw "tools\pfquest-lazy\merge-names.lua failed" }
-  & $luaHost "tools\pfquest-lazy\merge-quests.lua"
-  if ($LASTEXITCODE -ne 0) { throw "tools\pfquest-lazy\merge-quests.lua failed" }
-} finally { Pop-Location }
-
-# (24 Dec 2026) what players read in these files says UpsiUI (tools\Rebrand.pl: texts only)
 $perl = (Get-Command perl -ErrorAction SilentlyContinue).Source
 if (-not $perl) { $perl = "C:\Program Files\Git\usr\bin\perl.exe" }
-& $perl (Join-Path $PSScriptRoot "Rebrand.pl") apply @(Get-ChildItem -Recurse -Filter *.lua (Join-Path $PSScriptRoot "..\pfquest") | Where-Object { $_.FullName -notmatch '\\db\\' } | ForEach-Object { $_.FullName })
-if ($LASTEXITCODE -ne 0) { throw "Rebrand.pl failed" }
-# (24 Dec 2026) paths and add-on name for either folder name (folder.lua), then the second .toc
-Push-Location (Join-Path $PSScriptRoot "..")
+$luaHost = Join-Path $pfui "..\DmorphOcto\tools\LuaHost\bin\LuaHost.exe"
+if (-not (Test-Path $luaHost)) { throw "LuaHost not built (DmorphOcto\tools\run_tests.ps1): the quest database cannot be packed" }
+function Lf([string]$folder) {
+  foreach ($f in Get-ChildItem -Recurse -File $folder | Where-Object { $_.Extension -in ".lua", ".xml", ".txt" -and $_.Name -notlike "pack-*" }) {
+    $was = [IO.File]::ReadAllBytes($f.FullName)
+    $latin = [Text.Encoding]::GetEncoding(28591)
+    $text = $latin.GetString($was)
+    if ($text.Contains("`r`n")) { [IO.File]::WriteAllBytes($f.FullName, $latin.GetBytes($text.Replace("`r`n", "`n"))) }
+  }
+}
+Push-Location $work
 try {
-  & $perl (Join-Path $PSScriptRoot "Folder.pl") @(Get-ChildItem -Recurse -Filter *.lua (Join-Path $PSScriptRoot "..\pfquest") | Where-Object { $_.FullName -notmatch '\\db\\' } | ForEach-Object { $_.FullName })
+  # (24 Dec 2026) what players read in these files says UpsiUI (tools\Rebrand.pl: texts only), then paths and the add-on's
+  # name for either folder name (tools\Folder.pl)
+  $lua = @(Get-ChildItem -Recurse -Filter *.lua $dst | ForEach-Object { $_.FullName.Substring($work.Length + 1).Replace("\", "/") } | Where-Object { $_ -notmatch "/db/" })
+  & $perl (Join-Path $PSScriptRoot "Rebrand.pl") apply @lua
+  if ($LASTEXITCODE -ne 0) { throw "Rebrand.pl failed" }
+  & $perl (Join-Path $PSScriptRoot "Folder.pl") @lua
   if ($LASTEXITCODE -ne 0) { throw "Folder.pl failed" }
+  Lf $dst
+  Lf $raw
+
+  # our own changes
+  if ($MakePatch) {
+    New-Item -ItemType Directory -Force "a", "b" | Out-Null
+    Move-Item "pfquest" "a\pfquest"
+    Copy-Item -Recurse $ours "b\pfquest"
+    Remove-Item "b\pfquest\db\pack*.lua"
+    Lf (Join-Path $work "b")
+    & git -c core.autocrlf=false -c core.safecrlf=false -c core.quotepath=false diff --no-index --no-color --no-prefix --no-renames -U3 "--output=$patchFile" a b 2>$null
+    $text = [IO.File]::ReadAllLines($patchFile)
+    if ($text -match "^Binary files") { throw "a picture of ours differs from pfQuest's: the patch cannot hold it" }
+    "tools\pfquest.patch: {0} lines, {1} files" -f $text.Count, @($text -match "^diff --git").Count
+    return
+  }
+  & git -c core.autocrlf=false apply --whitespace=nowarn $patchFile
+  if ($LASTEXITCODE -ne 0) { throw "tools\pfquest.patch does not fit this pfQuest: nothing was changed. Put the parts it names in by hand (the plain files are in $dst), then -MakePatch." }
+
+  # the packed database (the bits of text that got a number stay those of the last one: quick)
+  Copy-Item (Join-Path $ours "db\pack.lua") (Join-Path $dst "db\pack.lua")
+  Copy-Item -Recurse (Join-Path $PSScriptRoot "pfquest-pack") (Join-Path $work "tools\pfquest-pack")
+  $env:WORDS = Join-Path $ours "db\pack-texts.lua"
+  & $luaHost "tools\pfquest-pack\build.lua"
+  $built = $LASTEXITCODE
+  Remove-Item Env:WORDS
+  if ($built -ne 0) { throw "tools\pfquest-pack\build.lua failed" }
+
+  if ($Out) {
+    Copy-Item -Recurse -Force (Join-Path $work "*") $Out
+  } else {
+    foreach ($p in @(@($dst, $ours), @($raw, (Join-Path $PSScriptRoot "pfquest-src")))) {
+      if (Test-Path $p[1]) { Remove-Item -Recurse -Force $p[1] }
+      Copy-Item -Recurse $p[0] $p[1]
+    }
+  }
+} finally {
+  Pop-Location
+  if (Test-Path $work) { Remove-Item -Recurse -Force $work }
+}
+if ($Out) { return }
+
+# versions and saved variables into pfUI.toc, then the second .toc
+$tocPath = Join-Path $pfui "pfUI.toc"
+$toc = [IO.File]::ReadAllText($tocPath)
+$toc = [regex]::Replace($toc, '(?m)^## X-pfQuest-Version:.*$', "## X-pfQuest-Version: $qv")
+if ($toc -match '(?m)^## X-pfQuest-Turtle-Version:') {
+  $toc = [regex]::Replace($toc, '(?m)^## X-pfQuest-Turtle-Version:.*$', "## X-pfQuest-Turtle-Version: $tv")
+} else {
+  $toc = [regex]::Replace($toc, '(?m)^(## X-pfQuest-Version:.*)$', "`$1`r`n## X-pfQuest-Turtle-Version: $tv")
+}
+foreach ($kind in "SavedVariables", "SavedVariablesPerCharacter") {
+  $want = @()
+  foreach ($t in $srcToc, $turtleToc) { $f = Toc-Field $t $kind; if ($f) { $want += ($f -split ',\s*') } }
+  $m = [regex]::Match($toc, '(?m)^## ' + $kind + ': (.*?)\r?$')
+  $have = $m.Groups[1].Value -split ',\s*'
+  $add = $want | Where-Object { $_ -and ($have -notcontains $_) }
+  if ($add) { $toc = $toc.Replace($m.Value.TrimEnd("`r"), ("## " + $kind + ": " + (($have + $add) -join ", "))) }
+}
+[IO.File]::WriteAllText($tocPath, $toc, $utf8)
+Push-Location $pfui
+try {
   & $perl (Join-Path $PSScriptRoot "MakeToc.pl")
   if ($LASTEXITCODE -ne 0) { throw "MakeToc.pl failed" }
 } finally { Pop-Location }
-$size = (Get-ChildItem -Recurse $dst | Measure-Object -Sum Length).Sum
-"pfquest\: {0} files, {1:N1} MB, pfQuest {2}, pfQuest-turtle {3}" -f (Get-ChildItem -Recurse -File $dst).Count, ($size / 1MB), $qv, $tv
+$size = (Get-ChildItem -Recurse $ours | Measure-Object -Sum Length).Sum
+"pfquest\: {0} files, {1:N1} MB, pfQuest {2}, pfQuest-turtle {3}" -f (Get-ChildItem -Recurse -File $ours).Count, ($size / 1MB), $qv, $tv

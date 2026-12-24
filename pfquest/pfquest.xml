@@ -1,33 +1,18 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
   <Script file="guard.lua"/>
   <Script file="db\init.lua"/>
-  <!-- pfUI Octo: items, units, objects and refloot as one text per record, Turtle data merged in (db\lazy.lua;
-       built by tools\pfquest-lazy from db\items.lua, db\items-turtle.lua ..., which are no longer loaded) -->
-  <Script file="db\lazy.lua"/>
-  <Script file="db\lazy-items.lua"/>
-  <Script file="db\lazy-units.lua"/>
-  <Script file="db\lazy-objects.lua"/>
-  <Script file="db\lazy-refloot.lua"/>
-  <Script file="db\quests-itemreq.lua"/>
-  <!-- pfUI Octo (5 Dec 2026): quests.lua + quests-turtle.lua merged at build time (tools\pfquest-lazy\merge-quests.lua) -->
-  <Script file="db\merged-quests-data.lua"/>
-  <Script file="db\zones.lua"/>
-  <Script file="db\minimap.lua"/>
-  <Script file="db\areatrigger.lua"/>
-  <Script file="db\meta.lua"/>
-  <!-- pfUI Octo (5 Dec 2026): English names + quest texts already merged with the Turtle files
-       (tools\pfquest-lazy\merge-names.lua) - one read at login instead of two plus a copy -->
-  <Script file="db\enUS\merged-items.lua"/>
-  <Script file="db\enUS\merged-units.lua"/>
-  <Script file="db\enUS\merged-objects.lua"/>
-  <Script file="db\enUS\merged-quests.lua"/>
-  <Script file="db\enUS\zones.lua"/>
-  <Script file="db\enUS\professions.lua"/>
+  <!-- UpsiUI (24 Dec 2026): the whole database packed, Turtle data and all fix-ups in it (db\pack.lua; built by
+       tools\pfquest-pack from the other files in db, overwrites.lua and turtle-overwrites.lua, which are not loaded) -->
+  <Script file="db\pack.lua"/>
+  <Script file="db\pack-names.lua"/>
+  <Script file="db\pack-items.lua"/>
+  <Script file="db\pack-places.lua"/>
+  <Script file="db\pack-quests.lua"/>
+  <Script file="db\pack-texts.lua"/>
   <Script file="gcmid.lua"/>
   <Script file="compat\pfUI.lua"/>
   <Script file="compat\client.lua"/>
   <Script file="compat\optional.lua"/>
-  <Script file="overwrites.lua"/>
   <Script file="locales.lua"/>
   <Script file="config.lua"/>
   <Script file="changelog.lua"/>
@@ -43,16 +28,6 @@
   <Script file="journal.lua"/>
   <Script file="menu.lua"/>
   <Script file="updatenotify.lua"/>
-  <Script file="db\quests-itemreq-turtle.lua"/>
-  <Script file="db\patches-turtle.lua"/>
-  <Script file="db\feature-compat.lua"/>
-  <Script file="db\zones-turtle.lua"/>
-  <Script file="db\minimap-turtle.lua"/>
-  <Script file="db\areatrigger-turtle.lua"/>
-  <Script file="db\meta-turtle.lua"/>
-  <Script file="db\enUS\zones-turtle.lua"/>
-  <Script file="db\enUS\professions-turtle.lua"/>
-  <Script file="turtle-overwrites.lua"/>
   <Script file="turtle-patchtable.lua"/>
   <Script file="turtle-pfQuest-trees.lua"/>
   <Script file="turtle-pfquest-arrow.lua"/>

@@ -202,28 +202,14 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction", "vanilla", functio
     local out = {}
     if string.len(text) < 2 then return out end
     local hist = AH.Store().h
-    local db = rawget(_G, "pfDB")
-    local items = type(db) == "table" and db["items"]
-    if type(items) ~= "table" then return out end
-    local loc = GetLocale and GetLocale() or "enUS"
-    local had, lists = {}, {}
-    for _, key in ipairs({ loc, loc .. "-turtle", "enUS", "enUS-turtle" }) do
-      local list = items[key]
-      if type(list) == "table" and not lists[list] then
-        lists[list] = true
-        for id, name in pairs(list) do
-          local key2 = tostring(id)
-          local r = hist[key2]
-          if r and type(name) == "string" and not had[key2] then
-            local low = string.lower(name)
-            if (exact and low == text) or (not exact and string.find(low, text, 1, true)) then
-              had[key2] = true
-              local value, days = AH.Value(key2)
-              table.insert(out, { name = name, key = key2, value = value, days = days or 0, last = r.min,
-                ago = math.max(0, AH.Day() - (r.day or AH.Day())), exactName = low == text })
-            end
-          end
-        end
+    for id, name in pairs(pfUI.api.ItemsNamed(text)) do
+      local key = tostring(id)
+      local r = hist[key]
+      local low = string.lower(name)
+      if r and (not exact or low == text) then
+        local value, days = AH.Value(key)
+        table.insert(out, { name = name, key = key, value = value, days = days or 0, last = r.min,
+          ago = math.max(0, AH.Day() - (r.day or AH.Day())), exactName = low == text })
       end
     end
     -- the name itself first, then the most days of prices, then the most recent
@@ -462,40 +448,27 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction", "vanilla", functio
   end
   -- Item names to offer while you type (16 Nov 2026; user: "it brings up the items in a drop down that
   -- match the name we have typed so far ... deviate scale, deviate fish"). Names = the built-in quest
-  -- database's item list (this client's language, the server's own items too); built at the first
-  -- letter typed and dropped again when the auction house closes. Items the price history has seen
+  -- database's item list (this client's language, the server's own items too), looked through at every letter (24 Dec
+  -- 2026: all 25,000 names were kept as three lists while the auction house was open). Items the price history has seen
   -- come first, then names that start with the text, then names that hold it.
   local JUNK = { "^OLD", "^Deprecated", "^DEPRECATED", "^Monster %- ", "^TEST", "^Test ", "%(old%)", "%(OLD%)", "^%[", "^zzOLD" }
-  function AH.Names()
-    if AH.names then return AH.names end
-    local out = { low = {}, name = {}, seen = {} }
-    local db = rawget(_G, "pfDB")
-    local items = type(db) == "table" and db["items"]
-    local hist = AH.Store().h
-    if type(items) == "table" then
-      local loc = GetLocale and GetLocale() or "enUS"
-      local had = {}
-      for _, key in ipairs({ loc, loc .. "-turtle", "enUS", "enUS-turtle" }) do
-        local list = items[key]
-        if type(list) == "table" and not had[list] then
-          had[list] = true
-          for id, name in pairs(list) do
-            if type(name) == "string" and name ~= "" then
-              local junk = false
-              for _, p in ipairs(JUNK) do if string.find(name, p) then junk = true break end end
-              local low = string.lower(name)
-              if not junk and not had[low] then
-                had[low] = true
-                table.insert(out.low, low)
-                table.insert(out.name, name)
-                table.insert(out.seen, hist[tostring(id)] and true or false)
-              end
-            end
-          end
+  -- { [name in small letters] = { name, seen, id } }
+  function AH.Names(text)
+    local out, hist = {}, AH.Store().h
+    for id, name in pairs(pfUI.api.ItemsNamed(text)) do
+      local junk = name == ""
+      for _, p in ipairs(JUNK) do if string.find(name, p) then junk = true break end end
+      if not junk then
+        local low = string.lower(name)
+        local had, seen = out[low], hist[tostring(id)] and true or false
+        if not had then out[low] = { name, seen, id }
+        else
+          -- several items of this name: the first one's spelling
+          if id < had[3] then had[1], had[3] = name, id end
+          had[2] = had[2] or seen
         end
       end
     end
-    AH.names = out
     return out
   end
   -- up to `max` names for what is typed (two letters or more)
@@ -503,16 +476,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction", "vanilla", functio
     text = string.lower(Trim(text))
     max = max or 10
     if string.len(text) < 2 then return {} end
-    local n = AH.Names()
     -- the name starts with it (seen on the auction house first), then a later word of the name starts
     -- with it ("scale" finds Deviate Scale), then it is anywhere inside
     local tiers = { {}, {}, {}, {}, {}, {} }
-    for i = 1, table.getn(n.low) do
-      local at = string.find(n.low[i], text, 1, true)
-      if at then
-        local base = (at == 1 and 1) or (string.sub(n.low[i], at - 1, at - 1) == " " and 3) or 5
-        table.insert(tiers[base + (n.seen[i] and 0 or 1)], n.name[i])
-      end
+    for low, n in pairs(AH.Names(text)) do
+      local at = string.find(low, text, 1, true)
+      local base = (at == 1 and 1) or (string.sub(low, at - 1, at - 1) == " " and 3) or 5
+      table.insert(tiers[base + (n[2] and 0 or 1)], n[1])
     end
     local out = {}
     for _, t in ipairs(tiers) do
@@ -1067,7 +1037,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction", "vanilla", functio
     elseif event == "AUCTION_HOUSE_CLOSED" then
       AH.open = false
       AH.scan, AH.fetch, AH.pending = nil, nil, nil
-      AH.names = nil
       if AH.Hide then AH.Hide() end
     elseif not AH.open then
       return

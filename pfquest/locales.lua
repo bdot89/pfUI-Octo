@@ -1,6 +1,7 @@
 if pfQuestOctoSkip then return end -- pfUI Octo: the standalone pfQuest is loaded
+-- (24 Dec 2026: each language is one text; only the one the game runs in becomes a table)
 local locales = {
-  ["ptBR"] = {
+  ["ptBR"] = [[
     ["Alliance"] = "Aliança",
     ["All Quests"] = "Todas as Missões",
     ["and"] = "e",
@@ -192,8 +193,8 @@ local locales = {
     ["You already did this quest."] = "Você já concluiu essa missão.",
     ["You are on this quest."] = "Você está nesta missão.",
     ["You don't have this quest."] = "Você não tem essa missão.",
-  },
-  ["koKR"] = {
+]],
+  ["koKR"] = [[
     ["Alliance"] = nil,
     ["All Quests"] = nil,
     ["and"] = nil,
@@ -383,8 +384,8 @@ local locales = {
     ["You already did this quest."] = nil,
     ["You are on this quest."] = nil,
     ["You don't have this quest."] = nil,
-  },
-  ["frFR"] = {
+]],
+  ["frFR"] = [[
     ["Alliance"] = nil,
     ["All Quests"] = nil,
     ["and"] = nil,
@@ -574,8 +575,8 @@ local locales = {
     ["You already did this quest."] = nil,
     ["You are on this quest."] = nil,
     ["You don't have this quest."] = nil,
-  },
-  ["deDE"] = {
+]],
+  ["deDE"] = [[
     ["Alliance"] = nil,
     ["All Quests"] = nil,
     ["and"] = nil,
@@ -765,8 +766,8 @@ local locales = {
     ["You already did this quest."] = nil,
     ["You are on this quest."] = nil,
     ["You don't have this quest."] = nil,
-  },
-  ["zhCN"] = {
+]],
+  ["zhCN"] = [[
     ["Save & Close"] = "保存并关闭",
     ["Alliance"] = "联盟",
     ["All Quests"] = "所有任务",
@@ -959,8 +960,8 @@ local locales = {
     ["You already did this quest."] = "你已经做过这个任务了",
     ["You are on this quest."] = "你正在做这个任务",
     ["You don't have this quest."] = "你还没有接到这个任务",
-  },
-  ["zhTW"] = {
+]],
+  ["zhTW"] = [[
     ["Alliance"] = "聯盟",
     ["All Quests"] = "所有任務",
     ["and"] = "和其他",
@@ -1150,8 +1151,8 @@ local locales = {
     ["You already did this quest."] = "你已經做過這個任務了",
     ["You are on this quest."] = "你正在做這個任務",
     ["You don't have this quest."] = "你還沒有接到這個任務",
-  },
-  ["esES"] = {
+]],
+  ["esES"] = [[
     ["Alliance"] = "Alianza",
     ["All Quests"] = "Todas las misiones",
     ["and"] = "y ",
@@ -1341,8 +1342,8 @@ local locales = {
     ["You already did this quest."] = "Ya completas esta misión",
     ["You are on this quest."] = "Misión en progresa",
     ["You don't have this quest."] = "No tienes esta misión",
-  },
-  ["ruRU"] = {
+]],
+  ["ruRU"] = [[
     ["Alliance"] = "Альянс",
     ["All Quests"] = "Все задания",
     ["and"] = "и",
@@ -1532,10 +1533,10 @@ local locales = {
     ["You already did this quest."] = "Вы уже выполнили это задание.",
     ["You are on this quest."] = "Вы выполняете это задание.",
     ["You don't have this quest."] = "У Вас нет этого задания.",
-  },
+]],
 }
 
-pfQuest_Loc = setmetatable(locales[GetLocale()] or {}, {
+pfQuest_Loc = setmetatable(locales[GetLocale()] and loadstring("return {" .. locales[GetLocale()] .. "}")() or {}, {
   __index = function(tab, key)
     local value = tostring(key)
     rawset(tab, key, value)

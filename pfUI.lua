@@ -164,7 +164,9 @@ function pfUIOctoCheck()
     or (G.pfQuestOctoSkip and "standalone") or (G.pfQuestOcto and "builtin") or "none"
   local db = G.pfDB
   local quests = 0
-  if type(db) == "table" and type(db.quests) == "table" and type(db.quests.data) == "table" then
+  if type(db) == "table" and G.pfQuestPack and G.pfQuestPack.db == db then
+    quests = G.pfQuestPack.QuestCount()
+  elseif type(db) == "table" and type(db.quests) == "table" and type(db.quests.data) == "table" then
     for _ in pairs(db.quests.data) do quests = quests + 1 end
   end
   local cache = G.pfUI_cache or {}

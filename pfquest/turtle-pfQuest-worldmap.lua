@@ -627,20 +627,6 @@ function pfMap:UpdateNode(frame, node, color, obj, distance)
     ResizeContinentNode(frame)
 end
 
-local function GetGrayLevel(charLevel)
-    if charLevel <= 5 then
-        return 0
-    elseif charLevel <= 49 then
-        return charLevel - math.floor(charLevel / 10) - 5
-    elseif charLevel == 50 then
-        return 40
-    elseif charLevel <= 59 then
-        return charLevel - math.floor(charLevel / 5) - 1
-    else
-        return charLevel - 9
-    end
-end
-
 -- Where each continent sits within the combined world-view canvas.
 -- Same {width, height, left, top} format as the mapData entries above,
 local IDENTITY_LAYOUT = {1, 1, 0, 0}
@@ -730,9 +716,9 @@ local function GetContinentItemKeys(node)
         local qtype = tostring(data.QTYPE or "")
         local itemSource = data.item and (not data.questid
             or string.find(qtype, "ITEM_OBJECTIVE", 1, true) == 1)
-        if not itemSource then return nil end
+        if not itemSource or not data.itemid then return nil end
 
-        local key = tostring(data.questid or "DB") .. ":" .. tostring(data.itemid or data.item)
+        local key = tostring(data.questid or "DB") .. ":" .. data.itemid
         if not seen[key] then
             seen[key] = true
             table.insert(keys, key)
@@ -749,7 +735,7 @@ local function ThinContinentItemNode(processedQuests, node, continent, x, y)
     -- overview sparse; zone and minimap nodes are never filtered here.
     local spacing = continentItemSpacing
     for _, data in pairs(node) do
-        if data.itemid == 8831 or data.item == "Purple Lotus" then spacing = 0.04 end
+        if data.itemid == 8831 then spacing = 0.04 end
     end
 
     processedQuests.itemDensityBuckets = processedQuests.itemDensityBuckets or {}
@@ -921,7 +907,7 @@ local function PlaceContinentPins(continent, layout, pinCount, playerLevel, proc
 
                             if not isUtilityNPC then
                                 if pfQuest_config["showlowlevel"] == "0" then
-                                    if questLevel > 0 and questLevel <= GetGrayLevel(playerLevel) then
+                                    if questLevel > 0 and questLevel <= pfDatabase:GetGrayLevel(playerLevel) then
                                         if not (data.texture and string.find(data.texture, "complete")) then
                                             skipNode = true
                                             break
@@ -937,7 +923,7 @@ local function PlaceContinentPins(continent, layout, pinCount, playerLevel, proc
                                 end
 
                                 if pfQuest_config["showlowlevel"] == "0" then
-                                    if minLevel <= 1 and questLevel <= GetGrayLevel(playerLevel) then
+                                    if minLevel <= 1 and questLevel <= pfDatabase:GetGrayLevel(playerLevel) then
                                         if not (data.texture and string.find(data.texture, "complete")) then
                                             skipNode = true
                                             break

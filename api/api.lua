@@ -1905,3 +1905,24 @@ function pfUI.api.MenuIcon(parent, key, name)
   end)
   return b
 end
+
+-- Items by part of their name: { [id] = name } with these letters in it (low = in small letters). Read from the quest
+-- database: the built-in one is packed (pfquest\db\pack.lua) and walking it with pairs() finds nothing; the standalone
+-- pfQuest has plain lists.
+function pfUI.api.ItemsNamed(low)
+  local pack, db = _G.pfQuestPack, _G.pfDB
+  if type(db) ~= "table" or type(db["items"]) ~= "table" then return {} end
+  if type(pack) == "table" and pack.db == db then return pack.Search("items", low) end
+  local out, had = {}, {}
+  local loc = GetLocale and GetLocale() or "enUS"
+  for _, key in ipairs({ "loc", loc, loc .. "-turtle", "enUS", "enUS-turtle" }) do
+    local list = db["items"][key]
+    if type(list) == "table" and not had[list] then
+      had[list] = true
+      for id, name in pairs(list) do
+        if not out[id] and type(name) == "string" and string.find(string.lower(name), low, 1, true) then out[id] = name end
+      end
+    end
+  end
+  return out
+end

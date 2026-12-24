@@ -96,11 +96,9 @@ local function RebuildQuestMappings()
         local localizedData = pfDB["quests"]["enUS"][questId]
         if localizedData then candidateQuests[questId] = localizedData end
     end
-    if next(unresolvedTitles) then
-        for questId, localizedData in pairs(pfDB["quests"]["enUS"]) do
-            if localizedData["T"] and unresolvedTitles[localizedData["T"]] then
-                candidateQuests[questId] = localizedData
-            end
+    for title in pairs(unresolvedTitles) do
+        for _, questId in ipairs(pfQuestPack.Ids("quests", title) or {}) do
+            candidateQuests[questId] = pfDB["quests"]["enUS"][questId]
         end
     end
 

@@ -16,6 +16,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("questing", "vanilla:tbc", fu
   -- "none": no pfQuest at all
   function Q.State()
     if Q.off then return "off" end
+    if _G.pfQuestOctoNoData then return "none" end -- (its new files need a full restart, pfquest\gcmid.lua)
     if _G.pfQuestOctoSkip then return "standalone" end
     if _G.pfQuestOcto then return "builtin" end
     return "none"
@@ -94,9 +95,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("questing", "vanilla:tbc", fu
       if type(t) == "table" then
         for _, sub in pairs(t) do Wipe(sub) end
       end
-      -- pfQuest's records kept as text (pfquest\db\lazy.lua)
-      local raw = type(_G.pfQuestOctoRaw) == "table" and _G.pfQuestOctoRaw[kind]
-      Wipe(raw)
+      -- the packed records (pfquest\db\pack.lua)
+      if type(_G.pfQuestPack) == "table" and _G.pfQuestPack.db == db then _G.pfQuestPack.Free(kind) end
     end
     if gc then
       collectgarbage()

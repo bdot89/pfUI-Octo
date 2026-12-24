@@ -1081,7 +1081,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gather", "vanilla", function
       end
       for _, t in ipairs(GF.TRACKS) do Add(t[1], t[2]) end
       local rest = {}
-      for name in pairs(data.meta) do if not seen[name] then table.insert(rest, name) end end
+      local pack = rawget(_G, "pfQuestPack")
+      for name in pairs(pack and pack.db == data and pack.meta or data.meta) do if not seen[name] then table.insert(rest, name) end end
       table.sort(rest)
       for _, name in ipairs(rest) do Add(name, string.upper(string.sub(name, 1, 1)) .. string.sub(name, 2)) end
     end

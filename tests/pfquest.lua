@@ -38,7 +38,7 @@ for i = 1, table.getn(xml) do
   if f then table.insert(files, (string.gsub(f, "\\", "/"))) end
 end
 ok(files[1] == "guard.lua" and files[table.getn(files)] == "restore.lua", "guard.lua first, restore.lua last")
-ok(table.getn(files) > 40, "pfQuest's files are listed (" .. table.getn(files) .. ")")
+ok(table.getn(files) > 35, "pfQuest's files are listed (" .. table.getn(files) .. ")")
 local missing, unguarded = {}, {}
 for i = 2, table.getn(files) - 1 do
   local h = io.open(DIR .. "/pfquest/" .. files[i], "rb")
@@ -63,7 +63,7 @@ for i = 2, table.getn(files) - 1 do
   end
 end
 ok(table.getn(loose) == 0, "every file using pfQuestCompat keeps its own copy " .. table.concat(loose, ", "))
-local want = { "db/meta.lua", "db/meta-turtle.lua", "db/lazy-objects.lua", "db/enUS/merged-objects.lua", "db/enUS/merged-quests.lua","slashcmd.lua", "database.lua", "turtle-patchtable.lua" }
+local want = { "db/pack.lua", "db/pack-quests.lua", "slashcmd.lua", "database.lua", "turtle-patchtable.lua" }
 local have = {}
 for i = 1, table.getn(files) do have[files[i]] = true end
 local all = true

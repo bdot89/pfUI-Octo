@@ -3,17 +3,8 @@ local pfQuestCompat = pfQuestCompat -- pfUI Octo: kept even if the global goes
 local objectiveState = {}
 
 local function GetQuestIdByTitle(questTitle)
-    if not questTitle or not pfDB or not pfDB["quests"] or not pfDB["quests"]["enUS"] then
-        return nil
-    end
-
-    for questId, localizedData in pairs(pfDB["quests"]["enUS"]) do
-        if localizedData["T"] == questTitle then
-            return questId
-        end
-    end
-
-    return nil
+    local ids = pfQuestPack.Ids("quests", questTitle)
+    return ids and ids[1]
 end
 
 local function FindQuestForObjective(objectiveName)
@@ -107,8 +98,9 @@ end
 
 local pendingAnnounces = {}
 local announceDelayFrame = CreateFrame("Frame")
+announceDelayFrame:Hide()
 announceDelayFrame:SetScript("OnUpdate", function()
-    if table.getn(pendingAnnounces) == 0 then return end
+    if table.getn(pendingAnnounces) == 0 then this:Hide() return end
 
     local elapsed = arg1 or 0
     local i = 1
@@ -127,6 +119,7 @@ end)
 
 local function ScheduleAnnounce(delay, fn)
     table.insert(pendingAnnounces, {timer = delay, fn = fn})
+    announceDelayFrame:Show()
 end
 
 local function OnQuestUpdate(message, previewOnly)

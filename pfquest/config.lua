@@ -244,6 +244,14 @@ pfQuestConfig:SetScript("OnMouseUp", function()
 end)
 
 pfQuestConfig:SetScript("OnShow", function()
+  -- (24 Dec 2026) the settings are drawn when the window opens for the first time; they were drawn three times at
+  -- every login, and the frames of the first two rounds can never be given back
+  if not this.built then
+    this.built = true
+    this:CreateConfigEntries(pfQuest_defconfig)
+    this:SetScale(math.min(1.0, 0.6 / UIParent:GetEffectiveScale()))
+    if this.InstallResize then this.InstallResize() end
+  end
   this:UpdateConfigEntries()
   if pfQuestChangelog then pfQuestChangelog:UpdateButton() end
 end)
@@ -897,6 +905,7 @@ function pfQuestConfig:UpdateConfigEntries()
 end
 
 function pfQuestConfig:RebuildConfigUI()
+  if not self.built then return true end
   return self:CreateConfigEntries(pfQuest_defconfig)
 end
 
@@ -912,7 +921,6 @@ pfQuestConfig:SetScript("OnEvent", function()
     end
     pfQuestConfig.reloadRequired = nil
     pfQuestConfig:MigrateHistory()
-    pfQuestConfig:CreateConfigEntries(pfQuest_defconfig)
 
     pfQuest_questcache = pfQuest_questcache or {}
     pfQuest_history = pfQuest_history or {}

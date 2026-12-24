@@ -97,7 +97,7 @@ if type(pfDB) == "table" then
     Root("pfDB." .. tostring(k), v)
   end
 end
-Root("pfQuestOctoRaw", rawget(G, "pfQuestOctoRaw"))
+Root("pfQuestPack", rawget(G, "pfQuestPack"))
 Root("pfUI_translation", rawget(G, "pfUI_translation"))
 Root("pfUI_locale", rawget(G, "pfUI_locale"))
 -- saved variables
