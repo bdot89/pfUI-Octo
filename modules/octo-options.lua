@@ -1371,8 +1371,7 @@ X.NAV_W = NAV_W
     B.Store().winscale = nil
     if not self.frame then return end
     self:ApplyScale(math.min(1, O.MaxScale()))
-    self.frame:ClearAllPoints()
-    self.frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    X.Middle(self.frame)
   end
   -- hold: { x, y, dx, dy } - the point of the window (dx right of, dy down from its top left, in its own units) that
   -- stays at x, y on the screen (pixels); without it the top left corner stays
@@ -1478,6 +1477,8 @@ X.NAV_W = NAV_W
       -- never bigger than the screen the first time it opens
       if fit > .4 and fit < 1 then f:SetScale(fit) end
     end
+    -- (only a window nobody has moved: the game keeps the place of one that was)
+    if X.Def().emblem and not (f.IsUserPlaced and f:IsUserPlaced()) then X.Middle(f) end
   end
 
   -- (8 Nov 2026, user liked EllesmereUI's options: "clean ... less
@@ -4080,6 +4081,16 @@ X.NAV_W = NAV_W
       t:SetWidth(size * 510 / 1024)
       t:SetHeight(size * 510 / 1024)
       t:SetPoint("TOPLEFT", m, "TOPLEFT", size * (2 + col * 510) / 1024, -size * (6 + row * 510) / 1024)
+    end
+    -- (an emblem over the frame: as high as the little picture lets it)
+    if def.emblem then
+      local over = CreateFrame("Frame", nil, m)
+      over:SetWidth(size * def.emblem[3] / 1024)
+      over:SetHeight(size * def.emblem[3] / 1024)
+      over:SetPoint("CENTER", m, "TOPLEFT", size * def.emblem[1] / 1024, -size * math.max(def.emblem[2], def.emblem[3] / 2) / 1024)
+      local e = over:CreateTexture(nil, "ARTWORK")
+      e:SetTexture(def.art .. "emblem")
+      e:SetAllPoints(over)
     end
     return m
   end

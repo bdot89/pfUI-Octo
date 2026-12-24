@@ -20,6 +20,7 @@ $dir = (Resolve-Path (Join-Path $PSScriptRoot "..\img\$sub")).Path
 $RANGES = @{ octo = @(160, 348, 0.07, 14, 80); cartoon = @(255, 335, 0.18, 34, 66); gothic = @(245, 335, 0.12, 14, 70);
   horde = @(335, 18, 0.30, 20, 50); alliance = @(195, 245, 0.25, 30, 66);
   steampunk = @(8, 34, 0.30, 36, 60);
+  upsi = @(160, 250, 0.07, 14, 80);
   error = @(350, 42, 0.45, 205, 255) }
 $R = $RANGES[$Name]
 if (-not $R) { throw "unknown skin $Name" }

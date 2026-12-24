@@ -119,6 +119,18 @@ X.wait = GetTime() - 1
 ok(not X.Reply("Players online: 5.") and X.online == 1127, "nothing is hidden when we did not ask")
 X.wait = nil
 
+-- (24 Dec 2026) the UpsiUI skin: its emblem is a picture of its own, only on that skin, its side points on the top gold line
+do
+  local st = pfUI.octoui.Store()
+  local was = st.skin
+  st.skin = "upsi" X.Restyle()
+  ok(X.Skin() == "upsi" and X.emblem and X.emblem:IsShown() and X.SKIN_ORDER[1] == "upsi", "UpsiUI skin shows its emblem")
+  local e = X.Def().emblem
+  ok(math.abs(e[2] - e[3] * 8 / 512 - 84) < .6, "the emblem's side points lie on the window's top line")
+  st.skin = "octo" X.Restyle()
+  ok(not X.emblem:IsShown(), "no emblem left on another skin")
+  st.skin = was X.Restyle()
+end
 -- PFUI_SHOT=<dir>: pictures of the window (tests\windowshot.lua)
 if Mock.Shot then
   -- (21 Dec 2026) PFUI_SHOT_PAGES="abbuttons:glow npgeneral ..." = just these pages (":glow" = that tab of Action bars >
@@ -142,7 +154,11 @@ if Mock.Shot then
     for w in string.gfind(os.getenv("PFUI_SHOT_SKIN"), "%S+") do table.insert(shots, { "skin-" .. w, key[2], key[3], w }) end
   end
   -- (PFUI_SHOT_IN=<skin>: all the pages in that skin)
-  if os.getenv("PFUI_SHOT_IN") then pfUI.octoui.Store().skin = os.getenv("PFUI_SHOT_IN") X.Restyle() end
+  if os.getenv("PFUI_SHOT_IN") then 
+    pfUI.octoui.Store().skin = os.getenv("PFUI_SHOT_IN")
+    pfUI.octoui.W.ApplyLive()
+    for _, sl in ipairs(X.sliders) do X.KnobLook(sl) end
+  end
   for _, s in ipairs(shots) do
     if s[4] then pfUI.octoui.Store().skin = s[4] X.Restyle() end
     O:Select(s[2])

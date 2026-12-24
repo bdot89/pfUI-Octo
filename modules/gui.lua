@@ -1780,9 +1780,25 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       -- what shows, so its middle sat too far left) everything hangs on one 784-wide grid from the left edge
       local GRID, GAP = 784, 16
       local grid = CreateFrame("Frame", nil, page)
-      grid:SetPoint("TOPLEFT", page, "TOPLEFT", 16, 0)
       grid:SetWidth(GRID)
       grid:SetHeight(1)
+      -- (24 Dec 2026, user: "needs centering") in the middle of what shows (the holder without its scroll bar), never
+      -- nearer than 16 to the left; again when the window is resized (the once-a-second look below)
+      local function Centre()
+        local holder, x = page.parent or page:GetParent(), 16
+        local l, r = holder and holder:GetLeft(), holder and holder:GetRight()
+        -- (the page's width from the window's own layout; the holder's edges are only right once the game has placed it)
+        local wide = pfUI.xmas and pfUI.xmas.ContentW and pfUI.xmas.ContentW() - 4
+        if wide then l, r = 0, wide end
+        if l and r then x = math.max(16, math.floor((r - l - 16 - GRID) / 2 + .5)) end
+        if grid.x == x then return end
+        grid.x = x
+        grid:ClearAllPoints()
+        grid:SetPoint("TOPLEFT", page, "TOPLEFT", x, 0)
+      end
+      grid.Centre = Centre
+      page.octoGrid = grid
+      Centre()
       local function Text(parent, size, r, g, b)
         local t = parent:CreateFontString(nil, "OVERLAY", "GameFontWhite")
         t:SetFont(pfUI.font_default, size or C.global.font_size, "OUTLINE")
@@ -2131,6 +2147,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
         local holder = page.parent or page:GetParent()
         local w = holder and holder:GetWidth()
         if w and w > 200 and math.abs((page:GetWidth() or 0) - w) > 1 then page:SetWidth(w) end
+        Centre()
         local newer = pfUI.octoUpdate and pfUI.octoUpdate.Newer()
         if newer then
           updTitle:SetText(string.format(T["UpsiUI %s is out - you have %s"], newer, pfUI.version.octo))
