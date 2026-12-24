@@ -818,6 +818,64 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     return top - small - xp
   end
 
+  -- (24 Dec 2026, user: "make sure when we try a new layout our macros come over too") What is on your buttons is never
+  -- touched, but a layout may hide the bar a macro is on, and it has cooldown rows of its own. So:
+  -- which of the action bars that are on hold a macro ({ ["4"] = true }), and the macros on the cooldown rows, in order
+  function RL.Macros(cfg)
+    local on, list, seen = {}, {}, {}
+    for i = 1, 10 do
+      local s = type(cfg.bars) == "table" and cfg.bars["bar" .. i]
+      if s and s.enable == "1" and HasAction and GetActionText then
+        for slot = (i - 1) * 12 + 1, i * 12 do
+          local text = HasAction(slot) and GetActionText(slot)
+          if text and text ~= "" then on[tostring(i)] = true break end
+        end
+      end
+    end
+    for at, bar in ipairs(type(cfg.cdm) == "table" and type(cfg.cdm.bars) == "table" and cfg.cdm.bars or {}) do
+      for _, e in ipairs(bar.spells or {}) do
+        local m = e.kind == "macro" and pfUI.cdm and pfUI.cdm.Macro and pfUI.cdm.Macro(e.name)
+        if m and not seen[string.lower(e.name)] and table.getn(list) < 12 then
+          seen[string.lower(e.name)] = true
+          table.insert(list, { e = L.Copy(e), tex = m.tex, bar = bar, at = at })
+        end
+      end
+    end
+    return on, list
+  end
+  -- those of your own layout, also while a ready-made one is on (asked again at most once a second: the page draws many)
+  local kept = {}
+  local function Kept()
+    local r, s = RL.Store()
+    local from = r.made[s.current] and r.from and s.saved[r.from] and r.from
+    local key = s.current .. ">" .. (from or "") .. ">" .. floor(GetTime())
+    if kept.key ~= key then
+      local cfg = from and L.Cfg(s, s.saved[from])
+      kept.on, kept.list = RL.Macros(type(cfg) == "table" and cfg or C)
+      kept.key = key
+    end
+    return kept.on, kept.list
+  end
+  -- their rows, on top of the action bars; returns the new top
+  local function KeepRows(g, y, out)
+    local on, list = Kept()
+    if on["4"] and not out.bar4 then
+      local h = Px(g, 22 * g.f)
+      g.add("bar4", g.cx - 6 * h, y - h, g.cx + 6 * h, y)
+      y = y - h
+    end
+    local n = table.getn(list)
+    if n > 0 then
+      local h = Px(g, 30 * g.f)
+      local x1 = g.cx - floor(n * h / 2)
+      local names, icons, entries = {}, {}, {}
+      for i, m in ipairs(list) do names[i], icons[i], entries[i] = m.e.name, m.tex, m.e end
+      g.add("macros", x1, y - h, x1 + n * h, y, { n = n, spells = names, icons = icons, entries = entries, bar = list[1].bar })
+      y = y - h
+    end
+    return y
+  end
+
   -- a spec's boxes: { { id, x1, y1, x2, y2, n, spells, lines, up } } in screen pixels from the top left.
   -- known(name) picks the spells; all = the map and the buffs too
   -- (bare: only the block itself, for the small pictures)
@@ -834,7 +892,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     end
     -- (an even width: both halves are the same)
     local w = 2 * floor(spec.w * g.k / 2 + .5)
-    local foot = Bars(g, spec.bars or "stack")
+    local foot = KeepRows(g, Bars(g, spec.bars or "stack"), out)
     RL.SHAPES[spec.shape](g, w, foot)
     -- the pet of a hunter or warlock, small, under your frame
     if not g.haspet and g.petx and (spec.class == "HUNTER" or spec.class == "WARLOCK") then
@@ -1196,6 +1254,16 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
         local k = string.lower(bar.spells[i].name)
         if have[k] then table.remove(bar.spells, i) else have[k] = true end
       end
+    end
+    -- (your macros have a row of their own, clicked as they were before)
+    local mb = plan.macros
+    if mb then
+      local was = mb.bar
+      local bar = { name = "Macros", auto = "none", sort = "0", size = N(mb.y2 - mb.y1), spacing = "0", per = "12", vertical = "0", center = "1",
+        alpha = "1", show = "always", click = was.click or "0", bg = "0", keys = was.keys or "0", lclick = was.lclick or "use",
+        rclick = was.rclick or "options", fit = N(mb.x2 - mb.x1), spells = L.Copy(mb.entries) }
+      table.insert(bars, bar)
+      At("pfCDM" .. table.getn(bars), mb.x1, mb.y1)
     end
     for i = table.getn(cfg.cdm.bars), 1, -1 do table.remove(cfg.cdm.bars, i) end
     for _, bar in ipairs(bars) do table.insert(cfg.cdm.bars, bar) end
@@ -2075,7 +2143,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
             local ax, ay, bx, by = x1 + (i - 1) * cw, y1 + (l - 1) * ch, S(x1 + i * cw) - px, S(y1 + l * ch) - px
             if b.spells then
               local e = book[string.lower(b.spells[b.up and l or i] or "")]
-              Pic(ax, ay, bx, by, e and e.tex)
+              Pic(ax, ay, bx, by, b.icons and b.icons[i] or e and e.tex)
             elseif slot then
               Pic(ax, ay, bx, by, GetActionTexture and GetActionTexture((tonumber(slot) - 1) * 12 + i) or nil)
             elseif id == "combo" then
@@ -2249,7 +2317,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   -- (23 Dec 2026, user picked Small, reloaded, and nothing was smaller: "didnt work") the layout that is on was made with
   -- another button size than the one picked: asked at once when it is picked, and once after a login
   -- (raise it when what a layout arranges changes: a layout made before is offered the new one once)
-  RL.VERSION = 2
+  RL.VERSION = 3 -- (3: your macros come along, 24 Dec 2026)
   function RL.Old()
     local r, s = RL.Store()
     return r.made[s.current] and (r.ver or {})[s.current] ~= RL.VERSION and true or false
@@ -2315,7 +2383,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     combo = { "Combo points", "npcombo" }, totems = { "Totems", "totembars" }, xp = { "Experience and reputation", "chpanels" }, raid = { "Raid frames", "ufframes" },
     chat = { "Chat", "chdesign" }, meter1 = { "Damage meter", "mtwindows" }, meter2 = { "Threat meter", "thwindow" }, map = { "Minimap", "mmmap" },
     menu = { "Menu", "abbars" }, buffs = { "Buffs", "bfbuffs" }, main = { "Your main spells", "cdmbars" }, util = { "Helpful spells", "cdmbars" },
-    save = { "Life savers", "cdmbars" } }
+    save = { "Life savers", "cdmbars" }, macros = { "Your macros", "cdmbars" } }
   function RL.PartOf(b)
     if RL.PART[b.id] then return RL.PART[b.id] end
     if string.find(b.id, "^bar") then return { "Action bar", "abbars" } end

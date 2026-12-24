@@ -1140,7 +1140,7 @@ Still a bar on the target
 #C	
 Smoothness	Your target, casting plates and plates that are moving always redraw on every frame.
 #C	Smoothness
-Other plates redraw	How often a calm plate redraws, per second. Lower = more frames per second in big pulls; 60 = every frame.
+Other plates redraw	How often a calm plate redraws, per second. Lower = more frames per second in big pulls; 60 = every frame. With more than 30 plates up they take turns.
 #C	
 Clicks
 #C	Clicks

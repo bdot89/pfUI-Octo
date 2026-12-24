@@ -625,8 +625,67 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     nameplates:OnDataChanged(nameplate)
   end
 
+  -- the health text (used by the full redraw and by the quick one below)
+  nameplates.HealthText = function(plate, name, level, hp, hpmax)
+    if C.nameplates.showhp == "1" then
+      local rhp, rhpmax, estimated
+      if hpmax > 100 or (round(hpmax/100*hp) ~= hp) then
+        rhp, rhpmax = hp, hpmax
+      elseif pfUI.libhealth and pfUI.libhealth.enabled then
+        rhp, rhpmax, estimated = pfUI.libhealth:GetUnitHealthByName(name,level,tonumber(hp),tonumber(hpmax))
+      end
+
+      local setting = C.nameplates.hptextformat
+      local hasdata = ( estimated or hpmax > 100 or (round(hpmax/100*hp) ~= hp) )
+
+      if setting == "curperc" and hasdata then
+        plate.health.text:SetText(string.format("%s | %s%%", Abbreviate(rhp), ceil(hp*100/hpmax)))
+      elseif setting == "cur" and hasdata then
+        plate.health.text:SetText(string.format("%s", Abbreviate(rhp)))
+      elseif setting == "curmax" and hasdata then
+        plate.health.text:SetText(string.format("%s - %s", Abbreviate(rhp), Abbreviate(rhpmax)))
+      elseif setting == "curmaxs" and hasdata then
+        plate.health.text:SetText(string.format("%s / %s", Abbreviate(rhp), Abbreviate(rhpmax)))
+      elseif setting == "curmaxperc" and hasdata then
+        plate.health.text:SetText(string.format("%s - %s | %s%%", Abbreviate(rhp), Abbreviate(rhpmax), ceil(hp*100/hpmax)))
+      elseif setting == "curmaxpercs" and hasdata then
+        plate.health.text:SetText(string.format("%s / %s | %s%%", Abbreviate(rhp), Abbreviate(rhpmax), ceil(hp*100/hpmax)))
+      elseif setting == "deficit" then
+        plate.health.text:SetText(string.format("-%s" .. (hasdata and "" or "%%"), Abbreviate(rhpmax - rhp)))
+      else -- "percent" as fallback
+        plate.health.text:SetText(string.format("%s%%", ceil(hp*100/hpmax)))
+      end
+    else
+      plate.health.text:SetText()
+    end
+  end
+
+  -- octo (24 Dec 2026): in a crowd (plates.lua sets nameplates.crowd: over 30 plates up) a hit on a plate moves its bar
+  -- and its text and nothing else; the whole plate follows with its half second redraw. An AoE tick on 100 adds was
+  -- 33 whole redraws in one frame. Not for your target or mouseover, nor when the hit changes what the plate shows.
+  nameplates.QuickHealth = function(plate)
+    if not nameplates.crowd or plate.istarget or plate.cache.mouseover or plate.eventcache then return end
+    if not plate.tick or plate.tick < GetTime() then return end
+    if not plate:IsVisible() or not plate.health:IsShown() then return end
+    local original = plate.original
+    local name = original.name:GetText()
+    if name ~= plate.cache.name then return end
+    local hp = original.healthbar:GetValue()
+    local hpmin, hpmax = original.healthbar:GetMinMaxValues()
+    if hp >= hpmax or (nameplates.QuickOk and not nameplates.QuickOk(plate, hp, hpmax)) then return end
+    plate.health:SetMinMaxValues(hpmin, hpmax)
+    plate.health:SetValue(hp)
+    if C.nameplates.showhp == "1" then
+      local lvl = original.level
+      nameplates.HealthText(plate, name, lvl:IsShown() and lvl:GetObjectType() == "FontString" and tonumber(lvl:GetText()) or "??", hp, hpmax)
+    end
+    return true
+  end
+
   nameplates.OnValueChanged = function(arg1)
-    nameplates:OnDataChanged(this:GetParent().nameplate)
+    local plate = this:GetParent().nameplate
+    if nameplates.QuickHealth(plate) then return end
+    nameplates:OnDataChanged(plate)
   end
 
   nameplates.OnDataChanged = function(self, plate)
@@ -800,37 +859,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     plate.health:SetMinMaxValues(hpmin, hpmax)
     plate.health:SetValue(hp)
 
-    if C.nameplates.showhp == "1" then
-      local rhp, rhpmax, estimated
-      if hpmax > 100 or (round(hpmax/100*hp) ~= hp) then
-        rhp, rhpmax = hp, hpmax
-      elseif pfUI.libhealth and pfUI.libhealth.enabled then
-        rhp, rhpmax, estimated = pfUI.libhealth:GetUnitHealthByName(name,level,tonumber(hp),tonumber(hpmax))
-      end
-
-      local setting = C.nameplates.hptextformat
-      local hasdata = ( estimated or hpmax > 100 or (round(hpmax/100*hp) ~= hp) )
-
-      if setting == "curperc" and hasdata then
-        plate.health.text:SetText(string.format("%s | %s%%", Abbreviate(rhp), ceil(hp/hpmax*100)))
-      elseif setting == "cur" and hasdata then
-        plate.health.text:SetText(string.format("%s", Abbreviate(rhp)))
-      elseif setting == "curmax" and hasdata then
-        plate.health.text:SetText(string.format("%s - %s", Abbreviate(rhp), Abbreviate(rhpmax)))
-      elseif setting == "curmaxs" and hasdata then
-        plate.health.text:SetText(string.format("%s / %s", Abbreviate(rhp), Abbreviate(rhpmax)))
-      elseif setting == "curmaxperc" and hasdata then
-        plate.health.text:SetText(string.format("%s - %s | %s%%", Abbreviate(rhp), Abbreviate(rhpmax), ceil(hp/hpmax*100)))
-      elseif setting == "curmaxpercs" and hasdata then
-        plate.health.text:SetText(string.format("%s / %s | %s%%", Abbreviate(rhp), Abbreviate(rhpmax), ceil(hp/hpmax*100)))
-      elseif setting == "deficit" then
-        plate.health.text:SetText(string.format("-%s" .. (hasdata and "" or "%%"), Abbreviate(rhpmax - rhp)))
-      else -- "percent" as fallback
-        plate.health.text:SetText(string.format("%s%%", ceil(hp/hpmax*100)))
-      end
-    else
-      plate.health.text:SetText()
-    end
+    nameplates.HealthText(plate, name, level, hp, hpmax)
 
     local r, g, b, a = UnitColor(unittype)
 
@@ -938,6 +967,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     local frame = frame or this
     local nameplate = frame.nameplate
 
+    nameplate.calmAt = nil -- octo: a plate that comes up gets its size and looks on this frame
     nameplates:OnDataChanged(nameplate)
   end
 
@@ -1051,7 +1081,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     -- run full updates if required
     if update then
       nameplates:OnDataChanged(nameplate)
-      nameplate.tick = GetTime() + .5
+      nameplate.tick = GetTime() + .4 + math.random() * .2 -- octo: not all in one frame
     end
 
     -- target zoom

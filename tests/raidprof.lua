@@ -2,7 +2,8 @@
 -- DURING COMBAT!!! COMBAT NEEDS TO BE SUPER SMOOTH!"). PFUI_FRAMEPROF=raid (run.lua): about 480 events a second, spread
 -- over 60 frames, every visible OnUpdate on every frame. Per script and per event handler, per second of the fight: Lua
 -- instructions, calls into the game and KB of garbage, worst first. PFUI_RAIDPROF_WHO=<part of "name where event">: the
--- lines of it that call the game. PFUI_RAIDPROF_DLL=1: ClassicAPI's combat log feeds the meters instead of the text.
+-- lines of it that call the game. PFUI_RAIDPROF_ADDS=100: that many adds with a nameplate each, AoEd down and replaced
+-- all the time (24 Dec 2026, user: "a big AoE fight ... 100 adds getting aoed"). PFUI_RAIDPROF_DLL=1: ClassicAPI's combat log feeds the meters instead of the text.
 local SECS = 3
 local Count = octo_count
 local BOSS = "0xF130000000000001"
@@ -57,7 +58,46 @@ local slow, known = fmeta.__index, {}
 fmeta.__index = function(w, k) local v = slow(w, k) if v ~= nil then known[k] = v end return v end
 for _, k in ipairs({ "GetModel", "SetModel", "ClearModel", "SetUnit", "SetCamera" }) do local _ = Mock.frames[1][k] end
 GetActionCooldown = function() return 0, 0, 1 end
+-- (24 Dec 2026) the adds: the game's plate, its bar, name and level, and a unit SuperWoW's GUID finds
+local ADDS = tonumber(os.getenv("PFUI_RAIDPROF_ADDS") or "") or 0
+local adds, DEBUFFS = {}, { { "Interface\\Icons\\Spell_Shadow_AbominationExplosion", 1, "Curse", 172 }, { "Interface\\Icons\\Spell_Frost_IceStorm", 1, "Magic", 10 },
+  { "Interface\\Icons\\Ability_Warrior_Sunder", 5, nil, 7386 }, { "Interface\\Icons\\Spell_Fire_SelfDestruct", 1, "Magic", 2120 } }
+if ADDS > 0 then
+  if pfUI.nameplates.UpdateConfig then pfUI_config.nameplates.showhostile = "1" end
+  for i = 1, ADDS do
+    local g = string.format("0xF1300000000A%04X", i)
+    local e = Mock.Enemy(g, "Risen Whelp", "WARRIOR", 5, 5, { npc = true, combat = true, classification = "normal", level = 60, hp = 100, debuffs = {} })
+    for d = 1, math.mod(i, 5) do e.debuffs[d] = DEBUFFS[d] end
+    Mock.units[g .. "target"] = Mock.units.raid1
+    local game = Mock.Plate(g)
+    local hb = CreateFrame("StatusBar", nil, game)
+    CreateFrame("StatusBar", nil, game)
+    hb:SetMinMaxValues(0, 100)
+    hb.value = 100
+    hb:SetStatusBarColor(1, 0, 0, 1)
+    local regions = {}
+    for _, k in ipairs(pfUI.env.NAMEPLATE_OBJECTORDER) do
+      local text = k == "name" or k == "level"
+      local o = text and game:CreateFontString(nil, "OVERLAY") or game:CreateTexture(nil, "OVERLAY")
+      o.GetObjectType = function() return text and "FontString" or "Texture" end
+      o.GetTextColor = function() return 1, 1, 1 end
+      if k == "border" then o.texture = "Interface\\Tooltips\\Nameplate-Border" end
+      if k == "levelicon" or k == "glow" or k == "raidicon" then o.shown = false end
+      o.text = k == "name" and e.name or k == "level" and "60" or nil
+      table.insert(regions, o)
+    end
+    game.GetRegions = function() return unpack(regions) end
+    game.GetObjectType = function() return pfUI.env.NAMEPLATE_FRAMETYPE end
+    game.alpha = .95
+    table.insert(adds, { game = game, hb = hb, e = e, guid = g })
+  end
+end
 pcall(Mock.Tick, 3, 1 / 30)
+if ADDS > 0 then
+  local n = 0
+  for _, a in ipairs(adds) do if a.game.nameplate then n = n + 1 end end
+  print("RAIDPROF adds: " .. n .. " of " .. ADDS .. " have a pfUI nameplate")
+end
 local function Quick() fmeta.__index = known end
 
 local function R(i) return Mock.units["raid" .. (math.mod(i * 7, 40) + 1)].name end
@@ -99,6 +139,16 @@ local MIX = {
   { 1, "PLAYER_TARGET_CHANGED", function() end },
   { 2, "CHAT_MSG_ADDON", function(i) return "TWT", "x", "RAID", R(i) end },
 }
+if ADDS > 0 then
+  -- (AoE: one spell is a line for every add it hits, all in one frame)
+  for _, e in ipairs({
+    { ADDS * 3, "CHAT_MSG_SPELL_FRIENDLYPLAYER_DAMAGE", function(i) return R(math.floor(i / 10)) .. "'s Blizzard hits Risen Whelp for " .. (100 + math.mod(i * 13, 300)) .. "." end },
+    { ADDS * .5, "CHAT_MSG_SPELL_PERIODIC_CREATURE_DAMAGE", function(i) return "Risen Whelp suffers " .. (90 + math.mod(i, 60)) .. " Shadow damage from " .. R(i) .. "'s Corruption." end },
+    { ADDS * .2, "CHAT_MSG_SPELL_AURA_GONE_OTHER", function(i) return "Blizzard fades from Risen Whelp." end },
+    { ADDS * .2, "CHAT_MSG_COMBAT_CREATURE_VS_PARTY_HITS", function(i) return "Risen Whelp hits " .. R(i) .. " for " .. (90 + math.mod(i * 7, 90)) .. "." end },
+    { ADDS / 25, "CHAT_MSG_COMBAT_HOSTILE_DEATH", function(i) return "Risen Whelp dies." end },
+  }) do table.insert(MIX, e) end
+end
 if not TEXT then
   table.insert(MIX, { 300, "COMBAT_LOG_EVENT_UNFILTERED", function() end })
   local n = 0
@@ -225,6 +275,23 @@ for fr = -29, FR do
             this, event, arg1, arg2, arg3, arg4, arg5 = nil, nil, nil, nil, nil, nil, nil
           end
         end
+      end
+    end
+  end
+  -- (the adds: AoE lands ten times a second on a third of them; a dead one's plate goes and comes back as a new add)
+  if ADDS > 0 and math.mod(fr + 30, 6) == 0 then
+    local step = math.mod((fr + 30) / 6, 3)
+    for i, a in ipairs(adds) do
+      if math.mod(i, 3) == step then
+        cost = cost + Run("game: an add's health drops", function()
+          a.e.hp = a.e.hp - 1 - math.mod(i, 3)
+          if a.e.hp <= 0 then
+            a.game:Hide()
+            a.e.hp = 100
+            a.hb:SetValue(100)
+            a.game:Show()
+          else a.hb:SetValue(a.e.hp) end
+        end)
       end
     end
   end

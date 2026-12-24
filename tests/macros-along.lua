@@ -1,0 +1,141 @@
+-- pfUI Octo: your macros come along when a new layout goes on (24 Dec 2026), and nameplates in a crowd; run by tests\run.lua
+local ok = octo_ok
+local RL, L, SC, CDM = pfUI.readylayouts, pfUI.layouts, pfUI.sharedscreens or pfUI.screens, pfUI.cdm
+local C = pfUI_config
+local function Copy(t) if type(t) ~= "table" then return t end local o = {} for k, v in pairs(t) do o[k] = Copy(v) end return o end
+ok(RL and RL.Macros and SC and SC.OwnMacros and SC.PutMacros, "macros along: loaded")
+if not RL or not RL.Macros or not SC or not SC.OwnMacros then return end
+
+local names = { "GetMacroInfo", "GetMacroIndexByName", "HasAction", "GetActionText" }
+local real = {}
+for _, k in ipairs(names) do real[k] = rawget(_G, k) end
+local MACROS = { { "Trinket", "Interface\\Icons\\T", "/use Trinket" }, { "Burst", "Interface\\Icons\\B", "/cast Fear" }, { "Side", "Interface\\Icons\\S", "/wave" } }
+_G.GetMacroInfo = function(i) local m = MACROS[i] if m then return m[1], m[2], m[3] end end
+_G.GetMacroIndexByName = function(n) for i, m in ipairs(MACROS) do if m[1] == n then return i end end return 0 end
+local slots = { [40] = "Side", [100] = "Side" }
+_G.HasAction = function(s) return slots[s] and 1 or nil end
+_G.GetActionText = function(s) return slots[s] end
+for _, k in ipairs(names) do pfUI.env[k] = nil end
+
+local was = { bars = Copy(C.cdm.bars), b4 = C.bars.bar4.enable, b9 = C.bars.bar9.enable }
+for i = table.getn(C.cdm.bars), 1, -1 do table.remove(C.cdm.bars, i) end
+table.insert(C.cdm.bars, { name = "Mine", click = "1", lclick = "use", spells = { { name = "Burst", kind = "macro" }, { name = "Fireball", kind = "spell" },
+  { name = "Trinket", kind = "macro" }, { name = "Deleted", kind = "macro" } } })
+C.bars.bar4.enable, C.bars.bar9.enable = "1", "0"
+Mock.now = Mock.now + 5
+local on, list = RL.Macros(C)
+ok(on["4"] and not on["9"] and not on["1"], "the action bars with a macro on them are found, only those that are on")
+ok(table.getn(list) == 2 and list[1].e.name == "Burst" and list[2].e.name == "Trinket", "the macros on the cooldown rows, a deleted one not")
+
+-- in every layout, on every screen: a bar for them, a row for them, nothing on top of anything
+local n, bad = 0, {}
+local function Look(sp)
+  for _, scr in ipairs({ { 1920, 1080 }, { 2560, 1600 }, { 3440, 1440 }, { 1366, 768 } }) do
+    local plan = RL.Plan(sp, scr[1], scr[2], nil, true)
+    n = n + 1
+    local at = tostring(sp.name) .. " " .. scr[1]
+    if not plan.bar4 then table.insert(bad, at .. ": no fourth bar") end
+    if not plan.macros or plan.macros.n ~= 2 then table.insert(bad, at .. ": no macro row") end
+    for i, a in ipairs(plan) do
+      if a.x1 < 0 or a.y1 < 0 or a.x2 > scr[1] or a.y2 > scr[2] then table.insert(bad, at .. ": " .. a.id .. " off the screen") end
+      for j = i + 1, table.getn(plan) do
+        local c = plan[j]
+        if a.x1 < c.x2 and c.x1 < a.x2 and a.y1 < c.y2 and c.y1 < a.y2 then table.insert(bad, at .. ": " .. a.id .. " over " .. c.id) end
+      end
+    end
+  end
+end
+local all = {}
+for _, set in ipairs({ RL.SPECS, RL.GROUPS }) do for _, l in pairs(set) do for _, sp in ipairs(l) do table.insert(all, set == RL.GROUPS and RL.ForMe(sp) or sp) end end end
+for _, sp in ipairs(all) do Look(sp) end
+for i = 1, math.min(12, table.getn(bad)) do print("   " .. bad[i]) end
+ok(n >= 200 and table.getn(bad) == 0, "macros have a place in every ready-made layout, over nothing else (" .. n .. " looked at, " .. table.getn(bad) .. " bad)")
+
+local low
+for _, sp in ipairs(all) do if sp.bars == "low" then low = sp break end end
+local cfg, pos = Copy(C), {}
+RL.Write(cfg, pos, low, RL.Plan(low, 1920, 1080, nil, true), 1, 1920)
+local row = cfg.cdm.bars[table.getn(cfg.cdm.bars)]
+ok(cfg.bars.bar4.enable == "1" and pos.pfActionBarVertical, "the fourth bar stays on, with a place")
+ok(row.name == "Macros" and row.spells[1].name == "Burst" and row.spells[2].kind == "macro" and row.click == "1"
+  and pos["pfCDM" .. table.getn(cfg.cdm.bars)], "a row of its own for the macros, clicked as before")
+ok(C.cdm.bars[1].name == "Mine" and table.getn(C.cdm.bars[1].spells) == 4, "your own rows are not touched")
+
+-- another player's layout: their bars and rows, your macros
+cfg, pos = Copy(C), { pfActionBarVertical = { anchor = "RIGHT", xpos = -5, ypos = 7 }, pfCDM1 = { anchor = "TOP", xpos = 1, ypos = -2 } }
+local keep = SC.OwnMacros(cfg, pos)
+cfg.bars.bar4 = { enable = "0", icon_size = "99" }
+cfg.cdm.bars = { { name = "Theirs", spells = { { name = "Frostbolt", kind = "spell" } } } }
+for k in pairs(pos) do pos[k] = nil end
+SC.PutMacros(cfg, pos, keep)
+ok(cfg.bars.bar4.enable == "1" and cfg.bars.bar4.icon_size ~= "99" and pos.pfActionBarVertical.xpos == -5, "a shared layout: your bar with a macro stays where it was")
+ok(table.getn(cfg.cdm.bars) == 2 and cfg.cdm.bars[2].spells[2].name == "Trinket" and pos.pfCDM2.ypos == -2, "and your macros after their rows")
+SC.PutMacros(cfg, pos, SC.OwnMacros(cfg, pos))
+ok(table.getn(cfg.cdm.bars) == 2, "never twice")
+
+for i = table.getn(C.cdm.bars), 1, -1 do table.remove(C.cdm.bars, i) end
+slots = {}
+Mock.now = Mock.now + 5
+local plain = RL.Plan(low, 1920, 1080, nil, true)
+ok(not plain.bar4 and not plain.macros, "without macros a layout looks as it was made")
+for i, b in ipairs(was.bars) do C.cdm.bars[i] = b end
+C.bars.bar4.enable, C.bars.bar9.enable = was.b4, was.b9
+for _, k in ipairs(names) do _G[k] = real[k] pfUI.env[k] = nil end
+
+-- ---------------------------------------------------------------- nameplates in a crowd
+
+local NP, P = pfUI.nameplates, pfUI.plates
+ok(P.CrowdFps(30, 30) == 30 and P.CrowdFps(100, 30) == 9 and P.CrowdFps(900, 30) == 8 and P.CrowdFps(100, 5) == 5, "up to 30 plates redraw as set, more take turns, 8 a second at least")
+local function Plate(i, hp)
+  local e = Mock.Enemy("0xF1300000000B000" .. i, "Crowd Mob", "WARRIOR", 5, 5, { npc = true, combat = true, hp = hp })
+  local game = Mock.Plate(e.guid)
+  local hb = CreateFrame("StatusBar", nil, game)
+  CreateFrame("StatusBar", nil, game)
+  hb:SetMinMaxValues(0, 100)
+  hb.value = hp
+  hb:SetStatusBarColor(1, 0, 0, 1)
+  local regions = {}
+  for _, k in ipairs(pfUI.env.NAMEPLATE_OBJECTORDER) do
+    local text = k == "name" or k == "level"
+    local r = text and game:CreateFontString(nil, "OVERLAY") or game:CreateTexture(nil, "OVERLAY")
+    r.GetObjectType = function() return text and "FontString" or "Texture" end
+    r.GetTextColor = function() return 1, 1, 1 end
+    if k == "levelicon" or k == "glow" or k == "raidicon" then r.shown = false end
+    r.text = k == "name" and e.name or k == "level" and "60" or nil
+    table.insert(regions, r)
+  end
+  game.GetRegions = function() return unpack(regions) end
+  game.alpha = .95
+  NP.OnCreate(game)
+  return game, hb, game.nameplate
+end
+local shp, fmt, ex, pct = C.nameplates.showhp, C.nameplates.hptextformat, C.plates.execute, C.plates.executepct
+C.nameplates.showhp, C.nameplates.hptextformat, C.plates.execute, C.plates.executepct = "1", "percent", "on", "20"
+local game, hb, plate = Plate(1, 90)
+local full = 0
+local data = NP.OnDataChanged
+NP.OnDataChanged = function(a, b) full = full + 1 return data(a, b) end
+local crowd = NP.crowd
+NP.crowd = true
+plate.tick, plate.istarget, plate.cache.mouseover, plate.eventcache = GetTime() + 1, nil, nil, nil
+hb:SetValue(55)
+ok(full == 0 and plate.health:GetValue() == 55 and plate.health.text:GetText() == "55%", "in a crowd a hit moves the bar and its text at once, nothing else")
+hb:SetValue(15)
+ok(full == 1 and plate.health:GetValue() == 15, "into execute range: the whole plate")
+hb:SetValue(12)
+ok(full == 1 and plate.health.text:GetText() == "12%", "and quick again below it")
+hb:SetValue(100)
+ok(full == 2, "back to full health: the whole plate")
+plate.istarget = true
+hb:SetValue(70)
+ok(full == 3, "your target always redraws whole")
+plate.istarget, plate.tick = nil, GetTime() - 1
+hb:SetValue(60)
+ok(full == 4, "a plate whose redraw is due gets it")
+NP.crowd = false
+plate.tick = GetTime() + 1
+hb:SetValue(50)
+ok(full == 5, "few plates: every hit redraws whole, as before")
+NP.OnDataChanged, NP.crowd = data, crowd
+C.nameplates.showhp, C.nameplates.hptextformat, C.plates.execute, C.plates.executepct = shp, fmt, ex, pct
+game:Hide()

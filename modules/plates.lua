@@ -733,6 +733,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     local ex = enemy and P.ExecutePct()
     local col
     if ex and pct > 0 and pct <= ex then col = COL.executecolor end
+    o.exlow = ex and pct <= ex and true or false
     local state = (S.threat == "1" and enemy) and P.ThreatState(unit, istarget) or nil
     local pv = plate.parent and plate.parent.preview
     if pv then
@@ -1900,18 +1901,57 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   -- Health is event-driven (OnValueChanged), so only these need every frame:
   -- the target (and the plate just leaving it), queued events, mouseover,
   -- casts, anything animating (o.busy, set by P.Tick), previews and the test.
-  function P.Calm(parent, plate)
+  -- (24 Dec 2026, user: "a big AoE fight ... 100 adds getting aoed") The calm plates share one amount of work: up to
+  -- CROWD plates each gets calmfps, more of them take turns (100 plates: 9 a second each, never under 8), so 100 adds
+  -- cost about what 30 do. What is the same for every plate in a frame is asked once a frame, not once a plate.
+  P.CROWD = 30
+  local crowd = { n = 0, up = 0, every = 1 / 30 }
+  P.crowd = crowd
+  function P.CrowdFps(n, fps)
+    if n <= P.CROWD then return fps end
+    return math.min(fps, math.max(8, fps * P.CROWD / n))
+  end
+  local function CrowdFrame()
     local fps = tonumber(S.calmfps) or 30
-    if fps >= 60 or S.enable ~= "1" then return end
+    crowd.n, crowd.up = crowd.up, 0
+    crowd.off = fps >= 60 or S.enable ~= "1"
+    crowd.every = 1 / P.CrowdFps(crowd.n, fps)
+    crowd.target, crowd.mouse, crowd.test = UnitExists("target"), UnitExists("mouseover"), P.Testing()
+    NP.crowd = not crowd.off and not crowd.test and crowd.n > P.CROWD
+  end
+  -- (no parent: it counts while the interface is hidden too)
+  local counter = CreateFrame("Frame")
+  counter:RegisterEvent("PLAYER_TARGET_CHANGED")
+  counter:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
+  counter:SetScript("OnEvent", function()
+    crowd.target, crowd.mouse = UnitExists("target"), UnitExists("mouseover")
+  end)
+  counter:SetScript("OnUpdate", CrowdFrame)
+
+  function P.Calm(parent, plate)
+    crowd.up = crowd.up + 1
+    if crowd.off then return end
     local o = plate.octo
     if plate.istarget or plate.eventcache or parent.preview or not o or o.busy then return end
     if plate.castbar:IsShown() or plate.cache.mouseover then return end
-    if UnitExists("target") and parent:GetAlpha() == 1 then return end
-    if UnitExists("mouseover") and plate.original.glow and plate.original.glow:IsShown() then return end
-    if P.Testing() then return end
+    if crowd.target and parent:GetAlpha() == 1 then return end
+    if crowd.mouse and plate.original.glow and plate.original.glow:IsShown() then return end
+    if crowd.test then return end
     local now = GetTime()
     if (plate.calmAt or 0) > now then return true end
-    plate.calmAt = now + 1 / fps
+    -- (a little early or late each time: plates that came up together would all redraw in the same frame for ever)
+    plate.calmAt = now + crowd.every * (.75 + math.random() * .5)
+  end
+
+  -- may a hit in a crowd move the bar and its text alone? Not when it takes the mob into (or out of) execute range
+  function NP.QuickOk(plate, hp, maxhp)
+    local o = plate.octo
+    if not o or o.anim then return false end
+    if S.enable ~= "1" then return true end
+    local ex = (o.kind == "enemynpc" or o.kind == "enemyplayer") and P.ExecutePct()
+    if not ex then return not o.exlow end
+    if S.executemark == "1" and P.OWNFILL then return false end
+    return (maxhp > 0 and hp / maxhp * 100 <= ex) == (o.exlow or false)
   end
 
   -- Battleground filters (16 Nov 2026, user: "Enemy name plates only / Ignore enemy pet nameplates /

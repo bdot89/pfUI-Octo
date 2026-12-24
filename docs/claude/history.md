@@ -2324,3 +2324,18 @@ User: "Build the check-up", "find stuff that doesn't work on the others and add 
 - DucielPerf 1.0.1's own findings: luavm/luahget (rebuilt Lua engine) OFF: 40-man replay 8.7% slower. particlefill, fxcache: no difference
   measured. Not covered by any DLL here: every-frame scripts of add-ons, a warning before Lua memory runs out.
 - Tests: tests/checkup.lua (also draws the window with PFUI_SHOT).
+
+## 24 Dec 2026: 100 adds, macros come along, for 1.7.23 (NOT seen in game)
+User (in bed, no raid until Monday): "do some tests yourself", "a big AoE fight ... 100 adds getting aoed"; "make sure when we try a new layout our macros come over too".
+- Simulator: PFUI_FRAMEPROF=raid PFUI_RAIDPROF_ADDS=100 = that many adds with a real pfUI plate each, AoE lines, deaths (tests/raidprof.lua).
+  Before -> after, a second: 6433k -> 3929k instructions, 1429 -> 804 KB garbage, worst frame 948k -> 357k. Without adds unchanged (~1020k).
+- plates.lua P.Calm: over P.CROWD (30) plates share the redraws (P.CrowdFps, never under 8 a second); target / mouseover / casting / animating
+  as before. calmAt and the half second tick are spread at random: plates that came up together redrew in one frame for ever.
+- nameplates.lua QuickHealth: in a crowd a hit sets bar + text only (NP.QuickOk: not when it crosses execute range), the rest with the tick.
+- NOT a fault, do not "fix": the UNIT_AURA mark in nameplates.lua goes on the game's plate and is read from pfUI's overlay, so it does
+  nothing. Making it work would redraw every plate for every aura in the raid.
+- Percent text was one too high at some values (55% read 56%): hp*100/hpmax.
+- Macros: RL.Macros(cfg) finds action bars with a macro and macros on cooldown rows. Ready-made: KeepRows adds bar4 (only when the layout
+  hides it and a macro is on it) and a "Macros" row over the action bars; RL.VERSION 3 offers the new arrangement once. Shared:
+  SC.OwnMacros / SC.PutMacros keep your bar where it was and add your row after theirs. tests/macros-along.lua.
+- Asked session "KEENHOOF" (OurServer) for a repeatable 40 bots + 100 adds fight on the PRIVATE server.

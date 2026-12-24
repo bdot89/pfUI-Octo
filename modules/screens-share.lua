@@ -323,6 +323,43 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     end
   end
 
+  -- (24 Dec 2026, user: "make sure when we try a new layout our macros come over too") an action bar of yours with a macro
+  -- on it stays, where it was, when their layout has it switched off; macros on your cooldown rows get a row after theirs
+  function SC.OwnMacros(cfg, pos)
+    local on, list = RL.Macros(cfg)
+    local keep = { bars = {}, list = list }
+    for i in pairs(on) do
+      local frame = ({ "pfActionBarMain", "pfActionBarPaging", "pfActionBarRight", "pfActionBarVertical", "pfActionBarLeft", "pfActionBarTop",
+        "pfActionBarStanceBar1", "pfActionBarStanceBar2", "pfActionBarStanceBar3", "pfActionBarStanceBar4" })[tonumber(i)]
+      keep.bars["bar" .. i] = { set = L.Copy(cfg.bars["bar" .. i]), frame = frame, pos = L.Copy(pos[frame]) }
+    end
+    if list[1] then
+      keep.row = L.Copy(list[1].bar)
+      keep.row.name, keep.row.spells = "Macros", {}
+      for i, m in ipairs(list) do keep.row.spells[i] = m.e end
+      keep.rowpos = L.Copy(pos["pfCDM" .. list[1].at])
+    end
+    return keep
+  end
+  function SC.PutMacros(cfg, pos, keep)
+    for id, b in pairs(keep.bars) do
+      if type(cfg.bars) == "table" and (not cfg.bars[id] or cfg.bars[id].enable ~= "1") then
+        cfg.bars[id] = b.set
+        pos[b.frame] = b.pos
+      end
+    end
+    local rows = type(cfg.cdm) == "table" and cfg.cdm.bars
+    if not keep.row or type(rows) ~= "table" then return end
+    local have = {}
+    for _, bar in ipairs(rows) do for _, e in ipairs(bar.spells or {}) do if e.kind == "macro" then have[string.lower(e.name)] = true end end end
+    for i = table.getn(keep.row.spells), 1, -1 do
+      if have[string.lower(keep.row.spells[i].name)] then table.remove(keep.row.spells, i) end
+    end
+    if not keep.row.spells[1] or table.getn(rows) >= 10 then return end
+    table.insert(rows, keep.row)
+    pos["pfCDM" .. table.getn(rows)] = keep.rowpos
+  end
+
   local function Put(s)
     local lay = L.Store()
     local r = RL.Store()
@@ -340,7 +377,9 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     pfUI_config.position = C.position
     local fixed = {}
     for _, n in ipairs(L.FIXED) do fixed[n] = C.position[n] end
+    local macros = SC.OwnMacros(pfUI_config, C.position)
     SC.Write(s, pfUI_config, C.position, def, MyClass())
+    SC.PutMacros(pfUI_config, C.position, macros)
     -- (parts it was made with go on; which parts are on is kept per screen, so yours stays as it was)
     local _, _, parts = string.find(s.info or "", ";(%l*)$")
     for _, u in ipairs(SC.USES) do
