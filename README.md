@@ -1,20 +1,20 @@
-<p align="center"><img src="docs/banner.png" alt="UpsiUI for OctoWoW" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/banner.png" alt="UpsiUI for OctoWoW" width="100%"></p>
 
 <h1 align="center">🐙 UpsiUI for OctoWoW</h1>
 <p align="center"><b>1.4 · THE DECEMBER RE-RELEASE</b><br><b>One addon. Everything.</b> Now lighter, faster and raid-ready. ✨<br>Formerly <b>pfUI Octo</b>: same add-on, same author, your settings stay. Based on <a href="https://github.com/shagu/pfUI">pfUI</a> by Shagu.</p>
 
 <p align="center">
-<a href="https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip"><b>⬇️ Download UpsiUI (ZIP)</b></a> &nbsp;·&nbsp;
-<a href="https://bdot89.github.io/pfUI-Octo/"><b>🏠 Home page with pictures</b></a> &nbsp;·&nbsp;
+<a href="https://github.com/bdot89/UpsiUI/releases/latest/download/UpsiUI.zip"><b>⬇️ Download UpsiUI (ZIP)</b></a> &nbsp;·&nbsp;
+<a href="https://bdot89.github.io/UpsiUI/"><b>🏠 Home page with pictures</b></a> &nbsp;·&nbsp;
 <a href="#%EF%B8%8F-fresh-install-step-by-step"><b>🛠️ Fresh install</b></a> &nbsp;·&nbsp;
-<a href="https://github.com/bdot89/pfUI-Octo/releases"><b>📜 What's new</b></a> &nbsp;·&nbsp;
+<a href="https://github.com/bdot89/UpsiUI/releases"><b>📜 What's new</b></a> &nbsp;·&nbsp;
 💬 Discord: <b>benito9295</b>
 </p>
 
 > [!CAUTION]
-> ## 📁 The folder must be called `pfUI` - nothing else!
-> ✅ `Interface\AddOns\pfUI` &nbsp;&nbsp; ❌ `Interface\AddOns\pfUI-Octo-octo` / `pfUI-master`
-> GitHub's green **Code → Download ZIP** names it `pfUI-Octo-octo`: rename it to **`pfUI`**, or the game won't load it (OctoLauncher says "Missing .toc file"). The ZIP from **Releases** is already right.
+> ## 📁 The folder must be called `UpsiUI`
+> ✅ `Interface\AddOns\UpsiUI` &nbsp;&nbsp; (✅ `pfUI`, if you have it from before) &nbsp;&nbsp; ❌ `Interface\AddOns\UpsiUI-octo` / `UpsiUI-main`
+> GitHub's green **Code → Download ZIP** names it `UpsiUI-octo`: rename it to **`UpsiUI`**, or the game won't load it (OctoLauncher says "Missing .toc file"). The ZIP from **Releases** is already right.
 
 ## 🔥 A month of hard work
 
@@ -41,28 +41,28 @@
 
 ## 🔗 Which link is which
 
-> **Two repos, one add-on:** `bdot89/pfUI` is what OctoLauncher installs (a folder called `pfUI`, game files only). The zip, the notes and the home page live on `bdot89/pfUI-Octo`.
+> **Have it in OctoLauncher as `pfUI` already?** Nothing to do: **Check for updates** brings UpsiUI, in the folder you have. The old address keeps getting every update. The [Octo Installer](https://github.com/bdot89/OctoInstaller) can give the folder its new name, settings included.
 
 | | Link | What it's for |
 |---|---|---|
-| ⬇️ **Download (ZIP)** | [pfUI.zip](https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip) | The newest version. Unzip, put the **pfUI** folder in `Interface\AddOns`. |
-| 🚀 **OctoLauncher link** | `https://github.com/bdot89/pfUI` | Paste it in OctoLauncher: **Addons → Add custom git addon**. It installs **and updates** UpsiUI. |
+| ⬇️ **Download (ZIP)** | [UpsiUI.zip](https://github.com/bdot89/UpsiUI/releases/latest/download/UpsiUI.zip) | The newest version. Unzip, put the **UpsiUI** folder in `Interface\AddOns`. |
+| 🚀 **OctoLauncher link** | `https://github.com/bdot89/UpsiUI` | Paste it in OctoLauncher: **Addons → Add custom git addon**. It installs **and updates** UpsiUI. |
 | 🪄 **Octo Installer** | [github.com/bdot89/OctoInstaller](https://github.com/bdot89/OctoInstaller) | DLLs and add-ons, installed and updated. |
-| 🏠 **Home page** | [bdot89.github.io/pfUI-Octo](https://bdot89.github.io/pfUI-Octo/) | Every feature with pictures. |
-| 📜 **What's new** | [Releases](https://github.com/bdot89/pfUI-Octo/releases) | Every version and what changed. |
+| 🏠 **Home page** | [bdot89.github.io/UpsiUI](https://bdot89.github.io/UpsiUI/) | Every feature with pictures. |
+| 📜 **What's new** | [Releases](https://github.com/bdot89/UpsiUI/releases) | Every version and what changed. |
 | 🧩 **Original pfUI** | [github.com/shagu/pfUI](https://github.com/shagu/pfUI) | Shagu's pfUI, which UpsiUI is built on. Your pfUI settings keep working. |
 
 ## 🛠️ Fresh install, step by step
 
-Coming from pfUI Octo (the old name) or an older version? A fresh install is the cleanest way onto 1.4. **Your settings are kept.**
+Coming from pfUI Octo (the old name) or an older version? **Your settings are kept.**
 
 1. **Close the game.** Add-ons and DLLs are only read when the game starts.
-2. **Remove the old pfUI:** delete `OctoWoW\Interface\AddOns\pfUI` (or remove it from OctoLauncher's Addons list). Your settings live in `WTF` and stay.
+2. **Leave an old `pfUI` folder where it is for now:** it hands your settings over. Log in once with both folders, press **Reload now**, and everything runs from UpsiUI. Delete `pfUI` when all your characters have been in.
 3. **Get UpsiUI**, one of two ways:
-   - 🚀 **OctoLauncher (easiest, updates itself):** **Addons → Add custom git addon** → paste `https://github.com/bdot89/pfUI` → **Check for updates** keeps it current.
-   - ⬇️ **ZIP:** [download pfUI.zip](https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip), right-click → **Extract All**, put the **pfUI** folder in `OctoWoW\Interface\AddOns`.
+   - 🚀 **OctoLauncher (easiest, updates itself):** **Addons → Add custom git addon** → paste `https://github.com/bdot89/UpsiUI` → **Check for updates** keeps it current.
+   - ⬇️ **ZIP:** [download UpsiUI.zip](https://github.com/bdot89/UpsiUI/releases/latest/download/UpsiUI.zip), right-click → **Extract All**, put the **UpsiUI** folder in `OctoWoW\Interface\AddOns`.
      > ❗ OctoLauncher's own list has a *different* pfUI under the same name: don't press **Update** on a ZIP install.
-4. **Install or update your DLLs:** run [Octo Installer](https://github.com/bdot89/OctoInstaller) (or **`Install UpsiUI DLLs.bat`** in the pfUI folder). It fetches **ClassicAPI, SuperWoW, nampower 5 and UnitXP_SP3** from their authors, checks each one, backs up the old ones and updates `dlls.txt`. "Windows protected your PC": **More info → Run anyway**. Everything works without DLLs; you just get more with them.
+4. **Install or update your DLLs:** run [Octo Installer](https://github.com/bdot89/OctoInstaller) (or **`Install UpsiUI DLLs.bat`** in the UpsiUI folder). It fetches **ClassicAPI, SuperWoW, nampower 5 and UnitXP_SP3** from their authors, checks each one, backs up the old ones and updates `dlls.txt`. "Windows protected your PC": **More info → Run anyway**. Everything works without DLLs; you just get more with them.
 5. **Want boss timers? Add BigWigs** *(optional)*: install BigWigs for OctoWoW the usual way. UpsiUI finds it: `/upsiui` → **BigWigs**, pick a profile for your role, done.
 6. **Play!** 🎮 Start the game from **OctoLauncher**. A short wizard picks your look; `/upsiui` opens the options, `/moveui` moves frames. Gold **NEW** marks show what's new.
 
@@ -95,26 +95,26 @@ Everything below is **built in**, in one options window (`/upsiui`), and each pa
 
 ## 🌟 Take a look
 
-<img src="docs/features.png" alt="Everything inside UpsiUI" width="100%">
+<img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/features.png" alt="Everything inside UpsiUI" width="100%">
 
-<img src="docs/n-layoutmode.jpg" alt="Layout mode" width="100%">
+<img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-layoutmode.jpg" alt="Layout mode" width="100%">
 
 **🧭 Layout mode (`/moveui`):** every frame gets a labelled box on a grid. Drag and snap, resize with the wheel, **right-click a box for its options**.
 
 | | |
 |---|---|
-| <img src="docs/n-bigwigs.jpg" alt="BigWigs"><br>🐲 **BigWigs** in the menu: status, profiles, raid tools | <img src="docs/n-bigwigs-ground.jpg" alt="Danger area"><br>⭕ **Danger areas** drawn on the ground |
-| <img src="docs/n-boards.jpg" alt="OctoBoards"><br>🏆 **OctoBoards**: the realm's best this week | <img src="docs/n-playercard.jpg" alt="Player card"><br>🪪 **Player cards**: your own numbers |
-| <img src="docs/n-arcade.jpg" alt="OctoArcade"><br>🎮 **OctoArcade**: quiz and aim trainer | <img src="docs/n-quiz.jpg" alt="Quiz scores"><br>🥇 **Realm scores** for every mode |
-| <img src="docs/n-perf.jpg" alt="Performance"><br>⚡ **Performance**: memory ceiling, Hz, Linux mode | <img src="docs/n-tooltip.jpg" alt="Tooltip"><br>🪟 **Tooltip page** with live preview |
-| <img src="docs/n-pfquest.jpg" alt="UpsiQuest"><br>🧭 **UpsiQuest built in**, 40 MB lighter | <img src="docs/n-worldmap.jpg" alt="World map"><br>🌍 **World map**: revealed, every pin |
-| <img src="docs/n-scrm.jpg" alt="SCRM"><br>🧩 **SuperCleveRoidMacros** built in | <img src="docs/n-octolazy.jpg" alt="OctoLazy"><br>🎲 **OctoLazy**: rolls your way |
-| <img src="docs/n-octodots.jpg" alt="OctoDoTs"><br>🩸 **OctoDoTs**: every enemy, real timers | <img src="docs/n-cdm.jpg" alt="CoolDownManager"><br>⏳ **CoolDownManager** |
-| <img src="docs/n-octototems.jpg" alt="OctoTotems"><br>🗿 **OctoTotems** for shamans | <img src="docs/n-consumes.jpg" alt="OctoConsumes"><br>🧪 **OctoConsumes**: never pull without your flask |
-| <img src="docs/n-nameplates.jpg" alt="Nameplates"><br>🎯 **Nameplates**: click a part to change it | <img src="docs/n-actionbars.jpg" alt="Action bars"><br>⚔️ **Action bars**: looks, glows, paging |
-| <img src="docs/n-chat.jpg" alt="Chat"><br>💬 **Chat & panels** | <img src="docs/n-combattext.jpg" alt="Combat text"><br>💥 **Combat text** |
-| <img src="docs/n-itemrack.jpg" alt="ItemRack"><br>🛡️ **ItemRack**: sets, trinkets, specs | <img src="docs/n-swing.jpg" alt="Swing timer"><br>⏱️ **Swing timer** |
-| <img src="docs/n-bags.jpg" alt="Bags"><br>🎒 **Bags & loot** | <img src="docs/n-demo.jpg" alt="Demo mode"><br>🎬 **Demo mode** |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-bigwigs.jpg" alt="BigWigs"><br>🐲 **BigWigs** in the menu: status, profiles, raid tools | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-bigwigs-ground.jpg" alt="Danger area"><br>⭕ **Danger areas** drawn on the ground |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-boards.jpg" alt="OctoBoards"><br>🏆 **OctoBoards**: the realm's best this week | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-playercard.jpg" alt="Player card"><br>🪪 **Player cards**: your own numbers |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-arcade.jpg" alt="OctoArcade"><br>🎮 **OctoArcade**: quiz and aim trainer | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-quiz.jpg" alt="Quiz scores"><br>🥇 **Realm scores** for every mode |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-perf.jpg" alt="Performance"><br>⚡ **Performance**: memory ceiling, Hz, Linux mode | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-tooltip.jpg" alt="Tooltip"><br>🪟 **Tooltip page** with live preview |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-pfquest.jpg" alt="UpsiQuest"><br>🧭 **UpsiQuest built in**, 40 MB lighter | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-worldmap.jpg" alt="World map"><br>🌍 **World map**: revealed, every pin |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-scrm.jpg" alt="SCRM"><br>🧩 **SuperCleveRoidMacros** built in | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-octolazy.jpg" alt="OctoLazy"><br>🎲 **OctoLazy**: rolls your way |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-octodots.jpg" alt="OctoDoTs"><br>🩸 **OctoDoTs**: every enemy, real timers | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-cdm.jpg" alt="CoolDownManager"><br>⏳ **CoolDownManager** |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-octototems.jpg" alt="OctoTotems"><br>🗿 **OctoTotems** for shamans | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-consumes.jpg" alt="OctoConsumes"><br>🧪 **OctoConsumes**: never pull without your flask |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-nameplates.jpg" alt="Nameplates"><br>🎯 **Nameplates**: click a part to change it | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-actionbars.jpg" alt="Action bars"><br>⚔️ **Action bars**: looks, glows, paging |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-chat.jpg" alt="Chat"><br>💬 **Chat & panels** | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-combattext.jpg" alt="Combat text"><br>💥 **Combat text** |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-itemrack.jpg" alt="ItemRack"><br>🛡️ **ItemRack**: sets, trinkets, specs | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-swing.jpg" alt="Swing timer"><br>⏱️ **Swing timer** |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-bags.jpg" alt="Bags"><br>🎒 **Bags & loot** | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-demo.jpg" alt="Demo mode"><br>🎬 **Demo mode** |
 
 ## ⚡ Lighter, faster, smoother
 
@@ -156,7 +156,7 @@ All optional: UpsiUI works without them.
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
 ## 📜 Next (not released yet)
-- ✨ **pfUI Octo is now UpsiUI**: a new name and a new logo, everything else as it was. Your settings, layouts and the `pfUI` folder stay, `/upsiui` opens the options and `/pfui` still works. Based on pfUI by Shagu.
+- ✨ **pfUI Octo is now UpsiUI**: a new name and a new logo, everything else as it was. Your settings and layouts stay, a new install is a folder called `UpsiUI`, and an older one goes on in its `pfUI` folder and gets every update, `/upsiui` opens the options and `/pfui` still works. Based on pfUI by Shagu.
 - 🧭 **The built-in quest helper is called UpsiQuest now** (it is pfQuest by Shagu, with our changes). A pfQuest add-on of your own still wins over it. Every command has an Upsi name too: `/upsiperf`, `/upsicast`, `/upsitheme`... The old `/pf` ones keep working, so your macros stay as they are.
 - 🖼️ **New window skin: UpsiUI**, with the new emblem on top (Settings > UI look > Skin). The other eight skins carry the new name.
 - 🎄 **Christmas and New Year greetings come from Upsilon and UpsiUI**.
@@ -2134,7 +2134,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 - ⚡ **Performance** page: no memory hitch in fights, raid graphics, `/upsiperf`.
 - 🧭 Tidier sidebar, **About** page with clear links and the add-ons you can drop; Blizzard chat's General tab fixed.
 
-[All releases with download links](https://github.com/bdot89/pfUI-Octo/releases)
+[All releases with download links](https://github.com/bdot89/UpsiUI/releases)
 
 ---
 

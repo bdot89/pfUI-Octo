@@ -1,5 +1,8 @@
 <#
   UpsiUI :: Publish-Launcher.ps1 (27 Nov 2026)
+  (24 Dec 2026, UpsiUI) the same commit goes to TWO addresses: bdot89/UpsiUI (the link everyone gets now; the launcher
+  names the folder after it) and bdot89/pfUI (players who added it before: the launcher updates the folder it has and never
+  renames it, and needs pfUI.toc in there). Keep both, for good: an old copy stops updating when bdot89/pfUI goes.
   bdot89/pfUI is the copy OctoLauncher installs ("Add custom git addon"). The launcher deletes the old pfUI folder,
   then clones the repo with a JavaScript git library; a friend's fresh install failed and left an empty folder (the
   full repo is 130 MB / 2,170 files). This publishes a GAME-FILES-ONLY commit there: the octo branch's files minus
@@ -13,7 +16,8 @@
 param([switch]$DryRun, [string]$Source = "HEAD")
 $ErrorActionPreference = "Continue"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$url = "https://github.com/bdot89/pfUI.git"
+$url = "https://github.com/bdot89/pfUI.git"        # its history is the one both share
+$urls = @("https://github.com/bdot89/UpsiUI.git", $url)
 # what the game never loads
 $drop = @("docs", "tests", "tools", ".github", "CLAUDE.md", "TODO.md",
   # (5 Dec 2026) pfQuest's source data, 30 MB the game never reads: tools\pfquest-lazy turns it into db\lazy-*.lua and
@@ -45,7 +49,15 @@ try {
   & git fetch -q $url "+octo:refs/launcher/octo" 2>&1 | Out-Null
   $parent = (& git rev-parse -q --verify refs/launcher/octo 2>$null)
   if ($parent) { $parent = $parent.Trim() }
-  if ($parent -and ((& git rev-parse "$parent^{tree}").Trim() -eq $tree)) { Write-Host "Launcher copy: already up to date."; return }
+  if ($parent -and ((& git rev-parse "$parent^{tree}").Trim() -eq $tree)) {
+    # (the new address may still miss it: a push that failed half way, or its first one)
+    $there = "$(& git ls-remote $urls[0] refs/heads/octo 2>$null)" -split "\s+" | Select-Object -First 1
+    if ($there -eq $parent) { Write-Host "Launcher copy: already up to date."; return }
+    if ($DryRun) { Write-Host "Launcher copy (dry run): $($urls[0]) would get $($parent.Substring(0, 8))"; return }
+    & git push -q $urls[0] ("{0}:refs/heads/octo" -f $parent) 2>&1 | ForEach-Object { Write-Host $_ }
+    if ($LASTEXITCODE -ne 0) { Write-Host "Launcher copy: push to $($urls[0]) FAILED"; exit 1 }
+    Write-Host "Launcher copy: $($urls[0]) caught up."; return
+  }
 
   $version = ""
   $toc = & git show "${srcCommit}:pfUI.toc"
@@ -58,8 +70,10 @@ try {
   $count = @(& git ls-tree -r --name-only $tree).Count
   if ($DryRun) { Write-Host ("Launcher copy (dry run): {0} files, commit {1} on {2}" -f $count, $commit.Substring(0, 8), $(if ($parent) { $parent.Substring(0, 8) } else { "nothing" })); return }
   # (a URL, not the "bdot" remote: the pre-push hook only acts on "bdot")
-  & git push -q $url ("{0}:refs/heads/octo" -f $commit) 2>&1 | ForEach-Object { Write-Host $_ }
-  if ($LASTEXITCODE -ne 0) { Write-Host "Launcher copy: push FAILED"; exit 1 }
+  foreach ($u in $urls) {
+    & git push -q $u ("{0}:refs/heads/octo" -f $commit) 2>&1 | ForEach-Object { Write-Host $_ }
+    if ($LASTEXITCODE -ne 0) { Write-Host "Launcher copy: push to $u FAILED"; exit 1 }
+  }
   & git update-ref refs/launcher/octo $commit
   Write-Host ("Launcher copy: published {0} ({1} files) - {2}" -f $commit.Substring(0, 8), $count, $msg)
 } finally { Pop-Location }

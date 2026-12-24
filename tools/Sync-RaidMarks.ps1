@@ -42,7 +42,7 @@ if (-not (Test-Path $mpqDir)) { Say "Raid marks over heads: img\marks\mpq is mis
 $key, $who = $null, $null
 $wtf = Join-Path $GameDir "WTF\Account"
 if (Test-Path $wtf) {
-  $files = Get-ChildItem -Path $wtf -Recurse -Filter "pfUI.lua" -ErrorAction SilentlyContinue |
+  $files = Get-ChildItem -Path $wtf -Recurse -Include "UpsiUI.lua", "pfUI.lua" -ErrorAction SilentlyContinue |
     Where-Object { $_.Directory.Name -eq "SavedVariables" -and $_.Directory.Parent.Parent.Parent.Name -ne "Account" -and
       $_.Directory.Parent.Parent.Parent.Parent -and $_.Directory.Parent.Parent.Parent.Parent.Name -eq "Account" } |
     Sort-Object LastWriteTime -Descending

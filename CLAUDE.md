@@ -7,8 +7,14 @@ Details!/Recount depth) and combat text moved over from OctoBG. Roadmap and deci
 see "Roadmap" below.
 
 ## Rules
-- The folder, the `pfUI` table and the saved variables keep their names: pfQuest, Clickcast,
-  EFocus, Bagforlife, Atlas, HoryUI and OctoBG all hook pfUI by name.
+- The `pfUI` table and the saved variables keep their names: pfQuest, Clickcast, EFocus, Bagforlife,
+  Atlas, HoryUI and OctoBG all hook pfUI by name.
+- The FOLDER is `UpsiUI` or `pfUI` (24 Dec 2026, folder.lua): the same files run from both. Never write
+  "Interface\\AddOns\\pfUI\\..." or compare arg1 / GetAddOnMetadata with "pfUI": use `pfUI_DIR .. "img\\x"` and
+  `UpsiUI_Folder`. Every Lua file starts with `if UpsiUI_Skip then return end`; `perl tools/Folder.pl <files>` puts
+  all of it in. Edit pfUI.toc only, then `perl tools/MakeToc.pl` writes UpsiUI.toc. A new saved variable also goes in
+  folder.lua's lists. Shared strings always say pfUI (`UpsiUI_FixPaths`). tests/folder.lua, and tests/run.lua once more
+  with PFUI_FOLDER=UpsiUI.
 - `## Version` in pfUI.toc stays the upstream base (5.5.4). updatenotify broadcasts it to other
   pfUI users, and a higher number would make everyone's pfUI say "new version at shagu.org". The
   Octo version is `## X-Octo-Version`, read into `pfUI.version.octo` (pfUI.lua) and shown in the
@@ -259,3 +265,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2348: 1000-add open-world simulator (real time too), sleeping nameplates, faster combat line reading
 - L2382: Same behaviour, less work: reused aura tables, frame counter, fewer setters and lookups (24 Dec 2026, NOT seen in game)
 - L2400: First steps tutorial (modules/tutorial.lua), extras off after a reset too (24 Dec 2026, NOT seen in game)
+- L2408: Folder UpsiUI or pfUI (folder.lua, settings move, two launcher repos), UpsiQuest, UpsiUI skin (24 Dec 2026, NOT seen in game)

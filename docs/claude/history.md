@@ -2404,3 +2404,14 @@ Bread: "octo-pfui is beginning to get to much ... instead of having everything t
 - pfUI.PartsOff(): a new character and both settings resets (gui.lua) start with every pfUI.PARTS extra off. Before, a reset had them all on.
 - chat.adverts and bosstimers start off on a new character too. A new BIG extra goes into pfUI.PARTS: UpdateConfigOptIn is ON for new characters.
 - W.PartMenu sets W.menuSeen, which the third step waits for. Tests: tests/tutorial.lua, tests/run.lua.
+
+## Folder UpsiUI or pfUI, UpsiQuest, UpsiUI window skin (24 Dec 2026, NOT seen in game; NEW FILES = full client restart)
+User: "our folder everything should work from UpsiUI", "our launcher link", "anyone who has it in the launcher already it will just
+change". OctoLauncher (app.asar, gitPull worker + verifyOne): an update pulls inside the folder it has, never renames, and needs
+<folder>.toc; so one set of files runs from both names (folder.lua: UpsiUI_Folder, pfUI_DIR, UpsiUI_FixPaths) and bdot89/pfUI stays
+online next to bdot89/UpsiUI (Publish-Launcher.ps1 pushes one commit to both). Both folders on: the old one (any version, Shagu's
+too) runs once more, the new one steps aside (UpsiUI_Skip) but its toc saves the same globals, DisableAddOn("pfUI") + "Reload now"; the
+next start walks the saved paths once (UpsiUI_account / UpsiUI_char .folder). Skipping must leave no global behind:
+tests\folder.lua plays the logins and compares. Shared strings are written with the pfUI folder name so old versions read them
+(share.lua compress / decompress / parse). The Octo Installer's Move-ToUpsiUI / Linux upsi_folder rename the folder, copy
+pfUI.lua to UpsiUI.lua and change .git\config.

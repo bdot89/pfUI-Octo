@@ -33,7 +33,7 @@ if ($SV -ne "") {
   $files = @($SV)
 } else {
   if (-not (Test-Path $WTF)) { throw "WTF account folder not found: $WTF (pass -SV with the path to the collector's pfUI.lua)" }
-  $files = @(Get-ChildItem -Path $WTF -Recurse -Filter "pfUI.lua" -ErrorAction SilentlyContinue |
+  $files = @(Get-ChildItem -Path $WTF -Recurse -Include "UpsiUI.lua", "pfUI.lua" -ErrorAction SilentlyContinue |
     Where-Object { Select-String -Path $_.FullName -Pattern '\["octoshare"\]' -Quiet -ErrorAction SilentlyContinue } |
     ForEach-Object { $_.FullName })
 }

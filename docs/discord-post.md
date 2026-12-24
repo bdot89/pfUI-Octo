@@ -20,16 +20,16 @@ https://github.com/bdot89/OctoInstaller/releases/latest
 4. **DLLs** tab: **Install / update** (ClassicAPI, SuperWoW, nampower 5, UnitXP).
 
 **OctoLauncher instead?** Addons > Add custom git addon > paste:
-https://github.com/bdot89/pfUI
+https://github.com/bdot89/UpsiUI
 
-**ZIP:** https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip
-❗ The folder must be called **pfUI** (not pfUI-Octo-octo).
+**ZIP:** https://github.com/bdot89/UpsiUI/releases/latest/download/UpsiUI.zip
+❗ The folder must be called **UpsiUI** (not UpsiUI-octo).
 
-Then start from OctoLauncher: a short wizard picks your look. `/pfui` = options, `/moveui` = move frames. Old pfUI settings keep working.
+Then start from OctoLauncher: a short wizard picks your look. `/upsiui` = options, `/moveui` = move frames. Old pfUI settings keep working.
 
 🔄 **Updates:** press Install in the Octo Installer, or Check for updates in OctoLauncher.
 ❓ Stuck? Post a screenshot here.
 
-🌐 Every feature with pictures: https://bdot89.github.io/pfUI-Octo/
-💜 GitHub: https://github.com/bdot89/pfUI-Octo
+🌐 Every feature with pictures: https://bdot89.github.io/UpsiUI/
+💜 GitHub: https://github.com/bdot89/UpsiUI
 Made by **Upsilon** (Keenhoof, Rag), built on Shagu's pfUI

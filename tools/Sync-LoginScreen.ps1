@@ -58,7 +58,7 @@ if (-not (Test-Path -LiteralPath $src)) { Say "Login screen: img\login\patch-l.m
 $on, $who = $true, $null
 $wtf = Join-Path $GameDir "WTF\Account"
 if (Test-Path $wtf) {
-  $files = Get-ChildItem -Path $wtf -Recurse -Filter "pfUI.lua" -ErrorAction SilentlyContinue |
+  $files = Get-ChildItem -Path $wtf -Recurse -Include "UpsiUI.lua", "pfUI.lua" -ErrorAction SilentlyContinue |
     Where-Object { $_.Directory.Name -eq "SavedVariables" -and $_.Directory.Parent.Parent.Parent.Parent -and
       $_.Directory.Parent.Parent.Parent.Parent.Name -eq "Account" } | Sort-Object LastWriteTime -Descending
   foreach ($f in $files) {
