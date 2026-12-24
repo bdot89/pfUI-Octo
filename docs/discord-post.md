@@ -1,19 +1,17 @@
-**One addon. Everything. Lighter, faster and raid-ready.** 550+ updates since November.
+# 🐙 UpsiUI: fast, stable, tested
+*(formerly pfUI Octo, your settings stay)*
 
-🐲 **BigWigs in the menu**: profiles per role, raid tools, its whole settings tree
-🚀 **nampower 5 ready**, fewer crashes
-🧠 **~50 MB less memory**, faster logins, **−95%** meter garbage in raids
-🏆 **OctoBoards**: realm leaderboards, top DPS/healer of the week
-🎮 **OctoArcade**: quiz + aim trainer for long flights
-📖 **OctoLoot**: every boss and its drops, wishlist
-💬 New chat, 🪟 Tooltip page, 🎬 Demo mode to set up raid frames alone
-🌍 7 languages, ✨ gold NEW marks on every new option
+⚡ **39 → 18 ms** a frame with 40 players against 100 mobs
+🤖 Tested in raids with **39 bots**, and with 1,000 simulated mobs
+✅ **9,000 automatic checks** before every release
+🛠️ About **300 hours** of work since October
+💙 **35 players** are named in our patch notes. We love this community!
 
-🗑️ **Drop 26 addons**, all built in with on/off switches: OctoLazy (_LazyPig), OctoDoTs (Cursive), OctoRinse (Decursive), OctoTotems, SuperCleveRoidMacros, pfQuest, Meters + Threat (DPSMate, KTM), Nameplates, ItemRack, Swing Timer, Bags, Auctions & Mail, Combat Text, Gathering, Flight timers...
+🧰 **One addon instead of 26:** unit frames, nameplates, meters, threat, combat text, BigWigs menu, cooldowns, DoTs, decursing, totems, macros, gear sets, **Auto Loot, auto attack, mail**, auctions, bags, quests, loot browser, gathering, flights, chat, 64 layouts, 7 languages
 
 ## 📦 Install
-**Octo Installer (easiest, also gets the DLLs):**
-1. Close WoW. Download **OctoInstaller-v3.2.0.zip** (not "Source code"):
+**Octo Installer (easiest, also gets the DLLs)**
+1. Close WoW. Download the **OctoInstaller zip** (not "Source code"):
 https://github.com/bdot89/OctoInstaller/releases/latest
 2. Unzip, run **Octo Installer.bat**.
 3. **Addons** tab: tick **UpsiUI** > Install.

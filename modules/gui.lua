@@ -2097,7 +2097,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gui", "vanilla:tbc", functio
 
       local thanks = Text(page, C.global.font_size - 1, .5, .52, .56)
       thanks:SetPoint("TOP", grid, "TOP", 0, LINKY - 58)
-      thanks:SetText(T["Thanks to Shagu for pfUI, and to everyone on OctoWoW who tries it out."])
+      thanks:SetText(T["Thanks to Shagu for pfUI, and to everyone on OctoWoW who finds bugs and sends ideas. We love this community!"])
 
       -- octo (29 Oct 2026): a newer pfUI Octo seen on another player
       -- (updatenotify.lua) gets a box with the link for the OctoWoW launcher

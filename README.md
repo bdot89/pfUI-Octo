@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/banner.png" alt="UpsiUI for OctoWoW" width="100%"></p>
 
 <h1 align="center">🐙 UpsiUI for OctoWoW</h1>
-<p align="center"><b>1.4 · THE DECEMBER RE-RELEASE</b><br><b>One addon. Everything.</b> Now lighter, faster and raid-ready. ✨<br>Formerly <b>pfUI Octo</b>: same add-on, same author, your settings stay. Based on <a href="https://github.com/shagu/pfUI">pfUI</a> by Shagu.</p>
+<p align="center"><b>Fast. Stable. Tested.</b><br>Your whole interface in one addon, built with the OctoWoW community. 💙<br>Formerly <b>pfUI Octo</b>: same add-on, same author, your settings stay. Based on <a href="https://github.com/shagu/pfUI">pfUI</a> by Shagu.</p>
 
 <p align="center">
 <a href="https://github.com/bdot89/UpsiUI/releases/latest/download/UpsiUI.zip"><b>⬇️ Download UpsiUI (ZIP)</b></a> &nbsp;·&nbsp;
@@ -16,28 +16,41 @@
 > ✅ `Interface\AddOns\UpsiUI` &nbsp;&nbsp; (✅ `pfUI`, if you have it from before) &nbsp;&nbsp; ❌ `Interface\AddOns\UpsiUI-octo` / `UpsiUI-main`
 > GitHub's green **Code → Download ZIP** names it `UpsiUI-octo`: rename it to **`UpsiUI`**, or the game won't load it (OctoLauncher says "Missing .toc file"). The ZIP from **Releases** is already right.
 
-## 🔥 A month of hard work
+## ⚡ Built for the biggest fights
 
-**Over 550 updates since November.** UpsiUI got BigWigs in its menu, nampower 5 support, about 50 MB less memory, faster logins, realm leaderboards, minigames, a loot browser and a new look for nearly every page.
+This version is about two things: **speed and stability**. We built the worst fight we could, measured it, and made UpsiUI cheaper round after round, without changing how anything works.
 
-| 🧠 **~50 MB** | 🧭 **−40 MB** | 📊 **−95%** | 🛠️ **550+** | 🗑️ **26** | 🌍 **7** |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| less memory | UpsiQuest database, read only when needed | meter garbage in a raid fight | updates since November | add-ons you can drop | languages, ~19,500 texts |
+| | | |
+|---|---|---|
+| **39 → 18 ms** | UpsiUI's own cost per frame | 40 players (39 of them bots) against 100 mobs in the real game, up to 140 nameplates on screen |
+| **12 → 19 FPS** | in that same fight | the worst pull we could build, not normal play |
+| **−64%** | throwaway memory | in a simulated 40-player fight (776 → 280 KB a second), so fewer stutters |
+| **160 → 27** | scripts on every frame | the rest now sleep until there is something to do |
+| **~50 MB** | less memory | UpsiQuest reads its data only when needed, unused languages are let go |
+| **−95%** | meter garbage | from the damage meters in a raid fight |
 
-- 🐲 **BigWigs, built into the menu:** its own page in `/upsiui` - is it installed and up to date, boss packs, raid visuals, one-click profiles (Default, Healer, Tank, Damage dealer, Raid leader), raid tools (raid check, pull timer, range check, proximity, respawn timers, world markers) and BigWigs' **whole settings tree**. Bars in UpsiUI's look. BigWigs stays its own add-on, so its updates reach you at once.
-- 🚀 **nampower 5 ready:** UpsiUI, its built-in SuperCleveRoidMacros and OctoRinse work with nampower 5.0 (fewer game crashes, faster closing). An old nampower? A pop-up at login tells you how to update.
-- 🧠 **About 50 MB less memory:** UpsiQuest's quests, units, objects and items stay packed text and are read one record at a time (**204 → 164 MB** in our test, ~40 MB), unused languages freed (~11 MB), rankings, sell prices and the honor log packed.
-- ⚡ **Faster logins:** options pages, raid and party frames are built when first wanted, not at login. `/upsiload` shows where the loading time goes.
-- 📊 **Lighter meters:** each combat log line only tries its own event's patterns: **−95% garbage** from the meters in a raid fight.
-- 🛡️ **Memory ceiling:** the clean-up waits until the fight is over and the game never runs out of memory; a chat warning when it gets high.
-- 🏆 **OctoBoards:** realm leaderboards - top DPS, healer and parser of the week, realm wars, guild and player cards.
-- 🎮 **OctoArcade:** minigames for long flights - a 660-question quiz (Normal, Heroic, Mythic) and an aim trainer, scores shared with the realm.
-- 📖 **OctoLoot:** every OctoWoW boss and its drops, dungeon quests with chains, a wishlist - loaded only when opened.
-- 💬 **New chat:** chat designs, a raid chat, a Whispers page with everyone you talk to.
-- 🪟 **Tooltip page:** Plain, Neat or Everything, every part on or off, live preview.
-- 🗿 **Built in:** OctoTotems (Call of Elements), OctoLazy (_LazyPig), OctoRinse (UpsiRinse), SuperCleveRoidMacros.
-- 🎬 **Demo mode:** a fake raid, dungeon or PvP group to set up every frame alone.
-- ✨ **NEW marks:** new options glow gold until you've seen them; new features are opt-in on existing installs.
+- 🔇 What you switch off isn't loaded at all.
+- 🎆 The costliest effects go down inside raids and come back when you leave.
+- 🚀 **Best FPS for your PC** (Settings → Performance) checks your computer and sets the game up for it.
+
+## 🤖 Tested in raids full of bots
+
+- **🤖 Raids with bots:** On our private test server, one of us and 39 bots fought 100 mobs again and again. After every round we looked at what cost the most, fixed it and went back in.
+- **🧪 A fight simulator:** 1,000 mobs, 3 bosses, two full raids and 20 tanks at once, far beyond anything the game will throw at you. It shows what breaks first.
+- **✅ 9,000 automatic checks:** They open every options page, press the buttons, run fights and look for errors. All of them must pass before a version goes out.
+- **🛟 Built not to crash:** Crash reports from players were traced to their cause and guarded against. The memory clean-up waits until the fight is over.
+- **💾 Your setup is safe:** Your screen is saved before a layout replaces it, so you can always go back. New extras stay off until you pick them.
+- **📈 Check it yourself:** `/upsiperf` shows live numbers, `/upsiperf check` tells you which add-on slows your game down.
+
+## 💙 Built with the community
+
+| **~300 hours** | **60 days** | **1,100** | **361** | **35** |
+|:---:|:---:|:---:|:---:|:---:|
+| of work since 19 October | with work on UpsiUI, out of 67 | saved changes | releases | players named in our patch notes |
+
+You find the bugs, bring the ideas and try every new version, sometimes minutes after it is out. Many of the best parts of UpsiUI began as a message on Discord. **We love this community. Thank you!**
+
+Thank you JCriterio, FilotiKilla, Big Ouwl, Javelin, Lobo, Bread, Deathanu, Wolfahrt, Tripd, Andayko, Morlitanan, Antimuggles, Džiovanis, Fqte, Raymon, Lurtzimus, Initial D, Snijah, Reddie, Rcee, Nyctanassa, Lo5t1ncyb3r, Lev, Keeyn, Gimnir, Ervi, Ric, Khijazi, Origummy, Anasterian, exotico, mechanism, tuki, dennis and vibraloop, and everyone else who plays with it.
 
 ## 🔗 Which link is which
 
@@ -93,38 +106,110 @@ Everything below is **built in**, in one options window (`/upsiui`), and each pa
 | 📈 **Character stats** | BetterCharacterStats | Every stat on the character window |
 | 🎨 **Custom media** | pfUI-CustomMedia | 400+ bar textures, 70+ fonts, gryphons |
 
-## 🌟 Take a look
+## 🧰 Everything it does
 
 <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/features.png" alt="Everything inside UpsiUI" width="100%">
 
-<img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-layoutmode.jpg" alt="Layout mode" width="100%">
+The whole list. Nearly every part has its own on/off switch.
 
-**🧭 Layout mode (`/moveui`):** every frame gets a labelled box on a grid. Drag and snap, resize with the wheel, **right-click a box for its options**.
+<details><summary>⚔️ <b>Raid and combat</b></summary>
+
+- **Damage meters and threat:** Up to 6 windows, every spell and death
+- **Raid, party and unit frames:** With click casting and heal prediction
+- **Nameplates:** Auras, casts and threat colours
+- **Combat text:** In areas you place yourself
+- **Swing timer and GCD bar:** Main hand, off hand and ranged
+- **OctoDoTs:** Every enemy with your DoTs, real timers
+- **BigWigs in the menu:** Profiles per role and raid tools
+- **World boss timers:** Shared with your guild only
+
+</details>
+<details><summary>🧙 <b>Your class</b></summary>
+
+- **Cooldown bars:** Fill themselves and glow when ready
+- **OctoProcs:** Big alerts the moment a proc is up
+- **SuperCleveRoidMacros:** Conditional macros, built in
+- **OctoRinse:** One key to decurse, lists per boss
+- **OctoTotems:** Totem bars, sets, timers, smart heals
+- **ItemRack:** Gear sets, trinket queue, automatic swaps
+- **Talent specs and planner:** Plan a build, switch between specs
+- **OctoConsumes:** Shows what's missing before the pull
+
+</details>
+<details><summary>💰 <b>Loot, gold and mail</b></summary>
+
+- **Auto Loot:** Every corpse around you, with a filter
+- **OctoLazy:** Need, Greed or Pass by your own rules
+- **Mail:** Collect all that never stalls, mass send
+- **Auction house:** Searches every page, remembers prices
+- **Bags and bank:** One window, categories, one-click sorting
+- **Sell prices, auto sell, auto repair:** Greys sold and gear fixed at the vendor
+- **Professions:** Missing recipes and the profit of a craft
+- **Enchant requests:** Finds people in chat who need your enchants
+
+</details>
+<details><summary>🧭 <b>World and quests</b></summary>
+
+- **UpsiQuest:** Quests, mobs and items on the map
+- **OctoLoot:** Every boss, its drops and a wishlist
+- **Dungeon and raid quests:** 2,400+ instance quests with their chains
+- **Gathering:** Arrows to herbs, ore, fish and chests
+- **Flights, boats and zeppelins:** Timed, and shown on the map
+- **World buff countdowns:** See when the next buff lands
+- **Minimap and world map:** Your own shape, borders and pins
+- **Adverts window:** Groups, trade and guilds from chat, sorted
+
+</details>
+<details><summary>✨ <b>Quality of life</b></summary>
+
+- **Auto attack:** Starts in reach, never breaks a sheep
+- **Invites, summons, battlegrounds:** Accepted by your rules
+- **Chat designs:** Raid chat, whispers, history and copy
+- **Tooltips:** As much or as little as you like
+- **Honor and character stats:** Every number on the character window
+- **Cursor, crosshair, target range:** Find your mouse, know your distance
+- **Leaderboards and OctoRanks:** Your realm's best players, your best runs
+- **OctoArcade:** A quiz and aim trainer for long flights
+
+</details>
+<details><summary>🎨 <b>Make it yours</b></summary>
+
+- **64 ready-made layouts:** For every class and spec, one click
+- **Share your layout:** Live, in game, to everyone on your realm
+- **Move any frame:** Drag, snap, resize, right-click for options
+- **Themes and window skins:** A whole new look in one click
+- **Art, textures and fonts:** 400+ bar textures and 70+ fonts
+- **Demo mode:** A fake raid to set up your frames alone
+- **Skins for other add-ons:** Point at a window and it matches
+- **7 languages:** About 19,500 translated texts
+
+</details>
+
+## 🌟 Take a look
+
+<img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-layoutmode.jpg" alt="Layout mode" width="100%">
+
+**🧭 Layout mode (`/moveui`):** every frame gets a box on a grid. Drag it, resize it with the wheel, **right-click it for its options**.
 
 | | |
 |---|---|
-| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-bigwigs.jpg" alt="BigWigs"><br>🐲 **BigWigs** in the menu: status, profiles, raid tools | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-bigwigs-ground.jpg" alt="Danger area"><br>⭕ **Danger areas** drawn on the ground |
-| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-boards.jpg" alt="OctoBoards"><br>🏆 **OctoBoards**: the realm's best this week | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-playercard.jpg" alt="Player card"><br>🪪 **Player cards**: your own numbers |
-| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-arcade.jpg" alt="OctoArcade"><br>🎮 **OctoArcade**: quiz and aim trainer | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-quiz.jpg" alt="Quiz scores"><br>🥇 **Realm scores** for every mode |
-| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-perf.jpg" alt="Performance"><br>⚡ **Performance**: memory ceiling, Hz, Linux mode | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-tooltip.jpg" alt="Tooltip"><br>🪟 **Tooltip page** with live preview |
-| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-pfquest.jpg" alt="UpsiQuest"><br>🧭 **UpsiQuest built in**, 40 MB lighter | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-worldmap.jpg" alt="World map"><br>🌍 **World map**: revealed, every pin |
-| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-scrm.jpg" alt="SCRM"><br>🧩 **SuperCleveRoidMacros** built in | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-octolazy.jpg" alt="OctoLazy"><br>🎲 **OctoLazy**: rolls your way |
-| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-octodots.jpg" alt="OctoDoTs"><br>🩸 **OctoDoTs**: every enemy, real timers | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-cdm.jpg" alt="CoolDownManager"><br>⏳ **CoolDownManager** |
-| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-octototems.jpg" alt="OctoTotems"><br>🗿 **OctoTotems** for shamans | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-consumes.jpg" alt="OctoConsumes"><br>🧪 **OctoConsumes**: never pull without your flask |
-| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-nameplates.jpg" alt="Nameplates"><br>🎯 **Nameplates**: click a part to change it | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-actionbars.jpg" alt="Action bars"><br>⚔️ **Action bars**: looks, glows, paging |
-| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-chat.jpg" alt="Chat"><br>💬 **Chat & panels** | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-combattext.jpg" alt="Combat text"><br>💥 **Combat text** |
-| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-itemrack.jpg" alt="ItemRack"><br>🛡️ **ItemRack**: sets, trinkets, specs | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-swing.jpg" alt="Swing timer"><br>⏱️ **Swing timer** |
-| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-bags.jpg" alt="Bags"><br>🎒 **Bags & loot** | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-demo.jpg" alt="Demo mode"><br>🎬 **Demo mode** |
-
-## ⚡ Lighter, faster, smoother
-
-- 🧠 **~50 MB less memory** (UpsiQuest packed, languages freed, data trimmed).
-- ⚡ **Faster logins:** pages and frames built when first wanted.
-- 📊 **−95% meter garbage** in raid fights.
-- 🧹 **No hitch mid-pull:** the clean-up waits until the fight is over (**Settings → Performance**).
-- 🎆 **Raid graphics:** the costliest effects go down inside raids and come back when you leave.
-- 📉 **Measure it yourself:** `/upsiperf`, `/upsimem`, `/upsiload`, `/upsistress`.
-- 🔇 Everything you switch off isn't loaded at all.
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-layouts.jpg" alt="Ready-made layouts"><br>🎨 **Ready-made layouts**: 64 of them, one click, your own screen saved first | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-unitframes.jpg" alt="Unit frames"><br>🧍 **Unit frames**: pick a look, then change any part |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-rightclick.jpg" alt="Right-click anything"><br>🖱️ **Right-click anything**: all its options in one menu | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-nameplates.jpg" alt="Nameplates"><br>🎯 **Nameplates**: auras, casts, threat colours |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-cdm.jpg" alt="CoolDownManager"><br>⏳ **CoolDownManager**: cooldown bars that fill themselves | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-actionbars.jpg" alt="Action bars"><br>⚔️ **Action bars**: looks, glows, paging, gryphons |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-bigwigs.jpg" alt="BigWigs in the menu"><br>🐲 **BigWigs in the menu**: profiles per role, raid tools | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-bigwigs-ground.jpg" alt="Danger areas"><br>⭕ **Danger areas**: drawn on the ground |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-meters.jpg" alt="Meters and threat"><br>📊 **Meters and threat**: up to 6 windows | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-combattext.jpg" alt="Combat text"><br>💥 **Combat text**: areas you place yourself |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-octodots.jpg" alt="OctoDoTs"><br>🩸 **OctoDoTs**: every enemy, real timers | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-octorinse.jpg" alt="OctoRinse"><br>💧 **OctoRinse**: one key to decurse |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-octototems.jpg" alt="OctoTotems"><br>🗿 **OctoTotems**: bars, sets, timers | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-swing.jpg" alt="Swing timer"><br>⏱️ **Swing timer**: main hand, off hand, ranged |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-consumes.jpg" alt="OctoConsumes"><br>🧪 **OctoConsumes**: never pull without your flask | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-itemrack.jpg" alt="ItemRack"><br>🛡️ **ItemRack**: sets, trinkets, specs |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-octolazy.jpg" alt="OctoLazy"><br>🎲 **OctoLazy**: rolls your way | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-bags.jpg" alt="Bags, Auto Loot, loot filter"><br>🎒 **Bags, Auto Loot, loot filter**: every corpse around you |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-mail.jpg" alt="Mail"><br>📬 **Mail**: Collect all that never stalls | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-auctions.jpg" alt="Auctions"><br>🏦 **Auctions**: every page at once, prices remembered |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-octoloot.jpg" alt="OctoLoot"><br>📖 **OctoLoot**: every boss and its drops | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-upsiquest.jpg" alt="UpsiQuest"><br>🧭 **UpsiQuest**: quests on the map |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-worldmap.jpg" alt="World map"><br>🌍 **World map**: revealed, with every pin | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-minimap.jpg" alt="Minimap and buffs"><br>🗺️ **Minimap and buffs**: your shape, your borders |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-chat.jpg" alt="Chat and panels"><br>💬 **Chat and panels**: designs, whispers, raid chat | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-tooltip.jpg" alt="Tooltip"><br>🪟 **Tooltip**: as much or as little as you like |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-boards.jpg" alt="OctoBoards"><br>🏆 **OctoBoards**: the best of every realm this week | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-playercard.jpg" alt="Player cards"><br>🪪 **Player cards**: your own numbers |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-arcade.jpg" alt="OctoArcade"><br>🎮 **OctoArcade**: quiz and aim trainer | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/n-quiz.jpg" alt="Realm scores"><br>🥇 **Realm scores**: for every mode |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-scrm.jpg" alt="SuperCleveRoidMacros"><br>🧩 **SuperCleveRoidMacros**: conditional macros built in | <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-blizzard.jpg" alt="Blizzard UI"><br>🧱 **Blizzard UI**: keep any part of the original |
+| <img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/u-demo.jpg" alt="Demo mode"><br>🎬 **Demo mode**: a fake raid to set up your frames |  |
 
 ## 🔌 The DLLs: what they add
 
@@ -146,16 +231,21 @@ All optional: UpsiUI works without them.
 | `/moveui` | layout mode: move, size, snap, hide |
 | `/lazy` | OctoLazy (roll rules, invites, battlegrounds) |
 | `/dot` | OctoDoTs (`/dot cast <spell>` for multi-DoT macros) |
+| `/autoattack` | auto attack: `on`, `off`, or a key of your own |
+| `/octoloot`, `/boards`, `/bosses`, `/adverts` | loot browser, leaderboards, world boss timers, adverts from chat |
 | `/autoloot`, `/gather`, `/flight`, `/transports` | Auto Loot, gathering, flight timer, boats & zeppelins |
 | `/cdm`, `/consumes`, `/gear` | cooldown bars, consumables, gear sets |
 | `/layout [name]` | next UI layout, or the one you name |
 | `/keymap`, `/sct` | the Key Map, combat text |
 | `/upsiperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
 | `/export`, `/import`, `/upsishare` | share your whole setup |
-| `/upsiskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
+| `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
 ## 📜 Next (not released yet)
+- ⚡ **Fast, stable, tested:** this version is about performance and stability. In a real fight with 39 bots and 100 mobs UpsiUI's cost per frame went from 39 to 18 ms, and 9,000 automatic checks ran before it went out.
+- 💙 **Thank you:** 35 players are named in these notes for the bugs they found and the ideas they gave us. We love this community!
+- 📸 **New home page, banner and pictures**, with every feature in one list.
 - ✨ **pfUI Octo is now UpsiUI**: a new name and a new logo, everything else as it was. Your settings and layouts stay, a new install is a folder called `UpsiUI`, and an older one goes on in its `pfUI` folder and gets every update, `/upsiui` opens the options and `/pfui` still works. Based on pfUI by Shagu.
 - 🧭 **The built-in quest helper is called UpsiQuest now** (it is pfQuest by Shagu, with our changes). A pfQuest add-on of your own still wins over it. Every command has an Upsi name too: `/upsiperf`, `/upsicast`, `/upsitheme`... The old `/pf` ones keep working, so your macros stay as they are.
 - 🖼️ **New window skin: UpsiUI**, with the new emblem on top. New players start with it; if you already have a skin, yours stays (switch in Settings > UI look > Skin). The other eight skins carry the new name.

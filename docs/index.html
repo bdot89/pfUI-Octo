@@ -4,37 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UpsiUI for OctoWoW</title>
-<meta name="description" content="UpsiUI 1.4: your whole WoW 1.12 interface in one addon. BigWigs built in, nampower 5 ready, ~50 MB less memory, faster logins, meters, nameplates, UpsiQuest and more. Free.">
+<meta name="description" content="UpsiUI: your whole WoW 1.12 interface in one addon. Fast, stable and tested in raids full of bots. Unit frames, nameplates, meters, Auto Loot, mail, auctions, quests and more. Free.">
 <!-- What Discord shows when the link is posted. Change ?v= on the image after a new banner.
      This page follows README.md section by section, with the same words: change both together. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Free addon for WoW 1.12 · OctoWoW">
-<meta property="og:title" content="🐙 UpsiUI 1.4: the December re-release ✨">
-<meta property="og:description" content="🐲 BigWigs built into the menu&#10;🚀 nampower 5 ready&#10;🧠 ~50 MB less memory, faster logins&#10;🧭 UpsiQuest loads only what it needs&#10;🏆 OctoBoards, OctoArcade, OctoLoot&#10;🗑️ 26 add-ons in one window">
+<meta property="og:title" content="🐙 UpsiUI: fast, stable, tested">
+<meta property="og:description" content="⚡ 39 → 18 ms a frame with 100 mobs on you&#10;🤖 Tested in raids with 39 bots&#10;✅ 9,000 automatic checks&#10;🗑️ Replaces 26 add-ons&#10;💙 Built with the OctoWoW community">
 <meta property="og:url" content="https://bdot89.github.io/UpsiUI/">
-<meta property="og:image" content="https://bdot89.github.io/UpsiUI/banner.png?v=1224">
+<meta property="og:image" content="https://bdot89.github.io/UpsiUI/banner.png?v=1225">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="UpsiUI for OctoWoW: your whole interface in one addon">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://bdot89.github.io/UpsiUI/banner.png?v=1224">
-<meta name="theme-color" content="#22e0ff">
+<meta name="twitter:image" content="https://bdot89.github.io/UpsiUI/banner.png?v=1225">
+<meta name="theme-color" content="#e8b85a">
 <style>
-:root{--bg:#090a12;--panel:#12131f;--panel2:#191b2b;--line:#262a40;--text:#f2f5fb;--dim:#aab1c8;
- --cy:#22e0ff;--cy2:#9cf3ff;--pk:#ff4fb8;--pk2:#ff9bd6;--gold:#ffcc40;--gold2:#ffe39a;--grn:#5dfc9a}
+:root{--bg:#080d13;--panel:#0d161f;--panel2:#13212c;--line:#27404c;--text:#f2f5fb;--dim:#a9bccb;
+ --cy:#4fc3d6;--cy2:#a5e3ee;--pk:#e8b85a;--pk2:#f3d08c;--gold:#f0c66a;--gold2:#ffe39a;--grn:#5dfc9a}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:
-  radial-gradient(ellipse 900px 520px at 88% 0%,rgba(255,79,184,.20),transparent 70%),
-  radial-gradient(ellipse 760px 520px at 0% 0%,rgba(34,224,255,.16),transparent 70%),var(--bg);
+  radial-gradient(ellipse 900px 520px at 88% 0%,rgba(166,124,51,.20),transparent 70%),
+  radial-gradient(ellipse 760px 520px at 0% 0%,rgba(79,195,214,.16),transparent 70%),var(--bg);
  color:var(--text);font:17px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif}
 main{max-width:1140px;margin:0 auto;padding:28px 16px 48px}
 a{color:var(--cy2)}
 .banner{display:block;width:100%;height:auto;border-radius:12px;border:2px solid transparent;
  background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,var(--cy),var(--pk) 60%,var(--gold)) border-box;
- box-shadow:-12px 0 30px -10px rgba(34,224,255,.5),12px 0 30px -10px rgba(255,79,184,.6),0 18px 40px rgba(0,0,0,.6)}
+ box-shadow:-12px 0 30px -10px rgba(79,195,214,.5),12px 0 30px -10px rgba(166,124,51,.6),0 18px 40px rgba(0,0,0,.6)}
 h1{font:900 44px/1.12 "Segoe UI Black","Segoe UI",sans-serif;margin:26px 0 2px;letter-spacing:-.5px}
-.c{color:var(--cy);text-shadow:0 0 18px rgba(34,224,255,.6)}.p{color:var(--pk);text-shadow:0 0 18px rgba(255,79,184,.7)}
+.c{color:var(--cy);text-shadow:0 0 18px rgba(79,195,214,.6)}.p{color:var(--pk);text-shadow:0 0 18px rgba(166,124,51,.7)}
 .tag{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:99px;font-weight:800;font-size:14px;letter-spacing:1.5px;color:#090a12;background:linear-gradient(90deg,var(--cy),var(--pk) 60%,var(--gold))}
 .slogan{font-size:24px;font-weight:700;color:#fff;margin-top:6px}
 .lead{margin-top:8px;color:#e3e8f7}
@@ -42,21 +42,21 @@ h1{font:900 44px/1.12 "Segoe UI Black","Segoe UI",sans-serif;margin:26px 0 2px;l
 .buttons{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 6px}
 .btn{display:inline-block;padding:11px 20px;border-radius:10px;font-weight:700;text-decoration:none;color:#fff;border:2px solid transparent;
  background:linear-gradient(var(--panel2),var(--panel2)) padding-box,linear-gradient(90deg,var(--cy),var(--pk) 60%,var(--gold)) border-box}
-.btn.main{background:linear-gradient(90deg,#11a9c7,#c2317f 60%,#c79313) padding-box,linear-gradient(90deg,var(--cy),var(--pk) 60%,var(--gold)) border-box;
- box-shadow:-8px 0 20px -6px rgba(34,224,255,.6),8px 0 20px -6px rgba(255,79,184,.7)}
+.btn.main{background:linear-gradient(90deg,#1b7f92,#8a6a2a 75%,#a67c33) padding-box,linear-gradient(90deg,var(--cy),var(--pk) 60%,var(--gold)) border-box;
+ box-shadow:-8px 0 20px -6px rgba(79,195,214,.6),8px 0 20px -6px rgba(166,124,51,.7)}
 .btn.discord{background:linear-gradient(#5865f2,#4752c4) padding-box,linear-gradient(90deg,#8ea1ff,#5865f2) border-box}
 .under{font-size:15px;color:var(--dim)}
 h2{font:800 28px/1.2 "Segoe UI",sans-serif;margin:46px 0 14px;color:#fff}
 h2 .hl{background:linear-gradient(90deg,var(--cy2),var(--cy) 25%,var(--pk) 65%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 h3{font-size:19px;margin:0 0 6px;color:#fff}
 .intro{color:#e3e8f7;margin-bottom:16px}
-.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0 4px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(45%,300px),1fr));gap:12px;margin:20px 0 4px}
 .nums div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
 .nums div b{display:block;font:900 34px/1 "Segoe UI Black","Segoe UI",sans-serif;color:var(--gold);text-shadow:0 0 12px rgba(255,204,64,.45)}
 .nums div span{font-size:15px;color:#dfe5f5}
 .nums div.g b{color:var(--grn);text-shadow:0 0 12px rgba(93,252,154,.4)}
-.nums div.c2 b{color:var(--cy);text-shadow:0 0 12px rgba(34,224,255,.45)}
-.nums div.p2 b{color:var(--pk);text-shadow:0 0 12px rgba(255,79,184,.45)}
+.nums div.c2 b{color:var(--cy);text-shadow:0 0 12px rgba(79,195,214,.45)}
+.nums div.p2 b{color:var(--pk);text-shadow:0 0 12px rgba(166,124,51,.45)}
 table{width:100%;border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15.5px}
 th{background:var(--panel2);color:var(--cy2);font-size:14px;letter-spacing:1px;text-transform:uppercase}
@@ -72,16 +72,21 @@ td code{white-space:nowrap}
 .features li span{color:var(--dim);font-size:15.5px}
 .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:18px}
 .tab{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.tab img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+.tab img{display:block;width:100%;height:auto;aspect-ratio:1460/1041;object-fit:contain;background:#080d13;border-bottom:1px solid var(--line)}
 .tab div{padding:12px 15px 14px}
 .tab p{color:var(--dim);font-size:15.5px}
 .tab.hot{border:2px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(90deg,var(--cy),var(--pk) 60%,var(--gold)) border-box}
+.nums.four{grid-template-columns:repeat(auto-fit,minmax(min(45%,220px),1fr))}
+.names{margin-top:12px;color:var(--gold)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}
+.feat div{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:8px;padding:14px 16px}
+.feat ul{list-style:none}.feat li{padding:6px 0;border-top:1px solid var(--line);font-weight:600}.feat li span{display:block;font-weight:400;font-size:15px;color:var(--dim)}
 .wide img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
 .wide p{margin-top:8px;color:var(--dim)}
 .perf{padding:18px 22px;border-radius:12px;border:2px solid transparent;margin-top:10px;
- background:linear-gradient(135deg,rgba(20,60,80,.9),rgba(16,14,30,.95) 55%,rgba(80,20,60,.85)) padding-box,
+ background:linear-gradient(135deg,rgba(18,59,72,.9),rgba(11,19,27,.95) 60%,rgba(58,44,18,.85)) padding-box,
             linear-gradient(90deg,var(--cy),var(--pk) 60%,var(--gold)) border-box;
- box-shadow:-12px 0 28px -10px rgba(34,224,255,.5),12px 0 28px -10px rgba(255,79,184,.6)}
+ box-shadow:-12px 0 28px -10px rgba(79,195,214,.5),12px 0 28px -10px rgba(166,124,51,.6)}
 .perf ul{margin:6px 0 0 20px;color:#e6ebf8}
 .perf li{margin:5px 0}
 .steps{counter-reset:s;list-style:none;display:grid;gap:12px}
@@ -99,19 +104,18 @@ footer{margin-top:40px;color:var(--dim);font-size:14px;border-top:1px solid var(
 </head>
 <body>
 <main>
-<img class="banner" src="banner.png?v=1224" alt="UpsiUI for OctoWoW">
+<img class="banner" src="banner.png?v=1225" alt="UpsiUI for OctoWoW">
 
 <h1><span class="c">Upsi</span>UI for OctoWoW</h1>
-<span class="tag">1.4 · THE DECEMBER RE-RELEASE</span>
-<p class="slogan">One addon. Everything. Now lighter, faster and raid-ready. ✨</p>
-<p class="lead"><b>UpsiUI</b> is a free all-in-one interface for WoW 1.12 (OctoWoW), made by <b>Bdot89</b>, formerly called pfUI Octo. This month it got <b>over 550 updates</b>: <b>BigWigs built into the menu</b> 🐲, <b>nampower 5 support</b> 🚀, <b>about 50 MB less memory</b> 🧠, <b>faster logins</b> ⚡, a UpsiQuest database that loads only what it needs 🧭, realm leaderboards 🏆, minigames 🎮, a loot browser 📖 and a new look for nearly every page. It replaces <b>26 add-ons</b> with one options window.</p>
+<p class="slogan">Fast. Stable. Tested.</p>
+<p class="lead"><b>UpsiUI</b> is a free all-in-one interface for WoW 1.12 (OctoWoW), made by <b>Bdot89</b> together with the community, and formerly called pfUI Octo. It replaces <b>26 add-ons</b> with one options window: unit frames, nameplates, meters, combat text, Auto Loot, auto attack, mail, auctions, bags, quests, macros and much more.</p>
 <div class="nums">
-  <div class="g"><b>~50 MB</b><span>less memory than before</span></div>
-  <div class="c2"><b>−40 MB</b><span>UpsiQuest database, read only when needed</span></div>
-  <div class="p2"><b>−95%</b><span>meter garbage in a raid fight</span></div>
-  <div><b>550+</b><span>updates since November</span></div>
+  <div><b>39 → 18 ms</b><span>UpsiUI's cost per frame with 100 mobs on you</span></div>
+  <div><b>39 bots</b><span>fight beside us in our raid tests</span></div>
+  <div><b>9,000</b><span>automatic checks before every release</span></div>
+  <div><b>~300 hours</b><span>of work since 19 October</span></div>
   <div><b>26</b><span>add-ons you can drop</span></div>
-  <div><b>7</b><span>languages, ~19,500 texts</span></div>
+  <div><b>35</b><span>players named in our patch notes</span></div>
 </div>
 <div class="buttons">
   <a class="btn main" href="https://github.com/bdot89/UpsiUI/releases/latest/download/UpsiUI.zip">⬇️ Download UpsiUI (ZIP)</a>
@@ -121,69 +125,90 @@ footer{margin-top:40px;color:var(--dim);font-size:14px;border-top:1px solid var(
 </div>
 <p class="warn">📁 <b>The folder must be called <code>UpsiUI</code></b>: <code>Interface\AddOns\UpsiUI</code>. Have it as <code>pfUI</code> from before? That works too. GitHub's green Code → Download ZIP names it <code>UpsiUI-octo</code>: rename it, or the game won't load it. The ZIP above is already right.</p>
 
-<h2>🔥 <span class="hl">What's new this month</span></h2>
+<h2>⚡ <span class="hl">Built for the biggest fights</span></h2>
+<p class="intro">This version is about two things: <b>speed and stability</b>. We built the worst fight we could, measured it, and made UpsiUI cheaper round after round, without changing how anything works.</p>
+<div class="nums">
+  <div><b>39 → 18 ms</b><span>UpsiUI's own cost per frame: 40 players (39 of them bots) against 100 mobs in the real game, up to 140 nameplates on screen</span></div>
+  <div><b>12 → 19 FPS</b><span>in that same fight: the worst pull we could build, not normal play</span></div>
+  <div><b>−64%</b><span>throwaway memory: in a simulated 40-player fight (776 → 280 KB a second), so fewer stutters</span></div>
+  <div><b>160 → 27</b><span>scripts on every frame: the rest now sleep until there is something to do</span></div>
+  <div><b>~50 MB</b><span>less memory: UpsiQuest reads its data only when needed, unused languages are let go</span></div>
+  <div><b>−95%</b><span>meter garbage: from the damage meters in a raid fight</span></div>
+</div>
+<div class="perf" style="margin-top:18px"><ul>
+  <li>🔇 What you switch off isn't loaded at all.</li>
+  <li>🎆 The costliest effects go down inside raids and come back when you leave.</li>
+  <li>🚀 <b>Best FPS for your PC</b> (Settings &gt; Performance) checks your computer and sets the game up for it.</li>
+</ul></div>
+
+<h2>🤖 <span class="hl">Tested in raids full of bots</span></h2>
 <ul class="features">
-  <li><b>🚀 Best FPS for your PC</b><span>New card in Settings &gt; Performance: your graphics card, driver, processor and screen, what slows your game (no DLLs, laptop on battery, slow graphics chip, power saving, old driver...) and how to fix each. One-click setup shows before → after and has a Go back button. Steps for NVIDIA, AMD, Intel, Windows and Linux. Needs Octo Installer 2.3 or newer, opened once.</span></li>
-  <li><b>⚡ DucielPerf, the priority DLL</b><span>Faster loading screens, no freezes when panels open, faster add-ons, no memory clean-up stops in fights, crash fixes, and BigWigs' danger areas on the ground. Its own card switches its seven speed groups. Both installers put it in first and take the old PerfBoost out.</span></li>
-  <li><b>🐲 BigWigs, built into the menu</b><span>BigWigs gets its own page in <code>/upsiui</code>: status, profiles (Default, Healer, Tank, Damage dealer, Raid leader), raid tools, boss modules and every BigWigs setting. Bars in UpsiUI's look. BigWigs stays its own add-on, so its updates reach you at once.</span></li>
-  <li><b>🚀 nampower 5 ready</b><span>UpsiUI, its built-in SuperCleveRoidMacros and OctoRinse work with nampower 5.0 (fewer crashes, faster closing). An old nampower? A pop-up tells you how to update.</span></li>
-  <li><b>🧠 About 50 MB less memory</b><span>UpsiQuest's database stays packed until a quest needs it (~40 MB), unused languages are freed (~11 MB), rankings and sell prices trimmed.</span></li>
-  <li><b>⚡ Faster logins</b><span>Options pages, raid and party frames are built when you first need them, not at login. <code>/upsiload</code> shows where the loading time goes.</span></li>
-  <li><b>📊 Lighter meters &amp; combat log</b><span>Combat log lines only try their own event's patterns: −95% garbage from the meters in a raid fight.</span></li>
-  <li><b>🛡️ Memory ceiling</b><span>The clean-up waits until a fight is over and never lets the game run out of memory. A chat warning if memory gets high.</span></li>
-  <li><b>🏆 OctoBoards</b><span>Realm leaderboards: top DPS, healer and parser of the week, realm wars, guild and player cards.</span></li>
-  <li><b>🎮 OctoArcade</b><span>Minigames for flights: a 660-question WoW quiz (Normal, Heroic, Mythic) and an aim trainer, scores shared with the realm.</span></li>
-  <li><b>📖 OctoLoot</b><span>Every OctoWoW boss and what it drops, dungeon quests with chains, a wishlist. Loads only when opened.</span></li>
-  <li><b>💬 New chat</b><span>New chat designs, a raid chat, a Whispers page with everyone you talk to.</span></li>
-  <li><b>🪟 New tooltip page</b><span>Plain, Neat or Everything, every part on or off, colours, a live preview.</span></li>
-  <li><b>✨ NEW marks</b><span>New options glow gold until you've seen them. New features are opt-in on existing installs.</span></li>
-  <li><b>🗿 OctoTotems, OctoLazy, OctoRinse, SCRM</b><span>Our own Call of Elements, _LazyPig, UpsiRinse and SuperCleveRoidMacros, built in.</span></li>
-  <li><b>🎬 Demo mode</b><span>Fake raid, dungeon and PvP groups on screen to set up every frame without a group.</span></li>
-  <li><b>🌍 7 languages</b><span>~19,500 texts translated: German, Spanish, French, Korean, Russian, Chinese.</span></li>
+  <li><b>🤖 Raids with bots</b><span>On our private test server, one of us and 39 bots fought 100 mobs again and again. After every round we looked at what cost the most, fixed it and went back in.</span></li>
+  <li><b>🧪 A fight simulator</b><span>1,000 mobs, 3 bosses, two full raids and 20 tanks at once, far beyond anything the game will throw at you. It shows what breaks first.</span></li>
+  <li><b>✅ 9,000 automatic checks</b><span>They open every options page, press the buttons, run fights and look for errors. All of them must pass before a version goes out.</span></li>
+  <li><b>🛟 Built not to crash</b><span>Crash reports from players were traced to their cause and guarded against. The memory clean-up waits until the fight is over.</span></li>
+  <li><b>💾 Your setup is safe</b><span>Your screen is saved before a layout replaces it, so you can always go back. New extras stay off until you pick them.</span></li>
+  <li><b>📈 Check it yourself</b><span><code>/upsiperf</code> shows live numbers, <code>/upsiperf check</code> tells you which add-on slows your game down.</span></li>
 </ul>
 
-<h2>📸 <span class="hl">Take a look</span></h2>
-<div class="wide"><img src="features.png" alt="Everything inside UpsiUI" loading="lazy"><p>Everything inside UpsiUI</p></div>
-<div class="wide"><img src="n-layoutmode.jpg" alt="Layout mode" loading="lazy"><p>🧭 <b>Layout mode (<code>/moveui</code>)</b>: every frame gets a labelled box on a grid. Drag and snap, resize with the wheel, lock frames together, right-click a box for its options.</p></div>
-<div class="tabs" style="margin-top:18px">
-  <div class="tab hot"><img src="n-bigwigs.jpg" alt="BigWigs page" loading="lazy"><div><h3>🐲 BigWigs, in the menu <span class="under">NEW</span></h3><p>Is it installed and up to date, boss packs, raid visuals. One-click profiles per role, raid tools (raid check, pull timer, range check, proximity, respawn timers, world markers), and BigWigs' own settings tree.</p></div></div>
-  <div class="tab hot"><img src="n-bigwigs-ground.jpg" alt="Danger area on the ground" loading="lazy"><div><h3>⭕ Danger areas on the ground <span class="under">NEW</span></h3><p>Raid visuals draw where not to stand right on the ground.</p></div></div>
-  <div class="tab hot"><img src="n-boards.jpg" alt="OctoBoards" loading="lazy"><div><h3>🏆 OctoBoards <span class="under">NEW</span></h3><p>The best of every realm this week: top DPS, top healer, top parser, realm wars by boss kills, guild of the week.</p></div></div>
-  <div class="tab hot"><img src="n-playercard.jpg" alt="Player card" loading="lazy"><div><h3>🪪 Player cards <span class="under">NEW</span></h3><p>Your own numbers: kills, deaths, gold, quests, fish, flights, time played.</p></div></div>
-  <div class="tab hot"><img src="n-arcade.jpg" alt="OctoArcade" loading="lazy"><div><h3>🎮 OctoArcade <span class="under">NEW</span></h3><p>Something to do on long flights: the quiz in three difficulties, an aim trainer, practice mode.</p></div></div>
-  <div class="tab hot"><img src="n-quiz.jpg" alt="Quiz scores" loading="lazy"><div><h3>🥇 Realm scores <span class="under">NEW</span></h3><p>Every mode has its leaderboard, shared across the realm.</p></div></div>
-  <div class="tab hot"><img src="n-perf.jpg" alt="Performance settings" loading="lazy"><div><h3>⚡ Performance page</h3><p>Memory ceiling, fight-safe clean-up, your monitor's Hz, a Linux mode, nampower's settings.</p></div></div>
-  <div class="tab hot"><img src="n-tooltip.jpg" alt="Tooltip page" loading="lazy"><div><h3>🪟 Tooltip page <span class="under">NEW</span></h3><p>Plain, Neat or Everything; every part on or off; live preview.</p></div></div>
-  <div class="tab"><img src="n-pfquest.jpg" alt="UpsiQuest" loading="lazy"><div><h3>🧭 UpsiQuest built in</h3><p>Quest givers and objectives on the map, the tracker, <code>/db</code>. Now ~40 MB lighter: each record is read only when a quest needs it.</p></div></div>
-  <div class="tab"><img src="n-worldmap.jpg" alt="World map" loading="lazy"><div><h3>🌍 World map</h3><p>Revealed, with quest pins, boats and zeppelins, gathering nodes and a pin toggle for each kind.</p></div></div>
-  <div class="tab"><img src="n-scrm.jpg" alt="SCRM" loading="lazy"><div><h3>🧩 SuperCleveRoidMacros built in</h3><p>Conditional macros (<code>[@mouseover]</code>, <code>[mod:shift]</code>) in every macro, nampower 5 ready.</p></div></div>
-  <div class="tab"><img src="n-octolazy.jpg" alt="OctoLazy" loading="lazy"><div><h3>🎲 OctoLazy</h3><p>Need / Greed / Pass by your own rules, per item and dungeon; invites, summons, battlegrounds.</p></div></div>
-  <div class="tab"><img src="n-octodots.jpg" alt="OctoDoTs" loading="lazy"><div><h3>🩸 OctoDoTs</h3><p>Every enemy with its debuffs and real timers, a target bar, multi-DoT macros.</p></div></div>
-  <div class="tab"><img src="n-cdm.jpg" alt="CoolDownManager" loading="lazy"><div><h3>⏳ CoolDownManager</h3><p>Bars that fill themselves from your spell book, glows when ready.</p></div></div>
-  <div class="tab"><img src="n-octototems.jpg" alt="OctoTotems" loading="lazy"><div><h3>🗿 OctoTotems</h3><p>Totem bars, sets, timers, smart totems and Earthen Bulwark for shamans.</p></div></div>
-  <div class="tab"><img src="n-consumes.jpg" alt="OctoConsumes" loading="lazy"><div><h3>🧪 OctoConsumes</h3><p>Flasks, elixirs, food: what's missing or running out, one key to put the next one on.</p></div></div>
-  <div class="tab"><img src="n-nameplates.jpg" alt="Nameplates" loading="lazy"><div><h3>🎯 Nameplates</h3><p>Plater-style plates you click to change: auras, casts, threat colours, combo points.</p></div></div>
-  <div class="tab"><img src="n-actionbars.jpg" alt="Action bars" loading="lazy"><div><h3>⚔️ Action bars</h3><p>Button looks, proc glows, cooldown swipes, paging, gryphons.</p></div></div>
-  <div class="tab"><img src="n-chat.jpg" alt="Chat" loading="lazy"><div><h3>💬 Chat &amp; panels</h3><p>Designs, windows, messages, whispers, raid chat and the XP bar in one section.</p></div></div>
-  <div class="tab"><img src="n-combattext.jpg" alt="Combat text" loading="lazy"><div><h3>💥 Combat text</h3><p>Five areas you place yourself, crits, procs, nampower's auto-attack events.</p></div></div>
-  <div class="tab"><img src="n-itemrack.jpg" alt="ItemRack" loading="lazy"><div><h3>🛡️ ItemRack</h3><p>Gear sets that swap at once, a trinket queue, talent specs.</p></div></div>
-  <div class="tab"><img src="n-swing.jpg" alt="Swing timer" loading="lazy"><div><h3>⏱️ Swing timer</h3><p>Main hand, off hand and ranged, parry haste, queued attacks.</p></div></div>
-  <div class="tab"><img src="n-bags.jpg" alt="Bags" loading="lazy"><div><h3>🎒 Bags &amp; loot</h3><p>One window, categories, one-click sorting, Auto Loot.</p></div></div>
-  <div class="tab"><img src="n-demo.jpg" alt="Demo mode" loading="lazy"><div><h3>🎬 Demo mode</h3><p>A fake raid, dungeon or PvP group with your settings running, to set everything up alone.</p></div></div>
+<h2>💙 <span class="hl">Built with the community</span></h2>
+<div class="perf"><p>You find the bugs, bring the ideas and try every new version, sometimes minutes after it is out. Many of the best parts of UpsiUI began as a message on Discord. <b>We love this community. Thank you!</b></p>
+<p class="names">Thank you JCriterio, FilotiKilla, Big Ouwl, Javelin, Lobo, Bread, Deathanu, Wolfahrt, Tripd, Andayko, Morlitanan, Antimuggles, Džiovanis, Fqte, Raymon, Lurtzimus, Initial D, Snijah, Reddie, Rcee, Nyctanassa, Lo5t1ncyb3r, Lev, Keeyn, Gimnir, Ervi, Ric, Khijazi, Origummy, Anasterian, exotico, mechanism, tuki, dennis and vibraloop, and everyone else who plays with it.</p></div>
+<div class="nums four">
+  <div><b>~300 hours</b><span>of work since 19 October</span></div>
+  <div><b>60 days</b><span>with work on UpsiUI, out of 67</span></div>
+  <div><b>1,100</b><span>saved changes</span></div>
+  <div><b>361</b><span>releases</span></div>
 </div>
 
-<h2>⚡ <span class="hl">Lighter, faster, smoother</span></h2>
-<div class="perf"><ul>
-  <li>🧠 <b>~50 MB less memory:</b> UpsiQuest's quests, units, objects and items stay packed text and are read one record at a time (204 → 164 MB in our test), unused languages freed (~11 MB), rankings, sell prices and the honor log packed.</li>
-  <li>⚡ <b>Faster logins:</b> options pages, raid and party frames are built when first wanted. <code>/upsiload</code> shows exactly where the loading time goes.</li>
-  <li>📊 <b>−95% meter garbage:</b> each combat log line only tries its own event's patterns, no tables per line.</li>
-  <li>🧹 <b>No hitch mid-pull:</b> the memory clean-up waits until the fight is over, under a ceiling that stops out-of-memory crashes.</li>
-  <li>🚀 <b>Best FPS for your PC:</b> Settings &gt; Performance checks your PC and sets the game up for it in one click (blob shadows off too: 1-2 ms a frame back in cities). <code>/upsiperf pc</code> opens it.</li>
-  <li>🧬 <b>DLLs do the heavy lifting:</b> ClassicAPI timers and events, SuperWoW GUIDs and nampower 5's events take work off every frame.</li>
-  <li>🎆 <b>Raid graphics:</b> glow, weather and particles go down inside raids and come back when you leave.</li>
-  <li>📉 <b>See it yourself:</b> <code>/upsiperf</code>, <code>/upsimem</code>, <code>/upsiload</code>, <code>/upsistress</code> (a 40-player raid's combat log, simulated).</li>
-  <li>🔇 Anything you switch off isn't loaded at all.</li>
-</ul></div>
+<h2>🧰 <span class="hl">Everything it does</span></h2>
+<p class="intro">The whole list. Nearly every part has its own on/off switch.</p>
+<div class="feat">
+  <div><h3>⚔️ Raid and combat</h3><ul><li>Damage meters and threat<span>Up to 6 windows, every spell and death</span></li><li>Raid, party and unit frames<span>With click casting and heal prediction</span></li><li>Nameplates<span>Auras, casts and threat colours</span></li><li>Combat text<span>In areas you place yourself</span></li><li>Swing timer and GCD bar<span>Main hand, off hand and ranged</span></li><li>OctoDoTs<span>Every enemy with your DoTs, real timers</span></li><li>BigWigs in the menu<span>Profiles per role and raid tools</span></li><li>World boss timers<span>Shared with your guild only</span></li></ul></div>
+  <div><h3>🧙 Your class</h3><ul><li>Cooldown bars<span>Fill themselves and glow when ready</span></li><li>OctoProcs<span>Big alerts the moment a proc is up</span></li><li>SuperCleveRoidMacros<span>Conditional macros, built in</span></li><li>OctoRinse<span>One key to decurse, lists per boss</span></li><li>OctoTotems<span>Totem bars, sets, timers, smart heals</span></li><li>ItemRack<span>Gear sets, trinket queue, automatic swaps</span></li><li>Talent specs and planner<span>Plan a build, switch between specs</span></li><li>OctoConsumes<span>Shows what's missing before the pull</span></li></ul></div>
+  <div><h3>💰 Loot, gold and mail</h3><ul><li>Auto Loot<span>Every corpse around you, with a filter</span></li><li>OctoLazy<span>Need, Greed or Pass by your own rules</span></li><li>Mail<span>Collect all that never stalls, mass send</span></li><li>Auction house<span>Searches every page, remembers prices</span></li><li>Bags and bank<span>One window, categories, one-click sorting</span></li><li>Sell prices, auto sell, auto repair<span>Greys sold and gear fixed at the vendor</span></li><li>Professions<span>Missing recipes and the profit of a craft</span></li><li>Enchant requests<span>Finds people in chat who need your enchants</span></li></ul></div>
+  <div><h3>🧭 World and quests</h3><ul><li>UpsiQuest<span>Quests, mobs and items on the map</span></li><li>OctoLoot<span>Every boss, its drops and a wishlist</span></li><li>Dungeon and raid quests<span>2,400+ instance quests with their chains</span></li><li>Gathering<span>Arrows to herbs, ore, fish and chests</span></li><li>Flights, boats and zeppelins<span>Timed, and shown on the map</span></li><li>World buff countdowns<span>See when the next buff lands</span></li><li>Minimap and world map<span>Your own shape, borders and pins</span></li><li>Adverts window<span>Groups, trade and guilds from chat, sorted</span></li></ul></div>
+  <div><h3>✨ Quality of life</h3><ul><li>Auto attack<span>Starts in reach, never breaks a sheep</span></li><li>Invites, summons, battlegrounds<span>Accepted by your rules</span></li><li>Chat designs<span>Raid chat, whispers, history and copy</span></li><li>Tooltips<span>As much or as little as you like</span></li><li>Honor and character stats<span>Every number on the character window</span></li><li>Cursor, crosshair, target range<span>Find your mouse, know your distance</span></li><li>Leaderboards and OctoRanks<span>Your realm's best players, your best runs</span></li><li>OctoArcade<span>A quiz and aim trainer for long flights</span></li></ul></div>
+  <div><h3>🎨 Make it yours</h3><ul><li>64 ready-made layouts<span>For every class and spec, one click</span></li><li>Share your layout<span>Live, in game, to everyone on your realm</span></li><li>Move any frame<span>Drag, snap, resize, right-click for options</span></li><li>Themes and window skins<span>A whole new look in one click</span></li><li>Art, textures and fonts<span>400+ bar textures and 70+ fonts</span></li><li>Demo mode<span>A fake raid to set up your frames alone</span></li><li>Skins for other add-ons<span>Point at a window and it matches</span></li><li>7 languages<span>About 19,500 translated texts</span></li></ul></div>
+</div>
+
+<h2>📸 <span class="hl">Take a look</span></h2>
+<div class="wide"><img src="u-layoutmode.jpg" alt="Layout mode" loading="lazy"><p>🧭 <b>Layout mode (<code>/moveui</code>)</b>: every frame gets a box on a grid. Drag it, resize it with the wheel, right-click it for its options.</p></div>
+<div class="tabs" style="margin-top:18px">
+  <div class="tab"><img src="u-layouts.jpg" alt="Ready-made layouts" loading="lazy"><div><h3>🎨 Ready-made layouts</h3><p>64 finished screens for every class and spec, plus the ones other players share. Your own screen is saved first.</p></div></div>
+  <div class="tab"><img src="u-unitframes.jpg" alt="Unit frames" loading="lazy"><div><h3>🧍 Unit frames</h3><p>Pick a look, then change every part: size, bars, texts, portrait, buffs. Click casting and heal prediction included.</p></div></div>
+  <div class="tab"><img src="u-rightclick.jpg" alt="Right-click anything" loading="lazy"><div><h3>🖱️ Right-click anything</h3><p>Right-click any part of a preview and all its options open right there.</p></div></div>
+  <div class="tab"><img src="u-nameplates.jpg" alt="Nameplates" loading="lazy"><div><h3>🎯 Nameplates</h3><p>Auras, casts, threat colours and combo points. Crowded pulls cost far less than before.</p></div></div>
+  <div class="tab"><img src="u-cdm.jpg" alt="CoolDownManager" loading="lazy"><div><h3>⏳ CoolDownManager</h3><p>Bars that fill themselves from your spell book, with glows and sounds when something is ready.</p></div></div>
+  <div class="tab"><img src="u-actionbars.jpg" alt="Action bars" loading="lazy"><div><h3>⚔️ Action bars</h3><p>Button looks, proc glows, cooldown swipes, paging, gryphons.</p></div></div>
+  <div class="tab"><img src="u-bigwigs.jpg" alt="BigWigs in the menu" loading="lazy"><div><h3>🐲 BigWigs in the menu</h3><p>Status, boss packs, a profile per role, raid tools and all of BigWigs' own settings.</p></div></div>
+  <div class="tab"><img src="n-bigwigs-ground.jpg" alt="Danger areas" loading="lazy"><div><h3>⭕ Danger areas</h3><p>Shows on the ground where not to stand.</p></div></div>
+  <div class="tab"><img src="u-meters.jpg" alt="Meters and threat" loading="lazy"><div><h3>📊 Meters and threat</h3><p>Damage, healing, threat, deaths, procs and more, down to every spell and target.</p></div></div>
+  <div class="tab"><img src="u-combattext.jpg" alt="Combat text" loading="lazy"><div><h3>💥 Combat text</h3><p>Place the areas yourself, with crits, procs, sounds and a skull on kills.</p></div></div>
+  <div class="tab"><img src="u-octodots.jpg" alt="OctoDoTs" loading="lazy"><div><h3>🩸 OctoDoTs</h3><p>Every enemy with your DoTs and their real timers, plus multi-DoT macros.</p></div></div>
+  <div class="tab"><img src="u-octorinse.jpg" alt="OctoRinse" loading="lazy"><div><h3>💧 OctoRinse</h3><p>One key to dispel and decurse, with a priority list per boss.</p></div></div>
+  <div class="tab"><img src="u-octototems.jpg" alt="OctoTotems" loading="lazy"><div><h3>🗿 OctoTotems</h3><p>Totem bars, sets, timers and smart heals for shamans.</p></div></div>
+  <div class="tab"><img src="u-swing.jpg" alt="Swing timer" loading="lazy"><div><h3>⏱️ Swing timer</h3><p>Main hand, off hand and ranged, parry haste, queued attacks and a GCD bar.</p></div></div>
+  <div class="tab"><img src="u-consumes.jpg" alt="OctoConsumes" loading="lazy"><div><h3>🧪 OctoConsumes</h3><p>Shows which flask, elixir or food is missing or running out. One key puts it on.</p></div></div>
+  <div class="tab"><img src="u-itemrack.jpg" alt="ItemRack" loading="lazy"><div><h3>🛡️ ItemRack</h3><p>Gear sets that swap at once, a trinket queue, talent specs and a planner.</p></div></div>
+  <div class="tab"><img src="u-octolazy.jpg" alt="OctoLazy" loading="lazy"><div><h3>🎲 OctoLazy</h3><p>Need, Greed or Pass by your own rules. Invites, summons and battlegrounds too.</p></div></div>
+  <div class="tab"><img src="u-bags.jpg" alt="Bags, Auto Loot, loot filter" loading="lazy"><div><h3>🎒 Bags, Auto Loot, loot filter</h3><p>One bag window with categories and sorting. Auto Loot takes every corpse around you, the filter only what you want.</p></div></div>
+  <div class="tab"><img src="u-mail.jpg" alt="Mail" loading="lazy"><div><h3>📬 Mail</h3><p>Collect all keeps going when one mail refuses. Send many items at once.</p></div></div>
+  <div class="tab"><img src="u-auctions.jpg" alt="Auctions" loading="lazy"><div><h3>🏦 Auctions</h3><p>Searches every page, remembers prices and shows them on your items.</p></div></div>
+  <div class="tab"><img src="u-octoloot.jpg" alt="OctoLoot" loading="lazy"><div><h3>📖 OctoLoot</h3><p>Every boss on OctoWoW with its drops, the instance quests, a map and a wishlist.</p></div></div>
+  <div class="tab"><img src="u-upsiquest.jpg" alt="UpsiQuest" loading="lazy"><div><h3>🧭 UpsiQuest</h3><p>Quest givers and objectives on the map, a tracker and a database you can search.</p></div></div>
+  <div class="tab"><img src="n-worldmap.jpg" alt="World map" loading="lazy"><div><h3>🌍 World map</h3><p>Revealed, with quest pins, boats and zeppelins, herbs and ore.</p></div></div>
+  <div class="tab"><img src="u-minimap.jpg" alt="Minimap and buffs" loading="lazy"><div><h3>🗺️ Minimap and buffs</h3><p>Shapes, borders, buttons tidied away, buff bars and hidden buffs.</p></div></div>
+  <div class="tab"><img src="u-chat.jpg" alt="Chat and panels" loading="lazy"><div><h3>💬 Chat and panels</h3><p>Chat designs, a whispers window, raid chat, the Adverts window and the XP bar.</p></div></div>
+  <div class="tab"><img src="u-tooltip.jpg" alt="Tooltip" loading="lazy"><div><h3>🪟 Tooltip</h3><p>Plain, Neat or Everything, each part on or off, sell prices included.</p></div></div>
+  <div class="tab"><img src="u-boards.jpg" alt="OctoBoards" loading="lazy"><div><h3>🏆 OctoBoards</h3><p>Top damage, healing and parses of the week, realm wars, guild of the week.</p></div></div>
+  <div class="tab"><img src="n-playercard.jpg" alt="Player cards" loading="lazy"><div><h3>🪪 Player cards</h3><p>Kills, deaths, gold, quests, fish, flights and time played.</p></div></div>
+  <div class="tab"><img src="n-arcade.jpg" alt="OctoArcade" loading="lazy"><div><h3>🎮 OctoArcade</h3><p>Something to do on long flights: a 660-question quiz and an aim trainer.</p></div></div>
+  <div class="tab"><img src="n-quiz.jpg" alt="Realm scores" loading="lazy"><div><h3>🥇 Realm scores</h3><p>Every mode has its own leaderboard for the realm.</p></div></div>
+  <div class="tab"><img src="u-scrm.jpg" alt="SuperCleveRoidMacros" loading="lazy"><div><h3>🧩 SuperCleveRoidMacros</h3><p>Conditional macros such as [@mouseover] and [mod:shift] in every macro.</p></div></div>
+  <div class="tab"><img src="u-blizzard.jpg" alt="Blizzard UI" loading="lazy"><div><h3>🧱 Blizzard UI</h3><p>Prefer the original for one part? Switch just that part back.</p></div></div>
+  <div class="tab"><img src="u-demo.jpg" alt="Demo mode" loading="lazy"><div><h3>🎬 Demo mode</h3><p>A fake raid, dungeon or PvP group, so you can set everything up alone.</p></div></div>
+</div>
 
 <h2>🔌 <span class="hl">Works with</span></h2>
 <div class="scroll"><table>
@@ -219,10 +244,10 @@ footer{margin-top:40px;color:var(--dim);font-size:14px;border-top:1px solid var(
 </table></div>
 
 <h2 id="install">🛠️ <span class="hl">Fresh install, step by step</span></h2>
-<p class="intro">Coming from pfUI Octo (the old name) or an older version? A fresh install is the cleanest way onto 1.4. Your settings are kept.</p>
+<p class="intro">Coming from pfUI Octo (the old name) or an older version? A fresh install is the cleanest way onto UpsiUI. Your settings are kept.</p>
 <ol class="steps">
   <li><h3>Close the game ⏹️</h3><p>Add-ons and DLLs are only read when the game starts.</p></li>
-  <li><h3>Leave the old pfUI folder for now 🧹</h3><p>It hands your settings over: log in once with both folders, press <b>Reload now</b>, and everything runs from UpsiUI. Delete <code>OctoWoW\Interface\AddOns\pfUI</code> when all your characters have been in. In OctoLauncher already? You need nothing new: <b>Check for updates</b> is enough. Also remove a separate <b>UpsiQuest</b> folder if you don't want two copies (the built-in one steps aside for it anyway).</p></li>
+  <li><h3>Leave the old pfUI folder for now 🧹</h3><p>It hands your settings over: log in once with both folders, press <b>Reload now</b>, and everything runs from UpsiUI. Delete <code>OctoWoW\Interface\AddOns\pfUI</code> when all your characters have been in. In OctoLauncher already? You need nothing new: <b>Check for updates</b> is enough. Also remove a separate <b>pfQuest</b> folder if you don't want two copies (the built-in one steps aside for it anyway).</p></li>
   <li><h3>Get UpsiUI 📁</h3><ul>
     <li>🚀 <b>OctoLauncher (easiest, updates itself):</b> <b>Addons → Add custom git addon</b> → paste <code>https://github.com/bdot89/UpsiUI</code>. <b>Check for updates</b> keeps it current.</li>
     <li>⬇️ <b>ZIP:</b> <a href="https://github.com/bdot89/UpsiUI/releases/latest/download/UpsiUI.zip">download UpsiUI.zip</a>, right-click → <b>Extract All</b>, put the <b>UpsiUI</b> folder in <code>OctoWoW\Interface\AddOns</code>.</li></ul>
@@ -245,7 +270,7 @@ footer{margin-top:40px;color:var(--dim);font-size:14px;border-top:1px solid var(
 </table></div>
 
 <footer>Made with 💙 for the OctoWoW community by <b>Bdot89</b> (aka Upsi) · <a href="https://github.com/bdot89/UpsiUI">GitHub</a> · Discord: <a href="https://discord.com/users/637439763040960564">benito9295</a><br>
-Built on <a href="https://github.com/shagu/pfUI">pfUI</a> by Shagu (MIT). Built in: pfQuest by Shagu, pfUI-CustomMedia by Mr_Rosh (MIT), Cursive-Raid's spell lists (MIT). BigWigs is its own add-on by its authors; UpsiUI only adds a page for it. Crest and mark icons from <a href="https://game-icons.net">game-icons.net</a> (CC BY 3.0) by Lorc, Delapouite, Skoll, sbed, Faithtoken, DarkZaitzev, Caro Asercion and Carl Olsen. Made for the OctoWoW 1.12.1 client. Not affiliated with Blizzard Entertainment.</footer>
+Built on <a href="https://github.com/shagu/pfUI">pfUI</a> by Shagu (MIT). Built in: pfQuest by Shagu, pfUI-CustomMedia by Mr_Rosh (MIT), Cursive-Raid's spell lists (MIT), OctoScanner by Kropackova (MIT), SuperCleveRoidMacros by its authors. BigWigs is its own add-on by its authors; UpsiUI only adds a page for it. Crest and mark icons from <a href="https://game-icons.net">game-icons.net</a> (CC BY 3.0) by Lorc, Delapouite, Skoll, sbed, Faithtoken, DarkZaitzev, Caro Asercion and Carl Olsen. Made for the OctoWoW 1.12.1 client. Not affiliated with Blizzard Entertainment.</footer>
 </main>
 </body>
 </html>

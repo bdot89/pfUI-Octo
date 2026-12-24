@@ -5,7 +5,7 @@ param([string]$Root = (Join-Path $PSScriptRoot ".."))
 #   docs\logo.png       512 x 512  web page, Discord
 #   docs\avatar.png     512 x 512  the same on a dark ground (round pictures: nothing is cut off)
 #   docs\banner.png     1280 x 640 the web page's top picture and link preview
-#   docs\features.png   1600 x 1530 everything inside, for Discord and the web page
+#   docs\features.png   1600 x 2060 everything inside, for Discord and the web page
 #   powershell -ExecutionPolicy Bypass -File tools\MakeUpsiLogo.ps1
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = "Stop"
@@ -62,7 +62,7 @@ $c[0].Save((Join-Path $Root "docs\avatar.png"), $png)
 $c = NewCanvas 900 900; Emblem $c[1] 0 0 900; $c[0].Save((Join-Path $Root "docs\logo-crop.png"), $png)
 $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
 $tmp = Join-Path $env:TEMP "upsiui-art"
-foreach ($p in @(@("banner", 1280, 640), @("features", 1600, 1530))) {
+foreach ($p in @(@("banner", 1280, 640), @("features", 1600, 2060))) {
   $page = "file:///" + (Join-Path $PSScriptRoot "art\$($p[0]).html").Replace("\", "/")
   $shot = Join-Path $Root "docs\$($p[0]).png"
   Start-Process $edge -Wait -WindowStyle Hidden -ArgumentList "--headless=new", "--disable-gpu", "--hide-scrollbars", "--user-data-dir=`"$tmp`"", "--allow-file-access-from-files", "--window-size=$($p[1]),$($p[2])", "--screenshot=`"$shot`"", "`"$page`""
