@@ -244,6 +244,7 @@ pfUI:RegisterModule("superwow", "vanilla", function ()
     local unit = UnitName(target)
     local unitlevel = UnitLevel(target)
     local effect, rank = SpellInfo(spell)
+    if not effect or not L["debuffs"][effect] then return end
     local duration = libdebuff:GetDuration(effect, rank)
     local caster = "player"
 
@@ -335,14 +336,7 @@ pfUI:RegisterModule("superwow", "vanilla", function ()
       local guid = arg1
 
       -- delete all cast entries of guid
-      if libcast.db[guid] then
-        libcast.db[guid].cast = nil
-        libcast.db[guid].rank = nil
-        libcast.db[guid].start = nil
-        libcast.db[guid].casttime = nil
-        libcast.db[guid].icon = nil
-        libcast.db[guid].channel = nil
-      end
+      libcast.db[guid] = nil
     end
   end)
 end)

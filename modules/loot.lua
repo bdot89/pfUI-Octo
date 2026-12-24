@@ -978,11 +978,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("loot", "vanilla:tbc", functi
         if (who) and  who == pfUI.loot.me then
           local winner = tonumber(roll)
           GiveMasterLoot(pfUI.loot.selectedSlot, pfUI.loot.randoms[winner])
+          -- (24 Dec 2026: only our own roll ends it; any other line of the system in between lost the item)
+          pfUI.loot.randomRolling = nil
         end
-        pfUI.loot.randomRolling = nil
       end
       -- (nobody is rolling: the chat need not be read any more)
-      if pfUI.loot.monitorRolling == nil then pfUI.loot:UnregisterEvent("CHAT_MSG_SYSTEM") end
+      if pfUI.loot.monitorRolling == nil and pfUI.loot.randomRolling == nil then pfUI.loot:UnregisterEvent("CHAT_MSG_SYSTEM") end
       -- collecting rolls from raid, discard duplicates and 'cheating'
       if pfUI.loot.monitorRolling ~= nil then
         local who, roll, from, to = cmatch(arg1, RANDOM_ROLL_RESULT)

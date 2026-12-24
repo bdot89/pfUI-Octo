@@ -431,6 +431,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-raid", "vanilla:tbc", f
             done[key] = true
             RC.Seen(key, UnitName(u), UnitName(u .. "target"), now)
           end
+        elseif uid then
+          done[uid] = true
         end
       end
     end

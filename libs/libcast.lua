@@ -70,14 +70,10 @@ UnitChannelInfo = _G.UnitChannelInfo or function(unit)
     startTime = db.start * 1000
     endTime = startTime + db.casttime
     isTradeSkill = nil
+  elseif db and unit ~= player then
+    libcast.db[unit] = nil
   elseif db then
-    -- remove cast action to the database
-    db.cast = nil
-    db.rank = nil
-    db.start = nil
-    db.casttime = nil
-    db.icon = nil
-    db.channel = nil
+    db.cast, db.rank, db.start, db.casttime, db.icon, db.channel = nil, nil, nil, nil, nil, nil
   end
 
   return cast, nameSubtext, text, texture, startTime, endTime, isTradeSkill
@@ -100,14 +96,10 @@ UnitCastingInfo = _G.UnitCastingInfo or function(unit)
     startTime = db.start * 1000
     endTime = startTime + db.casttime
     isTradeSkill = nil
+  elseif db and unit ~= player then
+    libcast.db[unit] = nil
   elseif db then
-    -- remove cast action to the database
-    db.cast = nil
-    db.rank = nil
-    db.start = nil
-    db.casttime = nil
-    db.icon = nil
-    db.channel = nil
+    db.cast, db.rank, db.start, db.casttime, db.icon, db.channel = nil, nil, nil, nil, nil, nil
   end
 
   return cast, nameSubtext, text, texture, startTime, endTime, isTradeSkill

@@ -152,9 +152,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("buff", "vanilla:tbc", functi
     buff.cons = cons
 
     buff:SetScript("OnUpdate", function()
-      if not this.next then this.next = GetTime() + .1 end
-      if this.next > GetTime() then return end
-      this.next = GetTime() + .1
+      this.next = (this.next or .1) - arg1
+      if this.next > 0 then return end
+      this.next = .1
 
       local timeleft = 0
       local stacks = 0
@@ -347,8 +347,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("buff", "vanilla:tbc", functi
   end
 
   pfUI.buff:RegisterEvent("PLAYER_AURAS_CHANGED")
-  pfUI.buff:RegisterEvent("UNIT_INVENTORY_CHANGED")
-  pfUI.buff:RegisterEvent("UNIT_MODEL_CHANGED")
+  local own = CreateFrame("Frame")
+  own:RegisterEvent("UNIT_INVENTORY_CHANGED")
+  own:RegisterEvent("UNIT_MODEL_CHANGED")
+  own:SetScript("OnEvent", function() if arg1 == "player" then pfUI.buff:GetScript("OnEvent")() end end)
   pfUI.buff:SetScript("OnEvent", function()
     if C.buffs.weapons == "1" then
       local mh, mhtime, mhcharge, oh, ohtime, ohcharge = GetWeaponEnchantInfo()
@@ -360,11 +362,15 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("buff", "vanilla:tbc", functi
     pfUI.buff.consSig = BuildLists()
 
     for i=1,32 do
-      RefreshBuffButton(pfUI.buff.buffs.buttons[i])
+      local b, nx = pfUI.buff.buffs.buttons[i], pfUI.buff.buffs.buttons[i + 1]
+      RefreshBuffButton(b)
+      if i > pfUI.buff.wepbuffs.count + 1 and not b:IsShown() and not (nx and nx:IsShown()) then break end
     end
 
     for i=1,16 do
-      RefreshBuffButton(pfUI.buff.debuffs.buttons[i])
+      local b, nx = pfUI.buff.debuffs.buttons[i], pfUI.buff.debuffs.buttons[i + 1]
+      RefreshBuffButton(b)
+      if not b:IsShown() and not (nx and nx:IsShown()) then break end
     end
 
     if C.buffs.separateweapons == "1" then
@@ -489,6 +495,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("buff", "vanilla:tbc", functi
   function pfUI.buff:UpdateCons()
     local cb, box = pfUI.buff.consbtn, pfUI.buff.cons
     local n = table.getn(pfUI.buff.consList)
+    if not pfUI.buff.consOn and not cb:IsShown() and not box:IsShown() then return end
     for i=1,32 do RefreshBuffButton(box.buttons[i]) end
     if not pfUI.buff.consOn then
       cb:Hide()

@@ -80,7 +80,7 @@ end
 
 function libdebuff:UpdateUnits()
   if not pfUI.uf or not pfUI.uf.target then return end
-  pfUI.uf:RefreshUnit(pfUI.uf.target, "aura")
+  pfUI.uf.target.update_aura = true
 end
 
 function libdebuff:AddPending(unit, unitlevel, effect, duration, caster)

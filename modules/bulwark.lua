@@ -311,9 +311,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bulwark", "vanilla", functio
   pfUI.api.libclient.Every(ev, .1, function()
     if (this.tick or 0) > GetTime() then return end
     this.tick = GetTime() + .1
-    if not BW.shaman and not (pfUI.unlock and pfUI.unlock.IsShown and pfUI.unlock:IsShown()) then
+    if not (BW.shaman and On("enable")) and not (pfUI.unlock and pfUI.unlock.IsShown and pfUI.unlock:IsShown()) then
       if bar:IsShown() then bar:Hide() end
-      this.tick = GetTime() + 2
+      if not BW.shaman then this.tick = GetTime() + 2 end
       return
     end
     BW.Update(GetTime())

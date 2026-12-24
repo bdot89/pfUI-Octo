@@ -55,7 +55,9 @@ local function CooldownSoon(icon, start, dur, enable)
 end
 
 local function BuffOnUpdate()
-  if ( this.tick or 1) > GetTime() then return else this.tick = GetTime() + .2 end
+  this.tick = (this.tick or 0) - arg1
+  if this.tick > 0 then return end
+  this.tick = .2
   local timeleft = GetPlayerBuffTimeLeft(GetPlayerBuff(PLAYER_BUFF_START_ID+this.id,"HELPFUL"))
   local texture = GetPlayerBuffTexture(GetPlayerBuff(PLAYER_BUFF_START_ID+this.id,"HELPFUL"))
   local start = 0
@@ -153,7 +155,9 @@ local function BuffOnClick()
 end
 
 local function DebuffOnUpdate()
-  if ( this.tick or 1) > GetTime() then return else this.tick = GetTime() + .2 end
+  this.tick = (this.tick or 0) - arg1
+  if this.tick > 0 then return end
+  this.tick = .2
   local timeleft = GetPlayerBuffTimeLeft(GetPlayerBuff(PLAYER_BUFF_START_ID+this.id,"HARMFUL"))
   local texture = GetPlayerBuffTexture(GetPlayerBuff(PLAYER_BUFF_START_ID+this.id,"HARMFUL"))
   local start = 0
@@ -2066,6 +2070,7 @@ function pfUI.uf:RefreshUnit(unit, component)
     for i = n + 1, limit do if unit.buffs[i] then unit.buffs[i]:Hide() end end
   elseif unit.buffs and ( component == "all" or component == "aura" ) then
     local texture, stacks
+    local past
 
     for i=1, unit.config.bufflimit do
       if unit.buffs[i] and unit.label ~= "player" then unit.buffs[i].id = i end
@@ -2077,9 +2082,11 @@ function pfUI.uf:RefreshUnit(unit, component)
         unit.buffs[i].id = k
         stacks = GetPlayerBuffApplications(GetPlayerBuff(PLAYER_BUFF_START_ID+k,"HELPFUL"))
         texture = GetPlayerBuffTexture(GetPlayerBuff(PLAYER_BUFF_START_ID+k,"HELPFUL"))
-      else
+      elseif not past then
         texture, stacks = pfUI.uf:DetectBuff(unitstr, i)
+        if not texture then past = true end
       end
+      if not texture and not unit.buffs[i]:IsShown() then break end
 
       unit.buffs[i].texture:SetTexture(texture)
 
@@ -2163,6 +2170,7 @@ function pfUI.uf:RefreshUnit(unit, component)
       else
         texture, stacks, dtype = UnitDebuff(unitstr, i)
       end
+      if not texture and not reposition and not unit.debuffs[i]:IsShown() then break end
 
       unit.debuffs[i].texture:SetTexture(texture)
 
@@ -2286,9 +2294,11 @@ function pfUI.uf:RefreshUnit(unit, component)
         indicator[debuff].visible = nil
 
         for i=1,16 do
-          local _, _, dtype = UnitDebuff(unitstr, i)
+          local tx, _, dtype = UnitDebuff(unitstr, i)
+          if not tx then break end
           if dtype == debuff then
             indicator[debuff].visible = true
+            break
           end
         end
 
@@ -2339,6 +2349,7 @@ function pfUI.uf:RefreshUnit(unit, component)
     if table.getn(unit.indicators) > 0 then
       for i=1,32 do
         local texture, count = UnitBuff(unitstr, i)
+        if not texture then break end
         local timeleft, _
         if pfUI.client > 11200 then
           _, _, texture, _, _, timeleft = _G.UnitBuff(unitstr, i)
@@ -2379,6 +2390,7 @@ function pfUI.uf:RefreshUnit(unit, component)
 
       for i=1,32 do -- scan for custom buffs
         local texture, count = UnitBuff(unitstr, i)
+        if not texture then break end
         if texture then
           local timeleft, name, _
           if pfUI.client > 11200 then
@@ -2401,6 +2413,7 @@ function pfUI.uf:RefreshUnit(unit, component)
 
       for i=1,32 do -- scan for custom debuffs
         local texture, count = UnitDebuff(unitstr, i)
+        if not texture then break end
         if texture then
           local timeleft, name, _
           if libdebuff then
@@ -2427,7 +2440,7 @@ function pfUI.uf:RefreshUnit(unit, component)
   end
 
   -- portrait
-  if unit.portrait and ( component == "all" or component == "portrait" ) then
+  if unit.portrait and unit.portrait:IsShown() and ( component == "all" or component == "portrait" ) then
     if C.unitframes.always2dportrait == "1" or unit.config.o_port2d == "1" then
       unit.portrait.tex:Show()
       unit.portrait.model:Hide()
@@ -3043,6 +3056,7 @@ function pfUI.uf:GetStatusValue(unit, pos)
   if pos == "center" and not config then
     config = "unit"
   end
+  if not config or config == "none" then return "" end
 
 
   local mp, mpmax = UnitMana(unitstr), UnitManaMax(unitstr)

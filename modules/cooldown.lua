@@ -186,7 +186,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("cooldown", "vanilla:tbc", fu
   local function pfCooldownOnUpdate()
     -- only run every 0.1 seconds (one of these runs per visible cooldown text:
     -- the checks below used to run every frame, building a global name each time)
-    if ( this.tick or .1) > GetTime() then return else this.tick = GetTime() + .1 end
+    this.tick = (this.tick or 0) - arg1
+    if this.tick > 0 then return end
+    this.tick = .1
 
     parent = this:GetParent()
     if not parent then this:Hide() return end
@@ -345,6 +347,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("cooldown", "vanilla:tbc", fu
       this.pfCooldownText.duration = duration
       this.pfCooldownText.finished = nil
       this.pfCooldownText.textKey = nil
+      this.pfCooldownText.tick = 0
       this.pfCooldownText:Show()
     elseif(this.pfCooldownText) then
       this.pfCooldownText:Hide()

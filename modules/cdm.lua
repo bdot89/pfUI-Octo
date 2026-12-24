@@ -98,14 +98,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("cdm", "vanilla", function ()
     if type(spec.opts) == "string" then return CDM[spec.opts] end
     return spec.opts
   end
+  local DEF = {}
+  for _, s in ipairs(CDM.SPEC) do
+    if DEF[s.key] == nil then DEF[s.key] = s.def end
+    if s.more and DEF[s.more.key] == nil then DEF[s.more.key] = s.more.def end
+  end
   -- an entry's choice for a key (its own, else the usual one)
   function CDM.Get(e, key)
     local v = e[key]
     if v ~= nil and v ~= "" then return v end
-    for _, s in ipairs(CDM.SPEC) do
-      if s.key == key then return s.def end
-      if s.more and s.more.key == key then return s.more.def end
-    end
+    return DEF[key]
   end
   CDM.SHOW = { { key = "always", label = "Always" }, { key = "combat", label = "In combat" },
                { key = "target", label = "With a target or in combat" }, { key = "never", label = "Never" } }
@@ -707,8 +709,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("cdm", "vanilla", function ()
   -- ---------------------------------------------------------------- icons
 
   local WHITE = "Interface\\Buttons\\WHITE8X8"
+  local parsed = {}
   function CDM.Color(key, r, g, b, a)
-    local _, _, cr, cg, cb, ca = string.find(S()[key] or "", "([%d%.]+),([%d%.]+),([%d%.]+),?([%d%.]*)")
+    local text = S()[key] or ""
+    local p = parsed[text]
+    if not p then
+      local _, _, cr, cg, cb, ca = string.find(text, "([%d%.]+),([%d%.]+),([%d%.]+),?([%d%.]*)")
+      p = { tonumber(cr), tonumber(cg), tonumber(cb), tonumber(ca) }
+      parsed[text] = p
+    end
+    local cr, cg, cb, ca = p[1], p[2], p[3], p[4]
     return tonumber(cr) or r, tonumber(cg) or g, tonumber(cb) or b, tonumber(ca) or a or 1
   end
   -- one icon (on a bar, or in the options preview: preview = true)
@@ -1085,6 +1095,30 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("cdm", "vanilla", function ()
     b.busy = style ~= "off" or (loop and loop ~= "none") or (shot and shot ~= "none" and b.shotAt and now - b.shotAt < SHOTLEN) or false
   end
 
+  CDM.gen = 0
+  function CDM.Quick(b, row, size, now)
+    local e, st = row.e, row.st
+    if now and b.pE == e and b.pGen == CDM.gen and b.pState == st.state and b.pTex == st.tex and b.pUsable == st.usable and b.pMaxed == st.maxed
+        and b.pFlash == row.flash and b.pCount == st.count and b.pAt == row.at and b.pSize == size and now < (b.pFull or 0)
+        and (st.left or 0) <= (b.pLeft or 0) then
+      b.pLeft = st.left or 0
+      if st.state == "cd" and e.swipe ~= "0" and st.dur and st.dur > 0 then
+        b.shade:SetHeight(math.max(1, (size - 2) * math.min(1, st.left / st.dur)))
+      end
+      if S().timers ~= "0" and e.text ~= "0" and (st.state == "active" or st.state == "cd") then
+        local text = CDM.Time(st.state == "active" and st.aleft or st.left)
+        if text ~= b.pTime then b.pTime = text b.time:SetText(text) end
+        if st.state == "cd" then
+          local th = Num(e.thresh, 3)
+          if th > 0 and st.left <= th then b.time:SetTextColor(1, .25, .25) end
+        end
+      end
+      return true
+    end
+    b.pE, b.pGen, b.pState, b.pTex, b.pUsable, b.pMaxed = e, CDM.gen, st.state, st.tex, st.usable, st.maxed
+    b.pFlash, b.pCount, b.pAt, b.pSize, b.pFull, b.pTime = row.flash, st.count, row.at, size, (now or 0) + 1, nil
+    b.pLeft = st.left or 0
+  end
   -- place the shown icons; the frame keeps the size of `room` icons so its box does not jump
   function CDM.Layout(frame, buttons, bar, rows, room, make, now)
     local size, gap = Num(bar.size, 36), Num(bar.spacing, 3)
@@ -1125,13 +1159,18 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("cdm", "vanilla", function ()
         if fit > 0 then x = math.floor(x / px) * px end
       end
       if vertical then x, y = y, x end
-      b:SetWidth(wide)
-      b:SetHeight(size)
-      b:ClearAllPoints()
-      b:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -y)
+      if b.host ~= frame or b.bx ~= x or b.by ~= y or b.bsize ~= size or b.wide ~= wide or b.moved then
+        b.wide = wide
+        b:SetWidth(wide)
+        b:SetHeight(size)
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -y)
+      end
       b.host, b.bx, b.by, b.bsize = frame, x, y, size
       b.showkey = bar.keys == "1"
-      CDM.Paint(b, rows[i].e, rows[i].st, size, rows[i].flash, now, rows[i].at)
+      if not CDM.Quick(b, rows[i], size, now) then
+        CDM.Paint(b, rows[i].e, rows[i].st, size, rows[i].flash, now, rows[i].at)
+      end
       b:Show()
     end
     for i = n + 1, table.getn(buttons) do buttons[i]:Hide() end
@@ -1253,6 +1292,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("cdm", "vanilla", function ()
     end
   end
   function CDM.Changed()
+    CDM.gen = CDM.gen + 1
     CDM.itemsDirty = true
     CDM.ReadBuffs()
     CDM.Update(GetTime())

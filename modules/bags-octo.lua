@@ -897,6 +897,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags-octo", "vanilla:tbc", f
     local ni = NI()
     if ni and ni.ClearAll then pcall(ni.ClearAll) end
     BO.new = {}
+    BO.glowing = {}
     BO.MarkAll()
   end
 
@@ -1015,8 +1016,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags-octo", "vanilla:tbc", f
 
   function BO.MarkAll()
     for _, which in ipairs({ "bags", "bank" }) do
+      local win = which == "bank" and PB.left or PB.right
       for _, bag in ipairs(BO.ORDER[which]) do
         local holder = pfUI.bags[bag]
+        if not win or not win:IsShown() then holder = nil end
         if holder and holder.slots then
           for slot, sl in pairs(holder.slots) do
             if sl.frame and sl.frame:IsShown() then BO.Mark(bag, slot) end

@@ -151,10 +151,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags", "vanilla:tbc", functi
 
   pfUI.bag:SetScript("OnEvent", function()
     if event == "PLAYER_ENTERING_WORLD" then
-      pfUI.bag:CreateBags()
+      if not pfUI.bag.right then pfUI.bag:CreateBags() end
       pfUI.bag.right:Hide()
 
-      pfUI.bag:CreateBags("bank")
+      if not pfUI.bag.left then pfUI.bag:CreateBags("bank") end
       pfUI.bag.left:Hide()
 
       pfUI.bag:CreateBagSlots(pfUI.bag.right)
@@ -378,7 +378,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags", "vanilla:tbc", functi
         chat:Show()
         frame.chatWasOpen = false
       end
-      pfUI.bag:CreateBags(object)
       PlaySound("INTERFACESOUND_BACKPACKCLOSE")
     end)
   end
@@ -470,6 +469,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags", "vanilla:tbc", functi
     SetItemButtonTexture(pfUI.bags[bag].slots[slot].frame, texture)
     SetItemButtonCount(pfUI.bags[bag].slots[slot].frame, count)
     SetItemButtonDesaturated(pfUI.bags[bag].slots[slot].frame, locked, 0.5, 0.5, 0.5)
+    pfUI.bags[bag].slots[slot].locked = locked
 
     local hasItem = texture and 1 or nil
     pfUI.bags[bag].slots[slot].frame.hasItem = hasItem
@@ -680,6 +680,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags", "vanilla:tbc", functi
     for bag=-2, 11 do
       local bagsize = GetContainerNumSlots(bag)
       if bag == -2 and pfUI.bag.showKeyring == true then bagsize = GetKeyRingSize() end
+      local win = BagWindow(bag)
+      if not win or not win:IsShown() then bagsize = 0 end
       for slot=1, bagsize do
         frame = pfUI.bags[bag] and pfUI.bags[bag].slots[slot] and pfUI.bags[bag].slots[slot].frame
         if frame and frame.hasItem and _G[frame:GetName() .. "Cooldown"] then
@@ -693,6 +695,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags", "vanilla:tbc", functi
     for bag=-2, 11 do
       local bagsize = GetContainerNumSlots(bag)
       if bag == -2 and pfUI.bag.showKeyring == true then bagsize = GetKeyRingSize() end
+      local win = BagWindow(bag)
+      if not win or not win:IsShown() then bagsize = 0 end
       for slot=1, bagsize do
         if pfUI.bags[bag] and pfUI.bags[bag].slots[slot] and pfUI.bags[bag].slots[slot].frame:IsShown() then
           local _, _, locked, _ = GetContainerItemInfo(bag, slot)

@@ -8343,7 +8343,7 @@ do
     local st = CooldownFrame_SetTimer
     _G.CooldownFrame_SetTimer = function(cd, s, d, e) if cd == b.cd then set = { s, d, e } end return st(cd, s, d, e) end
     b.mode, b.next = b.btype, 0
-    _G.this = b
+    _G.this = b _G.arg1 = .1
     b:GetScript("OnUpdate")()
     ok(set and set[2] == 100 and set[3] == 1, "the sweep runs over the time left when first seen")
     left, b.next, set = 60, 0, nil

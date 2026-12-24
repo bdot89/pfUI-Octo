@@ -660,11 +660,6 @@ function pfUI.api.wipe(src)
   -- entries from tables after an indeterminate time.
   -- Instead of table.insert(t,v) use t[table.getn(t)+1]=v as table.getn collapses nil entries.
   -- There are no issues with hash tables, t[k]=v where k is not a number behaves as expected.
-  local mt = getmetatable(src) or {}
-  if mt.__mode == nil or mt.__mode ~= "kv" then
-    mt.__mode = "kv"
-    src=setmetatable(src,mt)
-  end
   for k in pairs(src) do
     src[k] = nil
   end

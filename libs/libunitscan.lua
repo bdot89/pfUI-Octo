@@ -54,6 +54,27 @@ function GetUnitData(name, active)
   end
 end
 
+-- (24 Dec 2026) everybody ever seen was kept for good. Each one carries the day they were last seen; at login, above KEEP,
+-- those not seen for the longest go (they are learned again the next time you see them).
+local KEEP, today = 4000, math.floor((time and time() or 0) / 86400)
+local function Trim(players)
+  local count, days = 0, {}
+  for _, data in pairs(players) do
+    count = count + 1
+    data.day = data.day or today
+    days[data.day] = (days[data.day] or 0) + 1
+  end
+  local first = today
+  while count > KEEP do
+    -- the oldest day goes, all of it
+    local oldest
+    for day in pairs(days) do if not oldest or day < oldest then oldest = day end end
+    if not oldest or oldest >= first then return end
+    for name, data in pairs(players) do if data.day <= oldest then players[name] = nil end end
+    count, days[oldest] = count - days[oldest], nil
+  end
+end
+
 local function AddData(db, name, class, level, elite, guild)
   if not name or not db then return end
   units[db] = units[db] or {}
@@ -62,9 +83,11 @@ local function AddData(db, name, class, level, elite, guild)
   units[db][name].level = level or units[db][name].level
   units[db][name].elite = elite or units[db][name].elite
   units[db][name].guild = guild or units[db][name].guild
+  if db == "players" then units[db][name].day = today end
   queue[name] = nil
 end
 
+local whoCount, whoFirst, whoLast, whoLevel
 local libunitscan = CreateFrame("Frame", "pfUnitScan", UIParent)
 libunitscan:RegisterEvent("PLAYER_ENTERING_WORLD")
 libunitscan:RegisterEvent("FRIENDLIST_UPDATE")
@@ -80,7 +103,10 @@ libunitscan:SetScript("OnEvent", function()
   if event == "PLAYER_ENTERING_WORLD" then
 
     -- load pfUI_playerDB
-    units.players = pfUI_playerDB
+    if units.players ~= pfUI_playerDB then
+      units.players = pfUI_playerDB
+      Trim(units.players)
+    end
 
     -- update own character details
     local name = UnitName("player")
@@ -100,10 +126,10 @@ libunitscan:SetScript("OnEvent", function()
     end
 
   elseif event == "GUILD_ROSTER_UPDATE" then
-    local name, class, level, _, guild
+    local name, class, level, _
+    local guild = GetGuildInfo("player")
     for i = 1, GetNumGuildMembers() do
       name, _, _, level, class = GetGuildRosterInfo(i)
-      guild = GetGuildInfo("player")
       class = L["class"][class] or nil
       AddData("players", name, class, level, nil, guild)
     end
@@ -128,8 +154,15 @@ libunitscan:SetScript("OnEvent", function()
     end
 
   elseif event == "WHO_LIST_UPDATE" or event == "CHAT_MSG_SYSTEM" then
-    local name, class, level, _
-    for i = 1, GetNumWhoResults() do
+    -- (a short /who answers with system messages, and those come all the time: read only when the list is another one)
+    local n = GetNumWhoResults()
+    if n == 0 then return end
+    local first, guild1, level1 = GetWhoInfo(1)
+    local last, guildn, leveln = GetWhoInfo(n)
+    if whoCount == n and whoFirst == first and whoLast == last and whoLevel == (level1 or 0) * 100 + (leveln or 0) then return end
+    whoCount, whoFirst, whoLast, whoLevel = n, first, last, (level1 or 0) * 100 + (leveln or 0)
+    local name, class, level, guild, _
+    for i = 1, n do
       name, guild, level, _, class, _ = GetWhoInfo(i)
       class = L["class"][class] or nil
       AddData("players", name, class, level, nil, guild)

@@ -221,7 +221,7 @@ pfUI:RegisterSkin("Inspect", "vanilla", function ()
         local funce = frame:GetScript("OnEnter")
         frame:SetScript("OnEnter", function()
           local bid = this:GetID()
-          if not GetInventoryItemLink(InspectFrame.unit, this:GetID()) and this.hasItem then
+          if not GetInventoryItemLink(InspectFrame.unit, this:GetID()) and this.hasItem and cache[bid] then
             GameTooltip:SetOwner(this, "ANCHOR_TOPRIGHT")
             GameTooltip:SetHyperlink("item:"..cache[bid]["id"])
             GameTooltip:Show()
@@ -231,8 +231,15 @@ pfUI:RegisterSkin("Inspect", "vanilla", function ()
         end)
       end
 
-      local function UpdateSlots()
+      local UpdateSlots
+      local queued
+      local function Again()
+        queued = nil
+        UpdateSlots()
+      end
+      function UpdateSlots()
         if not InspectFrame.unit then return end
+        local missing
 
         local guild, title, rank = GetGuildInfo(InspectFrame.unit)
         if guild then
@@ -288,9 +295,11 @@ pfUI:RegisterSkin("Inspect", "vanilla", function ()
             end
           end
 
-          if retry == true and InspectFrame.unit then
-            QueueFunction(UpdateSlots)
-          end
+          if retry == true then missing = true end
+        end
+        if missing and not queued and InspectFrame.unit then
+          queued = true
+          QueueFunction(Again)
         end
       end
 
@@ -312,7 +321,10 @@ pfUI:RegisterSkin("Inspect", "vanilla", function ()
         end
 
         UpdateSlots()
-        QueueFunction(UpdateSlots)
+        if not queued then
+          queued = true
+          QueueFunction(Again)
+        end
       end)
     end
 

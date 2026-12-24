@@ -813,12 +813,17 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar-octo", "vanilla:tb
     -- hover: our layer rides on pfUI's highlight frame (shown on mouse-over
     -- and key down); pfUI's own glow border hides under another style
     if f.highlight then
-      if not f.octoHover then f.octoHover = AB.Layer(f.highlight, 0) end
-      local ours = AB.Paint(f.octoHover, "hover")
+      local look = C.bars.hover_style or "pfui"
+      local ours = look == "none"
+      if f.octoHover or (look ~= "pfui" and look ~= "none") then
+        if not f.octoHover then f.octoHover = AB.Layer(f.highlight, 0) end
+        ours = AB.Paint(f.octoHover, "hover")
+      end
       f.highlight:SetBackdropBorderColor(1, 1, 1, ours and 0 or .8)
     end
     -- press
-    if not f.octoPress then
+    local press = C.bars.press_style or "pfui"
+    if not f.octoPress and press ~= "pfui" and press ~= "none" then
       f.octoPress = AB.Layer(f, 2)
       f.octoPress:Hide()
       f.octoPress:SetScript("OnUpdate", PressWatch)
@@ -828,7 +833,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar-octo", "vanilla:tb
         f:HookScript("OnClick", PressKey)
       end
     end
-    f.octoPress.on = AB.Paint(f.octoPress, "press") and C.bars.press_style ~= "none" or nil
+    if f.octoPress then f.octoPress.on = AB.Paint(f.octoPress, "press") and press ~= "none" or nil end
     -- cooldown swipe: the game's clock shows only in "clock"
     if f.cd then
       f.cd.octoButton = f

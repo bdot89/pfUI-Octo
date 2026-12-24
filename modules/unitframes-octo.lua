@@ -1136,7 +1136,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-octo", "vanilla:t
   local RefreshUnit = pfUI.uf.RefreshUnit
   pfUI.uf.RefreshUnit = function(self, unit, component)
     RefreshUnit(self, unit, component)
-    if unit and unit.octoClass then UO.Update(unit) end
+    if unit and unit.octoClass and component ~= "aura" then UO.Update(unit) end
     if unit and (not component or component == "all" or component == "aura") then UO.Auras(unit) end
   end
 

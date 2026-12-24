@@ -669,9 +669,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("consumes", "vanilla", functi
     local l = CS.Active()
     CS.list = l
     local rows = {}
-    local buffs = CS.ReadBuffs()
-    local wpn = CS.Weapons()
-    CS.Learn(buffs)
+    local buffs, wpn
+    if l or CS.learning then buffs, wpn = CS.ReadBuffs(), CS.Weapons() CS.Learn(buffs) end
     if l then
       for _, e in ipairs(l.items) do
         if e.on ~= "0" then

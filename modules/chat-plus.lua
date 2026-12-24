@@ -121,6 +121,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-plus", "vanilla:tbc", f
       if now < (this.groupAt or 0) then return end
       this.groupAt = now + 1
     end
+    if event == "PLAYER_TARGET_CHANGED" then Learn("target") return end
     Learn("player") Learn("target") Learn("mouseover")
     for i = 1, GetNumPartyMembers() do Learn("party" .. i) end
     for i = 1, GetNumRaidMembers() do Learn("raid" .. i) end
