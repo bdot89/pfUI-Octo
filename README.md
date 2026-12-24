@@ -608,7 +608,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 
 ## 📜 New in 1.4.60
 
-- 🔄 **DLL bat finds new versions by itself:** "Install UpsiUI DLLs.bat" now takes each DLL's newest release from its author's page, so a new ClassicAPI or nampower comes in without waiting for a UpsiUI update. On GitHub each file must match the SHA-256 its release page gives, or it is refused. A release newer than the one we tested says so (Big Ouwl).
+- 🔄 **DLL bat finds new versions by itself:** "Install UpsiUI DLLs.bat" now takes each DLL's newest release from its author's page, so a new ClassicAPI or nampower comes in without waiting for an UpsiUI update. On GitHub each file must match the SHA-256 its release page gives, or it is refused. A release newer than the one we tested says so (Big Ouwl).
 
 ## 📜 New in 1.4.59
 
@@ -1045,7 +1045,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.3.19
 
-- 🟦 **Square minimap button:** the UpsiUI minimap button is a UpsiUI square again - UpsiUI's border, the gear icon filling it - wherever it sits.
+- 🟦 **Square minimap button:** the UpsiUI minimap button is an UpsiUI square again - UpsiUI's border, the gear icon filling it - wherever it sits.
 
 ## 📜 New in 1.3.18
 

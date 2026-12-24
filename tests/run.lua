@@ -2789,7 +2789,7 @@ do
     if lkey then
       O:Select(lkey)
       local l = O.legacy[lkey]
-      ok(l.cat.area:IsShown() and l.page.area:IsShown() and not ctg.frame:IsShown(), "a UpsiUI page shows in place of the Octo page")
+      ok(l.cat.area:IsShown() and l.page.area:IsShown() and not ctg.frame:IsShown(), "an UpsiUI page shows in place of the Octo page")
       ok(l.cat:GetParent() == O.hidden, "the old tree button is tucked away")
       local content = l.page.area.scroll and l.page.area.scroll.content
       ok(content and content.octoSkinned, "UpsiUI's page gets OctoBG's look")
@@ -6655,7 +6655,7 @@ do
       pfUI.gui:Show()
       O:Select("o:ufframes")
       ok(O.swap:IsShown() and O.swap.parts[1].octo.id == "unitframes" and O.swap.parts[2].octo.id == "castbar",
-        "Unit Frames pages: a UpsiUI / Blizzard switch for frames and cast bar")
+        "Unit Frames pages: an UpsiUI / Blizzard switch for frames and cast bar")
       ok(O.swap.parts[1].octo.picked and not O.swap.parts[1].blizz.picked, "UpsiUI lit while in use")
       Mock.Run(O.swap.parts[1].blizz, "OnClick")
       ok(pfUI_config.blizz.unitframes == "1" and O.swap.parts[1].blizz.picked, "one click: Blizzard's, lit")

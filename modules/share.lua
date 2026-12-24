@@ -74,7 +74,7 @@ pfUI:RegisterModule("share", "vanilla:tbc", function ()
       if line == "" then
         -- blank
       elseif not root then
-        if line ~= "pfUI_config = {" then return nil, "line " .. lineno .. ": not a UpsiUI profile" end
+        if line ~= "pfUI_config = {" then return nil, "line " .. lineno .. ": not an UpsiUI profile" end
         root = {}
         stack[1] = root
         depth = 1
@@ -658,7 +658,7 @@ pfUI:RegisterModule("share", "vanilla:tbc", function ()
     -- the line over the buttons: why Import cannot go yet, in words
     f.WHY = {
       ["empty"] = "Paste a profile string in the box (Ctrl+V).",
-      ["odd letters"] = "This is not a UpsiUI profile string: it has letters a string never has. Copy it again.",
+      ["odd letters"] = "This is not an UpsiUI profile string: it has letters a string never has. Copy it again.",
       ["cut short"] = "The string is cut short. Copy ALL of it (Discord cuts long messages: send it as a file).",
       ["no text"] = "This string is too long to read.",
     }
@@ -666,8 +666,8 @@ pfUI:RegisterModule("share", "vanilla:tbc", function ()
       if not err then return "" end
       local w = f.WHY[err]
       if w then return w end
-      if string.find(err, "not a UpsiUI profile") then
-        return "This is not a UpsiUI profile string (" .. err .. ")."
+      if string.find(err, "not an UpsiUI profile") then
+        return "This is not an UpsiUI profile string (" .. err .. ")."
       end
       return "This string cannot be read (" .. err .. "). Copy it again."
     end
