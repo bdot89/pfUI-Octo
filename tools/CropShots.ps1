@@ -36,8 +36,18 @@ public static class UpsiCut {
       }
     }
   }
-  public static void Plain(string shot, string outFile, Rectangle r, long quality) {
-    using (var s = new Bitmap(shot)) using (var b = s.Clone(r, PixelFormat.Format24bppRgb)) Save(b, outFile, quality);
+  public static void Plain(string shot, string outFile, Rectangle r, long quality, params Rectangle[] cover) {
+    using (var s = new Bitmap(shot)) using (var b = s.Clone(r, PixelFormat.Format24bppRgb)) {
+      foreach (var q in cover) using (var g = Graphics.FromImage(b)) using (var c = new SolidBrush(Color.FromArgb(62, 66, 76))) g.FillRectangle(c, q.X - r.X, q.Y - r.Y, q.Width, q.Height);
+      Save(b, outFile, quality);
+    }
+  }
+  // takes one piece of the window from another screenshot (a tooltip that hangs over its edge)
+  public static void Patch(string shot, string from, string outFile, Rectangle q) {
+    using (var a = new Bitmap(shot)) using (var f = new Bitmap(from)) using (var b = a.Clone(new Rectangle(0, 0, a.Width, a.Height), PixelFormat.Format24bppRgb)) {
+      using (var g = Graphics.FromImage(b)) { g.DrawImage(f, q, q, GraphicsUnit.Pixel); g.DrawImage(a, new Rectangle(q.X - 4, q.Y, 4, q.Height), new Rectangle(q.X - 9, q.Y, 4, q.Height), GraphicsUnit.Pixel); } // (and the last bit of the page: from just beside it)
+      b.Save(outFile, ImageFormat.Png);
+    }
   }
   static void Save(Bitmap b, string f, long quality) {
     var p = new EncoderParameters(1); p.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, quality);
@@ -53,16 +63,24 @@ $pages = [ordered]@{
   actionbars = "202233"; swing = "202250"; minimap = "202259"; chat = "202302"; tooltip = "202305"; octorinse = "202309"
   octodots = "202312"; octototems = "202327"; meters = "202330"; bigwigs = "202333"; combattext = "202336"; consumes = "202340"
   auctions = "202344"; itemrack = "202347"; octolazy = "202350"; bags = "202353"; upsiquest = "202356"; scrm = "202359"; demo = "202401"
+  home = "203838"; about = "203842"; raidsettings = "203852"; performance = "203857"; qol = "203903"; autoloot = "204001"
 }
 foreach ($k in $pages.Keys) {
   if ($Only -and $k -notmatch $Only) { continue }
-  [UpsiCut]::Window("$Shots\WoWScrnShot_${Day}_$($pages[$k])_0.png", "$Out\u-$k.jpg", $win, $crest, 1169, 224, 226, $none, 88)
+  $shot = "$Shots\WoWScrnShot_${Day}_$($pages[$k])_0.png"
+  if ($k -eq "performance") { # a tooltip hung over the window's edge: that spot from the Settings shot before it
+    $tmp = Join-Path $env:TEMP "upsicut.png"
+    [UpsiCut]::Patch($shot, "$Shots\WoWScrnShot_${Day}_$($pages.raidsettings)_0.png", $tmp, [Drawing.Rectangle]::new(1839, 672, 59, 115))
+    $shot = $tmp
+  }
+  [UpsiCut]::Window($shot, "$Out\u-$k.jpg", $win, $crest, 1169, 224, 226, $none, 88)
 }
 if (-not $Only) {
   [UpsiCut]::Plain("$Shots\WoWScrnShot_${Day}_202125_0.png", "$Out\u-octoloot.jpg", [Drawing.Rectangle]::new(449, 152, 1598, 976), 88)
   [UpsiCut]::Plain("$Shots\WoWScrnShot_${Day}_202415_0.png", "$Out\u-boards.jpg", [Drawing.Rectangle]::new(630, 314, 1300, 884), 88)
-  # (older ones without the old name: cut down to what they show)
-  [UpsiCut]::Plain("$Out\s-mail.jpg", "$Out\u-mail.jpg", [Drawing.Rectangle]::new(47, 55, 1125, 696), 90)
-  [UpsiCut]::Plain("$Out\n-layoutmode.jpg", "$Out\u-layoutmode.jpg", [Drawing.Rectangle]::new(0, 0, 1600, 838), 90)
+  # (mail: other players' names covered)
+  [UpsiCut]::Plain("$Shots\WoWScrnShot_${Day}_204025_0.png", "$Out\u-mail.jpg", [Drawing.Rectangle]::new(304, 344, 1126, 800), 90, [Drawing.Rectangle[]]@([Drawing.Rectangle]::new(386, 459, 44, 20), [Drawing.Rectangle]::new(386, 519, 34, 18)))
+  [UpsiCut]::Plain("$Shots\WoWScrnShot_${Day}_204039_0.png", "$Out\u-layoutmode.jpg", [Drawing.Rectangle]::new(0, 0, 2560, 1380), 85)
+  [UpsiCut]::Plain("$Shots\WoWScrnShot_${Day}_204057_0.png", "$Out\u-arcade.jpg", [Drawing.Rectangle]::new(879, 392, 802, 639), 92)
 }
 "$(@(Get-ChildItem "$Out\u-*.jpg").Count) pictures"
