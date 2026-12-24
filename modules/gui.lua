@@ -1773,7 +1773,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
 
       -- octo (26 Oct 2026, user: "the main screen ... must say pfUI Octo in our
       -- new artwork ... the author Bdot89"): the logo from tools\MakeUpsiLogo.ps1,
-      -- who made it, two cards (this game / client mods) and the links.
+      -- (24 Dec 2026: the octopus emblem, the user's own picture), who made it, two cards (this game / client mods) and the links.
       -- Colours: W.C's flat palette, blue = open, green = found.
       local page = this
       -- (16 Nov 2026, user screenshot: the left of the cards "hid behind the side bar" - the page is wider than
@@ -1792,8 +1792,8 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
 
       local logo = page:CreateTexture(nil, "ARTWORK")
       logo:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\logo")
-      logo:SetWidth(220)
-      logo:SetHeight(110)
+      logo:SetWidth(200)
+      logo:SetHeight(200)
       logo:SetPoint("TOP", grid, "TOP", 0, -6)
 
       local tag = Text(page, C.global.font_size + 1, .62, .68, .76)
@@ -1848,7 +1848,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
         return card
       end
 
-      local TOP = -172
+      local TOP = -262 -- (the square logo is 90 taller than the old wide one)
       local game = Card(T["UpsiUI and this game"], 0, TOP, HALF, 176)
       local version = game:Row(T["Version"])
       local based = game:Row(T["Based on"])
