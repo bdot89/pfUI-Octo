@@ -2,6 +2,14 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.23", {
+    { "Smoother in big AoE pulls", "with more than 30 nameplates up, the plates take turns instead of all redrawing at once. In a simulated raid fight with 100 adds, pfUI does almost half the work it did in 1.7.22. Your target, your mouseover and mobs that are casting still update on every frame, and health bars still move on every hit. With hundreds of plates up, colours and debuffs on other mobs can be up to about a second late." },
+    { "Lighter damage meter, threat, combat text and DoT list", "combat lines are read with far fewer searches, and big jobs are spread over several frames instead of one long one." },
+    { "Your macros come along with a new layout", "ready-made and shared layouts could hide the action bar or cooldown row your macros are on. Now they stay on screen. If you use a ready-made layout, pfUI offers you the new version once." },
+    { "Add-on check-up", "type /pfperf check and play for a minute. It shows which add-ons cost the most time, which ones make the game stutter, and what to do about it." },
+    { "DucielPerf event bundling", "if you have DucielPerf, its page has a new switch to try this out. It is off until you turn it on." },
+    { "Nameplate health percent", "it could show 1% too much (55% read as 56%)." },
+  } },
   { "1.7.22", {
     { "Memory map", "type /pfperf map to see every add-on as a block, as big as the memory it uses. Point at one for the numbers, click for the list, and \"Clean up now\" clears leftovers. Needs ClassicAPI (idea by Lobo)." },
     { "World boss timers for your guild", "notes when a world boss dies near you or is your target, and tells your guild only. Your guild fills in the respawn times itself. Off until you switch it on: Quality of Life > Raid Tools > World bosses, or /bosses for the list (idea by Fqte)." },
@@ -208,15 +216,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.84", {
     { "OctoTotems: straight to your sets", "(asked for by Lobo): /coe sets or /totems sets opens the Sets page, and right-clicking a totem bar now has \"Edit sets...\". No need to drop a totem to change your set." },
-  } },
-  { "1.4.83", {
-    { "Enchant requests", "(asked for by Bread): for enchanters. It watches chat for people who want an enchant, compares it with the recipes you know (\"LF enchanter agi boots\", \"WTB Crusader\", linked enchants) and shows who wants what in a small box. The Whisper button types the message for you; nothing is sent until you press Enter. Off until you turn it on: Quality of Life > Enchant requests, and open your Enchanting window once so it knows your recipes." },
-    { "Fight report Threat view rebuilt", "the chart now runs across the whole window, with time along the bottom (it used to squash into a thin strip). It has a thick tank line, 110% and 130% pull lines, and a hover with everyone's threat and % of the tank at that moment. Under it, a table lists peak threat, peak % of the tank and when it happened, average %, time over 90%, aggro taken and threat per second. Click a name to show or hide its line." },
-    { "Hover for everything in fight reports", "" },
-    { "Auto Loot takes quest items it used to leave", "(reported by ): an item your game had never seen before, like the first drop of a quest item, was skipped and its corpse ignored for a minute. It now comes a moment later. In a group, quest items that bind are taken too, except green or better ones (boss heads), which stay for the group to hand out. A slow connection no longer leaves the loot window standing open." },
-    { "Less memory in long fights", "(reported by JCriterio): the meters' fight charts kept every second of everyone. A one-hour fight with 40 people now keeps about 0.9 MB instead of 11.8 MB. The micro menu and bag bar no longer make garbage while you play." },
-    { "More Russian", "(asked for by ): over 660 more texts, so the options pages are in Russian, with the Chat pages, Auto Loot, combat text, the look of the window, and the What / Why / How tips on every page." },
-    { "OctoLazy's \"Yes to bind on pickup when I loot alone\" works", "it called something this client does not have." },
-    { "OctoDoTs shows every enemy in the fight", "(reported by exotico): a mob whose nameplate was up before the fight only got a row once you hit it or pointed at it. Enemies with a nameplate on screen now show within a second of entering combat, and with the \"In combat\" filter off the idle ones show too. Needs SuperWoW and enemy nameplates on." },
   } },
 }

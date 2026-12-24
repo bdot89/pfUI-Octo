@@ -153,6 +153,17 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.23
+
+**New files: close the game completely and start it again.** /reload is not enough.
+
+- ⚡ **Smoother in big AoE pulls:** with more than 30 nameplates up, the plates take turns instead of all redrawing at once. In a simulated raid fight with 100 adds, pfUI does almost half the work it did in 1.7.22. Your target, your mouseover and mobs that are casting still update on every frame, and health bars still move on every hit. With hundreds of plates up, colours and debuffs on other mobs can be up to about a second late.
+- 📊 **Lighter damage meter, threat, combat text and DoT list:** combat lines are read with far fewer searches, and big jobs are spread over several frames instead of one long one.
+- 🎯 **Your macros come along with a new layout:** ready-made and shared layouts could hide the action bar or cooldown row your macros are on. Now they stay on screen. If you use a ready-made layout, pfUI offers you the new version once.
+- 🩺 **Add-on check-up:** type `/pfperf check` and play for a minute. It shows which add-ons cost the most time, which ones make the game stutter, and what to do about it.
+- 🔀 **DucielPerf event bundling:** if you have DucielPerf, its page has a new switch to try this out. It is off until you turn it on.
+- 🔢 **Nameplate health percent:** it could show 1% too much (55% read as 56%).
+
 ## 📜 New in 1.7.22
 
 **New files: close the game completely and start it again.** /reload is not enough.
