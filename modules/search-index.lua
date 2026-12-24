@@ -209,6 +209,7 @@ Share as text...	A string to give to someone else (Export builds it - large sett
 Character window	The character and inspect windows' look: a dark title shade with a thin line, your race's scenery behind the model and a square Enchants button. Off: pfUI's plain look. Takes a reload.
 #C	Character window
 New character window look
+Move freely	Off: other windows open beside it, as in the game. On: it stays where you put it and others can open on top. Takes a reload.
 #P	stunitxp	UnitXP
 #C	
 UnitXP	Camera, nameplates, weather, targeting keys and a frame rate cap, from UnitXP_SP3.

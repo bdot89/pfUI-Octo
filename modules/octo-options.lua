@@ -3901,6 +3901,9 @@ X.NAV_W = NAV_W
         .. "model and a square Enchants button. Off: pfUI's plain look. Takes a reload." })
     W.Check(p, "New character window look", nil, function() return C.appearance.charlook ~= "0" end,
       function(v) C.appearance.charlook = v and "1" or "0" pfUI.gui.settingChanged = true end)
+    W.Check(p, "Move freely", "Off: other windows open beside it, as in the game. On: it stays where you put it and others "
+      .. "can open on top. Takes a reload.", function() return C.appearance.charfree == "1" end,
+      function(v) C.appearance.charfree = v and "1" or "0" pfUI.gui.settingChanged = true end)
   end
   BuildGeneral = function(p) general(p) ProfileCard(p) CharCard(p) end
   -- ("Scale, profiles and look": pfUI's own Settings > General is a different page, 1 Nov 2026)

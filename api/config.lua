@@ -72,6 +72,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("global",     nil,           "pixelperfect",     "0")
   pfUI:UpdateConfig("global",     nil,           "uiscale",          "")
   pfUI:UpdateConfig("appearance", nil,           "charlook",         "1")
+  pfUI:UpdateConfig("appearance", nil,           "charfree",         "0")
   pfUI:UpdateConfig("global",     nil,           "offscreen",        "0")
   pfUI:UpdateConfig("global",     nil,           "updatepopup",      "1")
 

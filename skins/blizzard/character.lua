@@ -555,7 +555,12 @@ pfUI:RegisterSkin("Character", "vanilla:tbc", function ()
   pfUI.charLook = { Head = Head, Art = Art, Free = Free }
 
   Head(CharacterFrame, 42)
-  Free(CharacterFrame, 0, -104)
+  -- (24 Dec 2026, Morlitanan: "previously while having for example enchanting window open, opening character tab would
+  -- move enchanting tab to the right and they would be next to each other. Now all windows open on top of each other")
+  -- out of the panel manager the game could not set other windows beside it. It stays in it now, as the 29 Nov rule for
+  -- moved windows has it (modules\movers.lua MV.Shared: alone it keeps your spot, with others they sit side by side);
+  -- the free window of 1 Nov is a choice (Settings > General > Character window > Move freely).
+  if C.appearance.charfree == "1" then Free(CharacterFrame, 0, -104) end
   if CharacterModelFrame then Art(CharacterModelFrame, PaperDollFrame, "player") end
 
   -- EvenBetterCharacterStats' enchant panel and our Gear sets panel: the same strip
