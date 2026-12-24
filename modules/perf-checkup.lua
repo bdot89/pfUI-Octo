@@ -493,7 +493,9 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
   -- each part of pfUI is off for a few seconds, with everything on before and after, and only the frame rate is read.
   -- /pfperf parts ; again = stop. The result is said in chat and kept in pfUI_cache.perfparts.
   -- (three short rounds, not one long one: the fight itself goes up and down more than most parts cost)
-  local PT = { SECS = 2, SETTLE = .4, ROUNDS = 3 }
+  -- (it starts by itself once no more nameplates come up: a crowd still arriving made the first rounds look cheap; and it
+  -- ends with TIME seconds of timing every script of ours by event, for pfUI_cache.perfdetail)
+  local PT = { SECS = 2, SETTLE = .4, ROUNDS = 3, WAIT = 5, LONGEST = 40, TIME = 8 }
   PF.parts = PT
   local function Tag(f)
     local p = f
@@ -577,6 +579,97 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     held, jobs = nil, nil
   end
   local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r " .. t) end
+  local function Crowd()
+    local c = pfUI.plates and pfUI.plates.crowd
+    return c and c.n or 0
+  end
+
+  -- every script of ours timed for a few seconds, one line per script and event
+  local timed
+  function PT.TimeOn()
+    PW.Calibrate()
+    local dps = rawget(_G, "debugprofilestop")
+    local clock = type(dps) == "function" and pcall(dps) and dps or PW.Clock
+    local names = {}
+    timed = { data = {}, set = {}, jobs = {}, frames = 0, from = GT() }
+    local data = timed.data
+    local function Wrap(fn, label, events)
+      return function(a1, a2, a3, a4, a5, a6, a7, a8, a9)
+        local ev = events and _G.event or ""
+        local t0 = clock()
+        fn(a1, a2, a3, a4, a5, a6, a7, a8, a9)
+        local dt = clock() - t0 - PW.over
+        local key = label .. " " .. tostring(ev)
+        local r = data[key]
+        if not r then r = { 0, 0, 0 } data[key] = r end
+        if dt < 0 then dt = 0 end
+        r[1], r[2] = r[1] + dt, r[2] + 1
+        if dt > r[3] then r[3] = dt end
+      end
+    end
+    Each(function(f)
+      if f == PT.driver then return end
+      local plate = f.nameplate and "a nameplate"
+      if not plate then
+        local good, who = pcall(CU.Owner, f)
+        if not good or who ~= "pfUI" then return end
+      end
+      local label = plate
+      if not label then
+        label = Tag(f) or "?"
+        local n = f.GetName and f:GetName()
+        if not n then
+          names[label] = (names[label] or 0) + 1
+          n = "#" .. names[label]
+        end
+        label = label .. " " .. n
+      end
+      for _, s in ipairs(PW.SCRIPTS) do
+        local ok, fn = pcall(f.GetScript, f, s)
+        if ok and type(fn) == "function" then
+          local w = Wrap(fn, label .. " " .. s, s == "OnEvent")
+          if pcall(f.SetScript, f, s, w) then table.insert(timed.set, { f, s, fn, w }) end
+        end
+      end
+      if f.octoEvery then
+        local j = { f, f.octoEvery }
+        f.octoEvery = Wrap(j[2], label .. " clock")
+        j[3] = f.octoEvery
+        table.insert(timed.jobs, j)
+      end
+    end)
+    local CR = rawget(_G, "CleveRoids")
+    if type(CR) == "table" and type(CR.TestForAllActiveActions) == "function" then
+      timed.cr = CR.TestForAllActiveActions
+      timed.crw = Wrap(timed.cr, "(part of the above) all macros tested")
+      CR.TestForAllActiveActions = timed.crw
+    end
+  end
+  function PT.TimeOff()
+    if not timed then return end
+    local t = timed
+    timed = nil
+    for _, h in ipairs(t.set) do
+      local ok, cur = pcall(h[1].GetScript, h[1], h[2])
+      if ok and cur == h[4] then pcall(h[1].SetScript, h[1], h[2], h[3]) end
+    end
+    for _, j in ipairs(t.jobs) do if j[1].octoEvery == j[3] then j[1].octoEvery = j[2] end end
+    if t.cr and _G.CleveRoids.TestForAllActiveActions == t.crw then _G.CleveRoids.TestForAllActiveActions = t.cr end
+    local out, all = {}, 0
+    for k, r in pairs(t.data) do
+      table.insert(out, { k, r[1], r[2], r[3] })
+      if not string.find(k, "^%(part") then all = all + r[1] end
+    end
+    table.sort(out, function(a, b) return a[2] > b[2] end)
+    local frames = math.max(1, t.frames)
+    local lines = { format("%d frames in %.1f s, %d plates, our scripts %.1f ms a frame", t.frames, GT() - t.from, Crowd(), all / frames) }
+    for i = 1, math.min(60, table.getn(out)) do
+      local r = out[i]
+      table.insert(lines, format("%.2f ms a frame, %.1f calls, worst %.1f ms: %s", r[2] / frames, r[3] / frames, r[4], r[1]))
+    end
+    return lines
+  end
+
   function PT.Start()
     if CU.till then Say("The add-on check-up is running: let it finish first.") return end
     if PW.Hooked() > 0 then PW.Unhook() end
@@ -584,14 +677,17 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     PT.res, PT.step = {}, 0
     PT.from = GT()
     PT.n = nil
+    PT.wait = { from = GT(), at = GT(), high = 0 }
+    PT.low, PT.high = nil, nil
     PT.driver:Show()
-    Say("Comparing the parts of pfUI, about " .. floor((table.getn(PT.LIST) * 2 * PT.ROUNDS + 1) * (PT.SECS + PT.SETTLE) / 60 * 10 + .5) / 10
-      .. " minutes. Things go off and come back by themselves: keep fighting, keep the camera still. /pfperf parts stops it.")
+    Say("Comparing the parts of pfUI, about " .. floor(((table.getn(PT.LIST) * 2 * PT.ROUNDS + 1) * (PT.SECS + PT.SETTLE) + PT.TIME) / 60 * 10 + .5) / 10
+      .. " minutes. It starts when no more nameplates come up. Things go off and come back by themselves: keep fighting, keep the camera still. /pfperf parts stops it.")
     if PF.profiling then Say("The CPU profiler is on and slows everything: /pfperf off first gives better numbers.") end
   end
   function PT.Stop(quiet)
     PT.driver:Hide()
     PT.On()
+    PT.TimeOff()
     if not quiet then Say("Stopped, everything is back on.") end
   end
   function PT.Report()
@@ -609,30 +705,54 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
       table.insert(out, { p[1], on, off, on - off, low, high })
     end
     table.sort(out, function(a, b) return a[4] > b[4] end)
-    local lines = { "pfUI Octo " .. tostring(pfUI.version.octo) .. " part by part, " .. date("%Y-%m-%d %H:%M") .. (PF.profiling and " (CPU profiler on)" or "") }
+    local lines = { "pfUI Octo " .. tostring(pfUI.version.octo) .. " part by part, " .. date("%Y-%m-%d %H:%M") .. (PT.high and format(", %d to %d nameplates up", PT.low, PT.high) or "") .. (PF.profiling and " (CPU profiler on)" or "") }
     for _, r in ipairs(out) do
       table.insert(lines, format("%s: %.1f FPS without, %.1f with (costs %.1f ms a frame; rounds %.0f to %.0f)", r[1], 1000 / r[3], 1000 / r[2], r[4], r[5], r[6]))
     end
     return lines
   end
+  function PT.Finish()
+    PT.driver:Hide()
+    local detail, lines = PT.TimeOff(), PT.Report()
+    if type(pfUI_cache) == "table" then
+      pfUI_cache.perfparts = table.concat(lines, "\n")
+      pfUI_cache.perfdetail = table.concat(detail or {}, "\n")
+    end
+    for _, l in ipairs(lines) do Say(l) end
+    Say("Done, everything is back on. Type /reload after the fight: some numbers on screen missed a few seconds.")
+  end
   PT.driver = CreateFrame("Frame")
   PT.driver:Hide()
   PT.driver:SetScript("OnUpdate", function()
     local now = GT()
+    if PT.wait then
+      local w, n = PT.wait, Crowd()
+      if n > w.high + 2 then w.high, w.at = n, now end
+      if now - w.at < PT.WAIT and now - w.from < PT.LONGEST then return end
+      PT.wait, PT.from = nil, now
+      Say("Started, " .. n .. " nameplates up.")
+      return
+    end
+    if timed then
+      timed.frames = timed.frames + 1
+      if now - timed.from >= PT.TIME then PT.Finish() end
+      return
+    end
     if now - PT.from < PT.SETTLE then return end
     if not PT.n then PT.n, PT.at = 0, now return end
     PT.n = PT.n + 1
     if now - PT.at < PT.SECS then return end
     table.insert(PT.res, (now - PT.at) * 1000 / PT.n)
+    if not PT.cur then
+      local n = Crowd()
+      if not PT.low or n < PT.low then PT.low = n end
+      if not PT.high or n > PT.high then PT.high = n end
+    end
     PT.On()
     PT.step, PT.n = PT.step + 1, nil
     local parts = table.getn(PT.LIST)
     if PT.step > parts * 2 * PT.ROUNDS then
-      this:Hide()
-      local lines = PT.Report()
-      if type(pfUI_cache) == "table" then pfUI_cache.perfparts = table.concat(lines, "\n") end
-      for _, l in ipairs(lines) do Say(l) end
-      Say("Done, everything is back on. Type /reload after the fight: some numbers on screen missed a few seconds.")
+      PT.TimeOn()
       return
     end
     -- (odd steps: a part off; even: all on)

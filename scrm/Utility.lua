@@ -4171,6 +4171,8 @@ ev:SetScript("OnEvent", function()
 
     -- Skip the remaining miss/debuff work if pfUI enhanced tracking is active
     if lib.hasPfUIEnhanced then return end
+    -- pfUI Octo: the rest is about your own casts (someone else's miss was even noted as yours)
+    if arg3 ~= CleveRoids.GetGUID("player") then return end
 
     local spellId = arg2
     local casterGuid = arg3
@@ -4691,11 +4693,11 @@ ev:SetScript("OnEvent", function()
       -- Other player's debuff
       lib.allAuraCasts[targetGuid] = lib.allAuraCasts[targetGuid] or {}
       lib.allAuraCasts[targetGuid][spellName] = lib.allAuraCasts[targetGuid][spellName] or {}
-      lib.allAuraCasts[targetGuid][spellName][casterGuid] = {
-        startTime = now,
-        duration = duration,
-        rank = rankNum,
-      }
+      -- pfUI Octo: the entry is used again, not made new on every refresh
+      local by = casterGuid or "unknown"
+      local a = lib.allAuraCasts[targetGuid][spellName][by]
+      if not a then a = {} lib.allAuraCasts[targetGuid][spellName][by] = a end
+      a.startTime, a.duration, a.rank = now, duration, rankNum
     end
 
   elseif event == "DEBUFF_ADDED_OTHER" then
@@ -8222,6 +8224,8 @@ function CleveRoids.ProcessAutoAttackEvent(isPlayerAttacker, attackerGuid, targe
     -- Get player GUID for comparison
     local playerGUID = CleveRoids.GetGUID("player")
     if not playerGUID then return end
+    -- pfUI Octo: everything below is about your swings or swings at you
+    if not isPlayerAttacker and targetGuid ~= playerGUID then return end
 
     -- Determine current target GUID
     local currentTargetGUID = CleveRoids.GetGUID("target")

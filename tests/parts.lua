@@ -31,6 +31,8 @@ local offSeen
 for _ = 1, 20000 do
   if not PT.driver:IsShown() then break end
   cost.now = 10
+  local t0 = now * 1000
+  Put("debugprofilestop", function() return t0 + cost.now end)
   for _, f in ipairs(frames) do local s = f:GetScript("OnUpdate") if s then s() end if f.octoEvery then f.octoEvery() end end
   if not a:GetScript("OnUpdate") then offSeen = true end
   now = now + cost.now / 1000
@@ -43,21 +45,31 @@ ok(not PT.driver:IsShown() and offSeen, "it ends by itself")
 ok(string.find(text, "Combat text: 40.0 FPS without, 22.2 with (costs 20.0 ms a frame; rounds 20 to 20)", 1, true), "combat text's 20 ms are found: " .. text)
 ok(string.find(text, "DoTs, buffs: 28.6 FPS without", 1, true), "a part on the shared clock too")
 ok(a:GetScript("OnUpdate") == a.fn and b:GetScript("OnUpdate") == b.fn and j.octoEvery == every, "every script is back")
+ok(string.find(pfUI_cache.perfdetail or "", "20.00 ms a frame, 1.0 calls, worst 20.0 ms: sct-core #1 OnUpdate", 1, true)
+  and string.find(pfUI_cache.perfdetail, "10.00 ms a frame, 1.0 calls, worst 10.0 ms: cdm #1 clock", 1, true), "every script is timed at the end: " .. tostring(pfUI_cache.perfdetail))
 ok(UIParent:IsShown() == ui and not PT.np and not PT.cur, "the interface and the nameplates are back")
+local plates = pfUI.plates and pfUI.plates.crowd
+local wasn = plates and plates.n
 PT.Start()
-now = now + 2 this = PT.driver PT.driver:GetScript("OnUpdate")() PT.driver:GetScript("OnUpdate")()
+this = PT.driver
+for i = 1, 8 do now = now + 1 if plates then plates.n = i * 10 end PT.driver:GetScript("OnUpdate")() end
+ok(not plates or PT.wait, "a crowd still arriving: it waits")
+now = now + 6 PT.driver:GetScript("OnUpdate")()
+ok(not PT.wait, "nobody new for a while: it starts")
+if plates then plates.n = wasn end
+now = now + 2 PT.driver:GetScript("OnUpdate")() PT.driver:GetScript("OnUpdate")()
 now = now + 7 PT.driver:GetScript("OnUpdate")()
 ok(PT.cur == PT.LIST[1] and PT.np, "nameplates go off first")
 PT.Stop(true)
 ok(not PT.cur and not PT.np and not PT.driver:IsShown(), "stopped in the middle: all back at once")
-pfUI_cache.perfparts = cache
+pfUI_cache.perfparts, pfUI_cache.perfdetail = cache, nil
 -- the HUD
 PW.SetHUD(true)
 ok(PW.Hooked() > 0, "the HUD switched on by hand measures")
 PW.SetHUD(false)
 ok(PW.Hooked() == 0 and a:GetScript("OnUpdate") == a.fn, "switched off: nothing is measured any more")
 for _, f in ipairs(frames) do f:SetScript("OnUpdate", nil) f.octoEvery = nil end
-_G.GetTime, _G.EnumerateFrames = kG, eG
+_G.GetTime, _G.EnumerateFrames, _G.debugprofilestop = kG, eG, nil
 Mock.everyAsUpdate = nil
 env.GetTime, env.EnumerateFrames = kE, eE
 -- nameplates: a redraw that changes nothing makes no calls
