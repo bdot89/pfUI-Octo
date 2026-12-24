@@ -396,5 +396,32 @@ libclient.On("PLAYER_STARTED_MOVING", function() libclient.moving = true end)
 libclient.On("PLAYER_STOPPED_MOVING", function() libclient.moving = false end)
 function libclient.Moving() return libclient.moving end
 
+-- (24 Dec 2026, 100 adds: 129 KB of garbage a frame, most of it these lists, a new table for every aura of every plate)
+-- ClassicAPI's C_UnitAuras.GetUnitAuras(unit, filter) into buf, a table of the caller's that is filled again each time;
+-- nil without ClassicAPI. An older ClassicAPI may not know buf: the first list with auras in it is read both ways, and
+-- unless they agree the plain call stays. What is in buf is only good until the next call with it.
+local aurasOf, aurasReuse
+function libclient.UnitAuras(unit, filter, buf)
+  local get = C_UnitAuras and C_UnitAuras.GetUnitAuras
+  if not get then return end
+  if get ~= aurasOf then aurasOf, aurasReuse = get, nil end
+  if aurasReuse and buf then
+    local ok, list = pcall(get, unit, filter, nil, nil, nil, buf)
+    if ok and type(list) == "table" then return list end
+    return
+  end
+  local ok, list = pcall(get, unit, filter)
+  if not ok or type(list) ~= "table" then return end
+  if aurasReuse == nil and buf and type(list[1]) == "table" and list[1].spellId then
+    local ok2, again = pcall(get, unit, filter, nil, nil, nil, buf)
+    local same = ok2 and again == buf and table.getn(buf) == table.getn(list)
+    for i = 1, same and table.getn(list) or 0 do
+      if type(buf[i]) ~= "table" or buf[i].spellId ~= list[i].spellId or buf[i].name ~= list[i].name then same = false end
+    end
+    aurasReuse = same and true or false
+  end
+  return list
+end
+
 -- add libclient to pfUI API
 pfUI.api.libclient = libclient

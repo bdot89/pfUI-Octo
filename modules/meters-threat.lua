@@ -155,13 +155,15 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     return w and w.kind ~= "OTHER" and true or false
   end
   -- every record the meters read: yours, your pet's and your group's against a mob
-  function TH.EstRecord(r)
+  -- (est: { on, me, pet } worked out once for all hits of a frame, below)
+  function TH.EstRecord(r, est)
     if not r or M.testOn then return end
     -- (the kinds that move nobody's threat are out before anything is asked)
     local kind = r.kind
     if kind ~= "dmg" and kind ~= "heal" and not (r.spl and (TH.TAUNTS[r.spl] or TH.FIXED[r.spl])) then return end
-    if not TH.UseEst() then return end
-    local me, pet = UnitName("player"), UnitName("pet")
+    if not est and not TH.UseEst() then return end
+    local me, pet
+    if est then me, pet = est.me, est.pet else me, pet = UnitName("player"), UnitName("pet") end
     -- a taunt puts its caster at the top of that mob's list
     if r.spl and TH.TAUNTS[r.spl] and r.src and (r.kind == "cast" or r.kind == "dmg") and (r.src == me or Member(r.src)) then
       local mob = r.tgt or UnitName(TH.U())
@@ -187,11 +189,24 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
   if M.Record and not M.octoEstHooked then
     M.octoEstHooked = true
     local record = M.Record
+    local est = {}
     M.Record = function(r)
       record(r)
-      pcall(TH.EstRecord, r)
-      pcall(TH.GroupRecord, r)
-      if TH.LearnHit then pcall(TH.LearnHit, r) end
+      -- (24 Dec 2026, 2,400 of these a second) each reader gets only the records it does something with
+      if not r then return end
+      local kind, spl = r.kind, r.spl
+      local dmg = kind == "dmg"
+      if dmg or kind == "heal" or (spl and (TH.TAUNTS[spl] or TH.FIXED[spl])) then
+        local now = GetTime()
+        -- (GetTime moves on within a frame: a hundredth of a second is "the same frame")
+        if not est.at or now < est.at or now - est.at > .01 or est.unit ~= TH.unit or est.gaveUp ~= TH.gaveUp or est.mob ~= TH.targetGuid then
+          est.at, est.unit, est.gaveUp, est.mob = now, TH.unit, TH.gaveUp, TH.targetGuid
+          est.on, est.me, est.pet = TH.UseEst(), UnitName("player"), UnitName("pet")
+        end
+        if est.on then pcall(TH.EstRecord, r, est) end
+      end
+      if (dmg or kind == "heal") and TH.base and r.src and TH.baseBy and TH.baseBy[r.src] then pcall(TH.GroupRecord, r) end
+      if dmg and spl and TH.LearnHit then pcall(TH.LearnHit, r) end
     end
   end
   -- the target's numbers as the server's list would give them

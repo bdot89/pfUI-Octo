@@ -8,6 +8,8 @@ pfUI:RegisterModule("energytick", "vanilla:tbc", function ()
   energytick:RegisterEvent("UNIT_ENERGY")
   energytick:RegisterEvent("UNIT_MANA")
   energytick:SetScript("OnEvent", function()
+    -- (24 Dec 2026: a raid's mana comes through here 250 times a second) only yours moves this bar
+    if (event == "UNIT_MANA" or event == "UNIT_ENERGY") and arg1 ~= "player" then return end
     if UnitPowerType("player") == 0 and C.unitframes.player.manatick == "1" then
       this.mode = "MANA"
       this:Show()

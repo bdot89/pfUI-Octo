@@ -8,6 +8,8 @@
 -- open world"): two more bosses, a second raid of 40 enemy players with plates, debuffs on the adds coming and going, casts on them.
 -- PFUI_RAIDPROF_SECS: how long (1 for 1000 adds: a minute or so)
 local SECS = tonumber(os.getenv("PFUI_RAIDPROF_SECS") or "") or 3
+-- PFUI_RAIDPROF_FPS=17: the frame rate the fight runs at (the messages a second stay the same)
+local FPS = tonumber(os.getenv("PFUI_RAIDPROF_FPS") or "") or 60
 local OPEN = os.getenv("PFUI_RAIDPROF_OPEN")
 local Count = octo_count
 local BOSS = "0xF130000000000001"
@@ -34,7 +36,7 @@ GetBonusBarOffset = function() return 0 end
 GetContainerNumSlots = function() return 16 end
 GetNumSpellTabs = function() return 0 end
 GetNetStats = function() return 1, 1, 50 end
-GetFramerate = function() return 60 end
+GetFramerate = function() return FPS end
 GetPVPSessionStats = function() return 0, 0 end
 GetPVPYesterdayStats = function() return 0, 0, 0 end
 GetPVPLastWeekStats = function() return 0, 0, 0, 0 end
@@ -108,7 +110,36 @@ if ADDS > 0 then
   for _, a in ipairs(adds) do if a.game.nameplate then n = n + 1 end end
   print("RAIDPROF adds: " .. n .. " of " .. table.getn(adds) .. " have a pfUI nameplate")
 end
-local function Quick() fmeta.__index = known end
+-- PFUI_RAIDPROF_SET=1: every call that makes the client lay out, write or draw something, by script, and how many of them
+-- set what was there already
+local SET, sets, setKey = os.getenv("PFUI_RAIDPROF_SET"), {}, nil
+local SETTERS = { "SetText", "SetFormattedText", "SetTextColor", "SetFont", "SetPoint", "ClearAllPoints", "SetAllPoints", "SetWidth", "SetHeight", "SetScale", "SetAlpha", "SetTexture", "SetTexCoord",
+  "SetVertexColor", "SetStatusBarColor", "SetStatusBarTexture", "SetValue", "SetMinMaxValues", "SetBackdrop", "SetBackdropColor", "SetBackdropBorderColor", "SetFrameLevel",
+  "SetFrameStrata", "SetParent", "Show", "Hide", "EnableMouse", "SetSequence", "SetModelScale", "SetUnit", "AddMessage" }
+local function Quick()
+  if SET then
+    for _, k in ipairs(SETTERS) do
+      local fn = known[k]
+      if fn then
+        local last = setmetatable({}, { __mode = "k" })
+        known[k] = function(w, a, b, c, d, e, g, h, i)
+          if setKey then
+            local key = setKey .. "  " .. k
+            local r = sets[key]
+            if not r then r = { 0, 0 } sets[key] = r end
+            r[1] = r[1] + 1
+            local now = tostring(a) .. tostring(b) .. tostring(c) .. tostring(d) .. tostring(e)
+            if k == "Show" and w.shown or k == "Hide" and not w.shown or k ~= "Show" and k ~= "Hide" and last[w] == now then r[2] = r[2] + 1 end
+            last[w] = now
+            if k == "ClearAllPoints" then last[w] = nil end
+          end
+          return fn(w, a, b, c, d, e, g, h, i)
+        end
+      end
+    end
+  end
+  fmeta.__index = known
+end
 
 local function R(i) return Mock.units["raid" .. (math.mod(i * 7, 40) + 1)].name end
 local SPELLS = { "Fireball", "Shadow Bolt", "Sinister Strike", "Frostbolt", "Mind Blast", "Aimed Shot" }
@@ -165,6 +196,9 @@ if os.getenv("PFUI_RAIDPROF_REAL") then
     { 500, "UNIT_AURA", function(i) return "raid" .. (math.mod(i * 11, 40) + 1) end },
     { 400, "UNIT_AURA", function(i) return adds[1] and adds[math.mod(i * 11, ADDS) + 1].guid or "target" end },
     { 45, "UNIT_AURA", function() return "player" end },
+    { 1300, "CHAT_MSG_SPELL_PERIODIC_CREATURE_DAMAGE", function(i) return "Risen Whelp suffers " .. (90 + math.mod(i, 60)) .. " Fire damage from " .. R(i) .. "'s Flamestrike." end },
+    { 350, "UNIT_CASTEVENT", function(i) return "raid" .. (math.mod(i * 7, 40) + 1), adds[1] and adds[math.mod(i * 17, ADDS) + 1].guid or BOSS, "CAST", 133, 0 end },
+    { 30, "UPDATE_MOUSEOVER_UNIT", function() end },
     { 300, "UNIT_HEALTH", function(i) return "raid" .. (math.mod(i * 7, 40) + 1) end },
     { 200, "UNIT_MANA", function(i) return "raid" .. (math.mod(i * 3, 40) + 1) end },
     { 1000, "UNIT_COMBAT", function(i) return adds[1] and adds[math.mod(i * 13, ADDS) + 1].guid or "target", "WOUND", "", 45 + math.mod(i, 40), 1 end },
@@ -218,7 +252,7 @@ if OPEN then
   }) do table.insert(MIX, e) end
 end
 if not TEXT then
-  table.insert(MIX, { 300, "COMBAT_LOG_EVENT_UNFILTERED", function() end })
+  table.insert(MIX, { os.getenv("PFUI_RAIDPROF_REAL") and 2400 or 300, "COMBAT_LOG_EVENT_UNFILTERED", function() end })
   local n = 0
   CombatLogGetCurrentEventInfo = function()
     n = n + 1
@@ -253,9 +287,10 @@ local function Run(key, fn)
   local good, err
   local m0 = collectgarbage("count")
   local ops, calls = 0, 0
-  if KB then good, err = pcall(fn) else ops, calls = Count(function() good, err = pcall(fn) end) end
+  setKey = SET and key or nil
+  if KB or SET then good, err = pcall(fn) else ops, calls = Count(function() good, err = pcall(fn) end) end
   local kb = collectgarbage("count") - m0
-  octo_lines, octo_ops = nil, nil
+  octo_lines, octo_ops, setKey = nil, nil, nil
   if not good and not fails[key] then fails[key] = tostring(err) end
   r.ops, r.calls, r.kb, r.n = r.ops + ops, r.calls + calls, r.kb + math.max(0, kb), r.n + 1
   local cost = ops + calls * 20
@@ -276,6 +311,7 @@ local function Where(f, fn, what)
   name = string.gsub(name, "^(pfGroup)%d+$", "%1*")
   return name .. "  " .. at .. "  " .. what
 end
+if SET then KB = "1" end
 stops("collect")
 stops("stop")
 -- PFUI_RAIDPROF_IN=meters.threat (with KB): the garbage of each function of that pfUI table, what it calls included
@@ -310,7 +346,7 @@ local function Listeners(ev, fr)
 end
 local due, count = {}, 0
 for m = 1, table.getn(MIX) do due[m] = 1 end
-local FR = 60 * SECS
+local FR = FPS * SECS
 -- (half a second not measured: caches fill, and every method name is seen once)
 local MEASURE
 local realCount = Count
@@ -347,12 +383,12 @@ for fr = -29, FR do
     for k in pairs(rows) do rows[k] = nil end
     for k in pairs(fails) do fails[k] = nil end
   end
-  Mock.now, Mock.clock = Mock.now + 1 / 60, Mock.clock + 1 / 60
+  Mock.now, Mock.clock = Mock.now + 1 / FPS, Mock.clock + 1 / FPS
   local cost = 0
   part = {}
   for m, e in ipairs(MIX) do
     if TEXT or not string.find(e[2], "^CHAT_MSG_[CS][OP]") or true then
-      due[m] = due[m] + e[1] / 60
+      due[m] = due[m] + e[1] / FPS
       while due[m] >= 1 do
         due[m] = due[m] - 1
         count = count + 1
@@ -371,8 +407,9 @@ for fr = -29, FR do
     end
   end
   -- (the adds: AoE lands ten times a second on a third of them; a dead one's plate goes and comes back as a new add)
-  if ADDS > 0 and math.mod(fr + 30, 6) == 0 then
-    local step = math.mod((fr + 30) / 6, 3)
+  local EV = FPS < 30 and 1 or 6
+  if ADDS > 0 and math.mod(fr + 30, EV) == 0 then
+    local step = math.mod((fr + 30) / EV, 3)
     for i, a in ipairs(adds) do
       if math.mod(i, 3) == step then
         cost = cost + Run("game: an add's health drops", function()
@@ -411,7 +448,7 @@ for fr = -29, FR do
   for _, f in ipairs(Mock.frames) do
     local fn = f.scripts.OnUpdate
     if fn and f ~= pfUI.api.libclient.clock and f:IsVisible() then
-      cost = cost + Run(Where(f, fn, "OnUpdate"), function() Mock.Run(f, "OnUpdate", 1 / 60) end)
+      cost = cost + Run(Where(f, fn, "OnUpdate"), function() Mock.Run(f, "OnUpdate", 1 / FPS) end)
     end
   end
   if MEASURE then
@@ -419,6 +456,13 @@ for fr = -29, FR do
     table.insert(tops, { fr = fr, cost = cost, part = part })
   end
   if collectgarbage("count") > 900000 then stops("collect") stops("stop") end
+end
+if SET then
+  local l, n, same = {}, 0, 0
+  for k, r in pairs(sets) do if r[1] / SECS >= 5 then table.insert(l, { k, r[1], r[2] }) end n, same = n + r[1], same + r[2] end
+  table.sort(l, function(a, b) return a[2] > b[2] end)
+  print(string.format("RAIDPROF-S %.0f a second (%.0f a frame), %.0f of them set what was there", n / SECS, n / FR, same / SECS))
+  for i = 1, 60 do if l[i] then print(string.format("RAIDPROF-S %7.0f a second, %6.0f the same  %s", l[i][2] / SECS, l[i][3] / SECS, l[i][1])) end end
 end
 if MS then
   print(string.format("RAIDPROF-MS %.0f ms for %.1f s of fight", (os.clock() - clockAt) * 1000, SECS))
@@ -429,7 +473,7 @@ if MS then
 end
 -- the moments: one event, then a third of a second of frames (what it leaves for later is in there): the longest frame
 -- (not in the 1000-add fight: 840 frames more)
-if not KB and not OPEN then
+if not KB and not OPEN and FPS == 60 then
   local ONCE = { { "PLAYER_REGEN_ENABLED" }, { "PLAYER_REGEN_DISABLED" }, { "PLAYER_TARGET_CHANGED" }, { "PLAYER_AURAS_CHANGED" },
     { "UNIT_INVENTORY_CHANGED", "player" }, { "BAG_UPDATE", 0 }, { "RAID_ROSTER_UPDATE" }, { "PARTY_MEMBERS_CHANGED" }, { "UNIT_PET", "player" },
     { "SPELLCAST_START", "Fireball", 2500 }, { "SPELLCAST_STOP" }, { "ACTIONBAR_SLOT_CHANGED", 3 }, { "ACTIONBAR_SLOT_CHANGED", 0 }, { "ACTIONBAR_PAGE_CHANGED" },

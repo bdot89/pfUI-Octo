@@ -2373,3 +2373,19 @@ User: "1000 adds getting aoed with data and plate changes and debuff data. 3 bos
 - A crowd plate draws the first hit at once, then at most every .2 s with the newest health (`plate.hitDue`, `nameplates.HITEVERY`); calm redraws and whole refreshes a little rarer over 60 plates; an open combat log in a flood moves on once a second.
 - perfdetail also times OnValueChanged, OnShow, OnHide, OnSizeChanged and ChatFrame2.
 - NOT a cause: UNIT_AURA sets `eventcache` on the plates' PARENT frames (registry), which nothing reads.
+
+## Same behaviour, less work (24 Dec 2026, NOT seen in game; user: "NOTHING SHOULD CHANGE HOW IT WORKS")
+- Taken back from 13c66191: plate refresh speed (CrowdFps .6, tickevery /300), open combat log every .2 s, the .2 s wait
+  between hits. Kept: several hits on one plate inside one frame are one draw (nameplates.frame counts frames; GetTime is
+  live within a frame, never compare it with == for "same frame").
+- libclient.UnitAuras(unit, filter, buf): ClassicAPI's 6th argument refills our tables. Checked against the plain call the
+  first time, falls back when they differ or it errors. A.Read / A.Pick (plates-auras) and D.Read (dots) make no new
+  tables; what they return is good only until the next read.
+- plates: tickUp / indUp / markUp / hlUp / cpoff / debuffsUp / pool.n.. remember what is shown. P.Off resets the first four.
+- meters: Owner() hands back Who()'s entry; TH.EstRecord(r, est) group questions once per .01 s; each threat reader only
+  gets the records it uses. libdebuff.ReadAfflicted cuts "X is afflicted by Y." instead of matching.
+- energytick (your mana only), feigndeath, chat-plus mouseover (group levels once a second), libhealth keys.
+- Simulator (tests/raidprof.lua: PFUI_RAIDPROF_FPS, PFUI_RAIDPROF_SET), 140 adds, 17 fps, against 38e0fe1d with the same
+  refresh speeds: instructions 5159k -> 4810k, game calls 234k -> 196k, screen setters 19.0k -> 11.7k a second. The aura
+  garbage is not in the simulator (it has no ClassicAPI list).
+- Seen, left alone: plates.lua P.Update passes cls to P.MarkArt outside the block that declares it (always nil).

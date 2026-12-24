@@ -10,11 +10,15 @@ pfUI:RegisterModule("feigndeath", "vanilla:tbc", function ()
     if event == "PLAYER_TARGET_CHANGED" and UnitIsDead("target") then
       scanner:SetUnit("target")
       cache[UnitName("target")] = healthbar:GetValue()
-    elseif event == "UNIT_HEALTH" and UnitIsDead(arg1) and UnitName(arg1) then
-      scanner:SetUnit(arg1)
-      cache[UnitName(arg1)] = healthbar:GetValue()
-    elseif event == "UNIT_HEALTH" and UnitName(arg1) then
-      cache[UnitName(arg1)] = nil
+    elseif event == "UNIT_HEALTH" then
+      local name = UnitName(arg1)
+      if not name then return end
+      if UnitIsDead(arg1) then
+        scanner:SetUnit(arg1)
+        cache[name] = healthbar:GetValue()
+      else
+        cache[name] = nil
+      end
     end
   end)
 

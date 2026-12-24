@@ -869,14 +869,12 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   local lastSpell = {}      -- src -> { spell, t } (what an interrupt was done with)
 
   -- the actor names a record belongs to: a player, or a pet's owner
+  -- (third: what Who() knows about that name, so the caller need not ask again)
   local function Owner(name, now)
     local w = Who(name, now)
     if not w then return end
-    if w.kind == "PET" then
-      if C.meters.mergepets == "1" and w.owner then return w.owner, name end
-      return name
-    end
-    return name
+    if w.kind == "PET" and C.meters.mergepets == "1" and w.owner then return w.owner, name, Who(w.owner, now) end
+    return name, nil, w
   end
 
   local function Each(fn)
@@ -1052,8 +1050,8 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     if r.kind == "cast" and r.spl then recentCast[r.spl] = now end
     -- (a cast that summons a totem / guardian: who it belongs to, before its first hit)
     if (r.kind == "cast" or r.kind == "start") and r.src and r.spl then M.SummonCast(r.src, r.spl) end
-    local srcname, srcpet = Owner(r.src, now)
-    local tgtname = Owner(r.tgt, now)
+    local srcname, srcpet, sw = Owner(r.src, now)
+    local tgtname, _, tw = Owner(r.tgt, now)
 
     -- a fight starts with the first tracked action in combat
     if not M.current and (srcname or tgtname) and (r.kind == "dmg" or r.kind == "heal" or r.kind == "miss") then
@@ -1078,7 +1076,6 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       -- one of your group hitting another: friendly fire, not damage done
       -- (Details! counts it apart; with "everyone nearby" on, enemy players
       -- are tracked too, and are not friends)
-      local sw, tw = srcname and Who(srcname, now), tgtname and Who(tgtname, now)
       if sw and tw and sw.kind ~= "OTHER" and tw.kind ~= "OTHER" and srcname ~= tgtname then
         for seg in NextSeg, nil, nil do
           local a = Actor(seg, srcname, sw)
@@ -1101,11 +1098,12 @@ pfUI:RegisterModule("meters", "vanilla", function ()
         Stamp(lastHit, r.tgt, "name", srcname, now)
         if r.spl and r.spl ~= MELEE then Stamp(lastCaster, r.spl, "name", srcname, now) end
         if M.current and not M.current.boss and M.IsBoss(r.tgt) then M.current.boss = r.tgt end
+        local withsrc = label .. " - " .. srcname
         for seg in NextSeg, nil, nil do
           local f = Foe(seg, r.tgt)
           f.taken = f.taken + r.amt
           f.from[srcname] = (f.from[srcname] or 0) + r.amt
-          local s = Spell(f.tspells, label .. " - " .. srcname)
+          local s = Spell(f.tspells, withsrc)
           s.total = s.total + r.amt
           s.hits = s.hits + 1
         end
@@ -1130,7 +1128,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       end
       if srcname then
         for seg in NextSeg, nil, nil do
-          local a = Actor(seg, srcname, Who(srcname, now))
+          local a = Actor(seg, srcname, sw)
           a.damage = a.damage + r.amt
           Active(a, now)
           local s = Spell(a.spells, label)
@@ -1168,19 +1166,20 @@ pfUI:RegisterModule("meters", "vanilla", function ()
         end
       end
       if tgtname then
+        local who = r.src or "?"
+        local withwho = label .. " - " .. who
         for seg in NextSeg, nil, nil do
-          local a = Actor(seg, tgtname, Who(tgtname, now))
+          local a = Actor(seg, tgtname, tw)
           a.taken = a.taken + r.amt
-          local who = r.src or "?"
           a.sources[who] = (a.sources[who] or 0) + r.amt
-          local s = Spell(a.tspells, label .. " - " .. who)
+          local s = Spell(a.tspells, withwho)
           s.total = s.total + r.amt
           s.hits = s.hits + 1
           if r.amt > s.max then s.max = r.amt end
           -- the part of it that could have been avoided
           if M.Avoidable(r) then
             a.avtotal = (a.avtotal or 0) + r.amt
-            local av = Spell(a.avspells, label .. " - " .. who)
+            local av = Spell(a.avspells, withwho)
             av.total = av.total + r.amt
             av.hits = av.hits + 1
             if r.amt > av.max then av.max = r.amt end
@@ -1200,7 +1199,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       if srcname and not srcpet and r.spl then ProcOrOwn(srcname, r.spl, now, effective, r.dot) end
       if srcname then
         for seg in NextSeg, nil, nil do
-          local a = Actor(seg, srcname, Who(srcname, now))
+          local a = Actor(seg, srcname, sw)
           a.heal = a.heal + effective
           a.overheal = a.overheal + (r.amt - effective)
           Active(a, now)
@@ -1237,7 +1236,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
         Remember(tgtname, "heal", effective, label, r.src, r.crit)
         -- healing taken, and from whom
         for seg in NextSeg, nil, nil do
-          local t = Actor(seg, tgtname, Who(tgtname, now))
+          local t = Actor(seg, tgtname, tw)
           t.htaken = t.htaken + effective
           local from = r.src or "?"
           t.hsources[from] = (t.hsources[from] or 0) + effective
@@ -1247,7 +1246,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     elseif r.kind == "miss" then
       if srcname then
         for seg in NextSeg, nil, nil do
-          local a = Actor(seg, srcname, Who(srcname, now))
+          local a = Actor(seg, srcname, sw)
           Active(a, now)
           local s = Spell(a.spells, label)
           s.misses = s.misses + 1
@@ -1256,7 +1255,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       end
       if tgtname then
         for seg in NextSeg, nil, nil do
-          local a = Actor(seg, tgtname, Who(tgtname, now))
+          local a = Actor(seg, tgtname, tw)
           a.avoid[r.how or "miss"] = (a.avoid[r.how or "miss"] or 0) + 1
         end
       end
@@ -1265,14 +1264,14 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       if with == r.spl then with = nil end
       if srcname then
         for seg in NextSeg, nil, nil do
-          local a = Actor(seg, srcname, Who(srcname, now))
+          local a = Actor(seg, srcname, sw)
           a.interrupts = a.interrupts + 1
           table.insert(a.ilist, { t = now, spell = r.spl, target = r.tgt, with = with })
         end
       end
       if tgtname then
         for seg in NextSeg, nil, nil do
-          local a = Actor(seg, tgtname, Who(tgtname, now))
+          local a = Actor(seg, tgtname, tw)
           a.interrupted = a.interrupted + 1
         end
       end
@@ -1336,7 +1335,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
         local from = r.spl or "?"
         if r.src and r.src ~= r.tgt then from = from .. " (" .. r.src .. ")" end
         for seg in NextSeg, nil, nil do
-          local a = Actor(seg, tgtname, Who(tgtname, now))
+          local a = Actor(seg, tgtname, tw)
           a.power[r.pow] = (a.power[r.pow] or 0) + r.amt
           a.psources[r.pow] = a.psources[r.pow] or {}
           a.psources[r.pow][from] = (a.psources[r.pow][from] or 0) + r.amt
@@ -1441,9 +1440,11 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   end
 
   -- a boss: the game marks it (skull level or "worldboss") on a unit we can see
+  -- (24 Dec 2026: trash never gives a boss, so every hit of the group asked this; the list was a new table each time)
+  local BOSSUNITS = { "target", "targettarget", "mouseover", "pettarget", "party1target", "party2target",
+                      "party3target", "party4target" }
   function M.IsBoss(name)
-    for _, unit in ipairs({ "target", "targettarget", "mouseover", "pettarget", "party1target", "party2target",
-                            "party3target", "party4target" }) do
+    for _, unit in ipairs(BOSSUNITS) do
       if UnitName(unit) == name then
         if UnitClassification(unit) == "worldboss" or UnitLevel(unit) == -1 then return true end
         return false

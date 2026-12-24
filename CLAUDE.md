@@ -257,3 +257,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2317: add-on check-up (/pfperf check, perf-checkup.lua), DucielPerf bundling switch, what its DLL tests showed
 - L2328: 100-add simulator, crowded nameplates share redraws, macros come along with a new layout
 - L2343: 1000-add open-world simulator (real time too), sleeping nameplates, faster combat line reading
+- L2377: Same behaviour, less work: reused aura tables, frame counter, fewer setters and lookups (24 Dec 2026, NOT seen in game)

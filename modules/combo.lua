@@ -146,6 +146,7 @@ pfUI:RegisterModule("combo", "vanilla", function ()
 
   -- paint the points of o at their places round (anchor, ax, ay); n lit; now for the animations
   function CB.Draw(o, n, now, anchor, rel, ax, ay, size, gap, segW)
+    o.cpoff = nil
     local s = S()
     local style = s.cpstyle or "orbs"
     local seg = style == "segments"
@@ -254,7 +255,7 @@ pfUI:RegisterModule("combo", "vanilla", function ()
     local style = s.cpstyle or "orbs"
     local on = C.nameplates.cpdisplay == "1" and style ~= "pfui" and s.enable == "1" and s.cpplate ~= "0"
     if style ~= "pfui" and plate.combopoints then
-      for i = 1, 5 do plate.combopoints[i]:Hide() end
+      if plate.combopoints[1]:IsShown() then for i = 1, 5 do plate.combopoints[i]:Hide() end end
     end
     n = on and n or 0
     local now = GetTime()
@@ -262,9 +263,12 @@ pfUI:RegisterModule("combo", "vanilla", function ()
     o.cpn = n or 0
     o.cpplate = plate
     if not on then
-      for i = 1, 5 do o.cp[i]:Hide() end
-      o.cpburst:Hide()
-      o.cpnum:Hide()
+      if not o.cpoff then
+        for i = 1, 5 do o.cp[i]:Hide() end
+        o.cpburst:Hide()
+        o.cpnum:Hide()
+        o.cpoff = true
+      end
       return
     end
     CB.PlacePlate(plate, o, now)

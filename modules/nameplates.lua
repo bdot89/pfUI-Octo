@@ -56,6 +56,10 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
   -- cache default border color
   local er, eg, eb, ea = GetStringColor(pfUI_config.appearance.border.color)
 
+  local function OffTank(name)
+    if not name then return end
+    return offtanks[strlower(name)] or (pfUI.uf and pfUI.uf.raid and pfUI.uf.raid.tankrole[name])
+  end
   local function GetCombatStateColor(guid)
     local target = guid.."target"
     local color = false
@@ -65,9 +69,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
         color = combatstate.CASTING
       elseif C.nameplates.ccombatthreat == "1" and UnitIsUnit(target, "player") then
         color = combatstate.THREAT
-      elseif C.nameplates.ccombatofftank == "1" and UnitName(target) and offtanks[strlower(UnitName(target))] then
-        color = combatstate.OFFTANK
-      elseif C.nameplates.ccombatofftank == "1" and pfUI.uf and pfUI.uf.raid and pfUI.uf.raid.tankrole[UnitName(target)] then
+      elseif C.nameplates.ccombatofftank == "1" and OffTank(UnitName(target)) then
         color = combatstate.OFFTANK
       elseif C.nameplates.ccombatnothreat == "1" and UnitExists(target) then
         color = combatstate.NOTHREAT
@@ -634,6 +636,10 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     if text == "" then text = nil end
     if fs:GetText() ~= text then fs:SetText(text or "") end
   end
+  local function MinMax(bar, low, high)
+    local a, b = bar:GetMinMaxValues()
+    if a ~= low or b ~= high then bar:SetMinMaxValues(low, high) end
+  end
   local function Alpha(f, a)
     local d = f:GetAlpha() - a
     if d > .003 or d < -.003 then f:SetAlpha(a) end
@@ -646,14 +652,15 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
   nameplates.HealthText = function(plate, name, level, hp, hpmax)
     if C.nameplates.showhp == "1" then
       local rhp, rhpmax, estimated
-      if hpmax > 100 or (round(hpmax/100*hp) ~= hp) then
+      local real = hpmax > 100 or (round(hpmax/100*hp) ~= hp)
+      if real then
         rhp, rhpmax = hp, hpmax
       elseif pfUI.libhealth and pfUI.libhealth.enabled then
         rhp, rhpmax, estimated = pfUI.libhealth:GetUnitHealthByName(name,level,tonumber(hp),tonumber(hpmax))
       end
 
       local setting = C.nameplates.hptextformat
-      local hasdata = ( estimated or hpmax > 100 or (round(hpmax/100*hp) ~= hp) )
+      local hasdata = estimated or real
 
       if setting == "curperc" and hasdata then
         Put(plate.health.text, string.format("%s | %s%%", Abbreviate(rhp), ceil(hp*100/hpmax)))
@@ -680,16 +687,16 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
   -- octo (24 Dec 2026): in a crowd (plates.lua sets nameplates.crowd: over 30 plates up) a hit on a plate moves its bar
   -- and its text and nothing else; the whole plate follows with its half second redraw. An AoE tick on 100 adds was
   -- 33 whole redraws in one frame. Not for your target or mouseover, nor when the hit changes what the plate shows.
-  nameplates.HITEVERY = .2
+  nameplates.frame = 0
   nameplates.QuickHealth = function(plate)
     if not nameplates.crowd or plate.istarget or plate.cache.mouseover or plate.eventcache then return end
     -- (a full refresh that is due comes with the plate's own turn, a fraction of a second later)
     if not plate.tick then return end
-    -- (later that day, the real fight: some 65 hits a frame, each a new bar and a new text) a plate is drawn at once for
-    -- the first hit, then at most every HITEVERY seconds with the newest health (NP.OnUpdate in plates.lua brings it)
-    local now = GetTime()
-    if plate.hitAt and now < plate.hitAt then plate.hitDue = true return true end
-    plate.hitAt, plate.hitDue = now + nameplates.HITEVERY, nil
+    -- (later that day, the real fight: some 65 hits a frame) the first hit of a frame is drawn at once, more hits on the
+    -- same plate in the same frame once together before the frame is shown (NP.OnUpdate in plates.lua)
+    -- (nameplates.frame counts the frames: GetTime moves on within one)
+    if plate.hitAt == nameplates.frame then plate.hitDue = true return true end
+    plate.hitAt, plate.hitDue = nameplates.frame, nil
     if not plate:IsVisible() or not plate.health:IsShown() then return end
     local original = plate.original
     local name = original.name:GetText()
@@ -697,7 +704,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     local hp = original.healthbar:GetValue()
     local hpmin, hpmax = original.healthbar:GetMinMaxValues()
     if hp >= hpmax or (nameplates.QuickOk and not nameplates.QuickOk(plate, hp, hpmax)) then return end
-    plate.health:SetMinMaxValues(hpmin, hpmax)
+    MinMax(plate.health, hpmin, hpmax)
     plate.health:SetValue(hp)
     if C.nameplates.showhp == "1" then
       local lvl = original.level
@@ -886,7 +893,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
       plate.guild:Hide()
     end
 
-    plate.health:SetMinMaxValues(hpmin, hpmax)
+    MinMax(plate.health, hpmin, hpmax)
     plate.health:SetValue(hp)
 
     nameplates.HealthText(plate, name, level, hp, hpmax)
@@ -929,7 +936,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     end
 
     -- update combopoints
-    for i=1, 5 do plate.combopoints[i]:Hide() end
+    if plate.combopoints[1]:IsShown() then for i=1, 5 do plate.combopoints[i]:Hide() end end
     if target and C.nameplates.cpdisplay == "1" then
       for i=1, GetComboPoints("target") do plate.combopoints[i]:Show() end
     end
@@ -986,11 +993,12 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     end
 
     -- hide remaining debuffs
-    for i = index, 16 do
+    for i = index, plate.debuffsUp or 16 do
       if plate.debuffs[i] then
         plate.debuffs[i]:Hide()
       end
     end
+    plate.debuffsUp = index - 1
   end
 
   nameplates.OnShow = function(frame)

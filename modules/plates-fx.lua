@@ -120,12 +120,14 @@ pfUI:RegisterModule("plates-fx", "vanilla:tbc", function ()
   end
 
   -- every rule that matches, five times a second: o.fx = { color, glow, scale, hide }
+  local RULE = {}
+  for i = 1, Fx.RULES do RULE[i] = "rule" .. i end
   local function Rules(plate, o, now)
     if (o.fxAt or 0) > now then return end
     o.fxAt = now + .2
     local fx
     for i = 1, Fx.RULES do
-      local r = S["rule" .. i]
+      local r = S[RULE[i]]
       if r and r.on == "1" and Matches(plate, o, r) then
         fx = fx or {}
         local e = r.effect

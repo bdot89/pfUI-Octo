@@ -328,14 +328,15 @@ pfUI:RegisterModule("dots", "vanilla", function ()
     if r and r.cat == "cc" then u.cc = true end
     a.t = a.ends and a.dur and (a.ends - a.dur) or 0
   end
+  local HARM, HELP = {}, {} -- (libclient.UnitAuras fills them again for every mob)
   -- fills u.auras (u.na of them) from the best source there is
   function D.Read(u, now)
     if u.stress then return D.StressRead(u, now) end -- (the stress test's pretend mobs, perf.lua)
     local g, me = u.guid, D.Me()
     u.na, u.cc, u.reflect = 0, nil, nil
     if D.Classic() then
-      local ok, list = pcall(_G.C_UnitAuras.GetUnitAuras, g, "HARMFUL")
-      if ok and type(list) == "table" then
+      local list = lc.UnitAuras(g, "HARMFUL", HARM)
+      if list then
         for _, x in ipairs(list) do
           if type(x) == "table" and x.spellId then
             local a = Slot(u)
@@ -350,8 +351,8 @@ pfUI:RegisterModule("dots", "vanilla", function ()
           end
         end
         if C.dots.ccfade == "1" then
-          local okb, buffs = pcall(_G.C_UnitAuras.GetUnitAuras, g, "HELPFUL")
-          if okb and type(buffs) == "table" then
+          local buffs = lc.UnitAuras(g, "HELPFUL", HELP)
+          if buffs then
             for _, x in ipairs(buffs) do
               if type(x) == "table" and x.spellId and D.REFLECT[x.spellId] then u.reflect = D.REFLECT[x.spellId] end
             end

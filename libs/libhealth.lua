@@ -55,6 +55,15 @@ end)
 
 -- core function to query the generated database
 local unit, level, cur, max, dbstring
+-- (24 Dec 2026: every nameplate asks this with every hit) "name:level", put together once
+local keys = {}
+local function Key(unit, level)
+  local byLevel = keys[unit]
+  if not byLevel then byLevel = {} keys[unit] = byLevel end
+  local key = byLevel[level]
+  if not key then key = string.format("%s:%s", unit, level) byLevel[level] = key end
+  return key
+end
 local function GetUnitHealth(self, unitstr)
   unit = UnitName(unitstr)
   level = UnitLevel(unitstr)
@@ -72,7 +81,7 @@ local function GetUnitHealth(self, unitstr)
   end
 
   -- query the database for known values
-  dbstring = string.format("%s:%s", unit, level)
+  dbstring = Key(unit, level)
   if mobdb[dbstring] and mobdb[dbstring][1] and mobdb[dbstring][2] > libhealth.reqdmg and (not mobdb[dbstring][3] or mobdb[dbstring][3] > libhealth.reqhit) then
     return ceil(mobdb[dbstring][1]/100*cur), mobdb[dbstring][1], true
   end
@@ -93,7 +102,7 @@ local function GetUnitHealthByName(self, unit, level, cur, max)
   end
 
   -- query the database for known values
-  dbstring = string.format("%s:%s", unit, level)
+  dbstring = Key(unit, level)
   if mobdb[dbstring] and mobdb[dbstring][1] and mobdb[dbstring][2] > libhealth.reqdmg and (not mobdb[dbstring][3] or mobdb[dbstring][3] > libhealth.reqhit) then
     return ceil(mobdb[dbstring][1]/100*cur), mobdb[dbstring][1], true
   end

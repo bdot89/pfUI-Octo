@@ -100,35 +100,69 @@ pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
   end
 
   -- ClassicAPI's list: spell id -> { duration, ends, mine } (when it has them)
-  local function ClassicTimes(unit)
-    if not (C_UnitAuras and C_UnitAuras.GetUnitAuras) then return end
-    local out
-    local _, me = UnitExists("player")
-    for _, filter in ipairs({ "HARMFUL", "HELPFUL" }) do
-      local ok, list = pcall(C_UnitAuras.GetUnitAuras, unit, filter)
-      if ok and type(list) == "table" then
-        for _, a in ipairs(list) do
-          if type(a) == "table" and a.spellId and a.expirationTime and a.expirationTime > GetTime() then
-            out = out or {}
-            out[a.spellId] = { duration = a.duration, ends = a.expirationTime, mine = me and a.sourceGUID == me, name = a.name }
-          end
-          -- (18 Nov 2026, Petersen: "important enemy buffs (such as Berserker Rage)") names by icon too,
-          -- for a client whose UnitBuff gives no spell id
-          if type(a) == "table" and a.name and a.icon then
-            out = out or {}
-            out.byIcon = out.byIcon or {}
-            out.byIcon[a.icon] = a.name
-          end
+  -- (24 Dec 2026: every table in here, in A.Read and in A.Pick is kept and filled again: a redraw makes no garbage. What
+  -- they give back is good until the next plate is read)
+  local HARM, HELP = {}, {}
+  local times, timePool, byIcon = {}, {}, {}
+  times.byIcon = byIcon
+  local function AddTimes(list, me, now, n)
+    for _, a in ipairs(list) do
+      if type(a) == "table" then
+        local id, ends, name = a.spellId, a.expirationTime, a.name
+        if id and ends and ends > now then
+          n = n + 1
+          local t = timePool[n]
+          if not t then t = {} timePool[n] = t end
+          t.duration, t.ends, t.mine, t.name = a.duration, ends, me and a.sourceGUID == me, name
+          times[id] = t
         end
+        -- (18 Nov 2026, Petersen: "important enemy buffs (such as Berserker Rage)") names by icon too,
+        -- for a client whose UnitBuff gives no spell id
+        if name and a.icon then byIcon[a.icon] = name end
       end
     end
-    return out
+    return n
+  end
+  local function ClassicTimes(unit)
+    if not (C_UnitAuras and C_UnitAuras.GetUnitAuras) then return end
+    for k in pairs(times) do times[k] = nil end
+    for k in pairs(byIcon) do byIcon[k] = nil end
+    times.byIcon = byIcon
+    local _, me = UnitExists("player")
+    local now, n, read = GetTime(), 0, pfUI.api.libclient.UnitAuras
+    local list = read(unit, "HARMFUL", HARM)
+    if list then n = AddTimes(list, me, now, n) end
+    list = read(unit, "HELPFUL", HELP)
+    if list then AddTimes(list, me, now, n) end
+    return times
+  end
+  -- (names in small letters, each worked out once)
+  local LOW = {}
+  local function Low(name)
+    local l = LOW[name]
+    if not l then l = string.lower(name) LOW[name] = l end
+    return l
+  end
+  local SETN = table.setn and pcall(table.setn, {}, 0) and table.setn
+  local function Wipe(t)
+    for i = table.getn(t), 1, -1 do t[i] = nil end
+    if SETN then SETN(t, 0) end
+    return t
+  end
+  local entries, readList = {}, {}
+  local function Entry(n, name, icon, stacks, kind, dtype, sid)
+    local e = entries[n]
+    if not e then e = {} entries[n] = e end
+    e.name, e.icon, e.stacks, e.kind, e.dtype, e.sid = name, icon, stacks, kind, dtype, sid
+    e.duration, e.ends, e.mine, e.cc, e.important = nil, nil, nil, nil, nil
+    table.insert(readList, e)
+    return e
   end
 
   -- one aura list for a unit: { name, icon, stacks, kind, dtype, ends, duration, mine, cc, important }
   -- kind = "debuff" | "buff". o.acache keeps scanned debuff names per slot.
   function A.Read(o, unit)
-    local list = {}
+    local list = Wipe(readList)
     local unitname, unitlevel = UnitName(unit), UnitLevel(unit)
     local capi = ClassicTimes(unit)
     o.acache = o.acache or {}
@@ -144,7 +178,7 @@ pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
         c = { tex = tex, sid = sid, name = name or "" }
         o.acache[i] = c
       end
-      local e = { name = c.name, icon = tex, stacks = stacks, kind = "debuff", dtype = dtype, sid = sid }
+      local e = Entry(i, c.name, tex, stacks, "debuff", dtype, sid)
       local dur, ends, caster = OwnTime(unitname, unitlevel, c.name)
       e.duration, e.ends, e.mine = dur, ends, caster == "player"
       local t = sid and capi and capi[sid]
@@ -152,10 +186,10 @@ pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
         e.duration, e.ends = t.duration or e.duration, t.ends
         if t.mine then e.mine = true end
       end
-      e.cc = A.CC[string.lower(c.name)]
-      table.insert(list, e)
+      e.cc = A.CC[Low(c.name)]
     end
-    for i = count + 1, 16 do o.acache[i] = nil end
+    for i = count + 1, o.acount or 16 do o.acache[i] = nil end
+    o.acount = count
     -- a buff's name: SuperWoW's SpellInfo, else ClassicAPI's aura list, else the tooltip (read once a
     -- slot until its icon changes) - without a name no buff can count as important
     o.bcache = o.bcache or {}
@@ -178,13 +212,13 @@ pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
         end
       end
       name = name or ""
-      local e = { name = name, icon = tex, stacks = stacks, kind = "buff", sid = sid }
+      local e = Entry(count + i, name, tex, stacks, "buff", nil, sid)
       local t = sid and capi and capi[sid]
       if t then e.duration, e.ends = t.duration, t.ends end
-      e.important = A.IMPORTANT[string.lower(name)] or extra[string.lower(name)]
-      table.insert(list, e)
+      e.important = A.IMPORTANT[Low(name)] or extra[Low(name)]
     end
-    for i = bcount + 1, 32 do o.bcache[i] = nil end
+    for i = bcount + 1, o.bcount or 32 do o.bcache[i] = nil end
+    o.bcount = bcount
     return list
   end
 
@@ -201,13 +235,17 @@ pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
 
   -- What shows where: the row (in order: your debuffs, crowd control, other
   -- debuffs, buffs) and the special icons. enemy: the plate is hostile.
+  local pickRow, pickBig = {}, {}
+  local function ByRank(a, b)
+    if a.rank ~= b.rank then return a.rank < b.rank end
+    return a.pos < b.pos
+  end
   function A.Pick(list, enemy)
-    local row, big = {}, {}
+    local row, big = Wipe(pickRow), Wipe(pickBig)
     local dmode, bmode = S.debuffshow or "mine_cc", S.buffshow or "important"
     local filter = C.nameplates.debuffs.filter
-    local rank = {}
     for _, e in ipairs(list) do
-      local lname = string.lower(e.name or "")
+      local lname = Low(e.name or "")
       local keep
       if S.specialon == "1" and special[lname] then
         table.insert(big, e)
@@ -217,20 +255,16 @@ pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
         else keep = e.mine or e.cc end
         if filter == "blacklist" and black[lname] then keep = nil end
         if filter == "whitelist" and not white[lname] then keep = nil end
-        rank[e] = e.mine and 1 or (e.cc and 2 or 3)
+        e.rank = e.mine and 1 or (e.cc and 2 or 3)
       elseif enemy then
         if bmode == "all" then keep = true elseif bmode == "important" then keep = e.important end
-        rank[e] = e.important and 4 or 5
+        e.rank = e.important and 4 or 5
       end
       if keep then table.insert(row, e) end
     end
     -- stable order: rank, then as the game lists them
-    local pos = {}
-    for i, e in ipairs(row) do pos[e] = i end
-    table.sort(row, function(a, b)
-      if rank[a] ~= rank[b] then return rank[a] < rank[b] end
-      return pos[a] < pos[b]
-    end)
+    for i, e in ipairs(row) do e.pos = i end
+    if row[2] then table.sort(row, ByRank) end
     return row, big
   end
 
@@ -308,6 +342,10 @@ pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
   -- a gap setting)
   local function Layout(pool, n, w, h, per, grow, gap, rowgap)
     rowgap = rowgap or gap
+    -- (as they were laid out last time: nothing to move)
+    if pool.n == n and pool.w == w and pool.h == h and pool.per == per and pool.grow == grow and pool.gap == gap
+      and pool.rowgap == rowgap then return end
+    pool.n, pool.w, pool.h, pool.per, pool.grow, pool.gap, pool.rowgap = n, w, h, per, grow, gap, rowgap
     for i = 1, n do
       local f = pool[i]
       local r = math.floor((i - 1) / per)
@@ -326,19 +364,23 @@ pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
   end
 
   local function Paint(f, e)
-    f.tex:SetTexture(e.icon)
+    if f.icon ~= e.icon then f.icon = e.icon f.tex:SetTexture(e.icon) end
     local c = TYPE.none
     if e.kind == "ghost" then c = TYPE.ghost
     elseif e.kind == "buff" then c = e.important and TYPE.important or TYPE.buff
     elseif e.dtype and TYPE[e.dtype] then c = TYPE[e.dtype] end
     if S.auraborder ~= "1" and e.kind == "debuff" then c = TYPE.buff end
-    f:SetBackdropBorderColor(c[1], c[2], c[3], 1)
-    if f.tex.SetDesaturated then f.tex:SetDesaturated(e.kind == "ghost" and 1 or nil) end
-    f:SetAlpha(e.kind == "ghost" and (tonumber(S.ghostalpha) or .5) or 1)
-    if e.stacks and e.stacks > 1 and S.aurastacks == "1" then f.stacks:SetText(e.stacks) else f.stacks:SetText("") end
+    if f.bc ~= c then f.bc = c f:SetBackdropBorderColor(c[1], c[2], c[3], 1) end
+    local grey = e.kind == "ghost" and 1 or nil
+    if f.grey ~= (grey or 0) then
+      f.grey = grey or 0
+      if f.tex.SetDesaturated then f.tex:SetDesaturated(grey) end
+    end
+    P.Alpha(f, grey and (tonumber(S.ghostalpha) or .5) or 1)
+    local stacks = e.stacks and e.stacks > 1 and S.aurastacks == "1" and e.stacks or ""
+    if f.stacked ~= stacks then f.stacked = stacks f.stacks:SetText(stacks) end
     f.ends = (S.auratimer == "1") and e.ends or nil
-    if not f.ends then f.timer:SetText("") end
-    f.last = nil
+    if not f.ends and f.last ~= "" then f.timer:SetText("") f.last = "" end
     f:Show()
   end
 
@@ -436,8 +478,9 @@ pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
       local f = Get(o.bicons, o.abig, i, "special")
       if not f.fonted then Fonts(f, math.floor(o.bs * .45)) f.fonted = true end
       Paint(f, big[i])
-      local ac = { GetAccentColor() }
-      f:SetBackdropBorderColor(ac[1] or 1, ac[2] or 1, ac[3] or 1, 1)
+      local ar, ag, ab = GetAccentColor()
+      f.bc = nil
+      f:SetBackdropBorderColor(ar or 1, ag or 1, ab or 1, 1)
     end
     for i = m + 1, table.getn(o.bicons) do o.bicons[i]:Hide() end
     Layout(o.bicons, m, o.bs, o.bs, 6, "center", o.bgap or 3)
@@ -461,7 +504,7 @@ pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
         if f.ends and f:IsShown() then
           local left = f.ends - now
           if left <= 0 then
-            f.timer:SetText("")
+            if f.last ~= "" then f.timer:SetText("") f.last = "" end
           else
             local text, r, g, b = A.Timer(left)
             if text ~= f.last then

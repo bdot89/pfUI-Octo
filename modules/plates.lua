@@ -171,12 +171,13 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     return state == "aggro"
   end
 
+  local myclass
   -- execute range in %, nil = off (auto: warriors and paladins)
   function P.ExecutePct()
     if S.execute == "off" then return end
     if S.execute == "auto" then
-      local _, class = UnitClass("player")
-      if class ~= "WARRIOR" and class ~= "PALADIN" then return end
+      if not myclass then local _, class = UnitClass("player") myclass = class end
+      if myclass ~= "WARRIOR" and myclass ~= "PALADIN" then return end
     end
     local v = tonumber(S.executepct) or 20
     if v <= 0 then return end
@@ -546,6 +547,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     if not o then return end
     for _, region in ipairs({ o.hl, o.tick, o.left, o.right, o.under, o.glow, o.mark, o.spark, o.cend, o.skinH, o.skinC }) do region:Hide() end
     for i = 1, 4 do o.corners[i]:Hide() end
+    o.tickUp, o.indUp, o.markUp, o.hlUp = nil, nil, nil, nil
     if P.Auras then P.Auras.Off(o) end
     if P.Lists then P.Lists.Off(o) end
     if o.cp then for i = 1, 5 do o.cp[i]:Hide() end end
@@ -783,6 +785,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     end
 
     -- execute marker
+    -- (tickUp, indUp, markUp, hlUp: what is on the screen now, so a redraw that changes nothing calls nothing)
     if ex and S.executemark == "1" and pct > ex and shown and C.nameplates.verticalhealth ~= "1" then
       local x, high = h:GetWidth() * ex / 100, h:GetHeight() + 2
       if o.tickx ~= x or o.tickh ~= high then
@@ -791,8 +794,9 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
         o.tick:SetPoint("CENTER", h, "LEFT", x, 0)
         o.tick:SetHeight(high)
       end
-      o.tick:Show()
-    else
+      if not o.tickUp then o.tickUp = true o.tick:Show() end
+    elseif o.tickUp ~= false then
+      o.tickUp = false
       o.tick:Hide()
     end
 
@@ -812,10 +816,13 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       o.left:ClearAllPoints()
       o.left:SetPoint("RIGHT", h, "LEFT", -6 - (plate.level:GetStringWidth() or 12) - (o.tgap or 0), 0)
     end
-    Vis(o.left, ind == "arrows" or ind == "chevrons")
-    Vis(o.right, ind == "arrows" or ind == "chevrons")
-    for i = 1, 4 do Vis(o.corners[i], ind == "corners") end
-    Vis(o.under, ind == "underglow")
+    if o.indUp ~= ind then
+      o.indUp = ind
+      Vis(o.left, ind == "arrows" or ind == "chevrons")
+      Vis(o.right, ind == "arrows" or ind == "chevrons")
+      for i = 1, 4 do Vis(o.corners[i], ind == "corners") end
+      Vis(o.under, ind == "underglow")
+    end
 
     -- elite / rare / boss mark
     local mark
@@ -838,8 +845,9 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       local mh = o.mark:GetHeight() or 0
       if mh > 0 then o.mark:SetWidth(P.MARKWIDE[S[mark[1]] or ""] and mh * 2 or mh) end
       o.mark:SetVertexColor(c[1], c[2], c[3], c[4])
-      o.mark:Show()
-    else
+      if not o.markUp then o.markUp = true o.mark:Show() end
+    elseif o.markUp ~= false then
+      o.markUp = false
       o.mark:Hide()
     end
 
@@ -1163,7 +1171,8 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       end
     end
 
-    Vis(o.hl, S.mouseover == "1" and plate.cache.mouseover and plate.health:IsShown())
+    local lit = S.mouseover == "1" and plate.cache.mouseover and plate.health:IsShown() and true or false
+    if o.hlUp ~= lit then o.hlUp = lit Vis(o.hl, lit) end
     -- the level's place (pfUI puts it back on every update)
     if plate.health:IsShown() and ((tonumber(S.leveloffx) or 0) ~= 0 or (tonumber(S.leveloffy) or 0) ~= 0) then
       plate.level:ClearAllPoints()
@@ -1912,7 +1921,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   -- the target (and the plate just leaving it), queued events, mouseover,
   -- casts, anything animating (o.busy, set by P.Tick), previews and the test.
   -- (24 Dec 2026, user: "a big AoE fight ... 100 adds getting aoed") The calm plates share one amount of work: up to
-  -- CROWD plates each gets calmfps, more of them take turns (100 plates: 4 a second each, never under 3), so 100 adds
+  -- CROWD plates each gets calmfps, more of them take turns (100 plates: 5 a second each, never under 3), so 100 adds
   -- cost about what 30 do. (later that day: "1000 adds") a plate between two redraws is one short look (NP.OnUpdate), its
   -- full refresh comes once a second at the slowest, and a mob that starts a cast is redrawn at once (Wake). What is the same for every plate in a frame is asked once a frame, not once a plate.
   P.CROWD = 30
@@ -1921,16 +1930,17 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   function P.CrowdFps(n, fps)
     if n <= P.CROWD then return fps end
     -- (24 Dec 2026, the real fight: 140 plates still took 900 redraws a second; hits move the bars at once anyway)
-    return math.min(fps, math.max(3, fps * P.CROWD / n * (n > 60 and .45 or 1)))
+    return math.min(fps, math.max(3, fps * P.CROWD / n * (n > 60 and .6 or 1)))
   end
   local function CrowdFrame()
     local fps = tonumber(S.calmfps) or 30
     crowd.n, crowd.up = crowd.up, 0
+    NP.frame = NP.frame + 1
     crowd.off = fps >= 60 or S.enable ~= "1"
     crowd.every = 1 / P.CrowdFps(crowd.n, fps)
     crowd.target, crowd.mouse, crowd.test = UnitExists("target"), UnitExists("mouseover"), P.Testing()
     NP.crowd = not crowd.off and not crowd.test and crowd.n > P.CROWD
-    NP.tickevery = NP.crowd and math.max(.4, math.min(1, crowd.n / 140)) or .4
+    NP.tickevery = NP.crowd and math.max(.4, math.min(1, crowd.n / 300)) or .4
     -- (a new target or mouseover: every plate looks at itself for a moment, the game changes alpha and glow around then)
     crowd.now = GetTime()
     crowd.sleep = NP.crowd and crowd.now >= (crowd.wake or 0)
@@ -2092,9 +2102,14 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     end
     return "neutral"
   end
+  local zoneAt, zoneBy, zoneIs
   function P.FilterOn()
     if S.bg_on ~= "1" then return false end
-    local z = pfUI.context and pfUI.context.Zone and pfUI.context.Zone() or "world"
+    -- (asked for every plate: worked out once for all of a frame; GetTime moves on within one)
+    local now = GetTime()
+    local ask = pfUI.context and pfUI.context.Zone
+    if not zoneAt or now < zoneAt or now - zoneAt > .01 or zoneBy ~= ask then zoneAt, zoneBy, zoneIs = now, ask, ask and ask() or "world" end
+    local z = zoneIs
     if z == "bg" then return S.bg_bg == "1" end
     if z == "arena" then return S.bg_arena == "1" end
     return S.bg_world == "1"
@@ -2162,8 +2177,8 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   NP.OnUpdate = function(frame)
     local parent = frame or this
     local plate = parent and parent.nameplate
-    if plate and plate.hitDue and plate.hitAt <= GetTime() then
-      plate.hitDue = nil
+    if plate and plate.hitDue then
+      plate.hitDue, plate.hitAt = nil, nil
       if not NP.QuickHealth(plate) then NP:OnDataChanged(plate) end
     end
     if crowd.sleep and plate and plate.calmAt and plate.calmAt > crowd.now and not plate.eventcache and not plate.octoFiltered then

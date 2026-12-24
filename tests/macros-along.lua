@@ -85,7 +85,88 @@ for _, k in ipairs(names) do _G[k] = real[k] pfUI.env[k] = nil end
 -- ---------------------------------------------------------------- nameplates in a crowd
 
 local NP, P = pfUI.nameplates, pfUI.plates
-ok(P.CrowdFps(30, 30) == 30 and math.abs(P.CrowdFps(100, 30) - 4.05) < .01 and P.CrowdFps(60, 30) == 15 and P.CrowdFps(900, 30) == 3 and P.CrowdFps(100, 5) == 3, "up to 30 plates redraw as set, more take turns, 3 a second at least")
+
+-- ---------------------------------------------------------------- "afflicted by" lines, cut instead of matched
+
+do
+  local LD = pfUI.api.libdebuff
+  local same = 0
+  local lines = { "Crowd Mob is afflicted by Corruption.", "Crowd Mob is afflicted by Sunder Armor (3).", "A is afflicted by B.",
+    "Odd is afflicted by name is afflicted by Rend.", "Crowd Mob is afflicted by ", " is afflicted by Rend.", "Crowd Mob is afflicted by X",
+    "Mob suffers 12 Shadow damage from Bob's Corruption." }
+  for _, l in ipairs(lines) do
+    local a, b = LD.ReadAfflicted(l)
+    local c, d = pfUI.api.cmatch(l, pfUI.env.AURAADDEDOTHERHARMFUL or _G.AURAADDEDOTHERHARMFUL)
+    if a == c and b == d then same = same + 1 else print("  afflicted: " .. l .. " -> " .. tostring(a) .. "|" .. tostring(b) .. " not " .. tostring(c) .. "|" .. tostring(d)) end
+  end
+  ok(same == table.getn(lines), "\"afflicted by\" lines: the same names as the pattern (" .. same .. ", " .. tostring(_G.AURAADDEDOTHERHARMFUL) .. ")")
+end
+
+-- ---------------------------------------------------------------- aura lists filled in place (ClassicAPI's buf)
+
+do
+  local lc, AU = pfUI.api.libclient, P.Auras
+  local had = _G.C_UnitAuras
+  local made, bufs = 0, 0
+  local src = { HARMFUL = { { spellId = 172, name = "Corruption", icon = "I\\Corr", duration = 18, expirationTime = GetTime() + 9, sourceGUID = "0xME" },
+                            { spellId = 853, name = "Hammer of Justice", icon = "I\\Ham", duration = 6, expirationTime = GetTime() + 3 } },
+                HELPFUL = { { spellId = 11958, name = "Ice Block", icon = "I\\Ice", duration = 10, expirationTime = GetTime() + 5 } } }
+  local function Fill(filter, out)
+    local n = 0
+    for i, a in ipairs(src[filter]) do
+      n = i
+      local e = out[i]
+      if not e then e = {} out[i] = e made = made + 1 end
+      e.spellId, e.name, e.icon, e.duration, e.expirationTime, e.sourceGUID = a.spellId, a.name, a.icon, a.duration, a.expirationTime, a.sourceGUID
+    end
+    for i = table.getn(out), n + 1, -1 do out[i] = nil end
+    return out
+  end
+  local function New(u, filter, max, rule, dir, buf) if buf then bufs = bufs + 1 end return Fill(filter, buf or {}) end
+  local function Old(u, filter) return Fill(filter, {}) end
+  local function Zero(u, filter, max, rule, dir, buf) if buf then return buf end return Fill(filter, {}) end
+  local function Bad(u, filter, a, b, c, buf) if buf then error("bad argument") end return Fill(filter, {}) end
+  local realD, realB, realS, realE = UnitDebuff, UnitBuff, SpellInfo, UnitExists
+  UnitDebuff = function(u, i) local a = src.HARMFUL[i] if a then return a.icon, 1, "Magic", a.spellId end end
+  UnitBuff = function(u, i) local a = src.HELPFUL[i] if a then return a.icon, 1, a.spellId end end
+  SpellInfo = function(id) for _, l in pairs(src) do for _, a in ipairs(l) do if a.spellId == id then return a.name end end end end
+  UnitExists = function(u) if u == "player" then return 1, "0xME" end return realE(u) end
+  for _, k in ipairs({ "UnitDebuff", "UnitBuff", "SpellInfo", "UnitExists" }) do _G[k] = ({ UnitDebuff = UnitDebuff, UnitBuff = UnitBuff, SpellInfo = SpellInfo, UnitExists = UnitExists })[k] end
+  local function Look(get)
+    _G.C_UnitAuras = { GetUnitAuras = get }
+    pfUI.env.C_UnitAuras = nil
+    local o, out = {}, ""
+    for pass = 1, 3 do
+      out = ""
+      for _, e in ipairs(AU.Read(o, "0xF1300000000B0001")) do
+        out = out .. e.name .. "," .. tostring(e.kind) .. "," .. tostring(e.mine) .. "," .. string.format("%.1f", (e.ends or 0) - GetTime()) .. "," .. tostring(e.cc and true) .. "," .. tostring(e.important and true) .. ";"
+      end
+    end
+    return out
+  end
+  local plain = Look(Old)
+  ok(string.find(plain, "Corruption,debuff,true,9.0", 1, true) and string.find(plain, "Ice Block,buff,nil,5.0,nil,true", 1, true), "auras read from ClassicAPI (" .. plain .. ")")
+  local fresh = Look(New)
+  ok(fresh == plain and bufs > 0, "the same auras from lists filled in place")
+  ok(Look(Zero) == plain, "a ClassicAPI that hands back an empty list: the plain call stays")
+  ok(Look(Bad) == plain, "one that errors on it: the plain call stays")
+  Look(New)
+  local o = {}
+  AU.Read(o, "0xF1300000000B0001")
+  made = 0
+  for i = 1, 20 do AU.Read(o, "0xF1300000000B0001") end
+  ok(made == 0, "twenty more reads make no new aura (" .. made .. ")")
+  local keep = src.HARMFUL
+  src.HARMFUL = { keep[2] }
+  local list = AU.Read(o, "0xF1300000000B0001")
+  ok(table.getn(list) == 2 and list[1].name == "Hammer of Justice" and not list[1].mine, "an aura that ran out is gone, nothing left of it in the next (" .. table.getn(list) .. ")")
+  src.HARMFUL, src.HELPFUL = {}, {}
+  ok(table.getn(AU.Read(o, "0xF1300000000B0001")) == 0, "no auras: an empty list")
+  UnitDebuff, UnitBuff, SpellInfo, UnitExists = realD, realB, realS, realE
+  _G.UnitDebuff, _G.UnitBuff, _G.SpellInfo, _G.UnitExists = realD, realB, realS, realE
+  _G.C_UnitAuras = had
+end
+ok(P.CrowdFps(30, 30) == 30 and math.abs(P.CrowdFps(100, 30) - 5.4) < .01 and P.CrowdFps(60, 30) == 15 and P.CrowdFps(900, 30) == 3 and P.CrowdFps(100, 5) == 3, "up to 30 plates redraw as set, more take turns, 3 a second at least")
 local function Plate(i, hp)
   local e = Mock.Enemy("0xF1300000000B000" .. i, "Crowd Mob", "WARRIOR", 5, 5, { npc = true, combat = true, hp = hp })
   local game = Mock.Plate(e.guid)
@@ -124,9 +205,10 @@ hb:SetValue(55)
 ok(full == 0 and plate.health:GetValue() == 55 and plate.health.text:GetText() == "55%", "in a crowd a hit moves the bar and its text at once, nothing else")
 hb:SetValue(54)
 hb:SetValue(52)
-ok(full == 0 and plate.health:GetValue() == 55 and plate.hitDue, "more hits right after it wait a moment")
+ok(full == 0 and plate.health:GetValue() == 55 and plate.hitDue, "more hits in the same frame are drawn together")
 local napping = { P.crowd.sleep, P.crowd.now }
-P.crowd.sleep, P.crowd.now, plate.calmAt, plate.hitAt = true, GetTime(), GetTime() + 5, GetTime()
+P.crowd.sleep, P.crowd.now, plate.calmAt = true, GetTime(), GetTime() + 5
+plate.hitDue = true
 Mock.Run(game, "OnUpdate", .02)
 ok(full == 0 and plate.health:GetValue() == 52 and plate.health.text:GetText() == "52%" and not plate.hitDue, "then the newest health is drawn, asleep or not")
 P.crowd.sleep, P.crowd.now = unpack(napping)

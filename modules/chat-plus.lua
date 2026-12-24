@@ -114,6 +114,13 @@ pfUI:RegisterModule("chat-plus", "vanilla:tbc", function ()
                        "WHO_LIST_UPDATE", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD" }) do learn:RegisterEvent(e) end
   learn:SetScript("OnEvent", function()
     if event == "PLAYER_ENTERING_WORLD" then Trim() end
+    -- (24 Dec 2026: the mouse over a crowd is 30 units a second) the group again at most once a second for those
+    if event == "UPDATE_MOUSEOVER_UNIT" then
+      Learn("mouseover")
+      local now = GetTime()
+      if now < (this.groupAt or 0) then return end
+      this.groupAt = now + 1
+    end
     Learn("player") Learn("target") Learn("mouseover")
     for i = 1, GetNumPartyMembers() do Learn("party" .. i) end
     for i = 1, GetNumRaidMembers() do Learn("raid" .. i) end

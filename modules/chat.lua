@@ -1099,16 +1099,8 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
         if f and f.pfCombatLog then pfUI.chat.HoldCombatLog(f) end
       end
     end)
-    -- (an open log in a flood, more than 40 lines in a fifth of a second: nobody can read along, so it moves on once a
-    -- second; writing its 128 lines five times a second cost several ms of every frame)
     pfUI.api.libclient.Every(driver, .2, function()
-      local now = GetTime()
-      for f, w in pairs(wait) do
-        if w.n > 0 and f:IsVisible() and (w.n <= 40 or now >= (w.at or 0)) then
-          w.at = now + 1
-          Flush(f)
-        end
-      end
+      for f, w in pairs(wait) do if w.n > 0 and f:IsVisible() then Flush(f) end end
     end)
   end
 

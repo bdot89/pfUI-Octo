@@ -172,6 +172,19 @@ libdebuff.afflicted = (function()
   local _, _, mid = string.find(t, "%%s(.-)%%s")
   if mid and string.len(mid) >= 3 then return mid end
 end)()
+-- (24 Dec 2026, 100 adds: 77 of these lines a frame) "%s is afflicted by %s." is cut at its middle words: the same two
+-- names the pattern finds, without its trying every length. Any other template, or the words twice: the pattern.
+local plainLine = string.find(AURAADDEDOTHERHARMFUL or "", "^%%s[^%%]+%%s%.$") and libdebuff.afflicted
+function libdebuff.ReadAfflicted(text)
+  if plainLine then
+    local s, e = string.find(text, plainLine, 1, true)
+    local len = string.len(text)
+    if s and s > 1 and len > e + 1 and not string.find(text, plainLine, s + 1, true) then
+      return string.sub(text, 1, s - 1), string.sub(text, e + 1, len - 1)
+    end
+  end
+  return cmatch(text, AURAADDEDOTHERHARMFUL)
+end
 libdebuff.AURAWAIT = .2
 -- only the slots whose icon changed since the last look are read in full (a raid boss carries 16 debuffs that mostly
 -- stay put; the full read is a ClassicAPI aura call or a tooltip); a new target reads them all
@@ -240,7 +253,7 @@ libdebuff:SetScript("OnEvent", function()
   -- Add Combat Log
   elseif event == "CHAT_MSG_SPELL_PERIODIC_HOSTILEPLAYER_DAMAGE" or event == "CHAT_MSG_SPELL_PERIODIC_CREATURE_DAMAGE" then
     if libdebuff.afflicted and not string.find(arg1 or "", libdebuff.afflicted, 1, true) then return end
-    local unit, effect = cmatch(arg1, AURAADDEDOTHERHARMFUL)
+    local unit, effect = libdebuff.ReadAfflicted(arg1)
     if unit and effect then
       local unitlevel = UnitName("target") == unit and UnitLevel("target") or 0
       if not libdebuff.objects[unit] or not libdebuff.objects[unit][unitlevel] or not libdebuff.objects[unit][unitlevel][effect] then
