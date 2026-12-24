@@ -7959,7 +7959,7 @@ end
 -- EXCEPTION: CHAT_MSG_SPELL_SELF_DAMAGE is needed for immunity detection (includes "is immune" messages)
 -- EXCEPTION: CHAT_MSG_SPELL_PERIODIC_CREATURE_DAMAGE is needed for "afflicted by" detection (hidden CC spells)
 local immunityFrame = CreateFrame("Frame", "CleveRoidsImmunityFrame")
-immunityFrame:RegisterEvent("RAW_COMBATLOG")
+-- pfUI Octo: no RAW_COMBATLOG here, CleveRoidsUnifiedCombatLogFrame already hands both parsers each line (it was read twice)
 immunityFrame:RegisterEvent("CHAT_MSG_SPELL_FAILURE")
 immunityFrame:RegisterEvent("CHAT_MSG_SPELL_SELF_DAMAGE")
 immunityFrame:RegisterEvent("CHAT_MSG_SPELL_PERIODIC_CREATURE_DAMAGE")
@@ -9158,6 +9158,8 @@ unifiedCombatLogFrame:SetScript("OnEvent", function()
 
     -- PERFORMANCE: Compute lowerMsg once, share between reactive and resist handlers
     -- Previously each handler called string.lower() independently (2 string allocations)
+    -- pfUI Octo: most lines hold none of the four words: no lower-case copy of those
+    if not (find(msg, "odge") or find(msg, "arry") or find(msg, "lock") or find(msg, "esist")) then return end
     local lowerMsg = lower(msg)
 
     -- 4. Reactive ability procs (always run - AUTO_ATTACK events only cover white swings,

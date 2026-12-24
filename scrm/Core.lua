@@ -638,6 +638,14 @@ end)
 
 -- Queues a full update of all action bars.
 -- This is called by game event handlers to avoid running heavy logic inside the event itself.
+-- pfUI Octo (24 Dec 2026): something about ANOTHER unit changed: the icons follow at the normal refresh rate.
+-- Queued like your own events it bypassed that rate, so in a raid every macro was tested again on every frame.
+function CleveRoids.QueueSoftUpdate()
+    if CleveRoidMacros.realtime == 0 then
+        CleveRoids.isActionUpdateSoft = true
+    end
+end
+
 function CleveRoids.QueueActionUpdate()
     if CleveRoidMacros.realtime == 0 then
         CleveRoids.isActionUpdateQueued = true
@@ -4236,7 +4244,8 @@ function CleveRoids.OnUpdate(self)
         CR.TestForAllActiveActions()
     else
         -- Event-Driven Mode (Default): Only update if a relevant game event has queued it.
-        if CR.isActionUpdateQueued then
+        if CR.isActionUpdateQueued or CR.isActionUpdateSoft then -- pfUI Octo: see QueueSoftUpdate
+            CR.isActionUpdateSoft = nil
             CR.TestForAllActiveActions()
             CR.isActionUpdateQueued = false
         end
@@ -4766,7 +4775,8 @@ function CleveRoids.Frame:UNIT_CASTEVENT(caster,target,action,spell_id,cast_time
     end
 
     if CleveRoidMacros.realtime == 0 then
-        CleveRoids.QueueActionUpdate()
+        -- pfUI Octo: your own and your target's casts at once, everyone else's at the refresh rate
+        if caster == CleveRoids.GetGUID("player") or caster == CleveRoids.GetGUID("target") then CleveRoids.QueueActionUpdate() else CleveRoids.QueueSoftUpdate() end
     end
 end
 
@@ -5501,7 +5511,7 @@ function CleveRoids.Frame:UNIT_AURA()
         local now = GetTime()
         if (now - CleveRoids.lastUnitAuraUpdate) >= CleveRoids.EVENT_THROTTLE then
             CleveRoids.lastUnitAuraUpdate = now
-            CleveRoids.QueueActionUpdate()
+            if arg1 == "player" or arg1 == CleveRoids.GetGUID("player") then CleveRoids.QueueActionUpdate() else CleveRoids.QueueSoftUpdate() end -- pfUI Octo
         end
     end
 end
@@ -5510,7 +5520,7 @@ function CleveRoids.Frame:UNIT_HEALTH()
         local now = GetTime()
         if (now - CleveRoids.lastUnitHealthUpdate) >= CleveRoids.EVENT_THROTTLE then
             CleveRoids.lastUnitHealthUpdate = now
-            CleveRoids.QueueActionUpdate()
+            CleveRoids.QueueSoftUpdate() -- pfUI Octo
         end
     end
 end
@@ -5519,7 +5529,7 @@ function CleveRoids.Frame:UNIT_POWER()
         local now = GetTime()
         if (now - CleveRoids.lastUnitPowerUpdate) >= CleveRoids.EVENT_THROTTLE then
             CleveRoids.lastUnitPowerUpdate = now
-            CleveRoids.QueueActionUpdate()
+            CleveRoids.QueueSoftUpdate() -- pfUI Octo
         end
     end
 end
@@ -5530,7 +5540,7 @@ function CleveRoids.Frame:UNIT_AURA_GUID()
         local now = GetTime()
         if (now - CleveRoids.lastUnitAuraUpdate) >= CleveRoids.EVENT_THROTTLE then
             CleveRoids.lastUnitAuraUpdate = now
-            CleveRoids.QueueActionUpdate()
+            if arg1 == "player" or arg1 == CleveRoids.GetGUID("player") then CleveRoids.QueueActionUpdate() else CleveRoids.QueueSoftUpdate() end -- pfUI Octo
         end
     end
 end
@@ -5539,7 +5549,7 @@ function CleveRoids.Frame:UNIT_HEALTH_GUID()
         local now = GetTime()
         if (now - CleveRoids.lastUnitHealthUpdate) >= CleveRoids.EVENT_THROTTLE then
             CleveRoids.lastUnitHealthUpdate = now
-            CleveRoids.QueueActionUpdate()
+            CleveRoids.QueueSoftUpdate() -- pfUI Octo
         end
     end
 end
@@ -5549,7 +5559,7 @@ local function OnPowerGuidEvent()
         local now = GetTime()
         if (now - CleveRoids.lastUnitPowerUpdate) >= CleveRoids.EVENT_THROTTLE then
             CleveRoids.lastUnitPowerUpdate = now
-            CleveRoids.QueueActionUpdate()
+            CleveRoids.QueueSoftUpdate() -- pfUI Octo
         end
     end
 end

@@ -218,3 +218,45 @@ do
       "check.lua checks " .. f .. ".lua's last function (" .. tostring(last) .. ")")
   end
 end
+
+-- (24 Dec 2026, /pfperf parts: macros 12 ms a frame in a raid) every unit nearby made it test all macros again on every
+-- frame. Other units' news now waits for the refresh rate; yours is at once. The same patches are in Sync-SCRM.ps1.
+do
+  local core, util, sync = read("scrm/Core.lua") or "", read("scrm/Utility.lua") or "", read("tools/Sync-SCRM.ps1") or ""
+  local a = string.find(core, "function CleveRoids.QueueSoftUpdate()", 1, true)
+  local _, b = string.find(core, "function CleveRoids.QueueActionUpdate().-\nend", a or 1)
+  local c = string.find(core, "function CleveRoids.Frame:UNIT_AURA()", 1, true)
+  local d = string.find(core, "CleveRoids.Frame.UNIT_MANA_GUID = OnPowerGuidEvent", 1, true)
+  ok(a and b and c and d, "the macro refresh code is where the patch put it")
+  if a and b and c and d then
+    local keep = { rawget(_G, "CleveRoids"), rawget(_G, "CleveRoidMacros"), GetTime, rawget(_G, "arg1") }
+    local now = 100
+    _G.GetTime = function() return now end
+    rawset(_G, "CleveRoidMacros", { realtime = 0 })
+    local CR = { Frame = {}, EVENT_THROTTLE = .1, lastUnitAuraUpdate = 0, lastUnitHealthUpdate = 0, lastUnitPowerUpdate = 0,
+      GetGUID = function(u) return u == "player" and "0xME" or nil end }
+    rawset(_G, "CleveRoids", CR)
+    assert(loadstring(string.sub(core, a, b) .. "\n" .. string.sub(core, c, d - 1) .. "\nCleveRoids.Frame.POWER = OnPowerGuidEvent"))()
+    local function Say(ev, who)
+      CR.isActionUpdateQueued, CR.isActionUpdateSoft, now = nil, nil, now + 1
+      _G.arg1 = who
+      CR.Frame[ev](CR.Frame)
+      return CR.isActionUpdateQueued and "now" or CR.isActionUpdateSoft and "soon" or "no"
+    end
+    ok(Say("UNIT_HEALTH_GUID", "0xMOB") == "soon" and Say("UNIT_AURA_GUID", "0xMOB") == "soon" and Say("POWER", "0xMOB") == "soon",
+      "another unit's health, auras and mana wait for the refresh rate")
+    ok(Say("UNIT_AURA_GUID", "0xME") == "now" and Say("UNIT_AURA", "player") == "now", "your own auras change the macro icons at once")
+    CleveRoidMacros.realtime = 1
+    ok(Say("UNIT_HEALTH_GUID", "0xMOB") == "no", "realtime mode asks for nothing")
+    rawset(_G, "CleveRoids", keep[1])
+    rawset(_G, "CleveRoidMacros", keep[2])
+    _G.GetTime, _G.arg1 = keep[3], keep[4]
+  end
+  ok(string.find(core, "if CR.isActionUpdateQueued or CR.isActionUpdateSoft then", 1, true)
+    and string.find(core, "local bypassThrottle = CR.isActionUpdateQueued and CRM.realtime == 0", 1, true),
+    "only your own events skip the refresh rate, both end in a test")
+  ok(not string.find(util, '\nimmunityFrame:RegisterEvent("RAW_COMBATLOG")', 1, true)
+    and string.find(util, "ParseImmunityCombatLog()\n    end\n\n    -- 3.", 1, true) or string.find(util, "ParseImmunityCombatLog()\r\n    end\r\n\r\n    -- 3.", 1, true),
+    "each combat log line is read once for immunities")
+  ok(string.find(sync, "QueueSoftUpdate", 1, true) and string.find(sync, "it was read twice", 1, true), "Sync-SCRM.ps1 keeps the speed patches")
+end

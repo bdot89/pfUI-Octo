@@ -87,7 +87,7 @@ libpredict:RegisterEvent("PLAYER_TARGET_CHANGED")
 libpredict:SetScript("OnEvent", function()
   if event == "CHAT_MSG_ADDON" and (arg1 == "HealComm" or arg1 == "CTRA") then
     this:ParseChatMessage(arg4, arg2, arg1)
-  elseif event == "UNIT_HEALTH" then
+  elseif event == "UNIT_HEALTH" and next(ress) then
     local name = UnitName(arg1)
     if ress[name] and not UnitIsDeadOrGhost(arg1) then
       ress[UnitName(arg1)] = nil
@@ -474,7 +474,7 @@ pfUI.api.libclient.Every(libpredict.sender, .05, function()
 end)
 
 -- tbc
-libpredict.sender:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+if pfUI.client >= 20000 then libpredict.sender:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED") end -- (octo: read below on 1.12)
 libpredict.sender:RegisterEvent("UNIT_SPELLCAST_START")
 libpredict.sender:RegisterEvent("UNIT_SPELLCAST_STOP")
 libpredict.sender:RegisterEvent("UNIT_SPELLCAST_FAILED")
@@ -969,8 +969,19 @@ do
     others:RegisterEvent("UNIT_CASTEVENT")
   end
   -- other players' heals in chat teach the sizes when the combat log is not there
-  for _, e in ipairs({ "CHAT_MSG_SPELL_FRIENDLYPLAYER_BUFF", "CHAT_MSG_SPELL_PARTY_BUFF", "CHAT_MSG_SPELL_HOSTILEPLAYER_BUFF" }) do
+  for _, e in ipairs(libpredict.clogLearns and {} or { "CHAT_MSG_SPELL_FRIENDLYPLAYER_BUFF", "CHAT_MSG_SPELL_PARTY_BUFF", "CHAT_MSG_SPELL_HOSTILEPLAYER_BUFF" }) do
     others:RegisterEvent(e)
+  end
+  -- (24 Dec 2026) the damage meter reads every combat log event already: it hands the heals over (meters-clog.lua),
+  -- and this frame stops fetching all ~18 values of each event a second time
+  function libpredict.HealFromLog(src, id, name, amount, crit)
+    if not src then return end
+    local rank = id and C_Spell and C_Spell.GetSpellSubtext and C_Spell.GetSpellSubtext(id) or ""
+    Learn(src, name, rank, amount, crit)
+  end
+  function libpredict.LogShared(on)
+    if not capi then return end
+    if on then others:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED") else others:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED") end
   end
   local cmatch = pfUI.api.cmatch
   others:SetScript("OnEvent", function()
@@ -1004,10 +1015,7 @@ do
       if type(info) ~= "function" then return end
       local _, sub, _, _, src, _, _, _, _, _, _, id, name, _, amount, _, _, crit = info()
       -- (your own too: the sizes your gear really gives)
-      if sub == "SPELL_HEAL" and src then
-        local rank = id and C_Spell.GetSpellSubtext and C_Spell.GetSpellSubtext(id) or ""
-        Learn(src, name, rank, amount, crit)
-      end
+      if sub == "SPELL_HEAL" then libpredict.HealFromLog(src, id, name, amount, crit) end
     elseif event == "UNIT_CASTEVENT" then
       -- SuperWoW: arg1 caster GUID, arg2 target GUID, arg3 START / CAST / FAIL..., arg4 spell id, arg5 ms
       if arg3 == "START" then

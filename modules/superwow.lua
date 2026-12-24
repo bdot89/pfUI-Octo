@@ -234,11 +234,11 @@ pfUI:RegisterModule("superwow", "vanilla", function ()
     -- variable assignments
     local caster, target, event, spell, duration = arg1, arg2, arg3, arg4
 
-    -- skip other caster and empty target events
-    local _, guid = UnitExists("player")
-    if caster ~= guid then return end
+    -- skip other caster and empty target events (octo: the cheap questions first, every swing nearby comes here)
     if event ~= "CAST" then return end
     if not target or target == "" then return end
+    local _, guid = UnitExists("player")
+    if caster ~= guid then return end
 
     -- assign all required data
     local unit = UnitName(target)
@@ -296,6 +296,9 @@ pfUI:RegisterModule("superwow", "vanilla", function ()
       local spell_id = arg4
       local timer = arg5
       local start = GetTime()
+
+      -- octo: a finished cast nobody saw start is skipped below anyway: no spell lookups for it
+      if event_type == "CAST" and not (libcast.db[guid] and libcast.db[guid].cast) then return end
 
       -- get spell info from spell id
       local spell, icon, _

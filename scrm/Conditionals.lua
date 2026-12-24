@@ -1089,7 +1089,7 @@ local function OnAuraCastOther(spellId, casterGuid, targetGuid, effect, effectAu
         end
 
         -- Debug output when enabled
-        if spellName then
+        if spellName and CleveRoids.debug then -- pfUI Octo: no debug text built for nothing
             CleveRoids.DebugChanged("AuraTrack_" .. tostring(spellId) .. "_" .. string.sub(tostring(targetGuid), 1, 16),
                 string.format("|cff00ffff[AuraTrack]|r %s (ID:%d) on %s by %s, dur=%.1fs",
                     spellName, spellId, string.sub(tostring(targetGuid), 1, 16),

@@ -192,6 +192,26 @@ $patches = @{
       'and not IsAddOnLoaded("SuperCleveRoidMacros") and not pfUIOctoSCRM then -- pfUI Octo: built in, macrotweak stands aside')
   )
 }
+# (24 Dec 2026) raid speed: see docs\claude\history.md
+$n = "`r`n"
+$speed = @{
+  "Core.lua" = @(
+    @(('function CleveRoids.QueueActionUpdate()'+$n+''), ('-- pfUI Octo (24 Dec 2026): something about ANOTHER unit changed: the icons follow at the normal refresh rate.'+$n+'-- Queued like your own events it bypassed that rate, so in a raid every macro was tested again on every frame.'+$n+'function CleveRoids.QueueSoftUpdate()'+$n+'    if CleveRoidMacros.realtime == 0 then'+$n+'        CleveRoids.isActionUpdateSoft = true'+$n+'    end'+$n+'end'+$n+''+$n+'function CleveRoids.QueueActionUpdate()'+$n+'')),
+    @(('        if CR.isActionUpdateQueued then'+$n+'            CR.TestForAllActiveActions()'+$n+''), ('        if CR.isActionUpdateQueued or CR.isActionUpdateSoft then -- pfUI Octo: see QueueSoftUpdate'+$n+'            CR.isActionUpdateSoft = nil'+$n+'            CR.TestForAllActiveActions()'+$n+'')),
+    @(('            CleveRoids.lastUnitAuraUpdate = now'+$n+'            CleveRoids.QueueActionUpdate()'+$n+''), ('            CleveRoids.lastUnitAuraUpdate = now'+$n+'            if arg1 == "player" or arg1 == CleveRoids.GetGUID("player") then CleveRoids.QueueActionUpdate() else CleveRoids.QueueSoftUpdate() end -- pfUI Octo'+$n+'')),
+    @(('            CleveRoids.lastUnitHealthUpdate = now'+$n+'            CleveRoids.QueueActionUpdate()'+$n+''), ('            CleveRoids.lastUnitHealthUpdate = now'+$n+'            CleveRoids.QueueSoftUpdate() -- pfUI Octo'+$n+'')),
+    @(('            CleveRoids.lastUnitPowerUpdate = now'+$n+'            CleveRoids.QueueActionUpdate()'+$n+''), ('            CleveRoids.lastUnitPowerUpdate = now'+$n+'            CleveRoids.QueueSoftUpdate() -- pfUI Octo'+$n+'')),
+    @(('        CleveRoids.QueueActionUpdate()'+$n+'    end'+$n+'end'+$n+''+$n+'-- Nampower SPELL_CAST_EVENT handler for reliable channel tracking'+$n+''), ('        -- pfUI Octo: your own and your target''s casts at once, everyone else''s at the refresh rate'+$n+'        if caster == CleveRoids.GetGUID("player") or caster == CleveRoids.GetGUID("target") then CleveRoids.QueueActionUpdate() else CleveRoids.QueueSoftUpdate() end'+$n+'    end'+$n+'end'+$n+''+$n+'-- Nampower SPELL_CAST_EVENT handler for reliable channel tracking'+$n+''))
+  );
+  "Utility.lua" = @(
+    @(('immunityFrame:RegisterEvent("RAW_COMBATLOG")'+$n+''), ('-- pfUI Octo: no RAW_COMBATLOG here, CleveRoidsUnifiedCombatLogFrame already hands both parsers each line (it was read twice)'+$n+'')),
+    @(('    local lowerMsg = lower(msg)'+$n+''), ('    -- pfUI Octo: most lines hold none of the four words: no lower-case copy of those'+$n+'    if not (find(msg, "odge") or find(msg, "arry") or find(msg, "lock") or find(msg, "esist")) then return end'+$n+'    local lowerMsg = lower(msg)'+$n+''))
+  );
+  "Conditionals.lua" = @(
+    ,@(('        if spellName then'+$n+'            CleveRoids.DebugChanged("AuraTrack_" .. tostring(spellId) .. "_"'), ('        if spellName and CleveRoids.debug then -- pfUI Octo: no debug text built for nothing'+$n+'            CleveRoids.DebugChanged("AuraTrack_" .. tostring(spellId) .. "_"'))
+  );
+}
+foreach ($k in $speed.Keys) { $patches[$k] = @($patches[$k]) + $speed[$k] }
 
 $load = New-Object System.Collections.ArrayList
 foreach ($line in [IO.File]::ReadAllLines($toc)) {

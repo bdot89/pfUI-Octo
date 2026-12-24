@@ -164,10 +164,16 @@ pfUI:RegisterModule("meters-clog", "vanilla", function ()
 
   -- ---------------------------------------------------------------- listening
 
+  local LP = pfUI.api.libpredict
+  local function Hand(ts, sub, hide, sg, sn, sf, srf, dg, dn, df, drf, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24)
+    -- heal prediction learns its sizes from the same read
+    if sub == "SPELL_HEAL" and LP and LP.HealFromLog then LP.HealFromLog(sn, a12, a13, a15, a18) end
+    M.ClogHandle(ts, sub, hide, sg, sn, sf, srf, dg, dn, df, drf, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24)
+  end
   local f = CreateFrame("Frame", "pfMetersCombatLog", UIParent)
   f:SetScript("OnEvent", function()
     local info = _G.CombatLogGetCurrentEventInfo
-    if type(info) == "function" then M.ClogHandle(info()) end
+    if type(info) == "function" then Hand(info()) end
   end)
 
   -- on when ClassicAPI has the event and the setting allows it; off puts the text lines back
@@ -176,7 +182,9 @@ pfUI:RegisterModule("meters-clog", "vanilla", function ()
     if M.ClogAvailable() and C.meters.clog ~= "0" then
       f:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
       M.clogOn = true
+      if LP and LP.LogShared then LP.LogShared(true) end
     else
+      if LP and LP.LogShared then LP.LogShared(false) end
       f:UnregisterAllEvents()
       M.clogOn, M.clog = nil, nil
     end
