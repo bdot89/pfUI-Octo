@@ -1141,31 +1141,67 @@ local function AddItemStart(id, item, meta, maps, look)
   return maps
 end
 
+-- What the quest log asks for and the database has not (OctoWoW adds and changes quests all the time, 24 Dec 2026):
+-- "Snowball slain: 0/1" names the creature, "Linen Cloth: 2/3" the item. Those are put with the quest's objectives, so a
+-- quest nobody has written down yet has its places on the map as well; only who takes it back is not known.
+local function WithLogLine(obj, mine, ids, others)
+  if not next(ids) and not next(others or ids) then return obj, mine end
+  for kind, list in pairs(obj or {}) do
+    if kind == "IR" then return obj, mine end
+    for _, id in pairs(list) do
+      if kind == "O" and others and others[id] or kind == (others and "U" or "I") and ids[id] then return obj, mine end
+    end
+  end
+  if not mine then
+    local own = {}
+    for kind, list in pairs(obj or {}) do own[kind] = list end
+    obj, mine = own, {}
+  end
+  local function Add(kind, from)
+    if not next(from or {}) then return end
+    if not mine[kind] then
+      mine[kind] = {}
+      for _, id in pairs(obj[kind] or {}) do insert(mine[kind], id) end
+      obj[kind] = mine[kind]
+    end
+    for id in pairs(from) do insert(obj[kind], id) end
+  end
+  Add(others and "U" or "I", ids)
+  Add("O", others)
+  return obj, mine
+end
+local function Unknown(qlogid)
+  if not qlogid then return end
+  local title, level = compat.GetQuestLogTitle(qlogid)
+  return title and { title = title, lvl = level, min = level }
+end
+
 -- SearchQuestID
 -- Scans for all quests with a specified ID
 -- Adds map nodes for each objective and involved units
 -- Returns its map table
 function pfDatabase:SearchQuestID(id, meta, maps)
-  if not quests[id] then
+  local record = quests[id] or Unknown(meta and meta["qlogid"])
+  if not record then
     return
   end
   local maps = maps or {}
   local meta = meta or {}
 
   meta["questid"] = id
-  meta["quest"] = pfDB.quests.loc[id] and pfDB.quests.loc[id].T
-  meta["qlvl"] = quests[id]["lvl"]
-  meta["qmin"] = quests[id]["min"]
+  meta["quest"] = pfDB.quests.loc[id] and pfDB.quests.loc[id].T or record.title
+  meta["qlvl"] = record["lvl"]
+  meta["qmin"] = record["min"]
 
   -- the map notes this quest's places for the cluster pins while this list is there
   if meta.quest then pfMap.unifiedcache[meta.quest] = {} end
 
   if pfQuest_config["currentquestgivers"] == "1" then
     -- search quest-starter
-    if quests[id]["start"] and not meta["qlogid"] then
+    if record["start"] and not meta["qlogid"] then
       -- units
-      if quests[id]["start"]["U"] then
-        for _, unit in pairs(quests[id]["start"]["U"]) do
+      if record["start"]["U"] then
+        for _, unit in pairs(record["start"]["U"]) do
           meta = meta or {}
           meta["QTYPE"] = "NPC_START"
           meta["layer"] = meta["layer"] or 4
@@ -1175,8 +1211,8 @@ function pfDatabase:SearchQuestID(id, meta, maps)
       end
 
       -- objects
-      if quests[id]["start"]["O"] then
-        for _, object in pairs(quests[id]["start"]["O"]) do
+      if record["start"]["O"] then
+        for _, object in pairs(record["start"]["O"]) do
           meta = meta or {}
           meta["QTYPE"] = "OBJECT_START"
           meta["texture"] = pfQuestConfig.path .. "\\img\\available_c"
@@ -1186,7 +1222,7 @@ function pfDatabase:SearchQuestID(id, meta, maps)
     end
 
     -- search quest-ender
-    if quests[id]["end"] then
+    if record["end"] then
       -- compute complete state once, outside both ender loops
       local ender_texture
       if meta["qlogid"] then
@@ -1195,7 +1231,7 @@ function pfDatabase:SearchQuestID(id, meta, maps)
         -- live objective count alone. Static quests with no objective table
         -- are genuine talk/report quests and are ready as soon as accepted.
         local _, _, _, _, _, complete = compat.GetQuestLogTitle(meta["qlogid"])
-        local ready = complete == true or complete == 1 or (not quests[id]["obj"]
+        local ready = complete == true or complete == 1 or (not record["obj"]
           and not (pfDB.quests.requireClientCompletion and pfDB.quests.requireClientCompletion[id]))
         ender_texture = ready and pfQuestConfig.path .. "\\img\\complete_c"
           or pfQuestConfig.path .. "\\img\\complete"
@@ -1204,8 +1240,8 @@ function pfDatabase:SearchQuestID(id, meta, maps)
       end
 
       -- units
-      if quests[id]["end"]["U"] then
-        for _, unit in pairs(quests[id]["end"]["U"]) do
+      if record["end"]["U"] then
+        for _, unit in pairs(record["end"]["U"]) do
           meta["texture"] = ender_texture
           meta["QTYPE"] = "NPC_END"
           maps = pfDatabase:SearchMobID(unit, meta, maps, 0)
@@ -1213,8 +1249,8 @@ function pfDatabase:SearchQuestID(id, meta, maps)
       end
 
       -- objects
-      if quests[id]["end"]["O"] then
-        for _, object in pairs(quests[id]["end"]["O"]) do
+      if record["end"]["O"] then
+        for _, object in pairs(record["end"]["O"]) do
           meta["texture"] = ender_texture
           meta["QTYPE"] = "OBJECT_END"
           maps = pfDatabase:SearchObjectID(object, meta, maps, 0)
@@ -1224,14 +1260,16 @@ function pfDatabase:SearchQuestID(id, meta, maps)
   end
 
   -- the items that start it
-  if pfQuest_config["currentquestgivers"] == "1" and not meta["qlogid"] and quests[id]["start"] then
-    for _, item in pairs(quests[id]["start"]["I"] or {}) do
+  if pfQuest_config["currentquestgivers"] == "1" and not meta["qlogid"] and record["start"] then
+    for _, item in pairs(record["start"]["I"] or {}) do
       maps = AddItemStart(id, item, meta, maps)
     end
   end
 
   -- Clear and reuse the module-level parse_obj table
   clear_parse_obj()
+
+  local obj, mine = record["obj"]
 
   -- If QuestLogID is given, scan and add all finished objectives to blacklist
   if meta["qlogid"] then
@@ -1254,11 +1292,13 @@ function pfDatabase:SearchQuestID(id, meta, maps)
         -- spawn data
         if type == "monster" then
           local i, j, monsterName, objNum, objNeeded = strfind(text, pfUI.api.SanitizePattern(QUEST_MONSTERS_KILLED))
-          for id in pairs(pfDatabase:GetIDByName(monsterName, "units")) do
+          local monsters, things = pfDatabase:GetIDByName(monsterName, "units"), pfDatabase:GetIDByName(monsterName, "objects")
+          if not talk then obj, mine = WithLogLine(obj, mine, monsters, things) end
+          for id in pairs(monsters) do
             parse_obj["U"][id] = (objNum + 0 >= objNeeded + 0 or done) and "DONE" or "PROG"
           end
 
-          for id in pairs(pfDatabase:GetIDByName(monsterName, "objects")) do
+          for id in pairs(things) do
             parse_obj["O"][id] = (objNum + 0 >= objNeeded + 0 or done) and "DONE" or "PROG"
           end
         end
@@ -1266,7 +1306,9 @@ function pfDatabase:SearchQuestID(id, meta, maps)
         -- item data
         if type == "item" then
           local i, j, itemName, objNum, objNeeded = strfind(text, pfUI.api.SanitizePattern(QUEST_OBJECTS_FOUND))
-          for id in pairs(pfDatabase:GetIDByName(itemName, "items")) do
+          local found = pfDatabase:GetIDByName(itemName, "items")
+          obj, mine = WithLogLine(obj, mine, found)
+          for id in pairs(found) do
             parse_obj["I"][id] = (objNum + 0 >= objNeeded + 0 or done) and "DONE" or "PROG"
           end
         end
@@ -1275,15 +1317,15 @@ function pfDatabase:SearchQuestID(id, meta, maps)
   end
 
   -- search quest-objectives
-  if quests[id]["obj"] then
+  if obj then
     local skip_objects
     local skip_creatures
 
     -- item requirements
-    if quests[id]["obj"]["IR"] then
+    if obj["IR"] then
       local requirement
 
-      for _, item in pairs(quests[id]["obj"]["IR"]) do
+      for _, item in pairs(obj["IR"]) do
         if itemreq[item] then
           requirement = pfDB["items"]["loc"][item] or UNKNOWN
 
@@ -1323,8 +1365,8 @@ function pfDatabase:SearchQuestID(id, meta, maps)
     end
 
     -- units
-    if quests[id]["obj"]["U"] then
-      for _, unit in pairs(quests[id]["obj"]["U"]) do
+    if obj["U"] then
+      for _, unit in pairs(obj["U"]) do
         if not parse_obj["U"][unit] or parse_obj["U"][unit] ~= "DONE" then
           if not skip_creatures or not skip_creatures[unit] then
             meta = meta or {}
@@ -1337,8 +1379,8 @@ function pfDatabase:SearchQuestID(id, meta, maps)
     end
 
     -- objects
-    if quests[id]["obj"]["O"] then
-      for _, object in pairs(quests[id]["obj"]["O"]) do
+    if obj["O"] then
+      for _, object in pairs(obj["O"]) do
         if not parse_obj["O"][object] or parse_obj["O"][object] ~= "DONE" then
           if not skip_objects or not skip_objects[object] then
             meta = meta or {}
@@ -1352,8 +1394,8 @@ function pfDatabase:SearchQuestID(id, meta, maps)
     end
 
     -- items
-    if quests[id]["obj"]["I"] then
-      for _, item in pairs(quests[id]["obj"]["I"]) do
+    if obj["I"] then
+      for _, item in pairs(obj["I"]) do
         if not parse_obj["I"][item] or parse_obj["I"][item] ~= "DONE" then
           meta = meta or {}
           meta["texture"] = nil
@@ -1369,8 +1411,8 @@ function pfDatabase:SearchQuestID(id, meta, maps)
     end
 
     -- areatrigger
-    if quests[id]["obj"]["A"] then
-      for _, areatrigger in pairs(quests[id]["obj"]["A"]) do
+    if obj["A"] then
+      for _, areatrigger in pairs(obj["A"]) do
         meta = meta or {}
         meta["texture"] = nil
         meta["layer"] = 2
@@ -1380,8 +1422,8 @@ function pfDatabase:SearchQuestID(id, meta, maps)
     end
 
     -- zones
-    if quests[id]["obj"]["Z"] then
-      for _, zone in pairs(quests[id]["obj"]["Z"]) do
+    if obj["Z"] then
+      for _, zone in pairs(obj["Z"]) do
         meta = meta or {}
         meta["texture"] = nil
         meta["layer"] = 2
@@ -1578,7 +1620,7 @@ function pfDatabase:RestoreActive(title, except)
   local tracking = tonumber(pfQuest_config["trackingmethod"])
   if tracking == 3 or tracking == 4 then return end
   for id, active in pairs(pfQuest.questlog) do
-    if type(id) == "number" and id ~= except and active.qlogid and (active.title == title or Pack.Name("quests", id) == title)
+    if id ~= except and active.qlogid and (active.title == title or type(id) == "number" and Pack.Name("quests", id) == title)
       and (tracking ~= 2 or IsQuestWatched(active.qlogid)) then
       self:SearchQuestID(id, { ["addon"] = "PFQUEST", ["qlogid"] = active.qlogid })
     end
@@ -1870,7 +1912,7 @@ function pfDatabase:GetQuestIDs(qid, preserveQuestLogSelection)
       score = 1
 
       -- check level and set score
-      if quests[id]["lvl"] == level then
+      if record["lvl"] == level then
         score = score + 8
       end
 

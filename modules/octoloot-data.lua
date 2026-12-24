@@ -1248,6 +1248,7 @@ Q^TimbermawHold^A^41934^0^
 Q^TimbermawHold^A^42022^1^
 Q^TimbermawHold^A^41966^0^13468,61197
 Q^TimbermawHold^A^41937^1^
+Q^TimbermawHold^H^41931^0^
 Q^TimbermawHold^H^42009^0^
 Q^WailingCaverns^H^1486^1^6480,918
 Q^WailingCaverns^H^959^0^
@@ -1776,6 +1777,7 @@ Q^EmeraldSanctum^H^41007^0^
 Q^EmeraldSanctum^H^41055^0^
 Q^EmeraldSanctum^H^41341^0^
 Q^EmeraldSanctum^H^41810^0^
+Q^EmeraldSanctum^H^42005^0^
 Q^GilneasCity^A^41113^0^
 Q^GilneasCity^A^41289^0^
 Q^GilneasCity^H^40956^0^

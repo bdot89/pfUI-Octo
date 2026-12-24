@@ -16,6 +16,9 @@ try {
   # OctoShare death / crit feeds: their own tiny host (combat-log patterns)
   & $exe "tests/octoshare-deaths.lua" | Select-Object -Last 1
   $deaths = $LASTEXITCODE
+  # the quest part at work: a made-up character's quests, the map after every step (24 Dec 2026)
+  & $exe "tests/questlife.lua" | Select-Object -Last 3
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   # one set of files, two folder names (folder.lua): both tocs, the move of the settings, and every check above once more from UpsiUI
   & $exe "tests/folder.lua" | Select-Object -Last 5
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -66,6 +66,7 @@ function M.State(dir)
   end
   Patch(db.minimap, db["minimap-turtle"]) db["minimap-turtle"] = nil
   Patch(db.meta, db["meta-turtle"]) db["meta-turtle"] = nil
+  dofile(dir .. "/tools/pfquest-pack/octo.lua")(db)
 
   -- pfQuest-turtle: its importer took some reference-loot pools for items (their ids overlap real items), so an item can
   -- have an exact copy of its pool's sources, which makes impossible drops (Lost Soul from Onyxian Drake). Those are
