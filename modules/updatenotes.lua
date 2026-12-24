@@ -2,6 +2,14 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.24", {
+    { "Big fights cost less than half of what they did", "in our test fight (100 adds, 40 players, 140 nameplates) pfUI's cost went from 39 to 18 ms a frame during this work. Everything still works the way it did, it just stops doing the same work twice." },
+    { "Less memory garbage", "nameplates and DoT timers reuse their buff and debuff lists instead of making new ones all the time. The last change halved the garbage in that fight, which should mean fewer small hitches." },
+    { "Nameplates and your mouse", "with SuperWoW, moving the mouse over a crowd wakes up only the plate you point at, not every plate on the screen." },
+    { "Lighter macros", "in raids, macros no longer check themselves again on every single frame." },
+    { "Lighter damage meter, threat and combat log", "each hit is looked up once instead of several times, and the combat log window only writes the lines you can see." },
+    { "See what costs you FPS", "type /pfperf parts in a fight. It switches parts of pfUI off and on for a few seconds each and shows what every part costs. Your settings stay as they are." },
+  } },
   { "1.7.23", {
     { "Smoother in big AoE pulls", "with more than 30 nameplates up, the plates take turns instead of all redrawing at once. In a simulated raid fight with 100 adds, pfUI does almost half the work it did in 1.7.22. Your target, your mouseover and mobs that are casting still update on every frame, and health bars still move on every hit. With hundreds of plates up, colours and debuffs on other mobs can be up to about a second late." },
     { "Lighter damage meter, threat, combat text and DoT list", "combat lines are read with far fewer searches, and big jobs are spread over several frames instead of one long one." },
@@ -213,8 +221,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.85", {
     { "OctoTotems: shield and weapon imbue buttons", "(asked for by Lobo): your shield (charges and time left) and your weapon imbue (time left) can sit next to the totems and glow red while they are off. Click to cast, right-click to pick another. Turn them on under OctoTotems > Bars. The Sets page now has a Shield and an Imbue row to pick which one you keep up, or none." },
-  } },
-  { "1.4.84", {
-    { "OctoTotems: straight to your sets", "(asked for by Lobo): /coe sets or /totems sets opens the Sets page, and right-clicking a totem bar now has \"Edit sets...\". No need to drop a totem to change your set." },
   } },
 }

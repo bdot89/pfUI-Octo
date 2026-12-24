@@ -153,6 +153,17 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.24
+
+Coming from 1.7.23, a /reload is enough. From an older version, close the game completely first.
+
+- ⚡ **Big fights cost less than half of what they did:** in our test fight (100 adds, 40 players, 140 nameplates) pfUI's cost went from 39 to 18 ms a frame during this work. Everything still works the way it did, it just stops doing the same work twice.
+- 🧠 **Less memory garbage:** nameplates and DoT timers reuse their buff and debuff lists instead of making new ones all the time. The last change halved the garbage in that fight, which should mean fewer small hitches.
+- 🖱️ **Nameplates and your mouse:** with SuperWoW, moving the mouse over a crowd wakes up only the plate you point at, not every plate on the screen.
+- 🎯 **Lighter macros:** in raids, macros no longer check themselves again on every single frame.
+- 📊 **Lighter damage meter, threat and combat log:** each hit is looked up once instead of several times, and the combat log window only writes the lines you can see.
+- 🔬 **See what costs you FPS:** type `/pfperf parts` in a fight. It switches parts of pfUI off and on for a few seconds each and shows what every part costs. Your settings stay as they are.
+
 ## 📜 New in 1.7.23
 
 **New files: close the game completely and start it again.** /reload is not enough.
