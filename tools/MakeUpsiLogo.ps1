@@ -5,6 +5,7 @@ param([string]$Root = (Join-Path $PSScriptRoot ".."))
 #   docs\logo.png       512 x 512  web page, Discord
 #   docs\avatar.png     512 x 512  the same on a dark ground (round pictures: nothing is cut off)
 #   docs\banner.png     1280 x 640 the web page's top picture and link preview
+#   docs\features.png   1600 x 1530 everything inside, for Discord and the web page
 #   powershell -ExecutionPolicy Bypass -File tools\MakeUpsiLogo.ps1
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = "Stop"
@@ -57,24 +58,15 @@ $c = NewCanvas 512 512; Emblem $c[1] 0 0 512; $c[0].Save((Join-Path $Root "docs\
 $c = NewCanvas 512 512; Night $c[1] 512 512 @(, @(256, 256, 330, "1f7f92", 110)); Emblem $c[1] 26 26 460
 $c[0].Save((Join-Path $Root "docs\avatar.png"), $png)
 
-$c = NewCanvas 1280 640; $g = $c[1]
-Night $g 1280 640 @(@(330, 320, 480, "1f7f92", 120), @(1150, 40, 420, "8a6a2a", 60))
-Emblem $g 30 20 600
-$gold = [System.Drawing.SolidBrush]::new((Col "e8b85a")); $white = [System.Drawing.SolidBrush]::new((Col "eef3f8")); $soft = [System.Drawing.SolidBrush]::new((Col "93a9ba"))
-function Say([string]$t, [int]$px, $brush, [int]$x, [int]$y) {
-  $f = [System.Drawing.Font]::new($express, [single]$px, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-  $g.DrawString($t, $f, $brush, [single]$x, [single]$y, [System.Drawing.StringFormat]::GenericTypographic)
+# the banner and the poster are web pages (tools\art\*.html), drawn by Edge
+$c = NewCanvas 900 900; Emblem $c[1] 0 0 900; $c[0].Save((Join-Path $Root "docs\logo-crop.png"), $png)
+$edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+$tmp = Join-Path $env:TEMP "upsiui-art"
+foreach ($p in @(@("banner", 1280, 640), @("features", 1600, 1530))) {
+  $page = "file:///" + (Join-Path $PSScriptRoot "art\$($p[0]).html").Replace("\", "/")
+  $shot = Join-Path $Root "docs\$($p[0]).png"
+  Start-Process $edge -Wait -WindowStyle Hidden -ArgumentList "--headless=new", "--disable-gpu", "--hide-scrollbars", "--user-data-dir=`"$tmp`"", "--allow-file-access-from-files", "--window-size=$($p[1]),$($p[2])", "--screenshot=`"$shot`"", "`"$page`""
 }
-Say "Your whole interface" 50 $white 670 118
-Say "in one addon" 50 $white 670 172
-Say "for OctoWoW (1.12)" 30 $gold 670 240
-$g.FillRectangle($gold, 670, 292, 540, 2)
-$y = 318
-foreach ($t in @("Unit frames, action bars, nameplates", "Meters, threat and combat text", "Ready-made layouts for every class", "Quests, bags, mail and auctions")) {
-  $g.FillPolygon($gold, [System.Drawing.Point[]]@([System.Drawing.Point]::new(677, $y + 6), [System.Drawing.Point]::new(684, $y + 13), [System.Drawing.Point]::new(677, $y + 20), [System.Drawing.Point]::new(670, $y + 13)))
-  Say $t 26 $white 700 $y; $y += 42
-}
-Say "Formerly pfUI Octo.  By Bdot89, based on pfUI by Shagu." 20 $soft 670 514
-$c[0].Save((Join-Path $Root "docs\banner.png"), $png)
+Remove-Item (Join-Path $Root "docs\logo-crop.png") # (only for the two pages)
 $src.Dispose()
-"logo.tga, logo.png, avatar.png, banner.png"
+"logo.tga, logo.png, avatar.png, banner.png, features.png"

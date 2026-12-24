@@ -1,0 +1,7 @@
+@font-face{font-family:Ex;src:url(../../fonts/Expressway.ttf)}
+@font-face{font-family:Fi;src:url(../../fonts/FiraSansCondensed-SemiBold.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080d13;color:#eef3f8;font-family:Fi;overflow:hidden}
+b{color:#f0c66a;font-weight:400}
+.gold{color:#e8b85a}
+i.d{flex:none;width:11px;height:11px;transform:rotate(45deg);background:linear-gradient(135deg,#7fe6f5,#1f8aa3);border:1px solid #e8b85a;margin:0 13px 0 3px}

@@ -95,6 +95,8 @@ Everything below is **built in**, in one options window (`/pfui`), and each part
 
 ## 🌟 Take a look
 
+<img src="docs/features.png" alt="Everything inside UpsiUI" width="100%">
+
 <img src="docs/n-layoutmode.jpg" alt="Layout mode" width="100%">
 
 **🧭 Layout mode (`/moveui`):** every frame gets a labelled box on a grid. Drag and snap, resize with the wheel, **right-click a box for its options**.
