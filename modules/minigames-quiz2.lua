@@ -1,9 +1,8 @@
 if UpsiUI_Skip then return end -- pfUI Octo :: OctoArcade quiz questions, part 2 of 3: places, dungeons and raids (22 Nov 2026).
-pfUI.minigameData = pfUI.minigameData or { quiz = {} }
-local Q = pfUI.minigameData.quiz
-local function Add(c, list) for _, e in ipairs(list) do e.c = c table.insert(Q, e) end end
+pfUI.minigameData = pfUI.minigameData or {}
+local function Add(c, text) table.insert(pfUI.minigameData, { c, text }) end
 
-Add("places", {
+Add("places", [[
   { q = "Which city is the dwarven capital?", a = { "Ironforge", "Stormwind", "Thelsamar", "Kharanos" } },
   { q = "Which city is the orc capital?", a = { "Orgrimmar", "Razor Hill", "Thunder Bluff", "Grom'gol" } },
   { q = "Which city sits on high mesas in Mulgore?", a = { "Thunder Bluff", "Bloodhoof Village", "Camp Taurajo", "Orgrimmar" } },
@@ -116,9 +115,9 @@ Add("places", {
   { q = "Which zone holds the gates of Ahn'Qiraj?", a = { "Silithus", "Tanaris", "Un'Goro Crater", "Thousand Needles" } },
   { q = "Which zone holds Ragefire Chasm?", a = { "Orgrimmar", "Durotar", "The Barrens", "Thunder Bluff" } },
   { q = "Which zone holds the Stockade?", a = { "Stormwind City", "Elwynn Forest", "Westfall", "Ironforge" } },
-})
+]])
 
-Add("dungeons", {
+Add("dungeons", [[
   { q = "Who leads the Defias in the Deadmines?", a = { "Edwin VanCleef", "Mr. Smite", "Captain Greenskin", "Gilnid" } },
   { q = "The Deadmines entrance is inside which Westfall town?", a = { "Moonbrook", "Sentinel Hill", "Goldshire", "Saldean's Farm" } },
   { q = "What is the Defias ship in the Deadmines called?", a = { "The Juggernaut", "The Lady Mehley", "The Maiden's Fancy", "The Bloodsail" } },
@@ -179,9 +178,9 @@ Add("dungeons", {
   { q = "Which Dire Maul East boss is a giant tree?", a = { "Tendris Warpwood", "Zevrim Thornhoof", "Hydrospawn", "Lethtendris" } },
   { q = "Which Dire Maul West boss is a demon held by pylons?", a = { "Immol'thar", "Tortheldrin", "Magister Kalendris", "Illyanna Ravenoak" } },
   { q = "Which little imp runs from you in Dire Maul East with a key?", a = { "Pusillin", "Skarr", "Pimgib", "Mushgog" } },
-})
+]])
 
-Add("raids", {
+Add("raids", [[
   { q = "Which raid holds Ragnaros the Firelord?", a = { "Molten Core", "Blackwing Lair", "Onyxia's Lair", "Zul'Gurub" } },
   { q = "Which item must be used to douse the Molten Core runes?", a = { "Aqual Quintessence", "Eternal Quintessence", "Fiery Core", "Lava Core" } },
   { q = "Which Molten Core boss fears the raid and has lava bombs?", a = { "Magmadar", "Gehennas", "Garr", "Shazzrah" } },
@@ -242,4 +241,4 @@ Add("raids", {
   { q = "Which green dragon world boss splits into three shades of itself?", a = { "Taerar", "Lethon", "Emeriss", "Ysondre" } },
   { q = "Which green dragon world boss spawns putrid mushrooms?", a = { "Emeriss", "Taerar", "Lethon", "Ysondre" } },
   { q = "Which green dragon world boss summons demented druids?", a = { "Ysondre", "Emeriss", "Lethon", "Taerar" } },
-})
+]])

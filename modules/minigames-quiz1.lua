@@ -1,11 +1,12 @@
 if UpsiUI_Skip then return end -- pfUI Octo :: OctoArcade quiz questions, part 1 of 3: lore, history and characters (22 Nov 2026).
 -- Written for pfUI Octo; classic (1.12) Azeroth only. Each entry: c = category, q = question, a = answers (the
 -- first is right; they are shuffled when asked), f = a short "did you know" shown after the answer (optional).
-pfUI.minigameData = pfUI.minigameData or { quiz = {} }
-local Q = pfUI.minigameData.quiz
-local function Add(c, list) for _, e in ipairs(list) do e.c = c table.insert(Q, e) end end
+-- (24 Dec 2026: 1,322 tables and 2,194 strings, 286 KB, were made of these at every login. Each list is text now - the same Lua as
+-- before between the [[ and the ]] - and minigames.lua makes the questions of it when the quiz is first opened: MG.DATA.quiz)
+pfUI.minigameData = pfUI.minigameData or {}
+local function Add(c, text) table.insert(pfUI.minigameData, { c, text }) end
 
-Add("lore", {
+Add("lore", [[
   { q = "What was Deathwing called before he was corrupted?", a = { "Neltharion", "Nozdormu", "Malygos", "Galakrond" }, f = "He was the Earth-Warder, Aspect of the black dragonflight." },
   { q = "Which dragon Aspect is the Life-Binder?", a = { "Alexstrasza", "Ysera", "Nozdormu", "Malygos" } },
   { q = "Which dragon Aspect watches over the Emerald Dream?", a = { "Ysera", "Alexstrasza", "Onyxia", "Nozdormu" } },
@@ -171,9 +172,9 @@ Add("lore", {
   { q = "Which faction is made of brood of Nozdormu guarding Silithus?", a = { "The Brood of Nozdormu", "The Wyrmrest Accord", "The Bronze Ring", "The Timewalkers" } },
   { q = "Which pirate crew sails from the Bloodsail fleet?", a = { "The Bloodsail Buccaneers", "The Southsea Freebooters", "The Defias", "The Blackwater Raiders" } },
   { q = "Which ogre leads the Stonemaul clan beside Brackenwall Village?", a = { "Mok'Morokk", "King Gordok", "Gath'Ilzogg", "Tharil'zun" } },
-})
+]])
 
-Add("characters", {
+Add("characters", [[
   { q = "Who is Warchief of the Horde in the original game?", a = { "Thrall", "Garrosh Hellscream", "Vol'jin", "Cairne Bloodhoof" } },
   { q = "Who leads the Forsaken?", a = { "Sylvanas Windrunner", "Varimathras", "Nathanos", "Belmont" } },
   { q = "Which Forsaken ranger lord waits at Marris Stead in the Eastern Plaguelands?", a = { "Nathanos Blightcaller", "Tirion Fordring", "Lord Maxwell Tyrosus", "Duke Nicholas Zverenhoff" }, f = "He was the only human ever made a ranger lord of Quel'Thalas." },
@@ -218,4 +219,4 @@ Add("characters", {
   { q = "Which four Naxxramas death knights ride as the Four Horsemen? Name the one who is a highlord.", a = { "Highlord Mograine", "Thane Korth'azz", "Lady Blaumeux", "Sir Zeliek" } },
   { q = "Which abomination in Naxxramas is 'Patchwerk want to play'?", a = { "Patchwerk", "Grobbulus", "Gluth", "Thaddius" } },
   { q = "Which Naxxramas creation is made of Stalagg and Feugen?", a = { "Thaddius", "Patchwerk", "Gluth", "Grobbulus" } },
-})
+]])

@@ -92,6 +92,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("dots", "vanilla", function (
   function D.SetWatched(key, on)
     if type(C.dots.raid) ~= "table" then C.dots.raid = {} end
     C.dots.raid[key] = on and "1" or "0"
+    D.lookN = (D.lookN or 0) + 1
     D.dirty = true
   end
   function D.SpellName(id)
@@ -331,6 +332,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("dots", "vanilla", function (
   local HARM, HELP = {}, {} -- (libclient.UnitAuras fills them again for every mob)
   -- fills u.auras (u.na of them) from the best source there is
   function D.Read(u, now)
+    u.readN = (u.readN or 0) + 1 -- (what is drawn from it is worked out again: D.PaintRow)
     if u.stress then return D.StressRead(u, now) end -- (the stress test's pretend mobs, perf.lua)
     local g, me = u.guid, D.Me()
     u.na, u.cc, u.reflect = 0, nil, nil
@@ -884,6 +886,33 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("dots", "vanilla", function (
     return row
   end
 
+  -- an icon's sizes, fonts and places from the settings
+  local function LayoutIcon(f)
+    local isz, b, font = Num("iconsize", 18), Num("bordersize", 1), Font()
+    f:SetWidth(isz)
+    f:SetHeight(isz)
+    f.tex:ClearAllPoints()
+    f.tex:SetPoint("TOPLEFT", f, "TOPLEFT", b, -b)
+    f.tex:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -b, b)
+    f.time:ClearAllPoints()
+    f.time:SetPoint("CENTER", f, "CENTER", Num("timerx", 0), Num("timery", 0))
+    f.time:SetFont(font, FS("timersize", 10), "OUTLINE")
+    f.stack:ClearAllPoints()
+    f.stack:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", Num("stackx", 0), 1 + Num("stacky", 0))
+    f.stack:SetFont(font, FS("stacksize", 9), "OUTLINE")
+    f.place = nil
+    f:Hide()
+  end
+  -- (24 Dec 2026: 8 rows x 18 icons = 760 pieces were made at every login. An icon is made when a debuff first wants it)
+  local function IconFor(row, i)
+    local f = row.icons[i]
+    if not f then
+      f = NewIcon(row, i)
+      LayoutIcon(f)
+    end
+    return f
+  end
+
   -- sizes, fonts and places from the settings (when they change)
   function D.LayoutRow(row)
     local s = S()
@@ -956,24 +985,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("dots", "vanilla", function (
     else row.armor:SetPoint("CENTER", row.bar, "CENTER", off, 0) end
     if s.armoricon == "right" then row.shield:SetPoint("LEFT", row.armor, "RIGHT", 2, 0)
     else row.shield:SetPoint("RIGHT", row.armor, "LEFT", -2, 0) end
-    local tsz, ssz2 = FS("timersize", 10), FS("stacksize", 9)
-    for i = 1, MAXICONS do
-      local f = row.icons[i] or NewIcon(row, i)
-      f:SetWidth(isz)
-      f:SetHeight(isz)
-      local b = Num("bordersize", 1)
-      f.tex:ClearAllPoints()
-      f.tex:SetPoint("TOPLEFT", f, "TOPLEFT", b, -b)
-      f.tex:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -b, b)
-      f.time:ClearAllPoints()
-      f.time:SetPoint("CENTER", f, "CENTER", Num("timerx", 0), Num("timery", 0))
-      f.time:SetFont(font, tsz, "OUTLINE")
-      f.stack:ClearAllPoints()
-      f.stack:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", Num("stackx", 0), 1 + Num("stacky", 0))
-      f.stack:SetFont(font, ssz2, "OUTLINE")
-      f.place = nil
-      f:Hide()
-    end
+    for i = 1, table.getn(row.icons) do LayoutIcon(row.icons[i]) end
+    row.pick = nil
     row:SetWidth(math.max(mainx, otherx, markx) + (inv and (ow + mw) or (per * iw)) + 2)
     row.per = per
   end
@@ -986,34 +999,45 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("dots", "vanilla", function (
     local x = side == "m" and (row.mainx + (n - 1) * row.mstep) or (row.otherx + (n - 1) * row.ostep)
     f:SetPoint("LEFT", row, "LEFT", x, 0)
   end
+  -- a text set only when it says something else
+  local function Say(fs, txt)
+    if fs.said ~= txt then
+      fs.said = txt
+      fs:SetText(txt)
+    end
+  end
+  -- the time on an icon (all that moves between two looks at the mob)
+  local function PaintTime(f, a, t, s)
+    local left = a.kind ~= "missing" and a.ends and (a.ends - t)
+    if not left or left <= 0 or s.timers ~= "1" then f.secs = nil Say(f.time, "") return end
+    local r, g, b = D.Named(s.timercolor, a)
+    -- the last seconds: tenths in white / red (Cursive's "decimal duration")
+    if left < Num("warn", 3) then
+      local dr, dg, db = D.Named(s.decimalcolor, a)
+      if dr then r, g, b = dr, dg, db end
+    end
+    if not r then f.secs = nil Say(f.time, "") return end
+    if f.tr ~= r or f.tg ~= g or f.tb ~= b then
+      f.tr, f.tg, f.tb = r, g, b
+      f.time:SetTextColor(r, g, b)
+    end
+    -- (whole seconds: a new text once a second, not ten times)
+    local whole = left < 100 and left >= Num("decimals", 0) and math.ceil(left) or nil
+    if whole and f.secs == whole then return end
+    f.secs = whole
+    Say(f.time, D.TimeText(left))
+  end
   local function PaintIcon(row, f, a, t, s)
     f.aura = a
     f.tex:SetTexture(a.icon)
-    local left = a.ends and (a.ends - t)
     if a.kind == "missing" then
       f.tex:SetVertexColor(.4, .4, .4)
       f:SetAlpha(.55)
-      f.time:SetText("")
     else
       f.tex:SetVertexColor(1, 1, 1)
       f:SetAlpha(1)
-      if left and left > 0 and s.timers == "1" then
-        local r, g, b = D.Named(s.timercolor, a)
-        -- the last seconds: tenths in white / red (Cursive's "decimal duration")
-        if left < Num("warn", 3) then
-          local dr, dg, db = D.Named(s.decimalcolor, a)
-          if dr then r, g, b = dr, dg, db end
-        end
-        if r then
-          f.time:SetTextColor(r, g, b)
-          f.time:SetText(D.TimeText(left))
-        else
-          f.time:SetText("")
-        end
-      else
-        f.time:SetText("")
-      end
     end
+    PaintTime(f, a, t, s)
     if a.stacks and a.stacks > 1 then
       local r, g, b = D.Named(s.stackcolor, a)
       f.stack:SetTextColor(r or 1, g or 1, b or 1)
@@ -1056,8 +1080,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("dots", "vanilla", function (
     else
       row.edge:SetVertexColor(0, 0, 0, 1)
     end
-    row.name:SetText(s.name == "1" and (u.name or "") or "")
-    row.hp:SetText(s.hp == "1" and (math.floor(pct * 100 + .5) .. "%") or "")
+    Say(row.name, s.name == "1" and (u.name or "") or "")
+    Say(row.hp, s.hp == "1" and (math.floor(pct * 100 + .5) .. "%") or "")
     -- armour: live / total (highest seen) / removed, coloured green -> yellow -> red as it drops
     if s.armor == "1" and u.armor then
       local total = u.armormax or u.armor
@@ -1104,15 +1128,29 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("dots", "vanilla", function (
       row.flash:Hide()
     end
     -- the icons: the main group beside the bar, the "other side" group past the mark
+    -- (24 Dec 2026: picked, sorted and painted anew ten times a second, 40% of this part's work, while the mob's auras
+    -- are read about once a second. The pick now holds until they are read again or a setting changes - at most a second -
+    -- and in between only the times count down)
     u.main, u.other = u.main or {}, u.other or {}
-    if not u.test then D.Shown(u, u.main, u.other) end
+    if u.test then row.pick = nil else
+      if u.pickRead ~= u.readN or u.pickLook ~= D.lookN or t < u.pickAt or t - u.pickAt >= 1 then
+        D.Shown(u, u.main, u.other)
+        D.picks = (D.picks or 0) + 1
+        u.pick, u.pickRead, u.pickLook, u.pickAt = D.picks, u.readN, D.lookN, t
+      end
+      if row.pick == u.pick then
+        for i = 1, row.nicons do PaintTime(row.icons[i], row.icons[i].aura, t, s) end
+        return
+      end
+      row.pick = u.pick
+    end
     local per = row.per or 14
     local k = 0
     for i = 1, per do
       local a = u.main[i]
       if not a then break end
       k = k + 1
-      local f = row.icons[k]
+      local f = IconFor(row, k)
       Place(row, f, "m", i)
       PaintIcon(row, f, a, t, s)
     end
@@ -1120,10 +1158,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("dots", "vanilla", function (
       local a = u.other[i]
       if not a or k >= MAXICONS then break end
       k = k + 1
-      local f = row.icons[k]
+      local f = IconFor(row, k)
       Place(row, f, "o", i)
       PaintIcon(row, f, a, t, s)
     end
+    row.nicons = k
     for i = k + 1, MAXICONS do
       local f = row.icons[i]
       if f and f:IsShown() then
@@ -1159,28 +1198,29 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("dots", "vanilla", function (
     frame.title:SetText(s.title == "1" and "OctoDoTs" or "")
     frame.back:SetVertexColor(0, 0, 0, s.backdrop == "1" and .45 or 0)
     local rows, cols = Num("rows", 8), math.max(1, Num("cols", 1))
-    local gap = Num("spacing", 3)
-    local h, w = 10, 100
     local total = rows * cols
-    for i = 1, total do
-      local row = D.rows[i] or D.NewRow(frame)
-      D.rows[i] = row
-      D.LayoutRow(row)
-      row:ClearAllPoints()
-      local col = math.floor((i - 1) / rows)
-      local r = math.mod(i - 1, rows)
-      local y = r * (row:GetHeight() + gap)
-      local x = col * (row:GetWidth() + 8)
-      if s.grow == "UP" then row:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", x, y)
-      else row:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -y) end
-      h = math.max(h, y + row:GetHeight())
-      w = math.max(w, x + row:GetWidth())
-    end
+    -- (the first row says how large they all are; the others are made when a mob needs them)
+    for i = 1, math.max(1, math.min(total, table.getn(D.rows))) do D.PutRow(i) end
     for i = total + 1, table.getn(D.rows) do D.rows[i]:Hide() end
-    frame:SetWidth(w)
-    frame:SetHeight(h)
+    local rh, rw = D.rows[1]:GetHeight(), D.rows[1]:GetWidth()
+    frame:SetWidth(math.max(100, (cols - 1) * (rw + 8) + rw))
+    frame:SetHeight(math.max(10, (rows - 1) * (rh + Num("spacing", 3)) + rh))
     D.ReadHide()
+    D.lookN = (D.lookN or 0) + 1
     D.dirty = true
+  end
+  -- row i, made if need be, sized and at its place
+  function D.PutRow(i)
+    local row = D.rows[i] or D.NewRow(frame)
+    D.rows[i] = row
+    D.LayoutRow(row)
+    row:ClearAllPoints()
+    local rows = Num("rows", 8)
+    local y = math.mod(i - 1, rows) * (row:GetHeight() + Num("spacing", 3))
+    local x = math.floor((i - 1) / rows) * (row:GetWidth() + 8)
+    if S().grow == "UP" then row:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", x, y)
+    else row:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -y) end
+    return row
   end
   D.UpdateConfig = D.ApplyLayout
   -- back to the default place (Cursive's "Reset UI frames")
@@ -1257,9 +1297,23 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("dots", "vanilla", function (
   -- ---------------------------------------------------------------- the loop
 
   local nextScan, nextPaint, nextSlow = 0, 0, 0
+  -- the settings the icons are picked and coloured by: another value, and every row is worked out again
+  local LOOKKEYS = { "showmine", "showraid", "showother", "missing", "includeown", "mineorder", "order1", "order2", "order3", "order4",
+    "otherside", "stackcolor", "borderalpha", "border_ownclass", "border_ownraid", "border_otherclass", "border_otherraid" }
+  local lookWas = {}
+  local function Look(s)
+    local diff = lookWas.s ~= s or lookWas.hide ~= D.hide or lookWas.rorder ~= D.rorder
+    lookWas.s, lookWas.hide, lookWas.rorder = s, D.hide, D.rorder
+    for i = 1, table.getn(LOOKKEYS) do
+      local k = LOOKKEYS[i]
+      if lookWas[k] ~= s[k] then lookWas[k] = s[k] diff = true end
+    end
+    if diff then D.lookN = (D.lookN or 0) + 1 end
+  end
   -- draws D.list (or the made-up mobs) into the rows
   function D.Paint(t)
     local s = S()
+    Look(s)
     local list = D.list
     local test = D.Testing()
     if test then
@@ -1270,25 +1324,30 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("dots", "vanilla", function (
       D.fake = nil
     end
     local slots = D.Slots()
-    local shown = 0
+    local shown = math.min(slots, table.getn(list))
+    local show = s.show or "rows"
+    local vis = test or (shown > 0 and (show ~= "combat" or UnitAffectingCombat("player"))) or show == "always"
+    -- (the target bar only: the mob bars stay away, except in layout mode / a test so they can be moved)
+    if s.which == "target" and not test then vis = false end
+    frame.nshown = shown
+    -- (nobody sees them: not drawn)
+    if not vis then
+      if frame:IsShown() then frame:Hide() end
+      return
+    end
     for i = 1, slots do
       local row = D.rows[i]
       local u = list[i]
-      if row and u then
+      if u then
+        row = row or D.PutRow(i)
         D.PaintRow(row, u, t)
         if not row:IsShown() then row:Show() end
-        shown = shown + 1
       elseif row then
         row.guid = nil
         if row:IsShown() then row:Hide() end
       end
     end
-    local show = s.show or "rows"
-    local vis = test or (shown > 0 and (show ~= "combat" or UnitAffectingCombat("player"))) or show == "always"
-    -- (the target bar only: the mob bars stay away, except in layout mode / a test so they can be moved)
-    if s.which == "target" and not test then vis = false end
-    if vis and not frame:IsShown() then frame:Show() elseif not vis and frame:IsShown() then frame:Hide() end
-    frame.shown = shown
+    if not frame:IsShown() then frame:Show() end
   end
 
   -- expiring sound: once for each of your debuffs going under the warning time

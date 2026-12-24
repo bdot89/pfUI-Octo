@@ -14,8 +14,32 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
   -- Bests per mode go to guild / group (prefix pfArc, "^"-separated) and fill the Scores tab.
   local MG = { modes = {}, quiz = {}, aim = {} }
   pfUI.minigames = MG
-  local DATA = pfUI.minigameData or { quiz = {} }
+  -- the questions, DATA.quiz: made of the text in minigames-quiz1-3.lua the first time somebody asks for them
+  local raw = pfUI.minigameData or {}
+  pfUI.minigameData = nil
+  local DATA = setmetatable({}, { __index = function(t, k)
+    if k ~= "quiz" then return end
+    local list = {}
+    for _, d in ipairs(raw) do
+      for _, e in ipairs(assert(loadstring("return {" .. d[2] .. "}", "quiz " .. d[1]))()) do
+        e.c = d[1]
+        table.insert(list, e)
+      end
+    end
+    raw = nil
+    rawset(t, "quiz", list)
+    return list
+  end })
   MG.DATA = DATA
+  -- how many there are, without making them
+  function MG.Count()
+    if rawget(DATA, "quiz") then return table.getn(DATA.quiz) end
+    local n = 0
+    for _, d in ipairs(raw) do
+      for _ in string.gfind(d[2], "{ q = ") do n = n + 1 end
+    end
+    return n
+  end
   local floor, min, max, random, sqrt = math.floor, math.min, math.max, math.random, math.sqrt
   local WHITE = "Interface\\Buttons\\WHITE8X8"
   local ICON = "Interface\\Icons\\"
@@ -99,10 +123,241 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
   end
   MG.Button = Button
 
+  -- the arcade's two fonts: tall numbers and a small pixel font for labels
+  local FONTS = pfUI_DIR .. "fonts\\"
+  local NUM, PIX = FONTS .. "BigNoodleTitling.ttf", FONTS .. "Hooge.ttf"
+  local function Big(parent, size, r, g, b)
+    local t = parent:CreateFontString(nil, "OVERLAY")
+    t:SetFont(NUM, size, "OUTLINE")
+    t:SetTextColor(r or 1, g or 1, b or 1)
+    return t
+  end
+  local function Pix(parent, size, r, g, b)
+    local t = parent:CreateFontString(nil, "OVERLAY")
+    t:SetFont(PIX, size, "OUTLINE")
+    t:SetTextColor(r or .6, g or .62, b or .66)
+    return t
+  end
+  MG.Big, MG.Pix = Big, Pix
+
+  -- ---------------------------------------------------------------- what the sharing needs too (no window)
+  local win, launch -- (made on first use: MG.Build, MG.BuildLauncher)
+  local QZ, AM = MG.quiz, MG.aim
+  -- scores between players: lines waiting to go out, channels that asked, and what others said there since
+  local outq, pending, heard = {}, {}, {}
+  QZ.CATS = { { "lore", "Lore & history" }, { "characters", "Characters" }, { "places", "Places" }, { "dungeons", "Dungeons" },
+              { "raids", "Raids" }, { "classes", "Classes & races" }, { "professions", "Professions & mounts" },
+              { "items", "Items & sets" }, { "pvp", "PvP" }, { "world", "Around the world" } }
+  -- (22 Nov 2026, user: "make 3 difficulties Normal, Heroic, Mythic make them all have their own scoreboards you get
+  -- more score the faster you answer ... 10,25,40 questions all timed ... make it all look amazing and quiz styled")
+  -- Ranked runs: a set number of questions drawn from EVERY category (the category switches are for practice only, so
+  -- the boards stay fair), a clock on each. A right answer is worth 1000 in the first second, falling to 250 at the
+  -- buzzer, times the difficulty, plus 10% for each right answer in a row before it (up to +50%). Each difficulty has its
+  -- own board (qnormal / qheroic / qmythic). The old endless quiz stays as Practice (no board).
+  QZ.DIFFS = {
+    { key = "normal", board = "qnormal", name = "Normal", n = 10, secs = 20, mult = 1, icon = "INV_Misc_Book_11",
+      col = { .3, .75, 1 }, tip = "A warm-up: ten questions, twenty seconds each." },
+    { key = "heroic", board = "qheroic", name = "Heroic", n = 25, secs = 15, mult = 1.5, icon = "Spell_Holy_PowerInfusion",
+      col = { .72, .45, 1 }, tip = "Twenty-five questions, fifteen seconds each, points x1.5." },
+    { key = "mythic", board = "qmythic", name = "Mythic", n = 40, secs = 10, mult = 2, icon = "INV_Misc_Head_Dragon_Black",
+      col = { 1, .5, .12 }, tip = "Forty questions, ten seconds each, points x2. Only the sharpest." },
+  }
+  QZ.DIFF = {}
+  for _, d in ipairs(QZ.DIFFS) do QZ.DIFF[d.key] = d end
+  -- points for a right answer with `left` seconds still on the clock; streak = right answers in a row, this one included
+  function QZ.Points(d, left, streak)
+    local frac = min(1, max(0, (left or 0) / max(1, d.secs - 1)))
+    local bonus = 1 + min(max((streak or 1) - 1, 0), 5) * .1
+    return floor((250 + 750 * frac) * d.mult * bonus + .5)
+  end
+  -- a grade from the share answered right
+  function QZ.Grade(right, n)
+    local pct = n > 0 and right / n * 100 or 0
+    if pct >= 100 then return "S", 1, .82, .3 end
+    if pct >= 90 then return "A", .3, 1, .55 end
+    if pct >= 75 then return "B", .35, .7, 1 end
+    if pct >= 60 then return "C", .8, .82, .86 end
+    if pct >= 40 then return "D", 1, .6, .3 end
+    return "F", 1, .35, .35
+  end
+
+  AM.MODES = {
+    { key = "gridshot", name = "Gridshot", icon = "Ability_Marksmanship", n = 3, tip = "Three targets at once - a new one for each you hit." },
+    { key = "hexakill", name = "Hexakill", icon = "Ability_Hunter_SniperShot", n = 6, tip = "Six targets at once. Speed and flow." },
+    { key = "reflex", name = "Reflex", icon = "Ability_Rogue_Sprint", n = 1, tip = "One target at a time that shrinks away in 1.5 s." },
+    { key = "precision", name = "Precision", icon = "Ability_Hunter_SniperShot", n = 2, tip = "Small targets. Hits nearer the middle score more." },
+    { key = "tracking", name = "Tracking", icon = "Ability_Hunter_AspectOfTheFox", n = 1, tip = "Keep your mouse on the moving target. Points every tenth of a second." },
+    { key = "kick", name = "Kick!", icon = "Ability_Kick", n = 3, tip = "Casters fill their cast bars: click them before the cast ends. A finished cast costs you." },
+  }
+  for _, m in ipairs(AM.MODES) do MG.modes[m.key] = m end
+
+  -- realms (22 Nov 2026, user: "All scoreboards should show what realm the playername was on. NZ for N'zoth YS for
+  -- Y'Shaarj, CT for C'thun"): a short tag per realm, sent with every score. Others: the first two letters.
+  MG.REALMS = { nzoth = { "NZ", .72, .48, 1 }, yshaarj = { "YS", .35, .85, .55 }, cthun = { "CT", 1, .6, .25 } }
+  function MG.RealmTag(name)
+    local k = string.lower(string.gsub(tostring(name or ""), "[^%a]", ""))
+    local d = MG.REALMS[k]
+    if d then return d[1] end
+    if string.len(k) >= 2 then return string.upper(string.sub(k, 1, 2)) end
+    return "XX"
+  end
+  function MG.MyRealm()
+    local ok, n = pcall(GetRealmName)
+    return MG.RealmTag(ok and type(n) == "string" and n or "")
+  end
+  function MG.RealmColor(tag)
+    for _, d in pairs(MG.REALMS) do if d[1] == tag then return d[2], d[3], d[4] end end
+    return .62, .66, .74
+  end
+  function MG.RealmText(tag)
+    local r, g, b = MG.RealmColor(tag)
+    return string.format("|cff%02x%02x%02x%s|r", r * 255, g * 255, b * 255, tag or "??")
+  end
+
+  -- every board: the three quiz runs and the six aim modes (practice has none)
+  MG.BOARDS = {}
+  for _, d in ipairs(QZ.DIFFS) do
+    table.insert(MG.BOARDS, { key = d.board, group = "QUIZ", name = d.name, icon = d.icon, col = d.col, extra = "right", n = d.n,
+      desc = d.n .. " questions, " .. d.secs .. " s each, points x" .. d.mult .. ". Faster answers score more." })
+  end
+  for _, m in ipairs(AM.MODES) do
+    table.insert(MG.BOARDS, { key = m.key, group = "AIM TRAINER", name = m.name, icon = m.icon, extra = "acc", desc = m.tip })
+  end
+  MG.BOARD = {}
+  for _, b in ipairs(MG.BOARDS) do MG.BOARD[b.key] = b end
+
+  -- your own best on a board: score, extra (right answers / accuracy)
+  function MG.MyBest(key)
+    local _, me = Store()
+    if key == "quiz" then return me.quiz.best, nil end
+    for _, d in ipairs(QZ.DIFFS) do
+      if d.board == key then
+        local r = me.quiz.runs[d.key]
+        if r then return r.score, r.right end
+        return
+      end
+    end
+    local a = me.aim[key]
+    if a then return a.score, a.acc end
+  end
+  -- a board's rows, best first: { name, realm, v, acc, you }. Entries kept before realms were (by name alone) were heard
+  -- on your own realm.
+  function MG.Rows(key)
+    local s, _, myName = Store()
+    local mine = MG.MyRealm()
+    local rows = {}
+    for id, e in pairs(s.board[key] or {}) do
+      if type(e) == "table" and tonumber(e.v) then
+        table.insert(rows, { name = e.n or id, realm = e.r or mine, v = tonumber(e.v), acc = e.acc })
+      end
+    end
+    local v, acc = MG.MyBest(key)
+    if v and v > 0 then table.insert(rows, { name = myName, realm = mine, v = v, acc = acc, you = true }) end
+    table.sort(rows, function(a, b)
+      if a.v ~= b.v then return a.v > b.v end
+      return (a.name or "") < (b.name or "")
+    end)
+    return rows
+  end
+  function MG.Entry(key, name, realm)
+    local s = Store()
+    local b = s.board[key]
+    if not b then return end
+    return b[name .. "-" .. (realm or MG.MyRealm())] or b[name]
+  end
+
+  -- a new best goes to guild / group; others' are kept (never "|" in an addon message). The realm tag rides last.
+  function MG.Share(key, v, acc)
+    if S().share ~= "1" then return end
+    -- the whole realm hears it too, a few seconds later (MG.PushBest)
+    if MG.PushBest then MG.PushBest(key) end
+    if not SendAddonMessage then return end
+    local msg = "B^" .. key .. "^" .. floor(v) .. "^" .. floor(acc or 0) .. "^" .. MG.MyRealm()
+    for _, chan in ipairs(MG.Channels and MG.Channels() or { "GUILD" }) do pcall(SendAddonMessage, PREFIX, msg, chan) end
+  end
+  -- "B^mode^score^acc[^RT]" = the sender's own best; "R^mode^name^score^acc[^RT]" = a best they heard from someone else.
+  -- No tag (pfUI Octo before 1.2.18): the sender's realm, i.e. ours.
+  function MG.Receive(msg, from, chan)
+    if not from then return end
+    local _, _, short = string.find(from, "^([^%-]+)")
+    from = short or from
+    local _, _, key, v, acc, realm = string.find(msg or "", "^B%^(%a+)%^(%d+)%^(%d+)%^?(%u*)$")
+    local who = from
+    if not key then
+      _, _, key, who, v, acc, realm = string.find(msg or "", "^R%^(%a+)%^([^%^]+)%^(%d+)%^(%d+)%^?(%u*)$")
+      if not key then return end
+    end
+    if realm == "" then realm = nil end
+    MG.Keep(key, who, v, acc, realm)
+    -- (only while we have something to say there ourselves: MG.Answer)
+    if chan and (outq[1] or pending[chan]) then
+      local h = heard[chan]
+      if not h then h = {} heard[chan] = h end
+      local id = key .. "^" .. who .. "^" .. (realm or MG.MyRealm())
+      v = tonumber(v)
+      if (h[id] or -1) < v then h[id] = v end
+    end
+    if win and win:IsShown() and MG.cur == "board" then MG.Board() end
+  end
+
+  -- (22 Nov 2026, user: "can be enabled and disabled like anything else") the module switch (Quality of Life > Minigames
+  -- heading, or the Helpers card) unloads it at the next reload; switched off now, nothing opens or pops up meanwhile
+  function MG.On() return not (C.disabled and C.disabled.minigames == "1") end
+  function MG.Show(key)
+    if not MG.On() then
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffOctoArcade|r is switched off (Quality of Life > Minigames).")
+      return
+    end
+    key = key or MG.cur or "quiz"
+    if UnitAffectingCombat and UnitAffectingCombat("player") then
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffOctoArcade|r: not in combat.")
+      return
+    end
+    MG.Build()
+    -- another tab mid-run: the run ends (its clock would keep going while it is out of sight)
+    if key ~= "quiz" and MG.quiz.Abandon then MG.quiz.Abandon() end
+    MG.cur = key
+    local ar, ag, ab = Accent()
+    win.top:SetVertexColor(ar, ag, ab, .9)
+    win:SetScale(tonumber(S().scale) or 1)
+    if S().x then
+      win:ClearAllPoints()
+      win:SetPoint("CENTER", UIParent, "CENTER", S().x, S().y)
+    end
+    for k, p in pairs(MG.pages) do if k == key then p:Show() else p:Hide() end end
+    for _, t in ipairs(win.tabs) do
+      if t.key == key then
+        t.locked = true
+        t.Paint(ar * .35, ag * .35, ab * .35, 1)
+        t.edge:SetVertexColor(ar, ag, ab, 1)
+      else
+        t.locked = nil
+        t.Paint(.1, .105, .12, 1)
+        t.edge:SetVertexColor(.25, .26, .29, 1)
+      end
+    end
+    if key == "quiz" then MG.quiz.Open() elseif key == "aim" then MG.aim.Open() else MG.Board() end
+    win:Show()
+  end
+  function MG.Close()
+    if not win then return end
+    if MG.aim.state == "run" or MG.aim.state == "count" then MG.aim.Finish(true) end
+    if MG.quiz.Abandon then MG.quiz.Abandon() end
+    win:Hide()
+  end
+  function MG.Toggle(key)
+    if win and win:IsShown() and (not key or key == MG.cur) then MG.Close() else MG.Show(key) end
+  end
+
   -- ---------------------------------------------------------------- the window
+  -- (24 Dec 2026) the window with its three pages, and the launcher further down (740 frames, textures and texts), were made at
+  -- every login, for a game most people open once a week. They are made when they are first shown now. The two functions are
+  -- not indented: it is the module as it was.
+  function MG.Build()
+  if win then return end
 
   local W_W, W_H = 540, 430
-  local win = CreateFrame("Frame", "pfOctoArcade", UIParent)
+  win = CreateFrame("Frame", "pfOctoArcade", UIParent)
   MG.win = win
   win:SetWidth(W_W)
   win:SetHeight(W_H)
@@ -174,108 +429,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
   end
   MG.pages = { quiz = Page(), aim = Page(), board = Page() }
 
-  -- (22 Nov 2026, user: "can be enabled and disabled like anything else") the module switch (Quality of Life > Minigames
-  -- heading, or the Helpers card) unloads it at the next reload; switched off now, nothing opens or pops up meanwhile
-  function MG.On() return not (C.disabled and C.disabled.minigames == "1") end
-  function MG.Show(key)
-    if not MG.On() then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffOctoArcade|r is switched off (Quality of Life > Minigames).")
-      return
-    end
-    key = key or MG.cur or "quiz"
-    if UnitAffectingCombat and UnitAffectingCombat("player") then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffOctoArcade|r: not in combat.")
-      return
-    end
-    -- another tab mid-run: the run ends (its clock would keep going while it is out of sight)
-    if key ~= "quiz" and MG.quiz.Abandon then MG.quiz.Abandon() end
-    MG.cur = key
-    local ar, ag, ab = Accent()
-    win.top:SetVertexColor(ar, ag, ab, .9)
-    win:SetScale(tonumber(S().scale) or 1)
-    if S().x then
-      win:ClearAllPoints()
-      win:SetPoint("CENTER", UIParent, "CENTER", S().x, S().y)
-    end
-    for k, p in pairs(MG.pages) do if k == key then p:Show() else p:Hide() end end
-    for _, t in ipairs(win.tabs) do
-      if t.key == key then
-        t.locked = true
-        t.Paint(ar * .35, ag * .35, ab * .35, 1)
-        t.edge:SetVertexColor(ar, ag, ab, 1)
-      else
-        t.locked = nil
-        t.Paint(.1, .105, .12, 1)
-        t.edge:SetVertexColor(.25, .26, .29, 1)
-      end
-    end
-    if key == "quiz" then MG.quiz.Open() elseif key == "aim" then MG.aim.Open() else MG.Board() end
-    win:Show()
-  end
-  function MG.Close()
-    if MG.aim.state == "run" or MG.aim.state == "count" then MG.aim.Finish(true) end
-    if MG.quiz.Abandon then MG.quiz.Abandon() end
-    win:Hide()
-  end
-  function MG.Toggle(key)
-    if win:IsShown() and (not key or key == MG.cur) then MG.Close() else MG.Show(key) end
-  end
-
   -- ---------------------------------------------------------------- the quiz
-
-  -- the arcade's two fonts: tall numbers and a small pixel font for labels
-  local FONTS = pfUI_DIR .. "fonts\\"
-  local NUM, PIX = FONTS .. "BigNoodleTitling.ttf", FONTS .. "Hooge.ttf"
-  local function Big(parent, size, r, g, b)
-    local t = parent:CreateFontString(nil, "OVERLAY")
-    t:SetFont(NUM, size, "OUTLINE")
-    t:SetTextColor(r or 1, g or 1, b or 1)
-    return t
-  end
-  local function Pix(parent, size, r, g, b)
-    local t = parent:CreateFontString(nil, "OVERLAY")
-    t:SetFont(PIX, size, "OUTLINE")
-    t:SetTextColor(r or .6, g or .62, b or .66)
-    return t
-  end
-  MG.Big, MG.Pix = Big, Pix
-
-  local QZ = MG.quiz
-  QZ.CATS = { { "lore", "Lore & history" }, { "characters", "Characters" }, { "places", "Places" }, { "dungeons", "Dungeons" },
-              { "raids", "Raids" }, { "classes", "Classes & races" }, { "professions", "Professions & mounts" },
-              { "items", "Items & sets" }, { "pvp", "PvP" }, { "world", "Around the world" } }
-  -- (22 Nov 2026, user: "make 3 difficulties Normal, Heroic, Mythic make them all have their own scoreboards you get
-  -- more score the faster you answer ... 10,25,40 questions all timed ... make it all look amazing and quiz styled")
-  -- Ranked runs: a set number of questions drawn from EVERY category (the category switches are for practice only, so
-  -- the boards stay fair), a clock on each. A right answer is worth 1000 in the first second, falling to 250 at the
-  -- buzzer, times the difficulty, plus 10% for each right answer in a row before it (up to +50%). Each difficulty has its
-  -- own board (qnormal / qheroic / qmythic). The old endless quiz stays as Practice (no board).
-  QZ.DIFFS = {
-    { key = "normal", board = "qnormal", name = "Normal", n = 10, secs = 20, mult = 1, icon = "INV_Misc_Book_11",
-      col = { .3, .75, 1 }, tip = "A warm-up: ten questions, twenty seconds each." },
-    { key = "heroic", board = "qheroic", name = "Heroic", n = 25, secs = 15, mult = 1.5, icon = "Spell_Holy_PowerInfusion",
-      col = { .72, .45, 1 }, tip = "Twenty-five questions, fifteen seconds each, points x1.5." },
-    { key = "mythic", board = "qmythic", name = "Mythic", n = 40, secs = 10, mult = 2, icon = "INV_Misc_Head_Dragon_Black",
-      col = { 1, .5, .12 }, tip = "Forty questions, ten seconds each, points x2. Only the sharpest." },
-  }
-  QZ.DIFF = {}
-  for _, d in ipairs(QZ.DIFFS) do QZ.DIFF[d.key] = d end
-  -- points for a right answer with `left` seconds still on the clock; streak = right answers in a row, this one included
-  function QZ.Points(d, left, streak)
-    local frac = min(1, max(0, (left or 0) / max(1, d.secs - 1)))
-    local bonus = 1 + min(max((streak or 1) - 1, 0), 5) * .1
-    return floor((250 + 750 * frac) * d.mult * bonus + .5)
-  end
-  -- a grade from the share answered right
-  function QZ.Grade(right, n)
-    local pct = n > 0 and right / n * 100 or 0
-    if pct >= 100 then return "S", 1, .82, .3 end
-    if pct >= 90 then return "A", .3, 1, .55 end
-    if pct >= 75 then return "B", .35, .7, 1 end
-    if pct >= 60 then return "C", .8, .82, .86 end
-    if pct >= 40 then return "D", 1, .6, .3 end
-    return "F", 1, .35, .35
-  end
 
   local page = MG.pages.quiz
   local function View()
@@ -897,16 +1051,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
 
   -- ---------------------------------------------------------------- the aim trainer
 
-  local AM = MG.aim
-  AM.MODES = {
-    { key = "gridshot", name = "Gridshot", icon = "Ability_Marksmanship", n = 3, tip = "Three targets at once - a new one for each you hit." },
-    { key = "hexakill", name = "Hexakill", icon = "Ability_Hunter_SniperShot", n = 6, tip = "Six targets at once. Speed and flow." },
-    { key = "reflex", name = "Reflex", icon = "Ability_Rogue_Sprint", n = 1, tip = "One target at a time that shrinks away in 1.5 s." },
-    { key = "precision", name = "Precision", icon = "Ability_Hunter_SniperShot", n = 2, tip = "Small targets. Hits nearer the middle score more." },
-    { key = "tracking", name = "Tracking", icon = "Ability_Hunter_AspectOfTheFox", n = 1, tip = "Keep your mouse on the moving target. Points every tenth of a second." },
-    { key = "kick", name = "Kick!", icon = "Ability_Kick", n = 3, tip = "Casters fill their cast bars: click them before the cast ends. A finished cast costs you." },
-  }
-  for _, m in ipairs(AM.MODES) do MG.modes[m.key] = m end
   AM.FACES = {
     enemy = function()
       local fac = UnitFactionGroup and UnitFactionGroup("player")
@@ -1649,81 +1793,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
 
   -- ---------------------------------------------------------------- scores and sharing
 
-  -- realms (22 Nov 2026, user: "All scoreboards should show what realm the playername was on. NZ for N'zoth YS for
-  -- Y'Shaarj, CT for C'thun"): a short tag per realm, sent with every score. Others: the first two letters.
-  MG.REALMS = { nzoth = { "NZ", .72, .48, 1 }, yshaarj = { "YS", .35, .85, .55 }, cthun = { "CT", 1, .6, .25 } }
-  function MG.RealmTag(name)
-    local k = string.lower(string.gsub(tostring(name or ""), "[^%a]", ""))
-    local d = MG.REALMS[k]
-    if d then return d[1] end
-    if string.len(k) >= 2 then return string.upper(string.sub(k, 1, 2)) end
-    return "XX"
-  end
-  function MG.MyRealm()
-    local ok, n = pcall(GetRealmName)
-    return MG.RealmTag(ok and type(n) == "string" and n or "")
-  end
-  function MG.RealmColor(tag)
-    for _, d in pairs(MG.REALMS) do if d[1] == tag then return d[2], d[3], d[4] end end
-    return .62, .66, .74
-  end
-  function MG.RealmText(tag)
-    local r, g, b = MG.RealmColor(tag)
-    return string.format("|cff%02x%02x%02x%s|r", r * 255, g * 255, b * 255, tag or "??")
-  end
-
-  -- every board: the three quiz runs and the six aim modes (practice has none)
-  MG.BOARDS = {}
-  for _, d in ipairs(QZ.DIFFS) do
-    table.insert(MG.BOARDS, { key = d.board, group = "QUIZ", name = d.name, icon = d.icon, col = d.col, extra = "right", n = d.n,
-      desc = d.n .. " questions, " .. d.secs .. " s each, points x" .. d.mult .. ". Faster answers score more." })
-  end
-  for _, m in ipairs(AM.MODES) do
-    table.insert(MG.BOARDS, { key = m.key, group = "AIM TRAINER", name = m.name, icon = m.icon, extra = "acc", desc = m.tip })
-  end
-  MG.BOARD = {}
-  for _, b in ipairs(MG.BOARDS) do MG.BOARD[b.key] = b end
-
-  -- your own best on a board: score, extra (right answers / accuracy)
-  function MG.MyBest(key)
-    local _, me = Store()
-    if key == "quiz" then return me.quiz.best, nil end
-    for _, d in ipairs(QZ.DIFFS) do
-      if d.board == key then
-        local r = me.quiz.runs[d.key]
-        if r then return r.score, r.right end
-        return
-      end
-    end
-    local a = me.aim[key]
-    if a then return a.score, a.acc end
-  end
-  -- a board's rows, best first: { name, realm, v, acc, you }. Entries kept before realms were (by name alone) were heard
-  -- on your own realm.
-  function MG.Rows(key)
-    local s, _, myName = Store()
-    local mine = MG.MyRealm()
-    local rows = {}
-    for id, e in pairs(s.board[key] or {}) do
-      if type(e) == "table" and tonumber(e.v) then
-        table.insert(rows, { name = e.n or id, realm = e.r or mine, v = tonumber(e.v), acc = e.acc })
-      end
-    end
-    local v, acc = MG.MyBest(key)
-    if v and v > 0 then table.insert(rows, { name = myName, realm = mine, v = v, acc = acc, you = true }) end
-    table.sort(rows, function(a, b)
-      if a.v ~= b.v then return a.v > b.v end
-      return (a.name or "") < (b.name or "")
-    end)
-    return rows
-  end
-  function MG.Entry(key, name, realm)
-    local s = Store()
-    local b = s.board[key]
-    if not b then return end
-    return b[name .. "-" .. (realm or MG.MyRealm())] or b[name]
-  end
-
   -- a scoreboard table: # / player / realm / score [/ right or accuracy]; `nrows` rows of 18 px. When you are below the
   -- rows shown, the last row is you with your real place.
   local MEDAL = { { 1, .82, .3 }, { .8, .84, .9 }, { .85, .55, .3 } }
@@ -1921,31 +1990,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
     local n = table.getn(rows)
     bp.foot:SetText(n == 1 and "1 PLAYER ON THIS BOARD" or (n .. " PLAYERS ON THIS BOARD"))
   end
-  -- a new best goes to guild / group; others' are kept (never "|" in an addon message). The realm tag rides last.
-  function MG.Share(key, v, acc)
-    if S().share ~= "1" then return end
-    -- the whole realm hears it too, a few seconds later (MG.PushBest)
-    if MG.PushBest then MG.PushBest(key) end
-    if not SendAddonMessage then return end
-    local msg = "B^" .. key .. "^" .. floor(v) .. "^" .. floor(acc or 0) .. "^" .. MG.MyRealm()
-    for _, chan in ipairs(MG.Channels and MG.Channels() or { "GUILD" }) do pcall(SendAddonMessage, PREFIX, msg, chan) end
-  end
-  -- "B^mode^score^acc[^RT]" = the sender's own best; "R^mode^name^score^acc[^RT]" = a best they heard from someone else.
-  -- No tag (pfUI Octo before 1.2.18): the sender's realm, i.e. ours.
-  function MG.Receive(msg, from)
-    if not from then return end
-    local _, _, short = string.find(from, "^([^%-]+)")
-    from = short or from
-    local _, _, key, v, acc, realm = string.find(msg or "", "^B%^(%a+)%^(%d+)%^(%d+)%^?(%u*)$")
-    if key then
-      MG.Keep(key, from, v, acc, realm ~= "" and realm or nil)
-    else
-      local who
-      _, _, key, who, v, acc, realm = string.find(msg or "", "^R%^(%a+)%^([^%^]+)%^(%d+)%^(%d+)%^?(%u*)$")
-      if not key then return end
-      MG.Keep(key, who, v, acc, realm ~= "" and realm or nil)
-    end
-    if win:IsShown() and MG.cur == "board" then MG.Board() end
   end
 
   -- ---------------------------------------------------------------- on flights
@@ -1954,8 +1998,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
   -- it some artwork and wording"): an arcade marquee - a glowing OCTOARCADE sign between two Darkmoon tickets with a light
   -- sweeping across it, a blinking INSERT COIN line, and three game cards (icon with a pulsing halo, name, what is in
   -- it / your best). It slides in, can be dragged (its place is kept: S().lx / ly) and closes with the x or on landing.
+  function MG.BuildLauncher()
+  if launch then return end
   local L_W, L_H = 330, 116
-  local launch = CreateFrame("Frame", "pfOctoArcadeLauncher", UIParent)
+  launch = CreateFrame("Frame", "pfOctoArcadeLauncher", UIParent)
   MG.launcher = launch
   launch:SetWidth(L_W)
   launch:SetHeight(L_H)
@@ -2222,16 +2268,19 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
     end
   end)
 
+  end
+
   function MG.FlightStart()
     local how = S().onflight
     if how == "off" or not MG.On() then return end
     MG.openedForFlight = true
-    if how == "pick" then launch:Show() else MG.Show(how) end
+    if how == "pick" then MG.BuildLauncher() launch:Show() else MG.Show(how) end
   end
   function MG.FlightEnd()
-    launch:Hide()
+    if launch then launch:Hide() end
     if not MG.openedForFlight or S().closeland ~= "1" then return end
     MG.openedForFlight = nil
+    if not win then return end
     -- a running round finishes first
     if AM.state == "count" then AM.Finish(true) end
     if AM.state == "run" then MG.after = function() win:Hide() end return end
@@ -2240,8 +2289,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
   end
   local watch = CreateFrame("Frame")
   pfUI.api.libclient.Every(watch, .5, function()
-    if (this.next or 0) > GetTime() then return end
-    this.next = GetTime() + .5
     local flying = UnitOnTaxi and UnitOnTaxi("player") and true or false
     if flying ~= (MG.flying or false) then
       MG.flying = flying
@@ -2254,8 +2301,49 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
   -- player answers a moment later (1-5 s, so a guild does not answer at once, and once a minute per channel) with
   -- their own bests ("B^...") and the top 5 of each board they know ("R^mode^name^score^acc"). Others' scores are
   -- never passed on unasked. Sends go out one every .3 s.
-  local outq, answered, askedAt = {}, {}, {}
-  function MG.Queue(chan, msg) table.insert(outq, { chan, msg }) end
+  -- (24 Dec 2026: in a raid or a big guild every question had every player say the same 45 scores, 54 lines each, in fights
+  -- as well.) A score that somebody said on that channel since the last question there is not said again - all who hear us heard
+  -- it -, somebody else's question counts as ours, and nothing goes out in a fight. The clocks run only while there is something
+  -- to send.
+  local answered, askedAt, asking = {}, {}, {}
+  local Every, Stop = pfUI.api.libclient.Every, pfUI.api.libclient.Stop
+  local ev = CreateFrame("Frame")
+  local sendTick, askFrame = CreateFrame("Frame"), CreateFrame("Frame")
+  MG.testFrames = { askFrame, sendTick }
+  local function Fighting() return UnitAffectingCombat and UnitAffectingCombat("player") end
+  local function OnChannel(chan)
+    for _, c in ipairs(MG.Channels()) do if c == chan then return true end end
+  end
+  local function SendTick()
+    if (this.next or 0) > GetTime() or Fighting() then return end
+    while outq[1] do
+      local e = table.remove(outq, 1)
+      local h = e[3] and heard[e[1]]
+      if not (h and (h[e[3]] or -1) >= e[4]) and OnChannel(e[1]) then
+        this.next = GetTime() + .3
+        if SendAddonMessage then pcall(SendAddonMessage, PREFIX, e[2], e[1]) end
+        break
+      end
+    end
+    if not outq[1] then Stop(sendTick) end
+  end
+  -- (id, v: whose score it is and how high, when somebody else may say it too)
+  function MG.Queue(chan, msg, id, v)
+    table.insert(outq, { chan, msg, id, v })
+    Every(sendTick, .1, SendTick)
+  end
+  -- questions to ask and to answer that are due
+  local function AskTick()
+    if Fighting() then return end
+    local now, more = GetTime(), nil
+    for chan, at in pairs(asking) do
+      if now >= at then asking[chan] = nil MG.Queue(chan, "Q") else more = true end
+    end
+    for chan, at in pairs(pending) do
+      if now >= at then pending[chan] = nil MG.Answer(chan) else more = true end
+    end
+    if not more then Stop(askFrame) end
+  end
   function MG.Channels()
     local out = {}
     if IsInGuild and IsInGuild() then table.insert(out, "GUILD") end
@@ -2273,7 +2361,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
     if S().share ~= "1" or not SendAddonMessage then return end
     if GetTime() - (askedAt[chan] or -100) < 60 then return end
     askedAt[chan] = GetTime()
-    MG.Queue(chan, "Q")
+    -- (a new group: everybody in it wants to ask at the same moment. The first one asks for all)
+    asking[chan] = GetTime() + random() * 2
+    Every(askFrame, .1, AskTick)
   end
   -- what we tell a channel that asked: our bests, then the best others we know (each with its realm tag)
   function MG.Answer(chan)
@@ -2293,7 +2383,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
           if not r.you then
             n = n + 1
             if n > 5 then break end
-            MG.Queue(chan, "R^" .. key .. "^" .. r.name .. "^" .. floor(r.v) .. "^" .. floor(r.acc or 0) .. "^" .. r.realm)
+            MG.Queue(chan, "R^" .. key .. "^" .. r.name .. "^" .. floor(r.v) .. "^" .. floor(r.acc or 0) .. "^" .. r.realm,
+              key .. "^" .. r.name .. "^" .. r.realm, floor(r.v))
           end
         end
       end
@@ -2330,25 +2421,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
     end
     if n > 50 and lowName then board[lowName] = nil end
   end
-  local ev = CreateFrame("Frame")
-  local sendTick = CreateFrame("Frame")
-  pfUI.api.libclient.Every(sendTick, .1, function()
-    if not outq[1] or (this.next or 0) > GetTime() then return end
-    this.next = GetTime() + .3
-    local e = table.remove(outq, 1)
-    if SendAddonMessage then pcall(SendAddonMessage, PREFIX, e[2], e[1]) end
-  end)
-  local pending = {}
-  local askFrame = CreateFrame("Frame")
-  pfUI.api.libclient.Every(askFrame, .1, function()
-    local now = GetTime()
-    for chan, at in pairs(pending) do
-      if now >= at then pending[chan] = nil MG.Answer(chan) end
-    end
-  end)
-  MG.testFrames = { askFrame, sendTick }
+  -- somebody asked. Who it is may have come just now: what was said before does not count, and the answers are for us as well
   function MG.Asked(chan)
-    if chan and not pending[chan] then pending[chan] = GetTime() + 1 + random() * 4 end
+    if not chan then return end
+    heard[chan], asking[chan] = nil, nil
+    askedAt[chan] = GetTime()
+    if not pending[chan] then pending[chan] = GetTime() + 1 + random() * 4 end
+    Every(askFrame, .1, AskTick)
   end
   ev:RegisterEvent("CHAT_MSG_ADDON")
   ev:RegisterEvent("PLAYER_REGEN_DISABLED")
@@ -2358,15 +2437,15 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
   ev:SetScript("OnEvent", function()
     if event == "CHAT_MSG_ADDON" then
       if arg1 == PREFIX and arg4 ~= UnitName("player") then
-        if arg2 == "Q" then MG.Asked(arg3) else MG.Receive(arg2, arg4) end
+        if arg2 == "Q" then MG.Asked(arg3) else MG.Receive(arg2, arg4, arg3) end
       end
     elseif event == "PLAYER_ENTERING_WORLD" or event == "PARTY_MEMBERS_CHANGED" or event == "RAID_ROSTER_UPDATE" then
       -- ask where we can hear others (once a minute per channel at most)
       for _, chan in ipairs(MG.Channels()) do MG.Ask(chan) end
     elseif event == "PLAYER_REGEN_DISABLED" then
       -- combat: the games go away
-      if win:IsShown() then MG.Close() end
-      launch:Hide()
+      if win and win:IsShown() then MG.Close() end
+      if launch then launch:Hide() end
     end
   end)
 
@@ -2381,10 +2460,17 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
   MG.CHANNEL = "OctoArcade"
   if S().realm == nil then S().realm = "1" end
   local lowerChan = string.lower(MG.CHANNEL)
+  -- (asked for every channel line by every chat window: the last answer is kept)
+  local last9, last4, lastIs
   function MG.IsOurChannel(a9, a4)
+    if a9 == last9 and a4 == last4 then return lastIs end
     local n = string.lower(tostring(a9 or "") .. " " .. tostring(a4 or ""))
-    return string.find(n, lowerChan, 1, true) and true or nil
+    last9, last4, lastIs = a9, a4, string.find(n, lowerChan, 1, true) and true or nil
+    return lastIs
   end
+  local chanTick = CreateFrame("Frame")
+  MG.chanTick = chanTick
+  local ChanTick
   -- (22 Nov 2026, user: "Topscores are pushed when you get a new one to everyone with pfui or when someone logs in ...
   -- its just shared seemlessly") Three kinds of line, all on the hidden channel:
   --   "OA1 @RT ? key:score:acc ..."  your login line: your bests, and "?" = fill my boards, please
@@ -2448,8 +2534,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
     else
       return
     end
-    if win:IsShown() and MG.cur == "board" then MG.Board() end
-    if win:IsShown() and MG.cur == "quiz" and QZ.view == "lobby" then QZ.Lobby() end
+    if not win or not win:IsShown() then return n end
+    if MG.cur == "board" then MG.Board() end
+    if MG.cur == "quiz" and QZ.view == "lobby" then QZ.Lobby() end
     return n
   end
   -- a "?" heard: answer later unless someone else does first (or answered in the last minute)
@@ -2459,6 +2546,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
     if MG.answerHeard and now - MG.answerHeard < 60 then return end
     if MG.answerSent and now - MG.answerSent < 60 then return end
     MG.answerAt = now + 2 + random() * 10
+    Every(chanTick, .1, ChanTick)
   end
   function MG.JoinRealm()
     if S().realm ~= "1" or S().share ~= "1" or not JoinChannelByName then return end
@@ -2482,7 +2570,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
   -- lines go out one every 1.5 s
   MG.chanQ = {}
   function MG.SayChan(line)
-    if line and MG.RealmChan() and table.getn(MG.chanQ) < 10 then table.insert(MG.chanQ, line) end
+    if line and MG.RealmChan() and table.getn(MG.chanQ) < 10 then
+      table.insert(MG.chanQ, line)
+      Every(chanTick, .1, ChanTick)
+    end
   end
   function MG.SayRealm()
     if MG.realmSaid or not MG.RealmChan() then return end
@@ -2495,6 +2586,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
     if not MG.realmSaid or not MG.RealmChan() or not MG.BOARD[key] then return end
     MG.pushKeys[key] = true
     MG.pushAt = GetTime() + 3
+    Every(chanTick, .1, ChanTick)
   end
   function MG.PushLine()
     local parts = {}
@@ -2507,9 +2599,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
     MG.pushKeys = {}
     if parts[1] then return "OA1 @" .. MG.MyRealm() .. " " .. table.concat(parts, " ") end
   end
-  local chanTick = CreateFrame("Frame")
-  MG.chanTick = chanTick
-  pfUI.api.libclient.Every(chanTick, .1, function()
+  ChanTick = function()
     local now = GetTime()
     if MG.pushAt and now >= MG.pushAt then
       MG.pushAt = nil
@@ -2526,7 +2616,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
       local line = table.remove(MG.chanQ, 1)
       if id then pcall(SendChatMessage, line, "CHANNEL", nil, id) end
     end
-  end)
+    if not MG.pushAt and not MG.answerAt and not MG.chanQ[1] then Stop(chanTick) end
+  end
   -- the channel's lines and join / leave notices never reach a chat window
   local chatEvent = _G.ChatFrame_OnEvent
   if chatEvent then

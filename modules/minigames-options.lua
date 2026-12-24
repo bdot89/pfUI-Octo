@@ -5,6 +5,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames-options", "vanilla
   local O = OU and OU.Options
   if not W or not O or not O.AddPage then return end
   local MG = pfUI.minigames
+  if not MG then pfUI.minigameData = nil end -- (switched off: the questions' text is let go)
   local ICON = "Interface\\Icons\\"
 
   local function G() return MG and MG.S() or C.minigames or {} end
@@ -21,7 +22,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames-options", "vanilla
       .. "/arcade, /quiz or /aim. Your bests go to your guild and group, and theirs show in Scores." })
     if not MG then W.Note(p, "OctoArcade is switched off: click the switch above and reload.") return end
     W.Tiles(p, {
-      { "Quiz", "Normal, Heroic and Mythic runs - " .. table.getn(MG.DATA.quiz) .. " questions", ICON .. "INV_Misc_Book_09", function() MG.Show("quiz") end, "open" },
+      { "Quiz", "Normal, Heroic and Mythic runs - " .. MG.Count() .. " questions", ICON .. "INV_Misc_Book_09", function() MG.Show("quiz") end, "open" },
       { "Aim Trainer", "Six modes, from Gridshot to Kick", ICON .. "Ability_Marksmanship", function() MG.Show("aim") end, "go" },
       { "Scores", "Leaderboards with realm tags", ICON .. "INV_Misc_Note_06", function() MG.Show("board") end, "open" },
     })
@@ -56,7 +57,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames-options", "vanilla
         if v then MG.JoinRealm() else MG.LeaveRealm() end
       end)
     W.Slider(p, "Window size", nil, .7, 1.5, .05, function() return tonumber(G().scale) or 1 end,
-      function(v) G().scale = tostring(v) if MG.win:IsShown() then MG.win:SetScale(v) end end,
+      function(v) G().scale = tostring(v) if MG.win and MG.win:IsShown() then MG.win:SetScale(v) end end,
       function(v) return math.floor(v * 100 + .5) .. "%" end)
     W.Buttons(p, {
       { "Clear my records", function()

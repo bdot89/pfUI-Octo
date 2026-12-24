@@ -1,9 +1,8 @@
 if UpsiUI_Skip then return end -- pfUI Octo :: OctoArcade quiz questions, part 3 of 3: classes, professions, items, PvP and the world (22 Nov 2026).
-pfUI.minigameData = pfUI.minigameData or { quiz = {} }
-local Q = pfUI.minigameData.quiz
-local function Add(c, list) for _, e in ipairs(list) do e.c = c table.insert(Q, e) end end
+pfUI.minigameData = pfUI.minigameData or {}
+local function Add(c, text) table.insert(pfUI.minigameData, { c, text }) end
 
-Add("classes", {
+Add("classes", [[
   { q = "Which class can wear plate armour from level 40 alongside warriors?", a = { "Paladin", "Shaman", "Hunter", "Druid" } },
   { q = "Which class uses rage as its resource?", a = { "Warrior", "Rogue", "Hunter", "Paladin" } },
   { q = "Which class uses energy and combo points?", a = { "Rogue", "Warrior", "Hunter", "Shaman" } },
@@ -106,9 +105,9 @@ Add("classes", {
   { q = "Which race gets the Diplomacy racial for faster reputation?", a = { "Human", "Gnome", "Dwarf", "Night elf" } },
   { q = "Which race has the Expansive Mind racial for more intellect?", a = { "Gnome", "Human", "Troll", "Undead" } },
   { q = "Which race has extra health from Endurance?", a = { "Tauren", "Orc", "Dwarf", "Troll" } },
-})
+]])
 
-Add("professions", {
+Add("professions", [[
   { q = "Which two professions gather from herbs and veins?", a = { "Herbalism and Mining", "Skinning and Alchemy", "Mining and Engineering", "Herbalism and Enchanting" } },
   { q = "Which profession turns herbs into potions?", a = { "Alchemy", "Enchanting", "Tailoring", "Cooking" } },
   { q = "Which profession turns cloth into bags and robes?", a = { "Tailoring", "Leatherworking", "Blacksmithing", "First Aid" } },
@@ -152,9 +151,9 @@ Add("professions", {
   { q = "Which leather is the highest in classic skinning?", a = { "Rugged Leather", "Thick Leather", "Heavy Leather", "Knothide Leather" } },
   { q = "Which cloth drops from level 50-60 humanoids?", a = { "Runecloth", "Mageweave", "Silk", "Netherweave" } },
   { q = "Which cloth makes Bolt of Mooncloth after cooling at a moonwell?", a = { "Felcloth", "Runecloth", "Mageweave", "Silk" } },
-})
+]])
 
-Add("items", {
+Add("items", [[
   { q = "Which legendary sword is Thunderfury?", a = { "Thunderfury, Blessed Blade of the Windseeker", "Quel'Serrar", "Ashkandi", "Frostmourne" } },
   { q = "Which legendary staff is made for Atiesh?", a = { "Atiesh, Greatstaff of the Guardian", "Benediction", "Anathema", "Sulfuras" } },
   { q = "Atiesh was carried by which Guardian?", a = { "Medivh", "Aegwynn", "Khadgar", "Antonidas" } },
@@ -190,9 +189,9 @@ Add("items", {
   { q = "Which item set is the druids' tier 1?", a = { "Cenarion Raiment", "Stormrage Raiment", "Dreamwalker Raiment", "Wildheart" } },
   { q = "Dungeon set 1 for warriors is called what?", a = { "Battlegear of Valor", "Battlegear of Might", "Heroism", "Lightforge" } },
   { q = "Which hunter quest bow ends a chain in Moonglade?", a = { "Rhok'delar, Longbow of the Ancient Keepers", "Ashjre'thul", "Striker's Mark", "Bloodseeker" } },
-})
+]])
 
-Add("pvp", {
+Add("pvp", [[
   { q = "Which battleground is a capture-the-flag in Ashenvale?", a = { "Warsong Gulch", "Arathi Basin", "Alterac Valley", "Eye of the Storm" } },
   { q = "How many players per side in Warsong Gulch?", a = { "10", "15", "20", "40" } },
   { q = "How many players per side in Arathi Basin?", a = { "15", "10", "20", "40" } },
@@ -215,9 +214,9 @@ Add("pvp", {
   { q = "Which Alliance PvP rank is rank 13?", a = { "Field Marshal", "Marshal", "Commander", "Grand Marshal" } },
   { q = "Which tokens do battlegrounds give for turning in?", a = { "Marks of Honor", "Badges of Justice", "Emblems", "Stones of Valor" } },
   { q = "Which world PvP town fight was famous between Southshore and Tarren Mill?", a = { "Hillsbrad Foothills", "Stranglethorn Vale", "Ashenvale", "Arathi Highlands" } },
-})
+]])
 
-Add("world", {
+Add("world", [[
   { q = "Which faire visits Elwynn Forest and Mulgore?", a = { "The Darkmoon Faire", "The Brewfest", "The Midsummer Fire Festival", "The Children's Week fair" } },
   { q = "Which holiday has you visit a Headless Horseman? (in later years)", a = { "Hallow's End", "Winter Veil", "Midsummer", "Love is in the Air" } },
   { q = "Which holiday brings Greatfather Winter?", a = { "Feast of Winter Veil", "Lunar Festival", "Harvest Festival", "Noblegarden" } },
@@ -235,4 +234,4 @@ Add("world", {
   { q = "Which famous paladin ran into Upper Blackrock Spire's rookery yelling his name?", a = { "Leeroy Jenkins", "Hogger", "Fordragon", "Chuck Norris" } },
   { q = "Which famous Alliance stronghold is a gryphon aerie in Hinterlands?", a = { "Aerie Peak", "Thelsamar", "Menethil Harbor", "Nijel's Point" } },
   { q = "Who in Silithus starts the Thunderfury quest chain?", a = { "Highlord Demitrian", "Prince Thunderaan", "Duke Hydraxis", "Anachronos" } },
-})
+]])

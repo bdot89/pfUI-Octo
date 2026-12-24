@@ -1,8 +1,16 @@
 -- pfUI Octo: OctoArcade (modules/minigames*.lua), run by tests\run.lua.
 local ok = octo_ok
 local MG = pfUI.minigames
-ok(MG and MG.quiz and MG.aim and MG.win, "OctoArcade loaded (pfUI.minigames)")
+ok(MG and MG.quiz and MG.aim, "OctoArcade loaded (pfUI.minigames)")
 if not MG then return end
+-- (24 Dec 2026) nothing of it is made before somebody opens it: no window, no launcher, no questions
+ok(not MG.win and not MG.launcher and not rawget(_G, "pfOctoArcade") and not rawget(_G, "pfOctoArcadeLauncher"), "arcade: no window made at login")
+ok(rawget(MG.DATA, "quiz") == nil and pfUI.minigameData == nil, "arcade: the questions are still text")
+ok(pcall(MG.Close) and pcall(MG.FlightEnd) and not MG.win, "arcade: closing what was never opened makes nothing")
+do
+  local n = MG.Count()
+  ok(rawget(MG.DATA, "quiz") == nil and n == table.getn(MG.DATA.quiz) and n == MG.Count(), "arcade: the questions are counted without making them (" .. n .. ")")
+end
 local O = pfUI.octoui and pfUI.octoui.Options
 ok(O and O.BUILD and O.BUILD.arcade, "options page arcade registered")
 
@@ -43,7 +51,7 @@ local S = MG.S()
 
 -- the quiz
 MG.Show("quiz")
-ok(MG.win:IsShown() and MG.cur == "quiz" and MG.quiz.view == "lobby", "the quiz opens on the difficulty cards")
+ok(MG.win and MG.win:IsShown() and MG.cur == "quiz" and MG.quiz.view == "lobby", "the quiz opens on the difficulty cards")
 MG.quiz.Practice()
 ok(MG.quiz.view == "practice" and MG.quiz.cur, "practice asks a question")
 local qz = MG.quiz
@@ -249,25 +257,90 @@ ok(MG.cur == "board", "Scores page draws")
 -- across players: a "Q" is answered (a moment later) with our bests and the best others we know
 sent = {}
 me.aim.hexakill = { score = 4200, acc = 87 }
-pfUI.minigames.Asked("GUILD")
-now = now + 6
-for _ = 1, 40 do
-  now = now + .31
-  -- run every OnUpdate the module made for sending
-  local i = 1
-  while true do
-    local fr = MG.testFrames and MG.testFrames[i]
-    if not fr then break end
-    fr:GetScript("OnUpdate")()
-    i = i + 1
+-- (the clocks run only while there is something to ask, answer or send)
+local function Clocks(secs)
+  local busy = 0
+  for _ = 1, math.ceil(secs / .31) do
+    now = now + .31
+    for _, fr in ipairs(MG.testFrames) do
+      local fn = fr:GetScript("OnUpdate")
+      if fn then busy = busy + 1 _G.this = fr fn() end
+    end
   end
+  return busy
 end
+Clocks(30)
+ok(Clocks(2) == 0, "score sharing: no clock runs while there is nothing to say")
+sent = {}
+pfUI.minigames.Asked("GUILD")
+Clocks(18)
 local own, relayed = false, false
 for _, m in ipairs(sent) do
   if m[2] == "B^hexakill^4200^87^NZ" then own = true end
   if m[2] == "R^hexakill^Friend^5100^90^NZ" then relayed = true end
 end
 ok(own and relayed, "a question is answered with our best and the best others we know (" .. table.getn(sent) .. " sent)")
+ok(Clocks(2) == 0, "and then the clocks stop again")
+-- (24 Dec 2026) what another player said since the question is not said again; an older, lower score of it does not count
+do
+  local function Said(what) for _, m in ipairs(sent) do if m[2] == what then return true end end end
+  now = now + 100
+  sent = {}
+  MG.Asked("GUILD")
+  MG.Receive("R^hexakill^Friend^5100^90^NZ", "Other", "GUILD")
+  Clocks(18)
+  ok(Said("B^hexakill^4200^87^NZ") and not Said("R^hexakill^Friend^5100^90^NZ"), "a score somebody else just said is not said again")
+  now = now + 100
+  sent = {}
+  MG.Asked("GUILD")
+  MG.Receive("R^hexakill^Friend^900^40^NZ", "Other", "GUILD")
+  Clocks(18)
+  ok(Said("R^hexakill^Friend^5100^90^NZ"), "a lower one was said: ours is news")
+  now = now + 100
+  sent = {}
+  MG.Asked("GUILD")
+  MG.Receive("R^hexakill^Friend^5100^90^NZ", "Other", "GUILD")
+  MG.Asked("GUILD")
+  Clocks(18)
+  ok(Said("R^hexakill^Friend^5100^90^NZ"), "asked again after it was said: whoever asked may not have heard it")
+  now = now + 100
+  sent = {}
+  MG.Asked("GUILD")
+  MG.Receive("R^hexakill^Friend^5100^90^NZ", "Other", "PARTY")
+  Clocks(18)
+  ok(Said("R^hexakill^Friend^5100^90^NZ"), "said somewhere else: said here all the same")
+  -- in a fight nothing goes out, it follows afterwards
+  now = now + 100
+  sent = {}
+  local fighting = 1
+  _G.UnitAffectingCombat = function() return fighting end
+  MG.Asked("GUILD")
+  Clocks(18)
+  local quiet = table.getn(sent)
+  fighting = nil
+  Clocks(18)
+  ok(quiet == 0 and Said("B^hexakill^4200^87^NZ"), "nothing is said in a fight, the answer comes after it")
+  -- our own question: a moment later, and not at all when somebody asked meanwhile
+  now = now + 100
+  sent = {}
+  MG.Ask("GUILD")
+  Clocks(4)
+  ok(Said("Q"), "we ask")
+  now = now + 100
+  sent = {}
+  MG.Ask("GUILD")
+  MG.Asked("GUILD")
+  Clocks(20)
+  MG.Ask("GUILD")
+  Clocks(4)
+  ok(not Said("Q") and Said("B^hexakill^4200^87^NZ"), "somebody asked before us: their question is ours")
+  -- a group that is gone is not talked to
+  now = now + 100
+  sent = {}
+  MG.Queue("RAID", "B^hexakill^1^1^NZ")
+  Clocks(2)
+  ok(not sent[1], "nothing is sent to a group we are not in")
+end
 -- relayed scores are kept; our own name is never taken from others
 MG.Receive("R^gridshot^Farplayer^3000^80", "Friend")
 MG.Receive("R^gridshot^Me^99999^99", "Friend")
@@ -301,7 +374,7 @@ MG.FlightEnd()
 ok(not MG.win:IsShown(), "landing closes it")
 S.onflight = "pick"
 MG.FlightStart()
-ok(MG.launcher:IsShown() and not MG.win:IsShown(), "\"pick\": the small launcher shows")
+ok(MG.launcher and MG.launcher:IsShown() and not MG.win:IsShown(), "\"pick\": the small launcher shows")
 MG.FlightEnd()
 ok(not MG.launcher:IsShown(), "and goes on landing")
 -- a round running when you land finishes first

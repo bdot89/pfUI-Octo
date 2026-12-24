@@ -206,6 +206,7 @@ end
 local function Num(v) return type(v) == "number" or (type(v) == "string" and tonumber(v) ~= nil) end
 function methods:SetVertexColor(r, g, b, a)
   assert(Num(r) and Num(g) and Num(b), "SetVertexColor needs numbers")
+  if Mock.keepVertex then self.vertex = { r, g, b, a } end -- (for comparing what two versions draw)
 end
 function methods:SetTextColor(r, g, b, a)
   assert(Num(r) and Num(g) and Num(b), "SetTextColor needs numbers")

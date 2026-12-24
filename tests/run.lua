@@ -220,10 +220,14 @@ local function MemNow() collectgarbage("collect") collectgarbage("collect") retu
 -- (PFUI_MADE_BY=<module>: by the line of the module's file that asked for them)
 local MADE = os.getenv("PFUI_MADE") and {}
 local madeBy, madeAt = os.getenv("PFUI_MADE_BY"), {}
+-- (24 Dec 2026) PFUI_SWAP="modules/dots.lua=C:/old/dots.lua;...": another copy of a file in its place, and PFUI_DO=<file>: run
+-- that once everything has started, then end - to compare what an old and a new version do
+local swap = {}
+for f, with in string.gfind(os.getenv("PFUI_SWAP") or "", "([^=;]+)=([^;]+)") do swap[f] = with end
 for _, f in ipairs(files) do
   local t0 = TIMEPROF and os.clock()
   local before = MEMPROF and MemNow()
-  local fn, err = load50(DIR .. "/" .. f)
+  local fn, err = load50(swap[f] or (DIR .. "/" .. f))
   ok(fn, "parses: " .. f .. " " .. tostring(err))
   if fn then
     local good, e = pcall(fn)
@@ -285,7 +289,9 @@ for k, v in pairs(pfUI_locale) do allLocales[k] = v end
 -- (15 Dec 2026) a new character starts with every extra part off (pfUI.PARTS): counted here, but kept on so every
 -- module and page below can be tested
 local realSetPart, partsOff = pfUI.SetPart, 0
+if not os.getenv("PFUI_NEWPLAYER") then -- (PFUI_NEWPLAYER=1: the extras really off, for measuring)
 pfUI.SetPart = function(p, on) if not on then partsOff = partsOff + 1 end end
+end
 pfUI.keepStarts = true
 -- (24 Dec 2026) PFUI_SAVES=<a COPY of SavedVariables\pfUI.lua>;<a character's>: log in with a real save (for measuring)
 for path in string.gfind(os.getenv("PFUI_SAVES") or "", "[^;]+") do
@@ -324,6 +330,7 @@ if MADE then
   os.exit(0)
 end
 if os.getenv("PFUI_MEMWALK") then octo_dir = DIR dofile(DIR .. "/tests/memwalk.lua") os.exit(0) end
+if os.getenv("PFUI_DO") then octo_dir = DIR dofile(os.getenv("PFUI_DO")) os.exit(0) end
 for k, v in pairs(allTranslations) do pfUI_translation[k] = v end
 for k, v in pairs(allLocales) do pfUI_locale[k] = v end
 if MEMPROF then
