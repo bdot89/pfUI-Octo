@@ -2055,6 +2055,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates", "vanilla:tbc", func
     P.NotePet(event == "PLAYER_TARGET_CHANGED" and "target" or "mouseover")
   end)
 
+  -- (24 Dec 2026: 26 totem names searched for every plate at every update) once per name
+  local totemName, ntotemName = {}, 0
   function P.FilterKind(plate)
     local hb = plate.original and plate.original.healthbar
     if not hb then return end
@@ -2074,8 +2076,14 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates", "vanilla:tbc", func
       or (pfUI_playerDB and pfUI_playerDB[name] and pfUI_playerDB[name].class and true))
     local isTotem
     if not isPlayer and L and L["totems"] then
-      for totem in pairs(L["totems"]) do
-        if string.find(name, totem, 1, true) then isTotem = true break end
+      isTotem = totemName[name]
+      if isTotem == nil then
+        isTotem = false
+        for totem in pairs(L["totems"]) do
+          if string.find(name, totem, 1, true) then isTotem = true break end
+        end
+        if ntotemName > 300 then totemName, ntotemName = {}, 0 end
+        totemName[name], ntotemName = isTotem, ntotemName + 1
       end
     end
     local side

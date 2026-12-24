@@ -427,6 +427,7 @@ end
 local meleeRefreshFrame = CreateFrame("Frame")
 meleeRefreshFrame:RegisterEvent("CHAT_MSG_COMBAT_SELF_HITS")
 meleeRefreshFrame:SetScript("OnEvent", function()
+    if not Cursive or not Cursive.curses then return end -- pfUI Octo
     -- Auto attack hit patterns (vanilla WoW format)
     -- "You hit TargetName for X damage."
     -- "You crit TargetName for X damage."
@@ -462,6 +463,7 @@ end)
 local meleeAbilityFrame = CreateFrame("Frame")
 meleeAbilityFrame:RegisterEvent("UNIT_CASTEVENT")
 meleeAbilityFrame:SetScript("OnEvent", function()
+    if not Cursive or not Cursive.curses then return end -- pfUI Octo
     local casterGuid, targetGuid, event, spellID = arg1, arg2, arg3, arg4
 
     -- Only handle CAST events (successful casts)

@@ -11,7 +11,9 @@ pfUI.lua
 
 init\env.xml
 init\compat.xml
+init\compat-tbc.xml
 init\api.xml
 init\libs.xml
 init\skins.xml
 init\modules.xml
+init\tbc.xml

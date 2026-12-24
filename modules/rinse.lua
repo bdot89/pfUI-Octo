@@ -2046,6 +2046,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("rinse", "vanilla", function 
   local prioAt
   ev:SetScript("OnEvent", function()
     if event == "UNIT_AURA" then
+      -- (nobody is read while the list is away: all of them are when it comes back)
+      if not frame:IsShown() then R.stale = true return end
       -- only that player is read again (by name: tokens differ between events and the scan)
       local n = arg1 and UnitName(arg1)
       -- (22 Dec 2026) while nothing is scanned (no cure to give) every name in reach stayed on this list: past 80 the
@@ -2134,8 +2136,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("rinse", "vanilla", function 
       nextWatch = now + .5
       local ok = R.WhereOk()
       R.here = ok
-      if ok then R.Watch() end
-      if ok and R.CanAny() then frame:Show() else frame:Hide() end
+      -- (24 Dec 2026: a class that cures nothing asked for every raider's target twice a second)
+      if ok and R.CanAny() then R.Watch() frame:Show() else frame:Hide() end
     end
     if not R.here or not frame:IsShown() then return end
     -- instant: an aura change rescans on the next frame (at most 20 a second; in a raid, where auras change all the
@@ -2144,6 +2146,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("rinse", "vanilla", function 
     if (R.dirty and now >= nextScan - soon) or now >= nextScan then
       R.dirty = nil
       nextScan = now + .25
+      if R.stale then R.stale = nil R.ForgetReads() end
       R.Scan()
     end
   end)

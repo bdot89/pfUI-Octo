@@ -222,8 +222,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("raidtools", "vanilla:tbc", f
     elseif show == "lead" then on = InGroup() and Assist()
     end
     if pfUI.unlock and pfUI.unlock.IsShown and pfUI.unlock:IsShown() then on = true end
-    RT.Layout()
-    if on then f:Show() else f:Hide() end
+    if on then RT.Layout() f:Show() else f:Hide() end
   end
   function RT:UpdateConfig() RT.Update() end
 

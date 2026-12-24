@@ -21,7 +21,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("questitem", function ()
     local quest, level = UNKNOWN, 255
 
     -- check cache for already existing values
-    if itemcache[item] and itemcache[item] == false then
+    if itemcache[item] == false then
       -- not a quest item
       return
     elseif itemcache[item] then
@@ -30,7 +30,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("questitem", function ()
     elseif item then
       -- scan for quests
       for id, text in pairs(questlog) do
-        if string.find(string.lower((text or "")), string.lower(item), 1) then
+        if string.find(string.lower((text or "")), string.lower(item), 1, true) then
           quest, level = GetQuestLogTitle(id)
           itemcache[item] = id
           break

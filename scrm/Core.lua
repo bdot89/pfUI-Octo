@@ -902,7 +902,14 @@ function CleveRoids.TestForActiveAction(actions)
     -- resolve it now via live bag lookup so the icon updates immediately
     if newActiveAction and not newActiveAction.texture
        and not newActiveAction.spell and not newActiveAction.petSpell then
-        local freshItem = CleveRoids.GetItem(newActiveAction.action)
+        -- pfUI Octo (24 Dec 2026): an item you do not have was looked for in every slot and bag at every macro test:
+        -- now when bags, gear or item data change, or every two seconds
+        local miss, what = CleveRoids._itemMiss, newActiveAction.action
+        local freshItem
+        if what and not (miss[what] and GetTime() - miss[what] < 2) then
+            freshItem = CleveRoids.GetItem(what)
+            miss[what] = not freshItem and GetTime() or nil
+        end
         if freshItem and freshItem.texture then
             newActiveAction.item = freshItem
             newActiveAction.texture = freshItem.texture
@@ -1066,9 +1073,9 @@ function CleveRoids.TestForActiveAction(actions)
                         -- No proc = not usable
                         actions.active.usable = nil
                     end
-                    CleveRoids.DebugChanged("usable_" .. spellName,
+                    if CleveRoids.debug then CleveRoids.DebugChanged("usable_" .. spellName,
                         string.format("|cff00ff00[UPDATE USABLE]|r %s: hasProc=%s, usable=%s",
-                            spellName, tostring(hasProc), tostring(actions.active.usable)))
+                            spellName, tostring(hasProc), tostring(actions.active.usable))) end
                 else
                     -- For other reactive spells, use the original fallback logic
                     -- Check combat log-based proc tracking first (stance-independent)
@@ -4133,7 +4140,9 @@ function CleveRoids.OnUpdate(self)
     if CR.itemInfoReindexTime and time >= CR.itemInfoReindexTime then
         CR.itemInfoReindexTime = nil
         -- In combat: drop it; PLAYER_LEAVE_COMBAT does a full re-index once safe.
-        if not UnitAffectingCombat("player") then
+        if UnitAffectingCombat("player") then
+            CR._indexDue = true -- pfUI Octo
+        else
             CR.lastItemIndexTime = GetTime()
             CR.IndexItems()
             CR.Actions = {}
@@ -5152,20 +5161,25 @@ function CleveRoids.Frame:PLAYER_ENTER_COMBAT()
     end
 end
 
-function CleveRoids.Frame:PLAYER_LEAVE_COMBAT()
-    CleveRoids.CurrentSpell.autoAttack = false
-    CleveRoids.CurrentSpell.autoAttackLock = false
-
-    -- Full re-index after combat to refresh any items/bags that were skipped
-    -- during combat for performance. Use a slight delay to avoid spam.
+-- pfUI Octo (24 Dec 2026): the whole re-index of bags, gear, macros and 120 slots, only when one was skipped (it ran in
+-- the middle of the fight at every stop of the auto attack, and never for those who do not swing)
+function CleveRoids.IndexIfDue()
     local now = GetTime()
-    if (now - (CleveRoids.lastItemIndexTime or 0)) > 0.5 then
+    if CleveRoids._indexDue and CleveRoids.ready and (now - (CleveRoids.lastItemIndexTime or 0)) > 0.5 then
+        CleveRoids._indexDue = nil
         CleveRoids.lastItemIndexTime = now
         CleveRoids.IndexItems()
         CleveRoids.Actions = {}
         CleveRoids.Macros = {}
         CleveRoids.IndexActionBars()
     end
+end
+
+function CleveRoids.Frame:PLAYER_LEAVE_COMBAT()
+    CleveRoids.CurrentSpell.autoAttack = false
+    CleveRoids.CurrentSpell.autoAttackLock = false
+
+    CleveRoids.IndexIfDue()
 
     if CleveRoidMacros.realtime == 0 then
         CleveRoids.QueueActionUpdate()
@@ -5185,6 +5199,7 @@ end
 function CleveRoids.Frame:PLAYER_REGEN_ENABLED()
     -- PERFORMANCE: Cache actual combat state for event-driven [combat]/[nocombat] conditionals
     CleveRoids._cachedPlayerInCombat = false
+    CleveRoids.IndexIfDue() -- pfUI Octo
 
     -- Reset any sequence with reset=combat that has progressed past the first step
     -- Uses PLAYER_REGEN_ENABLED (actual combat ends) instead of PLAYER_LEAVE_COMBAT (auto-attack stops)
@@ -5356,9 +5371,10 @@ end
 -- index pass). That check is O(1) and keeps unrelated bursts free.
 function CleveRoids.Frame:GET_ITEM_INFO_RECEIVED()
     local pending = CleveRoids.pendingItemInfo
+    CleveRoids._itemMiss = {} -- pfUI Octo
     if not (pending and pending[arg1]) then return end
     -- Skip during combat; PLAYER_LEAVE_COMBAT re-indexes once it's safe.
-    if UnitAffectingCombat("player") then return end
+    if UnitAffectingCombat("player") then CleveRoids._indexDue = true return end
     -- Arm once per burst; the update loop clears it after re-indexing. Later
     -- arrivals re-arm it, guaranteeing the final resolved state is captured.
     if not CleveRoids.itemInfoReindexTime then
@@ -5367,6 +5383,8 @@ function CleveRoids.Frame:GET_ITEM_INFO_RECEIVED()
 end
 
 function CleveRoids.Frame:BAG_UPDATE_DELAYED()
+    CleveRoids._itemMiss = {} -- pfUI Octo
+    CleveRoids._indexDue = true
     -- In combat: Skip expensive indexing but still queue icon update
     -- so conditionals like [inbag] re-evaluate (they use live bag APIs)
     if UnitAffectingCombat("player") then
@@ -5380,6 +5398,7 @@ function CleveRoids.Frame:BAG_UPDATE_DELAYED()
     local now = GetTime()
     if (now - (CleveRoids.lastItemIndexTime or 0)) > 1.0 then
         CleveRoids.lastItemIndexTime = now
+        CleveRoids._indexDue = nil
         CleveRoids.IndexItems()
 
         -- Rebuild action bars so item-dependent macro resolution refreshes.
@@ -5403,11 +5422,13 @@ end
 function CleveRoids.Frame:PLAYER_EQUIPMENT_CHANGED()
     -- arg1 = inventory slot that changed, arg2 = hasCurrent (slot now holds an item)
     local slot, hasCurrent = arg1, arg2
+    CleveRoids._itemMiss = {} -- pfUI Octo
 
     -- In combat: skip the slot reindex to avoid lag during rapid gear swapping.
     -- [equipped] reads live engine state (C_Item.IsEquippedItem) so it stays
     -- correct regardless; the Items table self-heals on the next BAG_UPDATE.
     if UnitAffectingCombat("player") then
+        CleveRoids._indexDue = true -- pfUI Octo
         return
     end
 
@@ -5611,8 +5632,9 @@ end
 function CleveRoids.Frame:KEY_DOWN()
     local keyCode = arg1
     if keyCode == 0 or keyCode == 1 or keyCode == 2 then return end
+    -- pfUI Octo: a key held down says so 30 times a second: every macro was tested each time
+    if CleveRoids._keyState[keyCode] then CleveRoids.isActionUpdateSoft = true else CleveRoids.isActionUpdateQueued = true end
     CleveRoids._keyState[keyCode] = true
-    CleveRoids.isActionUpdateQueued = true
 end
 
 function CleveRoids.Frame:KEY_UP()

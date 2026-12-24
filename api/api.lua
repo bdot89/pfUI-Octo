@@ -524,8 +524,9 @@ function pfUI.api.HookAddonOrVariable(addon, func)
     end
 
     if IsAddOnLoaded(addon) or _G[addon] then
-      this:func()
+      -- (first: an error in it, or a loading screen it starts, does not run it again)
       this:UnregisterAllEvents()
+      this:func()
     end
   end)
 end

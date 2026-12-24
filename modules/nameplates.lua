@@ -133,7 +133,30 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("nameplates", "vanilla:tbc", 
       and (unittype == "FRIENDLY_PLAYER" or unittype == "FRIENDLY_NPC") or nil
   end
 
-  local function HidePlate(unittype, name, fullhp, target)
+  -- (24 Dec 2026: 90 critters and 26 totems were gone through for every plate at every update) once per name
+  local critters, totems, nnames = nil, {}, 0
+  local function Critter(name)
+    if not critters then
+      critters = {}
+      for _, critter in pairs(L["critters"]) do critters[string.lower(critter)] = true end
+    end
+    return critters[string.lower(name)]
+  end
+  local function Totem(name)
+    local is = totems[name]
+    if is == nil then
+      is = false
+      for totem in pairs(L["totems"]) do
+        if string.find(name, totem) then is = true break end
+      end
+      if nnames > 300 then totems, nnames = {}, 0 end
+      totems[name], nnames = is, nnames + 1
+    end
+    return is
+  end
+
+  local function HidePlate(
+unittype, name, fullhp, target)
     if Clean(unittype) then return true end
 
     -- keep some plates always visible according to config
@@ -152,13 +175,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("nameplates", "vanilla:tbc", 
     elseif C.nameplates.friendlyplayer == "1" and unittype == "FRIENDLY_PLAYER" then
       return true
     elseif C.nameplates.critters == "1" and unittype == "NEUTRAL_NPC" then
-      for i, critter in pairs(L["critters"]) do
-        if string.lower(name) == string.lower(critter) then return true end
-      end
+      if Critter(name) then return true end
     elseif C.nameplates.totems == "1" then
-      for totem in pairs(L["totems"]) do
-        if string.find(name, totem) then return true end
-      end
+      if Totem(name) then return true end
     end
 
     -- nothing to hide

@@ -264,6 +264,9 @@ frame:SetScript("OnUpdate", function()
     local visible = Sidekick.IsTrayVisible and Sidekick:IsTrayVisible()
     if Sidekick.elapsed >= (visible and 2 or 10) then
         Sidekick.elapsed = 0
-        Sidekick:Poll()
+        -- (24 Dec 2026) its answers are read from a file: only while its list is open or an upload is under way (it was
+        -- read every ten seconds for everybody)
+        if not Sidekick.pending then Sidekick:LoadPending() end
+        if visible or (Sidekick.pending and next(Sidekick.pending)) then Sidekick:Poll() end
     end
 end)

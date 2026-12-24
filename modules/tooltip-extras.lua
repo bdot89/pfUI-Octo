@@ -140,6 +140,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-extras", "vanilla:tb
     return z and Loc("zones", z) or nil
   end
   local sources = {}
+  -- (24 Dec 2026) only as many as the tooltip can show: a cloth item kept 3,000 creatures for good, and every item once seen
+  local nsources = 0
+  local function Keep(list, n) for i = table.getn(list), n + 1, -1 do table.remove(list, i) end end
   -- { drops = { { name, chance, zone } } (most likely first), ndrops, objects = {...}, vendors = {...} }
   function TX.Sources(id)
     if not id then return nil end
@@ -157,19 +160,24 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-extras", "vanilla:tb
         end
       end
       table.sort(s.drops, function(a, b) if a[2] ~= b[2] then return a[2] > b[2] end return a[1] < b[1] end)
+      Keep(s.drops, 8)
       for oid, chance in pairs(e["O"] or {}) do
         local name = Loc("objects", oid)
         if name then table.insert(s.objects, { name, tonumber(chance) or 0, oid }) end
       end
       table.sort(s.objects, function(a, b) return a[2] > b[2] end)
+      Keep(s.objects, 5)
       for vid in pairs(e["V"] or {}) do
         local name = Loc("units", vid)
         if name then table.insert(s.vendors, { name, 0, vid }) end
       end
       table.sort(s.vendors, function(a, b) return a[1] < b[1] end)
+      s.nvendors = table.getn(s.vendors)
+      Keep(s.vendors, 5)
       if s.ndrops == 0 and table.getn(s.objects) == 0 and table.getn(s.vendors) == 0 then s = false end
     end
-    sources[id] = s
+    if nsources >= 400 then sources, nsources = {}, 0 end
+    sources[id], nsources = s, nsources + 1
     return s or nil
   end
   -- a line already in the tooltip that names this (another add-on, e.g. Atlas, said it)
@@ -217,9 +225,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-extras", "vanilla:tb
     end
     local mf = _G.MerchantFrame
     if s.vendors[1] and (TX.preview or not (mf and mf.IsShown and mf:IsShown())) then
-      local n = table.getn(s.vendors)
+      local n = s.nvendors or table.getn(s.vendors)
       Head(tt, "Sold by", n > 1 and (n .. " vendors") or nil, .6, .6, .6)
-      for i = 1, math.min(more and 5 or 1, n) do
+      for i = 1, math.min(more and 5 or 1, table.getn(s.vendors)) do
         local v = s.vendors[i]
         local zone = ZoneOf("units", v[3])
         Row(tt, v[1] .. (zone and (DIM .. "  " .. zone .. "|r") or ""))

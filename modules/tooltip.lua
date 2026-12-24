@@ -480,6 +480,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip", "vanilla:tbc", fun
     scanner:RegisterEvent("BANKFRAME_OPENED")
     scanner:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
     scanner:SetScript("OnEvent", function()
+      if event == "UNIT_INVENTORY_CHANGED" and arg1 ~= "player" then return end
       if event == "BANKFRAME_OPENED" or event == "PLAYERBANKSLOTS_CHANGED" then this.bank = true end
       if event == "BAG_UPDATE" and BankFrame and BankFrame:IsShown() then this.bank = true end
       -- (bags change in bursts: one scan half a second after the last change)

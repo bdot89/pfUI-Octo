@@ -66,6 +66,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tracking", "vanilla", functi
 
   pfUI.tracking.menu = CreateFrame("Frame", "pfUIDropDownMenuTracking", nil, "UIDropDownMenuTemplate")
 
+  local _, myClass = UnitClass("player")
+  local druid = myClass == "DRUID"
   pfUI.tracking:RegisterEvent("PLAYER_ENTERING_WORLD")
   pfUI.tracking:RegisterEvent("PLAYER_AURAS_CHANGED")
   pfUI.tracking:RegisterEvent("SPELLS_CHANGED")
@@ -75,7 +77,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tracking", "vanilla", functi
       state.spells = {}
     end
 
-    this:RefreshSpells()
+    -- (your spells do not change with your buffs; only a druid's cat form does: 24 Dec 2026)
+    if event ~= "PLAYER_AURAS_CHANGED" or druid then this:RefreshSpells() end
     this:RefreshMenu()
   end)
 

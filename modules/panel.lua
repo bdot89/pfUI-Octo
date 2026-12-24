@@ -250,11 +250,20 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
       end)
     end
 
+    -- (24 Dec 2026) is this field on one of the panels? The bags were counted after every change, up to eight times
+    -- over, for fields nobody had picked
+    local function Shown(entry)
+      local p = C.panel
+      return p.left.left == entry or p.left.center == entry or p.left.right == entry or p.right.left == entry
+        or p.right.center == entry or p.right.right == entry or p.other.minimap == entry
+    end
+
     do -- Bagspace
       local widget = CreateFrame("Frame", "pfPanelWidgetBag", UIParent)
       widget:RegisterEvent("PLAYER_ENTERING_WORLD")
       widget:RegisterEvent("BAG_UPDATE")
       widget:SetScript("OnEvent", function()
+        if not Shown("bagspace") then return end
         local maxslots = 0
         local usedslots = 0
 
@@ -407,11 +416,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
 
         local all = GetNumGuildMembers()
         local playerzone = GetRealZoneText()
-        local off = FauxScrollFrame_GetOffset(GuildListScrollFrame)
         local left, field, init
 
         for i=1, all do
-          local name, _, _, level, class, zone, _, _, online = GetGuildRosterInfo(off + i)
+          local name, _, _, level, class, zone, _, _, online = GetGuildRosterInfo(i)
           if online then
             if not init then
               GameTooltip_SetDefaultAnchor(GameTooltip, this)
@@ -443,6 +451,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
       end
       widget.Click = function() ToggleFriendsFrame(3) end
       widget:SetScript("OnEvent", function()
+        if not Shown("guild") then return end
         if GetGuildInfo("player") then
           local count = 0
           for i = 1, GetNumGuildMembers() do
@@ -575,10 +584,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
         end
       end
       widget:SetScript("OnEvent", function()
+        if not Shown("ammo") or (event == "UNIT_INVENTORY_CHANGED" and arg1 ~= "player") then return end
         if not GetInventoryItemQuality("player", 0) then
           pfUI.panel:OutputPanel("ammo", AMMOSLOT .. ": -")
         else
-          pfUI.panel:OutputPanel("ammo", AMMOSLOT .. ": " .. GetInventoryItemCount("player", 0), tooltip)
+          pfUI.panel:OutputPanel("ammo", AMMOSLOT .. ": " .. GetInventoryItemCount("player", 0), widget.Tooltip)
         end
       end)
     end
@@ -589,7 +599,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
       widget:RegisterEvent("BAG_UPDATE")
       widget:SetScript("OnEvent", function()
         local _, class = UnitClass("player")
-        if class == "WARLOCK" then
+        if class == "WARLOCK" and Shown("soulshard") then
           local count = pfUI.api.GetItemCount(T["Soul Shard"])
           pfUI.panel:OutputPanel("soulshard", T["Soulshards"] .. ": " .. count)
         end
@@ -611,7 +621,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
       widget:RegisterEvent("BAG_UPDATE")
       widget:SetScript("OnEvent", function()
         local _, class = UnitClass("player")
-        if class == "ROGUE" then
+        if class == "ROGUE" and Shown("flashpowder") then
           local count = pfUI.api.GetItemCount(T["Flash Powder"])
           pfUI.panel:OutputPanel("flashpowder", T["Flash Powder"] .. ": " .. count)
         end
@@ -624,7 +634,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
       widget:RegisterEvent("BAG_UPDATE")
       widget:SetScript("OnEvent", function()
         local _, class = UnitClass("player")
-        if class == "ROGUE" then
+        if class == "ROGUE" and Shown("thistletea") then
           local count = pfUI.api.GetItemCount(T["Thistle Tea"])
           pfUI.panel:OutputPanel("thistletea", T["Thistle Tea"] .. ": " .. count)
         end
@@ -637,7 +647,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
       widget:RegisterEvent("BAG_UPDATE")
       widget:SetScript("OnEvent", function()
         local _, class = UnitClass("player")
-        if class == "ROGUE" then
+        if class == "ROGUE" and Shown("blindpowder") then
           local count = pfUI.api.GetItemCount(T["Blinding Powder"])
           pfUI.panel:OutputPanel("blindpowder", T["Blinding Powder"] .. ": " .. count)
         end

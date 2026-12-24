@@ -348,7 +348,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octoboards", "vanilla", func
   local shared = { login = nil, at = 0, raid = nil, asked = 0, answer = nil }
   function LB.ShareTick()
     local now = Now()
-    if not shared.login then shared.login = now + 30 end
+    if shared.login == nil then shared.login = now + 30 end -- (false = done: it asked again every half minute)
     local guild = IsInGuild and IsInGuild()
     if guild and shared.login and now >= shared.login then
       shared.login = false

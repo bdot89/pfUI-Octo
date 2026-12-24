@@ -37,6 +37,11 @@ end
 
 local frame = CreateFrame("Frame", "pfSCTCore")
 local handlers = {}
+-- (24 Dec 2026) what only makes a line of text: not even read while combat text is switched off
+local FIGHT, fight = {}, {}
+for _, k in ipairs({ "AUTO_ATTACK", "SPELL_DAMAGE", "SPELL_MISS", "SPELL_HEAL", "SPELL_ENERGIZE", "SPELL_DISPEL", "DAMAGE_SHIELD",
+  "ENVIRONMENTAL_DMG", "BUFF_ADDED", "BUFF_REMOVED", "DEBUFF_ADDED", "DEBUFF_REMOVED", "CHAT_MSG", "UNIT_HEALTH", "UNIT_MANA",
+  "UNIT_RAGE", "UNIT_ENERGY", "UNIT_FOCUS" }) do FIGHT[k] = true end
 
 function B:On(ev, fn)
   if not handlers[ev] then
@@ -44,13 +49,15 @@ function B:On(ev, fn)
     -- internal messages share the bus; their names start with OBG_
     -- (guarded: an event this client or its DLLs lack must not stop the file)
     if string.sub(ev, 1, 4) ~= "OBG_" then pcall(frame.RegisterEvent, frame, ev) end
+    fight[ev] = FIGHT[string.gsub(ev, "^(%u+_%u+).*$", "%1")] or nil
   end
   table.insert(handlers[ev], fn)
 end
 
 local function Dispatch(ev, a1, a2, a3, a4, a5, a6, a7, a8, a9)
   local list = handlers[ev]
-  if not list or not B.db then return end   -- nothing runs before the settings exist
+  if not list or not B.live then return end   -- nothing runs before the settings exist, or with this part off
+  if fight[ev] and not B.db.sct.enabled then return end
   for i = 1, table.getn(list) do
     local ok, err = pcall(list[i], ev, a1, a2, a3, a4, a5, a6, a7, a8, a9)
     if not ok then B:Error(err) end
@@ -74,7 +81,7 @@ function B:Every(interval, fn)
 end
 
 frame:SetScript("OnUpdate", function()
-  if not B.db then return end
+  if not B.live then return end
   local e = arg1 or 0
   for i = 1, table.getn(tickers) do
     local tk = tickers[i]

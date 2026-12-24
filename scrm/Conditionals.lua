@@ -645,6 +645,8 @@ CleveRoids.ThreatData = {
 
 -- Parse threat packet from server (same format as TWThreat)
 -- Format: TWTv4=player1:tank:threat:perc:melee;player2:tank:threat:perc:melee;...
+-- pfUI Octo (24 Dec 2026): read when a [threat] macro asks, not at every packet of the raid
+local threatPacket
 local function ParseThreatPacket(packet)
     local threatApi = "TWTv4="
     local startPos = string.find(packet, threatApi, 1, true)
@@ -684,6 +686,10 @@ end
 
 -- Get player's threat percentage
 function CleveRoids.GetPlayerThreatPercent()
+    if threatPacket then
+        ParseThreatPacket(threatPacket)
+        threatPacket = nil
+    end
     local playerName = CleveRoids.ThreatData.playerName
     local data = CleveRoids.ThreatData.threats[playerName]
     if data then
@@ -699,7 +705,7 @@ threatFrame:SetScript("OnEvent", function()
     if event == "CHAT_MSG_ADDON" then
         -- arg1 = prefix, arg2 = message, arg3 = channel, arg4 = sender
         if arg2 and string.find(arg2, "TWTv4=", 1, true) then
-            ParseThreatPacket(arg2)
+            threatPacket = arg2
         end
     end
 end)
@@ -1062,10 +1068,10 @@ local function OnAuraCastOther(spellId, casterGuid, targetGuid, effect, effectAu
                     if newRank > 0 and existingRank > 0 and newRank < existingRank then
                         local timeleft = (existing.start + existing.duration) - now
                         if timeleft > 0 then
-                            CleveRoids.DebugChanged("AuraTrack_rankblock_" .. spellName .. "_" .. casterKey,
+                            if CleveRoids.debug then CleveRoids.DebugChanged("AuraTrack_rankblock_" .. spellName .. "_" .. casterKey,
                                 string.format("|cffff6600[AuraTrack]|r %s Rank %d blocked by Rank %d (%.1fs left) on %s",
                                     spellName, newRank, existingRank, timeleft,
-                                    string.sub(tostring(targetGuid), 1, 16)))
+                                    string.sub(tostring(targetGuid), 1, 16))) end
                             spellName = nil  -- downranked: don't record this cast
                         end
                     end
@@ -1090,10 +1096,10 @@ local function OnAuraCastOther(spellId, casterGuid, targetGuid, effect, effectAu
 
         -- Debug output when enabled
         if spellName and CleveRoids.debug then -- pfUI Octo: no debug text built for nothing
-            CleveRoids.DebugChanged("AuraTrack_" .. tostring(spellId) .. "_" .. string.sub(tostring(targetGuid), 1, 16),
+            if CleveRoids.debug then CleveRoids.DebugChanged("AuraTrack_" .. tostring(spellId) .. "_" .. string.sub(tostring(targetGuid), 1, 16),
                 string.format("|cff00ffff[AuraTrack]|r %s (ID:%d) on %s by %s, dur=%.1fs",
                     spellName, spellId, string.sub(tostring(targetGuid), 1, 16),
-                    string.sub(tostring(casterGuid), 1, 16), durationMs / 1000))
+                    string.sub(tostring(casterGuid), 1, 16), durationMs / 1000)) end
         end
 
     end
@@ -1249,9 +1255,9 @@ autoAttackFrame:SetScript("OnEvent", function()
             end
 
             if durSpellName then
-                CleveRoids.DebugChanged("AuraDurUpdate_" .. tostring(spellId),
+                if CleveRoids.debug then CleveRoids.DebugChanged("AuraDurUpdate_" .. tostring(spellId),
                     string.format("|cff88ff88[AuraDurUpdate]|r %s (slot:%d, ID:%d) dur=%.1fs",
-                        durSpellName, auraSlot, spellId, durationMs / 1000))
+                        durSpellName, auraSlot, spellId, durationMs / 1000)) end
             end
         end
 
@@ -1565,13 +1571,13 @@ local function IsPendingDebuffCast(spellName, targetUnit)
                     if CleveRoids.castStartTime and CleveRoids.castDuration then
                         local remaining = CleveRoids.castDuration - (GetTime() - CleveRoids.castStartTime)
                         if remaining > 0.1 then
-                            CleveRoids.DebugChanged("pending_" .. normalizedCheck,
-                                string.format("|cffff00ff[PendingDebuff]|r %s pending via CurrentSpell", spellName))
+                            if CleveRoids.debug then CleveRoids.DebugChanged("pending_" .. normalizedCheck,
+                                string.format("|cffff00ff[PendingDebuff]|r %s pending via CurrentSpell", spellName)) end
                             return true
                         end
                     else
-                        CleveRoids.DebugChanged("pending_" .. normalizedCheck,
-                            string.format("|cffff00ff[PendingDebuff]|r %s pending via CurrentSpell", spellName))
+                        if CleveRoids.debug then CleveRoids.DebugChanged("pending_" .. normalizedCheck,
+                            string.format("|cffff00ff[PendingDebuff]|r %s pending via CurrentSpell", spellName)) end
                         return true
                     end
                 end
@@ -1588,8 +1594,8 @@ local function IsPendingDebuffCast(spellName, targetUnit)
             local blocked = targetGuid and CleveRoids.DownrankBlocked[targetGuid] and
                 CleveRoids.DownrankBlocked[targetGuid][queuedName]
             if not blocked then
-                CleveRoids.DebugChanged("PendingDebuff_" .. spellName,
-                    string.format("|cffff00ff[PendingDebuff]|r %s pending via queuedSpell", spellName))
+                if CleveRoids.debug then CleveRoids.DebugChanged("PendingDebuff_" .. spellName,
+                    string.format("|cffff00ff[PendingDebuff]|r %s pending via queuedSpell", spellName)) end
                 return true
             end
         end
@@ -1612,17 +1618,17 @@ local function IsPendingDebuffCast(spellName, targetUnit)
                         local casterGuid = type(pendingData) == "table" and pendingData.casterGuid or nil
                         if casterGuid and casterGuid == playerGuid then
                             if type(pendingData) == "table" and pendingData.downrankBlocked then
-                                CleveRoids.DebugChanged("PendingDebuff_downrank_" .. spellName,
-                                    string.format("|cffff00ff[PendingDebuff]|r %s skipped - downrank blocked by libdebuff", spellName))
+                                if CleveRoids.debug then CleveRoids.DebugChanged("PendingDebuff_downrank_" .. spellName,
+                                    string.format("|cffff00ff[PendingDebuff]|r %s skipped - downrank blocked by libdebuff", spellName)) end
                             else
-                                CleveRoids.DebugChanged("PendingDebuff_" .. spellName,
-                                    string.format("|cffff00ff[PendingDebuff]|r %s pending via pfUI.libdebuff_pending (ours)", spellName))
+                                if CleveRoids.debug then CleveRoids.DebugChanged("PendingDebuff_" .. spellName,
+                                    string.format("|cffff00ff[PendingDebuff]|r %s pending via pfUI.libdebuff_pending (ours)", spellName)) end
                                 return true
                             end
                         elseif casterGuid then
-                            CleveRoids.DebugChanged("PendingDebuff_other_" .. spellName,
+                            if CleveRoids.debug then CleveRoids.DebugChanged("PendingDebuff_other_" .. spellName,
                                 string.format("|cffff00ff[PendingDebuff]|r %s in UpsiUI pending but caster=%s (not ours) - skipping",
-                                    spellName, string.sub(tostring(casterGuid), 1, 16)))
+                                    spellName, string.sub(tostring(casterGuid), 1, 16))) end
                         end
                     end
                 end
@@ -1639,9 +1645,9 @@ local function IsPendingDebuffCast(spellName, targetUnit)
                             if pendingName then
                                 local normalizedPending = NormalizeSpellNameForComparison(pendingName)
                                 if normalizedPending == normalizedCheck then
-                                    CleveRoids.DebugChanged("PendingDebuff_" .. spellName,
+                                    if CleveRoids.debug then CleveRoids.DebugChanged("PendingDebuff_" .. spellName,
                                         string.format("|cffff00ff[PendingDebuff]|r %s pending via libdebuff pending array (ID:%d)",
-                                            spellName, pending.spellID))
+                                            spellName, pending.spellID)) end
                                     return true
                                 end
                             end
@@ -3857,15 +3863,15 @@ function CleveRoids.ValidateUnitDebuff(unit, args)
                         stacks = rec.stacks or 0
                         foundSpellId = sid
 
-                        CleveRoids.DebugChanged("tracking_" .. sid .. "_" .. tostring(guid),
+                        if CleveRoids.debug then CleveRoids.DebugChanged("tracking_" .. sid .. "_" .. tostring(guid),
                             string.format("|cff00ff00[Tracking]|r %s (ID:%d) active on %s",
-                                args.name, sid, tostring(guid)))
+                                args.name, sid, tostring(guid))) end
                         break
                     else
                         -- Timer expired — clean up
-                        CleveRoids.DebugChanged("tracking_" .. sid .. "_" .. tostring(guid),
+                        if CleveRoids.debug then CleveRoids.DebugChanged("tracking_" .. sid .. "_" .. tostring(guid),
                             string.format("|cffff6600[Tracking]|r %s (ID:%d) expired",
-                                args.name, sid))
+                                args.name, sid)) end
                         lib.objects[guid][sid] = nil
                     end
                 end
@@ -3881,9 +3887,9 @@ function CleveRoids.ValidateUnitDebuff(unit, args)
                     local searchNameLower = not searchID and args.name and _string_lower(args.name) or nil
                     local gufResult = API.FindUnitAuraInfo(unit, searchID, searchNameLower)
                     if gufResult == false then
-                        CleveRoids.DebugChanged("tracking_" .. foundSpellId .. "_" .. tostring(guid),
+                        if CleveRoids.debug then CleveRoids.DebugChanged("tracking_" .. foundSpellId .. "_" .. tostring(guid),
                             string.format("|cffff6600[Tracking]|r %s (ID:%d) stale (not on target)",
-                                args.name, foundSpellId))
+                                args.name, foundSpellId)) end
                         lib.objects[guid][foundSpellId] = nil
                         found = false
                         remaining = nil
@@ -3894,13 +3900,13 @@ function CleveRoids.ValidateUnitDebuff(unit, args)
             end
 
             if not found and CleveRoids.debugVerbose then
-                CleveRoids.DebugChanged("tracking_miss_" .. args.name .. "_" .. tostring(guid),
+                if CleveRoids.debug then CleveRoids.DebugChanged("tracking_miss_" .. args.name .. "_" .. tostring(guid),
                     string.format("|cffff0000[Tracking]|r %s not in tracking table (checked %d ranks)",
-                        args.name, table.getn(matchingSpellIDs)))
+                        args.name, table.getn(matchingSpellIDs))) end
             end
         elseif CleveRoids.debug then
-            CleveRoids.DebugChanged("tracking_unknown_" .. args.name,
-                string.format("|cffff0000[Tracking]|r Unknown spell: %s", args.name))
+            if CleveRoids.debug then CleveRoids.DebugChanged("tracking_unknown_" .. args.name,
+                string.format("|cffff0000[Tracking]|r Unknown spell: %s", args.name)) end
         end
 
         -- STEP 2: NAME-BASED FALLBACK for custom/Turtle WoW spells not in ID cache

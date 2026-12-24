@@ -136,6 +136,26 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-octo", "vanilla:t
 
   -- ---------------------------------------------------------------- build
 
+  function UO.MakeDragon(f)
+    if f.octoDragon then return end
+    f.octoDragon = CreateFrame("Frame", nil, f)
+    f.octoDragon:SetAllPoints(f)
+    f.octoDragon:SetFrameLevel((f:GetFrameLevel() or 0) + 8)
+    f.octoDragonTop = f.octoDragon:CreateTexture(nil, "OVERLAY")
+    f.octoDragonBottom = f.octoDragon:CreateTexture(nil, "OVERLAY")
+    f.octoDragonSide = f.octoDragon:CreateTexture(nil, "OVERLAY")
+    f.octoDragon:Hide()
+  end
+  function UO.MakeBorder(f)
+    if f.octoBorder then return end
+    f.octoBorder = CreateFrame("Frame", nil, f)
+    f.octoBorder:SetAllPoints(f)
+    f.octoBorder:SetFrameLevel((f:GetFrameLevel() or 0) + 7)
+    f.octoBorderPart = {}
+    for i = 1, 5 do f.octoBorderPart[i] = f.octoBorder:CreateTexture(nil, "ARTWORK") end
+    f.octoBorder:Hide()
+  end
+
   -- after pfUI's UpdateConfig: make and place the extras
   function UO.Configure(f)
     local c = f and f.config
@@ -242,23 +262,17 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-octo", "vanilla:t
     f.octoEliteText:Hide()
 
     -- Elite Overlay dragons: a top and a bottom piece on the frame's side, above the bars
-    f.octoDragon = f.octoDragon or CreateFrame("Frame", nil, f)
-    f.octoDragon:SetAllPoints(f)
-    f.octoDragon:SetFrameLevel((f:GetFrameLevel() or 0) + 8)
-    f.octoDragonTop = f.octoDragonTop or f.octoDragon:CreateTexture(nil, "OVERLAY")
-    f.octoDragonBottom = f.octoDragonBottom or f.octoDragon:CreateTexture(nil, "OVERLAY")
-    f.octoDragonSide = f.octoDragonSide or f.octoDragon:CreateTexture(nil, "OVERLAY")
-    f.octoDragon:Hide()
+    -- (24 Dec 2026: ten pieces on every raid frame that hardly anybody shows) made when first picked: UO.MakeDragon
+    if f.octoDragon then
+      f.octoDragon:SetFrameLevel((f:GetFrameLevel() or 0) + 8)
+      f.octoDragon:Hide()
+    end
 
     -- (6 Dec 2026) painted frame border round the whole frame, 5 slices (UO.Border)
-    f.octoBorder = f.octoBorder or CreateFrame("Frame", nil, f)
-    f.octoBorder:SetAllPoints(f)
-    f.octoBorder:SetFrameLevel((f:GetFrameLevel() or 0) + 7)
-    if not f.octoBorderPart then
-      f.octoBorderPart = {}
-      for i = 1, 5 do f.octoBorderPart[i] = f.octoBorder:CreateTexture(nil, "ARTWORK") end
+    if f.octoBorder then
+      f.octoBorder:SetFrameLevel((f:GetFrameLevel() or 0) + 7)
+      f.octoBorder:Hide()
     end
-    f.octoBorder:Hide()
 
     f.octoStatus = f.octoStatus or top:CreateTexture(nil, "OVERLAY")
     f.octoStatus:SetWidth(18)
@@ -372,6 +386,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-octo", "vanilla:t
     t:Show()
   end
   function UO.Dragon(f, kind, side, style, scale)
+    if f.octoClass and UO.DRAGONCOL[kind] then UO.MakeDragon(f) end
     local d, top, bot = f.octoDragon, f.octoDragonTop, f.octoDragonBottom
     local col = UO.DRAGONCOL[kind]
     if not d or not col then if d then d:Hide() end return end
@@ -447,10 +462,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-octo", "vanilla:t
       il = 1 - s.ir, ir = 1 - s.il, s1 = 1 - s.s2, s2 = 1 - s.s1 }
   end
   function UO.Border(f, key, flip)
-    local b = f and f.octoBorder
-    if not b then return end
+    if not f or not f.octoClass then return end
+    local b = f.octoBorder
     local s = UO.BorderStyle(key)
-    if not s then b:Hide() return end
+    if not s then if b then b:Hide() end return end
+    if not b then UO.MakeBorder(f) b = f.octoBorder end
     local fw, fh = f:GetWidth() or 0, f:GetHeight() or 0
     if fw < 4 or fh < 4 then b:Hide() return end
     local slices, h = UO.BorderSlices(flip and UO.MirrorStyle(s) or s, fw, fh)

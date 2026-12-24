@@ -55,6 +55,7 @@ CleveRoids.ClassicAPIMacroDisplay =
 CleveRoids.ParsedMsg = {}
 CleveRoids.ExpandedGroups = {}
 CleveRoids.Items     = {}
+CleveRoids._itemMiss = {} -- pfUI Octo: items looked for and not found, see TestForActiveAction
 CleveRoids.Spells    = {}
 CleveRoids.PetSpells = {}
 CleveRoids.Talents   = {}
@@ -179,7 +180,7 @@ CleveRoids._procRemovalBuffer = {}
 
 -- PERFORMANCE: Static buffer for action grouping to avoid per-call allocation
 CleveRoids._actionsToSlotsBuffer = {}
-CleveRoids._slotsBuffer = {}
+CleveRoids._slotsBuffer = setmetatable({}, { __mode = "k" }) -- pfUI Octo: weak, it kept every macro set ever built (24 Dec 2026)
 CleveRoids._actionsListBuffer = {}
 
 -- PERFORMANCE: Static buffer for arg backup in SendEventForAction

@@ -225,23 +225,25 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-blizz", "vanilla:
     { key = "left", label = "Left, outside" }, { key = "inright", label = "Right, inside the bar" },
     { key = "inleft", label = "Left, inside the bar" },
   }
+  function BZ.MakeStance(f)
+    if f.octoStance then return end
+    local s = CreateFrame("Frame", nil, f)
+    s.icon = s:CreateTexture(nil, "ARTWORK")
+    s.icon:SetAllPoints(s)
+    s.icon:SetTexCoord(.08, .92, .08, .92)
+    pfUI.api.CreateBackdrop(s, nil, true)
+    s:Hide()
+    f.octoStance = s
+  end
   function BZ.StanceConfigure(f)
     local c = f and f.config
     if not c or not f.hp then return end
     local s = f.octoStance
-    if not s then
-      s = CreateFrame("Frame", nil, f)
-      s.icon = s:CreateTexture(nil, "ARTWORK")
-      s.icon:SetAllPoints(s)
-      s.icon:SetTexCoord(.08, .92, .08, .92)
-      pfUI.api.CreateBackdrop(s, nil, true)
-      s:Hide()
-      f.octoStance = s
-    end
     if c.o_stance ~= "1" then
-      s:Hide()
+      if s then s:Hide() end
       return
     end
+    if not s then BZ.MakeStance(f) s = f.octoStance end
     s:SetFrameLevel((f.hp:GetFrameLevel() or 1) + 5)
     local size = tonumber(c.o_stancesize) or 0
     if size <= 0 then size = math.max(8, math.floor((f.hp:GetHeight() or 16) + .5)) end

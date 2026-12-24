@@ -194,8 +194,6 @@ end)
 local DEFAULTS = {
 	noMinimap = true,         -- (pfUI Octo) the sidebar's OctoRanks entry and /orank open it
 	shareBoard = true,        -- the hidden realm channel: raid times from the master feed, 5-man runs
-	chronStartOnPull = true,  -- the logger, once you've said yes (Logs.lua)
-	chronSaveOnFight = true,
 	chronSplit = true,        -- an own numbered log file for every raid and 5-man run
 }
 
@@ -208,6 +206,7 @@ W:On("ADDON_LOADED", function(name)
 		frame:SetScript("OnEvent", nil)
 		frame:SetScript("OnUpdate", nil)
 		if ChronicleEventFrame then ChronicleEventFrame:UnregisterAllEvents() end
+		WDI_RAIDTIMES = nil   -- 1.4 MB of raid times nobody will look at (24 Dec 2026)
 	end
 	for k, v in pairs(DEFAULTS) do
 		if OctoRankDB.opts[k] == nil then OctoRankDB.opts[k] = v end

@@ -470,10 +470,14 @@ local function PopulateFrame(frame, label, labelText, iconTable, buffs, countRef
     return count
 end
 
+local RebuildFrame_off
 RebuildFrame = function()
     if not playerFrame then return end
 
     local enabled = testMode or (CleveRoidMacros and CleveRoidMacros.overflowPlayerEnabled)
+    -- pfUI Octo: off and already put away
+    if not enabled and RebuildFrame_off then return end
+    RebuildFrame_off = not enabled
 
     if enabled then
         local pBuffs = GetPlayerOverflowBuffs()
@@ -734,6 +738,7 @@ end
 -- OnUpdate Handler
 -- ============================================================================
 local function OnUpdate()
+    if RebuildFrame_off then dirty = false updateElapsed = 0 return end -- pfUI Octo
     updateElapsed = updateElapsed + arg1
     -- Check dirty flag every frame for responsive rebuilds after AURA_CAST events.
     -- By the time OnUpdate fires, the core handler has already updated OverflowBuffs.

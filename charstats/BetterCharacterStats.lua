@@ -167,17 +167,14 @@ function BCS:OnEvent()
 		end
 	elseif event == "PLAYER_AURAS_CHANGED" then
 		BCS.needScanAuras = true
-		local hasTreeAura = BCS:GetPlayerAura(L["Tree of Life Aura"])
-		if not hasTreeAura then
-			aura = 0
-		else
-			SendAddonMessage("bcs", "TREE"..","..playerName, "PARTY")
-			--BCS:Print("sent tree request")
-		end
+		-- (24 Dec 2026) window closed: read when it opens. Every buff you got was read into a tooltip, and with a Tree of
+		-- Life in the group a message went out each time
 		if PaperDollFrame:IsVisible() then
+			BCS:AskTree()
 			BCS:UpdateStats()
 		else
 			BCS.needUpdate = true
+			BCS.treeDue = true
 		end
 	elseif event == "CHARACTER_POINTS_CHANGED" then
 		BCS.needScanTalents = true
@@ -217,6 +214,17 @@ function BCS:OnEvent()
 	end
 end
 
+function BCS:AskTree()
+	BCS.treeDue = nil
+	local hasTreeAura = BCS:GetPlayerAura(L["Tree of Life Aura"])
+	if not hasTreeAura then
+		aura = 0
+	else
+		SendAddonMessage("bcs", "TREE"..","..playerName, "PARTY")
+		--BCS:Print("sent tree request")
+	end
+end
+
 function BCS:OnShow()
 	if IndexLeft then BCS.DropText(PlayerStatFrameLeftDropDown, IndexLeft) end
 	if IndexRight then BCS.DropText(PlayerStatFrameRightDropDown, IndexRight) end
@@ -225,6 +233,11 @@ function BCS:OnShow()
 		inventoryDebouncePending = false
 		BCS.needScanGear = true
 		BCS.needScanSkills = true
+	end
+	if BCS.treeDue then
+		-- (the buffs as they are now, not those of the last time it was open)
+		BCS:ScanAllAuras()
+		BCS:AskTree()
 	end
 	if BCS.needUpdate then
 		BCS.needUpdate = false

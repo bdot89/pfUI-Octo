@@ -171,7 +171,8 @@ function ChronicleLog:Init()
         local autoSave = (event == "PLAYER_REGEN_ENABLED" and self:GetSetting("autoCombatSave"))
         -- Always process zone changes (for auto-enable/disable even when logging is off)
         if event == "PLAYER_ENTERING_WORLD" then
-            ChronicleLog:FlushToFile()
+            -- (24 Dec 2026) not recording: nothing to save. The name of every zone was written to disk all the same
+            if ChronicleLog:IsEnabled() then ChronicleLog:FlushToFile() else ChronicleLog:FinishPendingFlush() end
         elseif autoSave then
             -- PERF: spread over the next frames instead of one freeze
             ChronicleLog:FlushToFile(true)
@@ -783,6 +784,8 @@ end
 --- Call this after clearing logs to provide context for new entries.
 function ChronicleLog:WriteZoneInfo(force)
     if not force and not self:IsEnabled() then return end
+    -- (not recording: only the zone you are in is kept, for a recording started here)
+    if not self:IsEnabled() then self:ClearBuffer() end
     
     local zoneName = GetRealZoneText() or ""
     local zoneLower = strlower(zoneName)
@@ -1661,7 +1664,7 @@ end
 --- Handles PLAYER_LEAVING_WORLD events.
 --- Flushes the log buffer to file on logout/disconnect/reload.
 function ChronicleLog:PLAYER_LEAVING_WORLD()
-    if self.bufferSize > 0 or self.pendingFlush then
+    if (self.bufferSize > 0 and self:IsEnabled()) or self.pendingFlush then
         self:FlushToFile()
     end
 end

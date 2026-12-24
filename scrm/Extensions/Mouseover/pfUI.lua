@@ -98,6 +98,14 @@ local function PfClear(frame)
   end
 end
 
+-- pfUI Octo (24 Dec 2026): this runs at every loading screen; our own function was wrapped in a new one each time
+local function HoverScript(frame, script, old, new)
+  local key = "__cr_" .. script
+  if old and frame[key] == old then return end
+  frame[key] = new
+  frame:SetScript(script, new)
+end
+
 -- PLAYER
 function Extension.RegisterPlayerScripts()
   if not pfUI or not pfUI.uf or not pfUI.uf.player then return end
@@ -105,12 +113,12 @@ function Extension.RegisterPlayerScripts()
   local onEnterFunc = frame:GetScript("OnEnter")
   local onLeaveFunc = frame:GetScript("OnLeave")
 
-  frame:SetScript("OnEnter", function()
+  HoverScript(frame, "OnEnter", onEnterFunc, function()
     PfSet(this, "player")
     if onEnterFunc then onEnterFunc(this) end
   end)
 
-  frame:SetScript("OnLeave", function()
+  HoverScript(frame, "OnLeave", onLeaveFunc, function()
     PfClear(this)
     if onLeaveFunc then onLeaveFunc(this) end
   end)
@@ -123,12 +131,12 @@ function Extension.RegisterTargetScripts()
   local onEnterFunc = frame:GetScript("OnEnter")
   local onLeaveFunc = frame:GetScript("OnLeave")
 
-  frame:SetScript("OnEnter", function()
+  HoverScript(frame, "OnEnter", onEnterFunc, function()
     PfSet(this, "target")
     if onEnterFunc then onEnterFunc(this) end
   end)
 
-  frame:SetScript("OnLeave", function()
+  HoverScript(frame, "OnLeave", onLeaveFunc, function()
     PfClear(this)
     if onLeaveFunc then onLeaveFunc(this) end
   end)
@@ -141,12 +149,12 @@ function Extension.RegisterTargetTargetScripts()
   local onEnterFunc = frame:GetScript("OnEnter")
   local onLeaveFunc = frame:GetScript("OnLeave")
 
-  frame:SetScript("OnEnter", function()
+  HoverScript(frame, "OnEnter", onEnterFunc, function()
     PfSet(this, "targettarget")
     if onEnterFunc then onEnterFunc(this) end
   end)
 
-  frame:SetScript("OnLeave", function()
+  HoverScript(frame, "OnLeave", onLeaveFunc, function()
     PfClear(this)
     if onLeaveFunc then onLeaveFunc(this) end
   end)
@@ -164,14 +172,14 @@ function Extension.RegisterPartyScripts()
       local onEnterFunc = frame:GetScript("OnEnter")
       local onLeaveFunc = frame:GetScript("OnLeave")
 
-      frame:SetScript("OnEnter", function()
+      HoverScript(frame, "OnEnter", onEnterFunc, function()
         -- For group[0] (your own party frame), default to "player"
         local defaultUnit = (idx == 0) and "player" or nil
         PfSet(this, defaultUnit)
         if onEnterFunc then onEnterFunc(this) end
       end)
 
-      frame:SetScript("OnLeave", function()
+      HoverScript(frame, "OnLeave", onLeaveFunc, function()
         PfClear(this)
         if onLeaveFunc then onLeaveFunc(this) end
       end)
@@ -189,12 +197,12 @@ function Extension.RegisterRaidScripts()
       local onEnterFunc = frame:GetScript("OnEnter")
       local onLeaveFunc = frame:GetScript("OnLeave")
 
-      frame:SetScript("OnEnter", function()
+      HoverScript(frame, "OnEnter", onEnterFunc, function()
         PfSet(this)
         if onEnterFunc then onEnterFunc(this) end
       end)
 
-      frame:SetScript("OnLeave", function()
+      HoverScript(frame, "OnLeave", onLeaveFunc, function()
         PfClear(this)
         if onLeaveFunc then onLeaveFunc(this) end
       end)
@@ -209,12 +217,12 @@ function Extension.RegisterFocusScripts()
   local onEnterFunc = frame:GetScript("OnEnter")
   local onLeaveFunc = frame:GetScript("OnLeave")
 
-  frame:SetScript("OnEnter", function()
+  HoverScript(frame, "OnEnter", onEnterFunc, function()
     PfSet(this) -- ResolvePfUnit handles focus emulation
     if onEnterFunc then onEnterFunc(this) end
   end)
 
-  frame:SetScript("OnLeave", function()
+  HoverScript(frame, "OnLeave", onLeaveFunc, function()
     PfClear(this)
     if onLeaveFunc then onLeaveFunc(this) end
   end)
@@ -227,12 +235,12 @@ function Extension.RegisterFocusTargetScripts()
   local onEnterFunc = frame:GetScript("OnEnter")
   local onLeaveFunc = frame:GetScript("OnLeave")
 
-  frame:SetScript("OnEnter", function()
+  HoverScript(frame, "OnEnter", onEnterFunc, function()
     PfSet(this)
     if onEnterFunc then onEnterFunc(this) end
   end)
 
-  frame:SetScript("OnLeave", function()
+  HoverScript(frame, "OnLeave", onLeaveFunc, function()
     PfClear(this)
     if onLeaveFunc then onLeaveFunc(this) end
   end)
@@ -245,12 +253,12 @@ function Extension.RegisterPetTargetScripts()
   local onEnterFunc = frame:GetScript("OnEnter")
   local onLeaveFunc = frame:GetScript("OnLeave")
 
-  frame:SetScript("OnEnter", function()
+  HoverScript(frame, "OnEnter", onEnterFunc, function()
     PfSet(this)
     if onEnterFunc then onEnterFunc(this) end
   end)
 
-  frame:SetScript("OnLeave", function()
+  HoverScript(frame, "OnLeave", onLeaveFunc, function()
     PfClear(this)
     if onLeaveFunc then onLeaveFunc(this) end
   end)
@@ -263,12 +271,12 @@ function Extension.RegisterTargetTargetTargetScripts()
   local onEnterFunc = frame:GetScript("OnEnter")
   local onLeaveFunc = frame:GetScript("OnLeave")
 
-  frame:SetScript("OnEnter", function()
+  HoverScript(frame, "OnEnter", onEnterFunc, function()
     PfSet(this)
     if onEnterFunc then onEnterFunc(this) end
   end)
 
-  frame:SetScript("OnLeave", function()
+  HoverScript(frame, "OnLeave", onLeaveFunc, function()
     PfClear(this)
     if onLeaveFunc then onLeaveFunc(this) end
   end)
@@ -284,12 +292,12 @@ function Extension.RegisterPartyTargetScripts()
     local onEnterFunc = frame:GetScript("OnEnter")
     local onLeaveFunc = frame:GetScript("OnLeave")
 
-    frame:SetScript("OnEnter", function()
+    HoverScript(frame, "OnEnter", onEnterFunc, function()
       PfSet(this, defaultUnit)
       -- We remove the call to the original onEnterFunc to prevent overwritten tooltips.
     end)
 
-    frame:SetScript("OnLeave", function()
+    HoverScript(frame, "OnLeave", onLeaveFunc, function()
       PfClear(this)
       if onLeaveFunc then onLeaveFunc(this) end
     end)
@@ -340,12 +348,12 @@ function Extension.RegisterRaidMarkScripts()
       local onEnterFunc = row:GetScript("OnEnter")
       local onLeaveFunc = row:GetScript("OnLeave")
 
-      row:SetScript("OnEnter", function()
+      HoverScript(row, "OnEnter", onEnterFunc, function()
         PfSet(this)  -- resolves to "mark1".."mark8" via label..id
         if onEnterFunc then onEnterFunc(this) end
       end)
 
-      row:SetScript("OnLeave", function()
+      HoverScript(row, "OnLeave", onLeaveFunc, function()
         PfClear(this)
         if onLeaveFunc then onLeaveFunc(this) end
       end)

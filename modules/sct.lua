@@ -37,6 +37,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("sct", "vanilla", function ()
   -- (a test was still running at logout)
   if pfUI_config.sct.testOnly then pfUI_config.sct.enabled, pfUI_config.sct.testOnly = false, nil end
   B.db = { sct = pfUI_config.sct, pos = {}, locked = true }
+  B.live = true -- (24 Dec 2026: this part is on. The options pages make B.db too, and that alone started the whole engine)
 
   -- OctoBG's combat text settings, copied once. OctoBG may load after pfUI
   -- (seen in game 19 Oct: its saved settings were not there yet at pfUI's

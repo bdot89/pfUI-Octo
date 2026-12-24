@@ -1107,6 +1107,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags-octo", "vanilla:tbc", f
   -- ClassicAPI: an item got or lost its new flag
   if delayed then watch:RegisterEvent("BAG_NEW_ITEMS_UPDATED") end
   watch:SetScript("OnEvent", function()
+    if event == "UNIT_INVENTORY_CHANGED" and arg1 ~= "player" then return end
     if event == "PLAYER_ENTERING_WORLD" then
       BO.readyAt = GetTime() + 4
       this.dirty = true

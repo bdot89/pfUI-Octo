@@ -565,8 +565,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("perf-pc", "vanilla", functio
     this.at = GetTime() + 20
     this:SetScript("OnUpdate", function()
       if GetTime() < this.at then return end
-      this:SetScript("OnUpdate", nil)
       if UnitAffectingCombat and UnitAffectingCombat("player") then this.at = GetTime() + 30 return end
+      this:SetScript("OnUpdate", nil)
       pcall(PC.Alert)
     end)
   end)

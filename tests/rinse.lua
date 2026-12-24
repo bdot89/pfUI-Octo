@@ -198,6 +198,7 @@ do
   local first = reads
   R.Scan()
   ok(first == 2 and reads == 2, "debuffs read once per player, not again on the next pass (" .. first .. ", " .. reads .. ")")
+  R.frame:Show()
   _G.event, _G.arg1 = "UNIT_AURA", "party1"
   R.events:GetScript("OnEvent")()
   R.Scan()

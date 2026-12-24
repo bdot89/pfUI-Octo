@@ -464,7 +464,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("transports", "vanilla", func
     return "P^" .. id .. "^" .. (e.period and string.format("%.1f", e.period) or "0")
       .. "^" .. (w[1] and table.concat(w, ",") or "-")
   end
+  -- (24 Dec 2026: "Transport times" on the Data sharing page could not be switched off)
+  function TR.Shares() return not C.transports or C.transports.share ~= "0" end
   function TR.Tell(id)
+    if not TR.Shares() then return end
     local m = TR.Message(id)
     if m and table.getn(out) < 40 then table.insert(out, m) end
     local p = TR.PeriodMessage(id)
@@ -902,6 +905,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("transports", "vanilla", func
     if text then TR.tramText:SetText(text) TR.tramText:Show() else TR.tramText:Hide() end
   end
   function TR.TellTram(city)
+    if not TR.Shares() then return end
     local wait, gap, e = TR.TramNext(city)
     if not wait or e.from or table.getn(out) >= 40 then return end
     table.insert(out, "T^" .. city .. "^" .. math.floor(time() - e.dep) .. "^" .. string.format("%.1f", gap))
@@ -915,7 +919,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("transports", "vanilla", func
   f:SetScript("OnEvent", function()
     if event == "CHAT_MSG_ADDON" then
       if arg1 == TR.PREFIX then TR.Receive(arg2, arg4) TR.Wake() end
-    elseif not TR.asked then
+    elseif not TR.asked and TR.On() then
       TR.asked = true
       table.insert(out, "Q")
       TR.Wake()

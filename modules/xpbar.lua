@@ -333,7 +333,11 @@ end
     b:RegisterEvent("UPDATE_FACTION")
 
     pfUI.api.libclient.Every(b, .03, function() OnUpdate(this) end)
-    b:SetScript("OnEvent", OnEvent)
+    b:SetScript("OnEvent", function(self)
+      -- (24 Dec 2026: a group mate's pet or level is not on this bar)
+      if not self and (event == "UNIT_PET" or event == "UNIT_LEVEL") and arg1 ~= "player" and arg1 ~= "pet" then return end
+      OnEvent(self)
+    end)
     b:SetScript("OnEnter", OnEnter)
     b:SetScript("OnLeave", OnLeave)
     b:GetScript("OnEvent")(b)

@@ -1287,6 +1287,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-options", "vanill
         Hot(set, f.octoClass, "class", 29, f, UF.PLACES.class)
         Hot(set, f.octoElite, "elite", 29, f, UF.PLACES.elite)
         Hot(set, f.octoEliteText, "elite", 29, f, UF.PLACES.elite)
+        local UO = pfUI.ufExtras
+        if UO and f.octoClass then UO.MakeDragon(f) UO.MakeBorder(f) end
+        if pfUI.ufBlizz and f.hp then pfUI.ufBlizz.MakeStance(f) end
         Hot(set, f.octoDragonTop, "elite", 29, f, UF.PLACES.elite)
         Hot(set, f.octoDragonBottom, "elite", 29, f, UF.PLACES.elite)
         Hot(set, f.octoDragonSide, "elite", 29, f, UF.PLACES.elite)

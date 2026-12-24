@@ -126,9 +126,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates-lists", "vanilla:tbc"
   ql:RegisterEvent("QUEST_LOG_UPDATE")
   ql:RegisterEvent("PLAYER_ENTERING_WORLD")
   ql:SetScript("OnEvent", function()
-    if (this.next or 0) > GetTime() then return end
-    this.next = GetTime() + .5
-    L.ReadQuestLog()
+    -- (read half a second after the first line of a burst: the last one counts too. 24 Dec 2026)
+    this.due = this.due or GetTime() + ((this.next or 0) > GetTime() and .5 or 0)
+    this:Show()
+  end)
+  ql:Hide()
+  ql:SetScript("OnUpdate", function()
+    if GetTime() < this.due then return end
+    this.due, this.next = nil, GetTime() + .5
+    this:Hide()
+    if S.questmark == "1" or S.questbar == "1" then L.ReadQuestLog() else L.unread = true end
   end)
 
   -- ---------------------------------------------------------------- plate parts
@@ -177,8 +184,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates-lists", "vanilla:tbc"
     local tex = q and P.MarkArt(S[QUESTSTYLE[q] or ""])
     if tex then
       o.qmark:SetTexture(tex)
-      local c = { GetStringColor(q == "objective" and S.questcolor or S.questgivercolor) }
-      o.qmark:SetVertexColor(tonumber(c[1]) or 1, tonumber(c[2]) or .82, tonumber(c[3]) or 0, 1)
+      local r, g, b = GetStringColor(q == "objective" and S.questcolor or S.questgivercolor)
+      o.qmark:SetVertexColor(tonumber(r) or 1, tonumber(g) or .82, tonumber(b) or 0, 1)
       o.qmark:Show()
     else
       o.qmark:Hide()
@@ -219,6 +226,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates-lists", "vanilla:tbc"
     if S.questmark ~= "1" and S.questbar ~= "1" then return end
     local pv = plate.parent and plate.parent.preview
     if pv then return pv.quest end
+    if L.unread then L.unread = nil L.ReadQuestLog() end
     return L.Quest(plate.original.name:GetText())
   end
 

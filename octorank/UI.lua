@@ -1816,10 +1816,6 @@ function UI:LogRows()
 		function() L:ToggleSetting("autoEnableInDungeon") end, "Chronicle setting.")
 	toggle("Save after every combat", L:Setting("autoCombatSave"),
 		function() L:ToggleSetting("autoCombatSave") end, "Chronicle setting: writes the log to disk whenever you leave combat.")
-	toggle("Start logging when a boss is pulled", opts.chronStartOnPull,
-		function() opts.chronStartOnPull = not opts.chronStartOnPull end, "OctoRank: a safety net in case logging was off when the boss was pulled.")
-	toggle("Save after every boss fight", opts.chronSaveOnFight,
-		function() opts.chronSaveOnFight = not opts.chronSaveOnFight end, "OctoRank: writes the log to disk after every kill or wipe.")
 	toggle("One log file per realm", L:Setting("includeRealmInFilename"),
 		function() L:ToggleSetting("includeRealmInFilename") end, "Chronicle setting: adds the realm to the file name.")
 	if src == "builtin" then

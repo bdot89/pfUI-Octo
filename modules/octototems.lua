@@ -771,8 +771,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octototems", "vanilla", func
         b.bar0 = bar
         bar.buttons[i] = b
       end
-      b:ClearAllPoints()
-      b:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", (i - 1) * (size + gap) * d[1], (i - 1) * (size + gap) * d[2])
+      local x, y = (i - 1) * (size + gap) * d[1], (i - 1) * (size + gap) * d[2]
+      if b.atX ~= x or b.atY ~= y then
+        b.atX, b.atY = x, y
+        b:ClearAllPoints()
+        b:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", x, y)
+      end
       TT.PaintButton(b, name, el, size, now)
       b:Show()
     end
@@ -1137,10 +1141,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octototems", "vanilla", func
   pfUI.api.libclient.Every(ev, .1, function()
     if (this.tick or 0) > GetTime() then return end
     this.tick = GetTime() + .1
-    if not TT.shaman then
+    -- (24 Dec 2026: switched off, or Call of Elements there - all of this ran, and spoke, ten times a second for nothing)
+    if not TT.shaman or TT.aside or not On("enable") then
       if pfUI.unlock and pfUI.unlock.IsShown and pfUI.unlock:IsShown() and On("enable") then TT.Refresh() else
-        holder:Hide() for i = 1, 4 do TT.bars[i]:Hide() end
-        this.tick = GetTime() + 2
+        holder:Hide() remind:Hide() for i = 1, 4 do TT.bars[i]:Hide() end
+        this.tick = GetTime() + (TT.shaman and .5 or 2)
       end
       return
     end
