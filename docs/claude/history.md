@@ -2415,3 +2415,5 @@ next start walks the saved paths once (UpsiUI_account / UpsiUI_char .folder). Sk
 tests\folder.lua plays the logins and compares. Shared strings are written with the pfUI folder name so old versions read them
 (share.lua compress / decompress / parse). The Octo Installer's Move-ToUpsiUI / Linux upsi_folder rename the folder, copy
 pfUI.lua to UpsiUI.lua and change .git\config.
+UpsiUI is the standard window skin (24 Dec 2026, user: "Yes, make it standard"): X.Skin() falls back to "upsi"; pfUI.KeepSkin (pfUI.lua,
+before LoadConfig) writes skin = "xmas" once per account (pfUI_cache.skinkept) for whoever had our version and never picked one.

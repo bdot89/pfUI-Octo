@@ -255,6 +255,17 @@ function SlashCmdList.GM(msg, editbox)
 end
 
 pfUI = CreateFrame("Frame", nil, UIParent)
+-- (24 Dec 2026, user: "Yes, make it standard") the UpsiUI skin is the standard one for new players. Whoever had our version
+-- already and never picked a skin was looking at Christmas: that is written down once per account, so theirs stays.
+function pfUI.KeepSkin(cache, fresh, original)
+  if cache.skinkept then return end
+  cache.skinkept = 1
+  local ours = type(cache.octoui) == "table" or cache.octonew or (not fresh and not original)
+  if not ours then return end
+  if type(cache.octoui) ~= "table" then cache.octoui = {} end
+  if not cache.octoui.skin then cache.octoui.skin = "xmas" end
+end
+
 -- (24 Dec 2026, user: "everything pf") every /pfsomething answers to /upsisomething too, which is what the texts say now;
 -- the old names stay, so nobody's macro breaks. Only the names of commands that exist are looked at. Run when the world
 -- is there and again when the options window opens (some parts start later).
@@ -817,6 +828,8 @@ pfUI:SetScript("OnEvent", function()
       -- (their raid mark's place and size: LoadConfig moves the old default once)
       if type(pfUI_config.nameplates) == "table" then pfUI_config.nameplates.raidiconabove = "1" end
     end
+
+    pfUI.KeepSkin(pfUI_cache, pfUI.freshInstall, original)
 
     pfUI:LoadConfig()
     pfUI:MigrateConfig()

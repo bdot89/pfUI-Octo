@@ -88,7 +88,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("home-options", "vanilla:tbc"
       { "Meters", "Damage and threat", IC .. "Ability_Marksmanship", Go("Meters"), "danger" },
     })
     if X then
-      W.Card(p, "Christmas lights", { icon = IC .. "INV_Misc_Gem_Variety_01", tip = "The lights round this window." })
+      W.Card(p, "Christmas lights", { icon = IC .. "INV_Misc_Gem_Variety_01", tip = "The lights round this window, with the Christmas skin." })
       W.Dropdown(p, "Twinkle", "How the lights round the window flash.", {
         { key = "slow", label = "Slow" }, { key = "faster", label = "Faster" }, { key = "steady", label = "Always lit" },
         { key = "off", label = "Off" },

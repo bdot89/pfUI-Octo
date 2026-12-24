@@ -2900,7 +2900,7 @@ Show me the basics	Five short steps: open the options, move a frame, right-click
 #C	
 Set up your screen
 Play
-Christmas lights	The lights round this window.
+Christmas lights	The lights round this window, with the Christmas skin.
 #C	Christmas lights
 Twinkle	How the lights round the window flash.
 Light colours	Warm gold like the picture, or red, green, gold and blue.

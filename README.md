@@ -158,7 +158,7 @@ All optional: UpsiUI works without them.
 ## 📜 Next (not released yet)
 - ✨ **pfUI Octo is now UpsiUI**: a new name and a new logo, everything else as it was. Your settings and layouts stay, a new install is a folder called `UpsiUI`, and an older one goes on in its `pfUI` folder and gets every update, `/upsiui` opens the options and `/pfui` still works. Based on pfUI by Shagu.
 - 🧭 **The built-in quest helper is called UpsiQuest now** (it is pfQuest by Shagu, with our changes). A pfQuest add-on of your own still wins over it. Every command has an Upsi name too: `/upsiperf`, `/upsicast`, `/upsitheme`... The old `/pf` ones keep working, so your macros stay as they are.
-- 🖼️ **New window skin: UpsiUI**, with the new emblem on top (Settings > UI look > Skin). The other eight skins carry the new name.
+- 🖼️ **New window skin: UpsiUI**, with the new emblem on top. New players start with it; if you already have a skin, yours stays (switch in Settings > UI look > Skin). The other eight skins carry the new name.
 - 🎄 **Christmas and New Year greetings come from Upsilon and UpsiUI**.
 - 🪟 **The character window sits beside other windows again**: with a trade, enchanting or other game window open, the character window opens next to it instead of on top. To keep the old free window, switch on Settings > General > Character window > Move freely.
 

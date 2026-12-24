@@ -107,7 +107,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("xmas-skin", "vanilla:tbc", f
   function X.Skin()
     local s = B and B.Store and B.Store().skin
     if s and X.SKINS[s] then return s end
-    return "xmas"
+    return "upsi" -- the standard one (24 Dec 2026; who had Christmas keeps it: pfUI.KeepSkin)
   end
   function X.Def() return X.SKINS[X.Skin()] end
   X.FS = 1080 / (X.R - X.L)

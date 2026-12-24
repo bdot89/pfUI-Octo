@@ -2235,7 +2235,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gui", "vanilla:tbc", functio
             _G["pfUI_config"] = pfUI.octo.Profile()
             _G["pfUI_playerDB"] = {}
             _G["pfUI_profiles"] = {}
-            _G["pfUI_cache"] = {}
+            _G["pfUI_cache"] = { skinkept = 1 } -- (a fresh start: the standard skin)
             pfUI:LoadConfig()
             pfUI.PartsOff()
             this:GetParent():Hide()
@@ -2259,7 +2259,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gui", "vanilla:tbc", functio
         CreateQuestionDialog(T["Do you really want to reset the Cache?"],
           function()
             _G["pfUI_playerDB"] = {}
-            _G["pfUI_cache"] = {}
+            -- (the picked skin is a setting, not cache: pfUI.KeepSkin)
+            _G["pfUI_cache"] = { skinkept = 1, octoui = { skin = pfUI.xmas and pfUI.xmas.Skin() or nil } }
             this:GetParent():Hide()
             pfUI.gui:Reload()
           end)

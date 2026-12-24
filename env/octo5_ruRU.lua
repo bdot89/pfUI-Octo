@@ -478,7 +478,7 @@ add({
 ["Red, green, gold, blue"] = "Красный, зелёный, золотой, синий",
 ["SET UP YOUR SCREEN"] = "НАСТРОЙТЕ ЭКРАН",
 ["Set up your screen"] = "Настройте экран",
-["The lights round this window."] = "Огни вокруг этого окна.",
+["The lights round this window, with the Christmas skin."] = "Огни вокруг этого окна (рождественское оформление).",
 ["The quickest way to everything. The buttons along the top and bottom work on every page."] = "Самый быстрый путь ко всему. Кнопки вверху и внизу работают на любой странице.",
 ["Too much on screen? Pick how much of UpsiUI you want. The core UI (frames, bars, chat, bags, map) always stays."] = "Слишком много на экране? Выберите, сколько UpsiUI вам нужно. Основа (рамки, панели, чат, сумки, карта) остаётся всегда.",
 ["Twinkle"] = "Мерцание",

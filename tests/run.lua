@@ -2663,9 +2663,28 @@ do
       ok(WW.C.bg[3] > WW.C.bg[1] and WW.C.panel[3] > WW.C.panel[1], "a blue profile makes the window blue")
       ok(WW.Paint.ColourName(212, .8) == "Blue", "the profile is named by its colour")
       BS.paint = nil
-      BS.skin, BS.colors = keepSkin, keepCol
+      BS.skin, BS.colors = "xmas", keepCol
       WW.ApplyLive()
       ok(math.abs(WW.C.accent[1] - WW.BASE.accent[1]) < .001, "back to the Christmas colours")
+      -- (24 Dec 2026) the UpsiUI skin is the standard one; nobody who had ours before loses the look they had
+      BS.skin = nil
+      ok(pfUI.xmas.Skin() == "upsi", "nothing picked: the UpsiUI skin")
+      BS.skin = keepSkin
+      WW.ApplyLive()
+      local function Kept(cache, fresh, original)
+        pfUI.KeepSkin(cache, fresh, original)
+        return type(cache.octoui) == "table" and cache.octoui.skin or nil
+      end
+      ok(Kept({}, true) == nil, "a new player: the standard skin")
+      ok(Kept({}, nil, true) == nil, "from the original pfUI: the standard skin")
+      ok(Kept({ octoui = {} }) == "xmas", "had ours, never picked: Christmas stays")
+      ok(Kept({ octoui = {} }, true) == "xmas", "a new character on an old account: Christmas stays")
+      ok(Kept({}) == "xmas", "had ours, the window never opened: Christmas stays")
+      ok(Kept({ octoui = { skin = "gothic" } }) == "gothic", "a picked skin stays")
+      local new = {}
+      pfUI.KeepSkin(new, true)
+      new.octoui = {}
+      ok(Kept(new) == nil, "a new player's second login: still the standard skin")
     end    -- (12 Dec 2026) every glow style draws on a frame without an error, and the NEW marks use them
     do
       local GL = pfUI.glow
