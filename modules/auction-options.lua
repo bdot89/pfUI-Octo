@@ -13,7 +13,7 @@ pfUI:RegisterModule("auction-options", "vanilla", function ()
   local function Build(p)
     local ah = AH()
     W.Heading(p, "Auction house", { on = O.ModuleSwitch("auction", "The auction house"),
-      about = "pfUI Octo's own auction window, in place of the game's at an auctioneer: search every page at once and sort by "
+      about = "UpsiUI's own auction window, in place of the game's at an auctioneer: search every page at once and sort by "
         .. "price each, bid or buy out, sell stacks of any size at a price taken from what is up now, see and cancel your "
         .. "auctions, and bid again where you were outbid. It remembers what things sell for. Off = the game's own window "
         .. "(or another auction add-on), and nothing of this is loaded." })
@@ -31,8 +31,8 @@ pfUI:RegisterModule("auction-options", "vanilla", function ()
       W.Buttons(p, { { "Switch " .. ah.Other() .. " off", function()
         if DisableAddOn then DisableAddOn(ah.Other()) end
         pfUI.gui.settingChanged = true
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r auction house: the other add-on is switched off from the next reload.")
-      end, 190, "Turns the other auction add-on off (from the next reload) so pfUI Octo's opens. Its folder and saved data stay.", role = "off" } })
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r auction house: the other add-on is switched off from the next reload.")
+      end, 190, "Turns the other auction add-on off (from the next reload) so UpsiUI's opens. Its folder and saved data stay.", role = "off" } })
     end
 
     W.Card(p, "Selling", { icon = "Interface\\Icons\\INV_Misc_Coin_02", tip = "What the Sell tab fills in for you." })
@@ -82,13 +82,13 @@ pfUI:RegisterModule("auction-options", "vanilla", function ()
         ah.Store().ledger = {}
       else
         ah.sureL = GetTime() + 3
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r auction house: click Empty the ledger again within 3 s.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r auction house: click Empty the ledger again within 3 s.")
       end
     end, 150, "Click twice: every line of the ledger of this realm and faction is dropped.", role = "off" } })
 
     W.Card(p, "Speed", { icon = "Interface\\Icons\\Spell_Nature_TimeStop", tip = "Why a full search is fast or slow." })
     W.Note(p, "The game makes every auction search wait 5 seconds after the one before. The small AuctionQueryThrottle DLL "
-      .. "takes that wait away, so a search of every page runs as fast as the server answers. \"Install pfUI Octo DLLs.bat\" in "
+      .. "takes that wait away, so a search of every page runs as fast as the server answers. \"Install UpsiUI DLLs.bat\" in "
       .. "the pfUI folder installs it with the others (game closed). Without it everything here still works, a page every 5 seconds.")
 
     W.Card(p, "Price history", { icon = "Interface\\Icons\\INV_Misc_PocketWatch_01", tip = "Per realm and faction, for all your characters." })
@@ -100,7 +100,7 @@ pfUI:RegisterModule("auction-options", "vanilla", function ()
         ah.Store().h = {}
       else
         ah.sureAt = GetTime() + 3
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r auction house: click Forget all prices again within 3 s.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r auction house: click Forget all prices again within 3 s.")
       end
     end, 150, "Click twice: the price history of this realm and faction is dropped.", role = "off" } })
     W.Note(p, "Search words: the search box takes several searches at once, split by \";\", each with words after \"/\": "

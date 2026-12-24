@@ -985,7 +985,7 @@ function lib:InitPfUIIntegration()
     if CleveRoids.debug then
       local v = pfUI.version
       DEFAULT_CHAT_FRAME:AddMessage(
-        string.format("|cff33ff99[libdebuff]|r pfUI v%d.%d.%d enhanced tracking enabled",
+        string.format("|cff33ff99[libdebuff]|r UpsiUI v%d.%d.%d enhanced tracking enabled",
           v.major, v.minor, v.fix or 0)
       )
     end
@@ -1981,7 +1981,7 @@ function lib:ShouldApplyDebuffRank(targetGUID, newSpellID)
 
             if CleveRoids.debug then
               DEFAULT_CHAT_FRAME:AddMessage(
-                string.format("|cff00ff00[Rank Check]|r Removed %s from pfUI tracking before applying new rank",
+                string.format("|cff00ff00[Rank Check]|r Removed %s from UpsiUI tracking before applying new rank",
                   newBaseName)
               )
             end
@@ -3763,7 +3763,7 @@ ev:SetScript("OnEvent", function()
               }
               if CleveRoids.debug then
                 DEFAULT_CHAT_FRAME:AddMessage(
-                  string.format("|cff00ffff[Name-based tracking]|r Set %s: %d CP, %ds duration (for pfUI)",
+                  string.format("|cff00ffff[Name-based tracking]|r Set %s: %d CP, %ds duration (for UpsiUI)",
                     baseName, comboPoints, duration)
                 )
               end
@@ -3774,7 +3774,7 @@ ev:SetScript("OnEvent", function()
                 pfUI.api.libdebuff.debuffs[baseName] = duration
                 if CleveRoids.debug then
                   DEFAULT_CHAT_FRAME:AddMessage(
-                    string.format("|cffff00ff[pfUI Duration Inject]|r Set pfUI.api.libdebuff.debuffs['%s'] = %ds",
+                    string.format("|cffff00ff[UpsiUI Duration Inject]|r Set pfUI.api.libdebuff.debuffs['%s'] = %ds",
                       baseName, duration)
                   )
                 end

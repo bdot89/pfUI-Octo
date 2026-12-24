@@ -1281,7 +1281,7 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
       table.insert(opts, { key = p.name, label = hex .. p.name .. "|r  |cff888888" .. date("%d %b %H:%M", p.t) .. "  -  " .. p.n .. " lines|r" })
     end
     if table.getn(opts) == 0 then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: no old whispers kept yet.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: no old whispers kept yet.")
       return
     end
     local function Pick(name)
@@ -1723,7 +1723,7 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
     local key = string.lower(msg or "")
     if key == "" then key = "guild" end
     if not WH.OpenChannel(key) then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: /chathistory guild | officer | party | raid | bg | say")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: /chathistory guild | officer | party | raid | bg | say")
     end
   end
 
@@ -1735,7 +1735,7 @@ pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
     local first
     for name in pairs(Store()) do Ensure(name) first = first or name end
     if not first then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: no whispers yet (/whispers test shows a test window).")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: no whispers yet (/whispers test shows a test window).")
       return
     end
     WH.Open(WH.active or first, true)

@@ -12,7 +12,7 @@ add({
 -- Art > Overview
 ["Overview"] = "Обзор",
 ["Art & frames"] = "Оформление и рамки",
-["Every picture pfUI Octo has, in one place: what there is, what you use, and a click to change it. Open takes you to the page that edits it."] = "Все картинки pfUI Octo в одном месте: что есть, что используется сейчас, и смена в один клик. «Открыть» ведёт на страницу, где это настраивается.",
+["Every picture UpsiUI has, in one place: what there is, what you use, and a click to change it. Open takes you to the page that edits it."] = "Все картинки UpsiUI в одном месте: что есть, что используется сейчас, и смена в один клик. «Открыть» ведёт на страницу, где это настраивается.",
 ["Inventory"] = "Коллекция",
 ["INVENTORY"] = "КОЛЛЕКЦИЯ",
 ["Each family of art: how many pictures, what is in use now, and Open to change it."] = "Каждый вид оформления: сколько картинок, что используется сейчас, и «Открыть», чтобы сменить.",

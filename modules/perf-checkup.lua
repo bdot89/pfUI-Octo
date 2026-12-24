@@ -328,14 +328,14 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     if r.stops > 0 then Add("The game stopped " .. r.stops .. (r.stops == 1 and " time" or " times") .. " to clean up memory, the longest " .. floor(r.stopWorst + .5) .. " ms.") end
     for i, h in ipairs(r.slow) do
       if i > 5 then break end
-      Add("Stutter " .. i .. ", " .. floor(h.ms + .5) .. " ms: " .. (h.who and (h.who .. " was busy for " .. floor(h.busy + .5) .. " ms of it.")
+      Add("Stutter " .. i .. ", " .. floor(h.ms + .5) .. " ms: " .. (h.who and ((h.who == "pfUI" and "UpsiUI" or h.who) .. " was busy for " .. floor(h.busy + .5) .. " ms of it.")
         or h.clean and "a memory clean-up." or "no add-on. The game was loading something, or your PC was busy."))
     end
     if r.catch and not r.slow[1] then Add("No stutter in " .. floor(r.secs / 60 + .5) .. " minutes.") end
     if not r.fight then Add("You weren't fighting. Check again in a raid or battleground: that is where it counts.") end
     for _, e in ipairs(r.list) do
       local right = Num(e.ms) .. " ms" .. (e.held > 0 and "   " .. Num(e.held) .. " MB" or "")
-      Add(e.who, e.level, right)
+      Add(e.who == "pfUI" and "UpsiUI" or e.who, e.level, right)
       for _, s in ipairs(e.say) do Add(s[2], s[1]) end
       if e.level == 2 and e.who ~= CU.GAME and e.who ~= CU.LOST and e.who ~= "pfUI" then
         Add("Don't need it? Switch it off. Need it? Send this report to its maker.", 0)
@@ -350,7 +350,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
   function CU.Text()
     local r = CU.result
     if not r then return "" end
-    local out = { "pfUI Octo add-on check-up, " .. r.when .. ", " .. floor(r.secs + .5) .. " s, pfUI Octo " .. tostring(pfUI.version.octo) }
+    local out = { "UpsiUI add-on check-up, " .. r.when .. ", " .. floor(r.secs + .5) .. " s, UpsiUI " .. tostring(pfUI.version.octo) }
     for _, l in ipairs(CU.Lines()) do
       table.insert(out, l[3] and (l[1] .. " (" .. WORD[l[2]] .. ")  " .. l[3]) or (l[2] and "  - " or "") .. l[1])
     end
@@ -545,7 +545,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     stop(cancel)
     if cancel or not CU.result then return end
     if UnitAffectingCombat("player") then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r The add-on check-up is done: /pfperf check")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r The add-on check-up is done: /pfperf check")
     else
       CU.Open()
     end
@@ -605,7 +605,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     { "Macros and their debuff watch", Is({ "scrm\\" }) },
     { "Shared helpers (libs)", Is({ "libs\\", "api\\" }) },
     { "The game's combat log window", function(f) return f == _G.ChatFrame2 end },
-    { "All of pfUI's scripts", function(f) return CU.Owner(f) == "pfUI" end },
+    { "All of UpsiUI's scripts", function(f) return CU.Owner(f) == "pfUI" end },
     { "The whole interface hidden", nil, function(off) if off then UIParent:Hide() else UIParent:Show() end end },
   }
   local held, jobs
@@ -642,7 +642,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     for _, j in ipairs(jobs) do if j[1].octoEvery == j[3] then j[1].octoEvery = j[2] end end
     held, jobs = nil, nil
   end
-  local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r " .. t) end
+  local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r " .. t) end
   local function Crowd()
     local c = pfUI.plates and pfUI.plates.crowd
     return c and c.n or 0
@@ -763,7 +763,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     PT.wait = { from = GT(), at = GT(), high = 0 }
     PT.low, PT.high = nil, nil
     PT.driver:Show()
-    Say("Comparing the parts of pfUI, about " .. floor(((table.getn(PT.LIST) * 2 * PT.ROUNDS + 1) * (PT.SECS + PT.SETTLE) + PT.TIME) / 60 * 10 + .5) / 10
+    Say("Comparing the parts of UpsiUI, about " .. floor(((table.getn(PT.LIST) * 2 * PT.ROUNDS + 1) * (PT.SECS + PT.SETTLE) + PT.TIME) / 60 * 10 + .5) / 10
       .. " minutes. It starts when no more nameplates come up. Things go off and come back by themselves: keep fighting, keep the camera still. /pfperf parts stops it.")
     if PF.profiling then Say("The CPU profiler is on and slows everything: /pfperf off first gives better numbers.") end
   end
@@ -788,7 +788,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
       table.insert(out, { p[1], on, off, on - off, low, high })
     end
     table.sort(out, function(a, b) return a[4] > b[4] end)
-    local lines = { "pfUI Octo " .. tostring(pfUI.version.octo) .. " part by part, " .. date("%Y-%m-%d %H:%M") .. (PT.high and format(", %d to %d nameplates up", PT.low, PT.high) or "") .. (PF.profiling and " (CPU profiler on)" or "") }
+    local lines = { "UpsiUI " .. tostring(pfUI.version.octo) .. " part by part, " .. date("%Y-%m-%d %H:%M") .. (PT.high and format(", %d to %d nameplates up", PT.low, PT.high) or "") .. (PF.profiling and " (CPU profiler on)" or "") }
     for _, r in ipairs(out) do
       table.insert(lines, format("%s: %.1f FPS without, %.1f with (costs %.1f ms a frame; rounds %.0f to %.0f)", r[1], 1000 / r[3], 1000 / r[2], r[4], r[5], r[6]))
     end

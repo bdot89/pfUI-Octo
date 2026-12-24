@@ -36,7 +36,7 @@ do
   DM.Joins = function() error("test: Joins broke") end
   DM.Stop(true)
   ok(not DM.on and not pfDemoBar:IsShown() and rawget(env, "GetNumRaidMembers") == before.GetNumRaidMembers,
-    "a broken stop step: the demo is still off and pfUI's functions are back")
+    "a broken stop step: the demo is still off and UpsiUI's functions are back")
   DM.Joins = svJ
   -- a part of Start that errors: put back at once, said in chat, and the next Start works
   local svK = DM.MakeKit
@@ -48,7 +48,7 @@ do
   DM.Stop(true)
 end
 ok(DM.Start("raid") and DM.on and pfUIDemoCheck == nil, "the raid demo starts")
-ok(env.GetNumRaidMembers() == 40 and env.UnitInRaid("player") == 1, "pfUI sees a raid of 40 with you in it")
+ok(env.GetNumRaidMembers() == 40 and env.UnitInRaid("player") == 1, "UpsiUI sees a raid of 40 with you in it")
 local r5 = DM.units.raid5
 ok(r5 and env.UnitName("raid5") == r5.name and env.UnitHealthMax("raid5") == r5.max and select(2, env.UnitClass("raid5")) == r5.class,
   "raid5 is a made-up raider")
@@ -71,7 +71,7 @@ if pfUI.uf and pfUI.uf.raid and pfUI.uf.raid.GetScript and pfUI.uf.raid:GetScrip
       if f:IsShown() then shown = shown + 1 end
     end
   end
-  ok(total > 0 and shown > 0, "pfUI's raid frames show the pretend raiders (" .. shown .. " of " .. total .. ")")
+  ok(total > 0 and shown > 0, "UpsiUI's raid frames show the pretend raiders (" .. shown .. " of " .. total .. ")")
 end
 
 -- a boss: abilities, debuffs, a cast bar, its health going down
@@ -495,7 +495,7 @@ do
   local keepCam = rawget(_G, "pfAFKCam")
   _G.pfAFKCam = nil
   ok(DM.Start("afk") and DM.afkUsesOwn and DM.afkOwn and DM.afkOwn:IsShown() and not UIParent:IsShown(),
-    "without pfUI's AFK camera: the demo's own AFK screen, the interface hidden")
+    "without UpsiUI's AFK camera: the demo's own AFK screen, the interface hidden")
   for _ = 1, 6 do Mock.now = Mock.now + 2 DM.Step(2) end
   _G.this = DM.afkOwn
   Mock.Run(DM.afkOwn, "OnClick")
@@ -648,7 +648,7 @@ do
   ok(good and table.getn(called) == 0, "PLAYER_LOGOUT during a demo calls no unit function or CVar ("
     .. table.concat(called, ", ") .. ") " .. tostring(err))
   ok(not DM.on and rawget(env, "UnitName") == before.UnitName and rawget(env, "GetNumRaidMembers") == before.GetNumRaidMembers,
-    "and still puts pfUI's own functions back")
+    "and still puts UpsiUI's own functions back")
   ok(pfUI.sct.B.db.sct.enabled == false, "the combat text switch saved as it was before the demo")
   if pfUI.sct and pfUI.sct.B and pfUI.sct.B.db then pfUI.sct.B.db.sct.enabled = keepSct end
   -- (at a real logout nothing more runs; here the later tests need the meters' test fight off and the clock back)

@@ -16,7 +16,7 @@
 1. Close WoW. Download **OctoInstaller-v3.2.0.zip** (not "Source code"):
 https://github.com/bdot89/OctoInstaller/releases/latest
 2. Unzip, run **Octo Installer.bat**.
-3. **Addons** tab: tick **pfUI Octo** > Install.
+3. **Addons** tab: tick **UpsiUI** > Install.
 4. **DLLs** tab: **Install / update** (ClassicAPI, SuperWoW, nampower 5, UnitXP).
 
 **OctoLauncher instead?** Addons > Add custom git addon > paste:

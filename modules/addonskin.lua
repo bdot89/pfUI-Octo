@@ -226,12 +226,12 @@ pfUI:RegisterModule("addonskin", "vanilla", function ()
 
   -- ---------------------------------------------------------------- picking
 
-  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r " .. msg) end
+  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r " .. msg) end
 
   -- skin a window and keep it; returns its name or nil and why not
   function AS.Take(f)
     if not f then return nil, "There is no window under the mouse." end
-    if not AS.Allowed(f) then return nil, "That one is pfUI's own or the game's screen - it can't be skinned this way." end
+    if not AS.Allowed(f) then return nil, "That one is UpsiUI's own or the game's screen - it can't be skinned this way." end
     local name = f:GetName()
     if not name then return nil, "That window has no name, so it can't be kept. Try pointing at its title or border." end
     C.addonskin.enable = "1"
@@ -356,7 +356,7 @@ pfUI:RegisterModule("addonskin", "vanilla", function ()
   if W and O and O.AddPage then
     O:AddPage("Addon Skins", "addonskin", "Skin any add-on", function(p)
       AS.page = p
-      W.Heading(p, "Skin any add-on", { about = "Give another add-on's window pfUI's look: its background, border, buttons, "
+      W.Heading(p, "Skin any add-on", { about = "Give another add-on's window UpsiUI's look: its background, border, buttons, "
         .. "ticks, drop-downs, scroll bars, sliders, tabs and text." })
       W.Card(p, "Pick a window")
       W.Note(p, "Open the add-on's window, press |cffffd100Pick a window|r, then point at it with the mouse: after 5 seconds "
@@ -368,7 +368,7 @@ pfUI:RegisterModule("addonskin", "vanilla", function ()
       end, 150, "This window closes; point at the add-on's window within 5 seconds.", role = "go" } })
       W.Check(p, "Skin the windows below", "Off: nothing is skinned at login (a /reload puts the old look back on "
         .. "windows skinned already).", function() return On("enable") end, function(v) C.addonskin.enable = v and "1" or "0" end)
-      W.Check(p, "pfUI's font on their text", "Their text in pfUI's font, at its own size. Off: their own font.",
+      W.Check(p, "UpsiUI's font on their text", "Their text in UpsiUI's font, at its own size. Off: their own font.",
         function() return On("fonts") end, function(v) C.addonskin.fonts = v and "1" or "0" end)
 
       W.Card(p, "Skinned windows")

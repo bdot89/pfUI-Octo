@@ -137,7 +137,7 @@ X.NAV_W = NAV_W
   -- add-on list. Both take a reload, offered when the window closes.
   local function Reload(what, v)
     pfUI.gui.settingChanged = true
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. what .. (v and " on" or " off") .. " after a reload - close the options to reload.")
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. what .. (v and " on" or " off") .. " after a reload - close the options to reload.")
   end
   function O.BigWigsInstalled()
     if type(GetAddOnInfo) ~= "function" then return false end
@@ -202,7 +202,7 @@ X.NAV_W = NAV_W
     ["CoolDownManager"] = "Bars of your cooldowns that fill by themselves: ready, on cooldown, active.",
     ["OctoProcs"] = "Big pulsing alerts round your character the moment a proc is up, with timers and stacks.",
     ["Tooltip"] = "What the tooltip shows and where.",
-    ["Add-ons"] = "Other add-ons pfUI skins or works with.",
+    ["Add-ons"] = "Other add-ons UpsiUI skins or works with.",
     ["Home"] = "Everything in one place.",
     ["About"] = "Version, updates and thanks.",
   }
@@ -948,7 +948,7 @@ X.NAV_W = NAV_W
       C.disabled = C.disabled or {}
       C.disabled[mod] = v and "0" or "1"
       pfUI.gui.settingChanged = true
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. (what or mod) .. (v and " on" or " off")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. (what or mod) .. (v and " on" or " off")
         .. " after a reload - close the options to reload.")
     end, (what or mod) .. " on or off (takes a reload: the options window offers it when you close it)." }
   end
@@ -1298,13 +1298,13 @@ X.NAV_W = NAV_W
     for i = 1, 3 do
       local part = {}
       part.label = W.Font(swap:CreateFontString(nil, "OVERLAY"), 12, K.text[1], K.text[2], K.text[3])
-      part.octo = W.Button(swap, "pfUI Octo", 76, 22)
+      part.octo = W.Button(swap, "UpsiUI", 76, 22)
       part.blizz = W.Button(swap, "Blizzard", 68, 22)
       -- (18 Nov 2026) a section may offer a third choice between them (Meters: ClassicAPI's own meter); its
       -- section says how: BZ.S[id].third = { label, tip, shown(), on(), pick(), off() }
       part.third = W.Button(swap, "ClassicAPI", 86, 22)
       part.third:Hide()
-      W.Tip(part.octo, "pfUI Octo", "Its own frames for this part. Switches at once, no reload.")
+      W.Tip(part.octo, "UpsiUI", "Its own frames for this part. Switches at once, no reload.")
       W.Tip(part.blizz, "Blizzard", "The game's own frames for this part. Switches at once, no reload.")
       part.octo.which, part.blizz.which = "octo", "blizz"
       for _, b in ipairs({ part.octo, part.blizz }) do
@@ -1893,7 +1893,7 @@ X.NAV_W = NAV_W
     X.Button(ad, 90)
     X.Spot(ad, 255, FY, "LEFT")
     ad:SetScript("OnClick", function() GameTooltip:Hide() O:OpenGroup("Add-ons") end)
-    QuickTip(ad, "Add-ons", "How pfUI dresses other add-ons, and which of its own parts are on.")
+    QuickTip(ad, "Add-ons", "How UpsiUI dresses other add-ons, and which of its own parts are on.")
     self.moveButton, self.addonsButton = mv, ad
 
     -- background opacity of this window
@@ -1944,7 +1944,7 @@ X.NAV_W = NAV_W
       W.CloseMenus()
       if not open then lang.menu:Show() end
     end)
-    QuickTip(lang, "Language", "pfUI's language. Picking another one reloads the interface.")
+    QuickTip(lang, "Language", "UpsiUI's language. Picking another one reloads the interface.")
     self.langButton = lang
     O.PaintFlags()
 
@@ -2420,8 +2420,8 @@ X.NAV_W = NAV_W
       GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
       GameTooltip:AddLine((T[gr.name] or gr.name) .. ": " .. (on and "|cff40d966on|r" or "|cfff24d4doff|r"), K.title[1], K.title[2], K.title[3])
       if O:PowerParts(gr) then
-        GameTooltip:AddLine(on and "Click: the game's own frames for this whole section, at once (click again for pfUI Octo's)."
-          or "Click: pfUI Octo's frames again for this whole section, at once.", 1, 1, 1, 1)
+        GameTooltip:AddLine(on and "Click: the game's own frames for this whole section, at once (click again for UpsiUI's)."
+          or "Click: UpsiUI's frames again for this whole section, at once.", 1, 1, 1, 1)
       else
         GameTooltip:AddLine("Click to switch it " .. (on and "off" or "on") .. " (takes a reload: the options window offers it when you close it).", 1, 1, 1, 1)
         local t = gr.name == "BigWigs" and O.BigWigsTag()
@@ -3715,7 +3715,7 @@ X.NAV_W = NAV_W
     -- (4 Dec 2026) modules\octo-windows.lua
     W.Check(p, "Sharp window look", "The game's windows (spellbook, talents, character, quests, mail, vendors...) get a "
       .. "solid panel instead of a see-through one, a header with an emblem for each window, and sharp accent corners. "
-      .. "Talents show the tree's painting and its name in the header. Off: pfUI's plain see-through panel.",
+      .. "Talents show the tree's painting and its name in the header. Off: UpsiUI's plain see-through panel.",
       function() return C.appearance.octowin ~= "0" end,
       function(v) C.appearance.octowin = v and "1" or "0" if pfUI.octowin then pfUI.octowin.Refresh() end end)
     -- (12 Dec 2026, JCriterio: "Can't find the option to darken the text box from dialogue and quests anywhere") it was
@@ -3729,7 +3729,7 @@ X.NAV_W = NAV_W
       .. "Off: they show when the mouse is on How it works.",
       function() return B.Store().guides and true or false end, function(v) W.SetGuides(v) end)
     -- (17 Nov 2026) the update window (updatenotify.lua) is optional like everything else
-    W.Check(p, "Tell me when a new version is out", "A small window at every login while a newer pfUI Octo is out "
+    W.Check(p, "Tell me when a new version is out", "A small window at every login while a newer UpsiUI is out "
       .. "(heard in your guild, group or on the realm): the OctoLauncher link, what to do, and what is new. Off: once a "
       .. "day while you are out of date. /octoupdate shows it any time.",
       function() return C.global.updatepopup ~= "0" end,
@@ -3742,7 +3742,7 @@ X.NAV_W = NAV_W
         function() return not NW.Store().off end,
         function(v) NW.Store().off = (not v) and true or nil if NW.Paint then NW.Paint() end end)
       W.Check(p, "New features start on", "Off (the usual): a feature added by an update starts switched off on characters "
-        .. "that already had pfUI, so nothing changes until you turn it on. On: new features start on, as on a new install.",
+        .. "that already had UpsiUI, so nothing changes until you turn it on. On: new features start on, as on a new install.",
         function() return NW.AutoOn() end,
         function(v) NW.Store().autoon = v and true or nil end)
       W.Buttons(p, {
@@ -3898,7 +3898,7 @@ X.NAV_W = NAV_W
   local function CharCard(p)
     W.Card(p, "Character window", { icon = "Interface\\Icons\\INV_Chest_Cloth_17",
       tip = "The character and inspect windows' look: a dark title shade with a thin line, your race's scenery behind the "
-        .. "model and a square Enchants button. Off: pfUI's plain look. Takes a reload." })
+        .. "model and a square Enchants button. Off: UpsiUI's plain look. Takes a reload." })
     W.Check(p, "New character window look", nil, function() return C.appearance.charlook ~= "0" end,
       function(v) C.appearance.charlook = v and "1" or "0" pfUI.gui.settingChanged = true end)
     W.Check(p, "Move freely", "Off: other windows open beside it, as in the game. On: it stays where you put it and others "
@@ -4441,8 +4441,8 @@ X.NAV_W = NAV_W
 
     -- ------------------------------------------------ Text: only this window's own (every text of the UI: Text & fonts)
     -- (15 Dec 2026, Ervi) the words of this window and pfUI Octo's other windows bigger, the window's size kept
-    W.Card(p, "This window's text", { basic = true, tip = "Bigger letters in this window and pfUI Octo's other windows, without making the windows bigger. Good when Window Scale is low to fit your screen." })
-    W.Slider(p, "Text size", "How big the words in pfUI Octo's windows are. The windows stay the same size.", W.TEXT_MIN, W.TEXT_MAX, .05,
+    W.Card(p, "This window's text", { basic = true, tip = "Bigger letters in this window and UpsiUI's other windows, without making the windows bigger. Good when Window Scale is low to fit your screen." })
+    W.Slider(p, "Text size", "How big the words in UpsiUI's windows are. The windows stay the same size.", W.TEXT_MIN, W.TEXT_MAX, .05,
       function() return W.TextScale() end, function(v) W.SetTextScale(v) end, function(v) return math.floor(v * 100 + .5) .. "%" end)
     W.Buttons(p, { { "Text of the whole UI", function() O:Open("sttext") end, 170, "Fonts, style, size and colour of everything else: Text & fonts." } })
 
@@ -4450,7 +4450,7 @@ X.NAV_W = NAV_W
     local SZ = pfUI.winsizes
     if SZ then
       W.Card(p, "All windows", { basic = true, tip = "Every window below at once." })
-      W.Slider(p, "Every window", "Bigger or smaller, all of pfUI's windows.", .5, 1.6, .05, function() return SZ.Get("all") end,
+      W.Slider(p, "Every window", "Bigger or smaller, all of UpsiUI's windows.", .5, 1.6, .05, function() return SZ.Get("all") end,
         function(v) SZ.Set("all", v) end, function(v) return math.floor(v * 100 + .5) .. "%" end)
       W.Card(p, "Each window", { tip = "One window at a time, on top of Every window. It shows the next time the window opens (or at once if it is open)." })
       for _, wn in ipairs(SZ.LIST) do
@@ -4487,11 +4487,11 @@ X.NAV_W = NAV_W
   local function BuildBlizz(p)
     local BZ = pfUI.blizz
     W.Heading(p, "Blizzard UI", { about = "The game's own frames - player and target, action bars, minimap, buffs, "
-      .. "chat and the rest - instead of pfUI Octo's, with everything pfUI Octo adds (meters, combat text, gear sets, "
-      .. "specs, nameplate extras...) still on. Blizzard's frames move in Move frames like pfUI's, and each UI layout "
-      .. "keeps its own places. Changes at once, no reload; Esc menu > \"pfUI Octo: undo Blizzard\" always goes back." })
+      .. "chat and the rest - instead of UpsiUI's, with everything UpsiUI adds (meters, combat text, gear sets, "
+      .. "specs, nameplate extras...) still on. Blizzard's frames move in Move frames like UpsiUI's, and each UI layout "
+      .. "keeps its own places. Changes at once, no reload; Esc menu > \"UpsiUI: undo Blizzard\" always goes back." })
     if not BZ or not BZ.PickAll then
-      W.Note(p, "This needs pfUI Octo's Blizzard switches (module octo-blizzard), which are off.")
+      W.Note(p, "This needs UpsiUI's Blizzard switches (module octo-blizzard), which are off.")
       return
     end
     W.Card(p, "The whole UI", { icon = "Interface\\Icons\\INV_Misc_Book_09",
@@ -4499,8 +4499,8 @@ X.NAV_W = NAV_W
     W.Buttons(p, {
       { "Everything Blizzard's", function() BZ.PickAll(true) if O.Refresh then O:Refresh() end end, 170,
         "Every part to the game's own frames (kept only when you say so).", role = "pick" },
-      { "Everything pfUI Octo's", function() BZ.PickAll(false) if O.Refresh then O:Refresh() end end, 170,
-        "Every part back to pfUI Octo's frames.", role = "go" },
+      { "Everything UpsiUI's", function() BZ.PickAll(false) if O.Refresh then O:Refresh() end end, 170,
+        "Every part back to UpsiUI's frames.", role = "go" },
       { "Move frames", function() if pfUI.unlock then pfUI.unlock:Show() end end, 120,
         "Boxes on every frame, Blizzard's too: drag them where you want them.", role = "open" },
     })
@@ -4536,7 +4536,7 @@ X.NAV_W = NAV_W
   if GameMenuFrame and GameMenuButtonOptions and not GameMenuButtonPFUI then
     local mb = CreateFrame("Button", "GameMenuButtonPFUI", GameMenuFrame, "GameMenuButtonTemplate")
     mb:SetPoint("TOP", 0, -10)
-    mb:SetText(T["|cff33ffccpf|cffffffffUI|cffcccccc Config"])
+    mb:SetText(T["|cff33b3ffUpsi|cffffffffUI|cffcccccc Config"])
     mb:SetScript("OnClick", function()
       pfUI.gui:Show()
       HideUIPanel(GameMenuFrame)
@@ -4583,7 +4583,7 @@ X.NAV_W = NAV_W
     end)
     mm:SetScript("OnEnter", function()
       GameTooltip:SetOwner(this, "ANCHOR_LEFT")
-      GameTooltip:AddLine("pfUI Octo", K.title[1], K.title[2], K.title[3])
+      GameTooltip:AddLine("UpsiUI", K.title[1], K.title[2], K.title[3])
       GameTooltip:AddLine("Click: options", 1, 1, 1)
       GameTooltip:AddLine("Right-click: move frames", 1, 1, 1)
       GameTooltip:AddLine("Drag: move this button", .7, .7, .7)

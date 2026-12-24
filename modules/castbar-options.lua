@@ -422,7 +422,7 @@ pfUI:RegisterModule("castbar-options", "vanilla:tbc", function ()
         CB.Undo()
       else
         local n = CB.Copy(from, CB.cur)
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. Label(CB.cur) .. " cast bar now has " .. Label(from)
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. Label(CB.cur) .. " cast bar now has " .. Label(from)
           .. "'s settings (" .. n .. " changed). Copy from... > Undo puts it back.")
       end
       if CB.mini then CB.mini.Refresh() end

@@ -16,7 +16,7 @@ pfUI:RegisterModule("autoattack", "vanilla", function ()
   pfUI.autoattack = AA
   local lc = pfUI.api and pfUI.api.libclient
   local function G() return C.autoattack end
-  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r auto attack: " .. msg) end
+  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r auto attack: " .. msg) end
 
   -- crowd control a swing would break (debuff pictures, 1.12 names)
   AA.CC = {
@@ -175,7 +175,7 @@ pfUI:RegisterModule("autoattack", "vanilla", function ()
     if pfUI.gui and pfUI.gui.RefreshPage then pcall(pfUI.gui.RefreshPage, "qolgeneral") end
   end
 
-  _G.BINDING_HEADER_PFAUTOATTACK = "pfUI Octo: auto attack"
+  _G.BINDING_HEADER_PFAUTOATTACK = "UpsiUI: auto attack"
   _G.BINDING_NAME_PFAUTOATTACK = "Auto attack on / off"
   _G.SLASH_PFAUTOATTACK1 = "/autoattack"
   _G.SLASH_PFAUTOATTACK2 = "/pfaa"

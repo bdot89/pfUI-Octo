@@ -352,7 +352,7 @@ pfUI:RegisterModule("chat-plus", "vanilla:tbc", function ()
 
   -- ---------------------------------------------------------------- slash commands
 
-  local function Say(text) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: " .. text) end
+  local function Say(text) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. text) end
   -- /tt message: whisper your target
   _G.SLASH_OCTOTT1, _G.SLASH_OCTOTT2 = "/tt", "/telltarget"
   _G.SlashCmdList.OCTOTT = function(msg)

@@ -118,7 +118,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
   function MO.Wake(key)
     if key and key ~= "map" and Mode(key) == "hide" then
       SetMode(key, "show")
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r map: " .. (NAMES[key] or key) .. " was set to never show - it shows again.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r map: " .. (NAMES[key] or key) .. " was set to never show - it shows again.")
     end
   end
   local MODEWORD = { show = "always", hover = "while the mouse is over the map", hide = "never" }
@@ -599,7 +599,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
           for _, part in ipairs(map.PARTS or {}) do map.ResetPart(part.key) end
           Layout()
           O:Refresh()
-        end, 160, "Every button and text around the map goes back to pfUI's own place and size." },
+        end, 160, "Every button and text around the map goes back to UpsiUI's own place and size." },
       })
     end)
   end
@@ -701,10 +701,10 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
     Sld(p, "Opacity in combat", nil, .1, 1, .05, S, "combatalpha", Alpha)
     Sld(p, "Zoom back out after", "The map zooms all the way out after this long (0 = never).", 0, 60, 1, S, "autozoom", Sec)
 
-    W.Card(p, "Border", { tip = "A crisp line round the map, or pfUI's frame." })
+    W.Card(p, "Border", { tip = "A crisp line round the map, or UpsiUI's frame." })
     W.Dropdown(p, "Border style", "Solid line: a line of its own size on the square map, the shape's outline on the others. "
-      .. "pfUI frame: the square map only.", {
-        { key = "solid", label = "Solid line" }, { key = "pfui", label = "pfUI frame" }, { key = "none", label = "None" },
+      .. "UpsiUI frame: the square map only.", {
+        { key = "solid", label = "Solid line" }, { key = "pfui", label = "UpsiUI frame" }, { key = "none", label = "None" },
       }, function() local b = S().border return (b == "outline") and "solid" or (b or "pfui") end,
       function(v) S().border = v Live() end)
     W.Dropdown(p, "Border colour", nil, {
@@ -822,7 +822,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
             pfUI.addonbuttons:SetPlace(name, this.place)
             local f = _G[name]
             local seen = (this.place == "map" and f and f.IsVisible) and (f:IsVisible() and " (showing)" or (" (|cffff5555not showing|r: " .. (pfUI.addonbuttons.Chain and pfUI.addonbuttons:Chain(name) or "?") .. ")")) or ""
-            DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r map: " .. name .. " - " .. ((this.place == "panel" and "in the panel") or (this.place == "map" and "on the map") or "hidden") .. seen .. ".")
+            DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r map: " .. name .. " - " .. ((this.place == "panel" and "in the panel") or (this.place == "map" and "on the map") or "hidden") .. seen .. ".")
           end
           if MO.PaintButtons then MO.PaintButtons() end
         end)
@@ -897,7 +897,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
     W.Dropdown(p, "Side", "Where the bar goes. Off: each button sits on the map.", SIDES,
       function() return S().dock or "0" end, function(v) S().dock = v U() O:Refresh() if MO.Layout then MO.Layout() end end)
     local DOCKNAMES = { tracking = "Tracking", mail = "Mail", battlefield = "Battleground queue", zoom = "Zoom in / out", abutton = "Addon buttons arrow",
-      friends = "Friends button", quests = "Quest log button", options = "pfUI options button" }
+      friends = "Friends button", quests = "Quest log button", options = "UpsiUI options button" }
     local function InBar(key)
       for k in string.gfind(S().dockbtns or "", "[^,]+") do if k == key then return true end end
       return false
@@ -930,7 +930,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
       function() return S().dockalign or "start" end, function(v) S().dockalign = v U() if MO.Layout then MO.Layout() end end)
     W.Dropdown(p, "Shows", nil, { { key = "show", label = "Always" }, { key = "hover", label = "Mouse over the map" } },
       function() return S().dockshow or "show" end, function(v) S().dockshow = v U() end)
-    W.Check(p, "Strip behind the buttons", "A dark strip round all the boxes, in pfUI's frame colour. Off: just the boxes.",
+    W.Check(p, "Strip behind the buttons", "A dark strip round all the boxes, in UpsiUI's frame colour. Off: just the boxes.",
       function() return S().dockstrip == "1" end, function(v) S().dockstrip = v and "1" or "0" U() if MO.Layout then MO.Layout() end end)
     MO.OpenDock = function()
       if pfUI.plates and pfUI.plates.OpenSection then pfUI.plates.OpenSection("mmparts", "Side bar") else O:Open("mmparts") end
@@ -960,7 +960,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
     W.Slider(p, "Up / down", nil, -200, 200, 1,
       function() local pt = Part() if not pt then return 0 end local _, y = map.PartOffset(pt) return y end,
       function(v) local pt = Part() if not pt then return end local x = map.PartOffset(pt) map.MovePart(MO.sel, x, v) end, Px)
-    W.Buttons(p, { { "Put it back", function() map.ResetPart(MO.sel) O:Refresh() end, 110, "pfUI's own place and size for this part." } })
+    W.Buttons(p, { { "Put it back", function() map.ResetPart(MO.sel) O:Refresh() end, 110, "UpsiUI's own place and size for this part." } })
 
     W.Card(p, "Details", { tip = "Settings that belong to one part only." })
     Drop(p, "Clock time", nil, { { key = "local", label = "Local time" }, { key = "server", label = "Server time" } }, S, "clocktime")

@@ -67,11 +67,11 @@ Run(2.5)
 ok(FF.mul.player == 0 and Seen(pl) < .01, "after the wait and the fade: the player frame is gone (" .. tostring(Seen(pl)) .. ")")
 ok(bar.ffWrap == nil, "a part that is not picked (action bars) is never touched")
 pl:SetAlpha(.5)
-ok(pl:GetAlpha() == .5 and Seen(pl) < .01, "pfUI's own opacity is kept (range fade) while faded")
+ok(pl:GetAlpha() == .5 and Seen(pl) < .01, "UpsiUI's own opacity is kept (range fade) while faded")
 
 target = true
 Run(.5)
-ok(FF.mul.player == 1 and math.abs(Seen(pl) - .5) < .01, "a target: back at once, at pfUI's own .5")
+ok(FF.mul.player == 1 and math.abs(Seen(pl) - .5) < .01, "a target: back at once, at UpsiUI's own .5")
 ok(string.find(FF.Status(), "you have a target", 1, true), "status names the reason")
 target = false
 hp = 80
@@ -105,7 +105,7 @@ S.alpha = "0"
 S.enable = "0"
 FF.Switched()
 Run(.5)
-ok(FF.mul.player == 1 and math.abs(Seen(pl) - .5) < .01, "switched off: back at once, pfUI's opacity as it was")
+ok(FF.mul.player == 1 and math.abs(Seen(pl) - .5) < .01, "switched off: back at once, UpsiUI's opacity as it was")
 FF.Try(8)
 Run(2)
 ok(FF.mul.player == 0 and string.find(FF.Status(), "Trying", 1, true), "Try it works with the switch off")

@@ -594,7 +594,7 @@ do
   _G.StaticPopupDialogs = rawget(_G, "StaticPopupDialogs") or {}
   _G.StaticPopupDialogs.CONFIRM_LOOT_DISTRIBUTION = _G.StaticPopupDialogs.CONFIRM_LOOT_DISTRIBUTION or {}
   local ran, why = pcall(pfUI.module.loot)
-  ok(ran, "pfUI's loot module starts (" .. tostring(why) .. ")")
+  ok(ran, "UpsiUI's loot module starts (" .. tostring(why) .. ")")
   _G.UnitPopupMenus = menus
   local L = pfUI.loot
   if L and L.UpdateLootFrame then

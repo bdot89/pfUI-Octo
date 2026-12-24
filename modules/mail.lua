@@ -267,7 +267,7 @@ pfUI:RegisterModule("mail", "vanilla", function ()
     if j and j.mail then M.lastOne = { sig = j.mail.sig, at = GetTime() } end
     if j and S().report ~= "0" then
       local text = note or Report(j)
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r mail: " .. text)
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r mail: " .. text)
       if M.onNote then M.onNote(text) end
     end
     if M.onChange then M.onChange() end
@@ -431,7 +431,7 @@ pfUI:RegisterModule("mail", "vanilla", function ()
       end
     end
     if s and note then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r mail: " .. note)
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r mail: " .. note)
       if M.onNote then M.onNote(note) end
     end
     if M.onChange then M.onChange() end

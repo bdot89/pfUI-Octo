@@ -297,7 +297,7 @@ pfUI:RegisterModule("gcdbar", "vanilla:tbc", function ()
     if msg == "on" or msg == "off" or msg == "toggle" then
       G().enable = (msg == "on" or (msg == "toggle" and G().enable ~= "1")) and "1" or "0"
       GB.Apply()
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: GCD bar " .. (G().enable == "1" and "on" or "off") .. ".")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: GCD bar " .. (G().enable == "1" and "on" or "off") .. ".")
       return
     end
     local O = pfUI.octoui and pfUI.octoui.Options

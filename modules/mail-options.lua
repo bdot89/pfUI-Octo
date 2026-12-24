@@ -10,7 +10,7 @@ pfUI:RegisterModule("mail-options", "vanilla", function ()
   local function Build(p)
     local m = pfUI.mail
     W.Heading(p, "Mailbox", { on = O.ModuleSwitch("mail", "The mailbox"),
-      about = "pfUI Octo's own mail window, in place of the game's at a mailbox: every mail in one list, Collect all that never "
+      about = "UpsiUI's own mail window, in place of the game's at a mailbox: every mail in one list, Collect all that never "
         .. "gets stuck (a mail it cannot take is left and the rest still come), and sending many items at once. Off = the game's "
         .. "own window (or another mail add-on), and nothing of this is loaded." })
     if not m then
@@ -26,8 +26,8 @@ pfUI:RegisterModule("mail-options", "vanilla", function ()
       W.Buttons(p, { { "Switch " .. m.Other() .. " off", function()
         if DisableAddOn then DisableAddOn(m.Other()) end
         pfUI.gui.settingChanged = true
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r mail: the other add-on is switched off from the next reload.")
-      end, 190, "Turns the other mail add-on off (from the next reload) so pfUI Octo's opens. Its folder and saved data stay.", role = "off" } })
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r mail: the other add-on is switched off from the next reload.")
+      end, 190, "Turns the other mail add-on off (from the next reload) so UpsiUI's opens. Its folder and saved data stay.", role = "off" } })
     end
 
     W.Card(p, "Collecting", { icon = "Interface\\Icons\\INV_Misc_Coin_01", tip = "What Collect all does." })
@@ -42,7 +42,7 @@ pfUI:RegisterModule("mail-options", "vanilla", function ()
     O.PfChk(p, "Right-click bag items to attach them", "While the mailbox is open, a right-click in your bags puts the item on the Send tab.", G, "bagclick")
     W.Buttons(p, { { "Forget names", function()
       m.Store().names = {}
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r mail: the names you sent to are forgotten.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r mail: the names you sent to are forgotten.")
     end, 130, "The To box stops suggesting the names you sent mail to (guild and friends still come).", role = "off" } })
 
     W.Card(p, "Window", { icon = "Interface\\Icons\\INV_Misc_Note_01", tip = "Drag its title bar to move it; the place is kept." })

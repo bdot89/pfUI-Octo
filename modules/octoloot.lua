@@ -1252,7 +1252,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
       f.views[vk] = b
       prev = b
     end
-    Tip(f.views.map, "Map", "The instance's map with its bosses' numbers (Atlas-CFM's map pictures, built into pfUI).")
+    Tip(f.views.map, "Map", "The instance's map with its bosses' numbers (Atlas-CFM's map pictures, built into UpsiUI).")
     -- Back: out of an item's own page to what was open before it
     f.backBtn = TextButton(ban, "< Back", 76, 24)
     f.backBtn:SetPoint("BOTTOMRIGHT", ban, "BOTTOMRIGHT", -16, 16)
@@ -2639,7 +2639,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
   end
   OL.ShowMinimap()
 
-  _G.BINDING_HEADER_PFOCTOLOOT = "pfUI Octo: OctoLoot"
+  _G.BINDING_HEADER_PFOCTOLOOT = "UpsiUI: OctoLoot"
   _G.BINDING_NAME_PFOCTOLOOT = "Open / close OctoLoot"
 
   -- /octoloot [text], /ol [text]; /atlas and /atlasloot when those add-ons are not loaded

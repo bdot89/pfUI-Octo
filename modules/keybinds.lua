@@ -112,7 +112,7 @@ pfUI:RegisterModule("keybinds", "vanilla", function ()
     SetBinding(key, cmd)
     Save()
     if before and before ~= "" and before ~= cmd then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. KeyText(key) .. " was \""
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. KeyText(key) .. " was \""
         .. ((GetBindingText and GetBindingText(before, "BINDING_NAME_")) or before) .. "\" - it is now this.")
     end
     return before
@@ -456,7 +456,7 @@ pfUI:RegisterModule("keybinds", "vanilla", function ()
       info.icon:SetTexture(ICON .. "INV_Misc_Key_03")
       info.icon:SetTexCoord(.08, .92, .08, .92)
       info.name:SetText("Key Bindings")
-      info.cat:SetText("pfUI Octo")
+      info.cat:SetText("UpsiUI")
       info.keys:SetText("")
       info.about:SetText("Hover a command to see what it does and which keys work it. Click a category bar to fold it.")
     end

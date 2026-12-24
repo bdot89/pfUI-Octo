@@ -1,10 +1,10 @@
-# pfUI Octo: puts the raid mark set picked on Settings > Art > Raid marks into the game as Data\patch-!.mpq.
+# UpsiUI: puts the raid mark set picked on Settings > Art > Raid marks into the game as Data\patch-!.mpq.
 #
 # (6 Dec 2026, user: "make sure they change to the ones we have selected in the menu everytime ? even if it needs a
 # reload") The mark over a head with nameplates off is drawn by the game itself from
 # Interface\TargetingFrame\UI-RaidTargetingIcons.blp, which an addon can't change. img\marks\mpq\<set>.mpq holds each
 # set as that file (tools\MakeMarkMpq, one per img\marks\<set>.tga). The game reads Data only when it starts, so this
-# runs BEFORE the game: from the "Play OctoWoW" shortcut (Octo Installer), "Install pfUI Octo DLLs.bat" and the Octo
+# runs BEFORE the game: from the "Play OctoWoW" shortcut (Octo Installer), "Install UpsiUI DLLs.bat" and the Octo
 # Installer.
 #
 # Which set: pfUI_config.art.marks in the per-character pfUI.lua written last (the character played last; the game
@@ -21,7 +21,7 @@ function Say([string]$text, [string]$colour = "") {
 }
 
 # (11 Dec 2026) the login screen account panel rides along: this script already runs before every game start from the
-# Play OctoWoW shortcut, "Install pfUI Octo DLLs.bat" and the Octo Installer (its output goes to the same window).
+# Play OctoWoW shortcut, "Install UpsiUI DLLs.bat" and the Octo Installer (its output goes to the same window).
 $login = Join-Path $PSScriptRoot "Sync-LoginScreen.ps1"
 if (Test-Path -LiteralPath $login) {
   try { & $login -GameDir $GameDir -Check:$Check -Quiet:$Quiet } catch { Say ("Login screen: could not be put in ({0})." -f $_.Exception.Message) "Yellow" }
@@ -36,7 +36,7 @@ if (-not $GameDir) {
 }
 if (-not $GameDir -or -not (Test-Path (Join-Path $GameDir "Data"))) { Say "Raid marks over heads: no game folder with a Data folder found - skipped." "Yellow"; exit 0 }
 $mpqDir = Join-Path $pfui "img\marks\mpq"
-if (-not (Test-Path $mpqDir)) { Say "Raid marks over heads: img\marks\mpq is missing (update pfUI Octo) - skipped." "Yellow"; exit 0 }
+if (-not (Test-Path $mpqDir)) { Say "Raid marks over heads: img\marks\mpq is missing (update UpsiUI) - skipped." "Yellow"; exit 0 }
 
 # the set picked by the character played last
 $key, $who = $null, $null

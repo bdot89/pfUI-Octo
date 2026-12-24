@@ -23,7 +23,7 @@ pfUI:RegisterModule("tutorial", "vanilla:tbc", function ()
   -- key, title, text, button + what it does, done() = true once the player has done it, start() when the step comes up
   TU.STEPS = {
     { key = "open", title = "Open the options",
-      text = "Type |cffffffff/pfui|r in chat, or click the pfUI button at your minimap.\n\nEverything can be changed in that window.",
+      text = "Type |cffffffff/pfui|r in chat, or click the UpsiUI button at your minimap.\n\nEverything can be changed in that window.",
       button = "Open it for me", go = function() Options("home") end, done = OptionsShown },
     { key = "move", title = "Move something",
       text = "Click |cffffffffMove Frames|r, then drag any box where you want it. Close it again when you are happy.\n\n"

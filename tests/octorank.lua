@@ -6,10 +6,10 @@ ok(OR and OR.Engine and OR.MergeInto and OR.Open, "OctoRanks loaded (pfUI.octora
 if not OR then return end
 
 -- the engine: OctoRank's code under its own names, so the add-on and pfUI share one save
-ok(ORANK_PFUI == true and not ORANK_SKIP, "pfUI's copy runs when neither WhoDidIt nor the OctoRank add-on is loaded")
+ok(ORANK_PFUI == true and not ORANK_SKIP, "UpsiUI's copy runs when neither WhoDidIt nor the OctoRank add-on is loaded")
 ok(type(OctoRank) == "table" and OctoRank.Runs and OctoRank.Board and OctoRank.Data and OctoRank.UI, "the engine's parts are there")
 local kind = OR.Engine()
-ok(kind == "pfui", "who runs it: pfUI (" .. tostring(kind) .. ")")
+ok(kind == "pfui", "who runs it: UpsiUI (" .. tostring(kind) .. ")")
 ok(type(OctoRankDB) == "table" and OctoRankDB.opts and OctoRankDB.opts.noMinimap == true,
   "OctoRank's own save, minimap button off by default (the sidebar opens it)")
 
@@ -103,7 +103,7 @@ end
 do
   local CL = rawget(_G, "ChronicleLog")
   local fr = rawget(_G, "OctoRankEventFrame")
-  ok(CL and CL.SetSetting and CL.GetSetting and fr and fr:GetScript("OnEvent"), "pfUI's Chronicle logger is there (no WhoDidIt)")
+  ok(CL and CL.SetSetting and CL.GetSetting and fr and fr:GetScript("OnEvent"), "UpsiUI's Chronicle logger is there (no WhoDidIt)")
   if CL and fr and fr:GetScript("OnEvent") then
     local function Login()
       local ev, a1 = rawget(_G, "event"), rawget(_G, "arg1")
@@ -112,7 +112,7 @@ do
       _G.event, _G.arg1 = ev, a1
     end
     local LG = OctoRank.Logs
-    ok(LG:Available() and LG:Source() == "builtin", "the built-in logger runs on pfUI alone")
+    ok(LG:Available() and LG:Source() == "builtin", "the built-in logger runs on UpsiUI alone")
     local chronWas = rawget(_G, "OctoRankChronDB")
     rawset(_G, "OctoRankChronDB", { advancedLog = {} })   -- (the saved table, as the game loads it)
     OctoRankDB.opts.chronUse = nil

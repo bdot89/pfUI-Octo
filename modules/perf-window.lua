@@ -287,8 +287,8 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
   function PW.Lines()
     local out = {}
     local secs = math.max(1, GT() - (PW.since or GT()))
-    table.insert(out, "pfUI Octo performance - " .. (date and date("%Y-%m-%d %H:%M") or "") .. " - over " .. math.floor(secs) .. " s"
-      .. " - pfUI Octo " .. tostring(pfUI.version and pfUI.version.octo or "?"))
+    table.insert(out, "UpsiUI performance - " .. (date and date("%Y-%m-%d %H:%M") or "") .. " - over " .. math.floor(secs) .. " s"
+      .. " - UpsiUI " .. tostring(pfUI.version and pfUI.version.octo or "?"))
     table.insert(out, Plain(PW.Status()))
     -- scripts, by total time (the ones that never ran last, by name)
     local list = {}
@@ -376,7 +376,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
     local p = snap and snap.parts[k]
     if not p then return "" end
     local total = table.getn(snap.parts)
-    local head = "=== pfUI Octo performance - part " .. k .. " of " .. total .. " (lines " .. p[1] .. "-" .. p[2]
+    local head = "=== UpsiUI performance - part " .. k .. " of " .. total .. " (lines " .. p[1] .. "-" .. p[2]
       .. " of " .. table.getn(snap.lines) .. ") ==="
     local out = { head }
     for i = p[1], p[2] do table.insert(out, snap.lines[i]) end
@@ -644,7 +644,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
     local e = this.e
     if not e then return end
     GameTooltip:SetOwner(this, "ANCHOR_CURSOR")
-    GameTooltip:SetText(e.name, 1, 1, 1)
+    GameTooltip:SetText(e.name == "pfUI" and "UpsiUI" or e.name, 1, 1, 1)
     GameTooltip:AddDoubleLine("Memory", MB(e.kb), .7, .7, .7, 1, 1, 1)
     GameTooltip:AddDoubleLine("Of everything", F(100 * e.kb / math.max(1, PW.mapTotal or 1), 1) .. "%", .7, .7, .7, 1, 1, 1)
     if e.rest then
@@ -654,7 +654,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
       for i = 1, most do GameTooltip:AddDoubleLine(e.small[i].name, MB(e.small[i].kb), .85, .85, .85, .85, .85, .85) end
       if table.getn(e.small) > most then GameTooltip:AddLine("and " .. (table.getn(e.small) - most) .. " more", .7, .7, .7) end
     elseif e.name == "pfUI" then
-      GameTooltip:AddLine("All of pfUI Octo together, with everything built into it (pfQuest, meters, loot browser ...). The game cannot count its parts.", .7, .7, .7, 1)
+      GameTooltip:AddLine("All of UpsiUI together, with everything built into it (pfQuest, meters, loot browser ...). The game cannot count its parts.", .7, .7, .7, 1)
     end
     GameTooltip:Show()
   end
@@ -708,7 +708,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
           b.size:SetFont(pfUI.font_default, math.max(9, big - 2), "OUTLINE")
           b.name.fitFull, b.size.fitFull = nil, nil
         end
-        if w >= 34 and h >= big + 6 then PW.Fit(b.name, e.name, w - 8) b.name:Show() else b.name:Hide() end
+        if w >= 34 and h >= big + 6 then PW.Fit(b.name, e.name == "pfUI" and "UpsiUI" or e.name, w - 8) b.name:Show() else b.name:Hide() end
         if w >= 46 and h >= 2 * big + 10 then
           PW.Fit(b.size, MB(e.kb) .. (w >= 130 and ("  -  " .. F(100 * e.kb / total, 0) .. "%") or ""), w - 8)
           b.size:Show()
@@ -777,7 +777,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
 
     f.title = Text(f, fs + 3)
     f.title:SetPoint("TOPLEFT", 10, -8)
-    f.title:SetText("pfUI Octo Performance")
+    f.title:SetText("UpsiUI Performance")
     f.title:SetTextColor(ar, ag, ab)
     f.close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
     f.close:SetWidth(20) f.close:SetHeight(20)
@@ -1046,7 +1046,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
       elseif n == 0 then note = "Measuring " .. PW.Hooked() .. " scripts - nothing has run yet."
       else note = (PW.note and (PW.noteUntil or 0) > GT()) and PW.note or ("Measuring " .. PW.Hooked() .. " scripts. Red = over 1 ms every second. Wheel scrolls, column heads sort.") end
     else
-      if not PW.CanAddons() then note = "Add-on numbers need ClassicAPI (\"Install pfUI Octo DLLs.bat\")."
+      if not PW.CanAddons() then note = "Add-on numbers need ClassicAPI (\"Install UpsiUI DLLs.bat\")."
       elseif not PF.profiling then note = "Memory per add-on shown. CPU per add-on needs the CPU profiler (button above, reloads)."
       else note = "CPU and memory per add-on. Switch the CPU profiler off after (it costs a little)." end
     end
@@ -1188,12 +1188,12 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
     if m == "chat" then if old then old("") end return end
     if m == "hud" then PW.SetHUD(not PW.HUDOn()) PW.Refresh(true) return end
     if m == "events" then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r ClassicAPI events and timers in use:")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r ClassicAPI events and timers in use:")
       for _, l in ipairs(PW.EventLines()) do DEFAULT_CHAT_FRAME:AddMessage("  " .. l) end
       return
     end
     if m == "scan" then PW.Toggle(true) PW.frame.scan:Click() return end
-    if m == "stop" then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r performance: " .. PW.Unhook() .. " scripts put back.") return end
+    if m == "stop" then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r performance: " .. PW.Unhook() .. " scripts put back.") return end
     if old then old(msg) end
   end
 end)

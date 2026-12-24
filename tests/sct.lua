@@ -1062,7 +1062,7 @@ do
   ok(cr == 0.2 and cb == 0.6 and ca == 0.8 and not W.ColorOf(nil), "a saved colour string reads as a colour")
   ok(W.pickerStrip and W.pickerStrip.box and W.pickerStrip.def, "every colour picker has the hex box and Default")
   ok(pfUI.ConfigDefault(pfUI_config.appearance.border, "background") == "0,0,0,1",
-    "pfUI's defaults are known per setting (" .. tostring(pfUI.ConfigDefault(pfUI_config.appearance.border, "background")) .. ")")
+    "UpsiUI's defaults are known per setting (" .. tostring(pfUI.ConfigDefault(pfUI_config.appearance.border, "background")) .. ")")
   W.PickerDefault("0.1,0.2,0.3,1")
   local d = ColorPickerFrame.octoDefault
   ok(d and d[1] == 0.1 and d[3] == 0.3, "the opener's default goes to the Default button")

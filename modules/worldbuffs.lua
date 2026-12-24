@@ -51,7 +51,7 @@ pfUI:RegisterModule("worldbuffs", "vanilla", function ()
     pfUI_cache.wblast[d.key] = time()
     local where = from and (" (" .. from .. ")") or ""
     local line = "|cffffd24d" .. d.buff .. "|r (" .. d.what .. ") in " .. d.zone .. " in " .. math.ceil(secs) .. " s" .. where
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r World buff: " .. line)
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r World buff: " .. line)
     if On("popup") and UIErrorsFrame then UIErrorsFrame:AddMessage(d.buff .. " in " .. math.ceil(secs) .. " s - " .. d.zone, 1, .82, .3, 1, 5) end
     if On("sound") then PlaySound("RaidWarning") end
     if not from then WB.Share(d, secs) end
@@ -209,10 +209,10 @@ pfUI:RegisterModule("worldbuffs", "vanilla", function ()
       if t then
         any = true
         local ago = time() - t
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r " .. d.buff .. " (" .. d.what .. ", " .. d.zone .. "): "
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r " .. d.buff .. " (" .. d.what .. ", " .. d.zone .. "): "
           .. (ago < 3600 and (math.floor(ago / 60) .. " min ago") or (math.floor(ago / 360) / 10 .. " h ago")))
       end
     end
-    if not any then DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r No world buff drop seen yet.") end
+    if not any then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r No world buff drop seen yet.") end
   end
 end)

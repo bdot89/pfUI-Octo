@@ -29,7 +29,7 @@ pfUI:RegisterModule("framefade-options", "vanilla:tbc", function ()
     W.Heading(p, "Frame fade", { on = O.KeySwitch(G, "enable", "Frame fade on or off. Off puts every part back at once.", FF.Switched),
       about = "For a clean screen while nothing is going on: the parts you pick fade away when you are at full health and "
         .. "mana, out of combat, not casting and have no target, and come back the moment any of that changes. Hover a "
-        .. "faded part or hold a key to see it. pfUI's own fading (range, action bar fades) keeps working underneath. "
+        .. "faded part or hold a key to see it. UpsiUI's own fading (range, action bar fades) keeps working underneath. "
         .. "The idea comes from FrameFade by Grylls (MIT), which did this for the player and pet frames. /framefade" })
 
     W.Pin(p, "Your screen", "The parts of your screen as boxes, fading with the real ones. Click a box to fade that part or leave it alone.", function(pp)

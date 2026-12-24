@@ -73,7 +73,7 @@ G.q = {}
 ok(G.Note("raid1", "Tank") and table.getn(G.q) == 1 and told[1] == "pfOG|got^Tank|RAID", "noted: queued, and the raid is told (" .. tostring(told[1]) .. ")")
 ok(G.DoneToday("Tank"), "done for today")
 G.Heard("pfOG", "got^Healer", "Someoneelse")
-ok(G.Claimed("Healer") and G.DoneToday("Healer"), "another pfUI user took Healer: we skip them today")
+ok(G.Claimed("Healer") and G.DoneToday("Healer"), "another UpsiUI user took Healer: we skip them today")
 G.Heard("pfOG", "got^Bob", "Me")
 ok(not G.Claimed("Bob"), "our own claim is not counted twice")
 ok(not G.Note("player", "Me"), "never your own (that goes with 1.3.1's own-gear report)")

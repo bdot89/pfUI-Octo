@@ -63,7 +63,8 @@ pfUI:RegisterModule("bigwigs", "vanilla:tbc", function ()
     -- pfUI's bar texture in BigWigs' list (Bars > Texture)
     local ok, surface = pcall(AceLibrary, "Surface-1.0")
     if ok and surface and surface.Register and pfUI.media and pfUI.media["img:bar"] then
-      pcall(surface.Register, surface, "pfUI Octo", pfUI.media["img:bar"])
+      pcall(surface.Register, surface, "UpsiUI", pfUI.media["img:bar"])
+      pcall(surface.Register, surface, "pfUI " .. "Octo", pfUI.media["img:bar"]) -- the name saved in BigWigs before the rename
     end
     -- (a bar's texture is set again on every start: dress it right after)
     local bars = _G.BigWigsBars
@@ -129,7 +130,7 @@ pfUI:RegisterModule("bigwigs", "vanilla:tbc", function ()
         if _G.BigWigsBars and _G.BigWigsBars.ResetAnchor then pcall(_G.BigWigsBars.ResetAnchor, _G.BigWigsBars) end
         if _G.BigWigsMessages and _G.BigWigsMessages.ResetAnchor then pcall(_G.BigWigsMessages.ResetAnchor, _G.BigWigsMessages) end
         Rescale()
-        if bw then bw:Print("pfUI Octo: Default profile.") end
+        if bw then bw:Print("UpsiUI: Default profile.") end
       end },
     { key = "healer", label = "Healer",
       tip = "BigWigs' own healer set-up: slim bars, no screen flashes or jumping bars, tank and healing cooldowns kept, raid chat spam and the request buttons hidden, damage-dealer tools (threat, tranq, mage tools) off. It moves the bars to BigWigs' healer spot.",
@@ -183,10 +184,10 @@ pfUI:RegisterModule("bigwigs", "vanilla:tbc", function ()
     for _, pr in ipairs(BW.PROFILES) do
       if pr.key == key then
         local fine, err = pcall(pr.apply)
-        if not fine then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: BigWigs profile failed: " .. tostring(err)) return end
+        if not fine then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: BigWigs profile failed: " .. tostring(err)) return end
         S().profile = key
         if key ~= "healer" and key ~= "default" then
-          DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: BigWigs set up for |cffffd100" .. pr.label .. "|r. Test bars shows the result.")
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: BigWigs set up for |cffffd100" .. pr.label .. "|r. Test bars shows the result.")
         end
       end
     end
@@ -207,7 +208,7 @@ pfUI:RegisterModule("bigwigs", "vanilla:tbc", function ()
   -- shows that tool's window, bar or circle.
   local function DB(g) local m = _G[g] return m and m.db and m.db.profile end
   local function Say(text)
-    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r BigWigs: " .. text) end
+    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r BigWigs: " .. text) end
   end
   BW.Say = Say
 
@@ -509,7 +510,7 @@ pfUI:RegisterModule("bigwigs", "vanilla:tbc", function ()
     end
     if ph == "trash" then
       local pt = _G.BigWigsPulltimer
-      if pt then BW.Wake(pt) pcall(pt.BigWigs_Pulltimer, pt, 3, "pfUI Octo demo") end
+      if pt then BW.Wake(pt) pcall(pt.BigWigs_Pulltimer, pt, 3, "UpsiUI demo") end
     elseif ph == "boss" then
       local t = Test()
       if t and not t.testRunning then BW.Wake(t) pcall(t.BigWigs_StartTest, t) end

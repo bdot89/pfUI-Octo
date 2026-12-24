@@ -174,7 +174,7 @@ pfUI:RegisterModule("octo-blizzard", "vanilla", function ()
   if not snapOk then
     BZ.chat = BZ.chat or {}
     BZ.tips = BZ.tips or {}
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: chat / tooltip switch could not note the game's setup: " .. tostring(snapErr))
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: chat / tooltip switch could not note the game's setup: " .. tostring(snapErr))
   end
 
   -- ---------------------------------------------------------------- helpers
@@ -1154,13 +1154,13 @@ pfUI:RegisterModule("octo-blizzard", "vanilla", function ()
     BZ.state[id] = which
     if ok then BZ.Movers(id, which == "blizz") end
     if not ok then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: " .. s.label .. ": " .. tostring(err))
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. s.label .. ": " .. tostring(err))
       -- a switch to Blizzard's that went wrong is undone at once
       if which == "blizz" then
         C.blizz[id] = "0"
         pcall(s.octo)
         BZ.state[id] = "octo"
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: " .. s.label .. " stays pfUI Octo's.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. s.label .. " stays UpsiUI's.")
       end
     end
     return ok
@@ -1227,7 +1227,7 @@ pfUI:RegisterModule("octo-blizzard", "vanilla", function ()
     if not this.id then this:Hide() return end
     local left = math.ceil((this.untilT or 0) - GetTime())
     local s = S[this.id] or (this.id == "*" and { label = "whole UI" })
-    this.text:SetText("Blizzard's " .. string.lower(s and s.label or "") .. " is on.\nKeep it? Going back to pfUI Octo's in |cffffd100"
+    this.text:SetText("Blizzard's " .. string.lower(s and s.label or "") .. " is on.\nKeep it? Going back to UpsiUI's in |cffffd100"
       .. math.max(0, left) .. "|r s.")
     if left <= 0 then
       local id = this.id
@@ -1236,7 +1236,7 @@ pfUI:RegisterModule("octo-blizzard", "vanilla", function ()
       if id == "*" then BZ.AllOcto() else BZ.Set(id, "octo") end
       local O = pfUI.octoui and pfUI.octoui.Options
       if O and O.PaintSwap then O:PaintSwap() end
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: not kept - " .. (s and s.label or id) .. " is pfUI Octo's again.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: not kept - " .. (s and s.label or id) .. " is UpsiUI's again.")
     end
   end)
   BZ.confirm = confirm
@@ -1266,7 +1266,7 @@ pfUI:RegisterModule("octo-blizzard", "vanilla", function ()
   -- the way back that needs no chat: a button in the Esc menu, and /octoundo
   if GameMenuFrame then
     local esc = CreateFrame("Button", "GameMenuButtonOctoUndo", GameMenuFrame, "GameMenuButtonTemplate")
-    esc:SetText("pfUI Octo: undo Blizzard")
+    esc:SetText("UpsiUI: undo Blizzard")
     esc:SetPoint("TOP", GameMenuFrame, "BOTTOM", 0, -4)
     esc:SetScript("OnClick", function()
       HideUIPanel(GameMenuFrame)

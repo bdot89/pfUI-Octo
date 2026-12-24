@@ -64,7 +64,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
   -- ---------------------------------------------------------------- lists
 
   UO.SKINS = {
-    { key = "pfui", label = "pfUI's" },
+    { key = "pfui", label = "UpsiUI's" },
     { key = "thin", label = "Thin black", edge = WHITE, size = 1, off = 1, color = { 0, 0, 0, 1 } },
     { key = "shadow", label = "Soft shadow", edge = "img:glow2", size = 6, off = 4, color = { 0, 0, 0, .9 } },
     { key = "thick", label = "Thick black", edge = WHITE, size = 2, off = 2, color = { 0, 0, 0, 1 } },

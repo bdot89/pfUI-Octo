@@ -265,7 +265,7 @@ pfUI:RegisterModule("weirdutils-bar", "vanilla", function ()
     elseif msg == "off" then S.bar = "0" MB.Apply()
     else S.bar = "1" MB.Apply() end
     local why = MB.Why()
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r world marker bar: " .. (why and ("|cffff5555not shown|r - " .. why) or "|cff55ff55on screen|r (top middle after a reset; drag it to move it)")
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r world marker bar: " .. (why and ("|cffff5555not shown|r - " .. why) or "|cff55ff55on screen|r (top middle after a reset; drag it to move it)")
       .. ". /pfmarkbar reset | off")
   end
 

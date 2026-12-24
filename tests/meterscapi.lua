@@ -137,7 +137,7 @@ do
     if MO.capiPage.Paint then ok(pcall(MO.capiPage.Paint), "its preview paints") end
   end
   third.off()
-  ok(not third.on() and pfUI_config.meters.mode == "octo" and vis == 2, "back to pfUI Octo: its window hidden again")
+  ok(not third.on() and pfUI_config.meters.mode == "octo" and vis == 2, "back to UpsiUI: its window hidden again")
   BZ.Set = keepSet
 end
 
@@ -153,7 +153,7 @@ do
   CA.Tell()
   CA.Tell()
   local n = 0
-  for _, m in ipairs(said) do if string.find(m, "older one") and string.find(m, "Install pfUI Octo DLLs.bat") then n = n + 1 end end
+  for _, m in ipairs(said) do if string.find(m, "older one") and string.find(m, "Install UpsiUI DLLs.bat") then n = n + 1 end end
   ok(n == 1, "old ClassicAPI: told once how to get the newest (" .. n .. ")")
   _G.C_DamageMeter = keepDM
   ok(not CA.Old() or keepDM == nil, "a ClassicAPI with the damage meter is not called old")

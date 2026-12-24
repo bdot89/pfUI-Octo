@@ -12,7 +12,7 @@ pfUI:RegisterModule("art", "vanilla:tbc", function ()
   pfUI.art = A
   local DIR = "Interface\\AddOns\\pfUI\\img\\"
   A.MARKS = {
-    { key = "pfui", label = "pfUI's own" },
+    { key = "pfui", label = "UpsiUI's own" },
     { key = "gloss", label = "Glossy 3D", tex = DIR .. "marks\\gloss" },
     { key = "flat", label = "Flat", tex = DIR .. "marks\\flat" },
     { key = "neon", label = "Neon", tex = DIR .. "marks\\neon" },

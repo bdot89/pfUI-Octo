@@ -67,10 +67,10 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
   local ROWS = { { key = "down", label = "Down" }, { key = "up", label = "Up" } }
   CARD.time = "Time left"
   CARD.hidden = "Hidden buffs"
-  local TIMEFMT = { { key = "pfui", label = "pfUI (59m, 45)" }, { key = "clock", label = "Clock (59:12, 0:45)" },
+  local TIMEFMT = { { key = "pfui", label = "UpsiUI (59m, 45)" }, { key = "clock", label = "Clock (59:12, 0:45)" },
     { key = "clock10", label = "Clock under 10 min (12m, 9:59, 45)" }, { key = "blizz", label = "Blizzard (59 m, 45 s)" },
     { key = "exact", label = "Exact (6m 12s)" } }
-  local TIMECOLOR = { { key = "pfui", label = "pfUI colours" }, { key = "white", label = "White" },
+  local TIMECOLOR = { { key = "pfui", label = "UpsiUI colours" }, { key = "white", label = "White" },
     { key = "fade", label = "Fade (green to red)" }, { key = "custom", label = "My colour" } }
   local TIMEPOS = { { key = "under", label = "Under the icon" }, { key = "center", label = "Middle of the icon" },
     { key = "top", label = "Top of the icon" }, { key = "bottom", label = "Bottom of the icon" } }
@@ -393,7 +393,7 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
     W.Card(p, CARD.time, { tip = "How the time left shows on your buffs, debuffs and weapon buffs. The preview shows each change." })
     W.Dropdown(p, "Time style", "How the time left is written.", TIMEFMT, function() return B().timefmt or "pfui" end,
       function(v) B().timefmt = v UB() end)
-    W.Dropdown(p, "Time colour", "pfUI colours: the colours of Action Bars > Buttons > Cooldowns (minutes, hours, the last seconds). "
+    W.Dropdown(p, "Time colour", "UpsiUI colours: the colours of Action Bars > Buttons > Cooldowns (minutes, hours, the last seconds). "
       .. "Fade: green when fresh, yellow at half, red at the end.", TIMECOLOR,
       function() return B().timecolor or "pfui" end, function(v) B().timecolor = v UB() end)
     Color(p, "My time colour", "Used with Time colour: My colour.", B, "timecolorc", UB)
@@ -409,11 +409,11 @@ pfUI:RegisterModule("buffs-options", "vanilla", function ()
       end)
     W.Dropdown(p, "Text outline", "A black edge round the numbers, a thick one, or only a soft shadow.", OUTLINES,
       function() return B().timeoutline or "OUTLINE" end, function(v) B().timeoutline = v UB() end)
-    Sld(p, "Text size", "-1 = pfUI's own text size.", -1, 24, 1, B, "fontsize", UB,
+    Sld(p, "Text size", "-1 = UpsiUI's own text size.", -1, 24, 1, B, "fontsize", UB,
       function(v) return v == -1 and "Default" or (v .. " px") end)
     Sld(p, "No time above", "Long buffs (an hour of Fortitude) show no time until they are this close to the end. 0 = always show the time.",
       0, 120, 5, B, "timelong", UB, function(v) return v == 0 and "Always show" or (v .. " min") end)
-    Sld(p, "Running out at", "The last seconds of a buff: the time turns pfUI's \"low\" colour (and the icon can blink). 0 = off.",
+    Sld(p, "Running out at", "The last seconds of a buff: the time turns UpsiUI's \"low\" colour (and the icon can blink). 0 = off.",
       0, 60, 1, B, "timelow", UB, function(v) return v == 0 and "Off" or (v .. " s") end)
     Chk(p, "Blink when running out", "The icon blinks in the last seconds set just above.", B, "timeblink", UB)
     Chk(p, "Time left as a sweep", "A clock wipe over each buff as it runs out.", B, "cooldown_anim", UB)

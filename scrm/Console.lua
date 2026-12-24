@@ -281,7 +281,7 @@ SlashCmdList.CAST = function(msg)
                                  CleveRoids.CalculateComboScaledDuration(spellName, currentCP)
                 if CleveRoids.debug then
                     DEFAULT_CHAT_FRAME:AddMessage(
-                        string.format("|cffcccccc[/cast Debug]|r duration=%s, pfUI=%s, pfUI.api=%s, pfUI.api.libdebuff=%s, debuffs=%s",
+                        string.format("|cffcccccc[/cast Debug]|r duration=%s, UpsiUI=%s, pfUI.api=%s, pfUI.api.libdebuff=%s, debuffs=%s",
                             tostring(duration), tostring(pfUI ~= nil),
                             tostring(pfUI and pfUI.api ~= nil),
                             tostring(pfUI and pfUI.api and pfUI.api.libdebuff ~= nil),

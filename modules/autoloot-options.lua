@@ -18,13 +18,13 @@ pfUI:RegisterModule("autoloot-options", "vanilla", function ()
     W.Heading(p, "Auto Loot", { on = O.KeySwitch(G, "enable", "Loots every corpse around you by itself, on or off."),
       about = "Loots every corpse near you in one go when a mob dies, when you stop moving and when a fight ends - "
         .. "no clicking. Right-click one corpse yourself and the others around it are looted too (hold Shift: only that one). It waits while you move, cast, hold a loot window open or a scan is still running. "
-        .. "Needs the ClassicAPI DLL (Install pfUI Octo DLLs.bat)." })
+        .. "Needs the ClassicAPI DLL (Install UpsiUI DLLs.bat)." })
 
     W.Live(p, function()
       local s = AL.state
       local line
       if not AL.Available() then
-        line = "|cffff5555Needs ClassicAPI:|r its loot function was not found. Close the game, run |cffffd100Install pfUI Octo DLLs.bat|r, start again."
+        line = "|cffff5555Needs ClassicAPI:|r its loot function was not found. Close the game, run |cffffd100Install UpsiUI DLLs.bat|r, start again."
       elseif s.conflict then
         line = "|cffff5555The AutoAreaLoot addon is on too|r, so this stands aside. Switch one of them off."
       else

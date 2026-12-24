@@ -6,7 +6,7 @@ ok(A and A.MarkSheet and A.Crest, "art loaded (pfUI.art)")
 if not A then return end
 local S = pfUI_config.art
 ok(S and S.marks == "pfui" and S.elite == "classic", "art defaults: stock marks, classic crest")
-ok(A.MarkSheet("pfui") == nil, "the stock set leaves pfUI's sheet alone")
+ok(A.MarkSheet("pfui") == nil, "the stock set leaves UpsiUI's sheet alone")
 ok(string.find(A.MarkSheet("gloss") or "", "marks\\gloss", 1, true), "glossy marks sheet")
 ok(A.MarkSheet("blizzard") == "Interface\\TargetingFrame\\UI-RaidTargetingIcons", "the game's own marks")
 ok(A.Crest("classic", "elite") == nil, "classic crest = the old art")

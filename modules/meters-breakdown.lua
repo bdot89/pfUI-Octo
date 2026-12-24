@@ -2097,7 +2097,7 @@ pfUI:RegisterModule("meters-breakdown", "vanilla", function ()
     local title = B.actor and B.actor.name or B.foe or B.bspell
     if not title then return {} end
     local mode = MODE[B.mode] or MODE.damage
-    local out = { "pfUI Octo - " .. title .. " - " .. mode.name .. " (" .. B.tab .. ")" }
+    local out = { "UpsiUI - " .. title .. " - " .. mode.name .. " (" .. B.tab .. ")" }
     if B.tab == "summary" or B.tab == "deaths" or B.tab == "fsummary" then
       for _, l in ipairs(B.linesShown or {}) do
         if not l.head and l[1] and l[1] ~= " " then
@@ -2130,7 +2130,7 @@ pfUI:RegisterModule("meters-breakdown", "vanilla", function ()
       table.insert(items, { "Copy to the clipboard", function()
         local lc = pfUI.api and pfUI.api.libclient
         if lc and lc.Copy and lc.Copy(table.concat(B.ReportLines(), "\n"), true) then
-          DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: the report is on your clipboard - paste it with Ctrl+V.")
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: the report is on your clipboard - paste it with Ctrl+V.")
         end
       end })
     end

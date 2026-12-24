@@ -396,7 +396,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       if from == "!undo" then
         local lc = UF.lastCopy
         UF.Undo()
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. Label(lc.to) .. " is as it was before the copy.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. Label(lc.to) .. " is as it was before the copy.")
         if O.Refresh then O:Refresh() end
         return
       end
@@ -406,7 +406,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
         local n = UF.Copy(from, to, part)
         local pl
         for _, cp in ipairs(UF.COPYPARTS) do if cp[1] == part then pl = cp[2] end end
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. Label(to) .. " now has " .. Label(from) .. "'s "
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. Label(to) .. " now has " .. Label(from) .. "'s "
           .. string.lower(pl or part) .. " (" .. n .. " settings). Copy from... > Undo puts it back.")
         if O.Refresh then O:Refresh() end
       end)
@@ -448,7 +448,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
       elseif k == "std" then CL.Reset({ UF.cur }, UF.KeepOnReset, UF.AfterLook) what = name .. " is a standard frame again."
       elseif k == "artall" then CL.ClearArt(all, UF.AfterLook) what = "Painted art off on every frame."
       elseif k == "stdall" then CL.Reset(all, UF.KeepOnReset, UF.AfterLook) what = "Every frame is standard again." end
-      if what then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. what .. (k ~= "undo" and " Reset... > Undo puts it back." or "")) end
+      if what then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. what .. (k ~= "undo" and " Reset... > Undo puts it back." or "")) end
       if O.Refresh then O:Refresh() end
     end)
     m:Show()
@@ -1657,7 +1657,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   end
 
   local function Preview(p)
-    W.Pin(p, "Preview", "The chosen frame, built by pfUI from its settings. Pick a frame with the tabs. Click any part of it "
+    W.Pin(p, "Preview", "The chosen frame, built by UpsiUI from its settings. Pick a frame with the tabs. Click any part of it "
       .. "for its settings; drag a text, the raid mark, the PvP flag, the power bar, the buffs, the portrait, the class icon or "
       .. "the elite badge to move it (right-click: all its options, or put it back); "
       .. "hold Shift and scroll over a bar, the buffs or a mark to resize it. Scroll the mouse wheel to zoom, drag empty "
@@ -1822,7 +1822,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     -- (3 Dec 2026, no option twice) where the target's buffs sit: the target's Buffs card; on nameplates: Nameplates > Auras
     Card(p, "Enemy buffs", { tip = "Buffs on enemies - NPCs and players - on your target's frame. Where they sit: the target's "
       .. "Buffs card. On nameplates: Nameplates > Auras." })
-    Chk(p, "Show every enemy buff (NPCs and players)", "On: buffs the game hides on enemy players are found too (pfUI's enemy buff "
+    Chk(p, "Show every enemy buff (NPCs and players)", "On: buffs the game hides on enemy players are found too (UpsiUI's enemy buff "
       .. "detection), so your target's frame shows all of them. Changes after a reload.", G, "buffdetect", Reload)
   end
 
@@ -1839,7 +1839,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
 
   local function SharedBottom(p)
     Card(p, "All frames: basics")
-    W.Check(p, "Use pfUI's unit frames", "Off = the game's own frames (after a reload).", function() return G().disable ~= "1" end, function(v)
+    W.Check(p, "Use UpsiUI's unit frames", "Off = the game's own frames (after a reload).", function() return G().disable ~= "1" end, function(v)
       G().disable = v and "0" or "1"
       Reload()
     end)
@@ -1902,7 +1902,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   -- ---------------------------------------------------------------- frames
 
   BUILD.ufframes = function(p)
-    W.Heading(p, "Unit frames", { on = { function() return C.unitframes.disable ~= "1" end, function(v) C.unitframes.disable = v and "0" or "1" pfUI.gui.settingChanged = true end, "pfUI's unit frames on or off (takes a reload)." }, about = "Everything about your unit frames, on this page.\n\n1. Pick a frame with the buttons at the top.\n2. Size, icons and buffs sit beside the preview.\n3. Everything else is in the tabs under it: Looks and Painted art for how it looks, then bars, text, buffs, icons.\n\n"
+    W.Heading(p, "Unit frames", { on = { function() return C.unitframes.disable ~= "1" end, function(v) C.unitframes.disable = v and "0" or "1" pfUI.gui.settingChanged = true end, "UpsiUI's unit frames on or off (takes a reload)." }, about = "Everything about your unit frames, on this page.\n\n1. Pick a frame with the buttons at the top.\n2. Size, icons and buffs sit beside the preview.\n3. Everything else is in the tabs under it: Looks and Painted art for how it looks, then bars, text, buffs, icons.\n\n"
       .. "Click a part of the preview to jump to its settings. Frames lit under \"Also change\" take your changes too. Reset... puts a frame back to standard." })
     Preview(p)
     -- (the cards start under the heading; UF.Filter chains the shown ones)
@@ -2104,7 +2104,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
 
     local BZ = pfUI.ufBlizz
     -- (9 Nov 2026, Bread: "use the Blizzard unit frame but have the same customisation as pfUI")
-    Card(p, "Blizzard look", { tip = "pfUI's frames with the game's round portrait in the game's own ring - the gold "
+    Card(p, "Blizzard look", { tip = "UpsiUI's frames with the game's round portrait in the game's own ring - the gold "
       .. "dragon on elites and bosses, silver on rares - and the level in the small ring. Everything else on this page "
       .. "still works." })
     Chk(p, "Blizzard portrait and ring", nil, U, "o_bz", function()
@@ -2128,7 +2128,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     Card(p, "Stance and form", { tip = "The unit's stance, form or aura at the end of its health bar: warrior stances, "
       .. "druid forms, stealth, shadowform, ghost wolf, a paladin's aura. Yours come from your stance bar or buffs; "
       .. "other players' from their buffs, and a warrior's stance from SuperWoW when they change it near you. "
-      .. "Shows on pfUI's frames and on Blizzard's own." })
+      .. "Shows on UpsiUI's frames and on Blizzard's own." })
     Chk(p, "Show the stance icon", nil, U, "o_stance")
     Drop(p, "Icon at", nil, BZ and BZ.STANCEPOS or {}, U, "o_stancepos")
     Sld(p, "Icon size", "0 = as tall as the health bar.", 0, 64, 1, U, "o_stancesize", Px)
@@ -2197,7 +2197,7 @@ pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
     end)
     Drop(p, "Columns x rows", "Columns across, rows up or down. 5 x 8 = the eight groups as rows of five.", DD("uf_raidlayout"), R, "raidlayout", UR)
     Drop(p, "Fill", "Which way the grid fills: a row at a time, or a column at a time.", DD("orientation"), R, "raidfill", UR)
-    W.Dropdown(p, "Rows grow", "Where the first row is: at the bottom, the next ones above it (pfUI's way), or at the top.",
+    W.Dropdown(p, "Rows grow", "Where the first row is: at the bottom, the next ones above it (UpsiUI's way), or at the top.",
       { { key = "UP", label = "Up (first row at the bottom)" }, { key = "DOWN", label = "Down (first row at the top)" } },
       function() return R().o_growy or "UP" end, function(v) R().o_growy = v UR() end)
     W.Dropdown(p, "Columns grow", "Where the first column is.",

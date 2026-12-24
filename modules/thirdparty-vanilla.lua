@@ -966,15 +966,15 @@ pfUI:RegisterModule("thirdparty-vanilla", "vanilla", function()
       pfUI_cache.scrmImport = { macros = Copy(rawget(_G, "CleveRoidMacros")) }
       pfUI_cache.scrmTakeover = other
       pcall(DisableAddOn, other)
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: SuperCleveRoidMacros is built into pfUI. Your settings from "
-        .. other .. " are copied over, and it is switched off from your next login - your macros carry on with pfUI's. "
-        .. "To keep using yours, tick it again in the add-on list: pfUI leaves it alone after that.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: SuperCleveRoidMacros is built into UpsiUI. Your settings from "
+        .. other .. " are copied over, and it is switched off from your next login - your macros carry on with UpsiUI's. "
+        .. "To keep using yours, tick it again in the add-on list: UpsiUI leaves it alone after that.")
     end
     -- (21 Nov 2026, Lobo) another macro add-on loaded after ours started (scrm\guard.lua's safety net noted it)
     local clash = _G.pfUIOctoSCRMClash
     if clash then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: your " .. clash .. " and pfUI's built-in macro support both "
-        .. "loaded. Type |cffffd100/reload|r once: pfUI's steps aside and yours carries on as before.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: your " .. clash .. " and UpsiUI's built-in macro support both "
+        .. "loaded. Type |cffffd100/reload|r once: UpsiUI's steps aside and yours carries on as before.")
     end
   end
   local scrmLogin = CreateFrame("Frame")

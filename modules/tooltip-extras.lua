@@ -658,7 +658,7 @@ pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
   f:SetScript("OnShow", function()
     TX.Style()
     local ok, err = pcall(TX.OnShow)
-    if not ok and DEFAULT_CHAT_FRAME and C.global.errors == "1" then DEFAULT_CHAT_FRAME:AddMessage("|cffff5555pfUI tooltip extras: " .. tostring(err)) end
+    if not ok and DEFAULT_CHAT_FRAME and C.global.errors == "1" then DEFAULT_CHAT_FRAME:AddMessage("|cffff5555UpsiUI tooltip extras: " .. tostring(err)) end
     this.fitLeft, this.fitN, this.fitW = 3, nil, nil
   end)
 

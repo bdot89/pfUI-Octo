@@ -525,7 +525,7 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
 
     f.title = Font(f, 15, ar + (1 - ar) * .3, ag + (1 - ag) * .3, ab + (1 - ab) * .3)
     f.title:SetPoint("TOPLEFT", icon, "TOPRIGHT", 10, 0)
-    f.title:SetText(T["A new pfUI Octo is out"])
+    f.title:SetText(T["A new UpsiUI is out"])
     f.versions = Font(f, 11, .75, .77, .8)
     f.versions:SetPoint("BOTTOMLEFT", icon, "BOTTOMRIGHT", 10, 0)
 
@@ -551,7 +551,7 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
       .. "|cffffd24d2.|r " .. T["OctoLauncher: Addons > Add custom git addon, paste it, add."] .. "\n"
       .. "|cffffd24d3.|r " .. T["The launcher installs it and keeps it up to date from then on. Restart the game after."] .. "\n"
       -- (12 Dec 2026, user: a pop-up "to tell them to update addon and dlls") new pfUI versions often need new DLLs
-      .. "|cffffd24d4.|r " .. T["Then update your DLLs too: close the game and run the Octo Installer (or Install pfUI Octo DLLs.bat in the pfUI folder)."])
+      .. "|cffffd24d4.|r " .. T["Then update your DLLs too: close the game and run the Octo Installer (or Install UpsiUI DLLs.bat in the pfUI folder)."])
 
     local box = CreateFrame("EditBox", "pfOctoUpdateLink", f)
     f.box = box
@@ -638,7 +638,7 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
       this:SetBackdropColor(.9 * .35, .3 * .35, .3 * .35, 1)
       GameTooltip:SetOwner(this, "ANCHOR_TOP")
       GameTooltip:SetText(T["Quiet for a day."], 1, 1, 1)
-      GameTooltip:AddLine(T["While pfUI Octo is out of date, this reminder still comes once a day. An even newer version shows at once."], .8, .82, .86, 1)
+      GameTooltip:AddLine(T["While UpsiUI is out of date, this reminder still comes once a day. An even newer version shows at once."], .8, .82, .86, 1)
       GameTooltip:Show()
     end)
     f:Hide()
@@ -857,7 +857,7 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
       local newer = pfUI.octoUpdate.Newer()
       if newer and not this.octoshown then
         this.octoshown = true
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffpfUI Octo|r: " .. string.format(T["version %s is out (you have %s)."], newer, pfUI.version.octo)
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. string.format(T["version %s is out (you have %s)."], newer, pfUI.version.octo)
           .. " " .. T["Type /octoupdate (or open /pfui > About) for the link for the OctoWoW launcher."])
       end
     end

@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/banner.png" alt="pfUI Octo 1.4: the December re-release" width="100%"></p>
+<p align="center"><img src="docs/banner.png" alt="UpsiUI for OctoWoW" width="100%"></p>
 
-<h1 align="center">🐙 pfUI Octo for OctoWoW</h1>
-<p align="center"><b>1.4 · THE DECEMBER RE-RELEASE</b><br><b>One addon. Everything.</b> Now lighter, faster and raid-ready. ✨</p>
+<h1 align="center">🐙 UpsiUI for OctoWoW</h1>
+<p align="center"><b>1.4 · THE DECEMBER RE-RELEASE</b><br><b>One addon. Everything.</b> Now lighter, faster and raid-ready. ✨<br>Formerly <b>pfUI Octo</b>: same add-on, same author, your settings stay. Based on <a href="https://github.com/shagu/pfUI">pfUI</a> by Shagu.</p>
 
 <p align="center">
-<a href="https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip"><b>⬇️ Download pfUI Octo (ZIP)</b></a> &nbsp;·&nbsp;
+<a href="https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip"><b>⬇️ Download UpsiUI (ZIP)</b></a> &nbsp;·&nbsp;
 <a href="https://bdot89.github.io/pfUI-Octo/"><b>🏠 Home page with pictures</b></a> &nbsp;·&nbsp;
 <a href="#%EF%B8%8F-fresh-install-step-by-step"><b>🛠️ Fresh install</b></a> &nbsp;·&nbsp;
 <a href="https://github.com/bdot89/pfUI-Octo/releases"><b>📜 What's new</b></a> &nbsp;·&nbsp;
@@ -18,14 +18,14 @@
 
 ## 🔥 A month of hard work
 
-**Over 550 updates since November.** pfUI Octo got BigWigs in its menu, nampower 5 support, about 50 MB less memory, faster logins, realm leaderboards, minigames, a loot browser and a new look for nearly every page.
+**Over 550 updates since November.** UpsiUI got BigWigs in its menu, nampower 5 support, about 50 MB less memory, faster logins, realm leaderboards, minigames, a loot browser and a new look for nearly every page.
 
 | 🧠 **~50 MB** | 🧭 **−40 MB** | 📊 **−95%** | 🛠️ **550+** | 🗑️ **26** | 🌍 **7** |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | less memory | pfQuest database, read only when needed | meter garbage in a raid fight | updates since November | add-ons you can drop | languages, ~19,500 texts |
 
-- 🐲 **BigWigs, built into the menu:** its own page in `/pfui` - is it installed and up to date, boss packs, raid visuals, one-click profiles (Default, Healer, Tank, Damage dealer, Raid leader), raid tools (raid check, pull timer, range check, proximity, respawn timers, world markers) and BigWigs' **whole settings tree**. Bars in pfUI Octo's look. BigWigs stays its own add-on, so its updates reach you at once.
-- 🚀 **nampower 5 ready:** pfUI Octo, its built-in SuperCleveRoidMacros and OctoRinse work with nampower 5.0 (fewer game crashes, faster closing). An old nampower? A pop-up at login tells you how to update.
+- 🐲 **BigWigs, built into the menu:** its own page in `/pfui` - is it installed and up to date, boss packs, raid visuals, one-click profiles (Default, Healer, Tank, Damage dealer, Raid leader), raid tools (raid check, pull timer, range check, proximity, respawn timers, world markers) and BigWigs' **whole settings tree**. Bars in UpsiUI's look. BigWigs stays its own add-on, so its updates reach you at once.
+- 🚀 **nampower 5 ready:** UpsiUI, its built-in SuperCleveRoidMacros and OctoRinse work with nampower 5.0 (fewer game crashes, faster closing). An old nampower? A pop-up at login tells you how to update.
 - 🧠 **About 50 MB less memory:** pfQuest's quests, units, objects and items stay packed text and are read one record at a time (**204 → 164 MB** in our test, ~40 MB), unused languages freed (~11 MB), rankings, sell prices and the honor log packed.
 - ⚡ **Faster logins:** options pages, raid and party frames are built when first wanted, not at login. `/pfload` shows where the loading time goes.
 - 📊 **Lighter meters:** each combat log line only tries its own event's patterns: **−95% garbage** from the meters in a raid fight.
@@ -46,31 +46,31 @@
 | | Link | What it's for |
 |---|---|---|
 | ⬇️ **Download (ZIP)** | [pfUI.zip](https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip) | The newest version. Unzip, put the **pfUI** folder in `Interface\AddOns`. |
-| 🚀 **OctoLauncher link** | `https://github.com/bdot89/pfUI` | Paste it in OctoLauncher: **Addons → Add custom git addon**. It installs **and updates** pfUI Octo. |
+| 🚀 **OctoLauncher link** | `https://github.com/bdot89/pfUI` | Paste it in OctoLauncher: **Addons → Add custom git addon**. It installs **and updates** UpsiUI. |
 | 🪄 **Octo Installer** | [github.com/bdot89/OctoInstaller](https://github.com/bdot89/OctoInstaller) | DLLs and add-ons, installed and updated. |
 | 🏠 **Home page** | [bdot89.github.io/pfUI-Octo](https://bdot89.github.io/pfUI-Octo/) | Every feature with pictures. |
 | 📜 **What's new** | [Releases](https://github.com/bdot89/pfUI-Octo/releases) | Every version and what changed. |
-| 🧩 **Original pfUI** | [github.com/shagu/pfUI](https://github.com/shagu/pfUI) | Shagu's pfUI, which pfUI Octo is built on. Your pfUI settings keep working. |
+| 🧩 **Original pfUI** | [github.com/shagu/pfUI](https://github.com/shagu/pfUI) | Shagu's pfUI, which UpsiUI is built on. Your pfUI settings keep working. |
 
 ## 🛠️ Fresh install, step by step
 
-Coming from an older pfUI Octo? A fresh install is the cleanest way onto 1.4. **Your settings are kept.**
+Coming from pfUI Octo (the old name) or an older version? A fresh install is the cleanest way onto 1.4. **Your settings are kept.**
 
 1. **Close the game.** Add-ons and DLLs are only read when the game starts.
 2. **Remove the old pfUI:** delete `OctoWoW\Interface\AddOns\pfUI` (or remove it from OctoLauncher's Addons list). Your settings live in `WTF` and stay.
-3. **Get pfUI Octo**, one of two ways:
+3. **Get UpsiUI**, one of two ways:
    - 🚀 **OctoLauncher (easiest, updates itself):** **Addons → Add custom git addon** → paste `https://github.com/bdot89/pfUI` → **Check for updates** keeps it current.
    - ⬇️ **ZIP:** [download pfUI.zip](https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip), right-click → **Extract All**, put the **pfUI** folder in `OctoWoW\Interface\AddOns`.
      > ❗ OctoLauncher's own list has a *different* pfUI under the same name: don't press **Update** on a ZIP install.
-4. **Install or update your DLLs:** run [Octo Installer](https://github.com/bdot89/OctoInstaller) (or **`Install pfUI Octo DLLs.bat`** in the pfUI folder). It fetches **ClassicAPI, SuperWoW, nampower 5 and UnitXP_SP3** from their authors, checks each one, backs up the old ones and updates `dlls.txt`. "Windows protected your PC": **More info → Run anyway**. Everything works without DLLs; you just get more with them.
-5. **Want boss timers? Add BigWigs** *(optional)*: install BigWigs for OctoWoW the usual way. pfUI Octo finds it: `/pfui` → **BigWigs**, pick a profile for your role, done.
+4. **Install or update your DLLs:** run [Octo Installer](https://github.com/bdot89/OctoInstaller) (or **`Install UpsiUI DLLs.bat`** in the pfUI folder). It fetches **ClassicAPI, SuperWoW, nampower 5 and UnitXP_SP3** from their authors, checks each one, backs up the old ones and updates `dlls.txt`. "Windows protected your PC": **More info → Run anyway**. Everything works without DLLs; you just get more with them.
+5. **Want boss timers? Add BigWigs** *(optional)*: install BigWigs for OctoWoW the usual way. UpsiUI finds it: `/pfui` → **BigWigs**, pick a profile for your role, done.
 6. **Play!** 🎮 Start the game from **OctoLauncher**. A short wizard picks your look; `/pfui` opens the options, `/moveui` moves frames. Gold **NEW** marks show what's new.
 
-## 🗑️ Drop these add-ons: pfUI Octo does it all
+## 🗑️ Drop these add-ons: UpsiUI does it all
 
 Everything below is **built in**, in one options window (`/pfui`), and each part has an **on/off switch** - switched off, it isn't even loaded. The **About** page in game lists the ones you still have on.
 
-| pfUI Octo part | Replaces | |
+| UpsiUI part | Replaces | |
 |---|---|---|
 | 🎲 **OctoLazy** | _LazyPig | Need / Greed / Pass **by your own rules**, invites, summons, battlegrounds |
 | 💰 **Auto Loot + Loot filter** | AutoAreaLoot | Loots every corpse around you, takes what you want |
@@ -126,7 +126,7 @@ Everything below is **built in**, in one options window (`/pfui`), and each part
 
 ## 🔌 The DLLs: what they add
 
-All optional: pfUI Octo works without them.
+All optional: UpsiUI works without them.
 
 | DLL | What it adds |
 |---|---|
@@ -140,7 +140,7 @@ All optional: pfUI Octo works without them.
 
 | | |
 |---|---|
-| `/pfui` | the options window |
+| `/pfui` or `/upsiui` | the options window |
 | `/moveui` | layout mode: move, size, snap, hide |
 | `/lazy` | OctoLazy (roll rules, invites, battlegrounds) |
 | `/dot` | OctoDoTs (`/dot cast <spell>` for multi-DoT macros) |
@@ -154,14 +154,15 @@ All optional: pfUI Octo works without them.
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
 ## 📜 Next (not released yet)
-- 🎄 **Christmas and New Year greetings come from Upsilon and pfUI Octo**.
+- ✨ **pfUI Octo is now UpsiUI**: a new name and a new logo, everything else as it was. Your settings, layouts and the `pfUI` folder stay, `/pfui` still works and `/upsiui` opens the options too. Based on pfUI by Shagu.
+- 🎄 **Christmas and New Year greetings come from Upsilon and UpsiUI**.
 - 🪟 **The character window sits beside other windows again**: with a trade, enchanting or other game window open, the character window opens next to it instead of on top. To keep the old free window, switch on Settings > General > Character window > Move freely.
 
 ## 📜 New in 1.7.25
 
 **New files: close the game completely and start it again.** /reload is not enough.
 
-- 🎓 **First steps for new players:** five short steps that show how pfUI Octo works: open the options, move a frame, right-click a preview, add an extra, and what to do when it is too much. It comes up once on a new character after the setup. Everyone else finds it at Home > First steps or with `/pfui tutorial` (Bread).
+- 🎓 **First steps for new players:** five short steps that show how UpsiUI works: open the options, move a frame, right-click a preview, add an extra, and what to do when it is too much. It comes up once on a new character after the setup. Everyone else finds it at Home > First steps or with `/pfui tutorial` (Bread).
 - 🧹 **A calmer start:** resetting your settings used to switch every extra on. Now the extras stay off until you pick them, and Adverts and the world boss timers start off on a new character too. Your own settings stay as they are. Too much on your screen? Home > Quick setup > Minimal (Bread).
 - 🩺 **Add-on check-up in plain words:** `/pfperf check` now says what is good and what is bad, with a short guide under the list. Red is only for things you can feel.
 - 🔎 **Catch a stutter:** type `/pfperf stutter` and play on. It waits up to 10 minutes for three stutters and tells you what was busy each time: an add-on, a memory clean-up, or the game itself.
@@ -170,20 +171,20 @@ All optional: pfUI Octo works without them.
 
 Coming from 1.7.23, a /reload is enough. From an older version, close the game completely first.
 
-- ⚡ **Big fights cost less than half of what they did:** in our test fight (100 adds, 40 players, 140 nameplates) pfUI's cost went from 39 to 18 ms a frame during this work. Everything still works the way it did, it just stops doing the same work twice.
+- ⚡ **Big fights cost less than half of what they did:** in our test fight (100 adds, 40 players, 140 nameplates) UpsiUI's cost went from 39 to 18 ms a frame during this work. Everything still works the way it did, it just stops doing the same work twice.
 - 🧠 **Less memory garbage:** nameplates and DoT timers reuse their buff and debuff lists instead of making new ones all the time. The last change halved the garbage in that fight, which should mean fewer small hitches.
 - 🖱️ **Nameplates and your mouse:** with SuperWoW, moving the mouse over a crowd wakes up only the plate you point at, not every plate on the screen.
 - 🎯 **Lighter macros:** in raids, macros no longer check themselves again on every single frame.
 - 📊 **Lighter damage meter, threat and combat log:** each hit is looked up once instead of several times, and the combat log window only writes the lines you can see.
-- 🔬 **See what costs you FPS:** type `/pfperf parts` in a fight. It switches parts of pfUI off and on for a few seconds each and shows what every part costs. Your settings stay as they are.
+- 🔬 **See what costs you FPS:** type `/pfperf parts` in a fight. It switches parts of UpsiUI off and on for a few seconds each and shows what every part costs. Your settings stay as they are.
 
 ## 📜 New in 1.7.23
 
 **New files: close the game completely and start it again.** /reload is not enough.
 
-- ⚡ **Smoother in big AoE pulls:** with more than 30 nameplates up, the plates take turns instead of all redrawing at once. In a simulated raid fight with 100 adds, pfUI does almost half the work it did in 1.7.22. Your target, your mouseover and mobs that are casting still update on every frame, and health bars still move on every hit. With hundreds of plates up, colours and debuffs on other mobs can be up to about a second late.
+- ⚡ **Smoother in big AoE pulls:** with more than 30 nameplates up, the plates take turns instead of all redrawing at once. In a simulated raid fight with 100 adds, UpsiUI does almost half the work it did in 1.7.22. Your target, your mouseover and mobs that are casting still update on every frame, and health bars still move on every hit. With hundreds of plates up, colours and debuffs on other mobs can be up to about a second late.
 - 📊 **Lighter damage meter, threat, combat text and DoT list:** combat lines are read with far fewer searches, and big jobs are spread over several frames instead of one long one.
-- 🎯 **Your macros come along with a new layout:** ready-made and shared layouts could hide the action bar or cooldown row your macros are on. Now they stay on screen. If you use a ready-made layout, pfUI offers you the new version once.
+- 🎯 **Your macros come along with a new layout:** ready-made and shared layouts could hide the action bar or cooldown row your macros are on. Now they stay on screen. If you use a ready-made layout, UpsiUI offers you the new version once.
 - 🩺 **Add-on check-up:** type `/pfperf check` and play for a minute. It shows which add-ons cost the most time, which ones make the game stutter, and what to do about it.
 - 🔀 **DucielPerf event bundling:** if you have DucielPerf, its page has a new switch to try this out. It is off until you turn it on.
 - 🔢 **Nameplate health percent:** it could show 1% too much (55% read as 56%).
@@ -195,7 +196,7 @@ Coming from 1.7.23, a /reload is enough. From an older version, close the game c
 - 🧱 **Memory map:** type `/pfperf map` to see every add-on as a block, as big as the memory it uses. Point at one for the numbers, click for the list, and "Clean up now" clears leftovers. Needs ClassicAPI (idea by Lobo).
 - 🐉 **World boss timers for your guild:** notes when a world boss dies near you or is your target, and tells your guild only. Your guild fills in the respawn times itself. Off until you switch it on: Quality of Life > Raid Tools > World bosses, or `/bosses` for the list (idea by Fqte).
 - 👥 **No more doubled raiders:** when someone changed group, their old place in the raid frames could keep showing their name. Now it always shows who is there (W...).
-- 📊 **Meter fights come back more often:** after a login, leftover memory counted as "short of memory" and your saved fights were left out. pfUI now cleans up first, and the message says how many MB your add-ons use (Lobo).
+- 📊 **Meter fights come back more often:** after a login, leftover memory counted as "short of memory" and your saved fights were left out. UpsiUI now cleans up first, and the message says how many MB your add-ons use (Lobo).
 
 ## 📜 New in 1.7.21
 
@@ -213,7 +214,7 @@ Coming from 1.7.18 or 1.7.19, a /reload is enough. From an older version, close 
 
 Coming from 1.7.18, a /reload is enough. From an older version, close the game completely first.
 
-- 🖱️ **Click casting stays the same in every layout:** your click casting now belongs to your character. Switching layouts, using a shared layout or loading a profile no longer changes it. If your rules are only left in one of your older layouts, pfUI brings them back once by itself.
+- 🖱️ **Click casting stays the same in every layout:** your click casting now belongs to your character. Switching layouts, using a shared layout or loading a profile no longer changes it. If your rules are only left in one of your older layouts, UpsiUI brings them back once by itself.
 - 🌍 **Layouts work across realms:** Y'Shaarj and N'Zoth share one list, so a layout shared on one can be used on the other. Share yours once and use it on your other characters too. (On C'Thun, share with a code for now.)
 - 🏆 **Become a creator:** open Layouts & Art > Shared layouts > My creator page, pick a name and write a few words about yourself, then press Share my layout. Players who use your layouts can give 1 to 5 stars, and all your stars together raise your creator level.
 - 🏷️ **Clearer names:** Ready-made layouts, Shared layouts, Your layouts and Share my layout. "Screen" was confusing (Big Ouwl).
@@ -225,11 +226,11 @@ Coming from 1.7.18, a /reload is enough. From an older version, close the game c
 - 🖼️ **64 finished screens, one click:** open Layouts & Art > Ready-made screens and pick one. 28 are made for every class and spec, and 36 are for everyone: tanks, healers, melee, ranged, anyone, ultrawide, small screens, slow PCs and fast PCs.
 - 🎯 **The whole screen, not just the frames:** every layout places your frames, cooldowns, action bars, meters, loot rolls, OctoDoTs and BigWigs to fit your own screen size. Each has its own combat text too: its own places, sizes, letters, movement and crits.
 - 🎮 **Made to fit you:** use any class's layout and your own spells go in. Choose small, normal or large buttons, and a leveling or a level 60 version.
-- 🌍 **Share your UI live, no codes:** press Share my screen and our realm bot carries your whole layout to other pfUI Octo players on your realm. Nothing to copy, no website and no addon update. They find it under Shared screens, see a picture first, and use it with a click. It fits itself to their screen.
+- 🌍 **Share your UI live, no codes:** press Share my screen and our realm bot carries your whole layout to other UpsiUI players on your realm. Nothing to copy, no website and no addon update. They find it under Shared screens, see a picture first, and use it with a click. It fits itself to their screen.
 - ⭐ **Find the best ones:** filter shared screens by class, spec, role and date. Give stars to the ones you use, and open a creator's page to see everything they made. Creators level up with their stars.
 - 🔒 **Your own UI is safe:** it is saved under a name you pick before anything changes, and you can go back to it at any time. Your BigWigs places come back with it.
 - 🗂️ **Your saved screens as pictures:** see which is which. A click asks before it switches; right-click has the other options, like rename and delete.
-- ⚡ **Far less work every frame:** 134 parts of pfUI now share one clock. 160 scripts used to run on every single frame; now it is 27.
+- ⚡ **Far less work every frame:** 134 parts of UpsiUI now share one clock. 160 scripts used to run on every single frame; now it is 27.
 - 🧠 **Far less memory churn in raids:** a 40-player fight leaves about 280 KB of throwaway memory a second instead of 776, about 64% less. That means less cleaning up in the middle of a fight, which is what causes small stutters.
 - 🧹 **Long evenings stay light:** switching layouts and new whispers no longer leave old windows behind. 15 layout switches used to leave 2,562 of them; now it is 2. Long lists have a limit.
 - 📉 **Lighter threat meter and DoT bar:** the threat meter does much less work, and the target DoT bar rests while nothing changes.
@@ -253,7 +254,7 @@ The speed numbers were measured in our test setup with a simulated 40-player fig
 - 🔔 **Tell me:** a popup and sound when a group needs your role, or when an advert has your words. Off until you switch it on.
 - ⚡ **Light on your game:** nothing is read during a fight, repeated adverts are not read twice, and switched off it does not run at all.
 
-If you already have pfUI, Adverts starts off: right-click the raid button on the chat bar and pick Adverts, or type /adverts. /adverts test shows made-up ones.
+If you already have UpsiUI, Adverts starts off: right-click the raid button on the chat bar and pick Adverts, or type /adverts. /adverts test shows made-up ones.
 
 The advert reading is from **OctoScanner by Kropackova** (MIT licence). Thank you!
 
@@ -266,14 +267,14 @@ No new game files: /reload is enough.
 - 🪟 **Character window error fixed:** no more "CharacterFrameTab7 is dependent on this" when you open it (Deathanu).
 - 📖 **Quest text is readable with any style:** quests, gossip, books and mail take your font and size, but no longer an outline or 3D edge that turned black letters into blots (Anasterian).
 - 🎨 **Painted art uses less memory:** the gallery only loads the pictures you can see. Before, the dragons tab loaded all 96 at once, which could help push the game into "Not enough memory" (Lurtzimus).
-- 🔧 **DLL bat from the GitHub zip:** "Install pfUI Octo DLLs.bat" puts the raid marks over heads and the login screen in again. The zip was missing the two scripts for it.
+- 🔧 **DLL bat from the GitHub zip:** "Install UpsiUI DLLs.bat" puts the raid marks over heads and the login screen in again. The zip was missing the two scripts for it.
 
 ## 📜 New in 1.7.15
 
-No new pfUI files: /reload is enough. The graphics fix comes with **Octo Installer 3.5.1**.
+No new UpsiUI files: /reload is enough. The graphics fix comes with **Octo Installer 3.5.1**.
 
 - 🖥️ **Graphics version stays on New:** the game no longer goes back to Standard because you closed it early or opened a second client. Only two failed starts in a row do that now. If it had put you back, it tries New once more by itself.
-- 🎒 **Bagshui support:** pfUI asks which bags you want to use and switches only the other ones off. Bag keys keep opening Bagshui, and tooltips can sit on top of its window. If you remove Bagshui, pfUI offers its own bags back.
+- 🎒 **Bagshui support:** UpsiUI asks which bags you want to use and switches only the other ones off. Bag keys keep opening Bagshui, and tooltips can sit on top of its window. If you remove Bagshui, UpsiUI offers its own bags back.
 
 ## 📜 New in 1.7.14
 
@@ -315,7 +316,7 @@ No new files: /reload is enough. The graphics choice also needs Octo Installer 3
 
 No new files: /reload is enough.
 
-- 📊 **OctoWoW's own Stats tab:** the game now has a Stats tab in the character window, and it gets pfUI's look. /pfstats opens it. pfUI's own Stats tab stays away when the game has one, so there is only ever one.
+- 📊 **OctoWoW's own Stats tab:** the game now has a Stats tab in the character window, and it gets UpsiUI's look. /pfstats opens it. UpsiUI's own Stats tab stays away when the game has one, so there is only ever one.
 - ⚔️ **Swing timer redrawn:** sharp borders and shadows, four new styles, and your own texture, border and direction for each bar. The old dark blue that hid every texture is now a lighter blue.
 - ✨ **More on the swing bars:** an icon beside each bar, a flash when your swing lands and a colour change just before it.
 - 🚀 **Less work and memory:** the swing timer does much less work in a big fight, and saved lists you are not using take less memory.
@@ -410,11 +411,11 @@ Coming from 1.6.0, a /reload is enough. From an older version, close the game fu
 
 Close the game fully before you start this version: it has new files.
 
-- 🎨 **Themes:** Settings > Themes changes the look of all of pfUI in one click: colours, borders, fonts, bar textures and glows. Six are ready-made. Save your own, or share one as a text string. Sizes, places and switches stay as they are, and your look is saved first, so you can always go back. Or type `/pftheme`.
+- 🎨 **Themes:** Settings > Themes changes the look of all of UpsiUI in one click: colours, borders, fonts, bar textures and glows. Six are ready-made. Save your own, or share one as a text string. Sizes, places and switches stay as they are, and your look is saved first, so you can always go back. Or type `/pftheme`.
 - 🧹 **Calmer options window:** fewer signs, colours and repeated texts. The What / Why / How box is now a tip on "How it works" (switch the box back on in Settings), and Settings has one line of tabs in Simple mode.
 - 🌙 **Clean screen while idle:** a new switch on Home. Your frame, bars, buffs, meters and panels fade away while nothing is going on; chat and minimap stay. Off until you switch it on.
 - ⚡ **Lighter:** about 28% fewer game calls while idle, and fewer on every hit in a fight (measured in our test setup).
-- 🖼️ **Blank macro icons fixed** (Big Ouwl): the game saved some macro icons as a number, so the button showed nothing. pfUI now shows the right picture, also with the built-in SuperCleveRoidMacros off.
+- 🖼️ **Blank macro icons fixed** (Big Ouwl): the game saved some macro icons as a number, so the button showed nothing. UpsiUI now shows the right picture, also with the built-in SuperCleveRoidMacros off.
 - ⚔️ **/startattack** now goes by whether you are really swinging.
 - ✨ **Proc glow:** the running lines go round the corners, macros glow for the spell they cast (needs ClassicAPI), and there is a "No glow" choice.
 - 🖱️ **Window Scale:** the mouse stays on the slider while the window changes size.
@@ -424,7 +425,7 @@ Close the game fully before you start this version: it has new files.
 
 From now on updates come in packs: bigger updates like this one now and then, and quick fixes only when something is really broken (thanks Big Ouwl).
 
-- 🎨 **Skin any add-on:** Add-ons > Skin any add-on > "Pick a window", then point at another add-on's window. It takes pfUI's look - background, border, buttons, ticks, drop-downs, scroll bars, tabs and text - and keeps it every login. Or point at it and type `/pfskin`. Untick it and /reload to give it back its own look (vibraloop).
+- 🎨 **Skin any add-on:** Add-ons > Skin any add-on > "Pick a window", then point at another add-on's window. It takes UpsiUI's look - background, border, buttons, ticks, drop-downs, scroll bars, tabs and text - and keeps it every login. Or point at it and type `/pfskin`. Untick it and /reload to give it back its own look (vibraloop).
 - 🔌 **DLLs tab in Simple mode:** Settings > DLLs now shows in Simple mode too, so you can always see which DLLs are loaded (Tripd).
 - ❓ **"No DLLs loaded" explained:** when none is running, the DLLs page says why: the game started without VanillaFixes, dlls.txt, antivirus, or the changed-DLL-list question (Tripd).
 - 📤 **/pfshare:** opens the profile share window even when another add-on also uses /share (Tripd).
@@ -516,7 +517,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 ## 📜 New in 1.4.76
 
 - 🧪 **Auction items with charges told apart:** the Stack column shows charges ("1/5 ch" in red when short), and Buyout each, Of usual and the usual price count per charge, so a 1-charge Brilliant Mana Oil at a full oil's price shows 500% (Lobo).
-- 💬 **Chat & Panels page opens without an error** when pfUI's chat is switched off (Лев).
+- 💬 **Chat & Panels page opens without an error** when UpsiUI's chat is switched off (Лев).
 - 🐾 **Pet happiness only when unhappy works:** a happy pet's icon stays hidden (on for new characters; Unit Frames > Icons) (Лев).
 
 ## 📜 New in 1.4.75
@@ -551,7 +552,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 ## 📜 New in 1.4.70
 
 - ⚡ **Quick setup on Home:** Minimal (core UI only), Recommended, Everything, or Pick parts one by one - the first thing the options window shows.
-- 🎯 **Combat text stays on the plate you see:** numbers over nameplates follow pfUI's own plate, so a vertical offset, overlapping plates or raised friendly names no longer drop them onto the body (FilotiKilla).
+- 🎯 **Combat text stays on the plate you see:** numbers over nameplates follow UpsiUI's own plate, so a vertical offset, overlapping plates or raised friendly names no longer drop them onto the body (FilotiKilla).
 - 📊 **Meter previews stay centred:** zooming keeps the preview in the middle and it can no longer be dragged off to the side.
 
 ## 📜 New in 1.4.69
@@ -567,11 +568,11 @@ From now on updates come in packs: bigger updates like this one now and then, an
 ## 📜 New in 1.4.67
 
 - 🐉 **Keep target's plate on screen:** Nameplates > Basics. Your target's plate stays at the edge of the screen instead of going off the top on huge bosses like Onyxia or Ragnaros. Off until you tick it (Lobo).
-- 🎯 **WhoDidIt marks in your art:** WhoDidIt's mark icons now use the mark art you picked in pfUI Octo.
+- 🎯 **WhoDidIt marks in your art:** WhoDidIt's mark icons now use the mark art you picked in UpsiUI.
 
 ## 📜 New in 1.4.66
 
-- 🔠 **Bigger text, same window:** Settings > UI look > Text > "Text size" makes the words in pfUI Octo's windows up to 40% bigger without making the windows bigger, so a small Window Scale stays readable. `/pfui text 120` sets it too (Ervi).
+- 🔠 **Bigger text, same window:** Settings > UI look > Text > "Text size" makes the words in UpsiUI's windows up to 40% bigger without making the windows bigger, so a small Window Scale stays readable. `/pfui text 120` sets it too (Ervi).
 
 ## 📜 New in 1.4.65
 
@@ -605,11 +606,11 @@ From now on updates come in packs: bigger updates like this one now and then, an
 
 ## 📜 New in 1.4.60
 
-- 🔄 **DLL bat finds new versions by itself:** "Install pfUI Octo DLLs.bat" now takes each DLL's newest release from its author's page, so a new ClassicAPI or nampower comes in without waiting for a pfUI update. On GitHub each file must match the SHA-256 its release page gives, or it is refused. A release newer than the one we tested says so (Big Ouwl).
+- 🔄 **DLL bat finds new versions by itself:** "Install UpsiUI DLLs.bat" now takes each DLL's newest release from its author's page, so a new ClassicAPI or nampower comes in without waiting for a UpsiUI update. On GitHub each file must match the SHA-256 its release page gives, or it is refused. A release newer than the one we tested says so (Big Ouwl).
 
 ## 📜 New in 1.4.59
 
-- 🔧 **ClassicAPI 1.25.2:** "Install pfUI Octo DLLs.bat", the Octo Installer and the old-DLL warning now bring and expect ClassicAPI 1.25.2. 1.24.5 could crash at login together with DucielPerf 1.0.1; the newer one fixes it (Big Ouwl).
+- 🔧 **ClassicAPI 1.25.2:** "Install UpsiUI DLLs.bat", the Octo Installer and the old-DLL warning now bring and expect ClassicAPI 1.25.2. 1.24.5 could crash at login together with DucielPerf 1.0.1; the newer one fixes it (Big Ouwl).
 
 ## 📜 New in 1.4.58
 
@@ -618,7 +619,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 
 ## 📜 New in 1.4.57
 
-- 🔑 **Login screen and raid marks go in every time:** "Install pfUI Octo DLLs.bat" now puts the login screen accounts and the raid marks over heads in before it asks about the DLLs, so answering N no longer skips them (Khijazi).
+- 🔑 **Login screen and raid marks go in every time:** "Install UpsiUI DLLs.bat" now puts the login screen accounts and the raid marks over heads in before it asks about the DLLs, so answering N no longer skips them (Khijazi).
 ## 📜 New in 1.4.56
 
 - 🖼️ **Skin backgrounds are back:** Alliance, Cartoon, Gothic, Horde and Steampunk each have their own painted page again (texture and emblem), saved with the skin, so a colour profile can't take it away. Needs a full game restart.
@@ -628,7 +629,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 - 🎨 **New window skins:** Cartoon, Gothic, Horde, Alliance, Steampunk and KeenhoofArtERROR next to Christmas and Octo (Settings > UI look). They switch live, and a colour profile recolours each painted part cleanly. KeenhoofArtERROR asks for one reload.
 - 🕰️ **Painted clocks tell the time:** on the new skins the server time sits in the painted clock and its hands turn.
 - ✨ **Ten glows:** Chase, Breathe, Comet, Marquee, Flash, Ripple, Twinkle, Shine, Corners and Clash, with colour, speed and size (Settings > UI look > Glow). Everything NEW wears the glow you pick, and a sidebar section with something new glows round its name.
-- 📐 **Window sizes:** every pfUI window, or each one on its own (Settings > UI look > Sizes).
+- 📐 **Window sizes:** every UpsiUI window, or each one on its own (Settings > UI look > Sizes).
 - 🔑 **Login screen accounts:** your characters, gold and mail on the login screen. Start the game with the Play OctoWoW shortcut, then log into each account once.
 - ❓ **What / Why / How:** every options page starts with three short lines saying what it changes, why and how. "Hide tips" turns them off.
 - 🎯 **Raid marks in one place:** Art & Extras > Raid marks has the looks, their place and size on nameplates, and how to get them over heads (full restart through the Play OctoWoW shortcut).
@@ -656,15 +657,15 @@ From now on updates come in packs: bigger updates like this one now and then, an
 ## 📜 New in 1.4.51
 
 - 🎯 **/dot target HIGHEST_HP picks the right mob:** it takes the mob with the most health left (it took the biggest mob), and the bars' "Lock the order in combat" and "Target on top" no longer change what a macro picks (Big Ouwl).
-- 🔌 **DLL bat is safer:** the DLLs DucielPerf replaces only leave dlls.txt once DucielPerf is really in your game folder, so a failed download can't leave you with neither. The raid marks step no longer shows a red "file does not exist": its script now comes with pfUI Octo (Big Ouwl).
+- 🔌 **DLL bat is safer:** the DLLs DucielPerf replaces only leave dlls.txt once DucielPerf is really in your game folder, so a failed download can't leave you with neither. The raid marks step no longer shows a red "file does not exist": its script now comes with UpsiUI (Big Ouwl).
 
 ## 📜 New in 1.4.50
 
-- 🔔 **Update window reminds you of your DLLs:** the "A new pfUI Octo is out" window now has a 4th step: after updating pfUI, run the Octo Installer (or Install pfUI Octo DLLs.bat) for the newest DLLs. The box after login still warns when one of your DLLs is older than the one pfUI Octo was made with.
+- 🔔 **Update window reminds you of your DLLs:** the "A new UpsiUI is out" window now has a 4th step: after updating UpsiUI, run the Octo Installer (or Install UpsiUI DLLs.bat) for the newest DLLs. The box after login still warns when one of your DLLs is older than the one UpsiUI was made with.
 
 ## 📜 New in 1.4.49
 
-- 🔌 **DLL updater brings the newest DLLs again:** "Install pfUI Octo DLLs.bat" and the old-DLL warning now know DucielPerf 1.0.1, ClassicAPI 1.24.5, nampower 5.0.1 and UnitXP_SP3 v94. Before, they still treated the older ones as the newest and said "already this version" (Big Ouwl).
+- 🔌 **DLL updater brings the newest DLLs again:** "Install UpsiUI DLLs.bat" and the old-DLL warning now know DucielPerf 1.0.1, ClassicAPI 1.24.5, nampower 5.0.1 and UnitXP_SP3 v94. Before, they still treated the older ones as the newest and said "already this version" (Big Ouwl).
 
 ## 📜 New in 1.4.48
 
@@ -676,11 +677,11 @@ From now on updates come in packs: bigger updates like this one now and then, an
 
 ## 📜 New in 1.4.46
 
-- 🩹 **Quest and gossip windows work again:** 1.4.44 left them showing "Filler Text" with an error (QuestFrame.lua: 'fontString' a nil value). The cause was in how pfUI hooks the game's functions, and it is fixed for every window, not just these (Big Ouwl, Origummy).
+- 🩹 **Quest and gossip windows work again:** 1.4.44 left them showing "Filler Text" with an error (QuestFrame.lua: 'fontString' a nil value). The cause was in how UpsiUI hooks the game's functions, and it is fixed for every window, not just these (Big Ouwl, Origummy).
 
 ## 📜 New in 1.4.45
 
-- 🏆 **Fresh raid times in OctoRanks:** they were stuck at 29 November. Every pfUI Octo update now brings the newest ones, and the "last updated" reminder no longer points to a download that doesn't exist (Javelin).
+- 🏆 **Fresh raid times in OctoRanks:** they were stuck at 29 November. Every UpsiUI update now brings the newest ones, and the "last updated" reminder no longer points to a download that doesn't exist (Javelin).
 
 ## 📜 New in 1.4.44
 
@@ -693,7 +694,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 ## 📜 New in 1.4.42
 
 - 🎒 **Less junk in groups:** Auto Loot has a new choice, In a group, take: everything (as now), greens and better, or only coins and quest items. Coins and quest items always come along, and alone nothing changes (Big Ouwl).
-- 🩹 **Tooltip error from add-ons made for newer WoW:** "GameTooltip doesn't have a OnTooltipSetItem script" no longer shows up; pfUI skips what this game doesn't have (Snijah).
+- 🩹 **Tooltip error from add-ons made for newer WoW:** "GameTooltip doesn't have a OnTooltipSetItem script" no longer shows up; UpsiUI skips what this game doesn't have (Snijah).
 - 🔤 **Text & fonts:** a new page in Settings (or type /fonts). Pick Everything or one of 21 places, like nameplates, chat or action bars, then pick a font, a style and a size. It changes at once, and Reset takes it back.
 - 🧊 **3D text:** besides plain, shadow and outline there are Raised, 3D and 3D deep, with the side in any colour you like.
 - 📐 **Sharper edges:** borders, icons and gaps now use whole screen pixels on action bars, unit frames, buffs, nameplates and raid marks. Single edges no longer go missing at UI scales like 0.64 on a 1080p screen, or at 1440p and 4K with an exact scale. Frames may end up half a pixel bigger or smaller than before.
@@ -707,15 +708,15 @@ From now on updates come in packs: bigger updates like this one now and then, an
 
 - 💰 **Auto Loot with the loot filter, rebuilt:** each corpse is opened once, emptied by your filter and shut. A corpse you click always comes first, so its window no longer closes on you with nothing taken.
 - 🚶 **Clicking a corpse a few steps away:** you walk up and its loot window opens and stays, instead of kneeling for a blink.
-- 🔓 **Looting that got stuck:** when the server never answered, the game could refuse all loot after that. pfUI now frees it and tries the corpse again.
+- 🔓 **Looting that got stuck:** when the server never answered, the game could refuse all loot after that. UpsiUI now frees it and tries the corpse again.
 - 🪄 **Your casts:** with the loot filter on, Auto Loot waits for your cast to finish instead of breaking it.
-- 🦴 **Missed corpses:** while you stand still, pfUI finds corpses that became lootable late. The loot key also tells you why something was left.
+- 🦴 **Missed corpses:** while you stand still, UpsiUI finds corpses that became lootable late. The loot key also tells you why something was left.
 - 🏷️ **Clean names and marks over friends:** Nameplates > Look. Friends show only a class-coloured name with the raid mark above it, always one size and never cut off behind walls or weapons. Off until you switch it on.
 - 🎯 **Raid marks on name-only plates:** the mark no longer disappears with the health bar, and class-coloured names cost far less work.
 
 ## 📜 New in 1.4.40
 
-- 🔤 **Names that showed only "...":** with the UI scale on 0.711, the game could think a name didn't fit and cut all of it, in the reputation window for example. pfUI now uses the exact pixel perfect scale, so you can keep your setting (dennis).
+- 🔤 **Names that showed only "...":** with the UI scale on 0.711, the game could think a name didn't fit and cut all of it, in the reputation window for example. UpsiUI now uses the exact pixel perfect scale, so you can keep your setting (dennis).
 - 📖 **Reputation window:** names and headings have more room, so a rounding difference can't blank them at other scales either.
 
 ## 📜 New in 1.4.39
@@ -742,7 +743,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 ## 📜 New in 1.4.37
 
 - 🍎 **DLL updates on a Mac:** the old DLL warning and Settings > DLLs now say how to update on a Mac; the Octo Installer's script runs there too (Deathanu).
-- 🧱 **Failed DLL downloads are named:** "Install pfUI Octo DLLs.bat" now says which DLL it couldn't download, instead of "nothing to do".
+- 🧱 **Failed DLL downloads are named:** "Install UpsiUI DLLs.bat" now says which DLL it couldn't download, instead of "nothing to do".
 
 ## 📜 New in 1.4.36
 
@@ -756,7 +757,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 
 - 🎄 **Christmas window:** the options window has one new look, a Christmas picture with twinkling lights. Home > Christmas lights changes their speed and colours, or turns them off. It replaces the old painted window frames.
 - ⚠️ **Old DLL warning:** a box after login and a red card on Home when one of your DLLs is out of date, and a new page, Settings > DLLs, that shows them all.
-- 🧱 **DucielPerf 1.0:** "Install pfUI Octo DLLs.bat" works again (the old download was gone) and now puts in DucielPerf 1.0. Close the game and run it once.
+- 🧱 **DucielPerf 1.0:** "Install UpsiUI DLLs.bat" works again (the old download was gone) and now puts in DucielPerf 1.0. Close the game and run it once.
 - 💬 **Floating whisper window:** Chat & Panels > Whispers > "The window sits" lets the whisper window float again, above the chat or wherever you drag it (dennis).
 - 🗺️ **Map menus keep their size:** the pfQuest and ModernMapMarkers menus no longer grow and shrink with the map zoom (dennis).
 - 💰 **OctoLoot stands out:** a bigger, shining button, and cleaner icons on the window's buttons.
@@ -765,7 +766,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 
 ## 📜 New in 1.4.33
 
-- 🛡️ **Fewer crashes (#132 at 0x007A2452):** pfUI no longer asks the game where other addons' frames and minimap buttons are anchored (that can crash when the anchor is gone); it reads their place on screen instead (Ric).
+- 🛡️ **Fewer crashes (#132 at 0x007A2452):** UpsiUI no longer asks the game where other addons' frames and minimap buttons are anchored (that can crash when the anchor is gone); it reads their place on screen instead (Ric).
 
 ## 📜 New in 1.4.32
 
@@ -805,11 +806,11 @@ From now on updates come in packs: bigger updates like this one now and then, an
 
 ## 📜 New in 1.4.25
 
-- 🎯 **Raid marks over heads follow your pick:** the set you pick on Art > Raid marks now also shows over heads with nameplates off. All 38 sets ship as small game patches; the "Play OctoWoW" shortcut (Octo Installer 2.7.0) and "Install pfUI Octo DLLs.bat" put in the one your last-played character picked before the game starts. Picking a set opens a pop-up that says what to do: reload for frames and nameplates, full restart through the shortcut for over heads.
+- 🎯 **Raid marks over heads follow your pick:** the set you pick on Art > Raid marks now also shows over heads with nameplates off. All 38 sets ship as small game patches; the "Play OctoWoW" shortcut (Octo Installer 2.7.0) and "Install UpsiUI DLLs.bat" put in the one your last-played character picked before the game starts. Picking a set opens a pop-up that says what to do: reload for frames and nameplates, full restart through the shortcut for over heads.
 
 ## 📜 New in 1.4.24
 
-- 🎯 **Raid marks over heads:** "Install pfUI Octo DLLs.bat" now also puts pfUI Octo's raid marks in (Data\patch-!.mpq), so the marks the game draws over heads with nameplates off are ours too, as the Octo Installer 2.6.0 does. Restart the game fully afterwards; delete that file to get the game's own marks back.
+- 🎯 **Raid marks over heads:** "Install UpsiUI DLLs.bat" now also puts UpsiUI's raid marks in (Data\patch-!.mpq), so the marks the game draws over heads with nameplates off are ours too, as the Octo Installer 2.6.0 does. Restart the game fully afterwards; delete that file to get the game's own marks back.
 
 ## 📜 New in 1.4.23
 
@@ -875,12 +876,12 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.4.16
 
-- 🐧 **Clearer Linux box in Best FPS for your PC:** the box is a list of what to have on, not something pfUI checked. The game can't see Wine's settings, so "Esync / Fsync: On" looked as if pfUI had found them on. It now says so plainly and gives the plain-Wine way: start with `WINEESYNC=1 WINEFSYNC=1`. The GameMode line shows whether the Octo Installer found the gamemode package. Thanks to Iso for spotting it.
+- 🐧 **Clearer Linux box in Best FPS for your PC:** the box is a list of what to have on, not something UpsiUI checked. The game can't see Wine's settings, so "Esync / Fsync: On" looked as if UpsiUI had found them on. It now says so plainly and gives the plain-Wine way: start with `WINEESYNC=1 WINEFSYNC=1`. The GameMode line shows whether the Octo Installer found the gamemode package. Thanks to Iso for spotting it.
 
 ## 📜 New in 1.4.15
 
 - 📬 **Taking one mail takes one:** clicking one of several identical auction mails (say 9 potions bought together) took all of them. Now it takes only the one you clicked. Collect all also goes at a calmer pace (about two mails a second), so the server no longer drops you for going too fast. Thanks to Lobo.
-- 🧩 **WeirdUtils is optional again, beside DucielPerf:** **Install pfUI Octo DLLs.bat** asks whether you want it. Its settings are a gold **WeirdUtils** tab right after DucielPerf in Settings, which lists everything it brings (minimap tracking, big cursor, PNG screenshots, per-day logs, the heal text fix). With both installed you pick which one runs world markers, smart clicking and the transmog fix, so they never clash.
+- 🧩 **WeirdUtils is optional again, beside DucielPerf:** **Install UpsiUI DLLs.bat** asks whether you want it. Its settings are a gold **WeirdUtils** tab right after DucielPerf in Settings, which lists everything it brings (minimap tracking, big cursor, PNG screenshots, per-day logs, the heal text fix). With both installed you pick which one runs world markers, smart clicking and the transmog fix, so they never clash.
 - 🎯 **World marker bar on the BigWigs page:** the movable bar with the five markers now works with DucielPerf's markers too, and has its own card on the BigWigs page.
 - 📝 **Combat log switch:** choose Leave it, Always off or Raids only, with a small red LOG button while logging is on. The log folder grows by hundreds of MB without it. Thanks to Rag.
 - 📖 **Spellbook header shows the open tab:** it showed the tab opened before (Companions over your spells). The accent line no longer cuts through the character, inspect and friends window text. Thanks to Anasterian.
@@ -893,7 +894,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.4.13
 
-- 🔁 **DucielPerf no longer loads twice:** if your dlls.txt had both `ducielperf.dll` (a copy put in by hand) and `dll\ducielperf.dll`, the game loaded DucielPerf twice. **Install pfUI Octo DLLs.bat** now takes the extra line out and says so. `dll\ducielperf.dll` is the right one: it is the line DucielPerf's own install guide gives. The extra file stays in your folder. The Octo Installer 2.4.2 does the same. Thanks to Rag for spotting it.
+- 🔁 **DucielPerf no longer loads twice:** if your dlls.txt had both `ducielperf.dll` (a copy put in by hand) and `dll\ducielperf.dll`, the game loaded DucielPerf twice. **Install UpsiUI DLLs.bat** now takes the extra line out and says so. `dll\ducielperf.dll` is the right one: it is the line DucielPerf's own install guide gives. The extra file stays in your folder. The Octo Installer 2.4.2 does the same. Thanks to Rag for spotting it.
 
 ## 📜 New in 1.4.12
 
@@ -931,13 +932,13 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.4.6
 
-- ⚡ **DucielPerf is the priority DLL:** "Install pfUI Octo DLLs.bat" puts it in first and now says what it does for speed (loading, freezes, add-ons, fights, crash fixes) as well as for BigWigs. It also takes PerfBoost out of dlls.txt if you still had it.
+- ⚡ **DucielPerf is the priority DLL:** "Install UpsiUI DLLs.bat" puts it in first and now says what it does for speed (loading, freezes, add-ons, fights, crash fixes) as well as for BigWigs. It also takes PerfBoost out of dlls.txt if you still had it.
 
 ## 📜 New in 1.4.5
 
 - 🧹 **Neater "Best FPS" cards:** Your PC, What slows your game, One-click setup, your graphics card's settings and Windows, each its own card with clear label / value lines.
 - ↩️ **Before and after:** One-click setup lists what it would change (now -> after) before you press it. Afterwards it shows what it changed (before -> now) with a **Go back to before** button that works any time later.
-- ⚡ **DucielPerf in place of PerfBoost:** the PerfBoost card is gone (an old archived DLL nobody tried on OctoWoW). The new **DucielPerf (faster game)** card says what DucielPerf does, switches its seven speed groups (loading, add-ons, interface, raids, view distance, Windows scheduling, bug fixes), opens its own window and says how to get it when it's missing. With DucielPerf holding the memory clean-up during fights (for your whole group), pfUI's own fight hold steps aside so the two don't stack.
+- ⚡ **DucielPerf in place of PerfBoost:** the PerfBoost card is gone (an old archived DLL nobody tried on OctoWoW). The new **DucielPerf (faster game)** card says what DucielPerf does, switches its seven speed groups (loading, add-ons, interface, raids, view distance, Windows scheduling, bug fixes), opens its own window and says how to get it when it's missing. With DucielPerf holding the memory clean-up during fights (for your whole group), UpsiUI's own fight hold steps aside so the two don't stack.
 - 🌑 **One-click setup also turns off blob shadows** (`shadowLOD 0`, DucielPerf's tip: 1-2 ms a frame back in cities). Go back to before brings them back.
 - 🖱️ **No more hardware cursor tip** (it often makes the pointer lag).
 
@@ -957,14 +958,14 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.4.1
 
-- 🧭 **Tracking button back to how it was:** pfUI Octo's own square tracking button is on the minimap again for everyone, also with WeirdUtils (its button never sat right on pfUI's map and is now always hidden). Right-click it for the tracking menu, left-click to stop tracking.
+- 🧭 **Tracking button back to how it was:** UpsiUI's own square tracking button is on the minimap again for everyone, also with WeirdUtils (its button never sat right on UpsiUI's map and is now always hidden). Right-click it for the tracking menu, left-click to stop tracking.
 - 🪨 **Hide tracking buff works:** with it on, Find Minerals / Find Herbs no longer show in the buff row (and no longer twice).
 
 ## 📜 New in 1.4.0
 
 - 🎉 **The December re-release:** a new banner, home page and guide with fresh pictures, after over 550 updates since November. See the top of this page for everything new.
-- 🐲 **BigWigs in the menu:** /pfui > BigWigs shows if BigWigs is installed and up to date, one-click profiles per role, raid tools, boss modules and every BigWigs setting; its bars can take pfUI Octo's look.
-- 🔥 **Raid visuals:** with Hapto's BigWigs and the DucielPerf DLL, boss danger areas (fire, cones, bomb circles) are drawn on the ground. **Install pfUI Octo DLLs.bat** now puts DucielPerf in (it replaces WeirdUtils, world markers, the transmog fix and Interact); the BigWigs page tells you what is missing and how to get it.
+- 🐲 **BigWigs in the menu:** /pfui > BigWigs shows if BigWigs is installed and up to date, one-click profiles per role, raid tools, boss modules and every BigWigs setting; its bars can take UpsiUI's look.
+- 🔥 **Raid visuals:** with Hapto's BigWigs and the DucielPerf DLL, boss danger areas (fire, cones, bomb circles) are drawn on the ground. **Install UpsiUI DLLs.bat** now puts DucielPerf in (it replaces WeirdUtils, world markers, the transmog fix and Interact); the BigWigs page tells you what is missing and how to get it.
 - 💬 **BigWigs menu, the new look:** BigWigs has its own section at the top of Interface: lights for BigWigs, its raid packs and the raid visuals, Raid tools as tiles with on/off switches (Resist check, Pull timer, Raid icons, Proximity...), their settings open below, and button rows that fit.
 - 🧭 **pfQuest lighter still:** the Turtle and OctoWoW quest data is merged into one copy, read only when needed.
 - 🪄 **DLL installer:** nampower 5 and every DLL checked before it goes in.
@@ -976,8 +977,8 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.3.32
 
-- ⚡ **Ready for nampower 5.0.0:** pfUI Octo, its built-in SuperCleveRoidMacros and OctoRinse work with the new nampower (and still with the old one). Nampower 5 fixes several game crashes, stops wasting work on events no add-on listens to, and closes the game at once.
-- 🔔 **Update your DLLs:** with an older nampower you get a pop-up at login telling you to close the game and run **Octo Installer.bat** (Install / update), with the installer's link to copy. pfUI Octo's own DLL installer now puts in nampower 5.0.0.
+- ⚡ **Ready for nampower 5.0.0:** UpsiUI, its built-in SuperCleveRoidMacros and OctoRinse work with the new nampower (and still with the old one). Nampower 5 fixes several game crashes, stops wasting work on events no add-on listens to, and closes the game at once.
+- 🔔 **Update your DLLs:** with an older nampower you get a pop-up at login telling you to close the game and run **Octo Installer.bat** (Install / update), with the installer's link to copy. UpsiUI's own DLL installer now puts in nampower 5.0.0.
 
 ## 📜 New in 1.3.31
 
@@ -1005,25 +1006,25 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 - 💬 **Tooltip page:** the tooltip has its own page now (Combat & Items > Tooltip), with a live preview of a mob and an item that changes as you click. One click picks a look: **Plain** (only the game's lines and your quest progress), **Neat** (everything, short values) or **Everything** (everything, in full). Or set each part yourself: the health bar and its numbers, class-coloured names, the coloured border, PvP title, guild and rank, their target, mob hits / armor / resists, item level, where it drops, disenchanting, herbs, ore and skinning: always, only while Shift is held, or never.
 - ✏️ **Each value your way:** mob hits in full, short, hit only or dps only; armor in full, short, armor only or the share it stops; resists as the number, the % or both; skills with or without "you 123". Pick your own colours for the labels, values, names and notes, the font, the text size and how solid the background is (those show at once, no reload).
 - 📦 **Everything stays in the box:** mob lines (Hits, Armor) no longer run past the tooltip's edge. The tooltip now grows to hold every line, other add-ons' lines too, and more than three resist schools go on two lines.
-- 🔁 **Restart once:** a new file, so restart the game fully once. New characters start with the short values; characters that already had pfUI keep the full ones until you pick Neat.
+- 🔁 **Restart once:** a new file, so restart the game fully once. New characters start with the short values; characters that already had UpsiUI keep the full ones until you pick Neat.
 
 ## 📜 New in 1.3.25
 
-- 🛠️ **No more SCRM error flood:** if one of the built-in SuperCleveRoidMacros files stops part way while loading, it now switches itself off and says once in chat what went wrong, instead of an error ("ClearResistState") every time you click a target. Please send that chat line to the pfUI Octo Discord.
+- 🛠️ **No more SCRM error flood:** if one of the built-in SuperCleveRoidMacros files stops part way while loading, it now switches itself off and says once in chat what went wrong, instead of an error ("ClearResistState") every time you click a target. Please send that chat line to the UpsiUI Discord.
 
 ## 📜 New in 1.3.24
 
-- 🌳 **Talent planner:** paste a talent link from the octowow.st calculator (`/plan <link>`, or the Talent planner button in the specs window) and pfUI Octo learns the points for you, one at a time, out of combat. Each saved spec can have its own plan. Auto-learn on level-up is opt-in, and it asks before spending more than 5 points. `/plan` opens it, `/plan learn` learns now. New files: restart the game fully once.
-- ⏱️ **Buff timer styles:** the Buffs page has a new **Time left** tab. Pick how the time reads (pfUI, clock 59:12, clock under 10 minutes, Blizzard "59 m", exact "6m 12s"), its colour (pfUI, white, your own colour, or fade green to red), where it sits (under the icon, or inside it at the middle, top or bottom), the outline, hide the time on long buffs until they get close, and a red, blinking warning in the last seconds. Everything starts at the old look.
-- 🪟 **Sharp window look:** every game window pfUI skins (spellbook, talents, character, professions, quests, mail, vendors, options and more) now matches the options window: a solid dark panel, a header bar with an emblem for the window and a thin accent line under it, and a clean outline. In the profession windows the skill bar reads clearly (white words on a dark bar), categories are slate bars with an accent line, and the picked recipe gets a soft accent light instead of a solid green bar. The old grime, scratches and burnt edges are gone, and so are the wooden skill bar and the faded picture in the profession windows. The spellbook gets a row behind each spell and marks the open tab. Switch it off under Settings > Scale, profiles and look.
+- 🌳 **Talent planner:** paste a talent link from the octowow.st calculator (`/plan <link>`, or the Talent planner button in the specs window) and UpsiUI learns the points for you, one at a time, out of combat. Each saved spec can have its own plan. Auto-learn on level-up is opt-in, and it asks before spending more than 5 points. `/plan` opens it, `/plan learn` learns now. New files: restart the game fully once.
+- ⏱️ **Buff timer styles:** the Buffs page has a new **Time left** tab. Pick how the time reads (UpsiUI, clock 59:12, clock under 10 minutes, Blizzard "59 m", exact "6m 12s"), its colour (UpsiUI, white, your own colour, or fade green to red), where it sits (under the icon, or inside it at the middle, top or bottom), the outline, hide the time on long buffs until they get close, and a red, blinking warning in the last seconds. Everything starts at the old look.
+- 🪟 **Sharp window look:** every game window UpsiUI skins (spellbook, talents, character, professions, quests, mail, vendors, options and more) now matches the options window: a solid dark panel, a header bar with an emblem for the window and a thin accent line under it, and a clean outline. In the profession windows the skill bar reads clearly (white words on a dark bar), categories are slate bars with an accent line, and the picked recipe gets a soft accent light instead of a solid green bar. The old grime, scratches and burnt edges are gone, and so are the wooden skill bar and the faded picture in the profession windows. The spellbook gets a row behind each spell and marks the open tab. Switch it off under Settings > Scale, profiles and look.
 - 💰 **Craft cost line fixed:** in the profession windows the "Cost / Sells / Profit" line no longer sits on top of the "Requires" line (Enchanting rods, or a long list of tools that runs onto two lines). It now goes under the last line of the recipe, and the reagents move down to make room.
 - 📜 **Options easier to see:** on pages with a tall preview at the top, the preview now scrolls away with the options, so the options get the whole height.
-- 🧠 **Goblin Brainwashing Device:** it opens pfUI Octo's specs window again instead of the old gossip window (switched back on once for everyone). Each spec row has a Plan button, the window explains the planner and what to have ready to import, and the device's own menu has a "pfUI specs window" button to bring ours back.
+- 🧠 **Goblin Brainwashing Device:** it opens UpsiUI's specs window again instead of the old gossip window (switched back on once for everyone). Each spec row has a Plan button, the window explains the planner and what to have ready to import, and the device's own menu has a "UpsiUI specs window" button to bring ours back.
 - ✨ **NEW marks clear where you click:** opening a sidebar section or a tab removes its NEW badge; each new setting keeps its own glow until you click it.
 
 ## 📜 New in 1.3.23
 
-- 🧩 **SCRM tab:** SuperCleveRoidMacros is built into pfUI Octo, and now it has its own page in the options (General > SCRM): whether it is on, update speed, the macro syntax checker, learning messages, the overflow buff frame, and buttons to list or clear what it has learned. No more /cleveroid commands needed. New file: restart the game fully once.
+- 🧩 **SCRM tab:** SuperCleveRoidMacros is built into UpsiUI, and now it has its own page in the options (General > SCRM): whether it is on, update speed, the macro syntax checker, learning messages, the overflow buff frame, and buttons to list or clear what it has learned. No more /cleveroid commands needed. New file: restart the game fully once.
 
 ## 📜 New in 1.3.22
 
@@ -1037,37 +1038,37 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.3.20
 
-- 🧠 **About 11 MB less memory:** pfUI loaded the text of all 8 languages; now it keeps only the ones in use (your chosen language, your game's and English). More room before the game's memory limit.
+- 🧠 **About 11 MB less memory:** UpsiUI loaded the text of all 8 languages; now it keeps only the ones in use (your chosen language, your game's and English). More room before the game's memory limit.
 - ⚡ **Lighter in fights:** the damage meter no longer makes throwaway data on every combat line (about 95% less clean-up work, so fewer freezes in big raids), and combat lines are sorted out far faster (about 80% less time spent on them). The numbers are exactly the same as before.
 
 ## 📜 New in 1.3.19
 
-- 🟦 **Square minimap button:** the pfUI Octo minimap button is a pfUI square again - pfUI's border, the gear icon filling it - wherever it sits.
+- 🟦 **Square minimap button:** the UpsiUI minimap button is a UpsiUI square again - UpsiUI's border, the gear icon filling it - wherever it sits.
 
 ## 📜 New in 1.3.18
 
-- 🙈 **No more "Unknown unit" at the top of the screen:** pfUI's quick target checks (range, focus, mouseover, totems) could make the game show it; that line is now kept off the screen.
-- 🔘 **Minimap button:** a new look for the pfUI Octo minimap button (made square again in 1.3.19).
-- 🔒 **Player names private:** the About page still counts everyone running pfUI Octo and their versions, but no longer lists anyone by name.
+- 🙈 **No more "Unknown unit" at the top of the screen:** UpsiUI's quick target checks (range, focus, mouseover, totems) could make the game show it; that line is now kept off the screen.
+- 🔘 **Minimap button:** a new look for the UpsiUI minimap button (made square again in 1.3.19).
+- 🔒 **Player names private:** the About page still counts everyone running UpsiUI and their versions, but no longer lists anyone by name.
 
 ## 📜 New in 1.3.17
 
-- 🔔 **Update reminder once a day:** while your pfUI Octo is out of date, the update window opens at every login and at least once a day - "Quiet for a day" (was "Don't show for this version") and switching the window off only quiet it for a day. A newer version now shows as soon as the author is on it, not only once three players are.
-- 🔗 **OctoLauncher link checked:** every launcher link pfUI shows is now the one exact form OctoLauncher installs into a folder called pfUI (the About page's backup link would have made a "pfUI-Octo" folder that never loads).
+- 🔔 **Update reminder once a day:** while your UpsiUI is out of date, the update window opens at every login and at least once a day - "Quiet for a day" (was "Don't show for this version") and switching the window off only quiet it for a day. A newer version now shows as soon as the author is on it, not only once three players are.
+- 🔗 **OctoLauncher link checked:** every launcher link UpsiUI shows is now the one exact form OctoLauncher installs into a folder called pfUI (the About page's backup link would have made a "pfUI-Octo" folder that never loads).
 
 ## 📜 New in 1.3.16
 
-- ✨ **NEW marks + opt-in features:** new options glow gold and say NEW (on the setting, its card, tab and sidebar section) until you click them. New features now start OFF on characters that already had pfUI - turn them on when you want them. Settings > Scale, profiles and look > Options window; `/pfnew` lists what's new.
+- ✨ **NEW marks + opt-in features:** new options glow gold and say NEW (on the setting, its card, tab and sidebar section) until you click them. New features now start OFF on characters that already had UpsiUI - turn them on when you want them. Settings > Scale, profiles and look > Options window; `/pfnew` lists what's new.
 - 🎨 **Better colour picker:** it says exactly what you are editing (page > card > setting), shows Was > Now (click Was to undo), and has one-click class colours, common colours and your last 10 colours, next to the hex box and Default. Colour rows show a wider chip with its hex code.
 - 🟩 **Nameplate bar colour per kind:** friendly players, friendly NPCs, neutral, enemy NPCs and enemy players each get their own colour (Nameplates > Class and name colours). Untick "Class colours on friends" to make friendly bars green or any colour.
 - 🪧 **Nameplate preview, one plate at a time:** pick the plate above the preview (Target, Enemy NPC, Enemy player, Friendly NPC, Friendly player, then Rare / quest). That plate's own bar, colour, texts, size and cast bar sit either side of it, in small tabbed sections (Bar | Text, Threat | Tank | Cast bar...).
 - 🔥 **Threat colours per stage:** each threat stage its own colour and bar texture.
-- 🎚️ **Classic pfUI colours:** one click colours nameplate bars like the old pfUI (and one click puts the Octo threat colours back).
-- 🔁 **Cast bar layout preview:** switching between Plater and pfUI layouts now changes the preview at once.
+- 🎚️ **Classic UpsiUI colours:** one click colours nameplate bars like the old pfUI (and one click puts the Octo threat colours back).
+- 🔁 **Cast bar layout preview:** switching between Plater and UpsiUI layouts now changes the preview at once.
 - 🖱️ **Unit frame mouseover highlight:** a line, thick line, wash or both in your colour, per frame (Border and background card).
 - 🧾 **Buff filter per unit frame:** show only listed buffs, or all but listed ones (Buffs card).
 - 🖼️ **Unit Frames page:** pick a frame with the tabs; its main settings sit either side of the preview, and changes redraw smoothly.
-- 🌿 **Minimap tracking icon:** back to pfUI's square look (it had gone back to the Blizzard gold ring).
+- 🌿 **Minimap tracking icon:** back to UpsiUI's square look (it had gone back to the Blizzard gold ring).
 - ⏱️ **Profiler:** `/pfprof save` keeps the report (also saved at every logout while on).
 
 ## 📜 New in 1.3.15
@@ -1077,7 +1078,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.3.14
 
-- 🧩 **Your macro add-on carries over:** a separate SuperCleveRoidMacros has its settings copied into pfUI's built-in copy, then is switched off once (tick it again to keep yours). CleverMacro and Roid-Macros are left running and pfUI's copy steps aside for them.
+- 🧩 **Your macro add-on carries over:** a separate SuperCleveRoidMacros has its settings copied into UpsiUI's built-in copy, then is switched off once (tick it again to keep yours). CleverMacro and Roid-Macros are left running and UpsiUI's copy steps aside for them.
 - 🎯 **@cursor works in macros:** CleverMacro-style `/cast [mod:shift,@cursor] Rain of Fire; Shadowburn` now casts at the cursor with the built-in SuperCleveRoidMacros (it always fell through to the last spell).
 - 🖼️ **Unit Frames page:** a smaller preview with the frame picker, Copy from and Change together beside it, and a cleaner tab bar - more settings fit on the page.
 - ⚡ **Lighter options window:** its moving previews draw at most 30 times a second and its small timers run less often; the performance window now names the options page a script belongs to.
@@ -1097,7 +1098,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 - 🎒 **Your alts' items on tooltips:** an item's tooltip lists your other characters on the realm who have it, with how many in their bags and bank. Log on each alt once (and open its bank) to fill it in.
 - 💾 **Profiles take everything:** loading a saved profile on another character now brings your frame positions, meters, UI layouts, the second chat panel and which chats and channels each chat window shows. Press Save on your profile once to add the chat setup to it.
-- 🧭 **One tracking button:** with WeirdUtils' tracking button on the map, pfUI no longer adds its own second one.
+- 🧭 **One tracking button:** with WeirdUtils' tracking button on the map, UpsiUI no longer adds its own second one.
 - 💬 **Links work in whispers:** click an item in a whisper to see it, shift-click to paste it; shift-click an item while typing a whisper pastes it there.
 - 🎲 **OctoLazy rolls on new items:** ZG coins and bijous (and the other rules) roll as set even the first time an item drops.
 - 🔥 **Blizzard's cast bar stays away:** switching UI layout (entering a raid or battleground) no longer brings it back.
@@ -1123,13 +1124,13 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.3.6
 
-- 🎯 **Realm kill-on-sight list:** `/octo kos` shows the realm's KoS list, kept by the realm data bot for every pfUI Octo player. Report someone with `/octo kos add Name reason` (withdraw with `/octo kos del Name`); a name goes on the list once 3 different players report it. Enemy players on the list give a red warning and a sound when you target or mouse over them, and a "KoS" line on their tooltip. Needs Data sharing on. Needs a full game restart.
-- 📡 **`/octo status`:** asks the realm bot for its ping, players online, server uptime and how many pfUI Octo players are on.
+- 🎯 **Realm kill-on-sight list:** `/octo kos` shows the realm's KoS list, kept by the realm data bot for every UpsiUI player. Report someone with `/octo kos add Name reason` (withdraw with `/octo kos del Name`); a name goes on the list once 3 different players report it. Enemy players on the list give a red warning and a sound when you target or mouse over them, and a "KoS" line on their tooltip. Needs Data sharing on. Needs a full game restart.
+- 📡 **`/octo status`:** asks the realm bot for its ping, players online, server uptime and how many UpsiUI players are on.
 
 ## 📜 New in 1.3.5
 
 - 🧠 **pfQuest uses far less memory:** its item, mob, object and drop lists are kept as compact text and only turned into tables when pfQuest needs them. About 40 MB less in total; fewer "not enough memory" crashes and freezes. Needs a full game restart.
-- 🗺️ **OctoLoot maps built in:** the dungeon and raid maps now ship with pfUI (Atlas-CFM's pictures, with their licence). Atlas-CFM is no longer needed - switch it off to save more memory.
+- 🗺️ **OctoLoot maps built in:** the dungeon and raid maps now ship with UpsiUI (Atlas-CFM's pictures, with their licence). Atlas-CFM is no longer needed - switch it off to save more memory.
 
 ## 📜 New in 1.3.4
 
@@ -1139,21 +1140,21 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 - 🧯 **Inspect freezes and crashes fixed:** "Other players' gear" is now off for everyone and never inspects anyone in the background. Games close to the client's memory limit froze or closed ("not enough memory") with it on. If you want it back on, find it on the Data sharing page; gear then only comes from Inspect windows you open yourself.
 - 🪟 **Moved windows no longer overlap:** a game window you moved keeps its own spot only while it is the only one open. Open two (Character + Friends) and they sit side by side again.
-- 🧮 **/pfmem:** shows how much Lua memory pfUI's loading steps and your other add-ons use (after a full relog).
+- 🧮 **/pfmem:** shows how much Lua memory UpsiUI's loading steps and your other add-ons use (after a full relog).
 
 ## 📜 New in 1.3.2
 
-- 🛡️ **More gear on the realm Armory:** when you open someone's Inspect window, and for your party / raid members (inspected quietly at most once a day each - only out of combat and in range, never while your own Inspect window is open), pfUI Octo tells your realm's data bot what they wear. Packed small, only what changed, and only one pfUI user sends each person a day.
+- 🛡️ **More gear on the realm Armory:** when you open someone's Inspect window, and for your party / raid members (inspected quietly at most once a day each - only out of combat and in range, never while your own Inspect window is open), UpsiUI tells your realm's data bot what they wear. Packed small, only what changed, and only one UpsiUI user sends each person a day.
 - 🛑 **It can never take your chat away:** these gear messages have their own extra-slow lane - at most one every 15 s and 4 a minute, never while you type or for 20 s after you said anything, never in combat, AFK or the first minute after a loading screen, and they stop for the session at any chat-speed warning. Its own switch: "Other players' gear" on the Data sharing page.
 - ⚠️ New file: restart the game fully (not just /reload) after updating.
 
 ## 📜 New in 1.3.1
 
-- 🛡️ **Your gear on the realm Armory:** a few seconds after you change gear, pfUI Octo tells your realm's data bot what you wear (item, enchant and random suffix of your 19 equipment slots - never bags or bank), so the boards' Armory shows your real items with enchants. Only when it changed, never in combat; listed on the Data sharing page, and turning the feeds off stops it.
+- 🛡️ **Your gear on the realm Armory:** a few seconds after you change gear, UpsiUI tells your realm's data bot what you wear (item, enchant and random suffix of your 19 equipment slots - never bags or bank), so the boards' Armory shows your real items with enchants. Only when it changed, never in combat; listed on the Data sharing page, and turning the feeds off stops it.
 
 ## 📜 New in 1.3.0
 
-- 👥 **My characters (Data sharing page):** pfUI Octo tells your realm's data bot which characters you play on this account (name, faction, level, class, guild), so the boards' owners can see them as one player. A link only counts once both characters have reported each other. With SuperWoW, other accounts played from the same WoW folder are linked too, marked as found through SuperWoW. Never shown on Discord or the public boards. On by default; switch it off, or leave one character out, on the Data sharing page. Designed by emp.
+- 👥 **My characters (Data sharing page):** UpsiUI tells your realm's data bot which characters you play on this account (name, faction, level, class, guild), so the boards' owners can see them as one player. A link only counts once both characters have reported each other. With SuperWoW, other accounts played from the same WoW folder are linked too, marked as found through SuperWoW. Never shown on Discord or the public boards. On by default; switch it off, or leave one character out, on the Data sharing page. Designed by emp.
 
 ## 📜 New in 1.2.99
 
@@ -1161,26 +1162,26 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.98
 
-- 🩺 **`/pfui check`:** a short report of what your game has: pfUI Octo's version, your DLLs (ClassicAPI, SuperWoW, nampower, UnitXP), any other quest or loot add-ons in your folder, whether the built-in pfQuest and its database loaded, and what Auto Loot is waiting on. With ClassicAPI it's copied for you, so just paste it on Discord when something isn't working. (Thanks Wolfahrt)
+- 🩺 **`/pfui check`:** a short report of what your game has: UpsiUI's version, your DLLs (ClassicAPI, SuperWoW, nampower, UnitXP), any other quest or loot add-ons in your folder, whether the built-in pfQuest and its database loaded, and what Auto Loot is waiting on. With ClassicAPI it's copied for you, so just paste it on Discord when something isn't working. (Thanks Wolfahrt)
 - 🤫 **OctoLazy: quiet rules:** each loot roll rule has a **Chat / Quiet** button. Quiet rolls without the "OctoLazy Pass [item]" line in chat, but the roll still goes into the history. (Thanks Lurtzimus)
 - 🔨 **OctoLoot: Hunting Spear:** the Survival recipe now shows the right spear, not the rare one that shares its name. (Thanks Andayko)
 
 ## 📜 New in 1.2.97
 
-- 🤫 **Invisible for everyone:** the add-on route to the realm data bot no longer needs a guild. Every pfUI Octo player tries it; if a game can't send it, pfUI quietly falls back to the hidden whisper for that session (the "not in a guild" line is hidden).
-- 🪶 **No more player scanning:** the nameplate, target, mouseover and party scan for the boards is **gone**. The realm bots' own /who finds everyone online, so pfUI Octo sends nothing about other players and your game does less work.
+- 🤫 **Invisible for everyone:** the add-on route to the realm data bot no longer needs a guild. Every UpsiUI player tries it; if a game can't send it, UpsiUI quietly falls back to the hidden whisper for that session (the "not in a guild" line is hidden).
+- 🪶 **No more player scanning:** the nameplate, target, mouseover and party scan for the boards is **gone**. The realm bots' own /who finds everyone online, so UpsiUI sends nothing about other players and your game does less work.
 
 ## 📜 New in 1.2.96
 
-- 🤫 **Data to the realm bot, now invisible:** in a guild, pfUI Octo sends the realm data bot (Errorgchat / Octopfui / Pfuiocto) **true add-on messages** that only the bot receives (OctoWoW's own TW whisper route). There is no chat line at all, nothing to hide, no AFK wait and no level-5 whisper rule. Without a guild it keeps the hidden whisper as before.
-- 🪶 **Less work for your game:** the realm bots now find who is online and **ask for talents themselves**, so pfUI Octo no longer scans nameplates for the boards. **Nearby players** is now its own switch on the Data sharing page, **off** by default. Turn it on if you want to help fill gaps.
+- 🤫 **Data to the realm bot, now invisible:** in a guild, UpsiUI sends the realm data bot (Errorgchat / Octopfui / Pfuiocto) **true add-on messages** that only the bot receives (OctoWoW's own TW whisper route). There is no chat line at all, nothing to hide, no AFK wait and no level-5 whisper rule. Without a guild it keeps the hidden whisper as before.
+- 🪶 **Less work for your game:** the realm bots now find who is online and **ask for talents themselves**, so UpsiUI no longer scans nameplates for the boards. **Nearby players** is now its own switch on the Data sharing page, **off** by default. Turn it on if you want to help fill gaps.
 
 ## 📜 New in 1.2.95
 
 - 🎨 **New chat designer:** the new chat has a **Design** tab (Chat & Panels > Design): pick a **layout**, pick a **frame** for it, then make it yours. Every choice is a small live picture you click; hover one for what it is.
 - 🧩 **Nine layouts:** **Top bar**, **Folder tabs** (tabs standing on the window), **Under tabs** (tabs hanging under it), **Chips** (floating capsules), **Header** (a big title with icon buttons and a # channel menu), **Side rail**, **Slim rail** (a thin rail fixed to the chat's edge), **Sidebar** (a labelled list of every channel with its count) and **Dock** (a floating dock above the chat). Each has its own text style: Normal, CAPITALS or S P A C E D.
 - 🖼️ **Ten frames for each layout:** **HD**, **Glass** (frosted, round pills), **Minimal**, **Boxed**, **Royal** (gold gems and a soft glow), **Classic**, **Neon** (glowing lines and words), **Aurora** (a wash of your accent colour), **Elevated** (a raised card with a shadow) and **Stone** (the game's own marble and gold). Each layout remembers its own frame.
-- ✏️ **Make it yours:** accent colour, bar colour, opacity, font (pfUI's clean fonts or the game's), text size, text edge and icons for every frame, with a live preview. **Reset this frame** puts one back.
+- ✏️ **Make it yours:** accent colour, bar colour, opacity, font (UpsiUI's clean fonts or the game's), text size, text edge and icons for every frame, with a live preview. **Reset this frame** puts one back.
 - ⚔️ **Raid chat on the bar:** a button (crossed swords) opens and shuts our raid chat window, lit while it shows.
 - ☑️ **What the chat shows:** tick each button on or off (Whispers, History, Raid chat, Guild, Officer, Party, Raid, Battleground, Say), channel names as letters or full words, or tidy all channels into one # menu.
 - 🧭 **Click the title:** the chat's title opens a menu of everything to read: your chat windows, Whispers, every channel and the raid chat.
@@ -1197,11 +1198,11 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.94
 
-- 🔔 **Update popup reaches everyone:** an outdated pfUI Octo asking the realm for the newest version now gets enough answers for its update window to open (it needed three players and only one answered).
+- 🔔 **Update popup reaches everyone:** an outdated UpsiUI asking the realm for the newest version now gets enough answers for its update window to open (it needed three players and only one answered).
 
 ## 📜 New in 1.2.93
 
-- ⚔️ **Battleground queue times reach the boards:** not one queue time was arriving although BGs popped all day - this client reports 0 waited the moment a queue pops, so pfUI Octo now remembers the wait while you are queued (or times it itself). Battleground results are also caught while you are still inside, not only when someone opens the scoreboard.
+- ⚔️ **Battleground queue times reach the boards:** not one queue time was arriving although BGs popped all day - this client reports 0 waited the moment a queue pops, so UpsiUI now remembers the wait while you are queued (or times it itself). Battleground results are also caught while you are still inside, not only when someone opens the scoreboard.
 
 ## 📜 New in 1.2.92
 
@@ -1209,7 +1210,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.91
 
-- 🔇 **No more "You cannot whisper yet (too low level)":** pfUI Octo sends nothing to the realm data bot below level 5, and if the server still refuses, it hides the line and waits until your next level.
+- 🔇 **No more "You cannot whisper yet (too low level)":** UpsiUI sends nothing to the realm data bot below level 5, and if the server still refuses, it hides the line and waits until your next level.
 - 🚫 **Everything off means nothing sent:** with every switch on the Data sharing page off, nothing goes to the data bot (the leaderboards included).
 - ⌨️ **Your chat comes first:** sharing pauses while a chat box is open and for 10 seconds after you say anything, so it never uses the server's chat speed you need.
 - 👁️ **Threat window Hide works:** the Hide choice on Meters > Threat window now saves for any window showing threat (it was stuck on Always shown).
@@ -1217,27 +1218,27 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.90
 
-- 👀 **The realm boards miss nobody:** pfUI Octo now tells your realm's data bot about the other players your game sees around you (target, mouseover, party, and nameplates with SuperWoW) - only what /who shows anyway: name, level, class, race, guild and your zone, never positions or gear, each name at most once per 10 minutes. Listed on the Data sharing page; turn the feeds off there to stop it.
-- 📡 **emp's ping, merged with the heartbeat:** when your realm's bot pings the guild, pfUI answers with its heartbeat right away (only that bot, at most once a minute, report only - pfUI never takes commands). The heartbeat now also says which client DLLs you run (SuperWoW, nampower, ClassicAPI, UnitXP).
+- 👀 **The realm boards miss nobody:** UpsiUI now tells your realm's data bot about the other players your game sees around you (target, mouseover, party, and nameplates with SuperWoW) - only what /who shows anyway: name, level, class, race, guild and your zone, never positions or gear, each name at most once per 10 minutes. Listed on the Data sharing page; turn the feeds off there to stop it.
+- 📡 **emp's ping, merged with the heartbeat:** when your realm's bot pings the guild, UpsiUI answers with its heartbeat right away (only that bot, at most once a minute, report only - UpsiUI never takes commands). The heartbeat now also says which client DLLs you run (SuperWoW, nampower, ClassicAPI, UnitXP).
 - 📦 **Fewer whispers:** the hidden lines to the data bot are packed together, several in one whisper, so the same data costs far fewer chat lines.
 
 ## 📜 New in 1.2.89
 
-- 🛠️ **Action bar errors fixed:** when something cleared the action bar page, every button errored non-stop (ActionButton.lua:460 / :68). pfUI Octo now puts the page back to 1 on its own.
+- 🛠️ **Action bar errors fixed:** when something cleared the action bar page, every button errored non-stop (ActionButton.lua:460 / :68). UpsiUI now puts the page back to 1 on its own.
 - 👁️ **Hide the threat window out of combat:** Meters > Threat window has a Hide choice (always shown, hide out of combat, hide in combat).
 - 🔎 **Find a box in layout mode:** General > Move Anything lists every movable frame (cooldown manager bars too). Pick one and layout mode opens with that box on top and its nudge box ready.
 
 ## 📜 New in 1.2.88
 
-- 📡 **Realm data bots on for everyone:** your shared feeds now also reach your realm's OctoWoW data bot (Y'Shaarj Horde = Errorgchat, Y'Shaarj Alliance = Octopfui, N'Zoth = Pfuiocto) as a short whisper that pfUI hides - no chat line, nothing in your whisper windows or chat history, and your own whispers are never touched. Tried out in 1.2.87; the trial command is gone. Never in combat, held while you are AFK; turn the feeds off on the Data sharing page to share nothing.
+- 📡 **Realm data bots on for everyone:** your shared feeds now also reach your realm's OctoWoW data bot (Y'Shaarj Horde = Errorgchat, Y'Shaarj Alliance = Octopfui, N'Zoth = Pfuiocto) as a short whisper that UpsiUI hides - no chat line, nothing in your whisper windows or chat history, and your own whispers are never touched. Tried out in 1.2.87; the trial command is gone. Never in combat, held while you are AFK; turn the feeds off on the Data sharing page to share nothing.
 
 ## 📜 New in 1.2.87
 
-- 🧪 **Realm data bot trial:** `/octoshare bottest on` sends this character's shared data to the realm's data bot as a normal whisper that pfUI hides (no chat line, nothing in pfUI's whisper windows or chat history). Off by default while it is tried out; `/octoshare bottest off` stops it. It waits while you are AFK and never sends in combat.
+- 🧪 **Realm data bot trial:** `/octoshare bottest on` sends this character's shared data to the realm's data bot as a normal whisper that UpsiUI hides (no chat line, nothing in UpsiUI's whisper windows or chat history). Off by default while it is tried out; `/octoshare bottest off` stops it. It waits while you are AFK and never sends in combat.
 
 ## 📜 New in 1.2.86
 
-- 🛠️ **No more red "Unknown addon chat type" lines:** since 1.2.80 pfUI Octo sent its shared data to the realm's data bot as an add-on whisper, and this server refuses those - one red line every few seconds. Sending to the bot is paused (guild and raid sharing carry on as before), and if the server ever refuses one of pfUI's messages again, the line is hidden and pfUI stops trying for that session.
+- 🛠️ **No more red "Unknown addon chat type" lines:** since 1.2.80 UpsiUI sent its shared data to the realm's data bot as an add-on whisper, and this server refuses those - one red line every few seconds. Sending to the bot is paused (guild and raid sharing carry on as before), and if the server ever refuses one of UpsiUI's messages again, the line is hidden and UpsiUI stops trying for that session.
 
 ## 📜 New in 1.2.85
 
@@ -1246,11 +1247,11 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.84
 
-- 💓 **Heartbeat to the realm data bot:** with the zone ping every few minutes, pfUI Octo tells your realm's data bot your zone, level, class, latency, pfUI Octo version and whether you are AFK, DND, queued for a battleground or in an instance. It goes to the bot only, never to guild or raid, is held in combat like all sharing, and switches off with "Battlegrounds, population, deaths & records" on the Data sharing page. pfUI only reports; it never takes commands.
+- 💓 **Heartbeat to the realm data bot:** with the zone ping every few minutes, UpsiUI tells your realm's data bot your zone, level, class, latency, UpsiUI version and whether you are AFK, DND, queued for a battleground or in an instance. It goes to the bot only, never to guild or raid, is held in combat like all sharing, and switches off with "Battlegrounds, population, deaths & records" on the Data sharing page. UpsiUI only reports; it never takes commands.
 
 ## 📜 New in 1.2.83
 
-- 🔒 **Realm data bots are fixed:** pfUI Octo now picks the data bot by realm and faction (Y'Shaarj Horde = Errorgchat, Y'Shaarj Alliance = Octopfui, N'Zoth = Pfuiocto), and nothing can change it. The "Master character" box and the bot on/off switch are gone; the Data sharing page shows your realm's bot. To share nothing, turn the feeds off.
+- 🔒 **Realm data bots are fixed:** UpsiUI now picks the data bot by realm and faction (Y'Shaarj Horde = Errorgchat, Y'Shaarj Alliance = Octopfui, N'Zoth = Pfuiocto), and nothing can change it. The "Master character" box and the bot on/off switch are gone; the Data sharing page shows your realm's bot. To share nothing, turn the feeds off.
 
 ## 📜 New in 1.2.82
 
@@ -1262,14 +1263,14 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.80
 
-- 🤖 **Realm-wide boards through the realm's data bot:** the feeds you already share with your guild (prices, flights, nodes, world buffs, boards, BG queues...) now also go to your realm's OctoWoW data bot as an invisible addon whisper - no chat line, no reply - so the realm-wide boards and Discord stats get everyone, not just one guild. Only your own faction's bot. If the bot is offline, the "No player named" line is hidden and pfUI waits 10 minutes before trying again. Off with one switch: Quality of Life > Data sharing > "Share with the realm's data bot".
+- 🤖 **Realm-wide boards through the realm's data bot:** the feeds you already share with your guild (prices, flights, nodes, world buffs, boards, BG queues...) now also go to your realm's OctoWoW data bot as an invisible addon whisper - no chat line, no reply - so the realm-wide boards and Discord stats get everyone, not just one guild. Only your own faction's bot. If the bot is offline, the "No player named" line is hidden and UpsiUI waits 10 minutes before trying again. Off with one switch: Quality of Life > Data sharing > "Share with the realm's data bot".
 
 ## 📜 New in 1.2.79
 
 - 🗡️ **OctoLoot trash drops (thanks Lobo):** every dungeon and raid with trash loot now has a "Trash mobs" entry - Dragonmaw Retreat shows the Dragonmaw Bulwark and the Dragonmaw set pieces.
 - 💥 **Nameplate combat text (thanks tuki):** the combat text pages now say plainly when nampower is missing - your hits come from it, so without it only Test shows.
-- 🗺️ **pfQuest missing its database:** instead of an error to report, pfUI says the files are missing and to reinstall pfUI.
-- 💀 **Data sharing: deaths and crit records:** with "Send new feeds" on, pfUI also shares where you died, your level and what hit you last, and a new personal best crit or crit heal (amount and spell) - for death and record boards. Paced and silent in combat like every feed; listed on the Data sharing page, and off with that one switch.
+- 🗺️ **pfQuest missing its database:** instead of an error to report, UpsiUI says the files are missing and to reinstall UpsiUI.
+- 💀 **Data sharing: deaths and crit records:** with "Send new feeds" on, UpsiUI also shares where you died, your level and what hit you last, and a new personal best crit or crit heal (amount and spell) - for death and record boards. Paced and silent in combat like every feed; listed on the Data sharing page, and off with that one switch.
 
 ## 📜 New in 1.2.78
 
@@ -1287,13 +1288,13 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.75
 
-- ⚔️ **Battleground queue times:** pfUI Octo now shares how long your BG queues take and who won, so the boards can show which brackets pop fast and how each realm is doing. Opt out on the Data sharing page.
+- ⚔️ **Battleground queue times:** UpsiUI now shares how long your BG queues take and who won, so the boards can show which brackets pop fast and how each realm is doing. Opt out on the Data sharing page.
 - 🗺️ **Where is everyone:** a tiny, occasional note of your zone (never in combat) feeds an activity heatmap. No names, just a head count.
 - 🛡️ All of it rides the same throttle-safe, combat-silent sharing from 1.2.74 - you won't notice it.
 
 ## 📜 New in 1.2.74
 
-- 🔗 **Data sharing, one honest place:** a new Data sharing page (Quality of Life) lists everything pfUI Octo shares with other players - prices, flight and transport times, gathering nodes, world buffs, board counts - each with its own switch, and you can turn the lot off. Nothing hidden, nothing personal.
+- 🔗 **Data sharing, one honest place:** a new Data sharing page (Quality of Life) lists everything UpsiUI shares with other players - prices, flight and transport times, gathering nodes, world buffs, board counts - each with its own switch, and you can turn the lot off. Nothing hidden, nothing personal.
 - 🛡️ **Never spams the server:** every share message is now paced onto one slow stream, so all the feeds together can never trip the chat throttle. It goes completely silent while you are in combat and backs off if the server ever complains. You will not notice it.
 - 🌍 **Realm-wide, not just your guild:** the feeds now reach the whole realm over a hidden channel that joins quietly and stays out of your chat windows, so the shared prices and timers are fuller for everyone.
 
@@ -1320,7 +1321,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.2.70
 
 - 🌍 **Translations, second round:** about 19,500 new texts in German, Spanish, French, Korean, Russian and both Chinese - OctoBoards, the auction and mail windows, OctoLoot, meter breakdowns, the minigames, OctoRinse and CooldownManager options, layout mode and the first-run setup.
-- 🗣️ **Translated everywhere:** pfUI Octo's own windows, buttons and tooltips now use the translations too, not only the options pages.
+- 🗣️ **Translated everywhere:** UpsiUI's own windows, buttons and tooltips now use the translations too, not only the options pages.
 
 ## 📜 New in 1.2.69
 
@@ -1336,7 +1337,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 - 🏆 **OctoBoards, the leaderboards (`/boards`):** one window, four tabs.
   - **Awards:** tonight's raid or dungeon on its own loading-screen art, with a damage podium and cards for Top healing, Kick champion, Cleanse champion, Biggest crit, Iron wall and Floor inspector. Copy for Discord.
-  - **Boards:** 27 boards (kills, deaths, gold looted, flights, jumps, duels and more) for your guild, raid or friends, this week or all time, shared between pfUI Octo users.
+  - **Boards:** 27 boards (kills, deaths, gold looted, flights, jumps, duels and more) for your guild, raid or friends, this week or all time, shared between UpsiUI users.
   - **Community:** fun boards for each realm and all realms together from Chronicle's uploaded logs (Realm wars, Guild of the week, Top parse, Never dies, Glass cannon, Night owls and more), refreshed every day.
   - **Player:** anyone's card, with crowns for every board they lead.
 - ⚡ **No more 1 FPS in raids from OctoDoTs:** debuff changes no longer force a full scan every frame.
@@ -1384,11 +1385,11 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.2.59
 
 - ⏱️ **The dungeon run timer asks first:** the first time it would show, a Yes / No box asks whether you want it. No keeps your screen clear (runs are still timed and ranked). Switch it on any time on the OctoRanks page.
-- 🐢 **`/pfload` shows where your loading time goes:** the total from pfUI's first file to the world, each step (pfQuest's data, its clean-ups, files, modules, skins) and the slowest modules. Send us what it prints if your loading screens feel long.
+- 🐢 **`/pfload` shows where your loading time goes:** the total from UpsiUI's first file to the world, each step (pfQuest's data, its clean-ups, files, modules, skins) and the slowest modules. Send us what it prints if your loading screens feel long.
 
 ## 📜 New in 1.2.58
 
-- ⚔️ **Swing timer macros work without SP_SwingTimer:** the macro conditions that read the swing timer ([swingtimer], [mhswing], Slam and queue checks, [rangedtimer], [norangedclip]) now see pfUI Octo's own Swing Timer, Flurry and haste included. If SP_SwingTimer is loaded, it still wins.
+- ⚔️ **Swing timer macros work without SP_SwingTimer:** the macro conditions that read the swing timer ([swingtimer], [mhswing], Slam and queue checks, [rangedtimer], [norangedclip]) now see UpsiUI's own Swing Timer, Flurry and haste included. If SP_SwingTimer is loaded, it still wins.
 - 📖 **OctoLoot's minimap button goes into the minimap button menu** like every other add-on's. "Keep the button on the map's edge" on the OctoLoot page keeps it where it was.
 
 ## 📜 New in 1.2.57
@@ -1400,7 +1401,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.2.56
 
 - 📖 **OctoLoot, our own loot browser:** every boss on OctoWoW and what it drops, with drop chances, from the OctoWoW database (green and better plus quest drops, never greys). Nine sections like Atlas: Dungeons, Raids, World, Events, Collections, Factions, PvP, Crafting (1720 recipes) and your Wishlist. Click any item for its own page: its set, what it swaps for, every boss or vendor it comes from, the recipe that makes it. Dungeon and raid entrances and world bosses are marked on the world map. `/octoloot`, `/ol`. It is only loaded while the window is open, so it costs nothing in raids.
-- 🖼️ **Stops the white textures + error #132 crash:** with DXVK (a d3d9.dll in your game folder), "Install pfUI Octo DLLs.bat" now adds `d3d9.textureMemory = 0` to dxvk.conf, the fix Wolfahrt confirmed. Your other lines are kept and the old file is saved as dxvk.conf.pfui-backup. The Octo Installer 1.6.0 does the same.
+- 🖼️ **Stops the white textures + error #132 crash:** with DXVK (a d3d9.dll in your game folder), "Install UpsiUI DLLs.bat" now adds `d3d9.textureMemory = 0` to dxvk.conf, the fix Wolfahrt confirmed. Your other lines are kept and the old file is saved as dxvk.conf.pfui-backup. The Octo Installer 1.6.0 does the same.
 - 🗺️ **The map icons button stays put:** in 1.2.55 it kept moving up and down; now only other add-ons' buttons push it, never map pins.
 - 🏷️ **Nameplates:** "Nothing" in the Health text list, to show no health text at all.
 
@@ -1435,7 +1436,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.50
 
-- 📜 **Chronicle logger, checked on pfUI alone:** pfUI's built-in logger needs no other add-on; "Auto-enable in Raids" ticked in its options stays on after a relog (fixed in 1.2.49, now proven by a test that runs pfUI's logger by itself).
+- 📜 **Chronicle logger, checked on UpsiUI alone:** UpsiUI's built-in logger needs no other add-on; "Auto-enable in Raids" ticked in its options stays on after a relog (fixed in 1.2.49, now proven by a test that runs UpsiUI's logger by itself).
 
 ## 📜 New in 1.2.49
 
@@ -1481,7 +1482,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 - 📅 **Look back in time:** a **Days** picker on every page jumps to any day; **Shift + mouse wheel** down = the newest line, up = the oldest. Channel pages use the full width (the people list is only for whispers).
 - ⚒️ **New profession windows (trade skills and Enchanting):** the search box and the "have materials" / "skill-up" ticks sit above the list instead of on it (thanks Wolfahrt), categories as gold bars, the picked recipe lit, the profession's picture behind the recipe, the skill bar across the top.
 - 🛡️ **The worn look on every character window:** spellbook, talents, quest log and the profession windows too (Quality of Life > Honor > Character window).
-- 🖱️ **Click casting:** pfUI's built-in SCRM no longer wipes Puppeteer's mouse-over, and a new "Left-click spells also target" option.
+- 🖱️ **Click casting:** UpsiUI's built-in SCRM no longer wipes Puppeteer's mouse-over, and a new "Left-click spells also target" option.
 
 ## 📜 New in 1.2.41
 
@@ -1494,7 +1495,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 - ✨ **Combo points, rebuilt:** their own tab, Nameplates > Combo points, with a live preview. 16 styles (12 new chrome shapes: diamond, hexagon, star, blood drop, flame, blade, rune, crescent, skull, chevron, heart, shard), a row or an arc, colours by count / class / one colour / each point, all one colour at five, animations when a point comes (pop, flash, bounce, drop), at five (glow, burst, shake) and when spent (fade, shatter), the count as a number, a sound at five, and a **bar on the screen** you can move.
 - 🌙 **Frame Fade:** Quality of Life > Frame Fade (off by default). Player and pet frames, action bars, buffs, minimap, chat, panels and meters fade away while nothing is going on and come back for combat, a target, low health or mana, casting, groups and more - hover or hold a key to peek.
 - 🧭 **Calmer options:** previews float on the page with no box, Nameplates sits in fewer tabs with plain underlined section tabs, and on the nameplate and unit frame pages the small settings (nudges, gaps, fine sizes) sit behind a "⋮" on their row, with colours on the same line as their switch. Every setting is kept.
-- 🎨 **Nameplate colours:** Nameplates > Colours > "Colour the bars by": pick **pfUI combat state** and your own colours for attacking you / others / no one, casting and stunned show on the bars, as in the old pfUI (the threat colours used to paint over them).
+- 🎨 **Nameplate colours:** Nameplates > Colours > "Colour the bars by": pick **UpsiUI combat state** and your own colours for attacking you / others / no one, casting and stunned show on the bars, as in the old pfUI (the threat colours used to paint over them).
 - 🗺️ **Map fixes:** the ping on you when the map opens sits on your arrow at any zoom (and can be switched off: Quality of Life > Map); pfQuest's "Current Zone Only" button works again; mailbox, bank and auction house icons tracked with the old standalone pfQuest show their pictures again instead of plain dots.
 - 💰 **Auctions:** the Sell tab's list shows "Of usual" (% of the usual price), and after posting full stacks the leftover goes straight into the stack size.
 - **New files and pictures: restart the game, not just /reload.**
@@ -1521,12 +1522,12 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.2.36
 
 - 🛠️ **Installer once per character:** the installer now only shows the first time you log in on a new character. Finish it, skip it or close it and it never comes back by itself - not after updates either. Characters that already went through it are not asked again. Run it any time with /pfui install.
-- 🧭 **Minimap button in the addon bar:** with the addon button bar switched on, the pfUI Octo minimap button goes into it like every other add-on's button.
+- 🧭 **Minimap button in the addon bar:** with the addon button bar switched on, the UpsiUI minimap button goes into it like every other add-on's button.
 
 ## 📜 New in 1.2.35
 
-- 🧭 **pfUI Octo minimap button:** click it to open the options, right-click to move frames, drag it round the map. Switch it off under Quality of Life > Map and tooltips.
-- ⚙️ **pfUI button stays in the Esc menu:** with the Game Menu skin switched off, the "pfUI Config" button used to vanish too. It is now always there.
+- 🧭 **UpsiUI minimap button:** click it to open the options, right-click to move frames, drag it round the map. Switch it off under Quality of Life > Map and tooltips.
+- ⚙️ **UpsiUI button stays in the Esc menu:** with the Game Menu skin switched off, the "UpsiUI Config" button used to vanish too. It is now always there.
 - 🛠️ **Installer only at login:** closing the installer with its X made it come back after every loading screen. It now only asks again at your next login or reload. Thanks Barbeque_Squirrel for both reports!
 
 ## 📜 New in 1.2.34
@@ -1540,8 +1541,8 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.32
 
-- 🖱️ **Spells drag off your bars again:** if the built-in SuperCleveRoidMacros does not load fully on your PC, it now hands everything back to the game when it switches off - moving spells, /cast and /use work as normal, and pfUI's own macro handling takes over. Its chat line now shows the real error, so it can be fixed for good. Thanks DaddyWeeds for the report!
-- 🧹 **"Already built in" check knows more add-ons:** at login pfUI Octo now also offers to switch off aux, Auctionator, TurtleMail, Postal, CT_MailMod, LazyPig, DPSMate, Details, KLHThreatMeter, MikScrollingBattleText, OneBag, SwingTimer and consume trackers - all built in already. Thanks Wolfahrt!
+- 🖱️ **Spells drag off your bars again:** if the built-in SuperCleveRoidMacros does not load fully on your PC, it now hands everything back to the game when it switches off - moving spells, /cast and /use work as normal, and UpsiUI's own macro handling takes over. Its chat line now shows the real error, so it can be fixed for good. Thanks DaddyWeeds for the report!
+- 🧹 **"Already built in" check knows more add-ons:** at login UpsiUI now also offers to switch off aux, Auctionator, TurtleMail, Postal, CT_MailMod, LazyPig, DPSMate, Details, KLHThreatMeter, MikScrollingBattleText, OneBag, SwingTimer and consume trackers - all built in already. Thanks Wolfahrt!
 
 ## 📜 New in 1.2.31
 
@@ -1549,7 +1550,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.30
 
-- 🌍 **See everyone on the realm running pfUI Octo:** every pfUI Octo now joins the hidden realm channel at login and says its version there. The About page's "online now" counts everyone in that channel - the whole realm, older versions (1.2.16 on) included - and hovering it shows who and which version (older ones in red).
+- 🌍 **See everyone on the realm running UpsiUI:** every UpsiUI now joins the hidden realm channel at login and says its version there. The About page's "online now" counts everyone in that channel - the whole realm, older versions (1.2.16 on) included - and hovering it shows who and which version (older ones in red).
 - 🔔 **Update popup from anywhere on the realm:** a newer version heard on the channel opens the update window, not only one heard in your guild or group. When someone older logs in, one player with a newer version answers them, so they find out at once - the channel stays quiet otherwise and never shows in chat. Switch it off with Minigames > "Share on the realm channel".
 
 ## 📜 New in 1.2.29
@@ -1572,7 +1573,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.26
 
-- 🎯 **Threat % on your target frame:** Meters → Threat → Label → Where → **On my target frame** puts just your threat % on top of your target frame (pfUI's, or the game's own), moving and sizing with it - no meter window needed. X / Y nudge it.
+- 🎯 **Threat % on your target frame:** Meters → Threat → Label → Where → **On my target frame** puts just your threat % on top of your target frame (UpsiUI's, or the game's own), moving and sizing with it - no meter window needed. X / Y nudge it.
 
 ## 📜 New in 1.2.25
 
@@ -1608,7 +1609,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.19
 
-- 📡 **Top scores reach everyone on their own:** a new best goes out to every player on the realm with pfUI Octo a few seconds after you set it - quiz runs, aim modes and the practice streak, with your realm tag.
+- 📡 **Top scores reach everyone on their own:** a new best goes out to every player on the realm with UpsiUI a few seconds after you set it - quiz runs, aim modes and the practice streak, with your realm tag.
 - 🔑 **Log in to full boards:** when you log in, one player who is online sends you the top 3 of every board, so your Scores are filled straight away. Everyone else hears it too, so all boards stay in step, and only one player answers so the channel stays quiet.
 - 🔄 **Live boards:** an open Scores tab or quiz lobby updates the moment a score comes in. It all runs over the hidden OctoArcade channel; switch it off in Minigames > Scores.
 
@@ -1627,7 +1628,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.2.16
 
 - 🕹️ **Aim trainer, arcade style:** modes on their own row (pick any mode at any time - a running round just stops), big stat panels, a timer bar that runs down, a scanline screen with glowing corners, **3-2-1-GO!**, hit bursts, combo callouts (ON FIRE! x20, GODLIKE x50, BULLSEYE!, INTERRUPTED!), and a results card with a grade from S to D and a flashing NEW HIGH SCORE!
-- 🌐 **Scores across the realm:** pfUI joins a hidden OctoArcade channel and says one short line with your bests once per login; everyone on the realm with pfUI Octo reads it into their Scores. You never see the channel in chat. Switch it off in Minigames → Scores.
+- 🌐 **Scores across the realm:** UpsiUI joins a hidden OctoArcade channel and says one short line with your bests once per login; everyone on the realm with UpsiUI reads it into their Scores. You never see the channel in chat. Switch it off in Minigames → Scores.
 
 ## 📜 New in 1.2.15
 
@@ -1638,7 +1639,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.14
 
-- 🔎 **The Group Finder in pfUI's look:** OctoWoW's own group finder (Group Browser and Dungeon Finder), its role check, the "your group is ready" pop-up and the ready check window with the role circles now use pfUI's dark panels, buttons, tabs and bars instead of the game's wooden frames. The dungeon and role pictures stay. A new file, so restart the game fully (not just /reload).
+- 🔎 **The Group Finder in UpsiUI's look:** OctoWoW's own group finder (Group Browser and Dungeon Finder), its role check, the "your group is ready" pop-up and the ready check window with the role circles now use UpsiUI's dark panels, buttons, tabs and bars instead of the game's wooden frames. The dungeon and role pictures stay. A new file, so restart the game fully (not just /reload).
 
 ## 📜 New in 1.2.13
 
@@ -1675,12 +1676,12 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.6
 
-- 🧩 **Built-in SuperCleveRoidMacros and pfQuest step aside properly:** with your own separate SuperCleveRoidMacros or pfQuest switched on, pfUI's built-in copy now reliably stays out of the way, so the two never run together (that broke loading for some). If both ever load anyway, the separate one is switched off and chat asks for a /reload.
+- 🧩 **Built-in SuperCleveRoidMacros and pfQuest step aside properly:** with your own separate SuperCleveRoidMacros or pfQuest switched on, UpsiUI's built-in copy now reliably stays out of the way, so the two never run together (that broke loading for some). If both ever load anyway, the separate one is switched off and chat asks for a /reload.
 - 💬 **A folded whisper window stays folded:** it no longer pops open by itself when a fight ends. Only a window that folded itself for the fight opens again.
 
 ## 📜 New in 1.2.5
 
-- 🧩 **No more "IndexActionSlot" error flood:** if the built-in SuperCleveRoidMacros does not load fully on your PC, it now switches itself off instead of erroring on every action bar change, and says once in chat what went wrong. Please send that line to the pfUI Octo Discord so it can be fixed for good.
+- 🧩 **No more "IndexActionSlot" error flood:** if the built-in SuperCleveRoidMacros does not load fully on your PC, it now switches itself off instead of erroring on every action bar change, and says once in chat what went wrong. Please send that line to the UpsiUI Discord so it can be fixed for good.
 
 ## 📜 New in 1.2.4
 
@@ -1709,15 +1710,15 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.2.0
 
 - 💧 **OctoRinse sees your talents:** with ClassicAPI the range check is the same one your action bar uses, so talents that lengthen your cures' range count. Without it, each cure's range comes from its spell, or you set it yourself.
-- 🎨 **OctoRinse looks:** pfUI Octo, Bars (rows filled with the debuff school's colour), Bright (strong colour, a border and bigger words), Compact and Icons. Plus a school-colour border, an out-of-range fade setting and a pulsing top row.
+- 🎨 **OctoRinse looks:** UpsiUI, Bars (rows filled with the debuff school's colour), Bright (strong colour, a border and bigger words), Compact and Icons. Plus a school-colour border, an out-of-range fade setting and a pulsing top row.
 - ✨ **OctoProcs:** big pulsing alerts round your character the moment a proc is up, with the spell icon, a glow, a countdown and stacks, an optional screen-edge glow and a sound. Under CoolDownManager, `/procs`.
 - ⚙️ **Every nampower setting:** Settings > nampower has all of nampower's own options (spell queue, channels, safety, chat bubbles and more), each with its default and a reset.
 
 ## 📜 New in 1.1.99
 
-- 🧩 **SuperCleveRoidMacros built in:** the newest SuperCleveRoidMacros now comes inside pfUI, nothing else to install. It needs ClassicAPI 1.15.8 or newer (the Octo Installer puts it in). Your SCRM settings carry over.
-- 🔁 **Takes over your separate copy:** if you had SuperCleveRoidMacros installed, pfUI switches it off for your next login and says so in chat. Tick it again in the add-on list to keep yours - pfUI leaves it alone after that.
-- 🎯 **Conditional macros show right on the bars:** pfUI's action bars now leave macros to SuperCleveRoidMacros, so a button shows the spell, icon and cooldown it will really cast instead of the macro's first spell.
+- 🧩 **SuperCleveRoidMacros built in:** the newest SuperCleveRoidMacros now comes inside UpsiUI, nothing else to install. It needs ClassicAPI 1.15.8 or newer (the Octo Installer puts it in). Your SCRM settings carry over.
+- 🔁 **Takes over your separate copy:** if you had SuperCleveRoidMacros installed, UpsiUI switches it off for your next login and says so in chat. Tick it again in the add-on list to keep yours - UpsiUI leaves it alone after that.
+- 🎯 **Conditional macros show right on the bars:** UpsiUI's action bars now leave macros to SuperCleveRoidMacros, so a button shows the spell, icon and cooldown it will really cast instead of the macro's first spell.
 
 ## 📜 New in 1.1.98
 
@@ -1798,7 +1799,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
   - **Target dummy** - one dummy stepping through Normal, Elite, Rare, Rare elite and World boss, so you see every crest and dragon.
   - **PvP** - enemy players of the other faction on your target with their class spells, killing blows, honour and flag carrier lines.
   - **AFK** - your AFK screen with chat coming in. It never marks you AFK; click or press a key to end it.
-  - **Showcase** - the raid demo with a caption walking you through what pfUI Octo does, each part playing its own test.
+  - **Showcase** - the raid demo with a caption walking you through what UpsiUI does, each part playing its own test.
 - 🛡️ Nothing a demo does reaches anyone: no raid messages or threat requests are sent while you are not really in a group.
 
 ## 📜 New in 1.1.87
@@ -1821,7 +1822,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.1.83
 
-- 💚 **No more game heal numbers over heads:** SuperWoW's own heal numbers could come back on after a client start and float over every player you healed. While pfUI Octo's combat text is on they are now kept off at every login (unless you switched them on yourself on the Combat Text page).
+- 💚 **No more game heal numbers over heads:** SuperWoW's own heal numbers could come back on after a client start and float over every player you healed. While UpsiUI's combat text is on they are now kept off at every login (unless you switched them on yourself on the Combat Text page).
 - 📊 **Meter windows move on their own:** windows snapped side by side no longer drag each other along. "Snapped windows move together" is off by default (Meters > Data) - snapping into line on drop stays.
 
 ## 📜 New in 1.1.82
@@ -1846,11 +1847,11 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.1.77
 
-- 🧬 **Old ClassicAPI? You'll be told.** OctoLauncher installs an older ClassicAPI (v1.15) with no damage meter. If that's yours, you get one chat line per character on how to get the newest: close the game, run **Install pfUI Octo DLLs.bat** in your pfUI folder (or the Octo Installer), then start from OctoLauncher - it keeps your new ClassicAPI and doesn't swap it back.
+- 🧬 **Old ClassicAPI? You'll be told.** OctoLauncher installs an older ClassicAPI (v1.15) with no damage meter. If that's yours, you get one chat line per character on how to get the newest: close the game, run **Install UpsiUI DLLs.bat** in your pfUI folder (or the Octo Installer), then start from OctoLauncher - it keeps your new ClassicAPI and doesn't swap it back.
 
 ## 📜 New in 1.1.76
 
-- 📊 **Pick your meter:** the top of `/pfui` → Meters now has **pfUI Octo / ClassicAPI / Blizzard**. "ClassicAPI" (with ClassicAPI 1.22 or newer) puts our windows away and shows ClassicAPI's own damage meter - and the Windows page becomes its page: style, numbers, when it shows, bar height, gap, text size, class colours, pictures, opacity, with a live preview, plus unlock, new window and reset.
+- 📊 **Pick your meter:** the top of `/pfui` → Meters now has **UpsiUI / ClassicAPI / Blizzard**. "ClassicAPI" (with ClassicAPI 1.22 or newer) puts our windows away and shows ClassicAPI's own damage meter - and the Windows page becomes its page: style, numbers, when it shows, bar height, gap, text size, class colours, pictures, opacity, with a live preview, plus unlock, new window and reset.
 - 🖱️ **New hover panel on meter bars:** each spell with its picture and a bar in the player's class colour, then total, per second and share - no other add-ons' tooltip lines mixed in.
 - 🛟 **ClassicAPI's numbers in our windows are now opt-in** (Meters → Data), after a crash on one PC when ClassicAPI's meter window loaded. You get one chat line about the new choice the first time you log in with ClassicAPI 1.22. New file: restart the game fully once.
 
@@ -1915,7 +1916,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.1.64
 
 - 🧭 **Layout mode bar you can read and move:** a solid panel (nothing shows through it any more) with the clicks in a strip that is part of it. Drag an empty spot to put it anywhere; right-click it to send it back to the top.
-- 👁️ **Show: All · pfUI · Game:** with Move anything on, choose whether layout mode shows every box, only pfUI's frames, or only the game's and your picked frames.
+- 👁️ **Show: All · UpsiUI · Game:** with Move anything on, choose whether layout mode shows every box, only UpsiUI's frames, or only the game's and your picked frames.
 - 🐞 **Fixed:** red `FadingFrame.lua:22 ... startTime` errors in chat after layout mode with Move anything on (the zone name frames' own fade is paused while layout mode is open).
 
 ## 📜 New in 1.1.63
@@ -1939,7 +1940,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.1.60
 
-- 🧠 **Fixes the "critical error #132" crashes** at login and after a /reload (for example after importing a profile): the game was running out of memory. pfUI and pfQuest hold about 290 MB of Lua memory, and Lua let its garbage pile up to twice that before cleaning - more during fights. Now a **memory ceiling** keeps it in check: out of a fight garbage may grow 64 MB, in a fight by your fight room, and never past 600 MB (Settings > Performance, both adjustable, on by default).
+- 🧠 **Fixes the "critical error #132" crashes** at login and after a /reload (for example after importing a profile): the game was running out of memory. UpsiUI and pfQuest hold about 290 MB of Lua memory, and Lua let its garbage pile up to twice that before cleaning - more during fights. Now a **memory ceiling** keeps it in check: out of a fight garbage may grow 64 MB, in a fight by your fight room, and never past 600 MB (Settings > Performance, both adjustable, on by default).
 - 🧹 **Loading clean-up:** pfQuest's 32 MB of quest data no longer leaves its garbage behind while the game loads. New file: restart the game fully once.
 
 ## 📜 New in 1.1.59
@@ -2040,7 +2041,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.1.40
 
 - 📬 **Mail sends everything in one press:** every queued item goes back to back, the next mail the moment the server accepts the last one (no pauses). A mail the server refuses once is tried again instead of stopping the whole run.
-- 🔔 **Update window:** when someone in your guild or group runs a newer pfUI Octo, a small window at login shows the OctoLauncher link (Copy button), what to do, and what's new since your version. "Remind me later" or "Don't show for this version"; switch it off in Settings > Scale, profiles and look; `/octoupdate` opens it. New file: restart the game fully once.
+- 🔔 **Update window:** when someone in your guild or group runs a newer UpsiUI, a small window at login shows the OctoLauncher link (Copy button), what to do, and what's new since your version. "Remind me later" or "Don't show for this version"; switch it off in Settings > Scale, profiles and look; `/octoupdate` opens it. New file: restart the game fully once.
 - 🔎 **`/pfperf events`** also counts how often the action bar events fire.
 
 ## 📜 New in 1.1.39
@@ -2056,12 +2057,12 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 - 📟 **Performance HUD:** a small click-through text in a corner with FPS, latency, memory and the 5 busiest scripts right now, once a second (/pfperf window "HUD", Settings > Performance, or `/pfperf hud`; move it in layout mode).
 - ⚡ **Smoother:** the game's own UI ticker runs 30 times a second (option, Settings > Performance); swing timer and idle cast bars rest when nothing happens; unit frame extras, octolazy, transports and pfQuest's map pins tick less often at the same speed; the gathering finder no longer makes garbage.
-- 🔎 **/pfperf** names pfQuest's and pfUI's own frames by the file that made them.
+- 🔎 **/pfperf** names pfQuest's and UpsiUI's own frames by the file that made them.
 
 ## 📜 New in 1.1.36
 
 - ⚡ **Smoother:** the swing timer no longer makes memory garbage every frame (about 480 KB a minute before); the unit frame extras only work every frame while something fades or flashes; the action bars' range check only looks at buttons you can see.
-- 📈 **Performance window** (`/pfperf`): a scroll bar with "21-40 of 2679", columns that fit inside the window (long names cut, full name on hover), wrapping tooltips, pfUI's unnamed frames named by the file that made them, and its own measuring cost taken off the numbers.
+- 📈 **Performance window** (`/pfperf`): a scroll bar with "21-40 of 2679", columns that fit inside the window (long names cut, full name on hover), wrapping tooltips, UpsiUI's unnamed frames named by the file that made them, and its own measuring cost taken off the numbers.
 - 📋 **Copy all:** every script and add-on as text, frozen when pressed and cut into parts of 400 lines - Previous / Next, copied parts marked green, "Copy this part" or "Copy all at once" with ClassicAPI.
 
 ## 📜 New in 1.1.35
@@ -2108,7 +2109,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.1.26
 
 - 💥 **Combat Text:** 8 new movements (Float, Rocket, Drop and bounce, Boomerang, Orbit, Pendulum, Scatter, Helix), 6 new crit effects (Elastic, Punch, Heartbeat, Jiggle, Throb, Stamp), a Feel setting (Steady, Smooth, Snappy, Lazy) and 5 new looks. Crits are now set on each area's tab and on Nameplates; the crit look for every crit is on General. Smoother on screen.
-- 👥 **About:** how many players running pfUI Octo are online and heard this week (guild, group and battleground); hover for who and which version.
+- 👥 **About:** how many players running UpsiUI are online and heard this week (guild, group and battleground); hover for who and which version.
 
 ## 📜 New in 1.1.25
 

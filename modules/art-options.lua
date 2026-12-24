@@ -86,14 +86,14 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
       .. "a leader puts on targets. Everything about how they look is on this page." })
 
     W.Card(p, "How it works", { icon = "Interface\\Icons\\INV_Misc_Note_01",
-      tip = "Why two steps: frames and nameplates are drawn by pfUI, so they change at a reload. The game draws the "
+      tip = "Why two steps: frames and nameplates are drawn by UpsiUI, so they change at a reload. The game draws the "
         .. "marks over heads and in its right-click menu from its own picture file, which can only be swapped before the game starts." })
     W.Note(p, "|cffffd24d1.|r Click a look below.\n"
       .. "|cffffd24d2.|r Unit frames and nameplates: they change after a |cff33ffcc/reload|r.\n"
       .. "|cffffd24d3.|r Over heads and in the right-click menu: |cff33ffccclose the game fully|r and start it with the "
-      .. "|cff33ffcc\"Play OctoWoW\"|r shortcut (or run |cff33ffcc\"Install pfUI Octo DLLs.bat\"|r first). "
+      .. "|cff33ffcc\"Play OctoWoW\"|r shortcut (or run |cff33ffcc\"Install UpsiUI DLLs.bat\"|r first). "
       .. "Starting WoW.exe directly keeps the old ones.\n"
-      .. "|cff999999\"pfUI's own\" or \"The game's\" puts the game's normal marks back everywhere.|r", 0, true)
+      .. "|cff999999\"UpsiUI's own\" or \"The game's\" puts the game's normal marks back everywhere.|r", 0, true)
 
     -- ======================================================================== raid marks
     W.Card(p, "Raid marks", { icon = "Interface\\Icons\\INV_Misc_Gem_Variety_01",
@@ -202,7 +202,7 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
                 CreateQuestionDialog("|cffffd24d" .. name .. "|r raid marks picked.\n\n"
                   .. "|cffffffff1.|r Frames and nameplates: they change after a |cff33ffccreload|r.\n\n"
                   .. "|cffffffff2.|r Over heads: |cff33ffccclose the game fully|r (log out first, so the pick is saved), then start it"
-                  .. " with the |cff33ffcc\"Play OctoWoW\"|r desktop shortcut, or run |cff33ffcc\"Install pfUI Octo DLLs.bat\"|r"
+                  .. " with the |cff33ffcc\"Play OctoWoW\"|r desktop shortcut, or run |cff33ffcc\"Install UpsiUI DLLs.bat\"|r"
                   .. " in the pfUI folder once before you start it - " .. over .. ".\n\nReload now?",
                   function() ReloadUI() end)
               end)
@@ -452,7 +452,7 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
     if CM then
       local L = CM.list
       W.Card(p, "Custom media", { icon = "Interface\\Icons\\INV_Misc_Gem_Variety_02",
-        tip = "pfUI-CustomMedia by Mr_Rosh (MIT) is built in. Every texture, font and gryphon menu in pfUI Octo has these: long menus scroll and have a box to type a filter." })
+        tip = "pfUI-CustomMedia by Mr_Rosh (MIT) is built in. Every texture, font and gryphon menu in UpsiUI has these: long menus scroll and have a box to type a filter." })
       W.Note(p, table.getn(L.bars) .. " bar textures, " .. table.getn(L.fonts) .. " fonts, " .. table.getn(L.gryphons) .. " gryphon pictures and "
         .. table.getn(L.backgrounds) .. " button backgrounds - pfUI-CustomMedia by Mr_Rosh. They are in every bar texture menu (unit frames, "
         .. "cast bars, nameplates, meters, swing timer, XP bar), every font menu, and the Gryphons page.")

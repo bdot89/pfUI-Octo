@@ -124,7 +124,7 @@ do
     if not PB.left then PB:CreateBags("bank") end
     BO.Refresh()
   end)
-  ok(good, "both windows lay out on pfUI's bag slots: " .. tostring(err))
+  ok(good, "both windows lay out on UpsiUI's bag slots: " .. tostring(err))
   if good and PB.right and PB.right.octo then
     local o = PB.right.octo
     ok(o.head and o.bar and o.foot and table.getn(o.bags) == 6, "bag window: title bar, bag bar of 6, footer")
@@ -133,7 +133,7 @@ do
     BO.SetHidden(1, true)
     PB:UpdateSlot(1, 1)
     local sl = pfUI.bags[1] and pfUI.bags[1].slots[1]
-    ok(sl and sl.frame and not sl.frame:IsShown(), "a slot of a hidden bag stays hidden after pfUI updates it")
+    ok(sl and sl.frame and not sl.frame:IsShown(), "a slot of a hidden bag stays hidden after UpsiUI updates it")
     BO.SetHidden(1, false)
     PB:UpdateSlot(1, 1)
     ok(sl and sl.frame:IsShown(), "shown again with its bag")
@@ -166,7 +166,7 @@ do
     _G.C_PlayerInfo = { CanUseItem = function(id) return id ~= 1003 end }
     ok(BO.Marks(0, 3).bad and not BO.Marks(0, 1).bad, "ClassicAPI CanUseItem: the plate helm is red")
     _G.C_PlayerInfo = nil
-    ok(not BO.Marks(0, 3).bad, "no ClassicAPI: left to pfUI's tooltip check")
+    ok(not BO.Marks(0, 3).bad, "no ClassicAPI: left to UpsiUI's tooltip check")
 
     -- new items with ClassicAPI's flag
     local flagged = { [3] = true }

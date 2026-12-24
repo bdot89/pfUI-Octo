@@ -1494,10 +1494,10 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
     if n then
       C.meters.threatwarn = tostring(math.max(10, math.min(150, tonumber(n))))
       if r == "pull" or r == "1" or r == "2" or r == "3" then C.meters.threatref = r end
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo|r threat cap: " .. TH.CapText())
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r threat cap: " .. TH.CapText())
       return
     end
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo|r threat: " .. TH.StatusLine() .. "  Cap: " .. TH.CapText() ..
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r threat: " .. TH.StatusLine() .. "  Cap: " .. TH.CapText() ..
       " (/pfthreat 70 2 to change).")
   end
 end)

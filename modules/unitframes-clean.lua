@@ -19,7 +19,7 @@ pfUI:RegisterModule("unitframes-clean", "vanilla:tbc", function ()
   -- power(height set, frame height) = the power bar's height here
   local function Own(ph) return ph end
   CL.STYLES = {
-    { key = "", label = "Standard", look = "pfUI Octo's own frame: the bars at the sizes you set, one thin line round each.",
+    { key = "", label = "Standard", look = "UpsiUI's own frame: the bars at the sizes you set, one thin line round each.",
       bar = IMG .. "bar_elvui" },
     { key = "split", label = "Split", look = "Two separate bars with a thin black line round each and a little air between them.",
       bar = IMG .. "bar_elvui", line = 1, gap = 4, pgap = 4, power = Own },

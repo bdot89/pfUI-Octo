@@ -33,7 +33,7 @@ pfUI:RegisterModule("logsnotice", "vanilla:tbc", function ()
     if type(LoggingCombat) == "function" then pcall(LoggingCombat, on and 1 or 0) end
   end
   local function Say(text)
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r " .. text)
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r " .. text)
   end
 
   local RAID_ZONES = {

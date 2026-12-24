@@ -1060,14 +1060,14 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
     pfUI.gui.title:SetPoint("TOPLEFT", pfUI.gui, "TOPLEFT", 10, -10)
     pfUI.gui.title:SetJustifyH("LEFT")
     pfUI.gui.title:SetFont(pfUI.font_default, 16, "OUTLINE")
-    pfUI.gui.title:SetText(accent .. "pf|rUI " .. accent .. "Octo|r")
+    pfUI.gui.title:SetText("|cff33b3ffUpsi|cffffffffUI|r")
 
     pfUI.gui.version = pfUI.gui:CreateFontString("Status", "LOW", "GameFontNormal")
     pfUI.gui.version:SetFontObject(GameFontWhite)
     pfUI.gui.version:SetPoint("BOTTOMLEFT", pfUI.gui.title, "BOTTOMRIGHT", 6, 1)
     pfUI.gui.version:SetJustifyH("LEFT")
     pfUI.gui.version:SetFont(pfUI.font_default, 10)
-    pfUI.gui.version:SetText("|cff777777" .. pfUI.version.octo .. "  (pfUI " .. pfUI.version.string .. ")|r")
+    pfUI.gui.version:SetText("|cff777777" .. pfUI.version.octo .. "  (UpsiUI " .. pfUI.version.string .. ")|r")
 
     pfUI.gui.close = CreateFrame("Button", "pfQuestionDialogClose", pfUI.gui)
     pfUI.gui.close:SetPoint("TOPRIGHT", -10, -13)
@@ -1772,7 +1772,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       end
 
       -- octo (26 Oct 2026, user: "the main screen ... must say pfUI Octo in our
-      -- new artwork ... the author Bdot89"): the logo from tools\MakeOctoLogo.ps1,
+      -- new artwork ... the author Bdot89"): the logo from tools\MakeUpsiLogo.ps1,
       -- who made it, two cards (this game / client mods) and the links.
       -- Colours: W.C's flat palette, blue = open, green = found.
       local page = this
@@ -1849,7 +1849,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       end
 
       local TOP = -172
-      local game = Card(T["pfUI Octo and this game"], 0, TOP, HALF, 176)
+      local game = Card(T["UpsiUI and this game"], 0, TOP, HALF, 176)
       local version = game:Row(T["Version"])
       local based = game:Row(T["Based on"])
       local screen = game:Row(T["Resolution"])
@@ -1898,7 +1898,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       dllText:SetJustifyH("LEFT")
       dllText:SetJustifyV("TOP")
       dllText:SetText("|cff33b3ffInstall or update them:|r close the game, open |cffffd100Interface\\AddOns\\pfUI|r and run "
-        .. "|cffffd100Install pfUI Octo DLLs.bat|r. Optional: everything works without them.")
+        .. "|cffffd100Install UpsiUI DLLs.bat|r. Optional: everything works without them.")
 
       -- built in: what pfUI Octo has of its own, and the add-ons that makes unneeded
       -- { feature, replaces (shown), folder names to look for }
@@ -1956,7 +1956,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
           DisableAddOn(this.name)
           this.done = this.name
           if pfUI.gui then pfUI.gui.settingChanged = true end
-          DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r " .. this.name .. " is switched off from the next reload.")
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r " .. this.name .. " is switched off from the next reload.")
         end)
         off:Hide()
         rep.off = off
@@ -2003,13 +2003,13 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       end
       local LW = (GRID - 3 * GAP) / 4
       Link("Home page", "https://bdot89.github.io/pfUI-Octo/", 0, true,
-        "pfUI Octo's home page: every feature with pictures, the add-ons you can drop, how to install.")
+        "UpsiUI's home page: every feature with pictures, the add-ons you can drop, how to install.")
       Link("Download (ZIP)", "https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip", LW + GAP, true,
         "The newest version as a ZIP. Unzip it into Interface\\AddOns: the folder must be called pfUI.")
       Link("OctoLauncher link", pfUI.octoUpdate and pfUI.octoUpdate.url or "https://github.com/bdot89/pfUI", 2 * (LW + GAP), true,
-        "For OctoLauncher: Addons > Add custom git addon, paste this. It installs and updates pfUI Octo for you.")
+        "For OctoLauncher: Addons > Add custom git addon, paste this. It installs and updates UpsiUI for you.")
       Link(T["Original pfUI"], "https://github.com/shagu/pfUI", 3 * (LW + GAP), nil,
-        "Shagu's pfUI, which pfUI Octo is built on.")
+        "Shagu's pfUI, which UpsiUI is built on.")
 
       -- (16 Nov 2026, user: "how many people are on running our pfui any version") players heard running pfUI
       -- Octo (updatenotify.lua pfUI.octoUsers); hover = who and which version
@@ -2031,11 +2031,11 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
         if not U then return end
         local c = U.Counts()
         GameTooltip:SetOwner(users, "ANCHOR_TOP")
-        GameTooltip:SetText("Players running pfUI Octo", 1, 1, 1)
+        GameTooltip:SetText("Players running UpsiUI", 1, 1, 1)
         -- (23 Nov 2026) the whole realm: everyone in pfUI Octo's hidden realm channel (updatenotify.lua RC)
         local RC = pfUI.realmChannel
         if RC and RC.List and (not RC.listAsked or GetTime() - RC.listAsked > 30) then RC.List() end
-        GameTooltip:AddLine("Everyone on the realm in pfUI Octo's hidden channel (every version since 1.2.16 with "
+        GameTooltip:AddLine("Everyone on the realm in UpsiUI's hidden channel (every version since 1.2.16 with "
           .. "realm sharing on), plus what guild, group and battleground say. Versions show once a player has said theirs.",
           .7, .72, .76, 1)
         GameTooltip:AddLine(" ")
@@ -2098,7 +2098,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       updText:SetPoint("TOPLEFT", 10, -28)
       updText:SetPoint("TOPRIGHT", -10, -28)
       updText:SetJustifyH("LEFT")
-      updText:SetText(T["Copy this link and add it in the OctoWoW launcher: it then keeps pfUI Octo up to date for you."])
+      updText:SetText(T["Copy this link and add it in the OctoWoW launcher: it then keeps UpsiUI up to date for you."])
       local box = CreateFrame("EditBox", nil, upd)
       box:SetHeight(20)
       box:SetPoint("BOTTOMLEFT", 10, 8)
@@ -2133,7 +2133,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
         if w and w > 200 and math.abs((page:GetWidth() or 0) - w) > 1 then page:SetWidth(w) end
         local newer = pfUI.octoUpdate and pfUI.octoUpdate.Newer()
         if newer then
-          updTitle:SetText(string.format(T["pfUI Octo %s is out - you have %s"], newer, pfUI.version.octo))
+          updTitle:SetText(string.format(T["UpsiUI %s is out - you have %s"], newer, pfUI.version.octo))
           upd:Show()
         else
           upd:Hide()
@@ -2146,7 +2146,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
             if pfUI.IsOctoOwner and pfUI.IsOctoOwner() and c.ever then
               ever = "  |cff666e7a-|r  |cffffcc40" .. c.ever .. "|r all time"
             end
-            usersText:SetText("|cff40d977" .. c.online .. "|r players running pfUI Octo online now  |cff666e7a-|r  "
+            usersText:SetText("|cff40d977" .. c.online .. "|r players running UpsiUI online now  |cff666e7a-|r  "
               .. c.week .. " heard this week" .. ever .. "  |cff666e7a(hover for who)|r")
             if users.hover then UsersTip() end
           end
@@ -2287,7 +2287,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
     end)
 
     CreateGUIEntry(T["Unit Frames"], T["General"], function()
-      CreateConfig(nil, T["Disable pfUI Unit Frames"], C.unitframes, "disable", "checkbox")
+      CreateConfig(nil, T["Disable UpsiUI Unit Frames"], C.unitframes, "disable", "checkbox")
       CreateConfig(nil, T["Healthbar Animation Speed"], C.unitframes, "animation_speed", "dropdown", pfUI.gui.dropdowns.uf_animationspeed)
       CreateConfig(nil, T["Portrait Alpha"], C.unitframes, "portraitalpha")
       CreateConfig(nil, T["Always Use 2D Portraits"], C.unitframes, "always2dportrait", "checkbox")
@@ -2857,7 +2857,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
         C.tooltip.position = "free"
         if pfUI.gui then pfUI.gui:Hide() end
         if pfUI.unlock then pfUI.unlock:Show() end
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. T["drag the |cff33ccffTooltip Anchor|r box to where tooltips should show, then click Done."])
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. T["drag the |cff33ccffTooltip Anchor|r box to where tooltips should show, then click Done."])
       end)
       CreateConfig(nil, T["Text And Details"], nil, nil, "header")
       CreateConfig(nil, T["Tooltip Text Font"], C.tooltip, "font_tooltip", "dropdown", pfUI.gui.dropdowns.fonts)

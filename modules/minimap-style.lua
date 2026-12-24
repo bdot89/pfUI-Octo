@@ -48,16 +48,16 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
       guard.told = guard.told or {}
       if not guard.told[what] then
         guard.told[what] = true
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: the minimap was put back (" .. what .. "). /pfmap lists every time.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: the minimap was put back (" .. what .. "). /pfmap lists every time.")
       end
     end
     local function Reshow() if Minimap:IsShown() then Minimap:Hide() Minimap:Show() end end
     function map.GuardCheck()
       if not Wanted() then return end
       local fixed
-      if not map:IsShown() then map:Show() fixed = "pfUI's map frame was hidden" end
+      if not map:IsShown() then map:Show() fixed = "UpsiUI's map frame was hidden" end
       local alpha = UnitAffectingCombat("player") and (tonumber(C.mapstyle.combatalpha) or 1) or (tonumber(C.mapstyle.alpha) or 1)
-      if alpha > .05 and (map:GetAlpha() or 1) < .05 then map:SetAlpha(alpha) fixed = fixed or "pfUI's map frame was see-through" end
+      if alpha > .05 and (map:GetAlpha() or 1) < .05 then map:SetAlpha(alpha) fixed = fixed or "UpsiUI's map frame was see-through" end
       if Minimap:GetParent() ~= map then
         Minimap:SetParent(map)
         Minimap:ClearAllPoints()
@@ -65,7 +65,7 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
         Minimap:SetFrameLevel(1)
         Minimap:Show()
         Reshow()
-        fixed = fixed or "the game's Minimap was outside pfUI's frame"
+        fixed = fixed or "the game's Minimap was outside UpsiUI's frame"
       end
       if not Minimap:IsShown() then Minimap:Show() fixed = fixed or "the game's Minimap was hidden" end
       if (map:GetHeight() or 0) < 20 or (Minimap:GetWidth() or 0) < 20 then
@@ -103,9 +103,9 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
     _G.SLASH_PFMAP1 = "/pfmap"
     _G.SlashCmdList.PFMAP = function()
       local log = pfUI_cache.maplog or {}
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r minimap: put back " .. table.getn(log) .. " time(s)" .. (table.getn(log) == 0 and "." or ":"))
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r minimap: put back " .. table.getn(log) .. " time(s)" .. (table.getn(log) == 0 and "." or ":"))
       for _, l in ipairs(log) do DEFAULT_CHAT_FRAME:AddMessage("  " .. l) end
-      DEFAULT_CHAT_FRAME:AddMessage(string.format("  now: frame shown %s, alpha %.2f, size %dx%d; Minimap shown %s, visible %s, in pfUI's frame %s",
+      DEFAULT_CHAT_FRAME:AddMessage(string.format("  now: frame shown %s, alpha %.2f, size %dx%d; Minimap shown %s, visible %s, in UpsiUI's frame %s",
         tostring(map:IsShown() and true or false), map:GetAlpha() or 0, map:GetWidth() or 0, map:GetHeight() or 0,
         tostring(Minimap:IsShown() and true or false), tostring(Minimap:IsVisible() and true or false), tostring(Minimap:GetParent() == map)))
       map.GuardCheck()
@@ -1292,7 +1292,7 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
         art1 = "none", art2 = "none", art3 = "none" } },
     { "accentline", T["Square, accent line"], { shape = "square", border = "solid", bordercolor = "accent", bordersize = "2", outlineaccent = "0",
         art1 = "none", art2 = "none", art3 = "none" } },
-    { "pfui", T["pfUI square"], { shape = "square", border = "pfui", art1 = "none", art2 = "none", art3 = "none" } },
+    { "pfui", T["UpsiUI square"], { shape = "square", border = "pfui", art1 = "none", art2 = "none", art3 = "none" } },
     { "clean", T["Clean round"], { shape = "round", border = "solid", bordercolor = "black", outlineaccent = "0",
         art1 = "none", art2 = "none", art3 = "none" } },
     { "roundclass", T["Round, class colour"], { shape = "round", border = "solid", bordercolor = "class", outlineaccent = "0",
@@ -1373,7 +1373,7 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
     "corner-tl:" .. T["Round, square top left"], "corner-tr:" .. T["Round, square top right"],
     "corner-bl:" .. T["Round, square bottom left"], "corner-br:" .. T["Round, square bottom right"],
   }
-  local BORDERS = { "pfui:" .. T["pfUI frame (square only)"], "outline:" .. T["Outline of the shape"], "none:" .. T["None"] }
+  local BORDERS = { "pfui:" .. T["UpsiUI frame (square only)"], "outline:" .. T["Outline of the shape"], "none:" .. T["None"] }
   local ART = {
     "none:" .. T["None"],
     "Spells\\AuraRune256:" .. T["Rune circle"], "Spells\\AuraRune256b:" .. T["Rune circle 2"],

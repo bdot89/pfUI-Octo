@@ -100,7 +100,7 @@ pfUI:RegisterModule("octo-context", "vanilla", function ()
   X.ApplyMap = Apply
   X.listeners.minimap = function(z, old)
     if C.mapauto[z] == "1" and C.mapauto.tell ~= "0" then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: minimap hidden in " .. string.lower(X.NAMES[z] or z)
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: minimap hidden in " .. string.lower(X.NAMES[z] or z)
         .. " - Minimap options, \"Hide by itself\", to change it.")
     end
     Apply()

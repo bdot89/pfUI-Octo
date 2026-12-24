@@ -271,7 +271,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
       match:SetPoint("RIGHT", row3, "RIGHT", 0, 0)
       match:SetScript("OnClick", function()
         local n = M.MatchAll and M.MatchAll(MO.cur) or 0
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r meters: " .. n .. " " .. (n == 1 and "window" or "windows")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r meters: " .. n .. " " .. (n == 1 and "window" or "windows")
           .. " now " .. (n == 1 and "has" or "have") .. " the size and look of window " .. MO.cur .. ".")
       end)
       W.Tip(match, "Match all windows to this one", "Every other meter window takes this window's size and look - bars, "
@@ -414,7 +414,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
 
   -- ---------------------------------------------------------------- windows page
 
-  local BORDERS = { { "pfui", "pfUI's thin line" }, { "none", "None" }, { "gold", "Gold" }, { "accent", "Accent colour" },
+  local BORDERS = { { "pfui", "UpsiUI's thin line" }, { "none", "None" }, { "gold", "Gold" }, { "accent", "Accent colour" },
     { "glow", "Soft glow (accent)" }, { "custom", "Own colour" } }
   local AUTOHIDE = { { "never", "Always shown" }, { "outofcombat", "Hide out of combat" }, { "incombat", "Hide in combat" } }
   local COLORBY = { { "class", "Class colour" }, { "fixed", "One colour" } }
@@ -697,10 +697,10 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
   function CAP.Build(p)
     W.Heading(p, "ClassicAPI's meter", { about = "You picked ClassicAPI's meter at the top: our meter windows are away and "
       .. "ClassicAPI's own window shows. Everything here changes that window; its own gear button has the same choices. "
-      .. "Click \"pfUI Octo\" at the top to go back to our windows (theirs hides again)." })
+      .. "Click \"UpsiUI\" at the top to go back to our windows (theirs hides again)." })
     local CA = M.capi
     if not (CA and CA.Available()) then
-      W.Note(p, "ClassicAPI 1.22 or newer is not installed: run pfUI Octo's DLL installer, restart the game, then pick it again.")
+      W.Note(p, "ClassicAPI 1.22 or newer is not installed: run UpsiUI's DLL installer, restart the game, then pick it again.")
       return
     end
     CapPreview(p)
@@ -727,7 +727,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     W.Check(p, "Clear when entering a new instance", "ClassicAPI's \"Auto Reset Damage Meter\" (per character).",
       function() return CA.CVarGet("damageMeterResetOnNewInstance") == "1" end,
       function(v) CA.CVarSet("damageMeterResetOnNewInstance", v and "1" or "0") end)
-    W.Note(p, "The Data and Threat tabs stay pfUI Octo's. ClassicAPI's meter keeps the last 30 fights; a boss fight is always its own.")
+    W.Note(p, "The Data and Threat tabs stay UpsiUI's. ClassicAPI's meter keeps the last 30 fights; a boss fight is always its own.")
   end
 
   -- (20 Nov 2026, user: threat "should be inside meters tab with then a big option inside for threat that toggles to
@@ -820,7 +820,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     Color(p, "Background", "The colour behind the title.", S, "titlebg")
     Chk(p, "Title in the accent colour", "On: the title takes your accent colour. Off: the colour below.", S, "titleaccent")
     Color(p, "Title colour", "The title's colour when it is not in the accent colour.", S, "titlecolor")
-    Drop(p, "Title font", "The writing of the title and the fight.", Fonts("pfUI's font"), S, "titlefont")
+    Drop(p, "Title font", "The writing of the title and the fight.", Fonts("UpsiUI's font"), S, "titlefont")
     Sld(p, "Title size", "How big the title is.", 8, 20, 1, S, "titlesize", Px)
     Chk(p, "Show the fight", "The time and name of the fight beside the title.", S, "showseg")
     O.Part(p, "Title bar buttons")
@@ -885,7 +885,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
       W.Buttons(p, { { "Copy this look", function()
         local lc = pfUI.api and pfUI.api.libclient
         if lc and lc.Copy and lc.Copy(M.ExportLook({ cfg = MO.cur })) then
-          DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: the look is on your clipboard - paste it with Ctrl+V.")
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: the look is on your clipboard - paste it with Ctrl+V.")
         end
       end, 140, "ClassicAPI puts the look on your clipboard: paste it anywhere with Ctrl+V.", role = "save" } })
     end
@@ -894,9 +894,9 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
       if n > 0 then
         MO.Apply()
         O:Refresh()
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo|r: window " .. MO.cur .. " took " .. n .. " settings of the look.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: window " .. MO.cur .. " took " .. n .. " settings of the look.")
       elseif v and v ~= "" then
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo|r: that is not a meter look (it starts with OCTOMETER1:).")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: that is not a meter look (it starts with OCTOMETER1:).")
       end
     end)
 
@@ -1022,12 +1022,12 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     W.Buttons(p, {
       { "Add the last spell that hit me", function()
         local s = M.lastHitSpell
-        if not s then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: nothing has hit you yet.") return end
+        if not s then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: nothing has hit you yet.") return end
         local list = C.meters.avoidlist or M.AVOID_DEFAULT
         if not string.find(";" .. string.lower(list) .. ";", ";%s*" .. string.gsub(string.lower(s), "%p", "%%%0") .. "%s*;") then
           C.meters.avoidlist = list .. "; " .. s
         end
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: \"" .. s .. "\" counts as avoidable now.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: \"" .. s .. "\" counts as avoidable now.")
         if O.Refresh then O:Refresh() end
       end, 210, "Takes the last spell that damaged you (in a fight) and adds it to the list." },
       { "Put the list back", function() C.meters.avoidlist = nil if O.Refresh then O:Refresh() end end, 150, "Back to the built-in list." },
@@ -1406,7 +1406,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
         mc.tcolsafe, mc.tcolnear, mc.tcolover = "0.35,1,0.35,1", "1,0.82,0.23,1", "1,0.29,0.23,1"
         if M.RefreshThreat then M.RefreshThreat() end
         O:Refresh()
-      end, 170, "Every top-line colour (and the label's safe / close / past colours) back to pfUI Octo's own.", role = "save" },
+      end, 170, "Every top-line colour (and the label's safe / close / past colours) back to UpsiUI's own.", role = "save" },
     })
 
     W.Card(p, "What is on the way", { icon = "Interface\\Icons\\Spell_Shadow_AbominationExplosion",

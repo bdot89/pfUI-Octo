@@ -23,7 +23,7 @@ for _, n in ipairs(names) do
 end
 local good, err = pcall(fn)
 ok(good, "the Group Finder skin runs: " .. tostring(err))
-ok(LFTFrame.backdrop, "the Group Finder window gets pfUI's panel")
-ok(LFTFrameTab1.backdrop and LFTFrameTab2.backdrop, "its Group Browser / Dungeon Finder tabs are pfUI's")
-ok(LFTRoleCheckFrameTimer.backdrop and LFTGroupReadyFrameTimer.backdrop, "the countdown bars are pfUI's")
+ok(LFTFrame.backdrop, "the Group Finder window gets UpsiUI's panel")
+ok(LFTFrameTab1.backdrop and LFTFrameTab2.backdrop, "its Group Browser / Dungeon Finder tabs are UpsiUI's")
+ok(LFTRoleCheckFrameTimer.backdrop and LFTGroupReadyFrameTimer.backdrop, "the countdown bars are UpsiUI's")
 for _, n in ipairs(names) do _G[n] = keep[n] end

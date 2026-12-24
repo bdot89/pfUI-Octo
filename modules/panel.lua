@@ -1028,7 +1028,7 @@ pfUI:RegisterModule("panel", "vanilla:tbc", function()
   -- window n in the panel (on) or floating (off); false when the panel is full
   function pfUI.panel.ArrowDock(n, on)
     if on and not pfUI.panel.ArrowDocks(n) and table.getn(pfUI.panel.ArrowMeters()) >= pfUI.panel.ARROWMAX then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r meters: the bottom panel holds " .. pfUI.panel.ARROWMAX
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r meters: the bottom panel holds " .. pfUI.panel.ARROWMAX
         .. " windows - set one of them to Floating first.")
       return false
     end

@@ -177,7 +177,7 @@ pfUI:RegisterModule("text-options", "vanilla:tbc", function ()
       table.insert(tiles.font, b)
     end
     Grid({ { "", "As it is", "No change: every part keeps the font it has." },
-      { "own", "pfUI's own", "This place keeps pfUI's own font, whatever Everything says." } }, 2, 26, Font)
+      { "own", "UpsiUI's own", "This place keeps UpsiUI's own font, whatever Everything says." } }, 2, 26, Font)
     for _, g in ipairs(GALLERY) do
       W.Note(p, g[1])
       local list = {}
@@ -187,7 +187,7 @@ pfUI:RegisterModule("text-options", "vanilla:tbc", function ()
       end
       Grid(list, 4, 28, Font)
     end
-    W.Dropdown(p, "More fonts", "Every font pfUI knows, also those of other add-ons you have.", function()
+    W.Dropdown(p, "More fonts", "Every font UpsiUI knows, also those of other add-ons you have.", function()
       local out = { { key = "", label = "As it is" } }
       for _, f in ipairs(W.Fonts()) do table.insert(out, { key = f.key, label = f.label, font = f.key }) end
       return out
@@ -197,7 +197,7 @@ pfUI:RegisterModule("text-options", "vanilla:tbc", function ()
     W.Card(p, "3  Style")
     local styles = { { "", "As it is", tip = "No change." } }
     for _, s in ipairs(E.STYLES) do table.insert(styles, { s.key, s.label, tip = s.tip, style = s }) end
-    table.insert(styles, { "own", "pfUI's own", tip = "This place keeps pfUI's own style, whatever Everything says." })
+    table.insert(styles, { "own", "UpsiUI's own", tip = "This place keeps UpsiUI's own style, whatever Everything says." })
     Grid(styles, 5, 40, function(b, d)
       b.style, b.st, b.word = d[1], d.style, d[2]
       b.label:SetText(d[2])
@@ -218,8 +218,8 @@ pfUI:RegisterModule("text-options", "vanilla:tbc", function ()
         return GetStringColor(v)
       end, function(r, g, b) Set("shade", string.format("%.3f,%.3f,%.3f,1", r, g, b), true) end, "0,0,0,1")
     W.Buttons(p, {
-      { "Reset this place", function() E.Reset(picked) W.Refresh(p) paint() end, 150, "Back to how pfUI sets it." },
-      { "Reset all text", function() E.Reset() W.Refresh(p) paint() end, 150, "Everything and every place back to how pfUI sets them." },
+      { "Reset this place", function() E.Reset(picked) W.Refresh(p) paint() end, 150, "Back to how UpsiUI sets it." },
+      { "Reset all text", function() E.Reset() W.Refresh(p) paint() end, 150, "Everything and every place back to how UpsiUI sets them." },
     })
     -- (from pfUI's old Settings > General page) the fonts under all of it
     W.Card(p, "Game fonts", { tip = "The font every text starts from, and the texts the game draws itself. Changes after a reload; names and damage numbers after you log in again." })
@@ -240,7 +240,7 @@ pfUI:RegisterModule("text-options", "vanilla:tbc", function ()
     O.Drop(p, "Names over heads", "Drawn by the game.", Fonts(), GG, "font_unit_name", Later)
     O.Drop(p, "Damage numbers", "The game's own numbers over units. Invisible hides them.",
       Fonts({ key = "Interface\\AddOns\\pfUI\\fonts\\AdobeBlank.ttf", label = "Invisible" }), GG, "font_combat", Later)
-    O.PfChk(p, "Keep the game's own fonts", "pfUI leaves every font as the game has it.", GG, "font_blizzard", Later)
+    O.PfChk(p, "Keep the game's own fonts", "UpsiUI leaves every font as the game has it.", GG, "font_blizzard", Later)
     O.PfChk(p, "Font for my language", "Picks a font that has your client language's letters.", GG, "force_region", Later)
 
     function paint()

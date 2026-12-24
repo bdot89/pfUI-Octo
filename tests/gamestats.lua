@@ -134,7 +134,7 @@ rawset(_G, "CreateFrame", make)
 ok(good, "the game's Stats tab is skinned" .. (good and "" or (": " .. tostring(err))))
 if good then
   ok(not art:GetTexture(), "its old window art is gone")
-  ok(OS.tab.backdrop and not OS.fitter:GetScript("OnUpdate"), "its tab is pfUI's, and the game no longer sizes the tab row")
+  ok(OS.tab.backdrop and not OS.fitter:GetScript("OnUpdate"), "its tab is UpsiUI's, and the game no longer sizes the tab row")
   OS.FitCheck()
   ok(fought == 0, "the game's own tab fit does nothing any more")
   local fine, e = pcall(OS.UpdateCategories)

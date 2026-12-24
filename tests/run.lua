@@ -41,7 +41,7 @@ MAX_PARTY_MEMBERS, MAX_RAID_MEMBERS, NUM_CHAT_WINDOWS = 4, 40, 7
 NUM_ACTIONBAR_BUTTONS, NUM_SHAPESHIFT_SLOTS, NUM_PET_ACTION_SLOTS = 12, 10, 10
 
 function GetAddOnInfo(name)
-  if name == "pfUI" then return "pfUI", "|cff33ffccpf|cffffffffUI |cff8888ccOcto", "", 1, 1 end
+  if name == "pfUI" then return "pfUI", "|cff33b3ffUpsi|cffffffffUI", "", 1, 1 end
   return nil
 end
 function GetAddOnMetadata(name, field)
@@ -150,7 +150,7 @@ local MUST_LOAD = { "macroicons", "addonskin", "themes", "mcrunes", "bosstimers"
 -- (5 Dec 2026) env\locales_<xx>.lua build only the client's own game text; the tests check every language
 PFUI_ALL_LOCALES = true
 local files = Mock.Files(DIR, "pfUI.toc", function(p) return string.find(p, "^pfquest/") end)
-ok(table.getn(files) > 100, "toc lists pfUI's files (got " .. table.getn(files) .. ")")
+ok(table.getn(files) > 100, "toc lists UpsiUI's files (got " .. table.getn(files) .. ")")
 -- Lua 5.0 reads an unknown escape like "\+" as "+"; LuaJIT refuses it
 local function load50(path)
   local h = io.open(path, "rb")
@@ -227,7 +227,7 @@ for _, f in ipairs(files) do
 end
 error = realError
 
-ok(pfUI and pfUI.version, "pfUI table exists")
+ok(pfUI and pfUI.version, "UpsiUI table exists")
 
 -- pfUI's loader (pfUI.lua Start) reports a module that fails through the
 -- error handler and goes on with the rest: note which module it was
@@ -319,7 +319,7 @@ do
   end
 end
 seterrorhandler(pfErrorHandler)
-ok(Mock.errorhandler == pfErrorHandler, "pfUI's error handler back")
+ok(Mock.errorhandler == pfErrorHandler, "UpsiUI's error handler back")
 ok(pfUI.bootup == nil, "bootup finished")
 ok(pfUI.version.string == "5.5.4", "upstream version read from the toc (" .. tostring(pfUI.version.string) .. ")")
 
@@ -770,12 +770,12 @@ if S then
   local encoded = S.enc(S.compress(text))
   local decoded = S.decompress(S.dec(encoded))
   ok(S.decompress(S.compress(text)) == text, "compress round trip")
-  ok(S.dec(S.enc("hello world, pfUI!")) == "hello world, pfUI!", "base64 round trip")
+  ok(S.dec(S.enc("hello world, UpsiUI!")) == "hello world, UpsiUI!", "base64 round trip")
   -- (16 Nov 2026) the fast base64 writes what pfUI's old one did: strings shared before still import
   ok(S.enc("Man") == "TWFu" and S.enc("Ma") == "TWE=" and S.enc("M") == "TQ==", "base64 is the standard one")
   ok(S.dec("TWFu") == "Man" and S.dec("TWE=") == "Ma" and S.dec("TQ==") == "M" and S.dec("T(Fu") == nil, "base64 reads back, refuses junk")
   do
-    local big = string.rep("pfUI Octo profile line \1\200\255 ", 6000)
+    local big = string.rep("UpsiUI profile line \1\200\255 ", 6000)
     local e = S.enc(big)
     local lines, longest = 0, 0
     for l in string.gfind(e .. "\n", "([^\n]*)\n") do lines = lines + 1 if string.len(l) > longest then longest = string.len(l) end end
@@ -1924,13 +1924,13 @@ if pfUI.sct and SB and SB.db then
   local CTX = SB.SCT
   local s = pfUI_config.sct
   local tableBefore = SB.db.sct
-  ok(s.speed == 1 and not s.fromOctoBG, "at pfUI's load: defaults (OctoBG not loaded yet)")
+  ok(s.speed == 1 and not s.fromOctoBG, "at UpsiUI's load: defaults (OctoBG not loaded yet)")
   -- OctoBG loads after pfUI; at login its settings are there (combat text was off in OctoBG)
   OctoBGDB = { sct = { speed = 1.5, enabled = false, areas = { inc = { x = -321, size = 24 } } } }
   pfUI.sct.ImportOctoBG()
   ok(s.speed == 1.5 and s.areas.inc.x == -321 and s.areas.inc.size == 24, "OctoBG's combat text settings copied at login")
   ok(s.fromOctoBG, "marked as copied from OctoBG")
-  ok(s.enabled == true, "pfUI's on / off kept (OctoBG's was off)")
+  ok(s.enabled == true, "UpsiUI's on / off kept (OctoBG's was off)")
   ok(SB.db.sct == tableBefore, "the same settings table (live options keep working)")
   s.speed = 1.2
   pfUI.sct.ImportOctoBG()
@@ -1943,7 +1943,7 @@ if pfUI.sct and SB and SB.db then
   -- login: the five areas are built as pfUI movers
   SB:Fire("OBG_INIT")
   local inc = pfCombatTextIncoming
-  ok(inc and pfUI.movables["pfCombatTextIncoming"], "areas are pfUI movers (/moveui)")
+  ok(inc and pfUI.movables["pfCombatTextIncoming"], "areas are UpsiUI movers (/moveui)")
   ok(pfCombatTextNotes and pfCombatTextOutgoing and pfCombatTextHealing and pfCombatTextExtra, "all five areas")
   local _, _, _, ax, ay = inc:GetPoint()
   ok(ax == -321, "area placed from its x (" .. tostring(ax) .. ")")
@@ -2061,8 +2061,8 @@ if MAP and MAP.ApplyStyle then
   end
 
   MAP.ApplyStyle()
-  ok(mask == pfUI.media["img:minimap"], "default: pfUI's square mask")
-  ok(MAP.backdrop:IsShown() and not pfMinimapOutline:IsShown(), "default: pfUI's frame, no outline")
+  ok(mask == pfUI.media["img:minimap"], "default: UpsiUI's square mask")
+  ok(MAP.backdrop:IsShown() and not pfMinimapOutline:IsShown(), "default: UpsiUI's frame, no outline")
 
   -- every shape has its mask and outline files
   for _, sh in ipairs({ "rounded", "rounder", "squircle", "octagon", "diamond", "corner-tl", "corner-tr", "corner-bl", "corner-br" }) do
@@ -2096,9 +2096,9 @@ if MAP and MAP.ApplyStyle then
   Mock.Run(pfMinimapArtAbove, "OnUpdate", 1)
   ok(tonumber(before) ~= 0, "rune circle spins (" .. tostring(before) .. " degrees a second)")
   MAP.ApplyPreset("pfui")
-  ok(MS.shape == "square" and MS.border == "pfui" and MS.art1 == "none", "back to pfUI's square")
+  ok(MS.shape == "square" and MS.border == "pfui" and MS.art1 == "none", "back to UpsiUI's square")
   MAP.ApplyStyle()
-  ok(MAP.backdrop:IsShown(), "pfUI frame back")
+  ok(MAP.backdrop:IsShown(), "UpsiUI frame back")
 
   -- buttons: never / mouse over
   MS.clock = "hide"
@@ -2437,7 +2437,7 @@ if previewDir then
   end
   local ar, ag, ab = pfUI.api.GetAccentColor()
   local accent = string.format("rgb(%d,%d,%d)", ar * 255, ag * 255, ab * 255)
-  local html = { "<!doctype html><meta charset=utf-8><title>pfUI Octo options preview</title><style>",
+  local html = { "<!doctype html><meta charset=utf-8><title>UpsiUI options preview</title><style>",
     "body{background:#0b0b0b;color:#eee;font:13px 'PT Sans Narrow',Arial Narrow,sans-serif;margin:16px}",
     ".page{position:relative;width:" .. PAGE_WIDTH .. "px;background:#161616;border:1px solid #000;margin:0 0 24px 0;overflow:hidden}",
     ".g{position:absolute;background:rgba(255,255,255,.03);border:1px solid #383838}",
@@ -2499,7 +2499,7 @@ end
 
 do
   local O = pfUI.octoui and pfUI.octoui.Options
-  ok(O and O.frame == pfUI.gui, "pfUI's window has the Octo shell")
+  ok(O and O.frame == pfUI.gui, "UpsiUI's window has the Octo shell")
   if O and O.frame then
     pfUI.gui:Show()
     ok(pfUI.deferred == nil and O.pages and O.BUILD and O.BUILD.octoloot, "opening the options starts the waiting pages (OctoLoot's is there)")
@@ -2514,7 +2514,7 @@ do
     ok(abs and table.getn(abs[2]) == 5, "Action Bars section with its five pages")
     local oldab = 0
     for k in pairs(O.legacy) do if string.find(k, "^l:Actionbar") then oldab = oldab + 1 end end
-    ok(oldab == 0, "pfUI's old Actionbar pages are gone from the list")
+    ok(oldab == 0, "UpsiUI's old Actionbar pages are gone from the list")
     -- (12 Dec 2026) Simple: Paging and Gryphons leave the Action Bars tabs; All options brings them back
     do
       local WW = pfUI.octoui.W
@@ -2785,14 +2785,14 @@ do
     for _, k in ipairs({ "l:Minimap/Minimap", "l:XP Bar/Experience Bar", "l:Buffs/Player Buff Bar" }) do
       if not lkey and O.legacy[k] then lkey = k end
     end
-    ok(lkey ~= nil, "pfUI's own pages are in the topic list (" .. tostring(lkey) .. ")")
+    ok(lkey ~= nil, "UpsiUI's own pages are in the topic list (" .. tostring(lkey) .. ")")
     if lkey then
       O:Select(lkey)
       local l = O.legacy[lkey]
-      ok(l.cat.area:IsShown() and l.page.area:IsShown() and not ctg.frame:IsShown(), "a pfUI page shows in place of the Octo page")
+      ok(l.cat.area:IsShown() and l.page.area:IsShown() and not ctg.frame:IsShown(), "a UpsiUI page shows in place of the Octo page")
       ok(l.cat:GetParent() == O.hidden, "the old tree button is tucked away")
       local content = l.page.area.scroll and l.page.area.scroll.content
-      ok(content and content.octoSkinned, "pfUI's page gets OctoBG's look")
+      ok(content and content.octoSkinned, "UpsiUI's page gets OctoBG's look")
       local sliders, skinned = 0, 0
       for _, c in ipairs(content and { content:GetChildren() } or {}) do
         if c.cellkind == "slider" then sliders = sliders + 1 if c.input.fill then skinned = skinned + 1 end end
@@ -2872,7 +2872,7 @@ do
     O.quickFind:SetText("castbar")
     legacy = 0
     for _, e in ipairs(O.results or {}) do if e.legacy then legacy = legacy + 1 end end
-    ok(legacy > 0, "Find: pfUI settings for castbar (" .. legacy .. ")")
+    ok(legacy > 0, "Find: UpsiUI settings for castbar (" .. legacy .. ")")
     local first = O.results and O.results[1]
     if first then
       local rok, rerr = pcall(function() O:Reveal(first) end)
@@ -2960,7 +2960,7 @@ do
     AB.ApplyPreset("game")
     ok(b.octoFrame and b.octoFrame.want, "the Game look uses the game's frame")
     AB.ApplyPreset("pfui")
-    ok(not (b.octoFrame.want or b.octoGloss.want), "pfUI's look adds nothing over the icon")
+    ok(not (b.octoFrame.want or b.octoGloss.want), "UpsiUI's look adds nothing over the icon")
     -- effects (EllesmereUI's ideas): hover / press looks
     local cb = pfUI_config.bars
     cb.hover_style, cb.press_style = "inner", "border"
@@ -3023,7 +3023,7 @@ do
     ok(b.octoSlot and b.octoSlot:IsShown(), "empty slot fill")
     cb.slot_style = "pfui"
     pfUI.bars:UpdateConfig()
-    ok(not b.octoSlot:IsShown(), "pfUI's slot again")
+    ok(not b.octoSlot:IsShown(), "UpsiUI's slot again")
     if b.equipped then
       cb.eq_style = "border"
       b.equipped:Show()
@@ -3031,7 +3031,7 @@ do
       ok(b.octoEq and b.octoEq:IsShown(), "equipped items get a quality border")
       cb.eq_style = "fill"
       AB.Equipped(b)
-      ok(not b.octoEq:IsShown(), "and only the tint in pfUI's style")
+      ok(not b.octoEq:IsShown(), "and only the tint in UpsiUI's style")
       b.equipped:Hide()
     end
   end
@@ -3924,10 +3924,10 @@ do
       Minimap:SetParent(UIParent)
       mm:SetAlpha(0)
       mm.GuardCheck()
-      ok(Minimap:GetParent() == mm and mm:GetAlpha() > .05, "out of pfUI's frame or see-through: put back")
+      ok(Minimap:GetParent() == mm and mm:GetAlpha() > .05, "out of UpsiUI's frame or see-through: put back")
       mm:Hide()
       mm.GuardCheck()
-      ok(mm:IsShown(), "pfUI's map frame hidden: shown again")
+      ok(mm:IsShown(), "UpsiUI's map frame hidden: shown again")
       -- your own Toggle Minimap is left alone
       mm.guard.toggled = true
       Minimap:Hide()
@@ -4076,10 +4076,10 @@ do
       local ownSpot
       -- (26 Nov 2026, user: OctoLoot's button "should drop into the menu like the rest") it is collected too
       for _, n in ipairs(pfUI.addonbuttons:List()) do if string.find(n, "^pf") and n ~= "pfGearMinimapButton" and n ~= "pfUIMinimapButton" and n ~= "pfOctoLootMinimapButton" then ownSpot = n end end
-      ok(not ownSpot, "pfUI's own parts are left alone (" .. tostring(ownSpot) .. ")")
+      ok(not ownSpot, "UpsiUI's own parts are left alone (" .. tostring(ownSpot) .. ")")
       local takenOcto
       for _, n in ipairs(pfUI.addonbuttons:List()) do if n == "pfUIMinimapButton" then takenOcto = true end end
-      ok(takenOcto, "the pfUI Octo minimap button goes into the addon button bar like the rest")
+      ok(takenOcto, "the UpsiUI minimap button goes into the addon button bar like the rest")
       -- a lit button row: on while its check says so
       local litOn = false
       local litPage = { items = {}, cur = { parent = UIParent, x0 = 0, y0 = 0, lastX = 0, width = 600 } }
@@ -4112,7 +4112,7 @@ do
     local was = { c.portrait, c.o_bz, c.o_stance, c.bartexture, c.o_skin }
     c.portrait, c.o_bz = "left", "1"
     f:UpdateConfig()
-    ok(f.bz and f.bz:IsShown() and not f.portrait:IsShown() and f.bz.mirror, "Blizzard portrait on, pfUI's square one hidden, art mirrored")
+    ok(f.bz and f.bz:IsShown() and not f.portrait:IsShown() and f.bz.mirror, "Blizzard portrait on, UpsiUI's square one hidden, art mirrored")
     ok(f.bz.art[1]:IsShown() and not f.bz.art[2]:IsShown(), "the player has the plain ring, no dragon")
     -- an elite target gets the dragon (head and tail pieces too)
     local label = f.label
@@ -4171,7 +4171,7 @@ do
       "classic mode: Shadowform on Blizzard's player frame")
     pfUI_config.blizz.unitframes = "0"
     BZ.GameStance()
-    ok(gi and not gi:IsShown(), "and gone when pfUI's frames are back")
+    ok(gi and not gi:IsShown(), "and gone when UpsiUI's frames are back")
     Mock.units.player = nil
     _G.PlayerFrame, _G.PlayerFrameHealthBar, pfUI_config.blizz.unitframes = oldPF, oldBar, oldBlizz
     BZ.gameIcons.PlayerFrame = nil
@@ -4291,7 +4291,7 @@ do
     ok(sec and table.getn(sec[2]) == 5, "Unit Frames: five pages (Frames, Click casting, Cast bars, Target range, Power bar) instead of fifteen")
     local old = 0
     for k in pairs(O.legacy) do if string.find(k, "^l:Unit Frames") then old = old + 1 end end
-    ok(old == 0, "pfUI's own Unit Frames pages are gone from the list")
+    ok(old == 0, "UpsiUI's own Unit Frames pages are gone from the list")
     pfUI.gui:Show()
     for _, pg in ipairs(sec and sec[2] or {}) do
       local good, err = pcall(function() O:Select("o:" .. pg[1]) end)
@@ -4458,7 +4458,7 @@ do
     end
     if M and M.sets.player then
       local f = M.sets.player.frames[1]
-      ok(f.octoPreview and f.label == "player" and f:GetParent() == M.sets.player, "a real pfUI frame, on your character, inside the box")
+      ok(f.octoPreview and f.label == "player" and f:GetParent() == M.sets.player, "a real UpsiUI frame, on your character, inside the box")
       ok(f:GetFrameStrata() == "FULLSCREEN" and f.hp:GetFrameStrata() == "FULLSCREEN", "drawn above the options window")
       ok(f:GetScript("OnClick") == nil and f:GetScript("OnUpdate") == nil, "the preview frame does nothing on its own")
       -- every part has a spot, and every spot opens its own card
@@ -4522,7 +4522,7 @@ do
       if fh then fh:close() end
       ok(src ~= "" and not string.find(src, "pfUI.uf.focus.label = nil", 1, true)
         and string.find(src, "if found_label then pfUI.uf.focus.label = found_label end", 1, true),
-        "the macros' /focus wrapper leaves pfUI's own focus alone")
+        "the macros' /focus wrapper leaves UpsiUI's own focus alone")
     end
     -- (6 Dec 2026, user: "dragon size should be individual on each frame") each frame's own dragon size
     do
@@ -4924,7 +4924,7 @@ do
     -- the first load gave Plater's look once; the presets switch looks
     ok(S.firstlook == "1" and pfUI_config.nameplates.heighthealth == "12" and S.castlayout == "plater", "first load: Plater's look")
     P.ApplyPreset("pfui")
-    ok(pfUI_config.nameplates.heighthealth == "8" and S.indicator == "none" and S.castlayout == "pfui", "pfUI look preset")
+    ok(pfUI_config.nameplates.heighthealth == "8" and S.indicator == "none" and S.castlayout == "pfui", "UpsiUI look preset")
     P.ApplyPreset("plater")
     ok(pfUI_config.nameplates.width == "130" and S.indicator == "arrows", "Plater look preset")
 
@@ -5044,7 +5044,7 @@ do
     end
     game.GetRegions = function() return unpack(regions) end
     local good, err = xpcall(function() NP.OnCreate(game) end, debug.traceback)
-    ok(good, "pfUI makes its overlay on a game plate: " .. tostring(err))
+    ok(good, "UpsiUI makes its overlay on a game plate: " .. tostring(err))
     local plate = game.nameplate
     local o = plate and plate.octo
     ok(o ~= nil, "our parts are built on it")
@@ -5215,7 +5215,7 @@ do
       ok(o.skinH:IsShown() and o.skinC:IsShown(), "shadow skin around the bars")
       S.skin = "pfui"
       P.Configure(plate)
-      ok(not o.skinH:IsShown(), "pfUI skin: only pfUI's own border")
+      ok(not o.skinH:IsShown(), "UpsiUI skin: only UpsiUI's own border")
       -- test mode: pretend threat states and casts on real plates
       P.Test(60)
       ok(P.Testing(), "test mode on")
@@ -5328,7 +5328,7 @@ do
         pfUI_config.nameplates.showdebuffs = "1"
         P.Test(30)
         NP:OnDataChanged(plate)
-        ok(pfUI_config.nameplates.showdebuffs == "1", "pfUI's debuff setting is left as it was")
+        ok(pfUI_config.nameplates.showdebuffs == "1", "UpsiUI's debuff setting is left as it was")
         local shown = 0
         for _, f in ipairs(o.aicons or {}) do if f:IsShown() then shown = shown + 1 end end
         local bigs = 0
@@ -5528,9 +5528,9 @@ do
       pfUI_config.plates.castlayout = "pfui"
       P.Refresh()
       local pt = fp.castbar.spell:GetPoint(1)
-      ok(pt == "CENTER", "pfUI cast layout: the spell name centred again (" .. tostring(pt) .. ")")
+      ok(pt == "CENTER", "UpsiUI cast layout: the spell name centred again (" .. tostring(pt) .. ")")
       local ip = fp.castbar.icon:GetPoint(1)
-      ok(ip == "BOTTOMLEFT", "pfUI cast layout: the icon right of the bars (" .. tostring(ip) .. ")")
+      ok(ip == "BOTTOMLEFT", "UpsiUI cast layout: the icon right of the bars (" .. tostring(ip) .. ")")
       pfUI_config.plates.castlayout = "plater"
       P.Refresh()
       local ip2 = fp.castbar.icon:GetPoint(1)
@@ -5555,7 +5555,7 @@ do
         seen[n] = true
         if pf > 0 then seen.pfui = true end
       end
-      ok(seen[0] and seen[3] and seen[5] and not seen.pfui, "our orbs roll on the sample target (pfUI's squares stay hidden)")
+      ok(seen[0] and seen[3] and seen[5] and not seen.pfui, "our orbs roll on the sample target (UpsiUI's squares stay hidden)")
       pfUI_config.plates.cpempty, pfUI_config.plates.cpspend = cpemptyWas, cpspendWas
       pfUI_config.nameplates.cpdisplay = "0"
       -- every part is clickable; parts with a place can be dragged
@@ -5609,7 +5609,7 @@ do
         local h0 = tonumber(S.castheight)
         Mock.Run(cast, "OnMouseWheel", 1)
         ok(tonumber(S.castheight) == h0, "the plain wheel leaves sizes alone (it scrolls the page)")
-        ok(rawget(pfUI.env, "this") == nil, "passing the wheel on leaves no pfUI-only `this` behind")
+        ok(rawget(pfUI.env, "this") == nil, "passing the wheel on leaves no UpsiUI-only `this` behind")
         Mock.shift = true
         Mock.Run(cast, "OnMouseWheel", 1)
         Mock.shift = nil
@@ -5879,7 +5879,7 @@ do
     ok(textured >= 5 and fonted >= 5, "menus picture the textures and fonts (" .. textured .. " / " .. fonted .. ")")
     local old = 0
     for k in pairs(O.legacy) do if string.find(k, "^l:Nameplates") then old = old + 1 end end
-    ok(old == 0, "pfUI's own Nameplates page is gone from the list")
+    ok(old == 0, "UpsiUI's own Nameplates page is gone from the list")
     O.quickFind:SetText("debuff")
     local octo, legacy = 0, 0
     for _, e in ipairs(O.results or {}) do
@@ -6531,38 +6531,38 @@ end
 
 do
   local BZ = pfUI.blizz
-  ok(BZ and BZ.S and BZ.snap[PlayerFrame], "the Blizzard switch noted Blizzard's frames before pfUI")
+  ok(BZ and BZ.S and BZ.snap[PlayerFrame], "the Blizzard switch noted Blizzard's frames before UpsiUI")
   ok(BZ and BZ.GROUPS and BZ.snap[MinimapBorderTop], "the switch module ran to the end (textures noted too)")
   if BZ then
     BZ.Ready()
-    ok(BZ.ready and BZ.globals.ToggleBackpack.octo, "pfUI's own functions noted after every module ran")
+    ok(BZ.ready and BZ.globals.ToggleBackpack.octo, "UpsiUI's own functions noted after every module ran")
     -- every section switches both ways without an error
     for id, s in pairs(BZ.S) do
       ok(BZ.Set(id, "blizz") and pfUI_config.blizz[id] == "1", id .. ": to Blizzard's")
-      ok(BZ.Set(id, "octo") and pfUI_config.blizz[id] == "0", id .. ": back to pfUI Octo's")
+      ok(BZ.Set(id, "octo") and pfUI_config.blizz[id] == "0", id .. ": back to UpsiUI's")
     end
     -- unit frames: pfUI's out of sight, the game's player frame listening again
     local pf = pfUI.uf and pfUI.uf.player
     BZ.Set("unitframes", "blizz")
-    ok(pf and pf:GetParent() == BZ.hider and PlayerFrame:IsShown(), "Blizzard unit frames: pfUI's player frame away, the game's shown")
+    ok(pf and pf:GetParent() == BZ.hider and PlayerFrame:IsShown(), "Blizzard unit frames: UpsiUI's player frame away, the game's shown")
     BZ.Set("unitframes", "octo")
     ok(pf:GetParent() ~= BZ.hider and not PlayerFrame:IsShown(), "and back")
     -- the minimap goes home and comes back
     BZ.Set("minimap", "blizz")
-    ok(Minimap:GetParent() ~= pfUI.minimap and pfUI.minimap:GetParent() == BZ.hider, "Blizzard minimap: out of pfUI's frame")
+    ok(Minimap:GetParent() ~= pfUI.minimap and pfUI.minimap:GetParent() == BZ.hider, "Blizzard minimap: out of UpsiUI's frame")
     BZ.Set("minimap", "octo")
-    ok(Minimap:GetParent() == pfUI.minimap and pfUI.minimap:GetParent() ~= BZ.hider, "and back in pfUI's")
+    ok(Minimap:GetParent() == pfUI.minimap and pfUI.minimap:GetParent() ~= BZ.hider, "and back in UpsiUI's")
     -- bags: the game's functions, then pfUI's
     BZ.Set("bags", "blizz")
     ok(_G.ToggleBackpack == BZ.globals.ToggleBackpack.blizz, "Blizzard bags: the game's ToggleBackpack")
     BZ.Set("bags", "octo")
-    ok(_G.ToggleBackpack == BZ.globals.ToggleBackpack.octo, "and pfUI's again")
+    ok(_G.ToggleBackpack == BZ.globals.ToggleBackpack.octo, "and UpsiUI's again")
     -- chat: the game's windows and strings, then pfUI's panels again
     if pfUI.chat and pfUI.chat.left and ChatFrame1 then
       BZ.Set("chat", "blizz")
       ok(ChatFrame1:GetParent() ~= pfUI.chat.left and pfUI.chat.left:GetParent() == BZ.hider
         and _G.CHAT_GUILD_GET == BZ.globals.CHAT_GUILD_GET.blizz, "Blizzard chat: the game's windows and \"[Guild]\" names")
-      ok(pfUI.chat.RefreshChat(pfUI.chat) == nil and ChatFrame1:GetParent() ~= pfUI.chat.left, "pfUI's chat refresh leaves Blizzard's windows alone")
+      ok(pfUI.chat.RefreshChat(pfUI.chat) == nil and ChatFrame1:GetParent() ~= pfUI.chat.left, "UpsiUI's chat refresh leaves Blizzard's windows alone")
       -- (16 Nov 2026, Barbeque: separated chat windows on top of each other at every login) logging in with
       -- Blizzard's chat on, the main window is where the player left it - not put back on the default spot
       ChatFrame1.pfOnPanel = nil
@@ -6578,7 +6578,7 @@ do
       BZ.Set("chat", "blizz")
       a, _, _, x, y = ChatFrame1:GetPoint(1)
       ok(a == "BOTTOMLEFT" and x == 32 and y == 95 and ChatFrame1.pfOnPanel == nil,
-        "Blizzard chat from pfUI's panel: the main window goes to the game's own spot")
+        "Blizzard chat from UpsiUI's panel: the main window goes to the game's own spot")
       -- (16 Nov 2026, Barbeque's screenshot: "General" left of the window, under the other tabs) the first tab
       -- goes on the game's own anchor and its text inside it, whatever spot pfUI had given them
       local tab, text = _G.ChatFrame1Tab, _G.ChatFrame1TabText
@@ -6595,14 +6595,14 @@ do
         _G.FCF_SetTabPosition = keepPos
       end
       BZ.Set("chat", "octo")
-      ok(pfUI.chat.left:GetParent() ~= BZ.hider and _G.CHAT_GUILD_GET == BZ.globals.CHAT_GUILD_GET.octo, "and pfUI's chat back")
+      ok(pfUI.chat.left:GetParent() ~= BZ.hider and _G.CHAT_GUILD_GET == BZ.globals.CHAT_GUILD_GET.octo, "and UpsiUI's chat back")
     end
     -- tooltip: the game's anchor and backdrop
     BZ.Set("tooltip", "blizz")
     ok(_G.GameTooltip_SetDefaultAnchor == BZ.globals.GameTooltip_SetDefaultAnchor.blizz
       and (not pfUI.tooltip or pfUI.tooltip:GetParent() == BZ.hider), "Blizzard tooltip: the game's anchor")
     BZ.Set("tooltip", "octo")
-    ok(_G.GameTooltip_SetDefaultAnchor == BZ.globals.GameTooltip_SetDefaultAnchor.octo, "and pfUI's again")
+    ok(_G.GameTooltip_SetDefaultAnchor == BZ.globals.GameTooltip_SetDefaultAnchor.octo, "and UpsiUI's again")
     -- panels hide and come back
     BZ.Set("panels", "blizz")
     ok(not pfUI.panel or not pfUI.panel.left or pfUI.panel.left:GetParent() == BZ.hider, "Blizzard: no info panels")
@@ -6610,7 +6610,7 @@ do
     -- raid frames: pfUI's away, back
     if pfRaidCluster then
       BZ.Set("raid", "blizz")
-      ok(pfRaidCluster:GetParent() == BZ.hider, "Blizzard raid: pfUI's raid frames away")
+      ok(pfRaidCluster:GetParent() == BZ.hider, "Blizzard raid: UpsiUI's raid frames away")
       BZ.Set("raid", "octo")
       ok(pfRaidCluster:GetParent() ~= BZ.hider, "and back")
     end
@@ -6621,9 +6621,9 @@ do
       local pfToggle = _G.ToggleWorldMap
       BZ.Set("worldmap", "blizz")
       ok(_G.ToggleWorldMap == BZ.map.toggle and (not WorldMapFrame.backdrop or not WorldMapFrame.backdrop:IsShown()),
-        "Blizzard world map: the game's toggle, no pfUI frame")
+        "Blizzard world map: the game's toggle, no UpsiUI frame")
       BZ.Set("worldmap", "octo")
-      ok(_G.ToggleWorldMap == pfToggle, "and pfUI's map again")
+      ok(_G.ToggleWorldMap == pfToggle, "and UpsiUI's map again")
       _G.Cartographer = carto
     end
     ok(BZ.GROUPS["Unit Frames"][3] == "raid" and BZ.GROUPS["Minimap & Buffs"][3] == "worldmap", "raid and world map switches on their topics")
@@ -6632,7 +6632,7 @@ do
     ok(BZ.IsBlizz("panels") and pfOctoBlizzConfirm:IsShown() and BZ.confirm.id == "panels", "a switch to Blizzard's asks to be kept")
     Mock.now = Mock.now + 16
     Mock.Run(pfOctoBlizzConfirm, "OnUpdate", .1)
-    ok(not BZ.IsBlizz("panels") and not pfOctoBlizzConfirm:IsShown(), "not kept in 15 s: pfUI Octo's again")
+    ok(not BZ.IsBlizz("panels") and not pfOctoBlizzConfirm:IsShown(), "not kept in 15 s: UpsiUI's again")
     BZ.Pick("panels", "blizz")
     Mock.Run(BZ.confirm.keep, "OnClick")
     Mock.now = Mock.now + 16
@@ -6655,8 +6655,8 @@ do
       pfUI.gui:Show()
       O:Select("o:ufframes")
       ok(O.swap:IsShown() and O.swap.parts[1].octo.id == "unitframes" and O.swap.parts[2].octo.id == "castbar",
-        "Unit Frames pages: a pfUI Octo / Blizzard switch for frames and cast bar")
-      ok(O.swap.parts[1].octo.picked and not O.swap.parts[1].blizz.picked, "pfUI Octo lit while in use")
+        "Unit Frames pages: a UpsiUI / Blizzard switch for frames and cast bar")
+      ok(O.swap.parts[1].octo.picked and not O.swap.parts[1].blizz.picked, "UpsiUI lit while in use")
       Mock.Run(O.swap.parts[1].blizz, "OnClick")
       ok(pfUI_config.blizz.unitframes == "1" and O.swap.parts[1].blizz.picked, "one click: Blizzard's, lit")
       Mock.Run(O.swap.parts[1].octo, "OnClick")
@@ -6961,7 +6961,7 @@ do
       BZ.Movers("castbar", false)
       _G.UIParent_ManageFramePositions()
       ok(pfUI.movables.CastingBarFrame == nil and calls == 3 and placed == true,
-        "and it is the game's again when the part is pfUI Octo's")
+        "and it is the game's again when the part is UpsiUI's")
       pfUI_config.position.CastingBarFrame = keepPos
       rawset(_G, "UIParent_ManageFramePositions", fn)
       BZ.manageOrig = hook
@@ -7030,7 +7030,7 @@ end
 do
   local O = pfUI.octoui and pfUI.octoui.Options
   local BO = pfUI.buffsOcto
-  ok(BO and O and O.BUILD.bfbuffs and O.replaced[pfUI.env.T["Buffs"]], "Buffs page in place of pfUI's Buffs category")
+  ok(BO and O and O.BUILD.bfbuffs and O.replaced[pfUI.env.T["Buffs"]], "Buffs page in place of UpsiUI's Buffs category")
   if BO and O then
     pfUI.gui:Show()
     local good, err = pcall(function() O:Select("o:bfbuffs") end)
@@ -7560,7 +7560,7 @@ do
         -- environment, and every pfUI script after it read the wrong frame
         Mock.Run(sb.pfHoverbind, "OnEnter")
         Mock.Run(sb.pfHoverbind, "OnLeave")
-        ok(rawget(pfUI.env, "this") == nil, "hovering a gear button's overlay leaves pfUI's 'this' alone")
+        ok(rawget(pfUI.env, "this") == nil, "hovering a gear button's overlay leaves UpsiUI's 'this' alone")
         Mock.Run(sb.pfHoverbind, "OnKeyUp", "F")
         ok(binds.F == "PFGEARSLOT16", "hovering it and pressing F binds F to it")
         GR.ShowKeys()
@@ -8848,8 +8848,8 @@ do
       print("addoncompat: checked " .. tostring(checked) .. ", asked " .. table.getn(asked) .. ": " .. tostring(asked[1]))
     end
     ok(disabled[3] and not disabled[2], "asked again: Yes turns ShaguDPS off, No keeps pfQuest-master")
-    ok(pfUI_init.addons["pfQuest-master"] == true and string.find(asked[1] or "", "built into pfUI Octo", 1, true),
-      "the question names what pfUI Octo does; No is remembered")
+    ok(pfUI_init.addons["pfQuest-master"] == true and string.find(asked[1] or "", "built into UpsiUI", 1, true),
+      "the question names what UpsiUI does; No is remembered")
     ok(string.find(asked[table.getn(asked)] or "", "reload", 1, true), "a reload is offered after turning one off")
     pfUI_init.addons["pfQuest-master"] = nil
     _G.GetNumAddOns, _G.GetAddOnInfo, pfUI.env.CreateQuestionDialog, _G.DisableAddOn = realNum, realInfo, realAsk, realDis
@@ -8860,7 +8860,7 @@ end
 -- channel and no class colour while all three were on)
 do
   local cf = ChatFrame1
-  ok(cf and cf.HookAddMessage, "chat: pfUI's AddMessage sits on ChatFrame1")
+  ok(cf and cf.HookAddMessage, "chat: UpsiUI's AddMessage sits on ChatFrame1")
   if cf and cf.HookAddMessage then
     local got
     local hook = cf.HookAddMessage
@@ -8885,7 +8885,7 @@ do
     got = nil
     pcall(cf.AddMessage, cf, "[6. World] |Hplayer:Ulfsar|h[Ulfsar]|h: wts runecloth", 1, 1, 1)
     ok(got and string.find(got, "|h|cff%x%x%x%x%x%xUlfsar|h") and string.find(got, "[6]", 1, true),
-      "chat: a standalone pfQuest's chat hook still goes through pfUI's chat (" .. tostring(got) .. ")")
+      "chat: a standalone pfQuest's chat hook still goes through UpsiUI's chat (" .. tostring(got) .. ")")
     cf.AddMessage, cf.pfQuestHookAddMessage = cur, nil
     _G.C_PlayerCache = cache
     tx.time, tx.channelnumonly, tx.classcolor = was[1], was[2], was[3]
@@ -9205,7 +9205,7 @@ do
   pfUI_cache.profile = true
   P.load = {}
   P.Init()
-  ok(P.on and CreateFrame ~= P.make, "profiler on: pfUI's frames are timed")
+  ok(P.on and CreateFrame ~= P.make, "profiler on: UpsiUI's frames are timed")
   local f = P.make("Frame")
   P.Instrument(f, "modules/test.lua:1")
   local fn = function() now = now + 2 mem = mem + 3 end
@@ -9219,7 +9219,7 @@ do
   ok(f:GetScript("OnUpdate") == nil, "profiler: a cleared script reads nil")
   now = 1000
   local lines = P.Lines(5)
-  ok(lines[1] and string.find(lines[1], "pfUI profile", 1, true) and string.find(table.concat(lines, "\n"), "modules/test.lua:1 OnUpdate", 1, true), "profiler: the report names the line")
+  ok(lines[1] and string.find(lines[1], "UpsiUI profile", 1, true) and string.find(table.concat(lines, "\n"), "modules/test.lua:1 OnUpdate", 1, true), "profiler: the report names the line")
   pfUI_cache.profile, P.on, P.rows = nil, nil, {}
   CreateFrame = realCF
   _G.debugprofilestop, _G.gcinfo = realClock, realGc
@@ -9456,6 +9456,34 @@ do
   end
   ok(loops > 4000, "loopvars read every loop (" .. loops .. ")")
   ok(table.getn(bad) == 0, "no loop writes to its own counter: " .. table.concat(bad, ", "))
+end
+-- (24 Dec 2026) the add-on is called UpsiUI: no text may show the old name (tests\rebrand.lua says what may)
+do
+  local RB = dofile(DIR .. "/tests/rebrand.lua")
+  ok(RB.Old("Welcome to pfUI Octo!") and RB.Old("|cff33ccffpfUI|r: hello") and RB.Old("pfUI's own") and RB.Old("|cff33ffccpf|cffffffffUI|r: hi")
+    and RB.Old("ADD-ONS PFUI OCTO ALREADY DOES"), "rebrand: the old name is found")
+  ok(not RB.Old("Interface\\\\AddOns\\\\pfUI\\\\img\\\\x y") and not RB.Old("Original pfUI") and not RB.Old("pfUIOctoCheck")
+    and not RB.Old("run it in the pfUI folder"), "rebrand: the folder and Shagu's pfUI are left alone")
+  local bad, seen = {}, 0
+  for _, path in ipairs(files) do
+    local f = io.open(DIR .. "/" .. path, "rb")
+    local s = f and f:read("*a") or ""
+    if f then f:close() end
+    s = string.gsub(s, "\r", "")
+    if not string.find(path, "^pfquest[\\/]db") and not string.find(path, "octoboards%-data") then
+      -- (a translation file is one long [[ ]] text: its strings are read all the same)
+      local translated = string.find(path, "^env[\\/]octo") or string.find(path, "^env[\\/]translations")
+      for _, t in ipairs(RB.Strings(s)) do
+        seen = seen + 1
+        if RB.Old(t[1], translated) then table.insert(bad, path .. ":" .. t[2] .. " " .. string.sub(t[1], 1, 90)) end
+      end
+      if translated then RB.Pairs(s, path, bad) end
+    end
+  end
+  for i = 1, math.min(table.getn(bad), 40) do print("    old name: " .. bad[i]) end
+  ok(seen > 30000, "rebrand read every text (" .. seen .. ")")
+  ok(table.getn(bad) == 0, "rebrand: " .. table.getn(bad) .. " texts still show the old name")
+  ok(SlashCmdList.PFUI and SLASH_PFUI1 == "/pfui" and SLASH_PFUI2 == "/upsiui", "rebrand: /pfui and /upsiui both open the options")
 end
 -- (5 Dec 2026) last: Find a setting builds every page afresh; none may stay on screen
 dofile(DIR .. "/tests/searchleak.lua")

@@ -38,7 +38,7 @@ pfUI:RegisterModule("octorank", "vanilla:tbc", function ()
     kind = kind or OR.Engine()
     if kind == "wdi" then return "WhoDidIt" end
     if kind == "addon" then return "the OctoRank add-on" end
-    if kind == "pfui" then return "pfUI Octo" end
+    if kind == "pfui" then return "UpsiUI" end
     return "nobody (switched off)"
   end
 
@@ -154,7 +154,7 @@ pfUI:RegisterModule("octorank", "vanilla:tbc", function ()
   function OR.Open(what)
     local UI = UIof()
     if not UI then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffOcto|cffffd100Ranks|r: switched off - turn it on in pfUI's options (OctoRanks), then reload.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffOcto|cffffd100Ranks|r: switched off - turn it on in UpsiUI's options (OctoRanks), then reload.")
       return
     end
     if pfUI.gui and pfUI.gui.IsShown and pfUI.gui:IsShown() then pfUI.gui:Hide() end
@@ -192,7 +192,7 @@ pfUI:RegisterModule("octorank", "vanilla:tbc", function ()
 
   -- ---------------------------------------------------------------- telling people
   StaticPopupDialogs["PFUI_OCTORANK_ADDON"] = {
-    text = "OctoRank is built into pfUI Octo now (options > OctoRanks).\n\nYour times stay: it is the same save. "
+    text = "OctoRank is built into UpsiUI now (options > OctoRanks).\n\nYour times stay: it is the same save. "
       .. "Switch the separate OctoRank add-on off? (takes a reload)",
     button1 = "Off and reload", button2 = "Keep it",
     OnAccept = function()
@@ -209,7 +209,7 @@ pfUI:RegisterModule("octorank", "vanilla:tbc", function ()
       pfUI_cache.octorankHello = 1
       DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffOcto|cffffd100Ranks|r: every level-60 dungeon run is timed and ranked for you "
         .. "- from the first pull after zoning in to the last boss - and shared with everyone on the realm. Nothing to switch on. "
-        .. "|cffffd100/ranks|r or pfUI options > OctoRanks.")
+        .. "|cffffd100/ranks|r or UpsiUI options > OctoRanks.")
     end
     if kind == "addon" and not pfUI_cache.octorankAsked then
       pfUI_cache.octorankAsked = 1

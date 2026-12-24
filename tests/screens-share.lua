@@ -61,7 +61,7 @@ end
 ok(rest, "nothing outside its parts was touched")
 ok(not pos.UIParent and not pos.pfPlayer and not pos.pfTarget and not pos.pfChatLeft, "and no bad places")
 for _, v in ipairs({ "Interface\\AddOns\\Other\\a", "Interface\\AddOns\\pfUI\\..\\x", "C:/x", "a|b", string.rep("x", 200) }) do ok(not SC.Fits("Interface\\AddOns\\pfUI\\img\\bar", v), "refused: " .. string.sub(v, 1, 30)) end
-ok(SC.Fits("Interface\\AddOns\\pfUI\\img\\bar", "Interface\\AddOns\\pfUI\\img\\bar_tukui") and SC.Fits("1,1,1,1", ".2,.3,.4,1") and not SC.Fits("1,1,1,1", "red"), "pfUI's own pictures and colours are fine")
+ok(SC.Fits("Interface\\AddOns\\pfUI\\img\\bar", "Interface\\AddOns\\pfUI\\img\\bar_tukui") and SC.Fits("1,1,1,1", ".2,.3,.4,1") and not SC.Fits("1,1,1,1", "red"), "UpsiUI's own pictures and colours are fine")
 for _, v in ipairs({ "", "x", "a~b~c~d", "Bad~WARRIOR.1.m~1920x1080;player,1,1,2,2,0,0~1.7;80;SN;cm~AAAA", string.rep("A", 20000) }) do ok(not SC.Read(v), "junk is no screen") end
 -- a tiny text that unpacks to megabytes
 local bomb = S.compress(string.rep("a", 400000))

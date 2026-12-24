@@ -21,7 +21,7 @@ pfUI:RegisterModule("range-options", "vanilla", function ()
     end, function() return pfUI.ConfigDefault(G(), key) end)
   end
   local function Fonts()
-    local list = { { key = "", label = "pfUI's font" } }
+    local list = { { key = "", label = "UpsiUI's font" } }
     local dd = pfUI.gui and pfUI.gui.dropdowns and pfUI.gui.dropdowns.fonts
     if type(dd) == "function" then dd = dd() end
     for _, e in ipairs(dd or {}) do

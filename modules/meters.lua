@@ -1780,7 +1780,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     if C.meters.keeplog == "0" or type(db) ~= "table" or db.v ~= 1 or type(db.fights) ~= "table" then return end
     local full = M.TooFull(M.MEM_LOAD)
     if full then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r meters: your fights from last time were left out - your add-ons use "
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r meters: your fights from last time were left out - your add-ons use "
         .. math.floor(full / 1024) .. " MB of memory, over " .. math.floor(M.MEM_LOAD / 1024) .. " MB they are not brought back. /pfperf map shows what uses it.")
       return
     end

@@ -63,7 +63,7 @@ do
 
   C.text.bars.font, C.text.bars.style, C.text.bars.size = "own", "own", "3"
   E.Apply()
-  ok(b.font[1] == "base.ttf" and b.font[2] > 14 and b.sh[1] == 0, "a place on its own: pfUI's font, its own size, no 3D")
+  ok(b.font[1] == "base.ttf" and b.font[2] > 14 and b.sh[1] == 0, "a place on its own: UpsiUI's font, its own size, no 3D")
   ok(a.font[1] == FIRA, "the other one keeps Everything's")
   C.text.bars.style = "pixel"
   E.Apply()

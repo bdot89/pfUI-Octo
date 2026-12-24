@@ -1621,7 +1621,7 @@ local function IsPendingDebuffCast(spellName, targetUnit)
                             end
                         elseif casterGuid then
                             CleveRoids.DebugChanged("PendingDebuff_other_" .. spellName,
-                                string.format("|cffff00ff[PendingDebuff]|r %s in pfUI pending but caster=%s (not ours) - skipping",
+                                string.format("|cffff00ff[PendingDebuff]|r %s in UpsiUI pending but caster=%s (not ours) - skipping",
                                     spellName, string.sub(tostring(casterGuid), 1, 16)))
                         end
                     end
@@ -2070,7 +2070,7 @@ function CleveRoids.ValidateSwingTimer(operator, amount)
     if percentElapsed == nil then
         -- Only show error once per session
         if not CleveRoids._swingTimerErrorShown then
-            DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [swingtimer] conditional requires SP_SwingTimer or pfUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
+            DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [swingtimer] conditional requires SP_SwingTimer or UpsiUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
             CleveRoids._swingTimerErrorShown = true
         end
         return false
@@ -2301,7 +2301,7 @@ function CleveRoids.ValidateNoSlamClip()
     local percentElapsed = CleveRoids.GetSwingPercentElapsed()
     if percentElapsed == nil then
         if not CleveRoids._slamClipErrorShown then
-            DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [noslamclip] conditional requires SP_SwingTimer or pfUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
+            DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [noslamclip] conditional requires SP_SwingTimer or UpsiUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
             CleveRoids._slamClipErrorShown = true
         end
         return false
@@ -2317,7 +2317,7 @@ function CleveRoids.ValidateNoNextSlamClip()
     local percentElapsed = CleveRoids.GetSwingPercentElapsed()
     if percentElapsed == nil then
         if not CleveRoids._slamClipErrorShown then
-            DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [nonextslamclip] conditional requires SP_SwingTimer or pfUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
+            DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [nonextslamclip] conditional requires SP_SwingTimer or UpsiUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
             CleveRoids._slamClipErrorShown = true
         end
         return false
@@ -7738,7 +7738,7 @@ CleveRoids.Keywords = {
                 local percentElapsed = CleveRoids.GetSwingPercentElapsed()
                 if percentElapsed == nil then
                     if not CleveRoids._swingTimerErrorShown then
-                        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [swingtimer] conditional requires SP_SwingTimer or pfUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
+                        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [swingtimer] conditional requires SP_SwingTimer or UpsiUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
                         CleveRoids._swingTimerErrorShown = true
                     end
                     return false
@@ -7770,7 +7770,7 @@ CleveRoids.Keywords = {
                 local percentElapsed = CleveRoids.GetSwingPercentElapsed()
                 if percentElapsed == nil then
                     if not CleveRoids._swingTimerErrorShown then
-                        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [swingtimer] conditional requires SP_SwingTimer or pfUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
+                        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [swingtimer] conditional requires SP_SwingTimer or UpsiUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
                         CleveRoids._swingTimerErrorShown = true
                     end
                     return false
@@ -7802,7 +7802,7 @@ CleveRoids.Keywords = {
                 local percentElapsed = CleveRoids.GetSwingPercentElapsed()
                 if percentElapsed == nil then
                     if not CleveRoids._swingTimerErrorShown then
-                        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [swingtimer] conditional requires SP_SwingTimer or pfUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
+                        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [swingtimer] conditional requires SP_SwingTimer or UpsiUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
                         CleveRoids._swingTimerErrorShown = true
                     end
                     return true
@@ -7834,7 +7834,7 @@ CleveRoids.Keywords = {
                 local percentElapsed = CleveRoids.GetSwingPercentElapsed()
                 if percentElapsed == nil then
                     if not CleveRoids._swingTimerErrorShown then
-                        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [swingtimer] conditional requires SP_SwingTimer or pfUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
+                        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [swingtimer] conditional requires SP_SwingTimer or UpsiUI (swing timer module). Get SP_SwingTimer at: https://github.com/jrc13245/SP_SwingTimer", 1, 0.5, 0.5)
                         CleveRoids._swingTimerErrorShown = true
                     end
                     return true

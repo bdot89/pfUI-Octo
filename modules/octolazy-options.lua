@@ -332,7 +332,7 @@ pfUI:RegisterModule("octolazy-options", "vanilla", function ()
     W.Live(p, function()
       return "Enemy flag carrier: |cffff5555" .. (lz.efc or "none") .. "|r     Yours: |cff55ff55" .. (lz.fc or "none") .. "|r"
     end)
-    W.Note(p, "Keys for them: Esc > Key Bindings > \"pfUI Octo: OctoLazy\" - target the enemy flag carrier, drop the flag "
+    W.Note(p, "Keys for them: Esc > Key Bindings > \"UpsiUI: OctoLazy\" - target the enemy flag carrier, drop the flag "
       .. "(or Slow Fall), duel the target or cancel the duel.")
   end
 
@@ -412,7 +412,7 @@ pfUI:RegisterModule("octolazy-options", "vanilla", function ()
     W.Card(p, "Key combinations", { icon = "Interface\\Icons\\INV_Misc_Key_03", tip = "Held for a moment, with nothing else pressed." })
     Chk(p, "Use key combinations", "Ctrl + Alt: open a trade with your target, or accept the trade. Ctrl + Shift: follow your target. Alt + Shift: inspect them.", "keys")
     Chk(p, "Ctrl + Alt + Shift logs out", nil, "keylogout")
-    W.Note(p, "More keys: Esc > Key Bindings > \"pfUI Octo: OctoLazy\" (flag carrier, drop the flag, duel, reload, log out). /lazy opens this section.")
+    W.Note(p, "More keys: Esc > Key Bindings > \"UpsiUI: OctoLazy\" (flag carrier, drop the flag, duel, reload, log out). /lazy opens this section.")
   end
 
   O:AddPage(SEC, "lzrolls", "Loot rolls", Rolls)

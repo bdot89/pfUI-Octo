@@ -90,8 +90,8 @@ do
     .. table.concat(bad, ", ") .. ")")
   local core, init = read("scrm/Core.lua") or "", read("scrm/Init.lua") or ""
   ok(string.find(core, 'pfUIOctoSCRM and arg1 == "pfUI"', 1, true) and string.find(core, "if not pfUIOctoSCRM then pcall(DisableAddOn", 1, true)
-    and string.find(core, 'pfUIOctoSCRM and addon == "pfUI"', 1, true), "it starts on pfUI's load and never switches pfUI off")
-  ok(string.find(init, "and not pfUIOctoSCRM then", 1, true), "no folder-name warning about pfUI's macrotweak")
+    and string.find(core, 'pfUIOctoSCRM and addon == "pfUI"', 1, true), "it starts on UpsiUI's load and never switches UpsiUI off")
+  ok(string.find(init, "and not pfUIOctoSCRM then", 1, true), "no folder-name warning about UpsiUI's macrotweak")
   local toc = read("pfUI.toc") or ""
   ok(string.find(toc, "scrm\\scrm.xml", 1, true) and string.find(toc, "CleveRoidMacros, CleveRoids_LearnedDurations", 1, true),
     "pfUI.toc loads it and keeps its saved variables")
@@ -151,7 +151,7 @@ end
 -- its macros, and a scan made before it loaded is dropped
 do
   local S = pfUI.scrm
-  ok(S and S.Apply and S.Login, "pfUI's side of it is there")
+  ok(S and S.Apply and S.Login, "UpsiUI's side of it is there")
   if S and pfUI.bars then
     local keepSkip, keepFlag = pfUI.bars.skip_macro, rawget(_G, "SRCM_LOADED")
     pfUI.bars.skip_macro = nil
@@ -183,7 +183,7 @@ do
     rawset(_G, "CleveRoidMacros", nil)
     pfUIOctoSCRMImport()
     ok(type(CleveRoidMacros) == "table" and CleveRoidMacros.realtime == 1 and pfUI_cache.scrmImport == nil,
-      "the copied settings are put back when pfUI's saved file has none")
+      "the copied settings are put back when UpsiUI's saved file has none")
     pfUI_cache.scrmImport = { macros = { realtime = 9 } }
     pfUIOctoSCRMImport()
     ok(CleveRoidMacros.realtime == 1, "settings already there are kept")

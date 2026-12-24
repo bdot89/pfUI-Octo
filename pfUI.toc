@@ -1,7 +1,7 @@
 ## Interface: 11200
-## Title: |cff33ffccpf|cffffffffUI |cff8888ccOcto
-## Author: Shagu, Octo edition by bdot89
-## Notes: A complete user interface replacement. Octo edition: ElvUI-style look, movers, install wizard, profiles, meters and combat text.
+## Title: |cff33b3ffUpsi|cffffffffUI
+## Author: Bdot89 (based on pfUI by Shagu)
+## Notes: Your whole interface in one addon, for OctoWoW: frames, bars, nameplates, meters, combat text, layouts. Formerly pfUI Octo, based on pfUI by Shagu.
 ## Notes-ruRU: Полная замена пользовательского интерфейса.
 ## Version: 5.5.4
 ## X-Octo-Version: 1.7.25

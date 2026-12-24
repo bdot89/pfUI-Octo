@@ -11,8 +11,8 @@ pfUI.winsizes = SZ
 SZ.LIST = {
   { "pfBag", "Bags", "Your bags." },
   { "pfBank", "Bank", "The bank window." },
-  { "pfAuction", "Auction house", "pfUI's auction house." },
-  { "pfMail", "Mailbox", "pfUI's mailbox." },
+  { "pfAuction", "Auction house", "UpsiUI's auction house." },
+  { "pfMail", "Mailbox", "UpsiUI's mailbox." },
   { "pfLootFrame", "Loot", "The loot window." },
   { "pfLootHistory", "Loot history", "What dropped and who got it." },
   { "pfOctoLoot", "OctoLoot", "The loot browser." },

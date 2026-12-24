@@ -19,7 +19,7 @@ pfUI:RegisterModule("octo-layouts", "vanilla", function ()
   L.ICON = { Normal = "Interface\\Icons\\INV_Misc_Map_01", Raid = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
              PvP = "Interface\\Icons\\INV_BannerPVP_02" }
 
-  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r layouts: " .. msg) end
+  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r layouts: " .. msg) end
   local function Copy(t)
     if type(t) ~= "table" then return t end
     local o = {}

@@ -1,7 +1,7 @@
 -- pfUI Octo: NEW marks on new options + opt-in defaults (modules/octo-new.lua), run by tests\run.lua
 local ok = octo_ok
 local N = pfUI.octonew
-ok(N and N.LIST and N.Store and N.Pending and pfUI.UpdateConfigOptIn, "octo-new loaded (pfUI.octonew, pfUI:UpdateConfigOptIn)")
+ok(N and N.LIST and N.Store and N.Pending and pfUI.UpdateConfigOptIn, "octo-new loaded (pfUI.octonew, UpsiUI:UpdateConfigOptIn)")
 if not N or not pfUI.UpdateConfigOptIn then return end
 
 -- ---------------------------------------------------------------- opt-in defaults
@@ -9,7 +9,7 @@ local fresh, cache = pfUI.freshInstall, pfUI_cache.octonew
 pfUI_config.octonewtest = nil
 pfUI.freshInstall = nil
 pfUI:UpdateConfigOptIn("octonewtest", nil, "feature", "1", "0")
-ok(pfUI_config.octonewtest.feature == "0", "a character that already had pfUI: a new feature starts off")
+ok(pfUI_config.octonewtest.feature == "0", "a character that already had UpsiUI: a new feature starts off")
 pfUI:UpdateConfigOptIn("octonewtest", "sub", "feature", "1", "0")
 ok(pfUI_config.octonewtest.sub.feature == "0", "the same inside a subgroup")
 pfUI_config.octonewtest.kept = "1"
@@ -23,7 +23,7 @@ pfUI.freshInstall = nil
 pfUI_cache.octonew = { seen = {}, shown = {}, autoon = true }
 pfUI_config.octonewtest = nil
 pfUI:UpdateConfigOptIn("octonewtest", nil, "feature", "1", "0")
-ok(pfUI_config.octonewtest.feature == "1", "'New features start on' ticked: on even where pfUI was set up")
+ok(pfUI_config.octonewtest.feature == "1", "'New features start on' ticked: on even where UpsiUI was set up")
 pfUI_config.octonewtest = nil
 
 -- ---------------------------------------------------------------- the store

@@ -90,7 +90,7 @@ pfUI:RegisterModule("dll-check", "vanilla", function ()
       return "Close the game, run |cffffd100install-linux.sh|r from the Octo Installer, then start the game again."
     end
     return "Close the game, open the |cffffd100Octo Installer|r, press Install on its DLLs tab, then start the game again. "
-      .. "No Octo Installer? Run |cffffd100Install pfUI Octo DLLs.bat|r in your Interface\\AddOns\\pfUI folder. "
+      .. "No Octo Installer? Run |cffffd100Install UpsiUI DLLs.bat|r in your Interface\\AddOns\\pfUI folder. "
       .. "Mac or Linux? Use |cffffd100install-linux.sh|r: how is on the Octo Installer's page."
   end
 
@@ -113,7 +113,7 @@ pfUI:RegisterModule("dll-check", "vanilla", function ()
 
   if W and O and O.AddPage then
     O:AddPage("Settings", "stdlls", "DLLs", function(p)
-      W.Heading(p, "DLLs", { about = "The small game files pfUI Octo works with. All are optional; what is here should be up to date." })
+      W.Heading(p, "DLLs", { about = "The small game files UpsiUI works with. All are optional; what is here should be up to date." })
       if DC.Card(p) and W.EditBox then
         W.Buttons(p, { { "Link to the Octo Installer", function()
           local eb = DC.link
@@ -147,7 +147,7 @@ pfUI:RegisterModule("dll-check", "vanilla", function ()
         else s = "|cff999999not in your game (optional)|r" end
         W.Note(p, "|cffffffff" .. r.name .. "|r  " .. s .. "\n|cff999999" .. r.what .. "|r", 10)
       end
-      W.Check(p, "Warn me about old DLLs", "A box after you log in when one of your DLLs is older than the one this pfUI Octo was "
+      W.Check(p, "Warn me about old DLLs", "A box after you log in when one of your DLLs is older than the one this UpsiUI was "
         .. "made with. At most once a day.", function() return C.perf.dllalert ~= "0" end, function(v) C.perf.dllalert = v and "1" or "0" end)
     end)
   end
@@ -179,7 +179,7 @@ pfUI:RegisterModule("dll-check", "vanilla", function ()
       b.show = Btn("How to update", -80, function() DC.toast:Hide() DC.OpenPage() end)
       b.later = Btn("Later", 80, function() DC.toast:Hide() end)
     end
-    local t = "|cff33ccffpfUI Octo|r: your DLLs are out of date\n"
+    local t = "|cff33b3ffUpsi|cffffffffUI|r: your DLLs are out of date\n"
     for _, r in ipairs(old) do t = t .. "\n" .. DC.Line(r) end
     b.text:SetText(t .. "\n\nOld DLLs can crash your game.")
     b:SetHeight(104 + 14 * table.getn(old))

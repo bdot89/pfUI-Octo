@@ -235,7 +235,7 @@ pfUI:RegisterModule("swing-options", "vanilla", function ()
     W.Dropdown(p, "Style", "A whole look in one pick: texture, border, shadow, spark, height and colours. "
       .. "The settings under it change one piece at a time.", styles,
       function() return ST.CurrentStyle() end, function(v) ST.ApplyStyle(v) Up() O:Refresh() end)
-    Drop(p, "Bar", "The bars' texture: any of pfUI's bar textures.", BarList(), LookSet, "bar")
+    Drop(p, "Bar", "The bars' texture: any of UpsiUI's bar textures.", BarList(), LookSet, "bar")
     Drop(p, "Border", nil, ST.BORDERS, LookSet, "border")
     W.More(p, "Border", function(q)
       Sld(q, "Thickness", "In screen pixels. 0 = the border's own.", 0, 6, 1, LookSet, "bordersize", Px)
@@ -264,7 +264,7 @@ pfUI:RegisterModule("swing-options", "vanilla", function ()
     Color(p, "Warning colour", nil, LookSet, "sooncolor")
 
     W.Card(p, "Text", { tip = "The letters on every bar. Their size is on each bar's Height line." })
-    local fonts = { { key = "", label = "Same as pfUI" } }
+    local fonts = { { key = "", label = "Same as UpsiUI" } }
     for _, e in ipairs(W.Fonts()) do table.insert(fonts, e) end
     Drop(p, "Font", nil, fonts, LookSet, "font")
     Drop(p, "Outline", nil, { { key = "none", label = "Soft shadow" }, { key = "OUTLINE", label = "Thin" }, { key = "THICKOUTLINE", label = "Thick" } }, LookSet, "outline")

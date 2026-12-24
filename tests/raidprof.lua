@@ -108,7 +108,7 @@ pcall(Mock.Tick, 3, 1 / 30)
 if ADDS > 0 then
   local n = 0
   for _, a in ipairs(adds) do if a.game.nameplate then n = n + 1 end end
-  print("RAIDPROF adds: " .. n .. " of " .. table.getn(adds) .. " have a pfUI nameplate")
+  print("RAIDPROF adds: " .. n .. " of " .. table.getn(adds) .. " have a UpsiUI nameplate")
 end
 -- PFUI_RAIDPROF_SET=1: every call that makes the client lay out, write or draw something, by script, and how many of them
 -- set what was there already

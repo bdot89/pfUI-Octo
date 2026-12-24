@@ -51,7 +51,7 @@ pfUI:RegisterModule("honor-options", "vanilla", function ()
     local function CPaint() if pfUI.charframe and pfUI.charframe.Paint then pfUI.charframe.Paint() end end
     W.Card(p, "Character window", { tip = "The whole character window in the same battle look: worn and burnt, your faction's "
       .. "crest behind your character, your name in gold with your rank badge, and a glow round your rare and better gear." })
-    O.PfChk(p, "Battle look", "Off: pfUI's plain window (fully gone after a reload).", CG, "enable", CPaint)
+    O.PfChk(p, "Battle look", "Off: UpsiUI's plain window (fully gone after a reload).", CG, "enable", CPaint)
     O.PfSld(p, "Window darkness", "How dark the window is under the grime.", .1, .9, .05, CG, "dark", CPaint,
       function(v) return math.floor(v * 100 + .5) .. "%" end)
     O.PfChk(p, "Faction crest behind you", nil, CG, "crest", CPaint)
@@ -63,7 +63,7 @@ pfUI:RegisterModule("honor-options", "vanilla", function ()
     O.PfChk(p, "Same look on the other windows", "Spellbook, talents, quest log and the profession windows get the worn finish too.",
       CG, "others", CPaint)
     O.PfChk(p, "New profession windows", "Trade skills and Enchanting laid out anew: search and filters above the list, "
-      .. "categories as gold bars, the profession's picture behind the recipe. Off: pfUI's own skin (needs a reload).", CG, "prof")
+      .. "categories as gold bars, the profession's picture behind the recipe. Off: UpsiUI's own skin (needs a reload).", CG, "prof")
     O.PfChk(p, "Missing recipes button", "In the new profession windows: a \"Missing\" button beside the search box lists every recipe "
       .. "you do not know yet, easiest first, with where it comes from (trainer, vendor, drop).", CG, "missing")
     O.PfChk(p, "Craft cost and profit", "What the reagents cost against what the craft sells for, from the auction house's usual "
@@ -87,7 +87,7 @@ pfUI:RegisterModule("honor-options", "vanilla", function ()
         local hn = HN()
         if not hn or not hn.Import then return end
         local n = hn.Import(true)
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r honor: " .. (n > 0 and ("copied " .. n .. " records from HonorSpy.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r honor: " .. (n > 0 and ("copied " .. n .. " records from HonorSpy.")
           or "nothing new to copy (HonorSpy must be loaded)."))
         Repaint()
       end, 170, "Copies anything new from HonorSpy's history (it must be loaded)." },

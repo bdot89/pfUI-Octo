@@ -21,7 +21,7 @@ for _, p in ipairs(pfUI.PARTS) do if pfUI.PartOn(p) then table.insert(on, p[1]) 
 ok(table.getn(on) == 0, "every extra is off (" .. table.concat(on, ", ") .. ")")
 ok(c.plates.enable == "0" and c.bagsocto.enable == "0" and c.appearance.charlook == "0" and c.charframe.prof == "0"
   and c.tooltip.x_mobstats == "0" and c.unitframes.target.o_elite == "none" and c.range.enable == "0",
-  "pfUI's own nameplates, bags, windows, tooltip and target frame")
+  "UpsiUI's own nameplates, bags, windows, tooltip and target frame")
 ok(pfUI_profiles["My old pfUI"] and pfUI_profiles["My old pfUI"].meters == nil and pfUI_profiles["My old pfUI"].global.font_size == "14",
   "their old settings are kept as a profile")
 -- not for anyone else

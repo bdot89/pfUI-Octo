@@ -2577,7 +2577,7 @@ pfUI:RegisterModule("minigames", "vanilla", function ()
   _G.SlashCmdList["PFARCQUIZ"] = function() MG.Toggle("quiz") end
   _G.SLASH_PFARCAIM1 = "/aim"
   _G.SlashCmdList["PFARCAIM"] = function() MG.Toggle("aim") end
-  _G.BINDING_HEADER_PFARCADE = "pfUI Octo: OctoArcade"
+  _G.BINDING_HEADER_PFARCADE = "UpsiUI: OctoArcade"
   _G.BINDING_NAME_PFARCADEQUIZ = "Open the quiz"
   _G.BINDING_NAME_PFARCADEAIM = "Open the aim trainer"
 

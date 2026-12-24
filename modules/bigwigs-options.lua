@@ -250,8 +250,8 @@ pfUI:RegisterModule("bigwigs-options", "vanilla:tbc", function ()
         .. "Or let our installer do it (step 2: tick BigWigs on its Addons tab).")
     end
     if not s.dll then
-      W.Note(p, (s.bw and s.new and "1" or "2") .. ".  Close the game, then double-click |cffffd100Install pfUI Octo DLLs.bat|r "
-        .. "in your Interface\\AddOns\\pfUI folder. It puts in DucielPerf (and the other DLLs pfUI uses), each checked "
+      W.Note(p, (s.bw and s.new and "1" or "2") .. ".  Close the game, then double-click |cffffd100Install UpsiUI DLLs.bat|r "
+        .. "in your Interface\\AddOns\\pfUI folder. It puts in DucielPerf (and the other DLLs UpsiUI uses), each checked "
         .. "against its tested copy. No pfUI folder handy? Get our |cffffd100Octo Installer|r (link below) - tick "
         .. "DucielPerf on its DLLs tab.")
     end
@@ -382,7 +382,7 @@ pfUI:RegisterModule("bigwigs-options", "vanilla:tbc", function ()
   local function BuildMain(p)
     p.bwKey = "bigwigs"
     W.Heading(p, "BigWigs", { about = "BigWigs is a separate add-on by Hapto and others and keeps updating itself; this page "
-      .. "shows it in pfUI's look. Everything here is BigWigs' own setting: changing it here is the same as in its /bw "
+      .. "shows it in UpsiUI's look. Everything here is BigWigs' own setting: changing it here is the same as in its /bw "
       .. "menu, and new BigWigs settings appear here by themselves." })
     local s = State()
     Lights(p, s)
@@ -431,10 +431,10 @@ pfUI:RegisterModule("bigwigs-options", "vanilla:tbc", function ()
       end
     end
 
-    W.Card(p, "pfUI look", { icon = "Interface\\Icons\\INV_Misc_Gem_Pearl_04", tip = "BigWigs' bars dressed like the rest of pfUI Octo." })
-    O.PfChk(p, "pfUI Octo bars", "Timer bars get pfUI's bar texture, thin border and font. Off: BigWigs' own look (the bars that are up keep theirs until they end).",
+    W.Card(p, "UpsiUI look", { icon = "Interface\\Icons\\INV_Misc_Gem_Pearl_04", tip = "BigWigs' bars dressed like the rest of UpsiUI." })
+    O.PfChk(p, "UpsiUI bars", "Timer bars get UpsiUI's bar texture, thin border and font. Off: BigWigs' own look (the bars that are up keep theirs until they end).",
       function() return C.bigwigs end, "skin", function() BW.SkinBars() end)
-    W.Note(p, "BigWigs' texture list also has \"pfUI Octo\" (Bars below).")
+    W.Note(p, "BigWigs' texture list also has \"UpsiUI\" (Bars below).")
 
     if plug then
       for _, e in ipairs(Sorted(plug.args)) do

@@ -1607,7 +1607,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
     end
   end
 
-  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r layouts: " .. msg) end
+  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r layouts: " .. msg) end
   -- C.layouts.ready = { from = the layout you had, made = { [layout name] = spec key }, zones = { [zone] = its layout before } }
   function RL.Store()
     local s = L.Store()

@@ -223,7 +223,7 @@ pfUI:RegisterModule("chat-bar", "vanilla:tbc", function ()
   end
   -- the game's fonts and the clean ones pfUI ships (fonts\)
   CB.FONTS = {
-    { key = "default", label = "pfUI's font" },
+    { key = "default", label = "UpsiUI's font" },
     { key = "fira", label = "Fira Sans Condensed", path = pfUI.media["font:FiraSansCondensed-SemiBold.ttf"] },
     { key = "expressway", label = "Expressway", path = pfUI.media["font:Expressway.ttf"] },
     { key = "ptsans", label = "PT Sans Narrow", path = pfUI.media["font:PT-Sans-Narrow-Bold.ttf"] },

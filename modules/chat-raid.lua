@@ -604,7 +604,7 @@ pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
     elseif msg == "hide" then RC.Hide()
     elseif msg == "clear" then RC.Clear()
     elseif msg == "quiet" then S().quietch = On("quietch") and "0" or "1" RC.ApplyQuiet() RC.Paint()
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: quiet chat in raids " .. (On("quietch") and "on" or "off"))
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: quiet chat in raids " .. (On("quietch") and "on" or "off"))
     elseif F and F:IsShown() then RC.Hide()
     else RC.Open() end
   end

@@ -23,7 +23,7 @@ pfUI:RegisterModule("gear-queue", "vanilla", function ()
   GR.tq = Q
   local READY = 30
 
-  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r gear: " .. msg) end
+  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r gear: " .. msg) end
   local function Base(id) return id and (string.gsub(id, ":.*$", "")) end
 
   if type(C.gear.tqueue) ~= "table" then C.gear.tqueue = {} end

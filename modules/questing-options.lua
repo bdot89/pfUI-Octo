@@ -22,9 +22,9 @@ pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
 
   local function State() return Q and Q.State and Q.State() or "none" end
   local STATUS = {
-    builtin = "|cff55ff55On|r - the pfQuest built into pfUI.",
+    builtin = "|cff55ff55On|r - the pfQuest built into UpsiUI.",
     off = "|cffff5555Off|r - switched off here. Map pins, tracker, /db and the quest log extras are gone until you switch it on.",
-    standalone = "|cffffcc00The separate pfQuest add-on is on|r - pfUI's copy stands aside. Turn that add-on off at the "
+    standalone = "|cffffcc00The separate pfQuest add-on is on|r - UpsiUI's copy stands aside. Turn that add-on off at the "
       .. "character screen to use the one built in (the settings below are shared).",
     none = "|cffff5555pfQuest did not load.|r",
   }
@@ -48,7 +48,7 @@ pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
   -- ---------------------------------------------------------------- pfQuest
   local function BuildPfQuest(p)
     W.Heading(p, "pfQuest", { about = "Quest objectives, quest givers and hand-ins on the world map and minimap, the "
-      .. "quest tracker, routes and the /db database of every mob, object, item and quest. Built into pfUI; "
+      .. "quest tracker, routes and the /db database of every mob, object, item and quest. Built into UpsiUI; "
       .. "pfQuest and pfQuest-turtle as the OctoWoW launcher installs them, by Shagu, Rivi and contributors (MIT)." })
     W.Card(p, "pfQuest", { icon = "INV_Misc_Book_08" })
     W.Note(p, STATUS[State()] or STATUS.none, 0, true)
@@ -59,7 +59,7 @@ pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
         function(v)
           C.questing.pfquest = v and "1" or "0"
           Reload()
-          DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: pfQuest " .. (v and "on" or "off")
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: pfQuest " .. (v and "on" or "off")
             .. " after a reload - close the options to reload.")
         end)
       -- (5 Dec 2026) switched off, its data can be emptied too; only in raids = the Raid Settings! tab
@@ -123,7 +123,7 @@ pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
   -- ---------------------------------------------------------------- Quest helpers
   local function BuildHelpers(p)
     -- (3 Dec 2026, no option twice) every quest helper lives on one page of its own; this page shows the way there
-    W.Heading(p, "Quest helpers", { about = "pfUI's own quest extras, each on the page it belongs to: quest marks on "
+    W.Heading(p, "Quest helpers", { about = "UpsiUI's own quest extras, each on the page it belongs to: quest marks on "
       .. "nameplates, ? and ! marks in bags, and the quest lines in item tooltips." })
     W.Card(p, "Where they are", { icon = "INV_Misc_Note_02" })
     W.Buttons(p, {

@@ -36,7 +36,7 @@ pfUI:RegisterModule("text-engine", "vanilla:tbc", function ()
     { "minimap",    "Minimap",           "rest",  { "^pfMinimap", "^pfFarm", "^pfGather", "^Minimap" } },
     { "tooltip",    "Tooltip",           "rest",  { "^GameTooltip", "^ItemRefTooltip", "^ShoppingTooltip", "^pfGameTooltip", "^pfTooltip" } },
     { "bags",       "Bags and loot",     "rest",  { "^pfBag", "^pfBank", "^pfUIBag", "^pfLoot", "^pfAutoLoot" } },
-    { "windows",    "pfUI's other parts", "rest", { "^pf" } },
+    { "windows",    "UpsiUI's other parts", "rest", { "^pf" } },
     { "game",       "The game's own windows", "rest", {} },
   }
   -- never touched: the options themselves, layout mode, the colour picker, games

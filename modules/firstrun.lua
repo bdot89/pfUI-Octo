@@ -119,7 +119,7 @@ pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
     -- header
     f.header = Font(f, C.global.font_size + 6)
     f.header:SetPoint("TOPLEFT", 12, -10)
-    f.header:SetText(accent .. "pf|rUI " .. accent .. "Octo|r " .. T["Installation"])
+    f.header:SetText("|cff33b3ffUpsi|cffffffffUI|r " .. T["Installation"])
 
     f.close = CreateFrame("Button", nil, f)
     f.close:SetPoint("TOPRIGHT", -8, -8)
@@ -263,7 +263,7 @@ pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
   -- welcome dialog
   pfUI.firstrun:AddStep("init", function()
     local f = CreateFirstRunPage(T["Welcome"])
-    f.text:SetText(T["Welcome to pfUI Octo!\n\nThis installer sets up your interface in a few steps: the look, where your raid frames go, game settings and chat.\n\nEvery step can be skipped and changed later in the options (/pfui). Run this installer again with /pfui install."])
+    f.text:SetText(T["Welcome to UpsiUI!\n\nThis installer sets up your interface in a few steps: the look, where your raid frames go, game settings and chat.\n\nEvery step can be skipped and changed later in the options (/pfui). Run this installer again with /pfui install."])
     return f
   end, T["Welcome"])
 

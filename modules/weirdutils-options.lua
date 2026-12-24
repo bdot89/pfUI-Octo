@@ -212,7 +212,7 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
 
     if not loaded then
       W.Card(p, "Add it", { tip = "WeirdUtils is optional. It runs beside DucielPerf without clashing." })
-      W.Note(p, "Close the game, run |cffffd100Install pfUI Octo DLLs.bat|r in the pfUI folder and answer |cffffd100Y|r "
+      W.Note(p, "Close the game, run |cffffd100Install UpsiUI DLLs.bat|r in the pfUI folder and answer |cffffd100Y|r "
         .. "when it asks about WeirdUtils. Then start the game again. DucielPerf keeps running world markers, smart "
         .. "clicking and the transmog fix; WeirdUtils adds the rest.", 0, true)
       return
@@ -223,7 +223,7 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
       local G = pfUI.wuguard
       W.Card(p, "DucielPerf + WeirdUtils together", { icon = "Interface\\Icons\\Spell_Holy_PrayerOfSpirit",
         tip = "Both work at once. The three parts they share are run by ONE of them: the DLL higher in dlls.txt. "
-          .. "The pfUI installer puts DucielPerf first (its copies are newer: markers drawn on top, markers when alone)." })
+          .. "The UpsiUI installer puts DucielPerf first (its copies are newer: markers drawn on top, markers when alone)." })
       W.Live(p, function()
         local out = {}
         for _, m in ipairs(WU.MODULES) do
@@ -233,7 +233,7 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
           end
         end
         if G and G.clash then
-          table.insert(out, RED .. "Both DLLs sent the same world marker (" .. G.dropped .. " copies stopped by pfUI)."
+          table.insert(out, RED .. "Both DLLs sent the same world marker (" .. G.dropped .. " copies stopped by UpsiUI)."
             .. " Fix it: choose one below for World markers, then restart the game.|r")
         else
           table.insert(out, GREEN .. "No clash: every marker goes to the group once.|r")
@@ -262,7 +262,7 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
           if m.shared and WU.Owner(m[1]) ~= WU.Chosen(m[1]) then
             -- DucielPerf chosen and switched on, yet WeirdUtils took it: WeirdUtils is higher in dlls.txt
             if WU.Chosen(m[1]) == "DucielPerf" and WU.Runs(m[1]) and WU.DucielWants(m[1]) then
-              return GOLD .. "WeirdUtils loads before DucielPerf, so it took " .. m[2] .. ". Run Install pfUI Octo DLLs.bat "
+              return GOLD .. "WeirdUtils loads before DucielPerf, so it took " .. m[2] .. ". Run Install UpsiUI DLLs.bat "
                 .. "(it puts DucielPerf first) or choose WeirdUtils here.|r"
             end
             return GOLD .. "Restart the game (not /reload) to apply your choice.|r"
@@ -354,7 +354,7 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
         { { key = "map", label = "On the map" }, { key = "free", label = "Free - Move Frames" },
           { key = "bar", label = "In the addon button bar" }, { key = "hide", label = "Hidden" } },
         function() return C.weirdutils.track end, function(v) C.weirdutils.track = v Up() end)
-      W.Check(p, "Gold ring", "Off: a square icon in pfUI's thin frame.",
+      W.Check(p, "Gold ring", "Off: a square icon in UpsiUI's thin frame.",
         function() return C.weirdutils.track_border ~= "0" end, function(v) C.weirdutils.track_border = v and "1" or "0" Up() end)
       W.Slider(p, "Size", "0 = the game's own size.", 0, 64, 1,
         function() return tonumber(C.weirdutils.track_size) or 0 end, function(v) C.weirdutils.track_size = v Up() end,

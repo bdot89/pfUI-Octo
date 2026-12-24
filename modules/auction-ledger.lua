@@ -102,7 +102,7 @@ pfUI:RegisterModule("auction-ledger", "vanilla", function ()
   function L.Toast(text, sound)
     if S().salealert == "0" then return end
     if UIErrorsFrame then UIErrorsFrame:AddMessage(text, 1, .82, .1, 1, 5) end
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r auctions: " .. text)
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r auctions: " .. text)
     if sound and S().salesound ~= "0" and PlaySound then PlaySound("LOOTWINDOWCOINSOUND") end
   end
   -- a system line: returns the kind it was, or nil

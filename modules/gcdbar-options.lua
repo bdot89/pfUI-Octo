@@ -33,7 +33,7 @@ pfUI:RegisterModule("gcdbar-options", "vanilla:tbc", function ()
       local _, _, k, l = string.find(e, "^(.-):(.*)$")
       if k then table.insert(out, { key = k, label = l, texture = k }) end
     end
-    if table.getn(out) == 0 then table.insert(out, { key = "Interface\\AddOns\\pfUI\\img\\bar", label = "pfUI" }) end
+    if table.getn(out) == 0 then table.insert(out, { key = "Interface\\AddOns\\pfUI\\img\\bar", label = "UpsiUI" }) end
     return out
   end
   local SOURCE = {
@@ -111,7 +111,7 @@ pfUI:RegisterModule("gcdbar-options", "vanilla:tbc", function ()
     Drop(p, "Bar colour", nil, { { key = "class", label = "Class colour" }, { key = "custom", label = "My own colour" } }, "colormode")
     Color(p, "Own colour", "Used with \"My own colour\". Its see-through-ness counts for the class colour too.", "color")
     Color(p, "Background", nil, "bg")
-    Chk(p, "Border", "pfUI's thin border round the bar.", "border")
+    Chk(p, "Border", "UpsiUI's thin border round the bar.", "border")
     Chk(p, "Spark", "A bright line at the bar's moving edge.", "spark")
     Color(p, "Spark colour", nil, "sparkcolor")
     Sld(p, "See-through", nil, .1, 1, .05, "alpha", Pct)

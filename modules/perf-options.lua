@@ -52,7 +52,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
         { "All on (recommended)", function() for _, g in ipairs(PF.DUCIEL) do PF.SetDucielGroup(g, true) end end, 170,
           "Every group above on, as DucielPerf ships.", role = "go" },
         { "Open DucielPerf's window", function()
-          if not PF.OpenDuciel() then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: type /dperf to open DucielPerf's window.") end
+          if not PF.OpenDuciel() then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: type /dperf to open DucielPerf's window.") end
         end, 190, "All of its settings one by one (Expert mode), damage numbers, world markers, its status and diagnostics. Also /dperf or its minimap button." },
       })
       W.Note(p, "Its own tips: |cffffffff/dperf report|r lists the log files to send when something is wrong; the One-click "
@@ -94,9 +94,9 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     local lc = pfUI.api.libclient
     local function Copy(text, what)
       if lc and lc.Copy and lc.Copy(text, true) then
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: copied " .. what .. " - paste it with Ctrl+V.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: copied " .. what .. " - paste it with Ctrl+V.")
       else
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: " .. what .. ": |cffffffff" .. text .. "|r (copying needs ClassicAPI).")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. what .. ": |cffffffff" .. text .. "|r (copying needs ClassicAPI).")
       end
     end
     local pick = {}
@@ -131,7 +131,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
         local v = pick.vsync or PF.CVar("gxVSync") or "0"
         local t = pick.triple
         if t == nil then t = PF.CVar("gxTripleBuffer") == "1" end
-        if not PF.SetDisplay(Picked(), v == "1", t) then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: the screen is already set like that.") end
+        if not PF.SetDisplay(Picked(), v == "1", t) then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: the screen is already set like that.") end
       end, 110, "Sets them and restarts the graphics (a second of black). Not kept within 15 s = put back by itself.", role = "go" },
       { "Copy frame cap (Linux)", function() Copy(PF.CapLines(Picked()).steam, "the Steam / Lutris launch option") end, 170,
         "DXVK_FRAME_RATE=<n> %command% - paste into Steam's Launch Options (Lutris: System options > Environment variables, without %command%)." },
@@ -143,7 +143,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       W.Buttons(p, {
         { "Cap frames now", function()
           UX.Set("FPSCap", PF.CapFor(Picked()))
-          DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: frames capped at " .. (UX.Get("FPSCap") or "?") .. ".")
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: frames capped at " .. (UX.Get("FPSCap") or "?") .. ".")
         end, 130, "UnitXP_SP3 caps the frames at your Hz (3 under it with G-Sync / FreeSync), at once and kept. No file to edit." },
         { "No cap", function() UX.Set("FPSCap", 0) end, 80, "Takes UnitXP's cap away." },
       })
@@ -164,7 +164,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
         function() local g = PF.Gfx() return tostring(g and g.want or 1) end,
         function(v)
           if not PF.SetGfx(tonumber(v)) then
-            DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: the choice could not be saved in the game folder.")
+            DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: the choice could not be saved in the game folder.")
           end
         end)
       W.Live(p, PF.GfxText, 1)
@@ -200,7 +200,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       tip = "The game cleans its Lua memory all at once and the picture stops while it does: kept out of fights here." })
     if PF.HasDuciel() and PF.DucielGC() then
       W.Note(p, "|cff55ff55DucielPerf holds the clean-up during fights|r (until your whole group is out of combat, with a 400 MB "
-        .. "safety limit), so pfUI's own hold below waits. The memory ceiling still works.", 0, true)
+        .. "safety limit), so UpsiUI's own hold below waits. The memory ceiling still works.", 0, true)
     end
     Chk(p, "No memory clean-up during fights", "The clean-up waits until the fight is over instead of hitching in the middle of a pull. "
       .. "With DucielPerf's \"Raids and big pulls\" on, DucielPerf does this instead (it also waits for your group).", "gc")
@@ -237,7 +237,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     W.Card(p, "Measure", { icon = "Interface\\Icons\\INV_Misc_PocketWatch_02",
       tip = "ClassicAPI's profiler: CPU time of each add-on and of the busiest frames. Measuring itself costs a little, so switch it off after." })
     if not PF.CanMeasure() then
-      W.Note(p, "|cffffcc00Measuring needs ClassicAPI|r (\"Install pfUI Octo DLLs.bat\").")
+      W.Note(p, "|cffffcc00Measuring needs ClassicAPI|r (\"Install UpsiUI DLLs.bat\").")
     else
       W.Live(p, function()
         if not PF.profiling then return "Measuring is |cffffcc00off|r. Switch it on (the game reloads), play - a raid boss is best - then come back here." end
@@ -357,10 +357,10 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
 
     -- 2. pfQuest
     W.Card(p, "pfQuest in raids", { icon = "Interface\\Icons\\INV_Misc_Book_08",
-      tip = "pfQuest's quest database is the biggest part of pfUI's memory, and a raid never needs it." })
+      tip = "pfQuest's quest database is the biggest part of UpsiUI's memory, and a raid never needs it." })
     local st = PfqState()
     if st == "standalone" then
-      W.Note(p, "|cffffcc00The separate pfQuest add-on is loaded|r, so pfUI's switch can't reach it: turn it off in the "
+      W.Note(p, "|cffffcc00The separate pfQuest add-on is loaded|r, so UpsiUI's switch can't reach it: turn it off in the "
         .. "add-on list (character screen) before a raid.", 0, true)
     elseif st == "none" then
       W.Note(p, "pfQuest isn't loaded.", 0, true)

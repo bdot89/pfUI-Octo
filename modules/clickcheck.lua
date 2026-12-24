@@ -4,7 +4,7 @@ pfUI:RegisterModule("clickcheck", "vanilla:tbc", function ()
   -- (nameplates sit higher, so they still work). Point at the ground and type /pfclick: it names the frame under the
   -- mouse (GetMouseFocus) and its parents, and /pfclick fix hides it (or takes its mouse off) - no relog needed.
   -- /pfclick world: also gives the world its own mouse-down / up back if they are missing.
-  local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo|r: " .. t) end
+  local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. t) end
   local function Name(f)
     if not f then return "nothing" end
     local n = f.GetName and f:GetName()

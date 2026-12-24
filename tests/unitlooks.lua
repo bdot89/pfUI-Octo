@@ -65,7 +65,7 @@ do
   f.hp.backdrop, f.power.backdrop = CreateFrame("Frame", nil, f.hp), CreateFrame("Frame", nil, f.power)
   f.config.o_clean, f.config.portrait = "inset", "left"
   CL.Lay(f)
-  ok(not f.hp.backdrop:IsShown() and f.power:GetFrameLevel() > f.hp.bar:GetFrameLevel(), "inset: pfUI's box away, power over health")
+  ok(not f.hp.backdrop:IsShown() and f.power:GetFrameLevel() > f.hp.bar:GetFrameLevel(), "inset: UpsiUI's box away, power over health")
   f.config.o_clean = ""
   CL.Lay(f)
   local left = 0

@@ -64,9 +64,9 @@ if pfUIOctoSCRMBroken then
   f:RegisterEvent("PLAYER_LOGIN")
   f:SetScript("OnEvent", function()
     this:UnregisterAllEvents()
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: the built-in SuperCleveRoidMacros did not load fully, so it is off "
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: the built-in SuperCleveRoidMacros did not load fully, so it is off "
       .. "for now (missing " .. tostring(what) .. "). First error while loading: " .. tostring(first or pfUIOctoSCRMLoadErr or "none seen")
-      .. ". Please send this line to the pfUI Octo Discord.")
+      .. ". Please send this line to the UpsiUI Discord.")
   end)
 end
 -- (5 Dec 2026, user: "add on off toggles to SCRM") switched off in the options sidebar (C.disabled.scrm = "1"): pfUI's

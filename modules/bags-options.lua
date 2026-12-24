@@ -313,12 +313,12 @@ pfUI:RegisterModule("bags-options", "vanilla:tbc", function ()
 
   local function Build(p)
     W.Heading(p, "Bags", { on = O.KeySwitch(G, "enable", "Bagnon-style bag and bank windows on or off (off takes a reload: "
-      .. "pfUI's own bag look comes back).", function(v)
+      .. "UpsiUI's own bag look comes back).", function(v)
         if v then BO.Refresh() else pfUI.gui.settingChanged = true end
       end),
       about = "One window for all your bags and one for the bank, in the Octo look: a title bar to drag them by, a search "
       .. "box, a bag bar that shows or hides each bag's slots, free slots and money at the bottom, and a sort button. "
-      .. "Bagnon's ideas, written fresh for 1.12 on pfUI's own bag slots. Bank bags not bought yet show red in the bank's "
+      .. "Bagnon's ideas, written fresh for 1.12 on UpsiUI's own bag slots. Bank bags not bought yet show red in the bank's "
       .. "bag bar: click one at the banker to buy it." })
     Preview(p)
     -- (31 Oct 2026, user: menus "overwhelming")
@@ -353,7 +353,7 @@ pfUI:RegisterModule("bags-options", "vanilla:tbc", function ()
     Chk(p, "Clear when the bags close", "Closing your bag window stops every glow. Off: they glow until you mouse over them.", "newclear")
     Chk(p, "Junk coin", "A coin on grey (poor) items: the ones a vendor buys for scrap.", "junk")
     Chk(p, "Quest marks", "A ? on quest items, a yellow ! on items that start a quest.", "quest")
-    W.Check(p, "Red tint on items you can't use", "Gear you can't wear and items you can't use show red (pfUI's tooltip check; "
+    W.Check(p, "Red tint on items you can't use", "Gear you can't wear and items you can't use show red (UpsiUI's tooltip check; "
       .. "ClassicAPI answers first when you have it). Switching it on without ClassicAPI takes a reload.",
       function() return C.appearance.bags.unusable == "1" end, function(v)
         C.appearance.bags.unusable = v and "1" or "0"

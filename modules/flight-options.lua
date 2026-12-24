@@ -100,7 +100,7 @@ pfUI:RegisterModule("flight-options", "vanilla", function ()
           pfUI_cache.flighttimes, pfUI_cache.flightrate, pfUI_cache.flightcut = {}, nil, nil
         else
           FL.sureAt = GetTime() + 3
-          DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r flight timer: click Forget all times again within 3 s.")
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r flight timer: click Forget all times again within 3 s.")
         end
       end, 150, "Click twice: every timed flight is dropped and timed again as you fly.", role = "off" },
     })

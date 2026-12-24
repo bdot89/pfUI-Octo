@@ -832,7 +832,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
       end
       -- (bars stay where they are saved: pfUI.unlock.KeepPlaces)
       if pfUI.unlock and pfUI.unlock.KeepPlaces then pfUI.unlock.KeepPlaces(frames, Do) else Do() end
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. n .. " bars now match the " .. AB.NAMES[TAB.cur] .. ".")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. n .. " bars now match the " .. AB.NAMES[TAB.cur] .. ".")
       O:Refresh()
     end, 210, "Every other bar that is on gets this bar's button size, spacing and scale, so bars with the same buttons are the "
       .. "same size. Each stays where it is. One bar at a time: Move frames, click a bar, Match size..." } })
@@ -1055,7 +1055,7 @@ pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
     W.Card(p, "Everywhere else", { icon = ICON .. "INV_Misc_PocketWatch_01", tip = "The same countdown on other icons: buffs, bags, the game's own windows and other add-ons. Takes a reload." })
     local function Load() pfUI.gui.settingChanged = true Re() end
     Drop(p, "Number font", nil, DD("fonts"), CD, "font", Load)
-    Sld(p, "Number size", "On pfUI's other icons.", 6, 30, 1, CD, "font_size", Px, Load)
+    Sld(p, "Number size", "On UpsiUI's other icons.", 6, 30, 1, CD, "font_size", Px, Load)
     Sld(p, "Size in the game's windows", nil, 6, 30, 1, CD, "font_size_blizz", Px, Load)
     Sld(p, "Size on other add-ons", nil, 6, 30, 1, CD, "font_size_foreign", Px, Load)
     Grid(p, 3, {

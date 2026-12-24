@@ -84,7 +84,7 @@ pfUI:RegisterModule("addoncompat", function ()
     end
   end
   local octoconflict = {
-    ["pfquest"] = { always, nil, "pfQuest (built in; pfUI's copy stays off while this one is on)" },
+    ["pfquest"] = { always, nil, "pfQuest (built in; UpsiUI's copy stays off while this one is on)" },
     ["shagudps"] = { has("meters"), nil, "Meters (damage, healing and more)" },
     ["twthreat"] = { has("meters"), nil, "Threat meter and threat label" },
     ["sct"] = { has("sct"), nil, "Combat Text" },
@@ -198,7 +198,7 @@ pfUI:RegisterModule("addoncompat", function ()
 
       -- ask for reload
       CreateQuestionDialog(
-        string.format(T["The addon \"|cff33ffcc%s|r\" doesn't work with pfUI and has been disabled."], name) .. "\n"
+        string.format(T["The addon \"|cff33ffcc%s|r\" doesn't work with UpsiUI and has been disabled."], name) .. "\n"
         .. T["Do you want to reload the UI now?"],
         {T["Yes"], function()
           ReloadUI()
@@ -223,7 +223,7 @@ pfUI:RegisterModule("addoncompat", function ()
             octo.pick(name, id, "bagshui")
             require_reload = true
           end},
-          {"pfUI Octo", function()
+          {"UpsiUI", function()
             queue_soft[name] = nil
             octo.pick(name, id, "octo")
             require_reload = true
@@ -233,11 +233,11 @@ pfUI:RegisterModule("addoncompat", function ()
       end
       local text
       if octo then
-        text = string.format(T["\"|cff33ffcc%s|r\" is already built into pfUI Octo:"], name) .. "\n|cffffd100"
+        text = string.format(T["\"|cff33ffcc%s|r\" is already built into UpsiUI:"], name) .. "\n|cffffd100"
           .. T[octo[3]] .. "|r\n\n" .. T["Running both can show things twice or make them fight."] .. "\n"
           .. T["Do you want to disable the addon?"]
       else
-        text = string.format(T["Every feature that \"|cff33ffcc%s|r\" offers is already built into pfUI."], name) .. "\n"
+        text = string.format(T["Every feature that \"|cff33ffcc%s|r\" offers is already built into UpsiUI."], name) .. "\n"
           .. T["Do you want to disable the addon?"]
       end
       CreateQuestionDialog(text,
@@ -266,7 +266,7 @@ pfUI:RegisterModule("addoncompat", function ()
     -- Bagshui is gone: pfUI's bags back?
     if BG.back then
       CreateQuestionDialog(
-        T["Bagshui is switched off. Do you want pfUI Octo's bags back?"],
+        T["Bagshui is switched off. Do you want UpsiUI's bags back?"],
         {T["Yes"], function()
           BG.back, pfUI_init.bagshui = nil, nil
           C.disabled.bags = "0"

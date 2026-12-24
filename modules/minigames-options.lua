@@ -48,7 +48,7 @@ pfUI:RegisterModule("minigames-options", "vanilla", function ()
 
     W.Card(p, "Scores", { icon = ICON .. "INV_Misc_Note_06" })
     Chk(p, "Share my bests", "New bests go to your guild and group, so they show on their Scores too.", "share")
-    W.Check(p, "Share on the realm channel", "pfUI joins a hidden OctoArcade channel: every new best you set goes to everyone on the realm with pfUI Octo, "
+    W.Check(p, "Share on the realm channel", "UpsiUI joins a hidden OctoArcade channel: every new best you set goes to everyone on the realm with UpsiUI, "
       .. "and when you log in your boards fill from the top scores. You never see the channel in your chat.",
       function() return G().realm ~= "0" end,
       function(v)

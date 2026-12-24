@@ -89,7 +89,7 @@ elseif pfUIOctoSCRMNoNampower then
       this:UnregisterAllEvents()
       local cfg = rawget(_G, "pfUI_config")
       if type(cfg) == "table" and type(cfg.disabled) == "table" and cfg.disabled.scrm == "1" then return end
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: the game started without |cffff6060nampower|r, so macros with "
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: the game started without |cffff6060nampower|r, so macros with "
         .. "[conditions] are off. Close the game, run the Octo Installer, check that nampower.dll is in dlls.txt, and "
         .. "start the game through the launcher.")
     end)

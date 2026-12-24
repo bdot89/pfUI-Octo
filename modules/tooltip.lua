@@ -46,7 +46,7 @@ pfUI:RegisterModule("tooltip", "vanilla:tbc", function ()
     if not (pfUI.unlock and pfUI.unlock:IsShown() and C.position["pfTooltipAnchor"]) then return end
     if C.tooltip.position ~= "free" then
       C.tooltip.position = "free"
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. T["tooltips now show at the Tooltip Anchor (Tooltip page: Tooltip Anchor)."])
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. T["tooltips now show at the Tooltip Anchor (Tooltip page: Tooltip Anchor)."])
     end
   end
 

@@ -1,5 +1,5 @@
-# pfUI Octo: the login screen account panel (11 Dec 2026). Runs BEFORE the game (Play OctoWoW shortcut,
-# "Install pfUI Octo DLLs.bat", Octo Installer): the game reads Data only when it starts.
+# UpsiUI: the login screen account panel (11 Dec 2026). Runs BEFORE the game (Play OctoWoW shortcut,
+# "Install UpsiUI DLLs.bat", Octo Installer): the game reads Data only when it starts.
 #
 # 1. Puts img\login\patch-l.mpq in as Data\patch-l.mpq (Interface\GlueXML\AccountLogin.lua/.xml; sources in
 #    tools\loginscreen\, built by tools\loginscreen\Build.ps1). Settings > General "Login Screen Account Panel" off
@@ -53,7 +53,7 @@ if (Test-Path -LiteralPath $cfg) {
 
 # --- 1. the panel itself ---
 $src = Join-Path $pfui "img\login\patch-l.mpq"
-if (-not (Test-Path -LiteralPath $src)) { Say "Login screen: img\login\patch-l.mpq is missing (update pfUI Octo) - skipped." "Yellow"; exit 0 }
+if (-not (Test-Path -LiteralPath $src)) { Say "Login screen: img\login\patch-l.mpq is missing (update UpsiUI) - skipped." "Yellow"; exit 0 }
 
 $on, $who = $true, $null
 $wtf = Join-Path $GameDir "WTF\Account"

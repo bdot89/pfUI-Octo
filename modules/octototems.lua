@@ -1172,7 +1172,7 @@ pfUI:RegisterModule("octototems", "vanilla", function ()
   end)
 
   -- slash + bindings ----------------------------------------------------------
-  _G.BINDING_HEADER_PFTOTEMS = "pfUI Octo: OctoTotems"
+  _G.BINDING_HEADER_PFTOTEMS = "UpsiUI: OctoTotems"
   _G.BINDING_NAME_PFTOTEMSET = "Throw the totem set"
   _G.BINDING_NAME_PFTOTEMSETFORCE = "Throw the whole set again"
   _G.BINDING_NAME_PFTOTEMADVISED = "Throw the advised totem"

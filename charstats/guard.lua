@@ -12,7 +12,7 @@ if IsAddOnLoaded and IsAddOnLoaded("EvenBetterCharacterStats") then
   f:RegisterEvent("PLAYER_ENTERING_WORLD")
   f:SetScript("OnEvent", function()
     this:UnregisterAllEvents()
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffpfUI Octo|r: EvenBetterCharacterStats is built into pfUI Octo now. "
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: EvenBetterCharacterStats is built into UpsiUI now. "
       .. "The separate addon is switched off - /reload, then you can delete its folder.")
   end)
 end

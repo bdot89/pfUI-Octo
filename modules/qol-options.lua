@@ -72,7 +72,7 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
     if C.worldbuffs then
       W.Card(p, "World buffs", { icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01", tip = "When a head is handed in (Onyxia, Nefarian, "
         .. "Rend, Hakkar), a bar counts down to the buff landing, with its name and where. Passed on to your guild and group "
-        .. "with pfUI Octo, so you see it anywhere. /wb lists the last drops." })
+        .. "with UpsiUI, so you see it anywhere. /wb lists the last drops." })
       local function WChk(label, desc, key) return Chk(p, label, desc, "worldbuffs", nil, key, function() end) end
       WChk("World buff warnings", "A bar with the buff, where it lands and the seconds to it. Takes a reload to switch on or off.", "enable")
       WChk("Popup", "A line in the middle of the screen when a drop starts.", "popup")
@@ -140,8 +140,8 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
     Chk(p, "Auto repair", "Everything is repaired when you open a vendor that repairs.", "global", nil, "autorepair")
 
     W.Card(p, "Map and tooltips")
-    Chk(p, "pfUI Octo minimap button", "A button on the minimap: click opens these options, right-click moves frames, "
-      .. "drag moves it round the map. The Esc menu's pfUI button is there too, skin or not.", "global", nil, "mmbutton",
+    Chk(p, "UpsiUI minimap button", "A button on the minimap: click opens these options, right-click moves frames, "
+      .. "drag moves it round the map. The Esc menu's UpsiUI button is there too, skin or not.", "global", nil, "mmbutton",
       function() if O.ShowMinimap then O.ShowMinimap() end end)
     Chk(p, "Reveal the whole map", "Areas you have not been to show on the world map.", "appearance", "worldmap", "mapreveal")
     Chk(p, "Map exploration points", "Marks the spots that count for exploration.", "appearance", "worldmap", "mapexploration")
@@ -171,7 +171,7 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
     Chk(p, "Ping on you when the map opens", "The game's ring that marks you each time the world map opens. Off: no ring.",
       "appearance", "worldmap", "ping", function() end)
     Chk(p, "Boats and zeppelins on the map", "Where each boat and zeppelin is right now, worked out from its route. "
-      .. "It gets exact once you or a guild / group member with pfUI Octo sees one move (ClassicAPI).", "appearance", "worldmap", "transports", function() end)
+      .. "It gets exact once you or a guild / group member with UpsiUI sees one move (ClassicAPI).", "appearance", "worldmap", "transports", function() end)
     Chk(p, "Never open the battle map", "The game's small zone map (Shift-M) pops up by itself whenever the server "
       .. "shows a battle or world PvP bar. This keeps it shut.", "appearance", "worldmap", "nobattlemap",
       function() if pfUI.context and pfUI.context.ShutBattleMap then pfUI.context.ShutBattleMap() end end)
@@ -220,7 +220,7 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
       local function A() return C.autoattack end
       W.Card(p, "Auto attack", { icon = "Ability_MeleeDamage", tip = "Your auto attack starts by itself on the target you "
         .. "pick once it is in melee reach. Stop it yourself and it leaves that target alone until you pick another. "
-        .. "/autoattack on | off | why, or a key: Key Bindings > pfUI Octo: auto attack.",
+        .. "/autoattack on | off | why, or a key: Key Bindings > UpsiUI: auto attack.",
         on = { function() return A().enable == "1" end, function(v) AA.Toggle(v) end, "Auto attack on or off." } })
       O.PfChk(p, "Players too", "Also start on enemy players (PvP).", A, "players", function() end)
       O.PfChk(p, "Neutral mobs too", "Also start on yellow (neutral) mobs you target.", A, "neutral", function() end)
@@ -248,8 +248,8 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
     -- (11 Nov 2026) add-ons that do what pfUI Octo already does: listed, and asked about again
     local AC = pfUI.addoncompat
     if AC then
-      W.Card(p, "Add-ons pfUI Octo already does", { tip = "At login pfUI asks about each switched-on add-on that does "
-        .. "the same as a part of pfUI Octo. \"No\" is remembered; the button below asks again." })
+      W.Card(p, "Add-ons UpsiUI already does", { tip = "At login UpsiUI asks about each switched-on add-on that does "
+        .. "the same as a part of UpsiUI. \"No\" is remembered; the button below asks again." })
       local found = AC.Doubled()
       if table.getn(found) == 0 then
         W.Note(p, "None switched on: nothing does the same job twice.")
@@ -257,8 +257,8 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
         for _, e in ipairs(found) do W.Note(p, "|cffffd100" .. e[1] .. "|r - " .. e[2]) end
       end
       W.Buttons(p, { { "Ask about them again", function()
-        if not AC.Check() then DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r: no switched-on add-on does what pfUI Octo already does.") end
-      end, 180, "Asks about each switched-on add-on that pfUI Octo already does, even ones you said No to." } })
+        if not AC.Check() then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: no switched-on add-on does what UpsiUI already does.") end
+      end, 180, "Asks about each switched-on add-on that UpsiUI already does, even ones you said No to." } })
     end
   end
   O:AddPage("Quality of Life", "qolgeneral", "QoL", BuildQoL)
@@ -290,7 +290,7 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
     if C.mcrunes then
       W.Card(p, "Molten Core runes", { icon = "Interface\Icons\Spell_Frost_SummonWaterElemental", tip = "Sees a raid member douse a rune in "
         .. "Molten Core and says in raid chat which one and by whom, with the count; on the 7th, that Majordomo is up. "
-        .. "Needs SuperWoW to see douses. Only one person with pfUI Octo posts (the raid leader first). /douse lists the runes." })
+        .. "Needs SuperWoW to see douses. Only one person with UpsiUI posts (the raid leader first). /douse lists the runes." })
       O.PfChk(p, "Molten Core runes", "Rune douses in raid chat. Takes a reload to switch on or off.", Group("mcrunes"), "enable", Reload)
       Drop(p, "Say it", "Who posts a douse in raid chat.", {
         { key = "auto", label = "Leader first, else one of us" }, { key = "on", label = "Always me" },

@@ -76,7 +76,7 @@ function Extension.HandleSendChatMessageHook()
     if currentHook and currentHook ~= originalSendChat then
         -- pfUI's hook is in place, let it handle #showtooltip filtering
         -- Our hook is redundant, so we can skip it
-        Extension.DLOG("pfUI's SendChatMessage hook detected, using pfUI's filtering")
+        Extension.DLOG("UpsiUI's SendChatMessage hook detected, using UpsiUI's filtering")
     end
 end
 
@@ -88,7 +88,7 @@ function Extension.RegisterPfUIActionEventHandler()
 
     -- Register a handler that will be called whenever CleveRoids updates macro states
     if CleveRoids.RegisterActionEventHandler then
-        Extension.DLOG("Registering pfUI action event handler")
+        Extension.DLOG("Registering UpsiUI action event handler")
         -- Declared without `...` on purpose: in 1.12's Lua 5.0 a vararg function
         -- allocates an `arg` table on every call, and this handler never read it.
         -- That mattered because UpdateAllManagedCooldowns fans
@@ -104,7 +104,7 @@ function Extension.RegisterPfUIActionEventHandler()
 
             if Extension.Debug then
                 DEFAULT_CHAT_FRAME:AddMessage(string.format(
-                    "|cff00ff00[pfUI CD]|r slot=%s event=%s button=%s cd=%s",
+                    "|cff00ff00[UpsiUI CD]|r slot=%s event=%s button=%s cd=%s",
                     tostring(slot), tostring(event),
                     button and "yes" or "no",
                     (button and button.cd) and "yes" or "no"
@@ -130,7 +130,7 @@ function Extension.RegisterPfUIActionEventHandler()
         end)
 
         Extension.actionHandlerRegistered = true
-        Extension.DLOG("Registered action event handler for pfUI button updates")
+        Extension.DLOG("Registered action event handler for UpsiUI button updates")
     end
 end
 
@@ -140,13 +140,13 @@ function Extension.SetupCompatibility()
     Extension.macrotweakLoaded = Extension.IsPfUIMacrotweakLoaded()
 
     if Extension.pfUILoaded then
-        Extension.DLOG("pfUI detected")
+        Extension.DLOG("UpsiUI detected")
 
         -- Register action event handler for button updates
         Extension.RegisterPfUIActionEventHandler()
 
         if Extension.macrotweakLoaded then
-            Extension.DLOG("pfUI macrotweak module detected")
+            Extension.DLOG("UpsiUI macrotweak module detected")
 
             -- Override slash commands to ensure CleveRoids' conditional support works
             Extension.OverridePfUISlashCommands()
@@ -304,7 +304,7 @@ function Extension.SetupPfUIEventHooks(lib)
         -- PLAYER_TARGET_CHANGED, UNIT_AURA (SeedUnit)
 
         if CleveRoids.debug then
-            DEFAULT_CHAT_FRAME:AddMessage("|cff33ff99[libdebuff]|r Unregistered redundant events (pfUI handles via hooks)")
+            DEFAULT_CHAT_FRAME:AddMessage("|cff33ff99[libdebuff]|r Unregistered redundant events (UpsiUI handles via hooks)")
         end
     end
 
@@ -351,13 +351,13 @@ function Extension.SetupPfUIEventHooks(lib)
 
     if CleveRoids.debug and registered > 0 then
         DEFAULT_CHAT_FRAME:AddMessage(
-            string.format("|cff33ff99[libdebuff]|r Registered %d pfUI libdebuff hook(s)", registered)
+            string.format("|cff33ff99[libdebuff]|r Registered %d UpsiUI libdebuff hook(s)", registered)
         )
     end
 end
 
 function Extension.OnLoad()
-    Extension.DLOG("Extension pfUI Loaded.")
+    Extension.DLOG("Extension UpsiUI Loaded.")
 
     -- Export extension for external access
     CleveRoids.Compatibility_pfUI = Extension
@@ -369,15 +369,15 @@ function Extension.OnLoad()
     -- Usage: /pfuicd to toggle debug mode
     SlashCmdList["PFUICD"] = function()
         Extension.Debug = not Extension.Debug
-        DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[pfUI Compat]|r Debug mode: " .. (Extension.Debug and "ON" or "OFF"))
+        DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[UpsiUI Compat]|r Debug mode: " .. (Extension.Debug and "ON" or "OFF"))
         if Extension.Debug then
-            DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[pfUI Compat]|r Handler registered: " .. (Extension.actionHandlerRegistered and "YES" or "NO"))
-            DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[pfUI Compat]|r pfUI detected: " .. (Extension.pfUILoaded and "YES" or "NO"))
+            DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[UpsiUI Compat]|r Handler registered: " .. (Extension.actionHandlerRegistered and "YES" or "NO"))
+            DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[UpsiUI Compat]|r UpsiUI detected: " .. (Extension.pfUILoaded and "YES" or "NO"))
             if pfUI and pfUI.bars then
-                DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[pfUI Compat]|r pfUI.bars exists: YES")
-                DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[pfUI Compat]|r pfUI.bars.buttons: " .. (pfUI.bars.buttons and "YES" or "NO"))
+                DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[UpsiUI Compat]|r pfUI.bars exists: YES")
+                DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[UpsiUI Compat]|r pfUI.bars.buttons: " .. (pfUI.bars.buttons and "YES" or "NO"))
             else
-                DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[pfUI Compat]|r pfUI.bars exists: NO")
+                DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[UpsiUI Compat]|r pfUI.bars exists: NO")
             end
         end
     end
@@ -431,11 +431,11 @@ function Extension.OnPlayerLogin()
 
     -- Print startup status only if pfUI global exists and compatibility was set up
     if Extension.pfUILoaded and pfUI then
-        local statusMsg = "|cff00ff00[SCRM]|r pfUI compatibility loaded"
+        local statusMsg = "|cff00ff00[SCRM]|r UpsiUI compatibility loaded"
         -- statusMsg = statusMsg .. ". Use /pfuicd for debug."
         DEFAULT_CHAT_FRAME:AddMessage(statusMsg)
         if not Extension.actionHandlerRegistered then
-            DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SCRM]|r WARNING: pfUI action handler NOT registered!")
+            DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SCRM]|r WARNING: UpsiUI action handler NOT registered!")
         end
     end
 end

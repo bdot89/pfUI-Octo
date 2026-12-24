@@ -82,7 +82,7 @@ pfUI:RegisterModule("sct", "vanilla", function ()
       B:Fire("OBG_INIT")
       if pfUI_config.sct.fromOctoBG and not pfUI_config.sct.toldMoved then
         pfUI_config.sct.toldMoved = true
-        B:Print("your OctoBG combat text settings were copied here - OctoBG now hands its combat text to pfUI. Options: /pfui, Combat Text.")
+        B:Print("your OctoBG combat text settings were copied here - OctoBG now hands its combat text to UpsiUI. Options: /pfui, Combat Text.")
       end
     else
       B:Fire("OBG_ZONE")

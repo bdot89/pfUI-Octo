@@ -327,7 +327,7 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
     pn.otcase, pn.otlabel, pn.otvalue = "normal", ".5,.5,.5,1", "1,1,1,1"
     ok(CB.StripWords("Guild: 10") == "|cff808080Guild:|r |cffffffff10|r", "Panels: label and value colours (" .. tostring(CB.StripWords("Guild: 10")) .. ")")
     ok(string.find(CB.StripWords("100% Armor"), "|cffffffff100%|cff808080", 1, true), "Panels: the number in a label-less word is the value")
-    ok(CB.StripWords("|cff00ff0060|r fps") == "|cff00ff0060|r fps", "Panels: words pfUI colours itself keep their colours")
+    ok(CB.StripWords("|cff00ff0060|r fps") == "|cff00ff0060|r fps", "Panels: words UpsiUI colours itself keep their colours")
     pn.otglow = "soft"
     CB.ApplyStrip()
     stext:SetText("Guild: 10")
@@ -583,7 +583,7 @@ do
     -- (28 Nov 2026, user: "the 3 tabs at the top make little sense now i want old and new toggle") only that
     local parts = 0
     for _, part in ipairs(O.swap and O.swap.parts or {}) do if part.octo:IsShown() then parts = parts + 1 end end
-    ok(parts == 0, "the Chat strip has no pfUI Octo / Blizzard switches left (" .. parts .. " shown)")
+    ok(parts == 0, "the Chat strip has no UpsiUI / Blizzard switches left (" .. parts .. " shown)")
     -- the Design tab builds with a tile per design
     local okd, derr = pcall(function() O:Open("chdesign") end)
     ok(okd, "the Design tab opens" .. (okd and "" or (": " .. tostring(derr))))

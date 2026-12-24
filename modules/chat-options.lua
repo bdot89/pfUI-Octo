@@ -324,7 +324,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
           local ok = pcall(this.t.set, not this.t.on())
           if CH.Layout then CH.Layout() end
           W.Lit(this, this.t.on() and true or false)
-          if not ok then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: could not switch " .. this.t.label) end
+          if not ok then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: could not switch " .. this.t.label) end
         end)
         W.Tip(b, t.label, t.tip .. " Click to switch.")
         table.insert(tbtns, b)
@@ -624,7 +624,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
   O.SWAPONLY["Chat & Panels"] = true
   O.SWAPEXTRA["Chat & Panels"] = { "Chat", {
     { "Old", function() SetStyle("old") end, function() return Style() == "old" and not IsBlizz("chat") end,
-      "pfUI's chat as it was: tabs over the chat on mouse-over, whispers in their own window." },
+      "UpsiUI's chat as it was: tabs over the chat on mouse-over, whispers in their own window." },
     { "New", function() SetStyle("new") end, function() return Style() == "new" and not IsBlizz("chat") end,
       "Ours: a bar across the top of your chat with your chat, Whispers, channel history and old whispers in one panel, "
         .. "in the design you pick on the Design tab." },
@@ -772,7 +772,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       function() return ColorOf(B().lstriptint, 0, 0, 0) end, function(r, g, b) B().lstriptint = Hex(r, g, b) Strips() end)
     W.Slider(p, "Bottom-left strip opacity", nil, 0, 1, .05,
       function() return tonumber(DGet("stripalpha")) or 1 end, function(v) DSet("stripalpha", tostring(v)) Strips() end, O.Pct)
-    W.Color(p, "Bottom-right strip colour", "Time / fps / gold. Untouched: pfUI's panel colour.",
+    W.Color(p, "Bottom-right strip colour", "Time / fps / gold. Untouched: UpsiUI's panel colour.",
       function() return ColorOf(B().rstriptint, 0, 0, 0) end, function(r, g, b) B().rstriptint = Hex(r, g, b) Strips() end)
     W.Slider(p, "Bottom-right strip opacity", nil, 0, 1, .05,
       function() return tonumber(B().rstripalpha) or 1 end, function(v) B().rstripalpha = tostring(v) Strips() end, O.Pct)
@@ -885,7 +885,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       function(v) C.chat.bar.litalpha = tostring(v) BarUp() end, O.Pct)
     W.Buttons(p, { { "UI's colour", function() DSet("accent", "") O:Refresh() end, 110,
       "The highlight back to the UI's accent colour (Layouts & Art > Window skins).", role = "danger" } })
-    W.Check(p, "Strip in the frame's colours", "Off: the strip under the chat keeps pfUI's panel colours. Its words: Panels tab.",
+    W.Check(p, "Strip in the frame's colours", "Off: the strip under the chat keeps UpsiUI's panel colours. Its words: Panels tab.",
       function() return DGet("strip") ~= "0" end, function(v) DSet("strip", v and "1" or "0") end)
     BarBackgrounds(p)
 
@@ -994,13 +994,13 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       .. "the frame's colours (Design tab). The strips' colour and opacity: Design tab, Bar backgrounds." })
     -- (3 Dec 2026, no option twice) Bar backgrounds stays on the Design tab only
 
-    W.Card(p, "Text on the strips", { tip = "Both strips' words. Auto: the new chat's frame lettering (pfUI's own on the old chat)." })
+    W.Card(p, "Text on the strips", { tip = "Both strips' words. Auto: the new chat's frame lettering (UpsiUI's own on the old chat)." })
     if cb and cb.Preview then
       local row = W.Row(p, 132, 0, 6)
       local pw = math.min(row:GetWidth() or 560, 760)
       cb.Preview(row, pw, 132, { inset = 12, x = math.floor(((row:GetWidth() or pw) - pw) / 2) })
     end
-    local fonts = { { key = "auto", label = "Auto (the frame's / pfUI's)" } }
+    local fonts = { { key = "auto", label = "Auto (the frame's / UpsiUI's)" } }
     for _, f in ipairs((cb and cb.FONTS) or {}) do table.insert(fonts, { key = f.key, label = f.label }) end
     W.Dropdown(p, "Font", nil, fonts, function() return PN().otfont or "auto" end, function(v) PN().otfont = v StripUp() end)
     W.Slider(p, "Text size", "0 = auto.", 0, 18, 1, function() return tonumber(PN().otsize) or 0 end,
@@ -1008,7 +1008,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     W.Dropdown(p, "Text edge", nil, { { key = "auto", label = "Auto" }, { key = "shadow", label = "Shadow" },
       { key = "outline", label = "Outline" }, { key = "none", label = "None" } },
       function() return PN().otedge or "auto" end, function(v) PN().otedge = v StripUp() end)
-    W.Check(p, "Own text colour", "Off: as pfUI colours it. Values pfUI colours itself (fps, durability) keep theirs.",
+    W.Check(p, "Own text colour", "Off: as UpsiUI colours it. Values UpsiUI colours itself (fps, durability) keep theirs.",
       function() return PN().otcolor ~= nil and PN().otcolor ~= "" end,
       function(v) PN().otcolor = v and "1,1,1,1" or "" StripUp() end)
     W.Color(p, "Text colour", nil, function()
@@ -1019,7 +1019,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       function(v) PN().otcase = v and "upper" or "normal" StripUp() end)
 
     -- (28 Nov 2026, user: "make the panel info editable the same with stuff or glows on info")
-    W.Card(p, "Labels, values and glow", { tip = "\"Guild: 10\": the label is \"Guild:\", the value \"10\"; in \"100% Armor\" the number is the value. Words pfUI colours itself (fps, latency) keep their colours." })
+    W.Card(p, "Labels, values and glow", { tip = "\"Guild: 10\": the label is \"Guild:\", the value \"10\"; in \"100% Armor\" the number is the value. Words UpsiUI colours itself (fps, latency) keep their colours." })
     local function Pick(label, key, def)
       W.Check(p, "Own " .. string.lower(label), nil, function() return (PN()[key] or "") ~= "" end,
         function(v) PN()[key] = v and def or "" StripUp() end)
@@ -1049,7 +1049,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     Slot("Right strip: middle", function() return C.panel.right end, "center")
     Slot("Right strip: right", function() return C.panel.right end, "right")
 
-    W.Card(p, "Size", { tip = "0 = as before (the chat's width, pfUI's height). Takes a reload." })
+    W.Card(p, "Size", { tip = "0 = as before (the chat's width, UpsiUI's height). Takes a reload." })
     local function Size(label, group, key, max)
       O.PfSld(p, label, nil, 0, max, 1, group, key, Reload, function(v) return v == 0 and "auto" or (v .. " px") end)
     end
@@ -1097,7 +1097,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
     Sld(p, "Width", nil, 200, 900, 1, LF, "width", Px)
     Sld(p, "Height", nil, 80, 600, 1, LF, "height", Px)
     -- (28 Nov 2026: picking a colour turns "My own colours" on - before, it did nothing until that was ticked)
-    Chk(p, "My own colours", "Off: pfUI's panel colours.", GL, "custombg")
+    Chk(p, "My own colours", "Off: UpsiUI's panel colours.", GL, "custombg")
     -- (3 Dec 2026, no option twice) the background colour and its opacity: Design tab > Chat window
     Color(p, "Border", nil, GL, "border", function() GL().custombg = "1" Up() if CBm() then CBm().ApplyChatBG() end end)
     Chk(p, "Shadow", "A soft shadow round the panels. Takes a reload.", GL, "frameshadow", Reload)
@@ -1306,7 +1306,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
       return "|cffffd100/find word|r  the last lines with that word, from every window\n"
         .. "|cffffd100/tt message|r  whisper your target (no message: starts one)\n"
         .. "|cffffd100/clear|r  empties the window you are looking at (|cffffd100/clear all|r: every window)\n"
-        .. "|cffffd100Copy|r  the small note button on the left chat's tabs copies the chat (pfUI's)"
+        .. "|cffffd100Copy|r  the small note button on the left chat's tabs copies the chat (UpsiUI's)"
     end, 4)
   end
 
@@ -1331,7 +1331,7 @@ pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
   -- hides. Move frames: right-click that bar opens this page.
   -- (28 Nov 2026: a card on the Panels tab now, no tab of its own; O.ALIAS.chpanel opens Panels)
   BuildArrowCards = function(p)
-    W.Card(p, "Panel arrow", { tip = "The small arrow at the right end of the bottom-right strip (time and fps), as pfUI always "
+    W.Card(p, "Panel arrow", { tip = "The small arrow at the right end of the bottom-right strip (time and fps), as UpsiUI always "
       .. "had it: a click opens or shuts the window above it. Loot & Spam: the window opens with Loot & Spam in it, and on "
       .. "shutting Loot & Spam goes back to a tab in the left chat. Meters: the window opens with your meter windows docked "
       .. "in it, side by side. In Move frames, right-click that strip to come here." })

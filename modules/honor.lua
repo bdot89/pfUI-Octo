@@ -409,7 +409,7 @@ pfUI:RegisterModule("honor", "vanilla", function ()
       if G().import ~= "0" then
         local n = HN.Import()
         if n > 0 then
-          DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r honor: copied " .. n .. " records from HonorSpy - its history is on your Honor tab now.")
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r honor: copied " .. n .. " records from HonorSpy - its history is on your Honor tab now.")
         end
       end
       HN.Baselines()
@@ -431,7 +431,7 @@ pfUI:RegisterModule("honor", "vanilla", function ()
   _G.SlashCmdList.PFHONOR = function(msg)
     if msg == "import" then
       local n = HN.Import(true)
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r honor: " .. (n > 0 and ("copied " .. n .. " records from HonorSpy.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r honor: " .. (n > 0 and ("copied " .. n .. " records from HonorSpy.")
         or "nothing new to copy (HonorSpy must be loaded)."))
       return
     end

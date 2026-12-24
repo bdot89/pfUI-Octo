@@ -1,5 +1,5 @@
 <#
-  pfUI Octo :: Publish-Launcher.ps1 (27 Nov 2026)
+  UpsiUI :: Publish-Launcher.ps1 (27 Nov 2026)
   bdot89/pfUI is the copy OctoLauncher installs ("Add custom git addon"). The launcher deletes the old pfUI folder,
   then clones the repo with a JavaScript git library; a friend's fresh install failed and left an empty folder (the
   full repo is 130 MB / 2,170 files). This publishes a GAME-FILES-ONLY commit there: the octo branch's files minus
@@ -51,7 +51,7 @@ try {
   $toc = & git show "${srcCommit}:pfUI.toc"
   foreach ($l in $toc) { if ($l -match '^## X-Octo-Version:\s*(\S+)') { $version = $Matches[1] } }
   $short = $srcCommit.Substring(0, 8)
-  $msg = "pfUI Octo $version (game files of $short)"
+  $msg = "UpsiUI $version (game files of $short)"
   $args2 = @("commit-tree", $tree, "-m", $msg)
   if ($parent) { $args2 = @("commit-tree", $tree, "-p", $parent, "-m", $msg) }
   $commit = (& git @args2).Trim()

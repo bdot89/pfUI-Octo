@@ -1069,7 +1069,7 @@ pfUI:RegisterModule("octolazy", "vanilla", function ()
     if which == "efc" then LZ.TargetEFC() elseif which == "drop" then LZ.DropFlag() elseif which == "duel" then LZ.DuelKey()
     elseif which == "reload" then _G.ReloadUI() elseif which == "logout" then _G.Logout() end
   end
-  _G.BINDING_HEADER_PFLAZY = "pfUI Octo: OctoLazy"
+  _G.BINDING_HEADER_PFLAZY = "UpsiUI: OctoLazy"
   _G.BINDING_NAME_PFLAZYEFC = "Target the enemy flag carrier"
   _G.BINDING_NAME_PFLAZYDROP = "Drop the flag / remove Slow Fall"
   _G.BINDING_NAME_PFLAZYDUEL = "Duel the target / cancel the duel (WSG: flag carrier)"

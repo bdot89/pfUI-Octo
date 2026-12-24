@@ -20,7 +20,7 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
   pfUI.perfpc = PC
   local CVar = PF.CVar
   local function G() return C.perf end
-  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: " .. msg) end
+  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. msg) end
 
   function PC.Report() local s = _G.OCTO_PC if type(s) == "table" then return s end end
   local function Num(v) return tonumber(v) or 0 end
@@ -466,7 +466,7 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
     -- 4. the graphics card's own app
     local gl = g and PC.GUIDE[g.maker]
     if gl then
-      W.Card(p, gl.title, { icon = gl.icon, tip = "Settings in your graphics card's own app - pfUI can't change these, so set them once by hand." })
+      W.Card(p, gl.title, { icon = gl.icon, tip = "Settings in your graphics card's own app - UpsiUI can't change these, so set them once by hand." })
       W.Note(p, gl.where, 0, true)
       local r = {}
       for i = 1, table.getn(gl) do table.insert(r, gl[i]) end
@@ -485,7 +485,7 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
       local gm = "Start the game with gamemoderun (if you have the gamemode package)"
       if s.gamemodeinstalled == true then gm = "Installed - start the game with gamemoderun"
       elseif s.gamemodeinstalled == false then gm = "Not installed - add the gamemode package, then start with gamemoderun" end
-      W.Note(p, WHITE .. "What to have on - set outside the game; pfUI can't see these from inside it:|r", 0, true)
+      W.Note(p, WHITE .. "What to have on - set outside the game; UpsiUI can't see these from inside it:|r", 0, true)
       W.Note(p, Rows({ { "DXVK", "Use it, not WineD3D" },
         { "Esync / Fsync", "Lutris and Proton turn them on. Plain Wine: start with WINEESYNC=1 WINEFSYNC=1" },
         { "GameMode", gm }, { "In the game", "The Playing on Linux card below" } }), 10, true)
@@ -541,7 +541,7 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
     end
     local first = list[1]
     local more = table.getn(list) - 1
-    b.text:SetText("|cff33ccffpfUI Octo|r: something slows your game down\n|cffffcc00" .. first.text .. "|r"
+    b.text:SetText("|cff33b3ffUpsi|cffffffffUI|r: something slows your game down\n|cffffcc00" .. first.text .. "|r"
       .. (more > 0 and ("\n+ " .. more .. " more") or "") .. "\nSettings > Performance > What slows your game")
     b.till = GetTime() + 40
     b:Show()

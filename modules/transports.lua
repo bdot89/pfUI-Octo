@@ -640,7 +640,7 @@ pfUI:RegisterModule("transports", "vanilla", function ()
     menu:SetPoint("TOPLEFT", pin, "BOTTOMRIGHT", 0, 0)
     if menu:IsShown() then menu:Hide() else menu:Show() end
   end
-  local function Say(text) DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r " .. text) end
+  local function Say(text) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r " .. text) end
   function TR.SayMark(r, d, kind, learnt)
     local st = r.stops[d]
     local text = (kind == "leave" and "left " or "arrived at ") .. st.dock .. " - timer set."
@@ -1005,13 +1005,13 @@ pfUI:RegisterModule("transports", "vanilla", function ()
     local out2 = DEFAULT_CHAT_FRAME
     if (msg == "off" or msg == "on") and C.appearance.worldmap then
       C.appearance.worldmap.transports = msg == "on" and "1" or "0"
-      out2:AddMessage("|cff33ffccpfUI|r boats and zeppelins on the map: " .. msg)
+      out2:AddMessage("|cff33b3ffUpsi|cffffffffUI|r boats and zeppelins on the map: " .. msg)
       return
     elseif msg == "probe" then
       -- which transport objects the client sees now, and where
       local find, px, py = Finder(), Pos()
-      if not find then out2:AddMessage("|cff33ffccpfUI|r probe needs ClassicAPI.") return end
-      out2:AddMessage("|cff33ffccpfUI|r you at " .. tostring(px) .. ", " .. tostring(py))
+      if not find then out2:AddMessage("|cff33b3ffUpsi|cffffffffUI|r probe needs ClassicAPI.") return end
+      out2:AddMessage("|cff33b3ffUpsi|cffffffffUI|r you at " .. tostring(px) .. ", " .. tostring(py))
       for _, oid in ipairs(TR.OBJECTS) do
         local ok, a, b, c = pcall(find, oid)
         if ok and a then
@@ -1026,7 +1026,7 @@ pfUI:RegisterModule("transports", "vanilla", function ()
     elseif msg == "forget" then
       pfUI_cache.transports = {}
       TR.BuildAll()
-      out2:AddMessage("|cff33ffccpfUI|r transport sightings forgotten.")
+      out2:AddMessage("|cff33b3ffUpsi|cffffffffUI|r transport sightings forgotten.")
       return
     elseif msg == "arrived" or msg == "left" then
       -- the dock you stand at (nearest stop within 150 yd)
@@ -1045,7 +1045,7 @@ pfUI:RegisterModule("transports", "vanilla", function ()
         end
       end
       if not br then
-        out2:AddMessage("|cff33ffccpfUI|r no dock near you. Stand on the platform, or click the boat / zeppelin on the world map.")
+        out2:AddMessage("|cff33b3ffUpsi|cffffffffUI|r no dock near you. Stand on the platform, or click the boat / zeppelin on the world map.")
         return
       end
       local kind = msg == "left" and "leave" or "arrive"
@@ -1054,7 +1054,7 @@ pfUI:RegisterModule("transports", "vanilla", function ()
       TR.Tell(br.id)
       return
     end
-    out2:AddMessage("|cff33ffccpfUI|r transports (/transports on | off | forget | arrived | left):"
+    out2:AddMessage("|cff33b3ffUpsi|cffffffffUI|r transports (/transports on | off | forget | arrived | left):"
       .. (Finder() and "" or " |cffff9933ClassicAPI missing: they can only be guessed or shared.|r"))
     for id, r in pairs(TR.routes) do
       local lines = TR.Lines(r)

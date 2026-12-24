@@ -59,11 +59,11 @@ pfUI:RegisterModule("autovendor", "vanilla:tbc", function ()
     local name = NameOf(link) or ("item " .. id)
     if list[id] then
       list[id] = nil
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r: " .. name .. " is off " .. (which == "always" and "Always sell" or "Never sell") .. ".")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. name .. " is off " .. (which == "always" and "Always sell" or "Never sell") .. ".")
     else
       list[id] = name
       other[id] = nil
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r: " .. name .. " is on " .. (which == "always" and "|cffff6a55Always sell|r - sold at every vendor" or "|cff55ff55Never sell|r - kept even when grey") .. ".")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. name .. " is on " .. (which == "always" and "|cffff6a55Always sell|r - sold at every vendor" or "|cff55ff55Never sell|r - kept even when grey") .. ".")
     end
     local av = rawget(_G, "pfMoneyUpdate")
     if MerchantFrame and MerchantFrame:IsShown() and av and av.button then av.button:Update() end
@@ -284,7 +284,7 @@ pfUI:RegisterModule("autovendor", "vanilla:tbc", function ()
     local _, _, cmd, rest = string.find(msg or "", "^(%S*)%s*(.-)$")
     cmd = string.lower(cmd or "")
     local s = AV.Lists()
-    local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r: " .. t) end
+    local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. t) end
     if cmd == "add" or cmd == "never" then
       local id, n = AV.Find(rest)
       if not id then Say("No such item in your bags: " .. rest) return end

@@ -135,7 +135,7 @@ pfUI:RegisterModule("powerbar", "vanilla:tbc", function ()
       local _, _, k, l = string.find(e, "^(.-):(.*)$")
       if k then table.insert(out, { key = k, label = l, texture = k }) end
     end
-    if table.getn(out) == 0 then table.insert(out, { key = "Interface\\AddOns\\pfUI\\img\\bar", label = "pfUI" }) end
+    if table.getn(out) == 0 then table.insert(out, { key = "Interface\\AddOns\\pfUI\\img\\bar", label = "UpsiUI" }) end
     return out
   end
   local function Build(p)

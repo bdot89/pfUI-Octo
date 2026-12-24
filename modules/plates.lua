@@ -2282,7 +2282,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
         size_target = "115", size_ooc = "100", size_enemyplayer = "115", size_friendlynpc = "70", size_friendlyplayer = "75" },
       { width = "135", heighthealth = "12", showhp = "1", hptextpos = "RIGHT", hptextformat = "percent",
         enemyclassc = "1", targetglow = "0", targetzoom = "0" } },
-    { "pfui", "pfUI", {
+    { "pfui", "UpsiUI", {
         bartexture = "Interface\\AddOns\\pfUI\\img\\bar", skin = "pfui", indicator = "none", castlayout = "pfui", castheight = "8",
         size_target = "100", size_ooc = "100", size_enemyplayer = "100", size_friendlynpc = "100", size_friendlyplayer = "100" },
       { width = "120", heighthealth = "8", showhp = "0", hptextpos = "RIGHT", hptextformat = "curmaxs",
@@ -2370,7 +2370,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     _G.pfUI_cache.plateprobe = this.log
     this:Show()
     this:UnregisterEvent("PLAYER_TARGET_CHANGED")
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r plate probe: recording...")
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r plate probe: recording...")
   end)
   probe:SetScript("OnUpdate", function()
     local t = GetTime() - this.start
@@ -2386,7 +2386,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     end
     if t > .8 then
       this:Hide()
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r plate probe: done, " .. table.getn(this.log)
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r plate probe: done, " .. table.getn(this.log)
         .. " lines (all kept in pfUI_cache.plateprobe; /reload writes them to the saved file).")
     end
   end)
@@ -2394,7 +2394,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   _G.SlashCmdList.PFPLATEPROBE = function(msg)
     probe.mode = (string.lower(msg or "") == "clear") and "clear" or "target"
     probe:RegisterEvent("PLAYER_TARGET_CHANGED")
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r plate probe: " .. (probe.mode == "clear"
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r plate probe: " .. (probe.mode == "clear"
       and "target your friend, then clear your target (his plate on screen)."
       or "clear your target, then target your friend (his plate on screen)."))
   end

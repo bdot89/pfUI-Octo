@@ -321,7 +321,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
           { key = "text", label = "Word", word = true, look = "Elite, Rare elite, Rare or Boss written on the frame." },
           { key = "crest:", label = "As on Art", crest = "", look = "The crest picked for every frame on the Art page." } }
         for _, e in ipairs(pfUI.art and pfUI.art.ELITE or {}) do
-          table.insert(out, { key = "crest:" .. e.key, label = e.label, crest = e.key, look = (e.group or "pfUI Octo") .. " crest." })
+          table.insert(out, { key = "crest:" .. e.key, label = e.label, crest = e.key, look = (e.group or "UpsiUI") .. " crest." })
         end
         return out
       end,
@@ -442,7 +442,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
 
   -- ======================================================================== Overview
   local function BuildOverview(p)
-    W.Heading(p, "Art & frames", { about = "Every picture pfUI Octo has, in one place: what there is, what you use, "
+    W.Heading(p, "Art & frames", { about = "Every picture UpsiUI has, in one place: what there is, what you use, "
       .. "and a click to change it. Open takes you to the page that edits it." })
 
     W.Card(p, "Inventory", { icon = "Interface\\Icons\\INV_Misc_Bag_10_Blue",

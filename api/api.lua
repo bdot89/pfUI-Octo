@@ -1871,7 +1871,7 @@ pfUI.api.MenuIcons = {
     if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) else ShowUIPanel(GameMenuFrame) end
   end },
   help = { cell = 7, label = "Help", run = function() ToggleHelpFrame() end },
-  options = { cell = 8, label = "pfUI options", run = function()
+  options = { cell = 8, label = "UpsiUI options", run = function()
     if pfUI.gui then if pfUI.gui:IsShown() then pfUI.gui:Hide() else pfUI.gui:Show() end end
   end },
 }

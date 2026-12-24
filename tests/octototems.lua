@@ -6,8 +6,8 @@ local TT = pfUI.octototems
 ok(TT and TT.ThrowSet and TT.Preview and TT.Active, "OctoTotems loaded (pfUI.octototems)")
 if not TT then return end
 -- (19 Nov 2026) pfUI's own small totem bar (modules\totems.lua) is a different module: never share its names
-ok(pfUI.totems ~= TT and _G.pfOctoTotems and _G.pfOctoTotems ~= _G.pfTotems, "pfUI's own totem bar (pfUI.totems, pfTotems) left alone")
-ok(pfUI_config.totems and pfUI_config.totems.iconsize and not pfUI_config.totems.sets, "pfUI's C.totems keeps only its own settings")
+ok(pfUI.totems ~= TT and _G.pfOctoTotems and _G.pfOctoTotems ~= _G.pfTotems, "UpsiUI's own totem bar (pfUI.totems, pfTotems) left alone")
+ok(pfUI_config.totems and pfUI_config.totems.iconsize and not pfUI_config.totems.sets, "UpsiUI's C.totems keeps only its own settings")
 do
   local keepOrder = pfUI_config.octototems.barorder
   pfUI_config.octototems.barorder = "air,water,fire,earth"

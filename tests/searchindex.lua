@@ -58,7 +58,7 @@ for _, l in ipairs(old) do
   end
 end
 local text = "-- Made by tools\\Make-SearchIndex.ps1 - do not edit. Every setting of the options window, for \"Find a setting\":\n"
-  .. "-- #P page key, title; #C card; #L pfUI's own category, page; else a setting's name and help.\n"
+  .. "-- #P page key, title; #C card; #L UpsiUI's own category, page; else a setting's name and help.\n"
   .. "pfUI.octoSearchIndex = [[\n" .. table.concat(out, "\n") .. "\n]]\n"
 if os.getenv("PFUI_SEARCHINDEX") == "write" then
   local fh = io.open(FILE, "wb")
@@ -107,7 +107,7 @@ O:Search("reload")
 local old1
 for _, r in ipairs(O.results) do if r.legacy then old1 = old1 or r end end
 if not old1 then O:Search("bags") for _, r in ipairs(O.results) do if r.legacy then old1 = old1 or r end end end
-ok(old1, "pfUI's own settings are found too")
+ok(old1, "UpsiUI's own settings are found too")
 if old1 then O:Reveal(old1) ok(O.current == old1.key, "and open their page: " .. old1.where) end
 O:Search("")
 print(bad .. " failed")

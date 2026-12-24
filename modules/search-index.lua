@@ -1,5 +1,5 @@
 -- Made by tools\Make-SearchIndex.ps1 - do not edit. Every setting of the options window, for "Find a setting":
--- #P page key, title; #C card; #L pfUI's own category, page; else a setting's name and help.
+-- #P page key, title; #C card; #L UpsiUI's own category, page; else a setting's name and help.
 pfUI.octoSearchIndex = [[
 #P	straid	Raid Settings!
 #C	
@@ -21,7 +21,7 @@ Footstep dust	The little puffs under 40 pairs of feet.
 Shorter view distance	Only lowered, never raised: inside a raid you rarely need to see far.
 View distance in raids	With "Shorter view distance".
 #C	
-pfQuest in raids	pfQuest's quest database is the biggest part of pfUI's memory, and a raid never needs it.
+pfQuest in raids	pfQuest's quest database is the biggest part of UpsiUI's memory, and a raid never needs it.
 #P	stdperf	DucielPerf
 #C	
 DucielPerf	Hapto's speed DLL for OctoWoW, part of Performance: its speed groups, and a button to its own window with every setting (its minimap button or /dperf open that too).
@@ -131,14 +131,14 @@ Open Raid Settings!	Everything that is set by itself when you go into a raid.
 Measure	ClassicAPI's profiler: CPU time of each add-on and of the busiest frames. Measuring itself costs a little, so switch it off after.
 #P	stdlls	DLLs
 #C	
-DLLs	The small game files pfUI Octo works with. All are optional; what is here should be up to date.
+DLLs	The small game files UpsiUI works with. All are optional; what is here should be up to date.
 Your DLLs are out of date
 #C	Your DLLs are out of date
 Link to the Octo Installer	Shows its address: press Ctrl+C to copy it.
 #C	
 What is in your game
 #C	What is in your game
-Warn me about old DLLs	A box after you log in when one of your DLLs is older than the one this pfUI Octo was made with. At most once a day.
+Warn me about old DLLs	A box after you log in when one of your DLLs is older than the one this UpsiUI was made with. At most once a day.
 #P	sttext	Text & fonts
 #C	
 Text & fonts	Every text of the UI: all at once, or one place at a time.
@@ -154,15 +154,15 @@ As drawn
 1  Where	Everything changes the whole UI. A place you change on its own keeps its own font, style and colour; its size is added to Everything's.
 2  Font
 #C	2  Font
-More fonts	Every font pfUI knows, also those of other add-ons you have.
+More fonts	Every font UpsiUI knows, also those of other add-ons you have.
 #C	
 3  Style
 4  Size and 3D colour
 #C	4  Size and 3D colour
 Bigger or smaller	Added to the size each text has, so big stays big and small stays small.
 Shadow and 3D side	The colour of the shadow and of the 3D side. Black reads best; dark gold, red or blue look great on big text.
-Reset this place	Back to how pfUI sets it.
-Reset all text	Everything and every place back to how pfUI sets them.
+Reset this place	Back to how UpsiUI sets it.
+Reset all text	Everything and every place back to how UpsiUI sets them.
 #C	
 Game fonts	The font every text starts from, and the texts the game draws itself. Changes after a reload; names and damage numbers after you log in again.
 #C	Game fonts
@@ -170,7 +170,7 @@ Main font	Every text without a font of its own.
 Main size
 Names over heads	Drawn by the game.
 Damage numbers	The game's own numbers over units. Invisible hides them.
-Keep the game's own fonts	pfUI leaves every font as the game has it.
+Keep the game's own fonts	UpsiUI leaves every font as the game has it.
 Font for my language	Picks a font that has your client language's letters.
 #P	stgeneral	Scale, profiles and look
 #C	
@@ -178,12 +178,12 @@ Scale, profiles and look	UI scale, named profiles for every character, and the c
 Options window	How this window itself looks (kept for your whole account).
 #C	Options window
 Octo mark behind the pages	The faint octopus emblem behind every page.
-Sharp window look	The game's windows (spellbook, talents, character, quests, mail, vendors...) get a solid panel instead of a see-through one, a header with an emblem for each window, and sharp accent corners. Talents show the tree's painting and its name in the header. Off: pfUI's plain see-through panel.
+Sharp window look	The game's windows (spellbook, talents, character, quests, mail, vendors...) get a solid panel instead of a see-through one, a header with an emblem for each window, and sharp accent corners. Talents show the tree's painting and its name in the header. Off: UpsiUI's plain see-through panel.
 Dark quest and gossip window	Quest and NPC talk windows get a dark page with light letters instead of the bright parchment. Shows the next time such a window opens.
 What / Why / How tips	Three short lines at the top of every page: what it changes, why you would, and how. Off: they show when the mouse is on How it works.
-Tell me when a new version is out	A small window at every login while a newer pfUI Octo is out (heard in your guild, group or on the realm): the OctoLauncher link, what to do, and what is new. Off: once a day while you are out of date. /octoupdate shows it any time.
+Tell me when a new version is out	A small window at every login while a newer UpsiUI is out (heard in your guild, group or on the realm): the OctoLauncher link, what to do, and what is new. Off: once a day while you are out of date. /octoupdate shows it any time.
 Mark new options	After an update, options that are new glow gold and say NEW - on the setting, its card, its tab and its section - until you click them (or for 21 days). /pfnew lists them.
-New features start on	Off (the usual): a feature added by an update starts switched off on characters that already had pfUI, so nothing changes until you turn it on. On: new features start on, as on a new install.
+New features start on	Off (the usual): a feature added by an update starts switched off on characters that already had UpsiUI, so nothing changes until you turn it on. On: new features start on, as on a new install.
 Show me what's new	Goes to the first option still marked NEW.
 Mark all as seen	Takes every NEW mark away.
 #C	
@@ -206,7 +206,7 @@ New profile	Saves your settings now under a new name.
 Delete	Removes the picked profile for every character.
 Share as text...	A string to give to someone else (Export builds it - large settings take a few seconds).
 #C	
-Character window	The character and inspect windows' look: a dark title shade with a thin line, your race's scenery behind the model and a square Enchants button. Off: pfUI's plain look. Takes a reload.
+Character window	The character and inspect windows' look: a dark title shade with a thin line, your race's scenery behind the model and a square Enchants button. Off: UpsiUI's plain look. Takes a reload.
 #C	Character window
 New character window look
 Move freely	Off: other windows open beside it, as in the game. On: it stays where you put it and others can open on top. Takes a reload.
@@ -278,7 +278,7 @@ Unit events by GUID	Health, mana and aura events for every unit near you, named 
 Filter the busiest GUID events	Keeps the GUID events but drops the ones that fire hundreds of times a second in raids (they have their own _GUID events). Keep it on. nampower's default: on. (NP_EnableUnitEventsGuidFiltering)
 #P	stmovers	Move anything
 #C	
-Move anything	Layout mode moves pfUI's frames. With Move anything the game's own frames - quest tracker, battleground score, raid warnings, error text, zone name, item link tooltip - and any frame of any add-on you pick get boxes too, with the same snapping, sizes and hiding. Game windows move when you drag them.
+Move anything	Layout mode moves UpsiUI's frames. With Move anything the game's own frames - quest tracker, battleground score, raid warnings, error text, zone name, item link tooltip - and any frame of any add-on you pick get boxes too, with the same snapping, sizes and hiding. Game windows move when you drag them.
 Layout mode	The same switch as in layout mode's top bar.
 #C	Layout mode
 Game frames get boxes in layout mode	Off keeps layout mode tidy. Their places, sizes and opacity stay either way.
@@ -326,21 +326,21 @@ Size	How far the glows reach.
 Intensity	How bright the glows are.
 Show demo	Lights the buttons at the top of this window for six seconds.
 #C	
-This window's text	Bigger letters in this window and pfUI Octo's other windows, without making the windows bigger. Good when Window Scale is low to fit your screen.
+This window's text	Bigger letters in this window and UpsiUI's other windows, without making the windows bigger. Good when Window Scale is low to fit your screen.
 #C	This window's text
-Text size	How big the words in pfUI Octo's windows are. The windows stay the same size.
+Text size	How big the words in UpsiUI's windows are. The windows stay the same size.
 Text of the whole UI	Fonts, style, size and colour of everything else: Text & fonts.
 #C	
 All windows	Every window below at once.
 #C	All windows
-Every window	Bigger or smaller, all of pfUI's windows.
+Every window	Bigger or smaller, all of UpsiUI's windows.
 #C	
 Each window	One window at a time, on top of Every window. It shows the next time the window opens (or at once if it is open).
 #C	Each window
 Bags	Your bags.
 Bank	The bank window.
-Auction house	pfUI's auction house.
-Mailbox	pfUI's mailbox.
+Auction house	UpsiUI's auction house.
+Mailbox	UpsiUI's mailbox.
 Loot	The loot window.
 Loot history	What dropped and who got it.
 OctoLoot	The loot browser.
@@ -363,13 +363,13 @@ Quiet text
 Text back to the profile's colours
 #P	artoverview	Art & frames
 #C	
-Art & frames	Every picture pfUI Octo has, in one place: what there is, what you use, and a click to change it. Open takes you to the page that edits it.
+Art & frames	Every picture UpsiUI has, in one place: what there is, what you use, and a click to change it. Open takes you to the page that edits it.
 Inventory	Each family of art: how many pictures, what is in use now, and Open to change it.
 Your unit frames	The painted art every unit frame uses. Edit opens it on the Unit Frames page.
 #P	artmarks	Raid marks
 #C	
 Raid marks	The eight marks (star, circle, diamond, triangle, moon, square, cross, skull) a leader puts on targets. Everything about how they look is on this page.
-How it works	Why two steps: frames and nameplates are drawn by pfUI, so they change at a reload. The game draws the marks over heads and in its right-click menu from its own picture file, which can only be swapped before the game starts.
+How it works	Why two steps: frames and nameplates are drawn by UpsiUI, so they change at a reload. The game draws the marks over heads and in its right-click menu from its own picture file, which can only be swapped before the game starts.
 On nameplates	Where the mark sits on a nameplate and how big it is. Changes at once.
 #C	On nameplates
 Place
@@ -384,7 +384,7 @@ Elite crests	The badge on a unit frame for elite, rare, rare elite and boss targ
 #C	Elite crests
 Crest size	On the unit frames.
 #C	
-Custom media	pfUI-CustomMedia by Mr_Rosh (MIT) is built in. Every texture, font and gryphon menu in pfUI Octo has these: long menus scroll and have a box to type a filter.
+Custom media	pfUI-CustomMedia by Mr_Rosh (MIT) is built in. Every texture, font and gryphon menu in UpsiUI has these: long menus scroll and have a box to type a filter.
 Button backgrounds	A picture behind every action button, or every bag slot.
 #C	Button backgrounds
 Action buttons
@@ -393,11 +393,11 @@ Bag slots
 Bag slots colour	The picture's colour and see-through-ness.
 #P	blizzui	Blizzard UI
 #C	
-Blizzard UI	The game's own frames - player and target, action bars, minimap, buffs, chat and the rest - instead of pfUI Octo's, with everything pfUI Octo adds (meters, combat text, gear sets, specs, nameplate extras...) still on. Blizzard's frames move in Move frames like pfUI's, and each UI layout keeps its own places. Changes at once, no reload; Esc menu > "pfUI Octo: undo Blizzard" always goes back.
+Blizzard UI	The game's own frames - player and target, action bars, minimap, buffs, chat and the rest - instead of UpsiUI's, with everything UpsiUI adds (meters, combat text, gear sets, specs, nameplate extras...) still on. Blizzard's frames move in Move frames like UpsiUI's, and each UI layout keeps its own places. Changes at once, no reload; Esc menu > "UpsiUI: undo Blizzard" always goes back.
 The whole UI	Every part at once. Switching to Blizzard's asks to be kept: not kept within 15 s, it goes back by itself.
 #C	The whole UI
 Everything Blizzard's	Every part to the game's own frames (kept only when you say so).
-Everything pfUI Octo's	Every part back to pfUI Octo's frames.
+Everything UpsiUI's	Every part back to UpsiUI's frames.
 Move frames	Boxes on every frame, Blizzard's too: drag them where you want them.
 #C	
 Each part	Ticked: the game's own frames for that part. The same switches sit at the top of each part's page.
@@ -420,7 +420,7 @@ Blizzard's panels
 Action bars	Your action bars: their look, its colours, and how buttons behave. Each bar's layout and when it shows are on Bars; every button effect (hover, press, cooldown, glow, letters) on Buttons.
 Look	A ready-made look for every bar (ideas from Masque's skins, ElvUI, Bartender and the game), then every part of it in your own colours. Parts the look in use does not have are dimmed. Picking another look starts from its own colours again.
 #C	Look
-Look: pfUI	pfUI's own: thin black borders on a bar backdrop.
+Look: UpsiUI	UpsiUI's own: thin black borders on a bar backdrop.
 Look: Clean	A soft shadow under each button, no bar backdrop (ElvUI's idea).
 Look: Bold	Thick black frames, empty slots kept.
 Look: Neon	A bright line with a coloured halo. Pick its colours under Look colours.
@@ -558,7 +558,7 @@ Size from the button	The number follows the button's size (never smaller than Nu
 Everywhere else	The same countdown on other icons: buffs, bags, the game's own windows and other add-ons. Takes a reload.
 #C	Everywhere else
 Number font
-Number size	On pfUI's other icons.
+Number size	On UpsiUI's other icons.
 Size in the game's windows
 Size on other add-ons
 In the game's windows	A countdown on the game's own icons.
@@ -652,7 +652,7 @@ Move them	Move frames: drag each end anywhere on the screen.
 Put back on the bar	Both ends back at the bar's ends (the places above).
 #P	ctplates	Over nameplates
 #C	
-Over nameplates	Text set to "Nameplate" rises from the other unit's plate and follows it - and your team's damage can too.\n\nThe damage you deal rises from the enemy you hit (every enemy, not just your target), the damage you take from whoever hit you. Your damage starts that way; any message can (Messages page).\n\nA plate has to be on screen: enemy nameplates on (V), within nameplate range. With no plate the text goes to the fallback area. Works with pfUI's nameplates.\n\nTeammates: the damage your party deals rises from the plate of whoever they hit - smaller, in their class colour, in a column beside your own numbers. Your own damage is never shown twice, and teammates' text never goes to the screen areas.
+Over nameplates	Text set to "Nameplate" rises from the other unit's plate and follows it - and your team's damage can too.\n\nThe damage you deal rises from the enemy you hit (every enemy, not just your target), the damage you take from whoever hit you. Your damage starts that way; any message can (Messages page).\n\nA plate has to be on screen: enemy nameplates on (V), within nameplate range. With no plate the text goes to the fallback area. Works with UpsiUI's nameplates.\n\nTeammates: the damage your party deals rises from the plate of whoever they hit - smaller, in their class colour, in a column beside your own numbers. Your own damage is never shown twice, and teammates' text never goes to the screen areas.
 Test on nameplates	A hit, a crit, a miss and a heal on every nameplate on screen.
 Test combat text	For a minute, sample texts keep coming in every area and on every nameplate on screen (V shows enemy nameplates, Shift-V friendly ones). Click again to stop.
 Plate off screen? Show it in a scrolling area	When the enemy's nameplate is not on your screen, the number scrolls in an area beside your character, so you never miss it (Basics > No plate showing picks the area).\nOff: the number stays at the plate, where you may not see it.
@@ -1089,7 +1089,7 @@ Money looted
 Items looted
 #P	npgeneral	Nameplates
 #C	
-Nameplates	Plater's ideas on pfUI's nameplates: aggro colours that flip for tanks, sizes per kind of unit, target arrows, a Plater cast bar that says who interrupted, execute range, plates that fade out of range. The art is pfUI Octo's own.
+Nameplates	Plater's ideas on UpsiUI's nameplates: aggro colours that flip for tanks, sizes per kind of unit, target arrows, a Plater cast bar that says who interrupted, execute range, plates that fade out of range. The art is UpsiUI's own.
 Target	Show this plate and its own options beside it (Enemy NPCs).
 Enemy NPC	Show this plate and its own options beside it (Enemy NPCs).
 Enemy player	Show this plate and its own options beside it (Enemy players).
@@ -1097,7 +1097,7 @@ Friendly NPC	Show this plate and its own options beside it (Friendly NPCs).
 Friendly player	Show this plate and its own options beside it (Friendly players).
 Rare / quest	Show this plate and its own options beside it (Enemy NPCs).
 Texture	A bar texture for this kind only.
-Colour	As every plate: threat / pfUI colours. When none: yours when no threat, NPC or quest colour applies. Always: yours over everything.
+Colour	As every plate: threat / UpsiUI colours. When none: yours when no threat, NPC or quest colour applies. Always: yours over everything.
 My colour	Used when Colour above is Mine when none / Mine always.
 Solid	How solid these plates are when not your target.
 Reset this kind	Everything for this kind back to as every plate.
@@ -1114,7 +1114,7 @@ Height
 Raise plates by	Moves every plate up (or down) from where the game puts it.
 Keep target's plate on screen	Your target's plate stays at the edge of the screen instead of going off it. For huge bosses like Onyxia or Ragnaros whose plate sits above the top.
 #C	
-Names and marks over friends	The game draws names and raid marks inside the 3D world: huge up close, cut off by walls and weapons. These are drawn by pfUI instead, for everyone in nameplate range.
+Names and marks over friends	The game draws names and raid marks inside the 3D world: huge up close, cut off by walls and weapons. These are drawn by UpsiUI instead, for everyone in nameplate range.
 #C	Names and marks over friends
 Clean names and marks	Friends show only a class-coloured name with the raid mark above it: always one size, always in front. No bar, and clicks go to the character as before.
 Mark size
@@ -1164,11 +1164,11 @@ Letters	The font and outline of every text on plates.
 #C	Letters
 Font	The letters of names and numbers on plates.
 Outline
-Unit frame font	Use pfUI's unit frame font when no font is picked above.
+Unit frame font	Use UpsiUI's unit frame font when no font is picked above.
 #C	
 Name	Click a swatch for the colour wheel.
 #C	Name
-Size	0 = pfUI's font size.
+Size	0 = UpsiUI's font size.
 Line up	Left keeps every name starting at the same spot.\n(behind the "..." on Size)
 Left / right	Or drag the name in the preview.\n(behind the "..." on Size)
 Up / down	(behind the "..." on Size)
@@ -1186,7 +1186,7 @@ Up / down	(behind the "..." on My own colour)
 #C	
 Health bar
 #C	Health bar
-Texture	The fill of the health and cast bars. The Octo ones are pfUI Octo's own art. The swatch: the colour behind the bars (the empty part).
+Texture	The fill of the health and cast bars. The Octo ones are UpsiUI's own art. The swatch: the colour behind the bars (the empty part).
 Background	Behind the bars (the empty part).
 Gap under the name	Space between the name and the bar.\n(behind the "..." on Texture)
 Upright bar	The health bar fills from the bottom up.\n(behind the "..." on Texture)
@@ -1196,7 +1196,7 @@ Border	The thin border round the bars, and the skin around that.
 Border skin	The edge around the health and cast bars.
 My own skin colour	Off: each border skin's own colour (black, accent, gold...). The swatch is the colour.
 Skin colour
-My own border colour	Off: pfUI's black, or its target / combat state colours. The swatch is the colour.
+My own border colour	Off: UpsiUI's black, or its target / combat state colours. The swatch is the colour.
 Border colour	The thin border round the health and cast bars.
 #C	
 Health text
@@ -1211,20 +1211,20 @@ Up / down	(behind the "..." on Size)
 #C	
 Threat and colours	Damage and healers: red = the mob is on you, orange = you are about to pull it off the tank (your target, from the server's threat numbers), purple = it is on someone else. Tanks: blue = it is on you, orange = someone is about to pull it, purple = another tank has it, red = it is loose on someone else. Needs SuperWoW for plates other than your target.
 Classic pfUI colours	Bars coloured like the old pfUI: red / yellow / green by reaction, class colours on players. Turns off the threat colours and the aggro glow. NPC and quest colours stay.
-Octo threat colours	Back to pfUI Octo's threat colours (as they were before Classic pfUI colours).
+Octo threat colours	Back to UpsiUI's threat colours (as they were before Classic pfUI colours).
 Target	Show this plate (Enemy NPCs).
 Enemy NPC	Show this plate (Enemy NPCs).
 Enemy player	Show this plate (Enemy players).
 Friendly NPC	Show this plate (Friendly NPCs).
 Friendly player	Show this plate (Friendly players).
 Rare / quest	Show this plate (Enemy NPCs).
-Bar colours come from	Threat: the colours below, from the server's threat numbers. pfUI combat state: pfUI's own colours for who the mob attacks, casting and stunned (Border colours card at the bottom). Execute, NPC and quest colours work with both.
+Bar colours come from	Threat: the colours below, from the server's threat numbers. UpsiUI combat state: UpsiUI's own colours for who the mob attacks, casting and stunned (Border colours card at the bottom). Execute, NPC and quest colours work with both.
 #C	Bar colours come from
-Colour the bars by	Pick pfUI combat state to use the Attacking you / others / no one / Casting colours at the bottom of this page (SuperWoW).
+Colour the bars by	Pick UpsiUI combat state to use the Attacking you / others / no one / Casting colours at the bottom of this page (SuperWoW).
 #C	
 Role
 #C	Role
-Role	Automatic: tank in Defensive Stance, bear form, with Righteous Fury or marked a tank in pfUI's raid frames.
+Role	Automatic: tank in Defensive Stance, bear form, with Righteous Fury or marked a tank in UpsiUI's raid frames.
 Pulling at	% of the tank's threat that counts as about to pull.
 Aggro glow	A glow around the plate when a mob is on you (or, for tanks, loose on someone else).
 #C	
@@ -1242,7 +1242,7 @@ Losing it
 On another tank
 Lost
 Taking it from a tank	On another tank, and you are near its threat (your target).
-Other tanks	Names separated by #. pfUI's raid frame tank marks count too.
+Other tanks	Names separated by #. UpsiUI's raid frame tank marks count too.
 #C	
 Bar texture by threat	Another bar texture for a stage. Plate's own = as the plate.
 #C	Bar texture by threat
@@ -1267,7 +1267,7 @@ Enemy players	Their bar colour when class colours on enemies is off.
 Class coloured friend names
 Orange name in a fight	The name turns orange while the unit fights.
 #C	
-Border colours	pfUI's own colours on the bar's border.
+Border colours	UpsiUI's own colours on the bar's border.
 #C	Border colours
 Friendly players blue
 Friendly NPCs green
@@ -1277,7 +1277,7 @@ Enemies red
 Combat state colours
 #C	Combat state colours
 Combat state on the border	SuperWoW: the border shows who the mob attacks (colours below).
-Combat state on the bar	SuperWoW: the bar takes the colour below for who the mob attacks, casting or stunned - when "Colour the bars by" at the top is pfUI combat state.
+Combat state on the bar	SuperWoW: the bar takes the colour below for who the mob attacks, casting or stunned - when "Colour the bars by" at the top is UpsiUI combat state.
 Attacking you	The swatch is its colour.
 Attacking an off-tank	The swatch is its colour.
 Attacking others	The swatch is its colour.
@@ -1305,7 +1305,7 @@ Friendly player	Show this plate (Friendly players).
 Rare / quest	Show this plate (Enemy NPCs).
 #C	Target
 Marker	Beside or around your target's bar.
-Accent colour	The marker in pfUI Octo's accent colour.
+Accent colour	The marker in UpsiUI's accent colour.
 Marker colour	When the accent colour is off.
 Target size	Your target's plate is this big (it changes size at once).
 When it becomes your target	A white flash on the plate as you target it.
@@ -1316,14 +1316,14 @@ Mouse-over highlight	The bar lights up under the mouse.
 #C	
 More target effects
 #C	More target effects
-Glow	pfUI's soft glow behind the target.
+Glow	UpsiUI's soft glow behind the target.
 Glow colour
 Glow size	How far the glow reaches round the plate.
 Glow pulses	The glow breathes in and out, so your target is easy to spot.
 Bright glow	The glow adds light instead of tinting, so it stands out in smoke and dark places.
 Border	A coloured border on the target's bar.
 Border colour
-Zoom	pfUI's zoom: the target's bar gets wider and taller.
+Zoom	UpsiUI's zoom: the target's bar gets wider and taller.
 Zoom by
 #C	
 How far away plates show	How far from you nameplates appear at all. The game decides this; SuperWoW (NameplateRange) and nampower (NP_NameplateDistance) let it be changed.
@@ -1348,7 +1348,7 @@ Marker	A line on the bar where execute range starts.
 Cast bar	What a unit is casting, under its plate. When a cast ends it flashes green (done) or red (stopped), with who interrupted it when the combat log says.
 Bar
 #C	Bar
-Layout	Plater: the icon left of the bar, the spell's name in the bar, the time on the right. pfUI: as pfUI had it.
+Layout	Plater: the icon left of the bar, the spell's name in the bar, the time on the right. UpsiUI: as UpsiUI had it.
 Height
 Only your target	Other units' casts are not shown.
 #C	
@@ -1362,7 +1362,7 @@ Text size	0 = fits the bar. The swatch: the spell name and time's colour.
 Text colour	The spell name and time.
 Left / right	Or drag the cast bar in the preview.\n(behind the "..." on Text size)
 Up / down	Minus = lower. Or drag the cast bar in the preview.\n(behind the "..." on Text size)
-Spell name (pfUI layout)	The Plater layout always shows it.
+Spell name (UpsiUI layout)	The Plater layout always shows it.
 #C	
 Cast bar effects
 #C	Cast bar effects
@@ -1445,7 +1445,7 @@ Spells	Your debuffs to keep up, separated by #. Their icons come from your spell
 Faded to
 Fill with my class's usual	Warlock: Corruption, Curse of Agony, Immolate; priest: Shadow Word: Pain; and so on.
 #C	
-Old debuff row	pfUI's own debuff icons, used while Auras is off.
+Old debuff row	UpsiUI's own debuff icons, used while Auras is off.
 #C	Old debuff row
 Show it
 Place
@@ -1572,7 +1572,7 @@ Hide these
 #C	Hide these
 Enemy NPCs	Guards, bosses, elementals, the battleground's own NPCs. Only enemy players stay.
 Enemy pets	Hunter and warlock pets, summons and guardians (needs SuperWoW to tell them from NPCs).
-Enemy totems	Shaman totems (pfUI's totem icons go too).
+Enemy totems	Shaman totems (UpsiUI's totem icons go too).
 Friendly players	Your own team's plates.
 Friendly NPCs	Your side's guards and NPCs.
 Friendly pets	Your team's pets and summons.
@@ -1678,7 +1678,7 @@ Health bar speed	How fast bars slide to a new value.
 #C	
 Enemy buffs	Buffs on enemies - NPCs and players - on your target's frame. Where they sit: the target's Buffs card. On nameplates: Nameplates > Auras.
 #C	Enemy buffs
-Show every enemy buff (NPCs and players)	On: buffs the game hides on enemy players are found too (pfUI's enemy buff detection), so your target's frame shows all of them. Changes after a reload.
+Show every enemy buff (NPCs and players)	On: buffs the game hides on enemy players are found too (UpsiUI's enemy buff detection), so your target's frame shows all of them. Changes after a reload.
 #C	
 Pick a look	Click a picture: the frame wears it at once. Your size, place, texts and buffs stay; painted art comes off.
 #C	Pick a look
@@ -1826,14 +1826,14 @@ Class icon	Players only.
 Class icon size
 AFK, offline and dead marks
 #C	
-Blizzard look	pfUI's frames with the game's round portrait in the game's own ring - the gold dragon on elites and bosses, silver on rares - and the level in the small ring. Everything else on this page still works.
+Blizzard look	UpsiUI's frames with the game's round portrait in the game's own ring - the gold dragon on elites and bosses, silver on rares - and the level in the small ring. Everything else on this page still works.
 #C	Blizzard look
 Blizzard portrait and ring
 Level in the small ring
 Portrait size
 Make this frame look like Blizzard's	Turns the Blizzard portrait on, puts the portrait on the game's side and uses the game's bar picture and a silver line. Change any of it afterwards.
 #C	
-Stance and form	The unit's stance, form or aura at the end of its health bar: warrior stances, druid forms, stealth, shadowform, ghost wolf, a paladin's aura. Yours come from your stance bar or buffs; other players' from their buffs, and a warrior's stance from SuperWoW when they change it near you. Shows on pfUI's frames and on Blizzard's own.
+Stance and form	The unit's stance, form or aura at the end of its health bar: warrior stances, druid forms, stealth, shadowform, ghost wolf, a paladin's aura. Yours come from your stance bar or buffs; other players' from their buffs, and a warrior's stance from SuperWoW when they change it near you. Shows on UpsiUI's frames and on Blizzard's own.
 #C	Stance and form
 Show the stance icon
 Icon at
@@ -1893,7 +1893,7 @@ Raid layout	How the raid frames are laid out: columns and rows, which way they g
 #C	Raid layout
 Columns x rows	Columns across, rows up or down. 5 x 8 = the eight groups as rows of five.
 Fill	Which way the grid fills: a row at a time, or a column at a time.
-Rows grow	Where the first row is: at the bottom, the next ones above it (pfUI's way), or at the top.
+Rows grow	Where the first row is: at the bottom, the next ones above it (UpsiUI's way), or at the top.
 Columns grow	Where the first column is.
 Gap between frames
 #C	
@@ -1914,7 +1914,7 @@ Move the raid frames	Layout mode: drag the raid box; the mouse wheel over it siz
 #C	
 All frames: basics
 #C	All frames: basics
-Use pfUI's unit frames	Off = the game's own frames (after a reload).
+Use UpsiUI's unit frames	Off = the game's own frames (after a reload).
 Layout	Needs a reload.
 Target sounds	A sound as you pick an enemy, a friend or nothing.
 Portrait on the bar: opacity	For portraits drawn on the health bar.
@@ -2121,7 +2121,7 @@ This set	The set picked on the left.
 #C	This set
 Pick an icon	Every icon the macro window has, the set's items first. Or click the icon beside the set's name.
 Icon from its items	Its chest, main hand or head picture.
-Key	Then give "Gear set N" a key in Key Bindings (pfUI Octo: gear sets).
+Key	Then give "Gear set N" a key in Key Bindings (UpsiUI: gear sets).
 #C	
 Buttons	The set button (click: your sets) and the minimap button.
 #C	Buttons
@@ -2275,7 +2275,7 @@ Notice other spec changes	Talents changed some other way (the device's own menu,
 Ask before every device choice	Activate, Save, Reset and Buy each ask first, with what they do - in this window and in the device's own menu.
 #P	talentplan	Talent planner
 #C	
-Talent planner	Plan your talents ahead and pfUI learns them for you: as you level, and after a spec switch or a reset at the Goblin Brainwashing Device. Each of your talent specs keeps its own plan; the main plan is used while no spec with a plan is on. Paste a link (or code) from the OctoWoW talent calculator at octowow.st/talents and it becomes the plan; Copy link gives your plan back as a link. /plan opens it, /plan <link> pastes into the plan learned now, /plan learn spends your free points.
+Talent planner	Plan your talents ahead and UpsiUI learns them for you: as you level, and after a spec switch or a reset at the Goblin Brainwashing Device. Each of your talent specs keeps its own plan; the main plan is used while no spec with a plan is on. Paste a link (or code) from the OctoWoW talent calculator at octowow.st/talents and it becomes the plan; Copy link gives your plan back as a link. /plan opens it, /plan <link> pastes into the plan learned now, /plan learn spends your free points.
 Open the planner	The three trees: click to plan, paste or copy a build.
 Learn now	Spend your free points on the plan learned now.
 Talent specs	Your specs: gear set, UI layout and spells for each.
@@ -2290,17 +2290,17 @@ Paste a build	From octowow.st/talents.
 Link or code	Paste the link of a build from the OctoWoW talent calculator (its Share button), or just the code after points=. It goes into the plan learned now.
 #P	addonskin	Skin any add-on
 #C	
-Skin any add-on	Give another add-on's window pfUI's look: its background, border, buttons, ticks, drop-downs, scroll bars, sliders, tabs and text.
+Skin any add-on	Give another add-on's window UpsiUI's look: its background, border, buttons, ticks, drop-downs, scroll bars, sliders, tabs and text.
 Pick a window
 #C	Pick a window
 Pick a window	This window closes; point at the add-on's window within 5 seconds.
 Skin the windows below	Off: nothing is skinned at login (a /reload puts the old look back on windows skinned already).
-pfUI's font on their text	Their text in pfUI's font, at its own size. Off: their own font.
+UpsiUI's font on their text	Their text in UpsiUI's font, at its own size. Off: their own font.
 #C	
 Skinned windows
 #P	themes	Themes
 #C	
-Themes	One click changes the look of ALL of pfUI: colours, borders, backgrounds, fonts, bar textures, skins and glows of every module. Sizes, places and what is on stay as they are.
+Themes	One click changes the look of ALL of UpsiUI: colours, borders, backgrounds, fonts, bar textures, skins and glows of every module. Sizes, places and what is on stay as they are.
 Ready-made
 Your themes
 #C	Your themes
@@ -2699,9 +2699,9 @@ Opacity
 Opacity in combat
 Zoom back out after	The map zooms all the way out after this long (0 = never).
 #C	
-Border	A crisp line round the map, or pfUI's frame.
+Border	A crisp line round the map, or UpsiUI's frame.
 #C	Border
-Border style	Solid line: a line of its own size on the square map, the shape's outline on the others. pfUI frame: the square map only.
+Border style	Solid line: a line of its own size on the square map, the shape's outline on the others. UpsiUI frame: the square map only.
 Border colour
 Line size	On the square map.
 Your own colour	Used when the colour is "Your own colour".
@@ -2751,7 +2751,7 @@ Say so in chat
 #P	mmparts	Buttons and text
 #C	
 Buttons and text	Everything on and around the map. Pick a part - here or by clicking it in the preview - then set when it shows, its size and its place. Drag parts in the preview to fit any shape.
-Put every part back	Every button and text around the map goes back to pfUI's own place and size.
+Put every part back	Every button and text around the map goes back to UpsiUI's own place and size.
 Side bar	The map's buttons in one tidy bar along a side of the map, all the same size. Mail and the battleground queue take a place only while they show.
 #C	Side bar
 Side	Where the bar goes. Off: each button sits on the map.
@@ -2762,14 +2762,14 @@ Addon buttons arrow	In the bar. Off: it sits on the map as before.
 Zoom in / out	In the bar. Off: it sits on the map as before.
 Friends button	A small icon that opens that window. Only in the bar.
 Quest log button	A small icon that opens that window. Only in the bar.
-pfUI options button	A small icon that opens that window. Only in the bar.
+UpsiUI options button	A small icon that opens that window. Only in the bar.
 Friends, quests and options at the other end	The bar's own icons sit at the far end of the side, apart from the map's buttons.
 Button size
 Gap between buttons
 Distance from the map
 Buttons start	From which end of the bar the buttons line up.
 Shows
-Strip behind the buttons	A dark strip round all the boxes, in pfUI's frame colour. Off: just the boxes.
+Strip behind the buttons	A dark strip round all the boxes, in UpsiUI's frame colour. Off: just the boxes.
 #C	
 Part	The part you picked. Click a part in the preview to pick it there.
 #C	Part
@@ -2778,7 +2778,7 @@ Shows	Mouse over the map: it shows while the mouse is over the map.
 Size	Or Shift + wheel over it in the preview.
 Left / right	Or drag it in the preview.
 Up / down
-Put it back	pfUI's own place and size for this part.
+Put it back	UpsiUI's own place and size for this part.
 #C	
 Details	Settings that belong to one part only.
 #C	Details
@@ -2818,13 +2818,13 @@ New rows go	Under the first row, or above it (for buffs at the bottom of the scr
 Time left	How the time left shows on your buffs, debuffs and weapon buffs. The preview shows each change.
 #C	Time left
 Time style	How the time left is written.
-Time colour	pfUI colours: the colours of Action Bars > Buttons > Cooldowns (minutes, hours, the last seconds). Fade: green when fresh, yellow at half, red at the end.
+Time colour	UpsiUI colours: the colours of Action Bars > Buttons > Cooldowns (minutes, hours, the last seconds). Fade: green when fresh, yellow at half, red at the end.
 My time colour	Used with Time colour: My colour.
 Time position	Under the icon, or inside it: in the middle, along its top or along its bottom edge.
 Text outline	A black edge round the numbers, a thick one, or only a soft shadow.
-Text size	-1 = pfUI's own text size.
+Text size	-1 = UpsiUI's own text size.
 No time above	Long buffs (an hour of Fortitude) show no time until they are this close to the end. 0 = always show the time.
-Running out at	The last seconds of a buff: the time turns pfUI's "low" colour (and the icon can blink). 0 = off.
+Running out at	The last seconds of a buff: the time turns UpsiUI's "low" colour (and the icon can blink). 0 = off.
 Blink when running out	The icon blinks in the last seconds set just above.
 Time left as a sweep	A clock wipe over each buff as it runs out.
 Sweep the other way	The dark part grows as the time runs out (with ClassicAPI).
@@ -2889,10 +2889,10 @@ Sweep the other way	With ClassicAPI.
 #C	
 Home	The quickest way to everything. The buttons along the top and bottom work on every page.
 Your DLLs are out of date
-Quick setup	Too much on screen? Pick how much of pfUI Octo you want. The core UI (frames, bars, chat, bags, map) always stays.
+Quick setup	Too much on screen? Pick how much of UpsiUI you want. The core UI (frames, bars, chat, bags, map) always stays.
 #C	Quick setup
 Clean screen while idle	Your player frame, action bars, buffs, meters and panels fade away while you are at full health, out of combat and have no target, and come back at once when anything happens or the mouse is on them. Chat and minimap stay. What fades, and when: Quality of Life > Frame fade.
-Like the original pfUI	pfUI's own nameplates, bags, tooltips and windows, and every extra off, so your own Outfitter, aux and threat meter can do their jobs. Your layout stays.
+Like the original pfUI	UpsiUI's own nameplates, bags, tooltips and windows, and every extra off, so your own Outfitter, aux and threat meter can do their jobs. Your layout stays.
 #C	
 First steps
 #C	First steps
@@ -2906,7 +2906,7 @@ Twinkle	How the lights round the window flash.
 Light colours	Warm gold like the picture, or red, green, gold and blue.
 #P	bagsocto	Bags
 #C	
-Bags	One window for all your bags and one for the bank, in the Octo look: a title bar to drag them by, a search box, a bag bar that shows or hides each bag's slots, free slots and money at the bottom, and a sort button. Bagnon's ideas, written fresh for 1.12 on pfUI's own bag slots. Bank bags not bought yet show red in the bank's bag bar: click one at the banker to buy it.
+Bags	One window for all your bags and one for the bank, in the Octo look: a title bar to drag them by, a search box, a bag bar that shows or hides each bag's slots, free slots and money at the bottom, and a sort button. Bagnon's ideas, written fresh for 1.12 on UpsiUI's own bag slots. Bank bags not bought yet show red in the bank's bag bar: click one at the banker to buy it.
 Open my bags	Shows or hides your real bag window.
 Sort my bags	Sorts your bags (instantly with ClassicAPI, else one item at a time).
 Reset positions	Puts both windows back where they start.
@@ -2936,7 +2936,7 @@ Glow colour
 Clear when the bags close	Closing your bag window stops every glow. Off: they glow until you mouse over them.
 Junk coin	A coin on grey (poor) items: the ones a vendor buys for scrap.
 Quest marks	A ? on quest items, a yellow ! on items that start a quest.
-Red tint on items you can't use	Gear you can't wear and items you can't use show red (pfUI's tooltip check; ClassicAPI answers first when you have it). Switching it on without ClassicAPI takes a reload.
+Red tint on items you can't use	Gear you can't wear and items you can't use show red (UpsiUI's tooltip check; ClassicAPI answers first when you have it). Switching it on without ClassicAPI takes a reload.
 Its colour
 Clear new items	Stops every new-item glow now.
 #C	
@@ -3215,7 +3215,7 @@ Getting close	Within 10% of the pull point.
 Past it / countdown	Past the pull point, and every player's seconds before they pull.
 Your DoTs	The DoTs line's mark and number.
 Next to pull	The next-to-pull line's mark and number.
-Back to our colours	Every top-line colour (and the label's safe / close / past colours) back to pfUI Octo's own.
+Back to our colours	Every top-line colour (and the label's safe / close / past colours) back to UpsiUI's own.
 #C	
 What is on the way	Like incoming heals on a health bar: the threat your DoTs will still add with the ticks they have left, and the spell you are casting. Warlocks and other DoT classes see when they will pull aggro - even if they stop now - and can stop or move to the tank in time. Learnt from your own ticks and hits in the fight (a DoT counts once it has ticked once).
 #C	What is on the way
@@ -3273,7 +3273,7 @@ Move frames	Drag the bars where you want them.
 Look	The same looks for every bar.
 #C	Look
 Style	A whole look in one pick: texture, border, shadow, spark, height and colours. The settings under it change one piece at a time.
-Bar	The bars' texture: any of pfUI's bar textures.
+Bar	The bars' texture: any of UpsiUI's bar textures.
 Border
 Thickness	In screen pixels. 0 = the border's own.\n(behind the "..." on Border)
 My own colour	(behind the "..." on Border)
@@ -3417,7 +3417,7 @@ GCD line	1.5 s before the swing: the last moment to start a 1.5 s global cooldow
 Line height	How far the lines stand out above and below the bar.
 #P	autoloot	Auto Loot
 #C	
-Auto Loot	Loots every corpse near you in one go when a mob dies, when you stop moving and when a fight ends - no clicking. Right-click one corpse yourself and the others around it are looted too (hold Shift: only that one). It waits while you move, cast, hold a loot window open or a scan is still running. Needs the ClassicAPI DLL (Install pfUI Octo DLLs.bat).
+Auto Loot	Loots every corpse near you in one go when a mob dies, when you stop moving and when a fight ends - no clicking. Right-click one corpse yourself and the others around it are looted too (hold Shift: only that one). It waits while you move, cast, hold a loot window open or a scan is still running. Needs the ClassicAPI DLL (Install UpsiUI DLLs.bat).
 Loot filter	Rules for what is taken and what is left on the corpse.
 When to loot	Each reason is its own switch. A request that has to wait (moving, casting) is kept and done as soon as it can.
 #C	When to loot
@@ -3512,7 +3512,7 @@ Try it	See what the filter would do with an item.
 Item	An item ID (2589) or a link (Shift-click an item while typing here). The game must have seen the item.
 #P	gather	Gathering
 #C	
-Gathering	Lists the herb and ore nodes near you with how far away they are and an arrow pointing at them, so you don't have to keep watching the minimap on a route. It only sees what the game has loaded around you (about the range you can see the node in the world). Priority nodes go to the top and can ping when they appear. Needs the ClassicAPI DLL (Install pfUI Octo DLLs.bat).
+Gathering	Lists the herb and ore nodes near you with how far away they are and an arrow pointing at them, so you don't have to keep watching the minimap on a route. It only sees what the game has loaded around you (about the range you can see the node in the world). Priority nodes go to the top and can ping when they appear. Needs the ClassicAPI DLL (Install UpsiUI DLLs.bat).
 What to look for	Which kinds of node the box looks for.
 #C	What to look for
 Herbs
@@ -3616,7 +3616,7 @@ Also in combat	Off: it waits until you leave combat.
 Say it in chat	A line in your chat for each stack moved.
 Fill now	One step now, and what it found (also /lazy quiver).
 #C	
-World buffs	When a head is handed in (Onyxia, Nefarian, Rend, Hakkar), a bar counts down to the buff landing, with its name and where. Passed on to your guild and group with pfUI Octo, so you see it anywhere. /wb lists the last drops.
+World buffs	When a head is handed in (Onyxia, Nefarian, Rend, Hakkar), a bar counts down to the buff landing, with its name and where. Passed on to your guild and group with UpsiUI, so you see it anywhere. /wb lists the last drops.
 #C	World buffs
 World buff warnings	A bar with the buff, where it lands and the seconds to it. Takes a reload to switch on or off.
 Popup	A line in the middle of the screen when a drop starts.
@@ -3632,7 +3632,7 @@ Auto repair	Everything is repaired when you open a vendor that repairs.
 #C	
 Map and tooltips
 #C	Map and tooltips
-pfUI Octo minimap button	A button on the minimap: click opens these options, right-click moves frames, drag moves it round the map. The Esc menu's pfUI button is there too, skin or not.
+UpsiUI minimap button	A button on the minimap: click opens these options, right-click moves frames, drag moves it round the map. The Esc menu's UpsiUI button is there too, skin or not.
 Reveal the whole map	Areas you have not been to show on the world map.
 Map exploration points	Marks the spots that count for exploration.
 Colour of unseen areas	The tint of the parts you have not been to.
@@ -3641,7 +3641,7 @@ Group dots	How big your group and raid show on the map.
 Map tooltip size
 Zoom into the world map	Mouse wheel over the map zooms in where the cursor is (up to 4x), drag moves the view, a new zone starts whole again (Magnify built in). Shift + wheel: map opacity, Ctrl + wheel: window size. Steps aside when Magnify, Cartographer or MetaMap is loaded. Takes a reload.
 Ping on you when the map opens	The game's ring that marks you each time the world map opens. Off: no ring.
-Boats and zeppelins on the map	Where each boat and zeppelin is right now, worked out from its route. It gets exact once you or a guild / group member with pfUI Octo sees one move (ClassicAPI).
+Boats and zeppelins on the map	Where each boat and zeppelin is right now, worked out from its route. It gets exact once you or a guild / group member with UpsiUI sees one move (ClassicAPI).
 Never open the battle map	The game's small zone map (Shift-M) pops up by itself whenever the server shows a battle or world PvP bar. This keeps it shut.
 Tooltip settings	What every tooltip shows and how it looks, with a live preview: the Tooltip page.
 #C	
@@ -3662,7 +3662,7 @@ Combat logging	Leave it: as you or your add-ons set it. Always off: switched off
 LOG button while logging	A small red LOG button under the map while combat logging is on: click switches it off, right-click opens the Logs window.
 Logs window	What fills the Logs folder, and how big ClassicAPI's logs are.
 #C	
-Auto attack	Your auto attack starts by itself on the target you pick once it is in melee reach. Stop it yourself and it leaves that target alone until you pick another. /autoattack on | off | why, or a key: Key Bindings > pfUI Octo: auto attack.
+Auto attack	Your auto attack starts by itself on the target you pick once it is in melee reach. Stop it yourself and it leaves that target alone until you pick another. /autoattack on | off | why, or a key: Key Bindings > UpsiUI: auto attack.
 #C	Auto attack
 Players too	Also start on enemy players (PvP).
 Neutral mobs too	Also start on yellow (neutral) mobs you target.
@@ -3684,9 +3684,9 @@ Friend and guild list extras	Last seen, class and zone colours, notes on friends
 Clean macro history	/run, /script and /cast lines stay out of the chat history. (Takes a reload.)
 Minigames on flights (OctoArcade)	The quiz and aim trainer: pop up on flights, /arcade, /quiz, /aim. (Takes a reload.)
 #C	
-Add-ons pfUI Octo already does	At login pfUI asks about each switched-on add-on that does the same as a part of pfUI Octo. "No" is remembered; the button below asks again.
-#C	Add-ons pfUI Octo already does
-Ask about them again	Asks about each switched-on add-on that pfUI Octo already does, even ones you said No to.
+Add-ons UpsiUI already does	At login UpsiUI asks about each switched-on add-on that does the same as a part of UpsiUI. "No" is remembered; the button below asks again.
+#C	Add-ons UpsiUI already does
+Ask about them again	Asks about each switched-on add-on that UpsiUI already does, even ones you said No to.
 #P	qolraid	Raid tools
 #C	
 Raid tools	A small window with Ready Check, Convert to Raid, Disband, a pull countdown and the eight target markers. Move it in layout mode (Move Frames). 1.12 has no world markers of its own: WeirdUtils' marker bar below adds them when its DLL is installed.
@@ -3698,7 +3698,7 @@ Size	The window's scale.
 Show it now	Shows the window whatever the group (Show it: Always).
 Move it	Layout mode: drag its box.
 #C	
-Molten Core runes	Sees a raid member douse a rune in Molten Core and says in raid chat which one and by whom, with the count; on the 7th, that Majordomo is up. Needs SuperWoW to see douses. Only one person with pfUI Octo posts (the raid leader first). /douse lists the runes.
+Molten Core runes	Sees a raid member douse a rune in Molten Core and says in raid chat which one and by whom, with the count; on the 7th, that Majordomo is up. Needs SuperWoW to see douses. Only one person with UpsiUI posts (the raid leader first). /douse lists the runes.
 #C	Molten Core runes
 Molten Core runes	Rune douses in raid chat. Takes a reload to switch on or off.
 Say it	Who posts a douse in raid chat.
@@ -3761,7 +3761,7 @@ When you know it	[enchant] becomes what they asked for.
 When they did not say
 #P	octoshare	Data sharing
 #C	
-Data sharing	pfUI Octo shares small pieces of crowd data with other pfUI Octo players, so everyone's prices, timers and boards are better. It goes over the hidden addon channel to your guild and raid - short text only, a few times a minute at most, no personal data and nothing that affects your game. It is paced so it can never make the server throttle your chat, and it stops entirely while you are in combat.\n\nThis page lists everything that is shared and lets you turn any of it, or the lot, off. Nothing identifies you beyond your character name on public counts you already broadcast.
+Data sharing	UpsiUI shares small pieces of crowd data with other UpsiUI players, so everyone's prices, timers and boards are better. It goes over the hidden addon channel to your guild and raid - short text only, a few times a minute at most, no personal data and nothing that affects your game. It is paced so it can never make the server throttle your chat, and it stops entirely while you are in combat.\n\nThis page lists everything that is shared and lets you turn any of it, or the lot, off. Nothing identifies you beyond your character name on public counts you already broadcast.
 What is shared
 #C	What is shared
 Auction prices	The lowest buyout you see each day, so guildmates get a going rate. Never your own listings.
@@ -3769,11 +3769,11 @@ Flight times	How long a flight path took, to fill in the flight timer for others
 Transport times	When a boat, zeppelin or tram left, so the timers line up for everyone.
 Gathering nodes	Herb and ore spots you pass, for the shared map nodes.
 World buffs	Rend, Onyxia and Nefarian head drops as they happen, for the world-buff board.
-Battlegrounds, population, deaths & records	Your BG queue waits and win/loss, your current zone now and then, where you died and what hit you last, and a new best crit or crit heal (amount and spell) - for queue-time, win-rate, 'where is everyone', death and record boards. With the zone ping, a heartbeat goes to your realm's data bot only (zone, level, class, your latency, your pfUI Octo version, and AFK / DND / BG queue / in an instance, and which client DLLs you run: SuperWoW, nampower, ClassicAPI, UnitXP - no versions or machine data) - for the 'who runs pfUI Octo' list and version counts. When the realm bot pings your guild, that heartbeat is sent at once (at most once a minute). Your own worn gear (item, enchant and random suffix of the 19 equipment slots, never bags or bank) goes to the same bot after you change it, for the boards' Armory. pfUI only reports: it never takes commands from anyone.
+Battlegrounds, population, deaths & records	Your BG queue waits and win/loss, your current zone now and then, where you died and what hit you last, and a new best crit or crit heal (amount and spell) - for queue-time, win-rate, 'where is everyone', death and record boards. With the zone ping, a heartbeat goes to your realm's data bot only (zone, level, class, your latency, your UpsiUI version, and AFK / DND / BG queue / in an instance, and which client DLLs you run: SuperWoW, nampower, ClassicAPI, UnitXP - no versions or machine data) - for the 'who runs UpsiUI' list and version counts. When the realm bot pings your guild, that heartbeat is sent at once (at most once a minute). Your own worn gear (item, enchant and random suffix of the 19 equipment slots, never bags or bank) goes to the same bot after you change it, for the boards' Armory. UpsiUI only reports: it never takes commands from anyone.
 My characters	Tells your realm's data bot which characters you play on this account (name, faction, level, class, guild), so they show as one player. A link counts once both characters have reported each other. Only the board's owners see it - never on Discord or the public boards. Sent only when the list changes.
 ...and my other accounts on this PC (SuperWoW)	With SuperWoW, accounts played from this same WoW folder share a small file (imports\pfui_octoalts.txt), so their characters are linked too - marked as found through SuperWoW, because the same PC is not always the same player.
 Leave this character out	This character is never listed, and the others stop listing it.
-Other players' gear	For the boards' Armory: the worn items and enchants of a player whose Inspect window you open yourself (nobody is ever inspected for you). Only to your realm's data bot, only what changed, and one pfUI user per person a day. It has its own extra-slow lane: at most one message every 15 s, never while you type or for 20 s after you said anything, never in combat or AFK, and it stops for the session at any chat-speed warning - it can never take your chat away.
+Other players' gear	For the boards' Armory: the worn items and enchants of a player whose Inspect window you open yourself (nobody is ever inspected for you). Only to your realm's data bot, only what changed, and one UpsiUI user per person a day. It has its own extra-slow lane: at most one message every 15 s, never while you type or for 20 s after you said anything, never in combat or AFK, and it stops for the session at any chat-speed warning - it can never take your chat away.
 #C	
 How it is sent
 #C	How it is sent
@@ -3781,7 +3781,7 @@ Send spacing	Seconds between messages. Higher is safer and slower; the default i
 #C	
 Collector	For the ONE character that gathers the realm's shared data into a database. Leave off unless that is you.
 #C	Collector
-Collect on this character (master)	Writes every share message this character hears into pfUI's saved data for export (tools\Sync-OctoShare.ps1). It only keeps the same public data players already broadcast. Turn this on only on your own master character.
+Collect on this character (master)	Writes every share message this character hears into UpsiUI's saved data for export (tools\Sync-OctoShare.ps1). It only keeps the same public data players already broadcast. Turn this on only on your own master character.
 Make this my master	Turns on collecting here. Run tools\Sync-OctoShare.ps1 to pull it into the database.
 Clear collected	Empties this character's collector log.
 Status in chat	/octoshare
@@ -3806,7 +3806,7 @@ Sounds	A click on a hit, a buzz on a miss, a fanfare for a new best.
 Scores
 #C	Scores
 Share my bests	New bests go to your guild and group, so they show on their Scores too.
-Share on the realm channel	pfUI joins a hidden OctoArcade channel: every new best you set goes to everyone on the realm with pfUI Octo, and when you log in your boards fill from the top scores. You never see the channel in your chat.
+Share on the realm channel	UpsiUI joins a hidden OctoArcade channel: every new best you set goes to everyone on the realm with UpsiUI, and when you log in your boards fill from the top scores. You never see the channel in your chat.
 Window size
 Clear my records	Your quiz runs and aim trainer bests start again.
 Clear the scoreboard	Forgets the other players' scores (your own stay).
@@ -3848,10 +3848,10 @@ Name my group	The name your group shows under on the boards, remembered for thes
 How it works	Where the times come from and where they go.
 #P	scrmmain	SCRM
 #C	
-SCRM	SuperCleveRoidMacros (SCRM) is built into pfUI Octo: no separate add-on needed. It gives every macro conditionals - /cast [@mouseover,harm] Frostbolt; [mod:alt] Blink - and commands like /use, /equip, /startattack, /stopattack, /cancelaura, /castpet and /unshift, and shows the right spell, icon, cooldown and range on your action bars. It needs ClassicAPI 1.15.8 or newer; without it, or with a separate SuperCleveRoidMacros switched on, the built-in copy steps aside by itself. Made by DWG, _brain, Torio, yani9o and Avitasia (MIT licence).
+SCRM	SuperCleveRoidMacros (SCRM) is built into UpsiUI: no separate add-on needed. It gives every macro conditionals - /cast [@mouseover,harm] Frostbolt; [mod:alt] Blink - and commands like /use, /equip, /startattack, /stopattack, /cancelaura, /castpet and /unshift, and shows the right spell, icon, cooldown and range on your action bars. It needs ClassicAPI 1.15.8 or newer; without it, or with a separate SuperCleveRoidMacros switched on, the built-in copy steps aside by itself. Made by DWG, _brain, Torio, yani9o and Avitasia (MIT licence).
 #P	octoloot	OctoLoot
 #C	
-OctoLoot	Every dungeon, raid and world boss with what it drops on this server: the drop chances and the groups the server rolls once a kill come from the OctoWoW database (octowow.st/db), so they include OctoWoW's own bosses and items. Only green and better, and quest drops - never greys.\n\nIt costs nothing in fights: the data is one text that is read into tables only while the window is open, and let go a minute after you close it. No events, nothing running while it is shut.\n\nMaps: Atlas-CFM's map pictures are built into pfUI and show on the Map and Entrance buttons - no other add-on needed.
+OctoLoot	Every dungeon, raid and world boss with what it drops on this server: the drop chances and the groups the server rolls once a kill come from the OctoWoW database (octowow.st/db), so they include OctoWoW's own bosses and items. Only green and better, and quest drops - never greys.\n\nIt costs nothing in fights: the data is one text that is read into tables only while the window is open, and let go a minute after you close it. No events, nothing running while it is shut.\n\nMaps: Atlas-CFM's map pictures are built into UpsiUI and show on the Map and Entrance buttons - no other add-on needed.
 The window
 #C	The window
 Open on the instance I am in	Inside a dungeon or raid the window opens on it; elsewhere on the last one you looked at.
@@ -3859,14 +3859,14 @@ Let go of the data when closed	A minute after the window closes its tables are d
 Dungeon quests note when I go in	Walking into a dungeon or raid with quests still to do for it: one chat line with how many are in your log and how many to do (/ol quests opens the guide).
 Tick quests done before a later step	A quest counts as done when a later quest of its chain is done or in your log, so quests finished before pfQuest was there get their tick too. "Check completed" in a quest list saves what it finds; right-click a quest there to tick it by hand.
 Minimap button	The gold chest on the minimap's edge: click opens OctoLoot, right-click this page, drag it round.
-Keep the button on the map's edge	Off (as it comes): the button goes into pfUI's minimap button menu with every other add-on's. On: it stays on the minimap's edge, where you can drag it round. (Takes a reload.)
+Keep the button on the map's edge	Off (as it comes): the button goes into UpsiUI's minimap button menu with every other add-on's. On: it stays on the minimap's edge, where you can drag it round. (Takes a reload.)
 Markers on the world map	Every dungeon and raid entrance and world boss gets a pin on its zone's map: green doorway = dungeon, orange skull = raid, purple horned skull = world boss. Hover for what it is, click to open it here.
 Window size	The whole OctoLoot window's scale.
 Key to open it	Opens and closes the OctoLoot window.
 #C	
 Item tooltips	Lines OctoLoot adds to every item tooltip in the game - bags, bank, chat links, the auction house. Worked out once per item, no tables kept.
 #C	Item tooltips
-OctoLoot lines in item tooltips	The set it is in, what it swaps for, the faction / PvP / event / crafting page it is on, the recipe that makes it and what it is used to make. Where it drops comes from pfUI's own tooltip lines (pfQuest's database); turn those off (QoL > Tooltips) and OctoLoot shows the server's drop chances instead.
+OctoLoot lines in item tooltips	The set it is in, what it swaps for, the faction / PvP / event / crafting page it is on, the recipe that makes it and what it is used to make. Where it drops comes from UpsiUI's own tooltip lines (pfQuest's database); turn those off (QoL > Tooltips) and OctoLoot shows the server's drop chances instead.
 Swaps for / Swapped from	What the item swaps for and what swaps into it.
 Faction / PvP / event pages	The OctoLoot pages the item is on.
 What it is used to make	"Used in Blacksmithing 8, Engineering 4" on reagents.
@@ -3876,14 +3876,14 @@ Pages and drops shown	How many faction / PvP / event pages (and drops, when show
 Using it
 #P	qstpfquest	pfQuest
 #C	
-pfQuest	Quest objectives, quest givers and hand-ins on the world map and minimap, the quest tracker, routes and the /db database of every mob, object, item and quest. Built into pfUI; pfQuest and pfQuest-turtle as the OctoWoW launcher installs them, by Shagu, Rivi and contributors (MIT).
+pfQuest	Quest objectives, quest givers and hand-ins on the world map and minimap, the quest tracker, routes and the /db database of every mob, object, item and quest. Built into UpsiUI; pfQuest and pfQuest-turtle as the OctoWoW launcher installs them, by Shagu, Rivi and contributors (MIT).
 #C	pfQuest
 Use pfQuest	Off puts it away at login: the game's quest log and quest watch work as without it, and its map pins, tracker, minimap button and /db are gone. (Takes a reload.)
 Off also frees its memory	With pfQuest off, its quest and mob data is emptied too (about 15-25 MB). Gathering, auctions and item names keep working; "dropped by" on tooltips and OctoLoot's quest pages go. (Takes a reload.)
 Only off in raids: Raid Settings!	pfQuest put away by itself when you go into a raid, with lighter graphics and the fight settings.
 #P	qsthelpers	Quest helpers
 #C	
-Quest helpers	pfUI's own quest extras, each on the page it belongs to: quest marks on nameplates, ? and ! marks in bags, and the quest lines in item tooltips.
+Quest helpers	UpsiUI's own quest extras, each on the page it belongs to: quest marks on nameplates, ? and ! marks in bags, and the quest lines in item tooltips.
 Where they are
 #C	Where they are
 Nameplate marks	Nameplates > Extras: quest marks, quest mob colours, their pictures and size.
@@ -3914,7 +3914,7 @@ Highlight colour	The glow and mark on the open button, and the frame's gold line
 Highlight style	How the open button is marked. Folder and under tabs keep their tab shape.
 Highlight strength	How bright the glow and fill are.
 UI's colour	The highlight back to the UI's accent colour (Layouts & Art > Window skins).
-Strip in the frame's colours	Off: the strip under the chat keeps pfUI's panel colours. Its words: Panels tab.
+Strip in the frame's colours	Off: the strip under the chat keeps UpsiUI's panel colours. Its words: Panels tab.
 #C	
 Bar backgrounds	The bar above the chat (its buttons) and the two strips under the chats (Guild / Armor on the left, time / fps on the right): a colour and an opacity each. 0% = see-through; the buttons and words stay. Top bar and left strip: for the frame in use (each frame keeps its own).
 #C	Bar backgrounds
@@ -3922,7 +3922,7 @@ Top bar colour
 Top bar opacity	0% = only the buttons, over the world.
 Bottom-left strip colour	Guild / Armor / Ammo. Untouched: the frame's colour.
 Bottom-left strip opacity
-Bottom-right strip colour	Time / fps / gold. Untouched: pfUI's panel colour.
+Bottom-right strip colour	Time / fps / gold. Untouched: UpsiUI's panel colour.
 Bottom-right strip opacity
 See-through	All three bars 0%: only the buttons and words show.
 As before	Full opacity and the usual colours.
@@ -3968,16 +3968,16 @@ Fade after
 #P	chpanels	Panels
 #C	
 Panels	The info strips under the chats (guild, durability, friends, fps, clock, gold) and the minimap's: their words, what each slot shows, their size and when they hide. On the new chat the left strip takes the frame's colours (Design tab). The strips' colour and opacity: Design tab, Bar backgrounds.
-Text on the strips	Both strips' words. Auto: the new chat's frame lettering (pfUI's own on the old chat).
+Text on the strips	Both strips' words. Auto: the new chat's frame lettering (UpsiUI's own on the old chat).
 #C	Text on the strips
 Font
 Text size	0 = auto.
 Text edge
-Own text colour	Off: as pfUI colours it. Values pfUI colours itself (fps, durability) keep theirs.
+Own text colour	Off: as UpsiUI colours it. Values UpsiUI colours itself (fps, durability) keep theirs.
 Text colour
 CAPITALS	The strips' words in capitals.
 #C	
-Labels, values and glow	"Guild: 10": the label is "Guild:", the value "10"; in "100% Armor" the number is the value. Words pfUI colours itself (fps, latency) keep their colours.
+Labels, values and glow	"Guild: 10": the label is "Guild:", the value "10"; in "100% Armor" the number is the value. Words UpsiUI colours itself (fps, latency) keep their colours.
 #C	Labels, values and glow
 Own label colour
 Label colour
@@ -3997,7 +3997,7 @@ Right strip: left
 Right strip: middle
 Right strip: right
 #C	
-Size	0 = as before (the chat's width, pfUI's height). Takes a reload.
+Size	0 = as before (the chat's width, UpsiUI's height). Takes a reload.
 #C	Size
 Left strip width
 Left strip height
@@ -4020,7 +4020,7 @@ Right chat
 Minimap strip
 Micro bar
 #C	
-Panel arrow	The small arrow at the right end of the bottom-right strip (time and fps), as pfUI always had it: a click opens or shuts the window above it. Loot & Spam: the window opens with Loot & Spam in it, and on shutting Loot & Spam goes back to a tab in the left chat. Meters: the window opens with your meter windows docked in it, side by side. In Move frames, right-click that strip to come here.
+Panel arrow	The small arrow at the right end of the bottom-right strip (time and fps), as UpsiUI always had it: a click opens or shuts the window above it. Loot & Spam: the window opens with Loot & Spam in it, and on shutting Loot & Spam goes back to a tab in the left chat. Meters: the window opens with your meter windows docked in it, side by side. In Move frames, right-click that strip to come here.
 #C	Panel arrow
 The arrow	The small arrow at the right end of the bottom-right strip.
 The window above the bar holds
@@ -4042,7 +4042,7 @@ Left window	The main chat panel. Move it with Move frames.
 #C	Left window
 Width
 Height
-My own colours	Off: pfUI's panel colours.
+My own colours	Off: UpsiUI's panel colours.
 Border
 Shadow	A soft shadow round the panels. Takes a reload.
 #C	
@@ -4374,7 +4374,7 @@ By name	The exact name of a spell, an item, a macro or an effect; Enter adds it.
 The picked icon	Click an icon in the preview (or Settings in the list) to pick it.
 #P	rinsegeneral	OctoRinse
 #C	
-OctoRinse	Strips debuffs off your group with one key: the most important first, the right spell, the right player, in range. UpsiRinse built into pfUI Octo, with its boss lists. Every UpsiRinse setting is here.
+OctoRinse	Strips debuffs off your group with one key: the most important first, the right spell, the right player, in range. UpsiRinse built into UpsiUI, with its boss lists. Every UpsiRinse setting is here.
 Test on my bar (20 s)	Shows the bar with made-up debuffs for 20 seconds. Click again to stop.
 Move frames	Drag the bar where you want it.
 Reset position	Puts the bar back on its first place.
@@ -4707,17 +4707,17 @@ Flight times	Kept for all your characters.
 Forget all times	Click twice: every timed flight is dropped and timed again as you fly.
 #P	framefade	Frame fade
 #C	
-Frame fade	For a clean screen while nothing is going on: the parts you pick fade away when you are at full health and mana, out of combat, not casting and have no target, and come back the moment any of that changes. Hover a faded part or hold a key to see it. pfUI's own fading (range, action bar fades) keeps working underneath. The idea comes from FrameFade by Grylls (MIT), which did this for the player and pet frames. /framefade
+Frame fade	For a clean screen while nothing is going on: the parts you pick fade away when you are at full health and mana, out of combat, not casting and have no target, and come back the moment any of that changes. Hover a faded part or hold a key to see it. UpsiUI's own fading (range, action bar fades) keeps working underneath. The idea comes from FrameFade by Grylls (MIT), which did this for the player and pet frames. /framefade
 Try it: fade now	Fades the picked parts for 8 seconds, whatever is going on (also with the switch off).
 Show everything	Everything back now; the wait before fading starts again.
 What fades	The parts of your screen that fade. The rest is never touched.
 #C	What fades
-Player and pet	Your own unit frame and your pet's (pfUI's or the game's).
+Player and pet	Your own unit frame and your pet's (UpsiUI's or the game's).
 Action bars	Every action bar, the stance bar and the pet bar.
 Buffs and debuffs	Your buffs, debuffs and weapon buffs at the top right.
 Minimap	The minimap with its border, buttons and clock. Fully faded, the map itself hides.
 Chat	The chat windows and their tabs. They come back for new messages and while you type.
-Panels and XP bar	pfUI's info panels, the micro menu panel, the XP and reputation bars.
+Panels and XP bar	UpsiUI's info panels, the micro menu panel, the XP and reputation bars.
 Meters	The damage / healing meter windows and their button.
 #C	
 Shown again when	Any of these brings the faded parts back at once. Untick one to let them stay faded through it.
@@ -4827,7 +4827,7 @@ Bar texture
 Bar colour
 Own colour	Used with "My own colour". Its see-through-ness counts for the class colour too.
 Background
-Border	pfUI's thin border round the bar.
+Border	UpsiUI's thin border round the bar.
 Spark	A bright line at the bar's moving edge.
 Spark colour
 See-through
@@ -4850,7 +4850,7 @@ Flash when ready	A quick flash the moment the global cooldown ends.
 Fade time	How long it takes to fade in and out (0 = at once).
 #P	bigwigs	BigWigs
 #C	
-BigWigs	BigWigs is a separate add-on by Hapto and others and keeps updating itself; this page shows it in pfUI's look. Everything here is BigWigs' own setting: changing it here is the same as in its /bw menu, and new BigWigs settings appear here by themselves.
+BigWigs	BigWigs is a separate add-on by Hapto and others and keeps updating itself; this page shows it in UpsiUI's look. Everything here is BigWigs' own setting: changing it here is the same as in its /bw menu, and new BigWigs settings appear here by themselves.
 Get BigWigs + the new raid visuals	What you get and how to put it in: two minutes.
 #P	bigwigsboss	Boss modules
 #C	
@@ -4876,14 +4876,14 @@ Open my Honor tab	The character window on its PvP tab (/honor).
 #C	
 Character window	The whole character window in the same battle look: worn and burnt, your faction's crest behind your character, your name in gold with your rank badge, and a glow round your rare and better gear.
 #C	Character window
-Battle look	Off: pfUI's plain window (fully gone after a reload).
+Battle look	Off: UpsiUI's plain window (fully gone after a reload).
 Window darkness	How dark the window is under the grime.
 Faction crest behind you
 Rank badge by your name
 Glow round rare+ gear	A soft glow in the item's quality colour round each worn item of rare or better.
 Stats tab	A tab in your character window with this character's numbers: gold, kills, deaths, quests, bosses, travel, PvP and more. /pfstats opens it.
 Same look on the other windows	Spellbook, talents, quest log and the profession windows get the worn finish too.
-New profession windows	Trade skills and Enchanting laid out anew: search and filters above the list, categories as gold bars, the profession's picture behind the recipe. Off: pfUI's own skin (needs a reload).
+New profession windows	Trade skills and Enchanting laid out anew: search and filters above the list, categories as gold bars, the profession's picture behind the recipe. Off: UpsiUI's own skin (needs a reload).
 Missing recipes button	In the new profession windows: a "Missing" button beside the search box lists every recipe you do not know yet, easiest first, with where it comes from (trainer, vendor, drop).
 Craft cost and profit	What the reagents cost against what the craft sells for, from the auction house's usual prices (else the vendor's): under the picked recipe, and the profit at the end of every recipe row.
 #C	
@@ -4925,7 +4925,7 @@ Raid warnings	Boss abilities and pulls in the middle of the screen, with the rai
 Wipe every ... bosses	0 = never, 1 = every boss, 3 = every third. The raid goes down on that pull and tries the same boss again.
 #P	auction	Auction house
 #C	
-Auction house	pfUI Octo's own auction window, in place of the game's at an auctioneer: search every page at once and sort by price each, bid or buy out, sell stacks of any size at a price taken from what is up now, see and cancel your auctions, and bid again where you were outbid. It remembers what things sell for. Off = the game's own window (or another auction add-on), and nothing of this is loaded.
+Auction house	UpsiUI's own auction window, in place of the game's at an auctioneer: search every page at once and sort by price each, bid or buy out, sell stacks of any size at a price taken from what is up now, see and cancel your auctions, and bid again where you were outbid. It remembers what things sell for. Off = the game's own window (or another auction add-on), and nothing of this is loaded.
 Selling	What the Sell tab fills in for you.
 #C	Selling
 Undercut by	How far under the cheapest other seller "Undercut cheapest" goes: copper, or percent with the box below.
@@ -4961,7 +4961,7 @@ Price history	Per realm and faction, for all your characters.
 Forget all prices	Click twice: the price history of this realm and faction is dropped.
 #P	mail	Mailbox
 #C	
-Mailbox	pfUI Octo's own mail window, in place of the game's at a mailbox: every mail in one list, Collect all that never gets stuck (a mail it cannot take is left and the rest still come), and sending many items at once. Off = the game's own window (or another mail add-on), and nothing of this is loaded.
+Mailbox	UpsiUI's own mail window, in place of the game's at a mailbox: every mail in one list, Collect all that never gets stuck (a mail it cannot take is left and the rest still come), and sending many items at once. Off = the game's own window (or another mail add-on), and nothing of this is loaded.
 Collecting	What Collect all does.
 #C	Collecting
 Collect as soon as the mailbox opens	Takes everything (or what the Inbox's choice says) without a click.
@@ -5119,7 +5119,7 @@ Plain	Only what the game and pfQuest put there: name, level, quest progress. Eve
 Neat	Everything on, each value as short as it can be.
 Everything	Everything on, each value in full.
 Reload for font / place	The tooltip's place and status bar are set when you log in: changes to them show after a reload.
-Players and NPCs	The lines pfUI adds to a player's or NPC's tooltip.
+Players and NPCs	The lines UpsiUI adds to a player's or NPC's tooltip.
 #C	Players and NPCs
 Health bar	The bar above the tooltip.
 Health numbers	356 / 356 on the bar.
@@ -5173,9 +5173,9 @@ Armor shown as
 Resists shown as
 Skill shown as	Herbs, ore and skinning.
 Chances in colour	Drop chances: likely green, fair white, rare grey. Off: all in the value colour.
-Gap above the extras	A blank line between the item's own lines and pfUI's.
+Gap above the extras	A blank line between the item's own lines and UpsiUI's.
 #C	
-Colours	The colours of pfUI's extra lines.
+Colours	The colours of UpsiUI's extra lines.
 #C	Colours
 Labels	Hits, Armor, Drops from, Skinning...
 Values	The numbers on the right.

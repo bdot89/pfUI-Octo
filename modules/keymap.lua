@@ -329,7 +329,7 @@ pfUI:RegisterModule("keymap", "vanilla", function ()
       Save()
       return true
     end
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: no free action button to put it on - free one up first.")
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: no free action button to put it on - free one up first.")
     return false
   end
 
@@ -492,7 +492,7 @@ pfUI:RegisterModule("keymap", "vanilla", function ()
       f:Hide()
       if pfUI.hoverbind then pfUI.hoverbind:Show() end
     end)
-    W.Tip(quick, "Quick Keybind", "pfUI's hover binding: hover an action button and press a key.")
+    W.Tip(quick, "Quick Keybind", "UpsiUI's hover binding: hover an action button and press a key.")
 
     self.board = CreateFrame("Frame", nil, f)
     self.board:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -70)

@@ -21,10 +21,10 @@ local function Text()
   local folder = Folder()
   local real = IsAddOnLoaded("pfUI")
   if real then
-    return "pfUI Octo is in two folders: |cff33b3ffpfUI|r (the right one, in use) and |cffff6060" .. folder .. "|r.\n\n" ..
+    return "UpsiUI is in two folders: |cff33b3ffpfUI|r (the right one, in use) and |cffff6060" .. folder .. "|r.\n\n" ..
       "Close the game and delete the folder |cffff6060" .. folder .. "|r in Interface\\AddOns."
   end
-  return "pfUI Octo is in the folder |cffff6060" .. folder .. "|r, so it can't start.\n\n" ..
+  return "UpsiUI is in the folder |cffff6060" .. folder .. "|r, so it can't start.\n\n" ..
     "1. Close the game.\n" ..
     "2. In Interface\\AddOns, rename |cffff6060" .. folder .. "|r to |cff33ffccpfUI|r (delete an older pfUI folder first).\n" ..
     "3. If you renamed a .toc file inside it, rename it back to pfUI.toc.\n" ..
@@ -37,7 +37,7 @@ f:RegisterEvent("PLAYER_ENTERING_WORLD")
 f:SetScript("OnEvent", function()
   this:UnregisterAllEvents()
   local text = Text()
-  DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffpfUI Octo|r: " .. string.gsub(text, "\n+", " "), 1, .82, 0)
+  DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. string.gsub(text, "\n+", " "), 1, .82, 0)
   StaticPopupDialogs["PFUI_OCTO_WRONG_FOLDER"] = {
     text = text,
     button1 = OKAY,

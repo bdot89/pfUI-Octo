@@ -607,5 +607,10 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "tools\pfquest-lazy\merge-quests.lua failed" }
 } finally { Pop-Location }
 
+# (24 Dec 2026) what players read in these files says UpsiUI (tools\Rebrand.pl: texts only)
+$perl = (Get-Command perl -ErrorAction SilentlyContinue).Source
+if (-not $perl) { $perl = "C:\Program Files\Git\usr\bin\perl.exe" }
+& $perl (Join-Path $PSScriptRoot "Rebrand.pl") apply @(Get-ChildItem -Recurse -Filter *.lua (Join-Path $PSScriptRoot "..\pfquest") | Where-Object { $_.FullName -notmatch '\\db\\' } | ForEach-Object { $_.FullName })
+if ($LASTEXITCODE -ne 0) { throw "Rebrand.pl failed" }
 $size = (Get-ChildItem -Recurse $dst | Measure-Object -Sum Length).Sum
 "pfquest\: {0} files, {1:N1} MB, pfQuest {2}, pfQuest-turtle {3}" -f (Get-ChildItem -Recurse -File $dst).Count, ($size / 1MB), $qv, $tv

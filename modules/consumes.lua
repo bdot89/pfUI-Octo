@@ -552,7 +552,7 @@ pfUI:RegisterModule("consumes", "vanilla", function ()
     if UIErrorsFrame then UIErrorsFrame:AddMessage(text, r or 1, g or .82, b or .2, 1, 4) end
   end
   local function Chat(text)
-    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r consumes: " .. text) end
+    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r consumes: " .. text) end
   end
   CS.Chat = Chat
 
@@ -594,7 +594,7 @@ pfUI:RegisterModule("consumes", "vanilla", function ()
     if not e then Say("Nothing to put on: every consumable on your list is up (or none left in your bags).", .3, 1, .4) return end
     CS.Use(e)
   end
-  _G.BINDING_HEADER_PFCONSUMES = "pfUI Octo: OctoConsumes"
+  _G.BINDING_HEADER_PFCONSUMES = "UpsiUI: OctoConsumes"
   _G.BINDING_NAME_PFCONSUMENEXT = "Use the next missing consumable"
 
   -- ---------------------------------------------------------------- learning

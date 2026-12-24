@@ -34,7 +34,7 @@ pfUI:RegisterModule("bosstimers", "vanilla", function ()
     return not b[3] or b[3] == zone
   end
 
-  local function Say(text) DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r " .. text) end
+  local function Say(text) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r " .. text) end
   local function Name(s) return s and string.find(s, "^[%a\128-\255]+$") and string.len(s) <= 24 and s or nil end
 
   -- what your guild knows: { kills = { [key] = { t, by, up, upby } }, win = { [key] = { from, to } }, gone = { [key] = t } }

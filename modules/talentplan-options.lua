@@ -20,7 +20,7 @@ pfUI:RegisterModule("talentplan-options", "vanilla", function ()
 
   local function Build(p)
     W.Heading(p, "Talent planner", {
-      about = "Plan your talents ahead and pfUI learns them for you: as you level, and after a spec switch or a "
+      about = "Plan your talents ahead and UpsiUI learns them for you: as you level, and after a spec switch or a "
         .. "reset at the Goblin Brainwashing Device. Each of your talent specs keeps its own plan; the main plan is "
         .. "used while no spec with a plan is on. Paste a link (or code) from the OctoWoW talent calculator at "
         .. "octowow.st/talents and it becomes the plan; Copy link gives your plan back as a link. /plan opens it, "

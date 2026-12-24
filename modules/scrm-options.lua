@@ -23,13 +23,13 @@ pfUI:RegisterModule("scrm-options", "vanilla", function ()
     elseif _G.pfUIOctoSCRMStandalone then
       return "|cffffcc00Your separate " .. tostring(_G.pfUIOctoSCRMStandalone) .. " is running|r - these settings are its own."
     elseif Ready() then
-      return "|cff40ff60On|r - built into pfUI Octo. Conditionals like [@mouseover,harm] [mod:shift] [nostance] work in every macro."
+      return "|cff40ff60On|r - built into UpsiUI. Conditionals like [@mouseover,harm] [mod:shift] [nostance] work in every macro."
     end
     return "|cffff6060Not loaded.|r"
   end
 
   local function Build(p)
-    W.Heading(p, "SCRM", { about = "SuperCleveRoidMacros (SCRM) is built into pfUI Octo: no separate add-on needed. "
+    W.Heading(p, "SCRM", { about = "SuperCleveRoidMacros (SCRM) is built into UpsiUI: no separate add-on needed. "
       .. "It gives every macro conditionals - /cast [@mouseover,harm] Frostbolt; [mod:alt] Blink - and commands like "
       .. "/use, /equip, /startattack, /stopattack, /cancelaura, /castpet and /unshift, and shows the right spell, icon, "
       .. "cooldown and range on your action bars. It needs ClassicAPI 1.15.8 or newer; without it, or with a separate "

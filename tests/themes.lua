@@ -41,7 +41,7 @@ if TH then
     local k = TH.Use(th, b.label, true)
     ok(k > 0, "themes: " .. b.key .. " sets " .. k .. " settings")
   end
-  ok(TH.Saved()["Before pfUI's own"] ~= nil, "themes: the old look is saved before a theme")
+  ok(TH.Saved()["Before UpsiUI's own"] ~= nil, "themes: the old look is saved before a theme")
   -- the way back is a real one: every ready-made theme on and off again, the same one twice
   pfUI_config.themes = nil
   C.appearance.border.default = "3"
@@ -71,7 +71,7 @@ if TH then
   ok(not lost, "themes: everything a ready-made theme sets is kept first " .. (lost or ""))
 
   local d = TH.Defaults()
-  ok(d["appearance.border.color"] == "0.2,0.2,0.2,1", "themes: pfUI's own = defaults")
+  ok(d["appearance.border.color"] == "0.2,0.2,0.2,1", "themes: UpsiUI's own = defaults")
   TH.Apply({ ["appearance.border.color"] = old })
   pfUI_config.themes = nil
 end

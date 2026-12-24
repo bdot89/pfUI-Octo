@@ -634,7 +634,7 @@ pfUI:RegisterModule("charpage-stats", "vanilla", function ()
     else
       l.thumb:Hide() l.track:Hide()
     end
-    l.foot:SetText(LB() and (ST.Me().old and "Counted by pfUI Octo" or "Counted since " .. date("%d %b %Y", ST.Me().since)) or "Some counts need the pfUI module \"octoboards\"")
+    l.foot:SetText(LB() and (ST.Me().old and "Counted by UpsiUI" or "Counted since " .. date("%d %b %Y", ST.Me().since)) or "Some counts need the UpsiUI module \"octoboards\"")
   end
 
   -- ------------------------------------------------------------------ the tab
@@ -717,9 +717,9 @@ pfUI:RegisterModule("charpage-stats", "vanilla", function ()
     if ST.game then ToggleCharacter("OctoStatisticsFrame") return end
     if ST.tab and ST.tab:IsShown() then ToggleCharacter("pfStatsPage") return end
     if ST.other then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: another addon already has a Stats tab in your character window.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: another addon already has a Stats tab in your character window.")
     else
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: the Stats tab is off. Switch it on in Quality of Life > Honor, \"Stats tab\".")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: the Stats tab is off. Switch it on in Quality of Life > Honor, \"Stats tab\".")
     end
   end
 end)

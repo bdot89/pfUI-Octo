@@ -618,7 +618,7 @@ pfUI:RegisterModule("gear-sheet", "vanilla", function ()
     local _, _, name = string.find(link or "", "%[(.-)%]")
     local text = (name or "Item") .. what
     if UIErrorsFrame then UIErrorsFrame:AddMessage(text, .3, 1, .4, 1, 3) end
-    if C.gear.notifychat == "1" then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r gear: " .. text) end
+    if C.gear.notifychat == "1" then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r gear: " .. text) end
   end
   function GR.UpdateTrinkets()
     if C.gear.trinketbar ~= "1" then bar:Hide() return end

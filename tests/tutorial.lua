@@ -27,7 +27,7 @@ if TU and FR and W then
   ok(not Shown(), "installer skipped: no card")
   _G.pfUI_init = All()
   FR:Start()
-  ok(pfUI_init.wizarddone and not Shown(), "a character that had pfUI: no card")
+  ok(pfUI_init.wizarddone and not Shown(), "a character that had UpsiUI: no card")
 
   -- the steps tick when they were done
   pfUI.gui:Hide() pfUI.unlock:Hide()

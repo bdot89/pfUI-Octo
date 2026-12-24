@@ -330,7 +330,7 @@ pfUI:RegisterModule("enchantwork", "vanilla", function ()
       E.heard[who] = t
       if not (On("nocombat") and UnitAffectingCombat("player")) then E.Sound() end
       if On("chat") and not sample then
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r enchant request: |Hplayer:" .. who .. "|h[" .. who .. "]|h "
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r enchant request: |Hplayer:" .. who .. "|h[" .. who .. "]|h "
           .. (r.general and "wants an enchanter" or E.Names(r.can)))
       end
     end

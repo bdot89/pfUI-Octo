@@ -33,7 +33,7 @@ pfUI:RegisterModule("perf", "vanilla", function ()
   local function On(k) return G()[k] == "1" end
   local function Num(k, d) return tonumber(G()[k]) or d end
   local function Now() return GetTime and GetTime() or 0 end
-  local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r performance: " .. t) end
+  local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r performance: " .. t) end
   PF.cleans, PF.held = 0, false
   -- (27 Nov 2026, Lobo: the game ran out of its 4 GB on a boat) tighter defaults: 48 MB of garbage outside fights (was
   -- 64), a 450 MB ceiling (was 600). Players still on the old defaults are moved once; a value they picked stays.
@@ -200,13 +200,13 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     if name then return name end
     -- (17 Nov 2026) pfUI's own unnamed frames: the file and line that made them (profiler.lua notes them at load)
     local where = pfUI.prof and pfUI.prof.where and pfUI.prof.where[f]
-    if where then return "pfUI " .. where end
+    if where then return "UpsiUI " .. where end
     local p = f.GetParent and f:GetParent()
     local depth = 0
     while p and depth < 12 do
       -- (3 Dec 2026, Rag: "pfConfigGUI > Frame" at 73 ms a second) a script inside an options page names the page
       if p.octoPageKey then
-        return "pfUI options page '" .. p.octoPageKey .. "' > " .. (f.GetObjectType and f:GetObjectType() or "?")
+        return "UpsiUI options page '" .. p.octoPageKey .. "' > " .. (f.GetObjectType and f:GetObjectType() or "?")
       end
       local t, n = PF.tags[p], p.GetName and p:GetName()
       if t or n then return (t or n) .. " > " .. (f.GetObjectType and f:GetObjectType() or "?") end
@@ -252,11 +252,11 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     top = top or 10
     local out = {}
     local function Ms(v) return string.format("%.2f ms/s", v / r.secs) end
-    table.insert(out, "pfUI Octo: |cffffffff" .. Ms(r.pfui or 0) .. "|r over " .. math.floor(r.secs) .. " s")
+    table.insert(out, "UpsiUI: |cffffffff" .. Ms(r.pfui or 0) .. "|r over " .. math.floor(r.secs) .. " s")
     table.insert(out, "|cffffd24dAdd-ons|r")
     for i = 1, math.min(top, table.getn(r.addons)) do table.insert(out, "  " .. r.addons[i][1] .. "  " .. Ms(r.addons[i][2])) end
     if table.getn(r.parts) > 0 then
-      table.insert(out, "|cffffd24dParts of pfUI Octo|r")
+      table.insert(out, "|cffffd24dParts of UpsiUI|r")
       for i = 1, math.min(top, table.getn(r.parts)) do table.insert(out, "  " .. r.parts[i][1] .. "  " .. Ms(r.parts[i][2])) end
     end
     table.insert(out, "|cffffd24dBusiest frames|r")
@@ -1389,7 +1389,7 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     local function F(x, d) return string.format("%." .. (d or 0) .. "f", x or 0) end
     local good = r.lowest >= 30 and r.over100 <= 3
     return {
-      "|cff33ccffpfUI Octo|r stress test (" .. r.why .. ", " .. F(r.secs) .. " s" .. ((r.models or 0) > 0 and (", " .. r.models .. " characters on screen") or "") .. "): " .. (good and "|cff55ff55smooth|r" or "|cffff5555stutters|r"),
+      "|cff33b3ffUpsi|cffffffffUI|r stress test (" .. r.why .. ", " .. F(r.secs) .. " s" .. ((r.models or 0) > 0 and (", " .. r.models .. " characters on screen") or "") .. "): " .. (good and "|cff55ff55smooth|r" or "|cffff5555stutters|r"),
       "  FPS: |cffffffff" .. F(r.fps) .. "|r on average, lowest second |cffffffff" .. F(r.lowest) .. "|r; worst frame |cffffffff"
         .. F(r.worst) .. " ms|r, " .. r.over50 .. " frames over 50 ms, " .. r.over100 .. " over 100 ms"
         .. ((r.warm or 0) > 0 and ("; the start (loading everything, left out) " .. F(r.warm) .. " ms") or ""),

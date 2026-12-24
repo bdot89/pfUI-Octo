@@ -14,7 +14,7 @@ pfUI:RegisterModule("cooldown", "vanilla:tbc", function ()
   local CDX = {}
   pfUI.cooldown = CDX
   CDX.FORMATS = {
-    { key = "pfui", label = "pfUI (5, 2m, 1h)" },
+    { key = "pfui", label = "UpsiUI (5, 2m, 1h)" },
     { key = "clock", label = "Clock (1:25)" },
     { key = "whole", label = "Whole seconds (85)" },
     { key = "big", label = "Seconds, minutes as 2m" },

@@ -64,9 +64,9 @@ pfUI:RegisterModule("octorank-options", "vanilla:tbc", function ()
         return "|cffff5555Not running.|r A reload starts it."
       end
       local o = OR().Opts() or {}
-      local who = (k == "wdi") and "|cffffd100WhoDidIt|r runs it (pfUI's copy stands aside - the times are copied both ways)"
-        or (k == "addon") and "|cffffd100The OctoRank add-on|r runs it (the same save as pfUI's; you can switch the add-on off)"
-        or "|cff55ff55Built in|r - pfUI Octo runs it"
+      local who = (k == "wdi") and "|cffffd100WhoDidIt|r runs it (UpsiUI's copy stands aside - the times are copied both ways)"
+        or (k == "addon") and "|cffffd100The OctoRank add-on|r runs it (the same save as UpsiUI's; you can switch the add-on off)"
+        or "|cff55ff55Built in|r - UpsiUI runs it"
       local online = ""
       if e.Board and e.Board.OnlineCount and o.shareBoard then
         local ok, n = pcall(e.Board.OnlineCount)
@@ -292,7 +292,7 @@ pfUI:RegisterModule("octorank-options", "vanilla:tbc", function ()
       .. "Deaths and boss splits are kept. A run that started mid-way or with too many players is not ranked.", nil, true)
     W.Note(p, "|cffffd100Shared.|r The finished run goes to everyone on your realm with OctoRanks, OctoRank or WhoDidIt - one network. "
       .. "Only someone who was in the group can share its run.", nil, true)
-    W.Note(p, "|cffffd100Across realms.|r Every realm's 5-man boards (N'Zoth, Y'Shaarj) come with each pfUI Octo update, so "
+    W.Note(p, "|cffffd100Across realms.|r Every realm's 5-man boards (N'Zoth, Y'Shaarj) come with each UpsiUI update, so "
       .. "\"All realms\" on the boards shows the other realm's groups too.", nil, true)
     W.Note(p, "|cffffd100A wrong time?|r Open the run on the board and withdraw it: it goes off the boards across the realm.", nil, true)
     W.Note(p, "|cffffd100Chronicle logs.|r Optional: asked when you enter a raid, nothing is logged until you say yes.", nil, true)

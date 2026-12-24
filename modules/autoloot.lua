@@ -1264,14 +1264,14 @@ pfUI:RegisterModule("autoloot", "vanilla", function ()
       st.conflict = _G.IsAddOnLoaded and _G.IsAddOnLoaded("AutoAreaLoot") and On("enable") and true or nil
       if st.conflict and not st.warned then
         st.warned = true
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo:|r the AutoAreaLoot addon is on too, so pfUI's Auto Loot stands aside. Switch one off.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiUI:|r the AutoAreaLoot addon is on too, so UpsiUI's Auto Loot stands aside. Switch one off.")
       end
       if On("loginopen") and AL.ShowLog then AL.ShowLog(true) end
     end
   end)
   AL.Hook()
   -- our own key, for when no DLL brings one (Bindings.xml)
-  _G.BINDING_HEADER_PFAUTOLOOT = "pfUI Octo: Auto Loot"
+  _G.BINDING_HEADER_PFAUTOLOOT = "UpsiUI: Auto Loot"
   _G.BINDING_NAME_PFLOOTALL = "Loot everything around me"
   function AL.OwnKey()
     if AL.Key() then return end

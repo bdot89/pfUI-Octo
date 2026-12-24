@@ -278,7 +278,7 @@ function libclient.Seen(ev) return libclient.seen[ev] end
 --  do not all come due on the same one.
 local function Report(err)
   local h = _G.geterrorhandler and _G.geterrorhandler()
-  if h then h(err) elseif DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cffff5555pfUI|r " .. tostring(err)) end
+  if h then h(err) elseif DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cffff5555UpsiUI|r " .. tostring(err)) end
 end
 -- how it stays cheap with 130 parts on it: a ring of 128 places, each a sixtieth of a second. A part hangs at the place
 -- of its next turn, so a frame only touches the parts due now, never the others.

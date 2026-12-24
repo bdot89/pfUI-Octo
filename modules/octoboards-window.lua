@@ -573,9 +573,9 @@ pfUI:RegisterModule("octoboards-window", "vanilla", function ()
         row:Hide()
       end
     end
-    p.note:SetText(table.getn(rows) <= 1 and "Only your numbers so far. Other pfUI Octo users in your guild or raid show up here when they log in."
+    p.note:SetText(table.getn(rows) <= 1 and "Only your numbers so far. Other UpsiUI users in your guild or raid show up here when they log in."
       or ((s and s[5] == "set" and UI.period == "week") and "The game keeps this one all time only: pick All time." or
-      "Click a name for that player's card. Counted from the day each player installed pfUI Octo."))
+      "Click a name for that player's card. Counted from the day each player installed UpsiUI."))
   end
 
   -- ------------------------------------------------------------------ Player
@@ -685,7 +685,7 @@ pfUI:RegisterModule("octoboards-window", "vanilla", function ()
     UI.frame.place:SetText("")
     if not o then
       p.name:SetText(name)
-      p.info:SetText("Not seen yet - their numbers come when they log in with pfUI Octo.")
+      p.info:SetText("Not seen yet - their numbers come when they log in with UpsiUI.")
       return
     end
     local unit = (name == LB.MeName() and "player") or (UnitName("target") == name and "target") or nil
@@ -951,7 +951,7 @@ pfUI:RegisterModule("octoboards-window", "vanilla", function ()
         .. (e[3] ~= "" and d[6] == "player" and (" <" .. e[3] .. ">") or "") .. (v ~= "" and (" - **" .. v .. "**") or "")
         .. (e[6] ~= "" and (" (" .. e[6] .. ")") or ""))
     end
-    table.insert(lines, "_from Chronicle via pfUI Octo's OctoBoards_")
+    table.insert(lines, "_from Chronicle via UpsiUI's OctoBoards_")
     UI.CopyLines(lines)
   end
   function UI.CopyLines(lines)
@@ -1115,7 +1115,7 @@ pfUI:RegisterModule("octoboards-window", "vanilla", function ()
     UI.frame.art:SetTexture(GLUE .. "LoadScreenBlackWingLair")
     UI.frame.place:SetText("Realm Leaderboards")
     if not data then
-      p.empty:SetText("No Chronicle data yet - it comes with pfUI Octo's updates (or run tools\\Sync-Chronicle.ps1).")
+      p.empty:SetText("No Chronicle data yet - it comes with UpsiUI's updates (or run tools\\Sync-Chronicle.ps1).")
       for _, c in ipairs(p.hero) do c:Hide() end
       for _, c in ipairs(p.small) do c:Hide() end
       p.war:Hide()
@@ -1230,7 +1230,7 @@ pfUI:RegisterModule("octoboards-window", "vanilla", function ()
     end
     local g = UI.CRows("guildweek", scope)[1]
     if g then table.insert(lines, ":european_castle: Guild of the week: **<" .. g[1] .. ">** - " .. LB.Num(g[5]) .. " bosses") end
-    table.insert(lines, "_live from Chronicle via pfUI Octo's OctoBoards_")
+    table.insert(lines, "_live from Chronicle via UpsiUI's OctoBoards_")
     UI.CopyLines(lines)
   end
 end)

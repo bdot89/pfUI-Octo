@@ -658,7 +658,7 @@ pfUI:RegisterModule("rinse-options", "vanilla", function ()
 
   local function General(p)
     Heading(p, "OctoRinse", "Strips debuffs off your group with one key: the most important first, the right spell, the "
-      .. "right player, in range. UpsiRinse built into pfUI Octo, with its boss lists. Every UpsiRinse setting is here.")
+      .. "right player, in range. UpsiRinse built into UpsiUI, with its boss lists. Every UpsiRinse setting is here.")
     if not R then Off(p) return end
     W.Pin(p, "Your bar", "The bar with made-up debuffs. Test shows it on the screen for 20 seconds; Move frames lets you "
       .. "drag it.", function(pp)
@@ -750,7 +750,7 @@ pfUI:RegisterModule("rinse-options", "vanilla", function ()
       .. "debuffs for 12 seconds. Everything under The bar still changes on top of it." })
     W.Live(p, function()
       local L = R.Look and R.Look()
-      return "Now: |cffffffff" .. (L and L.label or "pfUI Octo") .. "|r   " .. (L and ("|cff888888" .. L.tip .. "|r") or "")
+      return "Now: |cffffffff" .. (L and L.label or "UpsiUI") .. "|r   " .. (L and ("|cff888888" .. L.tip .. "|r") or "")
     end)
     local tiles = {}
     for _, l in ipairs(R.LOOKS or {}) do

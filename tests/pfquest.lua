@@ -22,13 +22,13 @@ for i = 1, table.getn(toc) do
 end
 -- (after all of pfUI; the built-in SuperCleveRoidMacros, 20 Nov 2026, may follow it)
 local after = listed and toc[listed + 1]
-ok(listed and (after == nil or after == "" or after == "scrm\\scrm.xml"), "the toc loads pfquest\\pfquest.xml after all of pfUI")
-ok(svAcc and string.find(svAcc, "pfQuest_questcache", 1, true) and string.find(svAcc, "pfQuest_turtlecount", 1, true), "pfQuest's account settings are saved by pfUI")
+ok(listed and (after == nil or after == "" or after == "scrm\\scrm.xml"), "the toc loads pfquest\\pfquest.xml after all of UpsiUI")
+ok(svAcc and string.find(svAcc, "pfQuest_questcache", 1, true) and string.find(svAcc, "pfQuest_turtlecount", 1, true), "pfQuest's account settings are saved by UpsiUI")
 local allChar = true
 for _, v in ipairs({ "pfQuest_config", "pfBrowser_fav", "pfQuest_history", "pfQuest_colors", "pfQuest_server", "pfQuest_track" }) do
   if not (svChar and string.find(svChar, v, 1, true)) then allChar = false end
 end
-ok(allChar, "pfQuest's character settings (history, tracking...) are saved by pfUI")
+ok(allChar, "pfQuest's character settings (history, tracking...) are saved by UpsiUI")
 
 -- every file in the load list exists and starts with the guard
 local xml = lines(DIR .. "/pfquest/pfquest.xml") or {}
@@ -78,7 +78,7 @@ local function has(file, text)
   h:close()
   return string.find(s, text, 1, true) and true or false
 end
-ok(has("config.lua", 'arg1 == "pfUI"') and has("quest.lua", 'arg1 == "pfUI"'), "pfQuest starts on pfUI's ADDON_LOADED")
+ok(has("config.lua", 'arg1 == "pfUI"') and has("quest.lua", 'arg1 == "pfUI"'), "pfQuest starts on UpsiUI's ADDON_LOADED")
 ok(has("config.lua", 'pfQuestConfig.path = "Interface\\\\AddOns\\\\pfUI\\\\pfquest"'), "pfQuest's art is found in pfUI\\pfquest")
 -- (21 Nov 2026, user: "when i do a /db it should bring up the database window") plain /db opens the database window
 ok(has("slashcmd.lua", 'if (input == "" or input == nil) and pfBrowser then') and has("slashcmd.lua", 'string.lower(input) == "help"'),
@@ -100,9 +100,9 @@ ok(has("turtle-pfQuest-nameplates.lua", '"Interface\\\\AddOns\\\\pfUI\\\\pfquest
 local th = io.open(DIR .. "/pfquest/turtle-img/slay.blp", "rb")
 ok(th ~= nil, "pfQuest-turtle's images are copied") if th then th:close() end
 ok(has("turtle-pfQuest-updater.lua", 'pfQuestOctoMeta("pfQuest-turtle", "Version")')
-  and not has("turtle-pfQuest-updater.lua", "GetAddOnMetadata("), "pfQuest-turtle asks pfUI's toc for its version")
+  and not has("turtle-pfQuest-updater.lua", "GetAddOnMetadata("), "pfQuest-turtle asks UpsiUI's toc for its version")
 ok(has("updatenotify.lua", 'pfQuestOctoMeta("pfQuest", "Version")') and has("config.lua", "local tocs = {}"),
-  "pfQuest's version and folder come from pfUI, not an old pfQuest folder")
+  "pfQuest's version and folder come from UpsiUI, not an old pfQuest folder")
 ok(has("compat/client.lua", "pfQuestOctoParse = ParseQuestLevels") and not has("compat/client.lua", ".pfQuestHookAddMessage"),
   "pfQuest's chat hook uses its own names")
 ok(has("pfquest.xml", 'turtle-pfQuest-worldmap.lua') and has("pfquest.xml", 'turtle-pfQuest-lootpanel.lua'),
@@ -118,7 +118,7 @@ end
 local realPfUI, realConfig, realDB = pfUI, pfUI_config, rawget(_G, "pfDB")
 _G.pfDB = nil
 run("guard.lua")
-ok(pfQuestOctoSkip == false and pfUI == nil and pfUI_config == nil, "no standalone pfQuest: pfUI hidden while pfQuest's files run")
+ok(pfQuestOctoSkip == false and pfUI == nil and pfUI_config == nil, "no standalone pfQuest: UpsiUI hidden while pfQuest's files run")
 do
   local realMeta = rawget(_G, "GetAddOnMetadata")
   _G.GetAddOnMetadata = function(a, f)
@@ -127,7 +127,7 @@ do
     if a == "pfQuest" then return "7.0.1" end -- an old copy left in AddOns
   end
   ok(pfQuestOctoMeta and pfQuestOctoMeta("pfQuest", "Version") == "8.0.51" and pfQuestOctoMeta("pfQuest-turtle", "Version") == "1.0.39",
-    "built in, pfQuest's versions come from pfUI's toc, not an old pfQuest folder")
+    "built in, pfQuest's versions come from UpsiUI's toc, not an old pfQuest folder")
   _G.GetAddOnMetadata = realMeta
 end
 -- (Khijazi, 14 Nov 2026: /db tabs errored - a helper only the stand-in pfUI had)
@@ -135,9 +135,9 @@ local hadSBFC = realPfUI.api.SetButtonFontColor
 realPfUI.api.SetButtonFontColor = nil
 pfUI = { stand = "in", api = { SetButtonFontColor = function() return "standin" end, round = function() return "standin" end, emulated = true } }
 run("restore.lua")
-ok(pfUI == realPfUI and pfUI_config == realConfig and pfQuestOctoHidden == nil, "restore.lua puts pfUI and its settings back")
+ok(pfUI == realPfUI and pfUI_config == realConfig and pfQuestOctoHidden == nil, "restore.lua puts UpsiUI and its settings back")
 ok(type(pfUI.api.SetButtonFontColor) == "function" and pfUI.api.round() ~= "standin" and pfUI.api.emulated == nil,
-  "helpers only pfQuest's stand-in had go to the real pfUI; its own stay")
+  "helpers only pfQuest's stand-in had go to the real UpsiUI; its own stay")
 if hadSBFC then realPfUI.api.SetButtonFontColor = hadSBFC end
 
 -- (23 Nov 2026, Mr_Rosh: tracker.lua:260 DoLayout spam, the error that started it never seen) errors while
@@ -244,7 +244,7 @@ do
   ok(not f:IsShown() and f:GetScript("OnEvent") == nil, "off: pfQuest's frames are silent and hidden")
   ok(ChatFrame1.AddMessage ~= pq and ChatFrame1.pfQuestOctoHookAddMessage == nil, "off: chat's AddMessage is no longer pfQuest's")
   ok(cf2.AddMessage == pfchat2 and cf2.HookAddMessage == game2,
-    "off: with pfUI's chat on top, only pfQuest's link leaves the chain (pfUI's chat stays)")
+    "off: with UpsiUI's chat on top, only pfQuest's link leaves the chain (UpsiUI's chat stays)")
   cf2.AddMessage, cf2.HookAddMessage = keep2[1], keep2[2]
   -- (11 Nov 2026, Keeyn: "map.lua:34: attempt to index global 'pfMap'" after switching pfQuest off) pfMap
   -- stays for any pfQuest script still running; our nameplates and farm map ignore it while off
@@ -314,7 +314,7 @@ end
 -- the standalone pfQuest is on: everything steps aside
 _G.pfDB = { standalone = true }
 run("guard.lua")
-ok(pfQuestOctoSkip == true and pfUI == realPfUI, "standalone pfQuest loaded: guard leaves pfUI alone")
+ok(pfQuestOctoSkip == true and pfUI == realPfUI, "standalone pfQuest loaded: guard leaves UpsiUI alone")
 local before = _G.pfQuestCompat
 local good = run("compat/client.lua")
 ok(good and _G.pfQuestCompat == before, "...and a guarded file does nothing")
@@ -381,7 +381,7 @@ do
     local n = Q.FixTrackIcons()
     ok(n == 2 and pfQuest_track.mailbox[2].icon == "Interface\\AddOns\\pfUI\\pfquest\\img\\tracking\\mailbox"
       and pfQuest_track.banker[2].icon == "Interface\\AddOns\\pfUI\\pfquest\\img\\tracking\\banker",
-      "old standalone icon paths point at pfUI's copy (" .. tostring(n) .. ")")
+      "old standalone icon paths point at UpsiUI's copy (" .. tostring(n) .. ")")
     ok(pfQuest_track.trees[2].icon == "Interface\\AddOns\\pfUI\\pfquest\\turtle-img\\tracking\\trees", "our own paths are left alone")
     _G.pfQuest_track, _G.pfQuestConfig, _G.pfQuestOcto, _G.pfQuestOctoSkip = keepTrack, keepCfg, keepOcto, keepSkip
     Q.off = keepOff

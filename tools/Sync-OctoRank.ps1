@@ -174,6 +174,11 @@ if (-not $hasDeps) {
 if (-not $hasXml) { [void]$out.Add("octorank\octorank.xml") }
 [IO.File]::WriteAllText($ptoc, (($out -join "`r`n") + "`r`n"), $utf8)
 
+# (24 Dec 2026) what players read in these files says UpsiUI (tools\Rebrand.pl: texts only)
+$perl = (Get-Command perl -ErrorAction SilentlyContinue).Source
+if (-not $perl) { $perl = "C:\Program Files\Git\usr\bin\perl.exe" }
+& $perl (Join-Path $PSScriptRoot "Rebrand.pl") apply @(Get-ChildItem -Recurse -Filter *.lua (Join-Path $PSScriptRoot "..\octorank") | Where-Object { $_.FullName -notmatch '\\db\\' } | ForEach-Object { $_.FullName })
+if ($LASTEXITCODE -ne 0) { throw "Rebrand.pl failed" }
 "octorank\ built: " + $load.Count + " files, OctoRank $version ($engine)"
 # (12 Dec 2026) the OctoRank folder's raid times are often old: take WhoDidIt's when newer
 & (Join-Path $PSScriptRoot "Sync-RaidTimes.ps1") -AddOns $AddOns

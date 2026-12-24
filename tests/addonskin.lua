@@ -27,7 +27,7 @@ ok(AS.Read()[1] and AS.Read()[1].on, "a name without :1 reads as on")
 -- never pfUI's own, the screen, or chat
 ok(not AS.Allowed(UIParent), "UIParent is never skinned")
 local own = CreateFrame("Frame", "pfTestOwnFrame", UIParent)
-ok(not AS.Allowed(own), "pfUI's own frames (pf...) are never skinned")
+ok(not AS.Allowed(own), "UpsiUI's own frames (pf...) are never skinned")
 
 -- a window with a button, a tick and an unnamed child: skinned without an error, and kept by name
 local win = CreateFrame("Frame", "OctoTestAddonWindow", UIParent)

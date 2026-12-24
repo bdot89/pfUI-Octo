@@ -376,7 +376,7 @@ pfUI:RegisterModule("cdm-options", "vanilla", function ()
         { "Fill again", function()
           G().removed = {}
           local n = CD().Rescan()
-          DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r cooldowns: " .. n .. " added.")
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r cooldowns: " .. n .. " added.")
           Up() Again()
         end, nil, "Reads your spell book again and puts every spell with a cooldown on its bar - also the ones you removed." },
         { "Move frames", function() if pfUI.unlock then pfUI.unlock:Show() end end, nil, "Drag the bars where you want them." },
@@ -592,7 +592,7 @@ pfUI:RegisterModule("cdm-options", "vanilla", function ()
       end
       table.sort(opts, function(a, b) return a.key < b.key end)
       if table.getn(opts) == 0 then
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r cooldowns: no effect on you now that is not on a bar. Type its name in \"By name\" instead.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r cooldowns: no effect on you now that is not on a bar. Type its name in \"By name\" instead.")
         return
       end
       CP.Pop(this, opts, 260, false, function(key)
@@ -618,7 +618,7 @@ pfUI:RegisterModule("cdm-options", "vanilla", function ()
       end
       table.sort(opts, function(a, b) return a.key < b.key end)
       if table.getn(opts) == 0 then
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r cooldowns: no macro that is not on a bar already (make one with /macro).")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r cooldowns: no macro that is not on a bar already (make one with /macro).")
         return
       end
       CP.Pop(this, opts, 260, false, function(key)

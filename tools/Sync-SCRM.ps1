@@ -268,4 +268,9 @@ if (-not $hasXml) { [void]$out.Add("scrm\scrm.xml") }
 [IO.File]::WriteAllText($ptoc, (($out -join "`r`n") + "`r`n"), $utf8)
 
 if ($tmp) { Remove-Item -Recurse -Force $tmp }
+# (24 Dec 2026) what players read in these files says UpsiUI (tools\Rebrand.pl: texts only)
+$perl = (Get-Command perl -ErrorAction SilentlyContinue).Source
+if (-not $perl) { $perl = "C:\Program Files\Git\usr\bin\perl.exe" }
+& $perl (Join-Path $PSScriptRoot "Rebrand.pl") apply @(Get-ChildItem -Recurse -Filter *.lua (Join-Path $PSScriptRoot "..\scrm") | Where-Object { $_.FullName -notmatch '\\db\\' } | ForEach-Object { $_.FullName })
+if ($LASTEXITCODE -ne 0) { throw "Rebrand.pl failed" }
 "scrm\ built: " + $load.Count + " files" + $(if ($commit) { " ($commit)" } else { "" })

@@ -699,7 +699,7 @@ do
   end
   -- /pfheal: each of your predictions and what the heal really did, in chat (user, 28 Oct 2026:
   -- "STILL NOT WORKING" - one cast with this on shows where it goes wrong)
-  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI heal|r " .. msg) end
+  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiUI heal|r " .. msg) end
   -- (and a moment later, what every pfUI frame of that player does with it)
   local frameCheck = CreateFrame("Frame")
   frameCheck:Hide()
@@ -718,7 +718,7 @@ do
           inc and inc.texture and string.format(" alpha %.2f", (inc.GetEffectiveAlpha and inc:GetEffectiveAlpha() or inc:GetAlpha() or 1)) or ""))
       end
     end
-    if found == 0 then Say("  |cffff5555no pfUI frame shows " .. tostring(name) .. "|r") end
+    if found == 0 then Say("  |cffff5555no UpsiUI frame shows " .. tostring(name) .. "|r") end
   end)
   function libpredict.Note(source, spell, target, amount, ms)
     if not libpredict.debug then return end

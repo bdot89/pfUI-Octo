@@ -20,7 +20,7 @@ pfUI:RegisterModule("movers", "vanilla", function ()
     if type(C.movers[k]) ~= "table" then C.movers[k] = {} end
     return C.movers[k]
   end
-  local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: " .. t) end
+  local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. t) end
 
   -- the game's frames offered as boxes: { name, label }
   MV.BLIZZ = {

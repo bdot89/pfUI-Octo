@@ -223,7 +223,7 @@ pfUI:RegisterModule("pixelperfect", "vanilla:tbc", function ()
       if pfUI.pixelsnap then pfUI.pixelsnap.Rescale() end
       if not PPhint and was and math.abs(was - UIParent:GetScale()) > .0005 then
         PPhint = true
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffUI|r: " .. T["new UI scale set. Letters missing from texts? Type /fixtext."])
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. T["new UI scale set. Letters missing from texts? Type /fixtext."])
       end
     end,
   }
@@ -250,7 +250,7 @@ pfUI:RegisterModule("pixelperfect", "vanilla:tbc", function ()
   end)
   function pfUI.pixelperfect.FixText()
     if UnitAffectingCombat("player") then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffUI|r: " .. T["not in a fight - try again after it."])
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. T["not in a fight - try again after it."])
       return false
     end
     if fix:IsShown() then return false end

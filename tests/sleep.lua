@@ -14,7 +14,7 @@ ok(e and next(pfUI.SleepWake(e)) == nil, "an empty list")
 local keep = pfUI_profiles
 pfUI_profiles = { Mine = { chat = { left = { width = "380" } } }, Slim = { a = "1" } }
 pfUI.SleepAll()
-ok(pfUI.Asleep(pfUI_profiles.Mine) and not pfUI.Asleep(pfUI_profiles.Slim), "your own profile sleeps, pfUI's own stay")
+ok(pfUI.Asleep(pfUI_profiles.Mine) and not pfUI.Asleep(pfUI_profiles.Slim), "your own profile sleeps, UpsiUI's own stay")
 ok(pfUI.Profile("Mine").chat.left.width == "380" and pfUI.Profile("none") == nil, "and is whole when it is loaded")
 pfUI_profiles = keep
 -- gathering spots

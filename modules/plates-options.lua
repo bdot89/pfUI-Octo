@@ -122,7 +122,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     return out
   end
   local function Fonts()
-    local out = { { key = "", label = "pfUI's font", font = pfUI.font_default } }
+    local out = { { key = "", label = "UpsiUI's font", font = pfUI.font_default } }
     for _, f in ipairs(W.Fonts()) do table.insert(out, { key = f.key, label = f.label, font = f.key }) end
     return out
   end
@@ -258,7 +258,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     local kind = d.kind
     Sec(p, KindName(d) .. " - bar")
     Drop(p, "Texture", "A bar texture for this kind only.", BarList("As every plate"), KG, "bar")
-    Drop(p, "Colour", "As every plate: threat / pfUI colours. When none: yours when no threat, NPC or quest colour "
+    Drop(p, "Colour", "As every plate: threat / UpsiUI colours. When none: yours when no threat, NPC or quest colour "
       .. "applies. Always: yours over everything.", {
       { key = "auto", label = "As every plate" }, { key = "custom", label = "Mine when none" },
       { key = "always", label = "Mine always" } }, KG, "colormode")
@@ -474,7 +474,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
         -- a second click within 4 s does it
         if (P.resetAsk or 0) < GetTime() then
           P.resetAsk = GetTime() + 4
-          DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: click |cffffffffReset everything|r again to put every nameplate setting back as it came.")
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: click |cffffffffReset everything|r again to put every nameplate setting back as it came.")
           return
         end
         P.resetAsk = nil
@@ -546,10 +546,10 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   BUILD.npgeneral = function(p)
     Head(p, "Nameplates", {
       on = { function() return C.plates.enable == "1" end, function(v) C.plates.enable = v and "1" or "0"; U() end,
-             "Plater-style nameplates on or off. Off: pfUI's own nameplates as they were." },
-      about = "Plater's ideas on pfUI's nameplates: aggro colours that flip for tanks, sizes per kind of unit, "
+             "Plater-style nameplates on or off. Off: UpsiUI's own nameplates as they were." },
+      about = "Plater's ideas on UpsiUI's nameplates: aggro colours that flip for tanks, sizes per kind of unit, "
         .. "target arrows, a Plater cast bar that says who interrupted, execute range, plates that fade out of "
-        .. "range. The art is pfUI Octo's own." })
+        .. "range. The art is UpsiUI's own." })
     -- (8 Nov 2026, the tidy-up after EllesmereUI's page) only what needs you:
     -- something missing, or no plates on screen; nothing when all is well
     W.Live(p, function()
@@ -573,7 +573,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Chk(p, "Keep target's plate on screen", "Your target's plate stays at the edge of the screen instead of going off it. For huge bosses like Onyxia or Ragnaros whose plate sits above the top.", N, "targetonscreen")
     -- (10 Dec 2026, user: "our markers over our heads ... are out of scale and hiding behind stuff")
     Card(p, "Names and marks over friends", { advanced = true, tip = "The game draws names and raid marks inside the 3D world: huge up "
-      .. "close, cut off by walls and weapons. These are drawn by pfUI instead, for everyone in nameplate range." })
+      .. "close, cut off by walls and weapons. These are drawn by UpsiUI instead, for everyone in nameplate range." })
     W.Check(p, "Clean names and marks", "Friends show only a class-coloured name with the raid mark above it: always one "
       .. "size, always in front. No bar, and clicks go to the character as before.",
       function() return S().cleanfriends == "1" end, P.SetClean)
@@ -674,11 +674,11 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Card(p, "Letters", { tip = "The font and outline of every text on plates." })
     Drop(p, "Font", "The letters of names and numbers on plates.", Fonts(), S, "font")
     Drop(p, "Outline", nil, DD("fontstyle"), NN, "fontstyle")
-    Chk(p, "Unit frame font", "Use pfUI's unit frame font when no font is picked above.", N, "use_unitfonts")
+    Chk(p, "Unit frame font", "Use UpsiUI's unit frame font when no font is picked above.", N, "use_unitfonts")
     Card(p, "Name", { on = { function() return C.plates.nameshow ~= "0" end, function(v) C.plates.nameshow = v and "1" or "0"; U() end,
       "Show the name." }, tip = "Click a swatch for the colour wheel." })
     -- (24 Nov 2026) EllesmereUI-like: the colour on its switch's line, the nudges behind the "..." of the size
-    Sld(p, "Size", "0 = pfUI's font size.", 0, 24, 1, S, "namesize", function(v) return v == 0 and "pfUI's" or (v .. " px") end)
+    Sld(p, "Size", "0 = UpsiUI's font size.", 0, 24, 1, S, "namesize", function(v) return v == 0 and "UpsiUI's" or (v .. " px") end)
     More(p, "Name: where it sits", function(q)
       -- (14 Dec 2026, Deathanu) a centred name starts somewhere else for every name length
       Drop(q, "Line up", "Left keeps every name starting at the same spot.",
@@ -703,7 +703,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       Sld(q, "Up / down", nil, -40, 40, 1, S, "leveloffy", Px)
     end, "Move the level left, right, up or down (or drag it in the preview).")
     Card(p, "Health bar")
-    Drop(p, "Texture", "The fill of the health and cast bars. The Octo ones are pfUI Octo's own art. The swatch: the "
+    Drop(p, "Texture", "The fill of the health and cast bars. The Octo ones are UpsiUI's own art. The swatch: the "
       .. "colour behind the bars (the empty part).", Bars(), S, "bartexture")
     InColor(p, "Background", "Behind the bars (the empty part).", S, "bgcolor")
     -- (Width and Height moved to Nameplates > Basics, 12 Dec 2026: every setting in one place only)
@@ -713,12 +713,12 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     end, "The gap under the name, and an upright bar.")
     Card(p, "Border", { advanced = true, tip = "The thin border round the bars, and the skin around that." })
     Drop(p, "Border skin", "The edge around the health and cast bars.", {
-      { key = "pfui", label = "Thin black (pfUI)" }, { key = "shadow", label = "Soft shadow" }, { key = "thick", label = "Thick black" },
+      { key = "pfui", label = "Thin black (UpsiUI)" }, { key = "shadow", label = "Soft shadow" }, { key = "thick", label = "Thick black" },
       { key = "accent", label = "Accent line" }, { key = "neon", label = "Neon glow (accent)" }, { key = "gold", label = "Gold line" },
     }, S, "skin")
     Chk(p, "My own skin colour", "Off: each border skin's own colour (black, accent, gold...). The swatch is the colour.", S, "skincustom")
     InColor(p, "Skin colour", nil, S, "skincolor")
-    Chk(p, "My own border colour", "Off: pfUI's black, or its target / combat state colours. The swatch is the colour.", S, "bordercustom")
+    Chk(p, "My own border colour", "Off: UpsiUI's black, or its target / combat state colours. The swatch is the colour.", S, "bordercustom")
     InColor(p, "Border colour", "The thin border round the health and cast bars.", S, "bordercolor")
     Card(p, "Health text", { on = { function() return C.nameplates.showhp == "1" end, function(v) C.nameplates.showhp = v and "1" or "0"; U() end,
       "Numbers on the health bar." } })
@@ -784,24 +784,24 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
         c.classic_old = ""
         U()
         O:Refresh()
-      end, 170, "Back to pfUI Octo's threat colours (as they were before Classic pfUI colours)." },
+      end, 170, "Back to UpsiUI's threat colours (as they were before Classic pfUI colours)." },
     })
     Preview(p)
     -- (24 Nov 2026, Simpson: his "Attacking others" orange, casting and stunned colours never showed - the threat
     -- colours always won) one clear choice of where the bar's colour comes from
-    Card(p, "Bar colours come from", { tip = "Threat: the colours below, from the server's threat numbers. pfUI combat state: "
-      .. "pfUI's own colours for who the mob attacks, casting and stunned (Border colours card at the bottom). "
+    Card(p, "Bar colours come from", { tip = "Threat: the colours below, from the server's threat numbers. UpsiUI combat state: "
+      .. "UpsiUI's own colours for who the mob attacks, casting and stunned (Border colours card at the bottom). "
       .. "Execute, NPC and quest colours work with both." })
-    W.Dropdown(p, "Colour the bars by", "Pick pfUI combat state to use the Attacking you / others / no one / Casting colours "
+    W.Dropdown(p, "Colour the bars by", "Pick UpsiUI combat state to use the Attacking you / others / no one / Casting colours "
       .. "at the bottom of this page (SuperWoW).", {
-        { key = "threat", label = "Threat (pfUI Octo)" }, { key = "combat", label = "pfUI combat state" },
+        { key = "threat", label = "Threat (UpsiUI)" }, { key = "combat", label = "UpsiUI combat state" },
       }, function() return C.plates.barby or "threat" end, function(v)
         C.plates.barby = v
         if v == "combat" then C.nameplates.barcombatstate = "1" end
         U()
       end)
     Card(p, "Role")
-    W.Dropdown(p, "Role", "Automatic: tank in Defensive Stance, bear form, with Righteous Fury or marked a tank in pfUI's raid frames.",
+    W.Dropdown(p, "Role", "Automatic: tank in Defensive Stance, bear form, with Righteous Fury or marked a tank in UpsiUI's raid frames.",
       { { key = "auto", label = ROLE.auto }, { key = "tank", label = ROLE.tank }, { key = "dps", label = ROLE.dps } },
       function() return C.plates.role end, function(v) C.plates.role = v; U() end)
     Sld(p, "Pulling at", "% of the tank's threat that counts as about to pull.", 50, 130, 5, S, "pullat", Pct)
@@ -817,7 +817,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Color(p, "On another tank", nil, S, "c_offtank")
     Color(p, "Lost", nil, S, "c_lost")
     Color(p, "Taking it from a tank", "On another tank, and you are near its threat (your target).", S, "c_taking")
-    Edit(p, "Other tanks", "Names separated by #. pfUI's raid frame tank marks count too.", N, "combatofftanks")
+    Edit(p, "Other tanks", "Names separated by #. UpsiUI's raid frame tank marks count too.", N, "combatofftanks")
     Card(p, "Bar texture by threat", { advanced = true, folded = true, tip = "Another bar texture for a stage. Plate's own = as the plate." })
     for _, st in ipairs(STAGES) do Drop(p, st[2], nil, BarList("Plate's own"), S, "tx_" .. st[1]) end
     Card(p, "Class and name colours", { advanced = true })
@@ -831,7 +831,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Color(p, "Enemy players", "Their bar colour when class colours on enemies is off.", N, "c_enemyplayer")
     Chk(p, "Class coloured friend names", nil, N, "friendclassnamec")
     Chk(p, "Orange name in a fight", "The name turns orange while the unit fights.", N, "namefightcolor")
-    Card(p, "Border colours", { folded = true, tip = "pfUI's own colours on the bar's border." })
+    Card(p, "Border colours", { folded = true, tip = "UpsiUI's own colours on the bar's border." })
     Chk(p, "Friendly players blue", nil, N, "outfriendly")
     Chk(p, "Friendly NPCs green", nil, N, "outfriendlynpc")
     Chk(p, "Neutral yellow", nil, N, "outneutral")
@@ -839,7 +839,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     O.Part(p, "Combat state colours", { advanced = true })
     Chk(p, "Combat state on the border", "SuperWoW: the border shows who the mob attacks (colours below).", N, "outcombatstate")
     Chk(p, "Combat state on the bar", "SuperWoW: the bar takes the colour below for who the mob attacks, casting or "
-      .. "stunned - when \"Colour the bars by\" at the top is pfUI combat state.", N, "barcombatstate")
+      .. "stunned - when \"Colour the bars by\" at the top is UpsiUI combat state.", N, "barcombatstate")
     -- (24 Nov 2026) each state's switch and colour on one line (were ten rows)
     Chk(p, "Attacking you", "The swatch is its colour.", N, "ccombatthreat")
     InColor(p, "Attacking you", nil, N, "combatthreat")
@@ -864,7 +864,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       { { key = "arrows", label = "Arrows" }, { key = "chevrons", label = "Double arrows" }, { key = "corners", label = "Corners" },
         { key = "underglow", label = "Light under the bar" }, { key = "none", label = "None" } },
       function() return C.plates.indicator end, function(v) C.plates.indicator = v; U() end)
-    Chk(p, "Accent colour", "The marker in pfUI Octo's accent colour.", S, "targetaccent")
+    Chk(p, "Accent colour", "The marker in UpsiUI's accent colour.", S, "targetaccent")
     Color(p, "Marker colour", "When the accent colour is off.", S, "targetcolor")
     Sld(p, "Target size", "Your target's plate is this big (it changes size at once).", 80, 160, 5, S, "size_target", Pct)
     -- (11 Nov 2026, user: "not easy to find in the UI at all" - also here, beside the target's size)
@@ -876,14 +876,14 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Sld(p, "Other plates", "How see-through the plates that are not your target are.", 0.1, 1, 0.05, N, "notargalpha", Alpha)
     Chk(p, "Mouse-over highlight", "The bar lights up under the mouse.", S, "mouseover")
     Card(p, "More target effects", { folded = true })
-    Chk(p, "Glow", "pfUI's soft glow behind the target.", N, "targetglow")
+    Chk(p, "Glow", "UpsiUI's soft glow behind the target.", N, "targetglow")
     Color(p, "Glow colour", nil, N, "glowcolor")
     Sld(p, "Glow size", "How far the glow reaches round the plate.", 50, 300, 10, S, "tglowsize", Pct)
     Chk(p, "Glow pulses", "The glow breathes in and out, so your target is easy to spot.", S, "tglowpulse")
     Chk(p, "Bright glow", "The glow adds light instead of tinting, so it stands out in smoke and dark places.", S, "tglowbright")
     Chk(p, "Border", "A coloured border on the target's bar.", N, "targethighlight")
     Color(p, "Border colour", nil, N, "highlightcolor")
-    Chk(p, "Zoom", "pfUI's zoom: the target's bar gets wider and taller.", N, "targetzoom")
+    Chk(p, "Zoom", "UpsiUI's zoom: the target's bar gets wider and taller.", N, "targetzoom")
     Sld(p, "Zoom by", nil, 0.05, 1, 0.05, N, "targetzoomval", Alpha)
   end
 
@@ -897,8 +897,8 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
         .. "with who interrupted it when the combat log says." })
     Preview(p)
     Card(p, "Bar")
-    W.Dropdown(p, "Layout", "Plater: the icon left of the bar, the spell's name in the bar, the time on the right. pfUI: as pfUI had it.",
-      { { key = "plater", label = "Plater" }, { key = "pfui", label = "pfUI" } },
+    W.Dropdown(p, "Layout", "Plater: the icon left of the bar, the spell's name in the bar, the time on the right. UpsiUI: as UpsiUI had it.",
+      { { key = "plater", label = "Plater" }, { key = "pfui", label = "UpsiUI" } },
       function() return C.plates.castlayout end, function(v) C.plates.castlayout = v; U() end)
     W.Slider(p, "Height", nil, 4, 24, 1, function() return tonumber(C.plates.castheight) end, function(v)
       C.plates.castheight = tostring(v)
@@ -917,7 +917,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       Sld(q, "Left / right", "Or drag the cast bar in the preview.", -100, 100, 1, S, "castoffx", Px)
       Sld(q, "Up / down", "Minus = lower. Or drag the cast bar in the preview.", -80, 80, 1, S, "castoffy", Px)
     end, "Move the cast bar (or drag it in the preview).")
-    Chk(p, "Spell name (pfUI layout)", "The Plater layout always shows it.", N, "spellname")
+    Chk(p, "Spell name (UpsiUI layout)", "The Plater layout always shows it.", N, "spellname")
     O.Part(p, "Cast bar effects", { advanced = true })
     Chk(p, "Spark", "A bright edge where the bar fills.", S, "spark")
     Chk(p, "Flash when it ends", "Green when the cast went off, red when it was stopped.", S, "castend")
@@ -942,7 +942,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   BUILD.npauras = function(p)
     Head(p, "Auras", {
       on = { function() return C.plates.auras == "1" end, function(v) C.plates.auras = v and "1" or "0"; U() end,
-             "Plater-style buff and debuff icons. Off: pfUI's own debuff row (Old debuff row below)." },
+             "Plater-style buff and debuff icons. Off: UpsiUI's own debuff row (Old debuff row below)." },
       about = "Icons above the name: your debuffs and crowd control on the mob, then its important buffs (gold edge), "
         .. "with timers and stacks. Edges show the debuff type: blue Magic, purple Curse, brown Disease, green Poison. "
         .. "Special auras are big icons on top; ghost auras are your own debuffs missing from a mob you fight, faded. "
@@ -1013,7 +1013,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       U()
       W.Refresh(p)
     end, 200, "Warlock: Corruption, Curse of Agony, Immolate; priest: Shadow Word: Pain; and so on." } })
-    Card(p, "Old debuff row", { folded = true, tip = "pfUI's own debuff icons, used while Auras is off." })
+    Card(p, "Old debuff row", { folded = true, tip = "UpsiUI's own debuff icons, used while Auras is off." })
     Chk(p, "Show it", nil, N, "showdebuffs")
     W.Dropdown(p, "Place", nil, { { key = "TOP", label = "Above" }, { key = "BOTTOM", label = "Below" } },
       function() return C.nameplates.debuffs.position end, function(v) C.nameplates.debuffs.position = v; U() end)
@@ -1211,7 +1211,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
       W.Note(p, "Set through " .. table.concat(names, " and ") .. ". Plates already on screen update as units come and go.")
       W.Buttons(p, { { "Game's own", function()
         C.plates.drawrange = ""
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r: nameplate distance left to the game from now on (restart the game to get its own back).")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: nameplate distance left to the game from now on (restart the game to get its own back).")
         O:Refresh()
       end, 110, "Stop setting it: the game's own distance after a restart." } })
     else
@@ -1344,7 +1344,7 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
     Card(p, "Hide these", { icon = "Ability_Hunter_BeastCall" })
     Chk(p, "Enemy NPCs", "Guards, bosses, elementals, the battleground's own NPCs. Only enemy players stay.", S, "bg_enemynpc")
     Chk(p, "Enemy pets", "Hunter and warlock pets, summons and guardians (needs SuperWoW to tell them from NPCs).", S, "bg_enemypet")
-    Chk(p, "Enemy totems", "Shaman totems (pfUI's totem icons go too).", S, "bg_enemytotem")
+    Chk(p, "Enemy totems", "Shaman totems (UpsiUI's totem icons go too).", S, "bg_enemytotem")
     Chk(p, "Friendly players", "Your own team's plates.", S, "bg_friendplayer")
     Chk(p, "Friendly NPCs", "Your side's guards and NPCs.", S, "bg_friendnpc")
     Chk(p, "Friendly pets", "Your team's pets and summons.", S, "bg_friendpet")

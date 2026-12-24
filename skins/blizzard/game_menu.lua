@@ -24,7 +24,7 @@ pfUI:RegisterSkin("Game Menu", "vanilla:tbc", function ()
   else
     pfUIButton = CreateFrame("Button", "GameMenuButtonPFUI", GameMenuFrame, "GameMenuButtonTemplate")
     pfUIButton:SetPoint("TOP", 0, -10)
-    pfUIButton:SetText(T["|cff33ffccpf|cffffffffUI|cffcccccc Config"])
+    pfUIButton:SetText(T["|cff33b3ffUpsi|cffffffffUI|cffcccccc Config"])
     pfUIButton:SetScript("OnClick", function()
       pfUI.gui:Show()
       HideUIPanel(GameMenuFrame)

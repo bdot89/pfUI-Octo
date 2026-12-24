@@ -25,7 +25,7 @@ pfUI:RegisterModule("easteregg", "vanilla:tbc", function ()
 
     _G.MARKED_AFK           = "You are now |cff33ffcc" .. title .. "|r (AFK)."
     _G.MARKED_AFK_MESSAGE   = "You are now |cff33ffcc" .. title .. "|r (AFK): %s"
-    _G.CLEARED_AFK          = "You are no longer |cff33ffcc" .. title .. "|r (AFK).\n|cff33ffccUpsilon|cffffffff wishes you a merry christmas. Thanks for using |cff33ffccpf|cffffffffUI Octo!|r"
+    _G.CLEARED_AFK          = "You are no longer |cff33ffcc" .. title .. "|r (AFK).\n|cff33ffccUpsilon|cffffffff wishes you a merry christmas. Thanks for using |cff33b3ffUpsi|cffffffffUI!|r"
   end
 
   -- happy new year
@@ -53,7 +53,7 @@ pfUI:RegisterModule("easteregg", "vanilla:tbc", function ()
     fireworks.dtext = fireworks:CreateFontString("Status", "LOW", "GameFontWhite")
     fireworks.dtext:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")
     fireworks.dtext:SetPoint("TOP", 0, -430)
-    fireworks.dtext:SetText("Another year with |cff33ffccpf|rUI Octo has passed.\nThanks for continuing to use it!\n\n|cff444444<Click> or '/afk' to exit")
+    fireworks.dtext:SetText("Another year with |cff33b3ffUpsi|rUI has passed.\nThanks for continuing to use it!\n\n|cff444444<Click> or '/afk' to exit")
 
     fireworks:SetScript("OnClick", function()
       this:Hide()

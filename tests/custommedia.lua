@@ -99,7 +99,7 @@ do
     local _, _, label = string.find(e, ":([^:]*)$")
     if label then have[label] = true end
   end
-  ok(have["Sniglet"] and have["Squada One"] and have["Baloo Bhaina"] and have["Share Bold"], "pfUI's font menu has every font of the add-on")
+  ok(have["Sniglet"] and have["Squada One"] and have["Baloo Bhaina"] and have["Share Bold"], "UpsiUI's font menu has every font of the add-on")
 end
 
 -- the gryphons move in layout mode, and go back on the bar

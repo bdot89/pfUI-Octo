@@ -67,7 +67,7 @@ pfUI:RegisterModule("unitxp", "vanilla", function ()
     if not UX.Ready() then
       W.Card(p, "UnitXP_SP3 v93 is needed for this page")
       if UX.Here() then W.Note(p, "You have an older UnitXP_SP3. Range and line of sight work with it; these settings came with v92.", 10, true)
-      else W.Note(p, "UnitXP_SP3 is not in your game. It is optional: pfUI Octo uses it for exact range and line of sight.", 10, true) end
+      else W.Note(p, "UnitXP_SP3 is not in your game. It is optional: UpsiUI uses it for exact range and line of sight.", 10, true) end
       W.Note(p, pfUI.dllcheck and pfUI.dllcheck.HowTo() or "Get it with the Octo Installer.", 10)
       return
     end
@@ -107,7 +107,7 @@ pfUI:RegisterModule("unitxp", "vanilla", function ()
     Chk(p, "Flash the taskbar", "When a fight starts, a whisper, ready check, trade or invite comes, or a battleground is ready.", "NotifyFlash")
     Chk(p, "Play the Windows sound", "The same moments, with a sound.", "NotifySound")
     W.Card(p, "Text and pictures")
-    Chk(p, "UnitXP's combat text", "UnitXP draws the floating numbers with a Windows font. Use either this or pfUI's Combat Text, "
+    Chk(p, "UnitXP's combat text", "UnitXP draws the floating numbers with a Windows font. Use either this or UpsiUI's Combat Text, "
       .. "not both. Needs the DirectX End-User Runtime (d3dx9_43.dll).", "CombatText")
     Chk(p, "Hide the experience text", "The purple text when you get experience.", "HideEXPText")
     Chk(p, "Screenshots as PNG", "Bigger files, no quality lost. Off: JPEG.", "PerfectScreenshot")

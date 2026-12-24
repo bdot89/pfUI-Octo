@@ -50,7 +50,7 @@ do
     moved = math.max(moved, math.abs(qx - was[1]), math.abs(qy - was[2]))
   end
   ok(near(f:GetScale(), 1.2) and moved < 1.3, "a bar at the bottom grows up from where it is (moved " .. moved .. " px at most)")
-  ok(f.unlockFix and f.unlockFix.px == was[1] and f.unlockFix.py == was[2], "the exact point is kept between notches, not pfUI's rounded one")
+  ok(f.unlockFix and f.unlockFix.px == was[1] and f.unlockFix.py == was[2], "the exact point is kept between notches, not UpsiUI's rounded one")
   -- a frame on its default place is left there
   local g = CreateFrame("Frame", "pfTestDefault", UIParent)
   g:SetPoint("CENTER", UIParent, "CENTER", 5, 5)

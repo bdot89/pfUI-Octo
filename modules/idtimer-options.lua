@@ -21,7 +21,7 @@ pfUI:RegisterModule("idtimer-options", "vanilla:tbc", function ()
         .. "time you reset an instance it asks once. /idt opens it (and /idt help lists its commands)." })
     W.Live(p, function()
       local it = IT()
-      if it and it.Other() then return "|cffffcc00The separate idtimer add-on is on|r - pfUI's copy stands aside." end
+      if it and it.Other() then return "|cffffcc00The separate idtimer add-on is on|r - UpsiUI's copy stands aside." end
       if not (it and it.On()) then return "|cff9a9ca3Off.|r Switch it on above." end
       local idt = IDT()
       if not (idt and idt.db) then return "|cff55ff55On|r" end
@@ -53,7 +53,7 @@ pfUI:RegisterModule("idtimer-options", "vanilla:tbc", function ()
     Flag("Warning sounds", "A sound when one slot is left, at the cap, and when a slot frees.", "sound")
     Flag("Open it when I go in", "The window shows each time you enter an instance that uses a slot.", "autoshow")
     Flag("Saved raid IDs", "Your saved raids and 5-mans with their reset timers under the hourly list.", "showsaved")
-    Flag("Minimap button", "The watch with used/5 on the minimap (pfUI's minimap button menu takes it).", "minimap",
+    Flag("Minimap button", "The watch with used/5 on the minimap (UpsiUI's minimap button menu takes it).", "minimap",
       function() if IDT() and IDT().UpdateMinimap then IDT().UpdateMinimap() end end)
     Flag("Lock the window", "No dragging (and no hint line at its foot).", "locked")
     W.Slider(p, "Window size", "The ID Timer window's scale.", .5, 2, .05,

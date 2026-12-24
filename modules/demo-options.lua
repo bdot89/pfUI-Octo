@@ -26,7 +26,7 @@ pfUI:RegisterModule("demo-options", "vanilla", function ()
     W.Tiles(p, {
       { "PvP", "Enemy players, flags, honour", I .. "INV_BannerPVP_02", function() DM.Start("pvp") end, "go" },
       { "AFK", "Your AFK screen and chat", I .. "Spell_Nature_Sleep", function() DM.Start("afk") end, "go" },
-      { "Showcase", "A guided tour of pfUI Octo", I .. "INV_Misc_Spyglass_03", function() DM.Start("showcase") end, "go" },
+      { "Showcase", "A guided tour of UpsiUI", I .. "INV_Misc_Spyglass_03", function() DM.Start("showcase") end, "go" },
     })
     W.Live(p, function()
       if not DM.on then return "|cff888888No demo running.|r" end

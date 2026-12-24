@@ -82,7 +82,7 @@ end
 -- Show: All / pfUI / Game while Move anything is on
 do
   local U = pfUI.unlock
-  ok(bar and bar.view and table.getn(bar.view.buttons) == 3, "Show: All / pfUI / Game buttons on the bar")
+  ok(bar and bar.view and table.getn(bar.view.buttons) == 3, "Show: All / UpsiUI / Game buttons on the bar")
   U:Show()
   MV.SetShowing(true)
   local qwf, player = _G.QuestWatchFrame, pfUI.movables.pfPlayer
@@ -92,13 +92,13 @@ do
   ok(Seen(qwf) and (not player or not Seen(player)), "Game: only the game's frames have boxes")
   pfUI_config.movers.view = "pfui"
   MV.ApplyView()
-  ok(not Seen(qwf) and (not player or Seen(player)), "pfUI: only pfUI's frames")
+  ok(not Seen(qwf) and (not player or Seen(player)), "UpsiUI: only UpsiUI's frames")
   pfUI_config.movers.view = "all"
   MV.ApplyView()
   ok(Seen(qwf) and (not player or Seen(player)), "All: both")
   pfUI_config.movers.view = "game"
   MV.SetShowing(false)
-  ok(not player or Seen(player), "switch off: pfUI's boxes back whatever the view")
+  ok(not player or Seen(player), "switch off: UpsiUI's boxes back whatever the view")
   pfUI_config.movers.view = "all"
   U:Hide()
 end
@@ -153,9 +153,9 @@ end
 
 -- (23 Nov 2026, Barbeque_Squirrel) ways into the options without the Game Menu skin, and the installer only at login
 do
-  ok(_G.GameMenuButtonPFUI ~= nil, "the Esc menu has the pfUI button (made by octo-options, not the skin)")
+  ok(_G.GameMenuButtonPFUI ~= nil, "the Esc menu has the UpsiUI button (made by octo-options, not the skin)")
   local mm = _G.pfUIMinimapButton
-  ok(mm ~= nil and pfUI.octoui.Options.ShowMinimap ~= nil, "pfUI Octo minimap button made")
+  ok(mm ~= nil and pfUI.octoui.Options.ShowMinimap ~= nil, "UpsiUI minimap button made")
   if mm then
     local CG = pfUI_config.global
     local was = CG.mmbutton

@@ -199,7 +199,7 @@ do
   local function rd(p) local h = io.open(p, "rb") or io.open((rawget(_G, "DIR") or ".") .. "/" .. p, "rb") if not h then return "" end local s = h:read("*a") h:close() return s end
   local core, adv = rd("octorank/Chronicle/core.lua"), rd("octorank/Chronicle/advancedlogging/core.lua")
   ok(string.find(core, 'if arg1 == "pfUI" then', 1, true) ~= nil and string.find(core, 'arg1 == "OctoRank"', 1, true) == nil,
-    "the built-in Chronicle logger starts when pfUI loads")
+    "the built-in Chronicle logger starts when UpsiUI loads")
   ok(string.find(adv, "if not self.frame then", 1, true) ~= nil, "Chronicle's Enable starts the logger if it was not started")
   if type(ChronicleLog) == "table" and ChronicleLog.Enable then
     local keepF, keepE = ChronicleLog.frame, ChronicleLog.enabled

@@ -29,11 +29,11 @@ pfUI:RegisterModule("gather-options", "vanilla", function ()
       about = "Lists the herb and ore nodes near you with how far away they are and an arrow pointing at them, "
         .. "so you don't have to keep watching the minimap on a route. It only sees what the game has loaded around you "
         .. "(about the range you can see the node in the world). Priority nodes go to the top and can ping when they appear. "
-        .. "Needs the ClassicAPI DLL (Install pfUI Octo DLLs.bat)." })
+        .. "Needs the ClassicAPI DLL (Install UpsiUI DLLs.bat)." })
 
     W.Live(p, function()
       if not GF.Available() then
-        return "|cffff5555Needs ClassicAPI:|r its object finder was not found. Close the game, run |cffffd100Install pfUI Octo DLLs.bat|r, start again."
+        return "|cffff5555Needs ClassicAPI:|r its object finder was not found. Close the game, run |cffffd100Install UpsiUI DLLs.bat|r, start again."
       end
       if G().enable ~= "1" then return "|cffff5555Off|r" end
       local n = table.getn(GF.found or {})
@@ -100,12 +100,12 @@ pfUI:RegisterModule("gather-options", "vanilla", function ()
     end)
     W.Buttons(p, {
       { "Ask for this zone's", function()
-        if not GF.Ask(true) then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r gathering: sharing is off, or the world map is open.") end
+        if not GF.Ask(true) then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r gathering: sharing is off, or the world map is open.") end
       end, 150, "Asks your guild and group for the nodes they remember in the zone you are in. It also asks by itself when you enter a zone." },
       { "Forget this zone's", function() GF.Forget() end, 150, "Drops the nodes remembered in the zone you are in.", role = "off" },
       { "Forget all", function()
         if GF.sureAt and GetTime() < GF.sureAt then GF.sureAt = nil GF.Forget(true)
-        else GF.sureAt = GetTime() + 3 DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r gathering: click Forget all again within 3 s.") end
+        else GF.sureAt = GetTime() + 3 DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r gathering: click Forget all again within 3 s.") end
       end, 110, "Click twice: every remembered node, in every zone.", role = "off" },
     })
 

@@ -5797,7 +5797,7 @@ SlashCmdList["CLEVEROID"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage('/cleveroid testtalent <spellID> - Test talent modifier for a spell')
         DEFAULT_CHAT_FRAME:AddMessage("|cffffaa00Debuff Tracking Debug:|r")
         DEFAULT_CHAT_FRAME:AddMessage('/cleveroid debuffdebug [spell] - Debug debuff tracking on target')
-        DEFAULT_CHAT_FRAME:AddMessage("|cffffaa00pfUI Tank Integration:|r")
+        DEFAULT_CHAT_FRAME:AddMessage("|cffffaa00UpsiUI Tank Integration:|r")
         DEFAULT_CHAT_FRAME:AddMessage('/cleveroid tankdebug - Debug tank targeting conditionals')
         DEFAULT_CHAT_FRAME:AddMessage("|cffffaa00All-Caster Aura Tracking:|r")
         DEFAULT_CHAT_FRAME:AddMessage('/cleveroid auradebug - Debug buff/debuff time tracking from all casters')
@@ -6394,13 +6394,13 @@ SlashCmdList["CLEVEROID"] = function(msg)
 
         -- Check pfUI availability
         if not CleveRoids.HasPfUITanks() then
-            CleveRoids.Print("|cffff0000pfUI tank system not available!|r")
-            CleveRoids.Print("  pfUI loaded: " .. tostring(type(pfUI) == "table"))
+            CleveRoids.Print("|cffff0000UpsiUI tank system not available!|r")
+            CleveRoids.Print("  UpsiUI loaded: " .. tostring(type(pfUI) == "table"))
             CleveRoids.Print("  pfUI_config: " .. tostring(type(pfUI_config) == "table"))
             return
         end
 
-        CleveRoids.Print("|cff00ff00pfUI tank system available|r")
+        CleveRoids.Print("|cff00ff00UpsiUI tank system available|r")
 
         -- List raid frame tanks
         CleveRoids.Print(" ")

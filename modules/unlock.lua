@@ -1293,7 +1293,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
   }
 
   local function Say(msg)
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. msg)
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. msg)
   end
 
   -- what a box is, for Match: boxes of the same kind are offered first
@@ -1834,7 +1834,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
         matchFrom = (was ~= this) and this or nil
         Paint(this, "hover")
         if matchFrom then
-          DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. T["Alt-click the box that should get the size of"] .. " " .. NiceLabel(this.label))
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. T["Alt-click the box that should get the size of"] .. " " .. NiceLabel(this.label))
         end
       else
         local from = matchFrom
@@ -2336,7 +2336,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
     -- (Move anything page, off unless picked) a frame moved here reloads the UI
     if pfUI.castbar and pfUI.castbar.Reset then pcall(pfUI.castbar.Reset) end
     if moved and C.unlock.reload == "1" then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffUI|r: frames moved - reloading (Move anything: Reload after layout mode).")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: frames moved - reloading (Move anything: Reload after layout mode).")
       ReloadUI()
       return
     end
@@ -2486,7 +2486,7 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
   bar.putback = BarButton(T["Put back"], 80, function()
     local list = pfUI_cache.posbackup and pfUI_cache.posbackup[BackupKey()] or {}
     if not list[1] then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffUI|r: " .. T["No earlier places saved yet. Reset All puts every frame on its default place."])
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. T["No earlier places saved yet. Reset All puts every frame on its default place."])
       return
     end
     local menu = pfUI.unlock.putmenu
@@ -2776,8 +2776,8 @@ pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
   -- (18 Nov 2026, user: "When you choose move anything on you can choose if you want to see just these frames. All
   -- frames. or just pfui frames to make it easier to see") which boxes show while Move anything is on: C.movers.view
   -- all | pfui | game (the game's frames and picked frames). Shown only while the switch is on.
-  local VIEWS = { { "all", T["All"], T["Every box: pfUI's frames and the game's."] },
-                  { "pfui", "pfUI", T["Only pfUI's own frames."] },
+  local VIEWS = { { "all", T["All"], T["Every box: UpsiUI's frames and the game's."] },
+                  { "pfui", "UpsiUI", T["Only UpsiUI's own frames."] },
                   { "game", T["Game"], T["Only the game's frames and the frames you picked."] } }
   local view = CreateFrame("Frame", "pfUnlockBarView", bar)
   view:SetWidth(40 + 3 * 50)

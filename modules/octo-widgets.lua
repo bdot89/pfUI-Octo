@@ -42,7 +42,7 @@ function U.Rotate(tex, a)
 end
 
 function B:Print(msg)
-  DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: " .. tostring(msg))
+  DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. tostring(msg))
 end
 
 -- what the window remembers (folded cards, background): per account
@@ -1403,9 +1403,9 @@ end
 -- off until it is asked for (B.Store().guides, Settings > Options window).
 W.GUIDE = {
   home = { "The first page: your setup at a glance.", "Quick fixes and the things most people want first.", "Click a box to go to its page." },
-  stgeneral = { "UI scale, profiles and the options window's look.", "Make pfUI fit your screen and keep a setup per character.", "Pick a scale, then save or load a profile." },
+  stgeneral = { "UI scale, profiles and the options window's look.", "Make UpsiUI fit your screen and keep a setup per character.", "Pick a scale, then save or load a profile." },
   stlook = { "The options window's skin and colours.", "Make the window look the way you like.", "Pick a skin, then a colour profile." },
-  sttext = { "Every font and text size pfUI draws.", "Bigger, clearer or matching letters everywhere.", "Pick a place, then its font, style and size." },
+  sttext = { "Every font and text size UpsiUI draws.", "Bigger, clearer or matching letters everywhere.", "Pick a place, then its font, style and size." },
   stperf = { "Settings that make the game run smoother.", "More frames per second and no stutters in fights.", "Press \"Set up everything for my PC\", or pick what slows you." },
   straid = { "Lighter graphics and memory rules for raids only.", "Big raids are where the game slows down most.", "Use the recommended raid settings; they switch on when you join a raid." },
   stdperf = { "DucielPerf, the speed DLL, and its switches.", "It makes the game itself faster.", "Open its window and leave the recommended parts on." },
@@ -1414,13 +1414,13 @@ W.GUIDE = {
   stunitxp = { "UnitXP: range and line-of-sight data.", "Range fades and distance numbers need it.", "Install it with the Octo Installer if it is missing." },
   stdlls = { "Which game DLLs you have and their versions.", "Old DLLs cause crashes and missing features.", "If one is old, run the Octo Installer." },
   themes = { "One look for every module at once: ready-made, your own, or shared.", "Change the whole UI in one click instead of page by page, and go back just as fast.", "Pick a ready-made theme, or save your look and press Share." },
-  addonskin = { "Other add-ons' windows in pfUI's look.", "One look across your whole screen, without writing a skin.", "Press Pick a window and point at it." },
+  addonskin = { "Other add-ons' windows in UpsiUI's look.", "One look across your whole screen, without writing a skin.", "Press Pick a window and point at it." },
   stmovers = { "Move, fade and size any game frame.", "Put every frame exactly where you want it.", "Open layout mode, then drag the boxes." },
-  blizzui = { "Each part of the UI: pfUI Octo's or the game's own.", "Keep a Blizzard part you like, or go all pfUI.", "Flip a part's switch; it changes at once." },
+  blizzui = { "Each part of the UI: UpsiUI's or the game's own.", "Keep a Blizzard part you like, or go all UpsiUI.", "Flip a part's switch; it changes at once." },
   layouts = { "Different setups for the open world, raids and PvP.", "Meters, spells and gear change with where you are.", "Set each layout up, then pick when it switches." },
   artmarks = { "The look of the eight raid marks, everywhere.", "Clearer or nicer marks for you and your raid.", "Click a look, /reload; restart the game for marks over heads." },
   art = { "Elite crests, built-in media and button backgrounds.", "Pictures that make frames and buttons your own.", "Click a picture to use it." },
-  artoverview = { "Every picture pfUI Octo has, in one list.", "See what is there before you pick.", "Click one to go to where it is used." },
+  artoverview = { "Every picture UpsiUI has, in one list.", "See what is there before you pick.", "Click one to go to where it is used." },
   ufframes = { "Your unit frames: player, target, party, raid and more.", "See health, power and buffs the way you like.", "Pick a frame at the top, then change it beside the preview." },
   ufclick = { "Spells cast by clicking a unit frame.", "Heal or dispel with one click, no targeting.", "Pick the frames, then a spell for each click." },
   ufcastbar = { "The cast bars of you, your target and your focus.", "See what is being cast and when to interrupt.", "Pick a cast bar, then its size and text." },
@@ -3392,7 +3392,7 @@ function W.PickerExtras()
     if not d then return end
     W.PickerSet(d[1], d[2], d[3], d[4])
   end)
-  W.Tip(def, "Default", "Puts this colour back to what it was when pfUI Octo was new. Okay keeps it, Cancel goes back.")
+  W.Tip(def, "Default", "Puts this colour back to what it was when UpsiUI was new. Okay keeps it, Cancel goes back.")
   local select = cp:GetScript("OnColorSelect")
   cp:SetScript("OnColorSelect", function()
     if select then select() end

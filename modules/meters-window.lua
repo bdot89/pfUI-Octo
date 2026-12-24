@@ -780,7 +780,7 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
     local rows = M.Rows(win.mode, win.segment)
     if table.getn(rows) == 0 then return end
     local mode = MODE[win.mode] or MODE.damage
-    local title = "pfUI Octo - " .. mode.name
+    local title = "UpsiUI - " .. mode.name
     if win.mode ~= "threat" then title = title .. " - " .. gsub(SegmentName(win.segment), "|c%x%x%x%x%x%x%x%x", "") end
     title = gsub(gsub(title, "|r", ""), "%*", "")
     local out = { title }
@@ -804,7 +804,7 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
     if channel == "CLIPBOARD" then
       local lc = pfUI.api and pfUI.api.libclient
       if lc and lc.Copy and lc.Copy(table.concat(lines, "\n"), true) then
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: the report is on your clipboard - paste it with Ctrl+V.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: the report is on your clipboard - paste it with Ctrl+V.")
       end
       return
     end
@@ -1482,7 +1482,7 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
   function M.SetMode(win, key)
     -- (20 Nov 2026, user: "one of the meters hard locked to threat") a threat window stays on threat
     if key ~= "threat" and S(win).threatlock == "1" then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo|r This is your threat window - it stays on threat (Meters > Threat to unlock it).")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r This is your threat window - it stays on threat (Meters > Threat to unlock it).")
       return
     end
     win.mode = key
@@ -2291,7 +2291,7 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
     if not win.free and M.SetDocked then
       s.lock = "0"
       M.SetDocked(win, false)
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r meters: " .. T["window out of the chat panel and unlocked - drag its title to move it."])
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r meters: " .. T["window out of the chat panel and unlocked - drag its title to move it."])
     else
       s.lock = (s.lock == "1") and "0" or "1"
       if win.grip then if s.lock == "1" then win.grip:Hide() else win.grip:Show() end end
@@ -2446,13 +2446,13 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
       M.toggle:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -260, 40)
       UpdateMovable(M.toggle, true)
     end
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r meters: " .. T["every meter window is back in its starting place."])
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r meters: " .. T["every meter window is back in its starting place."])
   end
   _G.SLASH_PFMETERRESET1 = "/pfmeterreset"
   _G.SlashCmdList.PFMETERRESET = function() M.ResetPositions() end
 
   local function Register(win)
-    pfUI.thirdparty.meters:RegisterMeter(SideOf(win), { KeyOf(win), "pfUI", win,
+    pfUI.thirdparty.meters:RegisterMeter(SideOf(win), { KeyOf(win), "UpsiUI", win,
       function() Dock(win) end, function() Dock(win) end,
       function() if not win.free then win:Show() end end,
       function() if not win.free then win:Hide() end end })

@@ -24,7 +24,7 @@ pfUI:RegisterModule("gear-events", "vanilla", function ()
   end
   GE.Cfg = Cfg
 
-  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r gear: " .. msg) end
+  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r gear: " .. msg) end
 
   -- ---------------------------------------------------------------- what is happening
 

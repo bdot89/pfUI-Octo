@@ -216,7 +216,7 @@ pfUI:RegisterModule("meters-test", "vanilla:tbc", function ()
       keep.overall, keep.history, keep.current, keep.recent, keep.onStart, keep.force
     for _, p in ipairs(ROSTER) do M.who[p[1]] = who[p[1]] end
     if not ok then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: the test fight could not be made: " .. tostring(err))
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: the test fight could not be made: " .. tostring(err))
       return
     end
     seg.name = BOSS .. " |cffffaa00(test)|r"
@@ -252,6 +252,6 @@ pfUI:RegisterModule("meters-test", "vanilla:tbc", function ()
   _G.SLASH_PFMETERTEST1 = "/pfmetertest"
   _G.SlashCmdList.PFMETERTEST = function()
     local on = M.TestMode()
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: meter test mode " .. (on and "|cff55ff55on|r - click any bar for its breakdown" or "off"))
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: meter test mode " .. (on and "|cff55ff55on|r - click any bar for its breakdown" or "off"))
   end
 end)

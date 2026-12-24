@@ -26,7 +26,7 @@ pfUI:RegisterModule("combo", "vanilla", function ()
     { "drop", "Blood drops", "cp-drop" }, { "flame", "Flames", "cp-flame" }, { "blade", "Blades", "cp-blade" },
     { "rune", "Runes", "cp-rune" }, { "crescent", "Crescents", "cp-crescent" }, { "skull", "Skulls", "cp-skull" },
     { "chevron", "Chevrons", "cp-chevron" }, { "heart", "Hearts", "cp-heart" }, { "shard", "Shards", "cp-shard" },
-    { "segments", "Bar segments" }, { "numbers", "Big number" }, { "pfui", "pfUI's small squares" },
+    { "segments", "Bar segments" }, { "numbers", "Big number" }, { "pfui", "UpsiUI's small squares" },
   }
   CB.ART = {}
   for _, s in ipairs(CB.STYLES) do if s[3] then CB.ART[s[1]] = s[3] end end

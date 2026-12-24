@@ -245,7 +245,7 @@ pfUI:RegisterModule("demo", "vanilla", function ()
   -- the showcase: the raid demo underneath, a caption stepping through what pfUI Octo does, each with its own test
   DM.SHOWTIME = 9
   DM.SHOW = {
-    { "Raid frames: pfUI's own raid frames, sized and coloured by your settings." },
+    { "Raid frames: UpsiUI's own raid frames, sized and coloured by your settings." },
     { "Your target: the boss with its crest or dragons, its cast bar and health.", function() end },
     { "OctoRinse: debuffs you can cure, ready to click.", function() local R = pfUI.rinse if R and R.Test then R.Test(DM.SHOWTIME) end end },
     { "Threat: the threat meter and the warning label on your target.", function()
@@ -834,7 +834,7 @@ pfUI:RegisterModule("demo", "vanilla", function ()
           DM.afkNote = ov:CreateFontString(nil, "OVERLAY")
           DM.afkNote:SetFont(pfUI.font_default or STANDARD_TEXT_FONT, 14, "OUTLINE")
           DM.afkNote:SetPoint("TOP", ov, "TOP", 0, -52)
-          DM.afkNote:SetText("|cff33ccffpfUI Octo demo|r - click or press any key to end it")
+          DM.afkNote:SetText("|cff33b3ffUpsiUI demo|r - click or press any key to end it")
         end
         if DM.afkNote then DM.afkNote:Show() end
       end
@@ -1664,7 +1664,7 @@ pfUI:RegisterModule("demo", "vanilla", function ()
       if not f:IsVisible() then table.insert(missing, e[2] .. ": " .. DM.Why(f, c)) end
     end
     if report and table.getn(missing) > 0 then
-      DM.Chat("SYSTEM", "|cff33ccffpfUI|r Demo: not on screen - " .. table.concat(missing, "; ", 1, math.min(4, table.getn(missing)))
+      DM.Chat("SYSTEM", "|cff33b3ffUpsi|cffffffffUI|r Demo: not on screen - " .. table.concat(missing, "; ", 1, math.min(4, table.getn(missing)))
         .. (table.getn(missing) > 4 and (" (and " .. (table.getn(missing) - 4) .. " more)") or ""))
     end
     return missing
@@ -1695,7 +1695,7 @@ pfUI:RegisterModule("demo", "vanilla", function ()
         s.note = s:CreateFontString(nil, "OVERLAY")
         s.note:SetFont(pfUI.font_default or STANDARD_TEXT_FONT, 14, "OUTLINE")
         s.note:SetPoint("TOP", s.clock, "BOTTOM", 0, -6)
-        s.note:SetText("|cff33ccffpfUI Octo demo|r - AFK screen. Click or press any key to end it.")
+        s.note:SetText("|cff33b3ffUpsiUI demo|r - AFK screen. Click or press any key to end it.")
         s.chat = CreateFrame("ScrollingMessageFrame", nil, s)
         s.chat:SetPoint("BOTTOMLEFT", s, "BOTTOMLEFT", 14, 14)
         s.chat:SetWidth(520) s.chat:SetHeight(150)
@@ -1776,7 +1776,7 @@ pfUI:RegisterModule("demo", "vanilla", function ()
     kind = kind or "raid"
     if not DM.READY[kind] then kind = "raid" end
     if _G.UnitAffectingCombat and _G.UnitAffectingCombat("player") then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r Demo: not while you are in a fight - start it again once the fight is over.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r Demo: not while you are in a fight - start it again once the fight is over.")
       return false
     end
     if DM.on then DM.Stop(true) end
@@ -1786,7 +1786,7 @@ pfUI:RegisterModule("demo", "vanilla", function ()
     -- half started: everything back, and say why
     DM.on = true
     DM.Stop(true)
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r Demo could not start: " .. tostring(err))
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r Demo could not start: " .. tostring(err))
     return false
   end
   function DM.Begin(kind)
@@ -1854,9 +1854,9 @@ pfUI:RegisterModule("demo", "vanilla", function ()
     end
     DM.bar:Hide()
     if DM.lastError and not quiet then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r Demo: a part did not stop cleanly (" .. tostring(DM.lastError) .. ") - the rest is back.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r Demo: a part did not stop cleanly (" .. tostring(DM.lastError) .. ") - the rest is back.")
     end
-    if not quiet then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r Demo stopped: everything is back as it was.") end
+    if not quiet then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r Demo stopped: everything is back as it was.") end
   end
   function DM.Next()
     if not DM.on then return end
@@ -2155,7 +2155,7 @@ pfUI:RegisterModule("demo", "vanilla", function ()
   DM.LASTING = { over = true, dots = true, wipe = true, enrage = true, oom = true, res = true }
   function DM.Event(key)
     if not DM.on then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r Demo: start a demo first, then trigger events.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r Demo: start a demo first, then trigger events.")
       return false
     end
     if DM.kind == "afk" then return false end
@@ -2164,7 +2164,7 @@ pfUI:RegisterModule("demo", "vanilla", function ()
     for _, e in ipairs(DM.EVENTS) do
       if e.key == key then
         local good, err = pcall(e.fn)
-        if not good then DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r Demo event failed: " .. tostring(err)) return false end
+        if not good then DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r Demo event failed: " .. tostring(err)) return false end
         DM.dirty, DM.adirty = true, true
         if DM.Touch then pcall(DM.Touch, false) end
         DM.PaintBar()
@@ -2338,7 +2338,7 @@ pfUI:RegisterModule("demo", "vanilla", function ()
     if event == "PLAYER_LOGOUT" then DM.Logout() return end
     if not DM.on then return end
     if event == "PLAYER_REGEN_DISABLED" then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r Demo stopped: you are in a real fight.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r Demo stopped: you are in a real fight.")
     end
     DM.Stop(true)
   end)

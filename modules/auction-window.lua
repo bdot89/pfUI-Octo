@@ -918,7 +918,7 @@ pfUI:RegisterModule("auction-window", "vanilla", function ()
     if not AH.ledger or not d then return end
     local line = AH.ledger.PriceLine(d.link, d.key, d.name)
     if ChatFrameEditBox and ChatFrameEditBox:IsVisible() then ChatFrameEditBox:Insert(line)
-    else DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r auctions: " .. line) end
+    else DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r auctions: " .. line) end
   end
   B.list.sortBy = "unit"
   -- (24 Nov 2026, Wolfahrt) the same seller's same auctions on one line (C.auction.fold)

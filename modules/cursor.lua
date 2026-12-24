@@ -581,7 +581,7 @@ pfUI:RegisterModule("cursor", "vanilla:tbc", function ()
   end
 
   -- ---------------------------------------------------------------- slash commands
-  local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. t) end
+  local function Say(t) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. t) end
   local function OpenPage()
     local O = pfUI.octoui and pfUI.octoui.Options
     if O and O.Open then O:Open("qolcursor") end

@@ -228,7 +228,7 @@ pfUI:RegisterModule("meters-capi", "vanilla", function ()
     if not CA.Load() then return end
     local dm = _G.DamageMeter
     if dm.CanShowNewSecondarySessionWindow and not dm:CanShowNewSecondarySessionWindow() then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo meters|r: ClassicAPI's meter has as many windows as it allows.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiUI meters|r: ClassicAPI's meter has as many windows as it allows.")
       return
     end
     if dm.ShowNewSecondarySessionWindow then pcall(dm.ShowNewSecondarySessionWindow, dm) end
@@ -282,15 +282,15 @@ pfUI:RegisterModule("meters-capi", "vanilla", function ()
   function CA.TellOld()
     if C.meters.capioldtold == "1" or not CA.Old() then return end
     C.meters.capioldtold = "1"
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: your ClassicAPI is an older one (OctoLauncher installs v1.15). The newest "
-      .. "has a damage meter and more. Close the game and run |cffffd24dInstall pfUI Octo DLLs.bat|r in your pfUI folder (or the "
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: your ClassicAPI is an older one (OctoLauncher installs v1.15). The newest "
+      .. "has a damage meter and more. Close the game and run |cffffd24dInstall UpsiUI DLLs.bat|r in your pfUI folder (or the "
       .. "Octo Installer), then start from OctoLauncher - it keeps your new ClassicAPI.")
   end
   function CA.Tell()
     CA.TellOld()
     if C.meters.capitold == "1" or not CA.Available() then return end
     C.meters.capitold = "1"
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r: your ClassicAPI has its own damage meter now. Pick |cffffd24dpfUI Octo|r, "
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: your ClassicAPI has its own damage meter now. Pick |cffffd24dUpsiUI|r, "
       .. "|cffffd24dClassicAPI|r or |cffffd24dBlizzard|r at the top of |cffffd24d/pfui > Meters|r, or keep ours and let it feed "
       .. "our windows (Meters > Data).")
   end
@@ -333,7 +333,7 @@ pfUI:RegisterModule("meters-capi", "vanilla", function ()
   _G.SLASH_PFMETERCHECK1 = "/pfmetercheck"
   _G.SlashCmdList["PFMETERCHECK"] = function(msg)
     local seg = (msg == "overall") and "overall" or "current"
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo meters|r: " .. seg .. " - ours vs ClassicAPI")
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiUI meters|r: " .. seg .. " - ours vs ClassicAPI")
     for _, l in ipairs(CA.Check(seg)) do DEFAULT_CHAT_FRAME:AddMessage("  " .. l) end
   end
 

@@ -42,7 +42,7 @@ pfUI:RegisterModule("framefade", "vanilla:tbc", function ()
   -- key, name on the options page, what it covers, frame names; hide = frames hidden (not faded) once fully gone:
   -- the minimap's ground does not follow its frame's opacity on this client
   FF.GROUPS = {
-    { key = "player", label = "Player and pet", desc = "Your own unit frame and your pet's (pfUI's or the game's).",
+    { key = "player", label = "Player and pet", desc = "Your own unit frame and your pet's (UpsiUI's or the game's).",
       names = { "pfPlayer", "pfPet", "PlayerFrame", "PetFrame" } },
     { key = "bars", label = "Action bars", desc = "Every action bar, the stance bar and the pet bar.", names = BarNames() },
     { key = "buffs", label = "Buffs and debuffs", desc = "Your buffs, debuffs and weapon buffs at the top right.",
@@ -51,7 +51,7 @@ pfUI:RegisterModule("framefade", "vanilla:tbc", function ()
       names = { "pfMinimap", "MinimapCluster", "pfMinimapButtons" }, hide = { "Minimap" } },
     { key = "chat", label = "Chat", desc = "The chat windows and their tabs. They come back for new messages and while you type.",
       names = ChatNames() },
-    { key = "panels", label = "Panels and XP bar", desc = "pfUI's info panels, the micro menu panel, the XP and reputation bars.",
+    { key = "panels", label = "Panels and XP bar", desc = "UpsiUI's info panels, the micro menu panel, the XP and reputation bars.",
       names = { "pfPanelLeft", "pfPanelRight", "pfPanelMicroButton", "pfExperienceBar", "pfReputationBar" } },
     { key = "meters", label = "Meters", desc = "The damage / healing meter windows and their button.", names = MeterNames() },
   }
@@ -379,6 +379,6 @@ pfUI:RegisterModule("framefade", "vanilla:tbc", function ()
       return
     end
     FF.Evaluate(GetTime())
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo|r Frame fade: " .. FF.Status() .. "  (/framefade on | off | try)")
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r Frame fade: " .. FF.Status() .. "  (/framefade on | off | try)")
   end
 end)

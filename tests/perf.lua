@@ -165,7 +165,7 @@ _G.ResetCPUUsage = function() end
 PF.Reset()
 now = now + 10
 local r = PF.Measure()
-ok(r and r.pfui == 400 and r.addons[1][1] == "Other" and r.frames[1][1] == "plates" and r.parts[1][1] == "plates", "the report: add-ons, frames, pfUI's parts")
+ok(r and r.pfui == 400 and r.addons[1][1] == "Other" and r.frames[1][1] == "plates" and r.parts[1][1] == "plates", "the report: add-ons, frames, UpsiUI's parts")
 local lines = PF.Lines(r, 5)
 ok(string.find(lines[1], "40.00 ms/s", 1, true) ~= nil, "per second (" .. lines[1] .. ")")
 PF.tags[fb] = nil
@@ -436,7 +436,7 @@ if PF.SetDisplay then
   PF.KeepGx()
 
   -- (5 Dec 2026) DucielPerf in place of PerfBoost: its groups read and set through DucielPerf_Get/SetSetting
-  ok(PF.PB == nil and PF.HasPB == nil and PF.SetPBLook == nil, "PerfBoost is gone from pfUI")
+  ok(PF.PB == nil and PF.HasPB == nil and PF.SetPBLook == nil, "PerfBoost is gone from UpsiUI")
   ok(not PF.HasDuciel(), "no DucielPerf functions: not loaded")
   local dl = PF.DLLs()
   ok(table.getn(dl) == 5 and dl[5][1] == "DucielPerf", "the DLL list names DucielPerf")
@@ -462,7 +462,7 @@ if PF.SetDisplay then
   S.gc = "1"
   PF.held = false
   PF.Hold()
-  ok(not PF.held, "with DucielPerf holding the clean-up, pfUI's own fight hold steps aside")
+  ok(not PF.held, "with DucielPerf holding the clean-up, UpsiUI's own fight hold steps aside")
   if O and O.BUILD and O.BUILD.stperf then
     local okb, err = pcall(function() O:Rebuild("stperf") end)
     ok(okb, "Performance page builds with DucielPerf: " .. tostring(err))
@@ -660,7 +660,7 @@ do
   -- (4 Dec 2026) buff time styles
   local A = pfUI.api.AuraTimeText
   ok(A(3540, nil, { timefmt = "pfui" }) == "59m" and A(45, nil, { timefmt = "pfui" }) == "45",
-    "time style pfUI: 59m, 45 (" .. A(3540, nil, {}) .. ")")
+    "time style UpsiUI: 59m, 45 (" .. A(3540, nil, {}) .. ")")
   ok(A(3552, nil, { timefmt = "clock" }) == "59:12" and A(45, nil, { timefmt = "clock" }) == "0:45"
     and A(3723, nil, { timefmt = "clock" }) == "1:02:03", "time style clock: 59:12, 0:45, 1:02:03")
   ok(A(720, nil, { timefmt = "clock10" }) == "12m" and A(599, nil, { timefmt = "clock10" }) == "9:59"

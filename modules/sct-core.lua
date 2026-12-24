@@ -20,7 +20,7 @@ U.PI = 3.14159265358979
 -- ---------------------------------------------------------------- output
 
 function B:Print(msg)
-  DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|rUI |cffaaaaaacombat text:|r " .. tostring(msg))
+  DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|rUI |cffaaaaaacombat text:|r " .. tostring(msg))
 end
 
 -- each error once (at most 30), as OctoBG did

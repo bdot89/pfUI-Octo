@@ -477,7 +477,7 @@ pfUI:RegisterModule("gather", "vanilla", function ()
     if not On("alert") then return end
     if On("sound") and type(_G.PlaySoundFile) == "function" then _G.PlaySoundFile("Sound\\Interface\\MapPing.wav") end
     if On("chat") and DEFAULT_CHAT_FRAME then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI Octo:|r |cffffd100" .. e.name .. "|r in sight, " .. math.floor(e.dist + .5) .. " yd")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiUI:|r |cffffd100" .. e.name .. "|r in sight, " .. math.floor(e.dist + .5) .. " yd")
     end
     if GF.frame then GF.frame.flash = GetTime() + 1.5 end
   end
@@ -828,7 +828,7 @@ pfUI:RegisterModule("gather", "vanilla", function ()
     p:SetScript("OnEnter", function()
       WorldMapTooltip:SetOwner(this, "ANCHOR_RIGHT")
       WorldMapTooltip:AddLine(this.name)
-      WorldMapTooltip:AddLine(this.from and ("Seen here by " .. this.from) or "Seen here by pfUI's gathering finder", .7, .7, .7)
+      WorldMapTooltip:AddLine(this.from and ("Seen here by " .. this.from) or "Seen here by UpsiUI's gathering finder", .7, .7, .7)
       WorldMapTooltip:AddLine("Hide these: Show / hide map icons, at the map's top right", .45, .7, 1)
       WorldMapTooltip:Show()
     end)

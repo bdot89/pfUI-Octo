@@ -375,7 +375,7 @@ initFrame:SetScript("OnEvent", function()
     if pfUI and pfUI.module and pfUI.module["macrotweak"]
        and not IsAddOnLoaded("SuperCleveRoidMacros") and not pfUIOctoSCRM then -- pfUI Octo: built in, macrotweak stands aside
         CleveRoids.Print("|cffff0000WARNING:|r Your addon folder name is not |cff00ff00SuperCleveRoidMacros|r.")
-        CleveRoids.Print("This causes a conflict with pfUI's macrotweak module.")
+        CleveRoids.Print("This causes a conflict with UpsiUI's macrotweak module.")
         CleveRoids.Print("Please rename the folder to exactly |cff00ff00SuperCleveRoidMacros|r and /reload.")
     end
 

@@ -38,12 +38,12 @@ pfUI:RegisterModule("idtimer", "vanilla:tbc", function ()
 
   -- ---------------------------------------------------------------- off: ask once, at the first instance reset
   StaticPopupDialogs["PFUI_IDTIMER_ASK"] = {
-    text = "You just reset an instance.\n\nThe server lets you into 5 different instances an hour. pfUI Octo's |cff33ff99ID|r Timer can count them for you, with a countdown to each free slot (and your saved raid IDs).\n\nSwitch it on?",
+    text = "You just reset an instance.\n\nThe server lets you into 5 different instances an hour. UpsiUI's |cff33ff99ID|r Timer can count them for you, with a countdown to each free slot (and your saved raid IDs).\n\nSwitch it on?",
     button1 = YES, button2 = NO, timeout = 0, whileDead = 1, hideOnEscape = 1,
     OnAccept = function() IT.Enable() end,
     OnCancel = function()
       C.idtimer.asked = "1"
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: ID Timer stays off. Switch it on any time: Quality of Life > ID Timer, or type /idt.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: ID Timer stays off. Switch it on any time: Quality of Life > ID Timer, or type /idt.")
     end,
   }
   local RESET_ASK = INSTANCE_RESET_SUCCESS and ("^" .. string.gsub(string.gsub(INSTANCE_RESET_SUCCESS,

@@ -297,7 +297,7 @@ pfUI:RegisterModule("gear-options", "vanilla", function ()
         local v = box and string.gsub(box:GetText() or "", "^%s*(.-)%s*$", "%1")
         if v and v ~= "" and v ~= setname then
           if C.gear.sets[v] then
-            DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r gear: there is already a set called \"" .. v .. "\".")
+            DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r gear: there is already a set called \"" .. v .. "\".")
           elseif GR.Rename(setname, v) then
             if GO.edit == setname then GO.edit = v end
             O:Refresh()
@@ -515,7 +515,7 @@ pfUI:RegisterModule("gear-options", "vanilla", function ()
       if not GO.edit then return end
       if GO.sure ~= GO.edit or GetTime() > (GO.sureT or 0) then
         GO.sure, GO.sureT = GO.edit, GetTime() + 3
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r gear: click Delete again within 3 s to delete \"" .. GO.edit .. "\".")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r gear: click Delete again within 3 s to delete \"" .. GO.edit .. "\".")
         return
       end
       GR.Delete(GO.edit)
@@ -690,7 +690,7 @@ pfUI:RegisterModule("gear-options", "vanilla", function ()
     })
     local keys = { { key = "", label = "None" } }
     for i = 1, 10 do table.insert(keys, { key = tostring(i), label = "Gear set " .. i }) end
-    W.Dropdown(p, "Key", "Then give \"Gear set N\" a key in Key Bindings (pfUI Octo: gear sets).", keys,
+    W.Dropdown(p, "Key", "Then give \"Gear set N\" a key in Key Bindings (UpsiUI: gear sets).", keys,
       function() local s = GO.Set() return s and s.key or "" end,
       function(v)
         local s = GO.Set()

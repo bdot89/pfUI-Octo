@@ -58,7 +58,7 @@ if MR then
   Fire("UNIT_CASTEVENT", "0xGUID3", nil, "CAST", 21358)
   Fire("CHAT_MSG_ADDON", MR.PREFIX, "A:Rune of Blaz:Dousy", "RAID", "Leader")
   Tick()
-  ok(not Said("Rune of Blaz doused") and MR.Count() == 2, "another pfUI Octo posted it first: counted, not posted twice")
+  ok(not Said("Rune of Blaz doused") and MR.Count() == 2, "another UpsiUI posted it first: counted, not posted twice")
   -- a newcomer asks, one of us answers with the whole list, and the newcomer takes it
   synced = {}
   Fire("CHAT_MSG_ADDON", MR.PREFIX, "S?", "RAID", "Newbie")

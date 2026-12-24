@@ -1585,7 +1585,7 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
   -- bar options") the looks: fill = the row's school-colour fill (0 = only the fade at its left), rim = a border in the
   -- school's colour, big = larger words, oneline = player and debuff on one line, grid = a row of big icons
   R.LOOKS = {
-    { key = "octo", label = "pfUI Octo", tip = "Dark rows, a fade of the school's colour at the left, the debuff over the player." },
+    { key = "octo", label = "UpsiUI", tip = "Dark rows, a fade of the school's colour at the left, the debuff over the player." },
     { key = "bars", label = "Bars", fill = .55, edge = 4, tip = "Each row filled with its school's colour - you see what to cure from across the screen." },
     { key = "bright", label = "Bright", fill = .75, rim = 2, big = 2, edge = 4, tip = "A strong fill, a border in the school's colour and bigger words: the easiest to see." },
     { key = "compact", label = "Compact", oneline = true, small = true, tip = "Slim rows: player and debuff on one line." },
@@ -2154,7 +2154,7 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
 
   -- ---------------------------------------------------------------- keys and commands
 
-  _G.BINDING_HEADER_PFRINSE = "pfUI Octo: OctoRinse"
+  _G.BINDING_HEADER_PFRINSE = "UpsiUI: OctoRinse"
   _G.BINDING_NAME_PFRINSE = "Cure the top debuff"
   _G.BINDING_NAME_PFRINSEBOSSES = "Open the boss lists"
   _G.BINDING_NAME_PFRINSEOPTIONS = "Open OctoRinse's options"
@@ -2225,7 +2225,7 @@ pfUI:RegisterModule("rinse", "vanilla", function ()
     R.aside = true
     if C.rinse.asked ~= "1" and CreateQuestionDialog then
       C.rinse.asked = "1"
-      CreateQuestionDialog("OctoRinse is UpsiRinse built into pfUI Octo, with every setting copied over. Switch UpsiRinse off and reload now?",
+      CreateQuestionDialog("OctoRinse is UpsiRinse built into UpsiUI, with every setting copied over. Switch UpsiRinse off and reload now?",
         function()
           if DisableAddOn then DisableAddOn("UpsiRinse") DisableAddOn("Rinse") end
           ReloadUI()

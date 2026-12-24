@@ -14,7 +14,7 @@ pfUI:RegisterModule("octoshare-options", "vanilla", function ()
 
   local function Build(p)
     W.Heading(p, "Data sharing", {
-      about = "pfUI Octo shares small pieces of crowd data with other pfUI Octo players, so everyone's prices, timers and "
+      about = "UpsiUI shares small pieces of crowd data with other UpsiUI players, so everyone's prices, timers and "
         .. "boards are better. It goes over the hidden addon channel to your guild and raid - short text only, a few times "
         .. "a minute at most, no personal data and nothing that affects your game. It is paced so it can never make the "
         .. "server throttle your chat, and it stops entirely while you are in combat.\n\nThis page lists everything that "
@@ -52,12 +52,12 @@ pfUI:RegisterModule("octoshare-options", "vanilla", function ()
     Feed("Battlegrounds, population, deaths & records", "Your BG queue waits and win/loss, your current zone now and "
       .. "then, where you died and what hit you last, and a new best crit or crit heal (amount and spell) - for "
       .. "queue-time, win-rate, 'where is everyone', death and record boards. With the zone ping, a heartbeat goes to "
-      .. "your realm's data bot only (zone, level, class, your latency, your pfUI Octo version, and AFK / DND / BG queue "
+      .. "your realm's data bot only (zone, level, class, your latency, your UpsiUI version, and AFK / DND / BG queue "
       .. "/ in an instance, and which client DLLs you run: SuperWoW, nampower, ClassicAPI, UnitXP - no versions or "
-      .. "machine data) - for the 'who runs pfUI Octo' list and version counts. When the realm bot pings your guild, "
+      .. "machine data) - for the 'who runs UpsiUI' list and version counts. When the realm bot pings your guild, "
       .. "that heartbeat is sent at once (at most once a minute). Your own worn gear (item, enchant and random suffix "
       .. "of the 19 equipment slots, never bags or bank) goes to the same bot after you change it, for the boards' Armory. "
-      .. "pfUI only reports: it never takes commands from anyone.",
+      .. "UpsiUI only reports: it never takes commands from anyone.",
       "octoshare", "enable")
     -- (29 Nov 2026) your characters (octoshare-alts.lua, emp's design): off for everyone since 1.3.3 (memory), on here
     local function Alts() return pfUI.octoshare and pfUI.octoshare.alts end
@@ -78,7 +78,7 @@ pfUI:RegisterModule("octoshare-options", "vanilla", function ()
     local function GG() return pfUI.octoshare and pfUI.octoshare.groupgear end
     W.Check(p, "Other players' gear", "For the boards' Armory: the worn items and enchants of a player whose Inspect window "
       .. "you open yourself (nobody is ever inspected for you). Only to your realm's data bot, only what "
-      .. "changed, and one pfUI user per person a day. It has its own extra-slow lane: at most one message every 15 s, "
+      .. "changed, and one UpsiUI user per person a day. It has its own extra-slow lane: at most one message every 15 s, "
       .. "never while you type or for 20 s after you said anything, never in combat or AFK, and it stops for the session "
       .. "at any chat-speed warning - it can never take your chat away.",
       function() return GG() and GG().On() end,
@@ -99,18 +99,18 @@ pfUI:RegisterModule("octoshare-options", "vanilla", function ()
       local bot = os and os.RealmBot and os.RealmBot()
       return "Realm data bot: " .. (bot and ("|cffffffff" .. bot .. "|r") or "|cff9a9ca3none on this realm yet|r")
     end)
-    W.Note(p, "The shared feeds above also go to your realm's OctoWoW data bot, fixed by pfUI Octo (Y'Shaarj Horde = "
+    W.Note(p, "The shared feeds above also go to your realm's OctoWoW data bot, fixed by UpsiUI (Y'Shaarj Horde = "
       .. "Errorgchat, Y'Shaarj Alliance = Octopfui, N'Zoth = Pfuiocto). It goes as an add-on message that only the bot "
-      .. "receives - no chat line anywhere. If your game cannot send that, pfUI falls back to a short normal whisper and "
+      .. "receives - no chat line anywhere. If your game cannot send that, UpsiUI falls back to a short normal whisper and "
       .. "hides it (no chat line, nothing in your whisper windows or chat history; your own whispers are never touched), "
       .. "held while you are AFK. One message every few seconds at most, never in combat. It feeds the realm-wide boards and Discord "
-      .. "stats. If the bot is offline, the 'No player named' line is hidden and pfUI waits 10 minutes. To share nothing "
+      .. "stats. If the bot is offline, the 'No player named' line is hidden and UpsiUI waits 10 minutes. To share nothing "
       .. "at all, turn the feeds off.", 0, false)
 
     -- the collector + new feeds (for the person running the master database)
     W.Card(p, "Collector", { icon = "Interface\\Icons\\INV_Misc_Note_01",
       tip = "For the ONE character that gathers the realm's shared data into a database. Leave off unless that is you." })
-    W.Check(p, "Collect on this character (master)", "Writes every share message this character hears into pfUI's saved "
+    W.Check(p, "Collect on this character (master)", "Writes every share message this character hears into UpsiUI's saved "
       .. "data for export (tools\\Sync-OctoShare.ps1). It only keeps the same public data players already broadcast. "
       .. "Turn this on only on your own master character.",
       function() return OS() and OS().Collecting() end,

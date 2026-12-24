@@ -27,7 +27,7 @@ pfUI:RegisterModule("octoloot-options", "vanilla:tbc", function ()
         .. "server rolls once a kill come from the OctoWoW database (octowow.st/db), so they include OctoWoW's own bosses "
         .. "and items. Only green and better, and quest drops - never greys.\n\nIt costs nothing in fights: the data is "
         .. "one text that is read into tables only while the window is open, and let go a minute after you close it. No "
-        .. "events, nothing running while it is shut.\n\nMaps: Atlas-CFM's map pictures are built into pfUI and show on the "
+        .. "events, nothing running while it is shut.\n\nMaps: Atlas-CFM's map pictures are built into UpsiUI and show on the "
         .. "Map and Entrance buttons - no other add-on needed." })
 
     W.Live(p, function()
@@ -82,7 +82,7 @@ pfUI:RegisterModule("octoloot-options", "vanilla:tbc", function ()
         local ol = OL()
         if ol and ol.ShowMinimap then ol.ShowMinimap() end
       end)
-    W.Check(p, "Keep the button on the map's edge", "Off (as it comes): the button goes into pfUI's minimap button menu with "
+    W.Check(p, "Keep the button on the map's edge", "Off (as it comes): the button goes into UpsiUI's minimap button menu with "
       .. "every other add-on's. On: it stays on the minimap's edge, where you can drag it round. (Takes a reload.)",
       function() return C.octoloot.mmedge == "1" end,
       function(v)
@@ -112,7 +112,7 @@ pfUI:RegisterModule("octoloot-options", "vanilla:tbc", function ()
     W.Card(p, "Item tooltips", { icon = "Interface\\Icons\\INV_Misc_Note_01",
       tip = "Lines OctoLoot adds to every item tooltip in the game - bags, bank, chat links, the auction house. Worked out once per item, no tables kept." })
     W.Check(p, "OctoLoot lines in item tooltips", "The set it is in, what it swaps for, the faction / PvP / event / crafting page it is on, "
-      .. "the recipe that makes it and what it is used to make. Where it drops comes from pfUI's own tooltip lines "
+      .. "the recipe that makes it and what it is used to make. Where it drops comes from UpsiUI's own tooltip lines "
       .. "(pfQuest's database); turn those off (QoL > Tooltips) and OctoLoot shows the server's drop chances instead.",
       function() return C.octoloot.tip ~= "0" end,
       function(v) C.octoloot.tip = v and "1" or "0" end)

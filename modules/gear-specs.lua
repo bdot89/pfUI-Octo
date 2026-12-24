@@ -34,7 +34,7 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
   local ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
   local SETTLE, TIMEOUT = 1.5, 60
 
-  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r specs: " .. msg) end
+  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r specs: " .. msg) end
   local function Accent()
     if GetAccentColor then return GetAccentColor() end
     return .2, .7, 1
@@ -252,7 +252,7 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
       return "|cff55ff77Activate " .. name .. "|r (" .. SplitWords(GS.SlotSplit(slot)) .. ")?\n\n"
         .. "The device swaps your talents for this spec's and gives you a debuff."
         .. (GS.IsActive(slot) and "\n|cffffd100This spec looks like the one on now - activate anyway if you are not sure.|r" or "")
-        .. (table.getn(then_) > 0 and ("\nThen pfUI will " .. table.concat(then_, ", ") .. ".") or "")
+        .. (table.getn(then_) > 0 and ("\nThen UpsiUI will " .. table.concat(then_, ", ") .. ".") or "")
     elseif kind == "save" then
       local now = SplitWords(GS.Split())
       if m and m.activate[slot] then
@@ -1040,7 +1040,7 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
   local function BackButton(show)
     if not GossipFrame then return end
     if not back then
-      back = Button(GossipFrame, "pfUI specs window", 150, { .3, .85, 1 })
+      back = Button(GossipFrame, "UpsiUI specs window", 150, { .3, .85, 1 })
       back:SetPoint("TOP", GossipFrame, "TOP", 0, -36)
       back:SetFrameLevel(GossipFrame:GetFrameLevel() + 10)
       back:SetScript("OnClick", function()
@@ -1049,7 +1049,7 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
         GS.OnGossip()
         if was == "0" then C.gear.specwindow = was end
       end)
-      Tip(back, "pfUI specs window", "Back to pfUI's window: your specs, their gear, layouts and talent plans.")
+      Tip(back, "UpsiUI specs window", "Back to UpsiUI's window: your specs, their gear, layouts and talent plans.")
     end
     if show then back:Show() else back:Hide() end
   end
@@ -1148,7 +1148,7 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
   local function Build(p)
     W.Heading(p, "Talent specs", {
       on = { function() return C.gear.specwindow ~= "0" end, function(v) C.gear.specwindow = v and "1" or "0" end,
-        "pfUI's window at the Goblin Brainwashing Device (off: the device's own menu)." },
+        "UpsiUI's window at the Goblin Brainwashing Device (off: the device's own menu)." },
       about = "Talk to a Goblin Brainwashing Device and this window takes the place of its menu: each talent slot "
         .. "with its name, picture and talents. Pick a gear set and a UI layout for each; when you switch, the set "
         .. "goes on (armour after combat), the layout changes and the spec's own spells go back on your bars. "
@@ -1168,7 +1168,7 @@ pfUI:RegisterModule("gear-specs", "vanilla", function ()
       function() return C.gear.specconfirm ~= "0" end, function(v) C.gear.specconfirm = v and "1" or "0" end)
     if IsAddOnLoaded and IsAddOnLoaded("BrainwasherPro") then
       W.Card(p, "Brainwasher Pro", { tip = "The Brainwasher Pro addon is on too." })
-      W.Note(p, "Brainwasher Pro is on: pfUI's window takes its place at the device, and its names and pictures were "
+      W.Note(p, "Brainwasher Pro is on: UpsiUI's window takes its place at the device, and its names and pictures were "
         .. "copied over. It can be turned off.")
       W.Buttons(p, { { "Turn Brainwasher Pro off (reload)", function()
         DisableAddOn("BrainwasherPro")

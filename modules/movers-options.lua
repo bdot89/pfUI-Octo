@@ -11,7 +11,7 @@ pfUI:RegisterModule("movers-options", "vanilla", function ()
   local function Again() if O.Rebuild then O:Rebuild("stmovers") end end
 
   local function Build(p)
-    W.Heading(p, "Move anything", { about = "Layout mode moves pfUI's frames. With Move anything the game's own frames - "
+    W.Heading(p, "Move anything", { about = "Layout mode moves UpsiUI's frames. With Move anything the game's own frames - "
       .. "quest tracker, battleground score, raid warnings, error text, zone name, item link tooltip - and any frame of "
       .. "any add-on you pick get boxes too, with the same snapping, sizes and hiding. Game windows move when you drag them." })
 

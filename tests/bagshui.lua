@@ -29,14 +29,14 @@ pfUI.env.CreateQuestionDialog = function(text, yes, no, _, after)
 end
 C.disabled.bags, C.blizz.bags = "0", "0"
 
-ok(AC.Check() and asked[1] and asked[1][2] == "Bagshui" and asked[1][3] == "pfUI Octo", "it asks which bags to use")
-ok(C.disabled.bags == "1" and not off[2] and pfUI_init.bagshui, "Bagshui picked: pfUI's bags off, Bagshui stays on")
+ok(AC.Check() and asked[1] and asked[1][2] == "Bagshui" and asked[1][3] == "UpsiUI", "it asks which bags to use")
+ok(C.disabled.bags == "1" and not off[2] and pfUI_init.bagshui, "Bagshui picked: UpsiUI's bags off, Bagshui stays on")
 ok(asked[2] and string.find(asked[2][1], "reload", 1, true), "and a reload is offered")
 asked = {}
 ok(not AC.Check() and not asked[1], "settled: not asked again")
 
 on = nil
-ok(AC.Check() and asked[1] and string.find(asked[1][1], "bags back", 1, true), "Bagshui gone: pfUI's bags are offered back")
+ok(AC.Check() and asked[1] and string.find(asked[1][1], "bags back", 1, true), "Bagshui gone: UpsiUI's bags are offered back")
 ok(C.disabled.bags == "0" and not pfUI_init.bagshui, "Yes: they are on again")
 asked = {}
 ok(not AC.Check() and not asked[1], "and that is it")
@@ -46,9 +46,9 @@ ok(not AC.Check() and not asked[1] and C.disabled.bags == "1", "bags switched of
 
 on, answer, C.disabled.bags = 1, "no", "0"
 AC.Check()
-ok(off[2] and C.disabled.bags == "0", "pfUI Octo picked: Bagshui off, pfUI's bags stay")
+ok(off[2] and C.disabled.bags == "0", "UpsiUI picked: Bagshui off, UpsiUI's bags stay")
 asked, C.blizz.bags = {}, "1"
-ok(not AC.Check() and not asked[1], "pfUI's bags put away already (Blizzard's): no question")
+ok(not AC.Check() and not asked[1], "UpsiUI's bags put away already (Blizzard's): no question")
 
 _G.GetNumAddOns, _G.GetAddOnInfo, pfUI.env.CreateQuestionDialog, _G.DisableAddOn = realNum, realInfo, realAsk, realDis
 C.disabled.bags, C.blizz.bags = keepDis, keepBlizz

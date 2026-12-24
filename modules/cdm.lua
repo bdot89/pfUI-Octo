@@ -1304,7 +1304,7 @@ pfUI:RegisterModule("cdm", "vanilla", function ()
     msg = Lower(msg)
     if msg == "fill" then
       S().removed = {}
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r cooldowns: " .. CDM.Rescan() .. " added.")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r cooldowns: " .. CDM.Rescan() .. " added.")
     else
       CDM.OpenOptions()
     end

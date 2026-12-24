@@ -49,7 +49,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
   -- game's frame. Only the ideas: nothing of their code or art is used.
   -- Everything hangs on pfUI's backdrop, so a hidden empty slot hides it all.
   AB.SKINS = {
-    { key = "pfui", label = "Thin black (pfUI)" },
+    { key = "pfui", label = "Thin black (UpsiUI)" },
     { key = "shadow", label = "Soft shadow", outer = { 5, 0, "glow2" }, colors = { outer = "0,0,0,.85" } },
     { key = "thick", label = "Thick black", edge = { 2, 0 }, colors = { edge = "0,0,0,1" } },
     { key = "accent", label = "Thin colour line", edge = { 1, 0 }, colors = { edge = "accent" } },
@@ -267,7 +267,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
 
   -- hover and press looks
   AB.STYLES = {
-    { key = "pfui", label = "pfUI glow" },
+    { key = "pfui", label = "UpsiUI glow" },
     { key = "light", label = "Light", add = .25 },
     { key = "medium", label = "Medium", add = .45 },
     { key = "strong", label = "Strong", add = .7 },
@@ -344,7 +344,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
 
   -- slot backgrounds, under the icon
   AB.SLOTS = {
-    { key = "pfui", label = "pfUI's" },
+    { key = "pfui", label = "UpsiUI's" },
     { key = "solid", label = "Solid colour" },
     { key = "grad", label = "Gradient", tex = "btn-grad" },
     { key = "stripes", label = "Stripes", tex = "btn-stripes" },
@@ -760,7 +760,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
   -- ------------------------------------------------ equipped border
 
   AB.EQSTYLES = {
-    { key = "fill", label = "Green tint (pfUI)" },
+    { key = "fill", label = "Green tint (UpsiUI)" },
     { key = "border", label = "Quality border" },
     { key = "both", label = "Tint and border" },
     { key = "none", label = "None" },
@@ -1065,7 +1065,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
              { spacing = spacing, background = background, showempty = showempty }, idea }
   end
   AB.PRESETS = {
-    L("pfui", "pfUI", "pfui", ".08", "pfui", "1", "1", "1", "pfUI's own: thin black borders on a bar backdrop."),
+    L("pfui", "UpsiUI", "pfui", ".08", "pfui", "1", "1", "1", "UpsiUI's own: thin black borders on a bar backdrop."),
     L("clean", "Clean", "shadow", ".1", "pfui", "3", "0", "0", "A soft shadow under each button, no bar backdrop (ElvUI's idea)."),
     L("bold", "Bold", "thick", ".12", "pfui", "4", "0", "1", "Thick black frames, empty slots kept."),
     L("neon", "Neon", "neon", ".1", "pfui", "6", "0", "0", "A bright line with a coloured halo. Pick its colours under Look colours."),

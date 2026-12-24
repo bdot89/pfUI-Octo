@@ -16,7 +16,7 @@ pfUI:RegisterModule("gear", "vanilla", function ()
   C.gear.sets = C.gear.sets or {}
   C.gear.before = C.gear.before or {}
 
-  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI Octo|r gear: " .. msg) end
+  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r gear: " .. msg) end
 
   -- ---------------------------------------------------------------- slots
 
@@ -757,7 +757,7 @@ pfUI:RegisterModule("gear", "vanilla", function ()
   for _, s in ipairs(GR.SLOTS) do
     _G["BINDING_NAME_PFGEARSLOT" .. s[1]] = "Use worn: " .. s[3]
   end
-  _G.BINDING_HEADER_PFGEARSLOT = "pfUI Octo: ItemRack slot buttons"
+  _G.BINDING_HEADER_PFGEARSLOT = "UpsiUI: ItemRack slot buttons"
   _G.BINDING_NAME_PFGEARNAKED = "Birthday suit (all gear into bags) / dress again"
 
   -- a gear button that works its slot: bindable by hovering it (pfUI's
@@ -853,7 +853,7 @@ pfUI:RegisterModule("gear", "vanilla", function ()
     end
   end
 
-  _G.BINDING_HEADER_PFGEAR = "pfUI Octo: ItemRack sets"
+  _G.BINDING_HEADER_PFGEAR = "UpsiUI: ItemRack sets"
 
   -- ---------------------------------------------------------------- set button and menu
 

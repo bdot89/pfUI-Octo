@@ -395,7 +395,7 @@ function CT.OwnCrit(t)
 end
 CT.MARKS = { { key = "none", label = "No mark" }, { key = "bang", label = "2468!" }, { key = "word", label = "CRIT! 2468" },
              { key = "stars", label = "*2468*" }, { key = "arrows", label = ">> 2468 <<" } }
-CT.STYLES = { { key = "octo", label = "pfUI Octo (as set up on these pages)" },
+CT.STYLES = { { key = "octo", label = "UpsiUI (as set up on these pages)" },
               { key = "blizzard", label = "Blizzard numbers (the game's look, these rules)" } }
 -- The game's damage-number font (pfUI may set its own; that is what you see now).
 local function GameDamageFont() return DAMAGE_TEXT_FONT or "Fonts\\FRIZQT__.TTF" end

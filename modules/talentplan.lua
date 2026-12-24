@@ -33,7 +33,7 @@ pfUI:RegisterModule("talentplan", "vanilla", function ()
   local WAIT = 4         -- seconds a learned point may take to show
   local ASKOVER = 5      -- more free points than this: ask first (C.gear.planask)
 
-  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r talents: " .. msg) end
+  local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r talents: " .. msg) end
   TP.Say = Say
   local function Cfg() return C.gear or {} end
 

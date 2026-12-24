@@ -135,7 +135,7 @@ function P.Init()
   hello:RegisterEvent("PLAYER_ENTERING_WORLD")
   hello:SetScript("OnEvent", function()
     this:UnregisterAllEvents()
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: the profiler is |cffffcc00on|r and measuring. "
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: the profiler is |cffffcc00on|r and measuring. "
       .. "|cffffffff/pfprof|r = the report, |cffffffff/pfprof save|r = keep it, |cffffffff/pfprof off|r = stop (reload).")
   end)
   -- keep the zone while playing (no client calls at logout), save the report at every logout / reload
@@ -179,7 +179,7 @@ function P.Lines(max)
   table.sort(list, function(a, b) return a.ms > b.ms end)
   local fps = (P.frames or 0) / secs
   local frameMs = fps > 0 and 1000 / fps or 0
-  table.insert(out, "pfUI profile over " .. Fmt(secs, 0) .. " s at " .. Fmt(fps, 0) .. " fps: pfUI scripts used "
+  table.insert(out, "UpsiUI profile over " .. Fmt(secs, 0) .. " s at " .. Fmt(fps, 0) .. " fps: UpsiUI scripts used "
     .. Fmt(total / secs, 2) .. " ms a second (" .. Fmt(frameMs > 0 and total / (P.frames or 1) or 0, 3)
     .. " ms a frame of " .. Fmt(frameMs, 1) .. "), made ~" .. Fmt(kb / secs, 1) .. " KB a second")
   local files = {}
@@ -245,7 +245,7 @@ function P.Show()
     b:SetScript("OnDragStop", function() this:StopMovingOrSizing() end)
     local title = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOPLEFT", 10, -8)
-    title:SetText("pfUI profiler - Ctrl+C copies, /pfprof reset starts again")
+    title:SetText("UpsiUI profiler - Ctrl+C copies, /pfprof reset starts again")
     local close = CreateFrame("Button", nil, b, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", 2, 2)
     local sf = CreateFrame("ScrollFrame", "pfProfilerScroll", b, "UIPanelScrollFrameTemplate")
@@ -271,7 +271,7 @@ end
 _G.SLASH_PFPROF1 = "/pfprof"
 _G.SlashCmdList["PFPROF"] = function(msg)
   msg = string.lower(msg or "")
-  local say = function(s) DEFAULT_CHAT_FRAME:AddMessage("|cff33ccffpfUI|r: " .. s) end
+  local say = function(s) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. s) end
   if msg == "on" then
     pfUI_cache.profile = true
     -- the /pfperf HUD wraps every script in the game, so all time lands on perf-window.lua (3 Dec 2026 raid run)

@@ -10,7 +10,7 @@ param(
   [switch]$AuctionQueryThrottle,
   [switch]$Yes          # no "Install these?" question
 )
-# pfUI Octo: puts the newest client DLLs pfUI Octo uses into the game folder
+# UpsiUI: puts the newest client DLLs UpsiUI uses into the game folder
 # (user, 26 Oct 2026: "an install bat that installs the newest version of
 # everything this addon needs ... one button install like in dmorph").
 #
@@ -39,10 +39,10 @@ param(
 # game folder - the old one is kept in <game>\DLL-backups first. A DLL that
 # is not in dlls.txt yet is added (VanillaFixes, which OctoLauncher starts the
 # game with, loads every DLL listed there). dlls.txt is backed up once, to
-# dlls.txt.pfui-backup. pfUI Octo works without any of them - they only make
+# dlls.txt.pfui-backup. UpsiUI works without any of them - they only make
 # it better.
 #
-# The easy way: close the game and double-click "Install pfUI Octo DLLs.bat"
+# The easy way: close the game and double-click "Install UpsiUI DLLs.bat"
 # in the pfUI folder. Or:
 #
 #   powershell -ExecutionPolicy Bypass -File tools\install_dlls.ps1          (install / update)
@@ -216,12 +216,12 @@ foreach ($d in $want) {
 }
 # (12 Dec 2026, Khijazi: still the old login box after the bat) the raid marks AND the login screen (Sync-RaidMarks.ps1 runs
 # Sync-LoginScreen.ps1) go in FIRST, before the DLL question: answering N or a failed download skipped them.
-# (6 Dec 2026) pfUI Octo's raid marks over heads: the set picked on Settings > Art > Raid marks goes in as
+# (6 Dec 2026) UpsiUI's raid marks over heads: the set picked on Settings > Art > Raid marks goes in as
 # Data\patch-!.mpq (tools\Sync-RaidMarks.ps1 - the game draws that mark itself and reads Data only when it starts).
 try {
   $syncScript = Join-Path $PSScriptRoot "Sync-RaidMarks.ps1"
   if (-not (Test-Path $syncScript)) {
-    "  Raid marks over heads: Sync-RaidMarks.ps1 is not in this pfUI copy - skipped (update pfUI Octo to get it)."
+    "  Raid marks over heads: Sync-RaidMarks.ps1 is not in this pfUI copy - skipped (update UpsiUI to get it)."
   } else {
     $syncArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $syncScript, "-GameDir", $GameDir)
     if ($Check) { $syncArgs += "-Check" }
@@ -491,7 +491,7 @@ try {
     }
     if (-not $right) {
       if (-not $found) {
-        [void]$cl.Add("# (pfUI Octo) keep every texture mapped: stops the white textures + error #132 crash")
+        [void]$cl.Add("# (UpsiUI) keep every texture mapped: stops the white textures + error #132 crash")
         [void]$cl.Add($dxvkFix)
       }
       if ($Check) {
@@ -514,7 +514,7 @@ if ($Check) {
   if ($missed.Count -gt 0) { Write-Host ("Could not look up: {0} (see the lines above)." -f ($missed -join ", ")) -ForegroundColor Yellow }
   "Check done: nothing was changed."
 } elseif ($missed.Count -gt 0) {
-  Write-Host ("Not finished: not put in: {0} (see the lines above). What you had is still in place. Try again later, or update pfUI Octo first." -f ($missed -join ", ")) -ForegroundColor Yellow
+  Write-Host ("Not finished: not put in: {0} (see the lines above). What you had is still in place. Try again later, or update UpsiUI first." -f ($missed -join ", ")) -ForegroundColor Yellow
 } elseif ($changed -gt 0 -or $listChanged) {
   "Done. Start the game from OctoLauncher as usual (if it's open, close it and start it again)."
   "If the game won't start: copy the old DLL back from DLL-backups, or restore dlls.txt from dlls.txt.pfui-backup."

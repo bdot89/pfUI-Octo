@@ -90,7 +90,7 @@ pfUI.artCrests = {
   { "paladin_kite_shield", "Paladin Kite Shield", "Shields and honours" },
   { "papal_mitre_crown", "Papal Mitre Crown", "Crowns" },
   { "pentagram_arcane_seal", "Pentagram Arcane Seal", "Emblems" },
-  { "pfui_octo_classic", "pfUI Octo Classic", "Emblems" },
+  { "pfui_octo_classic", "UpsiUI Classic", "Emblems" },
   { "phoenix_flame_wings", "Phoenix Flame Wings", "Wings" },
   { "radiant_sunburst", "Radiant Sunburst", "Stars and suns" },
   { "raven_eagle_crest", "Raven Eagle Crest", "Beasts" },
