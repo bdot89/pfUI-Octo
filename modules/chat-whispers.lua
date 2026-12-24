@@ -680,6 +680,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-whispers", "vanilla:tbc
   local function Keep(name, dir, text, t)
     -- (the made-up test conversations are not kept)
     if WH.windows[name] and WH.windows[name].test then return end
+    -- (24 Dec 2026) the chat history keeps it already
+    if pfUI.chatHistory and pfUI.chatHistory.On("whisper") then return end
     local s = Store()
     s[name] = s[name] or {}
     table.insert(s[name], { t = t, dir = dir, msg = text })
@@ -1733,7 +1735,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-whispers", "vanilla:tbc
     if msg == "test" then WH.Test() return end
     -- reopen everyone you talked to (the kept conversations)
     local first
-    for name in pairs(Store()) do Ensure(name) first = first or name end
+    local seen = {}
+    if pfUI.chatHistory then
+      for _, p in ipairs(pfUI.chatHistory.People()) do seen[p.name] = true Ensure(p.name) first = first or p.name end
+    end
+    for name in pairs(Store()) do if not seen[name] then Ensure(name) first = first or name end end
     if not first then
       DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: no whispers yet (/whispers test shows a test window).")
       return

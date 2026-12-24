@@ -362,8 +362,13 @@ Beat(3)
 SC.up, OS.q, OS.qn, wire = nil, {}, 0, {}
 ok(pfUI_cache.screenup and SC.Resume() and SC.up.title == "Reloaded", "a reload in the middle: it goes on at login")
 t0 = now
-while SC.up and now < t0 + 200 do Beat(1) end
-ok(not SC.up and not pfUI_cache.screenup and string.find(SC.status or "", "is shared", 1, true), "and arrives (" .. tostring(SC.status) .. ")")
+-- (its own list may be asked for in the very next moment, and says so in the same place)
+local said
+while SC.up and now < t0 + 200 do
+  Beat(1)
+  if string.find(SC.status or "", "is shared", 1, true) or string.find(SC.status or "", "^Getting the list") then said = true end
+end
+ok(not SC.up and not pfUI_cache.screenup and not SC.bad and said, "and arrives (" .. tostring(SC.status) .. ")")
 if desk then
   -- a lost piece is asked for again
   C.unitframes.player.width = "287"

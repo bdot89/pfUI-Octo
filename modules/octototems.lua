@@ -111,7 +111,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octototems", "vanilla", func
     return d and d.icon or "Interface\\Icons\\INV_Misc_QuestionMark"
   end
   -- totems of an element, known ones (or all of the data for previews), in the saved order
+  -- (24 Dec 2026: sorted again for every bar ten times a second) the learnt ones: kept until the book or the order change
+  local kept = {}
   function TT.ElementTotems(el, all)
+    local want = S().order and S().order[TT.EL[el].key] or ""
+    local k = kept[el]
+    if not all and k and k.book == TT.book and k.order == want then return k.list end
     local list = {}
     for name, d in pairs(TT.DATA) do
       if d.el == el and (all or TT.book[name]) then table.insert(list, name) end
@@ -125,6 +130,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octototems", "vanilla", func
       if oa ~= ob then return oa < ob end
       return a < b
     end)
+    if not all then kept[el] = { book = TT.book, order = want, list = list } end
     return list
   end
   function TT.SetOrder(el, list) S().order[TT.EL[el].key] = table.concat(list, ",") end
@@ -828,6 +834,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octototems", "vanilla", func
     local together = (S().layout or "together") == "together"
     local changed = TT.placed ~= S().layout
     TT.placed = S().layout
+    -- (24 Dec 2026) asked ten times a second: a part is only hung up again when its place is another one
+    local function At(f, point, to, toPoint, x)
+      if not changed and f.atTo == to and f.atX == x and f.atPoint == point then return end
+      f.atTo, f.atX, f.atPoint = to, x, point
+      f:ClearAllPoints()
+      f:SetPoint(point, to, toPoint, x, 0)
+    end
     local x = 0
     local order = TT.BarOrder()
     for k = 1, 4 do
@@ -838,8 +851,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octototems", "vanilla", func
           f:SetParent(holder)
           if pfUI.api.RemoveMovable then pfUI.api.RemoveMovable(f) end
         end
-        f:ClearAllPoints()
-        f:SetPoint("BOTTOMLEFT", holder, "BOTTOMLEFT", x, 0)
+        At(f, "BOTTOMLEFT", holder, "BOTTOMLEFT", x)
         x = x + size + gap
       elseif changed then
         f:SetParent(UIParent)
@@ -849,9 +861,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octototems", "vanilla", func
       end
     end
     if On("recall") and (TT.book[TT.RECALL] or TT.fake) then
-      recall:ClearAllPoints()
-      if together then recall:SetPoint("BOTTOMLEFT", holder, "BOTTOMLEFT", x, 0) x = x + size + gap
-      else recall:SetPoint("LEFT", TT.bars[order[4]], "RIGHT", gap, 0) end
+      if together then At(recall, "BOTTOMLEFT", holder, "BOTTOMLEFT", x) x = x + size + gap
+      else At(recall, "LEFT", TT.bars[order[4]], "RIGHT", gap) end
       recall:SetWidth(size) recall:SetHeight(size)
       recall.icon:SetTexture(TT.Icon(TT.RECALL) ~= "Interface\\Icons\\INV_Misc_QuestionMark" and TT.Icon(TT.RECALL) or "Interface\\Icons\\Spell_Nature_Purge")
       recall:Show()
@@ -864,9 +875,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octototems", "vanilla", func
       local b = TT.selfbtn[kind]
       b.spell = On(kind .. "btn") and TT.SelfPick(kind) or nil
       if b.spell then
-        b:ClearAllPoints()
-        if together then b:SetPoint("BOTTOMLEFT", holder, "BOTTOMLEFT", x, 0) x = x + size + gap
-        else b:SetPoint("LEFT", last, "RIGHT", gap, 0) end
+        if together then At(b, "BOTTOMLEFT", holder, "BOTTOMLEFT", x) x = x + size + gap
+        else At(b, "LEFT", last, "RIGHT", gap) end
         b:SetWidth(size) b:SetHeight(size)
         b:Show()
         last = b

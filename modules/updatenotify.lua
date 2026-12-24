@@ -109,6 +109,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("updatenotify", "vanilla:tbc"
       for i = U.MAX + 1, table.getn(list) do s[list[i][1]] = nil end
     end
   end
+  U.Prune()
   function U.Heard(name, version)
     if not name or name == "" then return end
     local _, _, short = string.find(name, "^([^%-]+)")

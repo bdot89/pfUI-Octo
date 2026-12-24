@@ -1,0 +1,1405 @@
+diff --git a/octorank/Board.lua b/octorank/Board.lua
+index 8d2c114..ec12069 100644
+--- a/octorank/Board.lua
++++ b/octorank/Board.lua
+@@ -28,7 +28,6 @@ local FEED    = "WDIF1"   -- (the master feed's messages; see "master feed" belo
+ local KILL_MIN, KILL_MAX   = 5, 3600
+ local CHRON_KILL_MIN = 10   -- Chronicle logs with a boss "killed" faster than this are broken
+ local CLEAR_MIN, CLEAR_MAX = 120, 8 * 3600
+-local RUN_MAX = 6 * 3600   -- a run older than this can't become a clear
+ 
+ ------------------------------------------------------------------ basics
+ 
+@@ -85,7 +84,12 @@ end
+ 
+ local CHRON_FILE = "WhoDidIt_Chronicle.txt"
+ local CHRON_ZONE = { ["Temple of Ahn'Qiraj"] = "Ahn'Qiraj" }   -- Chronicle name -> OctoRank zone
+-B.chron = nil
++-- (24 Dec 2026, memory) Every guild's times were unpacked at login into 27,000 tables (7 MB of memory, half of all
++-- pfUI used) and stayed there all session, though only the Rankings window reads them; and the download's lines were
++-- copied into the save (2 MB of memory more, 1.7 MB of the saved file). Now the text stays the one text it is:
++--   B.src    where the times come from and how fresh they are: { synced, server, days, status, file }. A few bytes.
++--   B.chron  the boards made from it (chron() makes them when something asks), let go 2 minutes after the last look.
++B.src, B.chron = nil, nil
+ local chronHead
+ 
+ -- a guild name as WoW allows it: letters and spaces, 24 characters at most.
+@@ -105,135 +109,266 @@ end
+ -- rewrites its status line (WhoDidIt_SyncStatus.txt, a few bytes) whenever it works and when it
+ -- finishes, and never writes the file without it, so lazy (the minute timer) reads the big file
+ -- only when that line changed (its heartbeat time aside). No status line: read it every time.
+-local chronFile, chronFileKey   -- the file as last read, and the status line then
++local chronFileKey   -- the status line when the file was last read
++-- the file's text now, nil without one (1.2 MB: read when something needs it, never kept)
++local function chronFile()
++	if not ReadCustomFile then return nil end
++	local ok, v = pcall(ReadCustomFile, CHRON_FILE)
++	return ok and type(v) == "string" and v ~= "" and v or nil
++end
++-- the same, or false = nothing changed since the last look (lazy)
+ local function readChronFile(lazy)
+ 	if not ReadCustomFile then return nil end
+ 	local ok, st = pcall(ReadCustomFile, "WhoDidIt_SyncStatus.txt")
+ 	local key = ok and type(st) == "string" and st ~= "" and string.gsub(st, "^WDISYNC|%d+|%d+|", "") or nil
+-	if lazy and key and key == chronFileKey then return chronFile end
+-	local s
+-	local ok2, v = pcall(ReadCustomFile, CHRON_FILE)
+-	if ok2 and type(v) == "string" and v ~= "" then s = v end
+-	chronFile, chronFileKey = s, key
+-	return s
++	if lazy and key and key == chronFileKey then return false end
++	chronFileKey = key
++	return chronFile()
++end
++
++-- the raid times that ship with the add-on (RaidTimes.lua): the text, and when it was made (0 = not there)
++local function download()
++	local s = WDI_RAIDTIMES
++	if type(s) == "table" and type(s.text) == "string" and tonumber(s.synced) then return s.text, tonumber(s.synced), s.server end
++	return nil, 0
++end
++-- What the master feed brought since the download (players): OctoRankDB.newTimes = { base = the download it goes on top of,
++-- synced, part, server, from, cut, text = C / K lines in pieces, logs = { slug -> line }, logAt, asked }
++local function newTimes()
++	local f = OctoRankDB and OctoRankDB.newTimes
++	return type(f) == "table" and f or nil
++end
++local newRev = 0   -- goes up with every change of it
++-- a time line's identity: C|realm|instance|guild, K|realm|instance|boss|guild (C2 / K2 the same)
++local function timeKey(line)
++	local _, e = string.find(line, "^C2?|[^|]*|[^|]*|[^|]*")
++	if not e then _, e = string.find(line, "^K2?|[^|]*|[^|]*|[^|]*|[^|]*") end
++	return e and string.sub(line, 1, e)
++end
++-- its lines, identity -> line; and back into pieces of whole lines (no single text in the saved file grows huge)
++local function newLines(f)
++	local out = {}
++	for i = 1, getn(f and f.text or {}) do
++		for line in string.gfind(f.text[i], "[^\r\n]+") do
++			local key = timeKey(line)
++			if key then out[key] = line end
++		end
++	end
++	return out
++end
++local function packLines(lines)
++	local out, buf, len = {}, {}, 0
++	for _, line in pairs(lines) do
++		if len + string.len(line) > 8000 and len > 0 then
++			tinsert(out, table.concat(buf, "\n"))
++			buf, len = {}, 0
++		end
++		tinsert(buf, line)
++		len = len + string.len(line) + 1
++	end
++	if len > 0 then tinsert(out, table.concat(buf, "\n")) end
++	return out
+ end
+ 
+--- (re)read the sync file; true if it changed
++-- look for newer raid times; true if there are any. Nothing is unpacked here (chron() does it when Rankings asks)
++local fileInfo   -- the sync helper's file as last read: its first line
+ function B:LoadChronicle(lazy)
+-	-- the sync helper's file on this PC, or the master's feed (whichever is newer)
+-	local s, fromFile
+-	local v = readChronFile(lazy)
+-	if v then s, fromFile = v, true end
+-	local f = OctoRankDB and OctoRankDB.feed
+-	if f and B.FeedSynced() > 0 and not (OctoRankDB.opts and OctoRankDB.opts.noFeed) then
+-		local _, _, a = string.find(s or "", "^WDICHRON|%d+|(%d+)")
+-		if not s or B.FeedSynced() > (tonumber(a) or 0) then s, fromFile = B.FeedText(), false end
+-	end
+-	if not s then
+-		local had = B.chron ~= nil
+-		B.chron = nil
+-		chronHead = nil
+-		B.chronRaw, B.chronRawL, B.chronFeed = nil, nil, nil
++	-- the sync helper's file on this PC, or the download with the master's feed on top (whichever is newer)
++	local s = readChronFile(lazy)
++	if s ~= false then
++		fileInfo = nil
++		if s then
++			local _, _, head = string.find(s, "^([^\n]*)")
++			local _, _, line = string.find(s, "^(WDICHRON[^\r\n]*)")
++			local p = splitBar(line or "")
++			fileInfo = { head = head, synced = tonumber(p[3] or ""), server = p[4], days = tonumber(p[5] or ""), status = p[6], file = true }
++		end
++	end
++	local src, head
++	local f, fs = newTimes(), B.FeedSynced()
++	if fs > 0 and not (OctoRankDB.opts and OctoRankDB.opts.noFeed) and (not fileInfo or fs > (fileInfo.synced or 0)) then
++		local _, _, server = download()
++		src = { synced = fs, server = f and f.server or server or "?", days = 90, status = "ok" }
++		head = "feed|" .. fs .. "|" .. newRev
++	elseif fileInfo then
++		src, head = fileInfo, fileInfo.head
++	end
++	if not src then
++		local had = B.src ~= nil
++		B.src, B.chron, chronHead, B.chronFeed, B.chronFrom = nil, nil, nil, nil, nil
+ 		return had
+ 	end
+-	local _, _, head = string.find(s, "^([^\n]*)")
+-	-- (a feed that grew by raid boss lists keeps its header: count those too)
+-	head = (head or "") .. (fromFile and "" or ("#" .. string.len(s)))
+ 	if head == chronHead then return false end
+ 	chronHead = head
+-	-- the master sends what's in its own file
+-	B.chronRaw = s
+-	B.chronRawL = {}
+-	B.chronFeed = not fromFile
+-	B.chronFrom = (not fromFile) and f and f.from or nil
+-	B.chronLines = 0
+-
+-	local data = { realms = {}, bosses = {}, zones = {}, me = {}, logs = {} }
+-	for line in string.gfind(s, "[^\r\n]+") do
+-		local p = splitBar(line)
+-		local t = p[1]
+-		if t == "WDICHRON" then
+-			data.synced, data.server, data.days, data.status = tonumber(p[3]), p[4], tonumber(p[5]), p[6]
+-		elseif t == "L" then
+-			-- a whole raid: L|slug|realm|instance|guild|faction|ended|players|Boss=secs=into raid=wipes;...
+-			if B.chronRawL then B.chronRawL[p[2]] = line end
+-			local kills = {}
+-			for part in string.gfind((p[9] or "") .. ";", "(.-);") do
+-				local _, _, n, secs, at, w = string.find(part, "^(.-)=([%d%.]*)=([%d%.]*)=(%d*)$")
+-				if n and n ~= "" then tinsert(kills, { n = n, s = tonumber(secs), a = tonumber(at), w = tonumber(w) }) end
+-			end
+-			data.logs[p[2]] = { realm = p[3], zone = CHRON_ZONE[p[4]] or p[4], guild = p[5], f = p[6], d = tonumber(p[7]), n = tonumber(p[8]), kills = kills }
+-		elseif t == "PC" or t == "PK" then
+-			-- your characters' bests:  PC|realm|char|instance|secs|ended|guild|slug
+-			--                          PK|realm|char|instance|boss|secs|ended|guild|slug
+-			local realm, char = p[2], strlower(p[3] or "")
+-			data.me[realm] = data.me[realm] or {}
+-			local me = data.me[realm][char]
+-			if not me then
+-				me = { kills = {}, clears = {} }
+-				data.me[realm][char] = me
+-			end
+-			local zone = CHRON_ZONE[p[4]] or p[4]
+-			if t == "PC" then
+-				local secs = tonumber(p[5])
+-				if secs and secs >= CLEAR_MIN and secs <= CLEAR_MAX then me.clears[zone] = { t = secs, d = tonumber(p[6]), g = p[7], slug = p[8], chron = true } end
+-			else
+-				local secs = tonumber(p[6])
+-				if secs and secs >= CHRON_KILL_MIN and secs <= KILL_MAX then me.kills[p[5]] = { t = secs, d = tonumber(p[7]), g = p[8], slug = p[9], chron = true } end
++	B.src, B.chron = src, nil
++	B.chronFeed = not src.file
++	B.chronFrom = (not src.file) and (f and f.from or "the OctoRank download") or nil
++	-- the master notes which times are new or changed, so updates send only those
++	if src.file and B.CanMaster and B.CanMaster() then B.NoteMasterLines(s or chronFile(), src.synced) end
++	return true
++end
++
++-- the boards from the text: { realms[realm][kind][key][guild] = { t, d, f, n, slug, chron }, bosses, zones, me }
++local function unpackTimes()
++	local src = B.src
++	local data = { realms = {}, bosses = {}, zones = {}, me = {}, synced = src.synced, server = src.server, days = src.days, status = src.status }
++	local since = W.Data.SCALING and W.Data.SCALING.at
++	local good = {}   -- guild -> is it a name the game allows
++	local cut, newer = 0, nil
++	-- one C / K line: t = "C" ..., rest = the line after it
++	local function add(t, rest)
++		-- C2 / K2: a guild's best since the raid scaling change, on the "+" boards
++		local post = (t == "C2" or t == "K2")
++		local kind, realm, zone, key, guild, fac, secs, d, n, slug
++		if t == "C" or t == "C2" then
++			local _, e
++			_, e, realm, zone, guild, fac, secs, d, n, slug = string.find(rest, "^([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)")
++			if not e then
++				local p = splitBar(rest)
++				realm, zone, guild, fac, secs, d, n, slug = p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]
+ 			end
+-		elseif t == "C" or t == "K" or t == "C2" or t == "K2" then
+-			-- C2 / K2: a guild's best since the raid scaling change, on the "+" boards
+-			local post = (t == "C2" or t == "K2")
+-			if not post then B.chronLines = B.chronLines + 1 end
+-			local realm = p[2]
+-			local zone = CHRON_ZONE[p[3]] or p[3]
+-			local kind, key, guild, fac, secs, d, n, slug
+-			if t == "C" or t == "C2" then
+-				kind, key, guild, fac, secs, d, n, slug = "clears", zone, p[4], p[5], tonumber(p[6]), tonumber(p[7]), tonumber(p[8]), p[9]
+-			else
+-				kind, key, guild, fac, secs, d, n, slug = "kills", p[4], p[5], p[6], tonumber(p[7]), tonumber(p[8]), tonumber(p[9]), p[10]
+-				data.bosses[zone] = data.bosses[zone] or {}
+-				data.bosses[zone][key] = true
++			if newer and newer[t .. "|" .. realm .. "|" .. (zone or "") .. "|" .. (guild or "")] then return end
++			zone = CHRON_ZONE[zone or ""] or zone
++			kind, key = "clears", zone
++		else
++			local _, e
++			_, e, realm, zone, key, guild, fac, secs, d, n, slug = string.find(rest, "^([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)")
++			if not e then
++				local p = splitBar(rest)
++				realm, zone, key, guild, fac, secs, d, n, slug = p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9]
+ 			end
+-			-- broken logs (a "clear" spanning days, a 4-second boss) would wreck the boards
+-			local maxSecs = (kind == "clears") and CLEAR_MAX or KILL_MAX
+-			local minSecs = (kind == "clears") and CLEAR_MIN or CHRON_KILL_MIN
+-			if realm ~= "" and okGuild(guild) and secs and secs >= minSecs and secs <= maxSecs then
+-				local r = data.realms[realm]
+-				if not r then
+-					r = { kills = {}, clears = {} }
+-					data.realms[realm] = r
++			if newer and newer[t .. "|" .. realm .. "|" .. (zone or "") .. "|" .. (key or "") .. "|" .. (guild or "")] then return end
++			zone = CHRON_ZONE[zone or ""] or zone
++			if not zone or not key or (tonumber(d or "") or 0) < cut then return end
++			kind = "kills"
++			data.bosses[zone] = data.bosses[zone] or {}
++			data.bosses[zone][key] = true
++		end
++		secs, d, n = tonumber(secs or ""), tonumber(d or ""), tonumber(n or "")
++		if (d or 0) < cut then return end
++		-- broken logs (a "clear" spanning days, a 4-second boss) would wreck the boards
++		local maxSecs = (kind == "clears") and CLEAR_MAX or KILL_MAX
++		local minSecs = (kind == "clears") and CLEAR_MIN or CHRON_KILL_MIN
++		if not guild or realm == "" or not secs or secs < minSecs or secs > maxSecs then return end
++		if good[guild] == nil then good[guild] = okGuild(guild) end
++		if not good[guild] then return end
++		local r = data.realms[realm]
++		if not r then
++			r = { kills = {}, clears = {} }
++			data.realms[realm] = r
++		end
++		-- the all-time board, and the "since the scaling change" one: C2 / K2 lines, and any all-time best that's
++		-- itself from since then
++		local rec
++		for i = 1, 2 do
++			local k = (i == 1) and not post and kind or (i == 2) and (post or (d and since and d >= since)) and (kind .. "+")
++			if k then
++				r[k] = r[k] or {}
++				local list = r[k][key]
++				if not list then
++					list = {}
++					r[k][key] = list
+ 				end
+-				-- the all-time board, and the "since the scaling change" one: C2 / K2
+-				-- lines, and any all-time best that's itself from since then
+-				local kinds = post and { kind .. "+" } or { kind }
+-				if not post and d and W.Data.SCALING and d >= W.Data.SCALING.at then tinsert(kinds, kind .. "+") end
+-				for ki = 1, getn(kinds) do
+-					local k = kinds[ki]
+-					r[k] = r[k] or {}
+-					local list = r[k][key]
+-					if not list then
+-						list = {}
+-						r[k][key] = list
+-					end
+-					local old = list[guild]
+-					if not old or secs < old.t then
+-						list[guild] = { t = secs, d = d, f = fac, n = n, slug = slug, chron = true }
+-					end
++				local old = list[guild]
++				if not old or secs < old.t then
++					rec = rec or { t = secs, d = d, f = fac, n = n, slug = slug, chron = true }
++					list[guild] = rec
+ 				end
+-				data.zones[zone] = true
+ 			end
+ 		end
++		data.zones[zone] = true
++	end
++	local function all(text)
++		if not text then return end
++		-- (a text that starts with a time instead of a line end)
++		local _, _, t, rest = string.find(text, "^([CK]2?)|([^\r\n]+)")
++		if t then add(t, rest) end
++		for t2, rest2 in string.gfind(text, "\n([CK]2?)|([^\r\n]+)") do add(t2, rest2) end
++	end
++	if not src.file then
++		-- the feed's newer lines first; the download's own line of the same time then doesn't count
++		local f = newTimes()
++		local lines = newLines(f)
++		if next(lines) then
++			for _, line in pairs(lines) do
++				local _, _, t, rest = string.find(line, "^([CK]2?)|(.+)$")
++				if t then add(t, rest) end
++			end
++			newer = lines
++		end
++		cut = f and f.cut or 0
++		all((download()))
++		return data
++	end
++	local s = chronFile()
++	all(s)
++	-- your characters' bests:  PC|realm|char|instance|secs|ended|guild|slug
++	--                          PK|realm|char|instance|boss|secs|ended|guild|slug
++	for t, rest in string.gfind(s or "", "\n(P[CK])|([^\r\n]+)") do
++		local p = splitBar(rest)
++		local realm, char = p[1], strlower(p[2] or "")
++		data.me[realm] = data.me[realm] or {}
++		local me = data.me[realm][char]
++		if not me then
++			me = { kills = {}, clears = {} }
++			data.me[realm][char] = me
++		end
++		local zone = CHRON_ZONE[p[3] or ""] or p[3]
++		if t == "PC" then
++			local secs = tonumber(p[4] or "")
++			if zone and secs and secs >= CLEAR_MIN and secs <= CLEAR_MAX then me.clears[zone] = { t = secs, d = tonumber(p[5] or ""), g = p[6], slug = p[7], chron = true } end
++		else
++			local secs = tonumber(p[5] or "")
++			if p[4] and secs and secs >= CHRON_KILL_MIN and secs <= KILL_MAX then me.kills[p[4]] = { t = secs, d = tonumber(p[6] or ""), g = p[7], slug = p[8], chron = true } end
++		end
+ 	end
+-	B.chron = data
+-	-- the master notes which times are new or changed, so updates send only those
+-	if fromFile and B.NoteMasterLines then B.NoteMasterLines(s, data.synced) end
+-	return true
++	return data
++end
++
++-- the boards, made now if nobody has asked for them lately; nil without any raid times
++local chronUsed
++local function chron()
++	chronUsed = true
++	if not B.chron and B.src then B.chron = unpackTimes() end
++	return B.chron
+ end
++B.Boards = chron
+ 
+--- a whole raid from Chronicle (every boss kill in order), by its log slug
++-- a whole raid's line by its log slug: from the feed's asked ones, the download or the sync helper's file
++--   L|slug|realm|instance|guild|faction|ended|players|Boss=secs=into raid=wipes;...
++local function logLine(slug)
++	if not slug or slug == "" or not B.src then return nil end
++	local text
++	if B.src.file then text = chronFile() else
++		local f = newTimes()
++		local line = f and f.logs and f.logs[slug]
++		if line then return line end
++		text = download()
++	end
++	local at, e = string.find(text or "", "\nL|" .. slug .. "|", 1, true)
++	if not at then return nil end
++	return string.sub(text, at + 1, (string.find(text, "[\r\n]", e) or (string.len(text) + 1)) - 1)
++end
++
++-- a whole raid from Chronicle (every boss kill in order), by its log slug: read when a raid is opened, the last one kept
++local logSlug, logHead, logData
+ function B:Log(slug)
+-	return slug and B.chron and B.chron.logs[slug]
++	if not slug then return nil end
++	local head = tostring(chronHead) .. "|" .. newRev
++	if slug == logSlug and head == logHead then return logData end
++	local line = logLine(slug)
++	local log
++	if line then
++		local p = splitBar(line)
++		local kills = {}
++		for part in string.gfind((p[9] or "") .. ";", "(.-);") do
++			local _, _, n, secs, at, w = string.find(part, "^(.-)=([%d%.]*)=([%d%.]*)=(%d*)$")
++			if n and n ~= "" then tinsert(kills, { n = n, s = tonumber(secs), a = tonumber(at), w = tonumber(w) }) end
++		end
++		log = { realm = p[3], zone = CHRON_ZONE[p[4]] or p[4], guild = p[5], f = p[6], d = tonumber(p[7]), n = tonumber(p[8]), kills = kills }
++	end
++	logSlug, logHead, logData = slug, head, log
++	return log
+ end
+ 
+ function B.LogURL(slug)
+@@ -282,7 +417,8 @@ function B:Place(realm, kind, key, secs)
+ 	end
+ 	local mine = OctoRankDB.board and OctoRankDB.board[realm]
+ 	mine = mine and mine[kind] and mine[kind][key]
+-	local c = B.chron and B.chron.realms[realm]
++	local c = chron()
++	c = c and c.realms[realm]
+ 	c = c and c[kind] and c[kind][key]
+ 	local place, n = 1, 0
+ 	if mine then
+@@ -307,7 +443,8 @@ end
+ -- Chronicle bosses seen for a zone (names as Chronicle writes them)
+ function B:ChronBosses(zone)
+ 	local out = {}
+-	local set = B.chron and B.chron.bosses[zone]
++	local c = chron()
++	local set = c and c.bosses[zone]
+ 	if set then
+ 		for name in pairs(set) do tinsert(out, name) end
+ 		table.sort(out)
+@@ -322,7 +459,7 @@ function B:Zones()
+ 		tinsert(list, W.Data.clearOrder[i])
+ 		have[W.Data.clearOrder[i]] = true
+ 	end
+-	if B.chron then
++	if chron() then
+ 		local extra = {}
+ 		for zone in pairs(B.chron.zones) do
+ 			if not have[zone] then tinsert(extra, zone) end
+@@ -340,7 +477,7 @@ function B:Realms()
+ 	for realm in pairs(OctoRankDB.board or {}) do
+ 		if not have[realm] then tinsert(list, realm); have[realm] = true end
+ 	end
+-	if B.chron then
++	if chron() then
+ 		for realm in pairs(B.chron.realms) do
+ 			if not have[realm] then tinsert(list, realm); have[realm] = true end
+ 		end
+@@ -376,14 +513,11 @@ end
+ -- re-read the sync file every minute; refresh the window when it changed
+ W:Every(60, function()
+ 	if not OctoRankDB then return end
+-	local changed = B:LoadChronicle(true)
+-	-- new times in: anyone who just beat us goes on the rival watch
+-	if (changed or B.rivalsDirty) and B.CheckRivals then
+-		B.rivalsDirty = nil
+-		B:CheckRivals()
+-		changed = true
+-	end
+-	if changed and W.UI and W.UI.mode == "rankings" then W.UI:Refresh() end
++	if B:LoadChronicle(true) and W.UI and W.UI.mode == "rankings" then W.UI:Refresh() end
++	-- nobody has looked at the boards for a minute or two: their memory goes back (reading them again takes a moment)
++	local win = getglobal("OctoRankFrame")
++	if win and win:IsVisible() then chronUsed = true end
++	if chronUsed then chronUsed = nil else B.chron, logSlug, logHead, logData = nil, nil, nil, nil end
+ end)
+ 
+ -- keep a record if it's that guild's best; true if it improved
+@@ -470,7 +604,8 @@ local function realmBoard(realm, kind, key)
+ 	local merged = {}
+ 	local mine = OctoRankDB.board and OctoRankDB.board[realm]
+ 	for g, rec in pairs(mine and mine[kind] and mine[kind][key] or {}) do merged[g] = rec end
+-	local c = B.chron and B.chron.realms[realm]
++	local c = chron()
++	c = c and c.realms[realm]
+ 	if c and c[kind] and c[kind][key] then
+ 		for g, rec in pairs(c[kind][key]) do
+ 			local old = merged[g]
+@@ -500,7 +635,8 @@ end
+ -- your current character's best: OctoRank's own record or Chronicle's
+ function B:MyBest(kind, key)
+ 	local best = B:PB()[kind][key]
+-	local me = B.chron and B.chron.me[B.Realm()]
++	local c = chron()
++	local me = c and c.me[B.Realm()]
+ 	me = me and me[strlower(UnitName("player") or "")]
+ 	local cr = me and me[kind][key]
+ 	if cr and (not best or cr.t < best.t) then best = cr end
+@@ -511,10 +647,13 @@ end
+ -- from your own realm, so viewing another realm compares against it.
+ function B:GuildBest(realm, kind, key, guild)
+ 	realm = B.Realm()
+-	local best = B:DB(realm)[kind][key]
++	-- (24 Dec 2026) the "since the change" boards of your own times may not be there: "Since 6 Oct" was an error in a guild
++	local best = B:DB(realm)[kind]
++	best = best and best[key]
+ 	best = best and best[guild]
+-	local c = B.chron and B.chron.realms[realm]
+-	local cr = c and c[kind][key] and c[kind][key][guild]
++	local c = chron()
++	c = c and c.realms[realm]
++	local cr = c and c[kind] and c[kind][key] and c[kind][key][guild]
+ 	if cr and (not best or cr.t < best.t) then best = cr end
+ 	return best
+ end
+@@ -573,7 +712,7 @@ function B.RealmLabel(realm)
+ end
+ 
+ function B.ServerName()
+-	return (B.chron and B.chron.server) or "the server"
++	return (B.src and B.src.server) or "the server"
+ end
+ 
+ local function ago(epoch)
+@@ -591,7 +730,7 @@ function B:KeyZone(kind, key)
+ 	if kind == "clears" then return key end
+ 	local def = W.Data.encounters[key]
+ 	if def then return def.zone end
+-	if B.chron then
++	if chron() then
+ 		for zone, set in pairs(B.chron.bosses) do
+ 			if set[key] then return zone end
+ 		end
+@@ -729,8 +868,6 @@ W:On("PLAYER_ENTERING_WORLD", function()
+ 	B:SplitEra()
+ 	B:SeedSnapshot()
+ 	B:LoadChronicle()
+-	B.rivalsDirty = true
+-	B:OnZone()
+ end)
+ 
+ W:Every(2, function()
+@@ -892,7 +1029,7 @@ function B.CanMaster()
+ 	return (list and me and list[me] and trusted(me)) and true or false
+ end
+ -- the master: one of those characters, /orank master on, with the sync helper's own file on this PC
+-function B.IsMaster() return opts().master and B.CanMaster() and B.chronRaw ~= nil and not B.chronFeed end
++function B.IsMaster() return opts().master and B.CanMaster() and B.src ~= nil and B.src.file or false end
+ 
+ local servers = {}   -- other servers heard lately: name -> { name, synced, master, at }
+ local function better(a, b)
+@@ -906,7 +1043,7 @@ local leadMe = { master = true }   -- (filled in on every ask, once a second: no
+ local function isLead()
+ 	if not B.IsMaster() then return false end
+ 	local me = leadMe
+-	me.name, me.synced = UnitName("player"), B.chron and B.chron.synced or 0
++	me.name, me.synced = UnitName("player"), B.src and B.src.synced or 0
+ 	local now = GetTime()
+ 	for _, s in pairs(servers) do
+ 		if now - s.at < 75 and better(s, me) then return false end
+@@ -920,92 +1057,97 @@ local function feedSend(msg)
+ 	tinsert(feedq, FEED .. "~" .. msg)
+ end
+ 
+--- the saved feed (players): raw lines by identity, and raid boss lists
++-- the saved feed (players), made when something arrives (what it holds: see newTimes, at the top)
+ local function store()
+-	local f = OctoRankDB.feed
++	local f = newTimes()
+ 	if not f then
+-		f = { synced = 0, lines = {}, logs = {} }
+-		OctoRankDB.feed = f
++		local _, at = download()
++		f = { base = at, synced = 0, text = {}, logs = {} }
++		OctoRankDB.newTimes = f
+ 	end
+ 	return f
+ end
+ 
+--- The raid times that ship with OctoRank (RaidTimes.lua, WDI_RAIDTIMES: the
+--- maintainer's last sync, published with tools\Publish-RaidTimes.cmd). On a
+--- fresh install, or when they're newer than what this PC has, they go into
+--- the saved feed as if a full copy had just arrived: Rankings is full at once,
+--- even with the master offline, and the master feed only sends what's newer.
++-- how fresh the raid times on this PC are: the download's, or the feed's on top. (part: a stream that missed a
++-- message still counts, but the next ask starts from the same point: HaveSynced leaves it out)
++function B.HaveSynced()
++	local _, at = download()
++	local f = newTimes()
++	return math.max(at, f and f.synced or 0)
++end
++function B.FeedSynced()
++	local f = newTimes()
++	return math.max(B.HaveSynced(), f and f.part or 0)
++end
++
++-- The raid times that ship with the add-on (RaidTimes.lua, WDI_RAIDTIMES: the maintainer's last sync, published with
++-- tools\Publish-RaidTimes.cmd) are read where they are, so Rankings is full at once on a fresh install, even with the
++-- master offline, and the master feed only sends what's newer. Those newer lines are what is saved. This runs at
++-- login and has something to do only when the download changed (an update), and once for the full copy that versions
++-- before 24 Dec 2026 saved (OctoRankDB.feed): what the download has as well is not kept twice. Without that copy an
++-- older version simply fills its own again.
+ function B:SeedSnapshot()
+-	local s = WDI_RAIDTIMES
+-	if type(s) ~= "table" or type(s.text) ~= "string" or not tonumber(s.synced) then return end
+-	if not OctoRankDB or B.FeedSynced() >= s.synced then return end
+-	local f = store()
+-	f.logAt = f.logAt or {}
+-	local n = 0
+-	local keep = {}   -- boss lists this download has or a board line points at
+-	for line in string.gfind(s.text, "[^\r\n]+") do
+-		local p = splitBar(line)
+-		local t, key = p[1], nil
+-		if t == "C" or t == "C2" then key = t .. "|" .. (p[2] or "") .. "|" .. (p[3] or "") .. "|" .. (p[4] or "")
+-		elseif t == "K" or t == "K2" then key = t .. "|" .. (p[2] or "") .. "|" .. (p[3] or "") .. "|" .. (p[4] or "") .. "|" .. (p[5] or "")
+-		elseif t == "L" and p[2] then
+-			f.logs[p[2]] = line
+-			f.logAt[p[2]] = s.synced
+-			keep[p[2]] = true
+-			if f.asked then f.asked[p[2]] = nil end   -- the download has it now: not capped
++	if not OctoRankDB then return end
++	B.PackOld()
++	local text, at, server = download()
++	local old, f = OctoRankDB.feed, newTimes()
++	if type(old) ~= "table" or type(old.lines) ~= "table" then old = nil end
++	if not old and (not f or f.base == at) then return end
++	local lines, logs, asked, logAt = {}, {}, {}, {}
++	local synced, part, from, srv = 0, 0, nil, nil
++	-- the older of the two saves first, so the newer one's lines count
++	local function take(s, sLines, sSynced, sPart)
++		for key, line in pairs(sLines) do lines[key] = (string.gsub(line, "\r", "")) end
++		for slug, line in pairs(s.logs or {}) do logs[slug] = (string.gsub(line, "\r", "")) end
++		for slug in pairs(s.asked or {}) do
++			if logs[slug] then asked[slug], logAt[slug] = true, s.logAt and s.logAt[slug] or nil end
++		end
++		if sSynced >= synced then synced, from, srv = sSynced, s.from or from, s.server or srv end
++		part = math.max(part, sPart or 0)
++	end
++	-- (an older download than the one the lines go on top of: what came in between is missing, so ask for it again)
++	local fits = f and at >= (f.base or 0)
++	if old and fits and (old.synced or 0) < (f.synced or 0) then take(old, old.lines, old.synced or 0, old.part) old = nil end
++	if f then take(f, newLines(f), fits and f.synced or 0, fits and f.part or 0) end
++	if old then take(old, old.lines, old.synced or 0, old.part) end
++	-- the download is newer than all of it: its times count, a line it hasn't got stays. Else only copies go.
++	local wins = at >= math.max(synced, part)
++	-- (the older versions' copy had lost its times of over half a year ago when the feed last came in)
++	local cut = not wins and math.max(f and f.cut or 0, type(OctoRankDB.feed) == "table" and synced - 180 * 86400 or 0) or 0
++	local need = {}   -- raids a time points at (its last field)
++	local function had(t, rest)
++		if t == "L" then
++			local _, _, slug = string.find(rest, "^([^|]*)")
++			if logs[slug] and (wins or logs[slug] == "L|" .. rest) then logs[slug], asked[slug], logAt[slug] = nil, nil, nil end
++			return
+ 		end
+-		if key then f.lines[key] = line; n = n + 1 end
+-	end
+-	-- The download's boss lists don't count towards the 200 cap (the minute clean-up below: it
+-	-- used to delete them one a minute). An older download's list goes when this one doesn't have
+-	-- it and no saved time points at it (a C / K line's last field is its raid's slug).
+-	for _, line in pairs(f.lines) do
+-		local _, _, slug = string.find(line, "|([^|]*)$")
+-		if slug and slug ~= "" then keep[slug] = true end
+-	end
+-	for slug in pairs(f.logs) do
+-		if not keep[slug] and not (f.asked and f.asked[slug]) then
+-			f.logs[slug] = nil
+-			f.logAt[slug] = nil
++		local line = t .. "|" .. rest
++		local key = timeKey(line)
++		if key and lines[key] and (wins or lines[key] == line) then lines[key] = nil end
++		local _, _, slug = string.find(rest, "|([^|]*)$")
++		if slug then need[slug] = true end
++	end
++	local _, _, t, rest = string.find(text or "", "^([CKL]2?)|([^\r\n]+)")
++	if t then had(t, rest) end
++	for t2, rest2 in string.gfind(text or "", "\n([CKL]2?)|([^\r\n]+)") do had(t2, rest2) end
++	if wins then
++		-- an older download's boss list goes when no time points at its raid any more
++		for _, line in pairs(lines) do
++			local _, _, slug = string.find(line, "|([^|]*)$")
++			if slug then need[slug] = true end
++		end
++		for slug in pairs(logs) do
++			if not need[slug] and not asked[slug] then logs[slug] = nil end
+ 		end
+ 	end
+-	f.synced, f.part = s.synced, nil
+-	f.server = s.server or f.server
+-	f.from = f.from or "the OctoRank download"
+-	f.dirty = true
+-	B.seeded = n
+-end
+-
+--- how fresh the saved feed is (a stream that missed a message still counts)
+-function B.FeedSynced()
+-	local f = OctoRankDB and OctoRankDB.feed
+-	if not f then return 0 end
+-	return math.max(f.synced or 0, f.part or 0)
+-end
+-
+--- the feed as the same text the sync file has, for LoadChronicle (built when
+--- it changes, kept in memory only: the lines themselves are what's saved)
+-local feedText
+-function B.FeedText()
+-	local f = OctoRankDB and OctoRankDB.feed
+-	local synced = B.FeedSynced()
+-	if not f or synced == 0 then return nil end
+-	-- once (1.25.1): lines taken from the download before kept a stray carriage return
+-	-- (RaidTimes.lua has Windows line ends), which broke a raid's last boss
+-	if not f.crFixed then
+-		f.crFixed = true
+-		for k, line in pairs(f.lines) do f.lines[k] = (string.gsub(line, "\r", "")) end
+-		for k, line in pairs(f.logs) do f.logs[k] = (string.gsub(line, "\r", "")) end
+-		f.dirty = true
+-	end
+-	f.text = nil   -- older versions saved this copy too
+-	if feedText and not f.dirty then return feedText end
+-	local out = { "WDICHRON|2|" .. synced .. "|" .. (f.server or "?") .. "|90|ok" }
+-	for _, line in pairs(f.lines) do tinsert(out, line) end
+-	for _, line in pairs(f.logs) do tinsert(out, line) end
+-	feedText = table.concat(out, "\n") .. "\n"
+-	f.dirty = nil
+-	return feedText
++	OctoRankDB.feed = nil
++	if wins and not next(lines) and not next(logs) then
++		OctoRankDB.newTimes = nil
++	else
++		OctoRankDB.newTimes = { base = at, synced = (synced > at) and synced or 0, part = (part > at) and part or nil, server = srv or server, from = from,
++			cut = (cut > 0) and cut or nil, text = packLines(lines), logs = logs, asked = asked, logAt = logAt }
++	end
++	newRev = newRev + 1
+ end
+ 
+ ------------------------------------------------------------------ master side
+@@ -1026,40 +1168,82 @@ end
+ -- in with), so an update sends only what's new or changed since the asker's copy,
+ -- not everything from the last two weeks. The first time, a line counts from its
+ -- raid's date. Only on the master's characters; lines that went away are dropped.
++-- (24 Dec 2026) saved as text: OctoRankDB.masterNoted = { at = the file's sync, n = its times, text = pieces of
++-- "<key>^<faction>^<secs|ended|slug>^<first seen>" lines }. It was three tables with the same 7,100 names in each
++-- (masterSeen): 2 MB of memory, 1.7 MB of the saved file.
++local function noted()
++	local out, any = {}, false
++	local was = OctoRankDB.masterSeen
++	if type(was) == "table" and type(was.sig) == "table" and type(was.at) == "table" then   -- (as older versions kept it)
++		for key, sig in pairs(was.sig) do
++			any = true
++			out[key] = ((was.fac and was.fac[key]) or "") .. "^" .. sig .. "^" .. (was.at[key] or 0)
++		end
++		return out, any, was.fac == nil
++	end
++	local p = OctoRankDB.masterNoted
++	p = type(p) == "table" and p.text or {}
++	for i = 1, getn(p) do
++		for key, rest in string.gfind(p[i], "([^\n^]+)^([^\n]+)") do out[key] = rest any = true end
++	end
++	return out, any, false
++end
++-- the old three tables into the text, on every character (only a master's own login did: the others carried 2 MB along)
++local function packOld()
++	local was = OctoRankDB.masterSeen
++	if type(was) ~= "table" or was.fac == nil then return end
++	local lines = {}
++	for key, rest in pairs((noted())) do lines[key] = key .. "^" .. rest end
++	OctoRankDB.masterNoted = { at = 0, text = packLines(lines) }   -- (no n: the next feed is read in full)
++	OctoRankDB.masterSeen = nil
++end
++B.PackOld = packOld
+ function B.NoteMasterLines(text, synced)
+-	if not (B.CanMaster and B.CanMaster()) or not OctoRankDB or not synced then return end
+-	local first = (OctoRankDB.masterSeen == nil)
+-	local ms = OctoRankDB.masterSeen or { sig = {}, at = {} }
+-	OctoRankDB.masterSeen = ms
++	if not (B.CanMaster and B.CanMaster()) or not OctoRankDB or not synced or not text then return end
++	-- (this very file was noted before: another character's login, or a reload)
++	local have = OctoRankDB.masterNoted
++	if type(have) == "table" and have.at == synced and have.n and not OctoRankDB.masterSeen then
++		B.chronLines = have.n
++		return
++	end
+ 	-- (and its faction: a corrected faction - e.g. High Elves counted as Alliance - goes out
+ 	-- again too; the first time a line's faction is seen it's only noted, so nothing floods)
+-	-- (the first time this runs on a master that has been feeding: every line goes out
++	-- (upgrade: the first time this runs on a master that has been feeding: every line goes out
+ 	-- once, so factions corrected before now reach everyone too)
+-	local upgrade = (ms.fac == nil) and not first
+-	ms.fac = ms.fac or {}
+-	local present = {}
++	local seen, any, upgrade = noted()
++	local first = not any
++	local lines, n = {}, 0
+ 	for line in string.gfind(text, "[^\r\n]+") do
+ 		local key, sig, ended, fac = lineKey(line)
+ 		if key then
+-			present[key] = true
+-			local facChanged = fac and ms.fac[key] and ms.fac[key] ~= fac
+-			if ms.sig[key] ~= sig or facChanged or upgrade then
+-				ms.at[key] = first and ended or synced
+-				ms.sig[key] = sig
+-			end
+-			ms.fac[key] = fac
++			local t = string.sub(key, 1, 2)
++			if t == "C|" or t == "K|" then n = n + 1 end
++			local at
++			local _, _, wasFac, wasSig, wasAt = string.find(seen[key] or "", "^([^^]*)^([^^]*)^(%d+)$")
++			local facChanged = fac and wasFac and wasFac ~= "" and wasFac ~= fac
++			if wasSig ~= sig or facChanged or upgrade then at = first and ended or synced else at = wasAt end
++			lines[key] = key .. "^" .. (fac or "") .. "^" .. sig .. "^" .. at
+ 		end
+ 	end
+-	for k in pairs(ms.sig) do
+-		if not present[k] then ms.sig[k] = nil; ms.at[k] = nil; ms.fac[k] = nil end
++	OctoRankDB.masterNoted = { at = synced, n = n, text = packLines(lines) }
++	OctoRankDB.masterSeen = nil
++	B.chronLines = n   -- (how many times it has: said in the hello)
++end
++-- identity -> when the master first saw the time as it is now
++local function firstSeen()
++	local out = {}
++	for key, rest in pairs((noted())) do
++		local _, _, at = string.find(rest, "%^(%d+)$")
++		out[key] = tonumber(at or "")
+ 	end
++	return out
+ end
+ 
+ -- pack the master's lines newer than "since" into a stream
+ local function buildStream(since)
+-	local raw = B.chronRaw
++	local raw = chronFile()
+ 	if not raw then return end
+-	local ms = OctoRankDB and OctoRankDB.masterSeen
++	local first = firstSeen()
+ 	local sid = b36(time())
+ 	local dict, n, out, buf, names = {}, 0, {}, {}, {}
+ 	local recs = 0
+@@ -1101,7 +1285,7 @@ local function buildStream(since)
+ 			local ended = tonumber(t == "C|" and p[7] or p[8]) or 0
+ 			-- what changed since the asker's copy (when the master noted it), else by raid date
+ 			local key = lineKey(line)
+-			local seen = key and ms and ms.at[key]
++			local seen = key and first[key]
+ 			if since == 0 or (seen and seen > since) or (not seen and ended >= since - FEED_MARGIN) then
+ 				local rec
+ 				if t == "C|" then
+@@ -1121,7 +1305,7 @@ local function buildStream(since)
+ 		end
+ 	end
+ 	flush()
+-	local c = B.chron
++	local c = B.src
+ 	feedSend("B~" .. sid .. "~" .. (c and c.synced or 0) .. "~" .. since .. "~" .. getn(out) .. "~" .. clean(c and c.server or "?"))
+ 	for i = 1, getn(out) do feedSend(out[i]) end
+ 	feedSend("E~" .. sid .. "~" .. getn(out))
+@@ -1134,11 +1318,11 @@ end
+ 
+ -- a raid's boss list, in parts that fit a chat message (on its own short queue)
+ local function sendLog(slug)
+-	local line = B.chronRawL and B.chronRawL[slug]
+-	if not line then return end
+ 	local now = GetTime()
+-	if logSent[slug] and now - logSent[slug] < 30 then return end   -- just sent: everyone asking got it
+-	if getn(logq) + floor(string.len(line) / 200) + 1 > LOGQ_MAX then return end
++	if logSent[slug] and now - logSent[slug] < 30 then return true end   -- just sent: everyone asking got it
++	local line = logLine(slug)
++	if not line then return false end
++	if getn(logq) + floor(string.len(line) / 200) + 1 > LOGQ_MAX then return true end
+ 	logSent[slug] = now
+ 	local parts = {}
+ 	local i = 1
+@@ -1151,6 +1335,7 @@ local function sendLog(slug)
+ 		local part = string.gsub(string.gsub(parts[k], "~", " "), "|", "^")
+ 		tinsert(logq, FEED .. "~L~" .. clean(slug) .. "~" .. k .. "~" .. getn(parts) .. "~" .. part)
+ 	end
++	return true
+ end
+ 
+ ------------------------------------------------------------------ player side
+@@ -1170,15 +1355,18 @@ end
+ -- what did arrive is kept, but "synced" stays where it was and the next ask
+ -- starts from the same point.
+ local function applyStream(s, sender, partial)
++	local first = B.HaveSynced() == 0 and not partial
+ 	local f = store()
+-	local first = (f.synced or 0) == 0 and not partial
+-	for key, line in pairs(s.lines) do f.lines[key] = line end
+-	-- times older than half a year drop off (the helper reads 90 days)
++	local lines = newLines(f)
++	for key, line in pairs(s.lines) do lines[key] = line end
++	-- times older than half a year drop off (the helper reads 90 days); the download's own by f.cut
+ 	local old = time() - 180 * 86400
+-	for key, line in pairs(f.lines) do
+-		if lineEnded(line) < old then f.lines[key] = nil end
++	for key, line in pairs(lines) do
++		if lineEnded(line) < old then lines[key] = nil end
+ 	end
+-	f.server, f.from, f.dirty = s.server, sender, true
++	f.text, f.cut = packLines(lines), old
++	newRev = newRev + 1
++	f.server, f.from = s.server, sender
+ 	if partial then f.part = math.max(f.part or 0, s.synced) else f.synced = s.synced end
+ 	local n = 0
+ 	for _ in pairs(s.lines) do n = n + 1 end
+@@ -1187,10 +1375,7 @@ local function applyStream(s, sender, partial)
+ 	elseif not partial then
+ 		B.FeedDone(sender, n)
+ 	end
+-	if B:LoadChronicle() then
+-		B.rivalsDirty = true
+-		if W.UI and W.UI.mode == "rankings" then W.UI:Refresh() end
+-	end
++	if B:LoadChronicle() and W.UI and W.UI.mode == "rankings" then W.UI:Refresh() end
+ end
+ 
+ local function decode(s, rec)
+@@ -1246,10 +1431,10 @@ function B:FeedReceive(msg, sender)
+ 		-- B.master: the best server heard lately (shown in Rankings, asked for raid details)
+ 		if not B.master or GetTime() - B.master.at > 75 or B.master.name == sender or better(s, B.master) then B.master = s end
+ 		if not feedOn() or B.IsMaster() then return end
+-		local mine = OctoRankDB.feed and OctoRankDB.feed.synced or 0
++		local mine = B.HaveSynced()
+ 		-- the helper's own file counts too: no need to ask if it's as fresh
+-		local c = B.chron
+-		local behind = s.synced > mine and not (c and not B.chronFeed and (c.synced or 0) >= s.synced)
++		local c = B.src
++		local behind = s.synced > mine and not (c and c.file and (c.synced or 0) >= s.synced)
+ 		B.MasterHeard(sender, behind)
+ 		if behind and not want then want = { at = GetTime() + 3 + math.random(12), since = mine } end
+ 	elseif kind == "A" then
+@@ -1258,23 +1443,22 @@ function B:FeedReceive(msg, sender)
+ 		if not isLead() then return end
+ 		local now = GetTime()
+ 		if askedA[sender] and now - askedA[sender] < A_EVERY then return end
+-		if since >= (B.chron and B.chron.synced or 0) then return end            -- nothing newer to send
++		if since >= (B.src and B.src.synced or 0) then return end            -- nothing newer to send
+ 		if curSince and getn(feedq) > 0 and since >= curSince then return end   -- the stream going out covers it
+ 		askedA[sender] = now
+-		if since < (B.chron and B.chron.synced or 0) - FULL_AGE then pendingFull = true
++		if since < (B.src and B.src.synced or 0) - FULL_AGE then pendingFull = true
+ 		else pendingSince = math.min(pendingSince or since, since) end
+ 	elseif kind == "Q" then
+-		if not isLead() or not p[3] or not (B.chronRawL and B.chronRawL[p[3]]) then return end
++		if not isLead() or not p[3] then return end
+ 		local now = GetTime()
+ 		local q = askedQ[sender]
+ 		if not q or now - q.since > Q_WINDOW then q = { since = now, n = 0 }; askedQ[sender] = q end
+ 		if q.n >= Q_MAX then return end
+-		q.n = q.n + 1
+-		sendLog(p[3])
++		if sendLog(p[3]) then q.n = q.n + 1 end
+ 	elseif kind == "B" then
+ 		if not feedOn() or B.IsMaster() then return end
+ 		local since, synced = tonumber(p[5]) or 0, tonumber(p[4]) or 0
+-		local mine = OctoRankDB.feed and OctoRankDB.feed.synced or 0
++		local mine = B.HaveSynced()
+ 		-- only useful if it starts where we are (or from scratch) and is newer
+ 		if synced <= mine or (since > 0 and since > mine) then return end
+ 		recv[p[3]] = { since = since, synced = synced, total = tonumber(p[6]) or 0, server = p[7], got = 0, dict = {}, lines = {}, from = sender, at = GetTime(), t0 = GetTime() }
+@@ -1321,12 +1505,12 @@ function B:FeedReceive(msg, sender)
+ 		if string.sub(line, 1, 2) == "L|" then
+ 			local f = store()
+ 			-- (one the download didn't have: these count towards the 200 cap)
+-			if not f.logs[slug] then f.asked = f.asked or {}; f.asked[slug] = true end
++			f.logs, f.asked, f.logAt = f.logs or {}, f.asked or {}, f.logAt or {}
++			f.asked[slug] = true
+ 			f.logs[slug] = line
+-			f.logAt = f.logAt or {}
+ 			f.logAt[slug] = time()
+-			f.dirty = true
+-			if B:LoadChronicle() and W.UI and W.UI.mode == "rankings" then W.UI:Refresh() end
++			logSlug = nil   -- (looked for a moment ago and not there)
++			if B.chronFeed and W.UI and W.UI.mode == "rankings" then W.UI:Refresh() end
+ 		end
+ 	end
+ end
+@@ -1349,7 +1533,7 @@ W:Every(1, function()
+ 	if isLead() then
+ 		if now - lastHello > 60 and chanId() then
+ 			lastHello = now
+-			local c = B.chron
++			local c = B.src
+ 			feedSend("H~" .. (c and c.synced or 0) .. "~" .. (B.chronLines or 0) .. "~" .. clean(c and c.server or "?") .. "~" .. (B.IsMaster() and "1" or "0"))
+ 		end
+ 		-- start a stream someone asked for: one at a time, a minute apart, a full
+@@ -1366,7 +1550,7 @@ W:Every(1, function()
+ 			end
+ 		end
+ 	elseif want and now >= want.at then
+-		local mine = OctoRankDB.feed and OctoRankDB.feed.synced or 0
++		local mine = B.HaveSynced()
+ 		want = nil
+ 		-- the master answers one ask per 10 minutes: don't ask more than every 5
+ 		-- the master sends updates once an hour: asking every 20 minutes is plenty
+@@ -1393,10 +1577,8 @@ W:Every(60, function()
+ 	for slug, t in pairs(askedLog) do
+ 		if now - t > 60 then askedLog[slug] = nil; logParts[slug] = nil end
+ 	end
+-	local f = OctoRankDB and OctoRankDB.feed
+-	-- (only lists asked for over the channel count: the download's are bounded by
+-	-- B:SeedSnapshot. Before, this deleted those 1,100+ one a minute, and each time the whole
+-	-- feed was rebuilt and re-read - megabytes of garbage a minute, for hours.)
++	local f = newTimes()
++	-- (only lists asked for over the channel are saved: the download's are read from it)
+ 	local asked = f and f.asked
+ 	if asked then
+ 		local n = 0
+@@ -1414,7 +1596,6 @@ W:Every(60, function()
+ 				if f.logAt then f.logAt[oldest] = nil end
+ 				n = n - 1
+ 			end
+-			f.dirty = true
+ 		end
+ 	end
+ 	for n, t in pairs(askedA) do if now - t > A_EVERY then askedA[n] = nil end end
+@@ -1545,7 +1726,7 @@ W:Every(30, function()
+ 	if not staleAt or staleAt < 0 or GetTime() < staleAt or not OctoRankDB then return end
+ 	staleAt = -1
+ 	if B.CanMaster() then return end
+-	local synced = (B.chron and B.chron.synced) or B.FeedSynced()
++	local synced = (B.src and B.src.synced) or B.FeedSynced()
+ 	if not synced or synced <= 0 or time() - synced < 3 * 86400 then return end
+ 	local today = date("%Y-%m-%d")
+ 	if OctoRankDB.opts.staleTold == today then return end
+diff --git a/octorank/Chronicle/advancedlogging/core.lua b/octorank/Chronicle/advancedlogging/core.lua
+index 304d464..2d004b3 100644
+--- a/octorank/Chronicle/advancedlogging/core.lua
++++ b/octorank/Chronicle/advancedlogging/core.lua
+@@ -171,7 +171,8 @@ function ChronicleLog:Init()
+         local autoSave = (event == "PLAYER_REGEN_ENABLED" and self:GetSetting("autoCombatSave"))
+         -- Always process zone changes (for auto-enable/disable even when logging is off)
+         if event == "PLAYER_ENTERING_WORLD" then
+-            ChronicleLog:FlushToFile()
++            -- (24 Dec 2026) not recording: nothing to save. The name of every zone was written to disk all the same
++            if ChronicleLog:IsEnabled() then ChronicleLog:FlushToFile() else ChronicleLog:FinishPendingFlush() end
+         elseif autoSave then
+             -- PERF: spread over the next frames instead of one freeze
+             ChronicleLog:FlushToFile(true)
+@@ -208,8 +209,13 @@ end
+ --- Enables combat logging and registers all events.
+ --- Does nothing if already enabled.
+ function ChronicleLog:Enable()
+-    if not self.frame then if Chronicle and Chronicle.Init then Chronicle:Init() end if not self.frame then self:Init() end end
+     if self.enabled then return end
++    -- (pfUI Octo, 4 Dec 2026, Snijah: "core.lua:224: attempt to index field 'frame' (a nil value)" recording MC)
++    -- started before Init ran: start it now instead of failing
++    if not self.frame then
++        if Chronicle and Chronicle.Init then Chronicle:Init() end
++        if not self.frame then self:Init() end
++    end
+     self.enabled = true
+     self:SetSetting("enabled", true)
+ 
+@@ -778,6 +784,8 @@ end
+ --- Call this after clearing logs to provide context for new entries.
+ function ChronicleLog:WriteZoneInfo(force)
+     if not force and not self:IsEnabled() then return end
++    -- (not recording: only the zone you are in is kept, for a recording started here)
++    if not self:IsEnabled() then self:ClearBuffer() end
+     
+     local zoneName = GetRealZoneText() or ""
+     local zoneLower = strlower(zoneName)
+@@ -1656,7 +1664,7 @@ end
+ --- Handles PLAYER_LEAVING_WORLD events.
+ --- Flushes the log buffer to file on logout/disconnect/reload.
+ function ChronicleLog:PLAYER_LEAVING_WORLD()
+-    if self.bufferSize > 0 or self.pendingFlush then
++    if (self.bufferSize > 0 and self:IsEnabled()) or self.pendingFlush then
+         self:FlushToFile()
+     end
+ end
+diff --git a/octorank/Chronicle/core.lua b/octorank/Chronicle/core.lua
+index 85355e3..656ff73 100644
+--- a/octorank/Chronicle/core.lua
++++ b/octorank/Chronicle/core.lua
+@@ -36,7 +36,7 @@ end
+ 
+ function Chronicle:OnEvent(event, arg1)
+ 	if event == "ADDON_LOADED" then
+-		if arg1 == "pfUI" then
++		if arg1 == UpsiUI_Folder then
+ 			self.chronicleCompanionLoaded = true
+ 			self:Init()
+ 			ChronicleMinimapButton:SetShown(ChronicleLog:GetSetting("showMinimapIcon") == true)
+diff --git a/octorank/Chronicle/sidekick.lua b/octorank/Chronicle/sidekick.lua
+index a098e14..f178ed5 100644
+--- a/octorank/Chronicle/sidekick.lua
++++ b/octorank/Chronicle/sidekick.lua
+@@ -264,6 +264,9 @@ frame:SetScript("OnUpdate", function()
+     local visible = Sidekick.IsTrayVisible and Sidekick:IsTrayVisible()
+     if Sidekick.elapsed >= (visible and 2 or 10) then
+         Sidekick.elapsed = 0
+-        Sidekick:Poll()
++        -- (24 Dec 2026) its answers are read from a file: only while its list is open or an upload is under way (it was
++        -- read every ten seconds for everybody)
++        if not Sidekick.pending then Sidekick:LoadPending() end
++        if visible or (Sidekick.pending and next(Sidekick.pending)) then Sidekick:Poll() end
+     end
+ end)
+diff --git a/octorank/ChronicleLoader.lua b/octorank/ChronicleLoader.lua
+index 8136eea..6fd65f8 100644
+--- a/octorank/ChronicleLoader.lua
++++ b/octorank/ChronicleLoader.lua
+@@ -10,32 +10,6 @@ if ORANK_SKIP then return end
+ 
+ WDI_CHRON_SKIP = IsAddOnLoaded("ChronicleCompanion") and true or false
+ 
+--- nampower 5 removed six event CVars (since 4.5.0 registering the event
+--- switches it on) and GetCVar / SetCVar on those names now raise an error.
+--- Chronicle's ChronicleLog:Enable still sets them, so calls on those six
+--- names can't fail any more: SetCVar does nothing, GetCVar answers "1".
+--- Every other CVar, and nampower 4.x, behave exactly as before. pfUI Octo
+--- and WhoDidIt carry the same lines (whichever loads first puts it in).
+-if not NP_CVAR_SHIM and GetCVar and SetCVar then
+-	NP_CVAR_SHIM = true
+-	local gone = { NP_EnableAuraCastEvents = true, NP_EnableAutoAttackEvents = true, NP_EnableSpellStartEvents = true,
+-		NP_EnableSpellGoEvents = true, NP_EnableSpellHealEvents = true, NP_EnableSpellEnergizeEvents = true }
+-	local get, set = GetCVar, SetCVar
+-	GetCVar = function(name)
+-		if name and gone[name] then
+-			local ok, v = pcall(get, name)
+-			if ok then return v end
+-			return "1"
+-		end
+-		return get(name)
+-	end
+-	SetCVar = function(name, value, extra)
+-		if name and gone[name] then pcall(set, name, value) return end
+-		if extra ~= nil then return set(name, value, extra) end
+-		return set(name, value)
+-	end
+-end
+-
+ -- the version Chronicle writes into its log header and shows in /chronicle
+ function WDI_ChronVersion()
+ 	return WDI_CHRON_VERSION or ""
+diff --git a/octorank/Core.lua b/octorank/Core.lua
+index 2ea1a89..5521bc1 100644
+--- a/octorank/Core.lua
++++ b/octorank/Core.lua
+@@ -194,13 +194,11 @@ end)
+ local DEFAULTS = {
+ 	noMinimap = true,         -- (pfUI Octo) the sidebar's OctoRanks entry and /orank open it
+ 	shareBoard = true,        -- the hidden realm channel: raid times from the master feed, 5-man runs
+-	chronStartOnPull = true,  -- the logger, once you've said yes (Logs.lua)
+-	chronSaveOnFight = true,
+ 	chronSplit = true,        -- an own numbered log file for every raid and 5-man run
+ }
+ 
+ W:On("ADDON_LOADED", function(name)
+-	if name ~= "pfUI" then return end
++	if name ~= UpsiUI_Folder then return end
+ 	if type(OctoRankDB) ~= "table" then OctoRankDB = {} end
+ 	OctoRankDB.opts = OctoRankDB.opts or {}
+ 	if pfUI_config and pfUI_config.disabled and pfUI_config.disabled.octorank == "1" then
+@@ -208,6 +206,7 @@ W:On("ADDON_LOADED", function(name)
+ 		frame:SetScript("OnEvent", nil)
+ 		frame:SetScript("OnUpdate", nil)
+ 		if ChronicleEventFrame then ChronicleEventFrame:UnregisterAllEvents() end
++		WDI_RAIDTIMES = nil   -- 1.4 MB of raid times nobody will look at (24 Dec 2026)
+ 	end
+ 	for k, v in pairs(DEFAULTS) do
+ 		if OctoRankDB.opts[k] == nil then OctoRankDB.opts[k] = v end
+diff --git a/octorank/Guard.lua b/octorank/Guard.lua
+index 01ddabc..2d8e9ea 100644
+--- a/octorank/Guard.lua
++++ b/octorank/Guard.lua
+@@ -1,4 +1,4 @@
+---[[--------------------------------------------------------------------
++if UpsiUI_Skip then return end --[[--------------------------------------------------------------------
+ 	pfUI Octo: OctoRanks (made by tools\Sync-OctoRank.ps1 - do not edit)
+ 
+ 	OctoRank built into pfUI. Every file here starts with
+diff --git a/octorank/Locale.lua b/octorank/Locale.lua
+index c8c1927..7c1c8a2 100644
+--- a/octorank/Locale.lua
++++ b/octorank/Locale.lua
+@@ -313,7 +313,7 @@ end
+ ------------------------------------------------------------------ choosing
+ 
+ W:On("ADDON_LOADED", function(name)
+-	if name ~= "pfUI" then return end
++	if name ~= UpsiUI_Folder then return end
+ 	local o = OctoRankDB.opts
+ 	if not (o.lang and Loc.BY[o.lang]) then o.lang = CLIENT[GetLocale and GetLocale() or ""] or "en" end
+ 	Loc.Load(o.lang)
+diff --git a/octorank/Logs.lua b/octorank/Logs.lua
+index 6f4178f..26b7947 100644
+--- a/octorank/Logs.lua
++++ b/octorank/Logs.lua
+@@ -92,7 +92,7 @@ local function watchSettings()
+ end
+ 
+ W:On("ADDON_LOADED", function(name)
+-	if name ~= "pfUI" then return end
++	if name ~= UpsiUI_Folder then return end
+ 	watchSettings()
+ 	if OctoRankDB.opts.chronUse ~= true then quiet() end
+ end)
+@@ -368,9 +368,9 @@ local function hook()
+ 	end
+ 	-- lines written per file (a file nothing went into yet can still be renamed)
+ 	local flush = ChronicleLog.FlushToFile
+-	ChronicleLog.FlushToFile = function(self)
++	ChronicleLog.FlushToFile = function(self, deferred)
+ 		local c = L.target and L.cur
+-		local n = flush(self)
++		local n = flush(self, deferred)   -- (deferred was lost here: the whole fight was written in one frame)
+ 		if c and n and n > 0 then
+ 			c.lines = (c.lines or 0) + n
+ 			c.last = time()
+@@ -384,7 +384,7 @@ local function hook()
+ 		return zoneInfo(self, force)
+ 	end
+ end
+-W:On("ADDON_LOADED", function(name) if name == "pfUI" then hook() end end)
++W:On("ADDON_LOADED", function(name) if name == UpsiUI_Folder then hook() end end)
+ 
+ -- a loading screen: the next settled zone picks the file (Chronicle has flushed what came
+ -- before into the old one)
+@@ -400,23 +400,3 @@ W:On("PLAYER_REGEN_DISABLED", function()
+ end)
+ W:Every(1, function() if OctoRankDB and hooked then settleFile() end end)
+ 
+------------------------------------------------------------------- hooks from the tracker
+-
+--- a boss was pulled (only in a raid or a 5-man: training dummies count as world bosses, and
+--- one in a city started logging the open world, 16 Oct 2026)
+-function L:OnFightStart()
+-	if L.cur and L.cur.skip and L.target == L.cur.file then return end   -- "Don't log this raid"
+-	local inInst, typ = IsInInstance()
+-	if not inInst or (typ ~= "raid" and typ ~= "party") then return end
+-	if OctoRankDB.opts.chronStartOnPull and L:Available() and L:Allowed() and not ChronicleLog:IsEnabled() then
+-		ChronicleLog:Enable()
+-		W.Print("Chronicle logging |cff33ff33started|r for the pull.")
+-	end
+-end
+-
+--- a boss fight ended (rec = the saved report)
+-function L:OnFightEnd(rec)
+-	if OctoRankDB.opts.chronSaveOnFight and L:Enabled() and not rec.demo then
+-		L:Save(true)
+-	end
+-end
+diff --git a/octorank/UI.lua b/octorank/UI.lua
+index 8bc8144..bcf881f 100644
+--- a/octorank/UI.lua
++++ b/octorank/UI.lua
+@@ -35,6 +35,8 @@ UI.COL = {
+ UI.FONT = pfUI_DIR .. "fonts\\FiraSansCondensed-Regular.ttf"
+ UI.FONT_BOLD = pfUI_DIR .. "fonts\\FiraSansCondensed-SemiBold.ttf"
+ UI.FONTS = {}
++-- (24 Dec 2026) made with the window, the first time somebody opens it (Build below)
++local function MakeFonts()
+ if CreateFont then
+ 	for _, name in ipairs({ "GameFontNormal", "GameFontNormalSmall", "GameFontNormalLarge",
+ 		"GameFontHighlight", "GameFontHighlightSmall", "GameFontDisable", "GameFontDisableSmall" }) do
+@@ -67,6 +69,7 @@ if CreateFont then
+ 		end
+ 	end
+ end
++end
+ -- Fira Sans (Locale.lua swaps UI.FONT for Chinese / Korean; the flags' names keep Fira)
+ UI.FIRA = UI.FONT
+ -- every button in the window (UI.Fit shrinks a translated label that's too wide)
+@@ -132,6 +135,74 @@ function UI.SkinSelect(b, on)
+ 	if on then b:LockHighlight() else b:UnlockHighlight() end
+ end
+ 
++------------------------------------------------------------------ pictures of the raids and dungeons
++
++-- names from the client's own file lists (8 Oct 2026; ZG, MC, BWL, Naxx, ES and Karazhan also
++-- checked in game with /orank art). The first that loads is used; none = a plain header.
++do   -- (a block: UI.lua is near Lua 5.0's 200 file-level locals)
++local LS = "Interface\\Glues\\LoadingScreens\\"
++UI.ART = {
++	["Zul'Gurub"]               = { LS .. "LoadScreenZulGurub" },
++	["Molten Core"]             = { LS .. "LoadScreenMoltenCore" },
++	["Blackwing Lair"]          = { LS .. "LoadScreenBlackwingLair" },
++	["Naxxramas"]               = { LS .. "LoadScreenNaxxramas" },
++	["Emerald Sanctum"]         = { LS .. "LoadScreenEmeraldSanctum" },
++	["Tower of Karazhan"]       = { LS .. "LoadScreenKarazhan" },
++	["Lower Tower of Karazhan"] = { LS .. "LoadScreenKarazhan" },
++	["Upper Tower of Karazhan"] = { LS .. "LoadScreenKarazhan" },
++	["Onyxia's Lair"]           = { LS .. "LoadScreenRaid" },   -- vanilla gave her lair no picture of its own: the general raid one
++	["Ruins of Ahn'Qiraj"]      = { LS .. "LoadScreenAhnQiraj20man" },
++	["Ahn'Qiraj"]               = { LS .. "LoadScreenAhnQiraj40man" },
++}
++-- 5-man dungeons by "5:" .. key (Data.lua D.DUNGEONS names each one's loading screen;
++-- the general dungeon one if the game hasn't got it)
++for i = 1, getn(W.Data.DUNGEONS or {}) do
++	local d = W.Data.DUNGEONS[i]
++	UI.ART["5:" .. d.key] = { LS .. d.art, LS .. "LoadScreenDungeon" }
++end
++end
++UI.artOK = {}
++-- the first path the game can load; SetTexture says whether it could
++function UI.FirstArt(paths)
++	if not UI.artTest then UI.artTest = UIParent:CreateTexture(nil, "BACKGROUND") end
++	for i = 1, getn(paths) do
++		local p = paths[i]
++		if UI.artOK[p] == nil then UI.artOK[p] = UI.artTest:SetTexture(p) and true or false end
++		if UI.artOK[p] then return p end
++	end
++end
++function UI.ZoneArt(zone)
++	local paths = UI.ART[zone or ""]
++	local p = paths and UI.FirstArt(paths)
++	-- the middle band of the picture, faded: text stays readable over it
++	if p then return { p, 0.4, 0, 1, 0.38, 0.62 } end
++end
++
++------------------------------------------------------------------ built when it is first opened
++
++UI.mode = "rankings"
++UI.rk = { view = "kills" }   -- rankings state: view, realm, faction, inst, boss
++
++-- (24 Dec 2026) the window was made at every login, opened or not: 250 buttons, texts and pictures, half a megabyte.
++-- What the other files call answers from here until then; the first Open / Toggle / SetMode builds it (Build puts
++-- the real ones in their place).
++local built, Build
++local function Need()
++	if built then return end
++	built = true
++	Build()
++	return true
++end
++function UI:Refresh() end      -- (nothing on screen to write again)
++function UI:ApplyMode() end
++function UI.Relabel() end
++function UI:Toggle() if Need() then UI:Toggle() end end
++function UI:Open() if Need() then UI:Open() end end
++function UI:SetMode(mode) if Need() then UI:SetMode(mode) end end
++
++Build = function()
++MakeFonts()
++
+ ------------------------------------------------------------------ list widget
+ 
+ local function CreateList(parent, nrows, rowh, width)
+@@ -623,8 +694,6 @@ for _, fs in ipairs({ leftHead, leftCount, rTitle, rInfo, rVerdict, hintText })
+ 
+ ------------------------------------------------------------------ the buttons
+ 
+-UI.mode = "rankings"
+-UI.rk = { view = "kills" }   -- rankings state: view, realm, faction, inst, boss
+ 
+ -- a row of buttons over the board
+ local function stripButtons(defs)
+@@ -803,47 +872,6 @@ local C_DIM   = "|cff888888"   -- dates, secondary text
+ local C_YOU   = "|cff66ccff"
+ local C_GUILD = "|cff33ff33"
+ 
+--- /orank art); nil = none, the header is plain
+--- names from the client's own file lists (8 Oct 2026; ZG, MC, BWL, Naxx, ES and Karazhan also
+--- checked in game with /orank art). The first that loads is used; none = a plain header.
+-do   -- (a block: UI.lua is near Lua 5.0's 200 file-level locals)
+-local LS = "Interface\\Glues\\LoadingScreens\\"
+-UI.ART = {
+-	["Zul'Gurub"]               = { LS .. "LoadScreenZulGurub" },
+-	["Molten Core"]             = { LS .. "LoadScreenMoltenCore" },
+-	["Blackwing Lair"]          = { LS .. "LoadScreenBlackwingLair" },
+-	["Naxxramas"]               = { LS .. "LoadScreenNaxxramas" },
+-	["Emerald Sanctum"]         = { LS .. "LoadScreenEmeraldSanctum" },
+-	["Tower of Karazhan"]       = { LS .. "LoadScreenKarazhan" },
+-	["Lower Tower of Karazhan"] = { LS .. "LoadScreenKarazhan" },
+-	["Upper Tower of Karazhan"] = { LS .. "LoadScreenKarazhan" },
+-	["Onyxia's Lair"]           = { LS .. "LoadScreenRaid" },   -- vanilla gave her lair no picture of its own: the general raid one
+-	["Ruins of Ahn'Qiraj"]      = { LS .. "LoadScreenAhnQiraj20man" },
+-	["Ahn'Qiraj"]               = { LS .. "LoadScreenAhnQiraj40man" },
+-}
+--- 5-man dungeons by "5:" .. key (Data.lua D.DUNGEONS names each one's loading screen;
+--- the general dungeon one if the game hasn't got it)
+-for i = 1, getn(W.Data.DUNGEONS or {}) do
+-	local d = W.Data.DUNGEONS[i]
+-	UI.ART["5:" .. d.key] = { LS .. d.art, LS .. "LoadScreenDungeon" }
+-end
+-end
+-UI.artOK = {}
+--- the first path the game can load; SetTexture says whether it could
+-function UI.FirstArt(paths)
+-	if not UI.artTest then UI.artTest = UIParent:CreateTexture(nil, "BACKGROUND") end
+-	for i = 1, getn(paths) do
+-		local p = paths[i]
+-		if UI.artOK[p] == nil then UI.artOK[p] = UI.artTest:SetTexture(p) and true or false end
+-		if UI.artOK[p] then return p end
+-	end
+-end
+-function UI.ZoneArt(zone)
+-	local paths = UI.ART[zone or ""]
+-	local p = paths and UI.FirstArt(paths)
+-	-- the middle band of the picture, faded: text stays readable over it
+-	if p then return { p, 0.4, 0, 1, 0.38, 0.62 } end
+-end
+ 
+ ------------------------------------------------------------------ Rankings view
+ 
+@@ -1788,10 +1816,6 @@ function UI:LogRows()
+ 		function() L:ToggleSetting("autoEnableInDungeon") end, "Chronicle setting.")
+ 	toggle("Save after every combat", L:Setting("autoCombatSave"),
+ 		function() L:ToggleSetting("autoCombatSave") end, "Chronicle setting: writes the log to disk whenever you leave combat.")
+-	toggle("Start logging when a boss is pulled", opts.chronStartOnPull,
+-		function() opts.chronStartOnPull = not opts.chronStartOnPull end, "OctoRank: a safety net in case logging was off when the boss was pulled.")
+-	toggle("Save after every boss fight", opts.chronSaveOnFight,
+-		function() opts.chronSaveOnFight = not opts.chronSaveOnFight end, "OctoRank: writes the log to disk after every kill or wipe.")
+ 	toggle("One log file per realm", L:Setting("includeRealmInFilename"),
+ 		function() L:ToggleSetting("includeRealmInFilename") end, "Chronicle setting: adds the realm to the file name.")
+ 	if src == "builtin" then
+@@ -1984,6 +2008,10 @@ W:Every(1.5, function()
+ 	if f:IsVisible() and UI.mode == "logs" then UI:Refresh() end
+ end)
+ 
++-- (the language was chosen at login, before this window was there)
++UI.Relabel()
++end   -- Build
++
+ ------------------------------------------------------------------ minimap button
+ 
+ -- where it sits: a direction (no trig, its units depend on the client build), dragged by hand
+@@ -2047,4 +2075,4 @@ function UI.UpdateMinimap()
+ 	placeMini()
+ 	mini:Show()
+ end
+-W:On("ADDON_LOADED", function(name) if name == "pfUI" then UI.UpdateMinimap() end end)
++W:On("ADDON_LOADED", function(name) if name == UpsiUI_Folder then UI.UpdateMinimap() end end)

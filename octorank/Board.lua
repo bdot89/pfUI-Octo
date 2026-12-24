@@ -1088,6 +1088,7 @@ end
 -- older version simply fills its own again.
 function B:SeedSnapshot()
 	if not OctoRankDB then return end
+	B.PackOld()
 	local text, at, server = download()
 	local old, f = OctoRankDB.feed, newTimes()
 	if type(old) ~= "table" or type(old.lines) ~= "table" then old = nil end
@@ -1187,6 +1188,16 @@ local function noted()
 	end
 	return out, any, false
 end
+-- the old three tables into the text, on every character (only a master's own login did: the others carried 2 MB along)
+local function packOld()
+	local was = OctoRankDB.masterSeen
+	if type(was) ~= "table" or was.fac == nil then return end
+	local lines = {}
+	for key, rest in pairs((noted())) do lines[key] = key .. "^" .. rest end
+	OctoRankDB.masterNoted = { at = 0, text = packLines(lines) }   -- (no n: the next feed is read in full)
+	OctoRankDB.masterSeen = nil
+end
+B.PackOld = packOld
 function B.NoteMasterLines(text, synced)
 	if not (B.CanMaster and B.CanMaster()) or not OctoRankDB or not synced or not text then return end
 	-- (this very file was noted before: another character's login, or a reload)

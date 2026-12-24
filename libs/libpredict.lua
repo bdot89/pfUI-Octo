@@ -18,7 +18,7 @@ setfenv(1, pfUI:GetEnvironment())
 if pfUI.api.libpredict then return end
 
 local senttarget
-local heals, ress, events, hots = {}, {}, {}, {}
+local heals, ress, hots = {}, {}, {}
 
 local PRAYER_OF_HEALING
 do -- Prayer of Healing
@@ -91,20 +91,6 @@ libpredict:SetScript("OnEvent", function()
     local name = UnitName(arg1)
     if ress[name] and not UnitIsDeadOrGhost(arg1) then
       ress[UnitName(arg1)] = nil
-    end
-  end
-end)
-
-pfUI.api.libclient.Every(libpredict, .5, function()
-  -- only housekeeping (readers check the end times themselves): twice a second
-  local now = GetTime()
-  if (this.tick or 0) > now then return end
-  this.tick = now + .5
-
-  -- update on timeout events
-  for timestamp, targets in pairs(events) do
-    if now >= timestamp then
-      events[timestamp] = nil
     end
   end
 end)
@@ -211,8 +197,7 @@ function libpredict:ParseChatMessage(sender, msg, comm)
 end
 
 function libpredict:AddEvent(time, target)
-  events[time] = events[time] or {}
-  table.insert(events[time], target)
+  -- (24 Dec 2026: a list was kept here that nobody read)
 end
 
 function libpredict:Heal(sender, target, amount, duration)
@@ -451,11 +436,14 @@ end)
 
 libpredict.sender = CreateFrame("Frame", "pfPredictionSender", UIParent)
 libpredict.sender.enabled = true
+local function Alone() return (GetNumRaidMembers() or 0) == 0 and (GetNumPartyMembers() or 0) == 0 end
 libpredict.sender.SendHealCommMsg = function(self, msg)
+  if Alone() then return end
   SendAddonMessage("HealComm", msg, "RAID")
   SendAddonMessage("HealComm", msg, "BATTLEGROUND")
 end
 libpredict.sender.SendResCommMsg = function(self, msg)
+  if Alone() then return end
   SendAddonMessage("CTRA", msg, "RAID")
   SendAddonMessage("CTRA", msg, "BATTLEGROUND")
 end

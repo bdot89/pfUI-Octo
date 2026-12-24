@@ -19,10 +19,39 @@
 #   powershell -ExecutionPolicy Bypass -File tools\Sync-OctoRank.ps1 [-Src <OctoRank folder>]
 param(
   [string]$AddOns = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)),
-  [string]$Src = ""
+  [string]$Src = "",
+  # (24 Dec 2026) after an edit in octorank\: writes our own changes to tools\octorank.patch, touches nothing else
+  [switch]$MakePatch,
+  # (for -MakePatch itself) without our changes and without the raid times
+  [switch]$Plain
 )
 $ErrorActionPreference = "Stop"
 $pfui = Split-Path -Parent $PSScriptRoot
+if ($MakePatch) {
+  # the add-on's files as this script makes them, in a folder of their own; the rest of ours is the patch
+  $work = Join-Path $env:TEMP ("octorank-sync-" + [Guid]::NewGuid().ToString("N").Substring(0, 8))
+  try {
+    New-Item -ItemType Directory -Force (Join-Path $work "a\tools"), (Join-Path $work "b") | Out-Null
+    foreach ($f in "Sync-OctoRank.ps1", "OwnRank.pl", "Rebrand.pl", "Folder.pl", "MakeToc.pl") { Copy-Item (Join-Path $PSScriptRoot $f) (Join-Path $work "a\tools") }
+    Copy-Item (Join-Path $pfui "pfUI.toc") (Join-Path $work "a")
+    & (Join-Path $work "a\tools\Sync-OctoRank.ps1") -AddOns $AddOns -Src $Src -Plain | Out-Null
+    Copy-Item -Recurse (Join-Path $pfui "octorank") (Join-Path $work "b\octorank")
+    foreach ($side in "a", "b") {
+      Remove-Item -Force (Join-Path $work "$side\octorank\RaidTimes.lua") -ErrorAction SilentlyContinue
+      foreach ($f in Get-ChildItem -Recurse -Include *.lua, *.xml, *.txt (Join-Path $work "$side\octorank")) {
+        $t = [IO.File]::ReadAllText($f.FullName)
+        [IO.File]::WriteAllText($f.FullName, $t.Replace("`r`n", "`n"), (New-Object Text.UTF8Encoding($false)))
+      }
+    }
+    foreach ($d in "tools", "pfUI.toc", "UpsiUI.toc") { Remove-Item -Recurse -Force (Join-Path $work "a\$d") -ErrorAction SilentlyContinue }
+    $patch = Join-Path $PSScriptRoot "octorank.patch"
+    Push-Location $work
+    try { & git -c core.autocrlf=false -c core.safecrlf=false -c core.quotepath=false diff --no-index --no-color --no-prefix --no-renames -U3 "--output=$patch" a b 2>$null } finally { Pop-Location }
+    $p = [IO.File]::ReadAllText($patch) -replace '(?m)^--- a/', '--- a/' -replace '(?m)^\+\+\+ b/', '+++ b/'
+    "tools\octorank.patch: {0} files" -f ([regex]::Matches($p, '(?m)^diff --git')).Count
+  } finally { if (Test-Path $work) { Remove-Item -Recurse -Force $work } }
+  return
+}
 $src = if ($Src) { $Src } else { Join-Path $AddOns "OctoRank" }
 $srcToc = Join-Path $src "OctoRank.toc"
 if (-not (Test-Path $srcToc)) { throw "missing $srcToc" }
@@ -186,7 +215,15 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "Folder.pl failed" }
   & $perl (Join-Path $PSScriptRoot "MakeToc.pl")
   if ($LASTEXITCODE -ne 0) { throw "MakeToc.pl failed" }
+  # (24 Dec 2026) the parts nothing here can call go, then our own changes (OwnRank.pl, octorank.patch)
+  & $perl (Join-Path $PSScriptRoot "OwnRank.pl") cut
+  if ($LASTEXITCODE -ne 0) { throw "OwnRank.pl cut failed" }
+  if (-not $Plain) {
+    & $perl (Join-Path $PSScriptRoot "OwnRank.pl") patch
+    if ($LASTEXITCODE -ne 0) { throw "OwnRank.pl patch failed" }
+  }
 } finally { Pop-Location }
 "octorank\ built: " + $load.Count + " files, OctoRank $version ($engine)"
+if ($Plain) { return }
 # (12 Dec 2026) the OctoRank folder's raid times are often old: take WhoDidIt's when newer
 & (Join-Path $PSScriptRoot "Sync-RaidTimes.ps1") -AddOns $AddOns

@@ -48,7 +48,8 @@ local spellindex = {}
 function libspell.GetSpellIndex(name, rank)
   if not name then return end
   name = string.lower(name)
-  local cache = spellindex[name..(rank and ("("..rank..")") or "")]
+  local asked = name..(rank and ("("..rank..")") or "")
+  local cache = spellindex[asked]
   if cache then return cache[1], cache[2] end
 
   if not rank then rank = libspell.GetSpellMaxRank(name) end
@@ -60,6 +61,8 @@ function libspell.GetSpellIndex(name, rank)
       local spellName, spellRank = GetSpellName(id, bookType)
       if rank and rank == spellRank and name == string.lower(spellName) then
         spellindex[name.."("..rank..")"] = { id, bookType }
+        -- (24 Dec 2026: asked without a rank it was written under another name, so the book was read every time)
+        spellindex[asked] = spellindex[name.."("..rank..")"]
         return id, bookType
       elseif not rank and name == string.lower(spellName) then
         spellindex[name] = { id, bookType }
@@ -69,6 +72,7 @@ function libspell.GetSpellIndex(name, rank)
   end
 
   spellindex[name..(rank and ("("..rank..")") or "")] = { nil }
+  spellindex[asked] = { nil }
   return nil
 end
 

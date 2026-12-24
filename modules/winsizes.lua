@@ -42,7 +42,7 @@ local function Apply(name)
   if not f.szSet or math.abs(now - f.szSet) > .001 then f.szBase = now end
   local want = (f.szBase or 1) * SZ.Want(name)
   if math.abs(want - now) > .001 then f:SetScale(want) end
-  f.szSet = want
+  f.szSet, SZ.used = want, true
 end
 function SZ.Set(key, v)
   Store()[key] = math.floor(v * 100 + .5) / 100
@@ -58,6 +58,8 @@ local tick = CreateFrame("Frame")
 pfUI.api.libclient.Every(tick, .5, function()
   if (this.at or 0) > GetTime() then return end
   this.at = GetTime() + .5
+  -- (24 Dec 2026: nobody has changed a size - 340 questions a second for nothing)
+  if not SZ.used and not next(Store()) then return end
   for _, w in ipairs(SZ.LIST) do
     local f = _G[w[1]]
     if f and f.szSet or SZ.Want(w[1]) ~= 1 then Apply(w[1]) end

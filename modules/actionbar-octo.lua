@@ -214,25 +214,34 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar-octo", "vanilla:tb
     end
     -- over the icon
     local showing = holder == f or holder:IsShown()
-    local t = Over(f, "octoGloss", ART .. "btn-gloss", "ADD")
-    t:SetAllPoints(f)
-    t:SetVertexColor(AB.PartColor(sk, "gloss", own))
-    t.want = sk.gloss and true or nil
-    t = Over(f, "octoShade", ART .. "btn-inner", "BLEND")
-    t:SetAllPoints(f)
-    t:SetVertexColor(AB.PartColor(sk, "shade", own))
-    t.want = sk.shade and true or nil
+    -- (24 Dec 2026: made when a skin first has the part; 420 pictures at every login that most skins never show)
+    local t
+    if sk.gloss or f.octoGloss then
+      t = Over(f, "octoGloss", ART .. "btn-gloss", "ADD")
+      t:SetAllPoints(f)
+      t:SetVertexColor(AB.PartColor(sk, "gloss", own))
+      t.want = sk.gloss and true or nil
+    end
+    if sk.shade or f.octoShade then
+      t = Over(f, "octoShade", ART .. "btn-inner", "BLEND")
+      t:SetAllPoints(f)
+      t:SetVertexColor(AB.PartColor(sk, "shade", own))
+      t.want = sk.shade and true or nil
+    end
     -- (the game's frame is 66 px round a 36 px button)
-    t = Over(f, "octoFrame", "Interface\\Buttons\\UI-Quickslot2", "BLEND")
-    local w = tonumber(f:GetWidth()) or 36
-    t:ClearAllPoints()
-    t:SetPoint("CENTER", f, "CENTER", 0, 0)
-    t:SetWidth(w * 66 / 36)
-    t:SetHeight(w * 66 / 36)
-    t:SetVertexColor(AB.PartColor(sk, "frame", own))
-    t.want = sk.frame and true or nil
+    if sk.frame or f.octoFrame then
+      t = Over(f, "octoFrame", "Interface\\Buttons\\UI-Quickslot2", "BLEND")
+      local w = tonumber(f:GetWidth()) or 36
+      t:ClearAllPoints()
+      t:SetPoint("CENTER", f, "CENTER", 0, 0)
+      t:SetWidth(w * 66 / 36)
+      t:SetHeight(w * 66 / 36)
+      t:SetVertexColor(AB.PartColor(sk, "frame", own))
+      t.want = sk.frame and true or nil
+    end
     for _, k in ipairs(OVER) do
-      if f[k].want and showing then f[k]:Show() else f[k]:Hide() end
+      local o = f[k]
+      if o then if o.want and showing then o:Show() else o:Hide() end end
     end
   end
 

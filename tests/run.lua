@@ -3024,7 +3024,7 @@ do
     AB.ApplyPreset("game")
     ok(b.octoFrame and b.octoFrame.want, "the Game look uses the game's frame")
     AB.ApplyPreset("pfui")
-    ok(not (b.octoFrame.want or b.octoGloss.want), "UpsiUI's look adds nothing over the icon")
+    ok(not (b.octoFrame.want or b.octoGloss and b.octoGloss.want), "UpsiUI's look adds nothing over the icon")
     -- effects (EllesmereUI's ideas): hover / press looks
     local cb = pfUI_config.bars
     cb.hover_style, cb.press_style = "inner", "border"
@@ -3429,10 +3429,23 @@ do
       -- (19 Nov 2026: in the real client a new frame is shown at once, so the window was never placed = never drawn)
       ok(hub and hub:IsShown() and hub:GetPoint() ~= nil, "the window has a place on the screen")
       WHm.OnEvent("CHAT_MSG_WHISPER_INFORM", "hi!", "Jaina")
-      local kept = pfUI_cache.whispers
-      local n = 0
-      for _, list in pairs(kept) do if list.Jaina then n = table.getn(list.Jaina) end end
-      ok(n == 2, "both lines kept for next time (" .. n .. ")")
+      -- (24 Dec 2026) the chat history keeps them (its own event); the window's own store only when that is off
+      local function OwnLines()
+        local n = 0
+        for _, list in pairs(pfUI_cache.whispers) do if list.Jaina then n = table.getn(list.Jaina) end end
+        return n
+      end
+      ok(OwnLines() == 0 or not pfUI.chatHistory.On("whisper"), "with the chat history on a whisper is kept once")
+      do
+        local hist = pfUI_config.chat.history
+        local was = hist.whisper
+        hist.whisper = "0"
+        WHm.OnEvent("CHAT_MSG_WHISPER", "hello there", "Jaina")
+        WHm.OnEvent("CHAT_MSG_WHISPER_INFORM", "hi!", "Jaina")
+        ok(OwnLines() == 2, "without it the window keeps both lines for next time (" .. OwnLines() .. ")")
+        hist.whisper = was
+        for _, list in pairs(pfUI_cache.whispers) do list.Jaina = nil end
+      end
       WHm.Seen(wf)
       ok(wf.unread == 0, "looking at it clears the count")
       -- (20 Nov 2026, user: master looting "opens 10 windows at once when people bid with a whisper") one window,

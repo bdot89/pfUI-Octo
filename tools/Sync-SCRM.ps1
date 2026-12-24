@@ -280,5 +280,9 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "Folder.pl failed" }
   & $perl (Join-Path $PSScriptRoot "MakeToc.pl")
   if ($LASTEXITCODE -ne 0) { throw "MakeToc.pl failed" }
+  # (24 Dec 2026) our own changes beyond the lines above (leaks, debug texts, the re-index in a fight). After an edit in
+  # scrm\: sync into a scratch copy without this step, then git diff --no-index from there to ours is the new scrm.patch
+  & $perl (Join-Path $PSScriptRoot "OwnRank.pl") patch "tools/scrm.patch"
+  if ($LASTEXITCODE -ne 0) { throw "scrm.patch does not fit" }
 } finally { Pop-Location }
 "scrm\ built: " + $load.Count + " files" + $(if ($commit) { " ($commit)" } else { "" })

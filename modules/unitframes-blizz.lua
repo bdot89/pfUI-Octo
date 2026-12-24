@@ -356,9 +356,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-blizz", "vanilla:
   libclient.Every(ticker, .25, function()
     for _, f in ipairs(pfUI.uf.frames or {}) do
       local c = f.config
-      if c and f:IsVisible() then
-        if f.octoStance and c.o_stance == "1" then BZ.StanceUpdate(f) end
-      end
+      if c and f.octoStance and c.o_stance == "1" and f:IsVisible() then BZ.StanceUpdate(f) end
     end
     BZ.GameStance()
   end)

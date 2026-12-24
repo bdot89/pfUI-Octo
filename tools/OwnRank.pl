@@ -3,7 +3,8 @@
 # octorank\ is made from the OctoRank add-on by tools\Sync-OctoRank.ps1; this runs at its end, in the pfUI folder:
 #   perl tools/OwnRank.pl cut     takes out the parts nothing in UpsiUI can ever call (kill banter, the rival watch, chat
 #                                 posts, WhoDidIt's list of fight mechanics): from one line up to another line, both exact
-#   perl tools/OwnRank.pl patch   puts our own changes back in: tools\octorank.patch
+#   perl tools/OwnRank.pl patch   puts our own changes back in: tools\octorank.patch (or the patch named after it:
+#                                 tools\Sync-SCRM.ps1 uses it with tools\scrm.patch)
 # After changing a file in octorank\ by hand: tools\Sync-OctoRank.ps1 -MakePatch writes tools\octorank.patch again
 # (tests\octorank.lua fails when a change is missing from it).
 use strict;
@@ -55,17 +56,18 @@ if ($what eq 'cut') {
   }
 } elsif ($what eq 'patch') {
   # line ends as in the files (git may have given the patch others)
-  my $p = slurp('tools/octorank.patch');
+  my $patch = shift || 'tools/octorank.patch';
+  my $p = slurp($patch);
   $p =~ s/\r\n/\n/g;
   my %crlf;
   my @files = $p =~ m{^\+\+\+ b/(\S+)}mg;
   for my $f (@files) { my $t = slurp($f); $crlf{$f} = $t =~ /\r\n/; $t =~ s/\r\n/\n/g; spew($f, $t) }
-  spew('tools/octorank.patch.tmp', $p);
-  my $bad = system('git', 'apply', '--whitespace=nowarn', 'tools/octorank.patch.tmp');
-  unlink 'tools/octorank.patch.tmp';
-  for my $f (@files) { my $t = slurp($f); $t =~ s/\n/\r\n/g if $crlf{$f}; spew($f, $t) }
-  die "tools/octorank.patch does not fit any more: the OctoRank add-on changed the same lines. Put our changes in by hand, then tools\\Sync-OctoRank.ps1 -MakePatch\n" if $bad;
-  print scalar(@files), " files changed as in tools/octorank.patch\n";
+  spew("$patch.tmp", $p);
+  my $bad = system('git', '-c', 'core.autocrlf=false', 'apply', '--whitespace=nowarn', "$patch.tmp");
+  unlink "$patch.tmp";
+  for my $f (@files) { my $t = slurp($f); $t =~ s/\r?\n/\r\n/g if $crlf{$f}; spew($f, $t) }
+  die "$patch does not fit any more: the add-on changed the same lines. Put our changes in by hand, then make the patch again (see the Sync script)\n" if $bad;
+  print scalar(@files), " files changed as in $patch\n";
 } else {
   die "usage: perl tools/OwnRank.pl cut | patch\n";
 }

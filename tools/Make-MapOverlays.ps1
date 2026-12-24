@@ -52,9 +52,8 @@ Remove-Item -Recurse -Force $tmp
 $sb = New-Object Text.StringBuilder
 [void]$sb.Append("  pfMapOverlayData = {`n")
 foreach ($z in ($zones.Keys | Sort-Object)) {
-  [void]$sb.Append("    [`"$z`"] = {`n")
-  foreach ($e in $zones[$z]) { [void]$sb.Append("      `"$e`",`n") }
-  [void]$sb.Append("    },`n")
+  # (24 Dec 2026) one text a zone: mapreveal.lua takes it apart when that map is opened
+  [void]$sb.Append("    [`"$z`"] = `"" + ($zones[$z] -join ";") + "`",`n")
 }
 [void]$sb.Append("  }`n")
 

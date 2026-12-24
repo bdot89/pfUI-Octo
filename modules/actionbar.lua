@@ -1264,8 +1264,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
 
     -- sanitize font sizes
     if macro_size == 0 then macro_size = 1 end
-    if count_size == 0 then macro_size = 1 end
-    if bind_size == 0 then macro_size = 1 end
+    if count_size == 0 then count_size = 1 end
+    if bind_size == 0 then bind_size = 1 end
     if cd_size == 0 then cd_size = nil end
 
     local button_name = "pfActionBar" .. barnames[bar] .. "Button" .. button
@@ -1916,6 +1916,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
     reagentcounter:SetScript("OnEvent", function()
       if event == "BAG_UPDATE" then
         this.event = true
+      elseif event == "ACTIONBAR_SLOT_CHANGED" and not this.scan and (tonumber(arg1) or 0) >= 1 and arg1 <= 120 then
+        -- (24 Dec 2026) the event names the slot: the other 119 were read again too
+        this.slots = this.slots or {}
+        this.slots[arg1] = true
+        this.event = true
       else
         this.scan = 1
       end
@@ -1924,6 +1929,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
 
     -- limit events to one per second and smoothen action scanning
     reagentcounter:SetScript("OnUpdate", function()
+      if this.slots then
+        local slot = next(this.slots)
+        if slot then
+          this.slots[slot] = nil
+          UpdateSlot(slot)
+          return
+        end
+        this.slots = nil
+      end
+
       -- scan one action slot per frame
       if this.scan and this.scan <= 120 then
         UpdateSlot(this.scan)

@@ -1,0 +1,849 @@
+diff --git a/scrm/Conditionals.lua b/scrm/Conditionals.lua
+index b9ed3b5d..79e2e230 100644
+--- a/scrm/Conditionals.lua
++++ b/scrm/Conditionals.lua
+@@ -645,6 +645,8 @@ CleveRoids.ThreatData = {
+ 
+ -- Parse threat packet from server (same format as TWThreat)
+ -- Format: TWTv4=player1:tank:threat:perc:melee;player2:tank:threat:perc:melee;...
++-- pfUI Octo (24 Dec 2026): read when a [threat] macro asks, not at every packet of the raid
++local threatPacket
+ local function ParseThreatPacket(packet)
+     local threatApi = "TWTv4="
+     local startPos = string.find(packet, threatApi, 1, true)
+@@ -684,6 +686,10 @@ end
+ 
+ -- Get player's threat percentage
+ function CleveRoids.GetPlayerThreatPercent()
++    if threatPacket then
++        ParseThreatPacket(threatPacket)
++        threatPacket = nil
++    end
+     local playerName = CleveRoids.ThreatData.playerName
+     local data = CleveRoids.ThreatData.threats[playerName]
+     if data then
+@@ -699,7 +705,7 @@ threatFrame:SetScript("OnEvent", function()
+     if event == "CHAT_MSG_ADDON" then
+         -- arg1 = prefix, arg2 = message, arg3 = channel, arg4 = sender
+         if arg2 and string.find(arg2, "TWTv4=", 1, true) then
+-            ParseThreatPacket(arg2)
++            threatPacket = arg2
+         end
+     end
+ end)
+@@ -1062,10 +1068,10 @@ local function OnAuraCastOther(spellId, casterGuid, targetGuid, effect, effectAu
+                     if newRank > 0 and existingRank > 0 and newRank < existingRank then
+                         local timeleft = (existing.start + existing.duration) - now
+                         if timeleft > 0 then
+-                            CleveRoids.DebugChanged("AuraTrack_rankblock_" .. spellName .. "_" .. casterKey,
++                            if CleveRoids.debug then CleveRoids.DebugChanged("AuraTrack_rankblock_" .. spellName .. "_" .. casterKey,
+                                 string.format("|cffff6600[AuraTrack]|r %s Rank %d blocked by Rank %d (%.1fs left) on %s",
+                                     spellName, newRank, existingRank, timeleft,
+-                                    string.sub(tostring(targetGuid), 1, 16)))
++                                    string.sub(tostring(targetGuid), 1, 16))) end
+                             spellName = nil  -- downranked: don't record this cast
+                         end
+                     end
+@@ -1090,10 +1096,10 @@ local function OnAuraCastOther(spellId, casterGuid, targetGuid, effect, effectAu
+ 
+         -- Debug output when enabled
+         if spellName and CleveRoids.debug then -- pfUI Octo: no debug text built for nothing
+-            CleveRoids.DebugChanged("AuraTrack_" .. tostring(spellId) .. "_" .. string.sub(tostring(targetGuid), 1, 16),
++            if CleveRoids.debug then CleveRoids.DebugChanged("AuraTrack_" .. tostring(spellId) .. "_" .. string.sub(tostring(targetGuid), 1, 16),
+                 string.format("|cff00ffff[AuraTrack]|r %s (ID:%d) on %s by %s, dur=%.1fs",
+                     spellName, spellId, string.sub(tostring(targetGuid), 1, 16),
+-                    string.sub(tostring(casterGuid), 1, 16), durationMs / 1000))
++                    string.sub(tostring(casterGuid), 1, 16), durationMs / 1000)) end
+         end
+ 
+     end
+@@ -1249,9 +1255,9 @@ autoAttackFrame:SetScript("OnEvent", function()
+             end
+ 
+             if durSpellName then
+-                CleveRoids.DebugChanged("AuraDurUpdate_" .. tostring(spellId),
++                if CleveRoids.debug then CleveRoids.DebugChanged("AuraDurUpdate_" .. tostring(spellId),
+                     string.format("|cff88ff88[AuraDurUpdate]|r %s (slot:%d, ID:%d) dur=%.1fs",
+-                        durSpellName, auraSlot, spellId, durationMs / 1000))
++                        durSpellName, auraSlot, spellId, durationMs / 1000)) end
+             end
+         end
+ 
+@@ -1565,13 +1571,13 @@ local function IsPendingDebuffCast(spellName, targetUnit)
+                     if CleveRoids.castStartTime and CleveRoids.castDuration then
+                         local remaining = CleveRoids.castDuration - (GetTime() - CleveRoids.castStartTime)
+                         if remaining > 0.1 then
+-                            CleveRoids.DebugChanged("pending_" .. normalizedCheck,
+-                                string.format("|cffff00ff[PendingDebuff]|r %s pending via CurrentSpell", spellName))
++                            if CleveRoids.debug then CleveRoids.DebugChanged("pending_" .. normalizedCheck,
++                                string.format("|cffff00ff[PendingDebuff]|r %s pending via CurrentSpell", spellName)) end
+                             return true
+                         end
+                     else
+-                        CleveRoids.DebugChanged("pending_" .. normalizedCheck,
+-                            string.format("|cffff00ff[PendingDebuff]|r %s pending via CurrentSpell", spellName))
++                        if CleveRoids.debug then CleveRoids.DebugChanged("pending_" .. normalizedCheck,
++                            string.format("|cffff00ff[PendingDebuff]|r %s pending via CurrentSpell", spellName)) end
+                         return true
+                     end
+                 end
+@@ -1588,8 +1594,8 @@ local function IsPendingDebuffCast(spellName, targetUnit)
+             local blocked = targetGuid and CleveRoids.DownrankBlocked[targetGuid] and
+                 CleveRoids.DownrankBlocked[targetGuid][queuedName]
+             if not blocked then
+-                CleveRoids.DebugChanged("PendingDebuff_" .. spellName,
+-                    string.format("|cffff00ff[PendingDebuff]|r %s pending via queuedSpell", spellName))
++                if CleveRoids.debug then CleveRoids.DebugChanged("PendingDebuff_" .. spellName,
++                    string.format("|cffff00ff[PendingDebuff]|r %s pending via queuedSpell", spellName)) end
+                 return true
+             end
+         end
+@@ -1612,17 +1618,17 @@ local function IsPendingDebuffCast(spellName, targetUnit)
+                         local casterGuid = type(pendingData) == "table" and pendingData.casterGuid or nil
+                         if casterGuid and casterGuid == playerGuid then
+                             if type(pendingData) == "table" and pendingData.downrankBlocked then
+-                                CleveRoids.DebugChanged("PendingDebuff_downrank_" .. spellName,
+-                                    string.format("|cffff00ff[PendingDebuff]|r %s skipped - downrank blocked by libdebuff", spellName))
++                                if CleveRoids.debug then CleveRoids.DebugChanged("PendingDebuff_downrank_" .. spellName,
++                                    string.format("|cffff00ff[PendingDebuff]|r %s skipped - downrank blocked by libdebuff", spellName)) end
+                             else
+-                                CleveRoids.DebugChanged("PendingDebuff_" .. spellName,
+-                                    string.format("|cffff00ff[PendingDebuff]|r %s pending via pfUI.libdebuff_pending (ours)", spellName))
++                                if CleveRoids.debug then CleveRoids.DebugChanged("PendingDebuff_" .. spellName,
++                                    string.format("|cffff00ff[PendingDebuff]|r %s pending via pfUI.libdebuff_pending (ours)", spellName)) end
+                                 return true
+                             end
+                         elseif casterGuid then
+-                            CleveRoids.DebugChanged("PendingDebuff_other_" .. spellName,
++                            if CleveRoids.debug then CleveRoids.DebugChanged("PendingDebuff_other_" .. spellName,
+                                 string.format("|cffff00ff[PendingDebuff]|r %s in UpsiUI pending but caster=%s (not ours) - skipping",
+-                                    spellName, string.sub(tostring(casterGuid), 1, 16)))
++                                    spellName, string.sub(tostring(casterGuid), 1, 16))) end
+                         end
+                     end
+                 end
+@@ -1639,9 +1645,9 @@ local function IsPendingDebuffCast(spellName, targetUnit)
+                             if pendingName then
+                                 local normalizedPending = NormalizeSpellNameForComparison(pendingName)
+                                 if normalizedPending == normalizedCheck then
+-                                    CleveRoids.DebugChanged("PendingDebuff_" .. spellName,
++                                    if CleveRoids.debug then CleveRoids.DebugChanged("PendingDebuff_" .. spellName,
+                                         string.format("|cffff00ff[PendingDebuff]|r %s pending via libdebuff pending array (ID:%d)",
+-                                            spellName, pending.spellID))
++                                            spellName, pending.spellID)) end
+                                     return true
+                                 end
+                             end
+@@ -3857,15 +3863,15 @@ function CleveRoids.ValidateUnitDebuff(unit, args)
+                         stacks = rec.stacks or 0
+                         foundSpellId = sid
+ 
+-                        CleveRoids.DebugChanged("tracking_" .. sid .. "_" .. tostring(guid),
++                        if CleveRoids.debug then CleveRoids.DebugChanged("tracking_" .. sid .. "_" .. tostring(guid),
+                             string.format("|cff00ff00[Tracking]|r %s (ID:%d) active on %s",
+-                                args.name, sid, tostring(guid)))
++                                args.name, sid, tostring(guid))) end
+                         break
+                     else
+                         -- Timer expired — clean up
+-                        CleveRoids.DebugChanged("tracking_" .. sid .. "_" .. tostring(guid),
++                        if CleveRoids.debug then CleveRoids.DebugChanged("tracking_" .. sid .. "_" .. tostring(guid),
+                             string.format("|cffff6600[Tracking]|r %s (ID:%d) expired",
+-                                args.name, sid))
++                                args.name, sid)) end
+                         lib.objects[guid][sid] = nil
+                     end
+                 end
+@@ -3881,9 +3887,9 @@ function CleveRoids.ValidateUnitDebuff(unit, args)
+                     local searchNameLower = not searchID and args.name and _string_lower(args.name) or nil
+                     local gufResult = API.FindUnitAuraInfo(unit, searchID, searchNameLower)
+                     if gufResult == false then
+-                        CleveRoids.DebugChanged("tracking_" .. foundSpellId .. "_" .. tostring(guid),
++                        if CleveRoids.debug then CleveRoids.DebugChanged("tracking_" .. foundSpellId .. "_" .. tostring(guid),
+                             string.format("|cffff6600[Tracking]|r %s (ID:%d) stale (not on target)",
+-                                args.name, foundSpellId))
++                                args.name, foundSpellId)) end
+                         lib.objects[guid][foundSpellId] = nil
+                         found = false
+                         remaining = nil
+@@ -3894,13 +3900,13 @@ function CleveRoids.ValidateUnitDebuff(unit, args)
+             end
+ 
+             if not found and CleveRoids.debugVerbose then
+-                CleveRoids.DebugChanged("tracking_miss_" .. args.name .. "_" .. tostring(guid),
++                if CleveRoids.debug then CleveRoids.DebugChanged("tracking_miss_" .. args.name .. "_" .. tostring(guid),
+                     string.format("|cffff0000[Tracking]|r %s not in tracking table (checked %d ranks)",
+-                        args.name, table.getn(matchingSpellIDs)))
++                        args.name, table.getn(matchingSpellIDs))) end
+             end
+         elseif CleveRoids.debug then
+-            CleveRoids.DebugChanged("tracking_unknown_" .. args.name,
+-                string.format("|cffff0000[Tracking]|r Unknown spell: %s", args.name))
++            if CleveRoids.debug then CleveRoids.DebugChanged("tracking_unknown_" .. args.name,
++                string.format("|cffff0000[Tracking]|r Unknown spell: %s", args.name)) end
+         end
+ 
+         -- STEP 2: NAME-BASED FALLBACK for custom/Turtle WoW spells not in ID cache
+diff --git a/scrm/Core.lua b/scrm/Core.lua
+index f5991907..6f066667 100644
+--- a/scrm/Core.lua
++++ b/scrm/Core.lua
+@@ -902,7 +902,14 @@ function CleveRoids.TestForActiveAction(actions)
+     -- resolve it now via live bag lookup so the icon updates immediately
+     if newActiveAction and not newActiveAction.texture
+        and not newActiveAction.spell and not newActiveAction.petSpell then
+-        local freshItem = CleveRoids.GetItem(newActiveAction.action)
++        -- pfUI Octo (24 Dec 2026): an item you do not have was looked for in every slot and bag at every macro test:
++        -- now when bags, gear or item data change, or every two seconds
++        local miss, what = CleveRoids._itemMiss, newActiveAction.action
++        local freshItem
++        if what and not (miss[what] and GetTime() - miss[what] < 2) then
++            freshItem = CleveRoids.GetItem(what)
++            miss[what] = not freshItem and GetTime() or nil
++        end
+         if freshItem and freshItem.texture then
+             newActiveAction.item = freshItem
+             newActiveAction.texture = freshItem.texture
+@@ -1066,9 +1073,9 @@ function CleveRoids.TestForActiveAction(actions)
+                         -- No proc = not usable
+                         actions.active.usable = nil
+                     end
+-                    CleveRoids.DebugChanged("usable_" .. spellName,
++                    if CleveRoids.debug then CleveRoids.DebugChanged("usable_" .. spellName,
+                         string.format("|cff00ff00[UPDATE USABLE]|r %s: hasProc=%s, usable=%s",
+-                            spellName, tostring(hasProc), tostring(actions.active.usable)))
++                            spellName, tostring(hasProc), tostring(actions.active.usable))) end
+                 else
+                     -- For other reactive spells, use the original fallback logic
+                     -- Check combat log-based proc tracking first (stance-independent)
+@@ -4133,7 +4140,9 @@ function CleveRoids.OnUpdate(self)
+     if CR.itemInfoReindexTime and time >= CR.itemInfoReindexTime then
+         CR.itemInfoReindexTime = nil
+         -- In combat: drop it; PLAYER_LEAVE_COMBAT does a full re-index once safe.
+-        if not UnitAffectingCombat("player") then
++        if UnitAffectingCombat("player") then
++            CR._indexDue = true -- pfUI Octo
++        else
+             CR.lastItemIndexTime = GetTime()
+             CR.IndexItems()
+             CR.Actions = {}
+@@ -5152,20 +5161,25 @@ function CleveRoids.Frame:PLAYER_ENTER_COMBAT()
+     end
+ end
+ 
+-function CleveRoids.Frame:PLAYER_LEAVE_COMBAT()
+-    CleveRoids.CurrentSpell.autoAttack = false
+-    CleveRoids.CurrentSpell.autoAttackLock = false
+-
+-    -- Full re-index after combat to refresh any items/bags that were skipped
+-    -- during combat for performance. Use a slight delay to avoid spam.
++-- pfUI Octo (24 Dec 2026): the whole re-index of bags, gear, macros and 120 slots, only when one was skipped (it ran in
++-- the middle of the fight at every stop of the auto attack, and never for those who do not swing)
++function CleveRoids.IndexIfDue()
+     local now = GetTime()
+-    if (now - (CleveRoids.lastItemIndexTime or 0)) > 0.5 then
++    if CleveRoids._indexDue and CleveRoids.ready and (now - (CleveRoids.lastItemIndexTime or 0)) > 0.5 then
++        CleveRoids._indexDue = nil
+         CleveRoids.lastItemIndexTime = now
+         CleveRoids.IndexItems()
+         CleveRoids.Actions = {}
+         CleveRoids.Macros = {}
+         CleveRoids.IndexActionBars()
+     end
++end
++
++function CleveRoids.Frame:PLAYER_LEAVE_COMBAT()
++    CleveRoids.CurrentSpell.autoAttack = false
++    CleveRoids.CurrentSpell.autoAttackLock = false
++
++    CleveRoids.IndexIfDue()
+ 
+     if CleveRoidMacros.realtime == 0 then
+         CleveRoids.QueueActionUpdate()
+@@ -5185,6 +5199,7 @@ end
+ function CleveRoids.Frame:PLAYER_REGEN_ENABLED()
+     -- PERFORMANCE: Cache actual combat state for event-driven [combat]/[nocombat] conditionals
+     CleveRoids._cachedPlayerInCombat = false
++    CleveRoids.IndexIfDue() -- pfUI Octo
+ 
+     -- Reset any sequence with reset=combat that has progressed past the first step
+     -- Uses PLAYER_REGEN_ENABLED (actual combat ends) instead of PLAYER_LEAVE_COMBAT (auto-attack stops)
+@@ -5356,9 +5371,10 @@ end
+ -- index pass). That check is O(1) and keeps unrelated bursts free.
+ function CleveRoids.Frame:GET_ITEM_INFO_RECEIVED()
+     local pending = CleveRoids.pendingItemInfo
++    CleveRoids._itemMiss = {} -- pfUI Octo
+     if not (pending and pending[arg1]) then return end
+     -- Skip during combat; PLAYER_LEAVE_COMBAT re-indexes once it's safe.
+-    if UnitAffectingCombat("player") then return end
++    if UnitAffectingCombat("player") then CleveRoids._indexDue = true return end
+     -- Arm once per burst; the update loop clears it after re-indexing. Later
+     -- arrivals re-arm it, guaranteeing the final resolved state is captured.
+     if not CleveRoids.itemInfoReindexTime then
+@@ -5367,6 +5383,8 @@ function CleveRoids.Frame:GET_ITEM_INFO_RECEIVED()
+ end
+ 
+ function CleveRoids.Frame:BAG_UPDATE_DELAYED()
++    CleveRoids._itemMiss = {} -- pfUI Octo
++    CleveRoids._indexDue = true
+     -- In combat: Skip expensive indexing but still queue icon update
+     -- so conditionals like [inbag] re-evaluate (they use live bag APIs)
+     if UnitAffectingCombat("player") then
+@@ -5380,6 +5398,7 @@ function CleveRoids.Frame:BAG_UPDATE_DELAYED()
+     local now = GetTime()
+     if (now - (CleveRoids.lastItemIndexTime or 0)) > 1.0 then
+         CleveRoids.lastItemIndexTime = now
++        CleveRoids._indexDue = nil
+         CleveRoids.IndexItems()
+ 
+         -- Rebuild action bars so item-dependent macro resolution refreshes.
+@@ -5403,11 +5422,13 @@ end
+ function CleveRoids.Frame:PLAYER_EQUIPMENT_CHANGED()
+     -- arg1 = inventory slot that changed, arg2 = hasCurrent (slot now holds an item)
+     local slot, hasCurrent = arg1, arg2
++    CleveRoids._itemMiss = {} -- pfUI Octo
+ 
+     -- In combat: skip the slot reindex to avoid lag during rapid gear swapping.
+     -- [equipped] reads live engine state (C_Item.IsEquippedItem) so it stays
+     -- correct regardless; the Items table self-heals on the next BAG_UPDATE.
+     if UnitAffectingCombat("player") then
++        CleveRoids._indexDue = true -- pfUI Octo
+         return
+     end
+ 
+@@ -5611,8 +5632,9 @@ end
+ function CleveRoids.Frame:KEY_DOWN()
+     local keyCode = arg1
+     if keyCode == 0 or keyCode == 1 or keyCode == 2 then return end
++    -- pfUI Octo: a key held down says so 30 times a second: every macro was tested each time
++    if CleveRoids._keyState[keyCode] then CleveRoids.isActionUpdateSoft = true else CleveRoids.isActionUpdateQueued = true end
+     CleveRoids._keyState[keyCode] = true
+-    CleveRoids.isActionUpdateQueued = true
+ end
+ 
+ function CleveRoids.Frame:KEY_UP()
+diff --git a/scrm/Extensions/CursiveCustomSpells.lua b/scrm/Extensions/CursiveCustomSpells.lua
+index 55714f48..e06a2ba9 100644
+--- a/scrm/Extensions/CursiveCustomSpells.lua
++++ b/scrm/Extensions/CursiveCustomSpells.lua
+@@ -427,6 +427,7 @@ end
+ local meleeRefreshFrame = CreateFrame("Frame")
+ meleeRefreshFrame:RegisterEvent("CHAT_MSG_COMBAT_SELF_HITS")
+ meleeRefreshFrame:SetScript("OnEvent", function()
++    if not Cursive or not Cursive.curses then return end -- pfUI Octo
+     -- Auto attack hit patterns (vanilla WoW format)
+     -- "You hit TargetName for X damage."
+     -- "You crit TargetName for X damage."
+@@ -462,6 +463,7 @@ end)
+ local meleeAbilityFrame = CreateFrame("Frame")
+ meleeAbilityFrame:RegisterEvent("UNIT_CASTEVENT")
+ meleeAbilityFrame:SetScript("OnEvent", function()
++    if not Cursive or not Cursive.curses then return end -- pfUI Octo
+     local casterGuid, targetGuid, event, spellID = arg1, arg2, arg3, arg4
+ 
+     -- Only handle CAST events (successful casts)
+diff --git a/scrm/Extensions/Mouseover/pfUI.lua b/scrm/Extensions/Mouseover/pfUI.lua
+index db8a2233..6ed5b6ba 100644
+--- a/scrm/Extensions/Mouseover/pfUI.lua
++++ b/scrm/Extensions/Mouseover/pfUI.lua
+@@ -98,6 +98,14 @@ local function PfClear(frame)
+   end
+ end
+ 
++-- pfUI Octo (24 Dec 2026): this runs at every loading screen; our own function was wrapped in a new one each time
++local function HoverScript(frame, script, old, new)
++  local key = "__cr_" .. script
++  if old and frame[key] == old then return end
++  frame[key] = new
++  frame:SetScript(script, new)
++end
++
+ -- PLAYER
+ function Extension.RegisterPlayerScripts()
+   if not pfUI or not pfUI.uf or not pfUI.uf.player then return end
+@@ -105,12 +113,12 @@ function Extension.RegisterPlayerScripts()
+   local onEnterFunc = frame:GetScript("OnEnter")
+   local onLeaveFunc = frame:GetScript("OnLeave")
+ 
+-  frame:SetScript("OnEnter", function()
++  HoverScript(frame, "OnEnter", onEnterFunc, function()
+     PfSet(this, "player")
+     if onEnterFunc then onEnterFunc(this) end
+   end)
+ 
+-  frame:SetScript("OnLeave", function()
++  HoverScript(frame, "OnLeave", onLeaveFunc, function()
+     PfClear(this)
+     if onLeaveFunc then onLeaveFunc(this) end
+   end)
+@@ -123,12 +131,12 @@ function Extension.RegisterTargetScripts()
+   local onEnterFunc = frame:GetScript("OnEnter")
+   local onLeaveFunc = frame:GetScript("OnLeave")
+ 
+-  frame:SetScript("OnEnter", function()
++  HoverScript(frame, "OnEnter", onEnterFunc, function()
+     PfSet(this, "target")
+     if onEnterFunc then onEnterFunc(this) end
+   end)
+ 
+-  frame:SetScript("OnLeave", function()
++  HoverScript(frame, "OnLeave", onLeaveFunc, function()
+     PfClear(this)
+     if onLeaveFunc then onLeaveFunc(this) end
+   end)
+@@ -141,12 +149,12 @@ function Extension.RegisterTargetTargetScripts()
+   local onEnterFunc = frame:GetScript("OnEnter")
+   local onLeaveFunc = frame:GetScript("OnLeave")
+ 
+-  frame:SetScript("OnEnter", function()
++  HoverScript(frame, "OnEnter", onEnterFunc, function()
+     PfSet(this, "targettarget")
+     if onEnterFunc then onEnterFunc(this) end
+   end)
+ 
+-  frame:SetScript("OnLeave", function()
++  HoverScript(frame, "OnLeave", onLeaveFunc, function()
+     PfClear(this)
+     if onLeaveFunc then onLeaveFunc(this) end
+   end)
+@@ -164,14 +172,14 @@ function Extension.RegisterPartyScripts()
+       local onEnterFunc = frame:GetScript("OnEnter")
+       local onLeaveFunc = frame:GetScript("OnLeave")
+ 
+-      frame:SetScript("OnEnter", function()
++      HoverScript(frame, "OnEnter", onEnterFunc, function()
+         -- For group[0] (your own party frame), default to "player"
+         local defaultUnit = (idx == 0) and "player" or nil
+         PfSet(this, defaultUnit)
+         if onEnterFunc then onEnterFunc(this) end
+       end)
+ 
+-      frame:SetScript("OnLeave", function()
++      HoverScript(frame, "OnLeave", onLeaveFunc, function()
+         PfClear(this)
+         if onLeaveFunc then onLeaveFunc(this) end
+       end)
+@@ -189,12 +197,12 @@ function Extension.RegisterRaidScripts()
+       local onEnterFunc = frame:GetScript("OnEnter")
+       local onLeaveFunc = frame:GetScript("OnLeave")
+ 
+-      frame:SetScript("OnEnter", function()
++      HoverScript(frame, "OnEnter", onEnterFunc, function()
+         PfSet(this)
+         if onEnterFunc then onEnterFunc(this) end
+       end)
+ 
+-      frame:SetScript("OnLeave", function()
++      HoverScript(frame, "OnLeave", onLeaveFunc, function()
+         PfClear(this)
+         if onLeaveFunc then onLeaveFunc(this) end
+       end)
+@@ -209,12 +217,12 @@ function Extension.RegisterFocusScripts()
+   local onEnterFunc = frame:GetScript("OnEnter")
+   local onLeaveFunc = frame:GetScript("OnLeave")
+ 
+-  frame:SetScript("OnEnter", function()
++  HoverScript(frame, "OnEnter", onEnterFunc, function()
+     PfSet(this) -- ResolvePfUnit handles focus emulation
+     if onEnterFunc then onEnterFunc(this) end
+   end)
+ 
+-  frame:SetScript("OnLeave", function()
++  HoverScript(frame, "OnLeave", onLeaveFunc, function()
+     PfClear(this)
+     if onLeaveFunc then onLeaveFunc(this) end
+   end)
+@@ -227,12 +235,12 @@ function Extension.RegisterFocusTargetScripts()
+   local onEnterFunc = frame:GetScript("OnEnter")
+   local onLeaveFunc = frame:GetScript("OnLeave")
+ 
+-  frame:SetScript("OnEnter", function()
++  HoverScript(frame, "OnEnter", onEnterFunc, function()
+     PfSet(this)
+     if onEnterFunc then onEnterFunc(this) end
+   end)
+ 
+-  frame:SetScript("OnLeave", function()
++  HoverScript(frame, "OnLeave", onLeaveFunc, function()
+     PfClear(this)
+     if onLeaveFunc then onLeaveFunc(this) end
+   end)
+@@ -245,12 +253,12 @@ function Extension.RegisterPetTargetScripts()
+   local onEnterFunc = frame:GetScript("OnEnter")
+   local onLeaveFunc = frame:GetScript("OnLeave")
+ 
+-  frame:SetScript("OnEnter", function()
++  HoverScript(frame, "OnEnter", onEnterFunc, function()
+     PfSet(this)
+     if onEnterFunc then onEnterFunc(this) end
+   end)
+ 
+-  frame:SetScript("OnLeave", function()
++  HoverScript(frame, "OnLeave", onLeaveFunc, function()
+     PfClear(this)
+     if onLeaveFunc then onLeaveFunc(this) end
+   end)
+@@ -263,12 +271,12 @@ function Extension.RegisterTargetTargetTargetScripts()
+   local onEnterFunc = frame:GetScript("OnEnter")
+   local onLeaveFunc = frame:GetScript("OnLeave")
+ 
+-  frame:SetScript("OnEnter", function()
++  HoverScript(frame, "OnEnter", onEnterFunc, function()
+     PfSet(this)
+     if onEnterFunc then onEnterFunc(this) end
+   end)
+ 
+-  frame:SetScript("OnLeave", function()
++  HoverScript(frame, "OnLeave", onLeaveFunc, function()
+     PfClear(this)
+     if onLeaveFunc then onLeaveFunc(this) end
+   end)
+@@ -284,12 +292,12 @@ function Extension.RegisterPartyTargetScripts()
+     local onEnterFunc = frame:GetScript("OnEnter")
+     local onLeaveFunc = frame:GetScript("OnLeave")
+ 
+-    frame:SetScript("OnEnter", function()
++    HoverScript(frame, "OnEnter", onEnterFunc, function()
+       PfSet(this, defaultUnit)
+       -- We remove the call to the original onEnterFunc to prevent overwritten tooltips.
+     end)
+ 
+-    frame:SetScript("OnLeave", function()
++    HoverScript(frame, "OnLeave", onLeaveFunc, function()
+       PfClear(this)
+       if onLeaveFunc then onLeaveFunc(this) end
+     end)
+@@ -340,12 +348,12 @@ function Extension.RegisterRaidMarkScripts()
+       local onEnterFunc = row:GetScript("OnEnter")
+       local onLeaveFunc = row:GetScript("OnLeave")
+ 
+-      row:SetScript("OnEnter", function()
++      HoverScript(row, "OnEnter", onEnterFunc, function()
+         PfSet(this)  -- resolves to "mark1".."mark8" via label..id
+         if onEnterFunc then onEnterFunc(this) end
+       end)
+ 
+-      row:SetScript("OnLeave", function()
++      HoverScript(row, "OnLeave", onLeaveFunc, function()
+         PfClear(this)
+         if onLeaveFunc then onLeaveFunc(this) end
+       end)
+diff --git a/scrm/Extensions/OverflowBuffFrame.lua b/scrm/Extensions/OverflowBuffFrame.lua
+index 7852a285..18bf87b6 100644
+--- a/scrm/Extensions/OverflowBuffFrame.lua
++++ b/scrm/Extensions/OverflowBuffFrame.lua
+@@ -470,10 +470,14 @@ local function PopulateFrame(frame, label, labelText, iconTable, buffs, countRef
+     return count
+ end
+ 
++local RebuildFrame_off
+ RebuildFrame = function()
+     if not playerFrame then return end
+ 
+     local enabled = testMode or (CleveRoidMacros and CleveRoidMacros.overflowPlayerEnabled)
++    -- pfUI Octo: off and already put away
++    if not enabled and RebuildFrame_off then return end
++    RebuildFrame_off = not enabled
+ 
+     if enabled then
+         local pBuffs = GetPlayerOverflowBuffs()
+@@ -734,6 +738,7 @@ end
+ -- OnUpdate Handler
+ -- ============================================================================
+ local function OnUpdate()
++    if RebuildFrame_off then dirty = false updateElapsed = 0 return end -- pfUI Octo
+     updateElapsed = updateElapsed + arg1
+     -- Check dirty flag every frame for responsive rebuilds after AURA_CAST events.
+     -- By the time OnUpdate fires, the core handler has already updated OverflowBuffs.
+diff --git a/scrm/Init.lua b/scrm/Init.lua
+index 7343a32c..e0db2a08 100644
+--- a/scrm/Init.lua
++++ b/scrm/Init.lua
+@@ -55,6 +55,7 @@ CleveRoids.ClassicAPIMacroDisplay =
+ CleveRoids.ParsedMsg = {}
+ CleveRoids.ExpandedGroups = {}
+ CleveRoids.Items     = {}
++CleveRoids._itemMiss = {} -- pfUI Octo: items looked for and not found, see TestForActiveAction
+ CleveRoids.Spells    = {}
+ CleveRoids.PetSpells = {}
+ CleveRoids.Talents   = {}
+@@ -179,7 +180,7 @@ CleveRoids._procRemovalBuffer = {}
+ 
+ -- PERFORMANCE: Static buffer for action grouping to avoid per-call allocation
+ CleveRoids._actionsToSlotsBuffer = {}
+-CleveRoids._slotsBuffer = {}
++CleveRoids._slotsBuffer = setmetatable({}, { __mode = "k" }) -- pfUI Octo: weak, it kept every macro set ever built (24 Dec 2026)
+ CleveRoids._actionsListBuffer = {}
+ 
+ -- PERFORMANCE: Static buffer for arg backup in SendEventForAction
+diff --git a/scrm/Utility.lua b/scrm/Utility.lua
+index 41b3b84f..c888e946 100644
+--- a/scrm/Utility.lua
++++ b/scrm/Utility.lua
+@@ -1341,6 +1341,12 @@ function lib:CleanupStaleTrackingData()
+     end
+   end
+ 
++  -- pfUI Octo: casts whose end was never seen (ten minutes: longer than any debuff)
++  for guid, spells in pairs(lib.learnCastTimers) do
++    for id, d in pairs(spells) do if now - (d.start or 0) > 600 then spells[id] = nil end end
++    if not next(spells) then lib.learnCastTimers[guid] = nil end
++  end
++
+   -- Clean pendingCasts (including combo point data from SPELL_GO)
+   if lib.pendingCasts then
+     for guid, spells in pairs(lib.pendingCasts) do
+@@ -1938,9 +1944,9 @@ function lib:ShouldApplyDebuffRank(targetGUID, newSpellID)
+       preservedTimeRemaining = timeRemaining
+     }
+ 
+-    CleveRoids.DebugChanged("rank_preserve_" .. newBaseName .. "_" .. tostring(targetGUID),
++    if CleveRoids.debug then CleveRoids.DebugChanged("rank_preserve_" .. newBaseName .. "_" .. tostring(targetGUID),
+       string.format("|cff00aaff[Rank Preserve]|r Cast %s Rank %d, preserving Rank %d timer (%.1fs remaining)",
+-        newBaseName, newRank, highestExistingRank, timeRemaining))
++        newBaseName, newRank, highestExistingRank, timeRemaining)) end
+ 
+     -- Return special value indicating we should preserve the higher rank's timer
+     return {
+@@ -2122,9 +2128,9 @@ function lib:AddEffect(guid, unitName, spellID, duration, stacks, caster)
+ 
+   if CleveRoids.debug then
+     local spellName = C_Spell.GetSpellName(spellID) or "Unknown"
+-    CleveRoids.DebugChanged("addeffect_" .. spellID .. "_" .. tostring(guid),
++    if CleveRoids.debug then CleveRoids.DebugChanged("addeffect_" .. spellID .. "_" .. tostring(guid),
+       string.format("|cff00ffff[AddEffect]|r %s (ID:%d) %ds on %s, caster:%s",
+-        spellName, spellID, duration, unitName or "Unknown", caster or "nil"))
++        spellName, spellID, duration, unitName or "Unknown", caster or "nil")) end
+   end
+ end
+ 
+@@ -2539,16 +2545,16 @@ delayedTrackingFrame:SetScript("OnUpdate", function()
+     local sharedCount = lib.pendingSharedDebuffs and _getn(lib.pendingSharedDebuffs) or 0
+     local personalCount = lib.pendingPersonalDebuffs and _getn(lib.pendingPersonalDebuffs) or 0
+     if sharedCount > 0 then
+-      CleveRoids.DebugChanged("pending_shared",
++      if CleveRoids.debug then CleveRoids.DebugChanged("pending_shared",
+         _string_format("|cffaaaaaa[Pending Queue]|r shared:%d personal:%d",
+-          sharedCount, personalCount))
++          sharedCount, personalCount)) end
+     elseif CleveRoids._lastDebugState["pending_shared"] then
+       CleveRoids._lastDebugState["pending_shared"] = nil
+     end
+     if personalCount > 0 then
+-      CleveRoids.DebugChanged("pending_personal",
++      if CleveRoids.debug then CleveRoids.DebugChanged("pending_personal",
+         _string_format("|cffaaaaaa[Personal Queue]|r count:%d",
+-          personalCount))
++          personalCount)) end
+     elseif CleveRoids._lastDebugState["pending_personal"] then
+       CleveRoids._lastDebugState["pending_personal"] = nil
+     end
+@@ -2588,8 +2594,8 @@ delayedTrackingFrame:SetScript("OnUpdate", function()
+     end
+ 
+     if debug and pendingCount > 0 then
+-      CleveRoids.DebugChanged("pending_debug",
+-        _string_format("|cffaaaaaa[Pending Debug]|r %d personal debuffs waiting", pendingCount))
++      if CleveRoids.debug then CleveRoids.DebugChanged("pending_debug",
++        _string_format("|cffaaaaaa[Pending Debug]|r %d personal debuffs waiting", pendingCount)) end
+     end
+ 
+     -- Use pairs() to iterate and rebuild without holes
+@@ -2750,14 +2756,14 @@ delayedTrackingFrame:SetScript("OnUpdate", function()
+                     end
+                     CleveRoids_ImmunityData["bleed"][pending.targetName] = true
+ 
+-                    CleveRoids.DebugChanged("bleed_immune_" .. _tostring(pending.targetName),
++                    if CleveRoids.debug then CleveRoids.DebugChanged("bleed_immune_" .. _tostring(pending.targetName),
+                       _string_format("|cffff6600[Bleed Immunity]|r %s is immune to bleed (%s) - only %d debuffs on target",
+-                        pending.targetName, spellNameForImmunity, totalDebuffs))
++                        pending.targetName, spellNameForImmunity, totalDebuffs)) end
+                   end
+                 else
+-                  CleveRoids.DebugChanged("bleed_cap_" .. _tostring(pending.targetName) .. "_" .. pending.spellID,
++                  if CleveRoids.debug then CleveRoids.DebugChanged("bleed_cap_" .. _tostring(pending.targetName) .. "_" .. pending.spellID,
+                     _string_format("|cffff6600[Debuff Cap]|r %s not found on %s - likely pushed off (%d debuffs on target)",
+-                      C_Spell.GetSpellName(pending.spellID) or "Bleed", pending.targetName or "Unknown", totalDebuffs))
++                      C_Spell.GetSpellName(pending.spellID) or "Bleed", pending.targetName or "Unknown", totalDebuffs)) end
+                 end
+               end
+             end
+@@ -2785,9 +2791,9 @@ delayedTrackingFrame:SetScript("OnUpdate", function()
+                   if existingTimeleft > 0 then
+                     downrankBlocked = true
+                     debuffVerified = false
+-                    CleveRoids.DebugChanged("downrank_" .. pending.spellID .. "_" .. _tostring(pending.targetGUID),
++                    if CleveRoids.debug then CleveRoids.DebugChanged("downrank_" .. pending.spellID .. "_" .. _tostring(pending.targetGUID),
+                       _string_format("|cffff6600[Downrank Blocked]|r %s Rank %d blocked by Rank %d (%.1fs left)",
+-                        spellName, pendingRank, existing.rank, existingTimeleft))
++                        spellName, pendingRank, existing.rank, existingTimeleft)) end
+                   end
+                 end
+               end
+@@ -2810,9 +2816,9 @@ delayedTrackingFrame:SetScript("OnUpdate", function()
+                       if existingRank > pendingRank then
+                         downrankBlocked = true
+                         debuffVerified = false
+-                        CleveRoids.DebugChanged("downrank_obj_" .. pending.spellID .. "_" .. _tostring(pending.targetGUID),
++                        if CleveRoids.debug then CleveRoids.DebugChanged("downrank_obj_" .. pending.spellID .. "_" .. _tostring(pending.targetGUID),
+                           _string_format("|cffff6600[Downrank Blocked]|r %s Rank %d blocked by Rank %d in lib.objects (%.1fs left)",
+-                            pendingBaseName, pendingRank, existingRank, remaining))
++                            pendingBaseName, pendingRank, existingRank, remaining)) end
+                         break
+                       end
+                     end
+@@ -2886,14 +2892,14 @@ delayedTrackingFrame:SetScript("OnUpdate", function()
+                   -- Use RecordImmunity for proper DBC school lookup (with bleed override)
+                   if pending.targetName and pending.targetName ~= "" then
+                     CleveRoids.RecordImmunity(pending.targetName, nil, nil, pending.spellID)
+-                    CleveRoids.DebugChanged("nonbleed_immune_" .. _tostring(pending.targetName) .. "_" .. pending.spellID,
++                    if CleveRoids.debug then CleveRoids.DebugChanged("nonbleed_immune_" .. _tostring(pending.targetName) .. "_" .. pending.spellID,
+                       _string_format("|cffff6600[NonBleed Immunity]|r %s is immune to %s - only %d debuffs on target",
+-                        pending.targetName, C_Spell.GetSpellName(pending.spellID) or "Debuff", totalDebuffs))
++                        pending.targetName, C_Spell.GetSpellName(pending.spellID) or "Debuff", totalDebuffs)) end
+                   end
+                 else
+-                  CleveRoids.DebugChanged("nonbleed_cap_" .. _tostring(pending.targetName) .. "_" .. pending.spellID,
++                  if CleveRoids.debug then CleveRoids.DebugChanged("nonbleed_cap_" .. _tostring(pending.targetName) .. "_" .. pending.spellID,
+                     _string_format("|cffff6600[NonBleed Debuff Cap]|r %s not found on %s - likely pushed off (%d debuffs)",
+-                      C_Spell.GetSpellName(pending.spellID) or "Debuff", pending.targetName or "Unknown", totalDebuffs))
++                      C_Spell.GetSpellName(pending.spellID) or "Debuff", pending.targetName or "Unknown", totalDebuffs)) end
+                 end
+               end
+             end
+@@ -4308,9 +4314,9 @@ ev:SetScript("OnEvent", function()
+           -- Refresh the timer
+           lib.ownDebuffs[targetGuid][spellName].startTime = GetTime()
+ 
+-          CleveRoids.DebugChanged("spellgo_refresh_" .. spellName .. "_" .. tostring(targetGuid),
++          if CleveRoids.debug then CleveRoids.DebugChanged("spellgo_refresh_" .. spellName .. "_" .. tostring(targetGuid),
+             string.format("|cff00ff00[SPELL_GO REFRESH]|r %s refreshed on %s",
+-              spellName, lib.guidToName[targetGuid] or "Unknown"))
++              spellName, lib.guidToName[targetGuid] or "Unknown")) end
+         end
+       end
+     end
+@@ -4571,6 +4577,8 @@ ev:SetScript("OnEvent", function()
+     local durationMs = arg8
+ 
+     if not spellId or not targetGuid then return end
++    -- pfUI Octo (24 Dec 2026): other players' debuffs were written down for a list nobody reads
++    if casterGuid ~= CleveRoids.GetGUID("player") then return end
+     targetGuid = CleveRoids.NormalizeGUID(targetGuid)
+ 
+     local spellName = C_Spell.GetSpellName(spellId)
+@@ -4666,9 +4674,9 @@ ev:SetScript("OnEvent", function()
+       if existing and existing.startTime and existing.duration then
+         local timeleft = (existing.startTime + existing.duration) - now
+         if timeleft > 0 and rankNum > 0 and existing.rank and rankNum < existing.rank then
+-          CleveRoids.DebugChanged("auracast_rank_" .. spellName .. "_" .. tostring(targetGuid),
++          if CleveRoids.debug then CleveRoids.DebugChanged("auracast_rank_" .. spellName .. "_" .. tostring(targetGuid),
+             string.format("|cffff6600[AURA_CAST RANK BLOCK]|r %s Rank %d cannot overwrite Rank %d",
+-              spellName, rankNum, existing.rank))
++              spellName, rankNum, existing.rank)) end
+           return
+         end
+       end
+@@ -4689,15 +4697,6 @@ ev:SetScript("OnEvent", function()
+             spellName, duration, lib.guidToName[targetGuid] or "Unknown")
+         )
+       end
+-    else
+-      -- Other player's debuff
+-      lib.allAuraCasts[targetGuid] = lib.allAuraCasts[targetGuid] or {}
+-      lib.allAuraCasts[targetGuid][spellName] = lib.allAuraCasts[targetGuid][spellName] or {}
+-      -- pfUI Octo: the entry is used again, not made new on every refresh
+-      local by = casterGuid or "unknown"
+-      local a = lib.allAuraCasts[targetGuid][spellName][by]
+-      if not a then a = {} lib.allAuraCasts[targetGuid][spellName][by] = a end
+-      a.startTime, a.duration, a.rank = now, duration, rankNum
+     end
+ 
+   elseif event == "DEBUFF_ADDED_OTHER" then
+@@ -4738,37 +4737,6 @@ ev:SetScript("OnEvent", function()
+       end
+     end
+ 
+-    -- Determine caster GUID
+-    local casterGuid = playerGUID  -- Default to player
+-    if lib.allAuraCasts[guid] and lib.allAuraCasts[guid][spellName] then
+-      for cGuid, _ in pairs(lib.allAuraCasts[guid][spellName]) do
+-        casterGuid = cGuid
+-        break
+-      end
+-    end
+-
+-    -- v2.30+: Use stable auraSlot for slotOwnership (no shifting needed)
+-    if auraSlot then
+-      lib.slotOwnership[guid] = lib.slotOwnership[guid] or {}
+-      lib.slotOwnership[guid][auraSlot] = {
+-        casterGuid = casterGuid,
+-        spellName = spellName,
+-        spellId = spellId,
+-        isOurs = isOurs,
+-      }
+-    end
+-
+-    -- Legacy: Update allSlots for slot tracking (pre-v2.30 or fallback)
+-    -- Skip if luaSlot is 0 (hidden aura in v3.0+)
+-    if slot > 0 then
+-      lib.allSlots[guid] = lib.allSlots[guid] or {}
+-      lib.allSlots[guid][slot] = {
+-        spellName = spellName,
+-        casterGuid = casterGuid,
+-        isOurs = isOurs,
+-      }
+-    end
+-
+   elseif event == "DEBUFF_REMOVED_OTHER" then
+     -- Skip if pfUI enhanced tracking is active
+     if lib.hasPfUIEnhanced then return end
+@@ -4805,30 +4773,6 @@ ev:SetScript("OnEvent", function()
+       lib.ownSlots[guid][slot] = nil
+     end
+ 
+-    -- v2.30+: Remove from stable slotOwnership (no shifting needed!)
+-    if auraSlot and lib.slotOwnership[guid] then
+-      lib.slotOwnership[guid][auraSlot] = nil
+-    end
+-
+-    -- Legacy: Remove from allSlots and shift slots down (pre-v2.30 or fallback)
+-    -- Skip if luaSlot is 0 (hidden aura in v3.0+)
+-    if slot > 0 and lib.allSlots[guid] and lib.allSlots[guid][slot] then
+-      lib.allSlots[guid][slot] = nil
+-
+-      -- Shift slots down (only needed for legacy slot tracking)
+-      local maxSlot = 0
+-      for s in pairs(lib.allSlots[guid]) do
+-        if s > maxSlot then maxSlot = s end
+-      end
+-
+-      for s = slot + 1, maxSlot + 1 do
+-        if lib.allSlots[guid][s] then
+-          lib.allSlots[guid][s - 1] = lib.allSlots[guid][s]
+-          lib.allSlots[guid][s] = nil
+-        end
+-      end
+-    end
+-
+   -- NAMPOWER v2.30+ BUFF_REMOVED_SELF - Player's own buffs removed
+   elseif event == "BUFF_REMOVED_SELF" then
+     if lib.hasPfUIEnhanced then return end
+@@ -4907,6 +4851,7 @@ ev:SetScript("OnEvent", function()
+     if lib.pendingCasts[guid] then
+       lib.pendingCasts[guid] = nil
+     end
++    lib.learnCastTimers[guid] = nil -- pfUI Octo
+     if lib.recentMisses and lib.recentMisses[guid] then
+       lib.recentMisses[guid] = nil
+     end
+@@ -6274,7 +6219,8 @@ local function OnSpellDamageEvent()
+     end
+ 
+     -- Check if this is a known bleed spell by name (fallback) - only if physical
+-    if schoolName == "physical" then
++    -- (pfUI Octo: the same name gave the same answer the first time)
++    if schoolName == "physical" and not currentSchool then
+         local spellName = C_Spell.GetSpellName(spellId)
+         if spellName then
+             local baseName = string.gsub(spellName, "%s*%(.-%)%s*$", "")

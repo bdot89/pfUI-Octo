@@ -164,6 +164,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction", "vanilla", functio
     end
     st.peerN = n
   end
+  AH.PrunePeers()
   -- the shared price players agree on today (the middle of theirs), or nil; own = your own usual price for the floor
   function AH.PeerValue(key, own)
     local p = key and AH.Store().peer and AH.Store().peer[key]

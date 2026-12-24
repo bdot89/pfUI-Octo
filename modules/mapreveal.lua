@@ -173,14 +173,18 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mapreveal", "vanilla:tbc", f
     return true
   end
 
-  local function pfWorldMapFrame_Update()
-    -- create metatable if not yet created
-    this.overlayData = this.overlayData or setmetatable(pfMapOverlayData, {__index = function(t,k)
-      local v = {}
-      rawset(t,k,v)
-      return v
-    end})
+  -- (24 Dec 2026) the pieces of a zone are one text (800 texts for every zone were kept for ever); only the list of the
+  -- map that is open is there
+  local pieces, piecesOf = {}, nil
+  local function Pieces(zone)
+    if piecesOf ~= zone then
+      piecesOf, pieces = zone, {}
+      for hash in string.gfind(pfMapOverlayData[zone] or "", "[^;]+") do table.insert(pieces, hash) end
+    end
+    return pieces
+  end
 
+  local function pfWorldMapFrame_Update()
     local r,g,b,a = GetStringColor(C.appearance.worldmap.mapreveal_color)
     local mapFileName, textureHeight, textureWidth = GetMapInfo()
 
@@ -207,7 +211,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mapreveal", "vanilla:tbc", f
     -- those right; the old measured list (now rebuilt from the same DBC, tools\Make-MapOverlays.ps1) put
     -- pieces in the wrong places and twice - 1.1.55 had wrongly put that list first.
     if ClassicReveal(mapFileName, alreadyknown, r, g, b, a) then return end
-    local zoneData = this.overlayData[mapFileName]
+    local zoneData = Pieces(mapFileName)
     local textureCount = 0
     local texturePixelWidth, textureFileWidth, texturePixelHeight, textureFileHeight
     for i, hash in ipairs(zoneData) do
