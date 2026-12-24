@@ -9,6 +9,25 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction-window", "vanilla", 
   local UI = { tab = "browse", lists = {} }
   AH.ui = UI
   local function S() return C.auction end
+  -- right-click an item in your bags while the window is up: it goes to the Sell tab instead of being used
+  local use = _G.UseContainerItem
+  if type(use) == "function" then
+    _G.UseContainerItem = function(bag, slot, onSelf)
+      if AH.open and UI.frame and UI.frame:IsShown() and S().bagclick ~= "0" then
+        local key = AH.ItemKey(GetContainerItemLink(bag, slot))
+        if key then UI.SellKey(key) return end
+      end
+      return use(bag, slot, onSelf)
+    end
+  end
+
+  -- (24 Dec 2026) the window is made at the first visit to an auctioneer: its 2,700 buttons, texts and pictures were made at
+  -- every login and most evenings nobody opens it. Everything down to the end of this file is made here, once (AH.Show and
+  -- the rest take the places of the two below; the engine asks "if AH.onChange" and "if AH.onNote").
+  function AH.Show() if UI.Build() then AH.Show() end end
+  function AH.Hide() end
+  function UI.Build()
+  if UI.frame then return end
   -- Alt + click a row = buy it out at once (C.auction.altbuy, on unless switched off)
   function UI.QuickBuy() return S().altbuy ~= "0" end
   local WHITE = "Interface\\Buttons\\WHITE8X8"
@@ -2346,7 +2365,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction-window", "vanilla", 
     if UI.tab == "sell" then AH.bagsDirty = true end
     UI.Refresh()
   end
-  function AH.Show()
+  AH.Show = function()
     f:SetScale(tonumber(S().scale) or 1)
     local x, y = tonumber(S().x), tonumber(S().y)
     f:ClearAllPoints()
@@ -2356,7 +2375,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction-window", "vanilla", 
     f:Show()
     UI.Open(S().lasttab == "1" and UI.tab or "browse")
   end
-  function AH.Hide() f:Hide() end
+  AH.Hide = function() f:Hide() end
   -- an item of your bags onto the Sell tab (by its key); false = it cannot be auctioned
   function UI.SellKey(key)
     UI.Open("sell")
@@ -2370,18 +2389,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction-window", "vanilla", 
     end
     UI.Note("That cannot be auctioned (soulbound).")
     return false
-  end
-  -- right-click an item in your bags while the window is up: it goes to the Sell tab instead of being used
-  local use = _G.UseContainerItem
-  if type(use) == "function" and not UI.useWrapped then
-    UI.useWrapped = true
-    _G.UseContainerItem = function(bag, slot, onSelf)
-      if AH.open and f:IsShown() and S().bagclick ~= "0" then
-        local key = AH.ItemKey(GetContainerItemLink(bag, slot))
-        if key then UI.SellKey(key) return end
-      end
-      return use(bag, slot, onSelf)
-    end
   end
   f:SetScript("OnHide", function()
     if AH.open then
@@ -2405,4 +2412,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction-window", "vanilla", 
     end
     if UI.tab == "sell" and (AH.bagsDirty or AH.job or AH.Searching()) then UI.Refresh() end
   end)
+  return true
+  end   -- UI.Build
 end)

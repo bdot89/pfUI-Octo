@@ -64,6 +64,8 @@ local function New(kind, name, parent)
   if name then _G[name] = w end
   if parent then table.insert(parent._kids, w) end
   if kind ~= "Texture" and kind ~= "FontString" then table.insert(Mock.frames, w) end
+  Mock.made = (Mock.made or 0) + 1
+  if Mock.onMade then Mock.onMade(kind) end
   return w
 end
 Mock.New = New

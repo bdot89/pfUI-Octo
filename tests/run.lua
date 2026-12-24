@@ -215,6 +215,11 @@ local MEMPROF = os.getenv("PFUI_MEMPROF") and {}
 -- (26 Nov 2026, Wolfahrt: loading screens take "a looong time") PFUI_TIMEPROF=1: the time each file and module start takes
 local TIMEPROF = os.getenv("PFUI_TIMEPROF") and {}
 local function MemNow() collectgarbage("collect") collectgarbage("collect") return collectgarbage("count") end
+-- (24 Dec 2026) PFUI_MADE=<how many lines>: how many frames, textures and texts each file and module start makes (a window
+-- built at login that nobody opens costs the client memory and login time)
+-- (PFUI_MADE_BY=<module>: by the line of the module's file that asked for them)
+local MADE = os.getenv("PFUI_MADE") and {}
+local madeBy, madeAt = os.getenv("PFUI_MADE_BY"), {}
 for _, f in ipairs(files) do
   local t0 = TIMEPROF and os.clock()
   local before = MEMPROF and MemNow()
@@ -244,7 +249,22 @@ function pfUI:LoadModule(m)
   starting = m
   local before = MEMPROF and MemNow()
   local t0 = TIMEPROF and os.clock()
+  local made0 = Mock.made or 0
+  if madeBy == m then
+    Mock.onMade = function(kind)
+      local at, i = "?", 3
+      while i < 14 do
+        local d = debug.getinfo(i, "Sl")
+        if not d then break end
+        if string.find(d.short_src, "modules/", 1, true) then at = (at == "?" and "" or at .. " < ") .. string.gsub(d.short_src, "^.*/", "") .. ":" .. d.currentline end
+        i = i + 1
+      end
+      madeAt[at] = (madeAt[at] or 0) + 1
+    end
+  end
   LoadModule(self, m)
+  if MADE and Mock.made > made0 then table.insert(MADE, { m, Mock.made - made0 }) end
+  Mock.onMade = nil
   if MEMPROF then table.insert(MEMPROF, { "module " .. m, MemNow() - before }) end
   if TIMEPROF then table.insert(TIMEPROF, { "module " .. m, os.clock() - t0 }) end
   starting = nil
@@ -267,6 +287,12 @@ for k, v in pairs(pfUI_locale) do allLocales[k] = v end
 local realSetPart, partsOff = pfUI.SetPart, 0
 pfUI.SetPart = function(p, on) if not on then partsOff = partsOff + 1 end end
 pfUI.keepStarts = true
+-- (24 Dec 2026) PFUI_SAVES=<a COPY of SavedVariables\pfUI.lua>;<a character's>: log in with a real save (for measuring)
+for path in string.gfind(os.getenv("PFUI_SAVES") or "", "[^;]+") do
+  local h = assert(io.open(path, "rb"))
+  assert(loadstring(h:read("*a"), "save"))()
+  h:close()
+end
 Mock.Fire("ADDON_LOADED", PFUI_RUN)
 pfUI.SetPart = realSetPart
 ok(partsOff == table.getn(pfUI.PARTS), "a new character starts with every extra part off (" .. partsOff .. ")")
@@ -287,6 +313,16 @@ do
 end
 ok(pfUI_translation.ruRU == nil and pfUI_translation.zhTW == nil and pfUI_locale.frFR == nil and pfUI_locale.enUS
   and allTranslations.ruRU and allLocales.frFR, "unused languages dropped at login (client enUS)")
+if MADE then
+  table.sort(MADE, function(a, b) return a[2] > b[2] end)
+  print("MADE at login: " .. Mock.made .. " frames, textures and texts")
+  local at = {}
+  for k, v in pairs(madeAt) do table.insert(at, { k, v }) end
+  table.sort(at, function(a, b) return a[2] > b[2] end)
+  for i = 1, math.min(40, table.getn(at)) do print(string.format("MADE-BY %6d  %s", at[i][2], at[i][1])) end
+  for i = 1, math.min(tonumber(os.getenv("PFUI_MADE")) or 40, table.getn(MADE)) do print(string.format("MADE %6d  %s", MADE[i][2], MADE[i][1])) end
+  os.exit(0)
+end
 if os.getenv("PFUI_MEMWALK") then octo_dir = DIR dofile(DIR .. "/tests/memwalk.lua") os.exit(0) end
 for k, v in pairs(allTranslations) do pfUI_translation[k] = v end
 for k, v in pairs(allLocales) do pfUI_locale[k] = v end

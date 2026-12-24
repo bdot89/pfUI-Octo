@@ -35,6 +35,8 @@ UI.COL = {
 UI.FONT = pfUI_DIR .. "fonts\\FiraSansCondensed-Regular.ttf"
 UI.FONT_BOLD = pfUI_DIR .. "fonts\\FiraSansCondensed-SemiBold.ttf"
 UI.FONTS = {}
+-- (24 Dec 2026) made with the window, the first time somebody opens it (Build below)
+local function MakeFonts()
 if CreateFont then
 	for _, name in ipairs({ "GameFontNormal", "GameFontNormalSmall", "GameFontNormalLarge",
 		"GameFontHighlight", "GameFontHighlightSmall", "GameFontDisable", "GameFontDisableSmall" }) do
@@ -66,6 +68,7 @@ if CreateFont then
 			UI.FONTS["Tiny" .. name] = "OctoRankTiny" .. name
 		end
 	end
+end
 end
 -- Fira Sans (Locale.lua swaps UI.FONT for Chinese / Korean; the flags' names keep Fira)
 UI.FIRA = UI.FONT
@@ -131,6 +134,74 @@ function UI.SkinSelect(b, on)
 	if b.wdiSkin then b:SetBackdropBorderColor(e[1], e[2], e[3], e[4]) end
 	if on then b:LockHighlight() else b:UnlockHighlight() end
 end
+
+------------------------------------------------------------------ pictures of the raids and dungeons
+
+-- names from the client's own file lists (8 Oct 2026; ZG, MC, BWL, Naxx, ES and Karazhan also
+-- checked in game with /orank art). The first that loads is used; none = a plain header.
+do   -- (a block: UI.lua is near Lua 5.0's 200 file-level locals)
+local LS = "Interface\\Glues\\LoadingScreens\\"
+UI.ART = {
+	["Zul'Gurub"]               = { LS .. "LoadScreenZulGurub" },
+	["Molten Core"]             = { LS .. "LoadScreenMoltenCore" },
+	["Blackwing Lair"]          = { LS .. "LoadScreenBlackwingLair" },
+	["Naxxramas"]               = { LS .. "LoadScreenNaxxramas" },
+	["Emerald Sanctum"]         = { LS .. "LoadScreenEmeraldSanctum" },
+	["Tower of Karazhan"]       = { LS .. "LoadScreenKarazhan" },
+	["Lower Tower of Karazhan"] = { LS .. "LoadScreenKarazhan" },
+	["Upper Tower of Karazhan"] = { LS .. "LoadScreenKarazhan" },
+	["Onyxia's Lair"]           = { LS .. "LoadScreenRaid" },   -- vanilla gave her lair no picture of its own: the general raid one
+	["Ruins of Ahn'Qiraj"]      = { LS .. "LoadScreenAhnQiraj20man" },
+	["Ahn'Qiraj"]               = { LS .. "LoadScreenAhnQiraj40man" },
+}
+-- 5-man dungeons by "5:" .. key (Data.lua D.DUNGEONS names each one's loading screen;
+-- the general dungeon one if the game hasn't got it)
+for i = 1, getn(W.Data.DUNGEONS or {}) do
+	local d = W.Data.DUNGEONS[i]
+	UI.ART["5:" .. d.key] = { LS .. d.art, LS .. "LoadScreenDungeon" }
+end
+end
+UI.artOK = {}
+-- the first path the game can load; SetTexture says whether it could
+function UI.FirstArt(paths)
+	if not UI.artTest then UI.artTest = UIParent:CreateTexture(nil, "BACKGROUND") end
+	for i = 1, getn(paths) do
+		local p = paths[i]
+		if UI.artOK[p] == nil then UI.artOK[p] = UI.artTest:SetTexture(p) and true or false end
+		if UI.artOK[p] then return p end
+	end
+end
+function UI.ZoneArt(zone)
+	local paths = UI.ART[zone or ""]
+	local p = paths and UI.FirstArt(paths)
+	-- the middle band of the picture, faded: text stays readable over it
+	if p then return { p, 0.4, 0, 1, 0.38, 0.62 } end
+end
+
+------------------------------------------------------------------ built when it is first opened
+
+UI.mode = "rankings"
+UI.rk = { view = "kills" }   -- rankings state: view, realm, faction, inst, boss
+
+-- (24 Dec 2026) the window was made at every login, opened or not: 250 buttons, texts and pictures, half a megabyte.
+-- What the other files call answers from here until then; the first Open / Toggle / SetMode builds it (Build puts
+-- the real ones in their place).
+local built, Build
+local function Need()
+	if built then return end
+	built = true
+	Build()
+	return true
+end
+function UI:Refresh() end      -- (nothing on screen to write again)
+function UI:ApplyMode() end
+function UI.Relabel() end
+function UI:Toggle() if Need() then UI:Toggle() end end
+function UI:Open() if Need() then UI:Open() end end
+function UI:SetMode(mode) if Need() then UI:SetMode(mode) end end
+
+Build = function()
+MakeFonts()
 
 ------------------------------------------------------------------ list widget
 
@@ -623,8 +694,6 @@ for _, fs in ipairs({ leftHead, leftCount, rTitle, rInfo, rVerdict, hintText }) 
 
 ------------------------------------------------------------------ the buttons
 
-UI.mode = "rankings"
-UI.rk = { view = "kills" }   -- rankings state: view, realm, faction, inst, boss
 
 -- a row of buttons over the board
 local function stripButtons(defs)
@@ -803,47 +872,6 @@ local C_DIM   = "|cff888888"   -- dates, secondary text
 local C_YOU   = "|cff66ccff"
 local C_GUILD = "|cff33ff33"
 
--- /orank art); nil = none, the header is plain
--- names from the client's own file lists (8 Oct 2026; ZG, MC, BWL, Naxx, ES and Karazhan also
--- checked in game with /orank art). The first that loads is used; none = a plain header.
-do   -- (a block: UI.lua is near Lua 5.0's 200 file-level locals)
-local LS = "Interface\\Glues\\LoadingScreens\\"
-UI.ART = {
-	["Zul'Gurub"]               = { LS .. "LoadScreenZulGurub" },
-	["Molten Core"]             = { LS .. "LoadScreenMoltenCore" },
-	["Blackwing Lair"]          = { LS .. "LoadScreenBlackwingLair" },
-	["Naxxramas"]               = { LS .. "LoadScreenNaxxramas" },
-	["Emerald Sanctum"]         = { LS .. "LoadScreenEmeraldSanctum" },
-	["Tower of Karazhan"]       = { LS .. "LoadScreenKarazhan" },
-	["Lower Tower of Karazhan"] = { LS .. "LoadScreenKarazhan" },
-	["Upper Tower of Karazhan"] = { LS .. "LoadScreenKarazhan" },
-	["Onyxia's Lair"]           = { LS .. "LoadScreenRaid" },   -- vanilla gave her lair no picture of its own: the general raid one
-	["Ruins of Ahn'Qiraj"]      = { LS .. "LoadScreenAhnQiraj20man" },
-	["Ahn'Qiraj"]               = { LS .. "LoadScreenAhnQiraj40man" },
-}
--- 5-man dungeons by "5:" .. key (Data.lua D.DUNGEONS names each one's loading screen;
--- the general dungeon one if the game hasn't got it)
-for i = 1, getn(W.Data.DUNGEONS or {}) do
-	local d = W.Data.DUNGEONS[i]
-	UI.ART["5:" .. d.key] = { LS .. d.art, LS .. "LoadScreenDungeon" }
-end
-end
-UI.artOK = {}
--- the first path the game can load; SetTexture says whether it could
-function UI.FirstArt(paths)
-	if not UI.artTest then UI.artTest = UIParent:CreateTexture(nil, "BACKGROUND") end
-	for i = 1, getn(paths) do
-		local p = paths[i]
-		if UI.artOK[p] == nil then UI.artOK[p] = UI.artTest:SetTexture(p) and true or false end
-		if UI.artOK[p] then return p end
-	end
-end
-function UI.ZoneArt(zone)
-	local paths = UI.ART[zone or ""]
-	local p = paths and UI.FirstArt(paths)
-	-- the middle band of the picture, faded: text stays readable over it
-	if p then return { p, 0.4, 0, 1, 0.38, 0.62 } end
-end
 
 ------------------------------------------------------------------ Rankings view
 
@@ -1983,6 +2011,10 @@ end
 W:Every(1.5, function()
 	if f:IsVisible() and UI.mode == "logs" then UI:Refresh() end
 end)
+
+-- (the language was chosen at login, before this window was there)
+UI.Relabel()
+end   -- Build
 
 ------------------------------------------------------------------ minimap button
 

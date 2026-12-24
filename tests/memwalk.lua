@@ -5,6 +5,26 @@
 -- Owners: pfQuest's tables, the language tables, each pfUI.<key>, each pfUI module's frames and locals (through the
 -- frames' scripts and upvalues), then every other global. Prints the biggest owners, and inside the biggest the
 -- biggest keys.
+-- PFUI_MEMWALK=world: after PLAYER_ENTERING_WORLD and a minute and a half of standing still too (24 Dec 2026: what is only
+-- unpacked in the world was never counted before - the guilds' raid times). PFUI_SAVES gives it a real save.
+if os.getenv("PFUI_MEMWALK") == "world" then
+  rawset(_G, "VIEWABLE_ACTION_BAR_PAGES", { 1, 1, 1, 1, 1, 1 })
+  collectgarbage("collect") collectgarbage("collect")
+  local kb = collectgarbage("count")
+  local t0 = os.clock()
+  local good, err = pcall(Mock.Fire, "PLAYER_ENTERING_WORLD")
+  local t1 = os.clock()
+  local slow = {}
+  for i = 1, 90 do
+    local c = os.clock()
+    pcall(Mock.Tick, 1, 1)
+    c = (os.clock() - c) * 1000
+    if c > 15 then table.insert(slow, string.format("%d s: %.0f ms", i, c)) end
+  end
+  collectgarbage("collect") collectgarbage("collect")
+  print(string.format("MEMWALK-WORLD entering the world %.0f ms (%s), %.1f MB more kept after 90 s; slow seconds: %s", (t1 - t0) * 1000,
+    good and "ok" or tostring(err), (collectgarbage("count") - kb) / 1024, table.concat(slow, ", ")))
+end
 local seen = {}
 local WMETA = getmetatable(Mock.New("Frame"))
 local MOCKFIELD = {}
@@ -118,7 +138,10 @@ do
   if want then
     local been, from, step = {}, {}, {}
     for _, v in ipairs({ _G, pfUI, pfUI.env, Mock, string, table, math, os, io, debug, coroutine }) do if v then been[v] = true end end
-    for k, v in pairs(pfUI) do if tostring(k) < want and (type(v) == "table" or type(v) == "function") then
+    -- (PFUI_MEMWALK_ALONE=1: only what this one holds itself; every other pfUI.<key> is not gone into)
+    local alone = os.getenv("PFUI_MEMWALK_ALONE")
+    if alone then for k, v in pairs(pfUI) do if k ~= want and type(v) == "table" then been[v] = true end end end
+    for k, v in pairs(pfUI) do if not alone and tostring(k) < want and (type(v) == "table" or type(v) == "function") then
       -- (what the owners before it hold is theirs)
       local st, m = { v }, 1
       while m > 0 do
@@ -157,7 +180,7 @@ do
       if type(x) == "table" then
         local widget = getmetatable(x) == WMETA
         for k, v in pairs(x) do
-          if widget and MOCKFIELD[k] then
+          if widget and (MOCKFIELD[k] or alone and k == "octoJob") then
             if k == "scripts" then for n, fn in pairs(v) do Go(n, fn) end end
           else bytes = bytes + 40 Go("key", k) Go(k, v) end
         end
