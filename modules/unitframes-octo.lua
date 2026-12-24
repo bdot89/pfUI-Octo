@@ -712,6 +712,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     if UO.watch then UO.watch.next, UO.watch.fullAt = 0, 0 end
   end
 
+  local flashers = {}
   local ev = CreateFrame("Frame")
   ev:RegisterEvent("UNIT_COMBAT")
   ev:RegisterEvent("PLAYER_TARGET_CHANGED")
@@ -719,9 +720,20 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     if event == "UNIT_COMBAT" then
       local heal = arg2 == "HEAL"
       if not heal and (arg2 ~= "WOUND" or (tonumber(arg4) or 0) <= 0) then return end
-      for _, f in ipairs(pfUI.uf.frames) do
-        local c = f.config
-        if c and c.o_flash == "1" and Unit(f) == arg1 and f:IsVisible() then UO.Flash(f, heal) end
+      -- (24 Dec 2026, 100 adds: 1,400 hits a second, each walked every unit frame) only those that flash, looked up
+      -- twice a second
+      local now = GetTime()
+      if now >= (this.listAt or 0) then
+        this.listAt = now + .5
+        local n = 0
+        for _, f in ipairs(pfUI.uf.frames) do
+          local c = f.config
+          if c and c.o_flash == "1" then n = n + 1 flashers[n] = f end
+        end
+        for i = n + 1, table.getn(flashers) do flashers[i] = nil end
+      end
+      for _, f in ipairs(flashers) do
+        if Unit(f) == arg1 and f:IsVisible() then UO.Flash(f, heal) end
       end
     elseif event == "PLAYER_TARGET_CHANGED" then
       for _, f in ipairs(pfUI.uf.frames) do

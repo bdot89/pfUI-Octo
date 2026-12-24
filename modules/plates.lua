@@ -1920,7 +1920,8 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   P.crowd = crowd
   function P.CrowdFps(n, fps)
     if n <= P.CROWD then return fps end
-    return math.min(fps, math.max(3, fps * P.CROWD / n))
+    -- (24 Dec 2026, the real fight: 140 plates still took 900 redraws a second; hits move the bars at once anyway)
+    return math.min(fps, math.max(3, fps * P.CROWD / n * (n > 60 and .6 or 1)))
   end
   local function CrowdFrame()
     local fps = tonumber(S.calmfps) or 30

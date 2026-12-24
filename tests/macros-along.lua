@@ -85,7 +85,7 @@ for _, k in ipairs(names) do _G[k] = real[k] pfUI.env[k] = nil end
 -- ---------------------------------------------------------------- nameplates in a crowd
 
 local NP, P = pfUI.nameplates, pfUI.plates
-ok(P.CrowdFps(30, 30) == 30 and P.CrowdFps(100, 30) == 9 and P.CrowdFps(900, 30) == 3 and P.CrowdFps(100, 5) == 3, "up to 30 plates redraw as set, more take turns, 3 a second at least")
+ok(P.CrowdFps(30, 30) == 30 and math.abs(P.CrowdFps(100, 30) - 5.4) < .01 and P.CrowdFps(60, 30) == 15 and P.CrowdFps(900, 30) == 3 and P.CrowdFps(100, 5) == 3, "up to 30 plates redraw as set, more take turns, 3 a second at least")
 local function Plate(i, hp)
   local e = Mock.Enemy("0xF1300000000B000" .. i, "Crowd Mob", "WARRIOR", 5, 5, { npc = true, combat = true, hp = hp })
   local game = Mock.Plate(e.guid)

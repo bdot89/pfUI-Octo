@@ -492,13 +492,17 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
   -- A script timer cannot see what the client does because of our calls (layout, text, drawing). This can: in one fight
   -- each part of pfUI is off for a few seconds, with everything on before and after, and only the frame rate is read.
   -- /pfperf parts ; again = stop. The result is said in chat and kept in pfUI_cache.perfparts.
-  local PT = { SECS = 6, SETTLE = 1 }
+  -- (three short rounds, not one long one: the fight itself goes up and down more than most parts cost)
+  local PT = { SECS = 2, SETTLE = .4, ROUNDS = 3 }
   PF.parts = PT
   local function Tag(f)
     local p = f
     for _ = 1, 10 do
       if not p or p == UIParent or p == WorldFrame then return end
       if PF.tags[p] then return tostring(PF.tags[p]) end
+      -- (made outside a module: libs, macros, rankings by their file)
+      local at = pfUI.prof and pfUI.prof.where and pfUI.prof.where[p]
+      if at then return string.lower((string.gsub(at, "/", "\\"))) end
       p = p.GetParent and p:GetParent()
     end
   end
@@ -532,6 +536,8 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     { "Damage meter and rankings", Is({ "^meters", "^octorank" }) },
     { "Unit frames", Is({ "^unitframes", "^player", "^target", "^group", "^raid", "^focus", "^pet" }) },
     { "Cooldown bars, DoTs, buffs", Is({ "^cdm", "^dots", "^rinse", "^buff", "^procs", "^swing" }) },
+    { "Macros and their debuff watch", Is({ "scrm\\" }) },
+    { "Shared helpers (libs)", Is({ "libs\\", "api\\" }) },
     { "The game's combat log window", function(f) return f == _G.ChatFrame2 end },
     { "All of pfUI's scripts", function(f) return CU.Owner(f) == "pfUI" end },
     { "The whole interface hidden", nil, function(off) if off then UIParent:Hide() else UIParent:Show() end end },
@@ -579,7 +585,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     PT.from = GT()
     PT.n = nil
     PT.driver:Show()
-    Say("Comparing the parts of pfUI, about " .. floor((table.getn(PT.LIST) * 2 + 1) * (PT.SECS + PT.SETTLE) / 60 * 10 + .5) / 10
+    Say("Comparing the parts of pfUI, about " .. floor((table.getn(PT.LIST) * 2 * PT.ROUNDS + 1) * (PT.SECS + PT.SETTLE) / 60 * 10 + .5) / 10
       .. " minutes. Things go off and come back by themselves: keep fighting, keep the camera still. /pfperf parts stops it.")
     if PF.profiling then Say("The CPU profiler is on and slows everything: /pfperf off first gives better numbers.") end
   end
@@ -590,15 +596,22 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
   end
   function PT.Report()
     local out = {}
+    local n = table.getn(PT.LIST)
     for i, p in ipairs(PT.LIST) do
-      local before, off, after = PT.res[i * 2 - 1], PT.res[i * 2], PT.res[i * 2 + 1]
-      local on = (before + after) / 2
-      table.insert(out, { p[1], on, off, on - off })
+      local on, off, low, high = 0, 0, nil, nil
+      for round = 0, PT.ROUNDS - 1 do
+        local k = (round * n + i) * 2
+        local a, b = (PT.res[k - 1] + PT.res[k + 1]) / 2, PT.res[k]
+        on, off = on + a / PT.ROUNDS, off + b / PT.ROUNDS
+        if not low or a - b < low then low = a - b end
+        if not high or a - b > high then high = a - b end
+      end
+      table.insert(out, { p[1], on, off, on - off, low, high })
     end
     table.sort(out, function(a, b) return a[4] > b[4] end)
     local lines = { "pfUI Octo " .. tostring(pfUI.version.octo) .. " part by part, " .. date("%Y-%m-%d %H:%M") .. (PF.profiling and " (CPU profiler on)" or "") }
     for _, r in ipairs(out) do
-      table.insert(lines, format("%s: %.1f FPS without, %.1f with (%s%.1f ms a frame)", r[1], 1000 / r[3], 1000 / r[2], r[4] >= 0 and "costs " or "no gain, ", math.abs(r[4])))
+      table.insert(lines, format("%s: %.1f FPS without, %.1f with (costs %.1f ms a frame; rounds %.0f to %.0f)", r[1], 1000 / r[3], 1000 / r[2], r[4], r[5], r[6]))
     end
     return lines
   end
@@ -613,7 +626,8 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     table.insert(PT.res, (now - PT.at) * 1000 / PT.n)
     PT.On()
     PT.step, PT.n = PT.step + 1, nil
-    if PT.step > table.getn(PT.LIST) * 2 then
+    local parts = table.getn(PT.LIST)
+    if PT.step > parts * 2 * PT.ROUNDS then
       this:Hide()
       local lines = PT.Report()
       if type(pfUI_cache) == "table" then pfUI_cache.perfparts = table.concat(lines, "\n") end
@@ -622,7 +636,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
       return
     end
     -- (odd steps: a part off; even: all on)
-    if math.mod(PT.step, 2) == 1 then PT.Off(PT.LIST[(PT.step + 1) / 2]) end
+    if math.mod(PT.step, 2) == 1 then PT.Off(PT.LIST[math.mod((PT.step - 1) / 2, parts) + 1]) end
     PT.from = GT()
   end)
   PT.driver:RegisterEvent("PLAYER_LEAVING_WORLD")

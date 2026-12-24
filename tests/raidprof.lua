@@ -159,6 +159,18 @@ if ADDS > 0 then
     { ADDS / 25, "CHAT_MSG_COMBAT_HOSTILE_DEATH", function(i) return "Risen Whelp dies." end },
   }) do table.insert(MIX, e) end
 end
+-- PFUI_RAIDPROF_REAL=1: the message rates of the first real fight with 100 adds (24 Dec 2026)
+if os.getenv("PFUI_RAIDPROF_REAL") then
+  for _, e in ipairs({
+    { 500, "UNIT_AURA", function(i) return "raid" .. (math.mod(i * 11, 40) + 1) end },
+    { 400, "UNIT_AURA", function(i) return adds[1] and adds[math.mod(i * 11, ADDS) + 1].guid or "target" end },
+    { 45, "UNIT_AURA", function() return "player" end },
+    { 300, "UNIT_HEALTH", function(i) return "raid" .. (math.mod(i * 7, 40) + 1) end },
+    { 200, "UNIT_MANA", function(i) return "raid" .. (math.mod(i * 3, 40) + 1) end },
+    { 1000, "UNIT_COMBAT", function(i) return adds[1] and adds[math.mod(i * 13, ADDS) + 1].guid or "target", "WOUND", "", 45 + math.mod(i, 40), 1 end },
+    { 900, "CHAT_MSG_SPELL_FRIENDLYPLAYER_DAMAGE", function(i) return R(math.floor(i / 10)) .. "'s Blizzard hits Risen Whelp for " .. (100 + math.mod(i * 13, 300)) .. "." end },
+  }) do table.insert(MIX, e) end
+end
 if OPEN then
   -- the other raid's fight in your log, casts with their targets (SuperWoW), three bosses taking turns as your target
   local function Foe(i) return adds[ADDS + math.mod(i * 7, 40) + 1] end

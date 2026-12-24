@@ -1034,6 +1034,76 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
     end
   end
 
+  -- octo (24 Dec 2026, 100 adds in a real fight: 12.7 ms of every frame for a tab nobody looked at): the combat log
+  -- window wrote 1,000 to 2,000 lines a second and keeps the newest 128. Its lines now wait in a ring as big as the
+  -- window: written when the tab is up (five times a second; a hidden one: the moment it is shown). What you read there
+  -- is the same, line for line; what would have been pushed out before you saw it is never written.
+  do
+    local G = _G
+    local wait = {}
+    pfUI.chat.waiting = wait
+    -- (experience, honor, reputation and the rest are few and stay as they are)
+    local NOW = { CHAT_MSG_COMBAT_XP_GAIN = 1, CHAT_MSG_COMBAT_HONOR_GAIN = 1, CHAT_MSG_COMBAT_FACTION_CHANGE = 1, CHAT_MSG_COMBAT_MISC_INFO = 1 }
+    local later = {}
+    local function Later(ev)
+      local l = later[ev]
+      if l == nil then
+        l = type(ev) == "string" and not NOW[ev] and (string.find(ev, "^CHAT_MSG_COMBAT_") or string.find(ev, "^CHAT_MSG_SPELL_")) and true or false
+        if ev then later[ev] = l end
+      end
+      return l
+    end
+    local function Flush(frame)
+      local w = wait[frame]
+      if not w or w.n == 0 or w.busy then return end
+      local n, size = w.n, w.size
+      local from = n > size and n - size or 0
+      local kThis, kEvent, kArg = G.this, G.event, G.arg1
+      w.n, w.busy = 0, true
+      for i = from, n - 1 do
+        local k = math.mod(i, size) + 1
+        G.this, G.event, G.arg1 = frame, w.ev[k], w.text[k]
+        pcall(w.run)
+      end
+      w.busy = nil
+      G.this, G.event, G.arg1 = kThis, kEvent, kArg
+    end
+    pfUI.chat.FlushCombatLog = Flush
+    function pfUI.chat.HoldCombatLog(frame)
+      if not frame or wait[frame] then return end
+      local run = frame:GetScript("OnEvent")
+      if not run then return end
+      local size = tonumber(C.chat.global.maxlines) or 128
+      if size < 1 then size = 128 end
+      local w = { n = 0, size = size, ev = {}, text = {}, run = run }
+      wait[frame] = w
+      frame:SetScript("OnEvent", function()
+        local ev = event
+        if frame.pfCombatLog and Later(ev) then
+          local k = math.mod(w.n, size) + 1
+          w.ev[k], w.text[k] = ev, arg1
+          w.n = w.n + 1
+          return
+        end
+        -- (in the order they came)
+        if w.n > 0 then Flush(frame) end
+        run()
+      end)
+      HookScript(frame, "OnShow", function() Flush(frame) end)
+    end
+    local driver = CreateFrame("Frame", "pfCombatLogWriter")
+    driver:RegisterEvent("PLAYER_ENTERING_WORLD")
+    driver:SetScript("OnEvent", function()
+      for i = 1, NUM_CHAT_WINDOWS do
+        local f = G["ChatFrame" .. i]
+        if f and f.pfCombatLog then pfUI.chat.HoldCombatLog(f) end
+      end
+    end)
+    pfUI.api.libclient.Every(driver, .2, function()
+      for f, w in pairs(wait) do if w.n > 0 and f:IsVisible() then Flush(f) end end
+    end)
+  end
+
   -- create playerlinks on shift-click
   if C.chat.text.playerlinks == "1" then
     local pfHookSetItemRef = SetItemRef

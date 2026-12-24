@@ -11,6 +11,7 @@ Put("EnumerateFrames", function(f)
   for i, x in ipairs(frames) do if x == f then return frames[i + 1] end end
 end)
 local cost = {}
+Mock.everyAsUpdate = false -- (the real client keeps the two apart)
 local function New(tag, ms)
   local f = CreateFrame("Frame")
   pfUI.perf.tags[f] = tag
@@ -39,7 +40,7 @@ end
 this = nil
 local text = pfUI_cache.perfparts or ""
 ok(not PT.driver:IsShown() and offSeen, "it ends by itself")
-ok(string.find(text, "Combat text: 40.0 FPS without, 22.2 with (costs 20.0 ms a frame)", 1, true), "combat text's 20 ms are found: " .. text)
+ok(string.find(text, "Combat text: 40.0 FPS without, 22.2 with (costs 20.0 ms a frame; rounds 20 to 20)", 1, true), "combat text's 20 ms are found: " .. text)
 ok(string.find(text, "DoTs, buffs: 28.6 FPS without", 1, true), "a part on the shared clock too")
 ok(a:GetScript("OnUpdate") == a.fn and b:GetScript("OnUpdate") == b.fn and j.octoEvery == every, "every script is back")
 ok(UIParent:IsShown() == ui and not PT.np and not PT.cur, "the interface and the nameplates are back")
@@ -57,6 +58,7 @@ PW.SetHUD(false)
 ok(PW.Hooked() == 0 and a:GetScript("OnUpdate") == a.fn, "switched off: nothing is measured any more")
 for _, f in ipairs(frames) do f:SetScript("OnUpdate", nil) f.octoEvery = nil end
 _G.GetTime, _G.EnumerateFrames = kG, eG
+Mock.everyAsUpdate = nil
 env.GetTime, env.EnumerateFrames = kE, eE
 -- nameplates: a redraw that changes nothing makes no calls
 local plate
@@ -76,3 +78,26 @@ if plate then
   for _, w in ipairs(was) do w[1][w[2]] = w[3] end
   ok(same == 0 and n > 0, "nothing changed: nothing is moved or written (" .. same .. ", " .. n .. ")")
 end
+
+-- the combat log window: its lines wait until it is looked at
+if pfUI.chat and pfUI.chat.HoldCombatLog then
+  local f, got = CreateFrame("Frame"), {}
+  f.pfCombatLog = true
+  f.vis = false
+  f.IsVisible = function(self) return self.vis end
+  f:SetScript("OnEvent", function() table.insert(got, event .. "=" .. tostring(arg1)) end)
+  pfUI.chat.HoldCombatLog(f)
+  local function Fire(ev, a) local t, e, x = this, event, arg1 this, event, arg1 = f, ev, a f:GetScript("OnEvent")() this, event, arg1 = t, e, x end
+  for i = 1, 1000 do Fire("CHAT_MSG_SPELL_SELF_DAMAGE", i) end
+  ok(table.getn(got) == 0, "a hidden combat log writes nothing")
+  local size = tonumber(pfUI_config.chat.global.maxlines) or 128
+  event, arg1 = "KEEP", "me"
+  pfUI.chat.FlushCombatLog(f)
+  ok(event == "KEEP" and arg1 == "me", "what an event was about stays as it was")
+  event, arg1 = nil, nil
+  ok(table.getn(got) == size and got[size] == "CHAT_MSG_SPELL_SELF_DAMAGE=1000" and got[1] == "CHAT_MSG_SPELL_SELF_DAMAGE=" .. (1001 - size), "opened: the newest lines, in order")
+  got = {}
+  Fire("CHAT_MSG_COMBAT_SELF_HITS", "a") Fire("CHAT_MSG_SYSTEM", "b") Fire("CHAT_MSG_COMBAT_XP_GAIN", "c")
+  ok(table.concat(got, " ") == "CHAT_MSG_COMBAT_SELF_HITS=a CHAT_MSG_SYSTEM=b CHAT_MSG_COMBAT_XP_GAIN=c", "other lines keep their place between them")
+  pfUI.chat.waiting[f] = nil
+else ok(true, "no chat module here") end
