@@ -255,6 +255,6 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2302: World boss timers, guild only (23 Dec 2026, NOT seen in game; new file = full client restart; BT.Killed, BT.Receive, BT.Window)
 - L2310: Memory map, meter memory check, doubled raider (24 Dec 2026, NOT seen in game; PW.MapList, M.TooFull, update_full on a new unit)
 - L2317: add-on check-up (/pfperf check, perf-checkup.lua), DucielPerf bundling switch, what its DLL tests showed
-- L2328: 100-add simulator, crowded nameplates share redraws, macros come along with a new layout
-- L2343: 1000-add open-world simulator (real time too), sleeping nameplates, faster combat line reading
-- L2377: Same behaviour, less work: reused aura tables, frame counter, fewer setters and lookups (24 Dec 2026, NOT seen in game)
+- L2333: 100-add simulator, crowded nameplates share redraws, macros come along with a new layout
+- L2348: 1000-add open-world simulator (real time too), sleeping nameplates, faster combat line reading
+- L2382: Same behaviour, less work: reused aura tables, frame counter, fewer setters and lookups (24 Dec 2026, NOT seen in game)

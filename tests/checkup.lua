@@ -80,7 +80,7 @@ ok(runs > 2900 and sent > 50, "all of them ran on meanwhile")
 if r then
   local h, o
   for _, e in ipairs(r.list) do if e.who == "HeavyAddon" then h = e elseif e.who == "QuietOne" then o = e end end
-  ok(r.list[1] == o and r.list[2] == h and h.level == 2 and o.level == 2, "both are red, the one that takes the most time on top")
+  ok(r.list[1] == o and r.list[2] == h and h.level == 1 and o.level == 2, "20% of the time is red, 5% with a lot of memory is only yellow")
   ok(h and math.abs(h.ms - 50) < 2 and o and math.abs(o.ms - 200) < 8, "each pays for its own time (" .. tostring(h and h.ms) .. ", " .. tostring(o and o.ms) .. ")")
   ok(h and h.every == 7 and h.idle == 6, "7 scripts on every frame, 6 only look at the time")
   ok(h and math.floor(h.made + .5) == 40 and h.sent > 50 and h.held > 80, "new buttons, messages and memory are counted")
@@ -88,8 +88,11 @@ if r then
   local long, said = 0, table.concat({ CU.Text() })
   for _, l in ipairs(CU.Lines()) do long = math.max(long, string.len(l[1])) end
   ok(long <= 100, "every line fits (" .. long .. ")")
-  ok(string.find(said, "7 scripts on every single frame; 6 of them only check the time", 1, true) and string.find(said, "weren't fighting", 1, true),
+  ok(string.find(said, "MB of memory. That alone costs no FPS", 1, true) and not string.find(said, "scripts on every single frame", 1, true) and string.find(said, "weren't fighting", 1, true),
     "said in plain words")
+  ok(math.abs(r.gain - r.fps / 3) < 1 and string.find(said, "too much. Without any add-on", 1, true) and string.find(said, "What is good, what is bad?", 1, true),
+    "says what it means, and a guide under it (" .. string.format("%.1f", r.gain) .. ")")
+  ok(table.getn(r.slow) == 0, "even frames: no stutter")
   CU.Build():Show()
   CU.Paint()
   ok(CU.window.rows[1]:IsShown() and not CU.window.intro:IsShown(), "the window lists it")
@@ -113,6 +116,45 @@ do
   PF.SetDucielGroup(PF.DUCIELTRY, true)
   ok(PF.DucielGroup(PF.DUCIELTRY) == "on" and set.rostercoalesce == 1 and set.coalesce_bags == 1, "its switch sets all five")
   _G.DucielPerf_GetSetting, _G.DucielPerf_SetSetting = g, s
+end
+-- a stutter is waited for, and the one who was busy is named
+do
+  inside = nil
+  local open = CU.Open
+  CU.Open = function() end
+  local kb = 50000
+  Put("gcinfo", function() return kb end)
+  CU.Start(nil, true)
+  ok(CU.catch and CU.till - now > 500, "Catch a stutter: up to ten minutes")
+  local heavy
+  local function Frame(len, work)
+    now = now + len
+    _G.arg1 = len
+    heavy = work
+    for _, f in ipairs(frames) do if f.s.OnUpdate then f.s.OnUpdate() end end
+    if heavy then q.s.OnEvent() end
+    drive()
+  end
+  for _ = 1, 100 do Frame(.02) end
+  inside = function() ms = ms + 80 inside = nil end
+  Frame(.1)
+  ok(CU.slow[1] and CU.slow[1].who == "HeavyAddon" and CU.slow[1].busy > 70, "a slow frame names who was busy")
+  for _ = 1, 50 do Frame(.02) end
+  Frame(.09)
+  ok(CU.slow[2] and not CU.slow[2].who and not CU.slow[2].clean, "nobody busy: the game itself")
+  for _ = 1, 50 do Frame(.02) end
+  kb = 20000
+  inside = function() ms = ms + 80 inside = nil end
+  Frame(.1)
+  ok(CU.slow[3] and CU.slow[3].clean and not CU.slow[3].who, "a memory clean-up is not blamed on the script it ran in")
+  ok(not CU.Running() and CU.result and CU.result.catch, "three caught: done")
+  local text = CU.Text()
+  ok(string.find(text, "Stutter 1, 100 ms: HeavyAddon was busy", 1, true) and string.find(text, "Stutter 2, 90 ms: no add-on", 1, true)
+    and string.find(text, "Stutter 3, 100 ms: a memory clean-up", 1, true) and string.find(text, "Busy in 1 stutter,", 1, true), "and said")
+  local long = 0
+  for _, l in ipairs(CU.Lines()) do long = math.max(long, string.len(l[1])) end
+  ok(long <= 105, "every line fits (" .. long .. ")")
+  CU.Open = open
 end
 -- stopped early: nothing kept, everything back; a script changed meanwhile stays as it was set
 CU.Start(60)

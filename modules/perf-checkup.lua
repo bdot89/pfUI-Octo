@@ -9,11 +9,14 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
   --   * the game: worst frame, and the stops for a memory clean-up (what the DLLs leave over)
   -- Whose script it is: DucielPerf_FuncSource (file of the function), else ClassicAPI's frame:GetSourceLocation(), else
   -- the frame's or its parent's name. Never walks tables (perf-window.lua says why). Everything is put back after.
+  -- (24 Dec 2026, a player: "how do we know what to look for ... what's good or bad"; "if there is no stutter in the minute,
+  -- how to know what is causing it?") red is for time and stutters only, a guide stands under the list, and
+  -- "Catch a stutter" (/pfperf stutter) waits up to 10 minutes for 3 slow frames and says who was busy in each.
   -- /pfperf check ; Settings > Performance > Check my add-ons. Nothing runs unless you start it.
   local PF = pfUI.perf
   local PW = PF and PF.win
   if not PW then return end
-  local CU = { SECS = 60, GAME = "The game itself", LOST = "Could not be told" }
+  local CU = { SECS = 60, CATCH = 600, WANT = 3, SLOW = 50, GAME = "The game itself", LOST = "Could not be told" }
   PF.checkup = CU
   local floor, max, min, format = math.floor, math.max, math.min, string.format
   local function GT() return GetTime() end
@@ -82,8 +85,9 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
   local function Get(who)
     local a = CU.by[who]
     if not a then
-      a = { who = who, ms = 0, kb = 0, recs = {}, made = 0, sent = 0 }
+      a = { who = who, ms = 0, kb = 0, recs = {}, made = 0, sent = 0, cur = 0, was = 0 }
       CU.by[who] = a
+      table.insert(CU.all, a)
     end
     return a
   end
@@ -100,7 +104,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
       local own = all - inner
       inner = outer + all
       r.calls = r.calls + 1
-      if own > 0 then r.ms = r.ms + own end
+      if own > 0 then r.ms, a.cur = r.ms + own, a.cur + own end
       if dm > 0 then r.kb = r.kb + dm end
     end
   end
@@ -117,13 +121,15 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
   end
   function CU.Running() return CU.till ~= nil end
 
-  function CU.Start(secs)
+  function CU.Start(secs, catch)
     if CU.till or type(EnumerateFrames) ~= "function" then return end
     -- the window's own measuring would count twice
     CU.hadScan = PW.scanned
     if PW.Hooked() > 0 then PW.Unhook() end
     Names()
-    CU.by, CU.result, hooks, seen = {}, nil, {}, {}
+    CU.by, CU.all, CU.result, hooks, seen = {}, {}, nil, {}, {}
+    CU.catch, CU.slow = catch and true or nil, {}
+    mem = gcinfo
     clock = type(debugprofilestop) == "function" and debugprofilestop or PW.Clock
     CU.frames = Each(function(f)
       seen[f] = true
@@ -149,7 +155,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     _G.SendAddonMessage = sender
     CU.Memory("m0")
     CU.n, CU.worst, CU.stops, CU.stopWorst, CU.fight = 0, 0, 0, 0, false
-    CU.from, CU.till, CU.lastMem = GT(), GT() + (secs or CU.SECS), mem()
+    CU.from, CU.till, CU.lastMem = GT(), GT() + (secs or catch and CU.CATCH or CU.SECS), mem()
     inner, on = 0, true
     CU.driver:Show()
     CU.Paint()
@@ -184,13 +190,31 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     CU.till = nil
     CU.driver:Hide()
     CU.PutBack()
-    if not cancel and secs >= 5 then
+    if not cancel and (secs >= 5 or CU.slow[1]) then
       Each(function(f) if not seen[f] then local a = Get(CU.Owner(f)) a.made = a.made + 1 end end)
       CU.Memory("m1")
       CU.Judge(secs)
     end
     seen = nil
     CU.Paint()
+  end
+
+  -- a slow frame: who was busy in it. (Scripts run before and after this one in a frame, so the time since the last look
+  -- and the time before that one both count.)
+  function CU.Slow(ms, clean)
+    local who, most = nil, 0
+    for _, a in ipairs(CU.all) do
+      local v = max(a.cur, a.was)
+      if v > most then who, most = a, v end
+    end
+    -- (a clean-up runs inside whatever script is on at that moment: not its fault)
+    if clean or most < ms * .4 then who = nil end
+    if who then
+      who.slow, who.slowest = (who.slow or 0) + 1, max(who.slowest or 0, most)
+      -- (the same work must not be blamed for the next frame too)
+      who.cur, who.was = 0, 0
+    end
+    table.insert(CU.slow, { ms = ms, who = who and who.who, busy = most, clean = clean })
   end
 
   CU.driver = CreateFrame("Frame")
@@ -200,6 +224,8 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     -- the first frames carry the start's own work
     if GT() - CU.from > 1 then
       CU.n = CU.n + 1
+      CU.usual = CU.usual and CU.usual * .95 + min(ms, 100) * .05 or ms
+      if ms >= CU.SLOW and ms > CU.usual * 2 then CU.Slow(ms, kb < CU.lastMem - 2048) end
       if ms > CU.worst then CU.worst = ms end
       if kb < CU.lastMem - 2048 then
         CU.stops = CU.stops + 1
@@ -207,12 +233,14 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
       end
     end
     CU.lastMem = kb
+    for _, a in ipairs(CU.all) do a.was, a.cur = a.cur, 0 end
+    if CU.catch and table.getn(CU.slow) >= CU.WANT then CU.Stop() return end
     if UnitAffectingCombat("player") then CU.fight = true end
     if GT() >= CU.till then CU.Stop() return end
     if GT() >= (CU.paintAt or 0) then CU.paintAt = GT() + .25 CU.Paint() end
   end)
   CU.driver:RegisterEvent("PLAYER_LEAVING_WORLD")
-  CU.driver:SetScript("OnEvent", function() CU.Stop(true) end)
+  CU.driver:SetScript("OnEvent", function() CU.Stop(not (CU.slow and CU.slow[1])) end)
 
   -- ---------------------------------------------------------------- the verdict
   local function Num(v)
@@ -220,15 +248,17 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     return format("%.2f", v)
   end
   -- { what, yellow from, red from }
-  CU.LIMIT = { ms = { 10, 30 }, every = { 5, 15 }, kb = { 40, 150 }, made = { 20, 100 }, sent = { 30, 90 }, held = { 30, 80 } }
+  -- (red only for what you feel: time. Memory held, scripts and leftovers say why, they do not make an add-on heavy)
+  CU.LIMIT = { ms = { 30, 100 }, every = { 10 }, kb = { 150 }, made = { 40 }, sent = { 30, 120 }, held = { 60 } }
   local function Mark(key, v)
     local l = CU.LIMIT[key]
-    return v >= l[2] and 2 or v >= l[1] and 1 or 0
+    return l[2] and v >= l[2] and 2 or v >= l[1] and 1 or 0
   end
   function CU.Judge(secs)
     local fps = CU.n / max(1, secs - 1)
     local frames = fps * secs
-    local r = { secs = secs, fps = fps, worst = CU.worst, stops = CU.stops, stopWorst = CU.stopWorst, fight = CU.fight, list = {},
+    local r = { secs = secs, fps = fps, worst = CU.worst, stops = CU.stops, stopWorst = CU.stopWorst, fight = CU.fight, list = {}, slow = CU.slow, catch = CU.catch,
+      mem = mem() / 1024,
       ms = 0, every = 0, idle = 0, everyMs = 0 }
     for who, a in pairs(CU.by) do
       local e = { who = who, ms = 0, kb = 0, every = 0, idle = 0, everyMs = 0, made = a.made * 60 / secs, sent = a.sent * 60 / secs,
@@ -249,14 +279,18 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
           if m > e.level then e.level = m end
         end
       end
+      if a.slow then
+        table.insert(e.say, { 2, "Busy in " .. a.slow .. (a.slow == 1 and " stutter" or " stutters") .. ", up to " .. floor(a.slowest + .5) .. " ms at once." })
+        e.level = 2
+      end
       Say("ms", e.ms, "Uses " .. Num(e.ms) .. " ms of every second (" .. Num(e.ms / 10) .. "% of the time).")
       Say("every", e.every, "Runs " .. e.every .. " scripts on every single frame"
         .. (e.idle > 0 and "; " .. e.idle .. " of them only check the time." or "."))
       Say("kb", e.kb, "Makes " .. Num(e.kb) .. " KB of throwaway memory a second.")
-      Say("made", e.made, "Made " .. floor(e.made + .5) .. " new windows or buttons in a minute. Every time? Then it never reuses them.")
+      Say("made", e.made, "Made " .. floor(e.made + .5) .. " new windows or buttons in a minute. Normal once, bad if it does so every time.")
       Say("sent", e.sent, "Sent " .. floor(e.sent + .5) .. " add-on messages in a minute.")
       -- (the game counts what is loaded: a big database is not slow by itself)
-      Say("held", e.held, "Holds " .. Num(e.held) .. " MB of memory.")
+      Say("held", e.held, "Holds " .. Num(e.held) .. " MB of memory. That alone costs no FPS.")
       if e.level > 0 or e.ms >= .05 or e.held >= 1 then table.insert(r.list, e) end
     end
     table.sort(r.list, function(a, b)
@@ -264,6 +298,8 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
       if a.ms ~= b.ms then return a.ms > b.ms end
       return a.who < b.who
     end)
+    -- in frames a second: at the very most, as if the game had nothing else to wait for
+    r.gain = fps * r.ms / max(100, 1000 - r.ms)
     -- what running the every-frame scripts 20 times a second would save (the idea for a DLL of our own)
     r.save = fps > 20 and r.everyMs * (1 - 20 / fps) or 0
     r.when = date("%Y-%m-%d %H:%M")
@@ -271,14 +307,31 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     return r
   end
 
+  CU.GUIDE = {
+    "All add-ons together: under 5% is good, 5 to 15% normal in a big fight, more is too much.",
+    "One add-on: under 3% (30 ms) is fine, 3 to 10% worth a look, over 10% heavy.",
+    "Worst frame: up to 33 ms you hardly notice, from 50 ms on you see a stutter.",
+    "Memory costs no FPS. But all together the game can crash near 256 MB: stay under 200.",
+    "Worth it? Switch it off, check again in the same place, and compare the FPS.",
+    "Stutters now and then: press Catch a stutter and play on. It waits for them.",
+  }
   -- the report as lines: { text, level (nil = a plain line), who }
   function CU.Lines()
     local r, out = CU.result, {}
     if not r then return out end
     local function Add(text, level, head) table.insert(out, { text, level, head }) end
-    Add(format("%.0f FPS. All scripts together: %s ms of every second (%s%%).", r.fps, Num(r.ms), Num(r.ms / 10)))
+    local pct = r.ms / 10
+    Add(format("%.0f FPS. All scripts together: %s ms of every second (%s%%).", r.fps, Num(r.ms), Num(pct)))
+    Add((pct < 5 and "That is good." or pct < 15 and "Normal in a big fight, a lot for standing around." or "That is too much.")
+      .. " Without any add-on: at most " .. (r.gain < 1 and "1" or format("%.0f", r.gain)) .. " FPS more.")
     Add(r.every .. " scripts run on every frame, " .. r.idle .. " of them only to check the time. Worst frame: " .. floor(r.worst + .5) .. " ms.")
     if r.stops > 0 then Add("The game stopped " .. r.stops .. (r.stops == 1 and " time" or " times") .. " to clean up memory, the longest " .. floor(r.stopWorst + .5) .. " ms.") end
+    for i, h in ipairs(r.slow) do
+      if i > 5 then break end
+      Add("Stutter " .. i .. ", " .. floor(h.ms + .5) .. " ms: " .. (h.who and (h.who .. " was busy for " .. floor(h.busy + .5) .. " ms of it.")
+        or h.clean and "a memory clean-up." or "no add-on. The game was loading something, or your PC was busy."))
+    end
+    if r.catch and not r.slow[1] then Add("No stutter in " .. floor(r.secs / 60 + .5) .. " minutes.") end
     if not r.fight then Add("You weren't fighting. Check again in a raid or battleground: that is where it counts.") end
     for _, e in ipairs(r.list) do
       local right = Num(e.ms) .. " ms" .. (e.held > 0 and "   " .. Num(e.held) .. " MB" or "")
@@ -288,6 +341,9 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
         Add("Don't need it? Switch it off. Need it? Send this report to its maker.", 0)
       end
     end
+    Add("What is good, what is bad?")
+    for _, l in ipairs(CU.GUIDE) do Add(l, 0) end
+    if r.mem >= 200 then Add("Memory in use now: " .. floor(r.mem) .. " MB. That is a lot: switch off add-ons you don't need.", 2) end
     return out
   end
   local WORD = { [0] = "fine", [1] = "worth a look", [2] = "heavy" }
@@ -352,7 +408,9 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     f.copy = Btn("Copy report", 110, function() CU.Copy() end)
     f.copy:SetPoint("LEFT", f.go, "RIGHT", 6, 0)
     f.bar = CreateFrame("StatusBar", nil, f)
-    f.bar:SetPoint("TOPLEFT", f.copy, "TOPRIGHT", 8, -1)
+    f.hunt = Btn("Catch a stutter", 120, function() CU.offset = 0 CU.Start(nil, true) end)
+    f.hunt:SetPoint("LEFT", f.copy, "RIGHT", 6, 0)
+    f.bar:SetPoint("TOPLEFT", f.hunt, "TOPRIGHT", 8, -1)
     f.bar:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", -12, -53)
     f.bar:SetStatusBarTexture(pfUI.media["img:bar"])
     f.bar:SetStatusBarColor(ar, ag, ab, .8)
@@ -422,14 +480,19 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
       local part = min(1, (GT() - CU.from) / (run - CU.from))
       f.bar:Show()
       f.bar:SetValue(part)
-      f.bar.text:SetText("Play on: " .. max(0, math.ceil(run - GT())) .. " s left")
+      f.bar.text:SetText((CU.catch and "Stutters: " .. table.getn(CU.slow) .. " of " .. CU.WANT .. ", " or "Play on: ")
+        .. max(0, math.ceil(run - GT())) .. " s left")
+      f.hunt:Disable()
     else
       f.bar:Hide()
+      f.hunt:Enable()
     end
     if r and not run then f.copy:Enable() else f.copy:Disable() end
     if r and not run then f.intro:Hide() else
       f.intro:SetText(run and "Measuring. Close this window if you like: it opens again when it is done."
         or "Play for a minute as you always do, best in a fight. Then you see here what each add-on costs you, and which ones to look at.\n\n"
+        .. "The game stutters now and then? Press Catch a stutter and play on: it waits up to 10 minutes for three of them and "
+        .. "tells you what was busy each time.\n\n"
         .. "It only measures: nothing is changed or switched off. It costs a little speed while it runs.")
       f.intro:Show()
     end
@@ -789,6 +852,11 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
   SlashCmdList.PFPERF = function(msg)
     local m = string.lower(msg or "")
     if m == "parts" then if PT.driver:IsShown() then PT.Stop() else PT.Start() end return end
+    if m == "stutter" then
+      CU.Open()
+      if CU.till then CU.Stop(true) else CU.Start(nil, true) end
+      return
+    end
     if m == "check" or m == "checkup" or m == "check-up" then CU.Open() return end
     old(msg)
   end

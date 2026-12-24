@@ -2324,6 +2324,11 @@ User: "Build the check-up", "find stuff that doesn't work on the others and add 
 - DucielPerf 1.0.1's own findings: luavm/luahget (rebuilt Lua engine) OFF: 40-man replay 8.7% slower. particlefill, fxcache: no difference
   measured. Not covered by any DLL here: every-frame scripts of add-ons, a warning before Lua memory runs out.
 - Tests: tests/checkup.lua (also draws the window with PFUI_SHOT).
+- 24 Dec, after a player's report ("how do we know what's good or bad", "no stutter in the minute, how to know the cause?"), for 1.7.25,
+  NOT seen in game: red only for time (over 100 ms a second; yellow from 30), stutters and message floods; memory, script counts and new
+  windows are yellow at most (pfUI at 2.7% was "heavy"). Verdict line, CU.GUIDE under the list, warning from 200 MB. "Catch a stutter"
+  (/pfperf stutter, CU.Start(nil, true)): up to 10 min or 3 frames of 50+ ms that are twice the usual; CU.Slow names the add-on with
+  40% or more of that frame, else a memory clean-up, else the game / PC. Limits are our own rule of thumb, not measured.
 
 ## 24 Dec 2026: 100 adds, macros come along, for 1.7.23 (NOT seen in game)
 User (in bed, no raid until Monday): "do some tests yourself", "a big AoE fight ... 100 adds getting aoed"; "make sure when we try a new layout our macros come over too".

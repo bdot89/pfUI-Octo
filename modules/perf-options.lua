@@ -79,7 +79,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       .. "on OctoDoTs with 14 debuffs each (800 aura changes a second, adds dying and coming back), a raid's combat log (400 lines a second) to every add-on that listens (needs ClassicAPI; add-ons that save fights record it too), plus 40 characters, 50 adds and AoE on screen (target a mob first to make it the boss). Then says your FPS, worst frames, memory and "
       .. "OctoDoTs' share in chat. Click again to stop. Also /pfstress [seconds] [lite] (lite = no characters on screen)." } })
     W.Buttons(p, { { "Check my add-ons", function() if PF.checkup then PF.checkup.Open() end end, 170,
-      "Play for a minute, then see in plain words what each add-on costs you and which ones to look at. Also /pfperf check." },
+      "Play for a minute, then see in plain words what each add-on costs you and which ones to look at. It can also wait for a stutter and tell you what caused it (/pfperf stutter). Also /pfperf check." },
       { "Open the live window", function() if PF.win then PF.win.Toggle(true) end end, 170,
       "A window of its own (/pfperf): FPS, memory, every script's time and memory like pfDebug, and each add-on's CPU and memory - safe to scan." },
       { "Memory map", function() if PF.win then PF.win.Toggle(true) PF.win.Show("map") end end, 130,

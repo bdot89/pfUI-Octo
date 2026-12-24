@@ -73,7 +73,7 @@ Write the chat log
 #C	
 Performance	Smoother fights and more frames: the game's memory clean-up kept out of fights, costly screen effects lowered in raids, and a way to measure what takes the time.
 Raid stress test (60 s)	A pretend 40-man raid fight for a minute: the Demo's raid (40 players, a boss, casts, heals, damage), 40 mobs on OctoDoTs with 14 debuffs each (800 aura changes a second, adds dying and coming back), a raid's combat log (400 lines a second) to every add-on that listens (needs ClassicAPI; add-ons that save fights record it too), plus 40 characters, 50 adds and AoE on screen (target a mob first to make it the boss). Then says your FPS, worst frames, memory and OctoDoTs' share in chat. Click again to stop. Also /pfstress [seconds] [lite] (lite = no characters on screen).
-Check my add-ons	Play for a minute, then see in plain words what each add-on costs you and which ones to look at. Also /pfperf check.
+Check my add-ons	Play for a minute, then see in plain words what each add-on costs you and which ones to look at. It can also wait for a stutter and tell you what caused it (/pfperf stutter). Also /pfperf check.
 Open the live window	A window of its own (/pfperf): FPS, memory, every script's time and memory like pfDebug, and each add-on's CPU and memory - safe to scan.
 Memory map	Every add-on as a block, as big as the memory it uses: see at a glance what fills it up. Needs ClassicAPI. Also /pfperf map.
 Performance HUD	A small click-through text in a corner: FPS, latency, memory and the 5 busiest scripts right now, updated once a second. Move it in layout mode. Also /pfperf hud.
