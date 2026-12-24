@@ -113,3 +113,40 @@ if pfUI.chat and pfUI.chat.HoldCombatLog then
   ok(table.concat(got, " ") == "CHAT_MSG_COMBAT_SELF_HITS=a CHAT_MSG_SYSTEM=b CHAT_MSG_COMBAT_XP_GAIN=c", "other lines keep their place between them")
   pfUI.chat.waiting[f] = nil
 else ok(true, "no chat module here") end
+
+-- (24 Dec 2026) the mouse over somebody new wakes that plate, not all of them; the meter's chat lines stop with the combat log
+do
+  local crowd = pfUI.plates and pfUI.plates.crowd
+  local counter
+  for _, f in ipairs(Mock.frames) do
+    local fn = f.scripts and f.scripts.OnEvent
+    if fn and f.scripts.OnUpdate and f.events and f.events.UPDATE_MOUSEOVER_UNIT and f.events.UNIT_CASTEVENT and f.events.PLAYER_TARGET_CHANGED then counter = f end
+  end
+  ok(crowd and counter, "the crowd's own frame is there")
+  if crowd and counter then
+    local sw, ue, ev = pfUI.plates.SuperWoW, UnitExists, event
+    local eu = _r(env, "UnitExists")
+    pfUI.plates.SuperWoW = function() return true end
+    Put("UnitExists", function(u) if u == "mouseover" then return 1, "0xA" end end)
+    local p, q = { calmAt = 9 }, { calmAt = 9 }
+    crowd.guids["0xA"], crowd.guids["0xB"], crowd.sleep, crowd.wake = p, q, true, 0
+    this, event = counter, "UPDATE_MOUSEOVER_UNIT"
+    counter.scripts.OnEvent()
+    ok(p.calmAt == 0 and q.calmAt == 9 and crowd.sleep, "the mouse over a mob wakes its plate only")
+    event = "PLAYER_TARGET_CHANGED"
+    counter.scripts.OnEvent()
+    ok(not crowd.sleep, "a new target still wakes them all")
+    crowd.guids["0xA"], crowd.guids["0xB"], crowd.wake = nil, nil, 0
+    pfUI.plates.SuperWoW = sw
+    this, event = nil, ev
+    _G.UnitExists, env.UnitExists = ue, eu
+  end
+  local M = pfUI.meters
+  local f = _G.pfMetersParser
+  if M and M.TextLines and f and f.events then
+    M.TextLines(false)
+    local off = f.events.CHAT_MSG_SPELL_SELF_DAMAGE
+    M.TextLines(true)
+    ok(not off and f.events.CHAT_MSG_SPELL_SELF_DAMAGE, "the meter's chat lines go off and on")
+  else ok(false, "the meter's parser is there") end
+end

@@ -1555,7 +1555,13 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   function M.Changed() dirty = true end
 
   local f = CreateFrame("Frame", "pfMetersParser", UIParent)
-  for _, event in pairs(EVENTS) do f:RegisterEvent(event) end
+  -- (24 Dec 2026) while ClassicAPI's combat log is read (meters-clog.lua) the chat lines are not even delivered here
+  function M.TextLines(on)
+    if M.textOn == on then return end
+    M.textOn = on
+    for _, event in pairs(EVENTS) do if on then f:RegisterEvent(event) else f:UnregisterEvent(event) end end
+  end
+  M.TextLines(true)
   f:RegisterEvent("PLAYER_REGEN_DISABLED")
   f:RegisterEvent("PLAYER_REGEN_ENABLED")
   -- SuperWoW's cast events: every cast of everyone near, with its target

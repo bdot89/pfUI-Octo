@@ -1948,7 +1948,15 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       if plate then plate.calmAt = 0 end
       return
     end
-    crowd.target, crowd.mouse = UnitExists("target"), UnitExists("mouseover")
+    local mouse, guid = UnitExists("mouseover")
+    crowd.target, crowd.mouse = UnitExists("target"), mouse
+    -- (24 Dec 2026, timed in the real fight: the mouse was over somebody new 1.8 times a FRAME, bots running under it, so
+    -- no plate ever slept) SuperWoW names the unit: its plate alone looks up. The one just left is awake anyway.
+    if event == "UPDATE_MOUSEOVER_UNIT" and P.SuperWoW() and (guid or not mouse) then
+      local plate = guid and crowd.guids[guid]
+      if plate then plate.calmAt = 0 end
+      return
+    end
     crowd.wake, crowd.sleep = GetTime() + .1, nil
   end)
   counter:SetScript("OnUpdate", CrowdFrame)

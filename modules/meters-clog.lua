@@ -173,7 +173,10 @@ pfUI:RegisterModule("meters-clog", "vanilla", function ()
   local f = CreateFrame("Frame", "pfMetersCombatLog", UIParent)
   f:SetScript("OnEvent", function()
     local info = _G.CombatLogGetCurrentEventInfo
-    if type(info) == "function" then Hand(info()) end
+    if type(info) == "function" then
+      Hand(info())
+      if M.clog and M.textOn then M.TextLines(false) end
+    end
   end)
 
   -- on when ClassicAPI has the event and the setting allows it; off puts the text lines back
@@ -187,6 +190,7 @@ pfUI:RegisterModule("meters-clog", "vanilla", function ()
       if LP and LP.LogShared then LP.LogShared(false) end
       f:UnregisterAllEvents()
       M.clogOn, M.clog = nil, nil
+      M.TextLines(true)
     end
   end
   M.ClogApply()

@@ -591,7 +591,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     local dps = rawget(_G, "debugprofilestop")
     local clock = type(dps) == "function" and pcall(dps) and dps or PW.Clock
     local names = {}
-    timed = { data = {}, set = {}, jobs = {}, frames = 0, from = GT() }
+    timed = { data = {}, set = {}, jobs = {}, frames = 0, from = GT(), kb = 0, mem = gcinfo and gcinfo() or 0 }
     local data = timed.data
     local function Wrap(fn, label, events)
       return function(a1, a2, a3, a4, a5, a6, a7, a8, a9)
@@ -655,17 +655,31 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     end
     for _, j in ipairs(t.jobs) do if j[1].octoEvery == j[3] then j[1].octoEvery = j[2] end end
     if t.cr and _G.CleveRoids.TestForAllActiveActions == t.crw then _G.CleveRoids.TestForAllActiveActions = t.cr end
-    local out, all = {}, 0
+    local out, all, calls, events = {}, 0, 0, {}
     for k, r in pairs(t.data) do
       table.insert(out, { k, r[1], r[2], r[3] })
-      if not string.find(k, "^%(part") then all = all + r[1] end
+      -- (the shared clock's own line already holds the parts that run on it)
+      if not string.find(k, "^%(part") and not string.find(k, " clock $") then all, calls = all + r[1], calls + r[2] end
+      local _, _, ev = string.find(k, " OnEvent ([%u_]+)$")
+      if ev then
+        local e = events[ev]
+        if not e then e = { ev, 0, 0, 0 } events[ev] = e end
+        e[2], e[3], e[4] = e[2] + r[1], e[3] + r[2], e[4] + 1
+      end
     end
     table.sort(out, function(a, b) return a[2] > b[2] end)
     local frames = math.max(1, t.frames)
-    local lines = { format("%d frames in %.1f s, %d plates, our scripts %.1f ms a frame", t.frames, GT() - t.from, Crowd(), all / frames) }
+    local lines = { format("%d frames in %.1f s, %d plates, our scripts %.1f ms a frame, %.0f calls and %.0f KB a frame", t.frames, GT() - t.from, Crowd(),
+      all / frames, calls / frames, t.kb / frames) }
     for i = 1, math.min(60, table.getn(out)) do
       local r = out[i]
       table.insert(lines, format("%.2f ms a frame, %.1f calls, worst %.1f ms: %s", r[2] / frames, r[3] / frames, r[4], r[1]))
+    end
+    local ev = {}
+    for _, e in pairs(events) do table.insert(ev, e) end
+    table.sort(ev, function(a, b) return a[3] > b[3] end)
+    for i = 1, math.min(25, table.getn(ev)) do
+      table.insert(lines, format("event %s: %.1f calls and %.2f ms a frame, %d listeners", ev[i][1], ev[i][3] / frames, ev[i][2] / frames, ev[i][4]))
     end
     return lines
   end
@@ -735,6 +749,9 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     end
     if timed then
       timed.frames = timed.frames + 1
+      local mem = gcinfo and gcinfo() or 0
+      if mem > timed.mem then timed.kb = timed.kb + mem - timed.mem end
+      timed.mem = mem
       if now - timed.from >= PT.TIME then PT.Finish() end
       return
     end

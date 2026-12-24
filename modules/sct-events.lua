@@ -1752,7 +1752,10 @@ do
       if mine then D("SPELL_DISPEL_BY_SELF", sG, dG, a15) end
     end
   end
-  B:On("COMBAT_LOG_EVENT_UNFILTERED", function()
-    if On() then Clog() end
-  end)
+  -- (with nampower there it would only be delivered to be thrown away, some 2500 times a second in a big fight)
+  if not rawget(_G, "GetNampowerVersion") then
+    B:On("COMBAT_LOG_EVENT_UNFILTERED", function()
+      if On() then Clog() end
+    end)
+  end
 end
