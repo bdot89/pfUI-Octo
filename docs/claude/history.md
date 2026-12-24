@@ -2339,3 +2339,16 @@ User (in bed, no raid until Monday): "do some tests yourself", "a big AoE fight 
   hides it and a macro is on it) and a "Macros" row over the action bars; RL.VERSION 3 offers the new arrangement once. Shared:
   SC.OwnMacros / SC.PutMacros keep your bar where it was and add your row after theirs. tests/macros-along.lua.
 - Asked session "KEENHOOF" (OurServer) for a repeatable 40 bots + 100 adds fight on the PRIVATE server.
+
+## 24 Dec 2026: 1000 adds, 3 bosses, two raids, for 1.7.23 (NOT seen in game)
+User: "1000 adds getting aoed with data and plate changes and debuff data. 3 bosses to track and a 2 40man raids in open world", "20 tanks fighting for aggro use of all spells in game at once".
+- Simulator: PFUI_FRAMEPROF=raid PFUI_RAIDPROF_OPEN=1 PFUI_RAIDPROF_ADDS=1000 PFUI_RAIDPROF_SECS=1 (7 s to run). PFUI_RAIDPROF_MS=1 with _KB=1 = real
+  time per part (the instruction count cannot see slow text patterns). For before / after: git archive HEAD to a folder, copy tests into it.
+- Against the commit before (1000 adds): 30.9M -> 17.9M instructions a second, worst frame 2598k -> 1275k, real time 361 -> about 220 ms a second.
+  100 adds 3945k -> 3393k, no adds 1020k -> 949k.
+- plates.lua: calmAt in the future = asleep, one look a frame (NP.OnUpdate top); whatever must redraw every frame sets calmAt = 0. New target /
+  mouseover = .1 s awake (crowd.wake). UNIT_CASTEVENT START wakes the caster's plate (crowd.guids). Never under 3 redraws a second (was 8).
+  nameplates.tickevery: full refresh .4 s -> 1 s at 300+ plates. A due refresh no longer makes a hit redraw everything.
+- meters.lua Group(): needles sharing letters are looked for only when the line has those letters; events with the same kinds share one list;
+  templates in plain order skip the capture sorting. tests/macros-along.lua compares with trying every template.
+- sct-engine.lua NoteSeats(40), dots.lua ScanPlates(100): spread over frames. meters-threat.lua TH.lastPlate. chat-raid.lua: plain check first.

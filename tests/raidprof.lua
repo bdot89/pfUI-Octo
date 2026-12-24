@@ -4,7 +4,11 @@
 -- instructions, calls into the game and KB of garbage, worst first. PFUI_RAIDPROF_WHO=<part of "name where event">: the
 -- lines of it that call the game. PFUI_RAIDPROF_ADDS=100: that many adds with a nameplate each, AoEd down and replaced
 -- all the time (24 Dec 2026, user: "a big AoE fight ... 100 adds getting aoed"). PFUI_RAIDPROF_DLL=1: ClassicAPI's combat log feeds the meters instead of the text.
-local SECS = 3
+-- PFUI_RAIDPROF_OPEN=1 (24 Dec 2026, user: "1000 adds ... data and plate changes and debuff data. 3 bosses to track and 2 40man raids in
+-- open world"): two more bosses, a second raid of 40 enemy players with plates, debuffs on the adds coming and going, casts on them.
+-- PFUI_RAIDPROF_SECS: how long (1 for 1000 adds: a minute or so)
+local SECS = tonumber(os.getenv("PFUI_RAIDPROF_SECS") or "") or 3
+local OPEN = os.getenv("PFUI_RAIDPROF_OPEN")
 local Count = octo_count
 local BOSS = "0xF130000000000001"
 local CLASSES = { "WARRIOR", "PRIEST", "MAGE", "ROGUE", "DRUID", "HUNTER", "WARLOCK", "PALADIN" }
@@ -64,9 +68,15 @@ local adds, DEBUFFS = {}, { { "Interface\\Icons\\Spell_Shadow_AbominationExplosi
   { "Interface\\Icons\\Ability_Warrior_Sunder", 5, nil, 7386 }, { "Interface\\Icons\\Spell_Fire_SelfDestruct", 1, "Magic", 2120 } }
 if ADDS > 0 then
   if pfUI.nameplates.UpdateConfig then pfUI_config.nameplates.showhostile = "1" end
-  for i = 1, ADDS do
+  local function Name(i) return OPEN and ({ "Risen Whelp", "Bone Servant", "Dark Acolyte", "Plague Rat", "Frost Shade" })[math.mod(i, 5) + 1] or "Risen Whelp" end
+  -- (the last ones: the other raid's players, then the two other bosses)
+  local total = ADDS + (OPEN and 42 or 0)
+  for i = 1, total do
     local g = string.format("0xF1300000000A%04X", i)
-    local e = Mock.Enemy(g, "Risen Whelp", "WARRIOR", 5, 5, { npc = true, combat = true, classification = "normal", level = 60, hp = 100, debuffs = {} })
+    local foe, boss = i > ADDS and i <= ADDS + 40, i > ADDS + 40
+    if foe then g = string.format("0x000000000B00%04X", i) end
+    local e = Mock.Enemy(g, foe and ("Rival" .. string.char(65 + math.mod(i, 26)) .. string.char(97 + math.floor((i - ADDS) / 26))) or boss and ("Azuregos" .. string.rep("s", i - ADDS - 41)) or Name(i),
+      foe and CLASSES[math.mod(i, 8) + 1] or "WARRIOR", 5, 5, { npc = not foe, player = foe, combat = true, classification = boss and "worldboss" or "normal", level = boss and -1 or 60, hp = 100, debuffs = {} })
     for d = 1, math.mod(i, 5) do e.debuffs[d] = DEBUFFS[d] end
     Mock.units[g .. "target"] = Mock.units.raid1
     local game = Mock.Plate(g)
@@ -89,14 +99,14 @@ if ADDS > 0 then
     game.GetRegions = function() return unpack(regions) end
     game.GetObjectType = function() return pfUI.env.NAMEPLATE_FRAMETYPE end
     game.alpha = .95
-    table.insert(adds, { game = game, hb = hb, e = e, guid = g })
+    table.insert(adds, { game = game, hb = hb, e = e, guid = g, foe = foe, boss = boss })
   end
 end
 pcall(Mock.Tick, 3, 1 / 30)
 if ADDS > 0 then
   local n = 0
   for _, a in ipairs(adds) do if a.game.nameplate then n = n + 1 end end
-  print("RAIDPROF adds: " .. n .. " of " .. ADDS .. " have a pfUI nameplate")
+  print("RAIDPROF adds: " .. n .. " of " .. table.getn(adds) .. " have a pfUI nameplate")
 end
 local function Quick() fmeta.__index = known end
 
@@ -147,6 +157,52 @@ if ADDS > 0 then
     { ADDS * .2, "CHAT_MSG_SPELL_AURA_GONE_OTHER", function(i) return "Blizzard fades from Risen Whelp." end },
     { ADDS * .2, "CHAT_MSG_COMBAT_CREATURE_VS_PARTY_HITS", function(i) return "Risen Whelp hits " .. R(i) .. " for " .. (90 + math.mod(i * 7, 90)) .. "." end },
     { ADDS / 25, "CHAT_MSG_COMBAT_HOSTILE_DEATH", function(i) return "Risen Whelp dies." end },
+  }) do table.insert(MIX, e) end
+end
+if OPEN then
+  -- the other raid's fight in your log, casts with their targets (SuperWoW), three bosses taking turns as your target
+  local function Foe(i) return adds[ADDS + math.mod(i * 7, 40) + 1] end
+  local EVERY, seen = {}, {}
+  for _, t in ipairs({ "debuffs", "spells" }) do
+    for name in pairs(pfUI.env.L[t] or {}) do if type(name) == "string" and not seen[name] then seen[name] = true table.insert(EVERY, name) end end
+  end
+  table.sort(EVERY)
+  print("RAIDPROF spells: " .. table.getn(EVERY) .. " different ones")
+  local bosses, spells = { BOSS, adds[ADDS + 41].guid, adds[ADDS + 42].guid }, { 172, 10, 7386, 2120, 133, 980 }
+  for _, e in ipairs({
+    { 60, "CHAT_MSG_SPELL_HOSTILEPLAYER_DAMAGE", function(i) return Foe(i).e.name .. "'s " .. Sp(i) .. " hits " .. (math.mod(i, 2) == 0 and "Azuregos" or R(i)) .. " for " .. (300 + math.mod(i * 13, 900)) .. "." end },
+    { 60, "CHAT_MSG_COMBAT_HOSTILEPLAYER_HITS", function(i) return Foe(i).e.name .. " hits " .. (math.mod(i, 2) == 0 and "Azuregoss" or R(i)) .. " for " .. (100 + math.mod(i * 13, 400)) .. "." end },
+    { 30, "CHAT_MSG_SPELL_HOSTILEPLAYER_BUFF", function(i) return Foe(i).e.name .. "'s Flash Heal heals " .. Foe(i + 3).e.name .. " for " .. (900 + math.mod(i * 7, 900)) .. "." end },
+    { 40, "CHAT_MSG_SPELL_PERIODIC_HOSTILEPLAYER_DAMAGE", function(i) return Foe(i).e.name .. " suffers " .. (90 + math.mod(i, 60)) .. " Shadow damage from " .. R(i) .. "'s Corruption." end },
+    { 30, "CHAT_MSG_SPELL_FRIENDLYPLAYER_DAMAGE", function(i) return R(i) .. "'s " .. Sp(i) .. " hits Azuregos for " .. (300 + math.mod(i * 13, 900)) .. "." end },
+    { 30, "CHAT_MSG_SPELL_FRIENDLYPLAYER_DAMAGE", function(i) return R(i) .. "'s " .. Sp(i) .. " hits Azuregoss for " .. (300 + math.mod(i * 13, 900)) .. "." end },
+    { ADDS * .1, "CHAT_MSG_SPELL_PERIODIC_CREATURE_DAMAGE", function(i) return adds[math.mod(i * 13, ADDS) + 1].e.name .. " is afflicted by Corruption." end },
+    { 80, "UNIT_CASTEVENT", function(i) return "raid" .. (math.mod(i * 7, 40) + 1), adds[math.mod(i * 17, ADDS) + 1].guid, "CAST", spells[math.mod(i, 6) + 1], 0 end },
+    { 80, "UNIT_CASTEVENT", function(i) return Foe(i).guid, "raid" .. (math.mod(i, 40) + 1), math.mod(i, 2) == 0 and "START" or "CAST", spells[math.mod(i, 6) + 1], 2000 end },
+    { ADDS * .3, "UNIT_AURA", function(i) return adds[math.mod(i * 11, ADDS) + 1].guid end },
+    { 2, "PLAYER_TARGET_CHANGED", function(i) Mock.target = bosses[math.mod(i, 3) + 1] end },
+    -- 20 tanks taunting off each other: the boss (and every add) turns to another one, the server's threat list each time
+    { 8, "UNIT_CASTEVENT", function(i)
+      local u = "raid" .. (math.mod(i * 7, 20) + 1)
+      for _, b in ipairs(bosses) do Mock.units[b .. "target"] = Mock.units[u] end
+      for k = 1, 40 do local a = adds[math.mod(i * 40 + k, ADDS) + 1] Mock.units[a.guid .. "target"] = Mock.units[u] end
+      Mock.units.targettarget = Mock.units[u]
+      return u, bosses[math.mod(i, 3) + 1], "CAST", 355, 0
+    end },
+    { 40, "CHAT_MSG_ADDON", function(i)
+      local s = {}
+      for k = 1, 20 do
+        local m = math.mod(i + k, 20) + 1
+        s[k] = Mock.units["raid" .. m].name .. ":" .. (k == 1 and 1 or 0) .. ":" .. (90000 + i * 10 - k * 700) .. ":" .. (101 - k) .. ":1"
+      end
+      return "TWT", "TWTv4=" .. table.concat(s, ";") .. ";", "RAID", R(i)
+    end },
+    -- every spell pfUI knows, cast by anybody on anything, again and again
+    { 300, "CHAT_MSG_SPELL_FRIENDLYPLAYER_DAMAGE", function(i) return R(i) .. "'s " .. EVERY[math.mod(i, table.getn(EVERY)) + 1] .. " hits " .. adds[math.mod(i * 13, ADDS) + 1].e.name .. " for " .. (100 + math.mod(i * 17, 900)) .. "." end },
+    { 60, "CHAT_MSG_SPELL_FRIENDLYPLAYER_BUFF", function(i) return R(i) .. " begins to cast " .. EVERY[math.mod(i * 3, table.getn(EVERY)) + 1] .. "." end },
+    { 60, "CHAT_MSG_SPELL_PERIODIC_CREATURE_DAMAGE", function(i) return adds[math.mod(i * 13, ADDS) + 1].e.name .. " is afflicted by " .. EVERY[math.mod(i * 5, table.getn(EVERY)) + 1] .. "." end },
+    { 60, "CHAT_MSG_SPELL_HOSTILEPLAYER_BUFF", function(i) return Foe(i).e.name .. " begins to cast " .. EVERY[math.mod(i * 7, table.getn(EVERY)) + 1] .. "." end },
+    { 60, "UNIT_CASTEVENT", function(i) return "raid" .. (math.mod(i * 7, 40) + 1), adds[math.mod(i * 19, ADDS) + 1].guid, "CAST", 1 + math.mod(i * 97, 26000), 0 end },
   }) do table.insert(MIX, e) end
 end
 if not TEXT then
@@ -228,12 +284,35 @@ if INSIDE then
     end
   end
 end
+-- (who listens is looked up once a frame: with 1000 plates there are 80 000 frames)
+local heard, heardAt = {}, nil
+local function Listeners(ev, fr)
+  if heardAt ~= fr then heardAt, heard = fr, {} end
+  if not next(heard) then
+    for _, f in ipairs(Mock.frames) do
+      if next(f.events) and f.scripts.OnEvent then for e in pairs(f.events) do heard[e] = heard[e] or {} table.insert(heard[e], f) end end
+    end
+    heard[0] = {}
+  end
+  return heard[ev] or heard[0]
+end
 local due, count = {}, 0
 for m = 1, table.getn(MIX) do due[m] = 1 end
 local FR = 60 * SECS
 -- (half a second not measured: caches fill, and every method name is seen once)
 local MEASURE
 local realCount = Count
+-- PFUI_RAIDPROF_MS=1 (with KB): real time instead, the text searches inside the engine included (the counting cannot see those)
+local MS, ms, clockAt = os.getenv("PFUI_RAIDPROF_MS"), {}, nil
+if MS then
+  local run = Run
+  Run = function(key, fn)
+    local t = os.clock()
+    local c = run(key, fn)
+    ms[key] = (ms[key] or 0) + os.clock() - t
+    return c
+  end
+end
 Count = function(run) if MEASURE then return realCount(run) end run() return 0, 0 end
 -- PFUI_RAIDPROF_LINES=1: the garbage of every single line (own work only, calls into other lines count there)
 local BYLINE, lineKB = os.getenv("PFUI_RAIDPROF_LINES"), {}
@@ -251,6 +330,7 @@ for fr = -29, FR do
   end
   if fr == 1 then
     MEASURE = true
+    ms, clockAt = {}, os.clock()
     Quick()
     for k in pairs(rows) do rows[k] = nil end
     for k in pairs(fails) do fails[k] = nil end
@@ -265,7 +345,7 @@ for fr = -29, FR do
         due[m] = due[m] - 1
         count = count + 1
         local a1, a2, a3, a4, a5 = e[3](count)
-        for _, f in ipairs(Mock.frames) do
+        for _, f in ipairs(Listeners(e[2], fr)) do
           local fn = f.events[e[2]] and f.scripts.OnEvent
           if fn then
             cost = cost + Run(Where(f, fn, e[2]), function()
@@ -285,6 +365,11 @@ for fr = -29, FR do
       if math.mod(i, 3) == step then
         cost = cost + Run("game: an add's health drops", function()
           a.e.hp = a.e.hp - 1 - math.mod(i, 3)
+          -- (its debuffs change too: one more, one stack more, or all gone)
+          if OPEN then
+            local d = math.mod(fr + i, 6)
+            for k = 1, 4 do a.e.debuffs[k] = k <= d and DEBUFFS[math.mod(k + i, 4) + 1] or nil end
+          end
           if a.e.hp <= 0 then
             a.game:Hide()
             a.e.hp = 100
@@ -323,8 +408,16 @@ for fr = -29, FR do
   end
   if collectgarbage("count") > 900000 then stops("collect") stops("stop") end
 end
+if MS then
+  print(string.format("RAIDPROF-MS %.0f ms for %.1f s of fight", (os.clock() - clockAt) * 1000, SECS))
+  local l = {}
+  for k, v in pairs(ms) do table.insert(l, { k, v }) end
+  table.sort(l, function(a, b) return a[2] > b[2] end)
+  for i = 1, 14 do if l[i] then print(string.format("RAIDPROF-MS %7.0f ms a second  %s", l[i][2] * 1000 / SECS, l[i][1])) end end
+end
 -- the moments: one event, then a third of a second of frames (what it leaves for later is in there): the longest frame
-if not KB then
+-- (not in the 1000-add fight: 840 frames more)
+if not KB and not OPEN then
   local ONCE = { { "PLAYER_REGEN_ENABLED" }, { "PLAYER_REGEN_DISABLED" }, { "PLAYER_TARGET_CHANGED" }, { "PLAYER_AURAS_CHANGED" },
     { "UNIT_INVENTORY_CHANGED", "player" }, { "BAG_UPDATE", 0 }, { "RAID_ROSTER_UPDATE" }, { "PARTY_MEMBERS_CHANGED" }, { "UNIT_PET", "player" },
     { "SPELLCAST_START", "Fireball", 2500 }, { "SPELLCAST_STOP" }, { "ACTIONBAR_SLOT_CHANGED", 3 }, { "ACTIONBAR_SLOT_CHANGED", 0 }, { "ACTIONBAR_PAGE_CHANGED" },

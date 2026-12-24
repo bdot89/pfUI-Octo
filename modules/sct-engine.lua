@@ -816,16 +816,30 @@ function CT:LastSeat(guid)
   if seat and GetTime() - seat.at <= SEATKEEP then return seat end
 end
 -- every plate on the screen noted while you fight, so a mob dead in one hit has a seat as well
-function CT:NoteSeats()
+-- (24 Dec 2026, "1000 adds": all plates in one frame was the biggest spike of the fight) max: so many plates now, the
+-- next ones on the next call; a new round starts .2 s after the last one began
+local seatAt, roundAt
+function CT:NoteSeats(max)
   local now = GetTime()
-  for guid, seat in pairs(self.seats) do
-    if now - seat.at > 5 then self.seats[guid] = nil end
+  if max and not seatAt and roundAt and now >= roundAt and now - roundAt < .2 then return end
+  if not max then seatAt = nil end
+  if not seatAt then
+    roundAt = now
+    for guid, seat in pairs(self.seats) do
+      if now - seat.at > 5 then self.seats[guid] = nil end
+    end
   end
   if not B.db or not B.db.sct.enabled then return end
   if not (UnitAffectingCombat("player") or UnitExists("target")) then return end
-  for plate in pairs(pfUI.nameplates and pfUI.nameplates.registry or {}) do
-    if plate:IsVisible() then self:Seat(plate, self:PlateGuid(plate), now) end
-  end
+  local reg = pfUI.nameplates and pfUI.nameplates.registry
+  if not reg then return end
+  if seatAt and not reg[seatAt] then seatAt = nil end
+  local n = 0
+  repeat
+    seatAt = next(reg, seatAt)
+    if seatAt and seatAt:IsVisible() then self:Seat(seatAt, self:PlateGuid(seatAt), now) end
+    n = n + 1
+  until not seatAt or max and n >= max
 end
 
 function CT:PlateGuid(f)
@@ -1514,6 +1528,6 @@ B:Every(1.2, function()
   end
 end)
 
-B:Every(0.2, function() CT:NoteSeats() end)
+B:Every(0.05, function() CT:NoteSeats(40) end)
 B:On("OBG_ZONE", function() CT:Clear() end)
 B:On("OBG_INIT", function() CT:BuildPanels() end)

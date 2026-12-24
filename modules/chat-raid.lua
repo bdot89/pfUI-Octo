@@ -368,6 +368,8 @@ pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
   -- the combat log: "Your Taunt was resisted by X." / "Brenna's Mocking Blow was parried by X." / "... missed X."
   function RC.CombatLine(text)
     if not text then return end
+    -- (24 Dec 2026, "1000 adds": two slow patterns on every line of a fight) neither word in it: not a failed taunt
+    if not string.find(text, " was ", 1, true) and not string.find(text, " missed ", 1, true) then return end
     local _, _, who, spell, how, target = string.find(text, "^(.-)'?s? (%a[%a ]-) was (%a+) by (.+)%.$")
     if not who then _, _, who, spell, target = string.find(text, "^(.-)'?s? (%a[%a ]-) missed (.+)%.$") how = "missed" end
     if not (who and spell and RC.TAUNTS[spell]) then return end

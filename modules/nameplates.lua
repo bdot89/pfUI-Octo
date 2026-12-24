@@ -521,7 +521,9 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
 
     parent.nameplate = nameplate
     HookScript(parent, "OnShow", nameplates.OnShow)
-    HookScript(parent, "OnUpdate", nameplates.OnUpdate)
+    -- (nothing there before us: our script alone, without the hook's extra step on every frame of every plate)
+    if parent:GetScript("OnUpdate") then HookScript(parent, "OnUpdate", nameplates.OnUpdate)
+    else parent:SetScript("OnUpdate", function() nameplates.OnUpdate() end) end
 
     nameplates.OnConfigChange(parent)
     nameplates.OnShow(parent)
@@ -665,7 +667,8 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
   -- 33 whole redraws in one frame. Not for your target or mouseover, nor when the hit changes what the plate shows.
   nameplates.QuickHealth = function(plate)
     if not nameplates.crowd or plate.istarget or plate.cache.mouseover or plate.eventcache then return end
-    if not plate.tick or plate.tick < GetTime() then return end
+    -- (a full refresh that is due comes with the plate's own turn, a fraction of a second later)
+    if not plate.tick then return end
     if not plate:IsVisible() or not plate.health:IsShown() then return end
     local original = plate.original
     local name = original.name:GetText()
@@ -1081,7 +1084,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
     -- run full updates if required
     if update then
       nameplates:OnDataChanged(nameplate)
-      nameplate.tick = GetTime() + .4 + math.random() * .2 -- octo: not all in one frame
+      nameplate.tick = GetTime() + (nameplates.tickevery or .4) + math.random() * .2 -- octo: not all in one frame
     end
 
     -- target zoom

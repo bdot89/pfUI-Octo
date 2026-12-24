@@ -244,11 +244,57 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   -- (25 Nov 2026, code review: without ClassicAPI every combat log line made two new tables and walked all ~120
   -- templates) the templates an event can match, worked out once per event: ACTIVE's order (longest fixed text
   -- first) kept, the kinds KindsFor gives that event only. Same results, far fewer tries and no garbage.
-  local SPECSBY = {}
+  local SPECSBY, SPECSOF = {}, {}
+  -- (24 Dec 2026, "1000 adds": 7000 lines a second, up to 48 searches each) pieces that share some letters ("hits" and
+  -- " hits you") are only looked for in a line that has those letters: the same answers with about a third of the searches
+  local function Group(list)
+    local rest, groups, bits, bit = {}, {}, {}, 1
+    for i = 1, list.nn do rest[i], bits[i], bit = true, bit, bit + bit end
+    for round = 1, 8 do
+      local count, best, most = {}, nil, 3
+      for i in pairs(rest) do
+        local s, mine = list.needles[i], {}
+        for len = 3, 5 do
+          for at = 1, string.len(s) - len + 1 do
+            local piece = string.sub(s, at, at + len - 1)
+            if not mine[piece] then
+              mine[piece] = true
+              local c = (count[piece] or 0) + 1
+              count[piece] = c
+              if c > most or c == most and best and (string.len(piece) > string.len(best) or string.len(piece) == string.len(best) and piece < best) then best, most = piece, c end
+            end
+          end
+        end
+      end
+      if not best then break end
+      local g = { piece = best, n = 0 }
+      for i = 1, list.nn do
+        if rest[i] and strfind(list.needles[i], best, 1, true) then
+          g.n = g.n + 1
+          g[g.n] = i
+          rest[i] = nil
+        end
+      end
+      table.insert(groups, g)
+    end
+    local g = { n = 0 }
+    for i = 1, list.nn do if rest[i] then g.n = g.n + 1 g[g.n] = i end end
+    table.insert(groups, g)
+    list.groups, list.ng, list.bits = groups, table.getn(groups), bits
+  end
   local function SpecsFor(event)
     local list = SPECSBY[event]
     if list then return list end
     local kinds = KindsFor(event)
+    -- (events that can hold the same kinds share one list)
+    local key = ""
+    for _, k in ipairs({ "dmg", "heal", "miss", "interrupt", "cast", "start", "dispel", "death", "power", "aura" }) do
+      if kinds[k] then key = key .. k .. " " end
+    end
+    if SPECSOF[key] then
+      SPECSBY[event] = SPECSOF[key]
+      return SPECSOF[key]
+    end
     list = { n = 0 }
     for _, spec in ipairs(ACTIVE) do
       if kinds[spec[2]] then
@@ -271,16 +317,22 @@ pfUI:RegisterModule("meters", "vanilla", function ()
       list[i].needle = needle or false
     end
     list.known = seen
-    SPECSBY[event] = list
+    Group(list)
+    SPECSBY[event], SPECSOF[key] = list, list
     return list
   end
   M.SpecsFor = SpecsFor
+  M.GroupSearches = function(list) local n = list.ng - 1 + list.groups[list.ng].n return n, list.nn end
   local function Candidates(list, msg)
-    local sig, bit = 0, 1
-    local needles = list.needles
-    for i = 1, list.nn do
-      if strfind(msg, needles[i], 1, true) then sig = sig + bit end
-      bit = bit + bit
+    local sig, needles, bits, groups = 0, list.needles, list.bits, list.groups
+    for k = 1, list.ng do
+      local g = groups[k]
+      if not g.piece or strfind(msg, g.piece, 1, true) then
+        for j = 1, g.n do
+          local i = g[j]
+          if strfind(msg, needles[i], 1, true) then sig = sig + bits[i] end
+        end
+      end
     end
     local c = list.by[sig]
     if c then return c end
@@ -367,7 +419,14 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     local list = Candidates(SpecsFor(event or ""), msg)
     for i = 1, list.n do
       local spec = list[i]
-      local found, a1, a2, a3, a4, a5 = cfind(msg, spec.template, true)
+      local found, a1, a2, a3, a4, a5, _
+      -- (a template whose pieces come in the usual order, all of them in English: no sorting of what was found)
+      if spec.plain == nil then
+        local c1, c2, c3, c4, c5 = captures(spec.template)
+        spec.plain, spec.pat = not (c1 or c2 or c3 or c4 or c5), sanitize(spec.template)
+      end
+      if spec.plain then found, _, a1, a2, a3, a4, a5 = strfind(msg, spec.pat)
+      else found, a1, a2, a3, a4, a5 = cfind(msg, spec.template, true) end
       if found then
         rec.kind, rec.how, rec.crit, rec.dot = spec[2], spec.how, spec.crit, spec.dot
         rec.glancing, rec.crushing = glancing, crushing

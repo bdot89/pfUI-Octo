@@ -1258,13 +1258,17 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
   function TH.TargetPlate()
     local Fx = pfUI.plates and pfUI.plates.Fx
     if not Fx or not Fx.Plates then return end
-    for _, plate in ipairs(Fx.Plates()) do
+    -- (24 Dec 2026, "1000 adds": all of them looked through ten times a second) the one found last time, while it still is
+    local last, old = TH.lastPlate, GetTime() - 1
+    if not TH.unit and last and last.istarget and (Fx.seen[last] or 0) >= old and not (last.parent and last.parent.preview) then return last end
+    TH.lastPlate = nil
+    for plate, seen in pairs(Fx.seen) do if seen >= old then
       -- (a friend targeted: their enemy's plate, known by its id with SuperWoW)
       if TH.unit then
         local real = not (plate.parent and plate.parent.preview) and plate.parent
         if TH.targetGuid and real and real.GetName and real:GetName(1) == TH.targetGuid then return plate end
-      elseif plate.istarget and not (plate.parent and plate.parent.preview) then return plate end
-    end
+      elseif plate.istarget and not (plate.parent and plate.parent.preview) then TH.lastPlate = plate return plate end
+    end end
   end
 
   -- your target frame: pfUI's when it is up, else the game's own

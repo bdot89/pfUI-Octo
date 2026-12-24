@@ -85,7 +85,7 @@ for _, k in ipairs(names) do _G[k] = real[k] pfUI.env[k] = nil end
 -- ---------------------------------------------------------------- nameplates in a crowd
 
 local NP, P = pfUI.nameplates, pfUI.plates
-ok(P.CrowdFps(30, 30) == 30 and P.CrowdFps(100, 30) == 9 and P.CrowdFps(900, 30) == 8 and P.CrowdFps(100, 5) == 5, "up to 30 plates redraw as set, more take turns, 8 a second at least")
+ok(P.CrowdFps(30, 30) == 30 and P.CrowdFps(100, 30) == 9 and P.CrowdFps(900, 30) == 3 and P.CrowdFps(100, 5) == 3, "up to 30 plates redraw as set, more take turns, 3 a second at least")
 local function Plate(i, hp)
   local e = Mock.Enemy("0xF1300000000B000" .. i, "Crowd Mob", "WARRIOR", 5, 5, { npc = true, combat = true, hp = hp })
   local game = Mock.Plate(e.guid)
@@ -112,6 +112,8 @@ end
 local shp, fmt, ex, pct = C.nameplates.showhp, C.nameplates.hptextformat, C.plates.execute, C.plates.executepct
 C.nameplates.showhp, C.nameplates.hptextformat, C.plates.execute, C.plates.executepct = "1", "percent", "on", "20"
 local game, hb, plate = Plate(1, 90)
+local oldCast, oldChannel = pfUI.env.UnitCastingInfo, pfUI.env.UnitChannelInfo
+pfUI.env.UnitCastingInfo, pfUI.env.UnitChannelInfo = oldCast or function() end, oldChannel or function() end
 local full = 0
 local data = NP.OnDataChanged
 NP.OnDataChanged = function(a, b) full = full + 1 return data(a, b) end
@@ -131,11 +133,74 @@ hb:SetValue(70)
 ok(full == 3, "your target always redraws whole")
 plate.istarget, plate.tick = nil, GetTime() - 1
 hb:SetValue(60)
-ok(full == 4, "a plate whose redraw is due gets it")
+ok(full == 3 and plate.health:GetValue() == 60, "a plate whose refresh is due still takes the hit the quick way")
+game.nameplate.calmAt = nil
+Mock.Run(game, "OnUpdate", .02)
+ok(full == 4, "and gets the refresh on its own turn")
 NP.crowd = false
 plate.tick = GetTime() + 1
 hb:SetValue(50)
 ok(full == 5, "few plates: every hit redraws whole, as before")
 NP.OnDataChanged, NP.crowd = data, crowd
 C.nameplates.showhp, C.nameplates.hptextformat, C.plates.execute, C.plates.executepct = shp, fmt, ex, pct
+-- (a mob asleep between two redraws: one look a frame; its cast or a new target wakes it)
+do
+  local was = { P.crowd.sleep, P.crowd.now, P.crowd.up, NP.crowd }
+  local ticks, tick = 0, P.Tick
+  P.Tick = function(a) ticks = ticks + 1 return tick(a) end
+  P.crowd.sleep, P.crowd.now, plate.calmAt, plate.istarget, plate.eventcache = true, GetTime(), GetTime() + 5, nil, nil
+  Mock.Run(game, "OnUpdate", .02)
+  ok(ticks == 0 and P.crowd.up == was[3] + 1, "asleep: nothing is redrawn, but it still counts as a plate on screen")
+  local counter
+  for _, f in ipairs(Mock.frames) do if f.events.UNIT_CASTEVENT and f.events.UPDATE_MOUSEOVER_UNIT and f.scripts.OnUpdate and not f.name then counter = f end end
+  P.crowd.guids["0xF1cast"] = plate
+  local function Fire(ev, a, b, c) this, event, arg1, arg2, arg3 = counter, ev, a, b, c counter.scripts.OnEvent() this, event, arg1, arg2, arg3 = nil, nil, nil, nil, nil end
+  Fire("UNIT_CASTEVENT", "0xF1cast", "", "START")
+  Mock.Run(game, "OnUpdate", .02)
+  ok(ticks == 1, "a mob that starts a cast is redrawn on the next frame")
+  Fire("PLAYER_TARGET_CHANGED")
+  ok(not P.crowd.sleep and P.crowd.wake > GetTime(), "a new target: every plate looks at itself for a moment")
+  P.Tick, P.crowd.guids["0xF1cast"] = tick, nil
+  P.crowd.sleep, P.crowd.now, P.crowd.up, NP.crowd = unpack(was)
+end
+pfUI.env.UnitCastingInfo, pfUI.env.UnitChannelInfo = oldCast, oldChannel
 game:Hide()
+
+-- ---------------------------------------------------------------- 1000 adds: fewer searches, the same answers
+do
+  local M = pfUI.meters
+  local events, lines, bad, most = { "CHAT_MSG_SPELL_FRIENDLYPLAYER_DAMAGE", "CHAT_MSG_SPELL_PERIODIC_CREATURE_DAMAGE", "CHAT_MSG_COMBAT_HOSTILEPLAYER_HITS",
+    "CHAT_MSG_SPELL_PARTY_BUFF", "CHAT_MSG_SPELL_AURA_GONE_OTHER", "CHAT_MSG_COMBAT_PARTY_MISSES", "CHAT_MSG_SPELL_DAMAGESHIELDS_ON_SELF" }, 0, {}, 0
+  for _, ev in ipairs(events) do
+    local list = M.SpecsFor(ev)
+    local n, all = M.GroupSearches(list)
+    most = math.max(most, all > 20 and n / all or 0)
+    for _, spec in ipairs(M.specs) do
+      local msg = string.gsub(string.gsub(string.gsub(spec.template, "%%%d%$", "%%"), "%%d", "123"), "%%s", "Bone Rat")
+      -- every template tried the long way, longest first
+      local want
+      for i = 1, list.n do if not want and M.cfind(msg, list[i].template) then want = list[i] end end
+      local r = M.Read(ev, msg)
+      lines = lines + 1
+      if (r and r.kind) ~= (want and want[2]) or r and want and (r.how ~= want.how or r.dot ~= want.dot or r.crit ~= want.crit) then table.insert(bad, msg) end
+    end
+  end
+  ok(lines > 300 and not bad[1], "every combat line reads the same as trying all templates (" .. lines .. " lines)" .. (bad[1] and " - " .. table.getn(bad) .. ": " .. bad[1] or ""))
+  ok(most > 0 and most < .7, "with fewer searches (" .. math.floor(most * 100) .. "% in a line that has none of the pieces)")
+end
+do
+  local CT = pfUI.sct and pfUI.sct.CT or pfUI.CT
+  local D = pfUI.dots
+  local kids, seen = {}, {}
+  for i = 1, 250 do local n = i kids[i] = { IsVisible = function() return true end, GetName = function() return "0xF1" .. n end } end
+  local getn, getc, unit, sw = WorldFrame.GetNumChildren, WorldFrame.GetChildren, D.PlateUnit, D.SuperWoW
+  WorldFrame.GetNumChildren, WorldFrame.GetChildren = function() return 250 end, function() return unpack(kids) end
+  D.PlateUnit, D.SuperWoW = function(g) seen[g] = (seen[g] or 0) + 1 end, function() return true end
+  local steps = 0
+  D.plateAt = nil
+  repeat D.ScanPlates(100) steps = steps + 1 until not D.plateAt or steps > 9
+  local n, twice = 0, false
+  for _, c in pairs(seen) do n = n + 1 if c > 1 then twice = true end end
+  ok(steps == 3 and n == 250 and not twice, "250 plates looked through in 3 goes, each once (" .. steps .. ", " .. n .. ")")
+  WorldFrame.GetNumChildren, WorldFrame.GetChildren, D.PlateUnit, D.SuperWoW = getn, getc, unit, sw
+end

@@ -272,11 +272,16 @@ pfUI:RegisterModule("dots", "vanilla", function ()
     return D.Add(g)
   end
   local kids, nkids = {}, -1
-  function D.ScanPlates()
+  -- (max: so many now, the rest from D.plateAt on the next passes)
+  function D.ScanPlates(max)
     if not D.SuperWoW() or not WorldFrame or not WorldFrame.GetNumChildren then return end
     local n = WorldFrame:GetNumChildren()
     if n ~= nkids then kids, nkids = { WorldFrame:GetChildren() }, n end
-    for _, f in ipairs(kids) do
+    local from, to = max and D.plateAt or 1, table.getn(kids)
+    D.plateAt = nil
+    if max and to - from >= max then to = from + max - 1 D.plateAt = to + 1 end
+    for i = from, to do
+      local f = kids[i]
       if f.IsVisible and f:IsVisible() then
         local ok, g = pcall(f.GetName, f, 1) -- (SuperWoW: a nameplate's GUID; any other frame gives its name)
         if ok and type(g) == "string" and string.find(g, "^0x") then D.PlateUnit(g) end
@@ -1330,12 +1335,20 @@ pfUI:RegisterModule("dots", "vanilla", function ()
     end
     if nextSlow > t + 1 then nextSlow = t end
     if t >= nextSlow then
-      nextSlow = t + 1
-      D.Evict()
-      for g in pairs(D.auraSeen) do if not D.units[g] then D.auraSeen[g] = nil end end
-      D.ScanGroup()
-      D.ScanPlates()
-      for k, v in pairs(D.pending) do if v < t then D.pending[k] = nil end end
+      -- (24 Dec 2026: half of it now, half in half a second - together they were one long frame with many mobs)
+      nextSlow = t + .5
+      D.slowTurn = not D.slowTurn
+      if D.slowTurn then
+        D.Evict()
+        for g in pairs(D.auraSeen) do if not D.units[g] then D.auraSeen[g] = nil end end
+        for k, v in pairs(D.pending) do if v < t then D.pending[k] = nil end end
+        D.ScanGroup()
+      else
+        D.plateAt = nil
+        D.ScanPlates(100)
+      end
+    elseif D.plateAt then
+      D.ScanPlates(100)
     end
     -- (18 Nov 2026, user: "Show both / Show Bars only / Show Single target bar only") with the target
     -- bar only, the mob bars are not read at all
