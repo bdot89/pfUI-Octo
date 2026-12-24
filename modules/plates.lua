@@ -784,9 +784,13 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
 
     -- execute marker
     if ex and S.executemark == "1" and pct > ex and shown and C.nameplates.verticalhealth ~= "1" then
-      o.tick:ClearAllPoints()
-      o.tick:SetPoint("CENTER", h, "LEFT", h:GetWidth() * ex / 100, 0)
-      o.tick:SetHeight(h:GetHeight() + 2)
+      local x, high = h:GetWidth() * ex / 100, h:GetHeight() + 2
+      if o.tickx ~= x or o.tickh ~= high then
+        o.tickx, o.tickh = x, high
+        o.tick:ClearAllPoints()
+        o.tick:SetPoint("CENTER", h, "LEFT", x, 0)
+        o.tick:SetHeight(high)
+      end
       o.tick:Show()
     else
       o.tick:Hide()
@@ -1088,6 +1092,12 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     end)
   end
 
+  -- (24 Dec 2026: the client works on every such call, also one that changes nothing; 60 calls a second a plate)
+  function P.Alpha(f, a)
+    local d = f:GetAlpha() - a
+    if d > .003 or d < -.003 then f:SetAlpha(a) end
+  end
+
   function P.Tick(plate)
     local o = plate and plate.octo
     if not o or S.enable ~= "1" then return end
@@ -1161,11 +1171,11 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     end
     -- name / level shown or not (see-through, so the bar under them stays put)
     local ks = P.KindSet(o.kind)
-    plate.name:SetAlpha((S.nameshow == "0" or (ks and ks.name == "0")) and 0 or 1)
-    plate.level:SetAlpha((S.levelshow == "0" or plate.octoClean or (ks and ks.level == "0")) and 0 or 1)
+    P.Alpha(plate.name, (S.nameshow == "0" or (ks and ks.name == "0")) and 0 or 1)
+    P.Alpha(plate.level, (S.levelshow == "0" or plate.octoClean or (ks and ks.level == "0")) and 0 or 1)
     if ks then
-      plate.health.text:SetAlpha(ks.hptext == "0" and 0 or 1)
-      plate.castbar:SetAlpha(ks.cast == "0" and 0 or 1)
+      P.Alpha(plate.health.text, ks.hptext == "0" and 0 or 1)
+      P.Alpha(plate.castbar, ks.cast == "0" and 0 or 1)
       if ks.cast == "0" and o.cend:IsShown() then o.cend:Hide() end
       -- its own bar texture (only when it changes)
       local bar = (S.threat == "1" and P.ThreatTexture(o.state)) or (ks.bar ~= "" and pfUI.media[ks.bar]) or o.barPath

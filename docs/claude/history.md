@@ -2352,3 +2352,8 @@ User: "1000 adds getting aoed with data and plate changes and debuff data. 3 bos
 - meters.lua Group(): needles sharing letters are looked for only when the line has those letters; events with the same kinds share one list;
   templates in plain order skip the capture sorting. tests/macros-along.lua compares with trying every template.
 - sct-engine.lua NoteSeats(40), dots.lua ScanPlates(100): spread over frames. meters-threat.lua TH.lastPlate. chat-raid.lua: plain check first.
+
+## 24 Dec 2026: first real 100-add fight (11 fps with pfUI, about 25 without)
+- Script timers miss what the client does because of our calls. Counted in the simulator (100 adds): nameplates made 7k SetParent, 19k SetText, 54k SetPoint, 97k SetAlpha, nearly all changing nothing. nameplates.lua `Put` / `Alpha` / `Mouse`, `plate.octoLaid` (parents and places only when bar / name / guild layout changes; OnConfigChange clears it), plates.lua `P.Alpha`, `o.tickx`, plates-auras `o.abigx`.
+- `/pfperf parts` (perf-checkup.lua, PT): one fight, each part of pfUI off for 6 s with everything on before and after; result in chat and in `pfUI_cache.perfparts`.
+- The /pfperf HUD no longer measures by itself after login; HUD off = scripts unhooked.

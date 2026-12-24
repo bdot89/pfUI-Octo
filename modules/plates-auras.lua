@@ -349,6 +349,7 @@ pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
     o.arow:ClearAllPoints()
     local nx, ny = P.NameOff()
     o.arow:SetPoint("BOTTOM", plate.name, "TOP", (tonumber(S.auraoffx) or 0) - nx, off - ny)
+    o.abigx = nil -- (its own place again on the next redraw)
     o.abig:ClearAllPoints()
     o.abig:SetPoint("BOTTOM", o.arow, "TOP", 0, 2)
     o.aw, o.ah = tonumber(S.aurawidth) or 20, tonumber(S.auraheight) or 16
@@ -420,12 +421,16 @@ pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
     Layout(o.aicons, n, o.aw, o.ah, per, S.auragrow or "center", o.agap or 2, o.arowgap)
     -- the special row sits on top of the normal rows that are in use
     local used = math.ceil(n / per)
-    o.abig:ClearAllPoints()
     -- from the name, where the rows sit by default: moving the rows (or the
     -- name) leaves the big icons where they are
     local nx, ny = P.NameOff()
-    o.abig:SetPoint("BOTTOM", plate.name, "TOP", (tonumber(S.specialoffx) or 0) - nx,
-      2 + used * (o.ah + (o.arowgap or 2)) + (o.bgap or 3) + (tonumber(S.specialoffy) or 0) - ny)
+    local bx = (tonumber(S.specialoffx) or 0) - nx
+    local by = 2 + used * (o.ah + (o.arowgap or 2)) + (o.bgap or 3) + (tonumber(S.specialoffy) or 0) - ny
+    if o.abigx ~= bx or o.abigy ~= by then
+      o.abigx, o.abigy = bx, by
+      o.abig:ClearAllPoints()
+      o.abig:SetPoint("BOTTOM", plate.name, "TOP", bx, by)
+    end
     local m = (S.specialon == "1") and math.min(table.getn(big), 6) or 0
     for i = 1, m do
       local f = Get(o.bicons, o.abig, i, "special")

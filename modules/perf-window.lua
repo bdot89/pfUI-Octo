@@ -810,7 +810,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
       PW.noteUntil = GT() + 6
       PW.note = n .. " scripts put back as they were."
       PW.Refresh(true)
-    end, "Puts every measured script back as it was (measuring costs a little).")
+    end, "Puts every measured script back as it was. Measuring costs a lot of FPS in a big fight.")
     f.stop:SetPoint("LEFT", f.scan, "RIGHT", 4, 0)
     f.pause = Btn(f, "Pause", 64, function() PW.on = not PW.on PW.Refresh(true) end, "Stops counting (scripts stay wrapped) so the numbers can be read.")
     f.pause:SetPoint("LEFT", f.stop, "RIGHT", 4, 0)
@@ -834,7 +834,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
     f.clean:Hide()
     f.hud = Btn(f, "HUD: off", 72, function() PW.SetHUD(not PW.HUDOn()) PW.Refresh(true) end,
       "A small text in a corner of the screen with FPS, latency, memory and the 5 busiest scripts right now - at any time, "
-      .. "also with this window shut. Click-through; move it in layout mode (/moveui). Switches measuring on (Scan) if it is not.")
+      .. "also with this window shut. Click-through; move it in layout mode (/moveui). Measuring every script costs a lot of FPS in a big fight: switch it off when you are done.")
     f.hud:SetPoint("TOPRIGHT", f, "TOPRIGHT", -30, -6)
 
     -- column heads (click = sort)
@@ -1102,7 +1102,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
     local lines = { "|cff33ccff" .. fps .. " fps|r  " .. lag .. " ms  " .. F(Mem() / 1024, 0) .. " MB  +" .. F(PF.rate or 0, 0) .. " KB/s" }
     local list, n = PW.Top(PW.HUDN)
     if n == 0 then
-      table.insert(lines, "|cff888888" .. (PW.scanned and "nothing busy" or "not measuring") .. "|r")
+      table.insert(lines, "|cff888888" .. (PW.scanned and "nothing busy" or "/pfperf scan: what is busy") .. "|r")
     end
     for i = 1, n do
       local r = list[i]
@@ -1154,6 +1154,8 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
       h:Show()
     else
       h:Hide()
+      -- (24 Dec 2026, a real 100-add fight: measuring took half the frame rate, and went on after the HUD was hidden)
+      if PW.Hooked() > 0 and not (PW.frame and PW.frame:IsShown()) then PW.Unhook() end
     end
   end
 
@@ -1163,7 +1165,8 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
     if show then f:Show() else f:Hide() end
   end
 
-  -- the HUD comes back after a reload: 5 s after the loading screen (frames made by then are measured)
+  -- the HUD comes back after a reload with FPS, latency and memory only. Measuring every script never starts by itself
+  -- (24 Dec 2026: whoever once switched the HUD on played every raid at half the frame rate): Scan, or the HUD off and on
   if PW.HUDOn() then
     local wait = CreateFrame("Frame")
     wait:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -1172,7 +1175,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
       if not this.at or GT() < this.at then return end
       this:SetScript("OnUpdate", nil)
       this:UnregisterAllEvents()
-      if PW.HUDOn() then PW.SetHUD(true) end
+      if PW.HUDOn() then PW.BuildHUD():Show() end
     end)
   end
 
