@@ -1912,7 +1912,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   -- the target (and the plate just leaving it), queued events, mouseover,
   -- casts, anything animating (o.busy, set by P.Tick), previews and the test.
   -- (24 Dec 2026, user: "a big AoE fight ... 100 adds getting aoed") The calm plates share one amount of work: up to
-  -- CROWD plates each gets calmfps, more of them take turns (100 plates: 9 a second each, never under 3), so 100 adds
+  -- CROWD plates each gets calmfps, more of them take turns (100 plates: 4 a second each, never under 3), so 100 adds
   -- cost about what 30 do. (later that day: "1000 adds") a plate between two redraws is one short look (NP.OnUpdate), its
   -- full refresh comes once a second at the slowest, and a mob that starts a cast is redrawn at once (Wake). What is the same for every plate in a frame is asked once a frame, not once a plate.
   P.CROWD = 30
@@ -1921,7 +1921,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   function P.CrowdFps(n, fps)
     if n <= P.CROWD then return fps end
     -- (24 Dec 2026, the real fight: 140 plates still took 900 redraws a second; hits move the bars at once anyway)
-    return math.min(fps, math.max(3, fps * P.CROWD / n * (n > 60 and .6 or 1)))
+    return math.min(fps, math.max(3, fps * P.CROWD / n * (n > 60 and .45 or 1)))
   end
   local function CrowdFrame()
     local fps = tonumber(S.calmfps) or 30
@@ -1930,7 +1930,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
     crowd.every = 1 / P.CrowdFps(crowd.n, fps)
     crowd.target, crowd.mouse, crowd.test = UnitExists("target"), UnitExists("mouseover"), P.Testing()
     NP.crowd = not crowd.off and not crowd.test and crowd.n > P.CROWD
-    NP.tickevery = NP.crowd and math.max(.4, math.min(1, crowd.n / 300)) or .4
+    NP.tickevery = NP.crowd and math.max(.4, math.min(1, crowd.n / 140)) or .4
     -- (a new target or mouseover: every plate looks at itself for a moment, the game changes alpha and glow around then)
     crowd.now = GetTime()
     crowd.sleep = NP.crowd and crowd.now >= (crowd.wake or 0)
@@ -2162,6 +2162,10 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   NP.OnUpdate = function(frame)
     local parent = frame or this
     local plate = parent and parent.nameplate
+    if plate and plate.hitDue and plate.hitAt <= GetTime() then
+      plate.hitDue = nil
+      if not NP.QuickHealth(plate) then NP:OnDataChanged(plate) end
+    end
     if crowd.sleep and plate and plate.calmAt and plate.calmAt > crowd.now and not plate.eventcache and not plate.octoFiltered then
       crowd.up = crowd.up + 1
       return

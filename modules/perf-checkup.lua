@@ -497,6 +497,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
   -- ends with TIME seconds of timing every script of ours by event, for pfUI_cache.perfdetail)
   local PT = { SECS = 2, SETTLE = .4, ROUNDS = 3, WAIT = 5, LONGEST = 40, TIME = 8 }
   PF.parts = PT
+  PT.TIMED = { "OnUpdate", "OnEvent", "OnValueChanged", "OnShow", "OnHide", "OnSizeChanged" }
   local function Tag(f)
     local p = f
     for _ = 1, 10 do
@@ -610,6 +611,11 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     Each(function(f)
       if f == PT.driver then return end
       local plate = f.nameplate and "a nameplate"
+      if not plate and f.GetParent then
+        local p = f:GetParent()
+        if p and p.nameplate and p.nameplate.original and p.nameplate.original.healthbar == f then plate = "a nameplate's health" end
+      end
+      if f == _G.ChatFrame2 then plate = "the combat log window" .. (f:IsVisible() and " (open)" or " (hidden)") end
       if not plate then
         local good, who = pcall(CU.Owner, f)
         if not good or who ~= "pfUI" then return end
@@ -624,7 +630,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
         end
         label = label .. " " .. n
       end
-      for _, s in ipairs(PW.SCRIPTS) do
+      for _, s in ipairs(PT.TIMED) do
         local ok, fn = pcall(f.GetScript, f, s)
         if ok and type(fn) == "function" then
           local w = Wrap(fn, label .. " " .. s, s == "OnEvent")

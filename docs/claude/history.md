@@ -2369,3 +2369,7 @@ User: "1000 adds getting aoed with data and plate changes and debuff data. 3 bos
 - Cause for the plates: UPDATE_MOUSEOVER_UNIT 1.8 times a frame (bots running under the mouse) woke every plate each time. With SuperWoW only the plate under the mouse wakes now.
 - Plate cast bars: no by-name look when SuperWoW answers anyway. Meter's chat lines are unregistered while ClassicAPI's combat log is read (M.TextLines). Combat text does not register that log with nampower there.
 - perfdetail: clock parts no longer counted twice, KB and calls a frame, a list per event.
+- Fifth `/pfperf parts` (24 Dec 10:42, 140 plates): 18.3 fps on, 28.8 off = 20 ms; OnUpdate + OnEvent of ours only 9.8 ms. Not timed until now: OnValueChanged (every hit on every mob, about 65 a frame, wrote bar and text) and the game's combat log window.
+- A crowd plate draws the first hit at once, then at most every .2 s with the newest health (`plate.hitDue`, `nameplates.HITEVERY`); calm redraws and whole refreshes a little rarer over 60 plates; an open combat log in a flood moves on once a second.
+- perfdetail also times OnValueChanged, OnShow, OnHide, OnSizeChanged and ChatFrame2.
+- NOT a cause: UNIT_AURA sets `eventcache` on the plates' PARENT frames (registry), which nothing reads.

@@ -85,7 +85,7 @@ for _, k in ipairs(names) do _G[k] = real[k] pfUI.env[k] = nil end
 -- ---------------------------------------------------------------- nameplates in a crowd
 
 local NP, P = pfUI.nameplates, pfUI.plates
-ok(P.CrowdFps(30, 30) == 30 and math.abs(P.CrowdFps(100, 30) - 5.4) < .01 and P.CrowdFps(60, 30) == 15 and P.CrowdFps(900, 30) == 3 and P.CrowdFps(100, 5) == 3, "up to 30 plates redraw as set, more take turns, 3 a second at least")
+ok(P.CrowdFps(30, 30) == 30 and math.abs(P.CrowdFps(100, 30) - 4.05) < .01 and P.CrowdFps(60, 30) == 15 and P.CrowdFps(900, 30) == 3 and P.CrowdFps(100, 5) == 3, "up to 30 plates redraw as set, more take turns, 3 a second at least")
 local function Plate(i, hp)
   local e = Mock.Enemy("0xF1300000000B000" .. i, "Crowd Mob", "WARRIOR", 5, 5, { npc = true, combat = true, hp = hp })
   local game = Mock.Plate(e.guid)
@@ -122,16 +122,28 @@ NP.crowd = true
 plate.tick, plate.istarget, plate.cache.mouseover, plate.eventcache = GetTime() + 1, nil, nil, nil
 hb:SetValue(55)
 ok(full == 0 and plate.health:GetValue() == 55 and plate.health.text:GetText() == "55%", "in a crowd a hit moves the bar and its text at once, nothing else")
+hb:SetValue(54)
+hb:SetValue(52)
+ok(full == 0 and plate.health:GetValue() == 55 and plate.hitDue, "more hits right after it wait a moment")
+local napping = { P.crowd.sleep, P.crowd.now }
+P.crowd.sleep, P.crowd.now, plate.calmAt, plate.hitAt = true, GetTime(), GetTime() + 5, GetTime()
+Mock.Run(game, "OnUpdate", .02)
+ok(full == 0 and plate.health:GetValue() == 52 and plate.health.text:GetText() == "52%" and not plate.hitDue, "then the newest health is drawn, asleep or not")
+P.crowd.sleep, P.crowd.now = unpack(napping)
+plate.hitAt, plate.calmAt = nil, nil
 hb:SetValue(15)
 ok(full == 1 and plate.health:GetValue() == 15, "into execute range: the whole plate")
+plate.hitAt = nil
 hb:SetValue(12)
 ok(full == 1 and plate.health.text:GetText() == "12%", "and quick again below it")
+plate.hitAt = nil
 hb:SetValue(100)
 ok(full == 2, "back to full health: the whole plate")
 plate.istarget = true
 hb:SetValue(70)
 ok(full == 3, "your target always redraws whole")
 plate.istarget, plate.tick = nil, GetTime() - 1
+plate.hitAt = nil
 hb:SetValue(60)
 ok(full == 3 and plate.health:GetValue() == 60, "a plate whose refresh is due still takes the hit the quick way")
 game.nameplate.calmAt = nil

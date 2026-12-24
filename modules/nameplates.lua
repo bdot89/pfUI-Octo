@@ -680,10 +680,16 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
   -- octo (24 Dec 2026): in a crowd (plates.lua sets nameplates.crowd: over 30 plates up) a hit on a plate moves its bar
   -- and its text and nothing else; the whole plate follows with its half second redraw. An AoE tick on 100 adds was
   -- 33 whole redraws in one frame. Not for your target or mouseover, nor when the hit changes what the plate shows.
+  nameplates.HITEVERY = .2
   nameplates.QuickHealth = function(plate)
     if not nameplates.crowd or plate.istarget or plate.cache.mouseover or plate.eventcache then return end
     -- (a full refresh that is due comes with the plate's own turn, a fraction of a second later)
     if not plate.tick then return end
+    -- (later that day, the real fight: some 65 hits a frame, each a new bar and a new text) a plate is drawn at once for
+    -- the first hit, then at most every HITEVERY seconds with the newest health (NP.OnUpdate in plates.lua brings it)
+    local now = GetTime()
+    if plate.hitAt and now < plate.hitAt then plate.hitDue = true return true end
+    plate.hitAt, plate.hitDue = now + nameplates.HITEVERY, nil
     if not plate:IsVisible() or not plate.health:IsShown() then return end
     local original = plate.original
     local name = original.name:GetText()
@@ -707,6 +713,7 @@ pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
   end
 
   nameplates.OnDataChanged = function(self, plate)
+    plate.hitDue = nil
     local visible = plate:IsVisible()
     local hp = plate.original.healthbar:GetValue()
     local hpmin, hpmax = plate.original.healthbar:GetMinMaxValues()
