@@ -225,6 +225,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mcrunes", "vanilla", functio
   MR.frame = f
   local inside
   pfUI.api.libclient.Every(f, .1, function()
+    if not next(MR.pending) then return end
     local now = GetTime()
     for k, p in pairs(MR.pending) do
       if now >= p.at then

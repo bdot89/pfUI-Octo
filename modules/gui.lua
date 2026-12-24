@@ -845,7 +845,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gui", "vanilla:tbc", functio
         f.arrow:SetTextColor(.6, .6, .6, 1)
       end
 
-      RelayoutTree()
+      -- (at login the window is shut and 62 of these come one after the other: laid out once, when it opens)
+      if pfUI.gui:IsShown() then RelayoutTree() end
       return f
     end
 

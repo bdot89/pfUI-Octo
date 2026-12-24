@@ -919,7 +919,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-threat", "vanilla", f
     -- shown at once when the last redraw was a while ago, else at the next one
     local now = GetTime()
     if now >= (TH.drawAt or 0) and M.RefreshThreat then
-      TH.drawAt = now + TH.DRAW
+      TH.drawAt, TH.drewAt = now + TH.DRAW, now
       M.RefreshThreat()
     else
       TH.drawNow = true

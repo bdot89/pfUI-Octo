@@ -551,6 +551,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail", "vanilla", function (
       if M.onShow then M.onShow() end
     elseif event == "MAIL_CLOSED" then
       M.open = false
+      M.people = nil -- (the name list: made again when the mailbox opens)
       local s = M.sending
       if s then
         M.StopSend("Mailbox closed: sent " .. s.sent .. " of " .. table.getn(s.queue) .. (s.waiting and " (the last one may have gone too)." or "."))

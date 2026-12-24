@@ -1192,7 +1192,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
     elseif r.kind == "heal" then
       if not r.amt then return end
       local effective = r.amt
-      local unit = r.tgt and UnitByName(r.tgt)
+      -- (24 Dec 2026: nobody of ours in it, then the 90 units need not be gone through for it)
+      local unit = (srcname or tgtname) and r.tgt and UnitByName(r.tgt)
       if unit then effective = min(r.amt, max(0, UnitHealthMax(unit) - UnitHealth(unit)))
       -- (the test fight says how much of a heal was too much)
       elseif r.over then effective = max(0, r.amt - r.over) end
@@ -1443,10 +1444,15 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
   -- (24 Dec 2026: trash never gives a boss, so every hit of the group asked this; the list was a new table each time)
   local BOSSUNITS = { "target", "targettarget", "mouseover", "pettarget", "party1target", "party2target",
                       "party3target", "party4target" }
+  -- (24 Dec 2026: asked for every hit until a fight has its boss; the same name is asked about five times a second at most)
+  local notBoss, notBossAt = nil, 0
   function M.IsBoss(name)
+    local now = GetTime()
+    if name == notBoss and now >= notBossAt and now - notBossAt < .2 then return false end
+    notBoss, notBossAt = name, now
     for _, unit in ipairs(BOSSUNITS) do
       if UnitName(unit) == name then
-        if UnitClassification(unit) == "worldboss" or UnitLevel(unit) == -1 then return true end
+        if UnitClassification(unit) == "worldboss" or UnitLevel(unit) == -1 then notBoss = nil return true end
         return false
       end
     end
@@ -1561,6 +1567,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
     if M.textOn == on then return end
     M.textOn = on
     for _, event in pairs(EVENTS) do if on then f:RegisterEvent(event) else f:UnregisterEvent(event) end end
+    -- (ClassicAPI's combat log has every cast: SuperWoW's are not needed beside it)
+    if M.castEvents then if on then f:RegisterEvent("UNIT_CASTEVENT") else f:UnregisterEvent("UNIT_CASTEVENT") end end
   end
   M.TextLines(true)
   f:RegisterEvent("PLAYER_REGEN_DISABLED")

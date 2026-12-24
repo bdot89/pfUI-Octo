@@ -465,7 +465,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("dots-target", "vanilla", fun
       if arg1 == "target" or (arg1 and arg1 == u.guid) then readAt = 0 end
     elseif event == "UNIT_CASTEVENT" then
       -- (a renewed DoT changes no aura; it is on the target a moment after the cast)
-      if arg3 == "CAST" and arg1 == D.Me() then readAt = math.min(readAt, GetTime() + .15) end
+      if arg3 == "CAST" and this:IsShown() and arg1 == D.Me() then readAt = math.min(readAt, GetTime() + .15) end
     else
       next, readAt = 0, 0
       if On("tb_on") then this:Show() end

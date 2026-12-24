@@ -156,7 +156,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("honor", "vanilla", function 
     local drop = 0
     while drop < n and (log[drop + 1].t or 0) < cut do drop = drop + 1 end
     if n - drop > 8000 then drop = n - 8000 end
-    if drop > 0 then
+    -- (24 Dec 2026) one or two at a time, as in play: taken off the front. The whole log was copied for each honor event
+    -- once it was full, and every record looked at again after that.
+    if drop > 0 and drop <= 20 then
+      for _ = 1, drop do table.remove(log, 1) end
+    elseif drop > 0 then
       local out = {}
       for i = drop + 1, n do table.insert(out, log[i]) end
       s.log = out

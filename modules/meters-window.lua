@@ -1807,8 +1807,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
   local lookAt
   local function LookRev(win, s)
     local now = GetTime()
-    local a, b = Snap(s, win), now ~= lookAt and Snap(C.meters, "all")
-    lookAt = now
+    -- (GetTime runs on within a frame: a hundredth of a second is "the same frame")
+    local fresh = not lookAt or now < lookAt or now - lookAt > .01
+    local a, b = Snap(s, win), fresh and Snap(C.meters, "all")
+    if fresh then lookAt = now end
     if a or b or lookSeen.font ~= pfUI.font_unit or lookSeen.size ~= C.global.font_unit_size then
       lookSeen.font, lookSeen.size = pfUI.font_unit, C.global.font_unit_size
       lookRev = lookRev + 1
@@ -2246,7 +2248,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
   local waiting = {}
   drawer:SetScript("OnUpdate", function()
     -- (the threat windows drew in this very frame: the next one is soon enough)
-    if M.threat and M.threat.drewAt == GetTime() then return end
+    local drew = M.threat and M.threat.drewAt
+    if drew then
+      local since = GetTime() - drew
+      if since >= 0 and since < .01 then return end
+    end
     for _, w in ipairs(M.windows) do
       if waiting[w] then
         waiting[w] = nil

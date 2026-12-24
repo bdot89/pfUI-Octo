@@ -1798,6 +1798,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("demo", "vanilla", function (
     if roster == "raid" then DM.MakeRaid() elseif roster == "party" then DM.MakeParty()
     else DM.units, DM.list, DM.tank, DM.offtank = {}, {}, nil, nil end
     DM.kind, DM.on, DM.paused, DM.t = kind, true, false, 0
+    DM.ticker:SetScript("OnUpdate", DM.Clock)
     DM.speed = tonumber(S().speed) or 1
     DM.pulls, DM.bossIndex, DM.dbossIndex, DM.packIndex, DM.packsDone = 0, 0, 0, 0, 0
     DM.trashDone, DM.rank, DM.retry, DM.wiped, DM.pack = nil, 0, nil, nil, nil
@@ -1832,6 +1833,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("demo", "vanilla", function (
     Try(pfUI.bigwigs and pfUI.bigwigs.DemoStop)
     local wasKind = DM.kind
     DM.on, DM.boss, DM.fight, DM.pack, DM.caption = false, nil, false, nil, nil
+    DM.ticker:SetScript("OnUpdate", nil)
     Try(DM.Uninstall)
     DM.slots, DM.slotset, DM.slotcd, DM.invcd = nil, nil, nil, nil
     -- (no res icon may stay behind)
@@ -2287,7 +2289,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("demo", "vanilla", function (
   local tick = CreateFrame("Frame")
   DM.ticker = tick
   local acc, paint = 0, 0
-  tick:SetScript("OnUpdate", function()
+  -- (on the frame only while the demo runs: DM.Begin, DM.Stop)
+  function DM.Clock()
     if not DM.on then return end
     local e = arg1 or 0
     acc, paint = acc + e, paint + e
@@ -2308,7 +2311,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("demo", "vanilla", function (
     DM.Threat(dt * DM.speed)
     if DM.adirty then DM.Touch(false, true) end
     if DM.dirty or DM.fight then DM.Touch(false) end
-  end)
+  end
   -- (20 Nov 2026, crash #132 twice, found by the pfUI continuation session from the .dmp: ACCESS_VIOLATION at
   -- 0x004648AC reading 0x24 = the object manager lookup from UnitName with the object manager already freed.) On a
   -- DISCONNECT the client leaves the world, frees the object manager, and only THEN fires PLAYER_LOGOUT: any unit call

@@ -252,9 +252,19 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("framefade", "vanilla:tbc", f
     local dt = now - (FF.last or now)
     FF.last = now
     if dt > .5 then dt = .5 end
-    if now >= (FF.evalAt or 0) then
-      -- (21 Dec 2026: switched off, one look a second is plenty; switching on and "Try it" look at once)
-      FF.evalAt = now + ((On("enable") or FF.tryUntil) and .1 or 1)
+    -- ("Try it" is over: looked at once more at once, then it is as if it had never been)
+    if FF.tryUntil and now >= FF.tryUntil then FF.tryUntil, FF.evalAt, FF.asleep = nil, 0, nil end
+    if not On("enable") and not FF.tryUntil then
+      -- (24 Dec 2026: switched off, one last look puts every part back; after that there is nothing to look for)
+      if not FF.asleep then
+        FF.Evaluate(now)
+        FF.asleep, FF.evalAt = true, 0
+      elseif not FF.moving then
+        return
+      end
+    elseif now >= (FF.evalAt or 0) then
+      FF.asleep = nil
+      FF.evalAt = now + .1
       FF.Evaluate(now)
     elseif not FF.moving then
       return -- (nothing new was asked for and every part is where it should be)
@@ -296,6 +306,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("framefade", "vanilla:tbc", f
 
   -- one line on what it is doing, for the options page and /framefade
   function FF.Status()
+    if FF.asleep then FF.Evaluate(GetTime()) end
     if FF.aside then return "|cffffcc00The FrameFade add-on is loaded: it does this, so ours stands aside.|r" end
     if FF.layout then return "|cff66ccffLayout mode is open: everything shown.|r" end
     if FF.peeking then return "|cff66ccffPeeking: shown while the key is held.|r" end

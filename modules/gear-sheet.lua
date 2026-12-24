@@ -442,8 +442,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear-sheet", "vanilla", func
     panel.rows[i] = r
     return r
   end
-  function GR.UpdateSheet()
+  function GR.UpdateSheet(opening)
     if C.gear.sheetpanel == "0" or not PaperDollFrame then panel:Hide() return end
+    -- (the character window is shut: drawn when it opens)
+    if opening ~= true and not PaperDollFrame:IsVisible() then return end
     panel:ClearAllPoints()
     -- (6 Dec 2026, user: "our gear selector ... is buried now") beside the character window's picture frame
     -- (charframe-art.lua) while it is on - the frame's sides lie over the backdrop's edge
@@ -658,6 +660,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear-sheet", "vanilla", func
     HookSlots()
     GR.Changed()
   end)
-  if PaperDollFrame then HookScript(PaperDollFrame, "OnShow", function() GR.UpdateSheet() end) end
+  if PaperDollFrame then HookScript(PaperDollFrame, "OnShow", function() GR.UpdateSheet(true) end) end
   GR.Changed()
 end)

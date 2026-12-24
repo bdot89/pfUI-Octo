@@ -44,11 +44,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("focus", "vanilla:tbc", funct
     pcall(follow.RegisterEvent, follow, "PLAYER_FOCUS_CHANGED")
     follow:RegisterEvent("PLAYER_ENTERING_WORLD")
     follow:SetScript("OnEvent", Follow)
-    local had, wait = nil, 0
-    follow:SetScript("OnUpdate", function()
-      wait = wait - (arg1 or 0)
-      if wait > 0 then return end
-      wait = .2
+    local had = nil
+    pfUI.api.libclient.Every(follow, .2, function()
       local has = UnitExists("focus") and true or false
       if has ~= had then
         had = has

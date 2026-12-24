@@ -317,6 +317,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("loot", "vanilla:tbc", functi
     wipe(pfUI.loot.rollers)
     wipe(pfUI.loot.rollers_sorted)
     pfUI.loot.monitorRolling = nil
+    if pfUI.loot.randomRolling == nil then pfUI.loot:UnregisterEvent("CHAT_MSG_SYSTEM") end
     UIDropDownMenu_Refresh(GroupLootDropDown)
   end
 
@@ -784,12 +785,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("loot", "vanilla:tbc", functi
       end
     end)
 
-    if C.loot.autoresize == "1" then
-      frame:SetScript("OnUpdate", function()
-        pfUI.loot:UpdateLootFrame()
-      end)
-    end
-
     frame.ficon = CreateFrame("Frame", "pfLootButtonIcon", frame)
     frame.ficon:SetHeight(frame:GetHeight() - 2*border)
     frame.ficon:SetWidth(frame:GetHeight() - 2*border)
@@ -860,6 +855,30 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("loot", "vanilla:tbc", functi
     self:SetAlpha(self:HasRows() and 1 or 0)
   end
 
+  -- (24 Dec 2026) "Fit its items": every row drew the whole window again on every screen update, 35,000 calls a second
+  -- with five items. The window looks at what lies in it instead and draws when that is not what it drew last
+  -- (and once more on the update after: a text's width is sure by then).
+  local was = { n = -1 }
+  local function Differs()
+    local n = GetNumLootItems() or 0
+    local diff = n ~= was.n
+    was.n = n
+    for i = 0, n do
+      local tex, item, count, quality, locked = GetLootSlotInfo(i)
+      local o = i * 5
+      if tex ~= was[o + 1] or item ~= was[o + 2] or count ~= was[o + 3] or quality ~= was[o + 4] or locked ~= was[o + 5] then
+        was[o + 1], was[o + 2], was[o + 3], was[o + 4], was[o + 5] = tex, item, count, quality, locked
+        diff = true
+      end
+    end
+    return diff
+  end
+  local function RowShown()
+    for _, v in pairs(pfUI.loot.slots) do
+      if v:IsShown() then return true end
+    end
+  end
+
   pfUI.loot:SetScript("OnUpdate", function()
     if pfUI.loot.placeAgain then
       pfUI.loot.placeAgain = nil
@@ -877,6 +896,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("loot", "vanilla:tbc", functi
       end
     else
       pfUI.loot.emptySince = nil
+    end
+    if C.loot.autoresize == "1" and RowShown() then
+      local diff = Differs()
+      if diff or this.fitAgain then
+        this.fitAgain = diff
+        pfUI.loot:UpdateLootFrame()
+      end
     end
     if not this.waiting or GetTime() - this.waiting < .1 then return end
     this.waiting = nil -- set again while something is still missing
@@ -932,6 +958,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("loot", "vanilla:tbc", functi
       for _, v in pairs(pfUI.loot.slots) do
         if v:IsShown() and v:GetID() == arg1 then v:Hide() end
       end
+      was.n = -1
       pfUI.loot:ShowRows()
     end
 
@@ -954,6 +981,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("loot", "vanilla:tbc", functi
         end
         pfUI.loot.randomRolling = nil
       end
+      -- (nobody is rolling: the chat need not be read any more)
+      if pfUI.loot.monitorRolling == nil then pfUI.loot:UnregisterEvent("CHAT_MSG_SYSTEM") end
       -- collecting rolls from raid, discard duplicates and 'cheating'
       if pfUI.loot.monitorRolling ~= nil then
         local who, roll, from, to = cmatch(arg1, RANDOM_ROLL_RESULT)
@@ -966,11 +995,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("loot", "vanilla:tbc", functi
             end
             pfUI.loot.rollers_sorted[table.getn(pfUI.loot.rollers_sorted)+1]={who=who,roll=tonumber(roll),value=pfUI.loot.rollers[who].value}
           end
+          table.sort(pfUI.loot.rollers_sorted,function(a,b)
+            return a.roll > b.roll
+          end)
+          QueueFunction(UIDropDownMenu_Refresh,GroupLootDropDown)
         end
-        table.sort(pfUI.loot.rollers_sorted,function(a,b)
-          return a.roll > b.roll
-        end)
-        QueueFunction(UIDropDownMenu_Refresh,GroupLootDropDown)
       end
     end
 

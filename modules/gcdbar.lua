@@ -174,8 +174,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gcdbar", "vanilla:tbc", func
   pcall(ev.RegisterEvent, ev, "UNIT_CASTEVENT")
   ev:RegisterEvent("SPELL_UPDATE_COOLDOWN")
   ev:RegisterEvent("ACTIONBAR_UPDATE_COOLDOWN")
-  ev:RegisterEvent("PLAYER_REGEN_DISABLED")
-  ev:RegisterEvent("PLAYER_REGEN_ENABLED")
   ev:SetScript("OnEvent", function()
     if event == "UNIT_CASTEVENT" then
       if G().icon ~= "1" or (arg3 ~= "START" and arg3 ~= "CAST" and arg3 ~= "CHANNEL") then return end

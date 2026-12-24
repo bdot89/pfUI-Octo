@@ -211,7 +211,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear-events", "vanilla", fun
     end
   end
 
+  -- an event with its switch on, or a set worn for one: without either there is nothing to look at
+  -- (24 Dec 2026: opening the options page once wrote an entry for every event, and it looked twice a second from then on)
+  function GE.Any()
+    if GE.state.active then return true end
+    for _, c in pairs(C.gear.events) do
+      if type(c) == "table" and c.on == "1" then return true end
+    end
+  end
   function GE.Check()
+    if not GE.Any() then return end
     local st = GE.state
     if UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") then return end
     local e, c, name = GE.Want()
@@ -247,7 +256,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear-events", "vanilla", fun
 
   local ticker = CreateFrame("Frame")
   libclient.Every(ticker, .5, function()
-    if next(C.gear.events) then GE.Check() end
+    GE.Check()
   end)
   -- (a change of form, zone or combat is looked at at once, not half a second later)
   for _, ev in ipairs({ "UPDATE_SHAPESHIFT_FORMS", "PLAYER_AURAS_CHANGED", "ZONE_CHANGED_NEW_AREA",
@@ -256,7 +265,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear-events", "vanilla", fun
                         "CHARACTER_POINTS_CHANGED" }) do
     pcall(ticker.RegisterEvent, ticker, ev)
   end
-  ticker:SetScript("OnEvent", function() if next(C.gear.events) then GE.Check() end end)
+  ticker:SetScript("OnEvent", function() GE.Check() end)
 
   -- ---------------------------------------------------------------- options page
 

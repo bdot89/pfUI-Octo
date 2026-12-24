@@ -119,10 +119,23 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear", "vanilla", function (
   -- (18 Nov 2026, Wolfahrt: still a frame drop on a set swap) every slot of a swap looked through the
   -- whole bags again - 16 slots x ~100 bag slots of links in the same frame. The bags cannot change
   -- within one frame, so they are read once a frame (GR.ForgetWhere starts a new read).
+  -- (24 Dec 2026) GetTime runs on within a frame, so "the same moment" almost never held and the bags were read again
+  -- for every slot after all. While one look round goes on (GR.Hold .. GR.Changed, GR.Tick) what was read is kept.
+  local held = -1
+  local function Held(t) return t - held < .05 and t >= held end
+  function GR.Hold()
+    local was = Held(GetTime())
+    GR.ForgetWhere()
+    held = GetTime()
+    return was
+  end
+  function GR.Free(was)
+    if was then held = GetTime() else held = -1 GR.ForgetWhere() end
+  end
   local bagsAt, bagsList = -1, nil
   function GR.Bags()
     local t = GetTime()
-    if t == bagsAt and bagsList then return bagsList end
+    if bagsList and bagsAt >= 0 and (t == bagsAt or Held(t)) then return bagsList end
     local out = {}
     for bag = 0, 4 do
       for slot = 1, (GetContainerNumSlots(bag) or 0) do
@@ -171,7 +184,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear", "vanilla", function (
     local LC = GR.LC()
     if not guid or not LC.ItemGUID then return end
     local t = GetTime()
-    if t ~= whereAt then
+    if t ~= whereAt and not (whereAt >= 0 and Held(t)) then
       whereAt, where = t, {}
       for _, s in ipairs(GR.SLOTS) do
         local g = LC.ItemGUID(nil, s[1])
@@ -311,7 +324,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear", "vanilla", function (
       local k = tonumber(set.key or "")
       if k then _G["BINDING_NAME_PFGEAR" .. k] = "Gear set " .. k .. ": " .. name end
     end
+    local was = GR.Hold()
     for _, fn in pairs(GR.listeners) do pcall(fn) end
+    GR.Free(was)
   end
 
   -- ---------------------------------------------------------------- swapping
@@ -481,9 +496,14 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear", "vanilla", function (
   end
   GR.WaitsForCombat = WaitsForCombat
 
+  local Turn
   function GR.Tick()
+    local was = GR.Hold()
+    Turn()
+    GR.Free(was)
+  end
+  function Turn()
     local q = GR.queue
-    GR.ForgetWhere()
     if not q then runner:Hide() return end
     if Busy() then return end
     -- dead or casting: everything waits (the runner keeps looking)
@@ -1023,16 +1043,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear", "vanilla", function (
   mm.icon:SetTexture("Interface\\Icons\\INV_Chest_Plate06")
   mm.icon:SetTexCoord(.07, .93, .07, .93)
   mm:RegisterForDrag("LeftButton")
-  mm:SetScript("OnDragStart", function() this.dragging = true end)
-  mm:SetScript("OnDragStop", function() this.dragging = nil end)
-  mm:SetScript("OnUpdate", function()
-    if not this.dragging then return end
+  local function Drag()
+    if not this.dragging then this:SetScript("OnUpdate", nil) return end
     local mx, my = Minimap:GetCenter()
     local cx, cy = GetCursorPosition()
     local s = Minimap:GetEffectiveScale()
     C.gear.mmangle = tostring(math.floor(math.deg(math.atan2(cy / s - my, cx / s - mx))))
     GR.PlaceMinimap()
-  end)
+  end
+  mm:SetScript("OnDragStart", function() this.dragging = true this:SetScript("OnUpdate", Drag) end)
+  mm:SetScript("OnDragStop", function() this.dragging = nil end)
   Clicks(mm)
   GR.minimap = mm
   function GR.PlaceMinimap()

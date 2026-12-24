@@ -2,7 +2,7 @@ if UpsiUI_Skip then return end -- GENERATED 7 Dec 2026 from a friend's pfUI save
 -- quest database lacks (Moonwhisper Coast and others), 584 nodes in 35 zones. Keys are enUS continent:zone map
 -- numbers; nodes are world positions { name, x, y }; fit = where they sit on that zone's map. gather.lua adds
 -- them to the remembered nodes once per version (GF.AddKnown).
-pfUI_gather_known = { ver = 1, locale = "enUS", zones = {
+pfUI_gather_known = { ver = 1, locale = "enUS", make = function() return {
   ["1:27"] = { fit = { xi = 1, yi = 2, ax = -9.868408269789709e-005, cx = 0.2588408621389446, ay = -0.0001480110534239418, cy = 0.2386678498108997, miss = 0 }, nodes = {
     { "Earthroot", -4034, 913 },
     { "Peacebloom", -3984, 410 },
@@ -649,4 +649,4 @@ pfUI_gather_known = { ver = 1, locale = "enUS", zones = {
     { "Black Lotus", 8840.1, -4716.3 },
     { "Black Lotus", 7823.8, -5785.9 },
   } },
-} }
+} end }
