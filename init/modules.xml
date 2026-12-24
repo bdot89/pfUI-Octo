@@ -169,6 +169,7 @@
   <Include file="..\modules\themes.lua"/>
   <Include file="..\modules\movers-options.lua"/>
   <Include file="..\modules\perf-window.lua"/>
+  <Include file="..\modules\perf-checkup.lua"/>
   <Include file="..\modules\questing-options.lua"/>
   <Include file="..\modules\art-options.lua"/>
   <Include file="..\modules\art-manager.lua"/>

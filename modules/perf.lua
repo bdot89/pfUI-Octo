@@ -628,6 +628,11 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     { "fixes", "Game bug fixes", "Crash and freeze fixes: big textures, the exit error, text freezes, the transmog stutter, a Lua memory leak.",
       { "exitfix", "hangfix", "texguard", "transmogfix", "weakfix", "uifixes", "glyphcache" }, true },
   }
+  -- (24 Dec 2026) not part of the groups: DucielPerf ships these off
+  PF.DUCIELTRY = { "bundle", "Bundle raid updates (try it)",
+    "The same group, buff, health, mana or bag change sent many times in one frame reaches your add-ons twice at most. Off in DucielPerf by default. "
+    .. "Try it in a big raid; switch it off if bars or buffs look late.",
+    { "rostercoalesce", "coalesce_aura", "coalesce_health", "coalesce_power", "coalesce_bags" } }
   -- (22 Dec 2026) a setting DucielPerf leaves to WeirdUtils, when both are in the game, is not DucielPerf's to count or set
   local function Theirs(k)
     local WU = pfUI.weirdutils

@@ -24,6 +24,10 @@ N.LIST = N.LIST or {}
 local SEED = {
   { id = "memorymap", page = "stperf", label = "Memory map", ver = "1.7.22",
     text = "Memory map: every add-on as a block, as big as the memory it uses." },
+  { id = "duciebundle", page = "stdperf", label = "Bundle raid updates (try it)", ver = "1.7.23",
+    text = "DucielPerf: Bundle raid updates sends repeated group, buff and health changes to your add-ons only twice a frame." },
+  { id = "checkup", page = "stperf", label = "Check my add-ons", ver = "1.7.23",
+    text = "Add-on check-up: play for a minute and see in plain words which add-ons slow you down. Also /pfperf check." },
   { id = "bosstimers", page = "qolraid", label = "World boss timers", card = "World bosses", ver = "1.7.22",
     text = "World boss timers: who killed which boss and when it can be back, shared with your guild only." },
   { id = "castdecimals", page = "ufcastbar", label = "Two decimals", ver = "1.7.20", text = "Cast bars: the timer with two decimals, 1.25 / 2.50." },

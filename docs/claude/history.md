@@ -2313,3 +2313,14 @@ tests\loopvars.lua finds writes in every file; PFUI_CLOSURES idea: M.Scan also r
 - modules/meters.lua M.TooFull: gcinfo counts garbage too, so clean up first, then compare with MEM_LOAD / MEM_SAVE.
 - api/unitframes.lua UpdateVisibility: a frame whose label or id changed gets update_full. The raid sorter runs AFTER the slots redrew for
   the roster event; since 25 Nov it no longer hides them in between, so a slot kept its old raider. tests/raidslots.lua.
+
+## 24 Dec 2026: add-on check-up (modules/perf-checkup.lua, /pfperf check) + DucielPerf bundling switch, for 1.7.23
+User: "Build the check-up", "find stuff that doesn't work on the others and add stuff of our own thats unique to increasing the games perf".
+- PF.checkup (CU): Start wraps OnUpdate/OnEvent of every frame for 60 s (own time only, nested scripts pay for themselves), counts
+  new frames (EnumerateFrames before/after), SendAddonMessage per sender (debugstack), memory held (ClassicAPI), worst frame, stops for
+  memory clean-up. CU.Owner: DucielPerf_FuncSource -> frame:GetSourceLocation -> frame name -> "Could not be told". Everything put back;
+  a script somebody set meanwhile stays theirs. CU.LIMIT = yellow/red marks. r.save = ms a second saved if every-frame scripts ran 20 a second.
+- PF.DUCIELTRY: rostercoalesce + coalesce_aura/health/power/bags, off in DucielPerf, own switch on its page, never part of "All on".
+- DucielPerf 1.0.1's own findings: luavm/luahget (rebuilt Lua engine) OFF: 40-man replay 8.7% slower. particlefill, fxcache: no difference
+  measured. Not covered by any DLL here: every-frame scripts of add-ons, a warning before Lua memory runs out.
+- Tests: tests/checkup.lua (also draws the window with PFUI_SHOT).
