@@ -1,4 +1,4 @@
--- pfUI Octo :: performance (16 Nov 2026; user: "optimize this addon now whereever we can make the FPS as good as it
+if UpsiUI_Skip then return end -- pfUI Octo :: performance (16 Nov 2026; user: "optimize this addon now whereever we can make the FPS as good as it
 -- can possibly be it should not stutter in any raids all should be smooth max FPS. use DLLs where needed").
 --   smooth   the game's Lua (5.0) cleans its memory all at once, the whole game stopped while it walks every table -
 --            with pfQuest's database loaded that is a hitch you see, and it comes when memory has doubled, often
@@ -226,7 +226,7 @@ pfUI:RegisterModule("perf", "vanilla", function ()
       local name = GetAddOnInfo(i)
       local ok, ms = pcall(_G.GetAddOnCPUUsage, i)
       if ok and tonumber(ms) and ms > 0 then table.insert(r.addons, { name, ms }) end
-      if name == "pfUI" and ok then r.pfui = ms end
+      if name == UpsiUI_Folder and ok then r.pfui = ms end
     end
     table.sort(r.addons, function(a, b) return a[2] > b[2] end)
     local parts = {}

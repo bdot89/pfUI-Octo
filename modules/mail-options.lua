@@ -1,4 +1,4 @@
-pfUI:RegisterModule("mail-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("mail-options", "vanilla", function ()
   -- pfUI Octo :: the Mail section (16 Nov 2026, modules/mail.lua + mail-window.lua). Its own module so
   -- the section - and its on / off switch - stays when the mailbox is switched off.
   local OU = pfUI.octoui

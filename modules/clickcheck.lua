@@ -1,4 +1,4 @@
-pfUI:RegisterModule("clickcheck", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("clickcheck", "vanilla:tbc", function ()
   -- /pfclick (6 Dec 2026, user: "my left click keeps bugging out i have to relog to fix it when it bugs only lets me
   -- click their name platers"). Clicks on the world stop when an invisible frame with the mouse on lies over it
   -- (nameplates sit higher, so they still work). Point at the ground and type /pfclick: it names the frame under the

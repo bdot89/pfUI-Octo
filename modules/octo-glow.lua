@@ -1,4 +1,4 @@
--- pfUI Octo :: glows (12 Dec 2026), OctoOps' Glows.lua brought over. User: "look at the glows ... add them in pfui ...
+if UpsiUI_Skip then return end -- pfUI Octo :: glows (12 Dec 2026), OctoOps' Glows.lua brought over. User: "look at the glows ... add them in pfui ...
 -- this should be over stuff that is new and added in ... demo them on buttons clean should work same".
 -- Ten styles, any colour, picked on Settings > UI look > Glow; the NEW marks (octo-new.lua) wear the picked one.
 -- A glow is a set of plain textures on one frame. draw(g, t, c, size, bright) runs every frame while it shows:
@@ -9,7 +9,7 @@ local B = pfUI.octoui
 local G = {}
 pfUI.glow = G
 
-local PATH = "Interface\\AddOns\\pfUI\\img\\glow\\"
+local PATH = pfUI_DIR .. "img\\glow\\"
 local sin, abs, floor, min, max, pi = math.sin, math.abs, math.floor, math.min, math.max, math.pi
 local mod = math.mod or math.fmod
 

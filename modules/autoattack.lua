@@ -1,4 +1,4 @@
-pfUI:RegisterModule("autoattack", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("autoattack", "vanilla", function ()
   -- pfUI Octo :: auto attack (11 Nov 2026; user, after Origummy on Discord asked for it: "an auto attack
   -- feature that is able to be toggled on and off - when in range you start auto attack on the mob you
   -- choose"). While it is on, a target you may attack that comes into melee reach gets your auto attack.

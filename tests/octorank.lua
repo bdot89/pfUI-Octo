@@ -107,7 +107,7 @@ do
   if CL and fr and fr:GetScript("OnEvent") then
     local function Login()
       local ev, a1 = rawget(_G, "event"), rawget(_G, "arg1")
-      _G.event, _G.arg1 = "ADDON_LOADED", "pfUI"
+      _G.event, _G.arg1 = "ADDON_LOADED", UpsiUI_Folder
       pcall(fr:GetScript("OnEvent"))
       _G.event, _G.arg1 = ev, a1
     end

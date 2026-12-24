@@ -1,4 +1,4 @@
-pfUI:RegisterModule("meters-window", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", function ()
   -- pfUI Octo meter windows, Details! style. Two windows by default, docked
   -- side by side in the right chat panel (the panel's toggle button swaps
   -- chat and meters): damage on the left, threat on the right. In each:
@@ -89,19 +89,19 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
   -- one-click looks: { key, label, settings }
   M.LOOKS = {
     { "octo", "Octo", { bg = "0.06,0.06,0.06,0.75", border = "pfui", titlebg = "0,0,0,0.45", titleaccent = "1",
-      texture = "Interface\\AddOns\\pfUI\\img\\bar_elvui", spacing = "1", barbg = "1,1,1,0.05", baralpha = "0.85", icons = "class" } },
+      texture = pfUI_DIR .. "img\\bar_elvui", spacing = "1", barbg = "1,1,1,0.05", baralpha = "0.85", icons = "class" } },
     { "minimal", "Minimal", { bg = "0,0,0,0.35", border = "none", titlebg = "0,0,0,0", titleaccent = "0", titlecolor = "0.9,0.9,0.9,1",
-      texture = "Interface\\AddOns\\pfUI\\img\\plates\\bar-flat", spacing = "2", barbg = "0,0,0,0", baralpha = "0.7", icons = "none" } },
+      texture = pfUI_DIR .. "img\\plates\\bar-flat", spacing = "2", barbg = "0,0,0,0", baralpha = "0.7", icons = "none" } },
     { "elvui", "ElvUI", { bg = "0.1,0.1,0.1,0.9", border = "pfui", titlebg = "0.1,0.1,0.1,1", titleaccent = "1",
-      texture = "Interface\\AddOns\\pfUI\\img\\bar_elvui", spacing = "1", barbg = "0,0,0,0.4", baralpha = "1", icons = "class" } },
+      texture = pfUI_DIR .. "img\\bar_elvui", spacing = "1", barbg = "0,0,0,0.4", baralpha = "1", icons = "class" } },
     { "glass", "Glass", { bg = "0.04,0.05,0.08,0.5", border = "accent", titlebg = "0.2,0.3,0.5,0.35", titleaccent = "0",
-      titlecolor = "1,1,1,1", texture = "Interface\\AddOns\\pfUI\\img\\plates\\bar-glass", spacing = "2", barbg = "1,1,1,0.06",
+      titlecolor = "1,1,1,1", texture = pfUI_DIR .. "img\\plates\\bar-glass", spacing = "2", barbg = "1,1,1,0.06",
       baralpha = "0.8", icons = "class" } },
     { "classic", "Classic", { bg = "0.05,0.05,0.05,0.85", border = "gold", titlebg = "0.2,0.15,0.05,0.8", titleaccent = "0",
       titlecolor = "1,0.82,0,1", texture = "Interface\\TargetingFrame\\UI-StatusBar", spacing = "1", barbg = "0,0,0,0.5",
       baralpha = "1", icons = "class" } },
     { "neon", "Neon", { bg = "0,0,0,0.6", border = "glow", titlebg = "0,0,0,0.6", titleaccent = "1",
-      texture = "Interface\\AddOns\\pfUI\\img\\bars\\bar-smooth", spacing = "3", barbg = "1,1,1,0.04", baralpha = "0.9", icons = "none" } },
+      texture = pfUI_DIR .. "img\\bars\\bar-smooth", spacing = "3", barbg = "1,1,1,0.04", baralpha = "0.9", icons = "none" } },
   }
   function M.ApplyLook(win, key)
     local s = S(win)
@@ -131,7 +131,7 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
     table.sort(keys)
     local parts = {}
     for _, k in ipairs(keys) do table.insert(parts, k .. "=" .. tostring(s[k])) end
-    return "OCTOMETER1:" .. table.concat(parts, "|")
+    return "OCTOMETER1:" .. UpsiUI_FixPaths(table.concat(parts, "|"), "pfUI")
   end
   -- returns how many settings it took (0: not a look string)
   function M.ImportLook(win, text)
@@ -143,7 +143,7 @@ pfUI:RegisterModule("meters-window", "vanilla", function ()
       local _, _, k, v = string.find(pair, "^([%w_]+)=(.*)$")
       -- only settings a window has (nothing else gets in)
       if k and not NOTLOOK[k] and s[k] ~= nil and v then
-        s[k] = v
+        s[k] = UpsiUI_FixPaths(v)
         n = n + 1
       end
     end

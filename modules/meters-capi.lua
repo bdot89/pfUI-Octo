@@ -1,4 +1,4 @@
-pfUI:RegisterModule("meters-capi", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("meters-capi", "vanilla", function ()
   -- pfUI Octo :: ClassicAPI's damage meter as a source for our meter windows (18 Nov 2026; user: ClassicAPI "has
   -- updated ... apparently it has new damage meters", then "Yes, build it"). ClassicAPI 1.22 (brues-code) counts the
   -- group's damage, healing, interrupts, dispels, damage taken, deaths and damage to enemies inside the DLL and gives

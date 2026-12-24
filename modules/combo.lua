@@ -1,4 +1,4 @@
-pfUI:RegisterModule("combo", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("combo", "vanilla", function ()
   -- pfUI Octo :: combo points (24 Nov 2026; user: "more options for combo points ... art work and ideas ... easy to find and
   -- edit make them amazing and the best they have ever been"). Ideas from NugComboBar (a movable bar of points, fading
   -- when empty) and ComboPointsRedux (colours by count, a big number) - feature lists only, our own code and art

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("minigames", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", function ()
   -- pfUI Octo :: OctoArcade - minigames for flights (22 Nov 2026; user, with Naowh Forever's quiz and aim trainer:
   -- "I want to make some minigames in the game itself when on flight they pop up but can also be accessed in the
   -- menu itself. It has a quiz i want all the questions + more about classic wow lore. And the aim trainers look at
@@ -140,7 +140,7 @@ pfUI:RegisterModule("minigames", "vanilla", function ()
   win.title = Text(win, 16, "OUTLINE")
   win.title:SetPoint("LEFT", win.icon, "RIGHT", 8, 0)
   win.title:SetText("OctoArcade")
-  win.title:SetFont("Interface\\AddOns\\pfUI\\fonts\\BigNoodleTitling.ttf", 22, "OUTLINE")
+  win.title:SetFont(pfUI_DIR .. "fonts\\BigNoodleTitling.ttf", 22, "OUTLINE")
   win.sub = Text(win, 11, nil, .6, .62, .66)
   win.sub:SetPoint("LEFT", win.title, "RIGHT", 8, -1)
   local close = Button(win, 22, 22, "x")
@@ -224,7 +224,7 @@ pfUI:RegisterModule("minigames", "vanilla", function ()
   -- ---------------------------------------------------------------- the quiz
 
   -- the arcade's two fonts: tall numbers and a small pixel font for labels
-  local FONTS = "Interface\\AddOns\\pfUI\\fonts\\"
+  local FONTS = pfUI_DIR .. "fonts\\"
   local NUM, PIX = FONTS .. "BigNoodleTitling.ttf", FONTS .. "Hooge.ttf"
   local function Big(parent, size, r, g, b)
     local t = parent:CreateFontString(nil, "OVERLAY")
@@ -1165,7 +1165,7 @@ pfUI:RegisterModule("minigames", "vanilla", function ()
 
   -- targets: a pool of buttons
   AM.pool, AM.live = {}, {}
-  local DISC = "Interface\\AddOns\\pfUI\\img\\octo\\disc"
+  local DISC = pfUI_DIR .. "img\\octo\\disc"
   local function NewTarget()
     local t = CreateFrame("Button", nil, area)
     t:RegisterForClicks("LeftButtonDown", "RightButtonDown")
@@ -2060,7 +2060,7 @@ pfUI:RegisterModule("minigames", "vanilla", function ()
     c.edge:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", 1, -1)
     c.bg:SetDrawLayer("ARTWORK")
     c.halo = c:CreateTexture(nil, "ARTWORK")
-    c.halo:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\disc")
+    c.halo:SetTexture(pfUI_DIR .. "img\\octo\\disc")
     c.halo:SetBlendMode("ADD")
     c.halo:SetWidth(40) c.halo:SetHeight(40)
     c.halo:SetPoint("TOP", c, "TOP", 0, 2)

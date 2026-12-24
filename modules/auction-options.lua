@@ -1,4 +1,4 @@
-pfUI:RegisterModule("auction-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("auction-options", "vanilla", function ()
   -- pfUI Octo :: the Auctions section (15 Nov 2026, modules/auction.lua + auction-window.lua).
   -- Its own module so the section - and its on / off switch - stays when the auction house is
   -- switched off (then neither the engine nor the window is made).

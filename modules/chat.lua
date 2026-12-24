@@ -1,4 +1,4 @@
--- octo (13 Dec 2026, FloatingChatFrame.lua:1019 "arithmetic on a nil value" flooding the chat):
+if UpsiUI_Skip then return end -- octo (13 Dec 2026, FloatingChatFrame.lua:1019 "arithmetic on a nil value" flooding the chat):
 -- the game's FCF_UpdateButtonSide does GetScreenWidth() - frame:GetRight(), and GetRight is nil for a
 -- chat window that has no position yet (hidden, cleared, mid-move). Skip that window instead of erroring;
 -- it is measured again the next time it moves or docks. Set at file load so it covers FCF_OnUpdate's

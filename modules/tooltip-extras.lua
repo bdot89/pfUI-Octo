@@ -1,4 +1,4 @@
-pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-extras", "vanilla:tbc", function ()
   -- More facts in the game's tooltips, in pfUI's own look (17 Nov 2026, user: "look at this
   -- [PrettyOctoTooltip] ... I dont want to copy their look but want some of the features ... where it
   -- drops ... fast no lag", then MobStats: "could also be integrated into this").

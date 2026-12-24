@@ -1,4 +1,4 @@
-pfUI:RegisterModule("mcrunes", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("mcrunes", "vanilla", function ()
   -- pfUI Octo :: Molten Core runes (20 Dec 2026). Divinefail's MCRunes ("we often miss douses"), built in and fixed:
   --   * The rune is told by the douse's TARGET: SuperWoW gives the rune's GUID, and a game object's GUID carries its entry
   --     (Rune of Kress = 176956). Only without one, the last boss killed whose rune is still lit (no maps in dungeons).

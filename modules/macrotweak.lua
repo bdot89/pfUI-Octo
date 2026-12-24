@@ -1,4 +1,4 @@
-pfUI:RegisterModule("macrotweak", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("macrotweak", "vanilla", function ()
   -- octo (12 Nov 2026, Geekoi on Discord: "#showtooltip Ambush / /cast Pick Pocket / /cast Ambush" froze the game
   -- with SuperCleveRoidMacros, fine without pfUI). SuperCleveRoidMacros has its own /use, /equip and #showtooltip
   -- filter and expects this module to stand aside (other pfUI forks do the same); with both, every macro line went

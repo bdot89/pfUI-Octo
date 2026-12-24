@@ -1,4 +1,4 @@
-pfUI:RegisterModule("weirdutils-guard", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("weirdutils-guard", "vanilla", function ()
   -- pfUI Octo :: a guard round WeirdUtils' minimap tracking calls (7 Nov 2026; Javelin: "game fatal errors when
   -- playing with the tracking button, removing or adding tracks quickly"). WeirdUtils' own tracking menu
   -- answers every click by calling WeirdUtils.SetObjectTypeBlip once for EACH of its 18 kinds - the ones that did

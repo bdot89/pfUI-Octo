@@ -1,4 +1,4 @@
-pfUI:RegisterModule("meters", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function ()
   -- pfUI Octo meters: who did what in a fight, Details!/Recount style.
   --
   -- The data comes from the combat log messages, matched against the

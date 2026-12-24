@@ -1,4 +1,4 @@
--- pfUI Octo :: OctoArcade quiz questions, part 1 of 3: lore, history and characters (22 Nov 2026).
+if UpsiUI_Skip then return end -- pfUI Octo :: OctoArcade quiz questions, part 1 of 3: lore, history and characters (22 Nov 2026).
 -- Written for pfUI Octo; classic (1.12) Azeroth only. Each entry: c = category, q = question, a = answers (the
 -- first is right; they are shuffled when asked), f = a short "did you know" shown after the answer (optional).
 pfUI.minigameData = pfUI.minigameData or { quiz = {} }

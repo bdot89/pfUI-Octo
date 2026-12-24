@@ -1,4 +1,4 @@
-pfUI:RegisterModule("honor-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("honor-options", "vanilla", function ()
   -- pfUI Octo :: the Honor page's options (23 Nov 2026, modules/honor.lua), a tab under Quality of Life.
   -- Its own module, so the switch stays here while the honor module is off.
   local OU = pfUI.octoui

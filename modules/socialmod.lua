@@ -1,4 +1,4 @@
-pfUI:RegisterModule("socialmod", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("socialmod", "vanilla:tbc", function ()
   local playerdb = _G.pfUI_playerDB
   pfUI.socialmod = CreateFrame("Frame", "pfSocialMod", UIParent)
   pfUI.socialmod:RegisterEvent("CHAT_MSG_SYSTEM")

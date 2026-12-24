@@ -1,4 +1,4 @@
-pfUI:RegisterModule("gryphons", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("gryphons", "vanilla:tbc", function ()
   pfUI.gryphons = {
     frames = {
       -- (named: layout mode moves them, as pfUI-CustomMedia did - 8 Nov 2026)

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("sct-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("sct-options", "vanilla", function ()
 -- pfUI Octo :: combat text options
 -- OctoBG's combat text pages (its SCTOptions.lua, the user's own addon) as
 -- they were in OctoBG, in pfUI's window: basics, the five scroll areas,
@@ -561,7 +561,7 @@ end
 -- overlaps, crits a little bigger with a short pop, no flashes, small messages.
 -- 8th field = what a look sets besides (crit look, area / plate extras); looks without one get BASE_LOOK's.
 local WEST = { enUS = true, enGB = true, deDE = true, frFR = true, esES = true, esMX = true, itIT = true, ptBR = true }
-local CLEANFONT = WEST[GetLocale and GetLocale() or "enUS"] and "Interface\\AddOns\\" .. (pfUI.name or "pfUI") .. "\\fonts\\Expressway.ttf"
+local CLEANFONT = WEST[GetLocale and GetLocale() or "enUS"] and pfUI_DIR .. "fonts\\Expressway.ttf"
   or "Fonts\\FRIZQT__.TTF"
 local BASE_LOOK = { spellNames = true, critScale = 1.5, noteCrit = 1.25, note = 22, plateCrit = 1.6,
   critLook = { font = "", outline = "THICKOUTLINE", tint = false, glow = true, glowSize = 1, mark = "none", hold = 1.25, numberOnly = false } }
@@ -1242,7 +1242,7 @@ local function SoundCards(p)
   Drop(p, "Huge crit sound", "Plays on crits at least as big as the number beside it (instead of the crit sound).", CT.SOUNDS, DB, "hugeCritKey", PlaySnd)
   Sld(p, "...for huge crits from", "0 = off. Wins over the crit sound.", 0, 20000, 100, DB, "hugeCrit")
   W.Card(p, "Your own sounds", { folded = true, text = "Use up to four sound files of your own (see the tooltip on this bar for where to put them).",
-    tip = "Put .wav or .mp3 files in Interface\\AddOns\\pfUI\\img\\sct\\sounds\\custom\\ and type their names here "
+    tip = "Put .wav or .mp3 files in Interface\\AddOns\\UpsiUI (or pfUI)\\img\\sct\\sounds\\custom\\ and type their names here "
       .. "(finishhim.mp3). New files are read when the game starts, not on /reload." })
   for i = 1, 4 do
     local n = i

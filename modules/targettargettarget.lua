@@ -1,4 +1,4 @@
-pfUI:RegisterModule("targettargettarget", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("targettargettarget", "vanilla:tbc", function ()
   -- do not go further on disabled UFs
   if C.unitframes.disable == "1" then return end
 

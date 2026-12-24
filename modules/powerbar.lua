@@ -1,4 +1,4 @@
-pfUI:RegisterModule("powerbar", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("powerbar", "vanilla:tbc", function ()
   -- pfUI Octo :: power bar (22 Dec 2026; user, a friend's screen: "look at how he can have his bars"). Your mana, rage or
   -- energy as one plain bar of its own, anywhere on the screen (Move Frames) - the top line of the ready-made layouts'
   -- middle block (modules\layouts-ready.lua). It works from the game's events only: nothing runs between two changes.
@@ -135,7 +135,7 @@ pfUI:RegisterModule("powerbar", "vanilla:tbc", function ()
       local _, _, k, l = string.find(e, "^(.-):(.*)$")
       if k then table.insert(out, { key = k, label = l, texture = k }) end
     end
-    if table.getn(out) == 0 then table.insert(out, { key = "Interface\\AddOns\\pfUI\\img\\bar", label = "UpsiUI" }) end
+    if table.getn(out) == 0 then table.insert(out, { key = pfUI_DIR .. "img\\bar", label = "UpsiUI" }) end
     return out
   end
   local function Build(p)

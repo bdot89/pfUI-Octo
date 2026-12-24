@@ -1,4 +1,4 @@
-pfUI:RegisterModule("plates", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("plates", "vanilla:tbc", function ()
   -- pfUI Octo nameplates: Plater's ideas on pfUI's own nameplates
   -- (docs\plates-spec.md). User, 20 Oct 2026: "implement our own version of
   -- this name plate addon into our PFUI with all features and art work".
@@ -2247,7 +2247,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
 
   -- One-click looks ("skins"): { key, label, { plates keys }, { nameplates keys } }.
   -- Each sets bars, border skin, text, sizes and target marker; colours stay.
-  local OCTO = "Interface\\AddOns\\pfUI\\img\\plates\\"
+  local OCTO = pfUI_DIR .. "img\\plates\\"
   local PRESETS = {
     { "plater", "Plater", {
         bartexture = OCTO .. "bar-soft", skin = "pfui", indicator = "arrows", castlayout = "plater", castheight = "12",
@@ -2259,7 +2259,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
         size_target = "105", size_ooc = "90", size_enemyplayer = "100", size_friendlynpc = "80", size_friendlyplayer = "80" },
       { width = "110", heighthealth = "6", showhp = "0", targetglow = "0", targetzoom = "0" } },
     { "elvui", "ElvUI", {
-        bartexture = "Interface\\AddOns\\pfUI\\img\\bar_elvui", skin = "shadow", indicator = "corners", castlayout = "plater",
+        bartexture = pfUI_DIR .. "img\\bar_elvui", skin = "shadow", indicator = "corners", castlayout = "plater",
         castheight = "10", size_target = "105", size_ooc = "100", size_enemyplayer = "100", size_friendlynpc = "80", size_friendlyplayer = "80" },
       { width = "125", heighthealth = "10", showhp = "1", hptextpos = "RIGHT", hptextformat = "percent",
         targetglow = "0", targetzoom = "0" } },
@@ -2283,7 +2283,7 @@ pfUI:RegisterModule("plates", "vanilla:tbc", function ()
       { width = "135", heighthealth = "12", showhp = "1", hptextpos = "RIGHT", hptextformat = "percent",
         enemyclassc = "1", targetglow = "0", targetzoom = "0" } },
     { "pfui", "UpsiUI", {
-        bartexture = "Interface\\AddOns\\pfUI\\img\\bar", skin = "pfui", indicator = "none", castlayout = "pfui", castheight = "8",
+        bartexture = pfUI_DIR .. "img\\bar", skin = "pfui", indicator = "none", castlayout = "pfui", castheight = "8",
         size_target = "100", size_ooc = "100", size_enemyplayer = "100", size_friendlynpc = "100", size_friendlyplayer = "100" },
       { width = "120", heighthealth = "8", showhp = "0", hptextpos = "RIGHT", hptextformat = "curmaxs",
         targetglow = "1" } },

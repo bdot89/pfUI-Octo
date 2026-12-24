@@ -4,8 +4,8 @@ if ORANK_SKIP then return end if WDI_CHRON_SKIP then return end -- =============
 
 ChronicleMinimapButton = {}
 
-local ICON_ON = "Interface\\AddOns\\pfUI\\octorank\\Chronicle\\textures\\On"
-local ICON_OFF = "Interface\\AddOns\\pfUI\\octorank\\Chronicle\\textures\\Off"
+local ICON_ON = pfUI_DIR .. "octorank\\Chronicle\\textures\\On"
+local ICON_OFF = pfUI_DIR .. "octorank\\Chronicle\\textures\\Off"
 
 -- Default position (angle around minimap in degrees)
 local DEFAULT_POSITION = 225

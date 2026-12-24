@@ -1,4 +1,4 @@
-pfUI:RegisterModule("layouts-ready", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   -- pfUI Octo :: ready-made layouts (22 Dec 2026; user, with a friend's clean screen: "we need to make sure we can have this
   -- look", then "every class and every spec they should all be different, and use what we have, some classes need to track
   -- dots some dont"). One click arranges the whole screen for a talent spec from pfUI's own parts: unit frames, cooldown
@@ -1543,7 +1543,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
       local grow = H / 1125 * p
       if L.Store().readytext ~= "0" then t.enabled = true end
       -- (letters outside western Europe keep the font that has them)
-      if string.find(t.font or "", "fonts\\", 1, true) then t.font = "Interface\\AddOns\\" .. (pfUI.name or "pfUI") .. "\\fonts\\" .. S.font .. ".ttf" end
+      if string.find(t.font or "", "fonts\\", 1, true) then t.font = pfUI_DIR .. "fonts\\" .. S.font .. ".ttf" end
       t.speed = S.speed
       if type(t.critLook) == "table" then
         t.critLook.tint, t.critLook.r, t.critLook.g, t.critLook.b = true, S.r, S.g, S.b
@@ -1830,7 +1830,7 @@ pfUI:RegisterModule("layouts-ready", "vanilla", function ()
   -- world behind it, health bars in class colours, your own spells and action buttons, meters with rows, chat with
   -- lines. Everything stands on whole screen pixels. Its pieces are made once and used again for the next spec.
   local WHITE = "Interface\\Buttons\\WHITE8X8"
-  local BARTEX = "Interface\\AddOns\\pfUI\\img\\bar_gradient"
+  local BARTEX = pfUI_DIR .. "img\\bar_gradient"
   -- (23 Dec 2026, user: "this back ground makes stuff hard to see") the view is only a hint: at .62 its lines fought with the bars
   RL.DIM = { .2, .21, .25 }
   RL.VIEW = { WARRIOR = "DireMaul", PALADIN = "Scholomance", HUNTER = "Enviroment", ROGUE = "Deadmines", PRIEST = "Uldaman", SHAMAN = "WailingCaverns",

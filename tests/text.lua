@@ -21,7 +21,7 @@ do
 end
 
 -- one text
-local FIRA = "Interface\\AddOns\\pfUI\\fonts\\FiraSansCondensed-SemiBold.ttf"
+local FIRA = pfUI_DIR .. "fonts\\FiraSansCondensed-SemiBold.ttf"
 do
   local log = {}
   local function Text(parent)
@@ -107,7 +107,7 @@ do
     Mock.Shot("text", pfUI.gui)
     pfUI.octoui.W.SetOpen(pg.cards[1], false)
     pfUI.octoui.W.SetOpen(pg.cards[2], false)
-    C.text.all.font, C.text.all.style, C.text.all.shade = "Interface\\AddOns\\pfUI\\custommedia\\fonts\\Cinzel-Bold.ttf", "3dbig", ".35,.1,.02,1"
+    C.text.all.font, C.text.all.style, C.text.all.shade = pfUI_DIR .. "custommedia\\fonts\\Cinzel-Bold.ttf", "3dbig", ".35,.1,.02,1"
     E.Apply()
     O:Refresh()
     for _ = 1, 4 do Mock.Run(pg.body, "OnUpdate") end
@@ -117,7 +117,7 @@ do
   for _, g in ipairs(E.GALLERY) do
     for _, f in ipairs(g[2]) do
       if not string.find(f[1], "\\") then
-        local h = io.open(octo_dir .. string.gsub(string.gsub(E.Path(f[1]), "^Interface\\AddOns\\pfUI", ""), "\\", "/"), "rb")
+        local h = io.open(octo_dir .. string.gsub(string.gsub(E.Path(f[1]), "^Interface\\AddOns\\" .. UpsiUI_Folder, ""), "\\", "/"), "rb")
         ok(h, "font file " .. f[1])
         if h then h:close() end
       end

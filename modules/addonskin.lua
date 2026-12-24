@@ -1,4 +1,4 @@
-pfUI:RegisterModule("addonskin", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("addonskin", "vanilla", function ()
   -- pfUI Octo :: skin any add-on's window (21 Dec 2026; vibraloop: "any generic pfui standard ... to adapt my addons
   -- themes to yours", user: "is there not an easy way for him to do this if we make it into our addon"). Point at a
   -- window (/pfskin, or "Pick a window" on Add-ons > Skin any add-on): that ONE window and what is inside it get pfUI's

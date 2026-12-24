@@ -1,4 +1,4 @@
--- pfUI Octo :: window sizes (12 Dec 2026), OctoOps' Settings > Sizes for pfUI's own windows. User: "they must work to
+if UpsiUI_Skip then return end -- pfUI Octo :: window sizes (12 Dec 2026), OctoOps' Settings > Sizes for pfUI's own windows. User: "they must work to
 -- stuff in pfui". Settings > UI look > Sizes: Every window, then each window on top of it (per account, B.Store().sizes).
 -- A window's own scale (its module may set one) is kept: ours multiplies it. Applied when the window shows; a window that
 -- is open follows at once. Only windows that are seen are looked at, twice a second.

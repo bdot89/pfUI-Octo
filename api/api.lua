@@ -1,4 +1,4 @@
-pfUI.api = { }
+if UpsiUI_Skip then return end pfUI.api = { }
 
 -- load pfUI environment
 setfenv(1, pfUI:GetEnvironment())
@@ -1881,7 +1881,7 @@ function pfUI.api.MenuIcon(parent, key, name)
   local b = CreateFrame("Button", name, parent)
   b.it = it
   b.glyph = b:CreateTexture(nil, "ARTWORK")
-  b.glyph:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\glyphs")
+  b.glyph:SetTexture(pfUI_DIR .. "img\\octo\\glyphs")
   local x, y = math.mod(it.cell, 8), math.floor(it.cell / 8)
   b.glyph:SetTexCoord(x / 8, (x + 1) / 8, y / 2, (y + 1) / 2)
   b.glyph:SetPoint("CENTER", b, "CENTER", 0, 0)

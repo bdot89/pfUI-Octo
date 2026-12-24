@@ -1,4 +1,4 @@
--- Modern
+if UpsiUI_Skip then return end -- Modern
 local modern = {
   ["chat"] = {
     ["global"] = {
@@ -8,7 +8,7 @@ local modern = {
     },
   },
   ["global"] = {
-    ["font_unit"] = "Interface\\AddOns\\pfUI\\fonts\\Myriad-Pro.ttf",
+    ["font_unit"] = pfUI_DIR .. "fonts\\Myriad-Pro.ttf",
     ["font_size"] = "11",
     ["font_unit_size"] = "11",
   },
@@ -44,16 +44,16 @@ local modern = {
     ["customcolor"] = "0.1,0.1,0.1,1",
 
     ["grouptarget"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
     },
     ["ptarget"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
     },
     ["target"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["txthpleft"] = "healthdyn",
       ["pspace"] = "1",
       ["txtpowerleft"] = "powerdyn",
@@ -65,15 +65,15 @@ local modern = {
       ["width"] = "160",
     },
     ["ttarget"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["pspace"] = "1",
       ["height"] = "7",
       ["portrait"] = "off",
     },
     ["pet"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["pspace"] = "1",
       ["pheight"] = "3",
       ["txtpowercenter"] = "healthdyn",
@@ -84,8 +84,8 @@ local modern = {
     },
     ["player"] = {
       ["txtpowerright"] = "powerdyn",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["pspace"] = "1",
       ["debuffs"] = "TOPRIGHT",
       ["portrait"] = "left",
@@ -96,13 +96,13 @@ local modern = {
     },
     ["customfullhp"] = "1",
     ["focustarget"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
     },
     ["customfade"] = "1",
     ["group"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
     },
     ["raid"] = {
       ["indicator_pos"] = "TOPRIGHT",
@@ -114,8 +114,8 @@ local modern = {
       ["raidpadding"] = "5",
       ["txthpcenter"] = "namehealthbreak",
       ["ragecolor"] = "0.6,0.2,0.2,1",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["glowaggro"] = "0",
       ["height"] = "35",
       ["txthpright"] = "none",
@@ -127,21 +127,21 @@ local modern = {
       ["custom"] = "2",
     },
     ["focus"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
     },
     ["tttarget"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
     },
     ["grouppet"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
     },
   },
   ["appearance"] = {
     ["castbar"] = {
-      ["texture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["texture"] = pfUI_DIR .. "img\\bar_gradient",
     },
     ["minimap"] = {
       ["coordsloc"] = "bottomleft",
@@ -155,7 +155,7 @@ local modern = {
   },
   ["tooltip"] = {
     ["statusbar"] = {
-      ["texture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["texture"] = pfUI_DIR .. "img\\bar_gradient",
     },
   },
   ["castbar"] = {
@@ -176,7 +176,7 @@ local modern = {
   },
   ["nameplates"] = {
     ["heighthealth"] = "10",
-    ["healthtexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+    ["healthtexture"] = pfUI_DIR .. "img\\bar_gradient",
     ["health"] = {
       ["offset"] = "10",
     },
@@ -261,7 +261,7 @@ local nostalgia = {
       ["rep_position"] = "BOTTOM",
       ["rep_display"] = "FLEX",
       ["xp_anchor"] = "pfActionBarMain",
-      ["texture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["texture"] = pfUI_DIR .. "img\\bar_gradient",
       ["rep_anchor"] = "pfActionBarMain",
       ["xp_mode"] = "HORIZONTAL",
       ["xp_position"] = "BOTTOM",
@@ -270,7 +270,7 @@ local nostalgia = {
   },
   ["appearance"] = {
     ["castbar"] = {
-      ["texture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["texture"] = pfUI_DIR .. "img\\bar_gradient",
     },
     ["border"] = {
       ["force_blizz"] = "1",
@@ -279,7 +279,7 @@ local nostalgia = {
     },
   },
   ["nameplates"] = {
-    ["healthtexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+    ["healthtexture"] = pfUI_DIR .. "img\\bar_gradient",
   },
   ["global"] = {
     ["font_blizzard"] = "1",
@@ -291,13 +291,13 @@ local nostalgia = {
   },
   ["unitframes"] = {
     ["grouptarget"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["width"] = "100",
     },
     ["ptarget"] = {
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["portrait"] = "off",
     },
     ["target"] = {
@@ -310,8 +310,8 @@ local nostalgia = {
       ["portraitwidth"] = "42",
       ["portraitheight"] = "42",
       ["txtpowerright"] = "powerdyn",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["width"] = "130",
       ["portrait"] = "right",
       ["pheight"] = "8",
@@ -325,31 +325,31 @@ local nostalgia = {
       ["width"] = "130",
       ["txtpowerright"] = "powerdyn",
       ["portraitheight"] = "42",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["portraitwidth"] = "42",
       ["portrait"] = "left",
       ["pheight"] = "8",
       ["height"] = "24",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
     },
     ["focus"] = {
       ["portraitwidth"] = "42",
       ["portraitheight"] = "42",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["pheight"] = "8",
       ["portrait"] = "left",
       ["height"] = "24",
     },
     ["raid"] = {
       ["verticalbar"] = "1",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["width"] = "40",
     },
     ["pet"] = {
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["portrait"] = "off",
     },
     ["group"] = {
@@ -358,30 +358,30 @@ local nostalgia = {
       ["pheight"] = "8",
       ["width"] = "130",
       ["height"] = "24",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["portrait"] = "left",
     },
     ["tttarget"] = {
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["portrait"] = "off",
       ["pheight"] = "4",
       ["height"] = "15",
     },
     ["grouppet"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["width"] = "80",
     },
     ["focustarget"] = {
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["portrait"] = "off",
     },
     ["ttarget"] = {
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_gradient",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_gradient",
       ["portrait"] = "off",
       ["pheight"] = "6",
     },
@@ -523,8 +523,8 @@ local slim = {
 local light = {
   ["unitframes"] = {
     ["grouptarget"] = {
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_tukui",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_tukui",
       ["pspace"] = "1",
       ["pheight"] = "2",
       ["raidiconalign"] = "TOP",
@@ -533,13 +533,13 @@ local light = {
       ["width"] = "100",
     },
     ["ptarget"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_tukui",
       ["raidiconalign"] = "TOP",
       ["raidiconoffy"] = "6",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_tukui",
     },
     ["target"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_tukui",
       ["pspace"] = "1",
       ["buffperrow"] = "9",
       ["txthpcenter"] = "powerdyn",
@@ -552,21 +552,21 @@ local light = {
       ["width"] = "160",
       ["buffsize"] = "13.55",
       ["pheight"] = "6",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_tukui",
     },
     ["ttarget"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_tukui",
       ["pspace"] = "1",
       ["raidiconalign"] = "TOP",
       ["raidiconoffy"] = "6",
       ["height"] = "7",
       ["portrait"] = "off",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_tukui",
     },
     ["layout"] = "tukui",
     ["player"] = {
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_tukui",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_tukui",
       ["pspace"] = "1",
       ["custombg"] = "1",
       ["buffperrow"] = "11",
@@ -581,25 +581,25 @@ local light = {
       ["width"] = "160",
     },
     ["focus"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_tukui",
       ["pspace"] = "1",
       ["raidiconalign"] = "TOP",
       ["buffsize"] = "11.45",
       ["height"] = "24",
       ["raidiconoffy"] = "6",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_tukui",
     },
     ["raid"] = {
       ["indicator_pos"] = "TOPRIGHT",
       ["txthpleft"] = "none",
       ["clickcast"] = "1",
       ["customfullhp"] = "1",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_tukui",
       ["debuff_indicator"] = "3",
       ["customfade"] = "1",
       ["width"] = "42",
       ["focuscolor"] = "0.6,0.4,0.2,1",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_tukui",
       ["pspace"] = "1",
       ["manacolor"] = "0.2,0.2,0.4,1",
       ["ragecolor"] = "0.6,0.2,0.2,1",
@@ -622,7 +622,7 @@ local light = {
     ["pet"] = {
       ["bufflimit"] = "16",
       ["pheight"] = "3",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_tukui",
       ["pspace"] = "1",
       ["raidiconalign"] = "TOP",
       ["buffsize"] = "9",
@@ -632,14 +632,14 @@ local light = {
       ["raidiconoffy"] = "6",
       ["debuffs"] = "BOTTOMRIGHT",
       ["portrait"] = "off",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_tukui",
     },
     ["custompbgcolor"] = "0.3,0.1,0.1,1",
     ["comboheight"] = "5.10",
     ["group"] = {
       ["buffperrow"] = "14",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_tukui",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_tukui",
       ["pspace"] = "1",
       ["raidiconalign"] = "TOP",
       ["height"] = "24",
@@ -648,14 +648,14 @@ local light = {
     },
     ["custombgcolor"] = "0.3,0.1,0.1,1",
     ["tttarget"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_tukui",
       ["raidiconalign"] = "TOP",
       ["raidiconoffy"] = "6",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_tukui",
     },
     ["grouppet"] = {
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_tukui",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_tukui",
       ["pspace"] = "-1",
       ["pheight"] = "-1",
       ["raidiconalign"] = "TOP",
@@ -666,10 +666,10 @@ local light = {
     ["manacolor"] = "0.4,0.5,0.7,1",
     ["energycolor"] = "0.8,0.7,0.4,1",
     ["focustarget"] = {
-      ["bartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["bartexture"] = pfUI_DIR .. "img\\bar_tukui",
       ["raidiconalign"] = "TOP",
       ["raidiconoffy"] = "6",
-      ["pbartexture"] = "Interface\\AddOns\\pfUI\\img\\bar_tukui",
+      ["pbartexture"] = pfUI_DIR .. "img\\bar_tukui",
     },
     ["customcolor"] = "0.1,0.1,0.1,1",
   },
@@ -708,7 +708,7 @@ local light = {
     },
   },
   ["global"] = {
-    ["font_unit"] = "Interface\\AddOns\\pfUI\\fonts\\Myriad-Pro.ttf",
+    ["font_unit"] = pfUI_DIR .. "fonts\\Myriad-Pro.ttf",
     ["font_size"] = "11",
     ["font_unit_size"] = "11",
   },
@@ -726,10 +726,10 @@ local light = {
   },
   ["appearance"] = {
     ["cd"] = {
-      ["font"] = "Interface\\AddOns\\pfUI\\fonts\\Myriad-Pro.ttf",
+      ["font"] = pfUI_DIR .. "fonts\\Myriad-Pro.ttf",
     },
     ["castbar"] = {
-      ["texture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["texture"] = pfUI_DIR .. "img\\bar_gradient",
     },
     ["bags"] = {
       ["borderlimit"] = "0",
@@ -745,7 +745,7 @@ local light = {
   },
   ["tooltip"] = {
     ["statusbar"] = {
-      ["texture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+      ["texture"] = pfUI_DIR .. "img\\bar_gradient",
     },
   },
   ["buffbar"] = {
@@ -777,7 +777,7 @@ local light = {
   ["nameplates"] = {
     ["combatofftank"] = "0.5,0,0.7,1",
     ["selfdebuff"] = "1",
-    ["healthtexture"] = "Interface\\AddOns\\pfUI\\img\\bar_gradient",
+    ["healthtexture"] = pfUI_DIR .. "img\\bar_gradient",
     ["heighthealth"] = "10",
     ["health"] = {
       ["offset"] = "10",

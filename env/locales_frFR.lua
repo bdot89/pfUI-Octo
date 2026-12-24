@@ -1,4 +1,4 @@
-pfUI_LangFile("frFR", "game", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
+if UpsiUI_Skip then return end pfUI_LangFile("frFR", "game", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- octo (5 Dec 2026): game text of the frFR client only; other clients skip building it (pfUI.lua drops it anyway)
 if GetLocale() ~= "frFR" and not PFUI_ALL_LOCALES then return end
 pfUI_locale["frFR"] = {}

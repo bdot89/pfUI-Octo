@@ -1,10 +1,10 @@
-local _G = _G or getfenv(0)
+if UpsiUI_Skip then return end local _G = _G or getfenv(0)
 
 BCS = BCS or {}
 BCSConfig = BCSConfig or {}
 
 -- the addon's folder name, as ADDON_LOADED reports it
-BCS.ADDON_NAME = "pfUI"
+BCS.ADDON_NAME = UpsiUI_Folder
 
 local L, IndexLeft, IndexRight
 L = BCS.L

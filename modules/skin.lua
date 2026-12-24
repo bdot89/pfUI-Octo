@@ -1,4 +1,4 @@
-pfUI:RegisterModule("skin", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("skin", "vanilla:tbc", function ()
   -- align UIParent panels
   pfUI.panelalign = CreateFrame("Frame", "pfUIParentPanelAlign", UIParent)
   pfUI.api.libclient.Every(pfUI.panelalign, .1, function()

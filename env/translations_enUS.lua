@@ -1,4 +1,4 @@
-pfUI_translation["enUS"] = {
+if UpsiUI_Skip then return end pfUI_translation["enUS"] = {
   ["3D World Unit Font"] = nil,
   ["Abbreviate Numbers (4200 -> 4.2k)"] = nil,
   ["Abbreviate Unit Names"] = nil,

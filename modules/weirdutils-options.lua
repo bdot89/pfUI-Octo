@@ -1,4 +1,4 @@
-pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
   -- pfUI Octo :: the WeirdUtils section (29 Oct 2026; user: "a menu in pfui
   -- that is for weirdutils ... control over everything utils brings world
   -- marker control etc"). WeirdUtils (codeberg.org/MarcelineVQ/WeirdUtils,

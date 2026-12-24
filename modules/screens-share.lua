@@ -1,4 +1,4 @@
-pfUI:RegisterModule("screens-share", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("screens-share", "vanilla", function ()
   -- pfUI Octo :: shared screens (22 Dec 2026, user: "add a box that says want to add your UI here? upload option that
   -- will share this with users instantly without a update").
   --
@@ -207,7 +207,7 @@ pfUI:RegisterModule("screens-share", "vanilla", function ()
     if string.find(v, "[\\/]") then
       local low = string.gsub(string.lower(v), "/", "\\")
       if string.find(low, "..", 1, true) then return end
-      if string.find(low, "^interface\\addons\\pfui\\") or string.find(low, "^fonts\\%w+%.ttf$")
+      if string.find(low, "^interface\\addons\\pfui\\") or string.find(low, "^interface\\addons\\upsiui\\") or string.find(low, "^fonts\\%w+%.ttf$")
         or (string.find(low, "^interface\\") and not string.find(low, "^interface\\addons\\")) then return v end
       return
     end

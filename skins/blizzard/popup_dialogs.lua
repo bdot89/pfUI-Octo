@@ -1,4 +1,4 @@
-pfUI:RegisterSkin("Popup Dialogs", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterSkin("Popup Dialogs", "vanilla:tbc", function ()
   for i = 1, STATICPOPUP_NUMDIALOGS do
     -- Compatibility
     local money = _G["StaticPopup"..i.."MoneyInputFrame"]

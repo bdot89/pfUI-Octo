@@ -1,4 +1,4 @@
-pfUI:RegisterModule("bagcategories", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("bagcategories", "vanilla:tbc", function ()
   -- pfUI Octo :: bag categories (9 Nov 2026). Bread (Discord), on Bagshui:
   -- categories made from item IDs plus rules, e.g. "Metal" takes iron ore and
   -- iron bars but no armour, weapons or quest items; the bag window is drawn

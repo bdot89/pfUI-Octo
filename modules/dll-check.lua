@@ -1,4 +1,4 @@
-pfUI:RegisterModule("dll-check", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("dll-check", "vanilla", function ()
   -- pfUI Octo :: are your DLLs up to date (10 Dec 2026, user: "add a warning in the pfUI, UI that warns people if
   -- anything in their dlls is out of date"). Each DLL that tells the game its version is held against the one this
   -- pfUI Octo was made with (DC.NEWEST = the pins in tools\install_dlls.ps1; tests\dllcheck.lua fails when they
@@ -90,7 +90,7 @@ pfUI:RegisterModule("dll-check", "vanilla", function ()
       return "Close the game, run |cffffd100install-linux.sh|r from the Octo Installer, then start the game again."
     end
     return "Close the game, open the |cffffd100Octo Installer|r, press Install on its DLLs tab, then start the game again. "
-      .. "No Octo Installer? Run |cffffd100Install UpsiUI DLLs.bat|r in your Interface\\AddOns\\pfUI folder. "
+      .. "No Octo Installer? Run |cffffd100Install UpsiUI DLLs.bat|r in your Interface\\AddOns\\UpsiUI (or pfUI) folder. "
       .. "Mac or Linux? Use |cffffd100install-linux.sh|r: how is on the Octo Installer's page."
   end
 

@@ -1,4 +1,4 @@
--- pfUI Octo :: OctoArcade quiz questions, part 3 of 3: classes, professions, items, PvP and the world (22 Nov 2026).
+if UpsiUI_Skip then return end -- pfUI Octo :: OctoArcade quiz questions, part 3 of 3: classes, professions, items, PvP and the world (22 Nov 2026).
 pfUI.minigameData = pfUI.minigameData or { quiz = {} }
 local Q = pfUI.minigameData.quiz
 local function Add(c, list) for _, e in ipairs(list) do e.c = c table.insert(Q, e) end end

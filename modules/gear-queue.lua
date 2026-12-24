@@ -1,4 +1,4 @@
-pfUI:RegisterModule("gear-queue", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("gear-queue", "vanilla", function ()
   -- pfUI Octo :: gear sets - the trinket queue (24 Oct 2026; user: TrinketMenu
   -- 12.0.6 "automatically swapping trinkets 30 seconds before the CD is over
   -- ... can we implement this into our gear addon"). TrinketMenu states no

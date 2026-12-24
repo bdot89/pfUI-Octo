@@ -1,4 +1,4 @@
--- Stats on the inspect window, in the same two dropdown pages as the character frame.
+if UpsiUI_Skip then return end -- Stats on the inspect window, in the same two dropdown pages as the character frame.
 -- The client is only told another player's gear (and health and mana for group members),
 -- not their stats, talents or buff effects, so the pages show what their items, enchants
 -- and set bonuses add up to.

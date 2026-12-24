@@ -1,4 +1,4 @@
-pfUI:RegisterModule("bigwigs-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("bigwigs-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the BigWigs pages (5 Dec 2026, modules\bigwigs.lua). Every switch, slider and list here is drawn from
   -- BigWigs' own settings tree (BigWigs.cmdtable, the Ace2 options /bw uses) and reads / writes through BigWigs' own
   -- get / set, so a BigWigs update with new settings shows up here by itself. Three pages: BigWigs (quick buttons,
@@ -251,7 +251,7 @@ pfUI:RegisterModule("bigwigs-options", "vanilla:tbc", function ()
     end
     if not s.dll then
       W.Note(p, (s.bw and s.new and "1" or "2") .. ".  Close the game, then double-click |cffffd100Install UpsiUI DLLs.bat|r "
-        .. "in your Interface\\AddOns\\pfUI folder. It puts in DucielPerf (and the other DLLs UpsiUI uses), each checked "
+        .. "in your Interface\\AddOns\\UpsiUI (or pfUI) folder. It puts in DucielPerf (and the other DLLs UpsiUI uses), each checked "
         .. "against its tested copy. No pfUI folder handy? Get our |cffffd100Octo Installer|r (link below) - tick "
         .. "DucielPerf on its DLLs tab.")
     end

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("easteregg", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("easteregg", "vanilla:tbc", function ()
   -- merry x-mas! (24 Dec 2026, user: "this should say Upsilon not shagu") pfUI Octo greets from Upsilon
   if date("%m%d") == "1224" or date("%m%d") == "1225" then
     local title = (UnitFactionGroup("player") == "Horde") and PVP_RANK_18_0 or PVP_RANK_18_1

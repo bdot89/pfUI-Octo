@@ -1,4 +1,4 @@
-pfUI:RegisterModule("autoloot", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("autoloot", "vanilla", function ()
   -- pfUI Octo :: automatic area looting (4 Nov 2026; user: the AutoAreaLoot
   -- addon "same features ... but make it better", in our UI). AutoAreaLoot has
   -- no licence, so this is written fresh from its feature list: ClassicAPI's

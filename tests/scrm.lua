@@ -89,8 +89,8 @@ do
   ok(n > 30 and table.getn(bad) == 0, "every built-in SuperCleveRoidMacros file starts with the guard (" .. n .. " files, "
     .. table.concat(bad, ", ") .. ")")
   local core, init = read("scrm/Core.lua") or "", read("scrm/Init.lua") or ""
-  ok(string.find(core, 'pfUIOctoSCRM and arg1 == "pfUI"', 1, true) and string.find(core, "if not pfUIOctoSCRM then pcall(DisableAddOn", 1, true)
-    and string.find(core, 'pfUIOctoSCRM and addon == "pfUI"', 1, true), "it starts on UpsiUI's load and never switches UpsiUI off")
+  ok(string.find(core, 'pfUIOctoSCRM and arg1 == UpsiUI_Folder', 1, true) and string.find(core, "if not pfUIOctoSCRM then pcall(DisableAddOn", 1, true)
+    and string.find(core, 'pfUIOctoSCRM and addon == UpsiUI_Folder', 1, true), "it starts on UpsiUI's load and never switches UpsiUI off")
   ok(string.find(init, "and not pfUIOctoSCRM then", 1, true), "no folder-name warning about UpsiUI's macrotweak")
   local toc = read("pfUI.toc") or ""
   ok(string.find(toc, "scrm\\scrm.xml", 1, true) and string.find(toc, "CleveRoidMacros, CleveRoids_LearnedDurations", 1, true),

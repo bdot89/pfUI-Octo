@@ -1,4 +1,4 @@
-pfUI:RegisterModule("transports", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("transports", "vanilla", function ()
   -- pfUI Octo :: boats and zeppelins on the world map (15 Nov 2026; user:
   -- "live locations on our world map ... boats trams and zepplins").
   -- The client tells add-ons nothing about transports, so this works them out:
@@ -679,7 +679,7 @@ pfUI:RegisterModule("transports", "vanilla", function ()
     local b = CreateFrame("Button", nil, layer)
     -- a dark disc, a ring in the route's colour, the white picture on top:
     -- reads on any map colour (the first tinted pictures vanished on Durotar)
-    local IMG = "Interface\\AddOns\\pfUI\\img\\transports\\"
+    local IMG = pfUI_DIR .. "img\\transports\\"
     b.badge = b:CreateTexture(nil, "BACKGROUND")
     b.badge:SetTexture(IMG .. "badge")
     b.badge:SetAllPoints(b)
@@ -728,7 +728,7 @@ pfUI:RegisterModule("transports", "vanilla", function ()
           b:ClearAllPoints()
           b:SetPoint("CENTER", layer, "TOPLEFT", u * w, -v * h)
           b:SetWidth(size) b:SetHeight(size)
-          b.tex:SetTexture("Interface\\AddOns\\pfUI\\img\\transports\\" .. r.kind)
+          b.tex:SetTexture(pfUI_DIR .. "img\\transports\\" .. r.kind)
           -- the pictures face left; a route heading east (world y falling) flips them
           if dir and dir < 0 then b.tex:SetTexCoord(1, 0, 0, 1) else b.tex:SetTexCoord(0, 1, 0, 1) end
           b:Paint(r.color)
@@ -746,7 +746,7 @@ pfUI:RegisterModule("transports", "vanilla", function ()
           b:ClearAllPoints()
           b:SetPoint("CENTER", layer, "TOPLEFT", u * w, -v * h)
           b:SetWidth(size) b:SetHeight(size)
-          b.tex:SetTexture("Interface\\AddOns\\pfUI\\img\\transports\\tram")
+          b.tex:SetTexture(pfUI_DIR .. "img\\transports\\tram")
           b.tex:SetTexCoord(0, 1, 0, 1)
           b:Paint(A)
           b:SetAlpha(TR.TramNext(city) and 1 or .7)

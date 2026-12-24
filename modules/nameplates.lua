@@ -1,4 +1,4 @@
-pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("nameplates", "vanilla:tbc", function ()
   -- disable original castbars
   pcall(SetCVar, "ShowVKeyCastbar", 0)
 

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("gcdbar-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("gcdbar-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the GCD bar page (5 Dec 2026, modules/gcdbar.lua), a tab beside the swing bars (Swing Timer > GCD bar),
   -- with a live preview. /pfgcd opens it.
   local OU = pfUI.octoui
@@ -33,7 +33,7 @@ pfUI:RegisterModule("gcdbar-options", "vanilla:tbc", function ()
       local _, _, k, l = string.find(e, "^(.-):(.*)$")
       if k then table.insert(out, { key = k, label = l, texture = k }) end
     end
-    if table.getn(out) == 0 then table.insert(out, { key = "Interface\\AddOns\\pfUI\\img\\bar", label = "UpsiUI" }) end
+    if table.getn(out) == 0 then table.insert(out, { key = pfUI_DIR .. "img\\bar", label = "UpsiUI" }) end
     return out
   end
   local SOURCE = {

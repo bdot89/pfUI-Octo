@@ -1,4 +1,4 @@
-pfUI:RegisterModule("bulwark-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("bulwark-options", "vanilla", function ()
   -- pfUI Octo :: the Earthen Bulwark page (18 Nov 2026, modules/bulwark.lua), a tab of OctoTotems since 19 Nov.
   local OU = pfUI.octoui
   local W = OU and OU.W

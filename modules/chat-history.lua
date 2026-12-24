@@ -1,4 +1,4 @@
-pfUI:RegisterModule("chat-history", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("chat-history", "vanilla:tbc", function ()
   -- pfUI Octo :: chat history (23 Nov 2026; user: "chat history possible with a possible 30day roll ... open up old
   -- whispers in a drop down menu it shows history of whispers. We can look into guild chat history etc and raid chat
   -- easy make a really good navigation system ... use the bar we had and add to it").

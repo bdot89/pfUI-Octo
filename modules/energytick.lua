@@ -1,4 +1,4 @@
-pfUI:RegisterModule("energytick", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("energytick", "vanilla:tbc", function ()
   if not pfUI.uf or not pfUI.uf.player then return end
 
   local energytick = CreateFrame("Frame", nil, pfUI.uf.player.power.bar)

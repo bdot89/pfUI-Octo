@@ -1,4 +1,4 @@
-pfUI:RegisterModule("gui", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("gui", "vanilla:tbc", function ()
   local Reload, U, CreateConfig, CreateTabFrame, CreateArea, CreateGUIEntry, EntryUpdate
 
   -- "searchDB" gets populated when CreateConfig is called. The table holds
@@ -1333,15 +1333,15 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
         -- http://wowprogramming.com/docs/api/GetLocale
       },
       ["fonts"] = {
-        "Interface\\AddOns\\pfUI\\fonts\\BigNoodleTitling.ttf:BigNoodleTitling",
-        "Interface\\AddOns\\pfUI\\fonts\\Continuum.ttf:Continuum",
-        "Interface\\AddOns\\pfUI\\fonts\\DieDieDie.ttf:DieDieDie",
-        "Interface\\AddOns\\pfUI\\fonts\\Expressway.ttf:Expressway",
-        "Interface\\AddOns\\pfUI\\fonts\\Homespun.ttf:Homespun",
-        "Interface\\AddOns\\pfUI\\fonts\\Hooge.ttf:Hooge",
-        "Interface\\AddOns\\pfUI\\fonts\\Myriad-Pro.ttf:Myriad-Pro",
-        "Interface\\AddOns\\pfUI\\fonts\\PT-Sans-Narrow-Bold.ttf:PT-Sans-Narrow-Bold",
-        "Interface\\AddOns\\pfUI\\fonts\\PT-Sans-Narrow-Regular.ttf:PT-Sans-Narrow-Regular"
+        pfUI_DIR .. "fonts\\BigNoodleTitling.ttf:BigNoodleTitling",
+        pfUI_DIR .. "fonts\\Continuum.ttf:Continuum",
+        pfUI_DIR .. "fonts\\DieDieDie.ttf:DieDieDie",
+        pfUI_DIR .. "fonts\\Expressway.ttf:Expressway",
+        pfUI_DIR .. "fonts\\Homespun.ttf:Homespun",
+        pfUI_DIR .. "fonts\\Hooge.ttf:Hooge",
+        pfUI_DIR .. "fonts\\Myriad-Pro.ttf:Myriad-Pro",
+        pfUI_DIR .. "fonts\\PT-Sans-Narrow-Bold.ttf:PT-Sans-Narrow-Bold",
+        pfUI_DIR .. "fonts\\PT-Sans-Narrow-Regular.ttf:PT-Sans-Narrow-Regular"
       },
       ["accent"] = {
         "class:" .. T["Class Color"],
@@ -1425,11 +1425,11 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
         "dispels:" .. T["Dispels"], "deaths:" .. T["Deaths"], "casts:" .. T["Casts"], "threat:" .. T["Threat"],
       },
       ["uf_bartexture"] = {
-        "Interface\\AddOns\\pfUI\\img\\bar:pfUI",
-        "Interface\\AddOns\\pfUI\\img\\bar_tukui:TukUI",
-        "Interface\\AddOns\\pfUI\\img\\bar_elvui:ElvUI",
-        "Interface\\AddOns\\pfUI\\img\\bar_gradient:Gradient",
-        "Interface\\AddOns\\pfUI\\img\\bar_striped:Striped",
+        pfUI_DIR .. "img\\bar:pfUI",
+        pfUI_DIR .. "img\\bar_tukui:TukUI",
+        pfUI_DIR .. "img\\bar_elvui:ElvUI",
+        pfUI_DIR .. "img\\bar_gradient:Gradient",
+        pfUI_DIR .. "img\\bar_striped:Striped",
         "Interface\\TargetingFrame\\UI-StatusBar:Wow Status",
         "Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar:Wow Skill"
       },
@@ -1807,7 +1807,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       end
 
       local logo = page:CreateTexture(nil, "ARTWORK")
-      logo:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\logo")
+      logo:SetTexture(pfUI_DIR .. "img\\octo\\logo")
       logo:SetWidth(200)
       logo:SetHeight(200)
       logo:SetPoint("TOP", grid, "TOP", 0, -6)
@@ -1913,7 +1913,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       dllText:SetPoint("BOTTOMRIGHT", -8, 6)
       dllText:SetJustifyH("LEFT")
       dllText:SetJustifyV("TOP")
-      dllText:SetText("|cff33b3ffInstall or update them:|r close the game, open |cffffd100Interface\\AddOns\\pfUI|r and run "
+      dllText:SetText("|cff33b3ffInstall or update them:|r close the game, open |cffffd100Interface\\AddOns\\UpsiUI (or pfUI)|r and run "
         .. "|cffffd100Install UpsiUI DLLs.bat|r. Optional: everything works without them.")
 
       -- built in: what pfUI Octo has of its own, and the add-ons that makes unneeded
@@ -2018,11 +2018,11 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
         return b
       end
       local LW = (GRID - 3 * GAP) / 4
-      Link("Home page", "https://bdot89.github.io/pfUI-Octo/", 0, true,
+      Link("Home page", "https://bdot89.github.io/UpsiUI/", 0, true,
         "UpsiUI's home page: every feature with pictures, the add-ons you can drop, how to install.")
-      Link("Download (ZIP)", "https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip", LW + GAP, true,
+      Link("Download (ZIP)", "https://github.com/bdot89/UpsiUI/releases/latest/download/UpsiUI.zip", LW + GAP, true,
         "The newest version as a ZIP. Unzip it into Interface\\AddOns: the folder must be called pfUI.")
-      Link("OctoLauncher link", pfUI.octoUpdate and pfUI.octoUpdate.url or "https://github.com/bdot89/pfUI", 2 * (LW + GAP), true,
+      Link("OctoLauncher link", pfUI.octoUpdate and pfUI.octoUpdate.url or "https://github.com/bdot89/UpsiUI", 2 * (LW + GAP), true,
         "For OctoLauncher: Addons > Add custom git addon, paste this. It installs and updates UpsiUI for you.")
       Link(T["Original pfUI"], "https://github.com/shagu/pfUI", 3 * (LW + GAP), nil,
         "Shagu's pfUI, which UpsiUI is built on.")
@@ -2128,7 +2128,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
       box:SetBackdropBorderColor(.35, .7, 1, 1)
       -- (the fallback was ".../pfUI-Octo": the launcher names the folder after the link's last part, so that
       -- installed into a "pfUI-Octo" folder that never loads)
-      local url = pfUI.octoUpdate and pfUI.octoUpdate.url or "https://github.com/bdot89/pfUI"
+      local url = pfUI.octoUpdate and pfUI.octoUpdate.url or "https://github.com/bdot89/UpsiUI"
       box:SetText(url)
       -- always the link; click selects it all for Ctrl+C
       box:SetScript("OnTextChanged", function() if this:GetText() ~= url then this:SetText(url) this:HighlightText() end end)

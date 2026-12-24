@@ -40,13 +40,15 @@ function strtrim(s) return (string.gsub(s or "", "^%s*(.-)%s*$", "%1")) end
 MAX_PARTY_MEMBERS, MAX_RAID_MEMBERS, NUM_CHAT_WINDOWS = 4, 40, 7
 NUM_ACTIONBAR_BUTTONS, NUM_SHAPESHIFT_SLOTS, NUM_PET_ACTION_SLOTS = 12, 10, 10
 
+-- PFUI_FOLDER=UpsiUI: the same files from a folder called UpsiUI (folder.lua); every check must hold in both
+PFUI_RUN = os.getenv("PFUI_FOLDER") or "pfUI"
 function GetAddOnInfo(name)
-  if name == "pfUI" then return "pfUI", "|cff33b3ffUpsi|cffffffffUI", "", 1, 1 end
+  if name == PFUI_RUN then return PFUI_RUN, "|cff33b3ffUpsi|cffffffffUI", "", 1, 1 end
   return nil
 end
 function GetAddOnMetadata(name, field)
-  if name ~= "pfUI" then return nil end
-  for line in io.lines(DIR .. "/pfUI.toc") do
+  if name ~= PFUI_RUN then return nil end
+  for line in io.lines(DIR .. "/" .. PFUI_RUN .. ".toc") do
     local _, _, k, v = string.find(line, "^## ([%w%-]+): (.*)$")
     if k == field then return v end
   end
@@ -149,7 +151,7 @@ local MUST_LOAD = { "macroicons", "addonskin", "themes", "mcrunes", "bosstimers"
 -- game's Lua 5.0 but not this Lua's constant limit; tests\pfquest.lua checks it
 -- (5 Dec 2026) env\locales_<xx>.lua build only the client's own game text; the tests check every language
 PFUI_ALL_LOCALES = true
-local files = Mock.Files(DIR, "pfUI.toc", function(p) return string.find(p, "^pfquest/") end)
+local files = Mock.Files(DIR, PFUI_RUN .. ".toc", function(p) return string.find(p, "^pfquest/") end)
 ok(table.getn(files) > 100, "toc lists UpsiUI's files (got " .. table.getn(files) .. ")")
 -- Lua 5.0 reads an unknown escape like "\+" as "+"; LuaJIT refuses it
 local function load50(path)
@@ -265,7 +267,7 @@ for k, v in pairs(pfUI_locale) do allLocales[k] = v end
 local realSetPart, partsOff = pfUI.SetPart, 0
 pfUI.SetPart = function(p, on) if not on then partsOff = partsOff + 1 end end
 pfUI.keepStarts = true
-Mock.Fire("ADDON_LOADED", "pfUI")
+Mock.Fire("ADDON_LOADED", PFUI_RUN)
 pfUI.SetPart = realSetPart
 ok(partsOff == table.getn(pfUI.PARTS), "a new character starts with every extra part off (" .. partsOff .. ")")
 -- (24 Dec 2026, Bread: "instead of having everything turned on from the start") the newer extras too, and after a reset
@@ -585,7 +587,7 @@ end
 local look = pfUI.octo.look
 ok(pfUI_profiles["Octo"], "Octo profile registered")
 ok(pfUI_config.appearance.border.default == "1", "fresh install uses the Octo profile (1px border)")
-ok(pfUI_config.unitframes.player.bartexture == "Interface\\AddOns\\pfUI\\img\\bar_elvui", "fresh install: ElvUI bar texture")
+ok(pfUI_config.unitframes.player.bartexture == pfUI_DIR .. "img\\bar_elvui", "fresh install: ElvUI bar texture")
 ok(pfUI_config.appearance.accent.mode == "class", "accent default is class colour")
 ok(pfUI_config.unitframes.player.width ~= nil, "Octo profile keeps a full config (defaults filled)")
 
@@ -595,10 +597,10 @@ local old = { unitframes = { player = { width = "300", bartexture = "x" } }, app
 pfUI.octo.ApplyLook(old)
 ok(old.unitframes.player.width == "300", "ApplyLook keeps sizes")
 ok(old.position.pfPlayer.xpos == 10, "ApplyLook keeps positions")
-ok(old.unitframes.player.bartexture == "Interface\\AddOns\\pfUI\\img\\bar_elvui", "ApplyLook sets the bar texture")
+ok(old.unitframes.player.bartexture == pfUI_DIR .. "img\\bar_elvui", "ApplyLook sets the bar texture")
 ok(old.appearance.border.default == "1", "ApplyLook sets 1px borders")
 for _, path in pairs({ look.global.font_default, look.global.font_unit, look.unitframes.player.bartexture }) do
-  local file = string.gsub(string.gsub(path, "^Interface\\AddOns\\pfUI\\", ""), "\\", "/")
+  local file = string.gsub(string.gsub(path, "^" .. pfUI_DIR, ""), "\\", "/")
   local h = io.open(DIR .. "/" .. file, "rb") or io.open(DIR .. "/" .. file .. ".tga", "rb")
   ok(h, "look file exists: " .. file)
   if h then h:close() end
@@ -1202,7 +1204,7 @@ if ME then
     if ME.MatchAll and table.getn(ME.windows) >= 2 then
       local a, b = pfUI_config.meters.win1, pfUI_config.meters.win2
       local keep = { b.width, b.texture, b.mode, a.width, a.texture }
-      a.width, a.texture = "321", "Interface\\AddOns\\pfUI\\img\\bar"
+      a.width, a.texture = "321", pfUI_DIR .. "img\\bar"
       local modeB = b.mode
       local n = ME.MatchAll(1)
       ok(n >= 1 and b.width == "321" and b.texture == a.texture and b.mode == modeB,
@@ -1400,14 +1402,14 @@ if ME then
     -- a window's look as text, taken by another window
     local mc2 = pfUI_config.meters
     local tex2 = mc2.win2.texture
-    mc2.win1.texture = "Interface\\AddOns\\pfUI\\img\\bars\\bar-steel"
+    mc2.win1.texture = pfUI_DIR .. "img\\bars\\bar-steel"
     local str = ME.ExportLook({ cfg = 1 })
     ok(string.find(str, "^OCTOMETER1:") and not string.find(str, "mode="), "look exported without what it shows")
     local took = ME.ImportLook({ cfg = 2 }, str)
     ok(took > 10 and mc2.win2.texture == mc2.win1.texture, "another window takes the look (" .. took .. " settings)")
     ok(ME.ImportLook({ cfg = 2 }, "hello") == 0, "not a look: nothing taken")
     mc2.win2.texture = tex2
-    mc2.win1.texture = "Interface\\AddOns\\pfUI\\img\\bar_elvui"
+    mc2.win1.texture = pfUI_DIR .. "img\\bar_elvui"
     -- report the open tab
     BD.tab = "spells"
     BD.Draw()
@@ -3770,7 +3772,7 @@ do
         for _, e in ipairs(pfUI.octoui.W.index) do
           if e.label == "Bar" and e.page and e.page.key == "stbars" and not row then row = e.region end
         end
-        local tex = "Interface\\AddOns\\pfUI\\img\\bar_striped"
+        local tex = pfUI_DIR .. "img\\bar_striped"
         ok(row ~= nil, "the Bar line is on the Swing Timer page")
         lk.bar = tex
         SW.ApplyLayout()
@@ -4225,11 +4227,11 @@ do
     f.octoForceElite = "elite"
     X.Update(f)
     ok(f.octoDragon:IsShown() and not f.octoElite:IsShown() and not f.octoEliteText:IsShown()
-      and f.octoDragonTop.texture == "Interface\\AddOns\\pfUI\\img\\eliteoverlay\\TOP_GOLD_RIGHT"
-      and f.octoDragonBottom.texture == "Interface\\AddOns\\pfUI\\img\\eliteoverlay\\BOTTOM_GOLD_RIGHT", "elite dragons on the right")
+      and f.octoDragonTop.texture == pfUI_DIR .. "img\\eliteoverlay\\TOP_GOLD_RIGHT"
+      and f.octoDragonBottom.texture == pfUI_DIR .. "img\\eliteoverlay\\BOTTOM_GOLD_RIGHT", "elite dragons on the right")
     c.o_elitepos, f.octoForceElite = "TOPLEFT", "rare"
     X.Update(f)
-    ok(f.octoDragonTop.texture == "Interface\\AddOns\\pfUI\\img\\eliteoverlay\\TOP_GRAY_LEFT", "rare dragons grey on the left")
+    ok(f.octoDragonTop.texture == pfUI_DIR .. "img\\eliteoverlay\\TOP_GRAY_LEFT", "rare dragons grey on the left")
     local okFiles = true
     for _, n in ipairs({ "TOP_GOLD_LEFT", "TOP_GOLD_RIGHT", "TOP_GRAY_LEFT", "TOP_GRAY_RIGHT", "BOTTOM_GOLD_LEFT",
       "BOTTOM_GOLD_RIGHT", "BOTTOM_GRAY_LEFT", "BOTTOM_GRAY_RIGHT" }) do
@@ -4660,7 +4662,7 @@ do
     ok(hasBottom, "the other shared cards are on the Frames page too")
     -- the font changes the frames at once
     local was = pfUI_config.global.font_unit
-    pfUI_config.global.font_unit = "Interface\\AddOns\\pfUI\\fonts\\Myriad-Pro.ttf"
+    pfUI_config.global.font_unit = pfUI_DIR .. "fonts\\Myriad-Pro.ttf"
     UF.FontNow()
     ok(pfUI.font_unit == pfUI.media[pfUI_config.global.font_unit], "a new unit frame font applies without a reload")
     pfUI_config.global.font_unit = was
@@ -5974,7 +5976,7 @@ do
       local keepW, keepV, keepEn = hb:GetWidth(), hb:GetValue(), enable0
       local _, keepMax = hb:GetMinMaxValues()
       pfUI_config.plates.enable = "1"
-      if not hb:GetStatusBarTexture() then hb:SetStatusBarTexture("Interface\\AddOns\\pfUI\\img\\bar") end
+      if not hb:GetStatusBarTexture() then hb:SetStatusBarTexture(pfUI_DIR .. "img\\bar") end
       hb:SetWidth(120)
       hb:SetMinMaxValues(0, 100)
       hb:SetValue(40)
@@ -6012,7 +6014,7 @@ do
       o.barPath = nil
       P.Fill(plate)
       ok(not f:IsShown() and own:GetAlpha() == 1, "bar picture unknown: the game's fill shows, ours waits")
-      o.barPath = "Interface\\AddOns\\pfUI\\img\\bar"
+      o.barPath = pfUI_DIR .. "img\\bar"
       P.Fill(plate)
       ok(f:IsShown() and own:GetAlpha() == 0, "picture from the plate's own setting when the bar does not say")
       own.GetTexture, o.barPath = realGet, keepPath
@@ -8813,7 +8815,7 @@ do
     ok(AC.Plain("pfQuest-master") == "pfquest" and AC.Plain("Bagnon") == "bagnon"
       and AC.Plain("pfUI-CustomMedia") == "pfuicustommedia", "names made plain: case, dashes, -master")
     local realNum, realInfo, realAsk, realDis = GetNumAddOns, GetAddOnInfo, pfUI.env.CreateQuestionDialog, DisableAddOn
-    local list = { { "pfUI", 1 }, { "pfQuest-master", 1 }, { "ShaguDPS", 1 }, { "pfQuest-turtle", 1 },
+    local list = { { PFUI_RUN, 1 }, { "pfQuest-master", 1 }, { "ShaguDPS", 1 }, { "pfQuest-turtle", 1 },
                    { "ItemRack", nil }, { "BigWigs", 1 } }
     _G.GetNumAddOns = function() return table.getn(list) end
     _G.GetAddOnInfo = function(i) local e = list[i] if e then return e[1], e[1], "", e[2], 1 end end

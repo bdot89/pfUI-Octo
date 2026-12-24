@@ -1,4 +1,4 @@
-pfUI:RegisterModule("rinse", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("rinse", "vanilla", function ()
   -- pfUI Octo :: OctoRinse (17 Nov 2026; user: "This is my rinse version i want to FULLY implement it into pfUI keeping
   -- all the settings making it use classicAPI or any DLL where it can to make it fast instant better ... all boss lists
   -- should be there. When you ignore a spell on the boss list this is only for bosses it wont affect PvP or other

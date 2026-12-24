@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octo-layouts", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", function ()
   -- pfUI Octo :: UI layouts (user, 24 Oct 2026: "setup different UIs for
   -- different things. RAID UI, NORMAL UI, PVPUI ... a toggle button on screen
   -- that you can quickly change between UIs, also could have it

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("gear-sheet", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("gear-sheet", "vanilla", function ()
   -- pfUI Octo :: gear sets where you change gear (24 Oct 2026; user: "when you
   -- load up your character UI ingame as you would to change gear this should
   -- be active there. Also make a trinket bar that is optional like trinket

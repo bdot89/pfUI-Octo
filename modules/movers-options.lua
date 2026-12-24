@@ -1,4 +1,4 @@
-pfUI:RegisterModule("movers-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("movers-options", "vanilla", function ()
   -- pfUI Octo :: Settings > Move anything (18 Nov 2026, modules\movers.lua): the switch that gives the game's frames
   -- boxes in layout mode, opacity per frame, picked frames, and the game windows moved with Shift + drag.
   local OU = pfUI.octoui

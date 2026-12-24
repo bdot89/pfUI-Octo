@@ -1,4 +1,4 @@
--- pfUI Octo :: option widgets (OctoBG's look)
+if UpsiUI_Skip then return end -- pfUI Octo :: option widgets (OctoBG's look)
 -- Copied from OctoBG's core\Widgets.lua (the user's own addon) at the user's
 -- request (20 Oct 2026: "copy Octo BGS style of UI and update PFUI"): a page
 -- is a title (with an ON / OFF switch where the feature has one), a one-line
@@ -73,9 +73,9 @@ local CARD_TOP = 30 -- card top to its first control
 local PIN_HEAD = 16 -- (24 Nov 2026) the pinned preview's top line: only a quiet "Hide preview" at the right
 local ROW = 32      -- (8 Nov 2026) every setting row: label left, control right (32: more air, EllesmereUI-like)
 
-local MEDIA = "Interface\\AddOns\\pfUI\\img\\octo\\"
-local XMAS = "Interface\\AddOns\\pfUI\\img\\xmas\\" -- the window skin's parts (tools\MakeXmasArt.ps1)
-local FONTS = "Interface\\AddOns\\pfUI\\fonts\\"
+local MEDIA = pfUI_DIR .. "img\\octo\\"
+local XMAS = pfUI_DIR .. "img\\xmas\\" -- the window skin's parts (tools\MakeXmasArt.ps1)
+local FONTS = pfUI_DIR .. "fonts\\"
 
 -- The flat palette.
 local C = {

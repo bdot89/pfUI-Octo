@@ -1,4 +1,4 @@
-pfUI_LangFile("deDE", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
+if UpsiUI_Skip then return end pfUI_LangFile("deDE", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 pfUI_translation["deDE"] = {
   ["3D World Unit Font"] = nil,
   ["Abbreviate Numbers (4200 -> 4.2k)"] = nil,

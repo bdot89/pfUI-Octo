@@ -1,4 +1,4 @@
-pfUI:RegisterModule("bags-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("bags-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the Bags page (25 Oct 2026, modules/bags-octo.lua): every
   -- setting of the Bagnon-style windows, a pinned preview drawn from the
   -- same measures as the real windows (click a bag in it to show / hide its

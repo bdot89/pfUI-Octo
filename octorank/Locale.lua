@@ -41,12 +41,12 @@ Loc.LANGS = {
 	{ code = "it", col = 5, name = "Italiano", confirm = "Clicca ancora: Italiano (ricarica l'interfaccia)" },
 	{ code = "pt", col = 6, name = "Português", confirm = "Clique de novo: Português (recarrega a interface)" },
 	{ code = "ru", col = 7, name = "Русский", confirm = "Нажмите ещё раз: Русский (перезагрузка интерфейса)" },
-	{ code = "zh", col = 8, name = "中文", confirm = "再点一次：中文（重新加载界面）", font = "Interface\\AddOns\\pfUI\\octorank\\Fonts\\WDI-NotoSansSC.ttf" },
-	{ code = "ko", col = 9, name = "한국어", confirm = "한 번 더 클릭: 한국어 (UI 다시 불러오기)", font = "Interface\\AddOns\\pfUI\\octorank\\Fonts\\WDI-NotoSansKR.ttf" },
+	{ code = "zh", col = 8, name = "中文", confirm = "再点一次：中文（重新加载界面）", font = pfUI_DIR .. "octorank\\Fonts\\WDI-NotoSansSC.ttf" },
+	{ code = "ko", col = 9, name = "한국어", confirm = "한 번 더 클릭: 한국어 (UI 다시 불러오기)", font = pfUI_DIR .. "octorank\\Fonts\\WDI-NotoSansKR.ttf" },
 }
 Loc.BY = {}
 for i = 1, getn(Loc.LANGS) do Loc.BY[Loc.LANGS[i].code] = Loc.LANGS[i] end
-function Loc.Flag(code) return "Interface\\AddOns\\pfUI\\octorank\\Flags\\" .. code end
+function Loc.Flag(code) return pfUI_DIR .. "octorank\\Flags\\" .. code end
 
 -- the client's language, for the first start (most private-server clients are enUS)
 local CLIENT = { deDE = "de", frFR = "fr", esES = "es", esMX = "es", itIT = "it", ptBR = "pt", ptPT = "pt",
@@ -313,7 +313,7 @@ end
 ------------------------------------------------------------------ choosing
 
 W:On("ADDON_LOADED", function(name)
-	if name ~= "pfUI" then return end
+	if name ~= UpsiUI_Folder then return end
 	local o = OctoRankDB.opts
 	if not (o.lang and Loc.BY[o.lang]) then o.lang = CLIENT[GetLocale and GetLocale() or ""] or "en" end
 	Loc.Load(o.lang)

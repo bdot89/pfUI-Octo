@@ -1,4 +1,4 @@
-pfUI:RegisterModule("art-manager", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("art-manager", "vanilla", function ()
   -- pfUI Octo :: the art manager (6 Dec 2026; user: "the art section should now host a full inventory of all our art and
   -- frames and power bars with FULL edit layout to make it easy for them to manage all art in one area make it amazing
   -- please and easy to use"). One more tab in Layouts & Art:
@@ -17,7 +17,7 @@ pfUI:RegisterModule("art-manager", "vanilla", function ()
   pfUI.artManager = AM
 
   local WHITE = "Interface\\BUTTONS\\WHITE8X8"
-  local BARS = "Interface\\AddOns\\pfUI\\img\\bars\\"
+  local BARS = pfUI_DIR .. "img\\bars\\"
   local function UO() return pfUI.ufExtras end
   local function UF() return pfUI.ufOcto end
   local function Dim(fs) fs:SetTextColor(W.C.dim[1], W.C.dim[2], W.C.dim[3]) return fs end

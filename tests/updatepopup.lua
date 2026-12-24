@@ -6,27 +6,27 @@ if not (UP and UP.Build and pfUI.updater) then return end
 
 ok(pfUI.octoNotes and pfUI.octoNotes[1] and pfUI.octoNotes[1][1] == pfUI.version.octo,
   "updatenotes.lua is made for this version (run tools\\Make-UpdateNotes.ps1): " .. tostring(pfUI.octoNotes and pfUI.octoNotes[1] and pfUI.octoNotes[1][1]))
-ok(UP.url == "https://github.com/bdot89/pfUI", "the link is the OctoLauncher one")
--- (3 Dec 2026) any link we put in becomes the one form OctoLauncher installs into a folder called pfUI
+ok(UP.url == "https://github.com/bdot89/UpsiUI", "the link is the OctoLauncher one")
+-- (3 Dec 2026) any link we put in becomes the one form OctoLauncher installs into a folder called UpsiUI
 local LL = UP.LauncherLink
 for _, c in ipairs({
-  { "https://github.com/bdot89/pfUI", "https://github.com/bdot89/pfUI" },
-  { "  https://github.com/bdot89/pfUI/  ", "https://github.com/bdot89/pfUI" },
-  { "https://github.com/bdot89/pfUI.git", "https://github.com/bdot89/pfUI" },
-  { "github.com/bdot89/pfUI", "https://github.com/bdot89/pfUI" },
-  { "http://www.github.com/bdot89/pfUI", "https://github.com/bdot89/pfUI" },
-  { "https://github.com/bdot89/pfUI/tree/octo", "https://github.com/bdot89/pfUI" },
-  { "https://github.com/bdot89/pfUI/releases/latest?x=1#top", "https://github.com/bdot89/pfUI" },
-  { "https://github.com/bdot89/pfui", "https://github.com/bdot89/pfUI" },
-  { "git+https://github.com/bdot89/pfUI.git", "https://github.com/bdot89/pfUI" },
-  { "https://codeberg.org/someone/pfUI", "https://codeberg.org/someone/pfUI" },
-  { "https://octowow.st/git/someone/pfUI", "https://octowow.st/git/someone/pfUI" },
-  { "https://github.com/bdot89/pfUI-Octo", nil },
+  { "https://github.com/bdot89/UpsiUI", "https://github.com/bdot89/UpsiUI" },
+  { "  https://github.com/bdot89/UpsiUI/  ", "https://github.com/bdot89/UpsiUI" },
+  { "https://github.com/bdot89/UpsiUI.git", "https://github.com/bdot89/UpsiUI" },
+  { "github.com/bdot89/UpsiUI", "https://github.com/bdot89/UpsiUI" },
+  { "http://www.github.com/bdot89/UpsiUI", "https://github.com/bdot89/UpsiUI" },
+  { "https://github.com/bdot89/UpsiUI/tree/octo", "https://github.com/bdot89/UpsiUI" },
+  { "https://github.com/bdot89/UpsiUI/releases/latest?x=1#top", "https://github.com/bdot89/UpsiUI" },
+  { "https://github.com/bdot89/upsiui", "https://github.com/bdot89/UpsiUI" },
+  { "git+https://github.com/bdot89/UpsiUI.git", "https://github.com/bdot89/UpsiUI" },
+  { "https://codeberg.org/someone/UpsiUI", "https://codeberg.org/someone/UpsiUI" },
+  { "https://octowow.st/git/someone/UpsiUI", "https://octowow.st/git/someone/UpsiUI" },
+  { "https://github.com/bdot89/UpsiUI-main", nil },
   { "https://github.com/bdot89", nil },
-  { "https://evil.example.com/bdot89/pfUI", nil },
-  { "https://notgithub.com/bdot89/pfUI", nil },
-  { "ftp://github.com/bdot89/pfUI", nil },
-  { "https://github.com/bdot89/pf UI", nil },
+  { "https://evil.example.com/bdot89/UpsiUI", nil },
+  { "https://notgithub.com/bdot89/UpsiUI", nil },
+  { "ftp://github.com/bdot89/UpsiUI", nil },
+  { "https://github.com/bdot89/Upsi UI", nil },
   { "", nil },
 }) do
   ok(LL(c[1]) == c[2], "launcher link " .. string.format("%q", c[1]) .. " -> " .. tostring(LL(c[1])))

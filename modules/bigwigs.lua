@@ -1,4 +1,4 @@
-pfUI:RegisterModule("bigwigs", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("bigwigs", "vanilla:tbc", function ()
   -- pfUI Octo :: BigWigs support (5 Dec 2026, user: "Lets get full support and intergration for it in our menu").
   -- BigWigs (the Turtle fork, octowow.st/git/Hapto/Bigwigs) stays its own add-on, updated by its authors; nothing of it
   -- is copied. This file gives its timer bars pfUI Octo's look (optional, C.bigwigs.skin) and puts pfUI's bar texture

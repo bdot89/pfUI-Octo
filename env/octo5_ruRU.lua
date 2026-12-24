@@ -1,4 +1,4 @@
-pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
+if UpsiUI_Skip then return end pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: ruRU text, fifth round (18 Dec 2026, Лев): everything the options drew without a Russian text since the
 -- fourth round. Made by tools\Make-ruRU.pl; keys are the English texts exactly as drawn, an entry pfUI has is kept.
 local T = pfUI_translation and pfUI_translation["ruRU"]
@@ -466,7 +466,7 @@ add({
 ["Normal, Raid, PvP"] = "Обычная, рейд, PvP",
 })
 add({
-["Old DLLs are a common cause of crashes and of things not working. Close the game, open the |cffffd100Octo Installer|r, press Install on its DLLs tab, then start the game again. No Octo Installer? Run |cffffd100Install UpsiUI DLLs.bat|r in your Interface\\AddOns\\pfUI folder. Mac or Linux? Use |cffffd100install-linux.sh|r: how is on the Octo Installer's page."] = "Старые DLL часто вызывают вылеты и неработающие функции. Закройте игру, откройте |cffffd100Octo Installer|r, нажмите Install на его вкладке DLLs и снова запустите игру. Нет Octo Installer? Запустите |cffffd100Install UpsiUI DLLs.bat|r в папке Interface\\AddOns\\pfUI. Mac или Linux? Используйте |cffffd100install-linux.sh|r: инструкция на странице Octo Installer.",
+["Old DLLs are a common cause of crashes and of things not working. Close the game, open the |cffffd100Octo Installer|r, press Install on its DLLs tab, then start the game again. No Octo Installer? Run |cffffd100Install UpsiUI DLLs.bat|r in your Interface\\AddOns\\UpsiUI (or pfUI) folder. Mac or Linux? Use |cffffd100install-linux.sh|r: how is on the Octo Installer's page."] = "Старые DLL часто вызывают вылеты и неработающие функции. Закройте игру, откройте |cffffd100Octo Installer|r, нажмите Install на его вкладке DLLs и снова запустите игру. Нет Octo Installer? Запустите |cffffd100Install UpsiUI DLLs.bat|r в папке Interface\\AddOns\\UpsiUI (or pfUI). Mac или Linux? Используйте |cffffd100install-linux.sh|r: инструкция на странице Octo Installer.",
 ["One by one"] = "По одному",
 ["Pick parts"] = "Выбрать части",
 ["Plates over heads"] = "Индикаторы над головами",
@@ -795,7 +795,7 @@ add({
 ["|cffffd24dWhat|r  Every font and text size UpsiUI draws.\n|cffffd24dWhy|r  Bigger, clearer or matching letters everywhere.\n|cffffd24dHow|r  Pick a place, then its font, style and size."] = "|cffffd24dЧто|r  Все шрифты и размеры текста UpsiUI.\n|cffffd24dЗачем|r  Крупнее, чётче или единый шрифт везде.\n|cffffd24dКак|r  Выберите место, затем шрифт, стиль и размер.",
 -- stunitxp
 ["Camera, nameplates, weather, targeting keys and a frame rate cap, from UnitXP_SP3."] = "Камера, индикаторы имён, погода, клавиши выбора цели и ограничение кадров — из UnitXP_SP3.",
-["Close the game, open the |cffffd100Octo Installer|r, press Install on its DLLs tab, then start the game again. No Octo Installer? Run |cffffd100Install UpsiUI DLLs.bat|r in your Interface\\AddOns\\pfUI folder. Mac or Linux? Use |cffffd100install-linux.sh|r: how is on the Octo Installer's page."] = "Закройте игру, откройте |cffffd100Octo Installer|r, нажмите Install на его вкладке DLLs и снова запустите игру. Нет Octo Installer? Запустите |cffffd100Install UpsiUI DLLs.bat|r в папке Interface\\AddOns\\pfUI. Mac или Linux? Используйте |cffffd100install-linux.sh|r: инструкция на странице Octo Installer.",
+["Close the game, open the |cffffd100Octo Installer|r, press Install on its DLLs tab, then start the game again. No Octo Installer? Run |cffffd100Install UpsiUI DLLs.bat|r in your Interface\\AddOns\\UpsiUI (or pfUI) folder. Mac or Linux? Use |cffffd100install-linux.sh|r: how is on the Octo Installer's page."] = "Закройте игру, откройте |cffffd100Octo Installer|r, нажмите Install на его вкладке DLLs и снова запустите игру. Нет Octo Installer? Запустите |cffffd100Install UpsiUI DLLs.bat|r в папке Interface\\AddOns\\UpsiUI (or pfUI). Mac или Linux? Используйте |cffffd100install-linux.sh|r: инструкция на странице Octo Installer.",
 ["UNITXP_SP3 V93 IS NEEDED FOR THIS PAGE"] = "ДЛЯ ЭТОЙ СТРАНИЦЫ НУЖНА UNITXP_SP3 V93",
 ["UnitXP_SP3 is not in your game. It is optional: UpsiUI uses it for exact range and line of sight."] = "UnitXP_SP3 нет в вашей игре. Она необязательна: UpsiUI использует её для точной дальности и линии видимости.",
 ["UnitXP_SP3 v93 is needed for this page"] = "Для этой страницы нужна UnitXP_SP3 v93",

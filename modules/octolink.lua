@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octolink", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octolink", "vanilla:tbc", function ()
   -- pfUI Octo :: OctoLink (29 Nov 2026, NOT seen in game). The realm data bot answers two things:
   --   /octo status           bot name, its ping, players online, server uptime, KoS size, pfUI Octo players online
   --   /octo kos              the realm-wide kill-on-sight list (cached, refreshed at login and every 30 min)

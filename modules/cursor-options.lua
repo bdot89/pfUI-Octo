@@ -1,4 +1,4 @@
-pfUI:RegisterModule("cursor-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("cursor-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the Cursor page (5 Dec 2026, modules/cursor.lua), Quality of Life's second tab: the cursor ring and the
   -- player crosshair, with a live preview of both. /pfcursor, /pfcrosshair open it.
   local OU = pfUI.octoui

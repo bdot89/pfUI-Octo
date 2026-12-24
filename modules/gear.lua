@@ -1,4 +1,4 @@
-pfUI:RegisterModule("gear", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("gear", "vanilla", function ()
   -- pfUI Octo :: gear sets (24 Oct 2026). User: ItemRack "like we have been
   -- adding the rest of the addons in". ItemRack Universal 4.56.1 has no
   -- licence (all rights reserved) and needs Classic Era's APIs, so this is

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("enchantwork", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("enchantwork", "vanilla", function ()
   -- pfUI Octo :: enchant requests (18 Dec 2026; Bread on Discord: "are there any known addons that search world chat for
   -- LF Enchanter and compare the request to your known recipes?"; user: "Build it").
   -- Reads the chat you get anyway. A line that asks for an enchant is held against the recipes this character knows

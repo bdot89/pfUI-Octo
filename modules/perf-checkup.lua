@@ -1,4 +1,4 @@
-pfUI:RegisterModule("perf-checkup", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("perf-checkup", "vanilla", function ()
   -- pfUI Octo :: add-on check-up (24 Dec 2026; user: "is there anything else we have learnt from optimizing any of our
   -- addons we could bring ... to give people", "Build the check-up"; "find stuff that doesn't work on the others and add
   -- stuff of our own"). One minute of play, then in plain words what each add-on costs: the waste we kept finding in our own.
@@ -47,7 +47,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
   function CU.FromName(s)
     if type(s) ~= "string" then return end
     s = string.lower(s)
-    if string.find(s, "^pf%a") then return "pfUI" end
+    if string.find(s, "^pf%a") then return UpsiUI_Folder end
     for _, n in ipairs(names) do
       if string.len(n[2]) >= 4 and string.sub(s, 1, string.len(n[2])) == n[2] then return n[1] end
     end
@@ -61,7 +61,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
       -- a script inside the game's own XML: no folder in its name
       if good and type(s) == "string" and string.find(s, "%.xml") then return CU.FromName(f.GetName and f:GetName()) or CU.GAME end
     end
-    if PF.tags[f] then return "pfUI" end
+    if PF.tags[f] then return UpsiUI_Folder end
     if f.GetSourceLocation then
       local good, s = pcall(f.GetSourceLocation, f)
       local who = good and CU.FromPath(s)
@@ -328,16 +328,16 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     if r.stops > 0 then Add("The game stopped " .. r.stops .. (r.stops == 1 and " time" or " times") .. " to clean up memory, the longest " .. floor(r.stopWorst + .5) .. " ms.") end
     for i, h in ipairs(r.slow) do
       if i > 5 then break end
-      Add("Stutter " .. i .. ", " .. floor(h.ms + .5) .. " ms: " .. (h.who and ((h.who == "pfUI" and "UpsiUI" or h.who) .. " was busy for " .. floor(h.busy + .5) .. " ms of it.")
+      Add("Stutter " .. i .. ", " .. floor(h.ms + .5) .. " ms: " .. (h.who and ((h.who == UpsiUI_Folder and "UpsiUI" or h.who) .. " was busy for " .. floor(h.busy + .5) .. " ms of it.")
         or h.clean and "a memory clean-up." or "no add-on. The game was loading something, or your PC was busy."))
     end
     if r.catch and not r.slow[1] then Add("No stutter in " .. floor(r.secs / 60 + .5) .. " minutes.") end
     if not r.fight then Add("You weren't fighting. Check again in a raid or battleground: that is where it counts.") end
     for _, e in ipairs(r.list) do
       local right = Num(e.ms) .. " ms" .. (e.held > 0 and "   " .. Num(e.held) .. " MB" or "")
-      Add(e.who == "pfUI" and "UpsiUI" or e.who, e.level, right)
+      Add(e.who == UpsiUI_Folder and "UpsiUI" or e.who, e.level, right)
       for _, s in ipairs(e.say) do Add(s[2], s[1]) end
-      if e.level == 2 and e.who ~= CU.GAME and e.who ~= CU.LOST and e.who ~= "pfUI" then
+      if e.level == 2 and e.who ~= CU.GAME and e.who ~= CU.LOST and e.who ~= UpsiUI_Folder then
         Add("Don't need it? Switch it off. Need it? Send this report to its maker.", 0)
       end
     end
@@ -605,7 +605,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     { "Macros and their debuff watch", Is({ "scrm\\" }) },
     { "Shared helpers (libs)", Is({ "libs\\", "api\\" }) },
     { "The game's combat log window", function(f) return f == _G.ChatFrame2 end },
-    { "All of UpsiUI's scripts", function(f) return CU.Owner(f) == "pfUI" end },
+    { "All of UpsiUI's scripts", function(f) return CU.Owner(f) == UpsiUI_Folder end },
     { "The whole interface hidden", nil, function(off) if off then UIParent:Hide() else UIParent:Show() end end },
   }
   local held, jobs
@@ -681,7 +681,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
       if f == _G.ChatFrame2 then plate = "the combat log window" .. (f:IsVisible() and " (open)" or " (hidden)") end
       if not plate then
         local good, who = pcall(CU.Owner, f)
-        if not good or who ~= "pfUI" then return end
+        if not good or who ~= UpsiUI_Folder then return end
       end
       local label = plate
       if not label then

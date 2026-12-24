@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octo-windows", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octo-windows", "vanilla:tbc", function ()
   -- pfUI Octo :: a sharp, solid look for the game's windows (4 Dec 2026; user, after players called the see-through
   -- windows "cheap": "the tattered look can go ... highly professional and sharp. With sharp borders and artwork
   -- where needed, all respective to what window it is, i.e. talents give them headers").
@@ -32,7 +32,7 @@ pfUI:RegisterModule("octo-windows", "vanilla:tbc", function ()
   local function ClassCrest()
     local _, class = UnitClass("player")
     local c = class and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[class]
-    if c then return (pfUI.media and pfUI.media["img:classicons"]) or "Interface\\AddOns\\pfUI\\img\\classicons", c end
+    if c then return (pfUI.media and pfUI.media["img:classicons"]) or pfUI_DIR .. "img\\classicons", c end
     return "Interface\\Icons\\INV_Chest_Plate16"
   end
   local function TalentTab()

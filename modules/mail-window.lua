@@ -1,4 +1,4 @@
-pfUI:RegisterModule("mail-window", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", function ()
   -- pfUI Octo :: the mailbox window (16 Nov 2026, modules/mail.lua is the engine). Inbox: every mail in
   -- one list (wheel to scroll), Collect all with a choice of what, a letter pane with Take / Reply /
   -- Return / Delete. Send: To with names suggested, many items at once (right-click them in your bags),

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("bubbles", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("bubbles", "vanilla:tbc", function ()
 
   local alpha = tonumber(C.chat.bubbles.alpha)
 

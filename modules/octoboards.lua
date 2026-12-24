@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octoboards", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octoboards", "vanilla", function ()
   -- pfUI Octo :: OctoBoards, the leaderboards (26 Nov 2026; user: "a pfui leaderboard ... showing some fun data", then
   -- picked all three layouts as tabs: "i want amazing art work and text clean").
   --   Awards   tonight's raid or dungeon: a podium for damage, then award cards (kick champion, cleanse champion, floor
@@ -19,7 +19,7 @@ pfUI:RegisterModule("octoboards", "vanilla", function ()
     line = { .23, .24, .27 }, text = { .92, .92, .93 }, dim = { .6, .61, .65 }, accent = { .2, .7, 1 }, label = { .52, .53, .57 } }
   local ICON = "Interface\\Icons\\"
   local GLUE = "Interface\\Glues\\LoadingScreens\\"
-  local FONT = "Interface\\AddOns\\pfUI\\fonts\\"
+  local FONT = pfUI_DIR .. "fonts\\"
   local floor, fmt = math.floor, string.format
   local function Now() return GetTime and GetTime() or 0 end
   local function T() return time and time() or 0 end

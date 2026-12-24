@@ -1,4 +1,4 @@
-pfUI:RegisterModule("cursor", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("cursor", "vanilla:tbc", function ()
   -- pfUI Octo :: cursor ring + player crosshair (5 Dec 2026; Deathanu on Discord: "Is it possible for features like cursor
   -- ring and player crosshair?", user: "look how other cursor rings work in addons copy how they both work into ours").
   -- Own code; the features follow what the popular ones do (Ultimate Mouse Cursor, Cursor Options, CursorCooldown,
@@ -16,7 +16,7 @@ pfUI:RegisterModule("cursor", "vanilla:tbc", function ()
   pfUI.crosshair = pfUI.crosshair or {}
   local CR, CH = pfUI.cursor, pfUI.crosshair
   local LC = pfUI.api and pfUI.api.libclient
-  local IMG = "Interface\\AddOns\\pfUI\\img\\cursor\\"
+  local IMG = pfUI_DIR .. "img\\cursor\\"
   local SEGS = 72
   -- the ring's outer edge in the texture (44 px of 128) as a share of the frame, shown through a turned square that
   -- stays inside the texture (see Turn)

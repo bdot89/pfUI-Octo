@@ -1,4 +1,4 @@
-pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the Tooltip page (4 Dec 2026; dennis on Discord: "is there a way to turn off the additional
   -- information inside the tooltip? ... They make the tooltip very wide ... certain tooltip elements go over the
   -- frame", user: "make tooltip alot neater all in box give FULL options in our UI for what they want to show or

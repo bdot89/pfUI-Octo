@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octototems-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octototems-options", "vanilla", function ()
   -- pfUI Octo :: the OctoTotems section (19 Nov 2026, modules/octototems.lua): Bars (live preview), Sets, Timers & alerts,
   -- Smart heals; the Earthen Bulwark page (bulwark-options.lua) sits in the same section.
   local OU = pfUI.octoui

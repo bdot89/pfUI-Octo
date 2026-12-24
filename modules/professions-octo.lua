@@ -1,4 +1,4 @@
-pfUI:RegisterModule("professions-octo", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("professions-octo", "vanilla", function ()
   -- pfUI Octo :: the profession windows (24 Nov 2026; user with the Forever client's profession window: "background art
   -- work in all that resemble the page ... the enchanting page"; Wolfahrt: on Enchanting a "Search" box sat on the
   -- recipe list). OctoWoW's client adds a search box and two filter ticks (have materials / skill-ups) to both windows

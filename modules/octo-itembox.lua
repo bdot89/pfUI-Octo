@@ -1,4 +1,4 @@
--- pfUI Octo :: item box widget (9 Nov 2026). User, on the Loot Filter's rule
+if UpsiUI_Skip then return end -- pfUI Octo :: item box widget (9 Nov 2026). User, on the Loot Filter's rule
 -- text: "could we also add another way of doing it? Maybe with a box and icons
 -- of the things you have saved ... you can add things by dragging and
 -- dropping or selecting from a list". Used by the Loot Filter and the bag

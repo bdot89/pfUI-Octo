@@ -19,7 +19,7 @@ param(
   [string]$Turtle = ""
 )
 $ErrorActionPreference = "Stop"
-$pfui = Join-Path $AddOns "pfUI"
+$pfui = Split-Path -Parent $PSScriptRoot
 $src = if ($Src) { $Src } else { Join-Path $AddOns "pfQuest" }
 $turtle = if ($Turtle) { $Turtle } else { Join-Path $AddOns "pfQuest-turtle" }
 $dst = Join-Path $pfui "pfquest"
@@ -612,5 +612,13 @@ $perl = (Get-Command perl -ErrorAction SilentlyContinue).Source
 if (-not $perl) { $perl = "C:\Program Files\Git\usr\bin\perl.exe" }
 & $perl (Join-Path $PSScriptRoot "Rebrand.pl") apply @(Get-ChildItem -Recurse -Filter *.lua (Join-Path $PSScriptRoot "..\pfquest") | Where-Object { $_.FullName -notmatch '\\db\\' } | ForEach-Object { $_.FullName })
 if ($LASTEXITCODE -ne 0) { throw "Rebrand.pl failed" }
+# (24 Dec 2026) paths and add-on name for either folder name (folder.lua), then the second .toc
+Push-Location (Join-Path $PSScriptRoot "..")
+try {
+  & $perl (Join-Path $PSScriptRoot "Folder.pl") @(Get-ChildItem -Recurse -Filter *.lua (Join-Path $PSScriptRoot "..\pfquest") | Where-Object { $_.FullName -notmatch '\\db\\' } | ForEach-Object { $_.FullName })
+  if ($LASTEXITCODE -ne 0) { throw "Folder.pl failed" }
+  & $perl (Join-Path $PSScriptRoot "MakeToc.pl")
+  if ($LASTEXITCODE -ne 0) { throw "MakeToc.pl failed" }
+} finally { Pop-Location }
 $size = (Get-ChildItem -Recurse $dst | Measure-Object -Sum Length).Sum
 "pfquest\: {0} files, {1:N1} MB, pfQuest {2}, pfQuest-turtle {3}" -f (Get-ChildItem -Recurse -File $dst).Count, ($size / 1MB), $qv, $tv

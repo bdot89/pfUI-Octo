@@ -1,4 +1,4 @@
-pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the pfQuest section (was Questing) (9 Nov 2026; user: "add a tab at the side for
   -- questing and pfquest should be in there with an option to turn it off any other
   -- questing stuff can be put in here also").

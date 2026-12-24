@@ -1,4 +1,4 @@
-pfUI:RegisterModule("movers", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("movers", "vanilla", function ()
   -- pfUI Octo :: Move anything (18 Nov 2026; Lo5t1ncyb3r on Discord asked for MoveAnything; user: "what would move
   -- anything bring that we dont have", then: build it here). Layout mode only moved frames pfUI made movable. This adds,
   -- on top of layout mode (snap, grid, sizes, locks, per-layout places stay as they are):

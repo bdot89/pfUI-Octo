@@ -1,4 +1,4 @@
--- load pfUI environment
+if UpsiUI_Skip then return end -- load pfUI environment
 setfenv(1, pfUI:GetEnvironment())
 
 --[[ librules ]]--

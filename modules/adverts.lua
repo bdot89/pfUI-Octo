@@ -1,4 +1,4 @@
-pfUI:RegisterModule("adverts", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("adverts", "vanilla:tbc", function ()
   -- pfUI Octo :: Adverts (22 Dec 2026, Bread: "check out octoscanner ... it's been great"; user: "a button on a bar that
   -- will load this up like our raid chat ... in a menu together ... but you can choose which to load").
   -- Group, PvP, trade and guild adverts from the chat channels you are in, sorted into one window of its own. It only

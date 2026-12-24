@@ -1,4 +1,4 @@
-pfUI:RegisterModule("auction-window", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("auction-window", "vanilla", function ()
   -- pfUI Octo :: the auction house window (15 Nov 2026, modules/auction.lua is the engine).
   -- Four tabs: Browse (search every page, sort by price each, bid / buy out), Sell (your bag
   -- items, stacks of any size, prices from what is up now and from the item's history), My

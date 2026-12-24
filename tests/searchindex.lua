@@ -57,7 +57,7 @@ for _, l in ipairs(old) do
     table.insert(out, label)
   end
 end
-local text = "-- Made by tools\\Make-SearchIndex.ps1 - do not edit. Every setting of the options window, for \"Find a setting\":\n"
+local text = "if UpsiUI_Skip then return end -- Made by tools\\Make-SearchIndex.ps1 - do not edit. Every setting of the options window, for \"Find a setting\":\n"
   .. "-- #P page key, title; #C card; #L UpsiUI's own category, page; else a setting's name and help.\n"
   .. "pfUI.octoSearchIndex = [[\n" .. table.concat(out, "\n") .. "\n]]\n"
 if os.getenv("PFUI_SEARCHINDEX") == "write" then

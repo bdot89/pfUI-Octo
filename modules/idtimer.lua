@@ -1,4 +1,4 @@
-pfUI:RegisterModule("idtimer", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("idtimer", "vanilla:tbc", function ()
   -- pfUI Octo :: ID Timer (26 Nov 2026). The user's own IDTimer add-on (bdot1, idtimer.zip, v1.0.0) built in: "add this in
   -- as optional loads the first time resetting give them easy to see tab to enable it works exactly the same just give it
   -- our layout". Its engine (core.lua) is here unchanged but for how it starts; its window and minimap button (ui.lua) are
@@ -622,7 +622,7 @@ Init()
     local W = pfUI.octoui and pfUI.octoui.W
     local P = W and W.C or { bg = { .067, .071, .078 }, line = { .23, .24, .27 }, text = { .92, .92, .93 }, dim = { .6, .61, .65 } }
     local WHITE = "Interface\\Buttons\\WHITE8X8"
-    local FONTS = "Interface\\AddOns\\pfUI\\fonts\\"
+    local FONTS = pfUI_DIR .. "fonts\\"
     local WIDTH, ROW_H, PAD = 246, 18, 10
     local BAR_TEX = (pfUI.media and pfUI.media["img:bar"]) or "Interface\\TargetingFrame\\UI-StatusBar"
     local ICON = "Interface\\Icons\\INV_Misc_PocketWatch_01"
@@ -1011,7 +1011,7 @@ Init()
     end
     function IDT.BuildMinimap()
       if mmButton then return end
-      local BADGE = "Interface\\AddOns\\pfUI\\img\\transports\\"
+      local BADGE = pfUI_DIR .. "img\\transports\\"
       mmButton = CreateFrame("Button", "IDTimerMinimapButton", Minimap)
       mmButton:SetWidth(30) mmButton:SetHeight(30)
       mmButton:SetFrameStrata("MEDIUM")

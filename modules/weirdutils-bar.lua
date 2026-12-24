@@ -1,4 +1,4 @@
-pfUI:RegisterModule("weirdutils-bar", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("weirdutils-bar", "vanilla", function ()
   -- pfUI Octo :: a small on-screen bar for WeirdUtils' world markers
   -- (29 Oct 2026; user: "a small UI for the marks that you can move and lock
   -- ... clickable marks that you can place on yourself or on your cursor").

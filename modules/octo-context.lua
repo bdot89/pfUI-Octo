@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octo-context", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octo-context", "vanilla", function ()
   -- pfUI Octo :: where you are, and the minimap hiding there by itself.
   -- (user, 24 Oct 2026: "if you enter a BG map can be turned off
   -- automatically, same for raids ... all the stuff on map should hide with

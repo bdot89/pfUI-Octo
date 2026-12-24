@@ -1,4 +1,4 @@
--- pfUI Octo :: new options are marked NEW, and new features start OFF on an existing install.
+if UpsiUI_Skip then return end -- pfUI Octo :: new options are marked NEW, and new features start OFF on an existing install.
 -- (3 Dec 2026, dennis on Discord: "most new features should be an opt in instead of being turned on by default - at
 -- least on existing installs - since every time i update there is something new i potentially have to turn off";
 -- user: "add a 'New' glow and text over them until they have clicked them even if its in a menu somewhere the new

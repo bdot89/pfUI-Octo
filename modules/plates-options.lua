@@ -1,4 +1,4 @@
-pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the Nameplates section in OctoBG's look. Every setting of
   -- pfUI's own Nameplates page (that page is hidden from the topic list and
   -- Find) plus the Plater-style ones of plates.lua: General, Look and size,
@@ -107,11 +107,11 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   local function DD(name) return PfList(pfUI.gui and pfUI.gui.dropdowns and pfUI.gui.dropdowns[name]) end
 
   local BARS = {
-    { key = "Interface\\AddOns\\pfUI\\img\\plates\\bar-soft", label = "Octo soft" },
-    { key = "Interface\\AddOns\\pfUI\\img\\plates\\bar-flat", label = "Octo flat" },
-    { key = "Interface\\AddOns\\pfUI\\img\\plates\\bar-gloss", label = "Octo gloss" },
-    { key = "Interface\\AddOns\\pfUI\\img\\plates\\bar-glass", label = "Octo glass" },
-    { key = "Interface\\AddOns\\pfUI\\img\\plates\\bar-split", label = "Octo split" },
+    { key = pfUI_DIR .. "img\\plates\\bar-soft", label = "Octo soft" },
+    { key = pfUI_DIR .. "img\\plates\\bar-flat", label = "Octo flat" },
+    { key = pfUI_DIR .. "img\\plates\\bar-gloss", label = "Octo gloss" },
+    { key = pfUI_DIR .. "img\\plates\\bar-glass", label = "Octo glass" },
+    { key = pfUI_DIR .. "img\\plates\\bar-split", label = "Octo split" },
   }
   local function Bars()
     local out = {}

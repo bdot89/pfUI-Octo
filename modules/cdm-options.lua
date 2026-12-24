@@ -1,4 +1,4 @@
-pfUI:RegisterModule("cdm-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("cdm-options", "vanilla", function ()
   -- pfUI Octo :: the Cooldowns section (15 Nov 2026, modules/cdm.lua). Its own module so
   -- the section - and its on / off switch - stays when the bars are switched off. One page:
   -- the picked bar as it looks (click an icon = pick it, right-click = quick menu), the bar's

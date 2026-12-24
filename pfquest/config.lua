@@ -255,7 +255,7 @@ table.insert(UISpecialFrames, "pfQuestConfig")
 
 -- detect current addon path
 -- pfUI Octo: built into pfUI
-pfQuestConfig.path = "Interface\\AddOns\\pfUI\\pfquest"
+pfQuestConfig.path = pfUI_DIR .. "pfquest"
 pfQuestConfig.version = tostring(pfQuestOctoMeta("pfQuest", "Version") or "0")
 local tocs = {}
 for _, name in pairs(tocs) do
@@ -904,7 +904,7 @@ end
 -- This ensures LoadConfig, MigrateHistory, CreateConfigEntries exist when called
 pfQuestConfig:RegisterEvent("ADDON_LOADED")
 pfQuestConfig:SetScript("OnEvent", function()
-  if arg1 == "pfQuest" or arg1 == "pfQuest-tbc" or arg1 == "pfQuest-wotlk" or arg1 == "pfUI" then
+  if arg1 == "pfQuest" or arg1 == "pfQuest-tbc" or arg1 == "pfQuest-wotlk" or arg1 == UpsiUI_Folder then
     pfQuestConfig:LoadConfig()
     pfQuestConfig.loadedReloadSettings = {}
     for config in pairs(reloadSettings) do

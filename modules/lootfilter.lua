@@ -1,4 +1,4 @@
-pfUI:RegisterModule("lootfilter", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("lootfilter", "vanilla", function ()
   -- pfUI Octo :: loot filter for Auto Loot (9 Nov 2026; Bread: "a filter
   -- system would be real handy for keeping bag space free of trash").
   -- A list of rules (libs/librules.lua), top to bottom, the first that matches

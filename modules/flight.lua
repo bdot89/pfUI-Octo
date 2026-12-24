@@ -1,4 +1,4 @@
-pfUI:RegisterModule("flight", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("flight", "vanilla", function ()
   -- pfUI Octo :: flight timer (15 Nov 2026; user, with a screenshot of another client's bar:
   -- "the forever flight timers also very nice ... yes build it all"). A line from where you
   -- took off to where you land, a tick for every flight point on the way with its name, a
@@ -409,7 +409,7 @@ pfUI:RegisterModule("flight", "vanilla", function ()
     f.spark:SetTexture("Interface\\CastingBar\\UI-CastingBar-Spark")
     f.spark:SetBlendMode("ADD")
     f.flyglow = f:CreateTexture(nil, "ARTWORK")
-    f.flyglow:SetTexture("Interface\\AddOns\\pfUI\\img\\plates\\cp-glow")
+    f.flyglow:SetTexture(pfUI_DIR .. "img\\plates\\cp-glow")
     f.flyglow:SetBlendMode("ADD")
     f.panel = f:CreateTexture(nil, "BACKGROUND")
     f.panel:SetTexture(0, 0, 0, .45)

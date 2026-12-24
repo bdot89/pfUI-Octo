@@ -1,4 +1,4 @@
--- pfUI Octo combat text: the stand-in for OctoBG's core.
+if UpsiUI_Skip then return end -- pfUI Octo combat text: the stand-in for OctoBG's core.
 --
 -- The combat text engine (sct-engine.lua) and its message types
 -- (sct-events.lua) come from the OctoBG addon (the user's own, combat text
@@ -14,7 +14,7 @@ pfUI.sctB = B
 local U = {}
 B.U = U
 
-U.MEDIA = "Interface\\AddOns\\" .. (pfUI.name or "pfUI") .. "\\img\\sct\\"
+U.MEDIA = pfUI_DIR .. "img\\sct\\"
 U.PI = 3.14159265358979
 
 -- ---------------------------------------------------------------- output

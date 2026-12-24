@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octoshare-alts", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octoshare-alts", "vanilla", function ()
   -- pfUI Octo :: OctoShare characters (DRAFT, client side). Which characters belong together, for the realm's data bot
   -- (OS.EmitBot: no guild / raid copy). Three stages:
   --   1 one-sided       a character reports the others it knows

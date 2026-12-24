@@ -454,7 +454,7 @@ end
 -- Wire handlers via ClassicAPI EventUtil (fires immediately if the event already
 -- happened, so load order relative to pfUI no longer matters). Registered here,
 -- after the handlers are defined, since ContinueOnAddOnLoaded may fire inline.
-EventUtil.ContinueOnAddOnLoaded("pfUI", Extension.OnPfUILoaded)
+EventUtil.ContinueOnAddOnLoaded(UpsiUI_Folder, Extension.OnPfUILoaded)
 EventUtil.ContinueOnPlayerLogin(Extension.OnPlayerLogin)
 
 _G["CleveRoids"] = CleveRoids

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("gear-events", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("gear-events", "vanilla", function ()
   -- pfUI Octo :: gear sets, phase 3 - automatic swaps (24 Oct 2026; ItemRack's
   -- "events", written fresh). Each event can wear a set while it lasts and put
   -- back what was worn before when it ends: mounted, swimming, stealthed,

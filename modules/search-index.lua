@@ -1,4 +1,4 @@
--- Made by tools\Make-SearchIndex.ps1 - do not edit. Every setting of the options window, for "Find a setting":
+if UpsiUI_Skip then return end -- Made by tools\Make-SearchIndex.ps1 - do not edit. Every setting of the options window, for "Find a setting":
 -- #P page key, title; #C card; #L UpsiUI's own category, page; else a setting's name and help.
 pfUI.octoSearchIndex = [[
 #P	straid	Raid Settings!
@@ -956,7 +956,7 @@ Crit sound	Plays on crits at least as big as the number beside it.
 Huge crit sound	Plays on crits at least as big as the number beside it (instead of the crit sound).
 ...for huge crits from	0 = off. Wins over the crit sound.
 #C	
-Your own sounds	Put .wav or .mp3 files in Interface\AddOns\pfUI\img\sct\sounds\custom\ and type their names here (finishhim.mp3). New files are read when the game starts, not on /reload.
+Your own sounds	Put .wav or .mp3 files in Interface\AddOns\UpsiUI (or pfUI)\img\sct\sounds\custom\ and type their names here (finishhim.mp3). New files are read when the game starts, not on /reload.
 #C	Your own sounds
 Your sound 1
 Your sound 2

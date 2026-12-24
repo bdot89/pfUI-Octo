@@ -1,4 +1,4 @@
-pfUI_LangFile("koKR", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
+if UpsiUI_Skip then return end pfUI_LangFile("koKR", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: koKR text of Octo's own pages (modules/octo-*.lua, gear, meters, swing, ...).
 -- Keys are the English texts exactly as pfUI Octo draws them (tests\run.lua with
 -- PFUI_DUMP_STRINGS=<file> lists them); merged into pfUI's table, an entry pfUI
@@ -1722,7 +1722,7 @@ local words = {
 ["Pulsing inner glow"] = "맥동하는 안쪽 빛",
 ["Push 90%"] = "밀기 90%",
 ["Pushback"] = "시전 지연",
-["Put .wav or .mp3 files in Interface\\AddOns\\pfUI\\img\\sct\\sounds\\custom\\ and type their names here (finishhim.mp3). New files are read when the game starts, not on /reload."] = ".wav 또는 .mp3 파일을 Interface\\AddOns\\pfUI\\img\\sct\\sounds\\custom\\ 에 넣고 여기에 이름을 입력하세요 (finishhim.mp3). 새 파일은 /reload가 아니라 게임을 시작할 때 읽습니다.",
+["Put .wav or .mp3 files in Interface\\AddOns\\UpsiUI (or pfUI)\\img\\sct\\sounds\\custom\\ and type their names here (finishhim.mp3). New files are read when the game starts, not on /reload."] = ".wav 또는 .mp3 파일을 Interface\\AddOns\\UpsiUI (or pfUI)\\img\\sct\\sounds\\custom\\ 에 넣고 여기에 이름을 입력하세요 (finishhim.mp3). 새 파일은 /reload가 아니라 게임을 시작할 때 읽습니다.",
 ["Put back after"] = "다음 시간 뒤 되돌리기",
 ["Put every part back"] = "모든 부분 되돌리기",
 ["Put it back"] = "되돌리기",

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("perf-pc", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("perf-pc", "vanilla", function ()
   -- pfUI Octo :: Settings > Performance > "Best FPS for your PC" (5 Dec 2026, user: "add in recommended PC setup for the
   -- best FPS in the performance tab ... it detects your gfx card and if you are on windows or not ... what to enable in
   -- graphics settings what to run and how. Make it dependant on their system ... Tell them if it detects a wrong setting

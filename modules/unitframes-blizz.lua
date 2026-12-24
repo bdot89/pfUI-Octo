@@ -1,4 +1,4 @@
-pfUI:RegisterModule("unitframes-blizz", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-blizz", "vanilla:tbc", function ()
   -- pfUI Octo :: Blizzard's look on pfUI's own unit frames, and a stance /
   -- form icon at the end of the health bar (9 Nov 2026; Bread on Discord:
   -- "use the Blizzard unit frame but have the same customisation as pfUI",

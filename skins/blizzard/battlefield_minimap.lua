@@ -1,4 +1,4 @@
-pfUI:RegisterSkin("Battlefield Minimap", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterSkin("Battlefield Minimap", "vanilla:tbc", function ()
   local rawborder, border = GetBorderSize()
 
   HookAddonOrVariable("Blizzard_BattlefieldMinimap", function()

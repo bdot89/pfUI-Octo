@@ -1,4 +1,4 @@
-pfUI:RegisterModule("charframe", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("charframe", "vanilla", function ()
   -- pfUI Octo :: the character window in battle colours (23 Nov 2026; user: "make this page and the character frame up to
   -- date with what we are doing", then "make it look amazing like PvP ... battle and worn"). Goes with the Honor page
   -- (honor.lua) and uses its art (img\honor, tools\MakeHonorArt.ps1):

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("auction", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("auction", "vanilla", function ()
   -- pfUI Octo :: auction house (15 Nov 2026; user, with aux and AuctionQueryThrottle: "merge them
   -- both together make it into our style ... make this AH the best ever"). aux (shirsig) has no
   -- licence, so nothing of it is copied: the user chose "write our own", with aux's feature list

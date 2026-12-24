@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octolazy", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octolazy", "vanilla", function ()
   -- pfUI Octo :: OctoLazy (16 Nov 2026; user, with the _LazyPig add-on: "copy it like for like add
   -- more rules and make it ALOT better ... full control over what we want to need and what we want
   -- to greed or pass automatically"; "call it octolazy in our tabs make it user friendly").

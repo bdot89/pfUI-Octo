@@ -1,4 +1,4 @@
-pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
   -- pfUI Octo unit frame extras (user, 22 Oct 2026: "look at this TPerl and
   -- use what it has in our addon, anything we miss must have the options and
   -- artwork"). TPerl is GPL-3 and pfUI is MIT: nothing of TPerl's code or art
@@ -20,7 +20,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
   pfUI.ufExtras = UO
 
   local WHITE = "Interface\\Buttons\\WHITE8X8"
-  local ART = "Interface\\AddOns\\pfUI\\img\\bars\\"
+  local ART = pfUI_DIR .. "img\\bars\\"
   UO.ART = ART
 
   local function Col(s, fallback)
@@ -103,7 +103,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     -- pfUI-eliteoverlay: dragons wrapped round the frame's side (art by GaMu-ChAn); "Badge at" picks the side
     { key = "dragon", label = "Dragons (Elite Overlay)" },
   }
-  UO.DRAGON = "Interface\\AddOns\\pfUI\\img\\eliteoverlay\\"
+  UO.DRAGON = pfUI_DIR .. "img\\eliteoverlay\\"
   UO.CORNERS = {
     { key = "TOPRIGHT", label = "Top right" },
     { key = "TOPLEFT", label = "Top left" },
@@ -128,7 +128,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
     local have = {}
     for _, e in ipairs(list) do have[e] = true end
     for _, b in ipairs(UO.BARS) do
-      local path = string.gsub(b[1], "^img:", "Interface\\AddOns\\pfUI\\img\\")
+      local path = string.gsub(b[1], "^img:", pfUI_DIR .. "img\\")
       local e = path .. ":" .. b[2]
       if not have[e] then table.insert(list, e) end
     end
@@ -330,7 +330,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
   -- (6 Dec 2026, user's painted sheet) the painted dragons replace the game's ones: each wraps the frame's side flush,
   -- its spine on the frame's edge and the head-to-tail gap exactly the frame's height (tools\MakeDragonArt.ps1
   -- measures them). Colours per kind: gold elite, silver rare, ice rare elite, red boss.
-  UO.DRAGONDIR = "Interface\\AddOns\\pfUI\\img\\dragons\\"
+  UO.DRAGONDIR = pfUI_DIR .. "img\\dragons\\"
   UO.DRAGONTIER = { elite = "elite", rare = "rare", rareelite = "rareelite", worldboss = "boss" }
   -- every colour a painted dragon comes in (o_dragoncol; the picture is <key>-<colour>). The first four are painted,
   -- the rest made from the silver one by tools\MakeDragonColours.ps1 (6 Dec 2026, user: "green and purple also
@@ -408,7 +408,7 @@ pfUI:RegisterModule("unitframes-octo", "vanilla:tbc", function ()
   -- (6 Dec 2026, user's painted sheets) frame borders: the opening fits the frame exactly; the art is as tall as it
   -- needs to be for that, and wider frames are made by stretching two thin plain columns (s1, s2), so corners and
   -- the centre ornament keep their shape. A frame narrower than the art squeezes it a little instead.
-  UO.BORDERDIR = "Interface\\AddOns\\pfUI\\img\\borders\\"
+  UO.BORDERDIR = pfUI_DIR .. "img\\borders\\"
   UO.BORDERS = {}
   for _, d in ipairs(pfUI.artBorders or {}) do
     table.insert(UO.BORDERS, { key = d[1], label = d[2], by = d[3], tex = UO.BORDERDIR .. d[1], r = d[4], b = d[5],

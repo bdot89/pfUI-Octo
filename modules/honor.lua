@@ -1,4 +1,4 @@
-pfUI:RegisterModule("honor", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("honor", "vanilla", function ()
   -- pfUI Octo :: Honor (23 Nov 2026). User, with OctoWoW's Honor tab, ERROR's 0-100 rank bar and
   -- TurtleHonorSpyEnhanced: "make this page ... up to date ... merge this info it gets into the honor window all in
   -- one", then "make it look amazing like PvP use art ... battle and worn".

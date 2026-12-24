@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octoshare-groupgear", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octoshare-groupgear", "vanilla", function ()
   -- pfUI Octo :: other players' gear for the realm Armory (29 Nov 2026, user: "lets go" on the OctoWoW-Boards design).
   -- Two sources, nothing else:
   --   1 PIGGYBACK  you open an Inspect window yourself: once its items have loaded, that player's gear is noted.

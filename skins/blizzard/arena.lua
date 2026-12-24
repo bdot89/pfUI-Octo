@@ -1,4 +1,4 @@
-pfUI:RegisterSkin("Arena", "tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterSkin("Arena", "tbc", function ()
   StripTextures(ArenaFrame)
   CreateBackdrop(ArenaFrame, nil, nil, .75)
   CreateBackdropShadow(ArenaFrame)

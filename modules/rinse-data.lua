@@ -1,4 +1,4 @@
--- GENERATED from UpsiRinse EncounterDB.lua (MIT, Otari - Upsilon fork) for OctoRinse (modules rinse.lua).
+if UpsiUI_Skip then return end -- GENERATED from UpsiRinse EncounterDB.lua (MIT, Otari - Upsilon fork) for OctoRinse (modules rinse.lua).
 -- The encounter lists exactly as UpsiRinse ships them: zone -> bosses -> { debuff, school, note }.
 pfUI.rinseData = { schools = { "Magic", "Curse", "Disease", "Poison", "Snare" } }
 

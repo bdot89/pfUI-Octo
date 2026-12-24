@@ -1,4 +1,4 @@
-pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the Minimap section in OctoBG's look (23 Oct 2026). User:
   -- "Add a preview frame in minimap options make everything selectable
   -- changeable moveable ... every frame that we have and shape to be able
@@ -436,7 +436,7 @@ pfUI:RegisterModule("minimap-options", "vanilla:tbc", function ()
         box.text = box:CreateFontString(nil, "OVERLAY")
         box.text:SetPoint("CENTER", box, "CENTER", 0, 1)
         box.glyph = box:CreateTexture(nil, "ARTWORK")
-        box.glyph:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\glyphs")
+        box.glyph:SetTexture(pfUI_DIR .. "img\\octo\\glyphs")
         box.glyph:SetPoint("CENTER", box, "CENTER", 0, 0)
         box.glyph:Hide()
         W.PartClick(box, function() if MO.OpenDock then MO.OpenDock() end end)

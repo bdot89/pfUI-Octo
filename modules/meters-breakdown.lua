@@ -1,4 +1,4 @@
-pfUI:RegisterModule("meters-breakdown", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("meters-breakdown", "vanilla", function ()
   -- pfUI Octo :: the breakdown window (meters phase 3, Details!' "player
   -- details" as the model - Details! is All Rights Reserved, nothing of it is
   -- copied). Clicking any bar of a meter window opens it. 23 Oct 2026 (user:
@@ -615,7 +615,7 @@ pfUI:RegisterModule("meters-breakdown", "vanilla", function ()
 
   -- ---------------------------------------------------------------- filling
 
-  local texture = "Interface\\AddOns\\pfUI\\img\\bar_elvui"
+  local texture = pfUI_DIR .. "img\\bar_elvui"
   local cr, cg, cb = .6, .6, .6
 
   -- list: { { name, value, text, onclick, selected, color, tip, class, icon, spell } }

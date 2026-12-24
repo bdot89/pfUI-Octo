@@ -1,4 +1,4 @@
-pfUI:RegisterModule("autoshift", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("autoshift", "vanilla", function ()
   pfUI.autoshift = CreateFrame("Frame")
   pfUI.autoshift:RegisterEvent("UI_ERROR_MESSAGE")
 

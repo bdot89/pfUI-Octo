@@ -1,4 +1,4 @@
-pfUI:RegisterModule("consumes-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("consumes-options", "vanilla", function ()
   -- pfUI Octo :: the Consumables section (11 Nov 2026, modules/consumes.lua).
   -- Its own module so the section - and its on / off switch - stays when the
   -- tracker is switched off. Tracker: the bar as it looks now, the lists (one

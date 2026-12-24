@@ -1,4 +1,4 @@
-pfUI:RegisterModule("bosstimers", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("bosstimers", "vanilla", function ()
   -- pfUI Octo :: world boss timers (23 Dec 2026, Fqte on Discord: "World boss tracker that only shares timer with people
   -- in your guild"). Written fresh.
   -- A world boss dying near you, or alive as your target, is noted and told to your GUILD only: plain addon messages to

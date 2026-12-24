@@ -1,4 +1,4 @@
--- pfUI Octo: after the built-in SuperCleveRoidMacros has loaded (last in scrm.xml; written by hand, kept by
+if UpsiUI_Skip then return end -- pfUI Octo: after the built-in SuperCleveRoidMacros has loaded (last in scrm.xml; written by hand, kept by
 -- tools\Sync-SCRM.ps1). (20 Nov 2026, STAB: "scrm\Core.lua:5312: attempt to call field 'IndexActionSlot' (a nil value)"
 -- over and over: in his client one of its files stopped part way while loading, so every action bar change errored.)
 -- If a part it cannot run without is missing, it is switched off - no error flood - and one chat line at login says
@@ -76,7 +76,7 @@ if not pfUIOctoSCRMBroken and type(CreateFrame) == "function" then
   local off = CreateFrame("Frame")
   off:RegisterEvent("ADDON_LOADED")
   off:SetScript("OnEvent", function()
-    if arg1 ~= "pfUI" then return end
+    if arg1 ~= UpsiUI_Folder then return end
     this:UnregisterAllEvents()
     local cfg = rawget(_G, "pfUI_config")
     if type(cfg) == "table" and type(cfg.disabled) == "table" and cfg.disabled.scrm == "1" then

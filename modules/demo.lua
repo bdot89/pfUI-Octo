@@ -1,4 +1,4 @@
-pfUI:RegisterModule("demo", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("demo", "vanilla", function ()
   -- pfUI Octo :: Demo mode (19 Nov 2026, phase 1 = the raid demo; user: "a full demo mode ... you can choose what kind
   -- of demo ... watch how it would be in a raid with your options running and edit stuff from here ... run full raid
   -- cycles until you quit it. boss fights everything").

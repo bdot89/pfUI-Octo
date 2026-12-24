@@ -1,4 +1,4 @@
-pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
+if UpsiUI_Skip then return end pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: ruRU text of Octo's own pages (modules/octo-*.lua, gear, meters, swing, ...).
 -- Keys are the English texts exactly as pfUI Octo draws them (tests\run.lua with
 -- PFUI_DUMP_STRINGS=<file> lists them); merged into pfUI's table, an entry pfUI
@@ -1677,7 +1677,7 @@ local words = {
 ["Pulsing inner glow"] = "Пульсирующее внутреннее свечение",
 ["Push 90%"] = "Срыв 90%",
 ["Pushback"] = "Сбивание",
-["Put .wav or .mp3 files in Interface\\AddOns\\pfUI\\img\\sct\\sounds\\custom\\ and type their names here (finishhim.mp3). New files are read when the game starts, not on /reload."] = "Положите файлы .wav или .mp3 в Interface\\AddOns\\pfUI\\img\\sct\\sounds\\custom\\ и введите их имена здесь (finishhim.mp3). Новые файлы читаются при запуске игры, а не при /reload.",
+["Put .wav or .mp3 files in Interface\\AddOns\\UpsiUI (or pfUI)\\img\\sct\\sounds\\custom\\ and type their names here (finishhim.mp3). New files are read when the game starts, not on /reload."] = "Положите файлы .wav или .mp3 в Interface\\AddOns\\UpsiUI (or pfUI)\\img\\sct\\sounds\\custom\\ и введите их имена здесь (finishhim.mp3). Новые файлы читаются при запуске игры, а не при /reload.",
 ["Put back after"] = "Вернуть через",
 ["Put every part back"] = "Вернуть все части",
 ["Put it back"] = "Вернуть",

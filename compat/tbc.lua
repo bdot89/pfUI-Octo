@@ -1,4 +1,4 @@
--- load pfUI environment
+if UpsiUI_Skip then return end -- load pfUI environment
 setfenv(1, pfUI:GetEnvironment())
 if pfUI.expansion ~= "tbc" then return end
 

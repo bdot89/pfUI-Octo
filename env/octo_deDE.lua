@@ -1,4 +1,4 @@
-pfUI_LangFile("deDE", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
+if UpsiUI_Skip then return end pfUI_LangFile("deDE", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: deDE text of Octo's own pages (modules/octo-*.lua, gear, meters, swing, ...).
 -- Keys are the English texts exactly as pfUI Octo draws them (tests\run.lua with
 -- PFUI_DUMP_STRINGS=<file> lists them); merged into pfUI's table, an entry pfUI
@@ -1662,7 +1662,7 @@ local words = {
 ["Pulsing inner glow"] = "Pulsierendes inneres Leuchten",
 ["Push 90%"] = "Schub 90%",
 ["Pushback"] = "Zurückstoßen",
-["Put .wav or .mp3 files in Interface\\AddOns\\pfUI\\img\\sct\\sounds\\custom\\ and type their names here (finishhim.mp3). New files are read when the game starts, not on /reload."] = "Lege .wav- oder .mp3-Dateien in Interface\\AddOns\\pfUI\\img\\sct\\sounds\\custom\\ ab und tippe ihre Namen hier ein (finishhim.mp3). Neue Dateien werden beim Spielstart gelesen, nicht bei /reload.",
+["Put .wav or .mp3 files in Interface\\AddOns\\UpsiUI (or pfUI)\\img\\sct\\sounds\\custom\\ and type their names here (finishhim.mp3). New files are read when the game starts, not on /reload."] = "Lege .wav- oder .mp3-Dateien in Interface\\AddOns\\UpsiUI (or pfUI)\\img\\sct\\sounds\\custom\\ ab und tippe ihre Namen hier ein (finishhim.mp3). Neue Dateien werden beim Spielstart gelesen, nicht bei /reload.",
 ["Put back after"] = "Zurücksetzen nach",
 ["Put every part back"] = "Jeden Teil zurücksetzen",
 ["Put it back"] = "Zurücksetzen",

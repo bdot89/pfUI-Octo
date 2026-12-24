@@ -1,4 +1,4 @@
-pfUI:RegisterModule("castbar-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("castbar-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the Castbar page (user, 22 Oct 2026: "give this a preview
   -- window also with a animated cast bar"). Under Unit Frames, in place of
   -- pfUI's Castbar page (hidden). Tabs Player / Target / Focus; a pinned

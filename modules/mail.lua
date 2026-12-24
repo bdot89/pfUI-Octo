@@ -1,4 +1,4 @@
-pfUI:RegisterModule("mail", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("mail", "vanilla", function ()
   -- pfUI Octo :: mailbox (16 Nov 2026; user, with TurtleMail: "make it our own make it better ... There
   -- should be no times when loot is locking out collecting in our mail for example having pvp marks").
   -- Our own window in place of the game's at a mailbox: the whole inbox in one list, Collect all, a

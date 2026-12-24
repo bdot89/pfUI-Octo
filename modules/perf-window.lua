@@ -1,4 +1,4 @@
-pfUI:RegisterModule("perf-window", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("perf-window", "vanilla", function ()
   -- pfUI Octo :: live performance window (17 Nov 2026; Geekoi on Discord: "make view of pfperf same as in pfDebug?
   -- A separate window where I can monitor in realtime. Since last updates when I use pfui and try start Scan of
   -- pfDebug my game crashes").
@@ -644,7 +644,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
     local e = this.e
     if not e then return end
     GameTooltip:SetOwner(this, "ANCHOR_CURSOR")
-    GameTooltip:SetText(e.name == "pfUI" and "UpsiUI" or e.name, 1, 1, 1)
+    GameTooltip:SetText(e.name == UpsiUI_Folder and "UpsiUI" or e.name, 1, 1, 1)
     GameTooltip:AddDoubleLine("Memory", MB(e.kb), .7, .7, .7, 1, 1, 1)
     GameTooltip:AddDoubleLine("Of everything", F(100 * e.kb / math.max(1, PW.mapTotal or 1), 1) .. "%", .7, .7, .7, 1, 1, 1)
     if e.rest then
@@ -653,7 +653,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
       local most = math.min(15, table.getn(e.small))
       for i = 1, most do GameTooltip:AddDoubleLine(e.small[i].name, MB(e.small[i].kb), .85, .85, .85, .85, .85, .85) end
       if table.getn(e.small) > most then GameTooltip:AddLine("and " .. (table.getn(e.small) - most) .. " more", .7, .7, .7) end
-    elseif e.name == "pfUI" then
+    elseif e.name == UpsiUI_Folder then
       GameTooltip:AddLine("All of UpsiUI together, with everything built into it (UpsiQuest, meters, loot browser ...). The game cannot count its parts.", .7, .7, .7, 1)
     end
     GameTooltip:Show()
@@ -708,7 +708,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
           b.size:SetFont(pfUI.font_default, math.max(9, big - 2), "OUTLINE")
           b.name.fitFull, b.size.fitFull = nil, nil
         end
-        if w >= 34 and h >= big + 6 then PW.Fit(b.name, e.name == "pfUI" and "UpsiUI" or e.name, w - 8) b.name:Show() else b.name:Hide() end
+        if w >= 34 and h >= big + 6 then PW.Fit(b.name, e.name == UpsiUI_Folder and "UpsiUI" or e.name, w - 8) b.name:Show() else b.name:Hide() end
         if w >= 46 and h >= 2 * big + 10 then
           PW.Fit(b.size, MB(e.kb) .. (w >= 130 and ("  -  " .. F(100 * e.kb / total, 0) .. "%") or ""), w - 8)
           b.size:Show()

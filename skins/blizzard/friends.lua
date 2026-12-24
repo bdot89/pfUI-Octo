@@ -1,4 +1,4 @@
-pfUI:RegisterSkin("Friends", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterSkin("Friends", "vanilla:tbc", function ()
   local rawborder, border = GetBorderSize()
   local bpad = rawborder > 1 and border - GetPerfectPixel() or GetPerfectPixel()
   local maxtab = pfUI.expansion == "vanilla" and 4 or 5

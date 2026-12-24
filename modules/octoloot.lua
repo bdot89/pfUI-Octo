@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
   -- pfUI Octo :: OctoLoot (26 Nov 2026). User with Atlas-CFM: "How heavy would this be ... could we make this and not
   -- make it effect raid and infight performance", then "Own load-on-demand", the OctoWoW database (octowow.st/db) as
   -- the source, "Keep loot the same so it isn't showing greys ... look better run faster ... artwork where needed for
@@ -22,10 +22,10 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
   local WHITE = "Interface\\Buttons\\WHITE8X8"
   local GLUE = "Interface\\Glues\\LoadingScreens\\"
   local ICONS = "Interface\\Icons\\"
-  local FONT = "Interface\\AddOns\\pfUI\\fonts\\"
+  local FONT = pfUI_DIR .. "fonts\\"
   -- (29 Nov 2026, user: "get all the pictures and put them in ours so it doesn't need this folder") Atlas-CFM's map
   -- pictures, copied into pfUI with their GPL-2 licence (img\octoloot-maps\README.txt); Atlas-CFM is no longer needed
-  local MAPS = "Interface\\AddOns\\pfUI\\img\\octoloot-maps\\"
+  local MAPS = pfUI_DIR .. "img\\octoloot-maps\\"
 
   C.octoloot = C.octoloot or {}
   local function S(k, d) local v = C.octoloot[k] if v == nil then return d end return v end
@@ -1009,7 +1009,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     f.topLine:SetPoint("BOTTOMRIGHT", top, "BOTTOMRIGHT", 0, 0)
     f.topLine:SetHeight(2)
     local glyph = top:CreateTexture(nil, "ARTWORK")
-    glyph:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\icons\\loot")
+    glyph:SetTexture(pfUI_DIR .. "img\\octo\\icons\\loot")
     glyph:SetWidth(30) glyph:SetHeight(30)
     glyph:SetPoint("LEFT", top, "LEFT", 14, 0)
     glyph:SetVertexColor(1, .82, .2, 1)
@@ -1309,7 +1309,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
       r.hl:SetAllPoints(r)
       -- the map number in a small disc
       r.disc = r:CreateTexture(nil, "ARTWORK")
-      r.disc:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\disc")
+      r.disc:SetTexture(pfUI_DIR .. "img\\octo\\disc")
       r.disc:SetWidth(20) r.disc:SetHeight(20)
       r.disc:SetPoint("LEFT", r, "LEFT", 8, 0)
       r.num = Font(r:CreateFontString(nil, "OVERLAY"), 10, { 1, 1, 1 }, FONT .. "Expressway.ttf")
@@ -2255,8 +2255,8 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
   -- (26 Nov 2026, Lo5t1ncyb3r: "octoloot is really neat too ... just need the world markers") every dungeon / raid
   -- entrance and world boss on its zone's map: our own pins (tools\mklootpins.c), hover = what it is, click = OctoLoot
   -- on it. Only the data's small M lines are read (OL.Marks), not the whole text, and only while the map is open.
-  local PINS = "Interface\\AddOns\\pfUI\\img\\octoloot\\"
-  local BADGE = "Interface\\AddOns\\pfUI\\img\\transports\\"
+  local PINS = pfUI_DIR .. "img\\octoloot\\"
+  local BADGE = pfUI_DIR .. "img\\transports\\"
   OL.PINCOLOR = { d = { .35, .85, .55 }, r = { 1, .45, .2 }, w = { .75, .45, 1 } }
   OL.PINART = { d = "dungeon", r = "raid", w = "worldboss" }
 
@@ -2588,7 +2588,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     b.ring:SetAllPoints(b)
     b.ring:SetVertexColor(1, .82, .2, 1)
     b.pic = b:CreateTexture(nil, "ARTWORK")
-    b.pic:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\icons\\loot")
+    b.pic:SetTexture(pfUI_DIR .. "img\\octo\\icons\\loot")
     b.pic:SetPoint("TOPLEFT", b, "TOPLEFT", 6, -6)
     b.pic:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -6, 6)
     b.pic:SetVertexColor(1, .82, .2, 1)

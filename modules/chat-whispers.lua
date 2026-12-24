@@ -1,4 +1,4 @@
-pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("chat-whispers", "vanilla:tbc", function ()
   -- pfUI Octo :: whisper window (chat phase 3, docs\chat-spec.md, 23 Oct
   -- 2026; the user asked for "automatic whisper window options" from Prat -
   -- Prat hands this to WIM; both are other people's code, nothing copied).

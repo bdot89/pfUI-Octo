@@ -1,4 +1,4 @@
-pfUI:RegisterModule("art", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("art", "vanilla:tbc", function ()
   -- pfUI Octo :: art sets (5 Nov 2026; user: "everything looks cheap, the elite marks ...
   -- raid marks look bad on targets and frames ... ART WORK ALL OVER"). Pictures drawn by
   -- tools\MakeMarkArt.ps1 (img\marks, img\elite); chosen on the Art page.
@@ -10,7 +10,7 @@ pfUI:RegisterModule("art", "vanilla:tbc", function ()
   -- on a texture first, then the cell. Marks need a reload to change.
   local A = {}
   pfUI.art = A
-  local DIR = "Interface\\AddOns\\pfUI\\img\\"
+  local DIR = pfUI_DIR .. "img\\"
   A.MARKS = {
     { key = "pfui", label = "UpsiUI's own" },
     { key = "gloss", label = "Glossy 3D", tex = DIR .. "marks\\gloss" },

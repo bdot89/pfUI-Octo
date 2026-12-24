@@ -1,4 +1,4 @@
--- Enchant panels: a list of the enchants on a player's gear that slides out to the right
+if UpsiUI_Skip then return end -- Enchant panels: a list of the enchants on a player's gear that slides out to the right
 -- of the character frame (your gear) and of the inspect frame (the inspected player's gear).
 -- Toggled by the button left of the main hand slot, /bcs enchants or /bcs inspect.
 local _G = _G or getfenv(0)

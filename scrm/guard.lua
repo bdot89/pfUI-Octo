@@ -1,4 +1,4 @@
--- pfUI Octo: SuperCleveRoidMacros built in (20 Nov 2026, user: "merge the SCRM into this version so it works
+if UpsiUI_Skip then return end -- pfUI Octo: SuperCleveRoidMacros built in (20 Nov 2026, user: "merge the SCRM into this version so it works
 -- across all it will fetch over any you had and just carry on working"). tools\Sync-SCRM.ps1 copies it here with
 -- a guard line on every file. This copy steps aside when:
 --   - another macro add-on is switched on: a separate SuperCleveRoidMacros (any folder name with "cleveroid"),
@@ -65,7 +65,7 @@ if type(CreateFrame) == "function" then
   local imp = CreateFrame("Frame")
   imp:RegisterEvent("ADDON_LOADED")
   imp:SetScript("OnEvent", function()
-    if arg1 ~= "pfUI" or not pfUIOctoSCRM then return end
+    if arg1 ~= UpsiUI_Folder or not pfUIOctoSCRM then return end
     pfUIOctoSCRMImport()
   end)
 end

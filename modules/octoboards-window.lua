@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octoboards-window", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octoboards-window", "vanilla", function ()
   -- pfUI Octo :: OctoBoards window (26 Nov 2026): one window, three tabs - Awards (tonight's podium and award cards on the
   -- raid's own loading-screen art), Boards (categories left, ranked rows right, scope and period chips) and Player (a
   -- player's card: crowns, every number with its rank). Clicking a name anywhere opens that player's card.
@@ -10,7 +10,7 @@ pfUI:RegisterModule("octoboards-window", "vanilla", function ()
     line = { .23, .24, .27 }, text = { .92, .92, .93 }, dim = { .6, .61, .65 }, accent = { .2, .7, 1 }, label = { .52, .53, .57 } }
   local ICON = "Interface\\Icons\\"
   local GLUE = "Interface\\Glues\\LoadingScreens\\"
-  local FONTS = "Interface\\AddOns\\pfUI\\fonts\\"
+  local FONTS = pfUI_DIR .. "fonts\\"
   local TITLE = FONTS .. "FiraSansCondensed-SemiBold.ttf"
   local BODY = FONTS .. "FiraSansCondensed-Regular.ttf"
   local WHITE = "Interface\\Buttons\\WHITE8X8"

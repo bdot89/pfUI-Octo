@@ -1,4 +1,4 @@
-pfUI:RegisterModule("keymap", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function ()
   -- pfUI Octo :: Key Map - a picture of your keyboard with what every key does.
   -- User, 20 Oct 2026 (screenshot of a retail "KeyMap" addon): the Keybinds
   -- button offers the original hover binding or this keyboard layout.

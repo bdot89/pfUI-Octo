@@ -1,4 +1,4 @@
--- adds class colored circles on world and battlefield map
+if UpsiUI_Skip then return end -- adds class colored circles on world and battlefield map
 pfUI:RegisterModule("mapcolors", function ()
   local button_cache = {}
 

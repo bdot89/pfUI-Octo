@@ -1,4 +1,4 @@
-pfUI_LangFile("esES", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
+if UpsiUI_Skip then return end pfUI_LangFile("esES", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: esES text of Octo's own pages (modules/octo-*.lua, gear, meters, swing, ...).
 -- Keys are the English texts exactly as pfUI Octo draws them (tests\run.lua with
 -- PFUI_DUMP_STRINGS=<file> lists them); merged into pfUI's table, an entry pfUI
@@ -1690,7 +1690,7 @@ local words = {
 ["Pulsing inner glow"] = "Resplandor interior pulsante",
 ["Push 90%"] = "Empujar 90%",
 ["Pushback"] = "Retroceso",
-["Put .wav or .mp3 files in Interface\\AddOns\\pfUI\\img\\sct\\sounds\\custom\\ and type their names here (finishhim.mp3). New files are read when the game starts, not on /reload."] = "Pon archivos .wav o .mp3 en Interface\\AddOns\\pfUI\\img\\sct\\sounds\\custom\\ y escribe aquí sus nombres (finishhim.mp3). Los archivos nuevos se leen al iniciar el juego, no con /reload.",
+["Put .wav or .mp3 files in Interface\\AddOns\\UpsiUI (or pfUI)\\img\\sct\\sounds\\custom\\ and type their names here (finishhim.mp3). New files are read when the game starts, not on /reload."] = "Pon archivos .wav o .mp3 en Interface\\AddOns\\UpsiUI (or pfUI)\\img\\sct\\sounds\\custom\\ y escribe aquí sus nombres (finishhim.mp3). Los archivos nuevos se leen al iniciar el juego, no con /reload.",
 ["Put back after"] = "Restaurar tras",
 ["Put every part back"] = "Restaurar todas las partes",
 ["Put it back"] = "Restaurarlo",

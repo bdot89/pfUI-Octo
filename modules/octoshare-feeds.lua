@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octoshare-feeds", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octoshare-feeds", "vanilla:tbc", function ()
   -- pfUI Octo :: OctoShare feeds (27 Nov 2026, phase 2). The NEW crowd data that nothing shared before, each one a tiny
   -- record through OctoShare.Emit (prefix pfOS) - so it rides the same throttle-safe governor (paced, silent in combat)
   -- and the same realm channel, and is collected by the master the same way. Off unless C.octoshare.enable = "1".

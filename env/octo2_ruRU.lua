@@ -1,4 +1,4 @@
-pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
+if UpsiUI_Skip then return end pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: ruRU text, second round (27 Nov 2026): texts added since the first round (OctoBoards, auctions,
 -- OctoLoot, meters, minigames, OctoRinse...). Keys are the English texts exactly as pfUI Octo draws them.
 local T = pfUI_translation and pfUI_translation["ruRU"]

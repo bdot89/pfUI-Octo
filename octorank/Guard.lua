@@ -1,4 +1,4 @@
---[[--------------------------------------------------------------------
+if UpsiUI_Skip then return end --[[--------------------------------------------------------------------
 	pfUI Octo: OctoRanks (made by tools\Sync-OctoRank.ps1 - do not edit)
 
 	OctoRank built into pfUI. Every file here starts with

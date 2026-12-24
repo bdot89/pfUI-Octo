@@ -78,8 +78,8 @@ local function has(file, text)
   h:close()
   return string.find(s, text, 1, true) and true or false
 end
-ok(has("config.lua", 'arg1 == "pfUI"') and has("quest.lua", 'arg1 == "pfUI"'), "pfQuest starts on UpsiUI's ADDON_LOADED")
-ok(has("config.lua", 'pfQuestConfig.path = "Interface\\\\AddOns\\\\pfUI\\\\pfquest"'), "pfQuest's art is found in pfUI\\pfquest")
+ok(has("config.lua", 'pfQuestConfig.path = pfUI_DIR .. "pfquest"'), "pfQuest's art is found in this folder's pfquest")
+ok(has("config.lua", 'arg1 == UpsiUI_Folder') and has("quest.lua", 'arg1 == UpsiUI_Folder'), "pfQuest starts on UpsiUI's ADDON_LOADED")
 -- (21 Nov 2026, user: "when i do a /db it should bring up the database window") plain /db opens the database window
 ok(has("slashcmd.lua", 'if (input == "" or input == nil) and pfBrowser then') and has("slashcmd.lua", 'string.lower(input) == "help"'),
   "plain /db opens the database window; the command list is /db help")
@@ -95,8 +95,8 @@ do
   end
 end
 -- (11 Nov 2026) lightblade's pfQuest-turtle as the launcher installs it: its pictures, its version
-ok(has("turtle-pfQuest-nameplates.lua", '"Interface\\\\AddOns\\\\pfUI\\\\pfquest\\\\turtle-img\\\\slay"')
-  and not has("turtle-pfQuest-nameplates.lua", "AddOns\\\\pfQuest-turtle"), "pfQuest-turtle's pictures are found in pfUI\\pfquest\\turtle-img")
+ok(has("turtle-pfQuest-nameplates.lua", 'pfUI_DIR .. "pfquest\\\\turtle-img\\\\slay"')
+  and not has("turtle-pfQuest-nameplates.lua", "AddOns\\\\pfQuest-turtle"), "pfQuest-turtle's pictures are found in pfquest\\turtle-img")
 local th = io.open(DIR .. "/pfquest/turtle-img/slay.blp", "rb")
 ok(th ~= nil, "pfQuest-turtle's images are copied") if th then th:close() end
 ok(has("turtle-pfQuest-updater.lua", 'pfQuestOctoMeta("pfQuest-turtle", "Version")')
@@ -122,8 +122,8 @@ ok(pfQuestOctoSkip == false and pfUI == nil and pfUI_config == nil, "no standalo
 do
   local realMeta = rawget(_G, "GetAddOnMetadata")
   _G.GetAddOnMetadata = function(a, f)
-    if a == "pfUI" and f == "X-pfQuest-Version" then return "8.0.51" end
-    if a == "pfUI" and f == "X-pfQuest-Turtle-Version" then return "1.0.39" end
+    if a == UpsiUI_Folder and f == "X-pfQuest-Version" then return "8.0.51" end
+    if a == UpsiUI_Folder and f == "X-pfQuest-Turtle-Version" then return "1.0.39" end
     if a == "pfQuest" then return "7.0.1" end -- an old copy left in AddOns
   end
   ok(pfQuestOctoMeta and pfQuestOctoMeta("pfQuest", "Version") == "8.0.51" and pfQuestOctoMeta("pfQuest-turtle", "Version") == "1.0.39",
@@ -372,17 +372,17 @@ do
     local keepOff = Q.off
     Q.off = nil
     _G.pfQuestOcto, _G.pfQuestOctoSkip = {}, nil
-    _G.pfQuestConfig = { path = "Interface\\AddOns\\pfUI\\pfquest" }
+    _G.pfQuestConfig = { path = pfUI_DIR .. "pfquest" }
     _G.pfQuest_track = {
       mailbox = { { name = "mailbox" }, { addon = "TRACK_MAILBOX", icon = "Interface\\AddOns\\pfQuest\\img\\tracking\\mailbox" } },
       banker = { { name = "banker" }, { addon = "TRACK_BANKER", icon = "Interface\\AddOns\\pfQuest-master\\img\\tracking\\banker" } },
-      trees = { { name = "trees" }, { addon = "TRACK_TREES", icon = "Interface\\AddOns\\pfUI\\pfquest\\turtle-img\\tracking\\trees" } },
+      trees = { { name = "trees" }, { addon = "TRACK_TREES", icon = pfUI_DIR .. "pfquest\\turtle-img\\tracking\\trees" } },
     }
     local n = Q.FixTrackIcons()
-    ok(n == 2 and pfQuest_track.mailbox[2].icon == "Interface\\AddOns\\pfUI\\pfquest\\img\\tracking\\mailbox"
-      and pfQuest_track.banker[2].icon == "Interface\\AddOns\\pfUI\\pfquest\\img\\tracking\\banker",
+    ok(n == 2 and pfQuest_track.mailbox[2].icon == pfUI_DIR .. "pfquest\\img\\tracking\\mailbox"
+      and pfQuest_track.banker[2].icon == pfUI_DIR .. "pfquest\\img\\tracking\\banker",
       "old standalone icon paths point at UpsiUI's copy (" .. tostring(n) .. ")")
-    ok(pfQuest_track.trees[2].icon == "Interface\\AddOns\\pfUI\\pfquest\\turtle-img\\tracking\\trees", "our own paths are left alone")
+    ok(pfQuest_track.trees[2].icon == pfUI_DIR .. "pfquest\\turtle-img\\tracking\\trees", "our own paths are left alone")
     _G.pfQuest_track, _G.pfQuestConfig, _G.pfQuestOcto, _G.pfQuestOctoSkip = keepTrack, keepCfg, keepOcto, keepSkip
     Q.off = keepOff
   end

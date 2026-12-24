@@ -1,4 +1,4 @@
-pfUI:RegisterModule("dots-target", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("dots-target", "vanilla", function ()
   -- pfUI Octo :: OctoDoTs > Target bar (18 Nov 2026; user: "A druid friend wants to be able to track bleeds and his dots on
   -- his target ... a simple bar that is movable ... just be spell icons ... He can choose what he wants to track what
   -- debuffs etc and what to ignore easily with icons in a UI bar add this into a menu in Octo Dots at the top").

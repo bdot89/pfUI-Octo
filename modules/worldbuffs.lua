@@ -1,4 +1,4 @@
-pfUI:RegisterModule("worldbuffs", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("worldbuffs", "vanilla", function ()
   -- pfUI Octo :: world buff drops (21 Nov 2026, Bread on Discord: "Is there an addon that keeps track of when world buffs
   -- are going to go off and what buff it is?"). Written fresh.
   -- A head handed in makes an NPC yell (Orgrimmar, Stormwind, Yojamba Isle); the buff lands on everyone in the zone a few

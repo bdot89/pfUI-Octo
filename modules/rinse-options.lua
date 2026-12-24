@@ -1,4 +1,4 @@
-pfUI:RegisterModule("rinse-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("rinse-options", "vanilla", function ()
   -- pfUI Octo :: the OctoRinse section (17 Nov 2026, modules/rinse.lua). User: "Add this in the list with its own tab it
   -- should be top of the combat list with highlight the same as octodots", "the page ... can have its own clean layout",
   -- "all options where you want it enabled. what bosses you want to setup all with the dungeon lists same as in rinse

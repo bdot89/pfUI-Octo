@@ -1,4 +1,4 @@
-pfUI:RegisterSkin("GM Survey", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterSkin("GM Survey", "vanilla", function ()
   HookAddonOrVariable("Blizzard_GMSurveyUI", function()
     StripTextures(GMSurveyFrame)
     CreateBackdrop(GMSurveyFrame, nil, nil, .75)

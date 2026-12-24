@@ -32,8 +32,8 @@ UI.COL = {
 -- text, semibold for the gold titles and button labels, one size up from WoW's own
 -- (it's narrower). Copies of the WoW font objects OctoRank uses; without CreateFont
 -- on this client the WoW ones stay.
-UI.FONT = "Interface\\AddOns\\pfUI\\fonts\\FiraSansCondensed-Regular.ttf"
-UI.FONT_BOLD = "Interface\\AddOns\\pfUI\\fonts\\FiraSansCondensed-SemiBold.ttf"
+UI.FONT = pfUI_DIR .. "fonts\\FiraSansCondensed-Regular.ttf"
+UI.FONT_BOLD = pfUI_DIR .. "fonts\\FiraSansCondensed-SemiBold.ttf"
 UI.FONTS = {}
 if CreateFont then
 	for _, name in ipairs({ "GameFontNormal", "GameFontNormalSmall", "GameFontNormalLarge",
@@ -2047,4 +2047,4 @@ function UI.UpdateMinimap()
 	placeMini()
 	mini:Show()
 end
-W:On("ADDON_LOADED", function(name) if name == "pfUI" then UI.UpdateMinimap() end end)
+W:On("ADDON_LOADED", function(name) if name == UpsiUI_Folder then UI.UpdateMinimap() end end)

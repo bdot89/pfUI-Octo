@@ -1,4 +1,4 @@
-BCS = BCS or {}
+if UpsiUI_Skip then return end BCS = BCS or {}
 
 BCS["L"] = {
 	SET_PATTERN = "(.+) %(%d/%d%)",

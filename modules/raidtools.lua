@@ -1,4 +1,4 @@
-pfUI:RegisterModule("raidtools", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("raidtools", "vanilla:tbc", function ()
   -- pfUI Octo :: Raid Tools (8 Nov 2026; user with EllesmereUI's Quality of
   -- Life > Raid Tools: "raid markers auto loot everything in here"). Our own
   -- small window, written fresh: Ready Check, Convert to Raid, Disband, a pull

@@ -1,4 +1,4 @@
--- pfUI Octo: pfQuest's files have run (guard.lua): pfUI back under its name
+if UpsiUI_Skip then return end -- pfUI Octo: pfQuest's files have run (guard.lua): pfUI back under its name
 if pfQuestOctoHidden then
   -- (14 Nov 2026, Khijazi: "/db ... clicking on Objects/Items" = browser.lua:532 "attempt to call field
   -- SetButtonFontColor". pfQuest's files ran with a stand-in pfUI (compat\pfUI.lua); what they call later,
@@ -70,7 +70,7 @@ if not pfQuestOctoSkip and (pfMap == nil or brokenTracker or (loadErrors and loa
       -- (27 Nov 2026, Kahno: "overwrites.lua:10: attempt to index global pfDB") no database file loaded at all: files
       -- missing from pfUIpfquestdb (a download that stopped, or antivirus) - say what to do, not an error to report
       if pfDB == nil then
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: |cffff6666UpsiQuest's database files are missing|r from Interface\\AddOns\\pfUI\\pfquest\\db, so quests and map pins are off. "
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: |cffff6666UpsiQuest's database files are missing|r from Interface\\AddOns\\" .. UpsiUI_Folder .. "\\pfquest\\db, so quests and map pins are off. "
           .. "Close the game, delete the pfUI folder and install UpsiUI again (the launcher, or the pfUI.zip download).")
         return
       end

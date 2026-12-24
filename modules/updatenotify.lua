@@ -1,4 +1,4 @@
-pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
   local localversion  = tonumber(pfUI.version.major*10000 + pfUI.version.minor*100 + pfUI.version.fix)
   local loginchannels = { "BATTLEGROUND", "RAID", "GUILD" }
   local groupchannels = { "BATTLEGROUND", "RAID" }
@@ -17,13 +17,13 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
   -- (3 Dec 2026, user: "make sure launcher link is working as it should perfectly with any link we put in")
   -- OctoLauncher's Add custom git addon (read from its app.asar: toGitUrl / isAllowedGitUrl / checkGitUrl) takes
   -- https only, on github.com, gitlab.com, gitea.com, codeberg.org or octowow.st (and their subdomains), adds .git,
-  -- and names the addon FOLDER after the link's last part. So ".../pfUI-Octo" or ".../pfUI/tree/octo" installs into a
+  -- and names the addon FOLDER after the link's last part. So ".../UpsiUI-main" or ".../UpsiUI/tree/octo" installs into a
   -- wrong folder that never loads, and "http://" or a missing "https://" is refused. LauncherLink turns whatever link
   -- we put in (the toc's X-Octo-Launcher, or the default) into the one form that works, or nil.
   local LAUNCHER_HOSTS = { "github.com", "gitlab.com", "gitea.com", "codeberg.org", "octowow.st" }
-  local LAUNCHER_DEFAULT = "https://github.com/bdot89/pfUI"
+  local LAUNCHER_DEFAULT = "https://github.com/bdot89/UpsiUI"
   local function LauncherLink(raw, folder)
-    folder = folder or "pfUI"
+    folder = folder or "UpsiUI" -- (whatever folder this copy runs from: the link is the new one, folder.lua brings the settings over)
     local s = string.gsub(tostring(raw or ""), "^%s+", "")
     s = string.gsub(s, "%s+$", "")
     if s == "" or string.find(s, "%s") then return nil end
@@ -59,10 +59,10 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
     if not owner or not repo then return nil end
     repo = string.gsub(repo, "%.[gG][iI][tT]$", "")
     if string.lower(repo) ~= string.lower(folder) then return nil end
-    -- (GitHub, GitLab, Codeberg and Gitea clone a repo name in any case; the folder must be exactly pfUI)
+    -- (GitHub, GitLab, Codeberg and Gitea clone a repo name in any case; the folder must be exactly UpsiUI)
     return "https://" .. host .. "/" .. owner .. "/" .. folder
   end
-  local tocLink = GetAddOnMetadata and GetAddOnMetadata("pfUI", "X-Octo-Launcher")
+  local tocLink = GetAddOnMetadata and GetAddOnMetadata(UpsiUI_Folder, "X-Octo-Launcher")
   pfUI.octoUpdate = {
     -- the link OctoLauncher takes (Addons > Add custom git addon); every pfUI Octo link to the launcher
     -- (this window, the About page) is this one. Change it in pfUI.toc: ## X-Octo-Launcher

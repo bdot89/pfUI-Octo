@@ -1,4 +1,4 @@
--- skip module initialization on every other client than turtle-wow
+if UpsiUI_Skip then return end -- skip module initialization on every other client than turtle-wow
 if not TargetHPText or not TargetHPPercText then return end
 
 pfUI:RegisterModule("turtle-wow", "vanilla", function ()

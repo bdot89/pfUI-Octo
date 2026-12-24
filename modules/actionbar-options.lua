@@ -1,4 +1,4 @@
-pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the Action Bars section (user, 22 Oct 2026: "the menu inside
   -- our addon should be SIMPLE and CLEAN and PROFESSIONAL"). Five pages:
   -- General (looks, look colours, behaviour), Bars (a tab per bar: layout,

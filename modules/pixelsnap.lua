@@ -1,4 +1,4 @@
--- pfUI Octo :: whole screen pixels everywhere (10 Dec 2026, user: "go over the whole UI and make it pixel perfect").
+if UpsiUI_Skip then return end -- pfUI Octo :: whole screen pixels everywhere (10 Dec 2026, user: "go over the whole UI and make it pixel perfect").
 -- api.lua works out one screen pixel for a frame at the UI's own scale. This file does the rest:
 --   * a frame with a scale of its own (layout mode's size, a target's bigger nameplate, the options window) gets a
 --     border that is whole pixels at THAT scale - before, a "1 pixel" border came out as .7 or 1.3 of one

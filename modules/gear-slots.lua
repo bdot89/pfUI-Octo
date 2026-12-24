@@ -1,4 +1,4 @@
-pfUI:RegisterModule("gear-slots", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("gear-slots", "vanilla", function ()
   -- pfUI Octo :: quick-access slot buttons (24 Oct 2026, gear phase 2; ItemRack's
   -- feature list read, nothing copied). One movable bar of the equipment slots
   -- picked (C.gear.slotlist "16,17,18": on the Slot buttons page, or Alt-click

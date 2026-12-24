@@ -1,4 +1,4 @@
-pfUI:RegisterModule("scrm-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("scrm-options", "vanilla", function ()
   -- pfUI Octo :: the SCRM page (4 Dec 2026, user: "make it more obvious SCRM is in the addon give it its own tab and
   -- edit UI with all options call the tab SCRM"). The built-in SuperCleveRoidMacros (scrm\, tools\Sync-SCRM.ps1) had
   -- only its /cleveroid chat commands. Every setting goes through those same commands, so their side effects

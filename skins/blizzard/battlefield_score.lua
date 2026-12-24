@@ -1,4 +1,4 @@
-pfUI:RegisterSkin("Battlefield Score", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterSkin("Battlefield Score", "vanilla", function ()
   local rawborder, border = GetBorderSize()
   local bpad = rawborder > 1 and border - GetPerfectPixel() or GetPerfectPixel()
 

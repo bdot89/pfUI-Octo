@@ -1,4 +1,4 @@
-pfUI:RegisterModule("bagcategories-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("bagcategories-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the bag categories page (9 Nov 2026, modules/bagcategories.lua).
   -- Its own module so the page - and its on / off switch - stays when the
   -- categories module is switched off. The list in order (click a name to

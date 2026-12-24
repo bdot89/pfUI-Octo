@@ -1,4 +1,4 @@
--- octo (26 Nov 2026, Wolfahrt: "my loading screen is now taking a looong time before connecting ... I suppose this comes
+if UpsiUI_Skip then return end -- octo (26 Nov 2026, Wolfahrt: "my loading screen is now taking a looong time before connecting ... I suppose this comes
 -- from PFUI"): a load clock with the client's own precise timer (debugprofilestop, in WoW.exe). Marks along the way
 -- (pfUI's first file, pfQuest's database and clean-ups, all files read, modules, skins, in the world) and each module's
 -- start; /pfload prints where the time went (kept in pfUI_cache.loadprof for the next session too).
@@ -139,7 +139,7 @@ function pfUIOctoCheck()
   local function YN(v) return v and "yes" or "NO" end
   local cfg = G.pfUI_config or {}
   local dis = cfg.disabled or {}
-  local octo = G.pfUI and G.pfUI.version and G.pfUI.version.octo or (GetAddOnMetadata and GetAddOnMetadata("pfUI", "X-Octo-Version")) or "?"
+  local octo = G.pfUI and G.pfUI.version and G.pfUI.version.octo or (GetAddOnMetadata and GetAddOnMetadata(UpsiUI_Folder, "X-Octo-Version")) or "?"
   Add("UpsiUI check - version " .. tostring(octo) .. ", " .. (date and date("%Y-%m-%d %H:%M") or ""))
   -- the client's DLLs
   local capi = G.CLASSIC_API_VERSION or (G.C_UnitAuras and "yes (no version)") or "NO"
@@ -373,16 +373,8 @@ pfUI.hooks = {}
 pfUI.env = {}
 
 -- detect current addon path
-local tocs = { "", "-master", "-tbc", "-wotlk" }
-for _, name in pairs(tocs) do
-  local current = string.format("pfUI%s", name)
-  local _, title = GetAddOnInfo(current)
-  if title then
-    pfUI.name = current
-    pfUI.path = "Interface\\AddOns\\" .. current
-    break
-  end
-end
+pfUI.name = UpsiUI_Folder -- "pfUI" or "UpsiUI" (folder.lua)
+pfUI.path = "Interface\\AddOns\\" .. UpsiUI_Folder
 
 -- handle/convert media dir paths
 pfUI.media = setmetatable({}, { __index = function(tab,key)
@@ -392,7 +384,7 @@ pfUI.media = setmetatable({}, { __index = function(tab,key)
   elseif strfind(value, "font:") then
     value = string.gsub(value, "font:", pfUI.path .. "\\fonts\\")
   else
-    value = string.gsub(value, "Interface\\AddOns\\pfUI\\", pfUI.path .. "\\")
+    value = UpsiUI_FixPaths(value) -- (another add-on may ask for "Interface\\AddOns\\pfUI\\...")
   end
   rawset(tab,key,value)
   return value
@@ -946,7 +938,7 @@ error = function(msg)
     local ok, st = pcall(debugstack, 2, 12, 4)
     if ok and st then DEFAULT_CHAT_FRAME:AddMessage("|cffcc3333C stack overflow, from:|r " .. string.sub(st, 1, 900)) end
   end
-  if string.find(msg, "AddOns\\pfUI") then
+  if string.find(msg, "AddOns\\" .. UpsiUI_Folder .. "\\", 1, true) then
     DEFAULT_CHAT_FRAME:AddMessage("|cffcc3333ERROR: |cffff5555".. (msg or "nil" ))
   elseif not pfUI_config or (pfUI_config.global and pfUI_config.global.errors == "1") then
     DEFAULT_CHAT_FRAME:AddMessage("|cffcc3333ERROR: |cffff5555".. (msg or "nil" ))

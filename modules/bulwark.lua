@@ -1,4 +1,4 @@
-pfUI:RegisterModule("bulwark", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("bulwark", "vanilla", function ()
   -- pfUI Octo :: Earthen Bulwark bar for tank shamans (18 Nov 2026; Lobo on Discord: "a display that
   -- shows you how much of it you got would be peak", about Call of Elements, which has none).
   -- OctoWoW's talent Elemental Weapons (16266 / 29079 / 29080), Rockbiter part: physical damage builds an
@@ -192,7 +192,7 @@ pfUI:RegisterModule("bulwark", "vanilla", function ()
     local w, h = (BW.attached and BW.attachW) or Num("width", 180), Num("height", 14)
     f:SetWidth(w) f:SetHeight(h)
     local tex = S().texture
-    if not tex or tex == "" then tex = "Interface\\AddOns\\pfUI\\img\\bar_elvui" end
+    if not tex or tex == "" then tex = pfUI_DIR .. "img\\bar_elvui" end
     local font = pfUI.font_unit or pfUI.font_default or STANDARD_TEXT_FONT
     local size = Num("textsize", 11)
     -- (25 Nov 2026, code review: three SetFont and three SetTexture calls ten times a second) the look only when a

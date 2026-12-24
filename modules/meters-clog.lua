@@ -1,4 +1,4 @@
-pfUI:RegisterModule("meters-clog", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("meters-clog", "vanilla", function ()
   -- pfUI Octo :: the meters' main source when ClassicAPI is there (25 Oct 2026; user: "USE IT WHEREVER IT MAKES
   -- pfUI OCTO BETTER"). ClassicAPI's COMBAT_LOG_EVENT_UNFILTERED sends each combat log event retail style: a
   -- subevent, who did it, to whom, the spell, exact numbers (critical / glancing / crushing flags, absorbed,

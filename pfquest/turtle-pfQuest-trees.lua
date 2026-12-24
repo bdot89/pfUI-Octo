@@ -7,7 +7,7 @@ pfDatabase.metaAutoSkills = pfDatabase.metaAutoSkills or {}
 pfDatabase.metaAutoSkills["trees"] = 51
 
 pfDatabase.metaTrackingIcons = pfDatabase.metaTrackingIcons or {}
-pfDatabase.metaTrackingIcons["trees"] = "Interface\\AddOns\\pfUI\\pfquest\\turtle-img\\tracking\\trees"
+pfDatabase.metaTrackingIcons["trees"] = pfUI_DIR .. "pfquest\\turtle-img\\tracking\\trees"
 
 pfDatabase.metaSkillCaptions = pfDatabase.metaSkillCaptions or {}
 pfDatabase.metaSkillCaptions["trees"] = "Survival"
@@ -46,6 +46,6 @@ if pfQuest.RegisterTrackingMenuEntry then
     "Trees & Wood",
     pfDatabase.TrackMeta,
     true,
-    "Interface\\AddOns\\pfUI\\pfquest\\turtle-img\\tracking\\trees",
+    pfUI_DIR .. "pfquest\\turtle-img\\tracking\\trees",
   }, "fish")
 end

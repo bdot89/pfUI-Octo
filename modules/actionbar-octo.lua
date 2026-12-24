@@ -1,4 +1,4 @@
-pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
   -- pfUI Octo action bars: Bartender4's ideas on pfUI's own bars (user, 22 Oct
   -- 2026: "rebuilding the Action bar module ... like Bartender, with as many
   -- options and looks"). Bartender4 is All Rights Reserved: nothing of it is
@@ -28,7 +28,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
   -- ---------------------------------------------------------------- button skins
 
   local WHITE = "Interface\\Buttons\\WHITE8X8"
-  local ART = "Interface\\AddOns\\pfUI\\img\\bars\\"
+  local ART = pfUI_DIR .. "img\\bars\\"
   AB.ART = ART
 
   -- A skin is a set of parts drawn round and over each button (25 Oct 2026,
@@ -490,7 +490,7 @@ pfUI:RegisterModule("actionbar-octo", "vanilla:tbc", function ()
       g.spark = {}
       for i = 1, 4 do
         g.spark[i] = g:CreateTexture(nil, "OVERLAY")
-        g.spark[i]:SetTexture("Interface\\AddOns\\pfUI\\img\\plates\\cp-glow")
+        g.spark[i]:SetTexture(pfUI_DIR .. "img\\plates\\cp-glow")
         g.spark[i]:SetBlendMode("ADD")
       end
       g.inner = g:CreateTexture(nil, "OVERLAY")

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("keybinds", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("keybinds", "vanilla", function ()
   -- pfUI Octo :: Key Bindings - the game's key binding list in pfUI Octo's look.
   -- User, 20 Oct 2026 (screenshot of Blizzard's Key Bindings window): "our
   -- own version of the blizzard keybindings ... a popout window on the right

@@ -1,4 +1,4 @@
--- pfUI Octo :: /pfprof, how much time each part of pfUI takes (9 Nov 2026; user: "make it
+if UpsiUI_Skip then return end -- pfUI Octo :: /pfprof, how much time each part of pfUI takes (9 Nov 2026; user: "make it
 -- run as fast and smooth as possible"). Measure first, then fix what really costs.
 --
 -- The game's own debugprofilestop() reads the CPU clock (milliseconds with a sub-microsecond
@@ -18,7 +18,7 @@ local function Where()
   if type(debugstack) ~= "function" then return nil end
   local ok, s = pcall(debugstack)
   if not ok or type(s) ~= "string" then return nil end
-  for file, line in string.gfind(s, "AddOns\\pfUI\\([^:\n]+):(%d+)") do
+  for file, line in string.gfind(s, "AddOns\\" .. UpsiUI_Folder .. "\\([^:\n]+):(%d+)") do
     -- (17 Nov 2026: modules\perf.lua's CreateFrame wrapper sits in the stack too while measuring - every frame
     -- made then was named "modules\perf.lua:23" in /pfperf; skip it like this file)
     -- (and pfquest\guard.lua's CreateFrame, which notes pfQuest's frames while its files load)

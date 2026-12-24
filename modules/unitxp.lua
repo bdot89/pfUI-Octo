@@ -1,4 +1,4 @@
-pfUI:RegisterModule("unitxp", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("unitxp", "vanilla", function ()
   -- pfUI Octo :: UnitXP_SP3 v92+ on a page of ours (10 Dec 2026, user: "I want to replace our UNITXP with this version
   -- ... make it work amazing in our pfUI"). brues-code's v93 keeps every setting as a game CVar (UXP_...), so this
   -- page reads and writes those; its own window (/unitxp, skinned in thirdparty-vanilla.lua) shows the same values.

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("meters-threat", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("meters-threat", "vanilla", function ()
   -- pfUI Octo threat meter data. The numbers come from the server, asked
   -- the way the TWThreat addon asks (written fresh here: TWThreat has no
   -- licence): every 0.5 s, while you are in a group and your target is a

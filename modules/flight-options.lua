@@ -1,4 +1,4 @@
-pfUI:RegisterModule("flight-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("flight-options", "vanilla", function ()
   -- pfUI Octo :: the Flight timer page (15 Nov 2026, modules/flight.lua), a tab under
   -- Quality of Life: the switch, the bar as it looks (a made-up flight running), what it
   -- shows, its look and the flight times it has learnt.

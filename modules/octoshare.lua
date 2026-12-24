@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octoshare", "vanilla:tbc", function ()
   -- pfUI Octo :: OctoShare (27 Nov 2026; emp + Upsilon on Discord: "put something into pfui ... sends me the master
   -- advanced info to make more fun boards", "we will make users aware of the file ... lightweight and none impactable").
   --

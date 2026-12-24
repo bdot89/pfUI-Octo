@@ -1,4 +1,4 @@
-pfUI:RegisterModule("auction-ledger", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("auction-ledger", "vanilla", function ()
   -- pfUI Octo :: auction house, phase 3 (16 Nov 2026; Bread on Discord: "Will it have a ledger for
   -- real-time sales", with a link to Midas; user: "build the best AH addon ever"). Midas (Rebo) is
   -- MIT; it targets the Classic Era client, so this is written for 1.12 from its feature list:

@@ -222,7 +222,7 @@ local BOOLEAN_CONDITIONALS = {
 local requirementCheckFrame = CreateFrame("Frame")
 requirementCheckFrame:RegisterEvent("ADDON_LOADED")
 requirementCheckFrame:SetScript("OnEvent", function()
-    if arg1 ~= "SuperCleveRoidMacros" and not (pfUIOctoSCRM and arg1 == "pfUI") then return end -- pfUI Octo: built in
+    if arg1 ~= "SuperCleveRoidMacros" and not (pfUIOctoSCRM and arg1 == UpsiUI_Folder) then return end -- pfUI Octo: built in
 
     -- Check requirements immediately when our addon loads
     local hasNampower = (IsSpellInRange ~= nil)
@@ -4659,7 +4659,7 @@ end
 
 function CleveRoids.Frame:ADDON_LOADED(addon)
     -- keep your existing init for CRM:
-    if addon == "CleveRoidMacros" or addon == "SuperCleveRoidMacros" or (pfUIOctoSCRM and addon == "pfUI") then -- pfUI Octo
+    if addon == "CleveRoidMacros" or addon == "SuperCleveRoidMacros" or (pfUIOctoSCRM and addon == UpsiUI_Folder) then -- pfUI Octo
         CleveRoids.InitializeExtensions()
     end
     -- NOTE: SuperMacro hook installation is handled by Compatibility/SuperMacro.lua

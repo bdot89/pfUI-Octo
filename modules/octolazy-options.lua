@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octolazy-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octolazy-options", "vanilla", function ()
   -- pfUI Octo :: the OctoLazy section (16 Nov 2026, modules/octolazy.lua): five tabs - Loot rolls,
   -- Groups, Battlegrounds, NPCs & quests, Bags, chat & more. Its own module so the section and
   -- its on / off switch stay when OctoLazy is switched off (then nothing of it is loaded).

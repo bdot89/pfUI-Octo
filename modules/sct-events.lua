@@ -1,4 +1,4 @@
--- pfUI Octo :: combat text (what is shown) - moved here from the OctoBG addon
+if UpsiUI_Skip then return end -- pfUI Octo :: combat text (what is shown) - moved here from the OctoBG addon
 -- (modules/SCTEvents.lua there) on 19 Oct 2026, unchanged but for the
 -- header; OctoBG's own alerts ("OctoBG alerts") arrive through CT:Notify.
 --

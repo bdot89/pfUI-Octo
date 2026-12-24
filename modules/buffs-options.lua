@@ -1,4 +1,4 @@
-pfUI:RegisterModule("buffs-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("buffs-options", "vanilla", function ()
   -- pfUI Octo :: the Buffs section (24 Oct 2026; user: "we will work on the
   -- buffs after"). One page instead of pfUI's five Buffs pages, with every
   -- one of their settings: a pinned preview drawn with buff.lua's own

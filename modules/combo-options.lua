@@ -1,4 +1,4 @@
-pfUI:RegisterModule("combo-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("combo-options", "vanilla", function ()
   -- pfUI Octo :: Nameplates > Combo points (24 Nov 2026, modules/combo.lua): every combo point setting on one tab of its
   -- own (user: "make them in the menu easy to find and edit"), with a preview that plays them 0 to 5 and spends them -
   -- on a sample plate and on the screen bar - in your settings as you change them.

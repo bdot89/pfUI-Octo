@@ -1,4 +1,4 @@
-pfUI:RegisterModule("swing", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("swing", "vanilla", function ()
   -- pfUI Octo :: swing timers (24 Oct 2026). User: WeaponSwingTimer "in its
   -- own category ... work the same with the same art / bars / colours".
   -- WeaponSwingTimer is GPL-3 and pfUI MIT (user's choice: built in, written
@@ -41,8 +41,8 @@ pfUI:RegisterModule("swing", "vanilla", function ()
   ST.BARS = {
     { key = "classic", label = "Classic", tex = "Interface\\TargetingFrame\\UI-StatusBar" },
     { key = "plain", label = "Plain", tex = "Interface\\Buttons\\WHITE8X8" },
-    { key = "minimal", label = "Minimalist", tex = "Interface\\AddOns\\pfUI\\img\\bars\\bar-minimal" },
-    { key = "cdm", label = "Cooldown Manager", tex = "Interface\\AddOns\\pfUI\\img\\bars\\swing-cdm" },
+    { key = "minimal", label = "Minimalist", tex = pfUI_DIR .. "img\\bars\\bar-minimal" },
+    { key = "cdm", label = "Cooldown Manager", tex = pfUI_DIR .. "img\\bars\\swing-cdm" },
   }
   ST.BORDERS = {
     { key = "classic", label = "Classic cast bar" }, { key = "classicgold", label = "Classic cast bar (gold)" },
@@ -54,7 +54,7 @@ pfUI:RegisterModule("swing", "vanilla", function ()
   -- whole looks in one pick (1 Nov 2026: dennis wanted the bars "more akin to
   -- blizzards frames"; the user: "more styles ... in a tidy drop down with
   -- examples"). bar, border, spark, back opacity; the pieces stay below it.
-  local IMG = "Interface\\AddOns\\pfUI\\img\\"
+  local IMG = pfUI_DIR .. "img\\"
   ST.STYLES = {
     { key = "modern", label = "Modern", bar = IMG .. "bars\\bar-smooth", border = "pixel", spark = "1", backalpha = ".6", height = "18", me = ".25,.62,1,1", them = ".95,.32,.28,1",
       sparkstyle = "line", shadow = "5", icon = "1" },
@@ -122,7 +122,7 @@ pfUI:RegisterModule("swing", "vanilla", function ()
   end
   local SPARK = "Interface\\CastingBar\\UI-CastingBar-Spark"
   local CASTBORDER = "Interface\\CastingBar\\UI-CastingBar-Border"
-  local ART = "Interface\\AddOns\\pfUI\\img\\bars\\"
+  local ART = pfUI_DIR .. "img\\bars\\"
 
   -- ---------------------------------------------------------------- drawing
   -- (22 Dec 2026, user: "look at the edges of the bars also the shadowing ... make it all perfect pixel" and "should be

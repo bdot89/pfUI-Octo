@@ -1,4 +1,4 @@
-pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("sellvalue", "vanilla:tbc", function ()
   -- The price in item tooltips. (22 Dec 2026, Morlitanan: "I really like and want the coins look ... bring back coins at
   -- all times ... just with UI font", no "big empty spacing"; user: "make them able to edit it also") One drawing for all
   -- of it: bags, links and the game's own row at a merchant (SetTooltipMoney), in the tooltip's own font.

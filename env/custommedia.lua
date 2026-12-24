@@ -1,4 +1,4 @@
--- pfUI Octo: the pictures and fonts of pfUI-CustomMedia (MIT, Mr_Rosh, github.com/mr-rosh/pfUI-CustomMedia),
+if UpsiUI_Skip then return end -- pfUI Octo: the pictures and fonts of pfUI-CustomMedia (MIT, Mr_Rosh, github.com/mr-rosh/pfUI-CustomMedia),
 -- files in pfUI\custommedia (licence: custommedia\LICENSE-pfUI-CustomMedia.txt). Made by tools\MakeCustomMediaList.ps1.
 -- bars = statusbars\<name>.tga, fonts = { file, label }, gryphons = { label, file }, backgrounds = backgrounds\<name>.tga
 pfUI_customMediaList = {

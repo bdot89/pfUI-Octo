@@ -1,4 +1,4 @@
-pfUI:RegisterModule("gather-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("gather-options", "vanilla", function ()
   -- pfUI Octo :: the Gathering page (9 Nov 2026, modules/gather.lua), a tab
   -- under Quality of Life: the switch, a live line, the box's look, and
   -- Off / Show / Priority for every herb and ore node.

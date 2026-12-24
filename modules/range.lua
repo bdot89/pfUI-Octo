@@ -1,4 +1,4 @@
-pfUI:RegisterModule("range", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("range", "vanilla", function ()
   -- pfUI Octo :: target range (6 Nov 2026; user: "add range into my target frame ... a lot better and
   -- accurate ... tidy and neat"; their own Rangecheck addon was the model). A small frame under the target
   -- frame (movable: Move Frames; right-click it there = its options), shown while you have a target:

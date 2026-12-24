@@ -1,4 +1,4 @@
-pfUI:RegisterModule("framefade", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("framefade", "vanilla:tbc", function ()
   -- pfUI Octo :: Frame fade (24 Nov 2026; Lo5t1ncyb3r on Discord: FrameFade by Grylls "for the immersion if someone
   -- wants it"). FrameFade (MIT, GryllsAddons; archive github.com/neimad-mp/FrameFade) hid the player and pet frames at
   -- once while you were full, idle, without a target and out of combat, and stopped pfUI's frame OnUpdate to do it.

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("swing-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("swing-options", "vanilla", function ()
   -- pfUI Octo :: the Swing Timer section (24 Oct 2026, modules/swing.lua).
   -- One page with every setting of WeaponSwingTimer's bars (its option list
   -- as the model; GPL-3, nothing copied), a pinned preview that runs the

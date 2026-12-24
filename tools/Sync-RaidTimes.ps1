@@ -8,7 +8,7 @@
 param([string]$AddOns = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))
 $ErrorActionPreference = "Stop"
 $utf8 = New-Object Text.UTF8Encoding($false)
-$dst = Join-Path $AddOns "pfUI\octorank\RaidTimes.lua"
+$dst = Join-Path (Split-Path -Parent $PSScriptRoot) "octorank\RaidTimes.lua"
 $skip = "if ORANK_SKIP then return end "
 
 function Read-Synced($path) {

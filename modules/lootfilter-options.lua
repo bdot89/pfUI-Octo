@@ -1,4 +1,4 @@
-pfUI:RegisterModule("lootfilter-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("lootfilter-options", "vanilla", function ()
   -- pfUI Octo :: the Loot Filter page (9 Nov 2026, modules/lootfilter.lua),
   -- under Quality of Life: the module switch, what it left this session,
   -- the rules top to bottom, and a box to try them on an item.

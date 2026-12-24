@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octoshare-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octoshare-options", "vanilla", function ()
   -- pfUI Octo :: the Data sharing page (Quality of Life, 27 Nov 2026). One honest place that lists everything pfUI Octo
   -- shares with other players, lets you turn each off, and holds the OctoShare collector + new-feed switches. This page
   -- is the "make users aware" the feature was asked to have - nothing is hidden.

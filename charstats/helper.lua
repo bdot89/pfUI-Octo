@@ -1,4 +1,4 @@
-local _G = _G or getfenv(0)
+if UpsiUI_Skip then return end local _G = _G or getfenv(0)
 
 BCS = BCS or {}
 

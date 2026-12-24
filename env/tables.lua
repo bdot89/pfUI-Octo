@@ -1,4 +1,4 @@
--- this table is added in later expansions
+if UpsiUI_Skip then return end -- this table is added in later expansions
 CLASS_SORT_ORDER = CLASS_SORT_ORDER or {
   "WARRIOR",
   "DEATHKNIGHT",

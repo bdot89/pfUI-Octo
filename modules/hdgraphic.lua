@@ -1,4 +1,4 @@
-pfUI:RegisterModule("hdgraphic", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("hdgraphic", "vanilla", function ()
   -- inject video settings to provide advanced slider values (the slider list
   -- can be made later or not at all - newer ClassicAPI builds, 31 Oct 2026)
   if _G.OptionsFrameSliders and _G.OptionsFrameSliders[3] then

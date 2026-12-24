@@ -1,4 +1,4 @@
-local slots = {
+if UpsiUI_Skip then return end local slots = {
   "HeadSlot",
   "NeckSlot",
   "ShoulderSlot",

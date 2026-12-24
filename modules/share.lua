@@ -1,4 +1,4 @@
-pfUI:RegisterModule("share", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("share", "vanilla:tbc", function ()
   -- (16 Nov 2026) written into one table of lines and joined once: adding to one
   -- long string line after line copied it every time (the export froze the game)
   local function write(out, tbl, comp, name, ignored, spacing)
@@ -53,6 +53,7 @@ pfUI:RegisterModule("share", "vanilla:tbc", function ()
   --   ["key"] = 12.5,          },  or  }
   -- returns: the table, or nil and a message with the bad line number
   local function parse(text)
+    text = UpsiUI_FixPaths(text)
     if type(text) ~= "string" or string.len(text) > 2000000 then return nil, "no text" end
     local root, stack, depth, lineno, skipped = nil, {}, 0, 0, 0
     local ESC = { n = "\n", r = "\r" }
@@ -406,6 +407,7 @@ pfUI:RegisterModule("share", "vanilla:tbc", function ()
   end
 
   local function compress(input)
+    input = UpsiUI_FixPaths(input, "pfUI") -- (see pfUI.share below)
     -- based on Rochet2's lzw compression
     if type(input) ~= "string" then
       return nil
@@ -553,6 +555,11 @@ pfUI:RegisterModule("share", "vanilla:tbc", function ()
     B64VAL[c] = i - 1
   end
   local floor = math.floor
+
+  local unpackText = decompress
+  function decompress(input, max)
+    return UpsiUI_FixPaths(unpackText(input, max))
+  end
 
   local function enc(to_encode)
     local len = string.len(to_encode)
@@ -912,6 +919,8 @@ pfUI:RegisterModule("share", "vanilla:tbc", function ()
     end
 
     -- for tests\run.lua and other modules
+    -- (24 Dec 2026) a shared string always names the pictures' folder pfUI, whichever this one is called: every version,
+    -- old ones too, can read it. What comes in gets this folder's name.
     pfUI.share = { serialize = serialize, parse = parse, preview = preview, import = import,
                    sections = sections, importPicked = importPicked, Pick = Pick, defaults = defaults,
                    compress = compress, decompress = decompress, enc = enc, dec = dec }

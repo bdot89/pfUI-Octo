@@ -1,4 +1,4 @@
--- pfUI Octo: the ElvUI-style look.
+if UpsiUI_Skip then return end -- pfUI Octo: the ElvUI-style look.
 --
 -- pfUI.octo.look holds only appearance settings: 1px black pixel borders,
 -- near-black backdrops, PT Sans Narrow text with Expressway numbers and the
@@ -11,8 +11,8 @@
 
 pfUI.octo = pfUI.octo or {}
 
-local FONT = "Interface\\AddOns\\pfUI\\fonts\\"
-local BAR = "Interface\\AddOns\\pfUI\\img\\bar_elvui"
+local FONT = pfUI_DIR .. "fonts\\"
+local BAR = pfUI_DIR .. "img\\bar_elvui"
 local TEXT = FONT .. "PT-Sans-Narrow-Bold.ttf"
 local NUMBERS = FONT .. "Expressway.ttf"
 

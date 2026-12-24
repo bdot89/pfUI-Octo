@@ -1,4 +1,4 @@
-pfUI:RegisterSkin("Group Finder", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterSkin("Group Finder", "vanilla", function ()
   -- pfUI Octo (22 Nov 2026, Lobo: "some screens that do not take the pfui screen look. like looking for group stuff
   -- all seem to be the default blizzard ui"). OctoWoW's own group finder (Turtle-style "LFT", in the client's
   -- FrameXML\LFT, patch-4 / patch-5): the Group Finder window (Group Browser / Dungeon Finder tabs, the new group

@@ -1,4 +1,4 @@
--- pfUI Octo: login screen account panel, in-game half (11 Dec 2026, from AddOns\OctoAccounts).
+if UpsiUI_Skip then return end -- pfUI Octo: login screen account panel, in-game half (11 Dec 2026, from AddOns\OctoAccounts).
 -- The login screen (Data\patch-l.mpq, put in by tools\Sync-LoginScreen.ps1 before the game starts) can't run addons;
 -- it reads the CVar octoAcctInfo, which the game saves to WTF\Config.wtf. One line per character:
 --   realm:name:faction(A/H):copper:newmail(0/1):guild:class:level:time   lines joined with ";"

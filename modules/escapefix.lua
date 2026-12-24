@@ -1,4 +1,4 @@
-pfUI:RegisterModule("escapefix", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("escapefix", "vanilla", function ()
   -- pfUI Octo :: Escape always reaches the game menu (17 Nov 2026, user: "when i press escape to open the
   -- main menu sometimes it stops working for no reason").
   --

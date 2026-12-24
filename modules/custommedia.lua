@@ -1,4 +1,4 @@
-pfUI:RegisterModule("custommedia", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("custommedia", "vanilla:tbc", function ()
   -- pfUI Octo :: pfUI-CustomMedia built in (7 Nov 2026; user: "look at the actual media all this should be added like
   -- for like, all our drop downs should have these looks to pick and more"). The add-on is Mr_Rosh's,
   -- github.com/mr-rosh/pfUI-CustomMedia, MIT (custommedia\LICENSE-pfUI-CustomMedia.txt): 404 status bar
@@ -15,7 +15,7 @@ pfUI:RegisterModule("custommedia", "vanilla:tbc", function ()
   if not L then return end
   local CM = {}
   pfUI.custommedia = CM
-  CM.DIR = "Interface\\AddOns\\pfUI\\custommedia\\"
+  CM.DIR = pfUI_DIR .. "custommedia\\"
   CM.list = L
   local DIR = CM.DIR
 
@@ -66,7 +66,7 @@ pfUI:RegisterModule("custommedia", "vanilla:tbc", function ()
       local seen = {}
       for _, e in ipairs(fonts) do seen[e] = true end
       for _, f in ipairs(CM.SHARED) do
-        local e = "Interface\\AddOns\\pfUI\\fonts\\" .. f[1] .. ":" .. f[2]
+        local e = pfUI_DIR .. "fonts\\" .. f[1] .. ":" .. f[2]
         if not seen[e] then Add(fonts, e, seen) added = added + 1 end
       end
     end

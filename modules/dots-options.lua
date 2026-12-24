@@ -1,4 +1,4 @@
-pfUI:RegisterModule("dots-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("dots-options", "vanilla", function ()
   -- pfUI Octo :: the OctoDoTs section (16 Nov 2026, modules/dots.lua). The user sent screenshots of
   -- Cursive-Raid's six tabs: "im sure we can do alot better but these should still be there". So the pages
   -- are Cursive's tabs - General, Raid, Class, Display, Filter, Profiles - with every one of its options,
@@ -485,7 +485,7 @@ pfUI:RegisterModule("dots-options", "vanilla", function ()
   -- ---------------------------------------------------------------- Display
 
   local function BarList()
-    local out = { { key = "Interface\\AddOns\\pfUI\\img\\bar_elvui", label = "ElvUI", texture = "Interface\\AddOns\\pfUI\\img\\bar_elvui" },
+    local out = { { key = pfUI_DIR .. "img\\bar_elvui", label = "ElvUI", texture = pfUI_DIR .. "img\\bar_elvui" },
                   { key = "Interface\\TargetingFrame\\UI-StatusBar", label = "Blizzard (Cursive)", texture = "Interface\\TargetingFrame\\UI-StatusBar" } }
     local list = pfUI.gui and pfUI.gui.dropdowns and pfUI.gui.dropdowns.uf_bartexture
     for _, e in ipairs(list or {}) do

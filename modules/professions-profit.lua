@@ -1,4 +1,4 @@
-pfUI:RegisterModule("professions-profit", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("professions-profit", "vanilla", function ()
   -- pfUI Octo :: what a craft costs against what it sells for (25 Nov 2026, Wolfahrt on Discord: "the total price of comp
   -- VS the selling price of the crafted item (and raw gold difference). Even better: to also classify crafts by this added
   -- raw gold difference"). Prices from pfUI's auction house (AH.Value: the usual buyout each, from every search and scan

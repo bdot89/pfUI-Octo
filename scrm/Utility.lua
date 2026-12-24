@@ -3501,7 +3501,7 @@ end)() or false
 
 ev:SetScript("OnEvent", function()
   -- Initialize pfUI integration when pfUI loads
-  if event == "ADDON_LOADED" and arg1 == "pfUI" then
+  if event == "ADDON_LOADED" and arg1 == UpsiUI_Folder then
     -- Defer initialization slightly to ensure pfUI.version is populated
     local initFrame = CreateFrame("Frame")
     local initTimer = 0

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("plates-auras", "vanilla:tbc", function ()
   -- pfUI Octo nameplates, phase 2: Plater's auras (docs\plates-spec.md).
   --   row      debuffs (yours, crowd control, or all) then the enemy's buffs
   --            (important ones, or all) above the name: icon, timer, stacks,

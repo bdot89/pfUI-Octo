@@ -1,4 +1,4 @@
-pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
   -- The install wizard, laid out like ElvUI's installer: one window with the
   -- steps listed on the left, the current step's text and choices on the
   -- right, and Previous / Next / Skip at the bottom. Each step stays a

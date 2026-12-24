@@ -1,4 +1,4 @@
-pfUI:RegisterModule("autoloot-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("autoloot-options", "vanilla", function ()
   -- pfUI Octo :: the Auto Loot page (4 Nov 2026, modules/autoloot.lua): its own
   -- topic in the list, every setting on one page, a live status line.
   local OU = pfUI.octoui

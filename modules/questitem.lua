@@ -1,4 +1,4 @@
-pfUI:RegisterModule("questitem", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("questitem", function ()
   local questlog = {}
   local itemcache = {}
 

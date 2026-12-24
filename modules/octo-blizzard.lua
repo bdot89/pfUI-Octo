@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octo-blizzard", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octo-blizzard", "vanilla", function ()
   -- pfUI Octo :: one switch per section between pfUI Octo's version and
   -- Blizzard's own, live, no reload (user, 23 Oct 2026: "turning on will put
   -- on the addons version of this turning off will put it back to your

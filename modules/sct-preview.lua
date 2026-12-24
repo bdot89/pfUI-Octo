@@ -1,4 +1,4 @@
-pfUI:RegisterModule("sct-preview", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("sct-preview", "vanilla", function ()
   -- pfUI Octo :: combat text preview (user, 22 Oct 2026: "a preview box for
   -- our SCT showing what each does, what it looks like, how it animates,
   -- where it animates ... a mock screen"). A small copy of your screen: every
@@ -322,7 +322,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
       Line(1, VH, 0, 0, .25)
     end
     local me = scr:CreateTexture(nil, "ARTWORK")
-    me:SetTexture("Interface\\AddOns\\pfUI\\img\\plates\\cp-orb")
+    me:SetTexture(pfUI_DIR .. "img\\plates\\cp-orb")
     me:SetVertexColor(.6, .65, .75, 1)
     me:SetWidth(14)
     me:SetHeight(14)
@@ -343,7 +343,7 @@ pfUI:RegisterModule("sct-preview", "vanilla", function ()
     pbg:SetTexture("Interface\\Buttons\\WHITE8X8")
     pbg:SetVertexColor(0, 0, 0, .8)
     local pbar = plate:CreateTexture(nil, "ARTWORK")
-    pbar:SetTexture("Interface\\AddOns\\pfUI\\img\\plates\\bar-soft")
+    pbar:SetTexture(pfUI_DIR .. "img\\plates\\bar-soft")
     pbar:SetVertexColor(.9, .2, .2, 1)
     pbar:SetPoint("TOPLEFT", plate, "TOPLEFT", 1, -1)
     pbar:SetPoint("BOTTOMRIGHT", plate, "BOTTOMRIGHT", -30, 1)

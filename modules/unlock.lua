@@ -1,4 +1,4 @@
-pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("unlock", "vanilla:tbc", function ()
   local rawborder, default_border = GetBorderSize()
 
   -- grouped frames

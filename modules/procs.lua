@@ -242,7 +242,7 @@ pfUI:RegisterModule("procs", "vanilla", function ()
   -- ---------------------------------------------------------------- looks: our own art (tools\mkprocart.c)
   -- art = picture, w / h = its size against the icon size, mirror = the right-hand one is flipped,
   -- icon = where the spell's icon sits on it (x, y in icon sizes; nil = no icon unless asked)
-  local ART = "Interface\\AddOns\\pfUI\\img\\procs\\"
+  local ART = pfUI_DIR .. "img\\procs\\"
   P.LOOKS = {
     { key = "wings", label = "Wings", art = ART .. "wing", w = 1.6, h = 3.2, mirror = true, icon = { -.15, 0 } },
     { key = "crown", label = "Crown", art = ART .. "crown", w = 3.6, h = 1.8, icon = { 0, -.35 } },

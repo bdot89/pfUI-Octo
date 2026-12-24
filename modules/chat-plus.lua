@@ -1,4 +1,4 @@
-pfUI:RegisterModule("chat-plus", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("chat-plus", "vanilla:tbc", function ()
   -- pfUI Octo :: chat phase 2 (docs\chat-spec.md, 23 Oct 2026; Prat's
   -- features as the model - Prat is GPL-3, its option names were read,
   -- nothing copied). On top of pfUI's chat:

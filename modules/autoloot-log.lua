@@ -1,4 +1,4 @@
-pfUI:RegisterModule("autoloot-log", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("autoloot-log", "vanilla", function ()
   -- pfUI Octo :: the Auto Loot log window (4 Nov 2026, modules/autoloot.lua):
   -- what the area looting picked up this session. Newest first with a time,
   -- or Combine = one row per item with its total; money total on top; item

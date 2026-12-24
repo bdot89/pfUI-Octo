@@ -1,4 +1,4 @@
--- pfUI Octo: when the standalone pfQuest add-on is on, every file of this copy
+if UpsiUI_Skip then return end -- pfUI Octo: when the standalone pfQuest add-on is on, every file of this copy
 -- returns at its first line. pfQuest's toc says "OptionalDeps: pfUI", so the
 -- standalone one loads AFTER pfUI and has not made pfDB yet: whether it is
 -- switched on decides (9 Nov 2026: both ran, two of everything, and its chat
@@ -41,9 +41,9 @@ pfQuestOctoSkip = pfQuestOctoStandalone()
 function pfQuestOctoMeta(addon, field)
   if field == "Version" then
     if addon == "pfQuest" or addon == "pfQuest-tbc" or addon == "pfQuest-wotlk" then
-      return GetAddOnMetadata("pfUI", "X-pfQuest-Version")
+      return GetAddOnMetadata(UpsiUI_Folder, "X-pfQuest-Version")
     elseif addon == "pfQuest-turtle" then
-      return GetAddOnMetadata("pfUI", "X-pfQuest-Turtle-Version")
+      return GetAddOnMetadata(UpsiUI_Folder, "X-pfQuest-Turtle-Version")
     end
   end
   return GetAddOnMetadata(addon, field)

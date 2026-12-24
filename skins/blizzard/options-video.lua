@@ -1,4 +1,4 @@
-pfUI:RegisterSkin("Options - Video", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterSkin("Options - Video", "vanilla:tbc", function ()
   local rawborder, border = GetBorderSize()
   local bpad = rawborder > 1 and border - GetPerfectPixel() or GetPerfectPixel()
 

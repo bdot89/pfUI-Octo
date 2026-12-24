@@ -1,4 +1,4 @@
-pfUI:RegisterModule("sct", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("sct", "vanilla", function ()
   -- pfUI Octo combat text: start-up and the "Combat Text" options pages.
   -- The engine is sct-engine.lua / sct-events.lua (moved from OctoBG) on the
   -- stand-in core sct-core.lua. Settings: pfUI_config.sct, real Lua values

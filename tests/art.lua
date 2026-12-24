@@ -121,7 +121,7 @@ end
 ok(not (pfUI.charart or pfUI.talentart or pfUI.profart or pfUI.spellart or pfUI.friendart), "no old window frame runs")
 -- the files the sets name exist
 local function exists(path)
-  local rel = string.gsub(string.gsub(path, "Interface\\AddOns\\pfUI\\", ""), "\\", "/")
+  local rel = string.gsub(string.gsub(path, pfUI_DIR, ""), "\\", "/")
   local f = io.open(octo_dir .. "/" .. rel .. ".tga", "rb")
   if f then f:close() end
   return f ~= nil

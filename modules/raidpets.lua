@@ -1,4 +1,4 @@
-pfUI:RegisterModule("raidpets", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("raidpets", "vanilla:tbc", function ()
   -- (14 Dec 2026, user: "I also want to make a custom pet frame people can load up shows all pets in part and raid clean
   -- matches raid frames easily enabled if you want") Raid pets: one box (pfRaidPetCluster in Move Frames) with every
   -- pet of the party or raid, drawn with the raid frames' own settings (C.unitframes.raid: size, look, colours), so it

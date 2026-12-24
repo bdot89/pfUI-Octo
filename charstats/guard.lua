@@ -1,4 +1,4 @@
--- pfUI Octo :: character stats (1 Nov 2026, user: "fully merge the even better
+if UpsiUI_Skip then return end -- pfUI Octo :: character stats (1 Nov 2026, user: "fully merge the even better
 -- character stats into this addon ... so i can delete the other addon folder").
 -- The files in this folder are EvenBetterCharacterStats 1.0.0 (bdot89; based on
 -- BetterCharacterStats by moh, Bennylava, Lexie, Spit, Pepopo, MarcelineVQ),

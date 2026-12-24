@@ -1,4 +1,4 @@
-pfUI:RegisterModule("tutorial", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("tutorial", "vanilla:tbc", function ()
   -- pfUI Octo :: "First steps" (24 Dec 2026, Bread: "not very intuitive to the uninitiated ... a more in-depth tutorial
   -- would be good too"; user: "Build it"). A small card at the side that has a new player DO the five things everything
   -- else rests on, and ticks each one off when it was done: open the options, move a frame, right-click a preview, add

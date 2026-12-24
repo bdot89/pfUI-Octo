@@ -1,4 +1,4 @@
-pfUI:RegisterSkin("Readycheck", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterSkin("Readycheck", "vanilla:tbc", function ()
   HookAddonOrVariable("Blizzard_RaidUI", function()
     -- Compatibility
     local update_func

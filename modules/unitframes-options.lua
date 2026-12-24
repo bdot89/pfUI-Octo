@@ -1,4 +1,4 @@
-pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the Unit Frames section (user, 22 Oct 2026: "this menu needs
   -- updating also and making smaller into managable order ... a nice clean
   -- preview box for all our unit frames ... tabs that you select which unit

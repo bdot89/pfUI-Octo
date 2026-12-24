@@ -1,4 +1,4 @@
-pfUI:RegisterModule("pixelperfect", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("pixelperfect", "vanilla:tbc", function ()
   -- pre-calculated min values (api.lua: the borders are worked out with the same numbers)
   local statics = pfUI.api.UISCALES
 

@@ -1,4 +1,4 @@
--- load pfUI environment
+if UpsiUI_Skip then return end -- load pfUI environment
 setfenv(1, pfUI:GetEnvironment())
 
 -- octo (23 Nov 2026, Javelin: "a specific default button that sets the specific color back to its default"):
@@ -77,13 +77,13 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("global",     nil,           "updatepopup",      "1")
 
   pfUI:UpdateConfig("global",     nil,           "font_blizzard",    "0")
-  pfUI:UpdateConfig("global",     nil,           "font_default",     "Interface\\AddOns\\pfUI\\fonts\\Myriad-Pro.ttf")
+  pfUI:UpdateConfig("global",     nil,           "font_default",     pfUI_DIR .. "fonts\\Myriad-Pro.ttf")
   pfUI:UpdateConfig("global",     nil,           "font_size",        "12")
-  pfUI:UpdateConfig("global",     nil,           "font_unit",        "Interface\\AddOns\\pfUI\\fonts\\BigNoodleTitling.ttf")
+  pfUI:UpdateConfig("global",     nil,           "font_unit",        pfUI_DIR .. "fonts\\BigNoodleTitling.ttf")
   pfUI:UpdateConfig("global",     nil,           "font_unit_size",   "12")
   pfUI:UpdateConfig("global",     nil,           "font_unit_style",  "OUTLINE")
-  pfUI:UpdateConfig("global",     nil,           "font_unit_name",   "Interface\\AddOns\\pfUI\\fonts\\Myriad-Pro.ttf")
-  pfUI:UpdateConfig("global",     nil,           "font_combat",      "Interface\\AddOns\\pfUI\\fonts\\Continuum.ttf")
+  pfUI:UpdateConfig("global",     nil,           "font_unit_name",   pfUI_DIR .. "fonts\\Myriad-Pro.ttf")
+  pfUI:UpdateConfig("global",     nil,           "font_combat",      pfUI_DIR .. "fonts\\Continuum.ttf")
 
   pfUI:UpdateConfig("global",     nil,           "force_region",     "1")
   pfUI:UpdateConfig("global",     nil,           "errors",           "1")
@@ -228,7 +228,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("meters",     nil,           "width",            "260")
   pfUI:UpdateConfig("meters",     nil,           "height",           "160")
   pfUI:UpdateConfig("meters",     nil,           "barheight",        "16")
-  pfUI:UpdateConfig("meters",     nil,           "texture",          "Interface\\AddOns\\pfUI\\img\\bar_elvui")
+  pfUI:UpdateConfig("meters",     nil,           "texture",          pfUI_DIR .. "img\\bar_elvui")
   pfUI:UpdateConfig("meters",     nil,           "background",       "0.06,0.06,0.06,0.75")
   pfUI:UpdateConfig("meters",     nil,           "classcolor",       "1")
   pfUI:UpdateConfig("meters",     nil,           "showrank",         "1")
@@ -391,7 +391,7 @@ function pfUI:LoadConfig()
     -- bars
     pfUI:UpdateConfig("meters", w, "barheight",   "16")
     pfUI:UpdateConfig("meters", w, "spacing",     "1")
-    pfUI:UpdateConfig("meters", w, "texture",     "Interface\\AddOns\\pfUI\\img\\bar_elvui")
+    pfUI:UpdateConfig("meters", w, "texture",     pfUI_DIR .. "img\\bar_elvui")
     pfUI:UpdateConfig("meters", w, "colorby",     "class")
     pfUI:UpdateConfig("meters", w, "barcolor",    "0.6,0.6,0.6,1")
     pfUI:UpdateConfig("meters", w, "baralpha",    "0.85")
@@ -659,7 +659,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("appearance", "cd",          "foreign",          "0")
   pfUI:UpdateConfig("appearance", "cd",          "milliseconds",     "1")
   pfUI:UpdateConfig("appearance", "cd",          "hideanim",         "0")
-  pfUI:UpdateConfig("appearance", "cd",          "font",             "Interface\\AddOns\\pfUI\\fonts\\BigNoodleTitling.ttf")
+  pfUI:UpdateConfig("appearance", "cd",          "font",             pfUI_DIR .. "fonts\\BigNoodleTitling.ttf")
   pfUI:UpdateConfig("appearance", "cd",          "dynamicsize",      "1")
   pfUI:UpdateConfig("appearance", "cd",          "format",           "pfui")
   pfUI:UpdateConfig("appearance", "cd",          "pos",              "CENTER")
@@ -671,7 +671,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("appearance", "castbar",     "castbarcolor",     ".7,.7,.9,.8")
   pfUI:UpdateConfig("appearance", "castbar",     "channelcolor",     ".9,.9,.7,.8")
   pfUI:UpdateConfig("appearance", "castbar",     "nointcolor",       ".55,.55,.55,.8")
-  pfUI:UpdateConfig("appearance", "castbar",     "texture",          "Interface\\AddOns\\pfUI\\img\\bar")
+  pfUI:UpdateConfig("appearance", "castbar",     "texture",          pfUI_DIR .. "img\\bar")
   pfUI:UpdateConfig("appearance", "infight",     "screen",           "0")
   pfUI:UpdateConfig("appearance", "infight",     "aggro",            "0")
   pfUI:UpdateConfig("appearance", "infight",     "health",           "1")
@@ -872,7 +872,7 @@ function pfUI:LoadConfig()
     -- raid / class
     showmine = "1", showraid = "1", showother = "0", missing = "0", includeown = "0", hide = "",
     -- display
-    scale = "1", alpha = "1", fontscale = "1", texture = "Interface\\AddOns\\pfUI\\img\\bar_elvui", barcolor = "reaction", color = ".8,.2,.2,1",
+    scale = "1", alpha = "1", fontscale = "1", texture = pfUI_DIR .. "img\\bar_elvui", barcolor = "reaction", color = ".8,.2,.2,1",
     icons = "14", rows = "8", cols = "1", spacing = "3", iconspacing = "1", width = "120", rowh = "18", marksize = "18", iconsize = "18",
     fontsize = "9", namesize = "9", namelen = "0", timersize = "10", timerx = "0", timery = "0", stacksize = "9", stackx = "0", stacky = "0",
     order = "marks", rate = ".2",
@@ -1012,7 +1012,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("crosshair",  nil,           "rangeyd",          "30")
   -- power bar (22 Dec 2026, modules/powerbar.lua): off until picked
   for k, v in pairs({ enable = "0", width = "240", height = "12", text = "percent", textsize = "11", colormode = "power",
-    color = "0.3,0.55,1,1", bg = "0.08,0.08,0.09,1", texture = "Interface\\AddOns\\pfUI\\img\\bar", show = "always" }) do
+    color = "0.3,0.55,1,1", bg = "0.08,0.08,0.09,1", texture = pfUI_DIR .. "img\\bar", show = "always" }) do
     pfUI:UpdateConfig("powerbar", nil, k, v)
   end
   -- GCD bar (5 Dec 2026, modules/gcdbar.lua): off until picked
@@ -1027,7 +1027,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("gcdbar",     nil,           "height",           "6")
   pfUI:UpdateConfig("gcdbar",     nil,           "dir",              "right")   -- right | left | up | down
   pfUI:UpdateConfig("gcdbar",     nil,           "fill",             "fill")    -- fill | drain
-  pfUI:UpdateConfig("gcdbar",     nil,           "texture",          "Interface\\AddOns\\pfUI\\img\\bar")
+  pfUI:UpdateConfig("gcdbar",     nil,           "texture",          pfUI_DIR .. "img\\bar")
   pfUI:UpdateConfig("gcdbar",     nil,           "colormode",        "class")   -- class | custom
   pfUI:UpdateConfig("gcdbar",     nil,           "color",            "1,0.82,0.2,1")
   pfUI:UpdateConfig("gcdbar",     nil,           "bg",               "0,0,0,0.6")
@@ -1454,8 +1454,8 @@ function pfUI:LoadConfig()
     pfUI:UpdateConfig("unitframes", unit,      "looticon",         "1")
     pfUI:UpdateConfig("unitframes", unit,      "raidiconsize",     "24")
     pfUI:UpdateConfig("unitframes", unit,      "portrait",         "bar")
-    pfUI:UpdateConfig("unitframes", unit,      "bartexture",       "Interface\\AddOns\\pfUI\\img\\bar")
-    pfUI:UpdateConfig("unitframes", unit,      "pbartexture",       "Interface\\AddOns\\pfUI\\img\\bar")
+    pfUI:UpdateConfig("unitframes", unit,      "bartexture",       pfUI_DIR .. "img\\bar")
+    pfUI:UpdateConfig("unitframes", unit,      "pbartexture",       pfUI_DIR .. "img\\bar")
     pfUI:UpdateConfig("unitframes", unit,      "width",            "200")
     pfUI:UpdateConfig("unitframes", unit,      "height",           "46")
     pfUI:UpdateConfig("unitframes", unit,      "pheight",          "10")
@@ -1537,7 +1537,7 @@ function pfUI:LoadConfig()
     pfUI:UpdateConfig("unitframes", unit,      "txtpowerrightoffy",    "0")
     pfUI:UpdateConfig("unitframes", unit,      "hitindicator",     "0")
     pfUI:UpdateConfig("unitframes", unit,      "hitindicatorsize", "15")
-    pfUI:UpdateConfig("unitframes", unit,      "hitindicatorfont", "Interface\\AddOns\\pfUI\\fonts\\Continuum.ttf")
+    pfUI:UpdateConfig("unitframes", unit,      "hitindicatorfont", pfUI_DIR .. "fonts\\Continuum.ttf")
     pfUI:UpdateConfig("unitframes", unit,      "defcolor",         "1")
     pfUI:UpdateConfig("unitframes", unit,      "custom",           "0")
     pfUI:UpdateConfig("unitframes", unit,      "customfullhp",     "0")
@@ -1556,7 +1556,7 @@ function pfUI:LoadConfig()
     pfUI:UpdateConfig("unitframes", unit,      "o_healtext",       "0")
     pfUI:UpdateConfig("unitframes", unit,      "o_healtextsize",   "10")
     pfUI:UpdateConfig("unitframes", unit,      "customfont",       "0")
-    pfUI:UpdateConfig("unitframes", unit,      "customfont_name",  "Interface\\AddOns\\pfUI\\fonts\\BigNoodleTitling.ttf")
+    pfUI:UpdateConfig("unitframes", unit,      "customfont_name",  pfUI_DIR .. "fonts\\BigNoodleTitling.ttf")
     pfUI:UpdateConfig("unitframes", unit,      "customfont_size",  "12")
     pfUI:UpdateConfig("unitframes", unit,      "customfont_style", "OUTLINE")
     -- octo (unitframes-octo.lua): TPerl's ideas on pfUI's frames
@@ -1754,7 +1754,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("bars",       nil,           "eqcolor",          ".2,.8,.2,.2")
   pfUI:UpdateConfig("bars",       nil,           "shiftdrag",        "1")
 
-  pfUI:UpdateConfig("bars",       nil,           "font",             "Interface\\AddOns\\pfUI\\fonts\\BigNoodleTitling.ttf")
+  pfUI:UpdateConfig("bars",       nil,           "font",             pfUI_DIR .. "fonts\\BigNoodleTitling.ttf")
   pfUI:UpdateConfig("bars",       nil,           "font_offset",      "0")
   pfUI:UpdateConfig("bars",       nil,           "macro_size",       "9")
   pfUI:UpdateConfig("bars",       nil,           "macro_color",      "1,1,1,1")
@@ -1852,7 +1852,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("panel",      "xp",          "xp_text_mouse",    "0")
   pfUI:UpdateConfig("panel",      "xp",          "xp_color",         ".25,.25,1,1")
   pfUI:UpdateConfig("panel",      "xp",          "rest_color",       "1,.25,1,.5")
-  pfUI:UpdateConfig("panel",      "xp",          "texture",          "Interface\\AddOns\\pfUI\\img\\bar")
+  pfUI:UpdateConfig("panel",      "xp",          "texture",          pfUI_DIR .. "img\\bar")
 
   pfUI:UpdateConfig("panel",      "xp",          "rep_always",       "0")
   pfUI:UpdateConfig("panel",      "xp",          "rep_display",      "REP")
@@ -1975,8 +1975,8 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("tooltip",    "vendor",      "color",            "1,1,1,1")
   pfUI:UpdateConfig("tooltip",    "questitem",   "showquest",        "1")
   pfUI:UpdateConfig("tooltip",    "questitem",   "showcount",        "0")
-  pfUI:UpdateConfig("tooltip",    "statusbar",   "texture",          "Interface\\AddOns\\pfUI\\img\\bar")
-  pfUI:UpdateConfig("tooltip",     nil,          "font_tooltip",     "Interface\\AddOns\\pfUI\\fonts\\Myriad-Pro.ttf")
+  pfUI:UpdateConfig("tooltip",    "statusbar",   "texture",          pfUI_DIR .. "img\\bar")
+  pfUI:UpdateConfig("tooltip",     nil,          "font_tooltip",     pfUI_DIR .. "fonts\\Myriad-Pro.ttf")
   pfUI:UpdateConfig("tooltip",     nil,          "font_tooltip_size", "12")
 
   pfUI:UpdateConfig("chat",       "text",        "input_width",      "0")
@@ -2263,7 +2263,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("nameplates", nil,           "targetzoom",       "0")
   pfUI:UpdateConfig("nameplates", nil,           "targetzoomval",    ".40")
   pfUI:UpdateConfig("nameplates", nil,           "notargalpha",      ".75")
-  pfUI:UpdateConfig("nameplates", nil,           "healthtexture",    "Interface\\AddOns\\pfUI\\img\\bar")
+  pfUI:UpdateConfig("nameplates", nil,           "healthtexture",    pfUI_DIR .. "img\\bar")
   pfUI:UpdateConfig("nameplates", "name",        "fontstyle",        "OUTLINE")
   pfUI:UpdateConfig("nameplates", "health",      "offset",           "-3")
   pfUI:UpdateConfig("nameplates", "debuffs",     "filter",           "none")
@@ -2281,7 +2281,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("global",     nil,           "mmangle",          "160")
   pfUI:UpdateConfig("plates",     nil,           "enable",           "1")
   pfUI:UpdateConfig("plates",     nil,           "firstlook",        "0")
-  pfUI:UpdateConfig("plates",     nil,           "bartexture",       "Interface\\AddOns\\pfUI\\img\\plates\\bar-soft")
+  pfUI:UpdateConfig("plates",     nil,           "bartexture",       pfUI_DIR .. "img\\plates\\bar-soft")
   pfUI:UpdateConfig("plates",     nil,           "bgcolor",          ".06,.06,.06,.85")
   pfUI:UpdateConfig("plates",     nil,           "skin",             "pfui")
   pfUI:UpdateConfig("plates",     nil,           "font",             "")
@@ -2507,7 +2507,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("screenshot", nil,           "loot",             "0")
   pfUI:UpdateConfig("screenshot", nil,           "hideui",           "0")
   pfUI:UpdateConfig("screenshot", nil,           "caption",          "0")
-  pfUI:UpdateConfig("screenshot", nil,           "caption_font",     "Interface\\AddOns\\pfUI\\fonts\\BigNoodleTitling.ttf")
+  pfUI:UpdateConfig("screenshot", nil,           "caption_font",     pfUI_DIR .. "fonts\\BigNoodleTitling.ttf")
   pfUI:UpdateConfig("screenshot", nil,           "caption_size",     "22")
 
   pfUI:UpdateConfig("gm",         nil,           "disable",          "1")
@@ -2647,17 +2647,17 @@ function pfUI:MigrateConfig()
   if checkversion(3, 0, 0) then
     -- migrate font_default
     if not strfind(pfUI_config.global.font_default, "\\") then
-      pfUI_config.global.font_default = "Interface\\AddOns\\pfUI\\fonts\\" .. pfUI_config.global.font_default .. ".ttf"
+      pfUI_config.global.font_default = pfUI_DIR .. "fonts\\" .. pfUI_config.global.font_default .. ".ttf"
     end
 
     -- migrate font_unit
     if not strfind(pfUI_config.global.font_unit, "\\") then
-      pfUI_config.global.font_unit = "Interface\\AddOns\\pfUI\\fonts\\" .. pfUI_config.global.font_unit .. ".ttf"
+      pfUI_config.global.font_unit = pfUI_DIR .. "fonts\\" .. pfUI_config.global.font_unit .. ".ttf"
     end
 
     -- migrate font_combat
     if not strfind(pfUI_config.global.font_combat, "\\") then
-      pfUI_config.global.font_combat = "Interface\\AddOns\\pfUI\\fonts\\" .. pfUI_config.global.font_combat .. ".ttf"
+      pfUI_config.global.font_combat = pfUI_DIR .. "fonts\\" .. pfUI_config.global.font_combat .. ".ttf"
     end
   end
 

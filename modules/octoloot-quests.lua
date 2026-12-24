@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octoloot-quests", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octoloot-quests", "vanilla:tbc", function ()
   -- pfUI Octo :: OctoLoot's dungeon quests (26 Nov 2026). User with Naowh Forever's Dungeon Journal: "how it maps out the
   -- quests and chains for every dungeon with a pop up guide that we could make easy and trackable with arrow waypoint
   -- options ... dungeon quests and pre quests EASY inside and out the instance ... VERY FAST use DLLS ... the octo DB with
@@ -326,7 +326,7 @@ pfUI:RegisterModule("octoloot-quests", "vanilla:tbc", function ()
 
   -- (26 Nov 2026, in game: the done mark showed an item's icon - ReadyCheck-Ready is not in this client) pictures it has:
   -- the game's tick, pfQuest's yellow "!" (to take) and "?" (to hand in), the game's quest log mark
-  local PQ = "Interface\\AddOns\\pfUI\\pfquest\\img\\"
+  local PQ = pfUI_DIR .. "pfquest\\img\\"
   Q.ICON = {
     done = "Interface\\Buttons\\UI-CheckBox-Check", log = "Interface\\GossipFrame\\ActiveQuestIcon",
     ready = PQ .. "available", low = PQ .. "available", locked = PQ .. "available", turnin = PQ .. "complete",

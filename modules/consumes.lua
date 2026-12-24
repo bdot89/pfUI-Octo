@@ -1,4 +1,4 @@
-pfUI:RegisterModule("consumes", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("consumes", "vanilla", function ()
   -- pfUI Octo :: consumables tracker (11 Nov 2026; Wolfahrt on Discord: "a way to
   -- track consumes, with an edited list you can pick from the existing OctoWoW
   -- consumes, by character like this is the case for gear. It would then alert

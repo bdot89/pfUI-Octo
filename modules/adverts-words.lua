@@ -1,4 +1,4 @@
--- pfUI Octo :: the words behind the Adverts window (modules/adverts.lua): what a chat line asks for or offers.
+if UpsiUI_Skip then return end -- pfUI Octo :: the words behind the Adverts window (modules/adverts.lua): what a chat line asks for or offers.
 -- The reading code and word lists are OctoScanner 1.0.0's by Kropackova (github.com/Kropackova/OctoScanner, files
 -- Packs, Turtle, Parser and Quests), changed only to make less garbage (marked pfUI) and in the wrapper: no global table, and nothing is made until
 -- pfUI.BuildAdvertWords() is called - which only happens with Adverts switched on. Its licence:

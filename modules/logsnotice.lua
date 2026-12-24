@@ -1,4 +1,4 @@
-pfUI:RegisterModule("logsnotice", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("logsnotice", "vanilla:tbc", function ()
   -- pfUI Octo :: Logs folder notice (3 Dec 2026, Rag: "2.5g on logs", all combat logs - WoWCombatLog, SuperWoW's
   -- WoWRawCombatLog and ClassicAPI's one file per session). User: "when people update can we make them aware of the
   -- log folder with a popup". Shown ONCE per account, a little after login, never in combat. The game cannot read

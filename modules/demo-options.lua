@@ -1,4 +1,4 @@
-pfUI:RegisterModule("demo-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("demo-options", "vanilla", function ()
   -- pfUI Octo :: the Demo mode page, a tab under Quality of Life (19 Nov 2026, modules/demo.lua). One tile per demo,
   -- what joins in, and the controls while one runs.
   local OU = pfUI.octoui

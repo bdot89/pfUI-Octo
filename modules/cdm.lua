@@ -1,4 +1,4 @@
-pfUI:RegisterModule("cdm", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("cdm", "vanilla", function ()
   -- pfUI Octo :: cooldown bars (15 Nov 2026; user, with EllesmereUI's Cooldown Manager:
   -- "yes build it ... auto fills neatly as your cds become available. If you level up and
   -- buy a new spell which gets a CD this will find its place on the bar"). EllesmereUI's
@@ -888,7 +888,7 @@ pfUI:RegisterModule("cdm", "vanilla", function ()
   -- Drawn every frame from what Paint decided (b.lit, b.animLoop, b.animShot / shotAt). Our own
   -- drawing with the game's textures and pfUI's art; the ideas are WeakAuras' glow kinds and
   -- animations (pixel glow, autocast shine, button glow; pulse, bounce, shake, spin...).
-  local ART = "Interface\\AddOns\\pfUI\\img\\"
+  local ART = pfUI_DIR .. "img\\"
   local SHOTLEN = .6
   local function Fx(b)
     if b.fx then return b.fx end

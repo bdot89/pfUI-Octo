@@ -314,6 +314,7 @@ end
 -- the character frame shows a different cloak icon than GetInventoryItemTexture (seen in game)
 Mock.slotIcons = { [15] = "Interface\\Icons\\INV_Misc_Cape_02" }
 
+dofile("folder.lua")
 dofile("charstats/Localization.lua")
 dofile("charstats/helper.lua")
 dofile("charstats/BetterCharacterStats.lua")

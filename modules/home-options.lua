@@ -1,4 +1,4 @@
-pfUI:RegisterModule("home-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("home-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the Home page (10 Dec 2026): what the Home button on the header bar opens, and the first page the
   -- window shows. Tiles to the things people look for most, and the Christmas lights. No sidebar row (O.TOPENTRY).
   local B = pfUI.octoui

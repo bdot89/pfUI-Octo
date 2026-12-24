@@ -1,4 +1,4 @@
-pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the Quality of Life section (8 Nov 2026; user with
   -- EllesmereUI's Quality of Life page: "can we get a QoL section like this
   -- adding all of our QoL into one page simple easy to find and navigate raid

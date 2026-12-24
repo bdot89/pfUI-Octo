@@ -1,4 +1,4 @@
-pfUI:RegisterModule("bags-octo", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("bags-octo", "vanilla:tbc", function ()
   -- pfUI Octo :: Bagnon-style bag and bank windows (25 Oct 2026).
   -- User: "we need a addon building in like Bagnon" (Bagnon 12.1.7 zip; its
   -- licence is All Rights Reserved, so only its feature list was read and

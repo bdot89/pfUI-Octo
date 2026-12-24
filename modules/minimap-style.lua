@@ -1,4 +1,4 @@
-pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
   -- pfUI Octo map styles: SexyMap's ideas on pfUI's minimap.
   --   shape    square, round (the game's mask), rounded, rounder, squircle,
   --            octagon, diamond and four "one square corner" shapes

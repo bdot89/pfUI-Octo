@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the options window in OctoBG's look.
   -- User, 20 Oct 2026 (screenshots of ElvUI and of OctoBG's options): "copy
   -- Octo BGS style of UI and update PFUI into being my own addon". pfUI's own
@@ -960,7 +960,7 @@ X.NAV_W = NAV_W
     if lb then
       local code, name = "enUS", "English"
       for _, l in ipairs(O.LANGS or {}) do if l[1] == cur then code, name = l[1], l[2] end end
-      lb.flag:SetTexture("Interface\\AddOns\\pfUI\\img\\flags\\" .. code)
+      lb.flag:SetTexture(pfUI_DIR .. "img\\flags\\" .. code)
       lb:SetText(name)
     end
     local fl = pfUI.gui and pfUI.gui.flags
@@ -1156,7 +1156,7 @@ X.NAV_W = NAV_W
     W.Font(f.title, 34, K.text[1], K.text[2], K.text[3])
     -- (8 Nov 2026, user: "the header shows in BIG what page you are on")
     -- a bold face for the big title, where the language has its letters
-    local BOLD = "Interface\\AddOns\\pfUI\\fonts\\FiraSansCondensed-SemiBold.ttf"
+    local BOLD = pfUI_DIR .. "fonts\\FiraSansCondensed-SemiBold.ttf"
     local lang = W.Lang()
     if lang ~= "ruRU" and lang ~= "koKR" and lang ~= "zhCN" and lang ~= "zhTW" and W.FontOK(BOLD) then
       f.title:SetFont(BOLD, 34, "")
@@ -1235,7 +1235,7 @@ X.NAV_W = NAV_W
     -- card, control and preview draws over it (bright previews rule). Hidden
     -- with Settings > Options window > "Octo mark behind the pages".
     local mark = content:CreateTexture(nil, "BACKGROUND")
-    mark:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\icons\\octomark")
+    mark:SetTexture(pfUI_DIR .. "img\\octo\\icons\\octomark")
     mark:SetWidth(380)
     mark:SetHeight(380)
     mark:SetPoint("CENTER", content, "CENTER", 0, 0)
@@ -1421,12 +1421,12 @@ X.NAV_W = NAV_W
     grip:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     local tex = grip:CreateTexture(nil, "OVERLAY")
     tex:SetAllPoints(grip)
-    tex:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\resize-bottomright")
+    tex:SetTexture(pfUI_DIR .. "img\\octo\\resize-bottomright")
     tex:SetVertexColor(K.accent[1], K.accent[2], K.accent[3], 1)
     local glow = grip:CreateTexture(nil, "BACKGROUND")
     glow:SetPoint("TOPLEFT", grip, "TOPLEFT", -6, 6)
     glow:SetPoint("BOTTOMRIGHT", grip, "BOTTOMRIGHT", 4, -4)
-    glow:SetTexture("Interface\\AddOns\\pfUI\\img\\plates\\cp-glow")
+    glow:SetTexture(pfUI_DIR .. "img\\plates\\cp-glow")
     glow:SetBlendMode("ADD")
     glow:SetVertexColor(K.accent[1], K.accent[2], K.accent[3], .7)
     grip:SetScript("OnEnter", function()
@@ -1500,7 +1500,7 @@ X.NAV_W = NAV_W
       hl:SetAllPoints(b)
       b.pic = b:CreateTexture(nil, "ARTWORK")
       -- (8 Nov 2026, user: the item icons "look childish": our own white line glyphs, img\octo\icons)
-      b.pic:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\icons\\" .. icon)
+      b.pic:SetTexture(pfUI_DIR .. "img\\octo\\icons\\" .. icon)
       b.pic:SetVertexColor(.86, .87, .9, 1)
       b.pic:SetWidth(15)
       b.pic:SetHeight(15)
@@ -2387,7 +2387,7 @@ X.NAV_W = NAV_W
     d:SetFrameLevel(h:GetFrameLevel() + 2)
     -- (8 Nov 2026) a power glyph of our own (img\octo\icons\power), green on / red off
     d.dot = d:CreateTexture(nil, "OVERLAY")
-    d.dot:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\icons\\power")
+    d.dot:SetTexture(pfUI_DIR .. "img\\octo\\icons\\power")
     d.dot:SetWidth(14)
     d.dot:SetHeight(14)
     d.dot:SetPoint("CENTER", d, "CENTER", 0, 0)

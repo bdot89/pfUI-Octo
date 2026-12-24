@@ -1,4 +1,4 @@
-pfUI:RegisterModule("macroicons", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("macroicons", "vanilla", function ()
   -- pfUI Octo :: macros saved with a NUMBER for an icon (21 Dec 2026, Big Ouwl: "macro buttons show a blank icon").
   -- OctoWoW's WoW.exe keeps a macro's icon as the file name it is given, and takes a number for a name: CreateMacro /
   -- EditMacro with an icon number (Blizzard's old macro window, many add-ons) save the icon "3", which draws as the

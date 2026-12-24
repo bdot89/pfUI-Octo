@@ -1,4 +1,4 @@
-pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("chat-raid", "vanilla:tbc", function ()
   -- pfUI Octo :: raid chat window (20 Nov 2026, user: "a raid chat window that enables when you enter a raid. This
   -- will show all info that is important ... it stops any other spam channels ... Shows Taunts, Overaggros, Healer %
   -- of mana on the raid after combat drop, Loot that is linked from the masterlooter (works as normal can click item

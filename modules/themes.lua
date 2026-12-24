@@ -1,4 +1,4 @@
-pfUI:RegisterModule("themes", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("themes", "vanilla:tbc", function ()
   -- pfUI Octo :: themes for everything (21 Dec 2026, Discord: "Support for skinning your pfUI as a whole so
   -- they can fully customize what they need"; user: "Themes for everything").
   -- A theme is every LOOK setting of every module at once: colours, borders, backdrops, fonts, bar textures,
@@ -114,8 +114,8 @@ pfUI:RegisterModule("themes", "vanilla:tbc", function ()
 
   -- ------------------------------------------------------------ ready-made themes
 
-  local FONT = "Interface\\AddOns\\pfUI\\fonts\\"
-  local IMG = "Interface\\AddOns\\pfUI\\img\\"
+  local FONT = pfUI_DIR .. "fonts\\"
+  local IMG = pfUI_DIR .. "img\\"
   local UNITS = { "player", "target", "focus", "focustarget", "group", "grouptarget", "grouppet",
                   "raid", "ttarget", "pet", "ptarget", "fallback", "tttarget" }
 
@@ -178,7 +178,7 @@ pfUI:RegisterModule("themes", "vanilla:tbc", function ()
     for p in pairs(theme) do table.insert(keys, p) end
     table.sort(keys)
     for _, p in ipairs(keys) do table.insert(lines, p .. "=" .. theme[p]) end
-    local text = table.concat(lines, "~")
+    local text = UpsiUI_FixPaths(table.concat(lines, "~"), "pfUI")
     name = string.gsub(name or "Theme", "[%^~=|]", "")
     local S = pfUI.share
     if S and S.compress and S.enc then
@@ -207,7 +207,7 @@ pfUI:RegisterModule("themes", "vanilla:tbc", function ()
     local theme, n = {}, 0
     for line in string.gfind(body, "[^~]+") do
       local _, _, p, v = string.find(line, "^([^=]+)=(.*)$")
-      if p then theme[p] = v n = n + 1 end
+      if p then theme[p] = UpsiUI_FixPaths(v) n = n + 1 end
     end
     if n == 0 then return nil, "This theme string is empty." end
     return theme, name

@@ -1,4 +1,4 @@
--- GENERATED 7 Dec 2026 from a friend's pfUI saved variables (pfUI_cache.gathernodes): Herbalism nodes the
+if UpsiUI_Skip then return end -- GENERATED 7 Dec 2026 from a friend's pfUI saved variables (pfUI_cache.gathernodes): Herbalism nodes the
 -- quest database lacks (Moonwhisper Coast and others), 584 nodes in 35 zones. Keys are enUS continent:zone map
 -- numbers; nodes are world positions { name, x, y }; fit = where they sit on that zone's map. gather.lua adds
 -- them to the remembered nodes once per version (GF.AddKnown).

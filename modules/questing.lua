@@ -1,4 +1,4 @@
-pfUI:RegisterModule("questing", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("questing", "vanilla:tbc", function ()
   -- pfUI Octo :: the off switch for the pfQuest built into pfUI (9 Nov 2026; user:
   -- "a tab at the side for questing and pfquest should be in there with an option to
   -- turn it off"). pfQuest's files run while pfUI's files load, before the saved

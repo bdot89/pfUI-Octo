@@ -200,7 +200,7 @@ local DEFAULTS = {
 }
 
 W:On("ADDON_LOADED", function(name)
-	if name ~= "pfUI" then return end
+	if name ~= UpsiUI_Folder then return end
 	if type(OctoRankDB) ~= "table" then OctoRankDB = {} end
 	OctoRankDB.opts = OctoRankDB.opts or {}
 	if pfUI_config and pfUI_config.disabled and pfUI_config.disabled.octorank == "1" then

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("talentplan-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("talentplan-options", "vanilla", function ()
   -- pfUI Octo :: the Talent planner page, next to Talent specs (ItemRack section). See talentplan.lua.
   local TP = pfUI.talentplan
   local OU = pfUI.octoui

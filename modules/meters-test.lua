@@ -1,4 +1,4 @@
-pfUI:RegisterModule("meters-test", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("meters-test", "vanilla:tbc", function ()
   -- pfUI Octo :: the meters' test mode (23 Oct 2026). User: "The meters
   -- section should have a full test mode with this you are able to click on
   -- test bars in the meter and look at the extra frames with information".

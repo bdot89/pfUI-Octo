@@ -16,6 +16,14 @@ try {
   # OctoShare death / crit feeds: their own tiny host (combat-log patterns)
   & $exe "tests/octoshare-deaths.lua" | Select-Object -Last 1
   $deaths = $LASTEXITCODE
+  # one set of files, two folder names (folder.lua): both tocs, the move of the settings, and every check above once more from UpsiUI
+  & $exe "tests/folder.lua" | Select-Object -Last 5
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  $env:PFUI_FOLDER = "UpsiUI"
+  & $exe "tests/run.lua" | Select-Object -Last 5
+  $renamed = $LASTEXITCODE
+  Remove-Item Env:PFUI_FOLDER
+  if ($renamed -ne 0) { exit $renamed }
   # modules\search-index.lua ("Find a setting") is up to date, and a search builds no page
   $env:PFUI_SEARCHINDEX = "check"
   & $exe "tests/run.lua" | Select-Object -Last 11

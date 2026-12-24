@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octorank-timer", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octorank-timer", "vanilla:tbc", function ()
   -- pfUI Octo :: the OctoRanks run timer (25 Nov 2026). User: "make sure people know when entering a 5man ... when they
   -- pull first mob a timer starts. People can enable or disable a timer to see their run time live. Make a tidy timer".
   -- Reads the engine that runs (pfUI's copy, the OctoRank add-on or WhoDidIt: the same Runs table) and draws:
@@ -18,8 +18,8 @@ pfUI:RegisterModule("octorank-timer", "vanilla:tbc", function ()
     if secs >= 3600 then return string.format("%d:%02d:%02d", floor(secs / 3600), floor(math.mod(secs, 3600) / 60), math.mod(secs, 60)) end
     return string.format("%d:%02d", floor(secs / 60), math.mod(secs, 60))
   end
-  local FONT = "Interface\\AddOns\\pfUI\\fonts\\FiraSansCondensed-SemiBold.ttf"
-  local NUM = "Interface\\AddOns\\pfUI\\fonts\\Expressway.ttf"
+  local FONT = pfUI_DIR .. "fonts\\FiraSansCondensed-SemiBold.ttf"
+  local NUM = pfUI_DIR .. "fonts\\Expressway.ttf"
   local WHITE = "Interface\\Buttons\\WHITE8X8"
   local W, H, SPLITS = 250, 86, 8
 
@@ -103,7 +103,7 @@ pfUI:RegisterModule("octorank-timer", "vanilla:tbc", function ()
   f.line:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, 0)
   f.line:SetGradientAlpha("HORIZONTAL", 1, .82, .2, .15, 1, .82, .2, .9)
   f.icon = f:CreateTexture(nil, "ARTWORK")
-  f.icon:SetTexture("Interface\\AddOns\\pfUI\\img\\octo\\icons\\rank")
+  f.icon:SetTexture(pfUI_DIR .. "img\\octo\\icons\\rank")
   f.icon:SetVertexColor(1, .82, .2)
   f.icon:SetWidth(14)
   f.icon:SetHeight(14)

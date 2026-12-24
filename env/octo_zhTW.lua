@@ -1,4 +1,4 @@
-pfUI_LangFile("zhTW", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
+if UpsiUI_Skip then return end pfUI_LangFile("zhTW", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: zhTW text of Octo's own pages (modules/octo-*.lua, gear, meters, swing, ...).
 -- Keys are the English texts exactly as pfUI Octo draws them (tests\run.lua with
 -- PFUI_DUMP_STRINGS=<file> lists them); merged into pfUI's table, an entry pfUI
@@ -1712,7 +1712,7 @@ local words = {
 ["Pulsing inner glow"] = "脈動內側光暈",
 ["Push 90%"] = "推進 90%",
 ["Pushback"] = "施法推遲",
-["Put .wav or .mp3 files in Interface\\AddOns\\pfUI\\img\\sct\\sounds\\custom\\ and type their names here (finishhim.mp3). New files are read when the game starts, not on /reload."] = "把 .wav 或 .mp3 檔放入 Interface\\AddOns\\pfUI\\img\\sct\\sounds\\custom\\，並在此輸入檔名 (finishhim.mp3)。新檔案在遊戲啟動時讀取，/reload 不會讀取。",
+["Put .wav or .mp3 files in Interface\\AddOns\\UpsiUI (or pfUI)\\img\\sct\\sounds\\custom\\ and type their names here (finishhim.mp3). New files are read when the game starts, not on /reload."] = "把 .wav 或 .mp3 檔放入 Interface\\AddOns\\UpsiUI (or pfUI)\\img\\sct\\sounds\\custom\\，並在此輸入檔名 (finishhim.mp3)。新檔案在遊戲啟動時讀取，/reload 不會讀取。",
 ["Put back after"] = "多久後放回",
 ["Put every part back"] = "全部放回",
 ["Put it back"] = "放回",

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("meters-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("meters-options", "vanilla", function ()
   -- pfUI Octo :: the Meters section (user, 22 Oct 2026, Details! as the
   -- model: "a preview in UI able to add windows and set them up, change the
   -- looks, everything"). Details! is All Rights Reserved: only its option
@@ -521,7 +521,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
   -- (ClassicAPI_DamageMeter) with every setting it has, and a preview drawn the way that window draws its bars.
   local CAP = {}
   MO.capiPage = CAP
-  local CLASSICON = (pfUI.media and pfUI.media["img:classicons"]) or "Interface\\AddOns\\pfUI\\img\\classicons"
+  local CLASSICON = (pfUI.media and pfUI.media["img:classicons"]) or pfUI_DIR .. "img\\classicons"
   local SAMPLE = {
     { name = "Upsilon", class = "PRIEST", v = 6982, ps = 274 }, { name = "Stabby", class = "ROGUE", v = 6120, ps = 240 },
     { name = "Frostbolt", class = "MAGE", v = 5410, ps = 212 }, { name = "Tankguy", class = "WARRIOR", v = 3980, ps = 156 },

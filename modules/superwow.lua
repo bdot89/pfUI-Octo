@@ -1,4 +1,4 @@
--- Compatibility layer to use castbars provided by SuperWoW:
+if UpsiUI_Skip then return end -- Compatibility layer to use castbars provided by SuperWoW:
 -- https://github.com/balakethelock/SuperWoW
 
 pfUI:RegisterModule("superwow", "vanilla", function ()

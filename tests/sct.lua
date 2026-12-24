@@ -779,7 +779,7 @@ CT.PlaySound("gun1")
 ok(Mock.sounds[sBefore + 1] == "Sound\\Item\\Weapons\\Gun\\GunFire01.wav", "gunshot sound")
 B.db.sct.mySounds[2] = "finishhim.mp3"
 CT.PlaySound("my2")
-ok(Mock.sounds[sBefore + 2] == "Interface\\AddOns\\pfUI\\img\\sct\\sounds\\custom\\finishhim.mp3", "your own sound file")
+ok(Mock.sounds[sBefore + 2] == pfUI_DIR .. "img\\sct\\sounds\\custom\\finishhim.mp3", "your own sound file")
 CT.PlaySound("my3")
 ok(table.getn(Mock.sounds) == sBefore + 2, "an empty sound slot plays nothing")
 B.db.sct.killSound = "ragslay"

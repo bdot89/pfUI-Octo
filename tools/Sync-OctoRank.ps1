@@ -22,7 +22,7 @@ param(
   [string]$Src = ""
 )
 $ErrorActionPreference = "Stop"
-$pfui = Join-Path $AddOns "pfUI"
+$pfui = Split-Path -Parent $PSScriptRoot
 $src = if ($Src) { $Src } else { Join-Path $AddOns "OctoRank" }
 $srcToc = Join-Path $src "OctoRank.toc"
 if (-not (Test-Path $srcToc)) { throw "missing $srcToc" }
@@ -179,6 +179,14 @@ $perl = (Get-Command perl -ErrorAction SilentlyContinue).Source
 if (-not $perl) { $perl = "C:\Program Files\Git\usr\bin\perl.exe" }
 & $perl (Join-Path $PSScriptRoot "Rebrand.pl") apply @(Get-ChildItem -Recurse -Filter *.lua (Join-Path $PSScriptRoot "..\octorank") | Where-Object { $_.FullName -notmatch '\\db\\' } | ForEach-Object { $_.FullName })
 if ($LASTEXITCODE -ne 0) { throw "Rebrand.pl failed" }
+# (24 Dec 2026) paths and add-on name for either folder name (folder.lua), then the second .toc
+Push-Location (Join-Path $PSScriptRoot "..")
+try {
+  & $perl (Join-Path $PSScriptRoot "Folder.pl") @(Get-ChildItem -Recurse -Filter *.lua (Join-Path $PSScriptRoot "..\octorank") | Where-Object { $_.FullName -notmatch '\\db\\' } | ForEach-Object { $_.FullName })
+  if ($LASTEXITCODE -ne 0) { throw "Folder.pl failed" }
+  & $perl (Join-Path $PSScriptRoot "MakeToc.pl")
+  if ($LASTEXITCODE -ne 0) { throw "MakeToc.pl failed" }
+} finally { Pop-Location }
 "octorank\ built: " + $load.Count + " files, OctoRank $version ($engine)"
 # (12 Dec 2026) the OctoRank folder's raid times are often old: take WhoDidIt's when newer
 & (Join-Path $PSScriptRoot "Sync-RaidTimes.ps1") -AddOns $AddOns

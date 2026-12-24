@@ -1,4 +1,4 @@
-pfUI:RegisterModule("meters-hover", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("meters-hover", "vanilla", function ()
   -- pfUI Octo :: the meter bars' hover panel (18 Nov 2026; user, with ClassicAPI's meter spell window beside ours:
   -- "make our tooltip look like this with icons and the bar ours looks bad when hovering over"). One row per spell
   -- (or source / target): its picture, a bar in the player's class colour as long as its share of the top one, the

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("professions-missing", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("professions-missing", "vanilla", function ()
   -- pfUI Octo :: missing recipes in the profession windows (25 Nov 2026, Javelin on Discord: "adding missing recipes to
   -- profession windows? it exists in standalone addons, but some are not working well").
   -- A "Missing" button beside the search box swaps the recipe list for the recipes this character does not know yet:

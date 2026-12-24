@@ -1,4 +1,4 @@
-pfUI:RegisterModule("gear-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("gear-options", "vanilla", function ()
   -- pfUI Octo :: the Gear section (24 Oct 2026, modules/gear.lua, gear-sheet.lua,
   -- gear-slots.lua). Gear sets: a set editor as ItemRack's / Outfitter's (saved sets
   -- on the left, the slots as on the character sheet with a tick each, the

@@ -5,13 +5,15 @@
 ## Notes-ruRU: Полная замена пользовательского интерфейса.
 ## Version: 5.5.4
 ## X-Octo-Version: 1.7.25
-## X-Octo-Launcher: https://github.com/bdot89/pfUI
+## X-Octo-Launcher: https://github.com/bdot89/UpsiUI
 ## X-pfQuest-Version: 8.0.51
 ## X-pfQuest-Turtle-Version: 1.0.39
-## SavedVariables: pfUI_profiles, pfUI_addon_profiles, pfUI_cache, pfQuest_questcache, pfQuest_turtlecount, pfQuest_global, CleveRoidMacros, CleveRoids_LearnedDurations, CleveRoids_AuraTextures, CleveRoids_ImmunityData, CleveRoids_ComboDurations, CleveRoids_SpellSchools, OctoRankDB, OctoRankChronDB
-## SavedVariablesPerCharacter: pfUI_config, pfUI_init, pfUI_playerDB, BCSConfig, pfQuest_config, pfBrowser_fav, pfQuest_history, pfQuest_colors, pfQuest_server, pfQuest_track, OctoRankChronCharDB, pfUI_meterDB
+## SavedVariables: UpsiUI_account, pfUI_profiles, pfUI_addon_profiles, pfUI_cache, pfQuest_questcache, pfQuest_turtlecount, pfQuest_global, CleveRoidMacros, CleveRoids_LearnedDurations, CleveRoids_AuraTextures, CleveRoids_ImmunityData, CleveRoids_ComboDurations, CleveRoids_SpellSchools, OctoRankDB, OctoRankChronDB
+## SavedVariablesPerCharacter: UpsiUI_char, pfUI_config, pfUI_init, pfUI_playerDB, BCSConfig, pfQuest_config, pfBrowser_fav, pfQuest_history, pfQuest_colors, pfQuest_server, pfQuest_track, OctoRankChronCharDB, pfUI_meterDB
 ## OptionalDeps: WhoDidIt, OctoRank, ChronicleCompanion, idtimer, BigWigs
 
+start-pfUI.lua
+folder.lua
 pfUI.lua
 profiler.lua
 charstats\charstats.xml
@@ -25,3 +27,4 @@ init\modules.xml
 pfquest\pfquest.xml
 scrm\scrm.xml
 octorank\octorank.xml
+folder-end.lua

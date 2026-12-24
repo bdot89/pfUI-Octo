@@ -1,4 +1,4 @@
-pfUI:RegisterModule("perf-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("perf-options", "vanilla", function ()
   -- pfUI Octo :: Settings > Performance (16 Nov 2026, modules\perf.lua): smooth fights, raid graphics, measuring.
   local OU = pfUI.octoui
   local W = OU and OU.W

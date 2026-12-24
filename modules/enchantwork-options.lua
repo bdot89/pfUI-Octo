@@ -1,4 +1,4 @@
-pfUI:RegisterModule("enchantwork-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("enchantwork-options", "vanilla", function ()
   -- pfUI Octo :: the Enchant requests tab in Quality of Life (18 Dec 2026, Bread).
   local OU = pfUI.octoui
   local W = OU and OU.W

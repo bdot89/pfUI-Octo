@@ -1,4 +1,4 @@
-pfUI:RegisterModule("totems", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("totems", "vanilla:tbc", function ()
   local _, class = UnitClass("player")
 
   local slots = {

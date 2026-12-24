@@ -41,8 +41,8 @@
 				GameTooltip:Hide()
 			</OnLeave>
             <OnLoad>
-                getglobal(this:GetName() .. "Label"):SetFont("Interface\\AddOns\\pfUI\\fonts\\Myriad-Pro.ttf", 11);
-                getglobal(this:GetName() .. "StatText"):SetFont("Interface\\AddOns\\pfUI\\fonts\\Myriad-Pro.ttf", 11);
+                getglobal(this:GetName() .. "Label"):SetFont((pfUI_DIR or "Interface\\AddOns\\UpsiUI\\") .. "fonts\\Myriad-Pro.ttf", 11);
+                getglobal(this:GetName() .. "StatText"):SetFont((pfUI_DIR or "Interface\\AddOns\\UpsiUI\\") .. "fonts\\Myriad-Pro.ttf", 11);
             </OnLoad>
 		</Scripts>
 	</Frame>
@@ -172,6 +172,7 @@
 				</Anchors>
 				<Scripts>
 					<OnLoad>
+						if UpsiUI_Skip then return end
 						PlayerStatFrameLeftDropDown_OnLoad()
 					</OnLoad>
 				</Scripts>
@@ -184,6 +185,7 @@
 				</Anchors>
 				<Scripts>
 					<OnLoad>
+						if UpsiUI_Skip then return end
 						PlayerStatFrameRightDropDown_OnLoad()
 					</OnLoad>
 				</Scripts>
@@ -194,6 +196,7 @@
 				BCS:OnShow()
 			</OnShow>
 			<OnLoad>
+				if UpsiUI_Skip then return end
 				BCS:OnLoad()
 			</OnLoad>
 			<OnEvent>

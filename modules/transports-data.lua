@@ -1,4 +1,4 @@
--- pfUI Octo :: transport routes (15 Nov 2026), made from the client's
+if UpsiUI_Skip then return end -- pfUI Octo :: transport routes (15 Nov 2026), made from the client's
 -- DBFilesClient\TaxiPathNode.dbc (patch-5) and WorldMapArea.dbc (patch-4) by
 -- a one-off C dump. paths[id] = flat list of nodes:
 -- map, x, y, z, flags (2 = stops here), delay (seconds).

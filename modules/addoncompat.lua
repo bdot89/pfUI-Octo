@@ -1,4 +1,4 @@
-pfUI:RegisterModule("addoncompat", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("addoncompat", function ()
   -- save addon decissions across logins
   pfUI_init.addons = pfUI_init.addons or {}
 

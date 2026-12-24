@@ -1,4 +1,4 @@
-pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
+if UpsiUI_Skip then return end pfUI_LangFile("ruRU", "text", [[ -- (read as plain text; run only when this language is used: pfUI.lua)
 -- pfUI Octo: ruRU text, third round (6 Dec 2026): every text the options, windows and tooltips draw that the
 -- first two rounds missed (tests\run.ps1 with PFUI_DUMP_STRINGS=<file> PFUI_DUMP_MISSING=ruRU lists them).
 -- Keys are the English texts exactly as pfUI Octo draws them; an entry pfUI already has is kept.
@@ -51,7 +51,7 @@ add({
 ["100% instead of the numbers."] = "100% вместо чисел.",
 ["2   FRAME"] = "2   РАМКА",
 ["2   Frame"] = "2   Рамка",
-["2.  Close the game, then double-click |cffffd100Install UpsiUI DLLs.bat|r in your Interface\\AddOns\\pfUI folder. It puts in DucielPerf (and the other DLLs UpsiUI uses), each checked against its tested copy. No pfUI folder handy? Get our |cffffd100Octo Installer|r (link below) - tick DucielPerf on its DLLs tab."] = "2.  Закройте игру и дважды щёлкните |cffffd100Install UpsiUI DLLs.bat|r в папке Interface\\AddOns\\pfUI. Он ставит DucielPerf (и другие DLL, которые использует UpsiUI), каждую сверяя с проверенной копией. Нет папки pfUI под рукой? Возьмите наш |cffffd100Octo Installer|r (ссылка ниже) - отметьте DucielPerf на вкладке DLLs.",
+["2.  Close the game, then double-click |cffffd100Install UpsiUI DLLs.bat|r in your Interface\\AddOns\\UpsiUI (or pfUI) folder. It puts in DucielPerf (and the other DLLs UpsiUI uses), each checked against its tested copy. No pfUI folder handy? Get our |cffffd100Octo Installer|r (link below) - tick DucielPerf on its DLLs tab."] = "2.  Закройте игру и дважды щёлкните |cffffd100Install UpsiUI DLLs.bat|r в папке Interface\\AddOns\\UpsiUI (or pfUI). Он ставит DucielPerf (и другие DLL, которые использует UpsiUI), каждую сверяя с проверенной копией. Нет папки pfUI под рукой? Возьмите наш |cffffd100Octo Installer|r (ссылка ниже) - отметьте DucielPerf на вкладке DLLs.",
 ["2.  GREY ITEMS (VENDOR TRASH)"] = "2.  СЕРЫЕ ПРЕДМЕТЫ (ХЛАМ)",
 ["2.  Grey items (vendor trash)"] = "2.  Серые предметы (хлам)",
 ["2. PICK A LOOK"] = "2. ВЫБЕРИТЕ ВИД",

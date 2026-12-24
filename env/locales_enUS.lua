@@ -1,4 +1,4 @@
-pfUI_locale["enUS"] = {}
+if UpsiUI_Skip then return end pfUI_locale["enUS"] = {}
 
 pfUI_locale["enUS"]["class"] = {
   ["Warlock"] = "WARLOCK",

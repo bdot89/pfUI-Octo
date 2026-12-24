@@ -1,4 +1,4 @@
-pfUI:RegisterModule("plates-lists", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("plates-lists", "vanilla:tbc", function ()
   -- pfUI Octo nameplates, phase 3 (docs\plates-spec.md):
   --   npc colours   a bar colour and / or a new name per NPC name
   --   cast colours  a cast bar colour and / or a new spell name per spell

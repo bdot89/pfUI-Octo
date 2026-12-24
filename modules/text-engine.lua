@@ -1,4 +1,4 @@
--- pfUI Octo :: text (10 Dec 2026, user: "I want text options ... change all the text where we want to in all our
+if UpsiUI_Skip then return end -- pfUI Octo :: text (10 Dec 2026, user: "I want text options ... change all the text where we want to in all our
 -- frames, easy to do ... all at once or just one at a time, 3d fonts normal fonts").
 --
 -- About 100 files set their own fonts. Instead of a setting in each, this file knows every PLACE of the UI (the

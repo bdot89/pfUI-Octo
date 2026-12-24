@@ -273,4 +273,12 @@ $perl = (Get-Command perl -ErrorAction SilentlyContinue).Source
 if (-not $perl) { $perl = "C:\Program Files\Git\usr\bin\perl.exe" }
 & $perl (Join-Path $PSScriptRoot "Rebrand.pl") apply @(Get-ChildItem -Recurse -Filter *.lua (Join-Path $PSScriptRoot "..\scrm") | Where-Object { $_.FullName -notmatch '\\db\\' } | ForEach-Object { $_.FullName })
 if ($LASTEXITCODE -ne 0) { throw "Rebrand.pl failed" }
+# (24 Dec 2026) paths and add-on name for either folder name (folder.lua), then the second .toc
+Push-Location (Join-Path $PSScriptRoot "..")
+try {
+  & $perl (Join-Path $PSScriptRoot "Folder.pl") @(Get-ChildItem -Recurse -Filter *.lua (Join-Path $PSScriptRoot "..\scrm") | Where-Object { $_.FullName -notmatch '\\db\\' } | ForEach-Object { $_.FullName })
+  if ($LASTEXITCODE -ne 0) { throw "Folder.pl failed" }
+  & $perl (Join-Path $PSScriptRoot "MakeToc.pl")
+  if ($LASTEXITCODE -ne 0) { throw "MakeToc.pl failed" }
+} finally { Pop-Location }
 "scrm\ built: " + $load.Count + " files" + $(if ($commit) { " ($commit)" } else { "" })

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("art-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("art-options", "vanilla", function ()
   -- pfUI Octo :: the Art page (5 Nov 2026, modules/art.lua): raid mark sets and elite
   -- crest styles, each with a picture of what you get. Marks take a reload; the crests
   -- show on the next refresh of a frame.
@@ -12,7 +12,7 @@ pfUI:RegisterModule("art-options", "vanilla", function ()
   if not W or not O or not O.AddPage or not A then return end
   local function G() return C.art end
   local STOCK = "Interface\\TargetingFrame\\UI-RaidTargetingIcons"
-  local BARS = "Interface\\AddOns\\pfUI\\img\\bars\\"
+  local BARS = pfUI_DIR .. "img\\bars\\"
   local WHITE = "Interface\\BUTTONS\\WHITE8X8"
 
   -- the sheet a mark set shows (the stock choice: pfUI's own sheet as it was before a set replaced it)

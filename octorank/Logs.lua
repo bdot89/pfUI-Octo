@@ -92,7 +92,7 @@ local function watchSettings()
 end
 
 W:On("ADDON_LOADED", function(name)
-	if name ~= "pfUI" then return end
+	if name ~= UpsiUI_Folder then return end
 	watchSettings()
 	if OctoRankDB.opts.chronUse ~= true then quiet() end
 end)
@@ -384,7 +384,7 @@ local function hook()
 		return zoneInfo(self, force)
 	end
 end
-W:On("ADDON_LOADED", function(name) if name == "pfUI" then hook() end end)
+W:On("ADDON_LOADED", function(name) if name == UpsiUI_Folder then hook() end end)
 
 -- a loading screen: the next settled zone picks the file (Chronicle has flushed what came
 -- before into the old one)

@@ -1,4 +1,4 @@
--- pfUI Octo :: the Text & fonts page (10 Dec 2026, user: "I want text options ... easy to do ... change all at once or
+if UpsiUI_Skip then return end -- pfUI Octo :: the Text & fonts page (10 Dec 2026, user: "I want text options ... easy to do ... change all at once or
 -- just one at a time"). Pick where, pick a font, pick a style: every choice shows at once in the UI and in the preview.
 -- The work is done by text-engine.lua.
 pfUI:RegisterModule("text-options", "vanilla:tbc", function ()
@@ -8,7 +8,7 @@ pfUI:RegisterModule("text-options", "vanilla:tbc", function ()
   local E = pfUI.text
   if not (W and O and O.AddPage and E) then return end
 
-  local FONTS, MORE = "Interface\\AddOns\\pfUI\\fonts\\", "Interface\\AddOns\\pfUI\\custommedia\\fonts\\"
+  local FONTS, MORE = pfUI_DIR .. "fonts\\", pfUI_DIR .. "custommedia\\fonts\\"
   -- the gallery: file, name. No folder = pfUI\fonts, "+" = pfUI\custommedia\fonts
   local GALLERY = {
     { "Clean", { { "FiraSansCondensed-SemiBold", "Fira Sans" }, { "Roboto", "Roboto" }, { "+RobotoCondensed-Bold", "Roboto Condensed" },
@@ -118,7 +118,7 @@ pfUI:RegisterModule("text-options", "vanilla:tbc", function ()
     -- ---------------- ready-made (was on UI look > Text too, 22 Dec 2026: one place)
     W.Card(p, "Ready-made", { basic = true, tip = "A whole look for every text in one click. As drawn = each part's own fonts." })
     do
-      local FT = "Interface\\AddOns\\pfUI\\fonts\\"
+      local FT = pfUI_DIR .. "fonts\\"
       local list = {}
       for _, rd in ipairs({
         { "Clear", { font = FT .. "Roboto.ttf", style = "shadow", size = "0" } },
@@ -239,7 +239,7 @@ pfUI:RegisterModule("text-options", "vanilla:tbc", function ()
     O.PfSld(p, "Main size", nil, 6, 24, 1, GG, "font_size", Later, function(v) return v .. " px" end)
     O.Drop(p, "Names over heads", "Drawn by the game.", Fonts(), GG, "font_unit_name", Later)
     O.Drop(p, "Damage numbers", "The game's own numbers over units. Invisible hides them.",
-      Fonts({ key = "Interface\\AddOns\\pfUI\\fonts\\AdobeBlank.ttf", label = "Invisible" }), GG, "font_combat", Later)
+      Fonts({ key = pfUI_DIR .. "fonts\\AdobeBlank.ttf", label = "Invisible" }), GG, "font_combat", Later)
     O.PfChk(p, "Keep the game's own fonts", "UpsiUI leaves every font as the game has it.", GG, "font_blizzard", Later)
     O.PfChk(p, "Font for my language", "Picks a font that has your client language's letters.", GG, "force_region", Later)
 

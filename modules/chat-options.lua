@@ -1,4 +1,4 @@
-pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("chat-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the Chat section (phase 1 of docs\chat-spec.md, 23 Oct
   -- 2026). User: "I want to add prat to our addon ... menu feels messy could
   -- we use a preview here also ? with window toggles etc to test whats

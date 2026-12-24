@@ -1,4 +1,4 @@
-pfUI:RegisterModule("idtimer-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("idtimer-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the ID Timer tab in Quality of Life (26 Nov 2026): the switch, IDTimer's own settings (IDTimerDB, the
   -- same ones as /idt announce / sound / autoshow / ids / minimap / lock / scale), and its buttons.
   local OU = pfUI.octoui

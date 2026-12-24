@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octoloot-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octoloot-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the OctoLoot page (26 Nov 2026), opened from the big "OctoLoot" entry at the top of the sidebar and the
   -- window's Options button. Its own module, so the switch stays here while OctoLoot is off.
   local OU = pfUI.octoui

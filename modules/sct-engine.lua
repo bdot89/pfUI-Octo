@@ -1,4 +1,4 @@
--- pfUI Octo :: combat text (engine) - moved here from the OctoBG addon
+if UpsiUI_Skip then return end -- pfUI Octo :: combat text (engine) - moved here from the OctoBG addon
 -- (modules/SCT.lua there) on 19 Oct 2026; it runs on sct-core.lua's stand-in
 -- for OctoBG's core. pfUI changes: frame names, the five areas are pfUI
 -- movers (BuildPanels / PlaceArea / Moved), nothing else.

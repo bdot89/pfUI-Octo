@@ -1,4 +1,4 @@
-pfUI:RegisterModule("gather", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("gather", "vanilla", function ()
   -- pfUI Octo :: gathering finder (9 Nov 2026; Bread: "using the range finder
   -- for mobs for gathering which displayed what it was that was close to you,
   -- it'd just need a filter/rule function for priority ... saves having to
@@ -1069,7 +1069,7 @@ pfUI:RegisterModule("gather", "vanilla", function ()
         if seen[name] or not data.meta[name] then return end
         seen[name] = true
         local cfg = rawget(_G, "pfQuestConfig")
-        local icon = (db.metaTrackingIcons and db.metaTrackingIcons[name]) or (((cfg and cfg.path) or "Interface\\AddOns\\pfUI\\pfquest") .. "\\img\\tracking\\" .. name)
+        local icon = (db.metaTrackingIcons and db.metaTrackingIcons[name]) or (((cfg and cfg.path) or pfUI_DIR .. "pfquest") .. "\\img\\tracking\\" .. name)
         table.insert(list, { key = "db:" .. name, label = label, icon = icon,
           on = function() local t = rawget(_G, "pfQuest_track") return type(t) == "table" and t[name] and true or false end,
           set = function(v) pcall(db.TrackMeta, db, name, v and true or false) end })

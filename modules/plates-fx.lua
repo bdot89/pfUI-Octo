@@ -1,4 +1,4 @@
-pfUI:RegisterModule("plates-fx", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("plates-fx", "vanilla:tbc", function ()
   -- pfUI Octo nameplates, phase 4 (docs/plates-spec.md): Plater's
   -- animations and scripts, made for 1.12 (Plater is All Rights Reserved:
   -- nothing of it is copied).

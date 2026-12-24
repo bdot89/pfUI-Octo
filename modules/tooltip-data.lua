@@ -1,4 +1,4 @@
--- Data for the tooltip extras (modules/tooltip-extras.lua), plain file loaded before it.
+if UpsiUI_Skip then return end -- Data for the tooltip extras (modules/tooltip-extras.lua), plain file loaded before it.
 -- From PrettyOctoTooltip 1.4.2-octo.1 (MIT: FallenShard, noinstances), its Data/Nodes.lua and
 -- Data/Skinning.lua, generated there from CMaNGOS's Classic (1.12.1) database. Copied as they are,
 -- only the header changed: pfUI.tipData instead of the addon's namespace.

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octototems", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octototems", "vanilla", function ()
   -- pfUI Octo :: OctoTotems (19 Nov 2026; user with Call of Elements 3.4.1 (sica42's fork): "our own version of
   -- this implemented fully ... its own page and preview all the options + more merge with the bulwark", "use dlls
   -- where we can"). Call of Elements has no licence, so only its feature list was read; nothing copied.

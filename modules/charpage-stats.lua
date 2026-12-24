@@ -1,4 +1,4 @@
-pfUI:RegisterModule("charpage-stats", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("charpage-stats", "vanilla", function ()
   -- pfUI Octo :: the Stats tab of the character window (22 Dec 2026). User, with a picture of another addon's "Stats"
   -- tab: "could we make our own version of this and make it clean and skinned and perfect". Only the idea is theirs.
   --   numbers  most are already counted by OctoBoards (pfUI.boards: LB.Me().all / .week); what it does not have is

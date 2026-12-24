@@ -1,4 +1,4 @@
-pfUI:RegisterModule("minigames-options", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("minigames-options", "vanilla", function ()
   -- pfUI Octo :: OctoArcade's page, "Minigames" under Quality of Life (22 Nov 2026, modules/minigames.lua).
   local OU = pfUI.octoui
   local W = OU and OU.W

@@ -1,4 +1,4 @@
-pfUI:RegisterModule("framefade-options", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("framefade-options", "vanilla:tbc", function ()
   -- pfUI Octo :: the Frame Fade page (24 Nov 2026, modules/framefade.lua), a tab under Quality of Life: the switch, a
   -- little screen whose parts fade with the real ones (click one = fade it or leave it), what fades, what brings it
   -- back, peeking, and the fade itself.

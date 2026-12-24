@@ -1,4 +1,4 @@
-pfUI:RegisterModule("tracking", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("tracking", "vanilla", function ()
   -- (5 Dec 2026) this is the only tracking button, also with weirdutils.dll: its button on the game's
   -- MiniMapTrackingFrame is kept hidden by weirdutils-tracking.lua (it never sat right on pfUI's map)
 

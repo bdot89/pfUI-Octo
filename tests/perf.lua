@@ -158,7 +158,7 @@ end
 local cpu = { [fa] = 50, [fb] = 300, [fc] = 120 }
 _G.GetFrameCPUUsage = function(f) return cpu[f] or 0 end
 _G.GetNumAddOns = function() return 2 end
-_G.GetAddOnInfo = function(i) return i == 1 and "pfUI" or "Other" end
+_G.GetAddOnInfo = function(i) return i == 1 and UpsiUI_Folder or "Other" end
 _G.GetAddOnCPUUsage = function(i) return i == 1 and 400 or 900 end
 _G.UpdateAddOnCPUUsage = function() end
 _G.ResetCPUUsage = function() end
@@ -233,7 +233,7 @@ if PW then
   PW.StepAddons(2)
   PW.mode, PW.sort = "addons", "mem"
   rows = PW.Rows()
-  ok(rows[1] and rows[1].label == "pfUI" and rows[1].cols[4] == "2.1 MB" and rows[1].v.grow == 50, "add-ons: memory and KB/s per add-on (" .. tostring(rows[1] and rows[1].cols[4]) .. ")")
+  ok(rows[1] and rows[1].label == UpsiUI_Folder and rows[1].cols[4] == "2.1 MB" and rows[1].v.grow == 50, "add-ons: memory and KB/s per add-on (" .. tostring(rows[1] and rows[1].cols[4]) .. ")")
   PW.mode, PW.sort = "scripts", "now"
   PW.Toggle(true)
   ok(PW.frame and PW.frame:IsShown(), "the window opens")

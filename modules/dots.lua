@@ -1,4 +1,4 @@
-pfUI:RegisterModule("dots", "vanilla", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("dots", "vanilla", function ()
   -- pfUI Octo :: OctoDoTs (16 Nov 2026; user: "merge cursive into our pfui make our own version ...
   -- better faster stronger use any DLLs needed ... standalone and enabled/disabled inside pfUI ... its own
   -- section on the left called OctoDoTs", then with screenshots of Cursive's six tabs: "im sure we can
@@ -31,7 +31,7 @@ pfUI:RegisterModule("dots", "vanilla", function ()
   local lc = pfUI.api.libclient
   local MAXICONS, MAXUNITS, FAR, OTHERMAX = 18, 60, 300, 6
   D.MAXICONS = MAXICONS
-  D.IMG = "Interface\\AddOns\\pfUI\\img\\dots\\"
+  D.IMG = pfUI_DIR .. "img\\dots\\"
 
   local function S() return C.dots end
   local function On(k) return C.dots[k] == "1" end
@@ -741,7 +741,7 @@ pfUI:RegisterModule("dots", "vanilla", function ()
   end
   function D.Texture()
     local t = C.dots.texture
-    if not t or t == "" then t = "Interface\\AddOns\\pfUI\\img\\bar_elvui" end
+    if not t or t == "" then t = pfUI_DIR .. "img\\bar_elvui" end
     return t
   end
   -- the time left as a short text (tenths under C.dots.decimals seconds)

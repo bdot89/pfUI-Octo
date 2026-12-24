@@ -11,7 +11,7 @@ for k, v in pairs(S) do keep[k] = v end
 
 -- a TGA's size and the alpha of a pixel (x, y from the bottom left)
 local function ReadTga(path)
-  local rel = string.gsub(string.gsub(path, "^.-AddOns\\pfUI\\", ""), "\\", "/")
+  local rel = string.gsub(string.gsub(path, "^.-AddOns\\" .. UpsiUI_Folder .. "\\", ""), "\\", "/")
   local f = io.open(octo_dir .. "/" .. rel .. ".tga", "rb")
   if not f then return nil end
   local data = f:read("*a")

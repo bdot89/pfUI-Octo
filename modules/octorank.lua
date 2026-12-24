@@ -1,4 +1,4 @@
-pfUI:RegisterModule("octorank", "vanilla:tbc", function ()
+if UpsiUI_Skip then return end pfUI:RegisterModule("octorank", "vanilla:tbc", function ()
   -- pfUI Octo :: OctoRanks (24 Nov 2026). User: OctoRank (made from WhoDidIt) "merge this into our pfUI making it very
   -- light ... seamlessly work with WDI times are shared between both versions on the same chat channel so nothing is
   -- ever lost ... it will NEVER clash with WDI. EVER if both are installed they work as 1 ... make sure people know

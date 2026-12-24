@@ -43,6 +43,8 @@ end
 -- does this text still show the old name?
 function M.Old(text, translated)
   if string.find(text, "pfUI Octo is now called UpsiUI", 1, true) then return end -- the login message
+  text = string.gsub(text, "UpsiUI %(or pfUI%)", "UpsiUI") -- (the two folder names, folder.lua)
+  text = string.gsub(text, "The old folder %(pfUI%)", "")
   if string.find(string.lower(text), "pfui octo", 1, true) then return true end
   if string.find(text, "|c[fF][fF]33ffccpf|c?%w*UI") or string.find(text, "|c[fF][fF]33ffccpf|rUI") then return true end
   -- (a translation names the folder and Shagu's pfUI in its own words: M.Pairs holds it against the English)

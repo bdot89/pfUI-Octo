@@ -7,8 +7,8 @@ local unusedIconFrames = {}
 local frameCount = 0
 
 local ICON_SIZE = 16
-local SWORD_ICON = "Interface\\AddOns\\pfUI\\pfquest\\turtle-img\\slay"
-local BAG_ICON = "Interface\\AddOns\\pfUI\\pfquest\\turtle-img\\loot"
+local SWORD_ICON = pfUI_DIR .. "pfquest\\turtle-img\\slay"
+local BAG_ICON = pfUI_DIR .. "pfquest\\turtle-img\\loot"
 local NAMEPLATE_BORDER = "Interface\\Tooltips\\Nameplate-Border"
 local NAME_REGION_INDEX = 3
 
