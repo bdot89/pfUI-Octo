@@ -3645,7 +3645,7 @@ X.NAV_W = NAV_W
     mtdata = { { "Meters", { "Every window", "Meters", "Numbers, reports and tooltips" } }, { "Fights", { "Tracking", "Avoidable damage", "Fights" } },
       { "Sources", { "Combat log source", "ClassicAPI's damage meter" } }, { "Custom displays", { "Custom displays" } } },
     mtthreat = { { "Your cap", { "I am a tank", "Your cap" } }, { "Label", { "Label", "Colours" } }, { "Popups", { "Popups" } } },
-    thwindow = { { "Threat meter", { "Threat meter" } }, { "Lines on top", { "Top lines", "What is on the way" } } },
+    thwindow = { { "Threat meter", { "Threat meter" } }, { "Info lines", { "Info lines", "What is on the way" } } },
     ufclick = { { "Frames", { "Frames with click casting", "Targeting" } }, { "Left", { "Left button" } }, { "Right", { "Right button" } },
       { "Middle", { "Middle button" } }, { "Button 4", { "Button 4" } }, { "Button 5", { "Button 5" } } },
     ufrange = { { "What shows", { "Try it", "What shows" } }, { "Text", { "Text" } }, { "Distance", { "Distance" } } },

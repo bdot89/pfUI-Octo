@@ -156,15 +156,18 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction", "vanilla", functio
     return true
   end
   -- yesterday's and older shared prices go (they never count anyway)
-  function AH.PrunePeers()
-    local st = AH.Store()
+  function AH.PrunePeers(st)
+    st = st or AH.Store()
     local day, n = AH.Day(), 0
     for key, p in pairs(st.peer or {}) do
       if p.day ~= day then st.peer[key] = nil else n = n + 1 end
     end
     st.peerN = n
   end
-  AH.PrunePeers()
+  -- (at login your side may not be known yet, so AH.Store() waits: every price list that is awake)
+  for _, st in pairs(pfUI_cache.auction or {}) do
+    if type(st) == "table" and st.peer then AH.PrunePeers(st) end
+  end
   -- the shared price players agree on today (the middle of theirs), or nil; own = your own usual price for the floor
   function AH.PeerValue(key, own)
     local p = key and AH.Store().peer and AH.Store().peer[key]

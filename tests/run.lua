@@ -1799,8 +1799,9 @@ if ME then
       w2.Refresh(w2)
       -- (12 Nov 2026) the pull line first, then the players; threat and % in their own columns
       -- (20 Nov 2026) the pull line, the column headings, then the players
-      -- (22 Dec 2026, "the top person on threat ... should be set") the headings, the holder, then the pull line
-      local bh, b2, b1, b3 = w2.bars[1], w2.bars[2], w2.bars[3], w2.bars[4]
+      -- (24 Dec 2026, "number one should be ontop of 2") the headings, the holder, the players; the pull line in the panel over them
+      local bh, b2, b3, b1 = w2.bars[1], w2.bars[2], w2.bars[3]
+      for _, b in ipairs(w2.bars) do if b:IsShown() and b.row and b.row.pullrow == "pull" then b1 = b end end
       ok(bh and bh.row and bh.row.pullrow == "head" and bh.pct.text == "%", "the column headings over the players")
       -- (20 Nov 2026, user: "nothing ever goes above tank without [the boss targeting them]") the tank first on Aggro;
       -- Tester's 102% of the tank is 92% of their own pull point (110%)

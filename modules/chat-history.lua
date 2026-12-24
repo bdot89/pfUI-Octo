@@ -129,22 +129,29 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-history", "vanilla:tbc"
       if table.getn(kept) > 0 then s.w[name] = kept else
         s.w[name] = nil
         -- (too old for the history: the whisper window keeps its last lines a while longer, as it always did)
-        if old and not old[name] then
+        if not (old and old[name]) then
           local n, last = table.getn(list), {}
           for i = math.max(1, n - (tonumber(C.chat.whisper and C.chat.whisper.history) or 50) + 1), n do
             local t, who, text = CH.Unpack(list[i])
             if t then table.insert(last, { t = t, dir = string.sub(who or "", 1, 1) == ">" and "out" or "in", msg = text }) end
           end
-          if table.getn(last) > 0 then old[name] = last end
+          if table.getn(last) > 0 then
+            old = old or CH.OldWhispers(true)
+            old[name] = last
+          end
         end
       end
     end
   end
 
   -- the whisper window's own store
-  function CH.OldWhispers()
-    local w = pfUI_cache.whispers
-    return w and w[(ME or "?") .. "-" .. (GetRealmName and GetRealmName() or "")]
+  function CH.OldWhispers(make)
+    local key = (ME or "?") .. "-" .. (GetRealmName and GetRealmName() or "")
+    if make then
+      pfUI_cache.whispers = pfUI_cache.whispers or {}
+      pfUI_cache.whispers[key] = pfUI_cache.whispers[key] or {}
+    end
+    return pfUI_cache.whispers and pfUI_cache.whispers[key]
   end
   -- (24 Dec 2026: every whisper was saved twice, once here and once by the whisper window, each line a table of its own)
   -- the window's copy of a line that stands here goes; lines only it has stay

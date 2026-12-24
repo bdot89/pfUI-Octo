@@ -1086,10 +1086,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
       if row.pullrow == "pull" then
         GameTooltip:AddLine(T["The mob turns on you at this threat: the tank's x 1.1 in melee range, x 1.3 at range."], 1, 1, 1, 1)
         GameTooltip:AddDoubleLine(T["Room left"], row.text or "", .6, .6, .6, 1, 1, 1)
-      else
+      elseif row.pullrow == "dots" then
+        GameTooltip:AddLine(T["The threat this player's DoTs still add: theirs come closest to pulling."], 1, 1, 1, 1)
+      elseif row.pullrow == "next" then
+        GameTooltip:AddLine(T["At their pace the mob turns to this player next."], 1, 1, 1, 1)
+      elseif row.pullrow == "none" then
+        GameTooltip:AddLine(T["Nothing right now."], 1, 1, 1, 1)
+      elseif row.pullrow == "lead" then
         GameTooltip:AddLine(T["You hold aggro: this is how far ahead of the next player you are."], 1, 1, 1, 1)
       end
-      GameTooltip:AddLine(T["Meters > Threat: \"Pull aggro line\" turns it off."], .6, .6, .6, 1)
+      GameTooltip:AddLine(T["Turn it off: Meters > Threat window > Info lines."], .6, .6, .6, 1)
       GameTooltip:Show()
       return
     end
@@ -1256,6 +1262,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
     if k == "dots" then return Cfg("tcoldots", "0.72,0.56,1,1") end
     if k == "next" then return Cfg("tcolnext", "1,0.72,0.28,1") end
     if k == "mob" then return .85, .87, .9 end
+    if k == "none" then return .48, .49, .51 end
     local gap = row.gap or 0
     if gap < 0 then return Cfg("tcolover", "1,0.29,0.23,1") end
     if k == "lead" or gap > (row.at or 0) * .1 then return Cfg("tcolsafe", "0.35,1,0.35,1") end
@@ -1363,6 +1370,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
     elseif s.valuecolor == "custom" then b.mid:SetTextColor(Col(s.valuecustom, "1,1,1,1"))
     else b.mid:SetTextColor(1, 1, 1) end
     b.pct:SetTextColor(Col(s.subcolor, "0.67,0.67,0.67,1"))
+    -- (whoever holds aggro: the word in the label's Aggro colour)
+    if row.tank then b.pct:SetTextColor(Cfg("tcolaggro", "1,0.48,0.23,1")) end
     local gapText
     if row.pullrow then
       -- (15 Nov 2026, user: "you cant see the threat you pull aggro at") the name and the number share
@@ -1829,6 +1838,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
     return same
   end
 
+  -- an info line with nothing to say (its place stays)
+  local NOPULL = { name = T["Pull at"], pullrow = "none", label = "|cff7a7d82" .. T["Pull at"] .. "|r", text = "-", value = 0, max = 1 }
+  local NODOTS = { name = T["DoTs"], pullrow = "none", label = "|cff7a7d82" .. T["DoTs"] .. "|r", text = "-", value = 0, max = 1 }
+
   local Refresh
   Refresh = function(win)
     if not win:IsShown() then return end
@@ -1913,6 +1926,37 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
       end
       table.insert(rows, 1, { name = "", pullrow = "head", value = 0, max = 1 })
     end
+    -- (24 Dec 2026, user: "number one should be ontop of 2 but NEVER MOVE the 1 slot never shifts its there always
+    -- everything moves under it ... look more profesional", then "put the dots at top but make it neater", "and pull at")
+    -- the threat window's info lines - the pull line, and DoTs or who pulls next - stand in one slim panel at the top
+    -- that always takes the same room (a line with nothing to say shows "-"), so the headings, number 1 and everybody
+    -- under them never move for it. The headings and number 1 stay while the rest scrolls.
+    local isThreat = win.mode == "threat"
+    local clean = isThreat and C.meters.tclean ~= "0"
+    local info = Empty(win.info or {})
+    win.info = info
+    local fixed, ninfo = 0, 0
+    if isThreat and table.getn(rows) > 0 then
+      local n, pull, dots, nxt, mob = 0, nil, nil, nil, nil
+      for i = 1, table.getn(rows) do
+        local r = rows[i]
+        if not r.pullrow or r.pullrow == "head" then n = n + 1 rows[n] = r
+        elseif r.pullrow == "mob" then mob = r
+        elseif r.pullrow == "dots" then dots = r
+        elseif r.pullrow == "next" then nxt = r
+        else pull = r end
+      end
+      for i = table.getn(rows), n + 1, -1 do rows[i] = nil end
+      if OSETN then OSETN(rows, n) end
+      -- (the DoTs line and the next to pull share a place: whoever pulls soonest)
+      if nxt and not (dots and dots.stopNow) then dots = nxt end
+      if mob then table.insert(info, mob) end
+      if C.meters.threatpull ~= "0" then table.insert(info, pull or NOPULL) end
+      if C.meters.tdotrow ~= "0" or C.meters.tnextpull ~= "0" then table.insert(info, dots or NODOTS) end
+      ninfo = table.getn(info)
+      if rows[1] and rows[1].pullrow == "head" then fixed = 1 end
+      if rows[fixed + 1] then fixed = fixed + 1 end
+    end
     local height = tonumber(s.barheight) or 16
     local gap = tonumber(s.spacing) or 1
     local top = s.title ~= "0" and ((tonumber(s.titleheight) or 18) + 2) or 2
@@ -1937,9 +1981,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
       if fullH < floorH then fullH = floorH end
     end
     local room = fullH - top - 2 - statush
-    -- (20 Nov 2026) the threat window's info lines sit apart from the players: a small gap under them
-    local SPLIT = 4
-    if win.mode == "threat" then room = room - SPLIT end
+    -- (the panel: its lines, a pixel over and under them, and the space to the headings)
+    local infoh = max(11, height - 2)
+    local panel = ninfo > 0 and ninfo * infoh + 2 or 0
+    local under = panel > 0 and panel + 3 or 0
+    room = room - under
     local visible = max(1, floor((room + gap) / (height + gap)))
     -- (the threat meter asks the server for this many players, meters-threat.lua TH.Limit)
     -- (it shows more lines than last time: the ones left out are written now)
@@ -1963,40 +2009,77 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
 
     local me = UnitName("player")
     local rev, wide = LookRev(win, s), win:GetWidth() or 0
-    -- the info lines at the top (pull line, your DoTs, next to pull, the mob): the players come SPLIT px under them
-    local info = 0
-    while rows[info + 1 + win.offset] and rows[info + 1 + win.offset].pullrow and rows[info + 1 + win.offset].pullrow ~= "head" do info = info + 1 end
     -- the window fits exactly the lines it shows
     if fit then
       local shown = math.min(visible, math.max(1, table.getn(rows) - win.offset))
-      local h = top + shown * (height + gap) - gap + 2 + statush + ((info > 0 and shown > info) and SPLIT or 0)
+      local h = top + under + shown * (height + gap) - gap + 2 + statush
       if math.abs((win:GetHeight() or 0) - h) >= 1 then win:SetHeight(h) end
       win.fitH = h
     end
-    for i = 1, visible do
-      local row = rows[i + win.offset]
+    -- the panel behind the info lines
+    if panel > 0 or win.panel then
+      local p = win.panel
+      if not p then
+        p = win:CreateTexture(nil, "ARTWORK")
+        win.panel = p
+      end
+      if panel > 0 then
+        local y = up and 2 + statush or top
+        if p.h ~= panel or p.up ~= up or p.y ~= y then
+          p.h, p.up, p.y = panel, up, y
+          p:ClearAllPoints()
+          p:SetPoint(up and "BOTTOMLEFT" or "TOPLEFT", win, up and "BOTTOMLEFT" or "TOPLEFT", 2, up and y or -y)
+          p:SetPoint(up and "BOTTOMRIGHT" or "TOPRIGHT", win, up and "BOTTOMRIGHT" or "TOPRIGHT", -2, up and y or -y)
+          p:SetHeight(panel)
+        end
+        p:SetTexture(Col(C.meters.tinfobg, "0.07,0.08,0.1,0.92"))
+        p:Show()
+      else
+        p:Hide()
+      end
+    end
+    for i = 1, visible + ninfo do
+      local n = i - visible
+      local row
+      if n > 0 then row = info[n] elseif i <= fixed then row = rows[i] else row = rows[i + win.offset] end
       local b = Bar(win, i)
       if row then
-        local split = (win.mode == "threat" and info > 0 and i > info) and SPLIT or 0
-        -- the same look as last time? (the lines at the top of the threat window size their words: always drawn whole)
-        LOOK[1], LOOK[2], LOOK[3], LOOK[4], LOOK[5], LOOK[6] = rev, wide, split, statush, win.mode, row.class or false
+        -- (its place counted from the top - or the bottom, with bars growing up)
+        local tall = n > 0 and infoh or height
+        local off = n > 0 and 1 + (up and ninfo - n or n - 1) * infoh or under + (i - 1) * (height + gap)
+        -- the same look as last time? (the info lines of the threat window size their words: always drawn whole)
+        LOOK[1], LOOK[2], LOOK[3], LOOK[4], LOOK[5], LOOK[6] = rev, wide, off, statush, win.mode, row.class or false
         LOOK[7], LOOK[8], LOOK[9], LOOK[10] = row.pullrow or false, row.cd and true or false, row.name == me, row.extra ~= nil
-        LOOK[11], LOOK[12], LOOK[13], LOOK[14] = row.pct ~= nil, win.hasPs or false, win.hasPct or false, height
-        -- (22 Dec 2026) a line at the top is drawn whole only when its words changed
-        local quick = SameLook(b, 14) and (not row.pullrow or row.pullrow == "head"
+        LOOK[11], LOOK[12], LOOK[13], LOOK[14] = row.pct ~= nil, win.hasPs or false, win.hasPct or false, tall
+        LOOK[15] = row.tank and true or false
+        -- (22 Dec 2026) an info line is drawn whole only when its words changed
+        local quick = SameLook(b, 15) and (not row.pullrow or row.pullrow == "head"
           or (b.wLabel == row.label and b.wExtra == row.extra and b.wText == row.text))
         b.wLabel, b.wExtra, b.wText = row.label, row.extra, row.text
         if quick then
         else
         b:ClearAllPoints()
         if up then
-          b:SetPoint("BOTTOMLEFT", win, "BOTTOMLEFT", 2, 2 + statush + (i - 1) * (height + gap))
-          b:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", -2, 2 + statush + (i - 1) * (height + gap))
+          b:SetPoint("BOTTOMLEFT", win, "BOTTOMLEFT", 2, 2 + statush + off)
+          b:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", -2, 2 + statush + off)
         else
-          b:SetPoint("TOPLEFT", win, "TOPLEFT", 2, -top - (i - 1) * (height + gap) - split)
-          b:SetPoint("TOPRIGHT", win, "TOPRIGHT", -2, -top - (i - 1) * (height + gap) - split)
+          b:SetPoint("TOPLEFT", win, "TOPLEFT", 2, -top - off)
+          b:SetPoint("TOPRIGHT", win, "TOPRIGHT", -2, -top - off)
         end
-        b:SetHeight(height)
+        -- (calm bars: an info line is words only, how far along it is a thin line at its foot)
+        local thin = clean and n > 0
+        if (b.thin or false) ~= thin then
+          b.thin = thin
+          b.bar:ClearAllPoints()
+          if thin then
+            b.bar:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)
+            b.bar:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 0)
+            b.bar:SetHeight(pfUI.api.Px(1) or 1)
+          else
+            b.bar:SetAllPoints(b)
+          end
+        end
+        b:SetHeight(tall)
         b.bar:SetStatusBarTexture(s.texture)
         end
         b.row = row
@@ -2018,12 +2101,14 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
         -- (info lines on a darker ground than the players)
         local headRow = row.pullrow == "head"
         local info = row.pullrow and win.mode == "threat" and not headRow
-        if info then b.bg:SetTexture(Col(C.meters.tinfobg, "0.07,0.08,0.1,0.92")) end
+        if info then b.bg:SetTexture(0, 0, 0, 0) end
         -- (players on a black 35% backing; the heading line on nothing at all)
-        if not quick and win.mode == "threat" and not row.pullrow then b.bg:SetTexture(0, 0, 0, .35) end
+        if not quick and win.mode == "threat" and not row.pullrow then
+          if clean then b.bg:SetTexture(.11, .12, .14, .75) else b.bg:SetTexture(0, 0, 0, .35) end
+        end
         if not quick and headRow then b.bg:SetTexture(0, 0, 0, 0) end
         -- the kind of top line: a mark down its left edge in its colour
-        if info then
+        if info and not clean then
           if not b.mark then
             b.mark = b.bar:CreateTexture(nil, "OVERLAY")
             b.mark:SetTexture("Interface\\Buttons\\WHITE8X8")
@@ -2044,10 +2129,28 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
           local share = row.name == me and M.threat and M.threat.Mine()
           if row.pullrow then
             -- one quiet fill for every top line, so the white words and the coloured numbers stay easy to read
-            r, g, bb = Col(C.meters.tinfofill, "0.24,0.27,0.32,1")
+            if clean then r, g, bb = M.InfoColor(row) else r, g, bb = Col(C.meters.tinfofill, "0.24,0.27,0.32,1") end
           elseif row.tank then r, g, bb = .6, .15, .15
           elseif share then r, g, bb = min(1, share * 2), min(1, 2 - share * 2), .1 end
-        end
+          -- (24 Dec 2026) the clean look: deep fills, the full colour only as a thin line where the fill ends - white
+          -- names and numbers read on every class
+          local tip = clean and not row.pullrow and v > 0 and b.bar.GetStatusBarTexture and b.bar:GetStatusBarTexture()
+          if tip then
+            if not b.tip then
+              b.tip = b.bar:CreateTexture(nil, "OVERLAY")
+              b.tip:SetTexture("Interface\\Buttons\\WHITE8X8")
+              b.tip:SetWidth(pfUI.api.Px(1) or 1)
+              b.tip:SetPoint("TOPRIGHT", tip, "TOPRIGHT", 0, 0)
+              b.tip:SetPoint("BOTTOMRIGHT", tip, "BOTTOMRIGHT", 0, 0)
+            end
+            b.tip:SetVertexColor(min(1, r * 1.1 + .1), min(1, g * 1.1 + .1), min(1, bb * 1.1 + .1), .9)
+            b.tip:Show()
+          elseif b.tip then b.tip:Hide() end
+          if clean and not row.pullrow then
+            local k = row.tank and .8 or .58
+            r, g, bb = r * k, g * k, bb * k
+          end
+        elseif b.tip then b.tip:Hide() end
         -- your own bar: a border or a brighter bar (25 Oct 2026)
         local mine = row.name == me and (s.selfmark == "border" or s.selfmark == "tint")
         if mine and s.selfmark == "tint" then
@@ -2173,7 +2276,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
         b:Hide()
       end
     end
-    for i = visible + 1, table.getn(win.bars) do win.bars[i]:Hide() end
+    for i = visible + ninfo + 1, table.getn(win.bars) do win.bars[i]:Hide() end
     win.rowsShown = rows
     if M.StatusText then M.StatusText(win) end
 

@@ -24,6 +24,8 @@ N.LIST = N.LIST or {}
 local SEED = {
   { id = "charfree", page = "stgeneral", card = "Character window", label = "Move freely", ver = "1.7.26",
     text = "The character window sits beside other game windows again; Move freely keeps the old free window (Settings > General)." },
+  { id = "threatcalm", page = "thwindow", card = "Info lines", label = "Calm bars", ver = "1.7.26",
+    text = "Threat window: number 1 has a fixed place with number 2 right under it, the pull and DoTs lines share a slim panel at the top. Calm bars off = the full colours again." },
   { id = "firststeps", page = "home", card = "First steps", label = "First steps", ver = "1.7.25",
     text = "First steps: five short steps that show how UpsiUI works (Home, or /upsiui tutorial)." },
   { id = "memorymap", page = "stperf", label = "Memory map", ver = "1.7.22",

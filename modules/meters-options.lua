@@ -1379,9 +1379,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-options", "vanilla", 
       .05, .5, .05, G, "refresh", function(v) return string.format("%.2f s", v) end, function() end)
 
     -- (20 Nov 2026, user: "the colours are abit shit on the threat meter the top can we not have options for this")
-    W.Card(p, "Top lines", { icon = "Interface\\Icons\\INV_Misc_Note_01",
-      tip = "The lines above the players: where you pull aggro, what your DoTs still add, and who pulls next. They share one "
-        .. "quiet ground and fill; the mark at a line's left edge and its number say which kind it is." })
+    W.Card(p, "Info lines", { icon = "Interface\\Icons\\INV_Misc_Note_01",
+      tip = "The panel at the top: where you pull aggro, and what DoTs still add or who pulls next (whoever is soonest). It always "
+        .. "takes the same room, so number 1 and everyone under it never move for it." })
+    Chk(p, "Calm bars", "Deep bar colours with the full class colour only as a thin line at the bar's end, and info lines as plain "
+      .. "words. Off: every bar filled in its full colour.", G, "tclean")
     Chk(p, "Pull line", "Where the boss turns to you and how much room is left (its number green with room, gold when "
       .. "close, red past it). With what is on its way: \"Pull in 4 s\". As the tank: your lead on the next player.", G, "threatpull")
     Chk(p, "DoTs line", "Whose DoTs take them closest to their pull point - you or anyone - by name in class colour, \"in 4 s\" "
@@ -1391,8 +1393,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-options", "vanilla", 
     Chk(p, "Column headings", "Small grey \"Threat  %\" over the numbers.", G, "theads")
     Chk(p, "TPS column", "Threat per second for everyone, over the last few seconds (it goes first when the window is narrow).", G, "ttps")
     -- (3 Dec 2026, no option twice) Fit the lines: Meters > Data > Every window (all windows, this one too)
-    Color(p, "Ground", "Behind the top lines.", G, "tinfobg", function() end)
-    Color(p, "Fill", "How far along a line is (your threat towards the pull point).", G, "tinfofill", function() end)
+    Color(p, "Ground", "Behind the info lines.", G, "tinfobg", function() end)
+    Color(p, "Fill", "How far along a line is (your threat towards the pull point), with Calm bars off.", G, "tinfofill", function() end)
     Color(p, "Room left", "The pull line's number and mark while you have room.", G, "tcolsafe", function() end)
     Color(p, "Getting close", "Within 10% of the pull point.", G, "tcolnear", function() end)
     Color(p, "Past it / countdown", "Past the pull point, and every player's seconds before they pull.", G, "tcolover", function() end)
@@ -1406,7 +1408,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-options", "vanilla", 
         mc.tcolsafe, mc.tcolnear, mc.tcolover = "0.35,1,0.35,1", "1,0.82,0.23,1", "1,0.29,0.23,1"
         if M.RefreshThreat then M.RefreshThreat() end
         O:Refresh()
-      end, 170, "Every top-line colour (and the label's safe / close / past colours) back to UpsiUI's own.", role = "save" },
+      end, 170, "Every info line's colour (and the label's safe / close / past colours) back to UpsiUI's own.", role = "save" },
     })
 
     W.Card(p, "What is on the way", { icon = "Interface\\Icons\\Spell_Shadow_AbominationExplosion",
@@ -1480,8 +1482,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-options", "vanilla", 
     Chk(p, "With aggro: the next player", "\"Aggro  next 92%\" - for tanks.", G, "tnext", function() end)
     Chk(p, "...and their name", "\"Aggro  next Jaina 92%\".", G, "tnextname", function() end)
 
-    -- (3 Dec 2026, no option twice) safe / near / past colours: Meters > Threat window > Top lines (the label uses them too)
-    W.Card(p, "Colours", { tip = "Safe, near and past your cap: Threat window > Top lines - the label uses the same colours." })
+    -- (3 Dec 2026, no option twice) safe / near / past colours: Meters > Threat window > Info lines (the label uses them too)
+    W.Card(p, "Colours", { tip = "Safe, near and past your cap: Threat window > Info lines - the label uses the same colours." })
     Color(p, "Aggro", nil, G, "tcolaggro", function() end)
 
     W.Card(p, "Popups", { tip = "A big line in the middle of the screen, once each time you cross your cap." })

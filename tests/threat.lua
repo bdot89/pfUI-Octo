@@ -309,8 +309,10 @@ do
       w:Show()
       w.Refresh(w)
       local inTitle = (w.seg.text or "") ~= "" and string.find(w.seg.text, long, 1, true)
-      local b1 = w.bars[1]
-      local onLine = b1 and b1.row and b1.row.pullrow == "mob" and string.find(b1.left.text or "", long, 1, true)
+      local onLine
+      for _, b in ipairs(w.bars) do
+        if b:IsShown() and b.row and b.row.pullrow == "mob" then onLine = string.find(b.left.text or "", long, 1, true) end
+      end
       ok((inTitle or onLine) and not string.find(w.seg.text or "", "...", 1, true),
         "a long target name is shown whole (" .. (inTitle and "title" or (onLine and "its own line" or "cut")) .. ")")
       _G.UnitName, _G.UnitExists = svU, svE

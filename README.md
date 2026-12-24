@@ -252,6 +252,7 @@ All optional: UpsiUI works without them.
 - 🧭 **The built-in quest helper is called UpsiQuest now** (it is pfQuest by Shagu, with our changes). A pfQuest add-on of your own still wins over it. Every command has an Upsi name too: `/upsiperf`, `/upsicast`, `/upsitheme`... The old `/pf` ones keep working, so your macros stay as they are.
 - 🖼️ **New window skin: UpsiUI**, with the new emblem on top. New players start with it; if you already have a skin, yours stays (switch in Settings > UI look > Skin). The other eight skins carry the new name.
 - 🎄 **Christmas and New Year greetings come from Upsilon and UpsiUI**.
+- 🎯 **Tidier threat meter:** number 1 has a fixed place and never moves, with number 2 right under it. The pull and DoTs lines share a slim panel at the top that always takes the same room, so nothing jumps when they change. Calmer bar colours; Calm bars off (Meters > Threat window > Info lines) brings the full colours back.
 - 🪟 **The character window sits beside other windows again**: with a trade, enchanting or other game window open, the character window opens next to it instead of on top. To keep the old free window, switch on Settings > General > Character window > Move freely.
 
 ## 📜 New in 1.7.25
