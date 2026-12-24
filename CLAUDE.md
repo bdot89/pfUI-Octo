@@ -253,3 +253,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2257: Layout too small for the screen, layouts of every class (23 Dec 2026, NOT seen in game; pfUI.api.ScreenSize, RL.ForMe, RL.View)
 - L2280: Combat text and BigWigs per layout, 36 layouts for everyone, frame leaks (23 Dec 2026, NOT seen in game; RL.TEXT, RL.GROUPS, Near, BW.Place, RL.VERSION)
 - L2302: World boss timers, guild only (23 Dec 2026, NOT seen in game; new file = full client restart; BT.Killed, BT.Receive, BT.Window)
+- L2310: Memory map, meter memory check, doubled raider (24 Dec 2026, NOT seen in game; PW.MapList, M.TooFull, update_full on a new unit)

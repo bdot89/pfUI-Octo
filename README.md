@@ -153,6 +153,15 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.22
+
+**New files: close the game completely and start it again.** /reload is not enough.
+
+- 🧱 **Memory map:** type `/pfperf map` to see every add-on as a block, as big as the memory it uses. Point at one for the numbers, click for the list, and "Clean up now" clears leftovers. Needs ClassicAPI (idea by Lobo).
+- 🐉 **World boss timers for your guild:** notes when a world boss dies near you or is your target, and tells your guild only. Your guild fills in the respawn times itself. Off until you switch it on: Quality of Life > Raid Tools > World bosses, or `/bosses` for the list (idea by Fqte).
+- 👥 **No more doubled raiders:** when someone changed group, their old place in the raid frames could keep showing their name. Now it always shows who is there (W...).
+- 📊 **Meter fights come back more often:** after a login, leftover memory counted as "short of memory" and your saved fights were left out. pfUI now cleans up first, and the message says how many MB your add-ons use (Lobo).
+
 ## 📜 New in 1.7.21
 
 Coming from 1.7.18 or newer, a /reload is enough. From an older version, close the game completely first.

@@ -491,6 +491,10 @@ function pfUI.uf:UpdateVisibility()
   if self.octoUnitLabel ~= label or self.octoUnitId ~= id then
     self.octoUnitLabel, self.octoUnitId = label, id
     self.octoUnitStr = label .. id
+    -- (24 Dec 2026, from a raid: one raider shown twice) a slot that had already redrawn for the roster event and is given its
+    -- new member afterwards kept the old name, colour and buffs until that member was hit or healed: another unit = a
+    -- full redraw
+    self.update_full = true
   end
   local unitstr = self.octoUnitStr
   local visibility = pfUI.client > 11200 and string.format("[target=%s,exists] show; hide", unitstr) or nil

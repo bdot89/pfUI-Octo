@@ -2,6 +2,12 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.22", {
+    { "Memory map", "type /pfperf map to see every add-on as a block, as big as the memory it uses. Point at one for the numbers, click for the list, and \"Clean up now\" clears leftovers. Needs ClassicAPI (idea by Lobo)." },
+    { "World boss timers for your guild", "notes when a world boss dies near you or is your target, and tells your guild only. Your guild fills in the respawn times itself. Off until you switch it on: Quality of Life > Raid Tools > World bosses, or /bosses for the list (idea by Fqte)." },
+    { "No more doubled raiders", "when someone changed group, their old place in the raid frames could keep showing their name. Now it always shows who is there (W...)." },
+    { "Meter fights come back more often", "after a login, leftover memory counted as \"short of memory\" and your saved fights were left out. pfUI now cleans up first, and the message says how many MB your add-ons use (Lobo)." },
+  } },
   { "1.7.21", {
     { "Mob names in combat text stay off", "since 1.7.3 the names came back on at every login, whatever you had picked. Now your choice stays. Names start off for everyone after this update: want them? Tick \"Mob and player names\" on the Combat Text page once. Names you gave your own areas are kept (J...)." },
   } },
@@ -212,9 +218,5 @@ pfUI.octoNotes = {
     { "More Russian", "(asked for by ): over 660 more texts, so the options pages are in Russian, with the Chat pages, Auto Loot, combat text, the look of the window, and the What / Why / How tips on every page." },
     { "OctoLazy's \"Yes to bind on pickup when I loot alone\" works", "it called something this client does not have." },
     { "OctoDoTs shows every enemy in the fight", "(reported by exotico): a mob whose nameplate was up before the fight only got a row once you hit it or pointed at it. Enemies with a nameplate on screen now show within a second of entering combat, and with the \"In combat\" filter off the idle ones show too. Needs SuperWoW and enemy nameplates on." },
-  } },
-  { "1.4.82", {
-    { "Raid pets get their own layout", "Unit Frames > Raid layout > Raid pets: rows or columns, how many pets per line and which way it grows (or keep it like the raid frames). Right-clicking the Raid Pets box in Layout Mode opens that card." },
-    { "UI layouts leave Auto Loot alone", "switching or loading a layout no longer turns Auto Loot on or off; it stays as you set it." },
   } },
 }

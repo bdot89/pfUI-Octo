@@ -17,6 +17,19 @@ do
   _G.gcinfo = function() return M.MEM_SAVE + 1 end
   M.SaveLog()
   ok(rawget(_G, "pfUI_meterDB") == nil, "short of memory at logout: nothing saved")
+  -- (24 Dec 2026, Lobo) leftovers that a clean-up takes away are not "short of memory"
+  local cg, kb, cleans = collectgarbage, M.MEM_LOAD + 1, 0
+  _G.gcinfo = function() return kb end
+  _G.collectgarbage = function() cleans = cleans + 1 kb = 1000 end
+  rawset(_G, "pfUI_meterDB", { v = 1, at = 1, fights = {} })
+  M.restored = nil
+  M.LoadLog()
+  ok(M.restored and cleans == 1, "only leftovers over the limit at login: cleaned up, the fights come back")
+  M.restored, kb = nil, 1000
+  ok(not M.TooFull(M.MEM_LOAD) and cleans == 1, "under the limit: no clean-up")
+  kb = M.MEM_SAVE + 1
+  ok(not M.TooFull(M.MEM_SAVE) and cleans == 2, "and the same when saving at logout")
+  _G.collectgarbage = cg
   _G.gcinfo = function() return 1000 end -- (the test host itself uses more than a game would)
   MEMKEEP_GI = gi
   M.waiting = { v = 1, at = 1, fights = {} }

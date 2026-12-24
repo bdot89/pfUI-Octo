@@ -2306,3 +2306,10 @@ tests\loopvars.lua finds writes in every file; PFUI_CLOSURES idea: M.Scan also r
 - A kill counts only in the boss's own zone (Kurinnaxx is in the raid too). Seen alive = your target. "gone" = taken out, old kills stay out.
 - No respawn times built in: none published for this realm. The guild sets earliest / latest hours; they travel with the kills (K, W).
 - Fqte's trinket wish was there already: ItemRack > Trinket queue (gear-queue.lua, READY = 30).
+
+### Memory map, meter memory check, doubled raider (24 Dec 2026, NOT seen in game)
+- modules/perf-window.lua: third tab "map" (/pfperf map). PW.MapList (blocks), PW.Squarify (places), PW.DrawMap, PW.StepMap (counts every
+  PW.MAPEVERY s, each count goes over all Lua memory). ClassicAPI counts per add-on: pfUI is one block. tests/memorymap.lua.
+- modules/meters.lua M.TooFull: gcinfo counts garbage too, so clean up first, then compare with MEM_LOAD / MEM_SAVE.
+- api/unitframes.lua UpdateVisibility: a frame whose label or id changed gets update_full. The raid sorter runs AFTER the slots redrew for
+  the roster event; since 25 Nov it no longer hides them in between, so a slot kept its old raider. tests/raidslots.lua.

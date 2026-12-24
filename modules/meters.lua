@@ -1605,6 +1605,14 @@ pfUI:RegisterModule("meters", "vanilla", function ()
   M.MEM_LOAD = 150000
   M.MEM_SAVE = 190000
   function M.MemKB() return type(gcinfo) == "function" and (gcinfo() or 0) or 0 end
+  -- (24 Dec 2026, Lobo: "your fights from last time were left out") gcinfo counts what waits to be cleaned up too, and a
+  -- login makes a lot of it: over the limit it cleans up first, only what is really in use counts. nil = it fits
+  function M.TooFull(limit)
+    if M.MemKB() <= limit then return end
+    if type(collectgarbage) == "function" then collectgarbage() end
+    local kb = M.MemKB()
+    return kb > limit and kb or nil
+  end
   M.KEEPLINE = 150 -- samples of each fight's chart
 
   -- how many values a table holds; nil when it holds something that cannot be saved. Broken numbers (nan, inf) would
@@ -1636,7 +1644,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     if C.meters.keeplog == "0" or M.testOn then return end
     -- (logged out before the saved fights came back: they stay saved as they were)
     if M.waiting then _G.pfUI_meterDB, M.waiting = M.waiting, nil return end
-    if M.MemKB() > M.MEM_SAVE then return end
+    if M.TooFull(M.MEM_SAVE) then return end
     local cur = M.current
     if cur then
       -- logging out in the middle of a fight: it ends here
@@ -1704,8 +1712,10 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     local db = _G.pfUI_meterDB
     _G.pfUI_meterDB = nil
     if C.meters.keeplog == "0" or type(db) ~= "table" or db.v ~= 1 or type(db.fights) ~= "table" then return end
-    if M.MemKB() > M.MEM_LOAD then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r meters: your fights from last time were left out - the game is short of memory.")
+    local full = M.TooFull(M.MEM_LOAD)
+    if full then
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfUI|r meters: your fights from last time were left out - your add-ons use "
+        .. math.floor(full / 1024) .. " MB of memory, over " .. math.floor(M.MEM_LOAD / 1024) .. " MB they are not brought back. /pfperf map shows what uses it.")
       return
     end
     local ok = pcall(function()

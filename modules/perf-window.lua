@@ -560,6 +560,166 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
     t:SetText(string.sub(plain, 1, lo) .. "...")
   end
 
+  -- ---------------------------------------------------------------- the memory map
+  -- (24 Dec 2026, Lobo: "a memory usage visualizer, kind of like those hard drive visualizers that show you blocks of
+  -- whats on it") one block per add-on, as big as the Lua memory it holds. Needs ClassicAPI's GetAddOnMemoryUsage. The
+  -- game counts per add-on, so pfUI with everything built into it is one block.
+  PW.MAPEVERY = 3      -- seconds between counts (each one goes over all of the memory)
+  PW.MAPMOST = 30      -- blocks of their own; the rest share one
+  PW.MAPLEAST = .005   -- and so does an add-on under this share of the whole
+  PW.MAPREST = "Game itself"
+  PW.MAPCOLS = { { .16, .52, .48 }, { .55, .36, .16 }, { .30, .36, .62 }, { .52, .24, .30 }, { .30, .48, .22 }, { .44, .30, .56 },
+    { .56, .48, .18 }, { .18, .44, .60 }, { .56, .30, .46 }, { .36, .42, .40 }, { .48, .26, .16 }, { .22, .34, .46 } }
+  function PW.CanMap() return type(_G.GetAddOnMemoryUsage) == "function" end
+  local function MB(kb) return kb >= 1024 and (F(kb / 1024, 1) .. " MB") or (F(kb, 0) .. " KB") end
+  -- the blocks, biggest first: { name, kb, grow, rest = the game's own, small = { names } }, and the whole in KB
+  function PW.MapList()
+    local all, sum = {}, 0
+    for name, a in pairs(PW.addons) do
+      local kb = a.mem or 0
+      if kb > 0 then
+        table.insert(all, { name = name, kb = kb, grow = a.nmem or 0 })
+        sum = sum + kb
+      end
+    end
+    local total = math.max(sum, Mem())
+    local function Big(a, b) if a.kb == b.kb then return a.name < b.name end return a.kb > b.kb end
+    table.sort(all, Big)
+    local out, small = {}, { kb = 0, grow = 0, small = {} }
+    for i, e in ipairs(all) do
+      if i <= PW.MAPMOST and e.kb >= total * PW.MAPLEAST then
+        table.insert(out, e)
+      else
+        small.kb, small.grow = small.kb + e.kb, small.grow + e.grow
+        table.insert(small.small, e)
+      end
+    end
+    local n = table.getn(small.small)
+    if n > 0 then
+      small.name = n == 1 and small.small[1].name or (n .. " small add-ons")
+      table.insert(out, small)
+    end
+    if total - sum >= total * PW.MAPLEAST then table.insert(out, { name = PW.MAPREST, kb = total - sum, grow = 0, rest = true }) end
+    table.sort(out, Big)
+    return out, total
+  end
+  -- gives each block its place (x, y from the top left, w, h) in a w x h field: rows of blocks as near to squares as
+  -- they get ("squarified treemap"). list: biggest first.
+  function PW.Squarify(list, w, h)
+    local n, total = table.getn(list), 0
+    for i = 1, n do total = total + list[i].kb end
+    if total <= 0 or w <= 0 or h <= 0 then return end
+    local per = w * h / total
+    local x, y, i = 0, 0, 1
+    while i <= n do
+      local side = math.max(1, math.min(w, h))
+      local sum, best, last = 0, nil, i
+      for j = i, n do
+        local s = sum + list[j].kb * per
+        local worst = math.max(side * side * list[i].kb * per / (s * s), s * s / (side * side * list[j].kb * per))
+        if best and worst > best then break end
+        best, sum, last = worst, s, j
+      end
+      local thick, at = sum / side, 0
+      for j = i, last do
+        local long = list[j].kb * per / thick
+        local e = list[j]
+        if w >= h then e.x, e.y, e.w, e.h = x, y + at, thick, long else e.x, e.y, e.w, e.h = x + at, y, long, thick end
+        at = at + long
+      end
+      if w >= h then x, w = x + thick, w - thick else y, h = y + thick, h - thick end
+      i = last + 1
+    end
+  end
+  -- an add-on keeps its colour while the blocks change places
+  local mapcol, mapcols = {}, 0
+  local function MapColour(e)
+    if e.rest then return .20, .20, .22 end
+    if e.small then return .30, .30, .32 end
+    if not mapcol[e.name] then mapcol[e.name], mapcols = math.mod(mapcols, table.getn(PW.MAPCOLS)) + 1, mapcols + 1 end
+    local c = PW.MAPCOLS[mapcol[e.name]]
+    return c[1], c[2], c[3]
+  end
+  local function MapTip()
+    local e = this.e
+    if not e then return end
+    GameTooltip:SetOwner(this, "ANCHOR_CURSOR")
+    GameTooltip:SetText(e.name, 1, 1, 1)
+    GameTooltip:AddDoubleLine("Memory", MB(e.kb), .7, .7, .7, 1, 1, 1)
+    GameTooltip:AddDoubleLine("Of everything", F(100 * e.kb / math.max(1, PW.mapTotal or 1), 1) .. "%", .7, .7, .7, 1, 1, 1)
+    if e.rest then
+      GameTooltip:AddLine("What no add-on made: the game's own windows.", .7, .7, .7, 1)
+    elseif e.small then
+      local most = math.min(15, table.getn(e.small))
+      for i = 1, most do GameTooltip:AddDoubleLine(e.small[i].name, MB(e.small[i].kb), .85, .85, .85, .85, .85, .85) end
+      if table.getn(e.small) > most then GameTooltip:AddLine("and " .. (table.getn(e.small) - most) .. " more", .7, .7, .7) end
+    elseif e.name == "pfUI" then
+      GameTooltip:AddLine("All of pfUI Octo together, with everything built into it (pfQuest, meters, loot browser ...). The game cannot count its parts.", .7, .7, .7, 1)
+    end
+    GameTooltip:Show()
+  end
+  function PW.DrawMap()
+    local m = PW.frame.map
+    local list, total = {}, 0
+    if PW.CanMap() then list, total = PW.MapList() end
+    PW.mapTotal = total
+    local n = table.getn(list)
+    if n == 0 then m.empty:Show() else m.empty:Hide() end
+    PW.Squarify(list, m.w, m.h)
+    for i = 1, math.max(n, table.getn(m.blocks)) do
+      local b, e = m.blocks[i], list[i]
+      if e and not b then
+        b = CreateFrame("Button", nil, m)
+        b.bg = b:CreateTexture(nil, "BACKGROUND")
+        b.bg:SetAllPoints(b)
+        b.hi = b:CreateTexture(nil, "HIGHLIGHT")
+        b.hi:SetAllPoints(b)
+        b.hi:SetTexture(1, 1, 1, .15)
+        b.name = b:CreateFontString(nil, "OVERLAY", "GameFontWhite")
+        b.name:SetPoint("TOPLEFT", b, "TOPLEFT", 4, -4)
+        b.name:SetJustifyH("LEFT")
+        b.size = b:CreateFontString(nil, "OVERLAY", "GameFontWhite")
+        b.size:SetPoint("TOPLEFT", b.name, "BOTTOMLEFT", 0, -2)
+        b.size:SetJustifyH("LEFT")
+        b.size:SetTextColor(.85, .85, .85)
+        b:SetScript("OnEnter", MapTip)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        b:SetScript("OnClick", function() GameTooltip:Hide() PW.mode, PW.sort, PW.offset = "addons", "mem", 0 PW.Refresh(true) end)
+        m.blocks[i] = b
+      end
+      if b then b.e = e end
+      if not e then
+        b:Hide()
+      else
+        -- whole pixels, one apart
+        local x1, y1 = math.floor(e.x + .5), math.floor(e.y + .5)
+        local w = math.max(1, math.floor(e.x + e.w + .5) - x1 - 1)
+        local h = math.max(1, math.floor(e.y + e.h + .5) - y1 - 1)
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", m, "TOPLEFT", x1, -y1)
+        b:SetWidth(w)
+        b:SetHeight(h)
+        b.bg:SetTexture(MapColour(e))
+        -- the words fit the block, or are left to the tooltip
+        local big = (w >= 180 and h >= 70) and 16 or (w >= 90 and h >= 40) and 12 or 10
+        if b.big ~= big then
+          b.big = big
+          b.name:SetFont(pfUI.font_default, big, "OUTLINE")
+          b.size:SetFont(pfUI.font_default, math.max(9, big - 2), "OUTLINE")
+          b.name.fitFull, b.size.fitFull = nil, nil
+        end
+        if w >= 34 and h >= big + 6 then PW.Fit(b.name, e.name, w - 8) b.name:Show() else b.name:Hide() end
+        if w >= 46 and h >= 2 * big + 10 then
+          PW.Fit(b.size, MB(e.kb) .. (w >= 130 and ("  -  " .. F(100 * e.kb / total, 0) .. "%") or ""), w - 8)
+          b.size:Show()
+        else
+          b.size:Hide()
+        end
+        b:Show()
+      end
+    end
+  end
+
   -- ---------------------------------------------------------------- the window
   local ROWS, ROWH = 20, 16
   function PW.Build()
@@ -630,38 +790,48 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
 
     -- tabs + buttons
     f.tabs = {}
-    local function Tab(key, label, x)
-      local b = Btn(f, label, 80, function() PW.mode = key PW.sort = "now" PW.offset = 0 PW.Refresh(true) end)
+    local function Tab(key, label, x, w)
+      local b = Btn(f, label, w, function() PW.Show(key) end)
       b:SetPoint("TOPLEFT", x, -46)
       f.tabs[key] = b
     end
-    Tab("scripts", "Scripts", 10)
-    Tab("addons", "Add-ons", 94)
-    f.scan = Btn(f, "Scan", 70, function()
+    Tab("scripts", "Scripts", 10, 62)
+    Tab("addons", "Add-ons", 74, 62)
+    Tab("map", "Memory map", 138, 92)
+    f.scan = Btn(f, "Scan", 60, function()
       local seen, added = PW.Scan()
       PW.noteUntil = GT() + 6
       PW.note = "Looked at " .. seen .. " frames, measuring " .. added .. " more scripts (" .. PW.Hooked() .. " in all)."
       PW.Refresh(true)
     end, "Measures every frame's OnUpdate and OnEvent, like pfDebug's Scan - but finds frames through the game's own list, so it never walks the game's tables (that is what crashed). Scan again later to catch frames made since.")
-    f.scan:SetPoint("TOPLEFT", 200, -46)
-    f.stop = Btn(f, "Stop", 60, function()
+    f.scan:SetPoint("TOPLEFT", 236, -46)
+    f.stop = Btn(f, "Stop", 50, function()
       local n = PW.Unhook()
       PW.noteUntil = GT() + 6
       PW.note = n .. " scripts put back as they were."
       PW.Refresh(true)
     end, "Puts every measured script back as it was (measuring costs a little).")
     f.stop:SetPoint("LEFT", f.scan, "RIGHT", 4, 0)
-    f.pause = Btn(f, "Pause", 70, function() PW.on = not PW.on PW.Refresh(true) end, "Stops counting (scripts stay wrapped) so the numbers can be read.")
+    f.pause = Btn(f, "Pause", 64, function() PW.on = not PW.on PW.Refresh(true) end, "Stops counting (scripts stay wrapped) so the numbers can be read.")
     f.pause:SetPoint("LEFT", f.stop, "RIGHT", 4, 0)
-    f.reset = Btn(f, "Reset", 60, function() PW.Reset() PW.Refresh(true) end, "Counts from now on: reset before the pull.")
+    f.reset = Btn(f, "Reset", 54, function() PW.Reset() PW.Refresh(true) end, "Counts from now on: reset before the pull.")
     f.reset:SetPoint("LEFT", f.pause, "RIGHT", 4, 0)
     f.prof = Btn(f, "CPU profiler", 100, function() PF.SetProfiling(not PF.profiling) end,
       "ClassicAPI's profiler: CPU time per add-on on the Add-ons tab. Switching reloads the game; switch it off after (it costs a little).")
     f.prof:SetPoint("LEFT", f.reset, "RIGHT", 4, 0)
-    f.copy = Btn(f, "Copy all", 76, function() PW.CopyAll() end,
+    f.copy = Btn(f, "Copy all", 70, function() PW.CopyAll() end,
       "Every script and add-on as text, in parts of " .. PW.PARTLINES .. " lines: the numbers are frozen when you press it, "
       .. "a box steps through the parts (Ctrl+C or Copy this part) and marks the ones copied. Made only when pressed, so it costs nothing while you play.")
     f.copy:SetPoint("LEFT", f.prof, "RIGHT", 4, 0)
+    -- (the map: where Scan and Stop are)
+    f.clean = Btn(f, "Clean up now", 110, function()
+      PF.Clean("by hand")
+      PW.StepMap(true)
+      PW.note, PW.noteUntil = "Cleaned up: " .. F((PF.last and PF.last.freed or 0) / 1024, 1) .. " MB of leftovers gone.", GT() + 8
+      PW.Refresh(true)
+    end, "Leftovers waiting to be cleaned up count in every block. This cleans them up now (a short hitch), so the map shows what is really in use.")
+    f.clean:SetPoint("TOPLEFT", 236, -46)
+    f.clean:Hide()
     f.hud = Btn(f, "HUD: off", 72, function() PW.SetHUD(not PW.HUDOn()) PW.Refresh(true) end,
       "A small text in a corner of the screen with FPS, latency, memory and the 5 busiest scripts right now - at any time, "
       .. "also with this window shut. Click-through; move it in layout mode (/moveui). Switches measuring on (Scan) if it is not.")
@@ -732,6 +902,16 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
       PW.Refresh(true)
     end)
 
+    f.map = CreateFrame("Frame", nil, f)
+    f.map:SetPoint("TOPLEFT", 8, -72)
+    f.map.w, f.map.h = 664, ROWS * ROWH + 116 - 72 - 28
+    f.map:SetWidth(f.map.w) f.map:SetHeight(f.map.h)
+    f.map.blocks = {}
+    f.map.empty = Text(f.map, nil, "CENTER")
+    f.map.empty:SetPoint("CENTER", 0, 0)
+    f.map.empty:SetText(PW.CanMap() and "Counting ..." or "The memory map needs ClassicAPI: Octo Installer puts it in.")
+    f.map:Hide()
+
     f.count = Text(f, nil, "RIGHT")
     f.count:SetPoint("BOTTOMRIGHT", -10, 8)
     f.count:SetWidth(120)
@@ -753,13 +933,27 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
       last, lastAt = now, now
       if PW.on then
         PW.Step(secs)
-        if PW.mode == "addons" then PW.StepAddons(secs) end
+        if PW.mode == "addons" then PW.StepAddons(secs) elseif PW.mode == "map" then PW.StepMap() end
       end
       if PF.Sample then PF.Sample() end
       PW.Refresh()
     end)
-    f:SetScript("OnShow", function() if PW.mode == "addons" then PW.StepAddons(1) end PW.Refresh(true) end)
+    f:SetScript("OnShow", function() if PW.mode == "addons" then PW.StepAddons(1) elseif PW.mode == "map" then PW.StepMap(true) end PW.Refresh(true) end)
     return f
+  end
+  -- the map counts again every MAPEVERY seconds
+  function PW.StepMap(now)
+    if not PW.CanMap() then return end
+    local at = GT()
+    if not now and at - (PW.mapAt or -100) < PW.MAPEVERY then return end
+    PW.StepAddons(PW.mapAt and at - PW.mapAt or 1)
+    PW.mapAt = at
+  end
+  -- a tab: scripts, addons or map
+  function PW.Show(key)
+    PW.mode, PW.sort, PW.offset = key, "now", 0
+    if key == "map" then PW.StepMap(true) end
+    PW.Refresh(true)
   end
 
   function PW.Refresh()
@@ -777,6 +971,26 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
     f.scan:Show() f.stop:Show()
     if not scripts then f.scan:Hide() f.stop:Hide() end
     if not PF.CanMeasure() then f.prof:Hide() else f.prof:Show() end
+    local map = PW.mode == "map"
+    if map ~= PW.mapShown then
+      PW.mapShown = map
+      for _, r in ipairs(f.rows) do if map then r:Hide() else r:Show() end end
+      if map then
+        for _, h in ipairs(f.heads) do h:Hide() end
+        f.rule:Hide() f.bar:Hide() f.map:Show() f.clean:Show()
+      else
+        f.rule:Show() f.map:Hide() f.clean:Hide()
+      end
+    end
+    if map then
+      f.count:SetText("")
+      PW.DrawMap()
+      local note = PW.CanMap() and "The bigger the block, the more memory. Point at one for more; click for the list." or ""
+      if PW.note and (PW.noteUntil or 0) > GT() then note = PW.note end
+      if not PW.on then note = "|cffffcc00Paused.|r " .. note end
+      PW.Fit(f.note, note, (f:GetWidth() or 680) - 150)
+      return
+    end
 
     -- columns
     local cols = PW.COLS[PW.mode]
@@ -967,6 +1181,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
   _G.SlashCmdList.PFPERF = function(msg)
     local m = string.lower(msg or "")
     if m == "" or m == "window" or m == "show" then PW.Toggle() return end
+    if m == "map" or m == "memory" then PW.Toggle(true) PW.Show("map") return end
     if m == "chat" then if old then old("") end return end
     if m == "hud" then PW.SetHUD(not PW.HUDOn()) PW.Refresh(true) return end
     if m == "events" then
