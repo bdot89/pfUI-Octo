@@ -2389,3 +2389,5 @@ User: "1000 adds getting aoed with data and plate changes and debuff data. 3 bos
   refresh speeds: instructions 5159k -> 4810k, game calls 234k -> 196k, screen setters 19.0k -> 11.7k a second. The aura
   garbage is not in the simulator (it has no ClassicAPI list).
 - Seen, left alone: plates.lua P.Update passes cls to P.MarkArt outside the block that declares it (always nil).
+- In game, 24 Dec 11:18, 140 plates: 18.9 fps on, 28.5 off = 17.7 ms (rounds 15-21; was 20.0, 17-25), garbage 129 -> 61 KB a
+  frame, scripts 9.8 ms with the normal refresh speeds and OnValueChanged now timed (.66). pfdebuffsScanner .41 -> .10.
