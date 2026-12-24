@@ -654,7 +654,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
       for i = 1, most do GameTooltip:AddDoubleLine(e.small[i].name, MB(e.small[i].kb), .85, .85, .85, .85, .85, .85) end
       if table.getn(e.small) > most then GameTooltip:AddLine("and " .. (table.getn(e.small) - most) .. " more", .7, .7, .7) end
     elseif e.name == "pfUI" then
-      GameTooltip:AddLine("All of UpsiUI together, with everything built into it (pfQuest, meters, loot browser ...). The game cannot count its parts.", .7, .7, .7, 1)
+      GameTooltip:AddLine("All of UpsiUI together, with everything built into it (UpsiQuest, meters, loot browser ...). The game cannot count its parts.", .7, .7, .7, 1)
     end
     GameTooltip:Show()
   end
@@ -1102,7 +1102,7 @@ pfUI:RegisterModule("perf-window", "vanilla", function ()
     local lines = { "|cff33ccff" .. fps .. " fps|r  " .. lag .. " ms  " .. F(Mem() / 1024, 0) .. " MB  +" .. F(PF.rate or 0, 0) .. " KB/s" }
     local list, n = PW.Top(PW.HUDN)
     if n == 0 then
-      table.insert(lines, "|cff888888" .. (PW.scanned and "nothing busy" or "/pfperf scan: what is busy") .. "|r")
+      table.insert(lines, "|cff888888" .. (PW.scanned and "nothing busy" or "/upsiperf scan: what is busy") .. "|r")
     end
     for i = 1, n do
       local r = list[i]

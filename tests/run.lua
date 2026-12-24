@@ -9475,7 +9475,7 @@ do
       local translated = string.find(path, "^env[\\/]octo") or string.find(path, "^env[\\/]translations")
       for _, t in ipairs(RB.Strings(s)) do
         seen = seen + 1
-        if RB.Old(t[1], translated) then table.insert(bad, path .. ":" .. t[2] .. " " .. string.sub(t[1], 1, 90)) end
+        if RB.Old(t[1], translated) or (not string.find(path, "changelog%-data") and (RB.OldQuest(t[1]) and not (translated and string.find(t[1], "pfQuest-turtle", 1, true)))) then table.insert(bad, path .. ":" .. t[2] .. " " .. string.sub(t[1], 1, 90)) end
       end
       if translated then RB.Pairs(s, path, bad) end
     end
@@ -9484,6 +9484,13 @@ do
   ok(seen > 30000, "rebrand read every text (" .. seen .. ")")
   ok(table.getn(bad) == 0, "rebrand: " .. table.getn(bad) .. " texts still show the old name")
   ok(SlashCmdList.PFUI and SLASH_PFUI1 == "/pfui" and SLASH_PFUI2 == "/upsiui", "rebrand: /pfui and /upsiui both open the options")
+  ok(RB.OldQuest("Use pfQuest") and RB.OldQuest("type /pfperf map") and not RB.OldQuest("the separate pfQuest add-on") , "rebrand: old quest and command names are found")
+  pfUI:UpsiCommands()
+  local function Says(key, cmd)
+    for i = 1, 20 do if rawget(_G, "SLASH_" .. key .. i) == cmd then return true end end
+  end
+  ok(Says("PFPERF", "/upsiperf") and Says("PFPERF", "/pfperf") and Says("PFTHEME", "/upsitheme"), "every /pf command answers to its /upsi name, the old one stays")
+  ok(pfUI:UpsiCommands() == 0, "no name is added twice")
 end
 -- (5 Dec 2026) last: Find a setting builds every page afresh; none may stay on screen
 dofile(DIR .. "/tests/searchleak.lua")

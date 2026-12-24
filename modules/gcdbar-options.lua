@@ -54,8 +54,8 @@ pfUI:RegisterModule("gcdbar-options", "vanilla:tbc", function ()
     W.Heading(p, "GCD bar", { on = O.KeySwitch(G, "enable", "The GCD bar on or off.", Up),
       about = "A bar for the global cooldown: the 1.5 seconds (1 second for rogues and cat form) after a spell when "
         .. "your other spells wait. Watch it to press the next spell the moment it is ready. It reads the global "
-        .. "cooldown from nampower or ClassicAPI when you have them (exact), else from your spellbook. /pfgcd opens "
-        .. "this page; /pfgcd on or off switches it." })
+        .. "cooldown from nampower or ClassicAPI when you have them (exact), else from your spellbook. /upsigcd opens "
+        .. "this page; /upsigcd on or off switches it." })
 
     W.Pin(p, "Preview", "The bar with your settings, running a global cooldown again and again.", function(pp)
       local box = W.Box(pp, 110)

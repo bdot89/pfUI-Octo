@@ -168,7 +168,7 @@ function pfUIOctoCheck()
     for _ in pairs(db.quests.data) do quests = quests + 1 end
   end
   local cache = G.pfUI_cache or {}
-  Add("pfQuest: " .. qstate .. (cfg.questing and cfg.questing.pfquest == "0" and " (switched off on the Questing page)" or "")
+  Add("UpsiQuest: " .. qstate .. (cfg.questing and cfg.questing.pfquest == "0" and " (switched off on the Questing page)" or "")
     .. ", database " .. (type(db) == "table" and (quests .. " quests") or "MISSING")
     .. ", map " .. YN(G.pfMap ~= nil) .. ", tracker " .. YN(G.pfQuestMapTracker ~= nil or G.pfQuestTracker ~= nil)
     .. (cache.pfquesterror and (", last load error: " .. tostring(cache.pfquesterror)) or ""))
@@ -234,7 +234,7 @@ function SlashCmdList.PFUI(msg, editbox)
     local _, _, pct = string.find(cmd, "^text%s*(%d+)")
     if W and W.SetTextScale then
       local s = W.SetTextScale(pct and tonumber(pct) / 100 or 1)
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: window text at " .. math.floor(s * 100 + .5) .. "% (100 to 140; /pfui text 120).")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: window text at " .. math.floor(s * 100 + .5) .. "% (100 to 140; /upsiui text 120).")
     end
     return
   elseif (cmd == "export" or cmd == "import" or cmd == "share") and pfShare then
@@ -255,6 +255,36 @@ function SlashCmdList.GM(msg, editbox)
 end
 
 pfUI = CreateFrame("Frame", nil, UIParent)
+-- (24 Dec 2026, user: "everything pf") every /pfsomething answers to /upsisomething too, which is what the texts say now;
+-- the old names stay, so nobody's macro breaks. Only the names of commands that exist are looked at. Run when the world
+-- is there and again when the options window opens (some parts start later).
+function pfUI:UpsiCommands()
+  local env, new = getfenv(0), 0
+  for key in pairs(SlashCmdList) do
+    if type(key) == "string" then
+      local n, want, have = 1, {}, {}
+      while n < 30 and type(rawget(env, "SLASH_" .. key .. n)) == "string" do
+        local cmd = string.lower(rawget(env, "SLASH_" .. key .. n))
+        have[cmd] = true
+        local _, _, rest = string.find(cmd, "^/pf(%a+)$")
+        if rest then table.insert(want, "/upsi" .. rest) end
+        n = n + 1
+      end
+      for _, cmd in ipairs(want) do
+        if not have[cmd] then
+          env["SLASH_" .. key .. n] = cmd
+          have[cmd], n, new = true, n + 1, new + 1
+        end
+      end
+    end
+  end
+  return new
+end
+do
+  local late = CreateFrame("Frame")
+  late:RegisterEvent("PLAYER_ENTERING_WORLD")
+  late:SetScript("OnEvent", function() pfUI:UpsiCommands() end)
+end
 pfUI:RegisterEvent("ADDON_LOADED")
 pfUI:RegisterEvent("PLAYER_ENTERING_WORLD")
 
@@ -751,7 +781,7 @@ pfUI:SetScript("OnEvent", function()
     return
   end
   if arg1 == pfUI.name then
-    pfUI_LoadMark("every file read (UpsiUI and pfQuest)")
+    pfUI_LoadMark("every file read (UpsiUI and UpsiQuest)")
     -- read pfUI version from .toc file
     local major, minor, fix = pfUI.api.strsplit(".", tostring(GetAddOnMetadata(pfUI.name, "Version")))
     pfUI.version.major = tonumber(major) or 1
@@ -810,7 +840,7 @@ pfUI:SetScript("OnEvent", function()
       say:SetScript("OnEvent", function()
         this:UnregisterAllEvents()
         DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: your pfUI setup is kept as it was, and every extra is off. "
-          .. "Add the ones you like: |cffffffff/pfui|r > Home > Quick setup > |cffffffffPick parts|r.")
+          .. "Add the ones you like: |cffffffff/upsiui|r > Home > Quick setup > |cffffffffPick parts|r.")
       end)
     end
 

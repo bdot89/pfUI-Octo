@@ -1514,7 +1514,7 @@ W.GUIDE = {
   flight = { "Flight path timers.", "Know when you land.", "Pick what the timer shows." },
   framefade = { "Parts of the screen fade while nothing is going on.", "A clean screen out of combat.", "Tick the parts, set when they come back." },
   honor = { "The Honor page and records.", "Track your PvP progress.", "Turn on the page." },
-  qstpfquest = { "pfQuest: quest objectives on the map.", "Find quest mobs and items fast.", "Leave it on, or off to save memory." },
+  qstpfquest = { "UpsiQuest: quest objectives on the map.", "Find quest mobs and items fast.", "Leave it on, or off to save memory." },
   qsthelpers = { "Quest marks on plates, bags and tooltips.", "Spot quest things everywhere.", "Tick where they show." },
   scrmmain = { "SCRM: smarter macros.", "Conditions in your macros.", "Change the settings if you use it." },
   orank = { "OctoRanks: run timers and best times.", "Race your dungeon runs.", "Show the timer." },
@@ -1832,7 +1832,7 @@ W.simplePages = W.simplePages or {}
 -- for the whole addon: change what is basic here, never in the pages. tests\run.lua checks every title still exists.
 local SIMPLE_LIST = {
   stperf = { "What slows your game", "One-click setup", "Your monitor", "Smooth fights" },
-  straid = { "When you go into a raid", "Lighter graphics", "pfQuest in raids" },
+  straid = { "When you go into a raid", "Lighter graphics", "UpsiQuest in raids" },
   weirdutils = { "What WeirdUtils brings", "World markers" },
   stnampower = { "Spell queue", "Safety" },
   stgeneral = { "Options window", "UI scale", "Profiles" },

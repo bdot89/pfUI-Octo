@@ -26,7 +26,7 @@ configFrame:SetScript("OnEvent", function(self, event)
                 elseif timer > 300 then
                     self:SetScript("OnUpdate", nil)
                     self:UnregisterAllEvents()
-                    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest|r: Config UI rebuild failed")
+                    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest|r: Config UI rebuild failed")
                 end
             end
         end)

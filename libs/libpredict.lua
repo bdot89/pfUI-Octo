@@ -732,7 +732,7 @@ do
   _G.SLASH_PFHEAL1 = "/pfheal"
   _G.SlashCmdList.PFHEAL = function()
     libpredict.debug = not libpredict.debug
-    Say(libpredict.debug and "readout on: cast a heal - each prediction and what it landed for shows here. /pfheal again: off."
+    Say(libpredict.debug and "readout on: cast a heal - each prediction and what it landed for shows here. /upsiheal again: off."
       or "readout off.")
     if libpredict.debug then
       Say(string.format("ClassicAPI cast events: %s   SuperWoW: %s   own heals from the cast: %s   sending HealComm: %s",

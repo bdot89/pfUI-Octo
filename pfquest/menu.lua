@@ -38,7 +38,7 @@ do -- minimap icon
 
   pfQuestIcon:SetScript("OnEnter", function()
     GameTooltip:SetOwner(this, ANCHOR_BOTTOMLEFT)
-    GameTooltip:SetText("|cff33ffccpf|rQuest", 1, 1, 1, 1)
+    GameTooltip:SetText("|cff33b3ffUpsi|rQuest", 1, 1, 1, 1)
     GameTooltip:AddDoubleLine(pfQuest_Loc["Left-Click"], pfQuest_Loc["Shortcut Menu"], 1, 1, 1, 1, 1, 1)
     GameTooltip:AddDoubleLine(pfQuest_Loc["Shift-Click"], pfQuest_Loc["Move Button"], 1, 1, 1, 1, 1, 1)
     GameTooltip:Show()

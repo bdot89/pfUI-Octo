@@ -391,7 +391,7 @@ pfUI:RegisterModule("buff", "vanilla:tbc", function ()
       C.buffs.hidden = (C.buffs.hidden or "") == "" and name or (C.buffs.hidden .. "#" .. name)
     end
     GameTooltip:Hide()
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffcc" .. name .. "|r is hidden now. To show it again: /pfui, Buffs, Hidden buffs.")
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffcc" .. name .. "|r is hidden now. To show it again: /upsiui, Buffs, Hidden buffs.")
     pfUI.buff:RefreshHidden()
   end
 

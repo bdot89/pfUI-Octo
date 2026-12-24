@@ -91,7 +91,7 @@ local function InstallConfigResize()
 
   grip:SetScript("OnEnter", function()
     GameTooltip:SetOwner(this, "ANCHOR_TOP")
-    GameTooltip:SetText("Resize pfQuest Config")
+    GameTooltip:SetText("Resize UpsiQuest Config")
     GameTooltip:AddLine("Drag left or right to change the window size. Double-click to reset.", 1, 1, 1, true)
     GameTooltip:Show()
   end)

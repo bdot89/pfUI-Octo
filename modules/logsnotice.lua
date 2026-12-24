@@ -114,7 +114,7 @@ pfUI:RegisterModule("logsnotice", "vanilla:tbc", function ()
     if mode == "raids" and raid then
       if not Logging() then
         SetLogging(true)
-        if not quiet then Say("combat logging |cffff5555ON|r (raid). /pflogs to change.") end
+        if not quiet then Say("combat logging |cffff5555ON|r (raid). /upsilogs to change.") end
       end
       return
     end
@@ -122,7 +122,7 @@ pfUI:RegisterModule("logsnotice", "vanilla:tbc", function ()
     if raid and OctoLinkOn() then return end
     if Logging() then
       SetLogging(false)
-      if not quiet then Say("combat logging switched |cff55ff55off|r (your Logs setting). /pflogs to change.") end
+      if not quiet then Say("combat logging switched |cff55ff55off|r (your Logs setting). /upsilogs to change.") end
     end
   end
 
@@ -152,7 +152,7 @@ pfUI:RegisterModule("logsnotice", "vanilla:tbc", function ()
     b:SetScript("OnClick", function()
       if arg1 == "RightButton" then N.Show() return end
       SetLogging(false)
-      Say("combat logging switched |cff55ff55off|r. /pflogs for the Logs settings.")
+      Say("combat logging switched |cff55ff55off|r. /upsilogs for the Logs settings.")
       N.Refresh()
     end)
     b:SetScript("OnEnter", function()

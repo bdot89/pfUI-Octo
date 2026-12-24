@@ -166,17 +166,17 @@ pfUI:RegisterModule("questing", "vanilla:tbc", function ()
       Btn("Reload now", -80, function() f:Hide() Reload() end)
       Btn("Not this time", 80, function()
         f:Hide()
-        Say("pfQuest stays on for this visit. It is put away the next time you go into a raid.")
+        Say("UpsiQuest stays on for this visit. It is put away the next time you go into a raid.")
       end)
       f:SetScript("OnUpdate", function()
         if InFight() then
-          this.text:SetText("|cffffd24dRaid Settings!|r\nAfter the fight the game reloads to put pfQuest away for the raid.")
+          this.text:SetText("|cffffd24dRaid Settings!|r\nAfter the fight the game reloads to put UpsiQuest away for the raid.")
           return
         end
         this.left = this.left - arg1
         if this.left <= 0 then this:Hide() Reload() return end
         this.text:SetText("|cffffd24dRaid Settings!|r\nReloading in " .. math.ceil(this.left)
-          .. " s to put pfQuest away for the raid" .. (Q.LastFreedText() or "") .. ".")
+          .. " s to put UpsiQuest away for the raid" .. (Q.LastFreedText() or "") .. ".")
       end)
       Q.cd = f
     end
@@ -193,16 +193,16 @@ pfUI:RegisterModule("questing", "vanilla:tbc", function ()
     if Q.RaidMode() == "auto" then
       Q.Countdown(5)
     else
-      CreateQuestionDialog("|cffffd24dRaid Settings!|r\n\nReload now to put pfQuest away for this raid"
+      CreateQuestionDialog("|cffffd24dRaid Settings!|r\n\nReload now to put UpsiQuest away for this raid"
         .. (Q.LastFreedText() or " and free its memory") .. "?\nIt comes back when you leave and reload.",
         { "Reload now", Reload },
         { "Not now", function() end })
     end
   end
   function Q.LeaveRaid()
-    Say("you left the raid: pfQuest comes back at your next reload or login.")
+    Say("you left the raid: UpsiQuest comes back at your next reload or login.")
     if UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") then return end
-    CreateQuestionDialog("|cffffd24dRaid Settings!|r\n\nYou left the raid. Reload now to have pfQuest back?",
+    CreateQuestionDialog("|cffffd24dRaid Settings!|r\n\nYou left the raid. Reload now to have UpsiQuest back?",
       { "Reload now", Reload },
       { "Later", function() end })
   end
@@ -240,14 +240,14 @@ pfUI:RegisterModule("questing", "vanilla:tbc", function ()
   end
   function Q.Notice()
     _G.pfUI_cache.questplatesnotice = true
-    CreateQuestionDialog(T["pfQuest has been updated to the version the OctoWoW launcher installs."] .. "\n\n"
+    CreateQuestionDialog(T["UpsiQuest has been updated to the version the OctoWoW launcher installs."] .. "\n\n"
       .. T["It can put its own quest icons on nameplates, but UpsiUI's nameplates already mark quest mobs, so "
-      .. "pfQuest's icons have been switched off to stop two marks showing on the same mob."] .. "\n\n"
-      .. "|cffaaaaaa" .. T["You can change this at any time: pfQuest > Quests & map > Show Quest Icons on Nameplates."] .. "|r",
+      .. "UpsiQuest's icons have been switched off to stop two marks showing on the same mob."] .. "\n\n"
+      .. "|cffaaaaaa" .. T["You can change this at any time: UpsiQuest > Quests & map > Show Quest Icons on Nameplates."] .. "|r",
       { T["OK"], function() end },
-      { T["Use pfQuest's icons"], function()
+      { T["Use UpsiQuest's icons"], function()
         if _G.pfQuest_config then _G.pfQuest_config.nameplatesEnabled = "1" end
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. T["pfQuest's nameplate icons are on again."])
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. T["UpsiQuest's nameplate icons are on again."])
       end })
   end
   Q.PlateIconsOnce()

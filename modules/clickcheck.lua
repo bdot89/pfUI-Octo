@@ -31,7 +31,7 @@ pfUI:RegisterModule("clickcheck", "vanilla:tbc", function ()
       return
     end
     if not f or f == _G.WorldFrame then
-      Say("the mouse is on the world itself - nothing is in the way. (Point at the ground where clicks fail, then type /pfclick.)")
+      Say("the mouse is on the world itself - nothing is in the way. (Point at the ground where clicks fail, then type /upsiclick.)")
       return
     end
     if msg == "fix" then
@@ -42,6 +42,6 @@ pfUI:RegisterModule("clickcheck", "vanilla:tbc", function ()
       Say("took the mouse off " .. was .. ". Clicks on the world should work now - please send this line to bdot89 so it gets fixed for good.")
       return
     end
-    Say("the mouse is on: " .. Chain(f) .. ". If that is not something you can see, type |cffffd24d/pfclick fix|r.")
+    Say("the mouse is on: " .. Chain(f) .. ". If that is not something you can see, type |cffffd24d/upsiclick fix|r.")
   end
 end)

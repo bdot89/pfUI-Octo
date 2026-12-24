@@ -379,7 +379,7 @@ SlashCmdList["PFQUESTLOOTICONS"] = function()
       DEFAULT_CHAT_FRAME:AddMessage("GetItemIcon: " .. tostring(ok) .. " / " .. tostring(icon))
     end
   end
-  DEFAULT_CHAT_FRAME:AddMessage("pfQuest icons diagnostic v2; client=" .. tostring(pfQuestCompat.client) .. " GetItemIcon=" .. type(GetItemIcon))
+  DEFAULT_CHAT_FRAME:AddMessage("UpsiQuest icons diagnostic v2; client=" .. tostring(pfQuestCompat.client) .. " GetItemIcon=" .. type(GetItemIcon))
   Report(6948, "Hearthstone")
   local count = 0
   for i = 1, table.getn(buttonPool) do

@@ -273,31 +273,31 @@ local function SetupAnnounceCommands()
             if arg2local == "finished" then
                 if arg3local == "on" then
                     pfQuest_config["announceFinished"] = "1"
-                    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest|r: Finished quest announcements enabled")
+                    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest|r: Finished quest announcements enabled")
                     return
                 elseif arg3local == "off" then
                     pfQuest_config["announceFinished"] = "0"
-                    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest|r: Finished quest announcements disabled")
+                    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest|r: Finished quest announcements disabled")
                     return
                 end
             elseif arg2local == "remaining" then
                 if arg3local == "on" then
                     pfQuest_config["announceRemaining"] = "1"
-                    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest|r: Remaining quest announcements enabled")
+                    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest|r: Remaining quest announcements enabled")
                     return
                 elseif arg3local == "off" then
                     pfQuest_config["announceRemaining"] = "0"
-                    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest|r: Remaining quest announcements disabled")
+                    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest|r: Remaining quest announcements disabled")
                     return
                 end
             elseif arg2local == "item" then
                 if arg3local == "on" then
                     pfQuest_config["announceShowItem"] = "1"
-                    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest|r: Item links in announcements enabled")
+                    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest|r: Item links in announcements enabled")
                     return
                 elseif arg3local == "off" then
                     pfQuest_config["announceShowItem"] = "0"
-                    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest|r: Item links in announcements disabled")
+                    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest|r: Item links in announcements disabled")
                     return
                 end
             elseif arg2local == "test" then
@@ -305,15 +305,15 @@ local function SetupAnnounceCommands()
                 if fakeMessage then
                     OnQuestUpdate(fakeMessage, true)
                 else
-                    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest|r: Usage: /pfdb announce test ItemName: 3/10")
+                    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest|r: Usage: /upsidb announce test ItemName: 3/10")
                 end
                 return
             elseif not arg2local then
-                DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest|r Announce commands:")
-                DEFAULT_CHAT_FRAME:AddMessage("  /pfdb announce finished on|off")
-                DEFAULT_CHAT_FRAME:AddMessage("  /pfdb announce remaining on|off")
-                DEFAULT_CHAT_FRAME:AddMessage("  /pfdb announce item on|off")
-                DEFAULT_CHAT_FRAME:AddMessage("  /pfdb announce test <ItemName>: <cur>/<total> - preview a progress popup, never sent to party")
+                DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest|r Announce commands:")
+                DEFAULT_CHAT_FRAME:AddMessage("  /upsidb announce finished on|off")
+                DEFAULT_CHAT_FRAME:AddMessage("  /upsidb announce remaining on|off")
+                DEFAULT_CHAT_FRAME:AddMessage("  /upsidb announce item on|off")
+                DEFAULT_CHAT_FRAME:AddMessage("  /upsidb announce test <ItemName>: <cur>/<total> - preview a progress popup, never sent to party")
                 return
             end
         end

@@ -858,7 +858,7 @@ pfUI:RegisterModule("updatenotify", "vanilla:tbc", function ()
       if newer and not this.octoshown then
         this.octoshown = true
         DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. string.format(T["version %s is out (you have %s)."], newer, pfUI.version.octo)
-          .. " " .. T["Type /octoupdate (or open /pfui > About) for the link for the OctoWoW launcher."])
+          .. " " .. T["Type /octoupdate (or open /upsiui > About) for the link for the OctoWoW launcher."])
       end
     end
 

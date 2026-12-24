@@ -673,7 +673,7 @@ pfBrowser.title:SetFontObject(GameFontWhite)
 pfBrowser.title:SetPoint("TOP", pfBrowser, "TOP", 0, -8)
 pfBrowser.title:SetJustifyH("LEFT")
 pfBrowser.title:SetFont(pfUI.font_default, 14)
-pfBrowser.title:SetText("|cff33ffccpf|rQuest")
+pfBrowser.title:SetText("|cff33b3ffUpsi|rQuest")
 
 pfBrowser.close = CreateFrame("Button", "pfQuestBrowserClose", pfBrowser)
 pfBrowser.close:SetPoint("TOPRIGHT", -5, -5)

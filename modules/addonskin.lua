@@ -305,14 +305,14 @@ pfUI:RegisterModule("addonskin", "vanilla", function ()
       AS.Pick(AS.UnderMouse())
     elseif msg == "list" then
       local list = AS.Read()
-      if table.getn(list) == 0 then Say("no add-on windows skinned yet. Point at one and type /pfskin.") end
+      if table.getn(list) == 0 then Say("no add-on windows skinned yet. Point at one and type /upsiskin.") end
       for _, e in ipairs(list) do Say((e.on and "|cff59d973on|r  " or "|cff999999off|r  ") .. e.name) end
     elseif msg == "pick" then
       AS.Countdown(5)
     else
       local f = _G[msg]
       if type(f) ~= "table" or not f.GetObjectType then
-        Say("no window called |cffffd100" .. msg .. "|r right now. Open it first, or point at it and type /pfskin.")
+        Say("no window called |cffffd100" .. msg .. "|r right now. Open it first, or point at it and type /upsiskin.")
         return
       end
       AS.Pick(f)
@@ -360,7 +360,7 @@ pfUI:RegisterModule("addonskin", "vanilla", function ()
         .. "ticks, drop-downs, scroll bars, sliders, tabs and text." })
       W.Card(p, "Pick a window")
       W.Note(p, "Open the add-on's window, press |cffffd100Pick a window|r, then point at it with the mouse: after 5 seconds "
-        .. "it is skinned, and again at every login. Or point at it and type |cffffd100/pfskin|r.", 10)
+        .. "it is skinned, and again at every login. Or point at it and type |cffffd100/upsiskin|r.", 10)
       W.Buttons(p, { { "Pick a window", function()
         AS.reopen = true
         if O.frame and O.frame.Hide then O.frame:Hide() end

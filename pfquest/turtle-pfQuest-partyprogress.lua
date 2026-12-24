@@ -1158,15 +1158,15 @@ SlashCmdList["PFQUESTDEBUG"] = function(msg)
     local lowerMsg = msg and string.lower(msg)
     if lowerMsg == "on" then
         PARTYPROGRESS_DEBUG = true
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfQuest-turtle:|r Party progress debug logging ON - hover the mob to see what's happening")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiQuest:|r Party progress debug logging ON - hover the mob to see what's happening")
         return
     elseif lowerMsg == "off" then
         PARTYPROGRESS_DEBUG = false
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfQuest-turtle:|r Party progress debug logging OFF")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiQuest:|r Party progress debug logging OFF")
         return
     end
 
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfQuest-turtle Party Progress Debug:|r")
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiQuest Party Progress Debug:|r")
     DEFAULT_CHAT_FRAME:AddMessage("Party members: " .. GetNumPartyMembers())
     DEFAULT_CHAT_FRAME:AddMessage("Tooltip progress enabled: " .. tostring(pfQuest_config and pfQuest_config["showPartyProgress"] == "1"))
     DEFAULT_CHAT_FRAME:AddMessage("Map pins enabled: " .. tostring(pfQuest_config and pfQuest_config["showPartyQuestPins"] == "1")
@@ -1202,27 +1202,27 @@ SlashCmdList["PFQUESTDEBUG"] = function(msg)
     DEFAULT_CHAT_FRAME:AddMessage("Pinnable party entries: " .. pinnableCount)
 
     if count == 0 and partyCount == 0 then
-        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000No quest data found!|r Try killing a quest mob, or run /pfqrebuild after joining a party.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000No quest data found!|r Try killing a quest mob, or run /upsiqrebuild after joining a party.")
     end
 end
 
 SLASH_PFQUEREBUILD1 = "/pfqrebuild"
 SlashCmdList["PFQUEREBUILD"] = function(msg)
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfQuest-turtle:|r Rebuilding quest mappings...")
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiQuest:|r Rebuilding quest mappings...")
     RebuildQuestMappings()
     if GetNumPartyMembers() > 0 then
         SendAddonMessage("PFQT_SYNC", "1", "PARTY")
         ShareQuestData(true)
     end
     RenderPartyQuestPins()
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfQuest-turtle:|r Done! Run /pfqd to see results.")
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiQuest:|r Done! Run /upsiqd to see results.")
 end
 
 SLASH_PFQUESTTEST1 = "/pfqtest"
 SlashCmdList["PFQUESTTEST"] = function(msg)
     if not msg or msg == "" then
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfQuest-turtle:|r Usage: /pfqtest <exact unit name> - tooltip-only test, then mouseover that unit")
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfQuest-turtle:|r Usage: /pfqtest <exact unit name> <unitId> <questId> - also drops a test map pin, real IDs required")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiQuest:|r Usage: /upsiqtest <exact unit name> - tooltip-only test, then mouseover that unit")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiQuest:|r Usage: /upsiqtest <exact unit name> <unitId> <questId> - also drops a test map pin, real IDs required")
         return
     end
 
@@ -1245,7 +1245,7 @@ SlashCmdList["PFQUESTTEST"] = function(msg)
             }
         }
         RenderPartyQuestPins()
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfQuest-turtle:|r Injected fake party progress + pin for '" .. unitName
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiQuest:|r Injected fake party progress + pin for '" .. unitName
             .. "' (unit " .. unitId .. ", quest " .. questId .. ") from TestBuddy. Requires showPartyQuestPins enabled and unit "
             .. unitId .. " to have known spawn coordinates.")
     else
@@ -1257,6 +1257,6 @@ SlashCmdList["PFQUESTTEST"] = function(msg)
                 total = 10
             }
         }
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfQuest-turtle:|r Injected fake party progress for '" .. msg .. "' from TestBuddy. Mouseover it to check the tooltip.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiQuest:|r Injected fake party progress for '" .. msg .. "' from TestBuddy. Mouseover it to check the tooltip.")
     end
 end

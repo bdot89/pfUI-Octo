@@ -36,8 +36,8 @@ pfUI:RegisterModule("cursor-options", "vanilla:tbc", function ()
     W.Heading(p, "Cursor ring & crosshair", {
       about = "A ring that follows your mouse, so you never lose it in a fight, with your casts and the global cooldown "
         .. "running round it. And a crosshair over your character that turns green, yellow or red with your target's "
-        .. "range. Both are off until you tick them below. /pfcursor and /pfcrosshair open this page; add on or off "
-        .. "to switch them (/pfcursor on)." })
+        .. "range. Both are off until you tick them below. /upsicursor and /upsicrosshair open this page; add on or off "
+        .. "to switch them (/upsicursor on)." })
 
     W.Pin(p, "Preview", "Both, live, with your settings: the ring plays a cast, then the global cooldown; the crosshair goes through its range colours.", function(pp)
       local box = W.Box(pp, 150)

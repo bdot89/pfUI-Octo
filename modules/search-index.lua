@@ -6,8 +6,8 @@ pfUI.octoSearchIndex = [[
 Raid Settings!	Everything that makes a 40-man run better, in one place. Pick what you want once: it is all set by itself when you go into a raid, and your own settings come back when you leave.
 When you go into a raid	What Raid Settings! does for you inside a raid, and what each part saves.
 #C	When you go into a raid
-Use the recommended raid settings	Every part above on: lighter graphics in raids, pfQuest put away by itself, no clean-up mid-fight, the memory ceiling.
-Nothing in raids	Raids look and load like everywhere else: no lighter graphics, pfQuest stays (the fight memory settings stay as they are).
+Use the recommended raid settings	Every part above on: lighter graphics in raids, UpsiQuest put away by itself, no clean-up mid-fight, the memory ceiling.
+Nothing in raids	Raids look and load like everywhere else: no lighter graphics, UpsiQuest stays (the fight memory settings stay as they are).
 Raid stress test (60 s)	See what it does for you: a pretend 40-man fight for a minute, then your FPS and memory in chat. Run it with the raid settings on and off.
 #C	
 Lighter graphics	Forty players casting at once: these effects cost the most frames. Set the moment you go in, no reload; your own settings come back when you leave.
@@ -21,7 +21,7 @@ Footstep dust	The little puffs under 40 pairs of feet.
 Shorter view distance	Only lowered, never raised: inside a raid you rarely need to see far.
 View distance in raids	With "Shorter view distance".
 #C	
-pfQuest in raids	pfQuest's quest database is the biggest part of UpsiUI's memory, and a raid never needs it.
+UpsiQuest in raids	UpsiQuest's quest database is the biggest part of UpsiUI's memory, and a raid never needs it.
 #P	stdperf	DucielPerf
 #C	
 DucielPerf	Hapto's speed DLL for OctoWoW, part of Performance: its speed groups, and a button to its own window with every setting (its minimap button or /dperf open that too).
@@ -57,7 +57,7 @@ Scale	The whole bar.
 Up and down	The marks in a column instead of a row.
 Backdrop	The dark box behind the marks.
 Remove-all button	The red button at the end that takes every marker away.
-Bring the bar back	Switches it on and puts it at the top middle of the screen (or type /pfmarkbar reset).
+Bring the bar back	Switches it on and puts it at the top middle of the screen (or type /upsimarkbar reset).
 Blue square at the mouse	Press the key with the mouse over the ground. Right-click the box to clear the key.
 Green triangle at the mouse	Press the key with the mouse over the ground. Right-click the box to clear the key.
 Purple diamond at the mouse	Press the key with the mouse over the ground. Right-click the box to clear the key.
@@ -72,11 +72,11 @@ Write the chat log
 #P	stperf	Performance
 #C	
 Performance	Smoother fights and more frames: the game's memory clean-up kept out of fights, costly screen effects lowered in raids, and a way to measure what takes the time.
-Raid stress test (60 s)	A pretend 40-man raid fight for a minute: the Demo's raid (40 players, a boss, casts, heals, damage), 40 mobs on OctoDoTs with 14 debuffs each (800 aura changes a second, adds dying and coming back), a raid's combat log (400 lines a second) to every add-on that listens (needs ClassicAPI; add-ons that save fights record it too), plus 40 characters, 50 adds and AoE on screen (target a mob first to make it the boss). Then says your FPS, worst frames, memory and OctoDoTs' share in chat. Click again to stop. Also /pfstress [seconds] [lite] (lite = no characters on screen).
-Check my add-ons	Play for a minute, then see in plain words what each add-on costs you and which ones to look at. It can also wait for a stutter and tell you what caused it (/pfperf stutter). Also /pfperf check.
-Open the live window	A window of its own (/pfperf): FPS, memory, every script's time and memory like pfDebug, and each add-on's CPU and memory - safe to scan.
-Memory map	Every add-on as a block, as big as the memory it uses: see at a glance what fills it up. Needs ClassicAPI. Also /pfperf map.
-Performance HUD	A small click-through text in a corner: FPS, latency, memory and the 5 busiest scripts right now, updated once a second. Move it in layout mode. Also /pfperf hud.
+Raid stress test (60 s)	A pretend 40-man raid fight for a minute: the Demo's raid (40 players, a boss, casts, heals, damage), 40 mobs on OctoDoTs with 14 debuffs each (800 aura changes a second, adds dying and coming back), a raid's combat log (400 lines a second) to every add-on that listens (needs ClassicAPI; add-ons that save fights record it too), plus 40 characters, 50 adds and AoE on screen (target a mob first to make it the boss). Then says your FPS, worst frames, memory and OctoDoTs' share in chat. Click again to stop. Also /upsistress [seconds] [lite] (lite = no characters on screen).
+Check my add-ons	Play for a minute, then see in plain words what each add-on costs you and which ones to look at. It can also wait for a stutter and tell you what caused it (/upsiperf stutter). Also /upsiperf check.
+Open the live window	A window of its own (/upsiperf): FPS, memory, every script's time and memory like pfDebug, and each add-on's CPU and memory - safe to scan.
+Memory map	Every add-on as a block, as big as the memory it uses: see at a glance what fills it up. Needs ClassicAPI. Also /upsiperf map.
+Performance HUD	A small click-through text in a corner: FPS, latency, memory and the 5 busiest scripts right now, updated once a second. Move it in layout mode. Also /upsiperf hud.
 Your PC	Read by the Octo Installer each time it opens (the game itself can't see your graphics card or Windows).
 What slows your game	Checked each time this page opens: the game's settings, the DLLs, memory, and your PC (when the Installer has read it).
 #C	What slows your game
@@ -114,17 +114,17 @@ Smooth fights	The game cleans its Lua memory all at once and the picture stops w
 #C	Smooth fights
 No memory clean-up during fights	The clean-up waits until the fight is over instead of hitching in the middle of a pull. With DucielPerf's "Raids and big pulls" on, DucielPerf does this instead (it also waits for your group).
 Room for it	How much more memory a fight may use before the clean-up runs anyway.
-Memory ceiling (stops out-of-memory crashes)	Lua lets its garbage pile up until memory doubles before cleaning. With pfQuest's database that can run the game out of memory (crash #132 in d3d9.dll). On: garbage may only grow by the room below, and never past the ceiling - in a fight too.
+Memory ceiling (stops out-of-memory crashes)	Lua lets its garbage pile up until memory doubles before cleaning. With UpsiQuest's database that can run the game out of memory (crash #132 in d3d9.dll). On: garbage may only grow by the room below, and never past the ceiling - in a fight too.
 Room outside fights	How much garbage may pile up before a clean-up when you are not fighting. Smaller = less memory, a short hitch a little more often.
 Ceiling	Lua memory never goes past this: at it, a clean-up runs at once, even in a fight.
 Warn in chat above	When add-ons hold more than this (after a clean-up), one chat line says so and what helps - the game has 4 GB for everything, and running out crashes it ("Not enough memory"). 0 = never.
 Clean up two seconds after a fight
 Clean up after a loading screen
 Clean up now	Runs the clean-up at once (a short hitch).
-Game's own UI ticker 30 times a second	The game runs its fades, flashes, chat-frame mouse check, button pulses and battleground map dots every frame - the costliest script in /pfperf. This runs them 30 times a second at their real speed. Off = every frame, as the game does.
+Game's own UI ticker 30 times a second	The game runs its fades, flashes, chat-frame mouse check, button pulses and battleground map dots every frame - the costliest script in /upsiperf. This runs them 30 times a second at their real speed. Off = every frame, as the game does.
 Lighter world frame script	The game's world frame looks over its popups and breath bars every frame, work that only matters while the interface is hidden (Alt+Z, the map). On: only then. Off = as the game does.
 #C	
-Raid graphics	Lighter graphics in raids are on the Raid Settings! tab now, with pfQuest put away in raids.
+Raid graphics	Lighter graphics in raids are on the Raid Settings! tab now, with UpsiQuest put away in raids.
 #C	Raid graphics
 Open Raid Settings!	Everything that is set by itself when you go into a raid.
 #C	
@@ -182,7 +182,7 @@ Sharp window look	The game's windows (spellbook, talents, character, quests, mai
 Dark quest and gossip window	Quest and NPC talk windows get a dark page with light letters instead of the bright parchment. Shows the next time such a window opens.
 What / Why / How tips	Three short lines at the top of every page: what it changes, why you would, and how. Off: they show when the mouse is on How it works.
 Tell me when a new version is out	A small window at every login while a newer UpsiUI is out (heard in your guild, group or on the realm): the OctoLauncher link, what to do, and what is new. Off: once a day while you are out of date. /octoupdate shows it any time.
-Mark new options	After an update, options that are new glow gold and say NEW - on the setting, its card, its tab and its section - until you click them (or for 21 days). /pfnew lists them.
+Mark new options	After an update, options that are new glow gold and say NEW - on the setting, its card, its tab and its section - until you click them (or for 21 days). /upsinew lists them.
 New features start on	Off (the usual): a feature added by an update starts switched off on characters that already had UpsiUI, so nothing changes until you turn it on. On: new features start on, as on a new install.
 Show me what's new	Goes to the first option still marked NEW.
 Mark all as seen	Takes every NEW mark away.
@@ -1456,7 +1456,7 @@ Only yours	Only the debuffs you put on.
 Estimate	Remember debuffs seen on a unit for plates that cannot read them.
 #P	npquest	Extras
 #C	
-Extras	Marks for quest units (from pfQuest when it is on, else your quest log), class icons on players and paws on pets, and nameplates that switch on and off by themselves.
+Extras	Marks for quest units (from UpsiQuest when it is on, else your quest log), class icons on players and paws on pets, and nameplates that switch on and off by themselves.
 Target	Show this plate (Enemy NPCs).
 Enemy NPC	Show this plate (Enemy NPCs).
 Enemy player	Show this plate (Enemy players).
@@ -3131,7 +3131,7 @@ ClassicAPI's damage meter	ClassicAPI 1.22 and newer counts your group's damage, 
 #C	ClassicAPI's damage meter
 Use ClassicAPI's damage meter numbers	Current fight and Overall: damage, DPS, healing, HPS, interrupts, dispels, damage taken, deaths and enemy damage taken come from ClassicAPI. Switches its counting on for this character, which also loads ClassicAPI's own meter window. |cffff8c4dOff by default: with some d3d9.dll graphics wrappers the game crashed while that window loaded (ERROR #132). Try it, and switch it off again if the game crashes.|r
 Show ClassicAPI's own meter window too	Its retail-style window. Off: it stays hidden and only our windows show.
-Compare our numbers with ClassicAPI	Prints ours and ClassicAPI's totals for the current fight in chat (also /pfmetercheck, /pfmetercheck overall).
+Compare our numbers with ClassicAPI	Prints ours and ClassicAPI's totals for the current fight in chat (also /upsimetercheck, /upsimetercheck overall).
 #C	
 Tracking
 #C	Tracking
@@ -3656,7 +3656,7 @@ One line of red errors	"Not enough mana" and friends: one line at a time.
 No red error text	Hides the red error messages in the middle of the screen.
 "Screen Captured" message	The game's message after a screenshot.
 #C	
-Combat logging	While combat logging is on every fight is written to the Logs folder three times (the game, SuperWoW and ClassicAPI), and nothing cleans it up. You only need it to upload raid logs. /pflogs off | raids | keep.
+Combat logging	While combat logging is on every fight is written to the Logs folder three times (the game, SuperWoW and ClassicAPI), and nothing cleans it up. You only need it to upload raid logs. /upsilogs off | raids | keep.
 #C	Combat logging
 Combat logging	Leave it: as you or your add-ons set it. Always off: switched off at every login and loading screen. Raids only: on inside raids, off everywhere else. With OctoLink on, its raid logging wins.
 LOG button while logging	A small red LOG button under the map while combat logging is on: click switches it off, right-click opens the Logs window.
@@ -3675,7 +3675,7 @@ Helpers	Whole little modules: on or off takes a reload (the Reload button turns 
 Cancel form when needed	A spell that needs you out of a form or off a mount cancels it for you. (Takes a reload.)
 Feign death health	Shows a feigning hunter's real health. (Takes a reload.)
 Click items to auction / trade	Clicking a bag item puts it in the auction search, the sell slot or trade. (Takes a reload.)
-Mouseover casting	/pfcast and /pfmouse cast on the unit under the mouse without changing target. (Takes a reload.)
+Mouseover casting	/upsicast and /upsimouse cast on the unit under the mouse without changing target. (Takes a reload.)
 Farm map	/farm: a big see-through map for gathering. (Takes a reload.)
 AFK camera	The camera spins round you with a clock while you are away. (Takes a reload.)
 Chat copy button	A button on the chat to copy its last lines. (Takes a reload.)
@@ -3857,7 +3857,7 @@ The window
 Open on the instance I am in	Inside a dungeon or raid the window opens on it; elsewhere on the last one you looked at.
 Let go of the data when closed	A minute after the window closes its tables are dropped, so it holds no memory. Off keeps them for a faster open.
 Dungeon quests note when I go in	Walking into a dungeon or raid with quests still to do for it: one chat line with how many are in your log and how many to do (/ol quests opens the guide).
-Tick quests done before a later step	A quest counts as done when a later quest of its chain is done or in your log, so quests finished before pfQuest was there get their tick too. "Check completed" in a quest list saves what it finds; right-click a quest there to tick it by hand.
+Tick quests done before a later step	A quest counts as done when a later quest of its chain is done or in your log, so quests finished before UpsiQuest was there get their tick too. "Check completed" in a quest list saves what it finds; right-click a quest there to tick it by hand.
 Minimap button	The gold chest on the minimap's edge: click opens OctoLoot, right-click this page, drag it round.
 Keep the button on the map's edge	Off (as it comes): the button goes into UpsiUI's minimap button menu with every other add-on's. On: it stays on the minimap's edge, where you can drag it round. (Takes a reload.)
 Markers on the world map	Every dungeon and raid entrance and world boss gets a pin on its zone's map: green doorway = dungeon, orange skull = raid, purple horned skull = world boss. Hover for what it is, click to open it here.
@@ -3866,7 +3866,7 @@ Key to open it	Opens and closes the OctoLoot window.
 #C	
 Item tooltips	Lines OctoLoot adds to every item tooltip in the game - bags, bank, chat links, the auction house. Worked out once per item, no tables kept.
 #C	Item tooltips
-OctoLoot lines in item tooltips	The set it is in, what it swaps for, the faction / PvP / event / crafting page it is on, the recipe that makes it and what it is used to make. Where it drops comes from UpsiUI's own tooltip lines (pfQuest's database); turn those off (QoL > Tooltips) and OctoLoot shows the server's drop chances instead.
+OctoLoot lines in item tooltips	The set it is in, what it swaps for, the faction / PvP / event / crafting page it is on, the recipe that makes it and what it is used to make. Where it drops comes from UpsiUI's own tooltip lines (UpsiQuest's database); turn those off (QoL > Tooltips) and OctoLoot shows the server's drop chances instead.
 Swaps for / Swapped from	What the item swaps for and what swaps into it.
 Faction / PvP / event pages	The OctoLoot pages the item is on.
 What it is used to make	"Used in Blacksmithing 8, Engineering 4" on reagents.
@@ -3874,13 +3874,13 @@ Only my professions	"Used in" names only the professions this character has.
 Pages and drops shown	How many faction / PvP / event pages (and drops, when shown) a tooltip lists.
 #C	
 Using it
-#P	qstpfquest	pfQuest
+#P	qstpfquest	UpsiQuest
 #C	
-pfQuest	Quest objectives, quest givers and hand-ins on the world map and minimap, the quest tracker, routes and the /db database of every mob, object, item and quest. Built into UpsiUI; pfQuest and pfQuest-turtle as the OctoWoW launcher installs them, by Shagu, Rivi and contributors (MIT).
-#C	pfQuest
-Use pfQuest	Off puts it away at login: the game's quest log and quest watch work as without it, and its map pins, tracker, minimap button and /db are gone. (Takes a reload.)
-Off also frees its memory	With pfQuest off, its quest and mob data is emptied too (about 15-25 MB). Gathering, auctions and item names keep working; "dropped by" on tooltips and OctoLoot's quest pages go. (Takes a reload.)
-Only off in raids: Raid Settings!	pfQuest put away by itself when you go into a raid, with lighter graphics and the fight settings.
+UpsiQuest	Quest objectives, quest givers and hand-ins on the world map and minimap, the quest tracker, routes and the /db database of every mob, object, item and quest. Built into UpsiUI; pfQuest and pfQuest-turtle as the OctoWoW launcher installs them, by Shagu, Rivi and contributors (MIT).
+#C	UpsiQuest
+Use UpsiQuest	Off puts it away at login: the game's quest log and quest watch work as without it, and its map pins, tracker, minimap button and /db are gone. (Takes a reload.)
+Off also frees its memory	With UpsiQuest off, its quest and mob data is emptied too (about 15-25 MB). Gathering, auctions and item names keep working; "dropped by" on tooltips and OctoLoot's quest pages go. (Takes a reload.)
+Only off in raids: Raid Settings!	UpsiQuest put away by itself when you go into a raid, with lighter graphics and the fight settings.
 #P	qsthelpers	Quest helpers
 #C	
 Quest helpers	UpsiUI's own quest extras, each on the page it belongs to: quest marks on nameplates, ? and ! marks in bags, and the quest lines in item tooltips.
@@ -4750,7 +4750,7 @@ Fade in time	How long coming back takes (0 = at once).
 Fade on flight paths	On a flight path the parts fade at once, even at low health or mana.
 #P	qolcursor	Cursor ring & crosshair
 #C	
-Cursor ring & crosshair	A ring that follows your mouse, so you never lose it in a fight, with your casts and the global cooldown running round it. And a crosshair over your character that turns green, yellow or red with your target's range. Both are off until you tick them below. /pfcursor and /pfcrosshair open this page; add on or off to switch them (/pfcursor on).
+Cursor ring & crosshair	A ring that follows your mouse, so you never lose it in a fight, with your casts and the global cooldown running round it. And a crosshair over your character that turns green, yellow or red with your target's range. Both are off until you tick them below. /upsicursor and /upsicrosshair open this page; add on or off to switch them (/upsicursor on).
 Try the ring	Shows the ring at your mouse with a pretend cast and global cooldown (also when it is off).
 Line up the crosshair	Shows the crosshair for 20 seconds (also when it is off) so you can move it over your character with the sliders below.
 Cursor ring	A ring round your mouse pointer.
@@ -4807,7 +4807,7 @@ Melee range	Used when there is no Attack button on your bars.
 Spell range	30 for most spells, 35 for hunters, 40 for heals.
 #P	gcdbar	GCD bar
 #C	
-GCD bar	A bar for the global cooldown: the 1.5 seconds (1 second for rogues and cat form) after a spell when your other spells wait. Watch it to press the next spell the moment it is ready. It reads the global cooldown from nampower or ClassicAPI when you have them (exact), else from your spellbook. /pfgcd opens this page; /pfgcd on or off switches it.
+GCD bar	A bar for the global cooldown: the 1.5 seconds (1 second for rogues and cat form) after a spell when your other spells wait. Watch it to press the next spell the moment it is ready. It reads the global cooldown from nampower or ClassicAPI when you have them (exact), else from your spellbook. /upsigcd opens this page; /upsigcd on or off switches it.
 Try it on screen	Shows the real bar for 6 seconds with pretend global cooldowns (also when it is off).
 Move it	Frees the bar from the cast bar and opens Move Frames so you can drag it anywhere.
 Where	Under your cast bar, or anywhere you move it.
@@ -4881,7 +4881,7 @@ Window darkness	How dark the window is under the grime.
 Faction crest behind you
 Rank badge by your name
 Glow round rare+ gear	A soft glow in the item's quality colour round each worn item of rare or better.
-Stats tab	A tab in your character window with this character's numbers: gold, kills, deaths, quests, bosses, travel, PvP and more. /pfstats opens it.
+Stats tab	A tab in your character window with this character's numbers: gold, kills, deaths, quests, bosses, travel, PvP and more. /upsistats opens it.
 Same look on the other windows	Spellbook, talents, quest log and the profession windows get the worn finish too.
 New profession windows	Trade skills and Enchanting laid out anew: search and filters above the list, categories as gold bars, the profession's picture behind the recipe. Off: UpsiUI's own skin (needs a reload).
 Missing recipes button	In the new profession windows: a "Missing" button beside the search box lists every recipe you do not know yet, easiest first, with where it comes from (trainer, vendor, drop).
@@ -5115,7 +5115,7 @@ Ctrl + Alt + Shift logs out
 #P	tttips	Tooltip
 #C	
 Tooltip	What every tooltip shows and how it looks. Pick a look with one click (Plain, Neat, Everything) or set each part yourself: show it always, only while Shift is held, or never. The box always grows to hold its lines.
-Plain	Only what the game and pfQuest put there: name, level, quest progress. Every extra below is switched off.
+Plain	Only what the game and UpsiQuest put there: name, level, quest progress. Every extra below is switched off.
 Neat	Everything on, each value as short as it can be.
 Everything	Everything on, each value in full.
 Reload for font / place	The tooltip's place and status bar are set when you log in: changes to them show after a reload.
@@ -5142,7 +5142,7 @@ Mob stats (all three)	Never = none of the three below.
 Items	Item tooltips.
 #C	Items
 Item level	An item's level beside its name (ClassicAPI).
-Where it drops	Who drops the item and how often, where it is found, who sells it (pfQuest's database). Hold Shift for more of them.
+Where it drops	Who drops the item and how often, where it is found, who sells it (UpsiQuest's database). Hold Shift for more of them.
 Drops listed	How many creatures "Drops from" names before "N more - hold Shift".
 Disenchants into	What the item turns into, the Enchanting it needs and what that is worth at the auction house.
 Item IDs	The item's number in its tooltip (and the spell's on auras).

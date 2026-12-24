@@ -362,7 +362,7 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
       stage:Hide()
 
       W.Buttons(pp, {
-        { "Plain", function() TO.Look("plain") end, nil, "Only what the game and pfQuest put there: name, level, quest "
+        { "Plain", function() TO.Look("plain") end, nil, "Only what the game and UpsiQuest put there: name, level, quest "
           .. "progress. Every extra below is switched off.", on = function() return TO.LookIs("plain") end },
         { "Neat", function() TO.Look("neat") end, nil, "Everything on, each value as short as it can be.",
           on = function() return TO.LookIs("neat") end },
@@ -412,7 +412,7 @@ pfUI:RegisterModule("tooltip-options", "vanilla:tbc", function ()
 
     W.Card(p, CARD.items, { tip = "Item tooltips." })
     Drop(p, "Item level", "An item's level beside its name (ClassicAPI).", SHOWN, CT, "x_ilvl")
-    Drop(p, "Where it drops", "Who drops the item and how often, where it is found, who sells it (pfQuest's "
+    Drop(p, "Where it drops", "Who drops the item and how often, where it is found, who sells it (UpsiQuest's "
       .. "database). Hold Shift for more of them.", SHOWN, CT, "x_sources")
     Drop(p, "Drops listed", "How many creatures \"Drops from\" names before \"N more - hold Shift\".",
       { { key = "1", label = "1" }, { key = "2", label = "2" }, { key = "3", label = "3" }, { key = "5", label = "5" }, { key = "8", label = "8" } },

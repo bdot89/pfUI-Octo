@@ -1781,7 +1781,7 @@ pfUI:RegisterModule("meters", "vanilla", function ()
     local full = M.TooFull(M.MEM_LOAD)
     if full then
       DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r meters: your fights from last time were left out - your add-ons use "
-        .. math.floor(full / 1024) .. " MB of memory, over " .. math.floor(M.MEM_LOAD / 1024) .. " MB they are not brought back. /pfperf map shows what uses it.")
+        .. math.floor(full / 1024) .. " MB of memory, over " .. math.floor(M.MEM_LOAD / 1024) .. " MB they are not brought back. /upsiperf map shows what uses it.")
       return
     end
     local ok = pcall(function()

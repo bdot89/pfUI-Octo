@@ -176,7 +176,7 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
     -- memory
     if PF.kb and PF.kb > 350 * 1024 then
       Add(out, 2, "luamem", "Add-ons hold " .. string.format("%.0f", PF.kb / 1024) .. " MB of Lua memory.",
-        "The 32-bit game has 4 GB for everything. /pfperf shows which add-on holds it; turn off what you don't use.")
+        "The 32-bit game has 4 GB for everything. /upsiperf shows which add-on holds it; turn off what you don't use.")
     end
     -- (user: "why is perfboost not on our install?" - it is an old archived copy, an optional extra; DucielPerf is the
     -- speed DLL in our standard set, so only say something when neither is there)
@@ -554,7 +554,7 @@ pfUI:RegisterModule("perf-pc", "vanilla", function ()
     for _, f in ipairs(list) do table.insert(ids, f.id) end
     local sig = table.concat(ids, ",")
     if Cache().perfpcsig == sig then return end
-    Say(table.getn(list) .. " thing(s) slow your game down: " .. list[1].text .. " - /pfperf pc (Settings > Performance).")
+    Say(table.getn(list) .. " thing(s) slow your game down: " .. list[1].text .. " - /upsiperf pc (Settings > Performance).")
     PC.Toast(list)
     PC.toast.sig = sig
   end

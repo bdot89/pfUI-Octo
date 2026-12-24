@@ -25,7 +25,7 @@ local SEED = {
   { id = "charfree", page = "stgeneral", card = "Character window", label = "Move freely", ver = "1.7.26",
     text = "The character window sits beside other game windows again; Move freely keeps the old free window (Settings > General)." },
   { id = "firststeps", page = "home", card = "First steps", label = "First steps", ver = "1.7.25",
-    text = "First steps: five short steps that show how UpsiUI works (Home, or /pfui tutorial)." },
+    text = "First steps: five short steps that show how UpsiUI works (Home, or /upsiui tutorial)." },
   { id = "memorymap", page = "stperf", label = "Memory map", ver = "1.7.22",
     text = "Memory map: every add-on as a block, as big as the memory it uses." },
   { id = "duciebundle", page = "stdperf", label = "Bundle raid updates (try it)", ver = "1.7.23",
@@ -72,11 +72,11 @@ local SEED = {
   { id = "ctkills", page = "ctevents", label = "Your killing blows", card = "Killing blows", ver = "1.7.3",
     text = "A kill is a small skull on the hit that did it - no more big message in the middle of the screen." },
   { id = "themes", page = "themes", label = "Octo Dark", ver = "1.6.0",
-    text = "Layouts & Art > Themes: one click changes the look of everything - ready-made themes, your own, and theme strings to share. Also /pftheme." },
+    text = "Layouts & Art > Themes: one click changes the look of everything - ready-made themes, your own, and theme strings to share. Also /upsitheme." },
   { id = "cleanscreen", page = "home", label = "Clean screen while idle", ver = "1.6.0",
     text = "Home: one switch and your frames, bars, buffs, meters and panels fade away while nothing is going on. Off brings everything back." },
   { id = "addonskin", page = "addonskin", label = "Pick a window", ver = "1.5.0",
-    text = "Add-ons > Skin any add-on: point at another add-on's window and it takes UpsiUI's look - kept for every login. Also /pfskin." },
+    text = "Add-ons > Skin any add-on: point at another add-on's window and it takes UpsiUI's look - kept for every login. Also /upsiskin." },
   { id = "mcrunes", page = "qolraid", label = "Molten Core runes", card = "Molten Core runes", ver = "1.4.95",
     text = "Molten Core: who doused which rune in raid chat, and a reminder after each boss (Quality of Life > Raid Tools)." },
   { id = "enchwork", page = "enchwork", label = "Enchant requests", ver = "1.4.83",
@@ -171,10 +171,10 @@ local SEED = {
     text = "A ring round your mouse pointer with your casts and the global cooldown running round it. Shake the mouse to find it." },
   { id = "crosshair", page = "qolcursor", label = "Crosshair", card = "Crosshair", ver = "1.4.18",
     text = "A crosshair over your character that turns green, yellow or red with your target's range." },
-  { id = "raidsettings", page = "straid", label = "When I go into a raid", card = "pfQuest in raids", ver = "1.4.17",
-    text = "Raid Settings!: lighter graphics, pfQuest put away (its memory freed) and the fight settings, set by themselves when you go into a raid." },
+  { id = "raidsettings", page = "straid", label = "When I go into a raid", card = "UpsiQuest in raids", ver = "1.4.17",
+    text = "Raid Settings!: lighter graphics, UpsiQuest put away (its memory freed) and the fight settings, set by themselves when you go into a raid." },
   { id = "pfqfreeoff", page = "qstpfquest", label = "Off also frees its memory", ver = "1.4.17",
-    text = "pfQuest switched off now empties its quest and mob data too (about 15-25 MB)." },
+    text = "UpsiQuest switched off now empties its quest and mob data too (about 15-25 MB)." },
   { id = "weirdmerge", page = "weirdutils", label = "DucielPerf + WeirdUtils together", card = "DucielPerf + WeirdUtils together", ver = "1.4.15",
     text = "WeirdUtils is optional again, beside DucielPerf: pick which DLL runs world markers, smart clicking and the transmog fix." },
   { id = "threatpct", page = "ufframes", label = "Threat % on the health bar (target)", ver = "1.4.19",
@@ -669,7 +669,7 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
       B:Print("nothing new to look at - every new option has been seen.")
       return
     end
-    B:Print(table.getn(list) .. " new option(s), glowing in the options window until you click them (/pfnew clear hides them all):")
+    B:Print(table.getn(list) .. " new option(s), glowing in the options window until you click them (/upsinew clear hides them all):")
     for _, it in ipairs(list) do
       DEFAULT_CHAT_FRAME:AddMessage("  |cffffd140NEW|r " .. (it.label or it.page) .. (it.text and ("|cff999999 - " .. it.text .. "|r") or ""))
     end

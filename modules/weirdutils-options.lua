@@ -325,7 +325,7 @@ pfUI:RegisterModule("weirdutils-options", "vanilla", function ()
         return RED .. "The bar is not shown: " .. why .. ".|r"
       end)
       W.Buttons(p, { { "Bring the bar back", function() C.weirdutils.bar = "1" MB.Apply() MB.Reset() end, 170,
-        "Switches it on and puts it at the top middle of the screen (or type /pfmarkbar reset)." } })
+        "Switches it on and puts it at the top middle of the screen (or type /upsimarkbar reset)." } })
     end
     for _, m in ipairs(WU.MARKS) do
       W.KeyBind(p, m[1] .. " at the mouse", "Press the key with the mouse over the ground. Right-click the box to clear the key.", m[2])

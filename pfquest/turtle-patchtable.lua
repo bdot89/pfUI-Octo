@@ -180,7 +180,7 @@ query:SetScript("OnHide", function()
   local count = 0
   for qid in pairs(this.history) do count = count + 1 end
 
-  DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest|r: A total of " .. count .. " quests have been marked as completed.")
+  DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest|r: A total of " .. count .. " quests have been marked as completed.")
 
   pfQuest_history = this.history
   this.history = nil
@@ -193,7 +193,7 @@ query:SetScript("OnUpdate", function()
 end)
 
 function pfDatabase:QueryServer()
-  DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest|r: Receiving quest data from server...")
+  DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest|r: Receiving quest data from server...")
   query:Show()
 end
 
@@ -843,7 +843,7 @@ pfMap.NodeClick = function()
     if pfQuestLoot and pfQuestLoot.HasDrops and pfQuestLoot.ShowPinned and pfQuestLoot.HasDrops(this.spawnid) then
       local ok, err = pcall(pfQuestLoot.ShowPinned, this)
       if not ok then
-        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[pfQuest-turtle]|r ShowPinned error: " .. tostring(err))
+        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[UpsiQuest]|r ShowPinned error: " .. tostring(err))
       end
       return
     end
@@ -867,7 +867,7 @@ local function MinimapLootNodeClick()
     if pfQuestLoot and pfQuestLoot.HasDrops and pfQuestLoot.ShowPinned and pfQuestLoot.HasDrops(this.spawnid) then
       local ok, err = pcall(pfQuestLoot.ShowPinned, this)
       if not ok then
-        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[pfQuest-turtle]|r ShowPinned error: " .. tostring(err))
+        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[UpsiQuest]|r ShowPinned error: " .. tostring(err))
       end
       return
     end

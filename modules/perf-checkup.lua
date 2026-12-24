@@ -545,7 +545,7 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     stop(cancel)
     if cancel or not CU.result then return end
     if UnitAffectingCombat("player") then
-      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r The add-on check-up is done: /pfperf check")
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r The add-on check-up is done: /upsiperf check")
     else
       CU.Open()
     end
@@ -764,8 +764,8 @@ pfUI:RegisterModule("perf-checkup", "vanilla", function ()
     PT.low, PT.high = nil, nil
     PT.driver:Show()
     Say("Comparing the parts of UpsiUI, about " .. floor(((table.getn(PT.LIST) * 2 * PT.ROUNDS + 1) * (PT.SECS + PT.SETTLE) + PT.TIME) / 60 * 10 + .5) / 10
-      .. " minutes. It starts when no more nameplates come up. Things go off and come back by themselves: keep fighting, keep the camera still. /pfperf parts stops it.")
-    if PF.profiling then Say("The CPU profiler is on and slows everything: /pfperf off first gives better numbers.") end
+      .. " minutes. It starts when no more nameplates come up. Things go off and come back by themselves: keep fighting, keep the camera still. /upsiperf parts stops it.")
+    if PF.profiling then Say("The CPU profiler is on and slows everything: /upsiperf off first gives better numbers.") end
   end
   function PT.Stop(quiet)
     PT.driver:Hide()

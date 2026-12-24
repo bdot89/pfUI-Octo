@@ -1160,7 +1160,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
     end)
 
     -- installer
-    pfUI.gui.install = TopButton(T["Install"], 70, pfUI.gui.share, T["Run the installer again (/pfui install)"], function()
+    pfUI.gui.install = TopButton(T["Install"], 70, pfUI.gui.share, T["Run the installer again (/upsiui install)"], function()
       if pfUI.firstrun then
         pfUI.gui:Hide()
         pfUI.firstrun:Restart()
@@ -1922,7 +1922,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
         { "Meters", "Details!, DPSMate, ShaguDPS", { "Details", "DPSMate", "ShaguDPS" } },
         { "Threat", "KTM, TWThreat", { "KLHThreatMeter", "TWThreat", "TWT" } },
         { "ItemRack", "ItemRack, Outfitter", { "ItemRack", "Outfitter", "ClosetGnome" } },
-        { "pfQuest", "pfQuest, Questie", { "pfQuest", "pfQuest-turtle", "Questie" } },
+        { "UpsiQuest", "pfQuest, Questie", { "pfQuest", "pfQuest-turtle", "Questie" } },
         { "OctoDoTs", "Cursive", { "Cursive", "Cursive-Raid" } },
         { "OctoLazy", "LazyPig", { "_LazyPig", "LazyPig" } },
         { "Auctions", "aux, Auctionator", { "aux-addon", "aux", "Auctionator", "Auctioneer" } },

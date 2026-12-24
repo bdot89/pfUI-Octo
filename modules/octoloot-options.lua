@@ -71,7 +71,7 @@ pfUI:RegisterModule("octoloot-options", "vanilla:tbc", function ()
       function() return C.octoloot.questhint ~= "0" end,
       function(v) C.octoloot.questhint = v and "1" or "0" end)
     W.Check(p, "Tick quests done before a later step", "A quest counts as done when a later quest of its chain is done or "
-      .. "in your log, so quests finished before pfQuest was there get their tick too. \"Check completed\" in a quest list "
+      .. "in your log, so quests finished before UpsiQuest was there get their tick too. \"Check completed\" in a quest list "
       .. "saves what it finds; right-click a quest there to tick it by hand.",
       function() return C.octoloot.questinfer == "1" end,
       function(v) C.octoloot.questinfer = v and "1" or "0" end)
@@ -113,7 +113,7 @@ pfUI:RegisterModule("octoloot-options", "vanilla:tbc", function ()
       tip = "Lines OctoLoot adds to every item tooltip in the game - bags, bank, chat links, the auction house. Worked out once per item, no tables kept." })
     W.Check(p, "OctoLoot lines in item tooltips", "The set it is in, what it swaps for, the faction / PvP / event / crafting page it is on, "
       .. "the recipe that makes it and what it is used to make. Where it drops comes from UpsiUI's own tooltip lines "
-      .. "(pfQuest's database); turn those off (QoL > Tooltips) and OctoLoot shows the server's drop chances instead.",
+      .. "(UpsiQuest's database); turn those off (QoL > Tooltips) and OctoLoot shows the server's drop chances instead.",
       function() return C.octoloot.tip ~= "0" end,
       function(v) C.octoloot.tip = v and "1" or "0" end)
     -- (3 Dec 2026, no option twice: these three were on QoL > Tooltip extras too; now only here)

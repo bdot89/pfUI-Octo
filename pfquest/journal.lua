@@ -238,7 +238,7 @@ pfJournal.title:SetFontObject(GameFontWhite)
 pfJournal.title:SetPoint("TOP", pfJournal, "TOP", 0, -8)
 pfJournal.title:SetJustifyH("LEFT")
 pfJournal.title:SetFont(pfUI.font_default, 14)
-pfJournal.title:SetText("|cff33ffccpf|rQuest " .. pfQuest_Loc["Journal"])
+pfJournal.title:SetText("|cff33b3ffUpsi|rQuest " .. pfQuest_Loc["Journal"])
 
 pfJournal.close = CreateFrame("Button", "pfQuestJournalClose", pfJournal)
 pfJournal.close:SetPoint("TOPRIGHT", -5, -5)

@@ -291,7 +291,7 @@ pfUI:RegisterModule("meters-capi", "vanilla", function ()
     if C.meters.capitold == "1" or not CA.Available() then return end
     C.meters.capitold = "1"
     DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: your ClassicAPI has its own damage meter now. Pick |cffffd24dUpsiUI|r, "
-      .. "|cffffd24dClassicAPI|r or |cffffd24dBlizzard|r at the top of |cffffd24d/pfui > Meters|r, or keep ours and let it feed "
+      .. "|cffffd24dClassicAPI|r or |cffffd24dBlizzard|r at the top of |cffffd24d/upsiui > Meters|r, or keep ours and let it feed "
       .. "our windows (Meters > Data).")
   end
 

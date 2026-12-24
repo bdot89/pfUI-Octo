@@ -261,7 +261,7 @@ pfUI:RegisterModule("octoloot-quests", "vanilla:tbc", function ()
   function Q.HasPfQuest() return rawget(_G, "pfDatabase") and rawget(_G, "pfMap") and true or false end
   function Q.Waypoint(id, which)
     if not Q.HasPfQuest() then
-      UIErrorsFrame:AddMessage("Waypoints need pfQuest (Settings > pfQuest).", 1, .3, .3)
+      UIErrorsFrame:AddMessage("Waypoints need UpsiQuest (Settings > UpsiQuest).", 1, .3, .3)
       return
     end
     local who = Q.Who(id, which or "start")
@@ -281,7 +281,7 @@ pfUI:RegisterModule("octoloot-quests", "vanilla:tbc", function ()
       end
     end)
     if not ok or not maps then
-      UIErrorsFrame:AddMessage("pfQuest's database has no place for that one.", 1, .82, 0)
+      UIErrorsFrame:AddMessage("UpsiQuest's database has no place for that one.", 1, .82, 0)
       return
     end
     pfMap.queue_update = GetTime()
@@ -289,7 +289,7 @@ pfUI:RegisterModule("octoloot-quests", "vanilla:tbc", function ()
     Q.wp = { id = id, which = which or "start" }
     local where = which == "all" and "everything for it" or (who and (who.name .. " - " .. Q.WhereText(who)) or "")
     DEFAULT_CHAT_FRAME:AddMessage("|cffffd133OctoLoot|r: waypoint for |cffffffff" .. Q.Title(id) .. "|r: " .. where
-      .. "  (the pfQuest arrow points the way; /ol clear takes it off)")
+      .. "  (the UpsiQuest arrow points the way; /ol clear takes it off)")
   end
   function Q.ClearWaypoint()
     if not Q.HasPfQuest() then return end
@@ -476,7 +476,7 @@ pfUI:RegisterModule("octoloot-quests", "vanilla:tbc", function ()
     table.insert(out, { head = Q.Title(id), big = true, note = "level " .. (d and d.lvl or "?") .. "  -  " .. status })
     if loc and loc.O and loc.O ~= "" then table.insert(out, { text = (string.gsub(loc.O, "%$B", " ")) }) end
     local start, ender = Q.Who(id, "start"), Q.Who(id, "end")
-    table.insert(out, { head = "Where to go", note = "click a line: a waypoint, and pfQuest's arrow points there" })
+    table.insert(out, { head = "Where to go", note = "click a line: a waypoint, and UpsiQuest's arrow points there" })
     if start then
       table.insert(out, { title = "Given by " .. start.name, sub = Q.WhereText(start), icon = Q.ICON.ready, plain = true,
         where = "a waypoint to " .. start.name, go = function() Q.Waypoint(id, "start") end })

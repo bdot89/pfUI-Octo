@@ -22,11 +22,11 @@ pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
 
   local function State() return Q and Q.State and Q.State() or "none" end
   local STATUS = {
-    builtin = "|cff55ff55On|r - the pfQuest built into UpsiUI.",
+    builtin = "|cff55ff55On|r - the UpsiQuest built into UpsiUI.",
     off = "|cffff5555Off|r - switched off here. Map pins, tracker, /db and the quest log extras are gone until you switch it on.",
     standalone = "|cffffcc00The separate pfQuest add-on is on|r - UpsiUI's copy stands aside. Turn that add-on off at the "
       .. "character screen to use the one built in (the settings below are shared).",
-    none = "|cffff5555pfQuest did not load.|r",
+    none = "|cffff5555UpsiQuest did not load.|r",
   }
 
   -- pfQuest's number settings are text boxes in its window: sliders here
@@ -47,30 +47,30 @@ pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
 
   -- ---------------------------------------------------------------- pfQuest
   local function BuildPfQuest(p)
-    W.Heading(p, "pfQuest", { about = "Quest objectives, quest givers and hand-ins on the world map and minimap, the "
+    W.Heading(p, "UpsiQuest", { about = "Quest objectives, quest givers and hand-ins on the world map and minimap, the "
       .. "quest tracker, routes and the /db database of every mob, object, item and quest. Built into UpsiUI; "
       .. "pfQuest and pfQuest-turtle as the OctoWoW launcher installs them, by Shagu, Rivi and contributors (MIT)." })
-    W.Card(p, "pfQuest", { icon = "INV_Misc_Book_08" })
+    W.Card(p, "UpsiQuest", { icon = "INV_Misc_Book_08" })
     W.Note(p, STATUS[State()] or STATUS.none, 0, true)
     if State() ~= "standalone" then
-      W.Check(p, "Use pfQuest", "Off puts it away at login: the game's quest log and quest watch work as without it, "
+      W.Check(p, "Use UpsiQuest", "Off puts it away at login: the game's quest log and quest watch work as without it, "
         .. "and its map pins, tracker, minimap button and /db are gone. (Takes a reload.)",
         function() return C.questing.pfquest ~= "0" end,
         function(v)
           C.questing.pfquest = v and "1" or "0"
           Reload()
-          DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: pfQuest " .. (v and "on" or "off")
+          DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: UpsiQuest " .. (v and "on" or "off")
             .. " after a reload - close the options to reload.")
         end)
       -- (5 Dec 2026) switched off, its data can be emptied too; only in raids = the Raid Settings! tab
-      W.Check(p, "Off also frees its memory", "With pfQuest off, its quest and mob data is emptied too (about 15-25 MB). "
+      W.Check(p, "Off also frees its memory", "With UpsiQuest off, its quest and mob data is emptied too (about 15-25 MB). "
         .. "Gathering, auctions and item names keep working; \"dropped by\" on tooltips and OctoLoot's quest pages go. (Takes a reload.)",
         function() return C.questing.freeoff == "1" end,
         function(v) C.questing.freeoff = v and "1" or "0" Reload() end)
       W.Buttons(p, { { "Only off in raids: Raid Settings!", function()
         local O = pfUI.octoui and pfUI.octoui.Options
         if O and O.Open then O:Open("straid") end
-      end, 230, "pfQuest put away by itself when you go into a raid, with lighter graphics and the fight settings.", role = "open" } })
+      end, 230, "UpsiQuest put away by itself when you go into a raid, with lighter graphics and the fight settings.", role = "open" } })
     end
     local live = State() == "builtin" or State() == "standalone"
     if live then
@@ -79,8 +79,8 @@ pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
           "Search every mob, object, item and quest (/db).", role = "open" },
         { "Quest journal", function() if _G.pfJournal then _G.pfJournal:Show() end end, 120,
           "Your quests and what they need.", role = "open" },
-        { "pfQuest's own window", function() if _G.pfQuestConfig then _G.pfQuestConfig:Show() end end, 150,
-          "The same settings in pfQuest's own window.", role = "open" },
+        { "UpsiQuest's own window", function() if _G.pfQuestConfig then _G.pfQuestConfig:Show() end end, 150,
+          "The same settings in UpsiQuest's own window.", role = "open" },
       })
     end
     local def = _G.pfQuest_defconfig
@@ -104,21 +104,21 @@ pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
         W.Card(p, d.text or "")
       elseif d.type == "checkbox" and d.config then
         local key = d.config
-        W.Check(p, d.text or key, "pfQuest: " .. (d.text or key) .. ". (Takes a reload.)",
+        W.Check(p, d.text or key, "UpsiQuest: " .. (d.text or key) .. ". (Takes a reload.)",
           function() return PQ()[key] == "1" end,
           function(v) PQ()[key] = v and "1" or "0" Reload() end)
       elseif d.type == "text" and d.config and NUMBERS[d.config] then
         local key, n = d.config, NUMBERS[d.config]
         local fmt = n[4] or (n[2] == 1 and Pct or nil)
-        W.Slider(p, d.text or key, "pfQuest: " .. (d.text or key) .. ". (Takes a reload.)", n[1], n[2], n[3],
+        W.Slider(p, d.text or key, "UpsiQuest: " .. (d.text or key) .. ". (Takes a reload.)", n[1], n[2], n[3],
           function() return tonumber(PQ()[key]) or tonumber(d.default) or n[1] end,
           function(v) PQ()[key] = tostring(v) Reload() end, fmt)
       elseif d.type == "button" and d.func then
-        W.Buttons(p, { { d.text or "?", d.func, 170, "pfQuest asks first, then reloads.", role = "danger" } })
+        W.Buttons(p, { { d.text or "?", d.func, 170, "UpsiQuest asks first, then reloads.", role = "danger" } })
       end
     end
   end
-  O:AddPage("pfQuest", "qstpfquest", "Quests & map", BuildPfQuest)
+  O:AddPage("UpsiQuest", "qstpfquest", "Quests & map", BuildPfQuest)
 
   -- ---------------------------------------------------------------- Quest helpers
   local function BuildHelpers(p)
@@ -134,5 +134,5 @@ pfUI:RegisterModule("questing-options", "vanilla:tbc", function ()
         "Quality of Life > Map and tooltips: the quest of a quest item and how many it wants.", role = "open" },
     })
   end
-  O:AddPage("pfQuest", "qsthelpers", "Quest helpers", BuildHelpers)
+  O:AddPage("UpsiQuest", "qsthelpers", "Quest helpers", BuildHelpers)
 end)

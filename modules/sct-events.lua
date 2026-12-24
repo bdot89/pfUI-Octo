@@ -1519,7 +1519,7 @@ B:On("PLAYER_ENTERING_WORLD", function()
   if not db.enabled and not db.fctFixed and CT:GameNumbersOn("fct") and not (db.gameWanted or {}).fct then
     FctSet(false)
     B:Print("combat text: the game's scrolling text over your character is off again (an older version switched it on). "
-      .. "To have it: /pfui, Combat Text, The game's own numbers.")
+      .. "To have it: /upsiui, Combat Text, The game's own numbers.")
   end
   db.fctFixed = true
   CT:FixHealerNames()

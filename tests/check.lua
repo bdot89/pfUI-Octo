@@ -12,7 +12,7 @@ if good and type(lines) == "table" then
   local all = table.concat(lines, "\n")
   ok(string.find(all, "UpsiUI check", 1, true), "it names itself and the version")
   ok(string.find(all, "DLLs: ClassicAPI", 1, true), "it lists the DLLs")
-  ok(string.find(all, "pfQuest: ", 1, true), "it says which pfQuest runs")
+  ok(string.find(all, "UpsiQuest: ", 1, true), "it says which quest helper runs")
   ok(string.find(all, "Auto Loot: module", 1, true), "it says how Auto Loot stands")
   ok(not string.find(all, "|c", 1, true), "plain text, fit to paste")
 end

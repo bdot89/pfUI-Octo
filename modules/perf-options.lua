@@ -77,15 +77,15 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     W.Buttons(p, { { "Raid stress test (60 s)", function() PF.Stress(60) end, 170,
       "A pretend 40-man raid fight for a minute: the Demo's raid (40 players, a boss, casts, heals, damage), 40 mobs "
       .. "on OctoDoTs with 14 debuffs each (800 aura changes a second, adds dying and coming back), a raid's combat log (400 lines a second) to every add-on that listens (needs ClassicAPI; add-ons that save fights record it too), plus 40 characters, 50 adds and AoE on screen (target a mob first to make it the boss). Then says your FPS, worst frames, memory and "
-      .. "OctoDoTs' share in chat. Click again to stop. Also /pfstress [seconds] [lite] (lite = no characters on screen)." } })
+      .. "OctoDoTs' share in chat. Click again to stop. Also /upsistress [seconds] [lite] (lite = no characters on screen)." } })
     W.Buttons(p, { { "Check my add-ons", function() if PF.checkup then PF.checkup.Open() end end, 170,
-      "Play for a minute, then see in plain words what each add-on costs you and which ones to look at. It can also wait for a stutter and tell you what caused it (/pfperf stutter). Also /pfperf check." },
+      "Play for a minute, then see in plain words what each add-on costs you and which ones to look at. It can also wait for a stutter and tell you what caused it (/upsiperf stutter). Also /upsiperf check." },
       { "Open the live window", function() if PF.win then PF.win.Toggle(true) end end, 170,
-      "A window of its own (/pfperf): FPS, memory, every script's time and memory like pfDebug, and each add-on's CPU and memory - safe to scan." },
+      "A window of its own (/upsiperf): FPS, memory, every script's time and memory like pfDebug, and each add-on's CPU and memory - safe to scan." },
       { "Memory map", function() if PF.win then PF.win.Toggle(true) PF.win.Show("map") end end, 130,
-        "Every add-on as a block, as big as the memory it uses: see at a glance what fills it up. Needs ClassicAPI. Also /pfperf map." } })
+        "Every add-on as a block, as big as the memory it uses: see at a glance what fills it up. Needs ClassicAPI. Also /upsiperf map." } })
     Chk(p, "Performance HUD", "A small click-through text in a corner: FPS, latency, memory and the 5 busiest scripts right now, "
-      .. "updated once a second. Move it in layout mode. Also /pfperf hud.", "hud", function() if PF.win then PF.win.SetHUD(G().hud == "1") end end)
+      .. "updated once a second. Move it in layout mode. Also /upsiperf hud.", "hud", function() if PF.win then PF.win.SetHUD(G().hud == "1") end end)
 
     -- (5 Dec 2026) your PC: what it has, what slows the game, what to set (perf-pc.lua)
     if pfUI.perfpc then pfUI.perfpc.Build(p, W, O) end
@@ -207,7 +207,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     O.PfSld(p, "Room for it", "How much more memory a fight may use before the clean-up runs anyway.", 50, 400, 10, G, "gcextra", nil, function(v) return v .. " MB" end)
     -- (18 Nov 2026: out-of-memory crashes, #132 in d3d9.dll) the ceiling
     Chk(p, "Memory ceiling (stops out-of-memory crashes)", "Lua lets its garbage pile up until memory doubles before "
-      .. "cleaning. With pfQuest's database that can run the game out of memory (crash #132 in d3d9.dll). On: garbage may "
+      .. "cleaning. With UpsiQuest's database that can run the game out of memory (crash #132 in d3d9.dll). On: garbage may "
       .. "only grow by the room below, and never past the ceiling - in a fight too.", "gccap", function() PF.Steer() end)
     O.PfSld(p, "Room outside fights", "How much garbage may pile up before a clean-up when you are not fighting. Smaller = less "
       .. "memory, a short hitch a little more often.", 32, 256, 8, G, "gcroom", function() PF.Steer() end, function(v) return v .. " MB" end)
@@ -221,7 +221,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     Chk(p, "Clean up after a loading screen", nil, "gcload")
     W.Buttons(p, { { "Clean up now", function() PF.Clean("by hand") end, 130, "Runs the clean-up at once (a short hitch)." } })
     Chk(p, "Game's own UI ticker 30 times a second", "The game runs its fades, flashes, chat-frame mouse check, button pulses and "
-      .. "battleground map dots every frame - the costliest script in /pfperf. This runs them 30 times a second at their real speed. "
+      .. "battleground map dots every frame - the costliest script in /upsiperf. This runs them 30 times a second at their real speed. "
       .. "Off = every frame, as the game does.", "uitick")
     Chk(p, "Lighter world frame script", "The game's world frame looks over its popups and breath bars every frame, work that "
       .. "only matters while the interface is hidden (Alt+Z, the map). On: only then. Off = as the game does.", "wftick")
@@ -229,8 +229,8 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
 
     -- (5 Dec 2026, user: "bring the raid settings ... over and merge it in") raid graphics are on the Raid Settings! tab
     W.Card(p, "Raid graphics", { icon = "Interface\\Icons\\Spell_Holy_PrayerOfHealing02",
-      tip = "Lighter graphics in raids are on the Raid Settings! tab now, with pfQuest put away in raids." })
-    W.Note(p, "Lighter graphics in raids, pfQuest put away in raids and the fight settings are together on the "
+      tip = "Lighter graphics in raids are on the Raid Settings! tab now, with UpsiQuest put away in raids." })
+    W.Note(p, "Lighter graphics in raids, UpsiQuest put away in raids and the fight settings are together on the "
       .. W.C.titleHex .. "Raid Settings!|r tab.", 0, true)
     W.Buttons(p, { { "Open Raid Settings!", function() O:Open("straid") end, 170, "Everything that is set by itself when you go into a raid.", role = "open" } })
 
@@ -251,7 +251,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
           "Switches the game's profiler (scriptProfile) and reloads." },
         { "Reset numbers", function() PF.Reset() end, 130, "Counts from now on: reset before the pull." },
       })
-      W.Note(p, "Or in chat: /pfperf on, /pfperf (the live window), /pfperf chat (the top lines in chat), /pfperf reset, /pfperf off. A screenshot of these lines after a raid boss shows what to make faster next.")
+      W.Note(p, "Or in chat: /upsiperf on, /upsiperf (the live window), /upsiperf chat (the top lines in chat), /upsiperf reset, /upsiperf off. A screenshot of these lines after a raid boss shows what to make faster next.")
     end
   end
 
@@ -302,13 +302,13 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       table.insert(lines, Tick(G().raidfx == "1" and (G().raidfxwhere or "raid") ~= "off") .. WH ..
         "Lighter graphics|r - glow, weather, spell particles, footstep dust, view distance. More frames when 40 players cast at once.")
       local pq
-      if st == "auto" or st == "ask" then pq = Tick(true) .. WH .. "pfQuest put away|r - frees "
+      if st == "auto" or st == "ask" then pq = Tick(true) .. WH .. "UpsiQuest put away|r - frees "
         .. (mb and ("about " .. mb .. " MB (measured on your PC)") or "about 15-25 MB") .. " of the game's add-on memory"
         .. (st == "auto" and " (reloads by itself)" or " (asks first)") .. "."
-      elseif st == "alloff" then pq = Tick(true) .. WH .. "pfQuest|r is switched off everywhere (pfQuest page)."
+      elseif st == "alloff" then pq = Tick(true) .. WH .. "UpsiQuest|r is switched off everywhere (UpsiQuest page)."
       elseif st == "standalone" then pq = Tick(false) .. WH .. "pfQuest|r is the separate add-on: turn it off in the add-on list for raids."
       elseif st == "none" then pq = nil
-      else pq = Tick(false) .. WH .. "pfQuest put away|r - would free about " .. (mb and (mb .. " MB") or "15-25 MB") .. " of memory." end
+      else pq = Tick(false) .. WH .. "UpsiQuest put away|r - would free about " .. (mb and (mb .. " MB") or "15-25 MB") .. " of memory." end
       if pq then table.insert(lines, pq) end
       table.insert(lines, Tick(G().gc == "1") .. WH .. "No memory clean-up mid-fight|r - no freeze in the middle of a pull.")
       table.insert(lines, Tick(G().gccap == "1") .. WH .. "Memory ceiling|r - stops out-of-memory crashes on long raid nights.")
@@ -318,7 +318,7 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
       table.insert(lines, "")
       table.insert(lines, (inraid and (GOLD .. "You are in a raid now.|r") or "|cff999999You are not in a raid now.|r")
         .. (mem and ("  Add-on memory: |cffffffff" .. mem .. " MB|r") or "")
-        .. ((q and q.raidOff) and "  |cff55ff55pfQuest is put away.|r" or ""))
+        .. ((q and q.raidOff) and "  |cff55ff55UpsiQuest is put away.|r" or ""))
       local on = PF.fxOn or {}
       if table.getn(on) > 0 then table.insert(lines, "|cff55ff55Lowered now:|r " .. table.concat(on, ", ")) end
       return table.concat(lines, "\n")
@@ -333,13 +333,13 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
         FX()
         if PF.Steer then PF.Steer() end
         Refresh()
-      end, 250, "Every part above on: lighter graphics in raids, pfQuest put away by itself, no clean-up mid-fight, the memory ceiling.", role = "go" },
+      end, 250, "Every part above on: lighter graphics in raids, UpsiQuest put away by itself, no clean-up mid-fight, the memory ceiling.", role = "go" },
       { "Nothing in raids", function()
         G().raidfx = "0"
         QG().raid = "keep"
         FX()
         Refresh()
-      end, 150, "Raids look and load like everywhere else: no lighter graphics, pfQuest stays (the fight memory settings stay as they are).", role = "danger" },
+      end, 150, "Raids look and load like everywhere else: no lighter graphics, UpsiQuest stays (the fight memory settings stay as they are).", role = "danger" },
     })
     W.Buttons(p, { { "Raid stress test (60 s)", function() PF.Stress(60) end, 190,
       "See what it does for you: a pretend 40-man fight for a minute, then your FPS and memory in chat. Run it with the raid settings on and off." } })
@@ -356,27 +356,27 @@ pfUI:RegisterModule("perf-options", "vanilla", function ()
     O.PfSld(p, "View distance in raids", "With \"Shorter view distance\".", 177, 777, 10, G, "farclip", FX, function(v) return v .. " yd" end)
 
     -- 2. pfQuest
-    W.Card(p, "pfQuest in raids", { icon = "Interface\\Icons\\INV_Misc_Book_08",
-      tip = "pfQuest's quest database is the biggest part of UpsiUI's memory, and a raid never needs it." })
+    W.Card(p, "UpsiQuest in raids", { icon = "Interface\\Icons\\INV_Misc_Book_08",
+      tip = "UpsiQuest's quest database is the biggest part of UpsiUI's memory, and a raid never needs it." })
     local st = PfqState()
     if st == "standalone" then
       W.Note(p, "|cffffcc00The separate pfQuest add-on is loaded|r, so UpsiUI's switch can't reach it: turn it off in the "
         .. "add-on list (character screen) before a raid.", 0, true)
     elseif st == "none" then
-      W.Note(p, "pfQuest isn't loaded.", 0, true)
+      W.Note(p, "UpsiQuest isn't loaded.", 0, true)
     elseif st == "alloff" then
-      W.Note(p, "pfQuest is switched off everywhere (pfQuest page), so there is nothing to put away in raids.", 0, true)
-      W.Check(p, "Free its memory too", "With pfQuest switched off, its quest and mob data is emptied as well (needs a reload).",
+      W.Note(p, "UpsiQuest is switched off everywhere (UpsiQuest page), so there is nothing to put away in raids.", 0, true)
+      W.Check(p, "Free its memory too", "With UpsiQuest switched off, its quest and mob data is emptied as well (needs a reload).",
         function() return QG().freeoff == "1" end, function(v) QG().freeoff = v and "1" or "0" pfUI.gui.settingChanged = true end)
     else
       local mb = FreedMB()
       W.Note(p, "Saves: " .. (mb and ("|cffffffffabout " .. mb .. " MB|r, measured the last time it ran on your PC")
           or "|cffffffffabout 15-25 MB|r of the game's add-on memory (the real number shows here after the first time)")
         .. ". Less memory means fewer and shorter clean-up stops and no \"not enough memory\" crash late in a raid night.", 0, true)
-      W.Dropdown(p, "When I go into a raid", "pfQuest can only be put away by a reload (its files load before any setting). "
+      W.Dropdown(p, "When I go into a raid", "UpsiQuest can only be put away by a reload (its files load before any setting). "
         .. "Inside, its quest and mob data is emptied too. It comes back when you leave and reload.",
-        { { key = "auto", label = "Put pfQuest away by itself" }, { key = "ask", label = "Ask me first" },
-          { key = "keep", label = "Keep pfQuest on" } },
+        { { key = "auto", label = "Put UpsiQuest away by itself" }, { key = "ask", label = "Ask me first" },
+          { key = "keep", label = "Keep UpsiQuest on" } },
         function() local m = QS() and QS().RaidMode and QS().RaidMode() or "keep" return m end,
         function(v) QG().raid = v Refresh() end)
       W.Note(p, "|cff999999By itself: 5 seconds after you go in the game reloads (with DucielPerf about a second), with a "

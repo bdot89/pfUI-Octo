@@ -931,7 +931,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
         return "|cff55ff55On|r - every window shows a made-up 2 minute Onyxia fight. Click any bar: every name in the "
           .. "breakdown opens that player, enemy or spell. A real fight turns it off."
       end
-      return "Off - switch it on to try every display and its breakdown without a fight (/pfmetertest)."
+      return "Off - switch it on to try every display and its breakdown without a fight (/upsimetertest)."
     end, 2)
     W.Buttons(p, {
       { "Open a breakdown", function()
@@ -1003,7 +1003,7 @@ pfUI:RegisterModule("meters-options", "vanilla", function ()
     W.Buttons(p, {
       { "Compare our numbers with ClassicAPI", function()
         if _G.SlashCmdList and _G.SlashCmdList.PFMETERCHECK then _G.SlashCmdList.PFMETERCHECK("") end
-      end, nil, "Prints ours and ClassicAPI's totals for the current fight in chat (also /pfmetercheck, /pfmetercheck overall)." },
+      end, nil, "Prints ours and ClassicAPI's totals for the current fight in chat (also /upsimetercheck, /upsimetercheck overall)." },
     })
 
     W.Card(p, "Tracking")

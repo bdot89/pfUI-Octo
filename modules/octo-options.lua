@@ -68,7 +68,7 @@ pfUI:RegisterModule("octo-options", "vanilla:tbc", function ()
     { "Bags & Loot", { "Bags", "Bags & Bank", "Loot", "Auto Loot", "Loot Filter" } },
     -- Helpers
     { "Quality of Life", { "Quality of Life", "Cursor", "Gathering", "Flight Timer", "Frame Fade", "Honor" } },
-    { "pfQuest", { "pfQuest" } },
+    { "UpsiQuest", { "UpsiQuest" } },
     { "SCRM", { "SCRM" } },
     -- More
     { "Demo Mode", { "Demo Mode" } },
@@ -108,7 +108,7 @@ X.NAV_W = NAV_W
     { "Chat & map", { "Chat & Panels", "Minimap & Buffs", "Tooltip" } },
     { "Combat", { "OctoRinse", "OctoDoTs", "OctoTotems", "Meters", "BigWigs", "Combat Text", "OctoConsumes" } },
     { "Bags & loot", { "Auctions", "ItemRack", "OctoLazy", "Bags & Loot" } },
-    { "Helpers", { "Quality of Life", "pfQuest", "SCRM" } },
+    { "Helpers", { "Quality of Life", "UpsiQuest", "SCRM" } },
     { "More", { "Demo Mode", "Add-ons", "About" } },
   }
   -- (16 Nov 2026, user: "Put quality of life in the Top under install with its own logo") sections opened
@@ -150,10 +150,10 @@ X.NAV_W = NAV_W
     return name ~= nil and enabled and enabled ~= 0 and true or false
   end
   O.POWERCUSTOM = {
-    ["pfQuest"] = { function() return not (C.questing and C.questing.pfquest == "0") end, function(v)
+    ["UpsiQuest"] = { function() return not (C.questing and C.questing.pfquest == "0") end, function(v)
       C.questing = C.questing or {}
       C.questing.pfquest = v and "1" or "0"
-      Reload("pfQuest", v)
+      Reload("UpsiQuest", v)
     end },
     ["BigWigs"] = { function() return O.BigWigsEnabled() end, function(v)
       if not O.BigWigsInstalled() then return end
@@ -186,7 +186,7 @@ X.NAV_W = NAV_W
     ["Minimap & Buffs"] = "The minimap, its buttons, and your buffs and debuffs.",
     ["Bags & Loot"] = "Bags, bank and loot rolls.",
     ["Quality of Life"] = "Small helpers in one place: vendor, loot, raid tools, screenshots and auto loot.",
-    ["pfQuest"] = "pfQuest's map pins, tracker and database, and the quest helpers.",
+    ["UpsiQuest"] = "UpsiQuest's map pins, tracker and database, and the quest helpers.",
     ["OctoLazy"] = "Rolls by your rules, invites, summons, battlegrounds, NPCs and bags - done for you.",
     ["SCRM"] = "SuperCleveRoidMacros, built in: [@mouseover] [mod] [harm] in every macro.",
     ["Combat Text"] = "Numbers over heads and around your character.",
@@ -1549,7 +1549,7 @@ X.NAV_W = NAV_W
       this:SetAlpha(on and .55 * X.Glow(GetTime(), 0, X.lights.period) or .2)
     end)
     self.lootButton = ol
-    Entry(T["Install"], "install", "Run the setup again: profile, layout, chat (/pfui install).", O.RunInstall)
+    Entry(T["Install"], "install", "Run the setup again: profile, layout, chat (/upsiui install).", O.RunInstall)
   end
 
   -- The header bar on the picture: players online, the server's time, five buttons, Window Scale. Places are the
@@ -2878,6 +2878,7 @@ X.NAV_W = NAV_W
   -- Opens the window on a page: an Octo page key ("ctgeneral"), or a pfUI
   -- category (and page) by their shown names.
   function O:Open(key, page)
+    if pfUI.UpsiCommands then pfUI:UpsiCommands() end
     if key and self.ALIAS and self.ALIAS[key] then key = self.ALIAS[key] end
     if W.rightMenu and self.BUILD[key or ""] then
       if page and self.tabs and self.tabs[key] then self.tabs[key](page) end
@@ -3739,7 +3740,7 @@ X.NAV_W = NAV_W
     local NW = pfUI.octonew
     if NW and NW.Store then
       W.Check(p, "Mark new options", "After an update, options that are new glow gold and say NEW - on the setting, its "
-        .. "card, its tab and its section - until you click them (or for 21 days). /pfnew lists them.",
+        .. "card, its tab and its section - until you click them (or for 21 days). /upsinew lists them.",
         function() return not NW.Store().off end,
         function(v) NW.Store().off = (not v) and true or nil if NW.Paint then NW.Paint() end end)
       W.Check(p, "New features start on", "Off (the usual): a feature added by an update starts switched off on characters "

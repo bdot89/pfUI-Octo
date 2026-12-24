@@ -1498,6 +1498,6 @@ pfUI:RegisterModule("meters-threat", "vanilla", function ()
       return
     end
     DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r threat: " .. TH.StatusLine() .. "  Cap: " .. TH.CapText() ..
-      " (/pfthreat 70 2 to change).")
+      " (/upsithreat 70 2 to change).")
   end
 end)

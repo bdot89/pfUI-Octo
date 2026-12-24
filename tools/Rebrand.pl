@@ -11,11 +11,12 @@ my $FOLDER = qr/(?:[- ]?(?:folder|folders|master)\b|\.zip|\.toc|\.lua|-CustomMed
 
 sub Convert {
   my ($s, $env) = @_;
-  return $s unless $s =~ /pfUI|33ffccpf/;
+  return $s unless $s =~ /pfUI|33ffccpf|pfQuest|\/pf[a-z]/;
   if ($env && $s eq 'pfUIs') { $seen{$s} = 'UpsiUIs'; return 'UpsiUIs' }
   if ($env && $s =~ /^pfUI-(?:Octo-)?[A-Z][a-z]+$/ && $s !~ /CustomMedia/) { (my $n = $s) =~ s{^pfUI(-Octo)?}{UpsiUI}; $seen{$s} = $n; return $n }
   return $s if $s =~ /^[\w.\-\\\/:%\^\$\(\)\[\]\+\*]*$/;     # an identifier, a path, a pattern
   return $s if $s eq 'pfUI ' || $s =~ /pfQuestOctoSkip|pfUI Octo is now called/;      # "pfUI " .. version .. by Shagu
+  return $s if $s =~ /^\^|\/pfui\|r still opens/;                                # a search pattern
   my $o = $s; my @p;
   my $keep = sub { push @p, $_[0]; "\x01$#p\x02" };
   $s =~ s/((?:https?:\/\/|github\.com|octowow\.st|bdot89\/)[^\s"|]*)/$keep->($1)/ge;
@@ -26,6 +27,16 @@ sub Convert {
   $s =~ s/(\|c[0-9a-fA-F]{8}pfUI\|r(?= \((?:the right one|delete)))/$keep->($1)/ge;
   $s =~ s/((?<=must be called )pfUI)/$keep->($1)/ge;
   $s =~ s/((?<![A-Za-z0-9_])pfUI$FOLDER)/$keep->($1)/ge;
+  # the quest part (24 Dec 2026, user: "even pfquest could be rebranded ... everything pf"): UpsiQuest. Shagu's add-on of its
+  # own (the separate one, the credits, the list of add-ons you can drop) keeps its name
+  $s =~ s/((?:separate|standalone|[Oo]riginal|own|old|Shagu's) (?:\|r)?pfQuest(?:-turtle)?)/$keep->($1)/ge;
+  $s =~ s/(pfQuest(?:-turtle)?(?= add-on| folder|\|r is the separate|, Questie| and pfQuest-turtle as| as the OctoWoW| \(built in; UpsiUI's copy| \d))/$keep->($1)/ge;
+  $s =~ s/((?<=pfQuest and )pfQuest-turtle(?= as)|(?<= and )pfQuest-turtle(?= as the))/$keep->($1)/ge;
+  $s =~ s/\|c[fF]{2}33ffccpf\|(r|c[fF]{8})(?=Quest|Misi)/|cff33b3ffUpsi|$1/g;
+  $s =~ s/\|c[fF]{2}33ffccpfQuest(?:-turtle)?/|cff33b3ffUpsiQuest/g;
+  $s =~ s/(?:(?<![A-Za-z0-9_\\])|(?<=\|c[0-9a-fA-F]{8}))pfQuest(?:-turtle)?(?=s?(?![A-Za-z0-9_\-.]*[A-Za-z0-9_]))/UpsiQuest/g;
+  # the commands: /pfperf reads /upsiperf (both work: pfUI.UpsiCommands in pfUI.lua)
+  $s =~ s/(?:(?<![\w\/.])|(?<=\|c[0-9a-fA-F]{8}))\/pf(?=[a-z]+)/\/upsi/g;
   # the coloured name
   $s =~ s/\|c[fF]{2}33(?:ffcc|ccff|b3ff)pfUI(?: Octo)?\|r/|cff33b3ffUpsi|cffffffffUI|r/g;
   $s =~ s/\|c[fF]{2}33ffccpf\|(r|c[fF]{8})UI(?: ?\|c[0-9a-fA-F]{8} ?Octo| Octo)?/|cff33b3ffUpsi|$1UI/g;

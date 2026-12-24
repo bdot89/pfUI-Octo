@@ -227,7 +227,7 @@ do
     pfUI.env.CreateQuestionDialog = function(text, a, b) shown, buttons = text, { a, b } end
     Q.Notice()
     pfUI.env.CreateQuestionDialog = realQ
-    ok(shown and string.find(shown, "pfQuest", 1, true) and _G.pfUI_cache.questplatesnotice, "the notice is shown and remembered")
+    ok(shown and string.find(shown, "UpsiQuest", 1, true) and _G.pfUI_cache.questplatesnotice, "the notice is shown and remembered")
     _G.pfQuest_config.nameplatesEnabled = "0"
     if buttons and buttons[2] then buttons[2][2]() end
     ok(_G.pfQuest_config.nameplatesEnabled == "1", "the notice's second button puts pfQuest's icons back")

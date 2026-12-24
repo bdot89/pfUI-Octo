@@ -458,7 +458,7 @@ if isempty(pfDB["quests"]["loc"]) then
       return
     end
     DEFAULT_CHAT_FRAME:AddMessage(
-      "|cffff5555 !! |cffffaaaaWrong version of |cff33ffccpf|cffffffffQuest|cffffaaaa detected.|cffff5555 !!"
+      "|cffff5555 !! |cffffaaaaWrong version of |cff33b3ffUpsi|cffffffffQuest|cffffaaaa detected.|cffff5555 !!"
     )
     DEFAULT_CHAT_FRAME:AddMessage("|cffffccccThe language pack does not match the gameclient's language.")
     DEFAULT_CHAT_FRAME:AddMessage(
@@ -2558,7 +2558,7 @@ local function LoadCustomData(always)
       pfDB["items"]["loc"][id] = name
     end
     DEFAULT_CHAT_FRAME:AddMessage(
-      "|cff33ffccpf|cffffffffQuest: |cff33ffcc" .. icount .. "|cffffffff " .. pfQuest_Loc["custom items loaded."]
+      "|cff33b3ffUpsi|cffffffffQuest: |cff33ffcc" .. icount .. "|cffffffff " .. pfQuest_Loc["custom items loaded."]
     )
   end
 end
@@ -2593,7 +2593,7 @@ end)
 pfServerScan:SetScript("OnShow", function()
   this.scanID = 1
   pfQuest_server["items"] = {}
-  DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest: " .. pfQuest_Loc["Server scan started..."])
+  DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest: " .. pfQuest_Loc["Server scan started..."])
 end)
 
 local ignore, custom_id, custom_skip = {}, nil, nil
@@ -2675,7 +2675,7 @@ end
 function pfDatabase:QueryServer()
   -- break here on incompatible versions
   if not QueryQuestsCompleted then
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest: Option is not available on your server.")
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest: Option is not available on your server.")
     return
   end
 

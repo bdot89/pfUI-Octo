@@ -1092,13 +1092,13 @@ pfUI:RegisterModule("plates-options", "vanilla:tbc", function ()
   end
 
   BUILD.npquest = function(p)
-    Head(p, "Quests, icons and auto", { about = "Marks for quest units (from pfQuest when it is on, else your quest "
+    Head(p, "Quests, icons and auto", { about = "Marks for quest units (from UpsiQuest when it is on, else your quest "
       .. "log), class icons on players and paws on pets, and nameplates that switch on and off by themselves." })
     Preview(p)
     Card(p, "Quests")
     W.Live(p, function()
-      return (pfUI.questing and pfUI.questing.MapOn and pfUI.questing.MapOn() and pfMap.tooltips) and "pfQuest |cff55ff55found|r: kill and loot objectives, quests to take (!) and hand in (?)"
-        or "pfQuest |cffff5555not on|r: only mobs to kill from your quest log"
+      return (pfUI.questing and pfUI.questing.MapOn and pfUI.questing.MapOn() and pfMap.tooltips) and "UpsiQuest |cff55ff55found|r: kill and loot objectives, quests to take (!) and hand in (?)"
+        or "UpsiQuest |cffff5555not on|r: only mobs to kill from your quest log"
     end)
     Chk(p, "Quest marks", "A mark right of the name for quest mobs, quest givers and hand-ins.", S, "questmark")
     Chk(p, "Colour quest mobs", "Quest mobs' bars in the objective colour (threat and NPC colours win).", S, "questbar")

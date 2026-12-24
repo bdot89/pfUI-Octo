@@ -705,7 +705,7 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
       -- none of OctoLoot's lists: pfQuest's drops, objects and vendors
       local ps = OL.PfSources(it.id)
       if table.getn(ps) > 0 then
-        table.insert(out, { head = "Where it comes from", note = "from pfQuest's database" })
+        table.insert(out, { head = "Where it comes from", note = "from UpsiQuest's database" })
         for _, p in ipairs(ps) do
           table.insert(out, { title = p.name, sub = p.how, pct = p.kind == "U" and p.pct > 0 and p.pct or nil,
             icon = ICONS .. (p.kind == "V" and "INV_Misc_Coin_01" or p.kind == "O" and "INV_Box_01" or "INV_Misc_Bone_HumanSkull_01") })
@@ -1265,13 +1265,13 @@ pfUI:RegisterModule("octoloot", "vanilla:tbc", function ()
     Tip(f.pinBtn, "Pin to QuickLook", "Puts what is open (with its boss or page) on one of the six QuickLook buttons at the "
       .. "foot of the list. Click again to take it off.")
     Tip(f.views.quests, "Quests", "This instance's quests for your side: in your log, ready to take, needing a quest first, done. "
-      .. "Click one for its guide: the whole chain, who gives it and where, waypoints with pfQuest's arrow, the rewards.")
+      .. "Click one for its guide: the whole chain, who gives it and where, waypoints with UpsiQuest's arrow, the rewards.")
     -- share every quest of this instance in your log with the group
     -- (16 Dec 2026, Discord: Atlas-CFM's "Check Completed Quests") tick every quest your chains show as done
     f.checkBtn = TextButton(ban, "Check completed", 124, 24)
     f.checkBtn:SetPoint("RIGHT", f.pinBtn, "LEFT", -6, 0)
     f.checkBtn:SetScript("OnClick", function() if OL.quests then OL.quests.CheckAll() OL.PaintMain() end end)
-    Tip(f.checkBtn, "Check completed", "Ticks every dungeon and raid quest done: what the server and pfQuest know, and every "
+    Tip(f.checkBtn, "Check completed", "Ticks every dungeon and raid quest done: what the server and UpsiQuest know, and every "
       .. "quest before one you finished or have in your log. Right-click a quest to tick or untick it by hand.")
     f.checkBtn:Hide()
     f.shareBtn = TextButton(ban, "Share quests", 104, 24)

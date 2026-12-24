@@ -30,10 +30,10 @@ local turtleReleaseURL = "https://github.com/rivi-s/pfQuest-turtle"
 local function ShowUpdateNotice(remotever)
     local currentVer = formatVersion(localversion)
     local availableVer = formatVersion(remotever)
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest |cffcccccc[TurtleWoW DB]|r New version available!")
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffQuest |cffcccccc[TurtleWoW DB]|r New version available!")
     DEFAULT_CHAT_FRAME:AddMessage("Current: |cff66ccff" .. currentVer .. "|r -> Available: |cff66ccff" .. availableVer .. "|r")
-    DEFAULT_CHAT_FRAME:AddMessage("Update |cff33ffccpfQuest|r base (" .. requiredBaseVersion .. "+): |cff66ccff" .. baseReleaseURL .. "|r")
-    DEFAULT_CHAT_FRAME:AddMessage("Update |cff33ffccpfQuest-turtle|r: |cff66ccff" .. turtleReleaseURL .. "|r")
+    DEFAULT_CHAT_FRAME:AddMessage("Update |cff33b3ffUpsiQuest|r base (" .. requiredBaseVersion .. "+): |cff66ccff" .. baseReleaseURL .. "|r")
+    DEFAULT_CHAT_FRAME:AddMessage("Update |cff33b3ffUpsiQuest|r: |cff66ccff" .. turtleReleaseURL .. "|r")
 end
 
 local function SafeSendAddonMessage(prefix, text, chatType, target)
@@ -224,7 +224,7 @@ end)
 SLASH_PFQTPING1 = "/pfqt"
 SlashCmdList["PFQTPING"] = function(msg)
     if msg == "" then
-        DEFAULT_CHAT_FRAME:AddMessage("Usage: /pfqt PLAYERNAME")
+        DEFAULT_CHAT_FRAME:AddMessage("Usage: /upsiqt PLAYERNAME")
         return
     end
     local strippedName = StripRealmName(msg)

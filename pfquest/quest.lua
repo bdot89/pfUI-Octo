@@ -589,7 +589,7 @@ end
 
 -- register popup dialog to copy urls
 StaticPopupDialogs["PFQUEST_URLCOPY"] = {
-  text = "|cff33ffccpf|cffffffffQuest " .. pfQuest_Loc["Online Search"],
+  text = "|cff33b3ffUpsi|cffffffffQuest " .. pfQuest_Loc["Online Search"],
   button1 = "Close",
   hasEditBox = 1,
   hasWideEditBox = 1,

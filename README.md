@@ -22,12 +22,12 @@
 
 | 🧠 **~50 MB** | 🧭 **−40 MB** | 📊 **−95%** | 🛠️ **550+** | 🗑️ **26** | 🌍 **7** |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| less memory | pfQuest database, read only when needed | meter garbage in a raid fight | updates since November | add-ons you can drop | languages, ~19,500 texts |
+| less memory | UpsiQuest database, read only when needed | meter garbage in a raid fight | updates since November | add-ons you can drop | languages, ~19,500 texts |
 
-- 🐲 **BigWigs, built into the menu:** its own page in `/pfui` - is it installed and up to date, boss packs, raid visuals, one-click profiles (Default, Healer, Tank, Damage dealer, Raid leader), raid tools (raid check, pull timer, range check, proximity, respawn timers, world markers) and BigWigs' **whole settings tree**. Bars in UpsiUI's look. BigWigs stays its own add-on, so its updates reach you at once.
+- 🐲 **BigWigs, built into the menu:** its own page in `/upsiui` - is it installed and up to date, boss packs, raid visuals, one-click profiles (Default, Healer, Tank, Damage dealer, Raid leader), raid tools (raid check, pull timer, range check, proximity, respawn timers, world markers) and BigWigs' **whole settings tree**. Bars in UpsiUI's look. BigWigs stays its own add-on, so its updates reach you at once.
 - 🚀 **nampower 5 ready:** UpsiUI, its built-in SuperCleveRoidMacros and OctoRinse work with nampower 5.0 (fewer game crashes, faster closing). An old nampower? A pop-up at login tells you how to update.
-- 🧠 **About 50 MB less memory:** pfQuest's quests, units, objects and items stay packed text and are read one record at a time (**204 → 164 MB** in our test, ~40 MB), unused languages freed (~11 MB), rankings, sell prices and the honor log packed.
-- ⚡ **Faster logins:** options pages, raid and party frames are built when first wanted, not at login. `/pfload` shows where the loading time goes.
+- 🧠 **About 50 MB less memory:** UpsiQuest's quests, units, objects and items stay packed text and are read one record at a time (**204 → 164 MB** in our test, ~40 MB), unused languages freed (~11 MB), rankings, sell prices and the honor log packed.
+- ⚡ **Faster logins:** options pages, raid and party frames are built when first wanted, not at login. `/upsiload` shows where the loading time goes.
 - 📊 **Lighter meters:** each combat log line only tries its own event's patterns: **−95% garbage** from the meters in a raid fight.
 - 🛡️ **Memory ceiling:** the clean-up waits until the fight is over and the game never runs out of memory; a chat warning when it gets high.
 - 🏆 **OctoBoards:** realm leaderboards - top DPS, healer and parser of the week, realm wars, guild and player cards.
@@ -63,12 +63,12 @@ Coming from pfUI Octo (the old name) or an older version? A fresh install is the
    - ⬇️ **ZIP:** [download pfUI.zip](https://github.com/bdot89/pfUI-Octo/releases/latest/download/pfUI.zip), right-click → **Extract All**, put the **pfUI** folder in `OctoWoW\Interface\AddOns`.
      > ❗ OctoLauncher's own list has a *different* pfUI under the same name: don't press **Update** on a ZIP install.
 4. **Install or update your DLLs:** run [Octo Installer](https://github.com/bdot89/OctoInstaller) (or **`Install UpsiUI DLLs.bat`** in the pfUI folder). It fetches **ClassicAPI, SuperWoW, nampower 5 and UnitXP_SP3** from their authors, checks each one, backs up the old ones and updates `dlls.txt`. "Windows protected your PC": **More info → Run anyway**. Everything works without DLLs; you just get more with them.
-5. **Want boss timers? Add BigWigs** *(optional)*: install BigWigs for OctoWoW the usual way. UpsiUI finds it: `/pfui` → **BigWigs**, pick a profile for your role, done.
-6. **Play!** 🎮 Start the game from **OctoLauncher**. A short wizard picks your look; `/pfui` opens the options, `/moveui` moves frames. Gold **NEW** marks show what's new.
+5. **Want boss timers? Add BigWigs** *(optional)*: install BigWigs for OctoWoW the usual way. UpsiUI finds it: `/upsiui` → **BigWigs**, pick a profile for your role, done.
+6. **Play!** 🎮 Start the game from **OctoLauncher**. A short wizard picks your look; `/upsiui` opens the options, `/moveui` moves frames. Gold **NEW** marks show what's new.
 
 ## 🗑️ Drop these add-ons: UpsiUI does it all
 
-Everything below is **built in**, in one options window (`/pfui`), and each part has an **on/off switch** - switched off, it isn't even loaded. The **About** page in game lists the ones you still have on.
+Everything below is **built in**, in one options window (`/upsiui`), and each part has an **on/off switch** - switched off, it isn't even loaded. The **About** page in game lists the ones you still have on.
 
 | UpsiUI part | Replaces | |
 |---|---|---|
@@ -83,7 +83,7 @@ Everything below is **built in**, in one options window (`/pfui`), and each part
 | 🧩 **SCRM** | SuperCleveRoidMacros | Conditional macros |
 | ⏳ **CoolDownManager** | cooldown bars | Bars that fill themselves, glows when ready |
 | 🧪 **OctoConsumes** | consume trackers | What's missing, one key to put it on |
-| 🧭 **pfQuest** / 📖 **OctoLoot** | pfQuest, Questie, Atlas | Quests on the map, every boss's loot |
+| 🧭 **UpsiQuest** / 📖 **OctoLoot** | pfQuest, Questie, Atlas | Quests on the map, every boss's loot |
 | 📊 **Meters + Threat** | Details!, DPSMate, ShaguDPS, KTM, TWThreat | Up to 6 windows, every spell, target and death |
 | 💥 **Combat Text** | SCT, MSBT | Five areas you place yourself |
 | 🎯 **Nameplates** | ShaguPlates | Plater-style plates: auras, casts, threat colours |
@@ -107,7 +107,7 @@ Everything below is **built in**, in one options window (`/pfui`), and each part
 | <img src="docs/n-boards.jpg" alt="OctoBoards"><br>🏆 **OctoBoards**: the realm's best this week | <img src="docs/n-playercard.jpg" alt="Player card"><br>🪪 **Player cards**: your own numbers |
 | <img src="docs/n-arcade.jpg" alt="OctoArcade"><br>🎮 **OctoArcade**: quiz and aim trainer | <img src="docs/n-quiz.jpg" alt="Quiz scores"><br>🥇 **Realm scores** for every mode |
 | <img src="docs/n-perf.jpg" alt="Performance"><br>⚡ **Performance**: memory ceiling, Hz, Linux mode | <img src="docs/n-tooltip.jpg" alt="Tooltip"><br>🪟 **Tooltip page** with live preview |
-| <img src="docs/n-pfquest.jpg" alt="pfQuest"><br>🧭 **pfQuest built in**, 40 MB lighter | <img src="docs/n-worldmap.jpg" alt="World map"><br>🌍 **World map**: revealed, every pin |
+| <img src="docs/n-pfquest.jpg" alt="UpsiQuest"><br>🧭 **UpsiQuest built in**, 40 MB lighter | <img src="docs/n-worldmap.jpg" alt="World map"><br>🌍 **World map**: revealed, every pin |
 | <img src="docs/n-scrm.jpg" alt="SCRM"><br>🧩 **SuperCleveRoidMacros** built in | <img src="docs/n-octolazy.jpg" alt="OctoLazy"><br>🎲 **OctoLazy**: rolls your way |
 | <img src="docs/n-octodots.jpg" alt="OctoDoTs"><br>🩸 **OctoDoTs**: every enemy, real timers | <img src="docs/n-cdm.jpg" alt="CoolDownManager"><br>⏳ **CoolDownManager** |
 | <img src="docs/n-octototems.jpg" alt="OctoTotems"><br>🗿 **OctoTotems** for shamans | <img src="docs/n-consumes.jpg" alt="OctoConsumes"><br>🧪 **OctoConsumes**: never pull without your flask |
@@ -118,12 +118,12 @@ Everything below is **built in**, in one options window (`/pfui`), and each part
 
 ## ⚡ Lighter, faster, smoother
 
-- 🧠 **~50 MB less memory** (pfQuest packed, languages freed, data trimmed).
+- 🧠 **~50 MB less memory** (UpsiQuest packed, languages freed, data trimmed).
 - ⚡ **Faster logins:** pages and frames built when first wanted.
 - 📊 **−95% meter garbage** in raid fights.
 - 🧹 **No hitch mid-pull:** the clean-up waits until the fight is over (**Settings → Performance**).
 - 🎆 **Raid graphics:** the costliest effects go down inside raids and come back when you leave.
-- 📉 **Measure it yourself:** `/pfperf`, `/pfmem`, `/pfload`, `/pfstress`.
+- 📉 **Measure it yourself:** `/upsiperf`, `/upsimem`, `/upsiload`, `/upsistress`.
 - 🔇 Everything you switch off isn't loaded at all.
 
 ## 🔌 The DLLs: what they add
@@ -133,7 +133,7 @@ All optional: UpsiUI works without them.
 | DLL | What it adds |
 |---|---|
 | 🧬 **ClassicAPI** | Instant gear swaps and sorting, real focus, "can't interrupt" cast bars, DoT timers, Auto Loot, the profiler, item counts |
-| 🦸 **SuperWoW** | Focus by GUID, `/pfcast` mouseover casting, enemy cast bars, real casts for meters and the swing timer |
+| 🦸 **SuperWoW** | Focus by GUID, `/upsicast` mouseover casting, enemy cast bars, real casts for meters and the swing timer |
 | 🚀 **nampower** | Your queued spell on the cast bar, casts for combat text and meters |
 | 📏 **UnitXP_SP3** | Exact distances and line of sight, plus the Settings > UnitXP page: camera, nameplates, weather, targeting keys and a frame rate cap |
 | 🏦 **AuctionQueryThrottle** *(optional extra)* | Auction searches without the game's 5-second wait |
@@ -142,7 +142,7 @@ All optional: UpsiUI works without them.
 
 | | |
 |---|---|
-| `/pfui` or `/upsiui` | the options window |
+| `/upsiui` or `/pfui` | the options window |
 | `/moveui` | layout mode: move, size, snap, hide |
 | `/lazy` | OctoLazy (roll rules, invites, battlegrounds) |
 | `/dot` | OctoDoTs (`/dot cast <spell>` for multi-DoT macros) |
@@ -150,13 +150,15 @@ All optional: UpsiUI works without them.
 | `/cdm`, `/consumes`, `/gear` | cooldown bars, consumables, gear sets |
 | `/layout [name]` | next UI layout, or the one you name |
 | `/keymap`, `/sct` | the Key Map, combat text |
-| `/pfperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
-| `/export`, `/import`, `/pfshare` | share your whole setup |
-| `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
-| `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
+| `/upsiperf` | performance numbers (`on`, `off`, `reset`, `clean`) |
+| `/export`, `/import`, `/upsishare` | share your whole setup |
+| `/upsiskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
+| `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
 ## 📜 Next (not released yet)
-- ✨ **pfUI Octo is now UpsiUI**: a new name and a new logo, everything else as it was. Your settings, layouts and the `pfUI` folder stay, `/pfui` still works and `/upsiui` opens the options too. Based on pfUI by Shagu.
+- ✨ **pfUI Octo is now UpsiUI**: a new name and a new logo, everything else as it was. Your settings, layouts and the `pfUI` folder stay, `/upsiui` opens the options and `/pfui` still works. Based on pfUI by Shagu.
+- 🧭 **The built-in quest helper is called UpsiQuest now** (it is pfQuest by Shagu, with our changes). A pfQuest add-on of your own still wins over it. Every command has an Upsi name too: `/upsiperf`, `/upsicast`, `/upsitheme`... The old `/pf` ones keep working, so your macros stay as they are.
+- 🖼️ **New window skin: UpsiUI**, with the new emblem on top (Settings > UI look > Skin). The other eight skins carry the new name.
 - 🎄 **Christmas and New Year greetings come from Upsilon and UpsiUI**.
 - 🪟 **The character window sits beside other windows again**: with a trade, enchanting or other game window open, the character window opens next to it instead of on top. To keep the old free window, switch on Settings > General > Character window > Move freely.
 
@@ -164,10 +166,10 @@ All optional: UpsiUI works without them.
 
 **New files: close the game completely and start it again.** /reload is not enough.
 
-- 🎓 **First steps for new players:** five short steps that show how UpsiUI works: open the options, move a frame, right-click a preview, add an extra, and what to do when it is too much. It comes up once on a new character after the setup. Everyone else finds it at Home > First steps or with `/pfui tutorial` (Bread).
+- 🎓 **First steps for new players:** five short steps that show how UpsiUI works: open the options, move a frame, right-click a preview, add an extra, and what to do when it is too much. It comes up once on a new character after the setup. Everyone else finds it at Home > First steps or with `/upsiui tutorial` (Bread).
 - 🧹 **A calmer start:** resetting your settings used to switch every extra on. Now the extras stay off until you pick them, and Adverts and the world boss timers start off on a new character too. Your own settings stay as they are. Too much on your screen? Home > Quick setup > Minimal (Bread).
-- 🩺 **Add-on check-up in plain words:** `/pfperf check` now says what is good and what is bad, with a short guide under the list. Red is only for things you can feel.
-- 🔎 **Catch a stutter:** type `/pfperf stutter` and play on. It waits up to 10 minutes for three stutters and tells you what was busy each time: an add-on, a memory clean-up, or the game itself.
+- 🩺 **Add-on check-up in plain words:** `/upsiperf check` now says what is good and what is bad, with a short guide under the list. Red is only for things you can feel.
+- 🔎 **Catch a stutter:** type `/upsiperf stutter` and play on. It waits up to 10 minutes for three stutters and tells you what was busy each time: an add-on, a memory clean-up, or the game itself.
 
 ## 📜 New in 1.7.24
 
@@ -178,7 +180,7 @@ Coming from 1.7.23, a /reload is enough. From an older version, close the game c
 - 🖱️ **Nameplates and your mouse:** with SuperWoW, moving the mouse over a crowd wakes up only the plate you point at, not every plate on the screen.
 - 🎯 **Lighter macros:** in raids, macros no longer check themselves again on every single frame.
 - 📊 **Lighter damage meter, threat and combat log:** each hit is looked up once instead of several times, and the combat log window only writes the lines you can see.
-- 🔬 **See what costs you FPS:** type `/pfperf parts` in a fight. It switches parts of UpsiUI off and on for a few seconds each and shows what every part costs. Your settings stay as they are.
+- 🔬 **See what costs you FPS:** type `/upsiperf parts` in a fight. It switches parts of UpsiUI off and on for a few seconds each and shows what every part costs. Your settings stay as they are.
 
 ## 📜 New in 1.7.23
 
@@ -187,7 +189,7 @@ Coming from 1.7.23, a /reload is enough. From an older version, close the game c
 - ⚡ **Smoother in big AoE pulls:** with more than 30 nameplates up, the plates take turns instead of all redrawing at once. In a simulated raid fight with 100 adds, UpsiUI does almost half the work it did in 1.7.22. Your target, your mouseover and mobs that are casting still update on every frame, and health bars still move on every hit. With hundreds of plates up, colours and debuffs on other mobs can be up to about a second late.
 - 📊 **Lighter damage meter, threat, combat text and DoT list:** combat lines are read with far fewer searches, and big jobs are spread over several frames instead of one long one.
 - 🎯 **Your macros come along with a new layout:** ready-made and shared layouts could hide the action bar or cooldown row your macros are on. Now they stay on screen. If you use a ready-made layout, UpsiUI offers you the new version once.
-- 🩺 **Add-on check-up:** type `/pfperf check` and play for a minute. It shows which add-ons cost the most time, which ones make the game stutter, and what to do about it.
+- 🩺 **Add-on check-up:** type `/upsiperf check` and play for a minute. It shows which add-ons cost the most time, which ones make the game stutter, and what to do about it.
 - 🔀 **DucielPerf event bundling:** if you have DucielPerf, its page has a new switch to try this out. It is off until you turn it on.
 - 🔢 **Nameplate health percent:** it could show 1% too much (55% read as 56%).
 
@@ -195,7 +197,7 @@ Coming from 1.7.23, a /reload is enough. From an older version, close the game c
 
 **New files: close the game completely and start it again.** /reload is not enough.
 
-- 🧱 **Memory map:** type `/pfperf map` to see every add-on as a block, as big as the memory it uses. Point at one for the numbers, click for the list, and "Clean up now" clears leftovers. Needs ClassicAPI (idea by Lobo).
+- 🧱 **Memory map:** type `/upsiperf map` to see every add-on as a block, as big as the memory it uses. Point at one for the numbers, click for the list, and "Clean up now" clears leftovers. Needs ClassicAPI (idea by Lobo).
 - 🐉 **World boss timers for your guild:** notes when a world boss dies near you or is your target, and tells your guild only. Your guild fills in the respawn times itself. Off until you switch it on: Quality of Life > Raid Tools > World bosses, or `/bosses` for the list (idea by Fqte).
 - 👥 **No more doubled raiders:** when someone changed group, their old place in the raid frames could keep showing their name. Now it always shows who is there (W...).
 - 📊 **Meter fights come back more often:** after a login, leftover memory counted as "short of memory" and your saved fights were left out. UpsiUI now cleans up first, and the message says how many MB your add-ons use (Lobo).
@@ -318,7 +320,7 @@ No new files: /reload is enough. The graphics choice also needs Octo Installer 3
 
 No new files: /reload is enough.
 
-- 📊 **OctoWoW's own Stats tab:** the game now has a Stats tab in the character window, and it gets UpsiUI's look. /pfstats opens it. UpsiUI's own Stats tab stays away when the game has one, so there is only ever one.
+- 📊 **OctoWoW's own Stats tab:** the game now has a Stats tab in the character window, and it gets UpsiUI's look. /upsistats opens it. UpsiUI's own Stats tab stays away when the game has one, so there is only ever one.
 - ⚔️ **Swing timer redrawn:** sharp borders and shadows, four new styles, and your own texture, border and direction for each bar. The old dark blue that hid every texture is now a lighter blue.
 - ✨ **More on the swing bars:** an icon beside each bar, a flash when your swing lands and a colour change just before it.
 - 🚀 **Less work and memory:** the swing timer does much less work in a big fight, and saved lists you are not using take less memory.
@@ -336,7 +338,7 @@ No new files: /reload is enough.
 
 There is a new file: close the game fully before you start it with this version.
 
-- 📊 **Stats tab in your character window:** gold, kills, deaths, quests, bosses, skills, travel, PvP and more, counted per character. Off on existing setups: Quality of Life > Honor > Character window > "Stats tab". /pfstats opens it.
+- 📊 **Stats tab in your character window:** gold, kills, deaths, quests, bosses, skills, travel, PvP and more, counted per character. Off on existing setups: Quality of Life > Honor > Character window > "Stats tab". /upsistats opens it.
 - 🐾 **Pet happiness sign is back:** a happy pet lost its sign after an earlier update. "Pet happiness only when unhappy" is now off as standard; switch it on again in Unit Frames if you liked it.
 
 ## 📜 New in 1.7.6
@@ -406,14 +408,14 @@ Coming from 1.6.0, a /reload is enough. From an older version, close the game fu
 - 🖥️ **Wide options window:** landscape, with settings side by side in columns, so there is less scrolling.
 - 🧹 **Every setting in one place:** settings that stood on two pages now stand on one.
 - 💾 **Less memory:** about 2.5 MB less, and less to build at login.
-- 📈 **Fight recorder:** `/pfperf raid` writes down each fight: frame rate, slowest moments and what caused them. Type it again to save and stop, `/pfperf fights` lists them. Off until you switch it on; needs ClassicAPI for the causes.
+- 📈 **Fight recorder:** `/upsiperf raid` writes down each fight: frame rate, slowest moments and what caused them. Type it again to save and stop, `/upsiperf fights` lists them. Off until you switch it on; needs ClassicAPI for the causes.
 - 🔧 **Fixed:** the NEW glow on Home > "Clean screen while idle", and the see-through DucielPerf window.
 
 ## 📜 New in 1.6.0
 
 Close the game fully before you start this version: it has new files.
 
-- 🎨 **Themes:** Settings > Themes changes the look of all of UpsiUI in one click: colours, borders, fonts, bar textures and glows. Six are ready-made. Save your own, or share one as a text string. Sizes, places and switches stay as they are, and your look is saved first, so you can always go back. Or type `/pftheme`.
+- 🎨 **Themes:** Settings > Themes changes the look of all of UpsiUI in one click: colours, borders, fonts, bar textures and glows. Six are ready-made. Save your own, or share one as a text string. Sizes, places and switches stay as they are, and your look is saved first, so you can always go back. Or type `/upsitheme`.
 - 🧹 **Calmer options window:** fewer signs, colours and repeated texts. The What / Why / How box is now a tip on "How it works" (switch the box back on in Settings), and Settings has one line of tabs in Simple mode.
 - 🌙 **Clean screen while idle:** a new switch on Home. Your frame, bars, buffs, meters and panels fade away while nothing is going on; chat and minimap stay. Off until you switch it on.
 - ⚡ **Lighter:** about 28% fewer game calls while idle, and fewer on every hit in a fight (measured in our test setup).
@@ -427,10 +429,10 @@ Close the game fully before you start this version: it has new files.
 
 From now on updates come in packs: bigger updates like this one now and then, and quick fixes only when something is really broken (thanks Big Ouwl).
 
-- 🎨 **Skin any add-on:** Add-ons > Skin any add-on > "Pick a window", then point at another add-on's window. It takes UpsiUI's look - background, border, buttons, ticks, drop-downs, scroll bars, tabs and text - and keeps it every login. Or point at it and type `/pfskin`. Untick it and /reload to give it back its own look (vibraloop).
+- 🎨 **Skin any add-on:** Add-ons > Skin any add-on > "Pick a window", then point at another add-on's window. It takes UpsiUI's look - background, border, buttons, ticks, drop-downs, scroll bars, tabs and text - and keeps it every login. Or point at it and type `/upsiskin`. Untick it and /reload to give it back its own look (vibraloop).
 - 🔌 **DLLs tab in Simple mode:** Settings > DLLs now shows in Simple mode too, so you can always see which DLLs are loaded (Tripd).
 - ❓ **"No DLLs loaded" explained:** when none is running, the DLLs page says why: the game started without VanillaFixes, dlls.txt, antivirus, or the changed-DLL-list question (Tripd).
-- 📤 **/pfshare:** opens the profile share window even when another add-on also uses /share (Tripd).
+- 📤 **/upsishare:** opens the profile share window even when another add-on also uses /share (Tripd).
 
 ## 📜 New in 1.4.97
 - 🛟 **No crash at login from saved meter fights**: the fights kept over a relog come back a few seconds after login, only when the game has the memory for them, and half as many are kept. On a game already short of memory they could crash it about 5 seconds in.
@@ -465,7 +467,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 
 ## 📜 New in 1.4.88
 - 💾 **Meters keep your fights after a relog** (Lobo): Overall and your last fights are still there after you log out or `/reload`. Very long raids keep the newest fights. Switch it off under Meters > Data > **Keep fights after a relog**. Needs a full game restart once.
-- 🏠 **Coming from the original pfUI? Your setup stays** (Morlitanan): your layout and settings are kept, and every extra starts switched off, so your own Outfitter, aux and threat meter carry on. Your old settings are also saved as a profile, **My old pfUI**. Already switched? `/pfui` > Home > **Like the original pfUI** does the same.
+- 🏠 **Coming from the original pfUI? Your setup stays** (Morlitanan): your layout and settings are kept, and every extra starts switched off, so your own Outfitter, aux and threat meter carry on. Your old settings are also saved as a profile, **My old pfUI**. Already switched? `/upsiui` > Home > **Like the original pfUI** does the same.
 - 🔧 **No more error flood when nampower isn't loaded** (Lurtzimus, Initial D): every mouseover gave a "GetUnitGUID" error. The built-in macro add-on now steps aside and one chat line at login says what to check.
 - 🔍 **"C stack overflow" says where it came from:** the first one in a session now lists the files that were running, so it can be fixed.
 
@@ -534,7 +536,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 
 ## 📜 New in 1.4.73
 
-- 📜 **OctoLoot has every instance quest:** 2,400+ dungeon, raid and battleground quests (was about 500), from pfQuest's database.
+- 📜 **OctoLoot has every instance quest:** 2,400+ dungeon, raid and battleground quests (was about 500), from UpsiQuest's database.
 - 🎁 **Related items in every dungeon and raid:** quest rewards, what tokens and idols turn into, every set and the faction's rewards (ZG enchants, AQ and Naxx tokens) on one page (exotico).
 - 🔎 **Search finds anything:** every quest and item in the game, with where it drops or who sells it.
 - 🔗 **Enchant links and wishlist fixed:** Shift-click links an enchant, Alt-click puts it on your wishlist (exotico).
@@ -574,7 +576,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 
 ## 📜 New in 1.4.66
 
-- 🔠 **Bigger text, same window:** Settings > UI look > Text > "Text size" makes the words in UpsiUI's windows up to 40% bigger without making the windows bigger, so a small Window Scale stays readable. `/pfui text 120` sets it too (Ervi).
+- 🔠 **Bigger text, same window:** Settings > UI look > Text > "Text size" makes the words in UpsiUI's windows up to 40% bigger without making the windows bigger, so a small Window Scale stays readable. `/upsiui text 120` sets it too (Ervi).
 
 ## 📜 New in 1.4.65
 
@@ -691,7 +693,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 
 ## 📜 New in 1.4.43
 
-- 🪟 **Options window too big?** It can no longer grow bigger than your screen, and `/pfui size` puts it back to normal size in the middle (Javelin).
+- 🪟 **Options window too big?** It can no longer grow bigger than your screen, and `/upsiui size` puts it back to normal size in the middle (Javelin).
 
 ## 📜 New in 1.4.42
 
@@ -761,7 +763,7 @@ From now on updates come in packs: bigger updates like this one now and then, an
 - ⚠️ **Old DLL warning:** a box after login and a red card on Home when one of your DLLs is out of date, and a new page, Settings > DLLs, that shows them all.
 - 🧱 **DucielPerf 1.0:** "Install UpsiUI DLLs.bat" works again (the old download was gone) and now puts in DucielPerf 1.0. Close the game and run it once.
 - 💬 **Floating whisper window:** Chat & Panels > Whispers > "The window sits" lets the whisper window float again, above the chat or wherever you drag it (dennis).
-- 🗺️ **Map menus keep their size:** the pfQuest and ModernMapMarkers menus no longer grow and shrink with the map zoom (dennis).
+- 🗺️ **Map menus keep their size:** the UpsiQuest and ModernMapMarkers menus no longer grow and shrink with the map zoom (dennis).
 - 💰 **OctoLoot stands out:** a bigger, shining button, and cleaner icons on the window's buttons.
 - 🐉 **Dragons in every colour:** Art > Unit frames has each painted dragon in up to 12 colours, in a list that scrolls.
 - 🔴 **Raid visuals off means off:** switching them off also removes the areas already on the ground.
@@ -802,8 +804,8 @@ From now on updates come in packs: bigger updates like this one now and then, an
 
 (New file: needs a **full restart of the game**, not just a /reload.)
 
-- 💬 **General and World chat back in raids:** "Quiet chat in raids" hid every channel while you were in a raid and was on by default. It now starts off for everyone; switch it on in the raid chat options or with /pfraid quiet.
-- 🖱️ **/pfclick:** if clicks on the world stop working (only nameplates take them), point at the ground and type /pfclick to see what is in the way, then /pfclick fix to clear it - no relog.
+- 💬 **General and World chat back in raids:** "Quiet chat in raids" hid every channel while you were in a raid and was on by default. It now starts off for everyone; switch it on in the raid chat options or with /upsiraid quiet.
+- 🖱️ **/upsiclick:** if clicks on the world stop working (only nameplates take them), point at the ground and type /upsiclick to see what is in the way, then /upsiclick fix to clear it - no relog.
 - 👥 **Friends List window:** every tab and button now sits on its painted spot.
 
 ## 📜 New in 1.4.25
@@ -849,7 +851,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.4.20
 
-- ⏱️ **GCD bar:** a new tab beside the swing bars, Swing Timer > GCD bar (or `/pfgcd`). A bar for the global cooldown, so you can press your next spell the moment it is ready. It reads the global cooldown straight from nampower or ClassicAPI when you have them, else from your spellbook. Put it under or above your cast bar (as wide as it, if you like) or anywhere with Move Frames. Fill or empty, four directions, any bar texture, class or your own colour, spark, border, time left, the icon of the spell that started it, a flash when it is ready, and when it shows (only while it runs, in combat, or always). Live preview on the page. Off until you tick it. Thanks Lo5t1ncyb3r.
+- ⏱️ **GCD bar:** a new tab beside the swing bars, Swing Timer > GCD bar (or `/upsigcd`). A bar for the global cooldown, so you can press your next spell the moment it is ready. It reads the global cooldown straight from nampower or ClassicAPI when you have them, else from your spellbook. Put it under or above your cast bar (as wide as it, if you like) or anywhere with Move Frames. Fill or empty, four directions, any bar texture, class or your own colour, spark, border, time left, the icon of the spell that started it, a flash when it is ready, and when it shows (only while it runs, in combat, or always). Live preview on the page. Off until you tick it. Thanks Lo5t1ncyb3r.
 - 🎯 **The cursor ring's global cooldown** now comes from nampower or ClassicAPI too, when you have them.
 
 ## 📜 New in 1.4.19
@@ -867,13 +869,13 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 - 🏰 **Raid Settings!** A new gold tab, first in Settings. Everything that helps a 40-man run is in one place, and it is all set by itself when you go into a raid:
   - **Lighter graphics:** glow, weather, spell particles, footstep dust and view distance are lowered while you are inside, for more frames when 40 players cast at once. Your own settings come back when you leave. This used to be the Raid graphics card on the Performance page.
-  - **pfQuest put away:** 5 seconds after you go in, the game reloads without pfQuest and frees its quest and mob data, about 15-25 MB of add-on memory. You can press "Not this time", it never reloads during a fight, and you can pick "Ask me first" instead. When you leave, a box offers a reload to bring pfQuest back; it doesn't ask on a corpse run. Gathering, auctions and item names keep working in the raid.
+  - **UpsiQuest put away:** 5 seconds after you go in, the game reloads without UpsiQuest and frees its quest and mob data, about 15-25 MB of add-on memory. You can press "Not this time", it never reloads during a fight, and you can pick "Ask me first" instead. When you leave, a box offers a reload to bring UpsiQuest back; it doesn't ask on a corpse run. Gathering, auctions and item names keep working in the raid.
   - **Smooth fights:** no memory clean-up in the middle of a pull, and the memory ceiling.
   - One button sets the recommended raid settings, and the page says what each part saves. After the first raid it shows how much memory was really freed on your PC.
   - New characters start with it on. On an existing setup, turn it on from the tab.
 - 🧭 **Tabs in a new order:** Raid Settings!, DucielPerf and WeirdUtils first, then Performance. In the sidebar, Settings now sits above UI layouts.
-- 📕 **pfQuest off frees its memory too:** a new switch on the pfQuest page. With pfQuest switched off, its quest and mob data is emptied as well. Thanks to Iso.
-- 📍 **World marker bar shows again:** switching the bar on now brings it back after Move Frames' Hide, and a bar saved off the screen is moved back to the top middle. `/pfmarkbar` shows it and says why it was not shown (`/pfmarkbar reset` puts it back in the middle).
+- 📕 **UpsiQuest off frees its memory too:** a new switch on the UpsiQuest page. With UpsiQuest switched off, its quest and mob data is emptied as well. Thanks to Iso.
+- 📍 **World marker bar shows again:** switching the bar on now brings it back after Move Frames' Hide, and a bar saved off the screen is moved back to the top middle. `/upsimarkbar` shows it and says why it was not shown (`/upsimarkbar reset` puts it back in the middle).
 - 🔧 **WeirdUtils: the DucielPerf / WeirdUtils choice sticks.** Picking WeirdUtils in the drop-downs no longer snaps back. The page says when DucielPerf's own window still needs the part turned off.
 
 ## 📜 New in 1.4.16
@@ -925,7 +927,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.4.8
 
 - ⚙️ **Settings first, in gold:** Settings is now at the top of the General list in the options sidebar, in gold.
-- 🔌 **On / off for SCRM, pfQuest and BigWigs:** each has the power button beside it in the sidebar, like the other sections. Each change takes a reload, offered when you close the options.
+- 🔌 **On / off for SCRM, UpsiQuest and BigWigs:** each has the power button beside it in the sidebar, like the other sections. Each change takes a reload, offered when you close the options.
 - 🛑 **BigWigs warnings in the sidebar:** a short red word beside BigWigs when it is **not installed**, needs a **new version**, or needs DucielPerf for the **new raid vis** (danger areas on the ground). Hover the power button for what to do.
 
 ## 📜 New in 1.4.7
@@ -947,7 +949,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.4.4
 
 - 🚀 **Best FPS for your PC:** Settings > Performance has a new card. It shows your graphics card, driver, processor and screen, checks what slows the game down (started without the DLLs, laptop on battery, game on the slow graphics chip, power saving, background recording, old driver, screen Hz not used, heavy settings for your card and more) and says how to fix each one. **Set up everything for my PC** sets the game's side in one click (15 s to keep it or it goes back by itself). Then step-by-step lists for the NVIDIA, AMD or Intel app and for Windows or Linux. Your PC is read by the Octo Installer 2.3.0 (open it once, then restart the game).
-- 🔔 **A message at login** when something red or yellow turns up (only again when something new does). Off with the switch at the bottom of the card. `/pfperf pc` opens it.
+- 🔔 **A message at login** when something red or yellow turns up (only again when something new does). Off with the switch at the bottom of the card. `/upsiperf pc` opens it.
 
 ## 📜 New in 1.4.3
 
@@ -966,10 +968,10 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.4.0
 
 - 🎉 **The December re-release:** a new banner, home page and guide with fresh pictures, after over 550 updates since November. See the top of this page for everything new.
-- 🐲 **BigWigs in the menu:** /pfui > BigWigs shows if BigWigs is installed and up to date, one-click profiles per role, raid tools, boss modules and every BigWigs setting; its bars can take UpsiUI's look.
+- 🐲 **BigWigs in the menu:** /upsiui > BigWigs shows if BigWigs is installed and up to date, one-click profiles per role, raid tools, boss modules and every BigWigs setting; its bars can take UpsiUI's look.
 - 🔥 **Raid visuals:** with Hapto's BigWigs and the DucielPerf DLL, boss danger areas (fire, cones, bomb circles) are drawn on the ground. **Install UpsiUI DLLs.bat** now puts DucielPerf in (it replaces WeirdUtils, world markers, the transmog fix and Interact); the BigWigs page tells you what is missing and how to get it.
 - 💬 **BigWigs menu, the new look:** BigWigs has its own section at the top of Interface: lights for BigWigs, its raid packs and the raid visuals, Raid tools as tiles with on/off switches (Resist check, Pull timer, Raid icons, Proximity...), their settings open below, and button rows that fit.
-- 🧭 **pfQuest lighter still:** the Turtle and OctoWoW quest data is merged into one copy, read only when needed.
+- 🧭 **UpsiQuest lighter still:** the Turtle and OctoWoW quest data is merged into one copy, read only when needed.
 - 🪄 **DLL installer:** nampower 5 and every DLL checked before it goes in.
 
 ## 📜 New in 1.3.33
@@ -1060,7 +1062,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.3.16
 
-- ✨ **NEW marks + opt-in features:** new options glow gold and say NEW (on the setting, its card, tab and sidebar section) until you click them. New features now start OFF on characters that already had UpsiUI - turn them on when you want them. Settings > Scale, profiles and look > Options window; `/pfnew` lists what's new.
+- ✨ **NEW marks + opt-in features:** new options glow gold and say NEW (on the setting, its card, tab and sidebar section) until you click them. New features now start OFF on characters that already had UpsiUI - turn them on when you want them. Settings > Scale, profiles and look > Options window; `/upsinew` lists what's new.
 - 🎨 **Better colour picker:** it says exactly what you are editing (page > card > setting), shows Was > Now (click Was to undo), and has one-click class colours, common colours and your last 10 colours, next to the hex box and Default. Colour rows show a wider chip with its hex code.
 - 🟩 **Nameplate bar colour per kind:** friendly players, friendly NPCs, neutral, enemy NPCs and enemy players each get their own colour (Nameplates > Class and name colours). Untick "Class colours on friends" to make friendly bars green or any colour.
 - 🪧 **Nameplate preview, one plate at a time:** pick the plate above the preview (Target, Enemy NPC, Enemy player, Friendly NPC, Friendly player, then Rare / quest). That plate's own bar, colour, texts, size and cast bar sit either side of it, in small tabbed sections (Bar | Text, Threat | Tank | Cast bar...).
@@ -1071,11 +1073,11 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 - 🧾 **Buff filter per unit frame:** show only listed buffs, or all but listed ones (Buffs card).
 - 🖼️ **Unit Frames page:** pick a frame with the tabs; its main settings sit either side of the preview, and changes redraw smoothly.
 - 🌿 **Minimap tracking icon:** back to UpsiUI's square look (it had gone back to the Blizzard gold ring).
-- ⏱️ **Profiler:** `/pfprof save` keeps the report (also saved at every logout while on).
+- ⏱️ **Profiler:** `/upsiprof save` keeps the report (also saved at every logout while on).
 
 ## 📜 New in 1.3.15
 
-- 🗂️ **Logs folder notice:** shown once after updating - old combat logs pile up in the game's Logs folder (one player had 2.5 GB). It says which files are safe to delete, shows whether combat logging is on, and can switch it off. `/pflogs` opens it again.
+- 🗂️ **Logs folder notice:** shown once after updating - old combat logs pile up in the game's Logs folder (one player had 2.5 GB). It says which files are safe to delete, shows whether combat logging is on, and can switch it off. `/upsilogs` opens it again.
 - 🔒 **OctoLink paused:** the KoS list and `/octo` status are switched off for now while they are tested.
 
 ## 📜 New in 1.3.14
@@ -1131,7 +1133,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.3.5
 
-- 🧠 **pfQuest uses far less memory:** its item, mob, object and drop lists are kept as compact text and only turned into tables when pfQuest needs them. About 40 MB less in total; fewer "not enough memory" crashes and freezes. Needs a full game restart.
+- 🧠 **UpsiQuest uses far less memory:** its item, mob, object and drop lists are kept as compact text and only turned into tables when UpsiQuest needs them. About 40 MB less in total; fewer "not enough memory" crashes and freezes. Needs a full game restart.
 - 🗺️ **OctoLoot maps built in:** the dungeon and raid maps now ship with UpsiUI (Atlas-CFM's pictures, with their licence). Atlas-CFM is no longer needed - switch it off to save more memory.
 
 ## 📜 New in 1.3.4
@@ -1142,7 +1144,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 - 🧯 **Inspect freezes and crashes fixed:** "Other players' gear" is now off for everyone and never inspects anyone in the background. Games close to the client's memory limit froze or closed ("not enough memory") with it on. If you want it back on, find it on the Data sharing page; gear then only comes from Inspect windows you open yourself.
 - 🪟 **Moved windows no longer overlap:** a game window you moved keeps its own spot only while it is the only one open. Open two (Character + Friends) and they sit side by side again.
-- 🧮 **/pfmem:** shows how much Lua memory UpsiUI's loading steps and your other add-ons use (after a full relog).
+- 🧮 **/upsimem:** shows how much Lua memory UpsiUI's loading steps and your other add-ons use (after a full relog).
 
 ## 📜 New in 1.3.2
 
@@ -1164,7 +1166,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.98
 
-- 🩺 **`/pfui check`:** a short report of what your game has: UpsiUI's version, your DLLs (ClassicAPI, SuperWoW, nampower, UnitXP), any other quest or loot add-ons in your folder, whether the built-in pfQuest and its database loaded, and what Auto Loot is waiting on. With ClassicAPI it's copied for you, so just paste it on Discord when something isn't working. (Thanks Wolfahrt)
+- 🩺 **`/upsiui check`:** a short report of what your game has: UpsiUI's version, your DLLs (ClassicAPI, SuperWoW, nampower, UnitXP), any other quest or loot add-ons in your folder, whether the built-in UpsiQuest and its database loaded, and what Auto Loot is waiting on. With ClassicAPI it's copied for you, so just paste it on Discord when something isn't working. (Thanks Wolfahrt)
 - 🤫 **OctoLazy: quiet rules:** each loot roll rule has a **Chat / Quiet** button. Quiet rolls without the "OctoLazy Pass [item]" line in chat, but the roll still goes into the history. (Thanks Lurtzimus)
 - 🔨 **OctoLoot: Hunting Spear:** the Survival recipe now shows the right spear, not the rare one that shares its name. (Thanks Andayko)
 
@@ -1271,7 +1273,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 - 🗡️ **OctoLoot trash drops (thanks Lobo):** every dungeon and raid with trash loot now has a "Trash mobs" entry - Dragonmaw Retreat shows the Dragonmaw Bulwark and the Dragonmaw set pieces.
 - 💥 **Nameplate combat text (thanks tuki):** the combat text pages now say plainly when nampower is missing - your hits come from it, so without it only Test shows.
-- 🗺️ **pfQuest missing its database:** instead of an error to report, UpsiUI says the files are missing and to reinstall UpsiUI.
+- 🗺️ **UpsiQuest missing its database:** instead of an error to report, UpsiUI says the files are missing and to reinstall UpsiUI.
 - 💀 **Data sharing: deaths and crit records:** with "Send new feeds" on, UpsiUI also shares where you died, your level and what hit you last, and a new personal best crit or crit heal (amount and spell) - for death and record boards. Paced and silent in combat like every feed; listed on the Data sharing page, and off with that one switch.
 
 ## 📜 New in 1.2.78
@@ -1343,9 +1345,9 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
   - **Community:** fun boards for each realm and all realms together from Chronicle's uploaded logs (Realm wars, Guild of the week, Top parse, Never dies, Glass cannon, Night owls and more), refreshed every day.
   - **Player:** anyone's card, with crowns for every board they lead.
 - ⚡ **No more 1 FPS in raids from OctoDoTs:** debuff changes no longer force a full scan every frame.
-- 🧪 **Raid stress test (`/pfstress`, Settings > Performance):** a pretend 40-player raid with a boss, adds, Fire Novas, AoE and a raid's combat log fed to every add-on, then a report of FPS, memory and which add-ons are busiest or erroring.
+- 🧪 **Raid stress test (`/upsistress`, Settings > Performance):** a pretend 40-player raid with a boss, adds, Fire Novas, AoE and a raid's combat log fed to every add-on, then a report of FPS, memory and which add-ons are busiest or erroring.
 - 🎬 **Demo mode:** OctoRinse, proc alerts and the threat label now take part.
-- 🧠 **Less memory:** pfQuest's leftover Turtle tables are freed after loading, the memory ceiling is 450 MB (was 600), and a chat line warns when add-ons hold over 350 MB.
+- 🧠 **Less memory:** UpsiQuest's leftover Turtle tables are freed after loading, the memory ceiling is 450 MB (was 600), and a chat line warns when add-ons hold over 350 MB.
 - 📦 **Launcher installs:** the launcher's copy now has game files only (28 MB to download instead of 37).
 
 ## 📜 New in 1.2.66
@@ -1380,14 +1382,14 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.60
 
-- ⚡ **Faster logins:** the options pages now start when you first open the options window, and the 40 raid frames and the party frames are made when you first need them (in a raid or party, layout mode, a demo), not at every login. The interface scale is no longer set twice. Check `/pfload` to see your own times.
+- ⚡ **Faster logins:** the options pages now start when you first open the options window, and the 40 raid frames and the party frames are made when you first need them (in a raid or party, layout mode, a demo), not at every login. The interface scale is no longer set twice. Check `/upsiload` to see your own times.
 - 📜 **OctoLoot quests, easier to follow:** each quest chain is its own block ("Chain: ... 1 / 2 done") with every step in order, the steps outside the dungeon marked, and one quest per row. Done quests show a proper tick.
 - ⏱️ **Run timer fixes:** resetting the instance or a break of more than 15 minutes now starts a new run instead of counting on. Click the timer to shrink it to a slim bar with just the time.
 
 ## 📜 New in 1.2.59
 
 - ⏱️ **The dungeon run timer asks first:** the first time it would show, a Yes / No box asks whether you want it. No keeps your screen clear (runs are still timed and ranked). Switch it on any time on the OctoRanks page.
-- 🐢 **`/pfload` shows where your loading time goes:** the total from UpsiUI's first file to the world, each step (pfQuest's data, its clean-ups, files, modules, skins) and the slowest modules. Send us what it prints if your loading screens feel long.
+- 🐢 **`/upsiload` shows where your loading time goes:** the total from UpsiUI's first file to the world, each step (UpsiQuest's data, its clean-ups, files, modules, skins) and the slowest modules. Send us what it prints if your loading screens feel long.
 
 ## 📜 New in 1.2.58
 
@@ -1397,7 +1399,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.2.57
 
 - 📜 **Dungeon quests in OctoLoot:** every dungeon and raid has a Quests button ("Quests 5" = five still to do). It lists that place's quests for your side: in your log (with your progress), ready to take, needs a quest first, not your level yet, done.
-- 🧭 **A guide for every quest:** click one to see what it asks, who gives it and takes it and where they stand, the whole chain step by step (each step done or not), what to bring and the rewards. Click "Given by", "Hand in to" or "Everything on the map" and pfQuest's arrow points the way, inside or outside the dungeon. Alt-click a quest for a waypoint to its giver; `/ol clear` takes it off.
+- 🧭 **A guide for every quest:** click one to see what it asks, who gives it and takes it and where they stand, the whole chain step by step (each step done or not), what to bring and the rewards. Click "Given by", "Hand in to" or "Everything on the map" and UpsiQuest's arrow points the way, inside or outside the dungeon. Alt-click a quest for a waypoint to its giver; `/ol clear` takes it off.
 - 👥 **Share quests** sends every quest of that dungeon in your log to your group, and walking into a dungeon tells you in chat how many of its quests you still have to do (`/ol quests` opens the guide).
 
 ## 📜 New in 1.2.56
@@ -1409,7 +1411,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.55
 
-- 🩹 **Fixed the pfQuest map error:** "pfquest map.lua:2398: attempt to perform arithmetic on field `queue_update`" after zooming the world map (a bug from 1.2.54) is gone, and pfQuest can no longer hit it another way.
+- 🩹 **Fixed the UpsiQuest map error:** "pfquest map.lua:2398: attempt to perform arithmetic on field `queue_update`" after zooming the world map (a bug from 1.2.54) is gone, and UpsiQuest can no longer hit it another way.
 - 🗺️ **The "Show / hide map icons" button makes room:** it moves down past other add-ons' map buttons (Softspoken's lore button, Atlas...) instead of covering them. Gathering > "Where the button goes" can put it in a corner of its own instead.
 
 ## 📜 New in 1.2.54
@@ -1417,7 +1419,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 - 🎯 **Procs in the meters:** a new Procs display (Misc > Procs) counts every proc and says what set it off, like "Engulfing Shadows <- Shadow Bolt". For your own procs it also names the weapon or enchant when its tooltip names the proc ("Holy Strength <- Melee (Arcanite Reaper)").
 - 🏷️ **Shorter names on nameplates:** Nameplates > Name has "Longest name" (in letters, 0 = any length) and "Too long": cut with "..." or turn the first words into initials ("I. Riftweaver").
 - 😡 **Rage in combat text is right:** Bloodrage showed a "10" for every point of rage; it shows "+1 Rage" now. With the Blizzard numbers look, power gains use the colour you picked for them instead of always blue.
-- 🗺️ **Map dots stay the same size when you zoom the world map:** pfQuest's dots and your party and raid dots no longer grow and shrink with the zoom.
+- 🗺️ **Map dots stay the same size when you zoom the world map:** UpsiQuest's dots and your party and raid dots no longer grow and shrink with the zoom.
 - ⚡ **Smoother raids:** sorting the raid frames only redraws the frames whose player changed (it redrew all 40 twice), and bars you can't see skip their slide.
 
 ## 📜 New in 1.2.53
@@ -1450,7 +1452,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.48
 
-- 📜 **Missing recipes (thanks Javelin):** a "Missing" button in the profession windows lists every recipe you don't know yet - easiest first, with where it comes from (trainer, vendor with zone, drop with chance) from the built-in pfQuest database. Hover for details, Shift-click to link. All 1,833 recipes come from the game's own files. Needs a full game restart.
+- 📜 **Missing recipes (thanks Javelin):** a "Missing" button in the profession windows lists every recipe you don't know yet - easiest first, with where it comes from (trainer, vendor with zone, drop with chance) from the built-in UpsiQuest database. Hover for details, Shift-click to link. All 1,833 recipes come from the game's own files. Needs a full game restart.
 - 🎯 **Nameplate distance like spell range (thanks Javelin):** a plate set to 41 yd now stays up as far as a 41 yd shot reaches (the game measured middle to middle, about 3 yd more). "Count it like spell range" in Nameplates.
 - 👜 **Which bag is which (thanks mechanism):** hovering a bag lights its slots in gold and fades the rest - on the bag window's bag bar and the game's bag buttons.
 - 🧩 The profession windows' open filter menus are now really solid.
@@ -1498,7 +1500,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 - 🌙 **Frame Fade:** Quality of Life > Frame Fade (off by default). Player and pet frames, action bars, buffs, minimap, chat, panels and meters fade away while nothing is going on and come back for combat, a target, low health or mana, casting, groups and more - hover or hold a key to peek.
 - 🧭 **Calmer options:** previews float on the page with no box, Nameplates sits in fewer tabs with plain underlined section tabs, and on the nameplate and unit frame pages the small settings (nudges, gaps, fine sizes) sit behind a "⋮" on their row, with colours on the same line as their switch. Every setting is kept.
 - 🎨 **Nameplate colours:** Nameplates > Colours > "Colour the bars by": pick **UpsiUI combat state** and your own colours for attacking you / others / no one, casting and stunned show on the bars, as in the old pfUI (the threat colours used to paint over them).
-- 🗺️ **Map fixes:** the ping on you when the map opens sits on your arrow at any zoom (and can be switched off: Quality of Life > Map); pfQuest's "Current Zone Only" button works again; mailbox, bank and auction house icons tracked with the old standalone pfQuest show their pictures again instead of plain dots.
+- 🗺️ **Map fixes:** the ping on you when the map opens sits on your arrow at any zoom (and can be switched off: Quality of Life > Map); UpsiQuest's "Current Zone Only" button works again; mailbox, bank and auction house icons tracked with the old standalone pfQuest show their pictures again instead of plain dots.
 - 💰 **Auctions:** the Sell tab's list shows "Of usual" (% of the usual price), and after posting full stacks the leftover goes straight into the stack size.
 - **New files and pictures: restart the game, not just /reload.**
 
@@ -1519,11 +1521,11 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.2.37
 
 - ✨ **Minimap glow, even all the way round:** a new **Glow** card on Minimap > Map. Our own glows are drawn from the map's exact shape, so they sit evenly round every shape (the game's glow pictures used to sit further out on one side). 7 styles (Soft, Tight, Wide, Neon line, Halo ring, Double ring, Inner glow), colour from your own pick, class, accent, shifting between two colours or rainbow, animations (Pulse, Breathe, Heartbeat, Flicker, a Running light round the round map) with speed and how far it dims, a combat colour, show only in / out of combat, a flash when the map is pinged, and a Normal blend for a dark drop shadow. Six new looks: Soft glow, Neon accent, Halo breathing, Running light, Rainbow neon, Square soft shadow. **New pictures: restart the game, not just /reload.**
-- 🧭 **pfQuest load errors are caught:** if part of pfQuest fails while the game loads, chat says so at login with the first error in red (also saved for bug reports), and a half-loaded quest tracker is switched off instead of spamming `tracker.lua` errors.
+- 🧭 **UpsiQuest load errors are caught:** if part of UpsiQuest fails while the game loads, chat says so at login with the first error in red (also saved for bug reports), and a half-loaded quest tracker is switched off instead of spamming `tracker.lua` errors.
 
 ## 📜 New in 1.2.36
 
-- 🛠️ **Installer once per character:** the installer now only shows the first time you log in on a new character. Finish it, skip it or close it and it never comes back by itself - not after updates either. Characters that already went through it are not asked again. Run it any time with /pfui install.
+- 🛠️ **Installer once per character:** the installer now only shows the first time you log in on a new character. Finish it, skip it or close it and it never comes back by itself - not after updates either. Characters that already went through it are not asked again. Run it any time with /upsiui install.
 - 🧭 **Minimap button in the addon bar:** with the addon button bar switched on, the UpsiUI minimap button goes into it like every other add-on's button.
 
 ## 📜 New in 1.2.35
@@ -1534,7 +1536,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.34
 
-- 🗺️ **No more quest tracker error spam:** the built-in quest tracker can no longer fill your screen with "tracker.lua:282" errors if pfQuest's helper table is missing - it now just uses the game's own quest watch window. If you saw this error, also make sure you are on the latest version. Thanks Mr_Rosh for the report!
+- 🗺️ **No more quest tracker error spam:** the built-in quest tracker can no longer fill your screen with "tracker.lua:282" errors if UpsiQuest's helper table is missing - it now just uses the game's own quest watch window. If you saw this error, also make sure you are on the latest version. Thanks Mr_Rosh for the report!
 
 ## 📜 New in 1.2.33
 
@@ -1645,7 +1647,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.13
 
-- 🧩 **Pick your parts when you install:** the installer has a new "Which parts do you want?" step. Click tiles to turn Meters, Combat Text, OctoDoTs, OctoRinse, the Auction House and 17 more on or off, or use All on / All off. Already installed? Run `/pfui install` to see it.
+- 🧩 **Pick your parts when you install:** the installer has a new "Which parts do you want?" step. Click tiles to turn Meters, Combat Text, OctoDoTs, OctoRinse, the Auction House and 17 more on or off, or use All on / All off. Already installed? Run `/upsiui install` to see it.
 - ✉️ **A tidier Send tab:** the money controls have their own panel, so nothing overlaps. A line under the amount says what will happen ("They pay 5g for each of the 3 mails"), and Clear and a bigger Send button sit in their own column.
 
 ## 📜 New in 1.2.12
@@ -1678,7 +1680,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.2.6
 
-- 🧩 **Built-in SuperCleveRoidMacros and pfQuest step aside properly:** with your own separate SuperCleveRoidMacros or pfQuest switched on, UpsiUI's built-in copy now reliably stays out of the way, so the two never run together (that broke loading for some). If both ever load anyway, the separate one is switched off and chat asks for a /reload.
+- 🧩 **Built-in SuperCleveRoidMacros and UpsiQuest step aside properly:** with your own separate SuperCleveRoidMacros or pfQuest switched on, UpsiUI's built-in copy now reliably stays out of the way, so the two never run together (that broke loading for some). If both ever load anyway, the separate one is switched off and chat asks for a /reload.
 - 💬 **A folded whisper window stays folded:** it no longer pops open by itself when a fight ends. Only a window that folded itself for the fight opens again.
 
 ## 📜 New in 1.2.5
@@ -1784,7 +1786,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 - ✉️ **Right-click to attach works with other add-ons:** with the mailbox open, right-clicking an item in your bags adds it to the Send list and opens the Send tab, even when another add-on (like _LazyPig) changes what a bag click does.
 - 🏦 **Read every auction is lighter:** a full read only notes prices, no longer redraws the list after every page and takes a short pause between pages, so the game stays smooth on a busy auction house.
 - 🔢 **Nameplate spell icons can be turned off:** text on nameplates has its own Spell icon setting (Combat Text > Nameplates > Look). The scroll areas' setting never reached it.
-- 🗺️ **Quest pins stay inside a round minimap:** pfQuest's pins follow the map's shape (round, diamond, octagon...) instead of spilling over the edge.
+- 🗺️ **Quest pins stay inside a round minimap:** UpsiQuest's pins follow the map's shape (round, diamond, octagon...) instead of spilling over the edge.
 
 ## 📜 New in 1.1.89
 
@@ -1853,7 +1855,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.1.76
 
-- 📊 **Pick your meter:** the top of `/pfui` → Meters now has **UpsiUI / ClassicAPI / Blizzard**. "ClassicAPI" (with ClassicAPI 1.22 or newer) puts our windows away and shows ClassicAPI's own damage meter - and the Windows page becomes its page: style, numbers, when it shows, bar height, gap, text size, class colours, pictures, opacity, with a live preview, plus unlock, new window and reset.
+- 📊 **Pick your meter:** the top of `/upsiui` → Meters now has **UpsiUI / ClassicAPI / Blizzard**. "ClassicAPI" (with ClassicAPI 1.22 or newer) puts our windows away and shows ClassicAPI's own damage meter - and the Windows page becomes its page: style, numbers, when it shows, bar height, gap, text size, class colours, pictures, opacity, with a live preview, plus unlock, new window and reset.
 - 🖱️ **New hover panel on meter bars:** each spell with its picture and a bar in the player's class colour, then total, per second and share - no other add-ons' tooltip lines mixed in.
 - 🛟 **ClassicAPI's numbers in our windows are now opt-in** (Meters → Data), after a crash on one PC when ClassicAPI's meter window loaded. You get one chat line about the new choice the first time you log in with ClassicAPI 1.22. New file: restart the game fully once.
 
@@ -1906,7 +1908,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ## 📜 New in 1.1.66
 
 - 📊 **Meters use ClassicAPI's new damage meter:** with ClassicAPI 1.22 or newer, the current fight and Overall take damage, DPS, healing, HPS, interrupts, dispels, damage taken, deaths and enemy damage taken straight from the DLL - less work for the game in big raids. Earlier fights, the breakdown, uptime, threat and every other display stay ours. ClassicAPI's own meter window stays hidden unless you want it (Meters > Data). New file: restart the game fully once.
-- 🔎 **`/pfmetercheck`** (or the button on Meters > Data) prints our totals next to ClassicAPI's for the current fight (`/pfmetercheck overall` for all fights).
+- 🔎 **`/upsimetercheck`** (or the button on Meters > Data) prints our totals next to ClassicAPI's for the current fight (`/upsimetercheck overall` for all fights).
 - 🩸 **Target bar, per spell:** right-click a spell's icon (in the preview or the spell grid) for its own glow, when it glows (running out, always, missing), glow colour, time text, number size and place, and animations when it runs out or is put on.
 - 📐 **Target bar box:** it now has its box in layout mode even while switched off, a tidy fixed width (Look > Room for icons), and its tab sits right after General in OctoDoTs.
 
@@ -1942,8 +1944,8 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.1.60
 
-- 🧠 **Fixes the "critical error #132" crashes** at login and after a /reload (for example after importing a profile): the game was running out of memory. UpsiUI and pfQuest hold about 290 MB of Lua memory, and Lua let its garbage pile up to twice that before cleaning - more during fights. Now a **memory ceiling** keeps it in check: out of a fight garbage may grow 64 MB, in a fight by your fight room, and never past 600 MB (Settings > Performance, both adjustable, on by default).
-- 🧹 **Loading clean-up:** pfQuest's 32 MB of quest data no longer leaves its garbage behind while the game loads. New file: restart the game fully once.
+- 🧠 **Fixes the "critical error #132" crashes** at login and after a /reload (for example after importing a profile): the game was running out of memory. UpsiUI and UpsiQuest hold about 290 MB of Lua memory, and Lua let its garbage pile up to twice that before cleaning - more during fights. Now a **memory ceiling** keeps it in check: out of a fight garbage may grow 64 MB, in a fight by your fight room, and never past 600 MB (Settings > Performance, both adjustable, on by default).
+- 🧹 **Loading clean-up:** UpsiQuest's 32 MB of quest data no longer leaves its garbage behind while the game loads. New file: restart the game fully once.
 
 ## 📜 New in 1.1.59
 
@@ -2044,12 +2046,12 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 - 📬 **Mail sends everything in one press:** every queued item goes back to back, the next mail the moment the server accepts the last one (no pauses). A mail the server refuses once is tried again instead of stopping the whole run.
 - 🔔 **Update window:** when someone in your guild or group runs a newer UpsiUI, a small window at login shows the OctoLauncher link (Copy button), what to do, and what's new since your version. "Remind me later" or "Don't show for this version"; switch it off in Settings > Scale, profiles and look; `/octoupdate` opens it. New file: restart the game fully once.
-- 🔎 **`/pfperf events`** also counts how often the action bar events fire.
+- 🔎 **`/upsiperf events`** also counts how often the action bar events fire.
 
 ## 📜 New in 1.1.39
 
-- ⚙️ **Uses ClassicAPI to do less work:** 25 every-few-seconds checks run on ClassicAPI's timers instead of being asked every frame; cast bars wake on the game's cast events and rest when nobody casts; action bars learn range changes from the game instead of checking every button 5 times a second; the range scan stops (ClassicAPI already answers); gathering arrows and pfQuest's route rest while you stand still. Each one keeps the old way until its event has really been seen, so nothing changes without ClassicAPI.
-- 🔎 **`/pfperf events`** (and the end of Copy all) shows which ClassicAPI events and timers are in use.
+- ⚙️ **Uses ClassicAPI to do less work:** 25 every-few-seconds checks run on ClassicAPI's timers instead of being asked every frame; cast bars wake on the game's cast events and rest when nobody casts; action bars learn range changes from the game instead of checking every button 5 times a second; the range scan stops (ClassicAPI already answers); gathering arrows and UpsiQuest's route rest while you stand still. Each one keeps the old way until its event has really been seen, so nothing changes without ClassicAPI.
+- 🔎 **`/upsiperf events`** (and the end of Copy all) shows which ClassicAPI events and timers are in use.
 
 ## 📜 New in 1.1.38
 
@@ -2057,19 +2059,19 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 
 ## 📜 New in 1.1.37
 
-- 📟 **Performance HUD:** a small click-through text in a corner with FPS, latency, memory and the 5 busiest scripts right now, once a second (/pfperf window "HUD", Settings > Performance, or `/pfperf hud`; move it in layout mode).
-- ⚡ **Smoother:** the game's own UI ticker runs 30 times a second (option, Settings > Performance); swing timer and idle cast bars rest when nothing happens; unit frame extras, octolazy, transports and pfQuest's map pins tick less often at the same speed; the gathering finder no longer makes garbage.
-- 🔎 **/pfperf** names pfQuest's and UpsiUI's own frames by the file that made them.
+- 📟 **Performance HUD:** a small click-through text in a corner with FPS, latency, memory and the 5 busiest scripts right now, once a second (/upsiperf window "HUD", Settings > Performance, or `/upsiperf hud`; move it in layout mode).
+- ⚡ **Smoother:** the game's own UI ticker runs 30 times a second (option, Settings > Performance); swing timer and idle cast bars rest when nothing happens; unit frame extras, octolazy, transports and UpsiQuest's map pins tick less often at the same speed; the gathering finder no longer makes garbage.
+- 🔎 **/upsiperf** names UpsiQuest's and UpsiUI's own frames by the file that made them.
 
 ## 📜 New in 1.1.36
 
 - ⚡ **Smoother:** the swing timer no longer makes memory garbage every frame (about 480 KB a minute before); the unit frame extras only work every frame while something fades or flashes; the action bars' range check only looks at buttons you can see.
-- 📈 **Performance window** (`/pfperf`): a scroll bar with "21-40 of 2679", columns that fit inside the window (long names cut, full name on hover), wrapping tooltips, UpsiUI's unnamed frames named by the file that made them, and its own measuring cost taken off the numbers.
+- 📈 **Performance window** (`/upsiperf`): a scroll bar with "21-40 of 2679", columns that fit inside the window (long names cut, full name on hover), wrapping tooltips, UpsiUI's unnamed frames named by the file that made them, and its own measuring cost taken off the numbers.
 - 📋 **Copy all:** every script and add-on as text, frozen when pressed and cut into parts of 400 lines - Previous / Next, copied parts marked green, "Copy this part" or "Copy all at once" with ClassicAPI.
 
 ## 📜 New in 1.1.35
 
-- 📈 **Live performance window** (`/pfperf`, or Settings > Performance > "Open the live window"): FPS, latency and Lua memory every second; a Scripts tab that measures every frame's scripts like pfDebug (calls, ms per second, total, memory made) without walking the game's tables, so it cannot crash the way pfDebug's Scan now does; an Add-ons tab with memory per add-on and, with the CPU profiler, CPU per add-on. `/pfperf chat` prints the old summary. New file: restart the game fully once.
+- 📈 **Live performance window** (`/upsiperf`, or Settings > Performance > "Open the live window"): FPS, latency and Lua memory every second; a Scripts tab that measures every frame's scripts like pfDebug (calls, ms per second, total, memory made) without walking the game's tables, so it cannot crash the way pfDebug's Scan now does; an Add-ons tab with memory per add-on and, with the CPU profiler, CPU per add-on. `/upsiperf chat` prints the old summary. New file: restart the game fully once.
 
 ## 📜 New in 1.1.34
 
@@ -2129,7 +2131,7 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 - 📬 **Mail**: our own mailbox window with a Collect all that never stalls.
 - 🩸 **OctoDoTs** (was DoT Tracker): a macro maker with drop-downs; right-click it in layout mode for its options.
 - 🎨 **106 new elite crests** and two raid mark sets (icons from game-icons.net).
-- ⚡ **Performance** page: no memory hitch in fights, raid graphics, `/pfperf`.
+- ⚡ **Performance** page: no memory hitch in fights, raid graphics, `/upsiperf`.
 - 🧭 Tidier sidebar, **About** page with clear links and the add-ons you can drop; Blizzard chat's General tab fixed.
 
 [All releases with download links](https://github.com/bdot89/pfUI-Octo/releases)

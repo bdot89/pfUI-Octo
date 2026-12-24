@@ -502,11 +502,11 @@ pfUI:RegisterModule("actionbar", "vanilla:tbc", function ()
           end
 
           if not match then
-            _, _, match = string.find(line, '^/pfcast (.+)')
+            _, _, match = string.find(line, '^/[pu][fp]s?i?cast (.+)') -- /pfcast, /upsicast
           end
 
           if not match then
-            _, _, match = string.find(line, '^/pfmouse (.+)')
+            _, _, match = string.find(line, '^/[pu][fp]s?i?mouse (.+)')
           end
 
           if not match then

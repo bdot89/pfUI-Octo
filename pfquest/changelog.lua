@@ -78,7 +78,7 @@ function changelog:Announce()
     end
   end
   if updated then
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpfQuest|r updated. Open Settings > Changelog to see what's new.")
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsiQuest|r updated. Open Settings > Changelog to see what's new.")
   end
   self:UpdateButton()
 end
@@ -102,7 +102,7 @@ function changelog:Show()
 
     local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -12)
-    title:SetText("|cff33ffccpfQuest|r Changelog")
+    title:SetText("|cff33b3ffUpsiQuest|r Changelog")
     local close = CreateFrame("Button", nil, f)
     close:SetWidth(24)
     close:SetHeight(24)

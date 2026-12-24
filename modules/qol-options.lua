@@ -203,7 +203,7 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
       local LN = pfUI.logsnotice
       W.Card(p, "Combat logging", { icon = "Interface\\Icons\\INV_Misc_Note_02", tip = "While combat logging is on every "
         .. "fight is written to the Logs folder three times (the game, SuperWoW and ClassicAPI), and nothing cleans it up. "
-        .. "You only need it to upload raid logs. /pflogs off | raids | keep." })
+        .. "You only need it to upload raid logs. /upsilogs off | raids | keep." })
       local opts = {}
       for _, m in ipairs(LN.MODES) do table.insert(opts, { key = m.key, label = m.label }) end
       Drop(p, "Combat logging", "Leave it: as you or your add-ons set it. Always off: switched off at every login and "
@@ -235,7 +235,7 @@ pfUI:RegisterModule("qol-options", "vanilla:tbc", function ()
     Mod(p, "Cancel form when needed", "A spell that needs you out of a form or off a mount cancels it for you.", "autoshift")
     Mod(p, "Feign death health", "Shows a feigning hunter's real health.", "feigndeath")
     Mod(p, "Click items to auction / trade", "Clicking a bag item puts it in the auction search, the sell slot or trade.", "itemclick")
-    Mod(p, "Mouseover casting", "/pfcast and /pfmouse cast on the unit under the mouse without changing target.", "mouseover")
+    Mod(p, "Mouseover casting", "/upsicast and /upsimouse cast on the unit under the mouse without changing target.", "mouseover")
     Mod(p, "Farm map", "/farm: a big see-through map for gathering.", "farmmode")
     Mod(p, "AFK camera", "The camera spins round you with a clock while you are away.", "afkcam")
     Mod(p, "Chat copy button", "A button on the chat to copy its last lines.", "chatcopy")

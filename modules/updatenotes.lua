@@ -3,10 +3,10 @@
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
   { "1.7.25", {
-    { "First steps for new players", "five short steps that show how UpsiUI works: open the options, move a frame, right-click a preview, add an extra, and what to do when it is too much. It comes up once on a new character after the setup. Everyone else finds it at Home > First steps or with /pfui tutorial (Bread)." },
+    { "First steps for new players", "five short steps that show how UpsiUI works: open the options, move a frame, right-click a preview, add an extra, and what to do when it is too much. It comes up once on a new character after the setup. Everyone else finds it at Home > First steps or with /upsiui tutorial (Bread)." },
     { "A calmer start", "resetting your settings used to switch every extra on. Now the extras stay off until you pick them, and Adverts and the world boss timers start off on a new character too. Your own settings stay as they are. Too much on your screen? Home > Quick setup > Minimal (Bread)." },
-    { "Add-on check-up in plain words", "/pfperf check now says what is good and what is bad, with a short guide under the list. Red is only for things you can feel." },
-    { "Catch a stutter", "type /pfperf stutter and play on. It waits up to 10 minutes for three stutters and tells you what was busy each time: an add-on, a memory clean-up, or the game itself." },
+    { "Add-on check-up in plain words", "/upsiperf check now says what is good and what is bad, with a short guide under the list. Red is only for things you can feel." },
+    { "Catch a stutter", "type /upsiperf stutter and play on. It waits up to 10 minutes for three stutters and tells you what was busy each time: an add-on, a memory clean-up, or the game itself." },
   } },
   { "1.7.24", {
     { "Big fights cost less than half of what they did", "in our test fight (100 adds, 40 players, 140 nameplates) UpsiUI's cost went from 39 to 18 ms a frame during this work. Everything still works the way it did, it just stops doing the same work twice." },
@@ -14,18 +14,18 @@ pfUI.octoNotes = {
     { "Nameplates and your mouse", "with SuperWoW, moving the mouse over a crowd wakes up only the plate you point at, not every plate on the screen." },
     { "Lighter macros", "in raids, macros no longer check themselves again on every single frame." },
     { "Lighter damage meter, threat and combat log", "each hit is looked up once instead of several times, and the combat log window only writes the lines you can see." },
-    { "See what costs you FPS", "type /pfperf parts in a fight. It switches parts of UpsiUI off and on for a few seconds each and shows what every part costs. Your settings stay as they are." },
+    { "See what costs you FPS", "type /upsiperf parts in a fight. It switches parts of UpsiUI off and on for a few seconds each and shows what every part costs. Your settings stay as they are." },
   } },
   { "1.7.23", {
     { "Smoother in big AoE pulls", "with more than 30 nameplates up, the plates take turns instead of all redrawing at once. In a simulated raid fight with 100 adds, UpsiUI does almost half the work it did in 1.7.22. Your target, your mouseover and mobs that are casting still update on every frame, and health bars still move on every hit. With hundreds of plates up, colours and debuffs on other mobs can be up to about a second late." },
     { "Lighter damage meter, threat, combat text and DoT list", "combat lines are read with far fewer searches, and big jobs are spread over several frames instead of one long one." },
     { "Your macros come along with a new layout", "ready-made and shared layouts could hide the action bar or cooldown row your macros are on. Now they stay on screen. If you use a ready-made layout, UpsiUI offers you the new version once." },
-    { "Add-on check-up", "type /pfperf check and play for a minute. It shows which add-ons cost the most time, which ones make the game stutter, and what to do about it." },
+    { "Add-on check-up", "type /upsiperf check and play for a minute. It shows which add-ons cost the most time, which ones make the game stutter, and what to do about it." },
     { "DucielPerf event bundling", "if you have DucielPerf, its page has a new switch to try this out. It is off until you turn it on." },
     { "Nameplate health percent", "it could show 1% too much (55% read as 56%)." },
   } },
   { "1.7.22", {
-    { "Memory map", "type /pfperf map to see every add-on as a block, as big as the memory it uses. Point at one for the numbers, click for the list, and \"Clean up now\" clears leftovers. Needs ClassicAPI (idea by Lobo)." },
+    { "Memory map", "type /upsiperf map to see every add-on as a block, as big as the memory it uses. Point at one for the numbers, click for the list, and \"Clean up now\" clears leftovers. Needs ClassicAPI (idea by Lobo)." },
     { "World boss timers for your guild", "notes when a world boss dies near you or is your target, and tells your guild only. Your guild fills in the respawn times itself. Off until you switch it on: Quality of Life > Raid Tools > World bosses, or /bosses for the list (idea by Fqte)." },
     { "No more doubled raiders", "when someone changed group, their old place in the raid frames could keep showing their name. Now it always shows who is there (W...)." },
     { "Meter fights come back more often", "after a login, leftover memory counted as \"short of memory\" and your saved fights were left out. UpsiUI now cleans up first, and the message says how many MB your add-ons use (Lobo)." },
@@ -101,7 +101,7 @@ pfUI.octoNotes = {
     { "\"Power\" instead of \"Mana\"", "the unit frame texts now say \"Power - Current\" and so on, because they show rage and energy too. Your settings stay as they are." },
   } },
   { "1.7.9", {
-    { "OctoWoW's own Stats tab", "the game now has a Stats tab in the character window, and it gets UpsiUI's look. /pfstats opens it. UpsiUI's own Stats tab stays away when the game has one, so there is only ever one." },
+    { "OctoWoW's own Stats tab", "the game now has a Stats tab in the character window, and it gets UpsiUI's look. /upsistats opens it. UpsiUI's own Stats tab stays away when the game has one, so there is only ever one." },
     { "Swing timer redrawn", "sharp borders and shadows, four new styles, and your own texture, border and direction for each bar. The old dark blue that hid every texture is now a lighter blue." },
     { "More on the swing bars", "an icon beside each bar, a flash when your swing lands and a colour change just before it." },
     { "Less work and memory", "the swing timer does much less work in a big fight, and saved lists you are not using take less memory." },
@@ -113,7 +113,7 @@ pfUI.octoNotes = {
     { "Timer bars", "changes to \"Always show\" and \"Never show\" work at once, without a reload." },
   } },
   { "1.7.7", {
-    { "Stats tab in your character window", "gold, kills, deaths, quests, bosses, skills, travel, PvP and more, counted per character. Off on existing setups: Quality of Life > Honor > Character window > \"Stats tab\". /pfstats opens it." },
+    { "Stats tab in your character window", "gold, kills, deaths, quests, bosses, skills, travel, PvP and more, counted per character. Off on existing setups: Quality of Life > Honor > Character window > \"Stats tab\". /upsistats opens it." },
     { "Pet happiness sign is back", "a happy pet lost its sign after an earlier update. \"Pet happiness only when unhappy\" is now off as standard; switch it on again in Unit Frames if you liked it." },
   } },
   { "1.7.6", {
@@ -162,11 +162,11 @@ pfUI.octoNotes = {
     { "Wide options window", "landscape, with settings side by side in columns, so there is less scrolling." },
     { "Every setting in one place", "settings that stood on two pages now stand on one." },
     { "Less memory", "about 2.5 MB less, and less to build at login." },
-    { "Fight recorder", "/pfperf raid writes down each fight: frame rate, slowest moments and what caused them. Type it again to save and stop, /pfperf fights lists them. Off until you switch it on; needs ClassicAPI for the causes." },
+    { "Fight recorder", "/upsiperf raid writes down each fight: frame rate, slowest moments and what caused them. Type it again to save and stop, /upsiperf fights lists them. Off until you switch it on; needs ClassicAPI for the causes." },
     { "Fixed", "the NEW glow on Home > \"Clean screen while idle\", and the see-through DucielPerf window." },
   } },
   { "1.6.0", {
-    { "Themes", "Settings > Themes changes the look of all of UpsiUI in one click: colours, borders, fonts, bar textures and glows. Six are ready-made. Save your own, or share one as a text string. Sizes, places and switches stay as they are, and your look is saved first, so you can always go back. Or type /pftheme." },
+    { "Themes", "Settings > Themes changes the look of all of UpsiUI in one click: colours, borders, fonts, bar textures and glows. Six are ready-made. Save your own, or share one as a text string. Sizes, places and switches stay as they are, and your look is saved first, so you can always go back. Or type /upsitheme." },
     { "Calmer options window", "fewer signs, colours and repeated texts. The What / Why / How box is now a tip on \"How it works\" (switch the box back on in Settings), and Settings has one line of tabs in Simple mode." },
     { "Clean screen while idle", "a new switch on Home. Your frame, bars, buffs, meters and panels fade away while nothing is going on; chat and minimap stay. Off until you switch it on." },
     { "Lighter", "about 28% fewer game calls while idle, and fewer on every hit in a fight (measured in our test setup)." },
@@ -177,10 +177,10 @@ pfUI.octoNotes = {
     { "Find a setting", "no longer gives an error when Combat Text did not start (Nyctanassa)." },
   } },
   { "1.5.0", {
-    { "Skin any add-on", "Add-ons > Skin any add-on > \"Pick a window\", then point at another add-on's window. It takes UpsiUI's look - background, border, buttons, ticks, drop-downs, scroll bars, tabs and text - and keeps it every login. Or point at it and type /pfskin. Untick it and /reload to give it back its own look (vibraloop)." },
+    { "Skin any add-on", "Add-ons > Skin any add-on > \"Pick a window\", then point at another add-on's window. It takes UpsiUI's look - background, border, buttons, ticks, drop-downs, scroll bars, tabs and text - and keeps it every login. Or point at it and type /upsiskin. Untick it and /reload to give it back its own look (vibraloop)." },
     { "DLLs tab in Simple mode", "Settings > DLLs now shows in Simple mode too, so you can always see which DLLs are loaded (Tripd)." },
     { "\"No DLLs loaded\" explained", "when none is running, the DLLs page says why: the game started without VanillaFixes, dlls.txt, antivirus, or the changed-DLL-list question (Tripd)." },
-    { "/pfshare", "opens the profile share window even when another add-on also uses /share (Tripd)." },
+    { "/upsishare", "opens the profile share window even when another add-on also uses /share (Tripd)." },
   } },
   { "1.4.97", {
     { "No crash at login from saved meter fights", "the fights kept over a relog come back a few seconds after login, only when the game has the memory for them, and half as many are kept. On a game already short of memory they could crash it about 5 seconds in." },
@@ -215,7 +215,7 @@ pfUI.octoNotes = {
   } },
   { "1.4.88", {
     { "Meters keep your fights after a relog", "(Lobo): Overall and your last fights are still there after you log out or /reload. Very long raids keep the newest fights. Switch it off under Meters > Data > Keep fights after a relog. Needs a full game restart once." },
-    { "Coming from the original pfUI? Your setup stays", "(Morlitanan): your layout and settings are kept, and every extra starts switched off, so your own Outfitter, aux and threat meter carry on. Your old settings are also saved as a profile, My old pfUI. Already switched? /pfui > Home > Like the original pfUI does the same." },
+    { "Coming from the original pfUI? Your setup stays", "(Morlitanan): your layout and settings are kept, and every extra starts switched off, so your own Outfitter, aux and threat meter carry on. Your old settings are also saved as a profile, My old pfUI. Already switched? /upsiui > Home > Like the original pfUI does the same." },
     { "No more error flood when nampower isn't loaded", "(Lurtzimus, Initial D): every mouseover gave a \"GetUnitGUID\" error. The built-in macro add-on now steps aside and one chat line at login says what to check." },
     { "\"C stack overflow\" says where it came from", "the first one in a session now lists the files that were running, so it can be fixed." },
   } },

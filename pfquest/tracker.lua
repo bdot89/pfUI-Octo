@@ -59,7 +59,7 @@ local function ShowTooltip()
       GameTooltip:SetText(this.text:GetText())
       GameTooltip:SetText(this.text:GetText(), this.text:GetTextColor())
     else
-      GameTooltip:SetText("|cff33ffccpf|cffffffffQuest")
+      GameTooltip:SetText("|cff33b3ffUpsi|cffffffffQuest")
     end
 
     if this.node and this.node.questid then
@@ -445,7 +445,7 @@ do -- button panel
 
   tracker.btnclose = CreateButton("close", "TOPRIGHT", pfQuest_Loc["Close Tracker"], function()
     DEFAULT_CHAT_FRAME:AddMessage(
-      pfQuest_Loc["|cff33ffccpf|cffffffffQuest: Tracker is now hidden. Type `/db tracker` to show."]
+      pfQuest_Loc["|cff33b3ffUpsi|cffffffffQuest: Tracker is now hidden. Type `/db tracker` to show."]
     )
     tracker:Hide()
   end)

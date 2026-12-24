@@ -48,7 +48,7 @@ pfUI:RegisterModule("minimap-style", "vanilla:tbc", function ()
       guard.told = guard.told or {}
       if not guard.told[what] then
         guard.told[what] = true
-        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: the minimap was put back (" .. what .. "). /pfmap lists every time.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: the minimap was put back (" .. what .. "). /upsimap lists every time.")
       end
     end
     local function Reshow() if Minimap:IsShown() then Minimap:Hide() Minimap:Show() end end

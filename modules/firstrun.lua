@@ -263,7 +263,7 @@ pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
   -- welcome dialog
   pfUI.firstrun:AddStep("init", function()
     local f = CreateFirstRunPage(T["Welcome"])
-    f.text:SetText(T["Welcome to UpsiUI!\n\nThis installer sets up your interface in a few steps: the look, where your raid frames go, game settings and chat.\n\nEvery step can be skipped and changed later in the options (/pfui). Run this installer again with /pfui install."])
+    f.text:SetText(T["Welcome to UpsiUI!\n\nThis installer sets up your interface in a few steps: the look, where your raid frames go, game settings and chat.\n\nEvery step can be skipped and changed later in the options (/upsiui). Run this installer again with /upsiui install."])
     return f
   end, T["Welcome"])
 
@@ -528,7 +528,7 @@ pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
   -- finalize dialog
   pfUI.firstrun:AddStep("finalize", function()
     local f = CreateFirstRunPage(T["Finished"])
-    f.text:SetText(T["Your interface is now set up.\n\n|cffffffff/pfui|r opens the options, |cffffffff/moveui|r moves frames, |cffffffff/export|r shares your profile as a text string.\n\nHave a nice trip!"])
+    f.text:SetText(T["Your interface is now set up.\n\n|cffffffff/upsiui|r opens the options, |cffffffff/moveui|r moves frames, |cffffffff/export|r shares your profile as a text string.\n\nHave a nice trip!"])
     if pfUI.firstrun.partsChanged then
       f.text:SetText(f.text:GetText() .. "\n\n" .. accent .. T["Reload now to turn the parts you picked on or off."] .. "|r")
     end

@@ -41,9 +41,9 @@ pfUI:RegisterModule("gather-options", "vanilla", function ()
       if n > 0 then line = line .. "   nearest: " .. GF.found[1].name .. " " .. math.floor(GF.found[1].dist + .5) .. " yd" end
       if not GF.Facing() then line = line .. "   |cffffcc00(no facing from the client: no arrows)|r" end
       if type(GF.dbLoaded) == "number" then
-        line = line .. "   node list: pfQuest's (" .. table.getn(GF.NODES) .. " kinds)"
+        line = line .. "   node list: UpsiQuest's (" .. table.getn(GF.NODES) .. " kinds)"
       else
-        line = line .. "   node list: the short built-in one |cffffcc00(pfQuest's database did not load)|r"
+        line = line .. "   node list: the short built-in one |cffffcc00(UpsiQuest's database did not load)|r"
       end
       return line
     end)

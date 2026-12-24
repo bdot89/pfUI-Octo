@@ -62,6 +62,18 @@ function M.Old(text, translated)
   end
 end
 
+-- (24 Dec 2026) the quest part is UpsiQuest and the commands shown are /upsi...: does this text still say pfQuest or /pf...?
+-- Allowed: Shagu's add-on of its own (the separate one, the credits, add-ons you can drop) and "/pfui still opens".
+local QUEST = { "https?://[^%s\"|]*", "separate pfQuest", "pfQuest|r is the separate", "pfQuest, Questie", "pfQuest and pfQuest%-turtle",
+  "pfQuest %(built in; UpsiUI's copy", "/pfui|r still opens" }
+function M.OldQuest(text)
+  if not string.find(text, "[%s|']") or string.find(text, "^%^") or string.find(text, "pfQuestOcto", 1, true) then return end
+  if string.find(text, "|c[fF][fF]33ffccpf") then return true end
+  for _, p in ipairs(QUEST) do text = string.gsub(text, p, "") end
+  if string.find(text, "%f[%w]pfQuest%f[^%w_]") and not string.find(text, "\\pfQuest", 1, true) then return true end
+  return string.find(text, "[%s|(%w]/pf%l+") and not string.find(text, "%w/pf%l+[^%s]*/") and true
+end
+
 -- a translation file: the English key and its text name the folder / the original equally often
 function M.Pairs(s, name, hits)
   local n = 0
@@ -70,7 +82,9 @@ function M.Pairs(s, name, hits)
     n = n + 1
     local _, a = string.gsub(k, "pfUI", "")
     local _, b = string.gsub(v, "pfUI", "")
-    if a ~= b then table.insert(hits, name .. ": " .. k .. " = " .. v) end
+    local _, c = string.gsub(k, "pfQuest", "")
+    local _, d = string.gsub(v, "pfQuest", "")
+    if a ~= b or c ~= d then table.insert(hits, name .. ": " .. k .. " = " .. v) end
   end
   return n
 end

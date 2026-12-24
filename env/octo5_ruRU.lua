@@ -565,7 +565,7 @@ add({
 -- npthreat
 ["|cffffd24dWhat|r  Nameplate colours from threat.\n|cffffd24dWhy|r  See at once who a mob is attacking.\n|cffffd24dHow|r  Pick your role; the colours follow."] = "|cffffd24dЧто|r  Цвет индикаторов по угрозе.\n|cffffd24dЗачем|r  Сразу видеть, кого атакует враг.\n|cffffd24dКак|r  Выберите роль; цвета подстроятся.",
 -- octoloot
-["A quest counts as done when a later quest of its chain is done or in your log, so quests finished before pfQuest was there get their tick too. \"Check completed\" in a quest list saves what it finds; right-click a quest there to tick it by hand."] = "Задание считается выполненным, если более позднее задание цепочки выполнено или есть в журнале, так что отметку получат и задания, сделанные до установки pfQuest. «Проверить выполненные» в списке заданий сохраняет найденное; правый щелчок по заданию отмечает его вручную.",
+["A quest counts as done when a later quest of its chain is done or in your log, so quests finished before UpsiQuest was there get their tick too. \"Check completed\" in a quest list saves what it finds; right-click a quest there to tick it by hand."] = "Задание считается выполненным, если более позднее задание цепочки выполнено или есть в журнале, так что отметку получат и задания, сделанные до установки UpsiQuest. «Проверить выполненные» в списке заданий сохраняет найденное; правый щелчок по заданию отмечает его вручную.",
 ["Tick quests done before a later step"] = "Отмечать задания, выполненные до следующих в цепочке",
 ["|cffffd24dWhat|r  OctoLoot: the loot browser.\n|cffffd24dWhy|r  See what drops where.\n|cffffd24dHow|r  Open it from the minimap."] = "|cffffd24dЧто|r  OctoLoot: обозреватель добычи.\n|cffffd24dЗачем|r  Узнать, что где падает.\n|cffffd24dКак|r  Откройте с миникарты.",
 -- octoshare
@@ -599,7 +599,7 @@ add({
 -- qsthelpers
 ["|cffffd24dWhat|r  Quest marks on plates, bags and tooltips.\n|cffffd24dWhy|r  Spot quest things everywhere.\n|cffffd24dHow|r  Tick where they show."] = "|cffffd24dЧто|r  Метки заданий на индикаторах, в сумках и подсказках.\n|cffffd24dЗачем|r  Везде замечать нужное для заданий.\n|cffffd24dКак|r  Отметьте, где показывать.",
 -- qstpfquest
-["|cffffd24dWhat|r  pfQuest: quest objectives on the map.\n|cffffd24dWhy|r  Find quest mobs and items fast.\n|cffffd24dHow|r  Leave it on, or off to save memory."] = "|cffffd24dЧто|r  pfQuest: цели заданий на карте.\n|cffffd24dЗачем|r  Быстро находить существ и предметы для заданий.\n|cffffd24dКак|r  Оставьте включённым или выключите ради памяти.",
+["|cffffd24dWhat|r  UpsiQuest: quest objectives on the map.\n|cffffd24dWhy|r  Find quest mobs and items fast.\n|cffffd24dHow|r  Leave it on, or off to save memory."] = "|cffffd24dЧто|r  UpsiQuest: цели заданий на карте.\n|cffffd24dЗачем|r  Быстро находить существ и предметы для заданий.\n|cffffd24dКак|r  Оставьте включённым или выключите ради памяти.",
 -- rinsebosses
 ["|cffffd24dWhat|r  Which debuffs to cure on each boss.\n|cffffd24dWhy|r  Cure what matters, skip the rest.\n|cffffd24dHow|r  Pick a boss, then tick its debuffs."] = "|cffffd24dЧто|r  Какие эффекты снимать на каждом боссе.\n|cffffd24dЗачем|r  Снимать важное, пропускать остальное.\n|cffffd24dКак|r  Выберите босса и отметьте эффекты.",
 -- rinseeverywhere
@@ -753,7 +753,7 @@ add({
 -- stnampower
 ["|cffffd24dWhat|r  nampower: spell queueing and safety switches.\n|cffffd24dWhy|r  Spells go off sooner, with fewer missed key presses.\n|cffffd24dHow|r  Leave Spell queue on; change the rest only if you need to."] = "|cffffd24dЧто|r  nampower: очередь заклинаний и защитные переключатели.\n|cffffd24dЗачем|r  Заклинания срабатывают раньше, меньше пропавших нажатий.\n|cffffd24dКак|r  Оставьте очередь заклинаний включённой; остальное меняйте при необходимости.",
 -- stperf
-["Lighter graphics in raids, pfQuest put away in raids and the fight settings are together on the |cffffde99Raid Settings!|r tab."] = "Облегчённая графика в рейдах, отключение pfQuest в рейдах и настройки боя собраны на вкладке |cffffde99Настройки рейда!|r",
+["Lighter graphics in raids, UpsiQuest put away in raids and the fight settings are together on the |cffffde99Raid Settings!|r tab."] = "Облегчённая графика в рейдах, отключение UpsiQuest в рейдах и настройки боя собраны на вкладке |cffffde99Настройки рейда!|r",
 ["|cffffd24dWhat|r  Settings that make the game run smoother.\n|cffffd24dWhy|r  More frames per second and no stutters in fights.\n|cffffd24dHow|r  Press \"Set up everything for my PC\", or pick what slows you."] = "|cffffd24dЧто|r  Настройки, с которыми игра идёт плавнее.\n|cffffd24dЗачем|r  Больше кадров в секунду и никаких рывков в бою.\n|cffffd24dКак|r  Нажмите «Настроить всё под мой ПК» или выберите, что тормозит.",
 -- straid
 ["|cffffd24dWhat|r  Lighter graphics and memory rules for raids only.\n|cffffd24dWhy|r  Big raids are where the game slows down most.\n|cffffd24dHow|r  Use the recommended raid settings; they switch on when you join a raid."] = "|cffffd24dЧто|r  Облегчённая графика и правила памяти только для рейдов.\n|cffffd24dЗачем|r  В больших рейдах игра тормозит сильнее всего.\n|cffffd24dКак|r  Используйте рекомендованные настройки рейда; они включатся при входе в рейд.",
