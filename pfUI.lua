@@ -213,6 +213,9 @@ function SlashCmdList.PFUI(msg, editbox)
     pfUI.gui:Hide()
     pfUI.firstrun:Restart()
     return
+  elseif (cmd == "tutorial" or cmd == "tour") and pfUI.tutorial then
+    pfUI.tutorial.Start()
+    return
   elseif (cmd == "move" or cmd == "moveui" or cmd == "unlock") and pfUI.unlock then
     if pfUI.unlock:IsShown() then pfUI.unlock:Hide() else pfUI.unlock:Show() end
     return
@@ -634,6 +637,11 @@ function pfUI.SetPart(p, on)
     if g then g[p.set[2]] = on and p.set[3] or p.set[4] end
   end
 end
+-- every extra part off: how a new character starts, and one whose settings were reset (24 Dec 2026, Bread: "instead of having
+-- everything turned on from the start" - after a reset all of them were on)
+function pfUI.PartsOff()
+  for _, p in ipairs(pfUI.PARTS) do pfUI.SetPart(p, false) end
+end
 
 -- (20 Dec 2026, Morlitanan: "It says to keep our settings, but action bars are literally the only thing that was kept ...
 -- is it possible to have just minor changes and keep layout, outfitter, aux, threatmeter, etc as it was?") Someone coming
@@ -809,7 +817,7 @@ pfUI:SetScript("OnEvent", function()
     -- otherwise in the setup") a brand-new character starts with every extra part (pfUI.PARTS) off: the core UI only.
     -- The installer's "Parts" step turns them on (Minimal / Recommended / Everything or one by one).
     if pfUI.freshInstall then
-      for _, p in ipairs(pfUI.PARTS) do pfUI.SetPart(p, false) end
+      pfUI.PartsOff()
     end
 
     -- load modules

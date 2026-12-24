@@ -34,6 +34,7 @@ pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
     for _, step in ipairs(pfUI.firstrun.steps) do pfUI_init[step.name] = true end
     pfUI_init.wizarddone = true
     pfUI_init.wizardv2 = true
+    pfUI_init.tour = "done"
   end
 
   -- at login: only on a character that has not been through it
@@ -43,6 +44,9 @@ pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
       pfUI.firstrun:Done()
       return
     end
+    -- (24 Dec 2026) a new character: the First steps card (tutorial.lua) once the installer is finished; skipped or
+    -- closed (Done) = none
+    if pfUI_init.tour == nil then pfUI_init.tour = "wait" end
     pfUI.firstrun:NextStep()
   end
 
@@ -73,6 +77,10 @@ pfUI:RegisterModule("firstrun", "vanilla:tbc", function ()
     -- every step done: finished
     pfUI_init.wizarddone = true
     pfUI_init.wizardv2 = true
+    if pfUI_init.tour == "wait" then
+      pfUI_init.tour = "done"
+      if pfUI.tutorial then pfUI.tutorial.Start() end
+    end
   end
 
   -- starts over from the first step

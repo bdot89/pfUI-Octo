@@ -258,3 +258,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2333: 100-add simulator, crowded nameplates share redraws, macros come along with a new layout
 - L2348: 1000-add open-world simulator (real time too), sleeping nameplates, faster combat line reading
 - L2382: Same behaviour, less work: reused aura tables, frame counter, fewer setters and lookups (24 Dec 2026, NOT seen in game)
+- L2400: First steps tutorial (modules/tutorial.lua), extras off after a reset too (24 Dec 2026, NOT seen in game)

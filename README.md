@@ -153,6 +153,15 @@ All optional: pfUI Octo works without them.
 | `/pfskin` | give the add-on window under the mouse pfUI's look (`list`, `pick`, or a window name) |
 | `/pftheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 1.7.25
+
+**New files: close the game completely and start it again.** /reload is not enough.
+
+- 🎓 **First steps for new players:** five short steps that show how pfUI Octo works: open the options, move a frame, right-click a preview, add an extra, and what to do when it is too much. It comes up once on a new character after the setup. Everyone else finds it at Home > First steps or with `/pfui tutorial` (Bread).
+- 🧹 **A calmer start:** resetting your settings used to switch every extra on. Now the extras stay off until you pick them, and Adverts and the world boss timers start off on a new character too. Your own settings stay as they are. Too much on your screen? Home > Quick setup > Minimal (Bread).
+- 🩺 **Add-on check-up in plain words:** `/pfperf check` now says what is good and what is bad, with a short guide under the list. Red is only for things you can feel.
+- 🔎 **Catch a stutter:** type `/pfperf stutter` and play on. It waits up to 10 minutes for three stutters and tells you what was busy each time: an add-on, a memory clean-up, or the game itself.
+
 ## 📜 New in 1.7.24
 
 Coming from 1.7.23, a /reload is enough. From an older version, close the game completely first.

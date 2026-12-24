@@ -2220,6 +2220,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
             _G["pfUI_profiles"] = {}
             _G["pfUI_cache"] = {}
             pfUI:LoadConfig()
+            pfUI.PartsOff()
             this:GetParent():Hide()
             pfUI.gui:Reload()
           end)
@@ -2231,6 +2232,7 @@ pfUI:RegisterModule("gui", "vanilla:tbc", function ()
             _G["pfUI_config"] = pfUI.octo.Profile()
             _G["pfUI_init"] = {}
             pfUI:LoadConfig()
+            pfUI.PartsOff()
             this:GetParent():Hide()
             pfUI.gui:Reload()
           end)

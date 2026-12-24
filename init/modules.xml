@@ -207,6 +207,7 @@
   <Include file="..\modules\unusable.lua"/>
   <Include file="..\modules\socialmod.lua"/>
   <Include file="..\modules\firstrun.lua"/>
+  <Include file="..\modules\tutorial.lua"/>
   <Include file="..\modules\addonbuttons.lua"/>
   <Include file="..\modules\minimap-style.lua"/>
   <Include file="..\modules\octo-context.lua"/>

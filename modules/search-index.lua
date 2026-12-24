@@ -2893,6 +2893,10 @@ Quick setup	Too much on screen? Pick how much of pfUI Octo you want. The core UI
 Clean screen while idle	Your player frame, action bars, buffs, meters and panels fade away while you are at full health, out of combat and have no target, and come back at once when anything happens or the mouse is on them. Chat and minimap stay. What fades, and when: Quality of Life > Frame fade.
 Like the original pfUI	pfUI's own nameplates, bags, tooltips and windows, and every extra off, so your own Outfitter, aux and threat meter can do their jobs. Your layout stays.
 #C	
+First steps
+#C	First steps
+Show me the basics	Five short steps: open the options, move a frame, right-click a preview, add an extra, and where to get help.
+#C	
 Set up your screen
 Play
 Christmas lights	The lights round this window.
@@ -5408,6 +5412,7 @@ Disable Module totems
 Disable Module tracking
 Disable Module transports
 Disable Module turtle-wow
+Disable Module tutorial
 Disable Module uf_tukui
 Disable Module unitframes-blizz
 Disable Module unitframes-clean

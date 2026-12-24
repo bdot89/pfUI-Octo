@@ -2,6 +2,12 @@
 -- What each pfUI Octo version brought: { version, { { title, text }, ... } }, newest first.
 -- updatenotify.lua shows them in the update window and sends the titles to older versions.
 pfUI.octoNotes = {
+  { "1.7.25", {
+    { "First steps for new players", "five short steps that show how pfUI Octo works: open the options, move a frame, right-click a preview, add an extra, and what to do when it is too much. It comes up once on a new character after the setup. Everyone else finds it at Home > First steps or with /pfui tutorial (Bread)." },
+    { "A calmer start", "resetting your settings used to switch every extra on. Now the extras stay off until you pick them, and Adverts and the world boss timers start off on a new character too. Your own settings stay as they are. Too much on your screen? Home > Quick setup > Minimal (Bread)." },
+    { "Add-on check-up in plain words", "/pfperf check now says what is good and what is bad, with a short guide under the list. Red is only for things you can feel." },
+    { "Catch a stutter", "type /pfperf stutter and play on. It waits up to 10 minutes for three stutters and tells you what was busy each time: an add-on, a memory clean-up, or the game itself." },
+  } },
   { "1.7.24", {
     { "Big fights cost less than half of what they did", "in our test fight (100 adds, 40 players, 140 nameplates) pfUI's cost went from 39 to 18 ms a frame during this work. Everything still works the way it did, it just stops doing the same work twice." },
     { "Less memory garbage", "nameplates and DoT timers reuse their buff and debuff lists instead of making new ones all the time. The last change halved the garbage in that fight, which should mean fewer small hitches." },
@@ -218,8 +224,5 @@ pfUI.octoNotes = {
   } },
   { "1.4.86", {
     { "Gear sets: no more endless re-equipping", "(found and fixed by Big Ouwl): an item you re-enchanted after saving the set was picked up and put back in its own slot for 5-10 seconds on every swap. It now counts as worn." },
-  } },
-  { "1.4.85", {
-    { "OctoTotems: shield and weapon imbue buttons", "(asked for by Lobo): your shield (charges and time left) and your weapon imbue (time left) can sit next to the totems and glow red while they are off. Click to cast, right-click to pick another. Turn them on under OctoTotems > Bars. The Sets page now has a Shield and an Imbue row to pick which one you keep up, or none." },
   } },
 }

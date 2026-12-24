@@ -268,6 +268,21 @@ pfUI.keepStarts = true
 Mock.Fire("ADDON_LOADED", "pfUI")
 pfUI.SetPart = realSetPart
 ok(partsOff == table.getn(pfUI.PARTS), "a new character starts with every extra part off (" .. partsOff .. ")")
+-- (24 Dec 2026, Bread: "instead of having everything turned on from the start") the newer extras too, and after a reset
+ok(pfUI_config.chat.adverts.enable == "0" and pfUI_config.bosstimers.enable == "0", "a new character: adverts and boss timers off")
+do
+  local was = pfUI_config
+  _G.pfUI_config = pfUI.octo.Profile()
+  pfUI:LoadConfig()
+  pfUI.PartsOff()
+  local on = 0
+  for _, p in ipairs(pfUI.PARTS) do if pfUI.PartOn(p) then on = on + 1 end end
+  _G.pfUI_config = was
+  local h = io.open("modules/gui.lua", "rb")
+  local _, calls = string.gsub(h:read("*a"), "pfUI:LoadConfig%(%)%s+pfUI%.PartsOff%(%)", "")
+  h:close()
+  ok(on == 0 and calls == 2, "settings reset: every extra off as well (" .. on .. ", " .. calls .. ")")
+end
 ok(pfUI_translation.ruRU == nil and pfUI_translation.zhTW == nil and pfUI_locale.frFR == nil and pfUI_locale.enUS
   and allTranslations.ruRU and allLocales.frFR, "unused languages dropped at login (client enUS)")
 if os.getenv("PFUI_MEMWALK") then octo_dir = DIR dofile(DIR .. "/tests/memwalk.lua") os.exit(0) end
@@ -9275,6 +9290,7 @@ dofile(DIR .. "/tests/xpbar.lua")
 -- Skin any add-on (21 Dec 2026, vibraloop)
 dofile(DIR .. "/tests/addonskin.lua")
 dofile(DIR .. "/tests/themes.lua")
+dofile(DIR .. "/tests/tutorial.lua")
 
 local started, broken = 0, 0
 for _, m in ipairs(pfUI.modules) do

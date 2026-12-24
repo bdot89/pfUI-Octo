@@ -62,6 +62,11 @@ pfUI:RegisterModule("home-options", "vanilla:tbc", function ()
           .. "threat meter can do their jobs. Your layout stays." },
       })
     end
+    if pfUI.tutorial then
+      W.Card(p, "First steps", { icon = IC .. "INV_Misc_Book_09" })
+      W.Buttons(p, { { "Show me the basics", function() pfUI.tutorial.Start() end, 150,
+        "Five short steps: open the options, move a frame, right-click a preview, add an extra, and where to get help." } })
+    end
     W.Card(p, "Set up your screen", { icon = IC .. "INV_Misc_Map_01" })
     W.Tiles(p, {
       { "Move Frames", "Drag every frame", IC .. "Ability_Rogue_Sprint", function() O.MoveFrames() end, "save" },

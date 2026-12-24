@@ -2744,6 +2744,7 @@ do
     local O = B.Options
     if O.ALIAS and O.ALIAS[key] then key = O.ALIAS[key] end
     if not O.BUILD[key] then return end
+    W.menuSeen = true -- (the First steps card ticks "Right-click a preview" by it)
     opt = opt or {}
     local p = O:Page(key)
     local card

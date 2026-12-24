@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "firststeps", page = "home", card = "First steps", label = "First steps", ver = "1.7.25",
+    text = "First steps: five short steps that show how pfUI Octo works (Home, or /pfui tutorial)." },
   { id = "memorymap", page = "stperf", label = "Memory map", ver = "1.7.22",
     text = "Memory map: every add-on as a block, as big as the memory it uses." },
   { id = "duciebundle", page = "stdperf", label = "Bundle raid updates (try it)", ver = "1.7.23",

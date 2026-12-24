@@ -2396,3 +2396,11 @@ User: "1000 adds getting aoed with data and plate changes and debuff data. 3 bos
 - Seen, left alone: plates.lua P.Update passes cls to P.MarkArt outside the block that declares it (always nil).
 - In game, 24 Dec 11:18, 140 plates: 18.9 fps on, 28.5 off = 17.7 ms (rounds 15-21; was 20.0, 17-25), garbage 129 -> 61 KB a
   frame, scripts 9.8 ms with the normal refresh speeds and OnValueChanged now timed (.66). pfdebuffsScanner .41 -> .10.
+
+## 24 Dec 2026: First steps tutorial, extras really off at the start, for 1.7.25 (NOT seen in game)
+Bread: "octo-pfui is beginning to get to much ... instead of having everything turned on from the start"; user: "Build it".
+- modules/tutorial.lua (pfUI.tutorial): five steps the player does, TU.STEPS with done() ticking each. Only after the installer of a new
+  character (pfUI_init.tour: wait -> done; skipped or closed = done). pfUI_init.tourstep keeps the step over a reload. /pfui tutorial, Home > First steps.
+- pfUI.PartsOff(): a new character and both settings resets (gui.lua) start with every pfUI.PARTS extra off. Before, a reset had them all on.
+- chat.adverts and bosstimers start off on a new character too. A new BIG extra goes into pfUI.PARTS: UpdateConfigOptIn is ON for new characters.
+- W.PartMenu sets W.menuSeen, which the third step waits for. Tests: tests/tutorial.lua, tests/run.lua.
