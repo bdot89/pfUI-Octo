@@ -200,3 +200,5 @@ do
     _G.pfUI_init = realInit
   end
 end
+
+dofile("tests/barsnap.lua")

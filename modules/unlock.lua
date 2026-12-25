@@ -463,6 +463,23 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unlock", "vanilla:tbc", func
     return { w/2 - dx, w/2 + dx }, { h/2 - dy, h/2 + dy }
   end
 
+  -- two action bars next to each other (25 Dec 2026, LockStar: "they are the same size but there is still this tiny gap
+  -- between them"): outer edge on outer edge left two borders and a spacing more than there is between two buttons. They
+  -- join like rows of one bar instead, as the top bar stands on the main bar by default (actionbar.lua).
+  -- how far two bars lie into each other's box (outer edges, UIParent units), nil when one is no bar
+  local function BarJoin(a, b)
+    local AB = pfUI.barsOcto
+    local i, j = AB and AB.BarIndex and AB.BarIndex(a), AB and AB.BarIndex and AB.BarIndex(b)
+    if not i or not j then return end
+    local function In(f, n)
+      local s = UIScale(f)
+      return (default_border or 0) * s, pfUI.api.Px(C.bars["bar" .. n].spacing, f:GetName()) * s
+    end
+    local ba, sa = In(a, i)
+    local bb, sb = In(b, j)
+    return ba + bb + math.min(sa or 0, sb or 0)
+  end
+
   -- snap for a box with these outer edges: dx, dy (UIParent units) and the
   -- guide lines, or nil when snapping is off. keepx / keepy = the lines it
   -- snapped to last: kept while still in reach, so the guide does not jump
@@ -478,14 +495,32 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unlock", "vanilla:tbc", func
       table.insert(xs, mx[1]) table.insert(xs, mx[2])
       table.insert(ys, my[1]) table.insert(ys, my[2])
     end
+    local jx, jxline, jy, jyline
     for name, other in pairs(pfUI.movables) do
       other = other or _G[name]
       -- (frames that move with the selection are no lines to snap to)
       if other and other ~= frame and other:IsShown() and not InSelection(other) and not HeldBy(other, InSelection) then
         local ol, or_, ocx, ob, ot, ocy = Edges(other)
         if ol then
-          table.insert(xs, ol) table.insert(xs, or_) table.insert(xs, ocx)
-          table.insert(ys, ob) table.insert(ys, ot) table.insert(ys, ocy)
+          -- (beside or above each other: how much of their widths / heights lie side by side)
+          local wx, wy = math.min(r, or_) - math.max(l, ol), math.min(t, ot) - math.max(b, ob)
+          local join = (wx > 0 or wy > 0) and BarJoin(frame, other)
+          if join and wx >= wy then
+            table.insert(xs, ol) table.insert(xs, or_) table.insert(xs, ocx)
+            for _, e in ipairs({ { b, ot - join }, { t, ob + join } }) do
+              local d = e[2] - e[1]
+              if abs(d) <= SNAP and (not jy or abs(d) < abs(jy)) then jy, jyline = d, e[2] end
+            end
+          elseif join then
+            table.insert(ys, ob) table.insert(ys, ot) table.insert(ys, ocy)
+            for _, e in ipairs({ { l, or_ - join }, { r, ol + join } }) do
+              local d = e[2] - e[1]
+              if abs(d) <= SNAP and (not jx or abs(d) < abs(jx)) then jx, jxline = d, e[2] end
+            end
+          else
+            table.insert(xs, ol) table.insert(xs, or_) table.insert(xs, ocx)
+            table.insert(ys, ob) table.insert(ys, ot) table.insert(ys, ocy)
+          end
         end
       end
     end
@@ -498,6 +533,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unlock", "vanilla:tbc", func
     local dy, yline = Nearest({ b, t, cy }, ys, gridy, SNAP + 1)
     if abs(dx) > SNAP then dx, xline = 0, nil end
     if abs(dy) > SNAP then dy, yline = 0, nil end
+    if jx then dx, xline, keepx = jx, jxline, nil end
+    if jy then dy, yline, keepy = jy, jyline, nil end
     -- stay on the last line while it is in reach (a few pixels more than the
     -- snap), unless another line is right on an edge
     if keepx and keepx ~= xline and abs(dx) > 1 then
