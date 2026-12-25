@@ -433,59 +433,16 @@ end
 function W.T(s)
   if type(s) ~= "string" or s == "" then return s end
   if _G.PFUI_COLLECT then W.seen[s] = true end
+  local TL = pfUI.lang
+  if TL.lang and TL.lang == W.Lang() then return TL.Tr(s) end
   local t = pfUI_translation and pfUI_translation[W.Lang()]
   local v = t and rawget(t, s)
   if v then return v end
   return s
 end
 
--- (27 Nov 2026, a Russian player: "66% are not translated") only text drawn through W.Font went through W.T, so
--- pfUI Octo's own windows (OctoBoards, OctoRinse, OctoLoot, the auction and mail windows, meter breakdowns...) and
--- their tooltips stayed English even where a translation exists. For any language but English the text setters of
--- every font string, button and the game tooltip look the exact English text up in the same table at login. Only
--- an exact key is replaced, so the game's own (already translated) text is never touched. English: nothing hooked.
-function W.HookAll()
-  if W.hooked then return end
-  local lang = W.Lang()
-  local t = pfUI_translation and pfUI_translation[lang]
-  if lang == "enUS" or lang == "enGB" or not t then return end
-  W.hooked = true
-  local function Tr(s)
-    if type(s) ~= "string" then return s end
-    local v = rawget(t, s)
-    return v or s
-  end
-  W.Tr = Tr
-  local function Wrap(obj, name)
-    local mt = obj and getmetatable(obj)
-    local idx = mt and mt.__index
-    if type(idx) ~= "table" or type(idx[name]) ~= "function" or idx["octo" .. name] then return end
-    local raw = idx[name]
-    idx["octo" .. name] = raw
-    idx[name] = function(self, s, a, b, c, d, e) return raw(self, Tr(s), a, b, c, d, e) end
-  end
-  local probe = CreateFrame("Frame")
-  Wrap(probe:CreateFontString(), "SetText")
-  Wrap(CreateFrame("Button"), "SetText")
-  local tips = { GameTooltip }
-  for _, tip in ipairs(tips) do
-    if tip then
-      for _, m in ipairs({ "SetText", "AddLine" }) do
-        local raw = tip[m]
-        if type(raw) == "function" then tip[m] = function(self, s, a, b, c, d, e) return raw(self, Tr(s), a, b, c, d, e) end end
-      end
-      local dbl = tip.AddDoubleLine
-      if type(dbl) == "function" then
-        tip.AddDoubleLine = function(self, l, r, a, b, c, d, e, f, g) return dbl(self, Tr(l), Tr(r), a, b, c, d, e, f, g) end
-      end
-    end
-  end
-end
-do
-  local hookFrame = CreateFrame("Frame")
-  hookFrame:RegisterEvent("PLAYER_LOGIN")
-  hookFrame:SetScript("OnEvent", function() pcall(W.HookAll) end)
-end
+-- (27 Nov 2026, a Russian player: "66% are not translated"; 25 Dec 2026: everything) the texts of every other window, the
+-- tooltips, chat and the game's own windows: api\translate.lua.
 
 function W.UIFont()
   if not fontChecked then
@@ -529,7 +486,8 @@ function W.Font(fs, size, r, g, b)
     -- every text set on it is translated
     fs.octoText = true
     local raw = fs.SetText
-    fs.SetText = function(self, t) return raw(self, W.T(t)) end
+    -- (another language: the font strings' own SetText does it, api\translate.lua, and GetText still answers in English)
+    fs.SetText = function(self, t) return raw(self, pfUI.lang.lang and t or W.T(t)) end
   end
   fs:SetShadowColor(0, 0, 0, 0.8)
   fs:SetShadowOffset(1, -1)
@@ -1451,6 +1409,7 @@ W.GUIDE = {
   chmessages = { "Timestamps, names and highlights in chat.", "Find what matters in a busy chat.", "Turn on the parts you want." },
   chwhispers = { "Whisper windows of their own.", "Never miss a whisper in a busy chat.", "Pick where whispers go." },
   chadverts = { "Group and trade adverts, sorted.", "Find a group without watching chat.", "Turn it on, then pick your role." },
+  chtranslate = { "Other players' chat in your language.", "Play with people who write in another language.", "Turn it on, then pick which chat is translated." },
   chraid = { "A raid-only chat window.", "Raid calls without the rest of chat.", "Turn on when it opens." },
   chinput = { "The typing box, bubbles and invites.", "Small chat comforts.", "Change what you like." },
   mmmap = { "The minimap's shape, size, border and glow.", "A map that fits the UI.", "Pick a look, then its size." },
@@ -1733,10 +1692,7 @@ end
 
 -- Title text in capitals, colour codes kept working (|c / |r stay lower case).
 function W.Caps(text)
-  local s = string.upper(W.T(text or ""))
-  s = string.gsub(s, "|C(%x%x%x%x%x%x%x%x)", "|c%1")
-  s = string.gsub(s, "|R", "|r")
-  return s
+  return pfUI.lang.Upper(W.T(text or ""))
 end
 
 -- (8 Nov 2026, user liked EllesmereUI's calm layout; a player called ours
@@ -2414,13 +2370,13 @@ function W.LongMenu(anchor, options, width, onPick)
   -- the hint.
   local lastQ
   local function Filter(force)
-    local q = string.lower(box:GetText() or "")
+    local q = pfUI.lang.Lower(box:GetText() or "")
     if q == "" and not box.typing then hint:Show() else hint:Hide() end
     if q == lastQ and not force then return end
     lastQ = q
     view = {}
     for _, o in ipairs(options) do
-      if q == "" or string.find(string.lower(o.label or ""), q, 1, true) then table.insert(view, o) end
+      if q == "" or string.find(pfUI.lang.Lower(o.label or ""), q, 1, true) or string.find(pfUI.lang.Lower(W.T(o.label or "")), q, 1, true) then table.insert(view, o) end
     end
     offset = 0
     Refresh()
@@ -2682,7 +2638,7 @@ do
   local function Plain(o) return W.T(o.label or tostring(o.key)) end
   -- one setting as a menu line; top: lists may open beside it
   function W.CtlLine(c, top)
-    if c.kind == "head" then return { label = string.upper(W.T(c.label)), head = true } end
+    if c.kind == "head" then return { label = W.Caps(c.label), head = true } end
     local d = { label = W.T(c.label), tip = c.desc and W.T(c.desc) or nil }
     if c.kind == "check" then
       d.val = c.get() and "|cff55dd66" .. W.T("On") .. "|r" or "|cffe07070" .. W.T("Off") .. "|r"
@@ -3003,7 +2959,7 @@ end
 -- Escape cancels, right-click clears.
 local nkey = 0
 local function KeyName(action)
-  local k = GetBindingKey and GetBindingKey(action)
+  local k = GetBindingKey and pfUI.keys.For(action)
   return k or "Not set"
 end
 function W.KeyBind(p, label, desc, action)
@@ -3026,10 +2982,9 @@ function W.KeyBind(p, label, desc, action)
   end
   b:SetScript("OnClick", function()
     if arg1 == "RightButton" then
-      local k1, k2 = GetBindingKey(action)
-      if k1 then SetBinding(k1) end
-      if k2 then SetBinding(k2) end
-      SaveBindings(GetCurrentBindingSet and GetCurrentBindingSet() or 1)
+      local k1, k2 = pfUI.keys.For(action)
+      if k1 then pfUI.keys.Set(k1) end
+      if k2 then pfUI.keys.Set(k2) end
       Stop()
       return
     end
@@ -3046,12 +3001,11 @@ function W.KeyBind(p, label, desc, action)
     if IsShiftKeyDown() then key = "SHIFT-" .. key end
     if IsControlKeyDown() then key = "CTRL-" .. key end
     if IsAltKeyDown() then key = "ALT-" .. key end
-    local old = GetBindingAction(key)
-    local k1, k2 = GetBindingKey(action)
-    if k1 then SetBinding(k1) end
-    if k2 then SetBinding(k2) end
-    SetBinding(key, action)
-    SaveBindings(GetCurrentBindingSet and GetCurrentBindingSet() or 1)
+    local old = pfUI.keys.Action(key)
+    local k1, k2 = pfUI.keys.For(action)
+    if k1 then pfUI.keys.Set(k1) end
+    if k2 then pfUI.keys.Set(k2) end
+    pfUI.keys.Set(key, action)
     if old and old ~= "" and old ~= action then
       B:Print(key .. " was \"" .. (GetBindingText and GetBindingText(old, "BINDING_NAME_") or old) .. "\" - it is now this key.")
     end
@@ -3745,6 +3699,7 @@ end
 -- A short glow over a region (a search result found on its page).
 -- The scrolling page a region sits in (the nearest scroll frame above it).
 function W.Viewport(region)
+  if region and region.octoPinned then return end
   local f = region and region:GetParent()
   while f do
     -- a pinned strip (W.Pin) does not scroll: nothing cuts it off
@@ -3841,7 +3796,7 @@ end
 -- whole text > holds the words), then its card / page, then its help.
 -- nil = no match.
 function W.Score(text, label, where, desc)
-  label, where, desc = string.lower(label or ""), string.lower(where or ""), string.lower(desc or "")
+  label, where, desc = pfUI.lang.Lower(label or ""), pfUI.lang.Lower(where or ""), pfUI.lang.Lower(desc or "")
   local all = label .. " " .. where .. " " .. desc
   local score = 0
   for word in string.gfind(text, "%S+") do

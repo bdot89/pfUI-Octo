@@ -2506,3 +2506,113 @@ or /macro at the bottom. Right-click a box empties it. Stored as before in C.uni
 - Fixed on the way: a changed or emptied click, or a frame switched off, only counted after a reload (EnableClickCast starts from nothing now,
   CC.Apply runs it on every frame). "Faerie Fire (Feral)" alone cast nothing: pfUI.uf.SpellText puts the rank behind such names.
 - Tests: end of tests\clickcast.lua.
+
+## Key Map: held keys light up, extra bars, ranks; keys per layout (25 Dec 2026, NOT seen in game, not released; no new files = /reload is enough)
+
+User: "when i am pressing my keybinds they dont react in this board ... it should show in my keyboard on screen im pressing it", "double check
+everything here", then "we should also have it per layout ... default for all though unless you change make it clear which layout".
+- KM.Lights: ClassicAPI's IsKeyDown(name, true) for every cell, each drawn frame while the window is open; a tap stays lit .15 s. The mouse
+  wheel has no "held" to ask for. Taps go to b.lit; borders through KM.Border.
+- PFPAGING / PFSTANCEn were not in BARS: those keys showed only "Paging Actionbar Bu..." (Will of the Forsaken sat there), were missing from
+  Unbound. ACTIONBUTTONn follows the page / stance (KM.Live = bars[1][n].id). Self-cast, pet, stance, gear set and item keys have pictures.
+- The rank picked in the spell book was thrown away (the key cast the highest): KM.SpellCommand. Highest = the name alone. Macros go by name
+  (a number moves when a macro is added). Middle-click picks the rank of a spell bound to the key itself.
+- ALT-CTRL-SHIFT layers by holding both; Unbound scrolls; key texts on two lines; events redraw once per frame (KM.dirty).
+- Keys per layout: pfUI.keys (end of api\api.lua). Saved game keys = every layout. A layout's own keys = pfUI_cache.layoutkeys[char][layout]
+  = { KEY = command | "NONE" }, laid on top with SetOverrideBinding (never written to the bindings file; cleared by a loading screen, KS.Apply
+  puts them back). GetBindingKey / GetBindingAction do not see them and no UPDATE_BINDINGS comes: display code uses pfUI.keys.For / .Action,
+  listeners in pfUI.keys.listeners. Hover binding, /keybinds and W.KeyBind use KS.Set: a key the layout has of its own changes there only.
+  In pfUI_cache, not in the profile: a profile switch keeps them. Not part of shared screens.
+- Tests: tests\keymap.lua.
+
+## Action bars dead in the UpsiUI folder (25 Dec 2026; hotfix 2.0.2; no new files = /reload is enough)
+
+Deathanu (macOS), Keen, user: no action button did anything, by key or mouse; the spell book worked.
+- ClassicAPI gives every frame a HookScript. CreateActionButton set the OnClick only "if not f.HookScript". ClassicAPI's own AddOnCompat.lua
+  hid HookScript on pfActionBar buttons, but only for an add-on folder called pfUI: gone with the UpsiUI folder. Now the 1.12 client always
+  takes that way (pfUI.client <= 11200).
+- Tests: tests\barpress.lua presses every button by mouse and key; PFUI_CAPIHOOK=1 gives the test client's frames a HookScript (released 2.0.1
+  fails it, all 120 buttons).
+
+## Quest database error spam (25 Dec 2026; hotfix 2.0.3; no new files)
+
+Antimuggles: "database.lua:1915: attempt to index global 'record'" in every frame. In GetQuestIDs a replace had put `record` for quests[id]; only
+run when several quests share a name and the client gives no usable quest link. Tests: questlife.lua (seven Defias Brotherhood quests, no link),
+globals.lua (compiled code of every file: a name that is read and set nowhere; its KNOWN list holds the harmless ones).
+
+## Wrong items: another realm's numbers, DMorph looks, the lost slot field (25 Dec 2026; no new files)
+
+User: "why is this saying he has a wand on his legs". The server numbers every transmogrified item (1000000+), each realm for itself; the game keeps
+ONE item list (WDB\itemcache.wdb, also in memory) for all realms and never asks again. Proof: raid logs of Y'Shaarj reached 1003125 on 20 Dec, the
+list goes to 1040000; Dindus' head 1001764 = Blooddrenched Mask, Tactician's Satin Pants (22 Nov - 3 Dec), Blooddrenched Mask again. 880001-999999 are
+DMorph's looks, read as gear by inspect and by the raid logs (17 Dec BWL: 30 players). pfUI.api.WrongItem(link, slot) = "realm" / "look" / nil; used by
+libtooltip, charstats (list + stats), the inspect slots, octoshare-groupgear, combatant.lua (3 copies: here, OctoRank, WhoDidIt). A wrong item of the
+RIGHT slot cannot be seen from Lua. The cure is a DLL: at 0x555740 (every world entry, no world objects) drop the entries >= 1000000 of the item cache
+at 0xC0E2A0 (list of entries +0xC, link offset +4, delete = vtable[0](entry)). Not built.
+compat/vanilla.lua's GetItemInfo left out the equipment slot: dropping a new bag on a full one (1.4.18) never worked in the game. Tests: wornitem.lua,
+charstats.lua, octoshare-groupgear.lua.
+
+## Every text in Russian (25 Dec 2026, options seen in game, names + quest texts NOT; NEW FILES = full client restart; not released)
+
+User, after Лев on Discord (options page half English): "translations to be 100% on everything ... start with russian", "we do this for all languages
+after russian first to test". api\translate.lua (pfUI.lang) translates when a text is DRAWN: SetText of every font string, button and check button,
+tooltip lines, chat and error lines. Code keeps writing plain English; GetText still answers the English. English players: nothing runs.
+- FIRST TRY IN GAME (25 Dec): only headings were Russian. The setters were written into getmetatable(widget).__index as if it were a table; in this client
+  ALL widgets share ONE metatable and its __index is a C function (WoW.exe 0x7039E0 makes it, 0x7020B0 is it). Now that function is wrapped once
+  (Hook / Lookup; WATCH = the few method names we have, kinds[type] = ours; English players get the game's own back in Start). The test hosts had tables,
+  so every check was green: mock.lua and lang.lua now have the one metatable with a function, and tests\inlanguage.lua reads what is really drawn.
+- Words: env\octo6 / octo7 / world / game_ruRU.lua (7,478 + 217 + 1,536 + 4,070) on top of the older files. "%s of %s" lines are fitted by shape, glued
+  lines by their known beginning / end. Player names are never translated (TL.Name). (Item, spell, quest and creature names: below, since the same day.)
+- A new text: write English, then `perl tools/Missing.pl ruRU`, or see it fail in tests\russian.lua (every drawn text needs Russian or a line in
+  docs\english-only.txt; PFUI_RUSSIAN=<file> writes the missing ones). Correct one: tools\FixWords.pl.
+- The NEXT LANGUAGE (deDE, esES, frFR, koKR, zhCN, zhTW; only after Russian was tested in game): tools\Missing.pl <lang> <folder> <parts> writes numbered
+  lists, translators get docs\translate.md, tools\PutWords.pl <lang> <env\file.lua> <folder> <first> <last> checks and writes the Lua file; list it in
+  init\env.xml. TL.FONTS: fonts without that alphabet. MakeGameWords.ps1 makes the game's own texts.
+- PFUI_LANG=ruRU: tests\run.lua in Russian, then tests\inlanguage.lua. It found: the meter kept its spells under the translated name (dispels,
+  resurrections, cooldowns were never counted), reports, roll calls and rerolls went to the group in Russian, Totemic Recall was not seen, Open("Meters")
+  stayed on the old page, "Find a setting" missed capitals. RULE: a translated word is never a table key, never compared with the game's text, never sent
+  to other players: keep English in the data, translate when drawn; T["Spell"] AND "Spell" for the game's own names. TL.Lower, not string.lower, for
+  searching.
+- WORKS IN GAME (user, 25 Dec: "working now but can we go more tooltip everything"; "i want 100% translation"; "code all our translation database like
+  we did our quest ... super light never loaded unless needed only 1 language loaded ever"). So since then EVERYTHING the game shows, in add-ons of its own:
+  - `..\UpsiUI_ruRU` (words.lua: UpsiUI's newer texts + the client's own; names.lua: names of items, creatures, objects, quests, zones, spells, sets,
+    enchants, and what spells do) read in TL.Start, only when Russian is picked. `..\UpsiUI_ruRU_Texts` (quests, NPC talk, books) read at the first
+    quest / gossip / book / creature's line (TL.PackText, TALK events). Load on demand: other players read nothing. Neither folder is in this git repo.
+  - Source: OctoWoW's own translation. The client's DBC files (patch-5) carry 8 languages in every text field (en ko fr de zh ru es pt), and the world
+    database (DarkCore's tw_world backup, ~\tools\darkcore-backups) has locales_* tables (loc8 = Russian). Then pfQuest-turtle's quests, then our own for the
+    custom content: lang\ruRU\*.tsv (English <tab> Russian). `perl tools/MakeLangPack.pl ruRU <sql> <dbc> ..` makes both (25 s); how it is packed
+    stands at its top. After a new UpsiUI text only `perl tools/MakeLangPack.pl ruRU words`. Never put DarkCore's own unreleased rows in (id ranges, first backup).
+  - A text is found by the key of its English (no English in the pack). Spells: the key leaves the numbers out, TL.SpellText puts them back. "Use: ... (2 Min
+    Cooldown)", "(3) Set: ...", "Level 60 Tauren Warrior (Player)", "Linen Cloth: 3/10" are put together from their parts.
+  - Names of players AND guilds are never translated (TL.Name, also friends, who, mail). Links in chat show the Russian name; clicked they carry the English
+    one again (TL.Back in SetItemRef), or the server would refuse them. Shift-click into the auction search therefore types English.
+  - Settings > General "Item's English name in tooltips" (global.langenglish, off).
+  - Not possible from an add-on: names the game itself draws in the 3D world (over heads without nameplates). The client set to Russian does that.
+  - tests\langpack.lua (PACK_DUMP=<file>: every name that went in must come out), tests\langaddon.lua = the game's LoadAddOn for the tests.
+  - lang\ruRU\names.tsv, texts.tsv, spells.tsv: 22,350 lines of our own for what Turtle and OctoWoW added (translated 25 Dec by helpers with lang\RULES.md, checked by
+    script and by samples, not by a Russian reader). A mistake: correct it there, then the full MakeLangPack. Emotes, restart messages and Hearthstone: tools\MakeEmotes.pl.
+  - The database tables: `mkdir sql; cd sql; zcat <tw_world backup> | perl <UpsiUI>/tools/LangSql.pl`. The DBC files: patch-5.mpq with the MPQ extractor. pfQuest's
+    language files (pfQuest-turtle) in ..\pfq\enUS and ..\pfq\<lang> beside sql.
+  - For a release: the two folders must go out beside UpsiUI (zip, Octo Installer, launcher: open question). The other languages are the same command
+    with another code; the server has koKR frFR deDE zhCN esES too, only the custom content and UpsiUI's own words need translating.
+
+## Chat translator (25 Dec 2026, NOT seen in game)
+- An add-on of its own, LoadOnDemand, in `ondemand\UpsiUI_Translate\`. UpsiUI carries the page entry (chat-options.lua) and one look at a setting per
+  loading screen (chat-plus.lua P.Translator). User: "NONE OF THIS SHALL PUT EXTRA LOAD ON OUR ADDON!" Settings in `pfUI_cache.translate`, never in a layout.
+- The full notes (service, engine, models, DLL calls) are kept outside this public repo. User, 25 Dec: "hide the server address": T.SERVER is a go-between
+  that passes lines on; our server's own address is never written here (tests\chattranslate.lua looks for it).
+
+## Languages are add-ons of their own (25 Dec 2026, NOT seen in game; user: "move the old language files out too")
+- `ondemand\UpsiUI_<lang>` (deDE esES frFR koKR ruRU zhCN zhTW: translations_, octo_, octo2_... , for ruRU also words.lua + names.lua) and
+  `ondemand\UpsiUI_Client` (locales_*: the game's own words for a client that is not English). All LoadOnDemand. env\ keeps English only.
+  At login an English player reads 201 KB of language files instead of 4950 (test host: 1 ms instead of 14, 10 MB less memory at the peak).
+- api\translate.lua: TL.Start reads UpsiUI_<lang> (retry at PLAYER_LOGIN), the end of the file reads UpsiUI_Client when GetLocale() is not English.
+  LoadAddOn while our own files are being read is safe: WoW.exe 0x48E980 -> 0x51F240 has no phase check and calls itself for dependencies.
+  pfUI_LangFile runs a "text" file only for pfUI.langpick and adds its words to the list that is there (same table, others hold it).
+- OctoLauncher installs ONE folder per link and makes no links (read in its app.asar), the game only sees direct children of AddOns: so they lie inside
+  UpsiUI and `tools\Link-OnDemand.ps1` makes junctions beside it. It runs from "Add languages.bat" (players), Sync-RaidMarks.ps1 ("Play OctoWoW" shortcut,
+  "Install UpsiUI DLLs.bat", Octo Installer); Linux / Mac: tools\link-ondemand.sh, run by
+  install-linux.sh and by the "Play OctoWoW.sh" it makes (Octo Installer tests\languages.sh, all good on Ubuntu 25 Dec; not released).
+  Not linked = the UI is English and a window in the player's language says what to double-click (TL.WANTS, TL.Load, Missing).
+- A NEW language file goes in ondemand\UpsiUI_<lang>\ and its .toc, never in init\env.xml (tests\waste.lua). MakeLangPack.pl writes into ondemand\ now.
+- O:FindLegacy compared names without any letter outside A-Z: in Russian and Chinese right-click settings found nothing. Asks in both languages now.

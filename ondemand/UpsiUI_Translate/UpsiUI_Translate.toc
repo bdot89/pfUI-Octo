@@ -1,0 +1,9 @@
+## Interface: 11200
+## Title: |cff33b3ffUpsi|cffffffffUI|r Chat translator
+## Notes: Translates chat while you play. Read only when it is switched on in UpsiUI (Chat > Translator).
+## Author: Bdot89
+## Version: 1.0.0
+## LoadOnDemand: 1
+
+translate.lua
+options.lua

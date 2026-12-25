@@ -261,8 +261,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-raid", "vanilla:tbc", f
     F.msg:Clear()
     for _, l in ipairs(RC.lines) do F.msg:AddMessage(l.text, l.r, l.g, l.b) end
   end
-  function RC.Add(text, r, g, b)
+  -- said: somebody's own words, never translated
+  function RC.Add(text, r, g, b, said)
     Window()
+    if not said then text = pfUI.lang.Tr(text) end
     local l = { text = Stamp() .. text, r = r or 1, g = g or 1, b = b or 1 }
     table.insert(RC.lines, l)
     if table.getn(RC.lines) > MAXLINES then table.remove(RC.lines, 1) end
@@ -314,12 +316,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-raid", "vanilla:tbc", f
         table.insert(c.names, who)
         local list = {}
         for _, n in ipairs(c.names) do table.insert(list, Name(n)) end
-        local text2 = "|cff40d966   + " .. table.getn(c.names) .. " heard:|r " .. table.concat(list, ", ")
+        local text2 = pfUI.lang.Tr("|cff40d966   + " .. table.getn(c.names) .. " heard:|r ") .. table.concat(list, ", ")
         if c.line then
           c.line.text = string.sub(c.line.text, 1, string.find(c.line.text, "|r ", 1, true) + 2) .. text2
           Redraw()
         else
-          c.line = RC.Add(text2, 1, 1, 1)
+          c.line = RC.Add(text2, 1, 1, 1, true)
         end
       end
       return
@@ -336,7 +338,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-raid", "vanilla:tbc", f
       tag, r, g, b = "", 1, .5, 0
     end
     if not On("raid") and tag == "" then return end
-    RC.Add(tag .. Name(who) .. ": " .. text, r, g, b)
+    RC.Add(tag .. Name(who) .. ": " .. text, r, g, b, true)
     if leaderish then RC.call = { who = who, at = GetTime(), names = {}, seen = {} } end
   end
 

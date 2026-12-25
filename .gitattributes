@@ -6,9 +6,24 @@ tools/** export-ignore
 tools/install_dlls.ps1 -export-ignore
 tools/Sync-RaidMarks.ps1 -export-ignore
 tools/Sync-LoginScreen.ps1 -export-ignore
+tools/Link-OnDemand.ps1 -export-ignore
+tools/link-ondemand.sh -export-ignore
 .github export-ignore
 CLAUDE.md export-ignore
 TODO.md export-ignore
 # (24 Dec 2026) the packed quest database is read letter by letter: git must not change its line ends
 pfquest/db/pack-*.lua -text
 tools/pfquest.patch -text
+ondemand/UpsiUI_ruRU/words.lua -text
+ondemand/UpsiUI_ruRU/names.lua -text
+ondemand/UpsiUI_ruRU_Texts/texts.lua -text
+tools/link-ondemand.sh text eol=lf
+
+# (25 Dec 2026) sources of the language add-ons (ondemand\UpsiUI_<lang>, which ARE in the zips): not in the release zips
+lang export-ignore
+env/game_names.lua export-ignore
+env/game_ruRU.lua export-ignore
+env/world_ruRU.lua export-ignore
+env/emotes_ruRU.lua export-ignore
+env/octo6_ruRU.lua export-ignore
+env/octo7_ruRU.lua export-ignore

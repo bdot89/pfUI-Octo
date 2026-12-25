@@ -25,16 +25,16 @@ L.PutCfg(s, s.saved.B, far)
 ok(L.Same(s.base, far) and L.Same(L.Cfg(s, s.saved.A), a) and L.Same(L.Cfg(s, s.saved.B), far) and L.Same(L.Cfg(s, s.saved.C), c), "far from the shared copy: a new one is taken, every layout stays the same")
 L.DRIFT = drift
 
--- languages: the text waits, and only the asked one runs
-local was = pfUI_translation.ruRU
-pfUI_LangFile("xxXX", "text", "pfUI_translation.xxXX = { hi = 'da' }")
-pfUI_LangFile("yyYY", "text", "pfUI_translation.yyYY = { hi = 'ne' }")
-ok(pfUI_translation.xxXX == nil, "a language file is not run while the game loads")
-pfUI.LoadLanguage("xxXX")
-ok(pfUI_translation.xxXX and pfUI_translation.xxXX.hi == "da" and pfUI_translation.yyYY == nil, "only the language in use is run")
-pfUI.LoadLanguage("yyYY")
-ok(pfUI_translation.yyYY == nil, "the others are let go")
-pfUI_translation.xxXX = nil
+-- languages: only the picked one is run, and its list stays the same one
+do
+  local pick, mine = pfUI.langpick, { own = "x" }
+  pfUI.langpick, pfUI_translation.xxXX = "xxXX", mine
+  pfUI_LangFile("xxXX", "text", "pfUI_translation.xxXX = { hi = 'da', own = 'y' }")
+  pfUI_LangFile("yyYY", "text", "pfUI_translation.yyYY = { hi = 'ne' }")
+  ok(pfUI_translation.xxXX == mine and mine.hi == "da" and mine.own == "x", "the picked language's words join its list")
+  ok(pfUI_translation.yyYY == nil, "another language is not run")
+  pfUI.langpick, pfUI_translation.xxXX = pick, nil
+end
 
 -- PFUI_REALSAVE=<a COPY of SavedVariables\pfUI.lua>;<a character's>: every layout before = after, and the sizes
 local real = os.getenv("PFUI_REALSAVE")

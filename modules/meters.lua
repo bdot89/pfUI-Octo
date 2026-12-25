@@ -20,7 +20,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
 
   local floor, min, max = math.floor, math.min, math.max
   local player = UnitName("player")
-  local MELEE = T["Melee"]
+  local MELEE = "Melee" -- (kept in English in the data, translated when drawn)
 
   -- ---------------------------------------------------------------- templates
 
@@ -130,9 +130,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
     { "PERIODICAURADAMAGEOTHEROTHER", "dmg", "tgt amt sch src spl", dot = true },
 
     -- damage shields (Thorns, Retribution Aura, Fire Shield...)
-    { "DAMAGESHIELDSELFOTHER", "dmg", "amt sch tgt", src = "self", spl = T["Damage Shield"] },
-    { "DAMAGESHIELDOTHERSELF", "dmg", "src amt sch", tgt = "self", spl = T["Damage Shield"] },
-    { "DAMAGESHIELDOTHEROTHER", "dmg", "src amt sch tgt", spl = T["Damage Shield"] },
+    { "DAMAGESHIELDSELFOTHER", "dmg", "amt sch tgt", src = "self", spl = "Damage Shield" },
+    { "DAMAGESHIELDOTHERSELF", "dmg", "src amt sch", tgt = "self", spl = "Damage Shield" },
+    { "DAMAGESHIELDOTHEROTHER", "dmg", "src amt sch tgt", spl = "Damage Shield" },
 
     -- heals
     { "HEALEDCRITSELFSELF", "heal", "spl amt", src = "self", tgt = "self", crit = true },
@@ -540,7 +540,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
     return { name = name, start = GetTime(), last = GetTime(), actors = {}, enemies = {}, foes = {}, byspell = {} }
   end
 
-  M.overall = NewSegment(T["Overall"])
+  M.overall = NewSegment("Overall")
   M.history = {}    -- finished and running fights, newest first
   M.current = nil   -- the running fight
 
@@ -626,7 +626,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
 
   M.onStart = {}  -- called with the new segment (windows go back to it)
   function M.StartFight()
-    local seg = NewSegment(T["Fight"])
+    local seg = NewSegment("Fight")
     M.current = seg
     table.insert(M.history, 1, seg)
     local keep = tonumber(C.meters.history) or 10
@@ -683,7 +683,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
     for _ in pairs(list) do n = n + 1 end
     -- (some room to grow, so the same list is not cut after every fight)
     if n <= cap * 1.25 then return end
-    local others = T["Others"]
+    local others = "Others"
     local rank = {}
     for k, v in pairs(list) do
       if k ~= others and not (keep and keep(k)) then table.insert(rank, { k = k, w = Weight(v) }) end
@@ -759,7 +759,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
     for name, v in pairs(seg.enemies) do
       if v > bestv then best, bestv = name, v end
     end
-    seg.name = seg.boss or best or T["Fight"]
+    seg.name = seg.boss or best or "Fight"
     seg.trash = not seg.boss
     local took = M.Duration(seg)
     M.overall.dur = (M.overall.dur or 0) + took
@@ -772,7 +772,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
       Merge(prev, seg)
       prev.last = seg.last
       prev.merged = (prev.merged or 1) + 1
-      prev.name = T["Trash"] .. " (" .. prev.merged .. ")"
+      prev.name = "Trash" .. " (" .. prev.merged .. ")"
       table.remove(M.history, 1)
       M.Slim(prev)
     end
@@ -788,7 +788,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
   end
 
   function M.Reset()
-    M.overall = NewSegment(T["Overall"])
+    M.overall = NewSegment("Overall")
     M.history = {}
     M.current = nil
     M.lastFight = nil
@@ -843,11 +843,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
   for _, s in pairs({ "Dispel Magic", "Cleanse", "Purify", "Remove Curse", "Remove Lesser Curse", "Cure Poison",
                       "Abolish Poison", "Cure Disease", "Abolish Disease", "Purge", "Devour Magic",
                       "Tranquilizing Shot", "Poison Cleansing Totem", "Disease Cleansing Totem" }) do
-    DISPELS[T[s]] = true
+    DISPELS[s], DISPELS[T[s]] = true, true
   end
-  -- resurrections and cooldowns worth listing (English names through T[])
+  -- resurrections and cooldowns worth listing (English names, and what the client may call them)
   local RESS, COOLDOWNS = {}, {}
-  for _, s in pairs({ "Resurrection", "Redemption", "Rebirth", "Ancestral Spirit" }) do RESS[T[s]] = true end
+  for _, s in pairs({ "Resurrection", "Redemption", "Rebirth", "Ancestral Spirit" }) do RESS[s], RESS[T[s]] = true, true end
   for _, s in pairs({ "Shield Wall", "Last Stand", "Recklessness", "Retaliation", "Death Wish", "Challenging Shout",
                       "Evasion", "Vanish", "Sprint", "Adrenaline Rush", "Blade Flurry", "Cold Blood", "Preparation",
                       "Ice Block", "Arcane Power", "Combustion", "Presence of Mind", "Cold Snap", "Evocation",
@@ -856,7 +856,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
                       "Challenging Roar", "Power Infusion", "Inner Focus", "Desperate Prayer", "Mana Tide Totem",
                       "Elemental Mastery", "Deterrence", "Rapid Fire", "Bestial Wrath", "Fel Domination", "Amplify Curse",
                       "Soulstone Resurrection" }) do
-    COOLDOWNS[T[s]] = true
+    COOLDOWNS[s], COOLDOWNS[T[s]] = true, true
   end
   M.RESS, M.COOLDOWNS = RESS, COOLDOWNS
 
@@ -1803,7 +1803,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
       end
       if Whole(db.overall) then
         Shift(db.overall, by, seen)
-        db.overall.name = T["Overall"]
+        db.overall.name = "Overall"
         M.overall = db.overall
       end
       M.history = list

@@ -1353,8 +1353,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-options", "vanilla:tbc"
   end
 
   -- (replaced first: AddPage rebuilds the topic list)
-  O.replaced[T["Chat"]] = true
-  O.replaced[T["Panel"]] = true
+  O.replaced[T["Chat"]], O.replaced["Chat"] = true, true
+  O.replaced[T["Panel"]], O.replaced["Panel"] = true, true
   O:AddPage("Chat", "chdesign", "Design", BuildDesign)
   O:AddPage("Chat", "chpanels", "Panels", BuildPanels)
   O:AddPage("Chat", "chwindows", "Windows", BuildWindows)
@@ -1444,6 +1444,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-options", "vanilla:tbc"
     Sld(p, "Text size", nil, 9, 16, 1, AD, "fontsize", Px, Re)
   end
   O:AddPage("Chat", "chadverts", "Adverts", BuildAdverts)
+  -- the chat translator (25 Dec 2026, user: "none of this shall put extra load on our addon"): an add-on of its own, read
+  -- when it is switched on (chat-plus.lua) or when this page is opened. This is all of it that UpsiUI carries
+  O:AddPage("Chat", "chtranslate", "Translator", function(p)
+    if pfUI.lang.Load("UpsiUI_Translate") and pfUI.chatTranslate then return pfUI.chatTranslate.Page(p, O, W) end
+    W.Heading(p, "Translator", { about = "Translates chat while you play." })
+    W.Note(p, "The translator is an extra, so it costs nothing for players who do not use it. To get it, close the game, double-click \"Add languages.bat\" in the folder Interface\\AddOns\\UpsiUI and start the game again.")
+  end)
   O:AddPage("Chat", "chinput", "Typing and tools", BuildInput)
   -- (the panel arrow is a card on Panels now; its old key opens that tab)
   O.ALIAS = O.ALIAS or {}

@@ -311,6 +311,10 @@ pfUI:RegisterSkin("Inspect", "vanilla", function ()
           cache[bid] = cache[bid] or {}
           cache[bid]["id"] = itemID
           cache[bid]["tex"] = GetInventoryItemTexture(InspectFrame.unit, button:GetID())
+          if pfUI.api.WrongItem(link, bid) == "realm" then
+            cache[bid]["tex"] = "Interface\\Icons\\INV_Misc_QuestionMark"
+            SetItemButtonTexture(button, cache[bid]["tex"])
+          end
           cache[bid]["count"] = GetInventoryItemCount(InspectFrame.unit, button:GetID())
           cache[bid]["name"] = UnitName(InspectFrame.unit)
         elseif cache[bid] and UnitName(InspectFrame.unit) == cache[bid].name then

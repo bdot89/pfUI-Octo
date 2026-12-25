@@ -1504,7 +1504,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-options", "vanilla", 
     end)
   end
 
-  O.replaced[T["Meters"]] = true
+  O.replaced[T["Meters"]], O.replaced["Meters"] = true, true
   O:AddPage("Meters", "mtwindows", "Windows", BuildWindows)
   O:AddPage("Meters", "mtdata", "Data", BuildData)
   O:AddPage("Meters", "thwindow", "Threat window", BuildThreatWindow)

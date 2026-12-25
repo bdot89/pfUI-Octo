@@ -1,0 +1,8 @@
+## Interface: 11200
+## Title: |cff33b3ffUpsi|cffffffffUI|r ruRU: quests and talk
+## Notes: The ruRU quest texts, talk and books for UpsiUI. Read when you first talk to somebody.
+## Author: Bdot89
+## Version: 1.0.0
+## LoadOnDemand: 1
+
+texts.lua

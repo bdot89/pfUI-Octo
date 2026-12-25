@@ -998,7 +998,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minimap-options", "vanilla:t
 
   -- (replaced first: AddPage rebuilds the topic list, which must not see
   -- pfUI's own Minimap category under the same name)
-  O.replaced[T["Minimap"]] = true
+  O.replaced[T["Minimap"]], O.replaced["Minimap"] = true, true
   O:AddPage("Minimap", "mmmap", "Map", BuildMap)
   O:AddPage("Minimap", "mmparts", "Buttons and text", BuildParts)
 end)

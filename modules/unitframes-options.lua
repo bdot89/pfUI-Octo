@@ -2741,7 +2741,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-options", "vanill
     end
   end
 
-  O.replaced[T["Unit Frames"]] = true
+  O.replaced[T["Unit Frames"]], O.replaced["Unit Frames"] = true, true
   O:AddPage("Unit Frames", "ufframes", "Frames", BUILD.ufframes)
   O:AddPage("Unit Frames", "ufclick", "Click casting", BUILD.ufclick)
 end)

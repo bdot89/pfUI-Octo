@@ -1,0 +1,10 @@
+## Interface: 11200
+## Title: |cff33b3ffUpsi|cffffffffUI|r Chinese (traditional)
+## Notes: The Chinese (traditional) texts of UpsiUI. Read only when that language is picked in UpsiUI.
+## Author: Bdot89
+## Version: 1.0.0
+## LoadOnDemand: 1
+
+translations_zhTW.lua
+octo_zhTW.lua
+octo2_zhTW.lua

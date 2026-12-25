@@ -264,78 +264,78 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
   -- players; rows(seg) for lists that are not players (enemies, spells);
   -- list(a) = the breakdown table for the tooltip (name -> amount).
   local MODES = {
-    { key = "damage", group = "Damage", name = T["Damage Done"], value = function(a) return a.damage end,
+    { key = "damage", group = "Damage", name = T["Damage Done"], en = "Damage Done", value = function(a) return a.damage end,
       extra = function(a) return Num(a.damage / ActiveTime(a)) end, list = function(a) return a.spells, a.damage end },
-    { key = "dps", group = "Damage", name = T["DPS"], value = function(a) return a.damage > 0 and a.damage / ActiveTime(a) or 0 end,
+    { key = "dps", group = "Damage", name = T["DPS"], en = "DPS", value = function(a) return a.damage > 0 and a.damage / ActiveTime(a) or 0 end,
       extra = function(a) return Num(a.damage) end, list = function(a) return a.spells, a.damage end },
     -- damage on the boss only, and on everything else (adds, trash): the
     -- bosses are those of the fight shown (all fights' for the overall)
-    { key = "bossdmg", group = "Damage", name = T["Boss Damage"], value = function(a) return M.BossDamage(a) end,
+    { key = "bossdmg", group = "Damage", name = T["Boss Damage"], en = "Boss Damage", value = function(a) return M.BossDamage(a) end,
       extra = function(a) return Num(M.BossDamage(a) / ActiveTime(a)) end,
       plain = function(a) return M.BossTargets(a), M.BossDamage(a) end },
-    { key = "noboss", group = "Damage", name = T["Damage Without Boss"], value = function(a) return a.damage - M.BossDamage(a) end,
+    { key = "noboss", group = "Damage", name = T["Damage Without Boss"], en = "Damage Without Boss", value = function(a) return a.damage - M.BossDamage(a) end,
       extra = function(a) return Num((a.damage - M.BossDamage(a)) / ActiveTime(a)) end,
       plain = function(a) return M.OtherTargets(a), a.damage - M.BossDamage(a) end },
-    { key = "taken", group = "Damage", name = T["Damage Taken"], value = function(a) return a.taken end,
+    { key = "taken", group = "Damage", name = T["Damage Taken"], en = "Damage Taken", value = function(a) return a.taken end,
       list = function(a) return a.tspells, a.taken end },
-    { key = "avoid", group = "Damage", name = T["Avoidable Damage Taken"], value = function(a) return a.avtotal or 0 end,
+    { key = "avoid", group = "Damage", name = T["Avoidable Damage Taken"], en = "Avoidable Damage Taken", value = function(a) return a.avtotal or 0 end,
       list = function(a) return a.avspells, a.avtotal or 0 end },
-    { key = "ff", group = "Damage", name = T["Friendly Fire"], value = function(a) return a.ff or 0 end,
+    { key = "ff", group = "Damage", name = T["Friendly Fire"], en = "Friendly Fire", value = function(a) return a.ff or 0 end,
       list = function(a) return a.ffspells, a.ff end },
-    { key = "enemytaken", group = "Damage", name = T["Enemy Damage Taken"], rows = function(seg)
+    { key = "enemytaken", group = "Damage", name = T["Enemy Damage Taken"], en = "Enemy Damage Taken", rows = function(seg)
         local out = {}
         for name, f in pairs(seg.foes or {}) do
           if f.taken > 0 then table.insert(out, { name = name, value = f.taken, foe = f, tlist = f.from }) end
         end
         return out
       end },
-    { key = "enemydone", group = "Damage", name = T["Enemy Damage Done"], rows = function(seg)
+    { key = "enemydone", group = "Damage", name = T["Enemy Damage Done"], en = "Enemy Damage Done", rows = function(seg)
         local out = {}
         for name, f in pairs(seg.foes or {}) do
           if f.done > 0 then table.insert(out, { name = name, value = f.done, foe = f, tlist = f.to }) end
         end
         return out
       end },
-    { key = "byspell", group = "Damage", name = T["Damage Taken By Spell"], rows = function(seg)
+    { key = "byspell", group = "Damage", name = T["Damage Taken By Spell"], en = "Damage Taken By Spell", rows = function(seg)
         local out = {}
         for name, b in pairs(seg.byspell or {}) do
           table.insert(out, { name = name, value = b.total, byspell = b, tlist = b.targets })
         end
         return out
       end },
-    { key = "frags", group = "Damage", name = T["Frags"], value = function(a) return a.frags or 0 end },
-    { key = "heal", group = "Healing", name = T["Healing Done"], value = function(a) return a.heal end,
+    { key = "frags", group = "Damage", name = T["Frags"], en = "Frags", value = function(a) return a.frags or 0 end },
+    { key = "heal", group = "Healing", name = T["Healing Done"], en = "Healing Done", value = function(a) return a.heal end,
       extra = function(a) return Num(a.heal / ActiveTime(a)) end, list = function(a) return a.hspells, a.heal end },
-    { key = "hps", group = "Healing", name = T["HPS"], value = function(a) return a.heal > 0 and a.heal / ActiveTime(a) or 0 end,
+    { key = "hps", group = "Healing", name = T["HPS"], en = "HPS", value = function(a) return a.heal > 0 and a.heal / ActiveTime(a) or 0 end,
       extra = function(a) return Num(a.heal) end, list = function(a) return a.hspells, a.heal end },
-    { key = "overheal", group = "Healing", name = T["Overhealing"], value = function(a) return a.overheal end,
+    { key = "overheal", group = "Healing", name = T["Overhealing"], en = "Overhealing", value = function(a) return a.overheal end,
       extra = function(a)
         local all = a.heal + a.overheal
         return all > 0 and floor(a.overheal / all * 100) .. "%" or "0%"
       end, list = function(a) return a.hspells, a.heal end },
-    { key = "htaken", group = "Healing", name = T["Healing Taken"], value = function(a) return a.htaken or 0 end,
+    { key = "htaken", group = "Healing", name = T["Healing Taken"], en = "Healing Taken", value = function(a) return a.htaken or 0 end,
       plain = function(a) return a.hsources, a.htaken end },
-    { key = "mana", group = "Resources", name = T["Mana Restored"], value = function(a) return Power(a, MANA_) end,
+    { key = "mana", group = "Resources", name = T["Mana Restored"], en = "Mana Restored", value = function(a) return Power(a, MANA_) end,
       plain = function(a) return a.psources and a.psources[MANA_], Power(a, MANA_) end },
-    { key = "rage", group = "Resources", name = T["Rage Generated"], value = function(a) return Power(a, RAGE_) end,
+    { key = "rage", group = "Resources", name = T["Rage Generated"], en = "Rage Generated", value = function(a) return Power(a, RAGE_) end,
       plain = function(a) return a.psources and a.psources[RAGE_], Power(a, RAGE_) end },
-    { key = "energy", group = "Resources", name = T["Energy Generated"], value = function(a) return Power(a, ENERGY_) end,
+    { key = "energy", group = "Resources", name = T["Energy Generated"], en = "Energy Generated", value = function(a) return Power(a, ENERGY_) end,
       plain = function(a) return a.psources and a.psources[ENERGY_], Power(a, ENERGY_) end },
-    { key = "interrupts", group = "Misc", name = T["Interrupts"], value = function(a) return a.interrupts end },
-    { key = "dispels", group = "Misc", name = T["Dispels"], value = function(a) return a.dispels end },
-    { key = "deaths", group = "Misc", name = T["Deaths"], value = function(a) return a.deaths end },
-    { key = "ress", group = "Misc", name = T["Resurrects"], value = function(a) return a.ress or 0 end },
-    { key = "cooldowns", group = "Misc", name = T["Cooldowns"], value = function(a) return a.cds or 0 end },
+    { key = "interrupts", group = "Misc", name = T["Interrupts"], en = "Interrupts", value = function(a) return a.interrupts end },
+    { key = "dispels", group = "Misc", name = T["Dispels"], en = "Dispels", value = function(a) return a.dispels end },
+    { key = "deaths", group = "Misc", name = T["Deaths"], en = "Deaths", value = function(a) return a.deaths end },
+    { key = "ress", group = "Misc", name = T["Resurrects"], en = "Resurrects", value = function(a) return a.ress or 0 end },
+    { key = "cooldowns", group = "Misc", name = T["Cooldowns"], en = "Cooldowns", value = function(a) return a.cds or 0 end },
     -- (25 Nov 2026, Lobo) how often each proc fired, and what set it off: "Engulfing Shadows <- Shadow Bolt"
-    { key = "procs", group = "Misc", name = T["Procs"], value = function(a) return a.nprocs or 0 end,
+    { key = "procs", group = "Misc", name = T["Procs"], en = "Procs", value = function(a) return a.nprocs or 0 end,
       plain = function(a) return a.procs or {}, a.nprocs or 0 end },
-    { key = "buffs", group = "Misc", name = T["Buff Uptime"], value = function(a) return a.buffsum or 0 end,
+    { key = "buffs", group = "Misc", name = T["Buff Uptime"], en = "Buff Uptime", value = function(a) return a.buffsum or 0 end,
       text = Secs, plain = function(a) return a.buffs, a.buffsum end },
-    { key = "debuffs", group = "Misc", name = T["Debuff Uptime"], value = function(a) return a.debuffsum or 0 end,
+    { key = "debuffs", group = "Misc", name = T["Debuff Uptime"], en = "Debuff Uptime", value = function(a) return a.debuffsum or 0 end,
       text = Secs, plain = function(a) return a.debuffs, a.debuffsum end },
-    { key = "casts", group = "Misc", name = T["Casts"], value = function(a) return a.ncasts end,
+    { key = "casts", group = "Misc", name = T["Casts"], en = "Casts", value = function(a) return a.ncasts end,
       plain = function(a) return a.casts, a.ncasts end },
-    { key = "threat", group = "Misc", name = T["Threat"] },
+    { key = "threat", group = "Misc", name = T["Threat"], en = "Threat" },
   }
   M.GROUPS = { "Damage", "Healing", "Resources", "Misc", "Custom" }
 
@@ -658,14 +658,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
     return rows
   end
 
-  local function SegmentName(key, win)
+  -- (plain: in English, for a report other players read)
+  local function SegmentName(key, win, plain)
+    local function Say(s) return plain and s or T[s] end
     if win and win.preview then return "|cff66ff661:42|r  Hogger" end
-    if key == "overall" then return T["Overall"] end
+    if key == "overall" then return Say("Overall") end
     local seg = M.Segment(key)
-    if not seg then return T["No fight yet"] end
+    if not seg then return Say("No fight yet") end
     -- the time first, so a narrow window cuts the name, not the time
     local live = seg == M.current and "|cff66ff66" or "|cff888888"
-    return live .. Clock(M.Duration(seg)) .. "|r  " .. (seg.name or T["Fight"])
+    return live .. Clock(M.Duration(seg)) .. "|r  " .. Say(seg.name or "Fight")
   end
 
   -- ---------------------------------------------------------------- menu
@@ -780,15 +782,15 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
     local rows = M.Rows(win.mode, win.segment)
     if table.getn(rows) == 0 then return end
     local mode = MODE[win.mode] or MODE.damage
-    local title = "UpsiUI - " .. mode.name
-    if win.mode ~= "threat" then title = title .. " - " .. gsub(SegmentName(win.segment), "|c%x%x%x%x%x%x%x%x", "") end
+    local title = "UpsiUI - " .. (mode.en or mode.name)
+    if win.mode ~= "threat" then title = title .. " - " .. gsub(SegmentName(win.segment, nil, true), "|c%x%x%x%x%x%x%x%x", "") end
     title = gsub(gsub(title, "|r", ""), "%*", "")
     local out = { title }
     -- (the threat window's pull line is yours alone: not in reports)
     for i = table.getn(rows), 1, -1 do if rows[i].pullrow then table.remove(rows, i) end end
     for i = 1, min(table.getn(rows), tonumber(C.meters.reportlines) or 10) do
       local r = rows[i]
-      local line = i .. ". " .. r.name .. "  " .. r.text
+      local line = i .. ". " .. r.name .. "  " .. (r.text == T["Aggro"] and "Aggro" or r.text)
       if r.extra then line = line .. " (" .. r.extra .. ")" end
       if r.pct then line = line .. "  " .. string.format("%.1f%%", r.pct) end
       table.insert(out, line)
@@ -2820,7 +2822,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
         -- bosses in red with a skull
         local mark = seg.boss and "|cffff5555" or ""
         local skull = seg.boss and " |TInterface\\TargetingFrame\\UI-TargetingFrame-Skull:12|t" or ""
-        table.insert(items, { mark .. Clock(M.Duration(seg)) .. "  " .. (seg.name or T["Fight"]) .. skull, Pick(tostring(i)),
+        table.insert(items, { mark .. Clock(M.Duration(seg)) .. "  " .. T[seg.name or "Fight"] .. skull, Pick(tostring(i)),
           checked = win.segment == tostring(i) })
       end
       ShowMenu(this, items)

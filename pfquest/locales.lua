@@ -1536,6 +1536,10 @@ local locales = {
 ]],
 }
 
+-- (25 Dec 2026, Лев: UpsiQuest stayed English with Russian picked in UpsiUI) the game is English on OctoWoW, so its language
+-- says nothing: these words join UpsiUI's own for the language picked there (api\translate.lua, TL.Start)
+if pfUI and pfUI.lang then pfUI.lang.quest = locales end
+
 pfQuest_Loc = setmetatable(locales[GetLocale()] and loadstring("return {" .. locales[GetLocale()] .. "}")() or {}, {
   __index = function(tab, key)
     local value = tostring(key)

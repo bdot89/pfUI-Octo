@@ -124,7 +124,7 @@ local function UpdateErrorPanel(errors)
             local msg = linePrefix .. (err.message or "Unknown error")
             -- Truncate long messages
             if string.len(msg) > 80 then
-                msg = string.sub(msg, 1, 77) .. "..."
+                msg = pfUI.lang.Cut(msg, 77) .. "..."
             end
             -- Name errors in yellow, syntax errors in red
             local color = err.type == "NAME_ERROR" and "|cffffcc60" or "|cffffa0a0"
@@ -1235,7 +1235,7 @@ local function ReportAllMacroErrors()
                 local linePrefix = err.line and ("L" .. err.line .. ": ") or ""
                 local msg = linePrefix .. (err.message or "Unknown error")
                 if string.len(msg) > 90 then
-                    msg = string.sub(msg, 1, 87) .. "..."
+                    msg = pfUI.lang.Cut(msg, 87) .. "..."
                 end
                 -- Name errors in yellow, syntax errors in red
                 local color = err.type == "NAME_ERROR" and "|cffffcc60" or "|cffffa0a0"

@@ -16,7 +16,7 @@ ok(string.find(b, "\nstart%-UpsiUI%.lua\nfolder%.lua\npfUI%.lua\n") and string.f
 -- no file with the old folder in a path; every one of our files steps aside
 local files = Mock.Files(".", "UpsiUI.toc")
 for _, x in ipairs({ "guard", "Localization", "helper", "BetterCharacterStats", "Enchants", "InspectStats" }) do table.insert(files, "charstats/" .. x .. ".lua") end
-ok(table.getn(files) > 480, "files listed: " .. table.getn(files))
+ok(table.getn(files) > 440, "files listed: " .. table.getn(files))
 for _, f in ipairs(files) do
   local t = Read(f)
   if not string.find(f, "folder") and not string.find(f, "^start%-") then

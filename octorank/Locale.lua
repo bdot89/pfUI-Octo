@@ -315,6 +315,15 @@ end
 W:On("ADDON_LOADED", function(name)
 	if name ~= UpsiUI_Folder then return end
 	local o = OctoRankDB.opts
+	-- (25 Dec 2026) UpsiUI's language, unless a flag was clicked here (langOwn)
+	local ui = pfUI_config and pfUI_config.global and CLIENT[pfUI_config.global.language or ""]
+	if o.langOwn then
+		-- the player's own choice
+	elseif ui then
+		o.lang, o.langAuto = ui, true
+	elseif o.langAuto then
+		o.lang, o.langAuto = "en", nil
+	end
 	if not (o.lang and Loc.BY[o.lang]) then o.lang = CLIENT[GetLocale and GetLocale() or ""] or "en" end
 	Loc.Load(o.lang)
 	if Loc.font then
@@ -345,5 +354,6 @@ function Loc.Set(code)
 		return
 	end
 	OctoRankDB.opts.lang = code
+	OctoRankDB.opts.langOwn = true
 	ReloadUI()
 end

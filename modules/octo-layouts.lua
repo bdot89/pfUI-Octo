@@ -75,6 +75,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
 
   -- talent specs that name this layout follow a rename / delete
   local function SpecsFollow(old, new)
+    pfUI.keys.Follow(old, new)
     local specs = C.gear and C.gear.specs
     if type(specs) ~= "table" then return end
     for _, sp in pairs(specs) do
@@ -99,6 +100,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
     L.SaveCurrent()
     s.saved[name] = Copy(s.saved[s.current])
     s.saved[name].gear = ""
+    pfUI.keys.Follow(s.current, name, true)
     s.colors[name] = tostring(math.mod(table.getn(s.list), table.getn(L.COLORS)) + 1)
     table.insert(s.list, name)
     L.synced = nil
@@ -654,6 +656,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
     if pfUI.readylayouts and pfUI.readylayouts.TakeOut then pfUI.readylayouts.TakeOut(s.current) end
     local left = s.current
     s.current = name
+    -- the keys it has of its own (25 Dec 2026)
+    pfUI.keys.Apply()
     -- (25 Dec 2026) a layout made of the game's own frames brings them, and what you had picked yourself comes back after it
     if pfUI.readylayouts and pfUI.readylayouts.Frames then pfUI.readylayouts.Frames(left, true) end
     -- every other setting of the layout (a layout saved before this has none:
@@ -1095,6 +1099,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
     W.Buttons(p, {
       { "Move frames", function() if pfUI.unlock then pfUI.unlock:Show() end end, 120,
         "Arrange this layout: what you move is kept for the layout you are in." },
+      { "Keys for this layout", function()
+        local KM = pfUI.keymap
+        if not KM then return end
+        if not (KM.frame and KM.frame:IsShown()) then KM:Toggle() end
+        KM.Scope(pfUI.keys.Current())
+      end, 150, "Your keys are the same in every layout. Here you give the layout you are in some of its own (Key Map)." },
       { "Copy this layout to the others", function() Ask("Make every other saved layout the same as " .. L.Store().current
         .. "?\nTheir places and settings are replaced, that cannot be undone.", function()
         L.SaveCurrent()

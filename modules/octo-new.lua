@@ -22,6 +22,12 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "chattranslate", page = "chtranslate", ver = "2.0.5",
+    text = "Chat translator: lines in another language get their translation right under them, and a button turns what you write into theirs (Chat > Translator). Off until you turn it on." },
+  { id = "langenglish", page = "stgeneral", card = "Options window", label = "Item's English name in tooltips", ver = "2.0.5",
+    text = "Playing in another language: names of items, creatures, quests and spells are translated too; this shows an item's English name under its tooltip (Settings > General)." },
+  { id = "layoutkeys", page = "layouts", card = "Your layouts", label = "Keys for this layout", ver = "2.0.5",
+    text = "Key Map: your keys are the same in every layout, and now a layout can have some of its own. Held keys light up on the board (/keymap)." },
   { id = "clickpicker", page = "ufclick", card = "Your clicks", label = "Your clicks", ver = "2.0.1",
     text = "Click casting: click a box and pick any spell and rank from your spell book, no more typing (Unit Frames > Click casting)." },
   { id = "charfree", page = "stgeneral", card = "Character window", label = "Move freely", ver = "2.0.0",

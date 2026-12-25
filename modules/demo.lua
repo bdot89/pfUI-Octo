@@ -1527,7 +1527,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("demo", "vanilla", function (
         if row[2] == DM.kit.class and not DM.meterRow then
           DM.meterRow = { row, row[1], row[3] }
           local spells = {}
-          if DM.kit.melee then table.insert(spells, { (T and T["Melee"]) or "Melee", 300, 600, 1 }) end
+          if DM.kit.melee then table.insert(spells, { "Melee", 300, 600, 1 }) end
           for _, h in ipairs(DM.kit.hits) do table.insert(spells, { h.name, 600, 1500, h.cd or 3 }) end
           for _, d in ipairs(DM.kit.dots) do table.insert(spells, { d.name, 100, 300, 3, dot = true }) end
           for _, h in ipairs(DM.kit.heals) do table.insert(spells, { h.name, 800, 2000, 4, heal = true }) end

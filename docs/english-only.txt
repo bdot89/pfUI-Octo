@@ -1,0 +1,2164 @@
+  %d  docked=%s shown=%s parent=%s at %s %s %.0f,%.0f
+  %s: %s  |cff999999worn %s tex=%s|r
+  /upsidb announce finished on|off
+  /upsidb announce item on|off
+  /upsidb announce remaining on|off
+  Already registered by us: %s
+  Child count: %s
+  ClassicAPI list: %s
+  GetNameplateNameText() source: %s
+  GetNameplateNameText() text: '%s'
+  Has an active icon frame right now: %s
+  Icon frame shown: %s
+  IsNameplate() result: %s
+  IsTargetingAnyTank('target'): %s
+  ObjectType: %s
+  Parent is WorldFrame: %s
+  Raw region 3 questObjectives lookup: %s
+  Region 1 texture: '%s'
+  Region 1 type: %s
+  Region 1: none
+  Region 3 text: '%s'
+  Region 3 type: %s
+  Region 3: none
+  Region count: %s
+  pfUI_config: %s
+  questObjectives[resolved text]: %s
+  reads as the device: %s
+  |cff40d977(ClassicAPI)|r
+ ([_A-Za-z0-9-%.:]+)@([_A-Za-z0-9-]+)(%.)([_A-Za-z0-9-]+%.?[_A-Za-z0-9-]*)%s?
+ ([_A-Za-z0-9-]+)%.([_A-Za-z0-9-]+)%.(%S+)%:([_0-9-]+)%s?
+ ([_A-Za-z0-9-]+)%.([_A-Za-z0-9-]+)%.(%S+)%s?
+ (switched off on the Questing page)
+ (www%d-)%.([_A-Za-z0-9-]+)%.(%S+)%s?
+ |cff33ffcc[pinnable]|r
+%s   |cff888888(/orank 5man on|off)|r
+%s  (/framefade on | off | try)
+%s  axis %s
+%s  facing %s  swap %s  axis %s
+%s  swap %s  axis %s
+%s (%s %d): stacks %s, %s s left, tooltip: %s | %s
+%s (Fireball)
+%s (routable: %s)
+%s (yours), left %s, bop %s, unknown %s
+%s GetItemIcon=%s
+%s \"%s\" tex=%s
+%s bag=%s slot=%s|r
+%s can be learned now.
+%s click=%s show=%s hide=%s
+%s doused %s (from its GUID %s)
+%s doused, target %s: %s
+%s from the last boss killed
+%s gamemoderun %%command%%
+%s hide=%s
+%s lines
+%s of %s, left %s, unknown %s
+%s opened, took %s
+%s pinned=%s unit=%s click=%s show=%s hide=%s
+%s show=%s hide=%s
+%s slot:%s|r
+%s slot=%s|r
+%s spawn=%s
+%s tex=%s|r
+%s unit=%s click=%s show=%s hide=%s
+%s |cff33b3ffBdot89|r  |cff666e7a-|r  %s |cff9a6bffUpsi|r
+%s%s v%s/%s-%s orig%s/%s-%s w%s barLR%s fillW%s fillLR%s sc%s a%s pts%s%s%s
+%s%s:%s <TABLE>
+%s%s|cff%s%s|r %s
+%s%s|r %s    %s%s|r %s    %s%s|r %s    %s%s|r %s    %s%s|r %s    %sAlt|r %s
+%s' (slot %s)|r
+%s' action=%s|r
+%s' already in slot %s|r
+%s' from bag %s slot %s (preferred over swap)|r
+%s' from bag %s slot %s|r
+%s' not found in bags or equipped|r
+%s' not found via v2.18 FindPlayerItemSlot, trying legacy fallback|r
+%s' slot=%s|r
+%s), HearthDB=%s
+%s*%(%s*Rank%s+%d+%s*%)
+%s, %s  facing %s  swap %s  axis %s
+%s, %s slots:%s
+%s, %s, %s  facing %s  swap %s  axis %s
+%s, %s, passes %s
+%s, SuperWoW %s, nampower %s, UnitXP %s
+%s, UnitXP %s
+%s, nampower %s, UnitXP %s
+%s, points %s
+%s, tracker %s%s
+%s-Elite
+%s-Rare
+%s/orank feed on|r
+%s/orank share on|r
+%s:%s <TABLE>
+%sOcto|r (%s)
+%s[actionbar: %s] %s; 
+%s[bonusbar:1,nostealth] 7; [bonusbar:1,stealth] %s; [bonusbar:2] 10; [bonusbar:3] 9; [bonusbar:4] 10; 1
+%s\" tex=%s
+%s_Highlight
+%s_Normal
+%s|cff%s%s|r
+(%d)%% Spell Critical Strike
+*ALT
+*CTRL
+*SHIFT
+*action-S%d
+*type-S%d
++Alegreya-Bold
++Almendra-Regular
++Bangers-Regular
++Bungee
++Cinzel-Bold
++Exo2-Bold
++Lato-Bold
++Marcellus-Regular
++Metamorphous-Regular
++Rajdhani-Bold
+, last load error: %s
+- Mankrik's wife: 0/1
+- Plainstrider Beak: 5/7
+- Zhevra Hooves: 2/4
+-> https://github.com/balakethelock/SuperWoW/releases/
+.freez #PLAYER
+.gm fly on
+.go #PLAYER
+.goname #PLAYER
+.kick #PLAYER
+.modify aspeed 1
+.modify aspeed 10
+.modify aspeed 5
+.mute #PLAYER 5
+.namego #PLAYER
+.pinfo #PLAYER
+.recall #PLAYER
+.server info
+.ticket list
+.unaura 29826
+.unmute #PLAYER
+/Hit %+(%d+)
+/Spell Hit %+(%d+)
+/cast [@mouseover] Renew
+/dot cast %s
+/layout %s
+/octoshare
+/upsiui sct test | on | off | status
+01:45 PM
+01:45:12 PM
+60 holy priest LFG BRD or UBRS
+:crossed_swords: **%s** - %s - %s
+:crown: %s: **%s**%s - %s %s%s
+:small_orange_diamond: %s: **%s** (%s)
+<Night Shift> guild recruiting healers for BWL, raids Wed and Sun
+<WXCVBN,;:!
+<YXCVBNM,./
+=== Timestamp Debug ===
+A Donation of Mageweave
+A Donation of Runecloth
+A Donation of Silk
+A Donation of Wool
+A buyer has been found for your auction of %s.
+ABCD
+ACTIONBUTTON%d
+ACTIONBUTTON%s
+ACTIONBUTTON1
+ACTIONBUTTON2
+ADD:%s
+ALT-
+ANYONE
+ARIALN
+ARTWORK
+ASDFGHJKL;'
+ASDFGHJKL;'#
+AZERTYUIOP[]
+Acme
+Active nameplate icons: %s, total icon frames created: %s
+Adapta
+Add to *
+Additional Runecloth
+Addry
+Aelin
+Agonizing Concussion
+Ahlend
+Ahlendd
+Aimed Shot,Multi-Shot,Arcane Shot,Steady Shot,Rapid Fire,Trueshot
+Alathiel
+Albores
+Aldric
+Alegreya
+Alegreya Bold
+Alegreya Medium
+Alegreya Sans
+Alegreya Sans Bold
+Alegreya Sans Small Caps Bold
+Alerk
+Alexios
+Alias
+Alice's arms
+Alliks
+Almendra
+Alocazia
+Alt
+Amplify Flames
+Ancient Despair
+Ancient Dread
+Ankh
+Ansel
+Antimuggles
+Anub'shiah
+Anubisath Defender, Sentinel, Warder
+Apee
+Aquamarine
+Arcane Damage %+(%d+)
+Arcane Dampening
+Arcane Overload
+Arcane Prison
+Arcane Protection
+Arcane Rupture
+Arcane Surge
+ArcanePulse
+Archfury
+Arenwyn
+Armor Shatter
+Arsham
+Asarr
+Astelyssa
+Astral Boon
+Astral Insight
+Atkinson Hyperlegible
+Auctionator
+Auctioneer
+Augur
+Augura
+Augurhc
+Augurpve
+Aumenta la velocidad según tu habilidad de Montar.
+AuroraSilk
+Auto Loot: module %s, switch %s, ClassicAPI loot %s, %s, passes %s
+Autres addons: Integrations
+Average: %d (%d results), Exact: %d
+Averia Libre
+Aylehn
+Azuregos
+BCEPGP
+BCSConfig
+BCSFrame
+BINDING_HEADER_ACTIONBAR
+BINDING_HEADER_RAID_TARGET
+BLEND:%s
+BODY 
+BOTTOM:%s
+BOTTOMLEFT:%s
+BOTTOMRIGHT:%s
+Backstab
+Bael'Gar
+Bagnon
+Bagnon, OneBag
+Baited Shot
+Bakedcake
+Balnazzar
+Baloo
+Baloo Bhaina
+Balthalor
+Bananenrepublik
+Bandage
+Bangers
+Banshee Shriek
+Barkskin
+Barlow
+Barlow Condensed
+Barlow Condensed Medium
+Barok
+Barra de EXP: Experience Bar
+Barra de EXP: Reputation Bar
+Barre d'XP: Experience Bar
+Barre d'XP: Reputation Bar
+Bas
+Basalthar
+Basalthar & Smoldaris
+Bash
+Beckylava
+Before original look
+Believer
+Bellowing Roar
+Berserk
+Bestial Wrath,Intimidation,Kill Command,Multi-Shot,Arcane Shot,Rapid Fire
+Bidwell
+Big Noodle
+Big Noodle Titling
+BigNoodleTitling
+BigWigs
+Bile Retcher, Diseased Maggot
+Blackout
+Blackwalds Boon
+Bleed
+Blind
+Blizzard
+Blizzard   |cff999999Combat text > Crit look|r
+Blizzard (Cursive)
+Blizzard (index %s)
+Blizzard (slot %s)
+Block Value %+(%d+)
+Bloodclaat
+Bloodrage
+Bloodvine
+Blue Moon
+Bluetree
+Bobaero
+Bodypro
+Bolsas y banco
+Boolldozzer
+Boomdraw
+Boomfasa
+Bosskfc
+Bottle of Poison
+Brainwasher Pro
+Brakka
+Brannoc
+Bread
+Breath of Sargeras
+Briar
+Brood Affliction: Black
+Brood Affliction: Green
+Brood Power: Blue
+Brood Venom Volley
+Broodcommander Axelus
+Bs
+Btn
+Bubblegum Sans
+Buff
+Bungee
+Burning Zeal
+Butterball
+Button1Text
+Button2Text
+CAPSLOCK
+CAST
+CENTER:%s
+CHANNEL
+CHEST ROBE 
+CLICK pfKeysNothing:LeftButton
+CLOAK 
+CLUCK!
+CRM cache
+CTRL
+CTRL-
+CVAR
+Caesar
+Caesar Dressing
+Call to Skirmish
+Calze
+CameraDistanceMaxFactor 5
+Cameraman
+Caminantes
+Candies
+Canisleep
+Cap
+Caps
+Care Bears
+Cassyiskewl
+Cause Insanity
+Cauterizing Flames
+Cedric
+Celestia
+Cerebral Cortex
+Charcoal
+Charm
+Charming Presence
+Cheyenneskye
+Chill
+Chill Nova
+Chromaggus
+Chromatic Resistance
+Chronicle %s
+Chronicle Companion
+ChronicleBtn
+Chronicle_%s.txt
+Chronicle_%s_%s.txt
+Cinzel
+Cinzel Bold
+Citrine
+City Toggle
+Cla'ckora
+ClassicAPI
+ClassicAPI 58127: applications %s, points %s
+ClassicAPI 58127: no aura
+ClassicAPI gossip: %s, window %s
+Claw
+Cleanse
+Clear All Markers
+Clearcasting
+Clearcasting, Shadow Trance, Enrage, Flurry, Nightfall, Elemental Focus, Stormstrike, Vengeance, Blood Craze
+Clicca ancora: Italiano (ricarica l'interfaccia)
+Click again: English (reloads the UI)
+Clique de novo: Português (recarrega a interface)
+Cliquez encore : Français (recharge l'interface)
+Clocky
+Cold Embrace
+Collets
+Combat Announcement
+Combustion
+Common Auras
+Componentes: Modules
+Componentes: Skins
+Composants: Modules
+Composants: Skins
+Concavius
+Conflagrate
+Conquer
+Consecration
+Consuming Shadows
+Contagion of Rot
+CoolDownManager
+Corin
+Corpsemuncher
+Corrosis
+Corrosive Bolt
+Corruption
+Corruption of Medivh
+Corruption#Curse of Agony#Immolate
+Corvin
+Counterattack
+Counterspell
+Covered By Your Grace
+Craft
+Crafty
+Creeping Rot
+Crisalis
+Crusader's Wrath
+Cryogranny
+Crystalline Slumber
+Ctrl
+Ctrl + Alt
+Cudie
+Curse of Blood
+Curse of Legion
+Curse of Manascale
+Curse of Thorns
+Curse of the Plague Rat
+Curse of the Plaguebringer
+Cursive
+Cursive-Raid
+Cyro
+DELETE ME
+DISABLED:%s
+DISPEL
+DLLs: ClassicAPI %s, SuperWoW %s, nampower %s, UnitXP %s
+DPSMate
+DPSMate (%s)
+DUMMY
+DUMMYRank 9
+DXVK
+DXVK_FRAME_RATE=%s
+DXVK_FRAME_RATE=%s %%command%%
+DXVK_FRAME_RATE=%s gamemoderun %%command%%
+Daemonae
+Dagny
+Damian
+Dark Harvest
+Dark Reaver of Karazhan
+Dark Subservience
+Darken Vision
+Darkfang Venom
+Dash
+Deadlift
+Deadmines
+Debuff
+Debug Mode Changed
+Decrepit Fever
+Deep Breath
+DeepCurrent
+Deim
+Deja vu
+Del
+Delay
+Delete ME
+Delhii
+Delia
+Detail
+Details
+Details!, DPSMate, ShaguDPS
+Deterrence
+Detonate Mana
+Deutsch
+Dhoulmagus
+Diablo 1
+Diablo 2
+Diablo 3
+Diablo 4
+Die Die Die
+DieDieDie
+Dirtydiana
+DistCull %s
+DistCull 500
+Distilled Wisdom
+Dn
+Dominate Mind
+Doodleey
+Doom of Medivh
+Doomguard
+Downsilon
+Dps
+Dr
+Draenei
+DragonScale
+Dragonflight
+Dragonscale
+Draught
+Dread of Outland
+Dream Fever
+Dreamstate
+Dreamtonic
+DreamySoft
+DreamyUltraSoft
+Drittanbieter: Integrations
+Drowning Death
+Druid's Slumber
+DucielPerf
+Durzak
+Dushegub
+Dzikus
+EB Garamond
+EB Garamond Semibold
+ENERGIZE
+ENTER
+EP-Leiste: Experience Bar
+EP-Leiste: Reputation Bar
+Eamon
+EbonTopaz
+Ecan
+Elferina
+Elise
+Elite Overlay
+Elixir
+Elixir of the Giants
+Elmindreda
+Elric
+Elune's Ire
+Elune's Radiance
+Elune's Rage
+Elune's Twilight
+Elune's Wrath
+ElvUI
+Embalming Cloud
+EmberWeave
+Emerald Supression
+Emeriss
+Emka
+Emrys
+Enabled: %s
+Encasing Webs
+Enchant Weapon - Crusader
+Enchanter LFW your mats, crusader and healing power
+Engulfing Shadows
+Enlightened
+Enrage
+Ent
+Enter
+Enum
+Enveloped Flames
+Enveloping Web
+Enveloping Webs
+Enviroment
+Eponna
+Equip() and Usable() and Upgrade() and MinQuality(\"uncommon\")
+Equip() and not Usable()
+Equip: Improves your chance to get a critical strike by (%d)%%.
+Equip: Improves your chance to get a critical strike with spells by (%d)%%.
+Equip: Improves your chance to hit by (%d)%%.
+Equip: Improves your chance to hit with spells by (%d)%%.
+Equip: Increases damage and healing done by magical spells and effects by up to (%d+)%.
+Equip: Increases damage done by Arcane spells and effects by up to (%d+).
+Equip: Increases damage done by Fire spells and effects by up to (%d+).
+Equip: Increases damage done by Frost spells and effects by up to (%d+).
+Equip: Increases damage done by Holy spells and effects by up to (%d+).
+Equip: Increases damage done by Nature spells and effects by up to (%d+).
+Equip: Increases damage done by Shadow spells and effects by up to (%d+).
+Equip: Increases healing done by spells and effects by up to (%d+).
+Equip: Increases the block value of your shield by (%d+).
+Equip: Restores (%d+) mana per 5 sec.
+Erneuerung
+Errorbank
+Errorgchat
+Esc
+Español
+Esync / Fsync
+Evasion
+Every *
+Eviscerator
+Evocation
+Exo 2
+Exo 2 Bold
+Exocet Blizzard
+Exorcism
+Expressway
+Ezpvplover
+Ezzel Darkbrewer
+FLEX:%s
+FOREVER
+FOUND
+FPSCap
+FRIZQT
+FTY
+FULL
+Faerie Fire (Feral)
+Feena
+Felguard
+Fen
+Fenwick
+Feral Charge Effect
+Feugen
+Fieldy
+Fiery Weapon
+Filtering
+Find
+Fine tuning*
+Finger0Slot
+Finger1Slot
+Fira Sans
+Fira Sans Condensed
+Fira Sans Condensed Bold
+Fira Sans Condensed Semibold
+Fira Sans Semibold
+Fire Damage %+(%d+)
+Fire Nova
+Fire Protection
+Firelord, Lava Annihilator
+Firesworn
+Firewater
+Fjalla
+Fjalla One
+Flame Buffet
+Flame Lash
+Flamestrike
+Flash Freeze
+Flowerboy
+Flurry
+Foggy
+Forever
+Forever Classic
+ForgedSteel
+Formats: *
+Français
+Free Action
+Freezing Chill
+Frenzy
+Friz Quadrata
+Frost Breath
+Frost Damage %+(%d+)
+Frost Power
+Frost Protection
+Frostbite
+FrostedQuartz
+FuryFacets
+FuryOrchid
+FuryOrchidGlow
+GENERIC (DND)
+GMail
+GRAY
+Gabagooner
+Gamers Zone
+Gankalot
+Garona
+Garrote
+Gebet der Heilung
+Gehennas
+GetItemIcon: %s / %s
+GetTime(): %s
+Ghoul Plague
+Gideon
+Gnocchi
+Goblinslayer
+Going to Inferno
+Goofer
+Gossip
+Gouge
+Grandstander
+Greater Agility
+Greater Armor
+Greater Firepower
+Greater Intellect
+Greater Polymorph
+Greeting
+Gridshot
+Grizzle
+Grom'gol
+Grombus
+Ground Scorpok
+Growl
+Gryphon:%s
+Guided Ley-Beam
+GuildWars2
+Gurubashi Bat Rider, Razzashi Raptor
+Gyth
+HAND 
+HARMFUL
+HARMFUL|PLAYER
+HD
+HEAL
+HEALERS
+HELPFUL
+HELPFUL|PLAYER
+HLegacy
+HORIZONTAL:%s
+HTrials
+HYBRID
+Hale
+Halvard
+Halycon
+Hamstring
+Hand of Freedom
+HangingBra
+Hanibal
+Haz clic otra vez: Español (recarga la interfaz)
+Heal
+Heal/%s/%s/%s/
+Healdelay/%s/
+Healing %+(%d+)
+Healing Spells %+(%d+)
+Healing Touch(Rank 3)
+Health II
+Hell Fire
+Hemorrhage
+Hesper
+Hi! I can do [enchant] for you. Where are you?
+Hi! I'm an enchanter. Which enchant do you need?
+Highlight
+Hive'Zara Catalyst
+Hlebushek
+Hm
+Holy Damage %+(%d+)
+Holy Protection
+Holy Smite
+Holy Strength
+Hooge
+Hooked Net
+Hordeboss
+Hot
+Hot Streak
+Hotsteppa
+Howl of Erennius
+Hps
+Hu
+Humy
+Hydrospawn
+I Griefers Inc I
+IBM Plex Sans Condensed
+IBM Plex Sans Condensed Semibold
+IM Fell English Small Caps
+ITC Quorum Bold
+ITEM_QUALITY%d_DESC
+ITEM_QUALITY%s_DESC
+Icansleep
+Icy Chill
+Iform
+Ignite Flesh
+Ihr blockt
+Ihr pariert
+Ihr weicht aus
+Ilsa
+Immol'thar
+Immolate
+Impact
+Impending Doom
+Incapacitating Shout
+Incite Flames
+Increases speed
+Infected Bite
+Infected Secretion
+Infernal
+Innervate
+Ins
+InsanityIolite
+InsanityTurquoise
+Insomnia
+Inspekta
+Interupticus
+Intimidating Growl
+Irisae
+Ironsidde
+Italiano
+ItemRack
+ItemRack, Outfitter
+Ivor
+JQuest
+Jaycee
+Jeanotsecour
+Jeetkunedo
+Jessa
+Jezebear
+Jezela
+Jnoun
+Jory
+Jostki
+Joti One
+Judgement
+KLH Threat Meter (%s)
+KTM, TWThreat
+Kael
+Kamakazii
+Kanok
+Katriya
+Kazrik
+Kestra
+Key%s
+Khornage
+Kick
+King Mosh
+King's Curse
+Kingthings Foundation
+Known()
+Komponenten: Modules
+Komponenten: Skins
+Kormok
+Kos
+Kragnor
+Kurinnaxx
+Kvipri
+LEFT:%s
+LF1M Scholomance need dps then go
+LFM MC need 2 healers and tank, 31/40, MS>OS
+LFM Strat UD need tank
+LFM WSG premade need healer
+LFTFrame
+LOWER
+Lacerate
+Lady Hederine
+Lampovaja
+LapisCollapse
+Lato
+Lato Bold
+Lava Burst
+Lavea
+Layout of *
+Lebron
+Leeching Bite
+Lento y constante...
+Lethon
+Lethtendris
+Lexend
+Libre Baskerville
+Life Drain
+Life Steal
+Linux
+Lion:%s
+Lirya
+List
+Litany
+Living Action
+Loktanag the Vile
+Londrina
+Londrina Solid
+Loot Goblins
+Lord Kazzak
+Lowpoly
+Lt
+Luanazoa
+Lucan
+Lucifron's Curse
+Lumm
+LunarMintstone
+LunarMist
+LunarMoonstone
+Lunastella
+Lunchdox
+Lung Juice
+Lurtz
+MENU
+MONOCHROME:%s
+MORPHEUS
+MOVEFORWARD
+MS Timestamp: %s
+MSBT
+MULTIACTIONBAR1BUTTON5
+Ma
+Madarak
+Magma Blast
+Magma Shackles
+Magmadar
+Magmus
+Main
+Malachite
+Maledict
+Maluki
+Mana Buildup
+Mana Regeneration
+Manabound Strikes
+Map pins enabled: %s (routable: %s)
+Marcellus
+Marcellus Small Caps
+Mark of Flames
+Mark of Kazzak
+Mark of the Highlord
+Marrowspike
+Maslorez
+Mathemagics
+Mawu
+Medieval
+Medieval Sharp
+Meefis
+Mesc
+Metamorphous
+Micayah
+Miculica
+MidnightQuartz
+MirroredGlass
+Mirthis
+Misadventure
+Model
+Modules switched off: %s
+Mokrino
+Molthor
+Moneyboi
+Montevina
+Moo
+Moogged
+Moonfire
+Moonfire#Faerie Fire
+Morgaenlefey
+Moroes Curse
+Morpheus
+Mortal Wound
+Mortalpriest
+Moss Covered Hands
+Mushroom Vendor
+Mutating Injection
+My Own Thing
+Mymr
+Myriad Condensed
+Myriad Pro
+Myriad Pro Condensed
+Myriad-Pro
+Mystified
+N'Zoth
+NONE:%s
+NOT FOUND
+NOT STARTED
+Nachwachsen
+Nalae
+Name(\" Coin\")
+Name(\"Cloth\", \"Ore\", \"Bar\") or Subtype(\"Herb\") or Tooltip(\"Herbalism\")
+Name(\"Hakkari Bijou\")
+Name(\"Idol\", \"Scarab\") and not Equip()
+NameIs(\"Corrupted Sand\")
+NameIs(\"Necrotic Rune\")
+NameIs(\"Nexus Crystal\", \"Large Brilliant Shard\")
+Nampower
+Nampower hasAuraCastEvents: %s
+Nampower v%d.%d.%d
+Nampower:
+Natural Boon
+Natural Selection
+Nature Damage %+(%d+)
+Nature Eclipse
+Nature Protection
+Necro Knight, Unholy Staff
+Necrotic Poison
+Needsalot
+Nerub'enkan
+Nerubian Overseer
+Nessa
+Net-o-Matic
+Netherwind Focus
+Neutron
+Nice Damage
+Nine
+Nochmal klicken: Deutsch (lädt die UI neu)
+Nolasthope
+Nomoretears
+None:%s
+Nope
+Nosferatu
+Not Used Deadmines
+Noto Sans
+Noto Sans Bold
+Notpasta
+Nova Flat
+Novahaze
+Noxious Poison
+Nukez
+Num
+Nyavajas
+Nyx
+OCTO ARCADE
+OCTOLOOT
+OFF (Quality of Life > Auto Loot)
+OUTLINE:%s
+OVERLAY
+ObsidianGlass
+Octaviala
+Octo
+Octo Dark
+Octo Installer
+Octo Raiders
+Octo Totems
+Octo Vein
+Octo test word
+OctoArcade
+OctoConsumes
+OctoDoTs
+OctoLazy
+OctoLoot
+OctoRanks
+OctoRinse
+OctoTest
+OctoTestHeldButton
+OctoTotems
+Octopfui
+Odd Herb
+Oglak
+Ohgan
+Ohno
+Oily School
+Okani
+Oktagon
+Omen
+Omen (%s)
+Ondara
+Orin
+Orkpeger
+Orvane
+Ost Ardent
+Ostarius
+Ostatni Bastion
+Oswald
+Oswald Semibold
+Other quest / loot / pf add-ons: %s
+Ouno
+Outfitter
+Overflowing Arcana
+Overpower
+Ownly
+PETXP:%s
+PFDB
+PFPAGING
+PFPARTY
+PFQUEST
+PFRINSE
+PFUSE
+PONG!:%s
+PROG
+PT Sans
+PT Sans Bold
+PT Sans Narrow
+PT Sans Narrow Bold
+PT-Sans-Narrow-Bold
+PT-Sans-Narrow-Regular
+PVPBattleground
+Pa
+Padding
+Paint
+Pangolin
+Panic
+Papadim
+Paralyze
+Paralyzing Poison
+Party members: %s
+Pathway Gothic One
+Pau
+Peace Death
+Pearl
+Pella
+Pellam
+Perception
+Peresvet
+Perl
+PetMeleeDamage.
+Pewpew
+Pfuiocto
+Phalanx
+Phantom Scream
+Pharazon
+Phase Shifted
+Phoenix
+Piercing Shadow
+Pinnable party entries: %s
+Pirata
+Pirata One
+Place Blue Square
+Place Green Triangle
+Place Purple Diamond
+Place Red Cross
+Place Yellow Star
+Plague
+Plainstrider
+Plater
+Poison Bolt
+Poison Charge
+Poison Mind
+Poisonous Blood
+Polymorph: Cow
+Poofunkish
+Português
+Postal
+Potion
+Pounce
+Power Infusion
+Power Word: Shield,Power Infusion,Inner Focus,Pain Suppression,Penance,Fear Ward
+Pr
+Preparation
+Preyas
+Prière de soins
+Progress
+Providence
+Proximity
+Prt
+Puncture Armor
+Purge
+Purify
+Pushed
+Pusillin
+Putrid Bite
+PvP
+Pyroblast
+QSDFGHJKLM'#
+QWERTYUIOP[]
+QWERTZUIOP[]
+Qibby
+Qiraji Brainwasher, Qiraji Mindslayer
+Quality(\"common\") and (Type(\"Armor\") or Type(\"Weapon\"))
+Quality(\"poor\")
+Quality(\"uncommon\")
+Questie
+QuickLook %s: %s
+Quill
+RANGED RANGEDRIGHT THROWN RELIC 
+REINDEX
+REMOVEQ:%d:%s
+REP:%s
+RES %s
+RESNO %s
+RESUME
+RIGHT:%s
+Radeon Anti-Lag
+Radeon Boost
+Radeon Chill
+Rajdhani
+Rajdhani Bold
+Rake
+Rallying Cry of the Dragonslayer
+Ranhojicz
+Rattlegore
+Ravekitty
+Ravis
+Re: %s
+Rebirth
+Recount
+Recount (%s)
+Recrecimiento
+Red Moon
+Redemption
+Regeneration
+Regr
+Regr/%s/%s/
+Regrowth
+Reiklander
+Reindex Quest: %s (%s)
+Reju
+Reju/%s/%s/
+Rejuvenation
+Rejuvenecimiento
+Remba
+Remorseless
+Renamed old
+Rend
+Rendered texture: %s
+Renovar
+Repentance
+Resist Check
+Ress
+Resurgence
+Resurrection/%s/start/
+Resurrection/stop/
+Retaliation
+Retching Plague
+Reveg
+Revenge
+Reward
+Rezo de curación
+Rift Entanglement
+Rinse
+Riposte
+Risen
+Ro
+Road Rage
+Roboto
+Roboto Condensed
+Roboto Condensed Bold
+Roboto Mono
+Roid-Macros
+Roughtimes
+Rt
+RunicBloodstone
+RunicCircuit
+RunicDeathstone
+RunicSnowstone
+Rupture
+Récupération
+Rénovation
+Rétablissement
+SCREENS
+SCRM
+SCRM (SuperCleveRoidMacros)
+SCT, MSBT
+SHIFT
+SHIFT-
+SKURRI
+SOULBAG
+SPECIAL
+SPELL
+STRING
+SWING
+SWStats
+SWStats (%s)
+Sacs et Banque
+Sanctum Mind Decay
+SapphireStar
+Sarduk
+Saunuri
+Schmetterlingsbrigade
+Scorch
+Scorp
+Scourge
+Screams of the Past
+Scroll
+Searing Flames
+Secret Hideout
+Sedgwick Ave Display
+Seleris
+Selwyna
+Senor
+Senpaillidan
+Sentinel Belt
+Serpent Sting#Hunter's Mark
+Sh
+Shackles of the Legion
+Shadow Bolt Volley
+Shadow Damage %+(%d+)
+Shadow Flame
+Shadow Shock
+Shadow Veil
+Shadow Word: Pain,Vampiric Embrace
+Shadowbane Curse
+Shadowburst
+Shadowgem
+ShaguDPS (%s)
+Shaihulud
+Share Bold
+Sharpening Stone
+Shazzrah
+Shazzrah's Curse
+Sheen of
+Shellshocked
+Shiaba
+Shift
+Shikiwa
+Shred
+Shuroop
+Sidekick
+Sidekick +
+Sidekick -
+Sige
+Signika
+Signika Semibold
+Silence
+Silvon
+Simplee
+Skeleton
+Skeng
+Skill Issue
+Skul
+Skull Emoji
+Skurri
+SkyCloudLOD 0
+SkyCloudLOD 1
+Sleep
+Slider
+Slime Bolt
+Sloot
+Slow and steady...
+Smeshnoii
+Smoke Bomb
+Smokey Tokers
+Smoldaris
+Sneakyhoe
+Sniglet
+Snooki
+Softlytouch
+Solari
+Solnyshka
+Solstice
+Sons of Mukla
+Soul Burn
+Soulazar
+Souldarite
+Source Sans
+Source Sans 3
+Source Sans 3 Bold
+Sp
+Spell Blasting
+Spell Damage %+(%d+)
+Spirit of
+Spirit of Boar
+Spirit of Zandalar
+Sprint
+Spy
+Squada One
+StaggerEmerald
+StaggerGold
+StaggerRuby
+Stalagg
+Stances
+Starfire
+Stealthis
+Steelaa
+Stomp
+Stoneform
+Stoneskin
+Stonespine
+Stormblessed
+Stormstrike
+Stoutvigor
+Strelkalon
+Strength of the Champion
+Strike of the Scorpok
+Sunder Armor#Rend
+Supreme Power
+SuramarStarstorm
+Surface-1.0
+Surge of Mana
+Surprise Attack
+Swiftness of
+Swiftthistle
+Synergy
+TANKS
+TESTAzshara
+THICKOUTLINE:%s
+THREAT, THREAT_TANK
+TMTv1=
+TODO
+TOGGLEAUTORUN
+TOGGLEBACKPACK
+TOP:%s
+TOPLEFT
+TOPLEFT:%s
+TOPRIGHT
+TOPRIGHT:%s
+TW Threatmeter (%s)
+TWTMain
+TWThreat
+TWTv4=
+Tab
+Tablet-2.0
+Taerar
+Tallchad
+Tankguy
+Tanzlehrerin
+Taschen & Bank
+Taste for Blood
+Taunt
+Tdx
+Tea and Therapy
+Tee
+Teleport me to the Molten Core
+Temporal Convergence
+Tendon Rip
+Teralyn
+Terceros: Integrations
+Teremus the Devourer
+Terrify
+Terrifying Screech
+Tesa
+Testpriest
+Testrogue
+Tham'Grarr
+Thane
+The Ashen Banner
+The Black Morass: Corrupted Sand
+The Cult
+The Gathering
+The Iron Hammers
+The ScarIet Crusade
+The Servant's Curse
+Theramore
+Thessa
+Thrash
+Thunderclap
+Tigerseye
+Tjir
+Tofita
+Tolerable Company
+Tooltip progress enabled: %s
+Torvik
+Total nameplates tracked: %s
+Total objectives tracked: %s
+Toxic Vapors
+Toxic Volley
+Tragedeigh
+Tranq
+Tranquility
+Tranquilizing Poison
+Transparency
+Treant
+Tree of Life Aura
+Tree%s
+Tree1  |cffffffff0|r
+Tree2  |cffffffff0|r
+Tree3  |cffffffff0|r
+Treztrentset
+Tricks of the Trade
+Trinket0Slot
+Trinket1Slot
+Tsu'zee
+TukUI
+Tukui
+TurtleMail, Postal
+Twin Emperors
+Twisted Reflection
+Type(\"Trade Goods\") and (%s)
+Type(\"Trade Goods\", \"Gem\") and (%s)
+Tyrande
+UI-Panel-Button-Up
+UIParent
+UITimer
+UITracking
+UPSIQUEST
+US 101
+UVAR
+Ulric
+Uncial
+Uncial Antiqua
+Undercity Bucket Brigade
+Unholy Curse
+Unit events*
+UnitXP
+Unstable Mana
+Unused Ironcladcove
+Update Nodes
+Update Quest|cff33ffcc Givers
+Update due to %s
+Upper Tower of Karazhan
+Upsi
+UpsiQuest
+UpsiQuest icons diagnostic v2; client=%s GetItemIcon=%s
+UpsiQuest: %s%s, database %s, map %s, tracker %s%s
+UpsiUI
+UpsiUI - %s - %s (%s)
+UpsiUI check - version %s, %s
+Upsillon
+Upsilon
+Upsilon  60
+Upsilonii
+Upsirogue
+Upsis
+Upsy
+Uucycxpucmoc
+VERSION:%s
+VERTICAL:%s
+Vakera
+ValidateUnitDebuff(target, {name='%s', operator='<', amount=99999}): %s
+ValidateUnitDebuff(target, {name='%s'}): %s
+Vanish
+Varok
+Varymathras
+Vectus
+Veil of Darkness
+Vekniss Catalyst
+Velith
+Vem
+Vengeance
+Venom Spit
+Verdana
+Verek
+Verify: %s%s
+Verjüngung
+VoidAmethyst
+VoidAmethystGlow
+VoidNebula
+Volatile Infection
+Vous bloquez
+Vous esquivez
+Vous parez
+Vsync
+WDIB1
+WDIBoard
+WDIF1
+WDIRUNS|1|%s
+WEAPON WEAPONMAINHAND WEAPONOFFHAND 2HWEAPON SHIELD HOLDABLE 
+WTB Large Brilliant Shard x20
+WTS [Flask of the Titans] 80g each
+Wa
+Wail of Erennius
+Wailing Dead
+Warchief's Blessing
+Warsong
+Watcher running: %s
+Web
+Web Explosion
+Web Spray
+Weepingbaby
+Weightstone
+WeirdUtils
+Welf
+Well Fed
+Wglass
+Whetstone
+Wild Behavior
+Wildfire
+Wildvine
+Windwall
+Withering Heat
+Wl
+Wormburner
+Wrath
+Wrath of Ragnaros
+Wtfer
+Wyllow
+Wyrmkins Venom
+XPFLEX:%s
+Y'Shaarj
+Yannie
+Yourhero
+Ysmera
+Ysondre
+ZMounts
+ZXCVBNM,./
+Zanza
+Zelthis
+Zhevra Hooves: 3/4
+Ziggyy
+Zombie Food
+Zul'Gurub: Hakkari Bijous
+Zulwukong
+ZurrnBar
+Zylla
+ZzCompanions
+ZzzGlyphs
+ZzzzToys
+[%d] `- Arguments: %s, %s, %s, %s, %s
+[BCS] %s
+[Chronicle] 
+[Ctrl]
+[Esc]
+[Shift]
+[modifier:%s] %s;
+[target=%s,exists] show; hide
+\"%s\" icon %s
+^%+(%d+) Arcane Spell Damage
+^%+(%d+) Damage and Healing Spells
+^%+(%d+) Fire Spell Damage
+^%+(%d+) Frost Spell Damage
+^%+(%d+) Holy Spell Damage
+^%+(%d+) Nature Spell Damage
+^%+(%d+) Ranged Attack Power$
+^%+(%d+) Shadow Spell Damage
+^%+(%d+) Spell Damage and Healing
+^%+(%d+) mana every 5 sec.
+^%+(%d+) to All Resistances$
+^Equip: %+(%d+) Attack Power%.
+^Equip: %+(%d+) ranged Attack Power%.
+^Equip: Decreases the magical resistances of your spell targets by (%d+)
+^Equip: Improves your chance to hit with spells and attacks by (%d+)%%
+^Equip: Increased Defense %+(%d+)%.
+^Equip: Increases your attack and casting speed by (%d+)%%
+^Equip: Increases your casting speed by (%d+)%%
+^Equip: Increases your chance to block attacks with a shield by (%d+)%%%.
+^Equip: Increases your chance to dodge an attack by (%d+)%%%.
+^Equip: Increases your chance to parry an attack by (%d+)%%%.
+^Equip: Restores (%d+) health every 5 sec
+^Equip: Restores (%d+) health per 5 sec
+^Equip: Your attacks ignore (%d+) of the target's armor
+^Healing %+%d+ and (%d+) mana per 5 sec.
+^Heart of the Wild
+__NONONIL__:%s
+a été esquivé par
+allocating request ID
+amt pow spl
+amt pow src spl
+amt sch spl
+amt sch src spl
+amt sch tgt
+amt spl
+amt src spl
+appending RPC request
+aura amt
+aura tgt
+aux, Auctionator
+being muted
+building snapshot
+burst;vertical,15,down;float,22,up;vertical,14,up;flash;1.45;snappy;Roboto;1,.7,.1;out;1.2;
+burst;vertical,16,down;float,24,up;vertical,15,up;zoom;1.5;smooth;Expressway;.6,.8,1;out;.95;
+burst;vertical,16,down;rocket,25,up;vertical,15,up;stamp;1.65;snappy;Myriad-Pro;1,.45,.1;out;1;1
+burst;vertical,16,down;wave,24,up;vertical,15,up;elastic;1.6;smooth;Myriad-Pro;.75,.55,1;out;.95;1
+burst;vertical,16,down;zigzag,24,up;vertical,16,up;shake;1.55;snappy;Roboto;.4,.75,1;out;1;1
+burst;vertical,17,down;sway,24,up;vertical,16,up;throb;1.45;smooth;PT-Sans-Narrow-Bold;.8,.7,1;out;.9;
+checking Sidekick readiness
+classic
+clearing active log
+click ask
+complete: request queued
+core revision
+crippling poison
+d3d9.maxFrameRate = %s
+deadly poison
+deep wounds
+doing enchants 
+every
+expired (%.2f > %.2f)
+f-Shendralar
+feather fall
+fiery weapon
+footstepBias %s
+footstepBias 0.125
+forget all
+frame.name (BlizzNameplatesPlus shortcut)
+frame.nameplate.name (styled overlay)
+free enchants 
+frillDensity %s
+frillDensity 24
+gear sets
+hand of reckoning
+healer;vertical,15,down;sway,24,up;vertical,16,up;heartbeat;1.35;smooth;Expressway;1,1,.7;out;.9;
+healer;vertical,16,down;float,22,up;sway,17,up;sticky;1.3;smooth;PT-Sans-Narrow-Bold;.5,1,.4;out;.9;
+healer;vertical,16,down;float,22,up;vertical,16,up;zoom;1.3;smooth;Expressway;.6,1,.6;out;.9;
+healer;vertical,16,down;wave,22,up;vertical,16,up;zoom;1.3;smooth;Roboto;.35,1,.8;out;.95;
+healer;vertical,17,down;float,22,up;wave,17,up;sticky;1.35;smooth;Expressway;.92,.95,1;out;.9;
+healer;vertical,17,down;vertical,21,up;float,16,up;sticky;1.25;smooth;Expressway;.8,.9,1;out;.95;
+held
+hits you.*%(%d+ blocked%)
+i can 
+judgement of command
+judgement of justice
+judgement of light
+judgement of righteousness
+judgement of the crusader
+judgement of wisdom
+kb
+length: %s
+lf job 
+lf work 
+limit: %s
+lodDist %s
+lodDist 100
+low;vertical,16,down;sway,21,up;wave,18,up;elastic;1.4;smooth;PT-Sans-Narrow-Bold;1,.65,.25;plate;1;
+low;vertical,16,down;vertical,18,up;vertical,15,up;blizzard;1.35;steady;Share;1,.6,.2;plate;1;
+low;vertical,16,down;wave,22,up;vertical,15,up;elastic;1.45;smooth;Myriad-Pro;.9,.6,1;out;.95;
+low;vertical,17,down;float,19,up;vertical,17,up;sticky;1.3;smooth;PT-Sans-Narrow-Bold;1,.65,.3;plate;.95;
+low;vertical,17,down;sway,20,up;vertical,17,up;normal;1.4;smooth;PT-Sans-Narrow-Bold;1,.9,.6;plate;.9;
+low;vertical,17,down;vertical,19,up;vertical,17,up;normal;1.3;steady;PT-Sans-Narrow-Bold;1,.9,.5;plate;1;
+made
+map alt=%s spawn=%s
+mapObjLightLOD 0
+mapObjLightLOD 2
+maxLOD 0
+mocking blow
+my enchants 
+myQuestMappings targets: %s
+names
+nampower
+nearClip %s
+nearClip 0.1
+no such command
+no unit
+not in the table
+not lootable
+on, not loaded%s
+online players
+opening Sidekick tray
+partyQuestData players: %s
+pf
+pfDB exists: %s
+pfGear
+pfOctoLoot
+pfQuest, Questie
+pfUI
+pfUI %s %s Shagu
+pfUI %s: %s
+pfUI Octo
+pfUI-A
+pfUI-B
+pfUI-C
+pfUI-D
+pfUI-E
+pfUI-F
+pfUI-G
+pfUI-H
+pfUI-I
+pfUI-J
+pfUI-K
+pfUI-L
+pfUI-M
+pfUI-N
+pfUI-O
+pfUI-P
+pfUI-Q
+pfUI-R
+pfUI-S
+pfUI-T
+pfUI-U
+pfUI-V
+pfUI-W
+pfUI-X
+pfUI-Y
+pin alt=%s spawn=%s
+players online
+polling RPC response
+px
+quest item
+queue failed: %s
+reading active log %s
+refreshing options
+region 3 (fallback)
+resetting log session
+right;vertical,15,down;sway,21,up;vertical,14,up;elastic;1.45;snappy;Myriad-Pro;1,.6,.5;plate;1.1;
+right;vertical,16,down;float,23,up;vertical,15,up;elastic;1.45;smooth;Myriad-Pro;1,.5,1;out;.95;
+right;vertical,16,down;vertical,20,up;vertical,15,up;flash;1.4;snappy;Share;0,1,1;plate;1.1;
+right;vertical,16,down;vertical,22,up;vertical,16,up;pow;1.3;smooth;PT-Sans-Narrow-Bold;1,1,.6;out;.95;
+right;vertical,17,down;sway,20,up;vertical,17,up;normal;1.4;smooth;Myriad-Pro;1,.8,.45;plate;.95;
+right;vertical,23,down;float,15,up;vertical,18,up;heartbeat;1.3;smooth;PT-Sans-Narrow-Bold;1,.75,.5;plate;.95;
+rune unknown
+seconds drinking
+seconds eating
+sent
+server uptime
+shown=%s pinned=%s unit=%s click=%s show=%s hide=%s
+sides;vertical,14,down;vertical,16,up;vertical,14,up;normal;1.25;smooth;Expressway;1,1,1;plate;.95;
+sides;vertical,14,down;vertical,16,up;vertical,14,up;normal;1.2;smooth;Expressway;1,1,1;plate;1;
+sides;vertical,15,down;vertical,16,up;vertical,15,up;normal;1.15;steady;PT-Sans-Narrow-Regular;1,1,1;plate;1.1;
+sides;vertical,15,down;vertical,23,up;float,16,up;sticky;1.25;smooth;Roboto;.7,1,.8;out;.95;
+sides;vertical,16,down;rocket,22,up;vertical,15,up;stamp;1.5;snappy;Roboto;.35,.6,1;plate;1.1;
+sides;vertical,17,down;float,20,up;vertical,16,up;zoom;1.4;smooth;Myriad-Pro;1,.88,.5;plate;1;
+sides;vertical,17,down;vertical,19,up;vertical,16,up;normal;1.4;steady;PT-Sans-Narrow-Regular;1,1,.4;plate;1;
+sides;vertical,17,down;vertical,20,up;vertical,16,up;sticky;1.4;steady;Myriad-Pro;1,.85,.45;plate;1;
+sides;vertical,17,down;vertical,22,up;vertical,16,up;stamp;1.45;steady;Roboto;1,.8,.3;out;1;
+sides;vertical,18,down;vertical,18,up;vertical,18,up;sticky;1.3;steady;Myriad-Pro;1,.85,.4;out;1;
+sides;vertical,18,down;vertical,20,up;vertical,17,up;blizzard;1.45;steady;PT-Sans-Narrow-Bold;1,.82,.1;plate;1;
+sides;vertical,23,down;vertical,14,up;vertical,20,up;pow;1.3;steady;Myriad-Pro;.6,.85,1;plate;.9;
+silverwing flag
+slow fall
+speed based on
+spell_id match (%s) and action=%s
+spl amt
+spl amt sch
+spl tgt
+spl tgt amt
+spl tgt amt sch
+src amt
+src amt sch
+src amt sch tgt
+src spl
+src spl amt
+src spl amt sch
+src spl tgt
+src spl tgt amt
+src spl tgt amt sch
+src tgt
+src tgt amt
+src tgt amt sch
+src tgt spl
+start: %s
+strawberry fields
+swap;vertical,15,down;rocket,23,up;vertical,14,up;pow;1.55;snappy;Expressway;.5,.8,1;plate;1.1;1
+swap;vertical,16,down;float,20,up;vertical,16,up;zoom;1.4;smooth;Expressway;.75,.4,1;plate;.9;
+swap;vertical,16,down;sway,21,up;vertical,15,up;heartbeat;1.3;smooth;Myriad-Pro;.5,1,.7;out;.9;
+swap;vertical,16,down;vertical,24,up;vertical,15,up;stamp;1.55;smooth;Roboto;1,.6,.2;out;.95;1
+swap;vertical,16,down;wave,22,up;vertical,16,up;elastic;1.45;smooth;PT-Sans-Narrow-Bold;.7,.75,1;plate;.95;
+swap;vertical,16,down;zigzag,19,up;vertical,16,up;flash;1.45;snappy;Expressway;.8,.92,1;plate;1.1;
+swap;vertical,16,down;zigzag,23,up;vertical,17,up;shake;1.55;snappy;Roboto;.35,.75,1;out;1.05;1
+swap;vertical,17,down;vertical,19,up;float,16,up;punch;1.4;steady;PT-Sans-Narrow-Regular;.3,1,.85;plate;1;
+swap;vertical,18,down;vertical,20,up;vertical,17,up;stamp;1.5;steady;PT-Sans-Narrow-Bold;1,.75,.2;out;1;
+take off
+tank;vertical,24,down;vertical,14,up;float,20,up;stamp;1.3;steady;Expressway;1,.7,.3;plate;.9;
+tank;vertical,24,down;vertical,16,up;vertical,18,up;blizzard;1.4;steady;PT-Sans-Narrow-Bold;1,.6,.3;plate;.95;
+texLodBias -1
+texLodBias 0
+tgt amt
+tgt amt pow spl
+tgt amt pow src spl
+tgt amt sch
+tgt amt sch spl
+tgt amt sch src spl
+tgt amt spl
+tgt amt src spl
+tgt aura
+tgt aura amt
+tgt spl
+tgt src
+the texts cannot be translated on this client. Please tell us which one you use.
+thunderfury slow
+time(): %s
+timeOffset: %s
+to hand out
+toggle hide
+too fast
+too quickly
+turn on
+unknown (no combat log match)
+ursol %s = %s
+ursol threatQuery = %s
+verifying archive
+verifying cleared active log
+wait a
+warsong flag
+was dodged by
+while drinking
+while eating
+who pulled
+wide;vertical,17,down;float,22,up;sway,17,up;sticky;1.45;smooth;Myriad-Pro;1,.75,.35;plate;.95;
+wide;vertical,17,down;vertical,20,up;vertical,17,up;blizzard;1.4;steady;Share;.5,1,.9;out;1;
+wide;vertical,17,down;vertical,21,up;vertical,15,up;flash;1.45;smooth;Myriad-Pro;.5,.85,1;plate;.95;
+wide;vertical,17,down;vertical,22,up;sway,17,up;zoom;1.45;smooth;Myriad-Pro;.65,.8,1;out;1;
+wide;vertical,22,down;vertical,15,up;vertical,19,up;shake;1.35;steady;Roboto;1,.85,.4;plate;.95;
+wound poison
+writing archive %s bytes=%s
+yes (no version)
+you are muted
+your mats 
+yours, not
+|cFF4477FFCleveR|r|cFFFFFFFFoid :: |r
+|cff%s%s %s|r
+|cff%s%s. %s|r  %s
+|cff%s%s|r
+|cff%s%s|r  |cff8a8f99%s|r
+|cff%s%s|r%s
+|cff%s\226\150\160|r %s
+|cff000000[|cffaa2222id: %s|cff000000]
+|cff0070dd[Molten Blast]|r Refreshed Flame Shock to %.1fs on %s
+|cff0070dd[Molten Blast]|r Tracking cast on %s (waiting for hit confirmation)
+|cff00aaff[AURA_CAST COMBO]|r %s using %d CP (source: %s)
+|cff00aaff[Bleed Override]|r %s immunity recorded as 'bleed' (DBC school=physical, but spell is a bleed)
+|cff00aaff[Bleed Verified Early]|r %s on %s confirmed via 'afflicted by' message
+|cff00aaff[Bleed Verify Start]|r %s (ID:%d) on %s - hasSuperwow:%s, targetGUID:%s
+|cff00aaff[CC DR Skip]|r %s on %s - likely %s DR immunity (3+ recent hits), not recording permanent immunity
+|cff00aaff[CC Immunity Removed]|r %s is no longer immune to %s (spell landed successfully)
+|cff00aaff[CC Verified Early]|r %s on %s confirmed via 'afflicted by' message
+|cff00aaff[CC Verify]|r Mechanic check result: %s
+|cff00aaff[Combat Log Immune]|r Cancelled pending CC verification for %s on %s - combat log confirmed immunity
+|cff00aaff[Combat Log Immune]|r Cancelled pending personal debuff verification for %s on %s - combat log confirmed immunity
+|cff00aaff[Combat Log Immune]|r Cancelled pending shared debuff verification for %s on %s - combat log confirmed immunity
+|cff00aaff[CombatLog Dead Skip]|r %s is dead - ignoring immunity from combat log
+|cff00aaff[CombatLog Deferred]|r %s on %s - SPELL_MISS_SELF handles immunity recording
+|cff00aaff[CombatLog Inconclusive]|r Cannot query %s for buffs - not recording %s immunity
+|cff00aaff[CombatLog Stored]|r %s -> %s (%s)
+|cff00aaff[CombatLog Temp Skip]|r %s has %s
+|cff00aaff[Immunity Removed]|r %s is no longer immune to %s (spell landed successfully)
+|cff00aaff[Other Cast]|r %s cast %s (ID:%d) on %s - timer reset to %ds
+|cff00aaff[Pounce→Bleed]|r Converted cast ID %d to bleed ID %d
+|cff00aaff[Rank Preserve]|r Cast %s Rank %d, preserving Rank %d timer (%.1fs remaining)
+|cff00aaff[SPELL_GO Pounce\226\134\146Bleed]|r Converted cast ID %d to bleed ID %d
+|cff00aaff[SPELL_MISS DR Skip]|r %s - likely %s DR immunity, not recording
+|cff00aaff[SPELL_MISS Dead Skip]|r %s is dead - ignoring immunity
+|cff00aaff[SPELL_MISS Dead Skip]|r %s recently died - ignoring immunity
+|cff00aaff[SPELL_MISS Inconclusive]|r Cannot query %s for buffs - not recording immunity
+|cff00aaff[SPELL_MISS Split CC Skip]|r %s CC immune on %s
+|cff00aaff[SPELL_MISS Temp Skip]|r %s has %s
+|cff00aaff[Shared Check]|r %s elapsed:%.2fs (need 0.2s)
+|cff00aaff[Shared Process]|r Processing %d pending shared debuffs
+|cff00aaff[Split CC Skip]|r %s CC resisted on %s - skipping CC immunity recording
+|cff00aaff[Split CC Skip]|r %s CC resisted on %s - skipping immunity recording (physical damage landed)
+|cff00aaff[Split Damage]|r %s immunity recorded as '%s' (initial), not '%s' (debuff)
+|cff00ccff[SPELL_START]|r %s (ID:%d) cast by %s - %.1fs [%s]
+|cff00ff00[/cast Debug]|r IS combo scaling spell
+|cff00ff00[AUTO_ATTACK]|r Overpower proc - enemy dodged (victimState=%d)
+|cff00ff00[AUTO_ATTACK]|r Revenge proc - player %s (victimState=%d)
+|cff00ff00[AUTO_ATTACK]|r Riposte proc - player parried (victimState=%d)
+|cff00ff00[AUTO_ATTACK]|r Surprise Attack proc - enemy dodged (victimState=%d)
+|cff00ff00[Bleed Landed]|r %s afflicted by %s (%s)
+|cff00ff00[Bleed Verified]|r %s on %s confirmed via 'afflicted by' (target now dead)
+|cff00ff00[CC Immunity]|r %s is immune to %s (%s) - verified: debuff missing, only %d debuffs on target
+|cff00ff00[CC Immunity]|r %s is immune to %s%s when buffed with: %s
+|cff00ff00[CC Immunity]|r %s is permanently immune to %s%s
+|cff00ff00[CC Landed]|r %s afflicted by %s (%s)
+|cff00ff00[CC Track]|r Tracking %s (%s) on %s for immunity verification%s
+|cff00ff00[CC Verified via SPELL_GO]|r %s landed on %s - skipping debuff scan
+|cff00ff00[CC Verified]|r %s landed on %s
+|cff00ff00[CastSpell Pre-Track]|r %s with %d CP, duration: %ds
+|cff00ff00[Confirmed]|r %s tracking confirmed (CastSpellByName)
+|cff00ff00[Confirmed]|r %s tracking confirmed (CleveRoids.CastSpell)
+|cff00ff00[Confirmed]|r %s tracking confirmed (DoCast)
+|cff00ff00[Confirmed]|r %s tracking confirmed (SPELLCAST_START)
+|cff00ff00[Delayed Track]|r Applied %s (ID:%d) to tracking on %s
+|cff00ff00[EquipLog] '%s' already in slot %s|r
+|cff00ff00[EquipLog] Calling action('%s')|r
+|cff00ff00[EquipLog] Equipped '%s' from bag %s slot %s|r
+|cff00ff00[EquipLog] Equipped bag copy of '%s' from bag %s slot %s (preferred over swap)|r
+|cff00ff00[Immunity Verified]|r %s is immune to %s
+|cff00ff00[MacroLengthWarn]|r BLOCKED MacroFrame save
+|cff00ff00[MacroLengthWarn]|r BLOCKED save - line too long
+|cff00ff00[MacroLengthWarn]|r EditMacro called for ID: %s
+|cff00ff00[MacroLengthWarn]|r Hooking MacroFrame_SaveMacro
+|cff00ff00[MacroLengthWarn]|r MacroFrame validation passed
+|cff00ff00[MacroLengthWarn]|r MacroFrame_SaveMacro called
+|cff00ff00[MacroLengthWarn]|r MacroFrame_SaveMacro hooked successfully
+|cff00ff00[MacroLengthWarn]|r Validation passed, saving...
+|cff00ff00[MacroRef]|r /nofirstaction cleared stopMacroFlag - resuming macro
+|cff00ff00[MacroRef]|r Found macro '%s' from %s
+|cff00ff00[Nampower]|r Registered SPELL_START/SPELL_FAILED for cast tracking (v2.25+)
+|cff00ff00[Nampower]|r Registered UNIT_DIED for instant cleanup (v2.26+)
+|cff00ff00[Nampower]|r Using AUTO_ATTACK events for reactive abilities (v2.24+)
+|cff00ff00[Nampower]|r Using SPELL_GO events for yellow attack LastSwing tracking (v2.25+)
+|cff00ff00[Nampower]|r Using SPELL_MISS events for immunity/reactive detection (v2.31+)
+|cff00ff00[Rank Check]|r Removed %s (Rank %d) before applying Rank %d
+|cff00ff00[Rank Check]|r Removed %s from UpsiUI tracking before applying new rank
+|cff00ff00[RunMacro Hook]|r Executing macro '%s' via CleveRoids
+|cff00ff00[SPELL_GO REFRESH]|r %s refreshed on %s
+|cff00ff00[SPELL_GO]|r Yellow miss detected - %s (hit=%d, miss=%d, castType=%s) - deferring to combat log for type
+|cff00ff00[SPELL_MISS]|r DODGE - %s dodged by %s
+|cff00ff00[SPELL_MISS]|r Revenge proc - player blocked enemy spell
+|cff00ff00[SPELL_MISS]|r Revenge proc - player dodged enemy spell
+|cff00ff00[SPELL_MISS]|r Revenge proc - player parried enemy spell
+|cff00ff00[SPELL_MISS]|r Riposte proc - player parried enemy spell
+|cff00ff00[Sequence Advanced]|r %d -> %d (of %d)
+|cff00ff00[Shared Refresh]|r %s (ID:%d) on %s - timer reset to %ds (stacks:%d)
+|cff00ff00[Shared Verified via SPELL_GO]|r %s landed on %s - skipping debuff scan
+|cff00ff00[UNIT_CASTEVENT]|r %s: %s (ID:%s) caster=%s player=%s
+|cff00ff00[UPDATE USABLE]|r %s: hasProc=%s, usable=%s
+|cff00ff00[UseAction Pre-Track]|r %s with %d CP, duration: %ds
+|cff00ff88[SPELL_CAST_EVENT]|r Captured %d CP for %s (ID:%d)
+|cff00ff88[TrackComboByID]|r Using SPELL_CAST_EVENT CP: %d for spell ID %d
+|cff00ffaa[SPELL_GO COMBO]|r Captured %d CP for %s on %s
+|cff00ffff[AURA_CAST OURS]|r %s duration=%.1fs target=%s
+|cff00ffff[AddEffect]|r %s (ID:%d) %ds on %s, caster:%s
+|cff00ffff[AuraTrack]|r %s (ID:%d) on %s by %s, dur=%.1fs
+|cff00ffff[EquipLog] EquipBagItem called: '%s' slot=%s|r
+|cff00ffff[EquipLog] Found bag copy, equipping from bag %s slot %s instead of swapping from slot %s|r
+|cff00ffff[EquipLog] Swapping from slot %s to slot %s|r
+|cff00ffff[MacroRef]|r Detected macro reference: %s
+|cff00ffff[MacroRef]|r ExecuteMacroBody called with %s lines
+|cff00ffff[MacroRef]|r ExecuteMacroByName called with: '%s'
+|cff00ffff[Name-based tracking]|r Set %s: %d CP, %ds duration (for UpsiUI)
+|cff00ffff[Sequence]|r Hit stop step, falling through
+|cff00ffff[Sequence]|r Step %d/%d: '%s'
+|cff00ffff[Set Bonus Modifier]|r %s (ID:%d): %.1fs -> %.1fs (%d/%d pieces)
+|cff1eff00|Hitem:117:0:0:0|h[Tough Jerky]|h|r
+|cff33b3ffOctoLazy|r: %s
+|cff33b3ffOctoRinse|r %s
+|cff33b3ffUpsiQuest Nameplates Debug:|r
+|cff33b3ffUpsiQuest Party Progress Debug:|r
+|cff33b3ffUpsiQuest:|r Inspecting frame under mouse (walked up %s parent(s))
+|cff33b3ffUpsi|cffffffffQuest %s
+|cff33b3ffUpsi|cffffffffQuest (v%s):
+|cff33b3ffUpsi|cffffffffUI|r %s
+|cff33b3ffUpsi|cffffffffUI|r %s (%s, %s): %s
+|cff33b3ffUpsi|cffffffffUI|r BigWigs: %s
+|cff33b3ffUpsi|cffffffffUI|r: %s
+|cff33b3ffUpsi|cffffffffUI|r: %s %s
+|cff33b3ffUpsi|cffffffffUI|r: %s%s
+|cff33b3ffUpsi|cffffffffUI|r: %s: %s
+|cff33b3ffUpsi|cffffffffUI|r: /chathistory guild | officer | party | raid | bg | say
+|cff33b3ffUpsi|rQuest %s
+|cff33b3ffUpsi|rUI ABP|r: %s
+|cff33b3ffUpsi|rUI ABP|r: %s: %s
+|cff33b3ffUpsi|rUI: %s
+|cff33ccffOctoDoTs|r: %s
+|cff33ccffOctoLazy|r %s
+|cff33ccffOctoTotems|r %s
+|cff33ff99[libdebuff]|r Standalone Nampower v%d.%d.%d tracking enabled
+|cff33ff99[libdebuff]|r UpsiUI v%d.%d.%d enhanced tracking enabled
+|cff33ffcc/abp add|r - %s
+|cff33ffcc/abp del|r - %s
+|cff33ffcc/abp reset|r - %s
+|cff33ffcc/db|cffffffff arrow |cffcccccc - %s
+|cff33ffcc/db|cffffffff clean |cffcccccc - %s
+|cff33ffcc/db|cffffffff config |cffcccccc - %s
+|cff33ffcc/db|cffffffff item <item> |cffcccccc - %s
+|cff33ffcc/db|cffffffff journal |cffcccccc - %s
+|cff33ffcc/db|cffffffff locale |cffcccccc - %s
+|cff33ffcc/db|cffffffff lock |cffcccccc - %s
+|cff33ffcc/db|cffffffff object <gameobject> |cffcccccc - %s
+|cff33ffcc/db|cffffffff query |cffcccccc - %s
+|cff33ffcc/db|cffffffff quest <questname> |cffcccccc - %s
+|cff33ffcc/db|cffffffff quests |cffcccccc - %s
+|cff33ffcc/db|cffffffff reset |cffcccccc - %s
+|cff33ffcc/db|cffffffff scan |cffcccccc - %s
+|cff33ffcc/db|cffffffff track <list>|cffcccccc - %s
+|cff33ffcc/db|cffffffff tracker |cffcccccc - %s
+|cff33ffcc/db|cffffffff unit <unit> |cffcccccc - %s
+|cff33ffcc/db|cffffffff vendor <item> |cffcccccc - %s
+|cff33ffccGather:|r you at %s, %s, %s  facing %s  swap %s  axis %s
+|cff33ffccOctoLink|r %s
+|cff33ffccOctoShare|r %s
+|cff33ffcc[ContinentPins]|r %s
+|cff33ffcc[PartyProgress]|r %s
+|cff4b7dccCleveRoids:|r ComboTrack: %s (ID:%d) cast with %d CP, duration: %d seconds
+|cff4b7dccCleveRoids:|r ComboTrack: %s cast with %d CP, duration: %d seconds
+|cff4b7dccCleveRoids:|r Learned %s (ID:%s) = %ss
+|cff4b7dccCleveRoids:|r Learned combo spell %s (ID:%s) at %s CP = %ss
+|cff55ff55New Quest: %s (%s)
+|cff59d973OK|r  BigWigs
+|cff723f160|r|cff6a6d76 / |r|cff59b2ff21|r|cff6a6d76 / |r|cff8ce55930|r   |cff8ce559Tree3|r
+|cff777777%s  (UpsiUI %s)|r
+|cff888888CleveRoids:|r ComboTrack: Ignoring %s - already confirmed
+|cff888888CleveRoids:|r ComboTrack: Ignoring %s with %d CP (have %d CP)
+|cff888888[CastSpell Debug]|r spell='%s' isCombo=%s CP=%d
+|cff888888[Chronicle Debug]|r %s
+|cff888888[EquipLog] Conditional [%s:%s] = %s|r
+|cff888888[EquipLog] Direct FindPlayerItemSlot('%s') = bag:%s slot:%s|r
+|cff888888[EquipLog] DoWithConditionals: parsed msg='%s' action=%s|r
+|cff888888[EquipLog] FindItemFast found: invID=%s bag=%s slot=%s|r
+|cff888888[EquipLog] Searching for '%s' (slot %s)|r
+|cff888888[MacroRef]|r GetMacroIndexByName('%s') = %s
+|cff888888[MacroRef]|r Skipping #showtooltip line in inner macro
+|cff888888[MacroRef]|r [%s%s] = %s
+|cff888888[TrackComboByID]|r Reset lastComboPoints after use
+|cff888888[UseLog] /use %s via C_Item.UseItemByName(%s, %s)|r
+|cff888888[UseLog] /use %s via UseInventoryItem(%s)|r
+|cff8888ff[SPELL_MISS]|r PARRY - %s parried by %s
+|cff88ff88[AuraDurUpdate]|r %s (slot:%d, ID:%d) dur=%.1fs
+|cff88ff88[MacroRef]|r Executing line %s: %s
+|cff88ff88[Pending Process]|r Adding %s (ID:%d, %ds) GUID:%s
+|cff88ff88[School Learned]|r %s (ID:%d) = %s (raw:%d)
+|cff88ff88[Shared Verified]|r %s (ID:%d) verified on %s
+|cff9482c9[Conflagrate]|r Reduced Immolate duration by 3s (now %.1fs remaining)
+|cffa0dbffEvenBetterCharacterStats|r %s
+|cffaaaa00[CC Verify]|r Direct ID match failed, trying mechanic check for %s...
+|cffaaaaaa- |r%s |cff555555[|cff%s%s%%|cff555555]
+|cffaaaaaa- |r%s: %s/%s |cff555555[|cff%s%s%%|cff555555]
+|cffaaaaaa[Bleed Inconclusive]|r %s on %s - target died without 'afflicted by' (%.2fs), not recording immunity
+|cffaaaaaa[Bleed Skip]|r %s has %s - not recording immunity
+|cffaaaaaa[Bleed Skip]|r %s on %s - target died too quickly (%.2fs), can't determine immunity
+|cffaaaaaa[Bleed Skip]|r %s on %s - target no longer exists (despawned), can't determine immunity
+|cffaaaaaa[Bleed Skip]|r Player target %s - not recording immunity
+|cffaaaaaa[CC Check]|r %s (ID:%d) → ccType: %s
+|cffaaaaaa[CC Scan]|r Slot %d: %s (ID:%d, Mech:%d) - Looking for %s (ID:%d)
+|cffaaaaaa[CC Skip]|r %s has immunity buff - not recording %s immunity
+|cffaaaaaa[CC Skip]|r Player target %s - not recording %s immunity
+|cffaaaaaa[CombatLog Parse]|r [%s] %s
+|cffaaaaaa[Debug Message]|r %s
+|cffaaaaaa[NonBleed Skip]|r %s has %s - not recording immunity
+|cffaaaaaa[NonBleed Skip]|r %s on %s - target dead, assuming landed
+|cffaaaaaa[NonBleed Skip]|r %s on %s - target despawned, can't verify
+|cffaaaaaa[NonBleed Skip]|r Player target %s - not recording immunity
+|cffaaaaaa[Pending Debug]|r %d personal debuffs waiting
+|cffaaaaaa[Pending Queue]|r shared:%d personal:%d
+|cffaaaaaa[Personal Queue]|r count:%d
+|cffaaaaaa[SPELL_MISS]|r EVADE - %s evaded by %s (not immunity)
+|cffaaaaaa[Shared Skip]|r %s has immunity buff - not recording immunity
+|cffaaaaaa[Shared Skip]|r Player target %s - not recording immunity
+|cffaaaaff[Pre-Cast]|r Captured %d combo points before casting %s
+|cffaaaaff[SPELL_START_SELF]|r Captured %d CP before casting %s (ID:%d)
+|cffaaaaff[UNIT_CASTEVENT START]|r Captured %d CP before casting %s (ID:%d)
+|cffaaff00[/cast Hook]|r Using %d CP for %s
+|cffaaff00[CastSpell Hook]|r Captured %d CP before spell %d/%s (name:%s)
+|cffaaff00[DEBUG SeedUnit Buff]|r %s (ID:%d) stack increased %d->%d, timer RESET to %ds (refresh detected)
+|cffaaff00[DEBUG SeedUnit Buff]|r %s (ID:%d) updated stacks to %d (timer preserved)
+|cffaaff00[DEBUG SeedUnit Buff]|r %s (ID:%d) using learned %dCP duration:%ds
+|cffaaff00[DEBUG SeedUnit Debuff]|r %s (ID:%d) stack increased %d->%d, timer RESET to %ds (refresh detected)
+|cffaaff00[DEBUG SeedUnit Debuff]|r %s (ID:%d) updated stacks to %d (timer preserved)
+|cffaaff00[DEBUG SeedUnit Debuff]|r %s (ID:%d) using learned %dCP duration:%ds
+|cffaaff00[Pending Shared]|r Scheduled %s (ID:%d, school:%s) for tracking on %s [queueLen:%d, [1]:%s]
+|cffaaff00[Pending Track]|r Scheduled %s (ID:%d) for tracking on %s (will apply if hit)
+|cffaaff00[Pending Track]|r Scheduled rank preserve for %s (ID:%d, %.1fs remaining) on %s
+|cffaaff00[SPELL_GO Pending]|r Scheduled %s (ID:%d) for tracking on %s (confirmed hit)
+|cffaaff00[SPELL_GO Pending]|r Scheduled rank preserve for %s (ID:%d, %.1fs remaining) on %s
+|cffcccccc[/cast Debug]|r duration=%s, UpsiUI=%s, pfUI.api=%s, pfUI.api.libdebuff=%s, debuffs=%s
+|cffcccccc[/cast Debug]|r input='%s', spellName='%s', GetSpell=%s, IsComboScalingSpell=%s
+|cffccccff[DEBUG GetDuration]|r %s (ID:%d) -> %ds (from learned caster)
+|cffccccff[DEBUG GetDuration]|r %s (ID:%d) -> %ds (from static DB)
+|cffccccff[DEBUG GetDuration]|r %s (ID:%d) CP:%d -> %ds (from learned combo)
+|cffe53f3fPVP|r
+|cffe53f3fPvP|r
+|cfff24d4dX|r  BigWigs
+|cffff0000FAIL|r
+|cffff0000[CC Immunity]|r Unknown CC type: %s
+|cffff0000[CC Track]|r Cancelled %s (%s) - %s by %s
+|cffff0000[EquipLog] Equip already in progress, skipping|r
+|cffff0000[MacroRef]|r ExecuteMacroByName called with empty name
+|cffff0000[MacroRef]|r Macro '%s' not found in any source
+|cffff0000[Pending Track]|r Cancelled %s (ID:%d) - avoided by %s
+|cffff0000[Shared Track]|r Cancelled %s (school:%s) - %s by %s
+|cffff00ff[/cast BUTTON PRESS]|r %s
+|cffff00ff[/cast Pre-Tracking]|r Set tracking['%s'] = %ds (%d CP)
+|cffff00ff[DEBUG CAST]|r %s (ID:%d) CP:%s duration:%ds
+|cffff00ff[Equipment Modifier]|r %s (ID:%d): %ds -> %ds (item: %s [%d])
+|cffff00ff[Nampower Duration Modifier]|r %s (ID:%d): %ds -> %ds (flat: %+d, percent: %d%%)
+|cffff00ff[PendingDebuff]|r %s in UpsiUI pending but caster=%s (not ours) - skipping
+|cffff00ff[PendingDebuff]|r %s pending via CurrentSpell
+|cffff00ff[PendingDebuff]|r %s pending via libdebuff pending array (ID:%d)
+|cffff00ff[PendingDebuff]|r %s pending via pfUI.libdebuff_pending (ours)
+|cffff00ff[PendingDebuff]|r %s pending via queuedSpell
+|cffff00ff[PendingDebuff]|r %s skipped - downrank blocked by libdebuff
+|cffff00ff[SPELL_MISS]|r REFLECT - %s reflected by %s
+|cffff00ff[STATE CHANGED]|r %s: usable %s->%s, will send ACTIONBAR_SLOT_CHANGED
+|cffff00ff[Spell Reflected]|r %s reflected %s
+|cffff00ff[Talent Modifier]|r %s (ID:%d): %ds -> %ds (talent: %s rank %d, %s)
+|cffff00ff[UpsiUI Duration Inject]|r Set pfUI.api.libdebuff.debuffs['%s'] = %ds
+|cffff4040KoS: %s|r%s
+|cffff5555Remove Quest: %s (%s)
+|cffff5555UpsiUI %s: %s
+|cffff5555UpsiUI|r %s
+|cffff6600Immunity:|r %s is immune to %s when buffed with: %s
+|cffff6600Immunity:|r %s is immune to '%s' (unknown school) when buffed with: %s
+|cffff6600Immunity:|r %s is permanently immune to %s
+|cffff6600Immunity:|r %s is permanently immune to '%s' (unknown school)
+|cffff6600[AURA_CAST RANK BLOCK]|r %s Rank %d cannot overwrite Rank %d
+|cffff6600[AuraTrack]|r %s Rank %d blocked by Rank %d (%.1fs left) on %s
+|cffff6600[Bleed Immunity]|r %s is immune to bleed (%s) - only %d debuffs on target
+|cffff6600[CC Debuff Cap]|r %s not found on %s - likely pushed off (%d debuffs)
+|cffff6600[CC Immunity Skip]|r Could not resolve target name for GUID %s - cannot record %s immunity
+|cffff6600[CC Missed via SPELL_GO]|r %s missed on %s - checking immunity
+|cffff6600[CC Stale]|r Dropping stale CC entry for %s on %s (%.1fs old)
+|cffff6600[Debuff Cap]|r %s not found on %s - likely pushed off (%d debuffs on target)
+|cffff6600[Downrank Blocked]|r %s Rank %d blocked by Rank %d (%.1fs left)
+|cffff6600[Downrank Blocked]|r %s Rank %d blocked by Rank %d in lib.objects (%.1fs left)
+|cffff6600[Immunity Check]|r %s on %s: initial(%s)=%s, debuff(%s)=%s
+|cffff6600[NonBleed Debuff Cap]|r %s not found on %s - likely pushed off (%d debuffs)
+|cffff6600[NonBleed Immunity]|r %s is immune to %s - only %d debuffs on target
+|cffff6600[Personal Miss]|r %s (ID:%d) missed on %s - SPELL_GO confirmed miss
+|cffff6600[Resist Track]|r %s resist on %s
+|cffff6600[SPELL_FAILED]|r %s cast by %s interrupted/failed
+|cffff6600[SPELL_GO MISS]|r %s missed on %s - pending immunity check
+|cffff6600[SPELL_MISS]|r IMMUNE - %s on %s (spellId=%d, missInfo=%d)
+|cffff6600[Shared Debuff Cap]|r %s not found on %s - likely pushed off (%d debuffs)
+|cffff6600[Shared Immunity]|r %s is immune to %s (%s) - only %d debuffs on target
+|cffff6600[Shared Miss]|r %s missed on %s - SPELL_GO confirmed miss
+|cffff6600[Shared Stale]|r Dropping stale shared entry for %s on %s (%.1fs old)
+|cffff6600[Spell Failed]|r Removed %s (ID:%d) from %s - %s
+|cffff6600[UNIT_DIED]|r Cleaned up tracking data for %s (%s)
+|cffff7f00Runes debug:|r %s
+|cffff8800[CastSpellByName Pre-Track]|r %s with %d CP, duration: %ds
+|cffff8800[Curse Replace]|r %s replaced by %s on %s
+|cffff8800[EquipLog] Can't resolve item ID %s|r
+|cffff8800[EquipLog] Cursor holds wrong item after pickup; aborting equip|r
+|cffff8800[EquipLog] Empty msg branch - calling action() with no args|r
+|cffff8800[EquipLog] EquipItemByName('%s', %s) succeeded but item not in target slot, trying fallback|r
+|cffff8800[EquipLog] EquipItemByName('%s', %s) succeeded but item not in target slot, trying manual fallback|r
+|cffff8800[EquipLog] FindItemFast returned nil|r
+|cffff8800[EquipLog] Item '%s' not found in bags or equipped|r
+|cffff8800[EquipLog] Item '%s' not found via v2.18 FindPlayerItemSlot, trying legacy fallback|r
+|cffff8800[MacroRef]|r Skipping line %s (firstaction mode)
+|cffff8800[MacroRef]|r Stopped at line %s due to %s
+|cffff8c3331|r|cff6a6d76 / |r|cff59b2ff20|r|cff6a6d76 / |r|cff3f67280|r   |cffff8c33Tree1|r
+|cffff9900CleveRoids:|r ComboTrack: Using lastComboPoints (%d) for %s
+|cffff9900[/cast Debug]|r NOT a combo scaling spell
+|cffff9900[AuraApps]|r %s
+|cffff9900[AuraLookup]|r %s on %s: found=%s, stacks=%s, remaining=%s
+|cffff9900[BuffDump]|r %s
+|cffff9900[HasReactiveProc]|r %s: EXPIRED - clearing and queuing update
+|cffff9900[HasReactiveProc]|r Action update queued, isActionUpdateQueued = %s
+|cffff9900[MultiComp]|r   %s %s %s = %s
+|cffff9900[MultiComp]|r %s: found=%s, remaining=%s, stacks=%s, isPlayer=%s, isbuff=%s
+|cffff9900[Parse]|r cond=%s arg='%s' find='%s' name=%s op=%s amt=%s
+|cffff9900[ProcessMissReason]|r %s on %s: %s
+|cffff9900[REACTIVE PROC]|r %s triggered by: |cffffffff%s|r (pattern: |cffcccccc%s|r)
+|cffff9900[SPELL_MISS]|r RESIST - %s fully resisted by %s
+|cffff9900[Spell Failed]|r Ignoring %s failure - target mismatch (expected:%s, got:%s)
+|cffff9900[StackCheck]|r %s: found=%s, stacks=%s, %s %s = %s
+|cffff9900[TrackComboByID]|r Using lastComboPoints: %d for spell ID %d
+|cffff9900[Unknown School]|r Could not determine school for: %s
+|cffffd133OctoLoot|r: %s%s
+|cffffd24dDLLs|r  %s
+|cffffd24dUpsiUI|r  %s
+|cffffde99DucielPerf|r
+|cffffde99WeirdUtils|r
+|cffffff00[Chronicle]|r %s
+|cffffff55Update Quest: %s (%s)
+|cffffffffDucielPerf|r  |cffff66550.9.67|r  ->  |cff59d9731.0.1|r
+|cffffffffITEM_QUALITY0_DESC|r
+|cffffffffITEM_QUALITY1_DESC|r
+|cffffffffITEM_QUALITY2_DESC|r
+|cffffffffITEM_QUALITY3_DESC|r
+|cffffffffITEM_QUALITY4_DESC|r
+|cffffffffSuperWoW|r  |cffff66551.5|r  ->  |cff59d9732.2|r
+|cffffffffnampower|r  |cffff66553.1.0|r  ->  |cff59d9735.0.1|r
+|cffffffffnampower|r  |cffff66554.1.2|r  ->  |cff59d9735.0.1|r
+|cffffffff|Hitem:2589:0:0:0|h[Linen Cloth]|h|r
+|cffffffff|Hitem:2840:0:0:0|h[Copper Bar]|h|r

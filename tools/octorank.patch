@@ -1152,18 +1152,35 @@ index 01ddabc..2d8e9ea 100644
  
  	OctoRank built into pfUI. Every file here starts with
 diff --git a/octorank/Locale.lua b/octorank/Locale.lua
-index c8c1927..7c1c8a2 100644
+index c8c1927..75e7d61 100644
 --- a/octorank/Locale.lua
 +++ b/octorank/Locale.lua
-@@ -313,7 +313,7 @@ end
+@@ -313,8 +313,17 @@ end
  ------------------------------------------------------------------ choosing
  
  W:On("ADDON_LOADED", function(name)
 -	if name ~= "pfUI" then return end
 +	if name ~= UpsiUI_Folder then return end
  	local o = OctoRankDB.opts
++	-- (25 Dec 2026) UpsiUI's language, unless a flag was clicked here (langOwn)
++	local ui = pfUI_config and pfUI_config.global and CLIENT[pfUI_config.global.language or ""]
++	if o.langOwn then
++		-- the player's own choice
++	elseif ui then
++		o.lang, o.langAuto = ui, true
++	elseif o.langAuto then
++		o.lang, o.langAuto = "en", nil
++	end
  	if not (o.lang and Loc.BY[o.lang]) then o.lang = CLIENT[GetLocale and GetLocale() or ""] or "en" end
  	Loc.Load(o.lang)
+ 	if Loc.font then
+@@ -345,5 +354,6 @@ function Loc.Set(code)
+ 		return
+ 	end
+ 	OctoRankDB.opts.lang = code
++	OctoRankDB.opts.langOwn = true
+ 	ReloadUI()
+ end
 diff --git a/octorank/Logs.lua b/octorank/Logs.lua
 index 6f4178f..26b7947 100644
 --- a/octorank/Logs.lua

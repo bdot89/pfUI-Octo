@@ -58,6 +58,9 @@ function IsMethodName(key)
   return false
 end
 
+-- (25 Dec 2026) As in the game: ONE metatable for every widget, its __index a function (WoW.exe 0x7039E0). A test host with
+-- a table of methods per kind hid that api\translate.lua did nothing in game: do not change this.
+local INLANG = os.getenv("PFUI_LANG")
 local function New(kind, name, parent)
   local w = setmetatable({ kind = kind, name = name, _parent = parent, shown = true, scripts = {}, events = {},
                            _kids = {}, w = 0, h = 0, _level = 1, alpha = 1 }, meta)
@@ -174,6 +177,7 @@ function methods:GetScale() return self._scale or 1 end
 function methods:SetScale(s) self._scale = tonumber(s) or 1 end
 function methods:SetAlpha(a) self.alpha = a end
 function methods:GetAlpha() return self.alpha or 1 end
+function methods:GetObjectType() return self.kind end
 function methods:CreateTexture(name, layer) return New("Texture", name, self) end
 function methods:CreateFontString(name, layer, inherits) return New("FontString", name, self) end
 -- (27 Nov 2026) PFUI_DUMP_ALL=<file>: every text set anywhere, with the file it came from (the full list to translate)
@@ -188,10 +192,44 @@ local function Saw(t)
   Mock.texts[t] = Mock.texts[t] or src
 end
 Mock.Saw = Saw
+-- a Russian text back in English, whole or in its pieces ("Bar height: 16")
+function Mock.English(s)
+  local en = Mock.english
+  if en[s] or not string.find(s, "[\128-\255]") then return en[s] or s end
+  local out, at = "", 1
+  local function Put(p)
+    local _, _, a, m, z = string.find(p, "^(%s*)(.-)(%s*)$")
+    out = out .. a .. (en[m] or m) .. z
+  end
+  while at <= string.len(s) do
+    local best, stop
+    for _, d in ipairs({ "|c%x%x%x%x%x%x%x%x", "|r", ": ", "  ", "\n", " %- ", "%(", "%)", ", " }) do
+      local a, b = string.find(s, d, at)
+      if a and (not best or a < best) then best, stop = a, b end
+    end
+    Put(string.sub(s, at, (best or string.len(s) + 1) - 1))
+    if not best then break end
+    out = out .. string.sub(s, best, stop)
+    at = stop + 1
+  end
+  return out
+end
 function methods:SetText(t)
   if self.kind ~= "EditBox" then Saw(t) end
   assert(t == nil or type(t) == "string" or type(t) == "number", "SetText needs a string, got " .. type(t))
   self.text = t and tostring(t)
+  -- (PFUI_LANG: the checks read the English behind a text; what the player sees is in self.drawn)
+  if INLANG and self.text and pfUI and pfUI.lang and pfUI.lang.lang then
+    if not Mock.english then
+      Mock.english = {}
+      for en, v in pairs(pfUI_translation[pfUI.lang.lang] or {}) do
+        local was = Mock.english[v]
+        if type(v) == "string" and (not was or string.len(en) < string.len(was)) then Mock.english[v] = en end
+      end
+    end
+    self.drawn = self.text
+    self.text = pfUI.lang.English[self] or Mock.English(self.text)
+  end
   if self.kind == "EditBox" then Run(self, "OnTextChanged") end
 end
 function methods:GetText()

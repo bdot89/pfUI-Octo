@@ -507,6 +507,7 @@ ok(not (B.db.sct.gameWanted or {}).heal, "switched off again: no longer kept on"
 -- Blizzard's scrolling text over you (LoadOnDemand): the switch takes it along,
 -- and healer GUIDs ("+875 [0x...]") become names even when it loads late
 local fctMsgs, fctUpdates = {}, 0
+local keepLoad = rawget(_G, "LoadAddOn")
 LoadAddOn = function(name)
   if name == "Blizzard_CombatText" then
     CombatText = CreateFrame("Frame")
@@ -569,7 +570,7 @@ do
 end
 SlashCmdList.PFUI("sct on")
 ok(SHOW_COMBAT_TEXT == "0", "on: Blizzard's scrolling text off, so heals don't show twice")
-LoadAddOn, CombatText, CombatText_UpdateDisplayedMessages, CombatText_AddMessage, SHOW_COMBAT_TEXT = nil, nil, nil, nil, nil
+LoadAddOn, CombatText, CombatText_UpdateDisplayedMessages, CombatText_AddMessage, SHOW_COMBAT_TEXT = keepLoad, nil, nil, nil, nil
 CT:Clear()
 local L = B.db.sct.critLook
 L.mark, L.tint, L.glow = "bang", true, true

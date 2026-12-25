@@ -105,11 +105,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keybinds", "vanilla", functi
 
   -- puts key on cmd's key box n (1 or 2); returns what the key did before
   function KB.Bind(cmd, n, key)
-    local k1, k2 = GetBindingKey(cmd)
+    local k1, k2 = pfUI.keys.For(cmd)
     local old = (n == 1) and k1 or k2
-    local before = GetBindingAction(key)
-    if old and old ~= key then SetBinding(old) end
-    SetBinding(key, cmd)
+    local before = pfUI.keys.Action(key)
+    if old and old ~= key then pfUI.keys.Set(old) end
+    pfUI.keys.Set(key, cmd)
     Save()
     if before and before ~= "" and before ~= cmd then
       DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. KeyText(key) .. " was \""
@@ -119,9 +119,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keybinds", "vanilla", functi
   end
 
   function KB.Clear(cmd, n)
-    local k1, k2 = GetBindingKey(cmd)
+    local k1, k2 = pfUI.keys.For(cmd)
     local k = (n == 1) and k1 or k2
-    if k then SetBinding(k) Save() end
+    if k then pfUI.keys.Set(k) Save() end
   end
 
   -- ---------------------------------------------------------------- waiting for a key
@@ -431,7 +431,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keybinds", "vanilla", functi
       if tex then info.icon:SetTexCoord(l, r, t, b) else info.icon:SetTexCoord(.08, .92, .08, .92) end
       info.name:SetText(row.name)
       info.cat:SetText(sec and sec.name or "")
-      local k1, k2 = GetBindingKey(row.cmd)
+      local k1, k2 = pfUI.keys.For(row.cmd)
       local spell
       if pfUI.keymap and pfUI.keymap.SlotOf then
         local slot = pfUI.keymap.SlotOf(row.cmd)
@@ -465,7 +465,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keybinds", "vanilla", functi
   local function Match(row)
     local s = KB.search
     if not s then return true end
-    local k1, k2 = GetBindingKey(row.cmd)
+    local k1, k2 = pfUI.keys.For(row.cmd)
     local hay = string.lower(row.name .. " " .. row.cmd .. " " .. (KeyText(k1) or "") .. " " .. (KeyText(k2) or ""))
     return string.find(hay, s, 1, true) ~= nil
   end
@@ -525,7 +525,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keybinds", "vanilla", functi
     self.charBox:SetChecked((GetCurrentBindingSet and GetCurrentBindingSet() == 2) and 1 or nil)
     for _, r in ipairs(self.rows) do
       if r:IsShown() and r.cmd then
-        local k1, k2 = GetBindingKey(r.cmd)
+        local k1, k2 = pfUI.keys.For(r.cmd)
         for n, box in ipairs({ r.k1, r.k2 }) do
           local k = (n == 1) and k1 or k2
           local w = KB.waiting and KB.waiting.cmd == r.cmd and KB.waiting.n == n
@@ -563,6 +563,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keybinds", "vanilla", functi
 
   local ev = CreateFrame("Frame")
   pcall(ev.RegisterEvent, ev, "UPDATE_BINDINGS")
+  pfUI.keys.listeners.keybinds = function() KB:Refresh() end
   ev:SetScript("OnEvent", function() if KB.frame and KB.frame:IsShown() and not KB.waiting then KB:Refresh() end end)
 
   _G.SLASH_PFKEYBINDS1, _G.SLASH_PFKEYBINDS2 = "/keybinds", "/kb"

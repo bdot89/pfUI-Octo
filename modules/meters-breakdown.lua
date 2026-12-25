@@ -489,7 +489,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-breakdown", "vanilla"
   -- a picture for a spell by its name: from your spell book, a few fixed ones
   local spellTex
   local FIXED = {}
-  FIXED[T["Melee"] or "Melee"] = ICON .. "Ability_MeleeDamage"
+  FIXED["Melee"] = ICON .. "Ability_MeleeDamage"
   FIXED["Auto Shot"] = ICON .. "Ability_Whirlwind"
   FIXED["Shoot"] = ICON .. "Ability_ShootWand"
   local function SpellIcon(name)
@@ -2097,7 +2097,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-breakdown", "vanilla"
     local title = B.actor and B.actor.name or B.foe or B.bspell
     if not title then return {} end
     local mode = MODE[B.mode] or MODE.damage
-    local out = { "UpsiUI - " .. title .. " - " .. mode.name .. " (" .. B.tab .. ")" }
+    local out = { "UpsiUI - " .. title .. " - " .. (mode.en or mode.name) .. " (" .. B.tab .. ")" }
     if B.tab == "summary" or B.tab == "deaths" or B.tab == "fsummary" then
       for _, l in ipairs(B.linesShown or {}) do
         if not l.head and l[1] and l[1] ~= " " then

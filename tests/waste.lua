@@ -97,3 +97,19 @@ do
   ok(looked > 100 and table.getn(gone) == 0, "waste: our changes are in the synced engines (" .. looked .. " lines, missing " .. table.getn(gone) .. ": "
     .. tostring(gone[1]) .. ")")
 end
+
+-- (25 Dec 2026, user: "anyone who isn't translating anything runs nothing extra") an English player: the translator's code is
+-- let go at login, the game's widgets are the game's own again, and the chat translator's add-on was never read
+if not os.getenv("PFUI_LANG") then
+  local n = 0
+  for _ in pairs(pfUI.lang) do n = n + 1 end
+  ok(n <= 7 and not pfUI.lang.lang and pfUI.lang.Tr("Close") == "Close", "waste: English keeps nothing of the translator (" .. n .. " entries)")
+  ok(not pfUI.chatTranslate, "waste: the chat translator is not read for who has it off")
+end
+-- (25 Dec 2026) 4.6 MB of other languages were read at every login: they are add-ons of their own now (ondemand\)
+do
+  local n, h = 0, io.open("init/env.xml", "r")
+  for l in h:lines() do if string.find(l, "_%l%l%u%u%.lua") and not string.find(l, "enUS") then n = n + 1 end end
+  h:close()
+  ok(n == 0, "waste: only the English words are read with UpsiUI (" .. n .. " others)")
+end

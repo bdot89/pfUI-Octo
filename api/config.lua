@@ -68,6 +68,7 @@ end
 function pfUI:LoadConfig()
   --                MODULE        SUBGROUP       ENTRY               VALUE
   pfUI:UpdateConfig("global",     nil,           "language",         GetLocale())
+  pfUI:UpdateConfig("global",     nil,           "langenglish",      "0")
   pfUI:UpdateConfig("global",     nil,           "profile",          "default")
   pfUI:UpdateConfig("global",     nil,           "pixelperfect",     "0")
   pfUI:UpdateConfig("global",     nil,           "uiscale",          "")
@@ -1953,8 +1954,8 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("tooltip",    nil,           "u_guild",          "1")
   pfUI:UpdateConfig("tooltip",    nil,           "u_target",         "1")   -- 1 name | prefix "Target: name" | 0
   pfUI:UpdateConfig("tooltip",    nil,           "u_pvptitle",       "1")
-  -- OctoLoot's item tooltip lines (octoloot.lua OL.Tooltip): "1" always, "shift" with Shift, "0" never
   pfUI:UpdateConfigOptIn("tooltip", nil,         "u_speed",          "1", "0")
+  -- OctoLoot's item tooltip lines (octoloot.lua OL.Tooltip): "1" always, "shift" with Shift, "0" never
   pfUI:UpdateConfig("octoloot",   nil,           "tip",              "1")
   pfUI:UpdateConfig("octoloot",   nil,           "tipswap",          "1")
   pfUI:UpdateConfig("octoloot",   nil,           "tippages",         "1")

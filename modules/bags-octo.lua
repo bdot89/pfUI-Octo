@@ -396,7 +396,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags-octo", "vanilla:tbc", f
           local link = GetContainerItemLink(b, s)
           local _, _, id = string.find(link or "", "item:(%d+)")
           if id then
-            local _, _, _, _, _, _, _, equip = GetItemInfo(tonumber(id))
+            local _, _, _, _, _, _, _, equip = _G.GetItemInfo(tonumber(id))
             if equip == "INVTYPE_BAG" or equip == "INVTYPE_QUIVER" then return b, s end
           end
           return

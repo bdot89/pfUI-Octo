@@ -47,7 +47,7 @@ index 8b678db..39ffc91 100644
      pfQuest_questcache = pfQuest_questcache or {}
      pfQuest_history = pfQuest_history or {}
 diff --git a/pfquest/database.lua b/pfquest/database.lua
-index 59dabc7..a749c03 100644
+index 59dabc7..744f39c 100644
 --- a/pfquest/database.lua
 +++ b/pfquest/database.lua
 @@ -8,10 +8,11 @@ local pairs, ipairs, next = pairs, ipairs, next
@@ -2116,15 +2116,6 @@ index 59dabc7..a749c03 100644
        tcount = titleCandidates and table.getn(titleCandidates) or 0
      end
    end
-@@ -2405,7 +1912,7 @@ function pfDatabase:GetQuestIDs(qid, preserveQuestLogSelection)
-       score = 1
- 
-       -- check level and set score
--      if quests[id]["lvl"] == level then
-+      if record["lvl"] == level then
-         score = score + 8
-       end
- 
 @@ -2423,10 +1930,10 @@ function pfDatabase:GetQuestIDs(qid, preserveQuestLogSelection)
        -- to compare quest text distances in order to estimate the best quest id
        if tcount > 1 then
@@ -2288,7 +2279,7 @@ index 8f7fdf3..db36c8f 100644
 -if pfUI_LoadMark then pfUI_LoadMark("UpsiQuest's clean-up") end
 \ No newline at end of file
 diff --git a/pfquest/locales.lua b/pfquest/locales.lua
-index 5dc966f..2e7052c 100644
+index 5dc966f..2502651 100644
 --- a/pfquest/locales.lua
 +++ b/pfquest/locales.lua
 @@ -1,6 +1,7 @@
@@ -2377,7 +2368,7 @@ index 5dc966f..2e7052c 100644
      ["Alliance"] = "Альянс",
      ["All Quests"] = "Все задания",
      ["and"] = "и",
-@@ -1532,10 +1533,10 @@ local locales = {
+@@ -1532,10 +1533,14 @@ local locales = {
      ["You already did this quest."] = "Вы уже выполнили это задание.",
      ["You are on this quest."] = "Вы выполняете это задание.",
      ["You don't have this quest."] = "У Вас нет этого задания.",
@@ -2386,6 +2377,10 @@ index 5dc966f..2e7052c 100644
  }
  
 -pfQuest_Loc = setmetatable(locales[GetLocale()] or {}, {
++-- (25 Dec 2026, Лев: UpsiQuest stayed English with Russian picked in UpsiUI) the game is English on OctoWoW, so its language
++-- says nothing: these words join UpsiUI's own for the language picked there (api\translate.lua, TL.Start)
++if pfUI and pfUI.lang then pfUI.lang.quest = locales end
++
 +pfQuest_Loc = setmetatable(locales[GetLocale()] and loadstring("return {" .. locales[GetLocale()] .. "}")() or {}, {
    __index = function(tab, key)
      local value = tostring(key)

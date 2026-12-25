@@ -1,0 +1,13 @@
+## Interface: 11200
+## Title: |cff33b3ffUpsi|cffffffffUI|r game words
+## Notes: For game clients that are not English: spell, debuff and item words. Never read on an English client.
+## Author: Bdot89
+## Version: 1.0.0
+## LoadOnDemand: 1
+
+locales_koKR.lua
+locales_frFR.lua
+locales_deDE.lua
+locales_zhCN.lua
+locales_esES.lua
+locales_ruRU.lua

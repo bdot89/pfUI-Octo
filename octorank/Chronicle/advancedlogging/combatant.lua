@@ -60,7 +60,10 @@ function ChronicleLog:GetGearInfo(unit)
 
     for i = 1, 19 do
         local link = GetInventoryItemLink(unit, i)
-        if link then
+        -- (25 Dec 2026) 880001-999999 are DMorph looks shown on other players, not what they wear: left out
+        local _, _, shown = strfind(link or "", "item:(%d+)")
+        shown = tonumber(shown) or 0
+        if link and not (shown > 880000 and shown < 1000000) then
             local baseData = ParseItemLink(link)
             local item = GetEquippedItem(unit, i)
 

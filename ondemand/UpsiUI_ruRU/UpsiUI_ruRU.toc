@@ -1,0 +1,15 @@
+## Interface: 11200
+## Title: |cff33b3ffUpsi|cffffffffUI|r Russian
+## Notes: The Russian texts of UpsiUI. Read only when that language is picked in UpsiUI.
+## Author: Bdot89
+## Version: 1.0.0
+## LoadOnDemand: 1
+
+translations_ruRU.lua
+octo_ruRU.lua
+octo2_ruRU.lua
+octo3_ruRU.lua
+octo4_ruRU.lua
+octo5_ruRU.lua
+words.lua
+names.lua

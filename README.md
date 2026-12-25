@@ -249,6 +249,21 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.5
+
+**New files: close the game completely, then start it again.** Playing in another language and updating with OctoLauncher only? Close the game and double-click **`Add languages.bat`** in the folder `Interface\AddOns\UpsiUI` once. Octo Installer does it for you.
+
+- 🇷🇺 **UpsiUI in Russian, all of it:** options, windows and tooltips, and the names of items, creatures, spells and quests with their texts too (asked for by Лев). Pick it in Settings > General. An option shows an item's English name under its tooltip.
+- 💬 **Chat translator (new, off until you turn it on):** Russian, Chinese and English lines get their translation right under them, and a button at the typing box turns what you write into the other language. Chat > Translator shows the three steps. Lines you tick go through Cloudflare to our translation server, which keeps nothing of them. Guild chat and whispers stay off unless you tick them.
+- ⚡ **Lighter login:** the other languages are small add-ons of their own now. The game reads one only when somebody picks it; everybody else reads almost 5 MB less at every login.
+- ⌨️ **Key Map shows what you press:** held keys light up, the extra bars and stance pages show their spells, and a rank you pick is the rank you get.
+- 🎛️ **Keys for one layout:** your keys stay the same in every layout, and a layout can now have some of its own.
+- 🕵️ **No more wand on somebody's legs:** each realm numbers its transmogrified items itself, and the game mixes them up. Where that shows as an impossible item, UpsiUI says so and leaves it out of stats and lists.
+- 🏃 **Movement speed in tooltips:** yours, other players' and creatures' (off until you turn it on).
+- 📏 **Bars snap together evenly:** no wider gap between two action bars in layout mode.
+- 🗨️ **Old chat lines no longer come back at every login** in a window that also shows combat info (thanks Morlitanan).
+- 🎒 **Dropping a new bag on a full one** swaps them again.
+
 ## 📜 New in 2.0.4
 
 No new files: `/reload` is enough.

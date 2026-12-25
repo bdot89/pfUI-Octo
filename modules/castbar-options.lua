@@ -537,6 +537,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("castbar-options", "vanilla:t
     end
   end
 
-  O.replaced[T["Castbar"]] = true
+  O.replaced[T["Castbar"]], O.replaced["Castbar"] = true, true
   O:AddPage("Unit Frames", "ufcastbar", "Cast bars", Build)
 end)

@@ -608,13 +608,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("cdm", "vanilla", function ()
     local id = slot - (bar - 1) * 12
     local off = tonumber(GetBonusBarOffset and GetBonusBarOffset() or 0) or 0
     if (bar == 1 and off == 0) or (off > 0 and bar == 6 + off) then
-      local k = GetBindingKey("ACTIONBUTTON" .. id)
+      local k = pfUI.keys.For("ACTIONBUTTON" .. id)
       if k then return k, true end
     end
     -- (a page the main bar does not show now keeps its own bar's key, if any)
     if bar == 1 then return nil end
     local cmd = CDM.KEYCMD[bar]
-    return cmd and GetBindingKey(cmd .. id) or nil, false
+    return cmd and pfUI.keys.For(cmd .. id) or nil, false
   end
   -- "SHIFT-1" -> "S1", "CTRL-BUTTON4" -> "CM4", "NUMPAD5" -> "N5"
   function CDM.ShortKey(k)
@@ -1308,6 +1308,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("cdm", "vanilla", function ()
 
   local ev = CreateFrame("Frame")
   CDM.ev = ev
+  pfUI.keys.listeners.cdm = function() CDM.slotsAt = nil end
   for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "SPELLS_CHANGED", "LEARNED_SPELL_IN_TAB", "PLAYER_AURAS_CHANGED", "BAG_UPDATE",
                        "UNIT_INVENTORY_CHANGED", "CHARACTER_POINTS_CHANGED", "ACTIONBAR_SLOT_CHANGED", "UPDATE_BINDINGS",
                        "UPDATE_BONUS_ACTIONBAR", "UPDATE_MACROS" }) do

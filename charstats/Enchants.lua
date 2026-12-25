@@ -317,6 +317,14 @@ local function Row_OnClick()
 	end
 end
 
+-- (25 Dec 2026) an item that cannot be what is worn there: UpsiUI's api.lua, WrongItem ("realm", "look" or nil)
+local function Wrong(link, slotId)
+	local api = pfUI and pfUI.api
+	return api and api.WrongItem and link and api.WrongItem(link, slotId) or nil
+end
+BCS.WrongItem = Wrong
+BCS.EnchantName = EnchantName
+
 local function CreateLine(row, template)
 	local line = row:CreateFontString(nil, "ARTWORK", template)
 	line:SetWidth(TEXT_WIDTH)
@@ -382,7 +390,14 @@ local function Refresh(p)
 		end
 		if itemID then
 			enchantID = tonumber(enchantID)
-			local canEnchant = CanEnchant(slotId, SLOTS[i][2], itemID)
+			local mixed = Wrong(link, slotId) == "realm"
+			-- a wrong item says nothing about whether the real one takes an enchant in the off hand or ranged slot
+			local canEnchant
+			if mixed and (slotId == OFFHAND or slotId == RANGED) then
+				canEnchant = enchantID > 0
+			else
+				canEnchant = CanEnchant(slotId, SLOTS[i][2], itemID)
+			end
 			local hasTemp = p.temp[slotId] and p.temp[slotId].has
 
 			if canEnchant or enchantID > 0 or hasTemp then
@@ -395,7 +410,12 @@ local function Refresh(p)
 				-- item name in its quality color, taken from the link
 				local _, _, color = strfind(link, "^(|c%x+)")
 				local _, _, name = strfind(link, "%[(.-)%]")
+				if mixed then
+					color, name = "|cff9e9e9e", L.WRONG_ITEM
+					row.icon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
+				end
 				row.name:SetText((color or "") .. (name or "") .. FONT_COLOR_CODE_CLOSE)
+
 
 				-- second line: the permanent enchant, or the temporary one when the item takes no enchant
 				row.tempLine = row.temp

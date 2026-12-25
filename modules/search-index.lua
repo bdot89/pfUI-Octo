@@ -180,6 +180,7 @@ Options window	How this window itself looks (kept for your whole account).
 Octo mark behind the pages	The faint octopus emblem behind every page.
 Sharp window look	The game's windows (spellbook, talents, character, quests, mail, vendors...) get a solid panel instead of a see-through one, a header with an emblem for each window, and sharp accent corners. Talents show the tree's painting and its name in the header. Off: UpsiUI's plain see-through panel.
 Dark quest and gossip window	Quest and NPC talk windows get a dark page with light letters instead of the bright parchment. Shows the next time such a window opens.
+Item's English name in tooltips	A small grey line under an item's tooltip with its English name, the one the auction house and other players use. Only with another language than English.
 What / Why / How tips	Three short lines at the top of every page: what it changes, why you would, and how. Off: they show when the mouse is on How it works.
 Tell me when a new version is out	A small window at every login while a newer UpsiUI is out (heard in your guild, group or on the realm): the OctoLauncher link, what to do, and what is new. Off: once a day while you are out of date. /octoupdate shows it any time.
 Mark new options	After an update, options that are new glow gold and say NEW - on the setting, its card, its tab and its section - until you click them (or for 21 days). /upsinew lists them.
@@ -2333,6 +2334,7 @@ Your layouts	Layouts - Normal, Raid, PvP and any you make - each remember where 
 Saved layouts	Click one to switch: it asks first, and the layout you are in is saved. Right-click to rename it, change its picture or colour, or delete it.
 #C	Saved layouts
 Move frames	Arrange this layout: what you move is kept for the layout you are in.
+Keys for this layout	Your keys are the same in every layout. Here you give the layout you are in some of its own (Key Map).
 Copy this layout to the others	Start the other layouts from this one.
 #C	
 Automatic
@@ -4229,6 +4231,36 @@ Keep adverts for
 Width
 Height
 Text size
+#P	chtranslate	Translator
+#C	
+Translator	Lines in another language get their translation right under them, and a button at the typing box turns what you write into their language. The lines you tick below leave your PC: they go through Cloudflare to our own translation server, which keeps nothing of them.
+Set it up	Three steps, only once. Each one turns green by itself when it is done.
+#C	Set it up
+Turn it on	Click again to turn it off. Off: it hears nothing and uses nothing.
+Show test lines	Made-up players write in your chat window and get their translation. Only you see them; nothing is sent to the chat.
+#C	
+How to use it	Reading works by itself; writing is one click.
+Languages	Which language you read, and which you write to others.
+#C	Languages
+I read
+I write to others in	The one they use: the last other language heard from that player or in that channel.
+#C	
+What is translated	Only the ticked kinds are listened to and sent to the translation service.
+#C	What is translated
+Say and yell
+Channels	General, Trade, World and the others.
+Party
+Raid
+Battleground
+Guild and officers	Your guild's own chat would leave your PC: off unless you want it.
+Whispers	Private lines would leave your PC: off unless you want it.
+#C	
+While you play	How it shows and when it waits.
+#C	While you play
+Rest in fights	Public chat waits while you fight. Party, raid and whispers go on.
+Chinese letters in chat	The chat windows and typing boxes use the game's own font, which has Chinese, Japanese and Korean letters. Off: those lines show without them, the translation still comes.
+Button at the typing box	Turns what you typed into their language. You read it first; Enter sends it.
+Colour of translated lines
 #P	chinput	Typing and tools
 #C	
 Typing and tools	The box you type in, speech bubbles, invites, scrolling, searching and commands.

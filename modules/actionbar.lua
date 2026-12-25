@@ -717,9 +717,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
 
     -- keybinds
     if not self.hide and self.bar == 1 and self.bar ~= 11 and self.bar ~= 12 then
-      SetKey(self, (GetBindingKey("ACTIONBUTTON"..id)))
+      SetKey(self, (pfUI.keys.For("ACTIONBUTTON"..id)))
     elseif not self.hide and buttontypes[self.bar] then
-      SetKey(self, (GetBindingKey(buttontypes[self.bar]..id)))
+      SetKey(self, (pfUI.keys.For(buttontypes[self.bar]..id)))
     else
       self.keybind:SetText("")
     end
@@ -1035,6 +1035,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
 
   -- refresh actionbar buttons on event
   bars:SetScript("OnEvent", BarsEvent)
+  -- the key in the corner of each button, when a layout brings its own keys
+  pfUI.keys.listeners.bars = function() for id in pairs(buttoncache) do updatecache[id] = true end end
 
   -- update actionbar buttons
   bars:SetScript("OnUpdate", BarsUpdate)

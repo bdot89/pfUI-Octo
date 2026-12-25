@@ -27,6 +27,12 @@ if (Test-Path -LiteralPath $login) {
   try { & $login -GameDir $GameDir -Check:$Check -Quiet:$Quiet } catch { Say ("Login screen: could not be put in ({0})." -f $_.Exception.Message) "Yellow" }
 }
 
+# (25 Dec 2026) the languages and the chat translator, inside UpsiUI, get their links beside it
+$links = Join-Path $PSScriptRoot "Link-OnDemand.ps1"
+if (Test-Path -LiteralPath $links) {
+  try { & $links -Check:$Check -Quiet:$Quiet } catch { Say ("Languages: could not be added ({0})." -f $_.Exception.Message) "Yellow" }
+}
+
 $here = [IO.Path]::GetFullPath($PSScriptRoot)
 $pfui = Split-Path $here -Parent
 if (-not $GameDir) {

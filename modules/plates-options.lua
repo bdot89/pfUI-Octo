@@ -1290,7 +1290,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates-options", "vanilla:tb
     if t then P.OpenSection(t[1], t[2]) end
   end
 
-  O.replaced[T["Nameplates"]] = true
+  O.replaced[T["Nameplates"]], O.replaced["Nameplates"] = true, true
   -- phase 4: animations and rules (plates-fx.lua)
   BUILD.npfx = function(p)
     local Fx = P.Fx

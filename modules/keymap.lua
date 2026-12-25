@@ -28,24 +28,50 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
   local KM = { layer = "", keys = {}, cells = {} }
   pfUI.keymap = KM
 
+  -- (25 Dec 2026) whose keys the board shows and changes: KM.scope = nil for every layout, or one layout's name.
+  -- The keys themselves live in pfUI.keys (api\api.lua)
+  local KS = pfUI.keys
+  function KM.Action(key) return KS.Action(key, KM.scope or false) end
+  function KM.KeyFor(cmd) return KS.For(cmd, KM.scope or false) end
+  function KM.Put(key, cmd) return KS.Put(key, cmd, KM.scope or false) end
+
   -- ---------------------------------------------------------------- what keys do
 
   -- action button binding commands -> action slot (Blizzard's bar layout,
   -- the same pfUI's bars use: actionbar.lua bar ids)
   local BARS = { ACTIONBUTTON = 0, MULTIACTIONBAR1BUTTON = 60, MULTIACTIONBAR2BUTTON = 48,
-                 MULTIACTIONBAR3BUTTON = 24, MULTIACTIONBAR4BUTTON = 36 }
+                 MULTIACTIONBAR3BUTTON = 24, MULTIACTIONBAR4BUTTON = 36,
+                 -- (25 Dec 2026) UpsiUI's own bars: their keys showed only "Paging Actionbar Bu...", never the spell
+                 PFPAGING = 12, PFSTANCEONE = 72, PFSTANCETWO = 84, PFSTANCETHREE = 96, PFSTANCEFOUR = 108 }
+  -- the action the main bar's button n works right now (another page, a stance or a form moves it)
+  function KM.Live(n)
+    local bar = pfUI.bars and pfUI.bars[1]
+    return tonumber(bar and bar[n] and bar[n].id) or n
+  end
+  local function BarShown(base)
+    local bar = pfUI.bars and pfUI.bars[base / 12 + 1]
+    return bar and bar.IsShown and bar:IsShown()
+  end
   function KM.SlotOf(action)
     if not action then return nil end
     local _, _, cmd, n = string.find(action, "^(%u+%d?%u+)(%d+)$")
     n = tonumber(n)
-    if cmd and n and BARS[cmd] and n >= 1 and n <= 12 then return BARS[cmd] + n end
+    if cmd and n and BARS[cmd] and n >= 1 and n <= 12 then
+      if cmd == "ACTIONBUTTON" then return KM.Live(n) end
+      return BARS[cmd] + n
+    end
     return nil
   end
   function KM.CommandOf(slot)
+    local own
     for cmd, base in pairs(BARS) do
-      if slot > base and slot <= base + 12 then return cmd .. (slot - base) end
+      if slot > base and slot <= base + 12 then
+        own = cmd .. (slot - base)
+        if base > 0 and BarShown(base) then return own end
+      end
     end
-    return nil
+    for n = 1, 12 do if KM.Live(n) == slot then return "ACTIONBUTTON" .. n end end
+    return own
   end
 
   -- What spell sits on an action button, and its rank: 1.12 has no
@@ -125,14 +151,32 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     return true
   end
 
-  local function SpellTexture(name)
-    if not name or not GetSpellName then return nil end
-    local i = 1
-    while i <= 1024 do
-      local n = GetSpellName(i, BOOKTYPE_SPELL or "spell")
-      if not n then return nil end
-      if n == name then return GetSpellTexture(i, BOOKTYPE_SPELL or "spell") end
-      i = i + 1
+  -- the spell a "SPELL ..." binding casts: name, rank (only when the binding names one), picture.
+  -- "Flash Heal" = its highest rank; "Flash Heal(Rank 4)" = that one; "Faerie Fire (Feral)" is a name.
+  function KM.BoundSpell(what)
+    if not what or not GetSpellName then return what end
+    local book = BOOKTYPE_SPELL or "spell"
+    local name, tex
+    for i = 1, 1024 do
+      local n, r = GetSpellName(i, book)
+      if not n then break end
+      if n == what then name, tex = n, GetSpellTexture(i, book)
+      elseif r and r ~= "" and n .. "(" .. r .. ")" == what then return n, r, GetSpellTexture(i, book) end
+    end
+    return name or what, nil, tex
+  end
+
+  -- the picture of an item you carry, by its name (an "ITEM ..." binding)
+  local function ItemTexture(name)
+    for bag = 0, 4 do
+      for slot = 1, (GetContainerNumSlots and GetContainerNumSlots(bag) or 0) do
+        local _, _, n = string.find(GetContainerItemLink(bag, slot) or "", "%[(.-)%]")
+        if n == name then return (GetContainerItemInfo(bag, slot)) end
+      end
+    end
+    for inv = 1, 19 do
+      local _, _, n = string.find(GetInventoryItemLink("player", inv) or "", "%[(.-)%]")
+      if n == name then return GetInventoryItemTexture("player", inv) end
     end
   end
 
@@ -158,26 +202,52 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
       end
       return tex, text or (GetBindingText and GetBindingText(action, "BINDING_NAME_")) or action
     end
+    -- (25 Dec 2026) keys that had a plain text although their button has a picture
+    local _, _, fam, num = string.find(action, "^(%u+)(%d+)$")
+    num = tonumber(num)
+    if fam == "SELFACTIONBUTTON" and num <= 12 then
+      local tex, name = KM.Describe("ACTIONBUTTON" .. num)
+      return tex, name and (name .. " (on yourself)")
+    elseif fam == "BONUSACTIONBUTTON" and GetPetActionInfo then
+      local name, _, tex, token = GetPetActionInfo(num)
+      if name and tex then
+        if token then return getglobal(tex) or tex, getglobal(name) or name end
+        return tex, name
+      end
+    elseif fam == "SHAPESHIFTBUTTON" and GetShapeshiftFormInfo and num <= (GetNumShapeshiftForms and GetNumShapeshiftForms() or 0) then
+      local tex, name = GetShapeshiftFormInfo(num)
+      if tex then return tex, name end
+    elseif fam == "PFGEAR" then
+      local gear = pfUI_config and pfUI_config.gear
+      for name, set in pairs(gear and type(gear.sets) == "table" and gear.sets or {}) do
+        if tonumber(set.key or "") == num then return set.icon, name end
+      end
+    end
     local _, _, kind, what = string.find(action, "^(%u+) (.+)$")
     if kind == "SPELL" then
-      local name = string.gsub(what, "%(.-%)$", "")
-      return SpellTexture(name), name
+      local name, rank, tex = KM.BoundSpell(what)
+      return tex, name .. (rank and (" (" .. rank .. ")") or "")
     elseif kind == "MACRO" then
-      local idx = GetMacroIndexByName and GetMacroIndexByName(what)
+      -- a number is the macro's place in the list, anything else its name
+      local idx = tonumber(what) or (GetMacroIndexByName and GetMacroIndexByName(what))
       if idx and idx > 0 then
         local name, tex = GetMacroInfo(idx)
-        return tex, name
+        return tex, name or what
       end
       return nil, what
     elseif kind == "ITEM" then
-      return nil, what
+      return ItemTexture(what), what
     end
     return nil, (GetBindingText and GetBindingText(action, "BINDING_NAME_")) or action
   end
 
   local function Save()
-    SaveBindings(GetCurrentBindingSet and GetCurrentBindingSet() or 1)
+    if KM.scope then KS.Apply() else SaveBindings(GetCurrentBindingSet and GetCurrentBindingSet() or 1) end
     KM:Refresh()
+  end
+  -- a spell, item or macro onto a key, for the layout picked
+  local function PutDirect(key, kind, name, fn)
+    if KM.scope then KM.Put(key, kind .. " " .. name) else fn(key, name) end
   end
 
   -- ---------------------------------------------------------------- layouts
@@ -235,6 +305,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
 
   local UNIT, GAP, PAD = 50, 4, 14
   local PANEL_W = 330
+  local TOP = 106 -- where the board starts: under the layout strip (KM:Layout: 70 without one)
 
   local function Full(key)
     if not key then return nil end
@@ -243,10 +314,15 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
 
   local function Tip(b)
     local key = Full(b.key)
-    local action = GetBindingAction(key)
+    local action = KM.Action(key)
     GameTooltip:SetOwner(b, "ANCHOR_TOP")
     local slot = KM.SlotOf(action)
     local sname, srank = KM.ActionSpell(slot)
+    local _, _, bound = string.find(action or "", "^SPELL (.+)$")
+    if bound then
+      sname, srank = KM.BoundSpell(bound)
+      srank = srank or "highest rank"
+    end
     if sname then
       -- the spell on the key's button, with its rank
       GameTooltip:AddDoubleLine(sname, srank or "", 1, 1, 1, K.accent[1], K.accent[2], K.accent[3])
@@ -258,7 +334,21 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     end
     GameTooltip:AddDoubleLine("Key", key, .6, .6, .6, 1, 1, 1)
     if action and action ~= "" then GameTooltip:AddDoubleLine("Binding", action, .6, .6, .6, 1, 1, 1) end
-    GameTooltip:AddLine("Drop a spell, item or macro to bind it. Left-click: pick up / move / swap. Right-click: unbind.",
+    local own = KM.scope and KS.Own(KM.scope)
+    if own and own[key] then
+      local _, shared = KM.Describe(KS.Action(key, false))
+      GameTooltip:AddLine("Only in the " .. KM.scope .. " layout. Every other layout: " .. (shared or "nothing") .. ".", 1, 1, 1, 1)
+    elseif not KM.scope then
+      for _, n in ipairs(KM.Layouts()) do
+        local o = KS.Own(n)
+        if o and o[key] then
+          local _, what = KM.Describe(KS.Action(key, n))
+          GameTooltip:AddLine("In the " .. pfUI.layouts.Hex(n) .. n .. "|r layout: " .. (what or "nothing") .. ".", 1, 1, 1, 1)
+        end
+      end
+    end
+    GameTooltip:AddLine("Drop a spell, item or macro to bind it. Left-click: pick up / move / swap. Right-click: "
+      .. ((own and own[key]) and "back to the key every layout has." or KM.scope and "nothing on this key in " .. KM.scope .. "." or "unbind."),
       K.accent[1], K.accent[2], K.accent[3], 1)
     GameTooltip:Show()
   end
@@ -277,12 +367,23 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
   local function FreeSlot()
     for _, base in ipairs({ 60, 48, 24, 36, 0 }) do
       for n = 1, 12 do
-        local slot = base + n
+        local slot = (base == 0) and KM.Live(n) or (base + n)
         local cmd = KM.CommandOf(slot)
-        if not HasAction(slot) and not (cmd and GetBindingKey(cmd)) then return slot end
+        if not HasAction(slot) and not (cmd and KM.KeyFor(cmd)) then return slot end
       end
     end
     return nil
+  end
+
+  -- what a key casts for this place in the spell book: the name alone = always the highest rank, a lower
+  -- rank by its own name. (25 Dec 2026: the rank you chose was thrown away, the key cast the highest)
+  function KM.SpellCommand(index, book)
+    local name, rank = GetSpellName(index, book or BOOKTYPE_SPELL or "spell")
+    if not name then return nil end
+    local ranks = KM.SpellRanks(name)
+    local n = table.getn(ranks)
+    if rank and rank ~= "" and n > 1 and ranks[n][1] ~= index then return name .. "(" .. rank .. ")" end
+    return pfUI.uf and pfUI.uf.SpellText and pfUI.uf.SpellText(name) or name
   end
 
   -- whatever is on the cursor goes onto this key
@@ -295,14 +396,20 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
       local kind, a, b = GetCursorInfo()
       local done
       if kind == "spell" and SetBindingSpell and GetSpellName then
-        local name = GetSpellName(a, b or BOOKTYPE_SPELL or "spell")
-        if name then SetBindingSpell(key, name) done = true end
+        local name = KM.SpellCommand(a, b)
+        if name then PutDirect(key, "SPELL", name, SetBindingSpell) done = true end
       elseif kind == "item" and SetBindingItem then
         local _, _, name = string.find(tostring(b or ""), "%[(.-)%]")
         if not name and GetItemInfo then name = GetItemInfo(a) end
-        if name then SetBindingItem(key, name) done = true end
+        if name then PutDirect(key, "ITEM", name, SetBindingItem) done = true end
       elseif kind == "macro" and SetBindingMacro then
-        SetBindingMacro(key, a)
+        -- by its name: the list is sorted by name, so a new macro would move a number onto another one
+        local name = GetMacroInfo and GetMacroInfo(a)
+        if name and name ~= "" and not tonumber(name) and GetMacroIndexByName and GetMacroIndexByName(name) == a then
+          PutDirect(key, "MACRO", name, SetBindingMacro)
+        else
+          PutDirect(key, "MACRO", a, SetBindingMacro)
+        end
         done = true
       end
       if done then
@@ -311,9 +418,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
         return true
       end
     end
-    local action = GetBindingAction(key)
+    local action = KM.Action(key)
     local slot = KM.SlotOf(action)
-    local _, other = GetBindingKey(action or "")
+    local _, other = KM.KeyFor(action or "")
     if slot and not HasAction(slot) and not other then
       -- an empty action button only this key presses: the spell goes on it
       PlaceAction(slot)
@@ -325,7 +432,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     local free = FreeSlot()
     if free then
       PlaceAction(free)
-      SetBinding(key, KM.CommandOf(free))
+      KM.Put(key, KM.CommandOf(free))
       Save()
       return true
     end
@@ -345,12 +452,24 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     local key = Full(b.key)
     if arg1 == "MiddleButton" then
       -- another rank of the spell on this key's button
-      local slot = KM.SlotOf(GetBindingAction(key))
-      if slot then KM.PickRank(slot, b) end
+      local action = KM.Action(key) or ""
+      local slot = KM.SlotOf(action)
+      if slot then KM.PickRank(slot, b) return end
+      -- a spell on the key itself
+      local _, _, bound = string.find(action, "^SPELL (.+)$")
+      local name, rank = KM.BoundSpell(bound)
+      if name and SetBindingSpell and table.getn(KM.SpellRanks(name)) > 1 then
+        KM.RankMenu(name, rank, b, function(index)
+          PutDirect(key, "SPELL", KM.SpellCommand(index), SetBindingSpell)
+          Save()
+        end)
+      end
       return
     end
     if arg1 == "RightButton" then
-      SetBinding(key)
+      -- in one layout: its own key goes back to the one every layout has
+      local own = KM.scope and KS.Own(KM.scope)
+      if own and own[key] then KS.Drop(KM.scope, key) else KM.Put(key) end
       KM.picked, KM.pickedAction = nil, nil
       Save()
       return
@@ -366,29 +485,29 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     end
     if KM.command then
       -- a command picked in All bindings: this key works it
-      SetBinding(key, KM.command)
+      KM.Put(key, KM.command)
       KM.command = nil
       Save()
       return
     end
     if KM.ability then
       -- an unbound ability picked on the right: this key works its button
-      SetBinding(key, KM.CommandOf(KM.ability))
+      KM.Put(key, KM.CommandOf(KM.ability))
       KM.ability = nil
       Save()
       return
     end
     if KM.picked then
       if KM.picked ~= key then
-        local mine = GetBindingAction(key)
-        SetBinding(key, KM.pickedAction)
-        if mine and mine ~= "" then SetBinding(KM.picked, mine) else SetBinding(KM.picked) end
+        local mine = KM.Action(key)
+        KM.Put(key, KM.pickedAction)
+        if mine and mine ~= "" then KM.Put(KM.picked, mine) else KM.Put(KM.picked) end
       end
       KM.picked, KM.pickedAction = nil, nil
       Save()
       return
     end
-    local action = GetBindingAction(key)
+    local action = KM.Action(key)
     if action and action ~= "" then
       KM.picked, KM.pickedAction = key, action
       KM:Refresh()
@@ -405,13 +524,27 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     b.icon:SetPoint("TOPLEFT", b, "TOPLEFT", 3, -3)
     b.icon:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -3, 3)
     b.icon:SetAlpha(.85)
+    -- the corner in the layout's colour: a key a layout has of its own
+    b.own = b:CreateTexture(nil, "OVERLAY")
+    b.own:SetTexture("Interface\\BUTTONS\\WHITE8X8")
+    b.own:SetWidth(8)
+    b.own:SetHeight(8)
+    b.own:SetPoint("TOPRIGHT", b, "TOPRIGHT", -2, -2)
+    b.own:Hide()
+    -- the light while the key is held down
+    b.lit = W.Fill(b, K.accent, .5, "OVERLAY")
+    b.lit:SetPoint("TOPLEFT", b, "TOPLEFT", 1, -1)
+    b.lit:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -1, 1)
+    b.lit:SetBlendMode("ADD")
+    b.lit:Hide()
     b.label = W.Font(b:CreateFontString(nil, "OVERLAY"), 11, 1, 1, 1)
     b.label:SetPoint("TOPLEFT", b, "TOPLEFT", 4, -3)
     b.what = W.Font(b:CreateFontString(nil, "OVERLAY"), 9, K.dim[1], K.dim[2], K.dim[3])
     b.what:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 3, 3)
-    b.what:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -3, 3)
     b.what:SetJustifyH("CENTER")
-    b.what:SetHeight(11)
+    -- two lines: one of them left only "Toggle ..." on most keys
+    b.what:SetJustifyV("BOTTOM")
+    b.what:SetHeight(22)
     b:SetScript("OnClick", KeyClick)
     b:SetScript("OnReceiveDrag", function() if this.key then KM.Drop(this.key) end end)
     b:SetScript("OnEnter", function() if this.key then Tip(this) end end)
@@ -438,12 +571,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     end)
     -- holding a modifier shows its layer (when no layer is clicked on)
     f:SetScript("OnUpdate", function()
-      if KM.locked and KM.locked ~= "" then return end
-      local l = (IsShiftKeyDown() and "SHIFT-") or (IsControlKeyDown() and "CTRL-") or (IsAltKeyDown() and "ALT-") or ""
-      if l ~= KM.layer then
-        KM.layer = l
-        KM:Refresh()
+      if not (KM.locked and KM.locked ~= "") then
+        -- the order the game writes them in: ALT-CTRL-SHIFT-X
+        local l = (IsAltKeyDown() and "ALT-" or "") .. (IsControlKeyDown() and "CTRL-" or "") .. (IsShiftKeyDown() and "SHIFT-" or "")
+        if l ~= KM.layer then
+          KM.layer = l
+          KM.dirty = true
+        end
       end
+      if KM.dirty then KM:Refresh() end
+      KM.Lights()
     end)
     self.frame = f
 
@@ -494,18 +631,70 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     end)
     W.Tip(quick, "Quick Keybind", "UpsiUI's hover binding: hover an action button and press a key.")
 
+    -- which layout the board changes (user, 25 Dec 2026: "make it clear in here which layout you are choosing")
+    local strip = CreateFrame("Frame", nil, f)
+    strip:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -66)
+    strip:SetPoint("TOPRIGHT", f, "TOPRIGHT", -PAD, -66)
+    strip:SetHeight(32)
+    W.Flat(strip, K.panel, 1, K.line)
+    strip.bar = strip:CreateTexture(nil, "ARTWORK")
+    strip.bar:SetTexture("Interface\\BUTTONS\\WHITE8X8")
+    strip.bar:SetWidth(4)
+    strip.bar:SetPoint("TOPLEFT", strip, "TOPLEFT", 1, -1)
+    strip.bar:SetPoint("BOTTOMLEFT", strip, "BOTTOMLEFT", 1, 1)
+    local kl = W.Font(strip:CreateFontString(nil, "OVERLAY"), 12, K.text[1], K.text[2], K.text[3])
+    kl:SetPoint("LEFT", strip, "LEFT", 14, 0)
+    kl:SetText("Keys for")
+    local drop, dropRefresh = W.MiniDrop(strip, 200, function()
+      local out = { { key = "", label = "All layouts" } }
+      for _, n in ipairs(KM.Layouts()) do
+        local c = KS.Count(n)
+        table.insert(out, { key = n, icon = pfUI.layouts.Icon(n),
+          label = pfUI.layouts.Hex(n) .. n .. "|r only" .. (c > 0 and ("  (" .. c .. " own)") or "") })
+      end
+      return out
+    end, function() return KM.scope or "" end, function(v) KM.Scope(v ~= "" and v or nil) end)
+    drop:SetPoint("LEFT", strip, "LEFT", 72, 0)
+    strip.drop, strip.refresh = drop, dropRefresh
+    strip.back = W.Button(strip, "Remove its own keys", 150, 22)
+    strip.back:SetPoint("RIGHT", strip, "RIGHT", -6, 0)
+    strip.back:SetScript("OnClick", function()
+      local n = KM.scope
+      if not n then return end
+      CreateQuestionDialog("Remove the " .. KS.Count(n) .. " own keys of the " .. n .. " layout?\nIt uses the keys every layout has again.", function()
+        KS.Drop(n)
+        KS.Apply()
+        KM:Refresh()
+      end)
+    end)
+    W.Tip(strip.back, "Remove its own keys", "This layout uses the keys every layout has again. It asks first.")
+    strip.text = W.Font(strip:CreateFontString(nil, "OVERLAY"), 11, K.text[1], K.text[2], K.text[3])
+    strip.text:SetPoint("LEFT", drop, "RIGHT", 14, 0)
+    strip.text:SetJustifyH("LEFT")
+    self.strip = strip
+
     self.board = CreateFrame("Frame", nil, f)
-    self.board:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -70)
+    self.board:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -TOP)
 
     -- the lists on the right: unbound abilities | all bindings (user, 20 Oct
     -- 2026: two tabs with pictures, both dragged onto keys)
     local panel = CreateFrame("Frame", nil, f)
     panel:SetWidth(PANEL_W)
-    panel:SetPoint("TOPRIGHT", f, "TOPRIGHT", -PAD, -70)
+    panel:SetPoint("TOPRIGHT", f, "TOPRIGHT", -PAD, -TOP)
     panel:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -PAD, 30)
     W.Flat(panel, K.panel, 1, K.line)
     self.panel = panel
     self.abilities = {}
+    -- (25 Dec 2026) it scrolls: many buttons without a key ran out of the window
+    local us = CreateFrame("ScrollFrame", "pfKeyMapUnbound", panel, "UIPanelScrollFrameTemplate")
+    us:SetPoint("TOPLEFT", panel, "TOPLEFT", 6, -72)
+    us:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -18, 6)
+    W.FlatScroll(us)
+    local uc = CreateFrame("Frame", nil, us)
+    uc:SetWidth(PANEL_W - 26)
+    uc:SetHeight(10)
+    us:SetScrollChild(uc)
+    self.abilScroll, self.abilList = us, uc
     self.tabs = {}
     local tw = (PANEL_W - 28) / 3
     for i, t in ipairs({ { "unbound", "Unbound", "INV_Misc_Key_01" }, { "spells", "Spell book", "INV_Misc_Book_11" },
@@ -560,8 +749,43 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     local help = W.Font(f:CreateFontString(nil, "OVERLAY"), 10, K.dim[1], K.dim[2], K.dim[3])
     help:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", PAD, 10)
     help:SetText("Drag spells, macros, items - or anything from the lists on the right - onto keys  |  Click a key to pick it up, click another to move / swap  |  "
-      .. "Right-click unbinds  |  Hold or click Shift / Ctrl / Alt for their layers")
+      .. "Right-click unbinds  |  Middle-click picks the rank  |  Hold or click Shift / Ctrl / Alt for their layers")
     self:Layout()
+  end
+
+  function KM.Layouts()
+    return KS.Can() and pfUI.layouts.NAMES or {}
+  end
+  -- whose keys to show and change: nil = every layout, else one by name
+  function KM.Scope(name)
+    KM.scope = name
+    KM.picked, KM.pickedAction, KM.ability, KM.command, KM.spell = nil, nil, nil, nil, nil
+    KM:Refresh()
+  end
+  function KM:PaintScope()
+    local known
+    for _, n in ipairs(KM.Layouts()) do if n == self.scope then known = true end end
+    if not known then self.scope = nil end
+    local s, cur = self.strip, KS.Current()
+    if not KS.Can() then return end
+    s.refresh()
+    if self.scope then
+      local r, g, b = pfUI.layouts.Color(self.scope)
+      local name = pfUI.layouts.Hex(self.scope) .. self.scope .. "|r"
+      s.bar:SetVertexColor(r, g, b)
+      s:SetBackdropBorderColor(r, g, b, 1)
+      s.text:SetText("What you change here counts in " .. name .. " only. Every other key follows All layouts."
+        .. (cur ~= self.scope and ("  (You are in " .. pfUI.layouts.Hex(cur) .. cur .. "|r now.)") or ""))
+      if KS.Count(self.scope) > 0 then s.back:Show() else s.back:Hide() end
+      self.layerText:SetText(self.layerText:GetText() .. " - " .. name .. " only")
+    else
+      s.bar:SetVertexColor(K.accent[1], K.accent[2], K.accent[3])
+      s:SetBackdropBorderColor(K.line[1], K.line[2], K.line[3], 1)
+      local n = KS.Count(cur)
+      s.text:SetText("These keys count in every layout, unless you change one for a single layout."
+        .. (n > 0 and ("  " .. pfUI.layouts.Hex(cur) .. cur .. "|r, on now, has " .. n .. " of its own (coloured corner).") or ""))
+      s.back:Hide()
+    end
   end
 
   function KM.Store()
@@ -570,12 +794,40 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     return s.keymap
   end
 
+  -- (25 Dec 2026, user: "it should show in my keyboard on screen im pressing it") The board only read what is
+  -- bound; nothing looked at the keys themselves. A held key lights up, a quick tap for a moment as well.
+  -- ClassicAPI's IsKeyDown (nil = a key it doesn't know); the mouse wheel has no "held" to ask for.
+  local HELD = { BUTTON3 = "MiddleButton", BUTTON4 = "Button4", BUTTON5 = "Button5" }
+  function KM.Lights()
+    if not _G.IsKeyDown then return end
+    local now = GetTime()
+    for _, b in ipairs(KM.cells) do
+      if b.held and b:IsShown() then
+        if _G.IsKeyDown(b.held, true) then b.till = now + .15 end
+        local on = b.till and b.till > now or false
+        if on ~= (b.isLit or false) then
+          b.isLit = on
+          if on then b.lit:Show() else b.lit:Hide() end
+          KM.Border(b)
+        end
+      end
+    end
+  end
+  function KM.Border(b)
+    local l = b.isLit and K.accent or b.line or K.line
+    b:SetBackdropBorderColor(l[1], l[2], l[3], 1)
+  end
+
   -- places the keys for the chosen keyboard and sizes the window
   function KM:Layout()
     if not self.frame then return end
+    TOP = KS.Can() and 106 or 70
+    self.board:SetPoint("TOPLEFT", self.frame, "TOPLEFT", PAD, -TOP)
+    self.panel:SetPoint("TOPRIGHT", self.frame, "TOPRIGHT", -PAD, -TOP)
     for _, c in ipairs(self.cells) do c:Hide() end
     local rows = KM.Rows(KM.Store().layout or "uk")
     local n, maxw, y = 0, 0, 0
+    local sides = {}
     for r, row in ipairs(rows) do
       local x = 0
       if r == 2 or r == table.getn(rows) then y = y + 8 end
@@ -588,16 +840,22 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
           b:ClearAllPoints()
           b:SetPoint("TOPLEFT", self.board, "TOPLEFT", x, -y)
           b:SetWidth(w)
+          b.what:SetWidth(w - 6) -- (a set width: two anchors alone never break the line)
           b:SetHeight(UNIT - 6)
           b.text = k[1]
           b.label:SetText(k[1])
           b.modifier = nil
           b.key = nil
+          b.held = nil
           if k[2] and string.sub(k[2], 1, 1) == "*" then
             b.modifier = string.sub(k[2], 2)
+            b.held = (sides[b.modifier] and "R" or "L") .. b.modifier
+            sides[b.modifier] = true
           else
             b.key = k[2]
+            b.held = HELD[k[2] or ""] or k[2]
           end
+          if k[1] == "Esc" then b.held = "ESCAPE" end
           b:Show()
         end
         x = x + w + GAP
@@ -610,7 +868,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     local panel = not KM.Store().hidePanel
     if panel then self.panel:Show() else self.panel:Hide() end
     self.frame:SetWidth(PAD * 2 + maxw + (panel and (PANEL_W + 12) or 0))
-    self.frame:SetHeight(70 + y + 34)
+    if KS.Can() then self.strip:Show() else self.strip:Hide() end
+    -- what is left between the list and the button on the right
+    self.strip.text:SetWidth(self.frame:GetWidth() - PAD * 2 - 72 - 200 - 14 - 150 - 16)
+    self.frame:SetHeight(TOP + y + 34)
     if self.layRefresh then self.layRefresh() end
     self:Refresh()
   end
@@ -618,29 +879,52 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
   local NAMES = { [""] = "Base layer", ["SHIFT-"] = "Shift layer", ["CTRL-"] = "Ctrl layer", ["ALT-"] = "Alt layer" }
 
   function KM:Refresh()
+    self.dirty = nil
     if not self.frame or not self.frame:IsShown() then return end
-    self.layerText:SetText(NAMES[self.layer] or "")
+    self.layerText:SetText(NAMES[self.layer] or (string.gsub(string.sub(self.layer, 1, -2), "%-", " + ") .. " layer"))
     for _, b in ipairs(self.layerButtons) do W.Pick(b, b.layer == self.layer) end
+    self:PaintScope()
+    local owners = {}
+    for _, n in ipairs(KM.Layouts()) do if KS.Own(n) then table.insert(owners, n) end end
     for _, b in ipairs(self.cells) do
       if b:IsShown() then
         local key = b.key and Full(b.key)
-        local action = key and GetBindingAction(key)
+        local action = key and KM.Action(key)
         local tex, name = KM.Describe(action)
         b.icon:SetTexture(tex)
         if tex then b.icon:Show() else b.icon:Hide() end
         b.what:SetText(b.key and (tex and "" or (name or "")) or "")
         local col, line = K.field, K.line
         if b.modifier then
-          col = (self.layer == b.modifier .. "-") and K.head or K.btn
-          line = (self.layer == b.modifier .. "-") and K.accent or K.line
+          local on = string.find(self.layer, b.modifier .. "-", 1, true)
+          col = on and K.head or K.btn
+          line = on and K.accent or K.line
         elseif not b.key then
           col = K.panel
         elseif action and action ~= "" then
           col, line = K.card, K.lineHi
         end
+        local whose
+        if key then
+          if self.scope then
+            local own = KS.Own(self.scope)
+            if own and own[key] then whose = self.scope end
+          else
+            for _, n in ipairs(owners) do if KS.Own(n)[key] then whose = n break end end
+          end
+        end
+        if whose then
+          local r, g, bl = pfUI.layouts.Color(whose)
+          b.own:SetVertexColor(r, g, bl)
+          b.own:Show()
+          if self.scope then line = { r, g, bl } end
+        else
+          b.own:Hide()
+        end
         if key and key == self.picked then line = { 1, .82, 0 } end
         b:SetBackdropColor(col[1], col[2], col[3], 1)
-        b:SetBackdropBorderColor(line[1], line[2], line[3], 1)
+        b.line = line
+        KM.Border(b)
         if b.key or b.modifier then b.label:SetTextColor(1, 1, 1) else b.label:SetTextColor(K.dim[1], K.dim[2], K.dim[3]) end
       end
     end
@@ -649,13 +933,17 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
 
   -- action bar buttons with a spell / item / macro and no key
   function KM.Unbound()
-    local out = {}
-    for _, base in ipairs({ 0, 60, 48, 24, 36 }) do
-      for n = 1, 12 do
-        local slot = base + n
-        if HasAction(slot) then
-          local cmd = KM.CommandOf(slot)
-          if cmd and not GetBindingKey(cmd) then table.insert(out, slot) end
+    local out, had = {}, {}
+    for i, base in ipairs({ 0, 60, 48, 24, 36, 12, 72, 84, 96, 108 }) do
+      -- UpsiUI's own bars only while they are on the screen
+      if i <= 5 or BarShown(base) then
+        for n = 1, 12 do
+          local slot = (base == 0) and KM.Live(n) or (base + n)
+          if not had[slot] and HasAction(slot) then
+            had[slot] = true
+            local cmd = KM.CommandOf(slot)
+            if cmd and not KM.KeyFor(cmd) then table.insert(out, slot) end
+          end
         end
       end
     end
@@ -663,7 +951,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     local GR = pfUI.gear
     local seen = {}
     for _, b in ipairs(GR and GR.bindables or {}) do
-      if b.pfBinding and not seen[b.pfBinding] and b:IsVisible() and not GetBindingKey(b.pfBinding)
+      if b.pfBinding and not seen[b.pfBinding] and b:IsVisible() and not KM.KeyFor(b.pfBinding)
         and GR.InvTex(b.inv) then
         seen[b.pfBinding] = true
         table.insert(out, { cmd = b.pfBinding, inv = b.inv })
@@ -681,7 +969,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     if not key or not payload then return end
     local cmd = payload.cmd or (payload.slot and KM.CommandOf(payload.slot))
     if not cmd then return end
-    SetBinding(Full(key), cmd)
+    KM.Put(Full(key), cmd)
     KM.ability, KM.command = nil, nil
     Save()
   end
@@ -767,7 +1055,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     local tab = KM.Store().tab or "unbound"
     for _, b in ipairs(self.tabs) do W.Pick(b, b.tab == tab) end
     self.hint:SetText(HINT[tab])
-    if tab ~= "unbound" then for _, a in ipairs(self.abilities) do a:Hide() end end
+    if tab == "unbound" then self.abilScroll:Show() else self.abilScroll:Hide() end
     if tab == "all" then self.listScroll:Show() else self.listScroll:Hide() end
     if tab == "spells" then self.spellScroll:Show() else self.spellScroll:Hide() end
     if tab == "all" then
@@ -902,11 +1190,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
   function KM:RefreshAbilities()
     for _, a in ipairs(self.abilities) do a:Hide() end
     local size = 36
-    local per = math.floor((PANEL_W - 10) / (size + 6))
-    for i, slot in ipairs(KM.Unbound()) do
+    local per = math.floor((PANEL_W - 26) / (size + 6))
+    local list = KM.Unbound()
+    self.abilList:SetHeight(math.max(10, math.ceil(table.getn(list) / per) * (size + 6)))
+    for i, slot in ipairs(list) do
       local a = self.abilities[i]
       if not a then
-        a = CreateFrame("Button", nil, self.panel)
+        a = CreateFrame("Button", nil, self.abilList)
         a:SetWidth(size)
         a:SetHeight(size)
         W.Flat(a, K.field, 1, K.line)
@@ -964,11 +1254,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
       a.icon:SetTexture(a.tex)
       local row, col = math.floor((i - 1) / per), math.mod(i - 1, per)
       a:ClearAllPoints()
-      a:SetPoint("TOPLEFT", self.panel, "TOPLEFT", 8 + col * (size + 6), -76 - row * (size + 6))
+      a:SetPoint("TOPLEFT", self.abilList, "TOPLEFT", 2 + col * (size + 6), -row * (size + 6))
       local l = ((a.slot and KM.ability == a.slot) or (a.cmd and KM.command == a.cmd)) and K.accent or K.line
       a:SetBackdropBorderColor(l[1], l[2], l[3], 1)
       a:Show()
     end
+    self.abilScroll:UpdateScrollChildRect()
   end
 
   local LROW, LHEAD = 22, 26
@@ -1030,7 +1321,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     r:SetScript("OnEnter", function()
       GameTooltip:SetOwner(this, "ANCHOR_LEFT")
       GameTooltip:AddLine(this.name, 1, 1, 1)
-      local k1, k2 = GetBindingKey(this.cmd)
+      local k1, k2 = KM.KeyFor(this.cmd)
       GameTooltip:AddDoubleLine("Keys", (k1 or "none") .. (k2 and (", " .. k2) or ""), .6, .6, .6, 1, 1, 1)
       GameTooltip:AddLine("Drag onto a key, or click then click a key.", K.accent[1], K.accent[2], K.accent[3])
       GameTooltip:Show()
@@ -1081,7 +1372,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
           r.icon:SetTexture(r.tex)
           if tex then r.icon:SetTexCoord(a, b, c, d) else r.icon:SetTexCoord(.08, .92, .08, .92) end
           r.icon:SetAlpha(tex and 1 or .35)
-          local k1 = GetBindingKey(row.cmd)
+          local k1 = KM.KeyFor(row.cmd)
           r.key:SetText(k1 and ((GetBindingText and GetBindingText(k1, "KEY_")) or k1) or "")
           if KM.command == row.cmd then r.sel:Show() else r.sel:Hide() end
           r:ClearAllPoints()
@@ -1105,8 +1396,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
   end
 
   local ev = CreateFrame("Frame")
-  for _, e in ipairs({ "UPDATE_BINDINGS", "ACTIONBAR_SLOT_CHANGED", "SPELLS_CHANGED" }) do pcall(ev.RegisterEvent, ev, e) end
-  ev:SetScript("OnEvent", function() if KM.frame and KM.frame:IsShown() then KM:Refresh() end end)
+  for _, e in ipairs({ "UPDATE_BINDINGS", "ACTIONBAR_SLOT_CHANGED", "SPELLS_CHANGED", "ACTIONBAR_PAGE_CHANGED",
+      "UPDATE_BONUS_ACTIONBAR", "UPDATE_SHAPESHIFT_FORMS", "PET_BAR_UPDATE" }) do pcall(ev.RegisterEvent, ev, e) end
+  -- once in the next frame, however many of them come together (and after the bars have turned the page)
+  ev:SetScript("OnEvent", function() KM.dirty = true end)
+  KS.listeners.keymap = function() KM.dirty = true end
 
   _G.SLASH_PFKEYMAP1, _G.SLASH_PFKEYMAP2 = "/keymap", "/km"
   _G.SlashCmdList.PFKEYMAP = function() KM:Toggle() end

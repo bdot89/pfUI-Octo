@@ -160,7 +160,7 @@ add({
 ["|cffffd24dWhat|r  Elite crests, built-in media and button backgrounds.\n|cffffd24dWhy|r  Pictures that make frames and buttons your own.\n|cffffd24dHow|r  Click a picture to use it."] = "|cffffd24dЧто|r  Гербы элиты, встроенные материалы и фоны кнопок.\n|cffffd24dЗачем|r  Картинки, которые делают рамки и кнопки вашими.\n|cffffd24dКак|r  Нажмите на картинку, чтобы использовать её.",
 -- artmarks
 ["Each unit frame's own raid mark is switched on beside its preview on Unit Frames."] = "Метка рейда на каждой рамке включается рядом с её предпросмотром на странице «Рамки юнитов».",
-["ON NAMEPLATES"] = "НА ИНДИКАТОРАХ ИМЁН",
+["ON NAMEPLATES"] = "НА ИНДИКАТОРАХ ЗДОРОВЬЯ",
 ["The eight marks (star, circle, diamond, triangle, moon, square, cross, skull) a leader puts on targets. Everything about how they look is on this page."] = "Восемь меток (звезда, круг, ромб, треугольник, луна, квадрат, крест, череп), которые лидер ставит на цели. Всё об их виде — на этой странице.",
 ["The look of the eight marks everywhere: unit frames, nameplates, over heads and the game's menus."] = "Вид восьми меток везде: рамки, индикаторы имён, над головами и в меню игры.",
 ["Unit frames: mark on / off"] = "Рамки юнитов: метка вкл. / выкл.",
@@ -790,7 +790,7 @@ add({
 ["The game's own windows"] = "Родные окна игры",
 ["The rest"] = "Остальное",
 ["Timers and trackers"] = "Таймеры и отслеживание",
-["Unit frames and nameplates"] = "Рамки юнитов и индикаторы имён",
+["Unit frames and nameplates"] = "Рамки юнитов и индикаторы здоровья",
 ["UpsiUI's other parts"] = "Другие части UpsiUI",
 ["|cffffd24dWhat|r  Every font and text size UpsiUI draws.\n|cffffd24dWhy|r  Bigger, clearer or matching letters everywhere.\n|cffffd24dHow|r  Pick a place, then its font, style and size."] = "|cffffd24dЧто|r  Все шрифты и размеры текста UpsiUI.\n|cffffd24dЗачем|r  Крупнее, чётче или единый шрифт везде.\n|cffffd24dКак|r  Выберите место, затем шрифт, стиль и размер.",
 -- stunitxp

@@ -20,7 +20,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-test", "vanilla:tbc",
   local BOSS, WHELP, WARDER = "Onyxia", "Onyxian Whelp", "Onyxian Warder"
   local LENGTH = 120
   local floor = math.floor
-  local MELEE = T["Melee"]
+  local MELEE = "Melee" -- (kept in English in the data, translated when drawn)
   local MANA_, RAGE_, ENERGY_ = MANA or "Mana", RAGE or "Rage", ENERGY or "Energy"
 
   -- who is in the made-up group; each one's spells:

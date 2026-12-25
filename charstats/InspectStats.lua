@@ -147,6 +147,7 @@ end
 
 -- Adds up the unit's gear into totals; true when an item isn't known to the client yet
 local seenSetLines = {}
+local unread = 0 -- items left out: not what they really wear (BCS.WrongItem)
 local function ScanGear(unit)
 	for k in pairs(totals) do
 		totals[k] = nil
@@ -156,8 +157,19 @@ local function ScanGear(unit)
 	end
 
 	local incomplete = false
+	unread = 0
 	for slot = 1, 19 do
-		if GetInventoryItemLink(unit, slot) then
+		local link = GetInventoryItemLink(unit, slot)
+		if link and BCS.WrongItem and BCS.WrongItem(link, slot) then
+			-- not the item they wear: its enchant is real, its stats are not
+			unread = unread + 1
+			local _, _, enchant = strfind(link, "item:%d+:(%d+)")
+			enchant = tonumber(enchant) or 0
+			local text = enchant > 0 and BCS.EnchantName(enchant)
+			if text then
+				AddLine(text)
+			end
+		elseif link then
 			local tip = ScanTooltip()
 			tip:SetInventoryItem(unit, slot)
 			local setName
@@ -232,6 +244,9 @@ local function SetRow(row, label, value, tooltip, sub, source)
 		row.note = nil
 	else
 		row.note = L.INSPECT_GEAR_NOTE
+		if unread > 0 then
+			row.note = row.note .. " " .. format(L.INSPECT_UNREAD, unread)
+		end
 	end
 	row:SetScript("OnEnter", Row_OnEnter)
 end

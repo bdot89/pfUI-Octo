@@ -43,6 +43,7 @@ end
 -- does this text still show the old name?
 function M.Old(text, translated)
   if string.find(text, "pfUI Octo is now called UpsiUI", 1, true) or text == "pfUI Octo is now UpsiUI" then return end -- the login message, the 2.0.0 note
+  if translated and string.find(text, "pfUI Octo теперь называется UpsiUI", 1, true) then return end -- (the same, in Russian)
   text = string.gsub(text, "UpsiUI %(or pfUI%)", "UpsiUI") -- (the two folder names, folder.lua)
   text = string.gsub(text, "The old folder %(pfUI%)", "")
   if string.find(string.lower(text), "pfui octo", 1, true) then return true end
@@ -69,6 +70,9 @@ end
 local QUEST = { "https?://[^%s\"|]*", "separate pfQuest", "pfQuest|r is the separate", "pfQuest, Questie", "pfQuest and pfQuest%-turtle",
   "pfQuest %(built in; UpsiUI's copy", "/pfui|r still opens", "it is pfQuest by Shagu", "A pfQuest add%-on of your own", "/pfui still works", "The old /pf ones" }
 function M.OldQuest(text)
+  -- (the same lines in Russian: the separate add-on)
+  if string.find(text, "отдельный аддон pfQuest", 1, true) or string.find(text, "^pfQuest %(встроен")
+    or string.find(text, "/pfui|r по-прежнему", 1, true) then return end
   if not string.find(text, "[%s|']") or string.find(text, "^%^") or string.find(text, "pfQuestOcto", 1, true) then return end
   if string.find(text, "|c[fF][fF]33ffccpf") then return true end
   for _, p in ipairs(QUEST) do text = string.gsub(text, p, "") end

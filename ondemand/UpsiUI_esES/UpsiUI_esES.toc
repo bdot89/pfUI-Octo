@@ -1,0 +1,10 @@
+## Interface: 11200
+## Title: |cff33b3ffUpsi|cffffffffUI|r Spanish
+## Notes: The Spanish texts of UpsiUI. Read only when that language is picked in UpsiUI.
+## Author: Bdot89
+## Version: 1.0.0
+## LoadOnDemand: 1
+
+translations_esES.lua
+octo_esES.lua
+octo2_esES.lua

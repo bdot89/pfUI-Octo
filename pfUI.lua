@@ -349,28 +349,25 @@ pfUI_cache = {}
 pfUI_locale = {}
 pfUI_translation = {}
 
--- octo (20 Dec 2026, "superoptimize") the other languages' files (env\*_deDE.lua ... 4.6 MB) used to be compiled and run
--- at every login and thrown away after. Each is now one plain text (pfUI_LangFile(...) round the same content), which
--- the game only copies; it is compiled when that language is used:
+-- (25 Dec 2026, user: "move the old language files out too") the other languages are add-ons of their own that the game reads
+-- only when asked (ondemand\UpsiUI_<lang>: api\translate.lua TL.Start; UpsiUI_Client: the game's own words for a client that is
+-- not English). They came as 4.6 MB of plain text at every login before, thrown away again. What such a file holds:
 --   "game"  locales_*: the client's own language, at once (PFUI_ALL_LOCALES: all, for the tests)
---   "text"  translations_* and octo*_*: the language picked in the options, from GetEnvironment (settings are read then)
-local langFiles = {}
-local function RunLang(lang, src)
-  local fn, err = loadstring(src, "pfUI " .. lang)
-  if fn then fn() else geterrorhandler()("pfUI " .. lang .. ": " .. tostring(err)) end
-end
+--   "text"  translations_* and octo*_*: the language picked in the options (pfUI.langpick); more words join its list
+pfUI.LANGS = { deDE = 1, esES = 1, frFR = 1, koKR = 1, ruRU = 1, zhCN = 1, zhTW = 1 }
 function pfUI_LangFile(lang, kind, src)
   if kind == "game" then
-    if GetLocale() == lang or PFUI_ALL_LOCALES then RunLang(lang, src) end
-    return
+    if GetLocale() ~= lang and not PFUI_ALL_LOCALES then return end
+  elseif pfUI.langpick ~= lang then return end
+  local t = pfUI_translation[lang]
+  local fn, err = loadstring(src, "UpsiUI " .. lang)
+  if fn then fn() else geterrorhandler()("UpsiUI " .. lang .. ": " .. tostring(err)) end
+  -- (the list stays the same one: others hold on to it)
+  local new = pfUI_translation[lang]
+  if kind ~= "game" and t and new ~= t then
+    for k, v in pairs(new) do if rawget(t, k) == nil then t[k] = v end end
+    pfUI_translation[lang] = t
   end
-  langFiles[lang] = langFiles[lang] or {}
-  table.insert(langFiles[lang], src)
-end
--- that language's texts in; every other one's are let go unless keep
-function pfUI.LoadLanguage(lang, keep)
-  for _, src in ipairs(lang and langFiles[lang] or {}) do RunLang(lang, src) end
-  if keep then if lang then langFiles[lang] = nil end else langFiles = {} end
 end
 
 -- initialize default variables
@@ -556,10 +553,12 @@ function pfUI:GetEnvironment()
 
   if pfUI_config and pfUI_config.global and pfUI_config.global.language and not translations then
     local want = pfUI_config.global.language
-    local lang = (langFiles[want] or pfUI_translation[want]) and want or GetLocale()
-    pfUI.LoadLanguage(lang, PFUI_ALL_LOCALES)
+    local lang = (pfUI.LANGS[want] or pfUI_translation[want]) and want or GetLocale()
+    -- (25 Dec 2026) every text on the screen in that language (api\translate.lua); English: nothing runs
+    pfUI.lang.Start(lang)
     pfUI.env.T = setmetatable(pfUI_translation[lang] or {}, { __index = function(tab,key)
       local value = tostring(key)
+      if pfUI.lang.lang then return pfUI.lang.Tr(value) end
       rawset(tab,key,value)
       return value
     end})

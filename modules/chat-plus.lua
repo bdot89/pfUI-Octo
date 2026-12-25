@@ -337,12 +337,19 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-plus", "vanilla:tbc", f
       end
     end
   end
+  -- the chat translator (25 Dec 2026) is an add-on of its own, read here only for who switched it on. Everybody else: one look
+  -- at a setting per loading screen, nothing more
+  function P.Translator()
+    local t = pfUI_cache and pfUI_cache.translate
+    return type(t) == "table" and t.enable == "1" and pfUI.lang.Load("UpsiUI_Translate") or false
+  end
   local watch = CreateFrame("Frame")
   watch:RegisterEvent("PLAYER_ENTERING_WORLD")
   watch:SetScript("OnEvent", function()
     P.WrapAll()
     WrapLinks()
     WrapWheels()
+    P.Translator()
   end)
   -- (pfUI sets each window's wheel again when chat is arranged)
   libclient.Every(watch, 2, function()

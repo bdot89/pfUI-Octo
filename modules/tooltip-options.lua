@@ -515,6 +515,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-options", "vanilla:t
         text = "Health bar, class colours, border, PvP title, guild and target: each on or off." })
   end
 
-  O.replaced[T["Tooltip"]] = true
+  O.replaced[T["Tooltip"]], O.replaced["Tooltip"] = true, true
   O:AddPage("Tooltip", "tttips", "Tooltip", Build)
 end)

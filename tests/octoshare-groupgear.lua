@@ -49,6 +49,14 @@ changed[1] = "|cff1eff00|Hitem:999:0:0:0|h[Hat]|h|r"
 units.raid1.gear = changed
 local d = G.Entry("Tank", G.Row("raid1"), row)
 ok(d == "Tank+0" .. G.Enc(999, 3) .. "00", "one changed slot: a tiny delta (" .. tostring(d) .. ")")
+-- (25 Dec 2026) a DMorph look on somebody is not their gear
+do
+  local look = Gear(20000, 1891)
+  look[1] = "|cffa335ee|Hitem:952953:0:0:0|h[Worn Shortsword]|h|r"
+  units.raid1.gear = look
+  ok(G.Row("raid1", row) == row, "a DMorph look: the slot keeps what was known")
+  ok(string.sub(G.Row("raid1"), 1, 5) == "00000" and string.sub(G.Row("raid1"), 6) == string.sub(row, 6), "...or is empty, never the look")
+end
 units.raid1.gear = Gear(30000, 0)
 ok(string.sub(G.Entry("Tank", G.Row("raid1"), row), 1, 5) == "Tank=", "many changed slots: the full set again")
 units.raid1.gear = Gear(20000, 1891)

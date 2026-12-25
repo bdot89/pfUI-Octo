@@ -70,6 +70,9 @@ see "Roadmap" below.
   in pfUI's environment (`C` = config, `T` = translations, pfUI.api functions as globals).
   Defaults go in api/config.lua (`pfUI:UpdateConfig(group, sub, key, default)`), options in
   modules/gui.lua (`CreateConfig`, `CreateGUIEntry`).
+- Widgets (25 Dec 2026): all share ONE metatable whose __index is a C FUNCTION, not a table of methods: never write methods into it (api\translate.lua Hook wraps it).
+- Texts (25 Dec 2026): write plain English; api\translate.lua translates when drawn. A translated word is never a table key, never compared with
+  the game text and never sent to other players. A new text needs Russian too (`perl tools/Missing.pl ruRU`; tests\russian.lua fails without it), then `perl tools/MakeLangPack.pl ruRU words`.
 - Previews must be bright and sharp (user, 8 Nov 2026, angry after the third dark one). They draw in
   FULLSCREEN, often on frame levels 1-4 (pfUI's plates / cast bars): NEVER put a fill, panel or texture
   on a frame that lies above them (W.ZoomBox's clip / canvas, a pin's child frame). A box's dark fill is
@@ -274,3 +277,7 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2464: Threat window: number 1 never moves, info panel at the top (24 Dec 2026, NOT seen in game)
 - L2468: Coffee button in the options window's header (25 Dec 2026, NOT seen in game; NEW FILE = full client restart; coffee.lua, same icon / words / link as OctoBG and DMorph)
 - L2500: Click casting: pick spells and ranks (25 Dec 2026, user: "works", 2.0.1; pfUI.clickPicker, CC.Open, CC.Read, pfUI.uf.SpellText)
+- L2510: Key Map: lights, extra bars, ranks; keys per layout (25 Dec 2026, NOT seen in game, not released; pfUI.keys in api\api.lua: use pfUI.keys.For / .Action / .Set, never GetBindingKey / SetBinding directly; KM.scope, KM.Lights, KM.Live)
+- L2555: Every text in Russian: api\translate.lua (pfUI.lang) translates when drawn; the packed language add-ons UpsiUI_ruRU + UpsiUI_ruRU_Texts (tools\MakeLangPack.pl), how to add texts and the next languages, docs\translate.md (25 Dec 2026; options seen in game, names and quest texts NOT)
+- L2599: Chat translator: ondemand\UpsiUI_Translate, an add-on of its own (25 Dec 2026, NOT seen in game; tools\Link-OnDemand.ps1, tests\chattranslate.lua; NEVER write our server's address in this repo)
+- L2603: Every other language is an add-on of its own inside ondemand\, linked by tools\Link-OnDemand.ps1 / "Add languages.bat" (25 Dec 2026, NOT seen in game)

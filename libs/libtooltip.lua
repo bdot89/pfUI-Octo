@@ -101,8 +101,27 @@ end
 
 local pfHookSetInventoryItem = GameTooltip.SetInventoryItem
 function GameTooltip.SetInventoryItem(self, unit, slot)
-  libtooltip.itemLink = GetInventoryItemLink(unit, slot)
-  return pfHookSetInventoryItem(self, unit, slot)
+  local link = GetInventoryItemLink(unit, slot)
+  -- (25 Dec 2026) not what is really worn: api.lua, WrongItem. No price and no disenchanting for it either
+  local wrong = link and pfUI.api.WrongItem(link, slot)
+  libtooltip.itemLink = not wrong and link or nil
+  libtooltip.itemID = nil
+  if wrong == "realm" and not UnitIsUnit(unit, "player") then
+    self:SetText("Unknown item", .62, .62, .62)
+    local _, _, ench = string.find(link, "item:%d+:(%d+)")
+    local name = tonumber(ench or 0) > 0 and BCS and BCS.EnchantName and BCS.EnchantName(tonumber(ench))
+    if name then self:AddLine(name, .12, 1, .12) end
+    self:AddLine("Your game mixed this item up with one from another realm. To see the real one, close the game and delete its WDB folder.", .8, .8, .8, 1)
+    self:Show()
+    return 1
+  end
+  local has, cooldown, repair = pfHookSetInventoryItem(self, unit, slot)
+  if wrong then
+    self:AddLine(wrong == "look" and "A DMorph look, not the real item" or
+      "Your game mixed this item up with one from another realm. To see the real one, close the game and delete its WDB folder.", 1, .5, .3, 1)
+    self:Show()
+  end
+  return has, cooldown, repair
 end
 
 local pfHookSetLootRollItem = GameTooltip.SetLootRollItem

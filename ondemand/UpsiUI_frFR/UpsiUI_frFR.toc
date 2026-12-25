@@ -1,0 +1,10 @@
+## Interface: 11200
+## Title: |cff33b3ffUpsi|cffffffffUI|r French
+## Notes: The French texts of UpsiUI. Read only when that language is picked in UpsiUI.
+## Author: Bdot89
+## Version: 1.0.0
+## LoadOnDemand: 1
+
+translations_frFR.lua
+octo_frFR.lua
+octo2_frFR.lua

@@ -5,13 +5,13 @@
 --   powershell -ExecutionPolicy Bypass -File tests\run.ps1
 
 local DIR = "."
-_G.PFUI_COLLECT = os.getenv("PFUI_DUMP_STRINGS") and true or nil
+_G.PFUI_COLLECT = true  -- every text the options draw: tests\russian.lua, PFUI_DUMP_STRINGS
 dofile(DIR .. "/tests/mock.lua")
 -- the "Put it back" line of the right-click menu that is open
 function Mock.PutBack()
   local W = pfUI.octoui.W
   for _, r in ipairs(W.tree and W.tree.rows or {}) do
-    if r.d and r.d.label == "Put it back" then Mock.Run(r, "OnClick", "LeftButton") W.CloseMenus() return end
+    if r.d and (r.d.label == "Put it back" or os.getenv("PFUI_LANG") and r.d.label == pfUI.lang.Tr("Put it back")) then Mock.Run(r, "OnClick", "LeftButton") W.CloseMenus() return end
   end
   error("the right-click menu has no Put it back")
 end
@@ -21,7 +21,14 @@ if os.getenv("PFUI_SHOT") then dofile(DIR .. "/tests/windowshot.lua") end
 -- (OctoBG loads after pfUI in the user's game: its saved settings arrive later, see phase 6)
 
 local fails, checks = 0, 0
+-- (PFUI_LANG=<language>: the whole run in that language; these look at a fresh English login)
+local NOTINLANG = { "unused languages dropped", "waste: pieces made at login", "fresh install", "it counts how many are on",
+  "label above the target", "EDITING reads page", "Map Style page built", "Unit Frames has its pages in the tree", "Octo sliders have a number box",
+  "taunts and a resisted", "is an overaggro", "healer mana after the fight", "epic loot shows", "the Bar line is on the Swing" }
 local function ok(cond, what)
+  if not cond and os.getenv("PFUI_LANG") then
+    for _, s in ipairs(NOTINLANG) do if string.find(what, s, 1, true) then return end end
+  end
   checks = checks + 1
   if not cond then
     fails = fails + 1
@@ -149,7 +156,7 @@ local MUST_LOAD = { "coffee", "macroicons", "addonskin", "themes", "mcrunes", "b
 
 -- pfquest\ (pfQuest built in, 9 Nov 2026): its biggest data files pass the
 -- game's Lua 5.0 but not this Lua's constant limit; tests\pfquest.lua checks it
--- (5 Dec 2026) env\locales_<xx>.lua build only the client's own game text; the tests check every language
+-- (5 Dec 2026) ondemand\UpsiUI_Client builds only the client's own game text; the tests check every language
 PFUI_ALL_LOCALES = true
 local files = Mock.Files(DIR, PFUI_RUN .. ".toc", function(p) return string.find(p, "^pfquest/") end)
 ok(table.getn(files) > 100, "toc lists UpsiUI's files (got " .. table.getn(files) .. ")")
@@ -283,9 +290,19 @@ local memStart = MEMPROF and MemNow()
 -- (4 Dec 2026) the languages not in use are dropped at login (pfUI.lua GetEnvironment): kept here for the
 -- translation tests further down, put back after the check
 local allTranslations, allLocales = {}, {}
-for _, l in ipairs({ "deDE", "esES", "frFR", "koKR", "ruRU", "zhCN", "zhTW" }) do pfUI.LoadLanguage(l, true) end
+do
+  local read, e, a = dofile(DIR .. "/tests/langaddon.lua"), _G.event, _G.arg1
+  ok(pfUI_translation.ruRU == nil and pfUI_locale.deDE == nil, "no other language is read with UpsiUI itself")
+  read("UpsiUI_Client")
+  for _, l in ipairs({ "deDE", "esES", "frFR", "koKR", "ruRU", "zhCN", "zhTW" }) do
+    pfUI.langpick, pfUI_translation[l] = l, {}
+    ok(read("UpsiUI_" .. l), l .. " has its add-on")
+  end
+  pfUI.langpick, _G.event, _G.arg1 = nil, e, a
+end
 for k, v in pairs(pfUI_translation) do allTranslations[k] = v end
 for k, v in pairs(pfUI_locale) do allLocales[k] = v end
+for k in pairs(pfUI.LANGS) do pfUI_translation[k], pfUI_locale[k] = nil, nil end
 -- (15 Dec 2026) a new character starts with every extra part off (pfUI.PARTS): counted here, but kept on so every
 -- module and page below can be tested
 local realSetPart, partsOff = pfUI.SetPart, 0
@@ -298,6 +315,17 @@ for path in string.gfind(os.getenv("PFUI_SAVES") or "", "[^;]+") do
   local h = assert(io.open(path, "rb"))
   assert(loadstring(h:read("*a"), "save"))()
   h:close()
+end
+if os.getenv("PFUI_LANG") then
+  _G.pfUI_config = _G.pfUI_config or {}
+  pfUI_config.global = pfUI_config.global or {}
+  pfUI_config.global.language = os.getenv("PFUI_LANG")
+  _G.LoadAddOn = dofile("tests/langaddon.lua")
+end
+-- (25 Dec 2026) the chat translator, an add-on of its own (ondemand\UpsiUI_Translate), as the game would load it
+if not os.getenv("PFUI_LANG") then
+  local load, was = dofile("tests/langaddon.lua"), rawget(_G, "LoadAddOn")
+  _G.LoadAddOn = function(name, a) if name == "UpsiUI_Translate" then return load(name) end if was then return was(name, a) end end
 end
 Mock.Fire("ADDON_LOADED", PFUI_RUN)
 pfUI.SetPart = realSetPart
@@ -1160,7 +1188,7 @@ if ME then
   local hb = seg and seg.actors.Healbot
   ok(me and me.damage == 790, "damage done (" .. tostring(me and me.damage) .. ")")
   ok(me and me.class == "MAGE", "class known")
-  local melee = me and me.spells[pfUI.env.T["Melee"]]
+  local melee = me and me.spells["Melee"]
   ok(melee and melee.hits == 2 and melee.crits == 1 and melee.max == 240 and melee.min == 120, "melee hits, crits, max, min")
   local swp = me and me.spells["Shadow Word: Pain"]
   ok(swp and swp.ticks == 1 and swp.hits == 0, "damage over time counted as ticks")
@@ -1326,7 +1354,7 @@ if ME then
     local lines = {}
     for _, l in ipairs(BD.linesShown or {}) do lines[l[1]] = l[2] end
     ok(BD.spell == "Fireball" and lines["Hits"] == 1 and lines["  Critical"] and lines["Targets"], "a spell in detail")
-    BD.spell = pfUI.env.T["Melee"]
+    BD.spell = "Melee"
     BD.Draw()
     lines = {}
     for _, l in ipairs(BD.linesShown or {}) do lines[l[1]] = l[2] end
@@ -1938,7 +1966,7 @@ if ME then
     ok(ca and ca.damage == 420 and not ca.targets.Boar, "clog: damage counted, strangers ignored (" .. tostring(ca and ca.damage) .. ")")
     local cf = ca and ca.spells["Fireball"]
     ok(cf and cf.hits == 1 and cf.crits == 1 and cf.max == 300, "clog: the critical flag")
-    local cm = ca and ca.spells[pfUI.env.T["Melee"]]
+    local cm = ca and ca.spells["Melee"]
     ok(cm and cm.how.glancing == 1, "clog: the glancing flag")
     ok(ca and ca.ncasts == 0, "clog: a hit does not count a cast of its own")
     ok(ca and ca.interrupts == 1 and ca.ilist[1].spell == "Fireball" and ca.ilist[1].with == "Counterspell", "clog: interrupted spell and the interrupting one")
@@ -2908,6 +2936,16 @@ do
       if lkey then O:Select(lkey) end
     end
     -- right-click lookups: a page in another category still found, any case
+    do -- (25 Dec 2026) the pages carry the picked language's names: right-click asks in English and must still find them
+      local tr, groups = pfUI.lang.Tr, O.groups
+      local ru = { ["XP Bar"] = "Полоса опыта", ["Experience Bar"] = "Панель опыта", ["Minimap"] = "Миникарта", ["Castbar"] = "施法条" }
+      pfUI.lang.Tr = function(s) return ru[s] or s end
+      local head = { text = { GetText = function() return "Панели" end } }
+      O.groups = { { header = head, buttons = { { key = "l:Миникарта/Миникарта" }, { key = "l:Полоса опыта/Панель опыта" }, { key = "l:施法条" } } } }
+      ok(O:FindLegacy("XP Bar", "Experience Bar") == "l:Полоса опыта/Панель опыта" and O:FindLegacy("Castbar") == "l:施法条"
+        and O:FindLegacy("Nothing", "Here") == nil, "a settings page is found by its English name in every language")
+      pfUI.lang.Tr, O.groups = tr, groups
+    end
     ok(O:FindLegacy("Bars", "Experience Bar") == "l:XP Bar/Experience Bar", "page found outside its old category: " .. tostring(O:FindLegacy("Bars", "Experience Bar")))
     ok(O:FindLegacy("settings", "gm-mode") == "l:Settings/GM-Mode", "names match in any case")
     ok(O:FindLegacy("Bags & Bank") == "l:Bags & Bank", "a category without pages")
@@ -4660,6 +4698,12 @@ do
     ok(M.dx ~= dx0, "dragging empty space moves the view")
     Mock.Run(M.pan, "OnDoubleClick", "LeftButton")
     ok(not M.manual, "a double-click fits the view again")
+    -- (in another language: this far, then tests\inlanguage.lua - the rest reads English labels)
+    if os.getenv("PFUI_LANG") then
+      assert(loadfile("tests/inlanguage.lua"))(ok)
+      print(string.format("%s: %d checks, %d failed", os.getenv("PFUI_LANG"), checks, fails))
+      os.exit(fails > 0 and 1 or 0)
+    end
     -- a part with a place of its own can be dragged; right-click puts it back
     local raidHot
     for _, h in ipairs(M.sets.player.hots) do if h.drag == UF.DRAG.raidIcon then raidHot = h end end
@@ -8736,6 +8780,7 @@ dofile(DIR .. "/tests/clientapi.lua")
 
 -- the Bagnon-style bag windows (modules/bags-octo.lua)
 dofile(DIR .. "/tests/bags.lua")
+dofile(DIR .. "/tests/wornitem.lua")
 
 -- bag categories in the bag windows (9 Nov 2026)
 dofile(DIR .. "/tests/bagcats.lua")
@@ -8774,6 +8819,7 @@ dofile(DIR .. "/tests/solid.lua")
 dofile(DIR .. "/tests/text.lua")
 dofile(DIR .. "/tests/inline.lua")
 dofile(DIR .. "/tests/clickcast.lua")
+dofile(DIR .. "/tests/keymap.lua")
 dofile(DIR .. "/tests/worldbuffs.lua")
 dofile(DIR .. "/tests/mcrunes.lua")
 dofile(DIR .. "/tests/bosstimers.lua")
@@ -9356,6 +9402,9 @@ dofile(DIR .. "/tests/octoloot.lua")
 -- Adverts: group, trade and guild adverts from chat (22 Dec 2026)
 dofile(DIR .. "/tests/adverts.lua")
 
+-- the chat translator: an add-on of its own, nothing of it in UpsiUI while it is off (25 Dec 2026)
+dofile(DIR .. "/tests/chattranslate.lua")
+
 -- ID Timer: the user's IDTimer add-on built in, off until asked (26 Nov 2026)
 dofile(DIR .. "/tests/idtimer.lua")
 
@@ -9612,6 +9661,7 @@ do
   ok(math.abs(viaSlash - 14.4) < .01, "/pfui text 120 sets it")
   SlashCmdList.PFUI("text")
 end
+dofile(DIR .. "/tests/russian.lua")
 print(string.format("%d checks, %d failed", checks, fails))
 if fails > 0 then os.exit(1) end
 

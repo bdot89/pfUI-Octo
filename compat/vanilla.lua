@@ -66,11 +66,11 @@ function hooksecurefunc(tbl, name, func, prepend)
 end
 
 do -- GetItemInfo
-  local name, link, rarity, minlevel, itype, isubtype, stack
+  -- (25 Dec 2026: the equipment slot and the icon went missing here, so nobody in this environment could ask for them)
   function GetItemInfo(item)
     if not item then return end
-    name, link, rarity, minlevel, itype, isubtype, stack = _G.GetItemInfo(item)
-    return name, link, rarity, nil, minlevel, itype, isubtype, stack
+    local name, link, rarity, minlevel, itype, isubtype, stack, equip, texture = _G.GetItemInfo(item)
+    return name, link, rarity, nil, minlevel, itype, isubtype, stack, equip, texture
   end
 end
 

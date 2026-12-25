@@ -191,17 +191,14 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("hoverbind", "vanilla:tbc", f
               if binding then
                 if arg1 == "ESCAPE" then 
                   -- Remove existing binding
-                  local key = (GetBindingKey(binding))
+                  local key = (pfUI.keys.For(binding))
                   if (key) then
-                    SetBinding(key)
-                    SaveBindings(GetCurrentBindingSet())
+                    pfUI.keys.Set(key)
                   end
                 else 
                   -- Create new binding
                   local key = map and map[arg1] or arg1
-                  if (SetBinding(prefix..key, binding)) then
-                    SaveBindings(GetCurrentBindingSet())
-                  end
+                  pfUI.keys.Set(prefix..key, binding)
                 end
               end
             end

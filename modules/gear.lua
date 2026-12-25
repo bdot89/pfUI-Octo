@@ -797,7 +797,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear", "vanilla", function (
   end
   function GR.ShowKeys()
     for _, b in ipairs(GR.bindables) do
-      local k = GetBindingKey(b.pfBinding)
+      local k = pfUI.keys.For(b.pfBinding)
       local t = k and GetBindingText and GetBindingText(k, "KEY_", 1) or k or ""
       t = string.gsub(t, "SHIFT%-", "s")
       t = string.gsub(t, "CTRL%-", "c")
@@ -808,6 +808,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear", "vanilla", function (
   local keyev = CreateFrame("Frame")
   keyev:RegisterEvent("UPDATE_BINDINGS")
   keyev:SetScript("OnEvent", function() GR.ShowKeys() end)
+  pfUI.keys.listeners.gear = function() GR.ShowKeys() end
 
   -- macro names, as ItemRack's (only when no other addon has them)
   if not _G.EquipSet then _G.EquipSet = function(n) GR.Equip(n) end end

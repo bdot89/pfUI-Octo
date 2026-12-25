@@ -18,7 +18,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("coffee", "vanilla:tbc", func
     .. "a coffee helps me keep building and fixing them. Thank you for your support!"
   -- (25 Dec 2026, user: "add here maybe when im active ? and replying how many hours the addon has been worked on")
   -- Hours of work, from the times of our saves and work logs: tools/WorkHours.pl writes this line, run it before a release.
-  CO.HOURS, CO.SINCE = 330, "October 2026"
+  CO.HOURS, CO.SINCE = 340, "October 2026"
   -- When the maker is around most (user: "I'm on all day but this is when im heavy online"), in hours of UTC
   -- (winter; an hour earlier in summer). Shown in the player's own clock: worked out on this PC, nothing is asked or sent.
   CO.FROM, CO.TO = 20, 24

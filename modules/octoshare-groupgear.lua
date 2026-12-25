@@ -88,15 +88,21 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octoshare-groupgear", "vanil
     return n
   end
   -- a unit's gear as the 17-slot row (nil when nothing is readable yet)
-  function G.Row(unit)
+  function G.Row(unit, old)
     if not GetInventoryItemLink then return nil end
     local parts, got = {}, 0
-    for _, slot in ipairs(G.SLOTS) do
+    for n, slot in ipairs(G.SLOTS) do
       local link = GetInventoryItemLink(unit, slot)
       local at, to, id, ench
       if link then at, to, id, ench = string.find(link, "item:(%d+):(%d+)") end
       if id then got = got + 1 end
-      table.insert(parts, G.Enc(id, 3) .. G.Enc(ench, 2))
+      -- (25 Dec 2026) a DMorph look is not their gear: what was known of that slot stays (else empty)
+      if id and pfUI.api.WrongItem(link, slot) == "look" then
+        local was = old and string.len(old) == table.getn(G.SLOTS) * 5 and string.sub(old, n * 5 - 4, n * 5)
+        table.insert(parts, was or (G.Enc(nil, 3) .. G.Enc(nil, 2)))
+      else
+        table.insert(parts, G.Enc(id, 3) .. G.Enc(ench, 2))
+      end
     end
     if got == 0 then return nil end
     return table.concat(parts)
@@ -127,11 +133,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octoshare-groupgear", "vanil
   function G.Note(unit, name)
     if not G.On() or G.stopped or not name or name == "" then return false end
     if UnitName and name == (UnitName("player")) then return false end     -- your own goes with your heartbeat (1.3.1)
-    local row = G.Row(unit)
-    if not row then return false end
     local db = G.DB()
     local k = Key(name)
     local old = db.rows[k] and db.rows[k].row
+    local row = G.Row(unit, old)
+    if not row then return false end
     db.rows[k] = { day = G.Today(), row = row }
     local e = G.Entry(name, row, old)
     if e then

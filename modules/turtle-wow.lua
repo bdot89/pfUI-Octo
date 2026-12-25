@@ -62,7 +62,7 @@ pfUI:RegisterModule("turtle-wow", "vanilla", function ()
     local trecall = CreateFrame("Frame", "pfTotemsRecall", UIParent)
     trecall:RegisterEvent("CHAT_MSG_SPELL_SELF_BUFF")
     trecall:SetScript("OnEvent", function()
-      if arg1 and string.find(arg1, T["You gain (.+) Mana from Totemic Recall"]) then
+      if arg1 and (string.find(arg1, "You gain (.+) Mana from Totemic Recall") or string.find(arg1, T["You gain (.+) Mana from Totemic Recall"])) then
         for i = 1, 4 do libtotem:Clean(i) end
       end
     end)

@@ -1604,7 +1604,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gui", "vanilla:tbc", functio
       },
       ["tooltip_position"] = {
         "bottom:" .. T["Bottom"],
-        "chat:" .. T["Dodge"],
+        "chat:" .. (rawget(T, "Dodge (tooltip place)") or T["Dodge"]),
         "cursor:" .. T["Cursor"],
         "free:" .. T["Custom"]
       },

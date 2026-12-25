@@ -237,7 +237,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("loot", "vanilla:tbc", functi
     if to >= 1 then
       local _,_,_,quality = GetLootSlotInfo(slot)
       if quality >= tonumber(C.loot.rollannouncequal) then
-        SendChatMessageWide(T["Random Rolling"].." "..GetLootSlotLink(slot))
+        SendChatMessageWide("Random Rolling".." "..GetLootSlotLink(slot))
         if C.loot.rollannounce == "1" then
           local k,names = 1, ""
           for i=1,to do
@@ -261,7 +261,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("loot", "vanilla:tbc", functi
     local slot = pfUI.loot.selectedSlot or 0
     local rollers = wipe(pfUI.loot.rollers)
     local rollers_sorted = wipe(pfUI.loot.rollers_sorted)
-    SendChatMessageWide(T["Roll for"].. " " .. GetLootSlotLink(slot))
+    SendChatMessageWide("Roll for".. " " .. GetLootSlotLink(slot))
     pfUI.loot:RegisterEvent("CHAT_MSG_SYSTEM")
     pfUI.loot.monitorRolling = true
     UIDropDownMenu_Refresh(GroupLootDropDown)
@@ -343,7 +343,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("loot", "vanilla:tbc", functi
         names = i==1 and (names..ties[i].who) or (names..", "..ties[i].who)
       end
       pfUI.loot:ClearRolls()
-      SendChatMessageWide(names.." "..T["Reroll"])
+      SendChatMessageWide(names.." ".."Reroll")
       pfUI.loot:RegisterEvent("CHAT_MSG_SYSTEM")
       pfUI.loot.monitorRolling = true
     end

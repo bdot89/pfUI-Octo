@@ -550,14 +550,14 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("perf-window", "vanilla", fun
     t.fitFull, t.fitW = text, w
     t:SetText(text)
     if not w or w <= 0 or (t:GetStringWidth() or 0) <= w then return end
-    local plain = Plain(text)
+    local plain = Plain(pfUI.lang.Tr(text))
     local lo, hi = 0, string.len(plain)
     while lo < hi do
       local mid = math.floor((lo + hi + 1) / 2)
-      t:SetText(string.sub(plain, 1, mid) .. "...")
+      t:SetText(pfUI.lang.Cut(plain, mid) .. "...")
       if (t:GetStringWidth() or 0) <= w then lo = mid else hi = mid - 1 end
     end
-    t:SetText(string.sub(plain, 1, lo) .. "...")
+    t:SetText(pfUI.lang.Cut(plain, lo) .. "...")
   end
 
   -- ---------------------------------------------------------------- the memory map

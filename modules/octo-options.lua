@@ -1714,7 +1714,7 @@ X.NAV_W = NAV_W
     fs:SetText(text)
     if not room or room <= 0 or (fs:GetStringWidth() or 0) <= room then return text end
     local words = {}
-    for w in string.gfind(text, "%S+") do table.insert(words, w) end
+    for w in string.gfind(pfUI.lang.Tr(text), "%S+") do table.insert(words, w) end
     for n = table.getn(words) - 1, 1, -1 do
       local cut = table.concat(words, " ", 1, n)
       cut = string.gsub(cut, "[,;:%.%-]+$", "") .. "..."
@@ -2867,27 +2867,31 @@ X.NAV_W = NAV_W
   local function Norm(s)
     s = string.gsub(s or "", "|c%x%x%x%x%x%x%x%x", "")
     s = string.gsub(s, "|r", "")
-    s = string.gsub(string.lower(s), "[^%w]", "")
+    s = string.gsub(string.lower(s), "[^%w\128-\255]", "")
     return s
   end
   function O:FindLegacy(cat, page)
+    -- (the pages are named in the picked language, the callers ask in English)
     local nc, np = Norm(cat), page and Norm(page)
+    local tc, tp = Norm(pfUI.lang.Tr(cat)), page and Norm(pfUI.lang.Tr(page))
     local catFirst, anyPage
     for _, grp in ipairs(self.groups or {}) do
       local gname = Norm(grp.header.text:GetText())
       if grp.single then
-        if gname == nc and not catFirst then catFirst = grp.single end
+        if (gname == nc or gname == tc) and not catFirst then catFirst = grp.single end
       else
         for _, b in ipairs(grp.buttons) do
           local _, _, kc, kp = string.find(b.key or "", "^l:(.-)/(.*)$")
           -- a category without pages inside a merged section ("l:Castbar")
           local _, _, whole = string.find(b.key or "", "^l:([^/]+)$")
-          if whole and Norm(whole) == nc and not catFirst then catFirst = b.key end
+          whole = whole and Norm(whole)
+          if whole and (whole == nc or whole == tc) and not catFirst then catFirst = b.key end
           if kc then
-            local sameCat = Norm(kc) == nc
-            if sameCat and np and Norm(kp) == np then return b.key end
+            kc, kp = Norm(kc), Norm(kp)
+            local sameCat, samePage = kc == nc or kc == tc, np and (kp == np or kp == tp)
+            if sameCat and samePage then return b.key end
             if sameCat and not catFirst then catFirst = b.key end
-            if np and not anyPage and Norm(kp) == np then anyPage = b.key end
+            if samePage and not anyPage then anyPage = b.key end
           end
         end
       end
@@ -2917,12 +2921,13 @@ X.NAV_W = NAV_W
     elseif key and self.replaced[key] then
       -- pfUI's category has Octo pages now: open the section's first page
       local first
+      key = O.En(key)
       for _, s in ipairs(self.octo) do
         if s[1] == key and s[2][1] then first = s[2][1][1] end
       end
       self:Select(first and ("o:" .. first) or self.current)
     elseif key then
-      self:Select(self:FindLegacy(key, page) or self.current)
+      self:Select(self:FindLegacy(key, page) or self:FindLegacy(T[key], page and T[page]) or self.current)
     else
       self:Select(self.current)
     end
@@ -2939,8 +2944,10 @@ X.NAV_W = NAV_W
   -- result is picked, and a longer word only looks through what the shorter one found.
   local IDX -- { list, seen, at }: entries { key, label, cardName, where, hay }, pfUI's own { legacy, key, label, where, hay }
   local last -- { text, hits, n }
-  local function Lower(label, where, desc) return string.lower((label or "") .. "\1" .. (where or "") .. "\1" .. (desc or "")) end
-  local function AddEntry(e, desc)
+  local function Lower(label, where, desc) return pfUI.lang.Lower((label or "") .. "\1" .. (where or "") .. "\1" .. (desc or "")) end
+  -- (en: its English name, found too in every other language - guides and friends use that one)
+  local function AddEntry(e, desc, en)
+    if en and en ~= e.label then desc = (desc or "") .. " " .. en end
     e.hay = Lower(e.label, e.where, desc)
     table.insert(IDX.list, e)
   end
@@ -2963,12 +2970,13 @@ X.NAV_W = NAV_W
       elseif not off then
         local _, _, label, desc = string.find(line, "^([^\t]*)\t?(.*)$")
         if cat then
-          AddEntry({ legacy = true, label = T[label], where = cat .. (page and (" > " .. page) or ""), key = "l:" .. cat .. (page and ("/" .. page) or "") })
+          AddEntry({ legacy = true, label = T[label], where = cat .. (page and (" > " .. page) or ""), key = "l:" .. cat .. (page and ("/" .. page) or "") }, nil, label)
         else
+          local en = label
           label = W.T(label)
           IDX.seen[key][label] = true
           if string.find(desc, "\\n", 1, true) then desc = string.gsub(desc, "\\n", "\n") end
-          AddEntry({ key = key, label = label, cardName = card or "", where = (title or key) .. " > " .. (card and card ~= "" and card or "Preview") }, W.T(desc))
+          AddEntry({ key = key, label = label, cardName = card or "", where = (title or key) .. " > " .. (card and card ~= "" and card or "Preview") }, W.T(desc), en)
         end
       end
     end
@@ -3132,7 +3140,7 @@ X.NAV_W = NAV_W
       end
       return
     end
-    local res = Find(string.lower(text))
+    local res = Find(pfUI.lang.Lower(text))
     self.results = res
     local p = self:SearchPage()
     local n = table.getn(res)
@@ -3744,6 +3752,11 @@ X.NAV_W = NAV_W
       .. "bright parchment. Shows the next time such a window opens.",
       function() return C.appearance.questdark == "1" end,
       function(v) C.appearance.questdark = v and "1" or "0" end)
+    -- (25 Dec 2026) api\translate.lua: names come from the language's own add-on
+    W.Check(p, "Item's English name in tooltips", "A small grey line under an item's tooltip with its English name, the one the auction house "
+      .. "and other players use. Only with another language than English.",
+      function() return C.global.langenglish == "1" end,
+      function(v) C.global.langenglish = v and "1" or "0" if pfUI.lang then pfUI.lang.showenglish = v and pfUI.lang.lang and true or nil end end)
     -- (12 Dec 2026) the What / Why / How box at the top of every page (W.GUIDE)
     W.Check(p, "What / Why / How tips", "Three short lines at the top of every page: what it changes, why you would, and how. "
       .. "Off: they show when the mouse is on How it works.",

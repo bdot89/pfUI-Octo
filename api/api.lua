@@ -380,6 +380,30 @@ function pfUI.api.FindItem(item)
   return nil
 end
 
+-- [ WrongItem ] (25 Dec 2026: a warrior with a wand on the legs)
+-- What the game says somebody wears is not always what they wear:
+--   "realm": the server gives every transmogrified item a number of its own (1000000 and up), each realm counts for itself, and the game keeps
+--            one item list for all realms: a number met on N'Zoth is another item on Y'Shaarj. Only seen when it cannot sit in that slot.
+--   "look":  880001-999999 are DMorph's looks, written into what other players visibly wear.
+-- 'link'       [string]     an item link or item string
+-- 'slot'       [int]        the equipment slot, 1-19
+-- returns:     [string]     "realm", "look" or nil (nothing wrong to see)
+local HAND = "WEAPON WEAPONMAINHAND WEAPONOFFHAND 2HWEAPON SHIELD HOLDABLE "
+local RANGE = "RANGED RANGEDRIGHT THROWN RELIC "
+local FITS = { "HEAD ", "NECK ", "SHOULDER ", "BODY ", "CHEST ROBE ", "WAIST ", "LEGS ", "FEET ", "WRIST ", "HAND ", "FINGER ", "FINGER ",
+  "TRINKET ", "TRINKET ", "CLOAK ", HAND, HAND, RANGE, "TABARD " }
+function pfUI.api.WrongItem(link, slot)
+  local _, _, id = string.find(link or "", "item:(%d+)")
+  id = tonumber(id)
+  if not id or id <= 880000 or not FITS[slot or 0] then return nil end
+  if id < 1000000 then return "look" end
+  -- (field 8 in the game, 9 with our compat\vanilla.lua's item level: take the one that reads like it)
+  local _, _, _, _, _, _, _, a, b = GetItemInfo(id)
+  local _, _, kind = string.find(tostring(a) .. " " .. tostring(b), "INVTYPE_(%w+)")
+  if not kind or string.find(" " .. FITS[slot], " " .. kind .. " ", 1, true) then return nil end
+  return "realm"
+end
+
 -- [ GetBagFamily ]
 -- Returns information about the type of a bag such as Soul Bags or Quivers.
 -- Available bagtypes are "BAG", "KEYRING", "SOULBAG", "QUIVER" and "SPECIAL"
@@ -1921,4 +1945,143 @@ function pfUI.api.ItemsNamed(low)
     end
   end
   return out
+end
+
+-- ---------------------------------------------------------------- keys per layout
+-- (25 Dec 2026, user: "we should also have it per layout ... default for all though unless you change") The keys the game
+-- saves are the ones for every layout. A layout notes only the keys it changes, per character: { [KEY] = command, or "NONE"
+-- for a key that does nothing there }. They lie on top of the saved ones as ClassicAPI's override bindings, which the game
+-- never writes to its file: your own keys cannot be lost, and without ClassicAPI there is simply one set for all.
+-- which: nil = the layout you are in, false = the keys for every layout, a name = that layout.
+pfUI.keys = { listeners = {} }
+do
+  local KS = pfUI.keys
+  local NOTHING = "CLICK pfKeysNothing:LeftButton"
+
+  function KS.Can() return type(_G.SetOverrideBinding) == "function" and type(_G.ClearOverrideBindings) == "function" and pfUI.layouts ~= nil end
+  function KS.Current()
+    local l = pfUI_config and pfUI_config.layouts
+    return KS.Can() and type(l) == "table" and l.current or nil
+  end
+  local function Mine(make)
+    if type(_G.pfUI_cache) ~= "table" then return nil end
+    local all = _G.pfUI_cache.layoutkeys
+    if type(all) ~= "table" then
+      if not make then return nil end
+      all = {}
+      _G.pfUI_cache.layoutkeys = all
+    end
+    local who = (UnitName("player") or "?") .. "-" .. (GetRealmName and GetRealmName() or "")
+    if type(all[who]) ~= "table" and make then all[who] = {} end
+    return type(all[who]) == "table" and all[who] or nil
+  end
+  -- the keys a layout has of its own, nil when it has none
+  function KS.Own(which)
+    if which == nil then which = KS.Current() end
+    if not which or not KS.Can() then return nil end
+    local m = Mine()
+    return m and type(m[which]) == "table" and next(m[which]) and m[which] or nil
+  end
+  function KS.Count(which)
+    local n = 0
+    for _ in pairs(KS.Own(which) or {}) do n = n + 1 end
+    return n
+  end
+
+  -- what a key does; "" = nothing
+  function KS.Action(key, which)
+    local own = KS.Own(which)
+    local mine = own and own[key]
+    if mine then return mine ~= "NONE" and mine or "" end
+    return _G.GetBindingAction(key) or ""
+  end
+
+  -- the keys that work a command (two at most, as the game's own GetBindingKey is used)
+  function KS.For(cmd, which)
+    local own = KS.Own(which)
+    if not own then return _G.GetBindingKey(cmd) end
+    local out = {}
+    for _, k in ipairs({ _G.GetBindingKey(cmd) }) do if not own[k] then table.insert(out, k) end end
+    local more = {}
+    for k, c in pairs(own) do if c == cmd then table.insert(more, k) end end
+    table.sort(more)
+    for _, k in ipairs(more) do table.insert(out, k) end
+    return out[1], out[2]
+  end
+
+  -- cmd nil = the key does nothing. For one layout: the same as everywhere else is not a key of its own
+  function KS.Put(key, cmd, which)
+    if not key or key == "" then return nil end
+    if cmd == "" then cmd = nil end
+    if not which then
+      if cmd then return _G.SetBinding(key, cmd) end
+      return _G.SetBinding(key)
+    end
+    if not KS.Can() then return nil end
+    local m = Mine(true)
+    if not m then return nil end
+    if type(m[which]) ~= "table" then m[which] = {} end
+    if (cmd or "") == (_G.GetBindingAction(key) or "") then m[which][key] = nil else m[which][key] = cmd or "NONE" end
+    if not next(m[which]) then m[which] = nil end
+    return 1
+  end
+  -- back to the key every layout has
+  function KS.Drop(which, key)
+    local m = Mine()
+    if not m or type(m[which]) ~= "table" then return end
+    if key then m[which][key] = nil else m[which] = nil end
+    if m[which] and not next(m[which]) then m[which] = nil end
+  end
+
+  -- for the other places that set keys (hover binding, the key list, the options): a key this layout has of its own changes
+  -- here only, any other key changes for every layout
+  function KS.Set(key, cmd)
+    local own = KS.Own()
+    if own and own[key] then
+      local done = KS.Put(key, cmd, KS.Current())
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. key .. " is one of the " .. KS.Current()
+        .. " layout's own keys, so it changed in that layout only.")
+      KS.Apply()
+      return done
+    end
+    local done = KS.Put(key, cmd, false)
+    _G.SaveBindings(_G.GetCurrentBindingSet and _G.GetCurrentBindingSet() or 1)
+    return done
+  end
+
+  -- the keys of the layout you are in onto the client
+  function KS.Apply()
+    if KS.Can() then
+      if not KS.frame then
+        KS.frame = CreateFrame("Frame", "pfKeysOwner", UIParent)
+        CreateFrame("Button", "pfKeysNothing", UIParent)
+      end
+      _G.ClearOverrideBindings(KS.frame)
+      for key, cmd in pairs(KS.Own() or {}) do
+        _G.SetOverrideBinding(KS.frame, nil, key, cmd == "NONE" and NOTHING or cmd)
+      end
+    end
+    KS.Tell()
+  end
+  -- (the client sends no UPDATE_BINDINGS for these)
+  function KS.Tell()
+    for _, fn in pairs(KS.listeners) do pcall(fn) end
+  end
+
+  -- a layout was renamed (new = its new name), deleted (new = nil) or made as a copy
+  function KS.Follow(old, new, copy)
+    local m = Mine()
+    if not m or type(m[old]) ~= "table" then return end
+    if new then
+      local t = {}
+      for k, v in pairs(m[old]) do t[k] = v end
+      m[new] = t
+    end
+    if not copy then m[old] = nil end
+  end
+
+  -- a loading screen or /reload clears them
+  local ev = CreateFrame("Frame")
+  ev:RegisterEvent("PLAYER_ENTERING_WORLD")
+  ev:SetScript("OnEvent", function() if KS.Own() then KS.Apply() end end)
 end

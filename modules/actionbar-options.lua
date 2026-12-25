@@ -1279,7 +1279,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar-options", "vanilla
     })
   end
 
-  O.replaced[T["Actionbar"]] = true
+  O.replaced[T["Actionbar"]], O.replaced["Actionbar"] = true, true
   O:AddPage("Action Bars", "abgeneral", "General", BUILD.abgeneral)
   O:AddPage("Action Bars", "abbars", "Bars", BUILD.abbars)
   O:AddPage("Action Bars", "abbuttons", "Buttons", BUILD.abbuttons)

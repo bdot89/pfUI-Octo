@@ -28,6 +28,18 @@ try {
   $capi = $LASTEXITCODE
   Remove-Item Env:PFUI_CAPIHOOK
   if ($capi -ne 0) { exit $capi }
+  # the translator on its own, with every Russian word file (25 Dec 2026)
+  & $exe "tests/lang.lua" | Select-Object -Last 3
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  # the packed names, spells and quest texts of the Russian add-ons beside this folder
+  & $exe "tests/langpack.lua" | Select-Object -Last 3
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  # ... and the whole add-on in Russian: nothing translated is kept as data or sent to other players
+  $env:PFUI_LANG = "ruRU"
+  & $exe "tests/run.lua" | Select-Object -Last 5
+  $russian = $LASTEXITCODE
+  Remove-Item Env:PFUI_LANG
+  if ($russian -ne 0) { exit $russian }
   # one set of files, two folder names (folder.lua): both tocs, the move of the settings, and every check above once more from UpsiUI
   & $exe "tests/folder.lua" | Select-Object -Last 5
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

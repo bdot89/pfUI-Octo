@@ -491,6 +491,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("buffs-options", "vanilla", f
     for _, e in ipairs(BARS) do if e.key == what then BO.bar = what end end
   end
 
-  O.replaced[T["Buffs"]] = true
+  O.replaced[T["Buffs"]], O.replaced["Buffs"] = true, true
   O:AddPage("Buffs", "bfbuffs", "Buffs", Build)
 end)

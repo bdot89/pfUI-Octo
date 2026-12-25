@@ -338,6 +338,17 @@ this = BCSFrame
 BCS:OnLoad()
 this = nil
 
+-- UpsiUI's check for items that cannot be what is worn there (api.lua, WrongItem), as the add-on has it
+do
+	local h = io.open("api/api.lua", "rb")
+	local s = string.gsub(h:read("*a"), "\r", "")
+	h:close()
+	local a = string.find(s, "local HAND = \"WEAPON", 1, true)
+	local b = string.find(s, "-- [ GetBagFamily ]", 1, true)
+	pfUI = pfUI or {}
+	pfUI.api = pfUI.api or {}
+	assert(loadstring(string.sub(s, a, b - 1)))()
+end
 dofile("charstats/Enchants.lua")
 dofile("charstats/InspectStats.lua")
 
@@ -728,6 +739,32 @@ Mock.temp = {}
 Mock.Fire("UNIT_INVENTORY_CHANGED", "player")
 Mock.Tick(0.3)
 ok(table.getn(Rows()) == 0 and BCSEnchantFrame.empty.shown, "empty text when nothing is equipped")
+
+-- (25 Dec 2026, Swankle: a warrior with a wand on the legs) a number from another realm, and a DMorph look
+do
+	Mock.items[1003139] = { name = "Touch of Chaos", q = "a335ee", loc = "INVTYPE_RANGEDRIGHT", sub = "Wands", lines = { "Equip: Increases damage and healing done by magical spells and effects by up to 18." } }
+	Mock.items[1000161] = { name = "Netherwind Pants", q = "a335ee", loc = "INVTYPE_LEGS", sub = "Cloth", lines = { "+16 Intellect" } }
+	Mock.items[952953] = { name = "Worn Shortsword", q = "ffffff", loc = "INVTYPE_WEAPONMAINHAND", sub = "Swords", lines = { "+99 Strength" } }
+	local W = pfUI.api.WrongItem
+	ok(W("item:1003139:0:0:0", 7) == "realm" and W("item:1003139:0:0:0", 18) == nil, "a wand cannot be worn on the legs, but can in the ranged slot")
+	ok(W("item:1000161:0:0:0", 7) == nil and W("item:19367:0:0:0", 7) == nil and W("item:1999999:0:0:0", 7) == nil and W(nil, 7) == nil, "right, ordinary and unknown items are left alone")
+	ok(W("item:952953:0:0:0", 16) == "look", "a DMorph look is known by its number")
+	local real = GetItemInfo
+	GetItemInfo = function(id) local a, b, c, d, e, f, g, h, i = real(id) return a, b, c, 70, d, e, f, g, h, i end
+	ok(W("item:1003139:0:0:0", 7) == "realm" and W("item:1000161:0:0:0", 7) == nil, "the same with an item level in between (compat/vanilla.lua)")
+	GetItemInfo = real
+	Mock.others.target = { [7] = { 1003139, 3052 }, [16] = { 952953, 2504 } }
+	Mock.otherTemp.target, Mock.uncached.target = nil, nil
+	InspectFrame:Hide()
+	Open(InspectFrame)
+	local shown = Rows("BCSInspectEnchantFrame")
+	ok(string.find(BCSInspectEnchantFrameRow1.name.text or "", "Unknown item", 1, true) and shown[1] == "7 +10 Intellect", "the list says unknown item and keeps the enchant, got " .. tostring(shown[1]))
+	ok(BCSInspectEnchantFrameRow1.icon.texture == "Interface\\Icons\\INV_Misc_QuestionMark", "...with a question mark")
+	left, right = Page("Left"), Page("Right")
+	ok(left[4] == "Intellect: " .. Green("+10") and left[1] == "Strength: 0", "their enchant counts, the wrong items do not: " .. left[4] .. ", " .. left[1])
+	ok(right[1] == "Power: " .. Green("+30"), "no spell power from the wand, got " .. right[1])
+	ok(string.find(BCSInspectStatFrameLeft1.note or "", "real one: 2", 1, true), "the tooltip says two items are left out: " .. tostring(BCSInspectStatFrameLeft1.note))
+end
 
 print(string.format("%d checks, %d failed", checks, fails))
 if fails > 0 then os.exit(1) end
