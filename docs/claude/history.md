@@ -2486,3 +2486,13 @@ The previews only drew the layout's own boxes, so nobody saw what else stood on 
 - L.FIXED (gear, meters, layout button) keep one saved place in all layouts; RL.Tidy() moves those lying under the bar to plan.dock (saved as
   C.position.pfLayoutDock, not a frame) and back with the next layout. Nothing of the user's own places is written.
 - RL.GAMEVERSION: only layouts on the game's frames offer "Update it" at login. tests\classic-tidy.lua; quick picture check: PFUI_SHOT + RL.Paint.
+
+## Add-on buttons at the game's map: one round button and a neat block (25 Dec 2026, NOT seen in game)
+
+User's picture (Two Banners, 17 add-on buttons in three rings, the lowest off the screen): "why is the minimap like this with addon buttons so bad".
+- addonbuttons.lua: the panel of our own map (same settings: buttons a row, spacing, size, open at login, close in combat) now also opens beside
+  the game's map, from pfMapDrawerButton on its edge. Up to AB.FEW (4) buttons stand on the edge instead, and so do those set to "On map".
+- AroundMap() places only what stands on the edge, again when the map has moved too (it used to run before the map was in its corner).
+- GetTopFrame stops at MinimapCluster: a button made right on the cluster (the shop's) took the whole map along.
+- RL.SaveFirst: a FontString needs SetWidth to break lines (two anchors alone = "..."); an edit box filled before its first draw looks empty, so
+  the name goes in again in the next frame; "Save it as" over the box.

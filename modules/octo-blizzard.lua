@@ -461,13 +461,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-blizzard", "vanilla", f
       end
       if MinimapCluster then MinimapCluster:Show() end
       if Minimap_Update then pcall(Minimap_Update) end
-      for _, f in pairs({ m, pfUI.tracking or false, pfUI.panel and pfUI.panel.minimap or false, pfUI.addonbuttons or false }) do if f then Away(f) end end
-      if pfUI.addonbuttons and pfUI.addonbuttons.AroundMap then pcall(pfUI.addonbuttons.AroundMap, pfUI.addonbuttons, true) end
+      for _, f in pairs({ m, pfUI.tracking or false, pfUI.panel and pfUI.panel.minimap or false }) do if f then Away(f) end end
+      if pfUI.addonbuttons and pfUI.addonbuttons.OnGameMap then pcall(pfUI.addonbuttons.OnGameMap, pfUI.addonbuttons) end
     end,
     octo = function()
       local m = pfUI.minimap
       if not m then return end
-      for _, f in pairs({ m, pfUI.tracking or false, pfUI.panel and pfUI.panel.minimap or false, pfUI.addonbuttons or false }) do if f then Back(f) end end
+      for _, f in pairs({ m, pfUI.tracking or false, pfUI.panel and pfUI.panel.minimap or false }) do if f then Back(f) end end
       for _, n in ipairs({ "MinimapBorderTop", "MinimapZoneTextButton", "MinimapZoomIn", "MinimapZoomOut", "GameTimeFrame",
                            "MiniMapWorldMapButton", "MinimapToggleButton", "MiniMapMailBorder", "MiniMapBattlefieldBorder" }) do
         if _G[n] then _G[n]:Hide() end

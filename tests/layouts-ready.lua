@@ -364,6 +364,15 @@ do
   ok(RL.Old(), "a layout from before is noticed")
   RL.Resize()
   ok(RL.ask:IsShown() and RL.ask.go.label:GetText() == "Update it", "and offered the new places")
+  do
+    local a = RL.ask
+    ok(a.edit:GetText() ~= "" and string.find(a.edit:GetText(), "old", 1, true) and a.label:IsShown() and a.label:GetText() == "Save it as", "the copy has a name, and the box says what it is for (" .. tostring(a.edit:GetText()) .. ")")
+    ok(a.text:GetWidth() == 430 and a.find:GetWidth() == 430, "long texts have a width: they break the line")
+    local label, edit, find = -a.label.point[5], -a.edit.point[5], -a.find.point[5]
+    ok(label >= 50 + 28 and edit == label + 20 and find == edit + 38 and a:GetHeight() >= find + 28 + 60, "one under the other, nothing on anything")
+    if a:GetScript("OnUpdate") then Mock.Run(a, "OnUpdate") end
+    ok(a.edit:GetText() ~= "" and not a:GetScript("OnUpdate"), "the name is put in once more in the next frame, then it rests")
+  end
   Mock.Run(RL.ask.no, "OnClick")
   RL.Back() BW.Place()
   s.readytext = "0"

@@ -268,6 +268,7 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2408: Folder UpsiUI or pfUI (folder.lua, settings move, two launcher repos), UpsiQuest, UpsiUI skin (24 Dec 2026, NOT seen in game)
 - L2420: Forever, Forever Classic and Classic layouts, 32 of them on three pages; Classic = the GAME'S OWN frames, never copies (24-25 Dec 2026, NOT seen in game; new file = full client restart; layouts-forever.lua, spec.fv, FV.Dress)
 - L2475: Classic layouts rearranged: one spell block, bags back on the gryphon bar, add-on buttons round the game's map, RL.Tidy (25 Dec 2026, NOT seen in game)
+- L2490: Add-on buttons at the game's map: one round button and a neat block; the save-first window (25 Dec 2026, NOT seen in game)
 - L2441: Delay my hits, combat text (24 Dec 2026, NOT seen in game; db.hitDelay, EV.HOLD, EV:Release)
 - L2447: Big clean-up: what is made on first use, memory and login numbers, tests\waste.lua (24-25 Dec 2026, NOT seen in game)
 - L2464: Threat window: number 1 never moves, info panel at the top (24 Dec 2026, NOT seen in game)

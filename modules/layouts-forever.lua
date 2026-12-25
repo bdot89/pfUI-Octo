@@ -1249,9 +1249,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
       F("OVERLAY", "Interface\\Minimap\\UI-Minimap-ZoomOutButton-Up", 131, 141, 32, 32)
       F("OVERLAY", nil, 102, 89, 6, 6, nil, 1, .85, .2)
       Say("Orgrimmar", 11, 93, 13)
-      -- (some add-ons' buttons, where they go)
+      -- (the round button your add-ons' buttons open from)
       local slots = pfUI.addonbuttons and pfUI.addonbuttons.SLOTS
-      for i, ic in ipairs({ "INV_Misc_Book_09", "INV_Chest_Plate06", "Ability_Marksmanship", "INV_Misc_Bag_10", "INV_Misc_Note_01" }) do
+      for i, ic in ipairs({ "INV_Misc_Bag_08" }) do
         local a = slots and slots[i]
         if a then
           local x, y = 105 + math.cos(math.rad(a[1])) * a[2], 92 - math.sin(math.rad(a[1])) * a[2]

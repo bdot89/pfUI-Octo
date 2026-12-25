@@ -1,5 +1,5 @@
 -- UpsiUI: what else stands on the screen in a Classic layout (25 Dec 2026), run by tests\run.lua: the bags on the
--- gryphon bar and back in ours, add-on buttons evenly round the game's map, the small buttons out of the bar's way
+-- gryphon bar and back in ours, add-on buttons in one block at the game's map, the small buttons out of the bar's way
 local ok = octo_ok
 local C, RL, L, AB, BZ = pfUI_config, pfUI.readylayouts, pfUI.layouts, pfUI.addonbuttons, pfUI.blizz
 local bar = pfUI.panel and pfUI.panel.bagbar
@@ -34,61 +34,115 @@ ok(All(bar, 22, 0), "and ours again after it")
 for _, n in ipairs(NAMES) do _G[n], _G[n .. "NormalTexture"], _G[n .. "IconTexture"] = keep[n], nil, nil end
 _G.MainMenuBarArtFrame = keep.MainMenuBarArtFrame
 
--- ---- add-on buttons round the game's map (the mock has no real places: these say their own)
+-- ---- add-on buttons at the game's map: one round button that opens a neat block (the mock has no real places: these say
+-- their own)
 local cache = pfUI_cache.abuttons
-local kadd, kblizz, kround, kbuttons = cache.add, C.blizz.minimap, AB.round, AB.buttons
+local kadd, kdel, kblizz, kround, kbuttons, kshown = cache.add, cache.del, C.blizz.minimap, AB.round, AB.buttons, AB:IsShown()
+local ksize, krow, kgap = C.abuttons.size, C.abuttons.rowsize, C.abuttons.spacing
+C.abuttons.size, C.abuttons.rowsize, C.abuttons.spacing = "0", "6", "2"
 local kcenter, kchild = rawget(Minimap, "GetCenter"), rawget(Minimap, "GetChildren")
 Minimap.GetChildren = function() end
 local made = {}
-cache.add, AB.buttons = {}, {}
-for i = 1, 14 do
+cache.add, cache.del, AB.buttons = {}, {}, {}
+for i = 1, 17 do
   local n = "OctoTestMapButton" .. (i < 10 and "0" or "") .. i
   local b = CreateFrame("Button", n, Minimap)
-  b:SetWidth(31) b:SetHeight(31)
+  b:SetWidth(31) b:SetHeight(i == 5 and 40 or 31)
   made[i] = b
   table.insert(cache.add, n)
 end
-local function Places(cx, cy)
-  Minimap.GetCenter = function() return cx, cy end
-  for _, b in ipairs(made) do b.point = nil end
-  AB:AroundMap(true)
-  local W, H = pfUI.api.ScreenSize()
-  local near, off, none = 0, 0, 0
-  for i, a in ipairs(made) do
-    if not a.point then none = none + 1 else
-      local x, y = a.point[4], a.point[5]
-      if a.point[2] ~= Minimap then off = off + 1 end
-      if cx + x < 14 or cy + y < 14 or cx + x > W - 14 or cy + y > H - 14 then off = off + 1 end
-      for j = 1, i - 1 do
-        local o = made[j].point
-        if (o[4] - x) * (o[4] - x) + (o[5] - y) * (o[5] - y) < 24 * 24 then near = near + 1 end
-      end
-    end
-  end
-  return near, off, none
-end
-C.blizz.minimap = "0"
-for _, b in ipairs(made) do b.point = nil end
-AB:AroundMap(true)
-ok(not made[1].point, "with our own map they are left to our button bar")
+table.insert(cache.add, "MinimapZoomIn") -- (one of the game's own: never in the block)
+local kzoom = _G.MinimapZoomIn
+_G.MinimapZoomIn = kzoom or CreateFrame("Button", "MinimapZoomIn", UIParent)
+local function Center(cx, cy) Minimap.GetCenter = function() return cx, cy end end
 C.blizz.minimap = "1"
 local uw, uh = UIParent:GetWidth(), UIParent:GetHeight()
 UIParent:SetWidth(1920) UIParent:SetHeight(1080)
 local W, H = pfUI.api.ScreenSize()
+AB:Hide()
 for _, c in ipairs({ { W - 87, H - 92, "top right" }, { 105, H - 92, "top left" }, { 105, 100, "bottom left" }, { W - 87, 100, "bottom right" }, { W / 2, 200, "in the middle" } }) do
-  local near, off, none = Places(c[1], c[2])
-  ok(near == 0 and off == 0 and none == 0, "14 buttons round a map " .. c[3] .. ": none on another, none off the screen (" .. near .. " " .. off .. " " .. none .. ")")
+  Center(c[1], c[2])
+  AB:OnGameMap()
+  local d = AB.drawer
+  ok(d and d:IsShown() and not AB:IsShown() and d.point[2] == Minimap, "map " .. c[3] .. ": one round button, the block shut")
+  local dx, dy = c[1] + d.point[4], c[2] + d.point[5]
+  ok(dx > 16 and dy > 16 and dx < W - 16 and dy < H - 16, "the round button is on the screen")
+  Mock.Run(d, "OnClick")
+  ok(AB:IsShown() and table.getn(AB.buttons) == 17, "a click opens it, with all 17 and none of the game's own (" .. table.getn(AB.buttons) .. ")")
+  local x, y, w, h = c[1] + AB.point[4], c[2] + AB.point[5], AB:GetWidth(), AB:GetHeight()
+  ok(x - w / 2 >= 8 and y - h / 2 >= 8 and x + w / 2 <= W - 8 and y + h / 2 <= H - 8, "the block is on the screen")
+  ok(math.abs(x - c[1]) >= 95 + w / 2 or math.abs(y - c[2]) >= 95 + h / 2, "and beside the map, not over it")
+  local even, inside = true, true
+  for i, b in ipairs(made) do
+    local s = b:GetScale()
+    local bx, by = b.point[4] * s, b.point[5] * s
+    local col, row = math.mod(i - 1, 6), math.floor((i - 1) / 6)
+    if b:GetParent() ~= AB or math.abs(bx - (17 + col * 32)) > .1 or math.abs(by + 17 + row * 32) > .1 then even = false end
+    if bx > w - 15 or -by > h - 15 then inside = false end
+  end
+  ok(even and inside, "every button on the same grid, inside the block")
+  Mock.Run(d, "OnClick")
+  ok(not AB:IsShown(), "and a click shuts it")
 end
+-- a button made right on the game's map cluster: it goes alone, the map stays where it is
+do
+  local kcluster = _G.MinimapCluster
+  local cl = kcluster or CreateFrame("Frame", "MinimapCluster", UIParent)
+  _G.MinimapCluster = cl
+  local parent, point = cl:GetParent(), cl.point
+  local b = CreateFrame("Button", "OctoTestClusterButton", cl)
+  b:SetWidth(31) b:SetHeight(31)
+  table.insert(cache.add, "OctoTestClusterButton")
+  AB:Show()
+  AB:ProcessButtons()
+  ok(b:GetParent() == AB and cl:GetParent() == parent and cl.point == point, "a button on the map's own frame goes in alone, the map stays")
+  AB:Hide()
+  AB:SetPlace("OctoTestClusterButton", "map")
+  ok(b.point[2] == Minimap and cl:GetParent() == parent and cl.point == point, "and on the edge too")
+  AB:SetPlace("OctoTestClusterButton", "hide")
+  cache.hide.OctoTestClusterButton = nil
+  for i = table.getn(cache.del), 1, -1 do if cache.del[i] == "OctoTestClusterButton" then table.remove(cache.del, i) end end
+  b:Hide()
+  _G.OctoTestClusterButton, _G.MinimapCluster = nil, kcluster
+end
+-- one you set to "On map" stands on the edge by itself
+AB:SetPlace("OctoTestMapButton03", "map")
+ok(made[3]:GetParent() == Minimap and made[3].point[2] == Minimap and made[3]:GetScale() == 1 and table.getn(AB.buttons) == 16, "one you want on the map stands on its edge, as big as it was")
+local function Gap(a, b)
+  local x, y = a.point[4] - b.point[4], a.point[5] - b.point[5]
+  return math.sqrt(x * x + y * y)
+end
+ok(Gap(made[3], AB.drawer) >= 24, "beside the round button")
 made[3].point = { "CENTER", Minimap, "CENTER", 1, 2 }
-AB:AroundMap()
-ok(made[3].point[4] == 1, "one you dragged stays where you put it")
-table.remove(cache.add)
-AB:AroundMap()
-ok(made[3].point[4] ~= 1, "one more or less: all of them in order again")
+AB:ProcessButtons()
+ok(made[3].point[4] == 1, "dragged by you: it stays there")
+Center(400, 400)
+AB:ProcessButtons()
+ok(made[3].point[4] ~= 1, "the map moved: placed anew")
+AB:SetPlace("OctoTestMapButton03", "panel")
+ok(made[3]:GetParent() == AB or table.getn(AB.buttons) == 17, "and back into the block")
+-- only a few: nothing to open
+AB:Hide()
+for i = 17, 4, -1 do
+  made[i]:Hide()
+  _G[made[i]:GetName()] = nil
+end
+cache.add = { "OctoTestMapButton01", "OctoTestMapButton02", "OctoTestMapButton03" }
+AB.buttons = {}
+AB:ProcessButtons()
+ok(not AB.drawer:IsShown() and made[1]:GetParent() == Minimap and made[2]:GetParent() == Minimap and Gap(made[1], made[2]) >= 24 and Gap(made[2], made[3]) >= 24, "three of them stand on the edge, no round button")
+-- our own map again
+C.blizz.minimap = "0"
+AB:ProcessButtons()
+ok(not AB.drawer:IsShown() and not AB.gameback:IsShown(), "with our own map: no round button, our own frame")
+AB:RestoreAll()
 UIParent:SetWidth(uw) UIParent:SetHeight(uh)
-cache.add, C.blizz.minimap, AB.round, AB.buttons = kadd, kblizz, kround, kbuttons
+_G.MinimapZoomIn = kzoom
+cache.add, cache.del, C.blizz.minimap, AB.round, AB.buttons = kadd, kdel, kblizz, kround, kbuttons
+C.abuttons.size, C.abuttons.rowsize, C.abuttons.spacing = ksize, krow, kgap
 Minimap.GetCenter, Minimap.GetChildren = kcenter, kchild
 for _, b in ipairs(made) do b:Hide() b:SetParent(UIParent) end
+if kshown then AB:Show() end
 
 -- ---- the small buttons
 local kbars, kdock, kfixed = C.blizz.actionbars, C.position.pfLayoutDock, L.FIXED

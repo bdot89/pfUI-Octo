@@ -399,7 +399,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("screens-share", "vanilla", f
     local lay = L.Store()
     if table.getn(lay.list) >= 12 then Say("you have twelve layouts already: delete one first (Layouts & Art > Your layouts).") return end
     return RL.SaveFirst({ title = "Use " .. s.title, name = lay.current, go = "Save mine and use it",
-      text = "Your layout as it is now is saved first. Give it a name:",
+      text = "Your layout as it is now is saved first, under the name you like.",
       save = function(name)
         local cur = L.Store().current
         if name == "" then return nil, "it needs a name" end

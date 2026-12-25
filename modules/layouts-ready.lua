@@ -2287,16 +2287,19 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
       local function Text(size, r, g, b2, y)
         local t = W.Font(ask:CreateFontString(nil, "OVERLAY"), size, r, g, b2)
         t:SetPoint("TOPLEFT", ask, "TOPLEFT", 20, y)
-        t:SetPoint("TOPRIGHT", ask, "TOPRIGHT", -20, y)
+        -- (a width of its own: between two points alone this client cuts a long text off instead of breaking the line)
+        t:SetWidth(430)
         t:SetJustifyH("LEFT")
+        t:SetJustifyV("TOP")
         return t
       end
       ask.title = Text(18, 1, .82, .3, -18)
       ask.text = Text(12, .92, .93, .95, -50)
+      ask.label = Text(12, 1, .82, .3, -92)
+      ask.label:SetText("Save it as")
       ask.edit = W.EditBox(ask, 430, "pfLayoutSaveFirstName")
       ask.edit:SetHeight(26)
       ask.edit:SetMaxLetters(20)
-      ask.edit:SetPoint("TOPLEFT", ask, "TOPLEFT", 20, -92)
       ask.find = Text(12, .92, .93, .95, -130)
       ask.findtext = ("Find it again any time: |cffffd24dLayouts & Art > Your layouts|r.\nThe game loads once. Nothing is lost.")
       ask.bad = Text(12, 1, .4, .4, -170)
@@ -2327,13 +2330,35 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     if d.pick then d.pick(ask) end
     for _, b in ipairs(ask.picks or {}) do if d.pick then b:Show() else b:Hide() end end
     ask.edit:SetWidth(d.pick and 190 or 430)
-    ask:SetHeight(d.pick and 566 or 236)
+    -- one under the other: what it is about (as many lines as it needs), the name of the copy, where to find it, the
+    -- buttons. (Sharing has its own rows and picture under the name, at fixed places.)
+    local y = 92
+    if d.pick then ask.label:Hide() else
+      local lines = max(1, math.ceil(((ask.text.GetStringWidth and ask.text:GetStringWidth()) or 430) / 400))
+      y = 50 + max(ask.text:GetHeight() or 0, lines * 14) + 16
+      ask.label:Show()
+      ask.label:SetPoint("TOPLEFT", ask, "TOPLEFT", 20, -y)
+      y = y + 20
+    end
+    ask.edit:SetPoint("TOPLEFT", ask, "TOPLEFT", 20, -y)
+    ask.find:SetPoint("TOPLEFT", ask, "TOPLEFT", 20, -(y + 38))
+    ask:SetHeight(d.pick and 566 or y + 144)
     ask.bad:ClearAllPoints()
     ask.bad:SetPoint("BOTTOMLEFT", ask, "BOTTOMLEFT", 20, 50)
     if ask.shot then if d.pick then ask.shot:Show() ask.info:Show() else ask.shot:Hide() ask.info:Hide() end end
     ask:Show()
-    ask.edit:SetFocus()
-    ask.edit:HighlightText()
+    -- (a name put in before the box was ever drawn is not seen: once more now, and in the next frame - user's picture, an
+    -- empty box)
+    local function Name()
+      ask.edit:SetText(d.name)
+      ask.edit:SetFocus()
+      ask.edit:HighlightText()
+    end
+    Name()
+    ask:SetScript("OnUpdate", function()
+      ask:SetScript("OnUpdate", nil)
+      if ask.edit:GetText() == d.name then ask.edit:SetText("") Name() end
+    end)
     return ask
   end
   -- the name a copy gets by itself: "Fury before", "Fury before 2"
@@ -2356,7 +2381,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
       return
     end
     return RL.SaveFirst({ title = "Use the " .. spec.name .. " layout", name = s.current, go = "Save mine and use " .. (spec.short or spec.name),
-      text = "Your layout as it is now is saved first. Give it a name:",
+      text = "Your layout as it is now is saved first, under the name you like.",
       save = function(name)
         local cur = L.Store().current
         if name == "" then return nil, "it needs a name" end
@@ -2373,7 +2398,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     if Fight() then return end
     local s = L.Store()
     return RL.SaveFirst({ title = title or ("Arrange " .. spec.name .. " anew"), name = Free(s.current .. " old"), go = "Save a copy and arrange",
-      text = text or "It goes back to how it came. A copy of it as you have it now is saved first. Its name:",
+      text = text or "It goes back to how it came. A copy of it as you have it now is saved first.",
       save = function(name)
         local new, why = L.New(name)
         if not new then return nil, why end
@@ -2403,7 +2428,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     local old, new = RL.Misfit()
     if not spec or not old then return end
     return RL.Redo(spec, "Fit " .. L.Store().current .. " to your screen", "It was made for " .. old .. ", your screen is " .. new
-      .. " now. A copy of it is saved first. Its name:")
+      .. " now. A copy of it is saved first.")
   end
   -- (23 Dec 2026, user picked Small, reloaded, and nothing was smaller: "didnt work") the layout that is on was made with
   -- another button size than the one picked: asked at once when it is picked, and once after a login
@@ -2426,21 +2451,21 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     if not spec or not (RL.OtherSize() or RL.Old()) then return end
     local r, s = RL.Store()
     if RL.Old() then
-      local ask3 = RL.Redo(spec, "Update " .. s.current .. "?", (spec.game and "New for it: your spells in one neat block, bags back on the bar, tidy buttons round the map."
-        or "New for it: its own combat text, and places for BigWigs, DoTs, loot rolls and the small frames.") .. " A copy of it as it is now is saved first. Its name:")
+      local ask3 = RL.Redo(spec, "Update " .. s.current .. "?", (spec.game and "New for it: your spells in one neat block and your bags back on the bar."
+        or "New for it: its own combat text, and places for BigWigs, DoTs, loot rolls and the small frames.") .. " A copy of it as it is now is saved first.")
       if ask3 then ask3.go.label:SetText("Update it") end
       return ask3
     end
     if (r.btn or {})[s.current] == RL.Button() then
       local up = RL.Leveling()
       local ask2 = RL.Redo(spec, up and "Arrange it for leveling?" or "Arrange it for level 60?", s.current .. " is arranged again" .. (up and " with a big experience bar and more room for quests."
-        or " with both meters, the raid grid and your food and flasks.") .. " A copy of it as it is now is saved first. Its name:")
+        or " with both meters, the raid grid and your food and flasks.") .. " A copy of it as it is now is saved first.")
       if ask2 then ask2.go.label:SetText(up and "Arrange for leveling" or "Arrange for level 60") end
       return ask2
     end
     local size = s.readysize or "normal"
     local ask = RL.Redo(spec, "Make the buttons " .. size .. "?", L.Store().current .. " is arranged again with " .. size
-      .. " buttons. A copy of it as it is now is saved first. Its name:")
+      .. " buttons. A copy of it as it is now is saved first.")
     if ask then ask.go.label:SetText("Make them " .. size) end
     return ask
   end
