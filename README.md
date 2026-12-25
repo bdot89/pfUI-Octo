@@ -249,6 +249,13 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.8
+
+No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🗺️ **The full screen world map fits your screen:** with a UI scale below 100% it came out too big, with its edges and buttons cut off. It fits at any UI scale now (thanks Deathanu).
+- 🔍 **Ctrl + mouse wheel on the map:** the window grows and shrinks around its middle instead of sliding to the top right, and never gets bigger than your screen. A size saved too big is put right the next time you open the map.
+
 ## 📜 New in 2.0.7
 
 No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
