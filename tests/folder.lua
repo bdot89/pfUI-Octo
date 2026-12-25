@@ -93,12 +93,14 @@ local disk = {
     chars = { Anna = { pfUI_config = { font = BAR, size = "12" }, pfQuest_history = { [7] = true } }, Bert = { pfUI_config = { size = "20" } } } },
 }
 local function Put(folder, who)
+  if folder == "pfQuest" then return end
   local d = disk[folder]
   if not d then return end
   for k, v in pairs(d.account or {}) do G[k] = Copy(v) end
   for k, v in pairs(d.chars and d.chars[who] or {}) do G[k] = Copy(v) end
 end
 local function Save(folder, who)
+  if folder == "pfQuest" then return end
   local d = disk[folder] or { chars = {} }
   disk[folder] = d
   d.account, d.chars[who] = {}, {}
@@ -114,8 +116,12 @@ local function Login(who, folders)
   local loaded = {}
   for _, f in ipairs(folders) do
     if not disabled[who .. f] then
-      if f == "pfUI" then
-        G.pfUI = { old = true }
+      if f == "pfQuest" then
+        -- the standalone one, by its own file: a pfUI of its own when there is none
+        G.pfQuestOctoSkip, G.pfUI = false, rawget(G, "pfUI") or false -- (the mock answers for names nothing has set)
+        load50("pfquest/compat/pfUI.lua")()
+      elseif f == "pfUI" then
+        G.pfUI = { old = true, api = {}, RegisterEvent = function() end } -- (every real one is a frame)
         G.pfQuestOctoSkip = false
       else
         Start("UpsiUI")
@@ -136,7 +142,9 @@ local function Login(who, folders)
           load50("folder-end.lua")()
           ok(G.pfQuestOctoSkip == false and UpsiUI_Skip == false, "the running one's switches are back")
         else
-          G.pfUI = { new = true }
+          ok(rawget(G, "pfUI") == nil and rawget(G, "pfUI_config") == nil, "UpsiUI starts on empty names " .. who .. " " .. tostring(rawget(G, "pfUI")) .. " " .. tostring(rawget(G, "pfUI_config")))
+          G.pfUI = { new = true, api = { round = "ours" }, RegisterEvent = function() end }
+          load50("folder-end.lua")()
           G.pfUI_config, G.pfUI_cache, G.pfUI_profiles = {}, {}, {}
         end
       end
@@ -173,5 +181,40 @@ ok(ran.new and not shown and next(pfUI_config) == nil, "a new character starts n
 disk = { UpsiUI = { account = { pfUI_profiles = { Mine = { bar = BAR } } }, chars = { Dora = { pfUI_config = { font = BAR } } } } }
 ran = Login("Dora", { "UpsiUI" })
 ok(ran.new and pfUI_config.font == "Interface\\AddOns\\UpsiUI\\img\\bar" and pfUI_profiles.Mine.bar == pfUI_config.font, "saved files copied by the Installer: the paths follow")
+-- the standalone pfQuest loads first and calls its own little table pfUI (25 Dec 2026, LockStar: reload after reload)
+disk, disabled = {}, {}
+for turn = 1, 3 do
+  ran = Login("Lock", { "pfQuest", "UpsiUI" })
+  ok(ran.new and not shown and not off.pfUI, "pfQuest is not the old folder: UpsiUI runs, nothing asked, login " .. turn)
+  ok(ran.api.round == "ours" and ran.api.SetButtonFontColor and ran.api.CreateScrollFrame and not ran.api.emulated and ran.backdrop, "its helpers are on the real one, ours stay ours")
+  ok(rawget(G, "UpsiUI_StandIn") == nil and next(pfUI_config) == nil, "nothing left over")
+end
+-- who had that loop with 2.0.0-2.0.3: pfQuest's three settings were saved as his own
+disk = { UpsiUI = { account = {}, chars = { New = { UpsiUI_char = { folder = "pfUI" }, pfUI_config = { appearance = { border = { default = "3" } }, global = { font_size = 12 }, disabled = { minimap = "1" } } },
+  Old = { UpsiUI_char = { folder = "pfUI" }, pfUI_config = { font = BAR, appearance = { border = { default = "3" } }, global = { font_size = 12 }, disabled = { minimap = "1" } } } } } }
+ran = Login("New", { "pfQuest", "UpsiUI" })
+ok(ran.new and type(pfUI_config) == "table" and next(pfUI_config) == nil, "a new player starts new, with his map")
+ran = Login("Old", { "pfQuest", "UpsiUI" })
+ok(ran.new and pfUI_config.disabled.minimap == "1" and pfUI_config.font == "Interface\\AddOns\\UpsiUI\\img\\bar", "real settings are never touched")
+-- pfQuest AND the old folder (pfQuest waits for it): as ever, once
+disk, disabled = { pfUI = { account = {}, chars = { Eve = { pfUI_config = { size = "9" } } } } }, {}
+ran = Login("Eve", { "pfUI", "pfQuest", "UpsiUI" })
+ok(ran.old and shown and off.pfUI, "both folders and pfQuest: asked once")
+ran = Login("Eve", { "pfUI", "pfQuest", "UpsiUI" })
+ok(ran.new and not shown and pfUI_config.size == "9" and not UpsiUI_char.asked, "then UpsiUI, with the settings")
+-- the old folder cannot be switched off: the window comes once, after that a line in chat says what to do
+disk, disabled = { pfUI = { account = {}, chars = { Fay = { pfUI_config = { size = "7" } } } } }, {}
+local realoff, said = DisableAddOn, nil
+DisableAddOn = function() end
+DEFAULT_CHAT_FRAME.AddMessage = function(_, m) said = m end
+Login("Fay", BOTH)
+ok(shown == "UPSIUI_FOLDER", "asked")
+for turn = 2, 4 do
+  ran = Login("Fay", BOTH)
+  ok(ran.old and not shown and string.find(said or "", "character screen", 1, true), "no window again, words that help")
+end
+DisableAddOn, disabled = realoff, { FaypfUI = true }
+ran = Login("Fay", BOTH)
+ok(ran.new and pfUI_config.size == "7" and not UpsiUI_char.asked, "switched off by hand: the settings are there")
 print(checks .. " checks, " .. fails .. " failed")
 if fails > 0 then os.exit(1) end

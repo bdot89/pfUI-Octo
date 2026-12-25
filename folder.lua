@@ -50,7 +50,24 @@ local ACCOUNT = { "pfUI_profiles", "pfUI_addon_profiles", "pfUI_cache", "pfQuest
 local CHAR = { "pfUI_config", "pfUI_init", "pfUI_playerDB", "BCSConfig", "pfQuest_config", "pfBrowser_fav", "pfQuest_history",
   "pfQuest_colors", "pfQuest_server", "pfQuest_track", "OctoRankChronCharDB", "pfUI_meterDB" }
 
+-- (25 Dec 2026, LockStar: "keeps giving me this error, i keep reloading AND NOTHING") the standalone pfQuest loads before
+-- UpsiUI (P before U, and its toc only waits for a folder called pfUI) and makes a plain table called pfUI for itself
+-- (its compat\pfUI.lua). That was taken for the old folder: UpsiUI stepped aside at every login. Every real pfUI is a frame.
+-- The stand-in goes out of the way here; folder-end.lua gives what pfQuest calls later to the real one.
 local running = rawget(G, "pfUI")
+local function Stub(c)
+  if type(c) ~= "table" or type(c.appearance) ~= "table" or type(c.global) ~= "table" then return end
+  for k in pairs(c) do if k ~= "appearance" and k ~= "global" and k ~= "disabled" then return end end
+  for k in pairs(c.appearance) do if k ~= "border" then return end end
+  for k in pairs(c.global) do if k ~= "font_size" then return end end
+  return true
+end
+if type(running) == "table" and type(running.RegisterEvent) ~= "function" then
+  UpsiUI_StandIn = running
+  G.pfUI = nil
+  if Stub(rawget(G, "pfUI_config")) then G.pfUI_config = nil end
+  running = nil
+end
 if type(running) == "table" then
   -- the other folder is already running
   UpsiUI_Skip = me
@@ -83,9 +100,16 @@ if type(running) == "table" then
       return
     end
     if DisableAddOn then DisableAddOn(other) end
+    -- asked at the last login already and it is still on: a reload does not do it, so say what does
+    local again = type(rawget(G, "UpsiUI_char")) == "table" and UpsiUI_char.asked
     -- the paths inside are the old folder's: put right at the next start (folder below ~= this one)
     UpsiUI_account = { folder = other }
-    UpsiUI_char = { folder = other }
+    UpsiUI_char = { folder = other, asked = 1 }
+    if again then
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r is waiting: the old pfUI folder is still switched on. "
+        .. "Log out to the character screen, click AddOns, untick the one called pfUI and log in again. Your settings are safe.")
+      return
+    end
     local text = "|cff33b3ffUpsi|cffffffffUI|r has a folder of its own now and has taken over this character's settings.\n\n"
       .. "Reload once to finish. The old folder (pfUI) is switched off for this character; delete it when all your characters have been in."
     DEFAULT_CHAT_FRAME:AddMessage((string.gsub(text, "\n+", " ")))
@@ -122,8 +146,10 @@ else
           if type(v) == "table" then Walk(v, me, {}) end
         end
       end
-      note.folder = me
+      note.folder, note.asked = me, nil
     end
+    -- (a new player who had that loop: pfQuest's own three settings were saved as his, map switched off)
+    if Stub(rawget(G, "pfUI_config")) then G.pfUI_config = {} end
   end)
 end
 UpsiUI_SAVED = { account = ACCOUNT, char = CHAR }
