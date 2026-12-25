@@ -1,3 +1,8 @@
+<p align="center">
+<a href="https://buymeacoffee.com/bdot89"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-support%20our%20projects-FFDD00?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=black&amp;labelColor=FFDD00" alt="Buy me a coffee: support our projects" height="42"></a><br>
+<b>Free, and staying free.</b> If it makes your game better, a coffee keeps the updates coming ❤️
+</p>
+
 <p align="center"><img src="https://raw.githubusercontent.com/bdot89/pfUI-Octo/octo/docs/banner.png" alt="UpsiUI for OctoWoW" width="100%"></p>
 
 <h1 align="center">🐙 UpsiUI for OctoWoW</h1>
