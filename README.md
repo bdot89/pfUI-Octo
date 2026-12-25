@@ -249,6 +249,14 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.4
+
+No new files: `/reload` is enough.
+
+- 🔧 **UpsiUI starts next to the separate pfQuest add-on:** with it switched on, a new install only showed "UpsiUI has a folder of its own now", asked for a reload every time and never started (thanks LockStar and vibraloop).
+- 🗺️ **Your minimap is right after it:** new players caught in that loop could end up with our minimap switched off. That puts itself right at the next login.
+- 💬 **No endless window:** if an old pfUI folder really cannot be switched off, you are asked once, and after that a line in chat says what to do.
+
 ## 📜 New in 2.0.3
 
 No new files: `/reload` is enough.
