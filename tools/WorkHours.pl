@@ -30,7 +30,8 @@ open my $o, '>', $keep or die "cannot write $keep"; print $o "$_\n" for sort key
 my %t; for (keys %mark) { my ($at, $n) = split; push @{$t{$n}}, $at }
 for my $n (keys %names) {
   next unless -d "$addons/$n/.git";
-  push @{$t{$n}}, split /\n/, `git -C "$addons/$n" log --author=bdot --since=2026-10-01 --format=%at`;
+  # (the folder was called pfUI until 25 Dec 2026: one add-on)
+  push @{$t{$n eq 'UpsiUI' ? 'pfUI' : $n}}, split /\n/, `git -C "$addons/$n" log --author=bdot --since=2026-10-01 --format=%at`;
 }
 sub Hours {
   my @x = sort { $a <=> $b } @_;

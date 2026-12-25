@@ -8,7 +8,7 @@ local ALLOW = {
   "[^%s\"]*\\+pfUI[^%s\"]*", "pfUI\\+[^%s\"]*", "https?://[^%s\"|]*", "github%.com[^%s\"|]*",        -- paths and links
   "pfUI folders?", "pfUI%-Ordner", "pfUI%.zip", "pfUI%.toc", "called pfUI", "is out%. pfUI",                     -- the folder
   "|c%x%x%x%x%x%x%x%xpfUI|r %(the right one", "|c%x%x%x%x%x%x%x%xpfUI|r %(delete",
-  "[Oo]riginal pfUI", "Classic pfUI colours", "[Oo]ld pfUI", "Shagu's pfUI", "Shagu for pfUI", "your pfUI setup", -- Shagu's
+  "in its pfUI folder", "Based on pfUI by Shagu", "[Oo]riginal pfUI", "Classic pfUI colours", "[Oo]ld pfUI", "Shagu's pfUI", "Shagu for pfUI", "your pfUI setup", -- Shagu's
   "pfUI%-CustomMedia", "pfUI%-eliteoverlay", "pfUI%-DoTTracker",                                                -- names of others
   "pfUI:RegisterSkin", "pfUI[_%.][%a][%w_%.]*",                                                                 -- code named in a text
 }
@@ -42,7 +42,7 @@ end
 
 -- does this text still show the old name?
 function M.Old(text, translated)
-  if string.find(text, "pfUI Octo is now called UpsiUI", 1, true) then return end -- the login message
+  if string.find(text, "pfUI Octo is now called UpsiUI", 1, true) or text == "pfUI Octo is now UpsiUI" then return end -- the login message, the 2.0.0 note
   text = string.gsub(text, "UpsiUI %(or pfUI%)", "UpsiUI") -- (the two folder names, folder.lua)
   text = string.gsub(text, "The old folder %(pfUI%)", "")
   if string.find(string.lower(text), "pfui octo", 1, true) then return true end
@@ -67,7 +67,7 @@ end
 -- (24 Dec 2026) the quest part is UpsiQuest and the commands shown are /upsi...: does this text still say pfQuest or /pf...?
 -- Allowed: Shagu's add-on of its own (the separate one, the credits, add-ons you can drop) and "/pfui still opens".
 local QUEST = { "https?://[^%s\"|]*", "separate pfQuest", "pfQuest|r is the separate", "pfQuest, Questie", "pfQuest and pfQuest%-turtle",
-  "pfQuest %(built in; UpsiUI's copy", "/pfui|r still opens" }
+  "pfQuest %(built in; UpsiUI's copy", "/pfui|r still opens", "it is pfQuest by Shagu", "A pfQuest add%-on of your own", "/pfui still works", "The old /pf ones" }
 function M.OldQuest(text)
   if not string.find(text, "[%s|']") or string.find(text, "^%^") or string.find(text, "pfQuestOcto", 1, true) then return end
   if string.find(text, "|c[fF][fF]33ffccpf") then return true end

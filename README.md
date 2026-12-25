@@ -249,15 +249,19 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
-## 📜 Next (not released yet)
+## 📜 New in 2.0.0
+
+**New files: close the game completely and start it again.** /reload is not enough.
+
+- ✨ **pfUI Octo is now UpsiUI**: a new name and a new logo, everything else as it was. Your settings and layouts stay, a new install is a folder called `UpsiUI`, and an older one goes on in its `pfUI` folder and gets every update, `/upsiui` opens the options and `/pfui` still works. Based on pfUI by Shagu.
 - ⚡ **Fast, stable, tested:** this version is about performance and stability. In a real fight with 39 bots and 100 mobs UpsiUI's cost per frame went from 39 to 18 ms, and 9,000 automatic checks ran before it went out.
 - 💙 **Thank you:** 35 players are named in these notes for the bugs they found and the ideas they gave us. We love this community!
 - 📸 **New home page, banner and pictures**, with every feature in one list.
-- ✨ **pfUI Octo is now UpsiUI**: a new name and a new logo, everything else as it was. Your settings and layouts stay, a new install is a folder called `UpsiUI`, and an older one goes on in its `pfUI` folder and gets every update, `/upsiui` opens the options and `/pfui` still works. Based on pfUI by Shagu.
 - 🧭 **The built-in quest helper is called UpsiQuest now** (it is pfQuest by Shagu, with our changes). A pfQuest add-on of your own still wins over it. Every command has an Upsi name too: `/upsiperf`, `/upsicast`, `/upsitheme`... The old `/pf` ones keep working, so your macros stay as they are.
 - 🖼️ **New window skin: UpsiUI**, with the new emblem on top. New players start with it; if you already have a skin, yours stays (switch in Settings > UI look > Skin). The other eight skins carry the new name.
 - 🎄 **Christmas and New Year greetings come from Upsilon and UpsiUI**.
 - 🗺️ **32 new layouts on three pages**, Forever, Forever Classic and Classic: one Forever layout for each class and more for everyone, and eight Classic ones that move Blizzard's own frames, gryphon bar and map to new places. One click each; your old screen is saved first (Layouts & Art).
+- 🗺️ **Add-on buttons in one place on the game's own map:** with a Classic layout, one round button on the map opens all of them in a neat block. Four or fewer simply stay on the map's edge.
 - ⏱️ **Delay my hits:** your damage numbers can wait a moment, so they land with the swing instead of before it (Combat Text, off until you want it).
 - 🎯 **Tidier threat meter:** number 1 has a fixed place and never moves, with number 2 right under it. The pull and DoTs lines share a slim panel at the top that always takes the same room, so nothing jumps when they change. Calmer bar colours; Calm bars off (Meters > Threat window > Info lines) brings the full colours back.
 - 🧠 **Half the memory:** the quest database, rankings and long lists are packed now. In our tests a new character's UpsiUI needs about 9 MB instead of 18, and the quest data about 4 MB instead of 35.
