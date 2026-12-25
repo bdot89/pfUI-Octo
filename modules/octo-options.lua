@@ -3666,8 +3666,6 @@ X.NAV_W = NAV_W
       { "Sources", { "Combat log source", "ClassicAPI's damage meter" } }, { "Custom displays", { "Custom displays" } } },
     mtthreat = { { "Your cap", { "I am a tank", "Your cap" } }, { "Label", { "Label", "Colours" } }, { "Popups", { "Popups" } } },
     thwindow = { { "Threat meter", { "Threat meter" } }, { "Info lines", { "Info lines", "What is on the way" } } },
-    ufclick = { { "Frames", { "Frames with click casting", "Targeting" } }, { "Left", { "Left button" } }, { "Right", { "Right button" } },
-      { "Middle", { "Middle button" } }, { "Button 4", { "Button 4" } }, { "Button 5", { "Button 5" } } },
     ufrange = { { "What shows", { "Try it", "What shows" } }, { "Text", { "Text" } }, { "Distance", { "Distance" } } },
     cdmbars = { { "The bar", { "Bars", "Layout of *", "Clicks", "Look of all icons" } }, { "Icons on it", { "On *", "Add to *", "The picked icon" } } },
     gather = { { "What to look for", { "What to look for", "Priority", "The box" } }, { "On the map", { "Remembered on the map" } },

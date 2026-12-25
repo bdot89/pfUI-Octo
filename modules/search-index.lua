@@ -1965,7 +1965,30 @@ Raid frames at most
 Try it on the preview	What only happens in a fight, played on the preview for a few seconds.
 #P	ufclick	Click casting
 #C	
-Click casting	Cast by clicking a unit frame: a spell name per mouse button and key. "target" targets, "menu" opens the menu.
+Click casting	Cast by clicking a unit frame: pick a spell and its rank for each mouse button and key. The picker lists every spell your character knows; a macro line works too.
+Your clicks	A row for each key you hold, a column for each mouse button. Click a box to pick a spell and rank from your spell book, right-click it to empty it. A change works at once.
+#C	Your clicks
+Left click	The spell and rank this click casts.
+Right click	The spell and rank this click casts.
+Middle click	The spell and rank this click casts.
+Button 4	The spell and rank this click casts.
+Button 5	The spell and rank this click casts.
+Shift + Left click	The spell and rank this click casts.
+Shift + Right click	The spell and rank this click casts.
+Shift + Middle click	The spell and rank this click casts.
+Shift + Button 4	The spell and rank this click casts.
+Shift + Button 5	The spell and rank this click casts.
+Alt + Left click	The spell and rank this click casts.
+Alt + Right click	The spell and rank this click casts.
+Alt + Middle click	The spell and rank this click casts.
+Alt + Button 4	The spell and rank this click casts.
+Alt + Button 5	The spell and rank this click casts.
+Ctrl + Left click	The spell and rank this click casts.
+Ctrl + Right click	The spell and rank this click casts.
+Ctrl + Middle click	The spell and rank this click casts.
+Ctrl + Button 4	The spell and rank this click casts.
+Ctrl + Button 5	The spell and rank this click casts.
+#C	
 Frames with click casting
 #C	Frames with click casting
 Player
@@ -1984,41 +2007,6 @@ Raid
 Targeting
 #C	Targeting
 Left-click spells also target	A spell (or macro) on any left click - plain, Shift, Alt or Ctrl - also makes that player your target, so you can click-heal and still have them targeted. Off: the spell goes on them and your target stays as it was. Plain left click with nothing set ("target") always targets.
-#C	
-Left button
-#C	Left button
-Click
-Shift-click
-Alt-click
-Ctrl-click
-#C	
-Right button
-#C	Right button
-Click
-Shift-click
-Alt-click
-Ctrl-click
-#C	
-Middle button
-#C	Middle button
-Click
-Shift-click
-Alt-click
-Ctrl-click
-#C	
-Button 4
-#C	Button 4
-Click
-Shift-click
-Alt-click
-Ctrl-click
-#C	
-Button 5
-#C	Button 5
-Click
-Shift-click
-Alt-click
-Ctrl-click
 #P	ufcastbar	Cast bars
 #C	
 Cast bars	The cast bars under the player, target and focus frames. Pick one with the tabs; the colours and texture at the bottom are for all of them.

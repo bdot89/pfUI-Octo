@@ -76,3 +76,134 @@ else
   ok(string.find(t, "function CleveRoids.PuppeteerHover", 1, true) and string.find(t, "\"puppeteer\", u", 1, true),
     "SCRM: Puppeteer's hover is a mouseover source (code present)")
 end
+
+-- (25 Dec 2026) the spell picker on the Click casting page: every spell and rank of the spell book, no typing
+do
+  local CC, U, O = pfUI.clickPicker, pfUI_config.unitframes, pfUI.octoui.Options
+  local book = {}
+  local function Add(name, ranks, sub, passive)
+    if ranks == 0 then table.insert(book, { name, sub or "", passive }) end
+    for r = 1, ranks do table.insert(book, { name, "Rank " .. r }) end
+  end
+  Add("Attack", 0) Add("Dodge", 0, "Passive", true) Add("First Aid", 0, "Artisan")
+  local general = table.getn(book)
+  Add("Flash Heal", 7) Add("Greater Heal", 5) Add("Power Infusion", 0) Add("Fireball", 12) Add("Faerie Fire (Feral)", 4)
+  for i = 1, 9 do Add("Filler " .. i, 1) end
+  local swap = {
+    GetNumSpellTabs = function() return 2 end,
+    GetSpellTabInfo = function(t)
+      if t == 1 then return "General", "g", 0, general end
+      return "Holy", "h", general, table.getn(book) - general
+    end,
+    GetSpellName = function(i) local s = book[i] if s then return s[1], s[2] end end,
+    GetSpellTexture = function(i) return "tex" .. i end,
+    IsPassiveSpell = function(i) return book[i] and book[i][3] end,
+  }
+  local old, saved = {}, {}
+  for k, v in pairs(swap) do old[k] = rawget(_G, k) _G[k] = v end
+  for _, bt in ipairs(CC.BUTTONS) do for _, m in ipairs(CC.KEYS) do local k = "clickcast" .. bt[1] .. m[1] saved[k] = U[k] end end
+  local raidOn, playerOn = U.raid.clickcast, U.player.clickcast
+
+  pfUI.gui:Show()
+  O:Select("o:ufclick")
+  CC.book = nil
+  CC.PaintCells()
+  ok(table.getn(CC.cells) == 20, "click casting: a box for each of 5 buttons x 4 keys")
+  local function CellOf(key) for _, b in ipairs(CC.cells) do if b.key == key then return b end end end
+  local function Press(b, btn)
+    _G.this, _G.arg1 = b, btn or "LeftButton"
+    b:GetScript("OnClick")()
+  end
+  local shift = CellOf("_shift")
+
+  -- the picker lists each spell once with all its ranks; passives stay out, the General tab comes last
+  Press(shift)
+  ok(CC.win:IsShown() and CC.key == "_shift", "a click on a box opens the picker for it")
+  local seen, names = 0, {}
+  for i, s in ipairs(CC.list) do names[s.name] = i seen = seen + table.getn(s.ranks) end
+  ok(names["Flash Heal"] == 1 and names["Attack"] and not names["Dodge"], "every spell is listed, class spells first, passives not")
+  ok(seen == 7 + 5 + 12 + 4 + 9, "every rank is there (" .. seen .. ")")
+  local function RowOf(name) for _, r in ipairs(CC.rows) do if r:IsShown() and r.spell.name == name then return r end end end
+  local row = RowOf("Flash Heal")
+  local n = 0
+  for _, c in ipairs(row.chips) do if c:IsShown() then n = n + 1 end end
+  ok(n == 7, "Flash Heal: a button for each of its 7 ranks")
+  ok(RowOf("Fireball").chips[12]:IsShown(), "12 ranks fit on a line too")
+  ok(table.getn(RowOf("Power Infusion").chips) == 0 or not RowOf("Power Infusion").chips[1]:IsShown(), "a spell without ranks has none")
+
+  -- a rank
+  Press(row.chips[4])
+  ok(U.clickcast_shift == "Flash Heal(Rank 4)", "rank 4 is stored the way the game wants it (" .. tostring(U.clickcast_shift) .. ")")
+  ok(not CC.win:IsShown(), "...and the picker closes")
+  ok(shift.name:GetText() == "Flash Heal" and shift.sub:GetText() == "Rank 4", "the box shows the spell and its rank")
+  -- the highest rank = the name alone
+  Press(shift)
+  Press(RowOf("Greater Heal").high)
+  ok(U.clickcast_shift == "Greater Heal" and shift.sub:GetText() == "Highest rank", "Highest stores the name alone")
+  -- the search, and Enter for the first one found
+  Press(shift)
+  CC.win.search:SetText("fire")
+  _G.this = CC.win.search
+  CC.win.search:GetScript("OnTextChanged")()
+  ok(table.getn(CC.list) == 2, "the search box finds by part of the name")
+  CC.win.search:GetScript("OnEnterPressed")()
+  ok(U.clickcast_shift == "Fireball", "Enter takes the first spell found")
+  -- your own text, as before
+  Press(shift)
+  CC.win.own:SetText("  /cast [@mouseover] Renew ")
+  _G.this = CC.win.own
+  CC.win.own:GetScript("OnEnterPressed")()
+  ok(U.clickcast_shift == "/cast [@mouseover] Renew" and shift.name:GetText() == "Your own macro", "a macro line can still be typed")
+  -- a tab of the spell book
+  Press(shift)
+  for _, b in ipairs(CC.tabs) do if b.tab == 1 then Press(b) break end end
+  ok(table.getn(CC.list) == 2, "a tab shows only its spells")
+  CC.tab = nil
+  Press(shift)
+  ok(not CC.win:IsShown(), "a second click on the box closes the picker")
+  -- the wheel stops at both ends
+  Press(shift)
+  _G.arg1 = -1
+  for _ = 1, 30 do CC.win:GetScript("OnMouseWheel")() end
+  ok(CC.top == table.getn(CC.list) - 11, "the list stops at its last spell")
+  CC.win:Hide()
+
+  -- texts from before are understood
+  ok(CC.Read("flash heal( rank 2)") == "unknown" and CC.Read("flash heal(rank 2)") == "spell", "typed in small letters: found too")
+  local _, _, r = CC.Read("Faerie Fire (Feral)(Rank 3)")
+  ok(r and r[3] == 3, "a name with brackets of its own keeps its rank apart")
+  ok(CC.Read("Healing Touch(Rank 3)") == "unknown" and CC.Read("target") == "target" and CC.Read("menu") == "menu" and CC.Read("") == "none",
+    "another class's spell is marked, target / menu / empty are known")
+  U.clickcast_shift = "Healing Touch(Rank 3)"
+  CC.PaintCells()
+  ok(shift.sub:GetText() == "Not in your spell book", "...and the box says so")
+
+  -- it works at once, and an emptied click is gone at once (it used to wait for a reload)
+  local f = { label = "raid", id = 3, config = { clickcast = "1" }, EnableClickCast = UF.EnableClickCast }
+  table.insert(UF.frames, f)
+  CC.Set("_shift", "Flash Heal(Rank 4)")
+  ok(f.clickactions and f.clickactions.shiftLeftButton == "Flash Heal(Rank 4)", "a picked spell works at once")
+  Press(shift, "RightButton")
+  ok(U.clickcast_shift == "" and not f.clickactions.shiftLeftButton, "right-click empties the box and the click")
+  f.config.clickcast = "0"
+  CC.Apply()
+  ok(not f.clickactions, "a frame switched off lets go of its clicks")
+  table.remove(UF.frames)
+
+  -- names with brackets of their own are cast with their highest rank
+  ok(UF.SpellText("Faerie Fire (Feral)") == "Faerie Fire (Feral)(Rank 4)", "Faerie Fire (Feral): cast with its highest rank")
+  ok(UF.SpellText("Flash Heal(Rank 4)") == "Flash Heal(Rank 4)" and UF.SpellText("Flash Heal") == "Flash Heal", "every other name stays as it is")
+
+  -- no frame has it on: the page says so
+  local on = {}
+  for _, u in ipairs(pfUI.ufOcto.UNITS) do on[u[1]] = U[u[1]].clickcast U[u[1]].clickcast = "0" end
+  ok(not CC.AnyFrame(), "it knows when no frame uses the clicks")
+  for k, v in pairs(on) do U[k].clickcast = v end
+
+  for k, v in pairs(saved) do U[k] = v end
+  U.raid.clickcast, U.player.clickcast = raidOn, playerOn
+  for k in pairs(swap) do _G[k] = old[k] end
+  CC.book, CC.byName = nil, nil
+  CC.Apply()
+  pfUI.gui:Hide()
+end

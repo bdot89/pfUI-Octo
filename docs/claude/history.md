@@ -2496,3 +2496,13 @@ User's picture (Two Banners, 17 add-on buttons in three rings, the lowest off th
 - GetTopFrame stops at MinimapCluster: a button made right on the cluster (the shop's) took the whole map along.
 - RL.SaveFirst: a FontString needs SetWidth to break lines (two anchors alone = "..."); an edit box filled before its first draw looks empty, so
   the name goes in again in the next frame; "Save it as" over the box.
+
+## Click casting: pick spells and ranks (25 Dec 2026, NOT seen in game; no new files = /reload is enough; user: "access to every spell and rank on our toon so we dont have to type the name and rank each time")
+modules\unitframes-options.lua, CC = pfUI.clickPicker. The page is one table (CC.cells: 5 mouse buttons x no key / Shift / Alt / Ctrl), no section
+buttons any more. Click a box = the picker (CC.Open, made on first use, pfClickPicker): CC.Book() reads the spell book (each spell once, passives
+out, General last), a line per spell with Highest and a button per rank, tabs, search (Enter = the first one), Target / Menu / Nothing, own text
+or /macro at the bottom. Right-click a box empties it. Stored as before in C.unitframes.clickcast<button><key>: "Flash Heal" (highest),
+"Flash Heal(Rank 4)", "target", "menu", "/...". CC.Read understands what people typed before; another class's spell shows red.
+- Fixed on the way: a changed or emptied click, or a frame switched off, only counted after a reload (EnableClickCast starts from nothing now,
+  CC.Apply runs it on every frame). "Faerie Fire (Feral)" alone cast nothing: pfUI.uf.SpellText puts the rank behind such names.
+- Tests: end of tests\clickcast.lua.

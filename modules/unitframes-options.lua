@@ -2244,13 +2244,483 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-options", "vanill
 
   -- ---------------------------------------------------------------- click casting
 
+  -- (25 Dec 2026, user: "we should have access to every spell and rank on our toon so we dont have to type the name and
+  -- rank each time") the page is one table: a row per key, a column per mouse button. A click on a box opens the picker:
+  -- every spell of the spell book with a button per rank. What is stored has not changed: "Flash Heal" (always the
+  -- highest rank), "Flash Heal(Rank 4)", "target", "menu" or a /macro line in C.unitframes.clickcast<button><key>.
+  local CC = { cells = {}, rows = {}, tabs = {} }
+  pfUI.clickPicker = CC
+  CC.BUTTONS = { { "", "Left button", "Left click" }, { "2", "Right button", "Right click" }, { "3", "Middle button", "Middle click" },
+    { "4", "Button 4", "Button 4" }, { "5", "Button 5", "Button 5" } }
+  CC.KEYS = { { "", "No key" }, { "_shift", "Shift" }, { "_alt", "Alt" }, { "_ctrl", "Ctrl" } }
+  local UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
+
+  -- the spell book: { { name, icon, spells = { { name, tex, index, ranks = { { index, "Rank 1", 1 }, ... } } } } }, and
+  -- every spell under its name in small letters. Read again when the book changes.
+  function CC.Book()
+    if CC.book then return CC.book, CC.byName end
+    local out, by = {}, {}
+    local kind = BOOKTYPE_SPELL or "spell"
+    local tabs = GetNumSpellTabs and GetNumSpellTabs() or 0
+    for t = 1, tabs do
+      local tname, ttex, offset, num = GetSpellTabInfo(t)
+      local list = {}
+      for i = (offset or 0) + 1, (offset or 0) + (num or 0) do
+        local n, r = GetSpellName(i, kind)
+        if n and n ~= "" and not (IsPassiveSpell and IsPassiveSpell(i, kind)) then
+          if r == "" then r = nil end
+          local s = by[string.lower(n)]
+          if not s then
+            s = { name = n, tex = GetSpellTexture(i, kind), ranks = {} }
+            by[string.lower(n)] = s
+            table.insert(list, s)
+          end
+          local _, _, no = string.find(r or "", "(%d+)")
+          s.index = i
+          if no then table.insert(s.ranks, { i, r, tonumber(no) }) end
+        end
+      end
+      if table.getn(list) > 0 then table.insert(out, { tname or "?", ttex, spells = list }) end
+    end
+    CC.book, CC.byName = out, by
+    return out, by
+  end
+
+  -- what a stored text does: kind ("none", "target", "menu", "macro", "spell", "unknown"), spell, rank entry
+  function CC.Read(text)
+    text = text or ""
+    if text == "" then return "none" end
+    if string.find(text, "^/") then return "macro" end
+    if string.find(text, "^target") then return "target" end
+    if string.find(text, "^menu") then return "menu" end
+    local _, by = CC.Book()
+    local low = string.lower(text)
+    if by[low] then return "spell", by[low] end
+    local _, _, name, rank = string.find(low, "^(.-)%s*%(([^()]*)%)$")
+    local s = name and by[name]
+    if s then
+      if rank == "" then return "spell", s end
+      for _, r in ipairs(s.ranks) do if string.lower(r[2]) == rank then return "spell", s, r end end
+    end
+    return "unknown"
+  end
+
+  -- icon, first line, second line, good (nil = something is wrong with it)
+  function CC.Describe(text, button)
+    local kind, s, r = CC.Read(text)
+    if kind == "none" then
+      return nil, button == "2" and "Opens the menu" or "Targets them", "nothing set", true
+    elseif kind == "target" then return "Interface\\Icons\\Ability_Hunter_SniperShot", "Target them", nil, true
+    elseif kind == "menu" then return "Interface\\Icons\\INV_Misc_Note_01", "Open the menu", nil, true
+    elseif kind == "macro" then return "Interface\\Icons\\INV_Misc_Note_05", "Your own macro", text, true
+    elseif kind == "spell" then
+      local n = table.getn(s.ranks)
+      return s.tex, s.name, r and r[2] or (n > 0 and "Highest rank" or nil), true
+    end
+    return UNKNOWN, text, "Not in your spell book", nil
+  end
+
+  function CC.Get(key) return C.unitframes["clickcast" .. key] or "" end
+  -- the frames take a new click at once
+  function CC.Apply()
+    for _, f in ipairs(pfUI.uf.frames or {}) do if f.EnableClickCast and f.config then f:EnableClickCast() end end
+  end
+  function CC.Set(key, text)
+    C.unitframes["clickcast" .. key] = text or ""
+    CC.Apply()
+    if CC.win then CC.win:Hide() end
+    W.Changed()
+  end
+  function CC.Title(bt, mod) return (mod[1] ~= "" and (mod[2] .. " + ") or "") .. bt[3] end
+
+  -- ---------------------------------------------------------------- the picker
+
+  local ROWS, ROWH, PW, CHIPS = 11, 28, 700, 352
+  local function SpellTip(owner, index, line)
+    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    GameTooltip:SetSpell(index, BOOKTYPE_SPELL or "spell")
+    GameTooltip:AddLine(W.T(line), W.C.accent[1], W.C.accent[2], W.C.accent[3], 1)
+    GameTooltip:Show()
+  end
+  local HIGH = "Always your highest rank, also after you train a new one."
+
+  local function Chip(row)
+    local b = W.Button(row, "", 24, 20)
+    b:SetScript("OnClick", function() CC.Set(CC.key, this.text) end)
+    b:SetScript("OnEnter", function() SpellTip(this, this.index, this.say) end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return b
+  end
+
+  local function PickerRow(win, i)
+    local r = CreateFrame("Button", nil, win)
+    r:SetHeight(ROWH - 2)
+    r:SetPoint("TOPLEFT", win, "TOPLEFT", 12, -(134 + (i - 1) * ROWH))
+    r:SetPoint("RIGHT", win, "RIGHT", -30, 0)
+    local bg = W.Fill(r, W.C.head, .35, "BACKGROUND")
+    bg:SetAllPoints(r)
+    W.Hover(r, .06)
+    r.icon = r:CreateTexture(nil, "ARTWORK")
+    r.icon:SetWidth(22)
+    r.icon:SetHeight(22)
+    r.icon:SetPoint("LEFT", r, "LEFT", 2, 0)
+    r.icon:SetTexCoord(.08, .92, .08, .92)
+    r.name = W.Font(r:CreateFontString(nil, "OVERLAY"), 12, W.C.text[1], W.C.text[2], W.C.text[3])
+    r.name:SetPoint("LEFT", r.icon, "RIGHT", 8, 0)
+    r.name:SetWidth(PW - 42 - 32 - 74 - CHIPS - 8)
+    r.name:SetHeight(14)
+    r.name:SetJustifyH("LEFT")
+    r.high = Chip(r)
+    r.high:SetWidth(66)
+    r.high:SetPoint("RIGHT", r, "RIGHT", -(CHIPS + 4), 0)
+    r.chips = {}
+    r:SetScript("OnClick", function() CC.Set(CC.key, this.spell.name) end)
+    r:SetScript("OnEnter", function() SpellTip(this, this.spell.index, table.getn(this.spell.ranks) > 0 and HIGH or "Click to use it.") end)
+    r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return r
+  end
+
+  -- (the ranks not in use stay easy to read)
+  local function Lit(b, on)
+    W.Pick(b, on)
+    if not on then b.label:SetTextColor(W.C.text[1], W.C.text[2], W.C.text[3]) end
+  end
+
+  -- one spell on a line: "Highest", then a button per rank
+  local function PaintRow(r, s, cur, curRank)
+    r.spell = s
+    r.icon:SetTexture(s.tex)
+    r.name:SetText(s.name)
+    local n = table.getn(s.ranks)
+    r.high:SetText(n > 0 and "Highest" or "Use")
+    r.high.text, r.high.index, r.high.say = s.name, s.index, n > 0 and HIGH or "Click to use it."
+    Lit(r.high, cur == s and not curRank)
+    -- (a spell with very many ranks gets smaller buttons: all of them always fit)
+    local w = n > 0 and math.min(26, math.floor((CHIPS + 2) / n) - 2) or 26
+    for i = 1, math.max(n, table.getn(r.chips)) do
+      local c = r.chips[i]
+      if i <= n then
+        if not c then c = Chip(r) r.chips[i] = c end
+        local k = s.ranks[i]
+        c:SetWidth(w)
+        c:ClearAllPoints()
+        c:SetPoint("LEFT", r, "RIGHT", -CHIPS + (i - 1) * (w + 2), 0)
+        c:SetText(tostring(k[3]))
+        c.text, c.index, c.say = s.name .. "(" .. k[2] .. ")", k[1], "Always this rank: " .. k[2]
+        Lit(c, cur == s and curRank == k)
+        c:Show()
+      else
+        c:Hide()
+      end
+    end
+    r:Show()
+  end
+
+  -- what the list holds: the open tab (nil = all of them), and the words typed
+  function CC.Fill()
+    local win = CC.win
+    local find = string.lower(win.search:GetText() or "")
+    local list = {}
+    local book = CC.Book()
+    local n = table.getn(book)
+    for i = 1, n do
+      -- (your class's spells first; the General tab, the book's first, last)
+      local t = i < n and i + 1 or 1
+      if not CC.tab or CC.tab == t then
+        for _, s in ipairs(book[t].spells) do
+          if find == "" or string.find(string.lower(s.name), find, 1, true) then table.insert(list, s) end
+        end
+      end
+    end
+    CC.list = list
+    CC.Paint()
+  end
+  function CC.Paint()
+    local win = CC.win
+    local list, n = CC.list or {}, table.getn(CC.list or {})
+    CC.top = math.max(0, math.min(math.max(0, n - ROWS), CC.top or 0))
+    local _, cur, rank = CC.Read(CC.Get(CC.key))
+    for i = 1, ROWS do
+      local s = list[CC.top + i]
+      if s then
+        CC.rows[i] = CC.rows[i] or PickerRow(win, i)
+        PaintRow(CC.rows[i], s, cur, rank)
+      elseif CC.rows[i] then CC.rows[i]:Hide() end
+    end
+    win.bar.setting = true
+    win.bar:SetMinMaxValues(0, math.max(0, n - ROWS))
+    win.bar:SetValue(CC.top)
+    win.bar.setting = nil
+    if n > ROWS then win.bar:Show() else win.bar:Hide() end
+    if n == 0 then win.none:Show() else win.none:Hide() end
+    if (win.search:GetText() or "") == "" then win.hint:Show() else win.hint:Hide() end
+  end
+
+  -- All, then a button per page of the spell book
+  local function PaintTabs()
+    local win, book = CC.win, CC.Book()
+    local n = table.getn(book)
+    if CC.tab and not book[CC.tab] then CC.tab = nil end
+    local w = math.floor((PW - 24 - n * 4) / (n + 1))
+    for i = 1, math.max(n + 1, table.getn(CC.tabs)) do
+      local b = CC.tabs[i]
+      if i <= n + 1 then
+        if not b then
+          b = W.Button(win, "", 80, 22)
+          b:SetScript("OnClick", function() CC.tab, CC.top = this.tab, 0 PaintTabs() CC.Fill() end)
+          CC.tabs[i] = b
+        end
+        local t = i > 1 and (i <= n and i or 1) or nil
+        b.tab = t
+        b:SetWidth(i <= n and w or PW - 24 - n * (w + 4)) -- (the last one ends where the window's edge line is)
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", win, "TOPLEFT", 12 + (i - 1) * (w + 4), -104)
+        b:SetText(t and book[t][1] or "All spells")
+        Lit(b, CC.tab == t)
+        b:Show()
+      else
+        b:Hide()
+      end
+    end
+  end
+  CC.PaintTabs = PaintTabs
+
+  local function Picker()
+    if CC.win then return CC.win end
+    local win = CreateFrame("Frame", "pfClickPicker", UIParent)
+    CC.win = win
+    win:SetFrameStrata("FULLSCREEN_DIALOG")
+    win:SetWidth(PW)
+    win:SetHeight(134 + ROWS * ROWH + 48)
+    win:SetClampedToScreen(true)
+    win:EnableMouse(true)
+    win:EnableMouseWheel(true)
+    W.Flat(win, W.C.panel, 1, W.C.lineHi)
+    win:Hide()
+    table.insert(W.menus, win)
+    win.title = W.Font(win:CreateFontString(nil, "OVERLAY"), 15, W.C.title[1], W.C.title[2], W.C.title[3])
+    win.title:SetPoint("TOPLEFT", win, "TOPLEFT", 12, -12)
+    local x = W.Button(win, "x", 22, 22)
+    x:SetPoint("TOPRIGHT", win, "TOPRIGHT", -12, -8)
+    x:SetScript("OnClick", function() win:Hide() end)
+
+    win.search = W.EditBox(win, 240, "pfClickPickerSearch")
+    win.search:SetHeight(24)
+    win.search:SetPoint("TOPRIGHT", x, "TOPLEFT", -8, 1)
+    win.hint = W.Font(win.search:CreateFontString(nil, "OVERLAY"), 11, W.C.dim[1], W.C.dim[2], W.C.dim[3])
+    win.hint:SetPoint("LEFT", win.search, "LEFT", 7, 0)
+    win.hint:SetText("Find a spell...")
+    win.search:SetScript("OnTextChanged", function() if CC.key then CC.top = 0 CC.Fill() end end)
+    win.search:SetScript("OnEscapePressed", function() win:Hide() end)
+    -- Enter takes the first spell found
+    win.search:SetScript("OnEnterPressed", function()
+      if (this:GetText() or "") ~= "" and CC.list and CC.list[1] then CC.Set(CC.key, CC.list[1].name) end
+    end)
+
+    -- the clicks that are no spell
+    local w = math.floor((PW - 24 - 2 * 4) / 3)
+    win.plain = {}
+    for i, d in ipairs({ { "target", "Target them", "The click makes them your target." },
+        { "menu", "Open the menu", "The click opens their right-click menu." },
+        { "", "Nothing set", "Empties this click. An empty right click opens the menu, any other targets them." } }) do
+      local b = W.Button(win, d[2], i < 3 and w or PW - 24 - 2 * (w + 4), 26)
+      b:SetPoint("TOPLEFT", win, "TOPLEFT", 12 + (i - 1) * (w + 4), -42)
+      b.text = d[1]
+      b:SetScript("OnClick", function() CC.Set(CC.key, this.text) end)
+      W.Tip(b, d[2], d[3])
+      win.plain[i] = b
+    end
+    win.head = W.Font(win:CreateFontString(nil, "OVERLAY"), 11, W.C.dim[1], W.C.dim[2], W.C.dim[3])
+    win.head:SetPoint("TOPLEFT", win, "TOPLEFT", 12, -82)
+    win.head:SetText("Or a spell from your spell book. Highest = always your best rank, a number = always that rank.")
+
+    win.none = W.Font(win:CreateFontString(nil, "OVERLAY"), 12, W.C.dim[1], W.C.dim[2], W.C.dim[3])
+    win.none:SetPoint("TOP", win, "TOP", 0, -170)
+    win.none:SetText("No spell with that name in your spell book.")
+
+    local bar = CreateFrame("Slider", nil, win)
+    win.bar = bar
+    bar:SetOrientation("VERTICAL")
+    bar:SetWidth(10)
+    bar:SetPoint("TOPRIGHT", win, "TOPRIGHT", -12, -134)
+    bar:SetHeight(ROWS * ROWH - 2)
+    W.Fill(bar, W.C.field, 1, "BACKGROUND"):SetAllPoints(bar)
+    local th = bar:CreateTexture(nil, "OVERLAY")
+    th:SetTexture("Interface\\ChatFrame\\ChatFrameBackground")
+    th:SetVertexColor(W.C.accent[1], W.C.accent[2], W.C.accent[3], .9)
+    th:SetWidth(10)
+    th:SetHeight(36)
+    bar:SetThumbTexture(th)
+    bar:SetValueStep(1)
+    bar:SetMinMaxValues(0, 0)
+    bar:SetValue(0)
+    bar:SetScript("OnValueChanged", function()
+      if this.setting then return end
+      local v = math.floor((this:GetValue() or 0) + .5)
+      if v ~= CC.top then CC.top = v CC.Paint() end
+    end)
+    win:SetScript("OnMouseWheel", function() CC.top = (CC.top or 0) - (arg1 or 0) * 3 CC.Paint() end)
+
+    -- your own text, as before: a name this character has not learned, or a macro
+    local lab = W.Font(win:CreateFontString(nil, "OVERLAY"), 11, W.C.dim[1], W.C.dim[2], W.C.dim[3])
+    lab:SetPoint("BOTTOMLEFT", win, "BOTTOMLEFT", 12, 18)
+    lab:SetText("Or type a spell or a /macro line:")
+    local save = W.Button(win, "Save", 66, 24)
+    save:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", -12, 11)
+    win.own = W.EditBox(win, 100, "pfClickPickerOwn")
+    win.own:SetHeight(24)
+    win.own:SetPoint("BOTTOMRIGHT", save, "BOTTOMLEFT", -6, 0)
+    win.own:SetPoint("LEFT", win, "LEFT", 230, 0)
+    local function Save() CC.Set(CC.key, (string.gsub(win.own:GetText() or "", "^%s*(.-)%s*$", "%1"))) end
+    save:SetScript("OnClick", Save)
+    win.own:SetScript("OnEnterPressed", Save)
+    win.own:SetScript("OnEscapePressed", function() win:Hide() end)
+    W.Tip(win.own, "Your own text", "A spell name, with or without its rank: Flash Heal(Rank 4). Or a macro line that starts with /. Press Enter to save.")
+    win:SetScript("OnHide", function()
+      win.search:ClearFocus()
+      win.own:ClearFocus()
+      GameTooltip:Hide()
+      CC.key = nil
+      this:Hide()
+    end)
+    return win
+  end
+
+  function CC.Open(cell)
+    local win = Picker()
+    if win:IsShown() and CC.key == cell.key then win:Hide() return end
+    win:Hide()
+    CC.book, CC.top = nil, 0
+    CC.key = nil -- (emptying the search box is no search)
+    win.search:SetText("")
+    CC.key = cell.key
+    win.anchor = cell
+    win.title:SetText(cell.title)
+    local text = CC.Get(cell.key)
+    local kind, s = CC.Read(text)
+    win.own:SetText((kind == "macro" or kind == "unknown") and text or "")
+    for _, b in ipairs(win.plain) do Lit(b, (b.text == "" and kind == "none") or (b.text ~= "" and kind == b.text)) end
+    -- as big as the options window, under the box that was clicked
+    local ui, own = UIParent:GetEffectiveScale() or 1, cell:GetEffectiveScale() or 1
+    if ui > 0 and own > 0 then win:SetScale(math.max(.4, math.min(2, own / ui))) end
+    win:ClearAllPoints()
+    win:SetPoint("TOPLEFT", cell, "BOTTOMLEFT", 0, -4)
+    PaintTabs()
+    CC.Fill()
+    -- the spell in use is on screen
+    for i, e in ipairs(CC.list) do if e == s and i > ROWS then CC.top = i - math.floor(ROWS / 2) CC.Paint() end end
+    win:Show()
+    win.search:SetFocus()
+  end
+
+  -- ---------------------------------------------------------------- the table
+
+  local function Cell(box, key, title, button)
+    local b = CreateFrame("Button", nil, box)
+    b.key, b.title, b.button = key, title, button
+    W.Flat(b, W.C.btn, 1, W.C.line)
+    W.Hover(b, .07)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b.icon = b:CreateTexture(nil, "ARTWORK")
+    b.icon:SetWidth(30)
+    b.icon:SetHeight(30)
+    b.icon:SetPoint("LEFT", b, "LEFT", 6, 0)
+    b.icon:SetTexCoord(.08, .92, .08, .92)
+    b.name = W.Font(b:CreateFontString(nil, "OVERLAY"), 12, W.C.text[1], W.C.text[2], W.C.text[3])
+    b.name:SetHeight(14)
+    b.name:SetJustifyH("LEFT")
+    b.sub = W.Font(b:CreateFontString(nil, "OVERLAY"), 10, W.C.dim[1], W.C.dim[2], W.C.dim[3])
+    b.sub:SetHeight(12)
+    b.sub:SetJustifyH("LEFT")
+    b:SetScript("OnClick", function()
+      if arg1 == "RightButton" then CC.Set(this.key, "") else CC.Open(this) end
+    end)
+    b:SetScript("OnEnter", function()
+      local text = CC.Get(this.key)
+      local kind, s, r = CC.Read(text)
+      GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
+      if kind == "spell" then
+        GameTooltip:SetSpell(r and r[1] or s.index, BOOKTYPE_SPELL or "spell")
+      else
+        GameTooltip:AddLine(W.T(this.title), W.C.title[1], W.C.title[2], W.C.title[3])
+        if kind == "macro" then GameTooltip:AddLine(text, 1, 1, 1, 1)
+        elseif kind == "unknown" then
+          GameTooltip:AddLine(W.T("This character does not know this spell, so the click casts nothing."), 1, 1, 1, 1)
+        end
+      end
+      GameTooltip:AddLine(W.T("Click: pick a spell and rank. Right-click: empty it."), W.C.accent[1], W.C.accent[2], W.C.accent[3], 1)
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return b
+  end
+
+  local function PaintCell(b)
+    local icon, name, sub, good = CC.Describe(CC.Get(b.key), b.button)
+    local x = icon and 44 or 10
+    if icon then b.icon:SetTexture(icon) b.icon:Show() else b.icon:Hide() end
+    b.name:ClearAllPoints()
+    b.name:SetPoint("LEFT", b, "LEFT", x, sub and 7 or 0)
+    b.name:SetWidth(b.room - x - 6)
+    b.name:SetText(name)
+    b.sub:ClearAllPoints()
+    b.sub:SetPoint("LEFT", b, "LEFT", x, -8)
+    b.sub:SetWidth(b.room - x - 6)
+    b.sub:SetText(sub or "")
+    local t, d = icon and W.C.text or W.C.dim, W.C.dim
+    b.name:SetTextColor(t[1], t[2], t[3])
+    if good then b.sub:SetTextColor(d[1], d[2], d[3]) else b.sub:SetTextColor(1, .45, .35) end
+  end
+  function CC.PaintCells() for _, b in ipairs(CC.cells) do PaintCell(b) end end
+  function CC.AnyFrame()
+    for _, u in ipairs(UF.UNITS) do if C.unitframes[u[1]] and C.unitframes[u[1]].clickcast == "1" then return true end end
+  end
+
   BUILD.ufclick = function(p)
-    W.Heading(p, "Click casting", { about = "Cast by clicking a unit frame: a spell name per mouse button and key. "
-      .. "\"target\" targets, \"menu\" opens the menu." })
+    W.Heading(p, "Click casting", { about = "Cast by clicking a unit frame: pick a spell and its rank for each mouse button and key. "
+      .. "The picker lists every spell your character knows; a macro line works too." })
+    W.Card(p, "Your clicks", { tip = "A row for each key you hold, a column for each mouse button. Click a box to pick a spell and rank from "
+      .. "your spell book, right-click it to empty it. A change works at once." })
+    local LAB, GAP, HEAD, CH = 74, 6, 24, 42
+    local box = W.Box(p, HEAD + table.getn(CC.KEYS) * (CH + GAP) + 8)
+    CC.box, CC.cells = box, {}
+    local cw = math.floor((W.CW - LAB - 10 - table.getn(CC.BUTTONS) * GAP) / table.getn(CC.BUTTONS))
+    for i, bt in ipairs(CC.BUTTONS) do
+      local h = W.Font(box:CreateFontString(nil, "OVERLAY"), 12, W.C.title[1], W.C.title[2], W.C.title[3])
+      h:SetPoint("BOTTOMLEFT", box, "TOPLEFT", LAB + 10 + (i - 1) * (cw + GAP), -(HEAD - 4))
+      h:SetText(bt[2])
+    end
+    for j, mod in ipairs(CC.KEYS) do
+      local y = HEAD + (j - 1) * (CH + GAP)
+      local h = W.Font(box:CreateFontString(nil, "OVERLAY"), 12, W.C.title[1], W.C.title[2], W.C.title[3])
+      h:SetPoint("LEFT", box, "TOPLEFT", 12, -(y + CH / 2))
+      h:SetText(mod[2])
+      for i, bt in ipairs(CC.BUTTONS) do
+        local title = CC.Title(bt, mod)
+        local b = Cell(box, bt[1] .. mod[1], title, bt[1])
+        b:SetWidth(cw)
+        b:SetHeight(CH)
+        b.room = cw
+        b:SetPoint("TOPLEFT", box, "TOPLEFT", LAB + 10 + (i - 1) * (cw + GAP), -y)
+        table.insert(CC.cells, b)
+        table.insert(W.index, { page = p, card = p.cur, label = W.T(title), desc = W.T("The spell and rank this click casts."), region = b, button = b })
+      end
+    end
+    table.insert(p.items, { Refresh = CC.PaintCells })
+    -- the spell book changed (a new rank, a talent)
+    box:SetScript("OnShow", function() CC.book = nil this:RegisterEvent("SPELLS_CHANGED") CC.PaintCells() end)
+    box:SetScript("OnHide", function() this:UnregisterEvent("SPELLS_CHANGED") if CC.win then CC.win:Hide() end end)
+    box:RegisterEvent("SPELLS_CHANGED")
+    box:SetScript("OnEvent", function() CC.book = nil CC.PaintCells() end)
+    W.Live(p, function()
+      return CC.AnyFrame() and "|cff999999Click a box to pick a spell and rank. Right-click empties it.|r"
+        or "|cffff7359No frame uses these clicks yet: switch on the frames you want below.|r"
+    end)
+
     W.Card(p, "Frames with click casting")
     for _, u in ipairs(UF.UNITS) do
       local key = u[1]
-      PfChk(p, u[2], nil, function() return C.unitframes[key] end, "clickcast", function() UF.Apply(key) end)
+      PfChk(p, u[2], nil, function() return C.unitframes[key] end, "clickcast", function() UF.Apply(key) CC.Apply() end)
     end
     -- (24 Nov 2026, Khijazi: "if you set up the click casting, it no longer targets them") a spell on a left click
     -- can target the player as well
@@ -2259,16 +2729,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-options", "vanill
       .. "player your target, so you can click-heal and still have them targeted. Off: the spell goes on them and your "
       .. "target stays as it was. Plain left click with nothing set (\"target\") always targets.",
       function() return C.unitframes end, "clickcasttarget")
-    local BUTTONS = { { "", "Left button" }, { "2", "Right button" }, { "3", "Middle button" }, { "4", "Button 4" }, { "5", "Button 5" } }
-    for _, bt in ipairs(BUTTONS) do
-      W.Card(p, bt[2])
-      for _, mod in ipairs({ { "", "Click" }, { "_shift", "Shift-click" }, { "_alt", "Alt-click" }, { "_ctrl", "Ctrl-click" } }) do
-        local key = "clickcast" .. bt[1] .. mod[1]
-        W.Edit(p, mod[2], nil, function() return C.unitframes[key] or "" end, function(v)
-          C.unitframes[key] = v or ""
-        end)
-      end
-    end
   end
 
   -- layout mode's right-click on a frame opens Frames on its tab

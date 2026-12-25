@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "clickpicker", page = "ufclick", card = "Your clicks", label = "Your clicks", ver = "2.0.1",
+    text = "Click casting: click a box and pick any spell and rank from your spell book, no more typing (Unit Frames > Click casting)." },
   { id = "charfree", page = "stgeneral", card = "Character window", label = "Move freely", ver = "2.0.0",
     text = "The character window sits beside other game windows again; Move freely keeps the old free window (Settings > General)." },
   { id = "foreverlayouts", page = "foreverlayouts", ver = "2.0.0",

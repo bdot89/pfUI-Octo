@@ -2575,6 +2575,8 @@ local modifiers = {
 }
 
 function pfUI.uf:EnableClickCast()
+  -- (25 Dec 2026) from nothing each time: a click that was emptied, or a frame switched off, kept its old spell until a reload
+  if pfUI.client <= 11200 then self.clickactions = nil end
   if self.config.clickcast ~= "1" then return end
   for bid, button in pairs(buttons) do
     for modifier, mconf in pairs(modifiers) do
@@ -2611,6 +2613,19 @@ function pfUI.uf:EnableClickCast()
       end
     end
   end
+end
+
+-- (25 Dec 2026) "Faerie Fire (Feral)" alone: the game takes the last brackets for the rank and casts nothing. A name in the
+-- spell book that ends in brackets gets its highest rank (or empty brackets) behind it; every other text stays as it is.
+function pfUI.uf.SpellText(text)
+  if not string.find(text, "%)$") or not GetSpellName then return text end
+  local found, rank
+  for i = 1, 1024 do
+    local name, r = GetSpellName(i, BOOKTYPE_SPELL or "spell")
+    if not name then break end
+    if name == text then found, rank = true, r or "" end
+  end
+  return found and (text .. "(" .. rank .. ")") or text
 end
 
 function pfUI.uf:ClickAction(button)
@@ -2650,7 +2665,7 @@ function pfUI.uf:ClickAction(button)
       local keep = button == "LeftButton" and pfUI_config.unitframes.clickcasttarget == "1"
 
       if superwow_active and not is_macro then
-        CastSpellByName(this.clickactions[modstring], unitstr)
+        CastSpellByName(pfUI.uf.SpellText(this.clickactions[modstring]), unitstr)
         if keep and not UnitIsUnit(unitstr, "target") then TargetUnit(unitstr) end
       else
         local tswitch = UnitIsUnit(unitstr, "target")
@@ -2659,7 +2674,7 @@ function pfUI.uf:ClickAction(button)
         if is_macro then
           RunMacroText(this.clickactions[modstring])
         else
-          CastSpellByName(this.clickactions[modstring])
+          CastSpellByName(pfUI.uf.SpellText(this.clickactions[modstring]))
         end
 
         if not tswitch and not keep then TargetLastTarget() end

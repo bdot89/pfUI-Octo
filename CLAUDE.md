@@ -273,3 +273,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2447: Big clean-up: what is made on first use, memory and login numbers, tests\waste.lua (24-25 Dec 2026, NOT seen in game)
 - L2464: Threat window: number 1 never moves, info panel at the top (24 Dec 2026, NOT seen in game)
 - L2468: Coffee button in the options window's header (25 Dec 2026, NOT seen in game; NEW FILE = full client restart; coffee.lua, same icon / words / link as OctoBG and DMorph)
+- L2500: Click casting: pick spells and ranks (25 Dec 2026, NOT seen in game; pfUI.clickPicker, CC.Open, CC.Read, pfUI.uf.SpellText)
