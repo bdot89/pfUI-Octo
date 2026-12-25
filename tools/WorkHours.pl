@@ -20,6 +20,8 @@ for my $f (glob("'$ENV{HOME}/.claude/projects'/*AddOns*/*.jsonl")) {
     next unless index($_, '"type":"tool_use"') >= 0 && /"timestamp":"(\d+)-(\d+)-(\d+)T(\d+):(\d+)/;
     my $t = timegm(0, $5, $4, $3, $2 - 1, $1);
     s/"cwd":"[^"]*"//g;
+    # every add-on's tests borrow these: running them is no work on OctoBG or DMorph
+    s{(?:OctoBG|DmorphOcto)[\\/]+(?:tests[\\/]+mock\.lua|tools[\\/]+(?:LuaCheck|LuaHost))}{}g;
     while (m{AddOns[\\/]+(\w+)}g) { $mark{"$t " . ($1 eq 'UpsiUI' ? 'pfUI' : $1)} = 1 if $own{$1} || $1 eq 'UpsiUI' }
   }
   close $h;
