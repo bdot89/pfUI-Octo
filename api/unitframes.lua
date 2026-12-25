@@ -605,14 +605,100 @@ function pfUI.uf:UpdateFrameSize()
   self:SetHeight(real_height)
 end
 
+-- a unit frame's buff or debuff button number i (kind "buffs" / "debuffs"): made if it is not there yet, placed and styled
+-- as the settings say; nil past the frame's limit
+local AURAS = { "buffs", "debuffs" }
+local function AuraButton(f, kind, i)
+  local C = pfUI_config
+  local c, list = f.config, f[kind]
+  local good = kind == "buffs"
+  if not list or i > 32 or i > tonumber(good and c.bufflimit or c.debufflimit) then return end
+  local rawborder, default_border = GetBorderSize("unitframes")
+  local size = pfUI.api.Px(good and c.buffsize or c.debuffsize)
+  local pool = f[kind .. "pool"]
+  local b = list[i] or pool and pool[i]
+  if not b then
+    b = CreateFrame("Button", "pfUI" .. f.fname .. (good and "Buff" or "Debuff") .. i, f)
+    b.texture = b:CreateTexture()
+    b.stacks = b:CreateFontString(nil, "OVERLAY", b)
+    b.cd = CreateFrame(COOLDOWN_FRAME_TYPE, b:GetName() .. "Cooldown", b, "CooldownFrameTemplate")
+  end
+  list[i] = b
+  b.texture:SetTexCoord(.08, .92, .08, .92)
+  b.texture:SetAllPoints()
+  b.stacks:SetFont(pfUI.font_unit, C.global.font_unit_size, "OUTLINE")
+  b.stacks:SetPoint("BOTTOMRIGHT", b, 2, -2)
+  b.stacks:SetJustifyH("LEFT")
+  b.stacks:SetShadowColor(0, 0, 0)
+  b.stacks:SetShadowOffset(0.8, -0.8)
+  b.stacks:SetTextColor(1,1,.5)
+  b.cd.pfCooldownType = "ALL"
+  b.cd.pfCooldownStyleText = tonumber(c.cooldown_text)
+  b.cd.pfCooldownStyleAnimation = tonumber(c.cooldown_anim)
+  b.cd.pfCooldownReverse = tonumber(c.cooldown_reverse) or 0
+  b.cdStart = nil -- (a changed setting shows at once: CooldownSoon must not skip it)
+  b.id = i
+  b:Hide()
+
+  b:SetFrameLevel(12)
+  CreateBackdrop(b, default_border)
+
+  b:RegisterForClicks("RightButtonUp")
+  b:ClearAllPoints()
+
+  if good then
+    local perrow = c.buffperrow
+    local row = floor((i-1) / perrow)
+    local invert_h, invert_v, af
+    if c.buffs == "TOPLEFT" then
+      invert_h, invert_v, af = 1, 1, "BOTTOMLEFT"
+    elseif c.buffs == "BOTTOMLEFT" then
+      invert_h, invert_v, af = -1, 1, "TOPLEFT"
+    elseif c.buffs == "TOPRIGHT" then
+      invert_h, invert_v, af = 1, -1, "BOTTOMRIGHT"
+    elseif c.buffs == "BOTTOMRIGHT" then
+      invert_h, invert_v, af = -1, -1, "TOPRIGHT"
+    end
+
+    local anchor = c.portraitheight ~= "-1" and f.hp or f
+    if anchor == f.hp and (c.buffs == "BOTTOMLEFT" or c.buffs == "BOTTOMRIGHT") then
+      anchor = f.power
+    end
+    local multiply = C.appearance.border.force_blizz == "1" and 1 or 2
+    -- (octo: o_buffx / o_buffy move the whole row; dragged in the options preview)
+    b:SetPoint(af, anchor, c.buffs, (tonumber(c.o_buffx) or 0) +
+    invert_v * (i-1-row*perrow)*(multiply*default_border + c.buffsize + 1),
+    invert_h * (row*(multiply*default_border + c.buffsize + 1) + (multiply*default_border + 1))
+      + (tonumber(c.o_buffy) or 0))
+  end
+  -- (a debuff's place depends on the rows of buffs: RefreshUnit)
+
+  b:SetWidth(size)
+  b:SetHeight(size)
+
+  if good then
+    if f:GetName() == "pfPlayer" then
+      b:SetScript("OnUpdate", BuffOnUpdate)
+    elseif f:GetName() == "pfTarget" and pfUI.expansion == "tbc" then
+      b:SetScript("OnUpdate", TargetBuffOnUpdate)
+    end
+  else
+    b:SetNormalTexture(nil)
+    if f:GetName() == "pfPlayer" then b:SetScript("OnUpdate", DebuffOnUpdate) end
+  end
+  b:SetScript("OnEnter", good and BuffOnEnter or DebuffOnEnter)
+  b:SetScript("OnLeave", good and BuffOnLeave or DebuffOnLeave)
+  b:SetScript("OnClick", good and BuffOnClick or DebuffOnClick)
+  return b
+end
+pfUI.uf.AuraButton = AuraButton
+
 function pfUI.uf:UpdateConfig()
   local f = self
   local C = pfUI_config
   local rawborder, default_border = GetBorderSize("unitframes")
   local spacing = f.config.pspace * GetPerfectPixel()
 
-  local cooldown_text = tonumber(f.config.cooldown_text)
-  local cooldown_anim = tonumber(f.config.cooldown_anim)
 
   local relative_point = "BOTTOM"
   if f.config.panchor == "TOPLEFT" then
@@ -907,158 +993,28 @@ function pfUI.uf:UpdateConfig()
   f.happinessIcon.texture:SetVertexColor(1, 1, 0, 1)
   f.happinessIcon:Hide()
 
-  if f.config.buffs == "off" then
-    for i=1, 32 do
-      if f.buffs and f.buffs[i] then
+  -- (24 Dec 2026) the buff and debuff buttons are made when a buff first needs them (AuraButton); the ones there are get
+  -- the new look here. The options' sample frames have them all.
+  local every = string.find(f.fname, "^OctoPrev")
+  for _, kind in ipairs(AURAS) do
+    local pool = kind .. "pool"
+    if f.config[kind] == "off" then
+      for i, b in pairs(f[kind] or {}) do
         -- (23 Dec 2026) kept, not dropped: a frame can never be freed, so off and on again made a whole new set each time
-        f.buffspool = f.buffspool or {}
-        f.buffspool[i] = f.buffs[i]
-        f.buffs[i]:Hide()
-        f.buffs[i] = nil
+        f[pool] = f[pool] or {}
+        f[pool][i] = b
+        b:Hide()
       end
-    end
-    f.buffs = nil
-  else
-    f.buffs = f.buffs or {}
-
-    for i=1, 32 do
-      if i > tonumber(f.config.bufflimit) then break end
-
-      local perrow = f.config.buffperrow
-      local row = floor((i-1) / perrow)
-
-      if not f.buffs[i] and f.buffspool and f.buffspool[i] then
-        f.buffs[i] = f.buffspool[i]
-        f.buffs[i]:Show()
+      f[kind] = nil
+    else
+      f[kind] = f[kind] or {}
+      for i = 1, 32 do
+        if not every and not f[kind][i] and not (f[pool] and f[pool][i]) then break end
+        if not AuraButton(f, kind, i) then
+          -- (past the limit: a button left from a higher one goes)
+          if f[kind][i] then f[kind][i]:Hide() end
+        end
       end
-      f.buffs[i] = f.buffs[i] or CreateFrame("Button", "pfUI" .. f.fname .. "Buff" .. i, f)
-      f.buffs[i].texture = f.buffs[i].texture or f.buffs[i]:CreateTexture()
-      f.buffs[i].texture:SetTexCoord(.08, .92, .08, .92)
-      f.buffs[i].texture:SetAllPoints()
-      f.buffs[i].stacks = f.buffs[i].stacks or f.buffs[i]:CreateFontString(nil, "OVERLAY", f.buffs[i])
-      f.buffs[i].stacks:SetFont(pfUI.font_unit, C.global.font_unit_size, "OUTLINE")
-      f.buffs[i].stacks:SetPoint("BOTTOMRIGHT", f.buffs[i], 2, -2)
-      f.buffs[i].stacks:SetJustifyH("LEFT")
-      f.buffs[i].stacks:SetShadowColor(0, 0, 0)
-      f.buffs[i].stacks:SetShadowOffset(0.8, -0.8)
-      f.buffs[i].stacks:SetTextColor(1,1,.5)
-
-      f.buffs[i].cd = f.buffs[i].cd or CreateFrame(COOLDOWN_FRAME_TYPE, f.buffs[i]:GetName() .. "Cooldown", f.buffs[i], "CooldownFrameTemplate")
-      f.buffs[i].cd.pfCooldownType = "ALL"
-      f.buffs[i].cd.pfCooldownStyleText = cooldown_text
-      f.buffs[i].cdStart = nil -- (a changed setting shows at once: CooldownSoon must not skip it)
-      f.buffs[i].cd.pfCooldownStyleAnimation = cooldown_anim
-      f.buffs[i].cd.pfCooldownReverse = tonumber(f.config.cooldown_reverse) or 0
-      f.buffs[i].id = i
-      f.buffs[i]:Hide()
-
-      f.buffs[i]:SetFrameLevel(12)
-      CreateBackdrop(f.buffs[i], default_border)
-
-      f.buffs[i]:RegisterForClicks("RightButtonUp")
-      f.buffs[i]:ClearAllPoints()
-
-      local invert_h, invert_v, af
-      if f.config.buffs == "TOPLEFT" then
-        invert_h = 1
-        invert_v = 1
-        af = "BOTTOMLEFT"
-      elseif f.config.buffs == "BOTTOMLEFT" then
-        invert_h = -1
-        invert_v = 1
-        af = "TOPLEFT"
-      elseif f.config.buffs == "TOPRIGHT" then
-        invert_h = 1
-        invert_v = -1
-        af = "BOTTOMRIGHT"
-      elseif f.config.buffs == "BOTTOMRIGHT" then
-        invert_h = -1
-        invert_v = -1
-        af = "TOPRIGHT"
-      end
-
-      local anchor = f.config.portraitheight ~= "-1" and f.hp or f
-      if anchor == f.hp and (f.config.buffs == "BOTTOMLEFT" or f.config.buffs == "BOTTOMRIGHT") then
-        anchor = f.power
-      end
-      local multiply = C.appearance.border.force_blizz == "1" and 1 or 2
-      -- (octo: o_buffx / o_buffy move the whole row; dragged in the options preview)
-      f.buffs[i]:SetPoint(af, anchor, f.config.buffs, (tonumber(f.config.o_buffx) or 0) +
-      invert_v * (i-1-row*perrow)*(multiply*default_border + f.config.buffsize + 1),
-      invert_h * (row*(multiply*default_border + f.config.buffsize + 1) + (multiply*default_border + 1))
-        + (tonumber(f.config.o_buffy) or 0))
-
-      f.buffs[i]:SetWidth(pfUI.api.Px(f.config.buffsize))
-      f.buffs[i]:SetHeight(pfUI.api.Px(f.config.buffsize))
-
-      if f:GetName() == "pfPlayer" then
-        f.buffs[i]:SetScript("OnUpdate", BuffOnUpdate)
-      elseif f:GetName() == "pfTarget" and pfUI.expansion == "tbc" then
-        f.buffs[i]:SetScript("OnUpdate", TargetBuffOnUpdate)
-      end
-
-      f.buffs[i]:SetScript("OnEnter", BuffOnEnter)
-      f.buffs[i]:SetScript("OnLeave", BuffOnLeave)
-      f.buffs[i]:SetScript("OnClick", BuffOnClick)
-    end
-  end
-
-  if f.config.debuffs == "off" then
-    for i=1, 32 do
-      if f.debuffs and f.debuffs[i] then
-        f.debuffspool = f.debuffspool or {}
-        f.debuffspool[i] = f.debuffs[i]
-        f.debuffs[i]:Hide()
-        f.debuffs[i] = nil
-      end
-    end
-    f.debuffs = nil
-  else
-    f.debuffs = f.debuffs or {}
-
-    for i=1, 32 do
-      if i > tonumber(f.config.debufflimit) then break end
-
-      if not f.debuffs[i] and f.debuffspool and f.debuffspool[i] then
-        f.debuffs[i] = f.debuffspool[i]
-        f.debuffs[i]:Show()
-      end
-      f.debuffs[i] = f.debuffs[i] or CreateFrame("Button", "pfUI" .. f.fname .. "Debuff" .. i, f)
-      f.debuffs[i].texture = f.debuffs[i].texture or f.debuffs[i]:CreateTexture()
-      f.debuffs[i].texture:SetTexCoord(.08, .92, .08, .92)
-      f.debuffs[i].texture:SetAllPoints()
-      f.debuffs[i].stacks = f.debuffs[i].stacks or f.debuffs[i]:CreateFontString(nil, "OVERLAY", f.debuffs[i])
-      f.debuffs[i].stacks:SetFont(pfUI.font_unit, C.global.font_unit_size, "OUTLINE")
-      f.debuffs[i].stacks:SetPoint("BOTTOMRIGHT", f.debuffs[i], 2, -2)
-      f.debuffs[i].stacks:SetJustifyH("LEFT")
-      f.debuffs[i].stacks:SetShadowColor(0, 0, 0)
-      f.debuffs[i].stacks:SetShadowOffset(0.8, -0.8)
-      f.debuffs[i].stacks:SetTextColor(1,1,.5)
-      f.debuffs[i].cd = f.debuffs[i].cd or CreateFrame(COOLDOWN_FRAME_TYPE, f.debuffs[i]:GetName() .. "Cooldown", f.debuffs[i], "CooldownFrameTemplate")
-      f.debuffs[i].cd.pfCooldownType = "ALL"
-      f.debuffs[i].cd.pfCooldownStyleText = cooldown_text
-      f.debuffs[i].cdStart = nil
-      f.debuffs[i].cd.pfCooldownStyleAnimation = cooldown_anim
-      f.debuffs[i].cd.pfCooldownReverse = tonumber(f.config.cooldown_reverse) or 0
-      f.debuffs[i].id = i
-      f.debuffs[i]:Hide()
-
-      f.debuffs[i]:SetFrameLevel(12)
-      CreateBackdrop(f.debuffs[i], default_border)
-
-      f.debuffs[i]:RegisterForClicks("RightButtonUp")
-      f.debuffs[i]:ClearAllPoints()
-      f.debuffs[i]:SetWidth(pfUI.api.Px(f.config.debuffsize))
-      f.debuffs[i]:SetHeight(pfUI.api.Px(f.config.debuffsize))
-      f.debuffs[i]:SetNormalTexture(nil)
-
-      if f:GetName() == "pfPlayer" then
-        f.debuffs[i]:SetScript("OnUpdate", DebuffOnUpdate)
-      end
-
-      f.debuffs[i]:SetScript("OnEnter", DebuffOnEnter)
-      f.debuffs[i]:SetScript("OnLeave", DebuffOnLeave)
-      f.debuffs[i]:SetScript("OnClick", DebuffOnClick)
     end
   end
 
@@ -2059,7 +2015,7 @@ function pfUI.uf:RefreshUnit(unit, component)
       if not texture then break end
       if pfUI.uf.BuffPasses(blist, bmode == "white", pfUI.uf.BuffName(unitstr, slot, pidx)) then
         n = n + 1
-        local b = unit.buffs[n]
+        local b = unit.buffs[n] or AuraButton(unit, "buffs", n)
         if not b then break end
         b.id = id
         b.texture:SetTexture(texture)
@@ -2073,33 +2029,36 @@ function pfUI.uf:RefreshUnit(unit, component)
     local past
 
     for i=1, unit.config.bufflimit do
-      if unit.buffs[i] and unit.label ~= "player" then unit.buffs[i].id = i end
-      if not unit.buffs[i] then break end
-
+      local b, k = unit.buffs[i], i
       if unit.label == "player" then
         -- (octo: the tracking buff can be left out; the button keeps the real slot)
-        local k = pfUI.api.PlayerBuffIndex(i, "HELPFUL")
-        unit.buffs[i].id = k
+        k = pfUI.api.PlayerBuffIndex(i, "HELPFUL")
         stacks = GetPlayerBuffApplications(GetPlayerBuff(PLAYER_BUFF_START_ID+k,"HELPFUL"))
         texture = GetPlayerBuffTexture(GetPlayerBuff(PLAYER_BUFF_START_ID+k,"HELPFUL"))
       elseif not past then
         texture, stacks = pfUI.uf:DetectBuff(unitstr, i)
         if not texture then past = true end
       end
-      if not texture and not unit.buffs[i]:IsShown() then break end
+      if b then b.id = k end
+      if not texture and not (b and b:IsShown()) then break end
+      if not b then
+        b = AuraButton(unit, "buffs", i)
+        if not b then break end
+        b.id = k
+      end
 
-      unit.buffs[i].texture:SetTexture(texture)
+      b.texture:SetTexture(texture)
 
       if texture then
-        unit.buffs[i]:Show()
+        b:Show()
 
         if stacks > 1 then
-          unit.buffs[i].stacks:SetText(stacks)
+          b.stacks:SetText(stacks)
         else
-          unit.buffs[i].stacks:SetText("")
+          b.stacks:SetText("")
         end
       else
-        unit.buffs[i]:Hide()
+        b:Hide()
       end
     end
   end
@@ -2144,69 +2103,75 @@ function pfUI.uf:RefreshUnit(unit, component)
     end
 
     for i=1, unit.config.debufflimit do
-      if not unit.debuffs[i] then break end
+      local b = unit.debuffs[i]
+      if unit.label == "player" then
+        local slot = GetPlayerBuff(PLAYER_BUFF_START_ID+i, "HARMFUL")
+        texture = GetPlayerBuffTexture(slot)
+        stacks = GetPlayerBuffApplications(slot)
+        dtype = GetPlayerBuffDispelType(slot)
+      elseif selfdebuff == "1" then
+        _, _, texture, stacks, dtype = libdebuff:UnitOwnDebuff(unitstr, i)
+      else
+        texture, stacks, dtype = UnitDebuff(unitstr, i)
+      end
+      if not texture and not (b and (reposition or b:IsShown())) then break end
 
-      local row = floor((i-1) / unit.config.debuffperrow)
+      local fresh
+      if not b then
+        b = AuraButton(unit, "debuffs", i)
+        if not b then break end
+        fresh = true
+      end
 
-      if reposition then
+      if reposition or fresh then
+        local row = floor((i-1) / perrow)
         local anchor = unit.config.portraitheight ~= "-1" and unit.hp or unit
         if anchor == unit.hp and (unit.config.debuffs == "BOTTOMLEFT" or unit.config.debuffs == "BOTTOMRIGHT") then
           anchor = unit.power
         end
         local multiply = C.appearance.border.force_blizz == "1" and 1 or 2
         -- (octo: o_debuffx / o_debuffy move the whole row)
-        unit.debuffs[i]:SetPoint(af, anchor, unit.config.debuffs, (tonumber(unit.config.o_debuffx) or 0) +
+        b:SetPoint(af, anchor, unit.config.debuffs, (tonumber(unit.config.o_debuffx) or 0) +
         invert_v * (i-1-row*perrow)*(multiply*default_border + unit.config.debuffsize + 1),
         invert_h * ((row+buffrow)*(multiply*default_border + unit.config.debuffsize + 1) + (multiply*default_border + 1))
           + (tonumber(unit.config.o_debuffy) or 0))
       end
 
-      if unit.label == "player" then
-        texture = GetPlayerBuffTexture(GetPlayerBuff(PLAYER_BUFF_START_ID+i, "HARMFUL"))
-        stacks = GetPlayerBuffApplications(GetPlayerBuff(PLAYER_BUFF_START_ID+i, "HARMFUL"))
-        dtype = GetPlayerBuffDispelType(GetPlayerBuff(PLAYER_BUFF_START_ID+i, "HARMFUL"))
-      elseif selfdebuff == "1" then
-        _, _, texture, stacks, dtype = libdebuff:UnitOwnDebuff(unitstr, i)
-      else
-        texture, stacks, dtype = UnitDebuff(unitstr, i)
-      end
-      if not texture and not reposition and not unit.debuffs[i]:IsShown() then break end
+      b.texture:SetTexture(texture)
 
-      unit.debuffs[i].texture:SetTexture(texture)
-
-      local r,g,b = DebuffTypeColor.none.r,DebuffTypeColor.none.g,DebuffTypeColor.none.b
+      local r,g,b_ = DebuffTypeColor.none.r,DebuffTypeColor.none.g,DebuffTypeColor.none.b
       if dtype and DebuffTypeColor[dtype] then
-        r,g,b = DebuffTypeColor[dtype].r,DebuffTypeColor[dtype].g,DebuffTypeColor[dtype].b
+        r,g,b_ = DebuffTypeColor[dtype].r,DebuffTypeColor[dtype].g,DebuffTypeColor[dtype].b
       end
-      unit.debuffs[i].backdrop:SetBackdropBorderColor(r,g,b,1)
+      b.backdrop:SetBackdropBorderColor(r,g,b_,1)
 
       if texture then
-        unit.debuffs[i]:Show()
+        b:Show()
 
         if unit:GetName() == "pfPlayer" then
-          local timeleft = GetPlayerBuffTimeLeft(GetPlayerBuff(PLAYER_BUFF_START_ID+unit.debuffs[i].id, "HARMFUL"),"HARMFUL")
-          CooldownFrame_SetTimer(unit.debuffs[i].cd, GetTime(), timeleft, 1)
+          local timeleft = GetPlayerBuffTimeLeft(GetPlayerBuff(PLAYER_BUFF_START_ID+b.id, "HARMFUL"),"HARMFUL")
+          CooldownFrame_SetTimer(b.cd, GetTime(), timeleft, 1)
           -- (its own OnUpdate puts the full length back on its next tick: CooldownSoon must not skip it)
-          unit.debuffs[i].cdStart = nil
+          b.cdStart = nil
         elseif libdebuff and selfdebuff == "1" then
           local name, rank, texture, stacks, dtype, duration, timeleft, caster = libdebuff:UnitOwnDebuff(unitstr, i)
           if duration and timeleft then
-            AuraClock(unit.debuffs[i].cd, duration, timeleft)
+            AuraClock(b.cd, duration, timeleft)
           end
         elseif libdebuff then
           local name, rank, texture, stacks, dtype, duration, timeleft, caster = libdebuff:UnitDebuff(unitstr, i)
           if duration and timeleft then
-            AuraClock(unit.debuffs[i].cd, duration, timeleft)
+            AuraClock(b.cd, duration, timeleft)
           end
         end
 
         if stacks > 1 then
-          unit.debuffs[i].stacks:SetText(stacks)
+          b.stacks:SetText(stacks)
         else
-          unit.debuffs[i].stacks:SetText("")
+          b.stacks:SetText("")
         end
       else
-        unit.debuffs[i]:Hide()
+        b:Hide()
       end
     end
   end

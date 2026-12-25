@@ -8,12 +8,13 @@ if not (M and M.SendStep and M.People) then return end
 do
   local onEv = M.ev and M.ev:GetScript("OnEvent")
   ok(M.Active and M.Active(), "mail window active (no other mail add-on)")
-  ok(pfUI.mail.ui and pfUI.mail.ui.frame or _G.pfMail, "mail window built (pfMail)")
+  ok(pfUI.mail.ui and not pfUI.mail.ui.frame, "mail window: nothing made before the first mailbox")
   local okShow, err = pcall(function()
     _G.event = "MAIL_SHOW"
     onEv()
   end)
   ok(okShow, "MAIL_SHOW runs without an error: " .. tostring(err))
+  ok(pfUI.mail.ui.frame ~= nil, "mail window built (pfMail)")
   ok(_G.pfMail and _G.pfMail:IsShown(), "MAIL_SHOW shows the window")
   local okSend, err2 = pcall(function() pfUI.mail.ui.Open("send") end)
   ok(okSend, "the Send tab opens without an error: " .. tostring(err2))

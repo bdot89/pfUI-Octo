@@ -955,6 +955,17 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("honor", "vanilla", function 
   function HN.Attach()
     local hf = _G.HonorFrame
     if not hf or HN.page or G().page == "0" then return end
+    -- (24 Dec 2026) made when the tab is first opened, not at every login
+    if not hf:IsVisible() then
+      if HN.waits then return end
+      HN.waits = true
+      local before = hf:GetScript("OnShow")
+      hf:SetScript("OnShow", function()
+        if before then before() end
+        if not HN.page then HN.Attach() HN.Paint() end
+      end)
+      return
+    end
     HN.BuildPage(hf)
     HN.Cover(true)
     -- the server's honor points arrive after the page opens: draw them then

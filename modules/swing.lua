@@ -187,18 +187,19 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("swing", "vanilla", function 
     return math.max(least or 0, math.floor((v or 0) / px + .5)) * px
   end
 
+  -- a frame of four lines round a bar; the lines are made when a border first has them
   local function Ring(p)
-    local r = {}
-    for i = 1, 4 do
-      r[i] = p:CreateTexture(nil, "OVERLAY")
-      r[i]:SetTexture(WHITE)
-      r[i]:Hide()
-    end
-    return r
+    return { on = p }
   end
   -- dist = how far its outer edge lies outside the bar, size = its thickness (both in pixels)
   local function PutRing(q, p, px, dist, size, cut, r, g, b, a)
-    if size <= 0 then for i = 1, 4 do q[i]:Hide() end return end
+    if size <= 0 then for i = 1, 4 do if q[i] then q[i]:Hide() end end return end
+    if not q[1] then
+      for i = 1, 4 do
+        q[i] = q.on:CreateTexture(nil, "OVERLAY")
+        q[i]:SetTexture(WHITE)
+      end
+    end
     local d, s = dist * px, size * px
     local c = cut * px
     local top = cut > 0 and c or s -- (where the upright lines begin)
@@ -311,8 +312,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("swing", "vanilla", function 
     local f = CreateFrame("Frame", name, parent or UIParent)
     f:SetFrameStrata("MEDIUM")
     f.main = Part(f)
-    f.off = Part(f)
-    f.off:Hide()
+    -- (its second part is made when two are shown first: ST.Layout)
     return f
   end
 
@@ -594,6 +594,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("swing", "vanilla", function 
     f.main:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
     f.alx = nil
     if two then
+      if not f.off then f.off = Part(f) end
       f.off:SetFrameLevel((f.main:GetFrameLevel() or 1) + (combined and 1 or 0))
       local oh = combined and Snap(math.max(3, h / 3), px, 2) or h
       Skin(f.off, w, oh, size, lk, combined)
@@ -609,7 +610,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("swing", "vanilla", function 
       end
       f.off:Show()
     else
-      f.off:Hide()
+      if f.off then f.off:Hide() end
       f:SetHeight(h)
     end
     ST.Align(f)
@@ -879,12 +880,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("swing", "vanilla", function 
     local none = "Interface\\Icons\\INV_Sword_04"
     if S("player").icon == "1" then
       b.player.main.icon:SetTexture(GetInventoryItemTexture("player", 16) or none)
-      b.player.off.icon:SetTexture(GetInventoryItemTexture("player", 17) or none)
+      if b.player.off then b.player.off.icon:SetTexture(GetInventoryItemTexture("player", 17) or none) end
     end
     if S("ranged").icon == "1" then
       local tex = GetInventoryItemTexture("player", 18) or "Interface\\Icons\\INV_Weapon_Bow_02"
       b.ranged.main.icon:SetTexture(tex)
-      b.ranged.off.icon:SetTexture(tex)
+      if b.ranged.off then b.ranged.off.icon:SetTexture(tex) end
     end
     if S("target").icon == "1" then
       if SetPortraitTexture and UnitExists("target") then SetPortraitTexture(b.target.main.icon, "target")
@@ -952,7 +953,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("swing", "vanilla", function 
       else NoMark(f.main.mark1) end
       if ST.PaladinShown(st, "gcd") then local r2, g2, b2, a2 = Col(pa.gcdcolor) Mark(f.main, f.main.mark2, 1.5, nil, st.mhSpeed, atRight, r2, g2, b2, a2, true, pad)
       else NoMark(f.main.mark2) end
-      if f.off:IsShown() then
+      if f.off and f.off:IsShown() then
         local ohp = (t - st.ohStart) / st.ohSpeed
         local or2, og, ob, oa = Col(set.offcolor)
         if set.colormode == "class" then or2, og, ob = ClassRGB(or2, og, ob) end
@@ -987,7 +988,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("swing", "vanilla", function 
       else
         Draw(f.main, elapsed / reload, cr, cg, cb, ca, text and "Reload", text and reload - elapsed or nil, reload, fills, t)
         local aim = st.aimStart and (t - st.aimStart) / .5 or (elapsed >= reload and (elapsed - reload) / .5 or 0)
-        Draw(f.off, aim, ar, ag, ab, aa, text and "Aim", nil, .5, fills, t)
+        if f.off then Draw(f.off, aim, ar, ag, ab, aa, text and "Aim", nil, .5, fills, t) end
       end
       -- Multi-Shot clip zone: starting one in the last half second before
       -- the aim delays the next Auto Shot

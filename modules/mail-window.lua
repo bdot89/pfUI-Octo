@@ -75,6 +75,25 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
 
   -- ---------------------------------------------------------------- the window
 
+  -- (24 Dec 2026) made at the first visit to a mailbox, not at every login: everything down to the end of this file is made
+  -- here, once
+  function M.onShow()
+    if not UI.Show then
+      -- (a window that could not be made leaves the game's own up: the mailbox must never do nothing)
+      local good, why = pcall(UI.Build)
+      if not good or not UI.Show then
+        M.onShow, M.onChange, M.open = nil, nil, nil
+        if UI.frame then UI.frame:Hide() end
+        local g = rawget(_G, "MailFrame")
+        if g then g:RegisterEvent("MAIL_SHOW") ShowUIPanel(g) end
+        DEFAULT_CHAT_FRAME:AddMessage("|cffff6060UpsiUI: the mail window could not be made:|r " .. tostring(why))
+        return
+      end
+    end
+    UI.Show()
+  end
+  function UI.Build()
+  if UI.frame then return end
   local f = CreateFrame("Frame", "pfMail", UIParent)
   UI.frame = f
   f:SetWidth(760)
@@ -889,7 +908,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
 
   -- ---------------------------------------------------------------- open / close
 
-  M.onShow = function()
+  function UI.Show()
     f:SetScale(tonumber(S().scale) or 1)
     local x, y = tonumber(S().x or ""), tonumber(S().y or "")
     if x and y then
@@ -932,4 +951,5 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
     local r, g, b = Accent()
     f.wash:SetVertexColor(r, g, b, .18)
   end)
+  end   -- UI.Build
 end)

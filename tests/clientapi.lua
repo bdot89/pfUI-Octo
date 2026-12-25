@@ -178,7 +178,8 @@ env.UnitCastingInfo, env.UnitChannelInfo, pfUI.api.libcast = savedCast[1], saved
 -- unit frame buffs: timer and purge frame from ClassicAPI
 local UO = pfUI.ufExtras
 local tf = pfUI.uf and pfUI.uf.target
-if UO and UO.Auras and tf and tf.buffs and tf.buffs[1] then
+if UO and UO.Auras and tf and tf.buffs then
+  if not tf.buffs[1] then pfUI.uf.AuraButton(tf, "buffs", 1) end
   local timers = {}
   _G.CooldownFrame_SetTimer = function(cd, s, dur, on) timers[cd] = { s, dur, on } end
   env.CooldownFrame_SetTimer = nil

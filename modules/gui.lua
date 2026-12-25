@@ -67,6 +67,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gui", "vanilla:tbc", functio
       local width = 600
       if page.parent and page.parent:GetRight() and page.parent:GetLeft() then
         width = page.parent:GetRight() - page.parent:GetLeft() - 16 -- scrollbar
+      elseif pfUI.gui.pageWidth then
+        width = pfUI.gui.pageWidth - 16 -- (a page made this very moment may have no place on screen yet)
       end
       local fl = { top = PAGE_PAD, width = width, cols = 2 }
       page.flow = fl
@@ -895,18 +897,29 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gui", "vanilla:tbc", functio
 
       -- are we a frame with contents?
       if func then
-        f.scroll = CreateScrollFrame(nil, f)
-        SetAllPointsOffset(f.scroll, f, 2)
-        f.scroll.content = CreateScrollChild(nil, f.scroll)
-        f.scroll.content.parent = f.scroll
-        f.scroll.content:SetScript("OnShow", function()
-          if not this.setup then
-            func()
-            Finish(this)
-            -- octo: the window's shell restyles the finished page
-            if pfUI.gui.OnPageBuilt then pfUI.gui.OnPageBuilt(this) end
-            this.setup = true
-          end
+        -- (24 Dec 2026: the scroll part of all 60 pages was made at login) made when the page first shows
+        function f.MakeScroll()
+          if f.scroll then return end
+          f.scroll = CreateScrollFrame(nil, f)
+          f.scroll:Hide()
+          SetAllPointsOffset(f.scroll, f, 2)
+          f.scroll.content = CreateScrollChild(nil, f.scroll)
+          f.scroll.content.parent = f.scroll
+          f.scroll.content:SetScript("OnShow", function()
+            if not this.setup then
+              func()
+              Finish(this)
+              -- octo: the window's shell restyles the finished page
+              if pfUI.gui.OnPageBuilt then pfUI.gui.OnPageBuilt(this) end
+              this.setup = true
+            end
+          end)
+          f.scroll:Show()
+        end
+        local shown = f:GetScript("OnShow")
+        f:SetScript("OnShow", function()
+          shown()
+          f.MakeScroll()
         end)
       end
 
@@ -1248,6 +1261,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gui", "vanilla:tbc", functio
       CreateGUIEntry(defval, nil, function() end)
       pfUI.gui.frames[defval]:Click()
 
+      pfUI.gui.frames[defval].area.MakeScroll()
       local scroll = pfUI.gui.frames[defval].area.scroll.content
       local parent = pfUI.gui.frames[defval].area.scroll
       scroll.results = scroll.results or {}

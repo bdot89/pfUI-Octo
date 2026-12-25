@@ -818,18 +818,21 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar-octo", "vanilla:tb
 
   -- ------------------------------------------------ on every button
 
+  function AB.Hover(f)
+    if not f.highlight then return end -- (made at its first hover: actionbar.lua Highlight)
+    local look = C.bars.hover_style or "pfui"
+    local ours = look == "none"
+    if f.octoHover or (look ~= "pfui" and look ~= "none") then
+      if not f.octoHover then f.octoHover = AB.Layer(f.highlight, 0) end
+      ours = AB.Paint(f.octoHover, "hover")
+    end
+    f.highlight:SetBackdropBorderColor(1, 1, 1, ours and 0 or .8)
+  end
+
   function AB.Effects(f)
     -- hover: our layer rides on pfUI's highlight frame (shown on mouse-over
     -- and key down); pfUI's own glow border hides under another style
-    if f.highlight then
-      local look = C.bars.hover_style or "pfui"
-      local ours = look == "none"
-      if f.octoHover or (look ~= "pfui" and look ~= "none") then
-        if not f.octoHover then f.octoHover = AB.Layer(f.highlight, 0) end
-        ours = AB.Paint(f.octoHover, "hover")
-      end
-      f.highlight:SetBackdropBorderColor(1, 1, 1, ours and 0 or .8)
-    end
+    AB.Hover(f)
     -- press
     local press = C.bars.press_style or "pfui"
     if not f.octoPress and press ~= "pfui" and press ~= "none" then

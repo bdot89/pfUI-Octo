@@ -393,6 +393,47 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
   end
 
   local mouse
+  -- plays the press animation over a button; its frame is made at the button's first one (24 Dec 2026: 140 at every login)
+  local function Animate(self)
+    local a = self.animation
+    if not a then
+      if C.bars.animation == "none" then return end
+      local name = self:GetName()
+      a = CreateFrame("Frame", name .. "Animation", self)
+      a.parent = self
+      a:SetPoint("CENTER", 0, 0)
+      a.tex = a:CreateTexture(name .. "AnimationTexture", "BACKGROUND")
+      a.tex:SetTexCoord(.08, .92, .08, .92)
+      a.tex:SetAllPoints()
+      a:SetScript("OnUpdate", button_animations[C.bars.animation])
+      self.animation = a
+    end
+    a.active = 0
+    a:Show()
+  end
+
+  -- the two borders inside a button, each made when it first shows (24 Dec 2026: 280 of them at every login): under the
+  -- mouse or while its key is down, and while its action is on
+  local function Inner(self, r, g, b, a)
+    local f = CreateFrame("Frame", nil, self)
+    f:SetBackdrop(backdrop_highlight)
+    f:SetBackdropBorderColor(r, g, b, a)
+    f:SetAllPoints()
+    return f
+  end
+  local function Highlight(self)
+    if not self.highlight then
+      self.highlight = Inner(self, 1, 1, 1, .8)
+      local AB = pfUI.barsOcto
+      if AB and AB.Hover then AB.Hover(self) end
+    end
+    self.highlight:Show()
+  end
+  local function Active(self)
+    if not self.active then self.active = Inner(self, 1, 1, .5, 1) end
+    self.active:Show()
+  end
+
   local function ButtonAnimate(self)
     local self = self or this
     mouse = arg1 and not keystate
@@ -400,15 +441,14 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
     -- trigger action animation
     if ( pfUI_config.bars.keydown == "1" and keystate == "down" ) or (pfUI_config.bars.keydown == "0" and keystate == "up" ) or self.bar == 11 or mouse then
       if C.bars.animmode == "keypress" and ( self:GetAlpha() > .1  or C.bars.animalways == "1" ) then
-        self.animation.active = 0
-        self.animation:Show()
+        Animate(self)
       end
     end
 
     -- handle button highlight
     if keystate == "down" then
-      self.highlight:Show()
-    elseif not MouseIsOver(self) then
+      Highlight(self)
+    elseif self.highlight and not MouseIsOver(self) then
       self.highlight:Hide()
     end
   end
@@ -550,7 +590,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
       GameTooltip:SetAction(self.id)
     end
 
-    self.highlight:Show()
+    Highlight(self)
   end
 
   local function ButtonLeave(self)
@@ -559,7 +599,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
     -- no longer wait for a drag event
     drag_await = nil
 
-    self.highlight:Hide()
+    if self.highlight then self.highlight:Hide() end
     GameTooltip:Hide()
   end
 
@@ -613,16 +653,15 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
 
     -- active border
     if active then
-      if C.bars.animmode == "statechange" and not self.active:IsShown() then
-        self.animation.active = 0
-        self.animation:Show()
+      if C.bars.animmode == "statechange" and not (self.active and self.active:IsShown()) then
+        Animate(self)
       end
 
       self.backdrop:SetBackdropBorderColor(cr,cg,cb,1)
-      self.active:Show()
+      Active(self)
     else
       self.backdrop:SetBackdropBorderColor(er,eg,eb,ea)
-      self.active:Hide()
+      if self.active then self.active:Hide() end
     end
 
     if self.bar ~= 11 and self.bar ~= 12 then
@@ -784,14 +823,14 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
         button.border_active = true
       end
 
-      button.active:Show()
+      Active(button)
     else
       if button.border_active then
         button.backdrop:SetBackdropBorderColor(er,eg,eb,ea)
         button.border_active = nil
       end
 
-      button.active:Hide()
+      if button.active then button.active:Hide() end
     end
   end
 
@@ -1240,6 +1279,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
     end
   end
 
+  -- a colour setting as numbers: one list for all the buttons that use it
+  local colorlists = {}
+  local function ColorList(text)
+    colorlists[text] = colorlists[text] or { strsplit(",", text) }
+    return colorlists[text]
+  end
+
   local function CreateActionButton(parent, bar, button)
     -- load config
     local size = C.bars["bar"..bar].icon_size
@@ -1311,15 +1357,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
       f.icon:SetTexCoord(.08, .92, .08, .92)
       f.icon:SetAllPoints()
 
-      -- animation
-      f.animation = CreateFrame("Frame", button_name .. "Animation", f)
-      f.animation.parent = f
-      f.animation:SetPoint("CENTER", 0, 0)
-      f.animation:Hide()
-      f.animation.tex = f.animation:CreateTexture(button_name .. "AnimationTexture", "BACKGROUND")
-      f.animation.tex:SetTexCoord(.08, .92, .08, .92)
-      f.animation.tex:SetAllPoints()
-
       if bar ~= 11 and bar ~= 12 then
         -- equipped item
         f.equipped = f:CreateTexture(nil, "BORDER")
@@ -1347,20 +1384,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
 
       -- itemcount
       f.count = f:CreateFontString(button_name .. "Count", "LOW", "GameFontNormal")
-
-      -- highlight
-      f.highlight = CreateFrame("Frame", nil, f)
-      f.highlight:SetBackdrop(backdrop_highlight)
-      f.highlight:SetBackdropBorderColor(1,1,1,.8)
-      f.highlight:SetAllPoints()
-      f.highlight:Hide()
-
-      -- active
-      f.active = CreateFrame("Frame", nil, f)
-      f.active:SetBackdrop(backdrop_highlight)
-      f.active:SetBackdropBorderColor(1,1,.5,1)
-      f.active:SetAllPoints()
-      f.active:Hide()
 
       -- add to buttoncache
       buttoncache[id] = f
@@ -1407,8 +1430,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
       f:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     end
 
-    -- set animation
-    f.animation:SetScript("OnUpdate", button_animations[C.bars.animation])
+    -- set animation (made at the first press: Animate)
+    if f.animation then f.animation:SetScript("OnUpdate", button_animations[C.bars.animation]) end
 
     -- pet autocast
     if bar == 12 then
@@ -1450,13 +1473,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
     end
 
     -- range glow color
-    f.rangeColor = { strsplit(",", C.bars.rangecolor) }
+    f.rangeColor = ColorList(C.bars.rangecolor)
 
     -- out of mana color
-    f.oomColor = { strsplit(",", C.bars.oomcolor) }
+    f.oomColor = ColorList(C.bars.oomcolor)
 
     -- not usable color
-    f.naColor = { strsplit(",", C.bars.nacolor) }
+    f.naColor = ColorList(C.bars.nacolor)
 
     -- equipped color
     if f.equipped then

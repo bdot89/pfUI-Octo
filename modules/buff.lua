@@ -488,15 +488,24 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("buff", "vanilla:tbc", functi
     end
   end)
   box.buttons = {}
-  for i=1,32 do
-    box.buttons[i] = CreateBuffButton(i, "HELPFUL", nil, true)
-  end
+  -- (24 Dec 2026) its buttons are made when that many long buffs are on
 
   function pfUI.buff:UpdateCons()
     local cb, box = pfUI.buff.consbtn, pfUI.buff.cons
     local n = table.getn(pfUI.buff.consList)
     if not pfUI.buff.consOn and not cb:IsShown() and not box:IsShown() then return end
-    for i=1,32 do RefreshBuffButton(box.buttons[i]) end
+    for i=1,32 do
+      local b = box.buttons[i]
+      if b then
+        RefreshBuffButton(b)
+      elseif i <= n then
+        b = CreateBuffButton(i, "HELPFUL", nil, true)
+        box.buttons[i] = b
+        pfUI.buff:UpdateConfigBuffButton(b)
+      else
+        break
+      end
+    end
     if not pfUI.buff.consOn then
       cb:Hide()
       box:Hide()
@@ -535,7 +544,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("buff", "vanilla:tbc", functi
     else
       box:SetPoint("TOP" .. h, cb, "BOTTOM" .. h, 0, C.buffs.textinside == "1" and -8 or -(fontsize * 1.5 + 8))
     end
-    for i=1,32 do
+    for i=1,n do
       local b = box.buttons[i]
       local row = floor((i - 1) / perRow)
       local col = i - 1 - row * perRow
@@ -646,8 +655,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("buff", "vanilla:tbc", functi
       pfUI.buff:UpdateConfigBuffButton(pfUI.buff.wepbuffs.buttons[i])
     end
 
-    for i=1,32 do
-      pfUI.buff:UpdateConfigBuffButton(pfUI.buff.cons.buttons[i])
+    for _, b in ipairs(pfUI.buff.cons.buttons) do
+      pfUI.buff:UpdateConfigBuffButton(b)
     end
     pfUI.buff.consbtn.count:SetFont(pfUI.font_default, fontsize+1, "OUTLINE")
 

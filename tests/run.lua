@@ -331,6 +331,8 @@ if MADE then
 end
 if os.getenv("PFUI_MEMWALK") then octo_dir = DIR dofile(DIR .. "/tests/memwalk.lua") os.exit(0) end
 if os.getenv("PFUI_DO") then octo_dir = DIR dofile(os.getenv("PFUI_DO")) os.exit(0) end
+octo_dir, octo_ok = DIR, ok
+dofile(DIR .. "/tests/waste.lua") -- (what login must not make or read again)
 for k, v in pairs(allTranslations) do pfUI_translation[k] = v end
 for k, v in pairs(allLocales) do pfUI_locale[k] = v end
 if MEMPROF then
@@ -2254,6 +2256,7 @@ local pages, pageErrors, built = 0, {}, {}
 -- the page width in game: window 940 - 2*7 margin - 170 tree - 2*2 scroll inset
 local PAGE_WIDTH = 752
 local function BuildPage(path, area)
+  if area and area.MakeScroll then area.MakeScroll() end
   local content = area and area.scroll and area.scroll.content
   if not content then return end
   pages = pages + 1
@@ -3030,6 +3033,9 @@ do
     local cb = pfUI_config.bars
     cb.hover_style, cb.press_style = "inner", "border"
     pfUI.bars:UpdateConfig()
+    ok(not b.highlight or b.octoHover, "hover look: nothing made before the first hover, or painted already")
+    _G.this = b
+    Mock.Run(b, "OnEnter")
     ok(b.octoHover and b.octoHover.fill:IsShown(), "hover look painted on the highlight")
     ok(b.octoPress and b.octoPress.on and b.octoPress.edges[1]:IsShown(), "press look: border lines")
     _G.this = b
@@ -3768,7 +3774,7 @@ do
       SW.ApplyLayout()
       st.rgStart, st.rgSpeed = now0 - .75, 1.5
       SW.Paint(rf, "ranged", now0)
-      ok(not rf.off:IsShown() and math.abs(rf.main.fill:GetWidth() - 150) < 1 and rf.main.left:GetText() == "Wand",
+      ok(not (rf.off and rf.off:IsShown()) and math.abs(rf.main.fill:GetWidth() - 150) < 1 and rf.main.left:GetText() == "Wand",
         "a wand is one bar, half full half way to the next shot (" .. tostring(rf.main.fill:GetWidth()) .. ")")
       -- SuperWoW tells the shot; the combat log line when it lands must not restart it
       local _, pg2 = UnitExists("player")
@@ -3818,14 +3824,14 @@ do
       local function Whole(v, px) return math.abs(v / px - math.floor(v / px + .5)) < .001 end
       local badpx = {}
       for _, scale in ipairs({ 1, .711, .64, .9 }) do
-        for _, part in ipairs({ SW.bars.player, SW.bars.player.main, SW.bars.player.off }) do part.GetEffectiveScale = function() return scale end end
+        for _, part in pairs({ SW.bars.player, SW.bars.player.main, SW.bars.player.off }) do part.GetEffectiveScale = function() return scale end end
         local px = pfUI.api.ScreenPixel(scale)
         for _, bo in ipairs(SW.BORDERS) do
           pfUI_config.swing.look.border = bo.key
           SW.ApplyLayout()
           if not Whole(pb.w, px) or not Whole(pb.h, px) or not Whole(pb.ext, px) then table.insert(badpx, bo.key .. " size") end
           for _, ring in ipairs({ pb.inner, pb.line, pb.outer }) do
-            if ring[1]:IsShown() then
+            if ring[1] and ring[1]:IsShown() then
               local _, _, _, x, y = ring[1]:GetPoint(1)
               if not Whole(x, px) or not Whole(y, px) or not Whole(ring[1]:GetHeight(), px) or not Whole(ring[3]:GetWidth(), px)
                 or ring[1]:GetHeight() < px * .99 then table.insert(badpx, bo.key .. " at " .. scale) end
@@ -3833,7 +3839,7 @@ do
           end
         end
       end
-      for _, part in ipairs({ SW.bars.player, SW.bars.player.main, SW.bars.player.off }) do part.GetEffectiveScale = nil end
+      for _, part in pairs({ SW.bars.player, SW.bars.player.main, SW.bars.player.off }) do part.GetEffectiveScale = nil end
       ok(table.getn(badpx) == 0, "every swing bar border lies on whole pixels: " .. table.concat(badpx, ", "))
       pfUI_config.swing.look.border = "none"
       SW.ApplyLayout()

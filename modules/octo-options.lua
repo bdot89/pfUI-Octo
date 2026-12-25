@@ -1047,7 +1047,7 @@ X.NAV_W = NAV_W
       sec[2] = out
     end
     self.BUILD[key] = build
-    if self.frame then
+    if rawget(self, "frame") then
       if g:IsShown() and not self.starting then self:BuildNav() else self:NavDirty() end
     end
   end
@@ -1059,8 +1059,26 @@ X.NAV_W = NAV_W
     for _, it in ipairs(rawget(self, "navItems") or {}) do it:Hide() end
     for k in pairs(NAVLISTS) do self[k] = nil end
   end
+  -- (24 Dec 2026) the window itself - header, sidebar, footer, the painted frame round it, some 400 pieces and the skin's
+  -- pictures - is made when it is first opened, or when somebody asks for one of its parts, not at every login
+  local SHELL = {}
+  for k in string.gfind("LANGS PaintMark addonsButton content frame frameArt frameParts grip headButtons header langButton "
+    .. "leaderboards lookButton lootButton mark moveButton navFrame pageArt quick quickAlpha quickAlphaText quickFind reload "
+    .. "saveButton simpleButton subRoom swap tabLine tabRow winScale winScaleText", "%a+") do SHELL[k] = true end
+  local built
+  function O.Shell()
+    if built or not O.canBuild then return end
+    built = true
+    O:Build()
+  end
   setmetatable(O, { __index = function(t, k)
-    if not NAVLISTS[k] or not rawget(t, "navFrame") then return nil end
+    if SHELL[k] and not built then
+      t.Shell()
+      return rawget(t, k)
+    end
+    if not NAVLISTS[k] then return nil end
+    t.Shell()
+    if not rawget(t, "navFrame") then return nil end
     t:BuildNav()
     return rawget(t, k)
   end })
@@ -1225,6 +1243,7 @@ X.NAV_W = NAV_W
     -- the pages are laid out for the page's real width (the pillar takes 40 of it): three settings side by side
     W.SetWidth(WIDTH - (NAV_W + 18 + PadL()) - 14 - 32)
     X.ContentW = function() return WIDTH - (NAV_W + 18 + PadL()) - 14 end
+    g.pageWidth = X.ContentW() - 4 -- (pfUI's own pages: gui.lua Flow)
     content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -14, 12)
     W.Flat(content, K.panel, 1, K.line)
     W.PAINTED[content] = nil -- (no box is drawn round the page: a skin change must not paint one)
@@ -4619,10 +4638,18 @@ X.NAV_W = NAV_W
 
   -- ---------------------------------------------------------------- open / close
 
-  O:Build()
+  if W.ApplyPalette then W.ApplyPalette() end -- (other windows made at login take their colours from it too)
+  O.canBuild = true
+  -- (made just before the window shows, so its parts are there when it does)
+  g.Show = function(self)
+    self.Show = nil
+    O.Shell()
+    self:Show()
+  end
 
   local onShow = g:GetScript("OnShow")
   g:SetScript("OnShow", function()
+    O.Shell()
     -- (26 Nov 2026) the options pages that waited at login start now, before the list is made
     O.starting = true
     local late = pfUI.StartDeferred and pfUI.StartDeferred()

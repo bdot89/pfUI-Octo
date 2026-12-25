@@ -2417,3 +2417,24 @@ tests\folder.lua plays the logins and compares. Shared strings are written with 
 pfUI.lua to UpsiUI.lua and change .git\config.
 UpsiUI is the standard window skin (24 Dec 2026, user: "Yes, make it standard"): X.Skin() falls back to "upsi"; pfUI.KeepSkin (pfUI.lua,
 before LoadConfig) writes skin = "xmas" once per account (pfUI_cache.skinkept) for whoever had our version and never picked one.
+
+## The big clean-up: memory, login, idle work (24-25 Dec 2026, NOT seen in game; user: "find ANYTHING we can save", "every single piece")
+Measured in the simulators, before -> after. Memory in the world without quests (memwalk, Lua 5.0 sizes): new player 18.0 -> 8.7 MB, the
+user's save 25.3 -> 16.2 MB; quest data ~35 -> ~4.3 MB more. Frames, textures and texts made at login 16,265 -> 6,277. Idle game calls a
+second 19,185 -> 17,362. Raid second (40 players) 935k -> 905k instructions, worst frame 151.9k -> 123.1k.
+- Rule: a window, page or button nobody has opened is not made at login. Made on first use now: options window (O.Shell, called by g.Show
+  and by whoever reads a part: SHELL list), pages' scroll parts (area.MakeScroll), mail (UI.Build; a failed build gives the game's mailbox
+  back), auction (UI.Build), rankings, arcade, Honor page (first OnShow of HonorFrame), unit frame buffs (pfUI.uf.AuraButton(f, kind, i);
+  f.buffs / f.debuffs only hold what was needed: test b before use), long buffs' box, action button animation / highlight / active borders
+  (nil until first used), swing second part (f.off) and ring lines.
+- A page made the moment it shows may have no place yet: gui.lua Flow falls back to g.pageWidth.
+- Long lists are one [[ text ]] each (pfUI.PackedList) or sleep as text (pfUI.SleepPack / SleepWake). Rankings (octorank) read their text on
+  demand; quest database: pfquest\db\pack.lua, tools\Sync-pfQuest.ps1 -MakePatch; engines keep our changes in tools\octorank.patch / scrm.patch.
+- tests\waste.lua (runs right after login) fails when any of it comes back. Profilers: PFUI_MADE, PFUI_MADE_BY, PFUI_MEMWALK, PFUI_FRAMEPROF,
+  PFUI_SWAP + PFUI_DO to compare an old file with a new one.
+- Fixed on the way: loot roll lost to another system line, combat text drawing while off, transports share switch, stale run timer pace, guild
+  and ammo tooltips, MobHealth values, buffs past a lowered limit staying on a unit frame, three reused quests' data.
+- Left alone on purpose: visited maps / spell schools not remembered, version messages of pfUI / pfQuest, "HealComm" option without effect.
+Threat window (24 Dec 2026, NOT seen in game; user: "number one should be ontop of 2 but NEVER MOVE"): headings and number 1 are fixed, also while
+  scrolling; Pull at and DoTs / Next share one slim panel at the TOP (the user refused it at the bottom) that always takes the same room.
+  meters.tclean = calm bars. tests\threatpin.lua.

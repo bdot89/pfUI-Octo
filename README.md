@@ -253,6 +253,10 @@ All optional: UpsiUI works without them.
 - 🖼️ **New window skin: UpsiUI**, with the new emblem on top. New players start with it; if you already have a skin, yours stays (switch in Settings > UI look > Skin). The other eight skins carry the new name.
 - 🎄 **Christmas and New Year greetings come from Upsilon and UpsiUI**.
 - 🎯 **Tidier threat meter:** number 1 has a fixed place and never moves, with number 2 right under it. The pull and DoTs lines share a slim panel at the top that always takes the same room, so nothing jumps when they change. Calmer bar colours; Calm bars off (Meters > Threat window > Info lines) brings the full colours back.
+- 🧠 **Half the memory:** the quest database, rankings and long lists are packed now. In our tests a new character's UpsiUI needs about 9 MB instead of 18, and the quest data about 4 MB instead of 35.
+- 🪶 **Lighter at login:** windows, buttons and pages you don't use are made when you first open them, not every time you log in. That is 6,300 pieces instead of 16,300.
+- 🔧 **Fixed on the way:** loot roll results that sometimes went missing, combat text that kept working while switched off, and buffs that stayed on a unit frame after you lowered the buff limit.
+- 🧭 **No quest left out:** quests the database doesn't know get their map pins from your quest log.
 - 🪟 **The character window sits beside other windows again**: with a trade, enchanting or other game window open, the character window opens next to it instead of on top. To keep the old free window, switch on Settings > General > Character window > Move freely.
 
 ## 📜 New in 1.7.25
