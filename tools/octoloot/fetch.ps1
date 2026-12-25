@@ -1,7 +1,7 @@
 # Resolves Atlas boss names to NPC / object ids (pfQuest names) and caches each one's OctoWoW database page.
 $ErrorActionPreference = "Stop"
 $here = $(if ($env:OCTOLOOT_WORK) { $env:OCTOLOOT_WORK } else { Join-Path $env:TEMP "octoloot-work" })
-$db = "C:\Games\OctoWoW\Interface\AddOns\pfUI\pfquest\db"
+$db = (Join-Path $PSScriptRoot "..\..\pfquest\db")
 $cache = Join-Path $here "cache"
 New-Item -ItemType Directory -Force $cache | Out-Null
 

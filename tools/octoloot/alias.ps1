@@ -1,7 +1,7 @@
 # Bosses whose loot is on a chest or on several NPCs: names to look up instead (joined with "+").
 $ErrorActionPreference = "Stop"
 $here = $(if ($env:OCTOLOOT_WORK) { $env:OCTOLOOT_WORK } else { Join-Path $env:TEMP "octoloot-work" })
-$db = "C:\Games\OctoWoW\Interface\AddOns\pfUI\pfquest\db"
+$db = (Join-Path $PSScriptRoot "..\..\pfquest\db")
 $cache = Join-Path $here "cache"
 $ALIAS = [ordered]@{
   "MoltenCore|Majordomo Executus" = @("o:Cache of the Firelord")

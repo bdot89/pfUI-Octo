@@ -1,5 +1,5 @@
 # Builds pfUI\modules\octoloot-data.lua from atlas.json (instance facts), resolved.json and the cached OctoWoW pages.
-param([string]$Out = "C:\Games\OctoWoW\Interface\AddOns\pfUI\modules\octoloot-data.lua")
+param([string]$Out = (Join-Path $PSScriptRoot "..\..\modules\octoloot-data.lua"))
 $ErrorActionPreference = "Stop"
 $here = $(if ($env:OCTOLOOT_WORK) { $env:OCTOLOOT_WORK } else { Join-Path $env:TEMP "octoloot-work" })
 $cache = Join-Path $here "cache"
