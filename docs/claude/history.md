@@ -2497,7 +2497,7 @@ User's picture (Two Banners, 17 add-on buttons in three rings, the lowest off th
 - RL.SaveFirst: a FontString needs SetWidth to break lines (two anchors alone = "..."); an edit box filled before its first draw looks empty, so
   the name goes in again in the next frame; "Save it as" over the box.
 
-## Click casting: pick spells and ranks (25 Dec 2026, NOT seen in game; no new files = /reload is enough; user: "access to every spell and rank on our toon so we dont have to type the name and rank each time")
+## Click casting: pick spells and ranks (25 Dec 2026, user: "works"; released in 2.0.1; no new files = /reload is enough; user: "access to every spell and rank on our toon so we dont have to type the name and rank each time")
 modules\unitframes-options.lua, CC = pfUI.clickPicker. The page is one table (CC.cells: 5 mouse buttons x no key / Shift / Alt / Ctrl), no section
 buttons any more. Click a box = the picker (CC.Open, made on first use, pfClickPicker): CC.Book() reads the spell book (each spell once, passives
 out, General last), a line per spell with Highest and a button per rank, tabs, search (Enter = the first one), Target / Menu / Nothing, own text

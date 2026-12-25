@@ -249,6 +249,15 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.1
+
+No new files: `/reload` is enough.
+
+- 🖱️ **Click casting without typing:** click a box and pick from every spell and rank your character knows. Highest always casts your best rank, also after you train a new one; a number always casts that rank. Search by name, or type a spell or a `/macro` line as before (Unit Frames > Click casting).
+- 👀 **All your clicks at a glance:** five mouse buttons and the Shift, Alt and Ctrl keys in one table, each with its spell's icon and rank. Right-click a box to empty it; a spell this character doesn't know shows in red.
+- ⚡ **Changes work at once:** a click you changed or emptied, or a frame you switched off, no longer needs a reload.
+- 🔧 **Fixed:** click casting a spell with brackets in its name, like Faerie Fire (Feral), when no rank was given.
+
 ## 📜 New in 2.0.0
 
 **New files: close the game completely and start it again.** /reload is not enough.
