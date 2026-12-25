@@ -2438,3 +2438,10 @@ second 19,185 -> 17,362. Raid second (40 players) 935k -> 905k instructions, wor
 Threat window (24 Dec 2026, NOT seen in game; user: "number one should be ontop of 2 but NEVER MOVE"): headings and number 1 are fixed, also while
   scrolling; Pull at and DoTs / Next share one slim panel at the TOP (the user refused it at the bottom) that always takes the same room.
   meters.tclean = calm bars. tests\threatpin.lua.
+
+## Coffee button (25 Dec 2026, NOT seen in game; NEW FILE + NEW TEXTURE = full client restart; user: "a coffee icon and a button putting on the top of our addon")
+modules\coffee.lua (pfUI.coffee): yellow cup left of the cog in the options window's header, 24 px clear of it in skins that paint their own cog
+  plate, else 8 (CO.Place, again after a skin swap from xmas-skin.lua). Mouse over = own big panel with the user's words (CO.HOVER), click = box
+  with the link. CO.LINK is the one place for the address; empty = no button. Never opens or prints by itself.
+- Icon (img\octo\coffee.tga = OctoBG\media\coffee.tga, Buy Me a Coffee's own cup, the user's choice), words and link are the same in OctoBG and
+  DMorph: change them together. tests\coffee.lua.

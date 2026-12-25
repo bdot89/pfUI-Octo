@@ -945,6 +945,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("xmas-skin", "vanilla:tbc", f
       if def.cog then X.At(X.cog, def.cog[1], def.cog[2]) elseif def.cogAt then X.Spot(X.cog, def.cogAt[1] + X.EX, def.cogAt[2]) elseif X.Skin() == "octo" then X.Spot(X.cog, 949 + X.EX, 114) else X.Spot(X.cog, 951 + X.EX, 96) end
       -- a skin with its own painted cog shows that one; the cog picture is for the others
       if X.cog.pic then if def.cog then X.cog.pic:Hide() else X.cog.pic:Show() end end
+      if pfUI.coffee then pfUI.coffee.Place() end
     end
     for _, b in ipairs(X.buttons) do X.Look(b) end
     X.LayoutHeader()

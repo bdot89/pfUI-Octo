@@ -268,3 +268,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2408: Folder UpsiUI or pfUI (folder.lua, settings move, two launcher repos), UpsiQuest, UpsiUI skin (24 Dec 2026, NOT seen in game)
 - L2438: Big clean-up: what is made on first use, memory and login numbers, tests\waste.lua (24-25 Dec 2026, NOT seen in game)
 - L2455: Threat window: number 1 never moves, info panel at the top (24 Dec 2026, NOT seen in game)
+- L2459: Coffee button in the options window's header (25 Dec 2026, NOT seen in game; NEW FILE = full client restart; coffee.lua, same icon / words / link as OctoBG and DMorph)

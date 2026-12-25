@@ -17,6 +17,7 @@
   <Include file="..\modules\winsizes.lua"/>
   <Include file="..\modules\octo-itembox.lua"/>
   <Include file="..\modules\xmas-skin.lua"/>
+  <Include file="..\modules\coffee.lua"/>
   <Include file="..\modules\search-index.lua"/>
   <Include file="..\modules\octo-options.lua"/>
   <Include file="..\modules\home-options.lua"/>

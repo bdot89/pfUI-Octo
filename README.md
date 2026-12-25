@@ -257,6 +257,7 @@ All optional: UpsiUI works without them.
 - 🪶 **Lighter at login:** windows, buttons and pages you don't use are made when you first open them, not every time you log in. That is 6,300 pieces instead of 16,300.
 - 🔧 **Fixed on the way:** loot roll results that sometimes went missing, combat text that kept working while switched off, and buffs that stayed on a unit frame after you lowered the buff limit.
 - 🧭 **No quest left out:** quests the database doesn't know get their map pins from your quest log.
+- ☕ **A coffee button at the top of the window:** UpsiUI is free and stays free. If you would like to support it, the yellow cup left of the cog has the link. It never opens or says anything by itself.
 - 🪟 **The character window sits beside other windows again**: with a trade, enchanting or other game window open, the character window opens next to it instead of on top. To keep the old free window, switch on Settings > General > Character window > Move freely.
 
 ## 📜 New in 1.7.25

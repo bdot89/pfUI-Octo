@@ -1193,6 +1193,7 @@ X.NAV_W = NAV_W
     if X.Cog then
       local cog = X.Cog(f, function() O:Open("stlook") end)
       W.Tip(cog, "UI settings", "Skin, colours and text colours of this window.")
+      if pfUI.coffee then pfUI.coffee.Attach(f, cog) end
     end
     self:BuildHeader(f)
 
