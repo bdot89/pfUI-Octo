@@ -150,3 +150,5 @@ do
     ok(not off and f.events.CHAT_MSG_SPELL_SELF_DAMAGE, "the meter's chat lines go off and on")
   else ok(false, "the meter's parser is there") end
 end
+
+dofile("tests/chatstale.lua")

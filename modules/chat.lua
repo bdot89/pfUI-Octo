@@ -66,6 +66,7 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
     history = pfUI_cache["chathistory"][realm][player][id]
     table.insert(history, 1, msg)
     if history[30] then table.remove(history, 30) end
+    history.at = time()
   end
 
   local function GetChatHistory(id)
@@ -952,11 +953,30 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
     end))
   end
 
+  -- (25 Dec 2026, Morlitanan: "every time on login I see same messages that are weeks old") A window with more than five
+  -- kinds of combat lines counts as a combat log and its lines were never saved, so what was saved before that came back
+  -- at every login for good. Its chat, loot and other plain lines are saved now; the combat lines still are not.
+  local plainEvent = {}
+  local function PlainLine(ev)
+    if type(ev) ~= "string" then return true end
+    if plainEvent[ev] == nil then
+      plainEvent[ev] = not (string.find(ev, "^CHAT_MSG_COMBAT_") or string.find(ev, "^CHAT_MSG_SPELL_")) and true or false
+    end
+    return plainEvent[ev]
+  end
+  -- a combat log's saved lines nobody has added to for a week (or since before this was fixed): gone after this login
+  function pfUI.chat.DropStale(id)
+    local saved = GetChatHistory(id)
+    if time() - (saved.at or 0) < 7 * 86400 then return end
+    for i = table.getn(saved), 1, -1 do table.remove(saved, i) end
+  end
+
   local function AddMessage(frame, text, a1, a2, a3, a4, a5)
     if not text then return end
 
     -- skip chat parsing on combat log
     if frame.pfCombatLog then
+      if PlainLine(event) then SaveChatHistory(frame:GetID(), text, a1, a2, a3) end
       return frame:HookAddMessage(text, a1, a2, a3, a4, a5)
     end
 
@@ -1011,6 +1031,7 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
 
     frame:HookAddMessage(text, a1, a2, a3, a4, a5)
   end
+  pfUI.chat.AddLine = AddMessage -- (for tests\chatstale.lua)
 
   for i=1,NUM_CHAT_WINDOWS do
     if C.chat.global.maxlines ~= "128" then
@@ -1096,8 +1117,12 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
     driver:SetScript("OnEvent", function()
       for i = 1, NUM_CHAT_WINDOWS do
         local f = G["ChatFrame" .. i]
-        if f and f.pfCombatLog then pfUI.chat.HoldCombatLog(f) end
+        if f and f.pfCombatLog then
+          pfUI.chat.HoldCombatLog(f)
+          if not this.dropped then pfUI.chat.DropStale(i) end
+        end
       end
+      this.dropped = true
     end)
     pfUI.api.libclient.Every(driver, .2, function()
       for f, w in pairs(wait) do if w.n > 0 and f:IsVisible() then Flush(f) end end
