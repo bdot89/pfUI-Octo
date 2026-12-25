@@ -1323,7 +1323,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar", "vanilla:tbc", f
     -- no button available, create a new one
     if not exists then
       -- prepare the button for vanilla
-      if not f.HookScript then
+      -- (25 Dec 2026, Deathanu, Keen, user: no action button did anything, by key or mouse) ClassicAPI gives every frame a
+      -- HookScript of its own, so asking "is there none?" skipped the click. It hid that from us only for an add-on folder
+      -- called pfUI (its AddOnCompat.lua); in the UpsiUI folder nothing did. The 1.12 client always takes this way.
+      if pfUI.client <= 11200 or not f.HookScript then
         f.HookScript = HookScript
         f:SetScript("OnClick", ButtonClick)
       end

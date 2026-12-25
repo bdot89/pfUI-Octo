@@ -249,6 +249,12 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.2
+
+No new files: `/reload` is enough.
+
+- 🔧 **Action bars work again:** in a new install (a folder called UpsiUI) no action button did anything, by key or by mouse. Every button works again, whichever folder name you have (thanks Deathanu and Keen).
+
 ## 📜 New in 2.0.1
 
 No new files: `/reload` is enough.

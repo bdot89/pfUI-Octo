@@ -135,6 +135,16 @@ local function Run(w, script, a1)
   end
 end
 Mock.Run = Run
+-- PFUI_CAPIHOOK=1: every frame has a HookScript of its own, as with ClassicAPI (tests\barpress.lua)
+if os.getenv("PFUI_CAPIHOOK") then
+  NOT_IN_112.HookScript = nil
+  function methods:HookScript(script, func)
+    local prev = self:GetScript(script)
+    self:SetScript(script, function() if prev then prev() end func() end)
+    return true
+  end
+  Mock.capiHook = methods.HookScript
+end
 function methods:Show()
   if not self.shown then
     self.shown = true

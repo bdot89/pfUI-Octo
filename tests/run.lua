@@ -9378,6 +9378,8 @@ dofile(DIR .. "/tests/xpbar.lua")
 dofile(DIR .. "/tests/addonskin.lua")
 dofile(DIR .. "/tests/themes.lua")
 dofile(DIR .. "/tests/tutorial.lua")
+-- every action button reaches the game, by mouse and key (25 Dec 2026)
+dofile(DIR .. "/tests/barpress.lua")
 
 local started, broken = 0, 0
 for _, m in ipairs(pfUI.modules) do
