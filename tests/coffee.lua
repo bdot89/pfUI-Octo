@@ -31,7 +31,7 @@ Mock.Run(b, "OnEnter")
 local all = ""
 for _, fs in ipairs(CO.hover.lines) do all = all .. fs:GetText() .. "/" end
 ok(CO.hover:IsShown() and all == "Support our projects!/Support your future!/Highly active!/Fast response to requests!/Even faster bug fixing!/"
-  .. "About " .. CO.HOURS .. " hours of work since " .. CO.SINCE .. "/Active and replying: every day/Look at our page for future projects!/UpsiUI is free and stays free./Click if you would like to support it./", "mouse over shows the big panel")
+  .. "About " .. CO.HOURS .. " hours of work since " .. CO.SINCE .. "/Active and replying all day/Look at our page for future projects!/UpsiUI is free and stays free./Click if you would like to support it./", "mouse over shows the big panel")
 Mock.Run(b, "OnLeave")
 ok(not CO.hover:IsShown(), "the panel goes with the mouse")
 Mock.Run(b, "OnEnter")
@@ -59,10 +59,10 @@ local rawdate = _G.date
 local function At(utc, mine, month) _G.date = function(f) return f == "%H:%M" and mine or f == "!%H:%M" and utc or f == "!%m" and month or "?" end return CO.Active() end
 local bad2 = ""
 for _, c in ipairs({
-  { "19:30", "19:30", "12", "Active and replying most: 20:00 - 00:00", false }, { "20:00", "20:00", "12", "Usually active and replying right now: 20:00 - 00:00", true },
-  { "23:59", "00:59", "12", "Usually active and replying right now: 21:00 - 01:00", true }, { "00:00", "01:00", "12", "Active and replying most: 21:00 - 01:00", false },
-  { "21:00", "16:00", "01", "Usually active and replying right now: 15:00 - 19:00", true }, { "19:30", "21:30", "07", "Usually active and replying right now: 21:00 - 01:00", true },
-  { "10:00", "15:30", "11", "Active and replying most: 01:30 - 05:30", false },
+  { "19:30", "19:30", "12", "Active and replying all day, most of all 20:00 - 00:00", false }, { "20:00", "20:00", "12", "Active and replying all day, most of all 20:00 - 00:00", true },
+  { "23:59", "00:59", "12", "Active and replying all day, most of all 21:00 - 01:00", true }, { "00:00", "01:00", "12", "Active and replying all day, most of all 21:00 - 01:00", false },
+  { "21:00", "16:00", "01", "Active and replying all day, most of all 15:00 - 19:00", true }, { "19:30", "21:30", "07", "Active and replying all day, most of all 21:00 - 01:00", true },
+  { "10:00", "15:30", "11", "Active and replying all day, most of all 01:30 - 05:30", false },
 }) do
   local text, on = At(c[1], c[2], c[3])
   if text ~= c[4] or (on and true or false) ~= c[5] then bad2 = bad2 .. " | " .. c[1] .. "/" .. c[2] .. " " .. tostring(text) end

@@ -19,22 +19,22 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("coffee", "vanilla:tbc", func
   -- (25 Dec 2026, user: "add here maybe when im active ? and replying how many hours the addon has been worked on")
   -- Hours of work, from the times of our saves and work logs: tools/WorkHours.pl writes this line, run it before a release.
   CO.HOURS, CO.SINCE = 330, "October 2026"
-  -- When the maker is around most, in hours of UTC (winter; an hour earlier in summer). Shown in the player's own clock:
-  -- worked out on this PC, nothing is asked or sent.
+  -- When the maker is around most (user: "I'm on all day but this is when im heavy online"), in hours of UTC
+  -- (winter; an hour earlier in summer). Shown in the player's own clock: worked out on this PC, nothing is asked or sent.
   CO.FROM, CO.TO = 20, 24
 
-  -- text for the active hours, and true while it is that time now
+  -- text for the active hours, and true while it is that time now (the line is green then)
   function CO.Active()
     local now, utc, mon = date and date("%H:%M"), date and date("!%H:%M"), date and tonumber(date("!%m"))
     local _, _, h, m = string.find(now or "", "^(%d+):(%d+)")
     local _, _, uh, um = string.find(utc or "", "^(%d+):(%d+)")
-    if not (h and uh and mon) then return "Active and replying: every day" end
+    if not (h and uh and mon) then return "Active and replying all day" end
     local mine, theirs = h * 60 + m, uh * 60 + um
     local off = mine - theirs - ((mon > 3 and mon < 11) and 60 or 0)
     local from, to = math.mod(CO.FROM * 60 + off + 2880, 1440), math.mod(CO.TO * 60 + off + 2880, 1440)
     local function Clock(t) return string.format("%02d:%02d", math.floor(t / 60), math.mod(t, 60)) end
     local on = math.mod(mine - from + 1440, 1440) < math.mod(to - from + 1440, 1440)
-    return (on and "Usually active and replying right now: " or "Active and replying most: ") .. Clock(from) .. " - " .. Clock(to), on
+    return "Active and replying all day, most of all " .. Clock(from) .. " - " .. Clock(to), on
   end
 
   -- text (or a function giving text, and a colour of its own), size, colour, room above it
