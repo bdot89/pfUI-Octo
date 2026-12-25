@@ -1111,3 +1111,43 @@ do
   a.size, a.width, a.height = ks, kw, kh
   CT:PlaceArea("inc")
 end
+-- (24 Dec 2026, Lo5t1ncyb3r) Delay my hits: your own hits wait, everything else shows at once; the skull goes with the
+-- hit that killed, not with the one before it
+do
+  local db, EV = B.db.sct, CT.EV
+  local keep = { db.hitDelay, db.killStyle, db.merge, db.minDamage, db.critLook.numberOnly }
+  local on, area = db.events.outMelee.on, db.events.outMelee.area
+  db.killStyle, db.merge, db.minDamage, db.critLook.numberOnly = "number", false, 0, false
+  db.events.outMelee.on, db.events.outMelee.area = true, "out"
+  local function Hit(n) EV:Fire("outMelee", { amount = n, name = "Punchbag", guid = FOE }) end
+  CT:Clear() EV.held, EV.kills, EV.lastOut, EV.nLast = {}, {}, {}, 0
+  db.hitDelay = 0
+  Hit(7101)
+  ok(LiveText("7101"), "delay 0: a hit shows at once")
+  db.hitDelay = .4
+  Hit(7102)
+  EV:Fire("inMelee", { amount = 7103, name = "Punchbag" })
+  ok(not LiveText("7102") and LiveText("7103"), "delay .4: your hit waits, a hit on you does not")
+  Tick(.2)
+  ok(not LiveText("7102"), "still waiting after .2 s")
+  EV:Fire("killBlow", { name = "Punchbag" })
+  Tick(.3)
+  local o, first = LiveText("7102"), LiveText("7101")
+  ok(o and o.kill and not (first and first.kill), "it shows after .4 s and carries the skull, the hit before it does not")
+  db.minDamage = 9000
+  Hit(7104)
+  EV:Fire("killBlow", { name = "Punchbag" })
+  Tick(.5)
+  ok(not LiveText("7104") and LiveText("Killing Blow"), "a killing hit left out by a filter: the killing blow is a line")
+  db.minDamage, db.merge = 0, true
+  EV:Add("outMelee", { amount = 7105, name = "Punchbag", guid = FOE })
+  Tick(db.mergeTime + .12)
+  ok(LiveText("7105"), "time spent adding hits up counts towards the delay")
+  Hit(7106)
+  B:Fire("OBG_ZONE")
+  Tick(.6)
+  ok(not LiveText("7106") and not EV.held[1], "a loading screen drops what still waits")
+  db.hitDelay, db.killStyle, db.merge, db.minDamage, db.critLook.numberOnly = keep[1], keep[2], keep[3], keep[4], keep[5]
+  db.events.outMelee.on, db.events.outMelee.area = on, area
+  CT:Clear()
+end

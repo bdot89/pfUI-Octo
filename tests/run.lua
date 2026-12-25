@@ -8841,6 +8841,7 @@ do -- key names that fit their button (actionbar.lua SetKey)
   pfUI_config.bars.bar1.icon_size = keep
 end
 dofile(DIR .. "/tests/layouts-ready.lua")
+dofile(DIR .. "/tests/layouts-forever.lua")
 dofile(DIR .. "/tests/screens-share.lua")
 -- dofile(DIR .. "/tests/procs.lua") -- OctoProcs parked 21 Nov 2026 (init\modules.xml)
 dofile(DIR .. "/tests/review.lua")

@@ -82,6 +82,7 @@ B.DEFAULTS.sct = {
   targetOnly = false, smallScale = 0.75, smallBelow = 0, smallHide = false,
   minDamage = 0, minHeal = 0, minPower = 0,
   lowHp = 40, lowMana = 40,
+  hitDelay = 0,   -- seconds your own hits wait, so the number lands with the swing (24 Dec 2026)
   merge = true, mergeTime = 0.4, throttlePower = 0, regen = false, fullPower = false,
   cdReadyMin = 8, cdExclude = "", hideAuras = "",
   hideSpells = "", hideProcs = false, keepProcs = "",   -- (9 Nov 2026) spells left out of the texts
@@ -813,7 +814,7 @@ end
 -- the seat of a unit whose plate went less than SEATKEEP seconds ago
 function CT:LastSeat(guid)
   local seat = guid and self.seats[guid]
-  if seat and GetTime() - seat.at <= SEATKEEP then return seat end
+  if seat and GetTime() - seat.at <= SEATKEEP + (B.db.sct.hitDelay or 0) then return seat end
 end
 -- every plate on the screen noted while you fight, so a mob dead in one hit has a seat as well
 -- (24 Dec 2026, "1000 adds": all plates in one frame was the biggest spike of the fight) max: so many plates now, the

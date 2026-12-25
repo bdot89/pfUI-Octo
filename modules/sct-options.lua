@@ -772,6 +772,9 @@ BUILD.ctgeneral = function(p)
   Drop(p, "Outline", "A dark edge around the letters makes them easier to read.", CT.OUTLINES, DB, "outline")
   Sld(p, "Text size", "Every combat text this much bigger or smaller.", 0.5, 2, 0.05, DB, "scale", nil, Pct)
   Sld(p, "Speed", "How fast all texts move: below 1 they stay longer, above 1 they pass quicker.", 0.5, 2, 0.05, DB, "speed", nil, Times)
+  Sld(p, "Delay my hits", "Your damage, misses and heals show this much later, so the number lands with the swing instead of "
+    .. "before it. 0 = at once. Damage over time is never held back.", 0, 1, 0.05, DB, "hitDelay", nil,
+    function(v) return (v == 0) and "at once" or string.format("%.2f s", v) end)
   Sld(p, "Fade out over", "The last part of a text's time it fades away in.", 0.05, 0.9, 0.05, DB, "fade", nil, Pct)
   Sld(p, "Most on screen", "When more texts than this are showing, the oldest goes first.", 10, 150, 5, DB, "maxLive")
   Chk(p, "Shadow", "A soft shadow behind the letters.", DB, "shadow")

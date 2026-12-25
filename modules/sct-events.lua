@@ -436,6 +436,11 @@ local KILLWAIT = .5
 local function Alive(rec, now) return rec and rec.o.serial == rec.serial and now - rec.at < 1.5 end
 function EV:Kill(info)
   local now = GetTime()
+  -- (the hit that killed is still waiting: it takes the skull along)
+  for i = table.getn(self.held), 1, -1 do
+    local h = self.held[i]
+    if h.info.amount and info.name and h.info.name == info.name and not h.info.kill then h.info.kill = info return true end
+  end
   local rec = info.name and self.lastOut[info.name]
   if Alive(rec, now) and not rec.o.kill then CT:MarkKill(rec.o) return true end
   table.insert(self.kills, { info = info, at = now })
@@ -461,8 +466,8 @@ function EV:Hit(name, o)
 end
 -- kills nothing on screen could carry
 function EV:LateKills()
-  local now = GetTime()
-  while self.kills[1] and now - self.kills[1].at >= KILLWAIT do
+  local now, wait = GetTime(), KILLWAIT + (B.db.sct.hitDelay or 0)
+  while self.kills[1] and now - self.kills[1].at >= wait do
     local k = table.remove(self.kills, 1)
     k.info.alone = true
     self:Fire("killBlow", k.info)
@@ -478,11 +483,44 @@ function EV.Says(where, what)
   return db[what]
 end
 
+-- (24 Dec 2026, Lo5t1ncyb3r: "the damage number will show a few splits second before the animation is finished") the
+-- server tells of a hit when the swing starts. db.hitDelay holds your own hits, misses and heals back that long; time
+-- already spent adding hits up (mergeTime) counts. Not damage over time: it has no swing.
+EV.held = {}
+EV.HOLD = { outMelee = 1, outSpell = 1, outMiss = 1, outPet = 1, outTotem = 1, outHeal = 1 }
+function EV:Release()
+  local now, i = GetTime(), 1
+  while self.held[i] do
+    local h = self.held[i]
+    if now >= h.due then
+      table.remove(self.held, i)
+      self:Fire(h.key, h.info)
+      -- (the hit was left out by a filter: the killing blow is a line of its own)
+      local k = h.info.kill
+      if k then
+        h.info.kill, k.alone = nil, true
+        self:Fire("killBlow", k)
+      end
+    else
+      i = i + 1
+    end
+  end
+end
+
 function EV:Fire(key, info)
   local db = B.db.sct
   if not db.enabled then return end
   local ev = db.events[key]
   if not ev or not ev.on then return end
+  if (self.HOLD[key] or (key == "killBlow" and db.killStyle ~= "number")) and not info.held and (db.hitDelay or 0) > 0 then
+    local now = GetTime()
+    local due = (info.at or now) + db.hitDelay
+    info.held = true
+    if due > now then
+      table.insert(self.held, { key = key, info = info, due = due })
+      return
+    end
+  end
   if key == "killBlow" and db.killStyle == "number" and not info.alone then
     if self:Kill(info) and ev.sound and ev.sound ~= "none" then CT.PlaySound(ev.sound) end
     return
@@ -571,7 +609,10 @@ function EV:Fire(key, info)
     end
   end
   local o = CT:Show(text, r, g, b, where, opts)
-  if o and amount and info.name and grp == "out" then self:Hit(info.name, o) end
+  if o and info.kill then
+    CT:MarkKill(o)
+    info.kill = nil
+  elseif o and amount and info.name and grp == "out" then self:Hit(info.name, o) end
   if ev.sound and ev.sound ~= "none" then CT.PlaySound(ev.sound) end
   -- crit sounds (ClassicNumbers' crit / huge crit)
   if info.crit and amount and (key == "outMelee" or key == "outSpell" or key == "outPet" or key == "outTotem") then
@@ -604,7 +645,8 @@ function EV:Add(key, info)
       return
     end
     info.count = 1
-    info.due = GetTime() + db.mergeTime
+    info.at = GetTime()
+    info.due = info.at + db.mergeTime
     self.merge[mk] = info
     self.nmerge = self.nmerge + 1
     return
@@ -626,6 +668,7 @@ B:Every(0.05, function()
       end
     end
   end
+  if EV.held[1] then EV:Release() end
   if EV.kills[1] then EV:LateKills() end
   -- power gains held back for "throttle" seconds, then shown as one total
   local th = B.db.sct.throttlePower
@@ -1536,7 +1579,7 @@ B:On("PLAYER_ENTERING_WORLD", function()
 end)
 
 B:On("OBG_ZONE", function()
-  EV.merge, EV.nmerge, EV.power, EV.cds = {}, 0, {}, {}
+  EV.merge, EV.nmerge, EV.power, EV.cds, EV.held = {}, 0, {}, {}, {}
   executeShown = nil
 end)
 

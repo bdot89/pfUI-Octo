@@ -257,6 +257,8 @@ All optional: UpsiUI works without them.
 - 🧭 **The built-in quest helper is called UpsiQuest now** (it is pfQuest by Shagu, with our changes). A pfQuest add-on of your own still wins over it. Every command has an Upsi name too: `/upsiperf`, `/upsicast`, `/upsitheme`... The old `/pf` ones keep working, so your macros stay as they are.
 - 🖼️ **New window skin: UpsiUI**, with the new emblem on top. New players start with it; if you already have a skin, yours stays (switch in Settings > UI look > Skin). The other eight skins carry the new name.
 - 🎄 **Christmas and New Year greetings come from Upsilon and UpsiUI**.
+- 🗺️ **36 new layouts on three pages**, Forever, Forever Classic and Classic: one Forever layout for each class, more for everyone, from calm and modern to round portraits with gryphons. One click each; your old screen is saved first (Layouts & Art).
+- ⏱️ **Delay my hits:** your damage numbers can wait a moment, so they land with the swing instead of before it (Combat Text, off until you want it).
 - 🎯 **Tidier threat meter:** number 1 has a fixed place and never moves, with number 2 right under it. The pull and DoTs lines share a slim panel at the top that always takes the same room, so nothing jumps when they change. Calmer bar colours; Calm bars off (Meters > Threat window > Info lines) brings the full colours back.
 - 🧠 **Half the memory:** the quest database, rankings and long lists are packed now. In our tests a new character's UpsiUI needs about 9 MB instead of 18, and the quest data about 4 MB instead of 35.
 - 🪶 **Lighter at login:** windows, buttons and pages you don't use are made when you first open them, not every time you log in. That is 6,300 pieces instead of 16,300.

@@ -822,6 +822,7 @@ Font	Shown in its own letters. Areas can pick their own on Scroll areas.
 Outline	A dark edge around the letters makes them easier to read.
 Text size	Every combat text this much bigger or smaller.
 Speed	How fast all texts move: below 1 they stay longer, above 1 they pass quicker.
+Delay my hits	Your damage, misses and heals show this much later, so the number lands with the swing instead of before it. 0 = at once. Damage over time is never held back.
 Fade out over	The last part of a text's time it fades away in.
 Most on screen	When more texts than this are showing, the oldest goes first.
 Shadow	A soft shadow behind the letters.
@@ -2321,6 +2322,15 @@ Leveling	Leveling: a big experience bar with numbers, more room for quests, one 
 Combat text too	Every layout has its own: places, sizes, letters, movement and crits made for that spec. Off: combat text stays switched as it is.
 Map, menu and buffs too	The map in the corner with its icons down the side, the small menu over it, your buffs beside it.
 Hide action bars until the mouse is over them	The main bar stays; the cooldown rows show what is ready.
+#P	foreverlayouts	Forever layouts
+#C	
+Forever layouts	One for each class and nine for everyone. Each puts everything somewhere else: map, chat, meters, buffs, quests, bars. Any class can use any of them, with its own spells. Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first.
+#P	foreverclassic	Forever Classic layouts
+#C	
+Forever Classic layouts	The round portraits and gold you know, in Forever's order and calm. Any class can use them, with its own spells. Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first.
+#P	classiclayouts	Classic layouts
+#C	
+Classic layouts	The game's round portraits, gryphons and gold, in twelve arrangements it never had. Any class can use them, with its own spells. Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first.
 #P	sharedscreens	Shared layouts
 #C	
 Shared layouts	Layouts made by other players. Pick class, spec, role or date, or type a name. Click one to use it: your own is saved first, under a name you pick. It is fitted to your screen. Right-click for more.
@@ -3201,21 +3211,22 @@ Solo with a pet too	Out of a group with your pet tanking (Voidwalker, hunter pet
 Update speed	How often the server is asked (seconds). Lower = faster numbers, a little more traffic. Each answer is on screen the moment it arrives.
 Window redraw	How often all meter windows redraw (seconds). Lower = smoother, a little more work.
 #C	
-Top lines	The lines above the players: where you pull aggro, what your DoTs still add, and who pulls next. They share one quiet ground and fill; the mark at a line's left edge and its number say which kind it is.
-#C	Top lines
+Info lines	The panel at the top: where you pull aggro, and what DoTs still add or who pulls next (whoever is soonest). It always takes the same room, so number 1 and everyone under it never move for it.
+#C	Info lines
+Calm bars	Deep bar colours with the full class colour only as a thin line at the bar's end, and info lines as plain words. Off: every bar filled in its full colour.
 Pull line	Where the boss turns to you and how much room is left (its number green with room, gold when close, red past it). With what is on its way: "Pull in 4 s". As the tank: your lead on the next player.
 DoTs line	Whose DoTs take them closest to their pull point - you or anyone - by name in class colour, "in 4 s" when they will pull, and the threat their DoTs still add.
 Next to pull line	Whoever pulls aggro next at their pace within the countdown's seconds (the DoTs line names whose DoTs do it). Each player's line shows their own seconds as well.
 Column headings	Small grey "Threat  %" over the numbers.
 TPS column	Threat per second for everyone, over the last few seconds (it goes first when the window is narrow).
-Ground	Behind the top lines.
-Fill	How far along a line is (your threat towards the pull point).
+Ground	Behind the info lines.
+Fill	How far along a line is (your threat towards the pull point), with Calm bars off.
 Room left	The pull line's number and mark while you have room.
 Getting close	Within 10% of the pull point.
 Past it / countdown	Past the pull point, and every player's seconds before they pull.
 Your DoTs	The DoTs line's mark and number.
 Next to pull	The next-to-pull line's mark and number.
-Back to our colours	Every top-line colour (and the label's safe / close / past colours) back to UpsiUI's own.
+Back to our colours	Every info line's colour (and the label's safe / close / past colours) back to UpsiUI's own.
 #C	
 What is on the way	Like incoming heals on a health bar: the threat your DoTs will still add with the ticks they have left, and the spell you are casting. Warlocks and other DoT classes see when they will pull aggro - even if they stop now - and can stop or move to the tank in time. Learnt from your own ticks and hits in the fight (a DoT counts once it has ticked once).
 #C	What is on the way
@@ -3254,7 +3265,7 @@ Outline
 With aggro: the next player	"Aggro  next 92%" - for tanks.
 ...and their name	"Aggro  next Jaina 92%".
 #C	
-Colours	Safe, near and past your cap: Threat window > Top lines - the label uses the same colours.
+Colours	Safe, near and past your cap: Threat window > Info lines - the label uses the same colours.
 #C	Colours
 Aggro
 #C	
@@ -5253,6 +5264,7 @@ Disable Module chat-plus
 Disable Module chat-raid
 Disable Module chat-whispers
 Disable Module clickcheck
+Disable Module coffee
 Disable Module combo
 Disable Module combo-options
 Disable Module combopoints
@@ -5302,6 +5314,7 @@ Disable Module idtimer-options
 Disable Module infight
 Disable Module keybinds
 Disable Module keymap
+Disable Module layouts-forever
 Disable Module layouts-ready
 Disable Module logsnotice
 Disable Module loot
@@ -5456,7 +5469,6 @@ Disable Skin Macro
 Disable Skin Mailbox
 Disable Skin Merchant
 Disable Skin Opacity
-Disable Skin Options - Interface
 Disable Skin Options - Sound
 Disable Skin Options - Video
 Disable Skin Pet Stable Master

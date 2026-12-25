@@ -2417,6 +2417,23 @@ tests\folder.lua plays the logins and compares. Shared strings are written with 
 pfUI.lua to UpsiUI.lua and change .git\config.
 UpsiUI is the standard window skin (24 Dec 2026, user: "Yes, make it standard"): X.Skin() falls back to "upsi"; pfUI.KeepSkin (pfUI.lua,
 before LoadConfig) writes skin = "xmas" once per account (pfUI_cache.skinkept) for whoever had our version and never picked one.
+Forever, Forever Classic and Classic layouts (24 Dec 2026, NOT seen in game; NEW FILE modules\layouts-forever.lua = full client restart; shiki. on
+Discord: "a layout that looks like wow forever ui"; user: one per class, more for everyone, a page each for Forever, Forever Classic and Classic)
+- 36 layouts: FOREVER 18 (9 class, 9 for all), FOREVERCLASSIC 6, CLASSIC 12, in FV.LIST; looks in LOOKS / CLASSICS / BOTH. Three pages next to
+  Ready-made layouts. They are RL specs with spec.fv: RL.Plan hands over to RL.ForeverPlan (own bar arrangements BARS, everything placed from
+  a corner by spec.at, Fit = nearest free place), RL.Write calls RL.ForeverWrite (FV.Dress), RL.WriteAround calls RL.ForeverAround, RL.Paint
+  calls RL.ForeverPaint. Applying, saving first, going back, macros: all RL's own.
+- Purely looks: FV.Set writes only settings that exist and never one named in FV.NEVER; modules you have on stay on.
+- User rules: no painted health fills or ornate frames of ours ("clean bars are best here"), tints yes; bar textures and gryphons are fine.
+  tint = your own health bar only, others keep class / reaction colours.
+- Frames only Move anything can move (zone name, capture point score, zone map) get a place too (FV.MOVE).
+- A box's art (glow, round portrait) is inside its box: b.i = insets, RL.ForeverInner takes them off before writing.
+- tests\layouts-forever.lua (every class x 9 screens, only looks written, on and back). Pictures: PFUI_SHOT + PFUI_DO, tools\windowshot.html.
+Delay my hits (24 Dec 2026, NOT seen in game; Lo5t1ncyb3r on Discord: "the damage number will show a few splits second before the animation is finished")
+- db.hitDelay (0-1 s, 0 = off; Combat Text > Letters, size and speed). The server tells of a hit when the swing starts. EV:Fire holds EV.HOLD keys
+  (own melee, spells, misses, pet, totem, heals; NOT damage over time or anything done to you) in EV.held, EV:Release shows them (0.05 s clock).
+- Time spent adding hits up (mergeTime, info.at) counts. Sounds go with the number. A kill marks the waiting hit (info.kill); filtered = a line.
+- The seat of a dead mob's plate is kept hitDelay longer. Tests: end of tests\sct.lua.
 
 ## The big clean-up: memory, login, idle work (24-25 Dec 2026, NOT seen in game; user: "find ANYTHING we can save", "every single piece")
 Measured in the simulators, before -> after. Memory in the world without quests (memwalk, Lua 5.0 sizes): new player 18.0 -> 8.7 MB, the

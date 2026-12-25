@@ -22,9 +22,15 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
-  { id = "charfree", page = "stgeneral", card = "Character window", label = "Move freely", ver = "1.7.26",
+  { id = "charfree", page = "stgeneral", card = "Character window", label = "Move freely", ver = "2.0.0",
     text = "The character window sits beside other game windows again; Move freely keeps the old free window (Settings > General)." },
-  { id = "threatcalm", page = "thwindow", card = "Info lines", label = "Calm bars", ver = "1.7.26",
+  { id = "foreverlayouts", page = "foreverlayouts", ver = "2.0.0",
+    text = "Forever layouts: one for each class and nine for everyone, each with its own places and its own look." },
+  { id = "foreverclassic", page = "foreverclassic", ver = "2.0.0", text = "Forever Classic layouts: the old round portraits in Forever's calm order." },
+  { id = "classiclayouts", page = "classiclayouts", ver = "2.0.0", text = "Classic layouts: round portraits, gryphons and gold in twelve arrangements." },
+  { id = "cthitdelay", page = "ctgeneral", label = "Delay my hits", card = "Letters, size and speed", ver = "2.0.0",
+    text = "Delay my hits: your damage numbers wait a moment, so they land with the swing (Combat Text)." },
+  { id = "threatcalm", page = "thwindow", card = "Info lines", label = "Calm bars", ver = "2.0.0",
     text = "Threat window: number 1 has a fixed place with number 2 right under it, the pull and DoTs lines share a slim panel at the top. Calm bars off = the full colours again." },
   { id = "firststeps", page = "home", card = "First steps", label = "First steps", ver = "1.7.25",
     text = "First steps: five short steps that show how UpsiUI works (Home, or /upsiui tutorial)." },

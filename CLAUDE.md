@@ -266,6 +266,8 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2382: Same behaviour, less work: reused aura tables, frame counter, fewer setters and lookups (24 Dec 2026, NOT seen in game)
 - L2400: First steps tutorial (modules/tutorial.lua), extras off after a reset too (24 Dec 2026, NOT seen in game)
 - L2408: Folder UpsiUI or pfUI (folder.lua, settings move, two launcher repos), UpsiQuest, UpsiUI skin (24 Dec 2026, NOT seen in game)
+- L2420: Forever, Forever Classic and Classic layouts, 36 of them on three pages (24 Dec 2026, NOT seen in game; new file = full client restart; layouts-forever.lua, spec.fv, FV.Dress)
+- L2432: Delay my hits, combat text (24 Dec 2026, NOT seen in game; db.hitDelay, EV.HOLD, EV:Release)
 - L2438: Big clean-up: what is made on first use, memory and login numbers, tests\waste.lua (24-25 Dec 2026, NOT seen in game)
 - L2455: Threat window: number 1 never moves, info panel at the top (24 Dec 2026, NOT seen in game)
 - L2459: Coffee button in the options window's header (25 Dec 2026, NOT seen in game; NEW FILE = full client restart; coffee.lua, same icon / words / link as OctoBG and DMorph)
