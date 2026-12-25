@@ -361,6 +361,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-blizzard", "vanilla", f
       for _, f in ipairs(PfBars()) do Away(f) end
       if pfUI.panel and pfUI.panel.microbutton then Away(pfUI.panel.microbutton) end
       Restore(MainMenuBar, true)
+      -- (the bags stand on the game's bar, not in a bar of ours beside it)
+      local bags = pfUI.panel and pfUI.panel.bagbar
+      if bags and bags.Return then bags.Return() Away(bags) end
       for i, n in ipairs({ "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarRight", "MultiBarLeft" }) do
         Restore(_G[n], false)
       end
@@ -389,6 +392,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-blizzard", "vanilla", f
       if SetActionBarToggles then SetActionBarToggles(0, 0, 0, 0) end
       SHOW_MULTI_ACTIONBAR_1, SHOW_MULTI_ACTIONBAR_2, SHOW_MULTI_ACTIONBAR_3, SHOW_MULTI_ACTIONBAR_4 = nil, nil, nil, nil
       for _, f in ipairs(PfBars()) do Back(f) end
+      local bags = pfUI.panel and pfUI.panel.bagbar
+      if bags and bags.Fill then Back(bags) bags.Fill() end
       local mb = pfUI.panel and pfUI.panel.microbutton
       if mb then
         Back(mb)
@@ -457,6 +462,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-blizzard", "vanilla", f
       if MinimapCluster then MinimapCluster:Show() end
       if Minimap_Update then pcall(Minimap_Update) end
       for _, f in pairs({ m, pfUI.tracking or false, pfUI.panel and pfUI.panel.minimap or false, pfUI.addonbuttons or false }) do if f then Away(f) end end
+      if pfUI.addonbuttons and pfUI.addonbuttons.AroundMap then pcall(pfUI.addonbuttons.AroundMap, pfUI.addonbuttons, true) end
     end,
     octo = function()
       local m = pfUI.minimap

@@ -382,6 +382,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
       local n = table.getn(list)
       if n == 0 then return y end
       h = min(g.mid and Px(g, RL.WIDE[kind] * f) or h, floor(w / n))
+      -- (even: every spell row has icons of one size, so the rows are one block)
+      if g.spec.even then
+        for _, other in ipairs({ "main", "util", "save" }) do if string.find(g.spec.rows, other, 1, true) then n = max(n, table.getn(Spells(g, other))) end end
+        h = min(Px(g, RL.WIDE.main * f), floor(w / n))
+        n = table.getn(list)
+      end
       g.add(kind, x1, y, x2, y + h, { n = n, spells = list })
     elseif kind == "dots" then
       g.add(kind, x1, y, x2, y + h, { n = max(1, min(12, floor(w / h))) })
@@ -1857,7 +1863,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     r.lvl = r.lvl or {}
     r.lvl[name] = RL.Leveling() or nil
     r.ver = r.ver or {}
-    r.ver[name] = RL.VERSION
+    r.ver[name] = RL.VersionOf(spec)
     s.bwat = nil
     r.added = r.added or {}
     r.added[name] = {}
@@ -2121,7 +2127,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
       elseif fv then
         -- (a wide screen: what stands left or right of its middle is pushed in as one)
         if big then
-          if x1 + x2 - w > w * .5 then x1, x2 = x1 - off, x2 - off elseif x1 + x2 - w < -w * .5 then x1, x2 = x1 + off, x2 + off end
+          if x1 + x2 - w > w * .35 then x1, x2 = x1 - off, x2 - off elseif x1 + x2 - w < -w * .35 then x1, x2 = x1 + off, x2 + off end
         end
       elseif b.id == "map" or b.id == "menu" or b.id == "buffs" or b.id == "meter1" or b.id == "meter2" or b.id == "quests" then x1, x2 = x1 - off, x2 - off
       elseif b.id == "chat" then x1, x2 = x1 + off, x2 + off end
@@ -2403,9 +2409,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
   -- another button size than the one picked: asked at once when it is picked, and once after a login
   -- (raise it when what a layout arranges changes: a layout made before is offered the new one once)
   RL.VERSION = 3 -- (3: your macros come along, 24 Dec 2026)
+  RL.GAMEVERSION = 4 -- (of those on the game's own frames; 4: one block of spells, bags on the bar, tidy map, 25 Dec 2026)
+  function RL.VersionOf(spec) return spec and spec.game and RL.GAMEVERSION or RL.VERSION end
   function RL.Old()
     local r, s = RL.Store()
-    return r.made[s.current] and (r.ver or {})[s.current] ~= RL.VERSION and true or false
+    return r.made[s.current] and (r.ver or {})[s.current] ~= RL.VersionOf(SpecOf(RL.Now())) and true or false
   end
   function RL.OtherSize()
     local r, s = RL.Store()
@@ -2418,7 +2426,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     if not spec or not (RL.OtherSize() or RL.Old()) then return end
     local r, s = RL.Store()
     if RL.Old() then
-      local ask3 = RL.Redo(spec, "Update " .. s.current .. "?", "New for it: its own combat text, and places for BigWigs, DoTs, loot rolls and the small frames. A copy of it as it is now is saved first. Its name:")
+      local ask3 = RL.Redo(spec, "Update " .. s.current .. "?", (spec.game and "New for it: your spells in one neat block, bags back on the bar, tidy buttons round the map."
+        or "New for it: its own combat text, and places for BigWigs, DoTs, loot rolls and the small frames.") .. " A copy of it as it is now is saved first. Its name:")
       if ask3 then ask3.go.label:SetText("Update it") end
       return ask3
     end
@@ -2448,7 +2457,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
       pfUI.api.libclient.Stop(this)
       local old, new = RL.Misfit()
       local r, st = RL.Store()
-      local mark = st.current .. RL.Choice() .. RL.VERSION
+      local mark = st.current .. RL.Choice() .. RL.VersionOf(SpecOf(RL.Now()))
       if old and r.asked ~= new then
         r.asked, r.askedsize = new, mark
         RL.Fit()

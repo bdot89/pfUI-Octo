@@ -661,6 +661,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
     local needs = L.ApplyCfg(L.Cfg(s, target))
     Place()
     if pfUI.blizz and pfUI.blizz.Settle then pfUI.blizz.Settle() end
+    if pfUI.readylayouts and pfUI.readylayouts.Tidy then pcall(pfUI.readylayouts.Tidy) end
     -- (the arrow's window as this layout had it: meters docked in it or not)
     if pfUI.panel and pfUI.panel.ArrowRefresh then pcall(pfUI.panel.ArrowRefresh) end
     if pfUI.meters and pfUI.meters.ShowAll then pfUI.meters.ShowAll(target.meters ~= "0") end

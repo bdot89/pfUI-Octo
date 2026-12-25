@@ -55,9 +55,24 @@ for _, sp in ipairs(all) do
         for _, id in ipairs({ "tot", "xp", "menu" }) do
           if not plan[id] and not (id == "tot" and sp.game or id ~= "tot" and bars) then table.insert(bad, at .. ": no " .. id) end
         end
-        for _, id in ipairs({ "player", "target", "cast", "tcast", "bar1", "bar3", "bar5", "bar6", "map", "buffs", "main", "power",
+        for _, id in ipairs({ "player", "target", "cast", "tcast", "bar1", "bar3", "bar5", "bar6", "map", "buffs", "main",
           "textin", "textout", "textheal", "textnote", "bwbars", "bwtext", "chat", "meter1", "quests", "rolls" }) do
           if not plan[id] then table.insert(bad, at .. ": no " .. id) end
+        end
+        -- (the game's frame has your mana already: no second bar; one block of spells, all icons one size)
+        if (plan.power and true or false) == (sp.game and true or false) then table.insert(bad, at .. ": mana bar") end
+        if sp.game then
+          local size
+          for _, id in ipairs({ "main", "util", "save" }) do
+            local b = plan[id]
+            if b then
+              if size and size ~= b.y2 - b.y1 then table.insert(bad, at .. ": icons of two sizes") end
+              size = b.y2 - b.y1
+              if b.n * size > b.x2 - b.x1 then table.insert(bad, at .. ": " .. id .. " wider than the block") end
+            end
+          end
+          if (plan.dock and true or false) ~= (bars and true or false) then table.insert(bad, at .. ": the small buttons' place") end
+          if bars and (plan.bar3.x1 < 3 or plan.bar3.x2 > s[1] - 3) then table.insert(bad, at .. ": the side bar touches the edge") end
         end
         if sp.pl[2] == sp.tg[2] and sp.pl[3] == sp.tg[3] and not s[3] and not s[4] and plan.player.y1 ~= plan.target.y1 then
           table.insert(bad, at .. ": you and your target are not level")

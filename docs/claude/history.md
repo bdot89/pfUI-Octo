@@ -2474,3 +2474,15 @@ modules\coffee.lua (pfUI.coffee): yellow cup left of the cog in the options wind
 - Same day, seen in game (user: text too small, address cut off): bigger box, the address box 312 px with letters that grow with the text size. The
   panel also says the hours of work (CO.HOURS, written by tools/WorkHours.pl from our saves in git and the work logs of every account on this PC: run it before a release) and when the
   maker is around most (CO.FROM / CO.TO in UTC, shown in the player's own clock, green while it is that time; nothing is sent or asked).
+
+## Classic layouts rearranged (25 Dec 2026, from the user's own picture: "they aint great we need to make them better")
+The previews only drew the layout's own boxes, so nobody saw what else stood on the screen. Now:
+- spec.even: main / util / save rows have icons of ONE size, the swing timer and debuffs are as wide as the longest row; no power row in the
+  14 layouts on the game's frames (its own player frame has the mana bar). Classic looks write in the game's own fonts ("@FRIZQT__").
+- Bags: pfUI.panel.bagbar.Return() puts the game's bag buttons back in their slots on MainMenuBar when S.actionbars is Blizzard's (whoever uses
+  it, not only these layouts), .Fill() takes them into our bar again.
+- pfUI.addonbuttons:AroundMap(): on the game's map, add-on buttons stand evenly on its edge (SLOTS), clear of the game's own buttons and the
+  screen's edge. RestoreButton put them where OUR map had been (SafePoint is in screen units), hence the heap. Only again when one comes or goes.
+- L.FIXED (gear, meters, layout button) keep one saved place in all layouts; RL.Tidy() moves those lying under the bar to plan.dock (saved as
+  C.position.pfLayoutDock, not a frame) and back with the next layout. Nothing of the user's own places is written.
+- RL.GAMEVERSION: only layouts on the game's frames offer "Update it" at login. tests\classic-tidy.lua; quick picture check: PFUI_SHOT + RL.Paint.

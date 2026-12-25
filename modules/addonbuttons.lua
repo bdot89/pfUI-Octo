@@ -557,6 +557,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("addonbuttons", "vanilla:tbc"
     this.count = (this.count or 0) + 1
     if not pfUI.addonbuttons:IsShown() and math.mod(this.count, 3) == 1 then
       pfUI.addonbuttons:ProcessButtons()
+      -- (the game's map: buttons made in the first minute after login join the others)
+      if this.count < 22 then pcall(pfUI.addonbuttons.AroundMap, pfUI.addonbuttons) end
     end
     for name in pairs(pfUI_cache["abuttons"]["hide"]) do
       local f = _G[name]
@@ -575,6 +577,87 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("addonbuttons", "vanilla:tbc"
     end
     self.buttons = {}
     self:Hide()
+  end
+
+  -- (25 Dec 2026, user's picture: with the game's map every add-on button lay in one heap where our map had been) Round
+  -- the game's map they stand on its edge, evenly: { angle, distance from its middle }. Left of it first, then a second
+  -- ring; the corner with the zoom buttons, the tracking and the battle buttons stay clear. A place off the screen or
+  -- on one of the game's own buttons is passed over.
+  pfUI.addonbuttons.SLOTS = {}
+  for _, ring in ipairs({ { 80, 181, 162, 200, 258, 277 }, { 109, 180, 165, 195, 150, 210, 345, 0, 330, 15, 315, 225, 240, 255, 270, 285, 300 },
+      { 138, 180, 168, 192, 156, 204, 216, 228, 240, 252, 264, 276, 288, 300, 312, 324, 336, 348, 0 } }) do
+    for i = 2, table.getn(ring) do table.insert(pfUI.addonbuttons.SLOTS, { ring[i], ring[1] }) end
+  end
+  local GAMES = { MinimapZoomIn = true, MinimapZoomOut = true, MiniMapTrackingFrame = true, MiniMapMailFrame = true, MinimapToggleButton = true,
+    MiniMapMeetingStoneFrame = true, MiniMapBattlefieldFrame = true, TWMiniMapBattlefieldFrame = true, GameTimeFrame = true, MiniMapWorldMapButton = true,
+    MinimapZoneTextButton = true, MinimapBackdrop = true, pfMinimapButton = true }
+  local function OnEdge()
+    local out, seen = {}, {}
+    local function Add(f)
+      local name = type(f) == "table" and f.GetName and f:GetName()
+      if name and not seen[name] and not GAMES[name] and not pfUI_cache["abuttons"]["hide"][name] then seen[name] = true table.insert(out, name) end
+    end
+    local kept = pfUI.addonbuttons.buttons
+    pfUI.addonbuttons.buttons = {}
+    ScanForButtons()
+    for _, name in ipairs(pfUI.addonbuttons.buttons) do Add(_G[name]) end
+    pfUI.addonbuttons.buttons = kept
+    for _, name in ipairs(pfUI_cache["abuttons"]["add"]) do
+      local f = _G[name]
+      if type(f) == "table" and f.IsVisible and f:IsVisible() and f.SetPoint then Add(f) end
+    end
+    table.sort(out)
+    return out
+  end
+  function pfUI.addonbuttons:AroundMap(anew)
+    if not (pfUI.blizz and pfUI.blizz.IsBlizz and pfUI.blizz.IsBlizz("minimap")) or not Minimap:IsVisible() then return end
+    local list = OnEdge()
+    -- (only when one has come or gone: one you dragged stays where you put it)
+    local all = table.concat(list, ",")
+    if all == self.round and not anew then return end
+    self.round = all
+    local cx, cy = Minimap:GetCenter()
+    local ms, us = Minimap:GetEffectiveScale(), UIParent:GetEffectiveScale()
+    if not cx or not ms or ms <= 0 then return end
+    local W, H = pfUI.api.ScreenSize()
+    -- (not known yet: every place counts as on the screen)
+    if W <= 0 or H <= 0 then W, H = 1e6, 1e6 end
+    W, H = W * us / ms, H * us / ms
+    -- the game's own buttons round its map, the ones that show now
+    local own = {}
+    for name in pairs(GAMES) do
+      local f = _G[name]
+      if name ~= "MinimapBackdrop" and name ~= "MinimapZoneTextButton" and f and f.IsVisible and f:IsVisible() and f.GetLeft and f:GetLeft() then
+        local s = f:GetEffectiveScale() / ms
+        table.insert(own, { (f:GetLeft() + f:GetRight()) / 2 * s - cx, (f:GetTop() + f:GetBottom()) / 2 * s - cy })
+      end
+    end
+    local at, slots = 1, self.SLOTS
+    for _, name in ipairs(list) do
+      local x, y
+      while slots[at] and not x do
+        local a = math.rad(slots[at][1])
+        local dx, dy = math.cos(a) * slots[at][2], math.sin(a) * slots[at][2]
+        local free = cx + dx >= 14 and cx + dx <= W - 14 and cy + dy >= 14 and cy + dy <= H - 14
+        for _, o in ipairs(own) do if (o[1] - dx) * (o[1] - dx) + (o[2] - dy) * (o[2] - dy) < 24 * 24 then free = false end end
+        if free then x, y = dx, dy end
+        at = at + 1
+      end
+      if not x then return end
+      local f = _G[name]
+      BackupButton(f)
+      local top = GetTopFrame(f)
+      local s = f:GetEffectiveScale() / ms
+      if s > 0 then
+        f:ClearAllPoints()
+        f:SetPoint("CENTER", Minimap, "CENTER", x / s, y / s)
+        if top ~= f then
+          local ts = top:GetEffectiveScale() / ms
+          top:ClearAllPoints()
+          top:SetPoint("CENTER", Minimap, "CENTER", x / (ts > 0 and ts or 1), y / (ts > 0 and ts or 1))
+        end
+      end
+    end
   end
 
   function pfUI.addonbuttons:ProcessButtons()

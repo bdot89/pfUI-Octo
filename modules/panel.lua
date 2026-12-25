@@ -1272,28 +1272,56 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
     bar:SetPoint("TOP", above, "BOTTOM", 0, -2*default_border)
     bar:SetFrameStrata("MEDIUM")
     bar:SetHeight(26)
-    local x = 2
-    for i = 1, table.getn(names) do
-      local button = _G[names[i]]
-      if button then
-        local w = names[i] == "KeyRingButton" and 10 or 22
-        button:SetParent(bar)
-        button:ClearAllPoints()
-        button:SetPoint("LEFT", bar, "LEFT", x, 0)
-        button:SetScale(1)
-        button:SetWidth(w)
-        button:SetHeight(22)
-        local icon = _G[names[i] .. "IconTexture"]
-        if icon then icon:SetTexCoord(.08, .92, .08, .92) end
-        local nt = _G[names[i] .. "NormalTexture"]
-        if nt then nt:SetAlpha(0) end
-        -- a frame moved out of a hidden parent needs Hide()+Show() on 1.12
-        button:Hide()
-        button:Show()
-        x = x + w + 2
-      end
+    -- a button's icon, its ring and its size: in our bar, or as the game made it
+    local function Dress(name, button, w, h, cut, alpha)
+      button:SetScale(1)
+      button:SetWidth(w)
+      button:SetHeight(h)
+      local icon, nt = _G[name .. "IconTexture"], _G[name .. "NormalTexture"]
+      if icon then icon:SetTexCoord(cut, 1 - cut, cut, 1 - cut) end
+      if nt then nt:SetAlpha(alpha) end
     end
-    bar:SetWidth(x)
+    function bar.Fill()
+      local x = 2
+      for i = 1, table.getn(names) do
+        local button = _G[names[i]]
+        if button then
+          local w = names[i] == "KeyRingButton" and 10 or 22
+          button:SetParent(bar)
+          button:ClearAllPoints()
+          button:SetPoint("LEFT", bar, "LEFT", x, 0)
+          Dress(names[i], button, w, 22, .08, 0)
+          -- a frame moved out of a hidden parent needs Hide()+Show() on 1.12
+          button:Hide()
+          button:Show()
+          x = x + w + 2
+        end
+      end
+      bar:SetWidth(x)
+    end
+    -- (25 Dec 2026, user's picture: the bags in a loose strip, five empty holes on the gryphon bar) Blizzard's bar is in
+    -- use: its bag buttons back in their slots. Places and sizes from MainMenuBarBagButtons.xml.
+    function bar.Return()
+      local home = _G.MainMenuBarArtFrame or _G.MainMenuBar
+      if not home then return end
+      for i = 1, table.getn(names) do
+        local name = names[i]
+        local button = _G[name]
+        if button then
+          local keys = name == "KeyRingButton"
+          button:SetParent(home)
+          button:ClearAllPoints()
+          if i == 1 then button:SetPoint("BOTTOMRIGHT", home, "BOTTOMRIGHT", -6, 2)
+          else button:SetPoint("RIGHT", _G[names[i - 1]], "LEFT", -5, 0) end
+          Dress(name, button, keys and 18 or 37, keys and 39 or 37, 0, 1)
+          button:Hide()
+          if not keys then button:Show() end
+        end
+      end
+      -- (the key ring shows by the game's own rule: once you have a key)
+      if type(_G.MainMenuBar_UpdateKeyRing) == "function" then pcall(_G.MainMenuBar_UpdateKeyRing) end
+    end
+    bar.Fill()
     CreateBackdrop(bar, default_border)
     UpdateMovable(bar)
   end
