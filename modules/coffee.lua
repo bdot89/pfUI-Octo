@@ -16,13 +16,36 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("coffee", "vanilla:tbc", func
   CO.TITLE = "Enjoying UpsiUI?"
   CO.TEXT = "I make my add-ons in my free time, and they are free and will stay free. If they make your game better, "
     .. "a coffee helps me keep building and fixing them. Thank you for your support!"
-  -- text, size, colour, room above it
+  -- (25 Dec 2026, user: "add here maybe when im active ? and replying how many hours the addon has been worked on")
+  -- Hours of work, from the times of the saves in git: tools\Make-WorkHours.ps1 writes this line, run it before a release.
+  CO.HOURS, CO.SINCE = 290, "October 2026"
+  -- When the maker is around most, in hours of UTC (winter; an hour earlier in summer). Shown in the player's own clock:
+  -- worked out on this PC, nothing is asked or sent.
+  CO.FROM, CO.TO = 20, 24
+
+  -- text for the active hours, and true while it is that time now
+  function CO.Active()
+    local now, utc, mon = date and date("%H:%M"), date and date("!%H:%M"), date and tonumber(date("!%m"))
+    local _, _, h, m = string.find(now or "", "^(%d+):(%d+)")
+    local _, _, uh, um = string.find(utc or "", "^(%d+):(%d+)")
+    if not (h and uh and mon) then return "Active and replying: every day" end
+    local mine, theirs = h * 60 + m, uh * 60 + um
+    local off = mine - theirs - ((mon > 3 and mon < 11) and 60 or 0)
+    local from, to = math.mod(CO.FROM * 60 + off + 2880, 1440), math.mod(CO.TO * 60 + off + 2880, 1440)
+    local function Clock(t) return string.format("%02d:%02d", math.floor(t / 60), math.mod(t, 60)) end
+    local on = math.mod(mine - from + 1440, 1440) < math.mod(to - from + 1440, 1440)
+    return (on and "Usually active and replying right now: " or "Active and replying most: ") .. Clock(from) .. " - " .. Clock(to), on
+  end
+
+  -- text (or a function giving text, and a colour of its own), size, colour, room above it
   CO.HOVER = {
     { "Support our projects!", 22, 1, .87, 0 },
     { "Support your future!", 18, 1, 1, 1 },
     { "Highly active!", 15, .55, .9, .55, 8 },
     { "Fast response to requests!", 15, .55, .9, .55 },
     { "Even faster bug fixing!", 15, .55, .9, .55 },
+    { function() return "About " .. CO.HOURS .. " hours of work since " .. CO.SINCE end, 15, 1, 1, 1, 8 },
+    { CO.Active, 15, 1, 1, 1 },
     { "Look at our page for future projects!", 15, 1, .87, 0, 8 },
     { "UpsiUI is free and stays free.", 12, .75, .77, .82, 8 },
     { "Click if you would like to support it.", 12, .75, .77, .82 },
@@ -58,11 +81,22 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("coffee", "vanilla:tbc", func
       local h = Panel("TOOLTIP")
       Icon(h, 56):SetPoint("TOPLEFT", h, "TOPLEFT", 14, -14)
       h.lines = {}
-      for i, l in ipairs(CO.HOVER) do h.lines[i] = Words(h, l[1], l[2], l[3], l[4], l[5]) end
+      for i, l in ipairs(CO.HOVER) do h.lines[i] = Words(h, type(l[1]) == "string" and l[1] or "", l[2], l[3], l[4], l[5]) end
       CO.hover = h
     end
     local h, s = CO.hover, W.TextScale()
-    if h.scaled ~= s then -- (the window's text size can change while it is open)
+    local said = ""
+    for i, l in ipairs(CO.HOVER) do
+      if type(l[1]) == "function" then
+        local text, on = l[1]()
+        h.lines[i]:SetText(text)
+        if on then h.lines[i]:SetTextColor(.55, .9, .55) else h.lines[i]:SetTextColor(l[3], l[4], l[5]) end
+        said = said .. text
+      end
+    end
+    -- (laid out again when the window's text size or the changing lines are not the ones it was made for)
+    if h.scaled ~= s or h.said ~= said then
+      h.said = said
       h.scaled = s
       local y, wide = 14, 0
       for i, l in ipairs(CO.HOVER) do
@@ -95,15 +129,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("coffee", "vanilla:tbc", func
   local function Box()
     local box = Panel("FULLSCREEN_DIALOG")
     box:EnableMouse(true)
-    box:SetWidth(330)
-    local icon = Icon(box, 32)
+    box:SetWidth(440)
+    local icon = Icon(box, 40)
     icon:SetPoint("TOPLEFT", box, "TOPLEFT", 12, -10)
-    Words(box, CO.TITLE, 14, K.text[1], K.text[2], K.text[3]):SetPoint("LEFT", icon, "RIGHT", 8, 0)
-    local text = Words(box, CO.TEXT, 11, K.text[1], K.text[2], K.text[3])
-    text:SetPoint("TOPLEFT", box, "TOPLEFT", 12, -50)
-    text:SetWidth(306)
+    Words(box, CO.TITLE, 20, K.text[1], K.text[2], K.text[3]):SetPoint("LEFT", icon, "RIGHT", 10, 0)
+    local text = Words(box, CO.TEXT, 14, K.text[1], K.text[2], K.text[3])
+    text:SetPoint("TOPLEFT", box, "TOPLEFT", 14, -60)
+    text:SetWidth(412)
     box.text = text
-    local link = W.EditBox(box, 220)
+    local link = W.EditBox(box, 312)
+    link:SetHeight(24)
     link:SetText(CO.LINK)
     link:SetScript("OnTextChanged", function() -- (to copy from, not to type in)
       if this:GetText() ~= CO.LINK then
@@ -113,12 +148,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("coffee", "vanilla:tbc", func
     end)
     link:SetScript("OnEscapePressed", function() box:Hide() end)
     box.link = link
-    local copy = W.Button(box, "Copy link", 78, 20)
+    local copy = W.Button(box, "Copy link", 92, 24)
+    W.Font(copy.label, 13)
     copy:SetPoint("LEFT", link, "RIGHT", 8, 0)
     copy:SetScript("OnClick", CO.Copy)
     box.copy = copy
-    box.said = Words(box, "", 11, K.dim[1], K.dim[2], K.dim[3])
-    box.said:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 12, 11)
+    box.said = Words(box, "", 13, K.dim[1], K.dim[2], K.dim[3])
+    box.said:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 14, 12)
     box:SetScript("OnHide", function()
       link:ClearFocus()
       this:Hide() -- (closed with the window: not open again with it)
@@ -130,11 +166,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("coffee", "vanilla:tbc", func
     if CO.box and CO.box:IsShown() then CO.box:Hide() return end
     if CO.hover then CO.hover:Hide() end
     if not CO.box then Box() end
-    -- the text (three lines of our font, one to spare), the link, the note
+    -- the text (a bit over four lines of our font), the link, the note
     local s = W.TextScale()
-    local under = 11 + math.ceil(11 * s) + 8
-    CO.box.link:SetPoint("BOTTOMLEFT", CO.box, "BOTTOMLEFT", 12, under)
-    CO.box:SetHeight(50 + math.ceil(math.ceil(3.4 * s) * 11 * s * 1.2) + 6 + 20 + under)
+    local under = 12 + math.ceil(13 * s) + 9
+    CO.box.link:SetFont(W.UIFont(), 13 * s, "") -- (the whole address has to fit: its start scrolled away at 220 px)
+    CO.box.link:SetPoint("BOTTOMLEFT", CO.box, "BOTTOMLEFT", 14, under)
+    CO.box:SetHeight(60 + math.ceil(math.ceil(4.4 * s) * 14 * s * 1.2) + 8 + 24 + under)
     CO.box.said:SetText("Copy the link and open it in your browser.")
     CO.box:Show()
     -- (the link is marked at once, and Escape closes the box)

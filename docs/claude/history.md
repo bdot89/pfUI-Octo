@@ -2445,3 +2445,6 @@ modules\coffee.lua (pfUI.coffee): yellow cup left of the cog in the options wind
   with the link. CO.LINK is the one place for the address; empty = no button. Never opens or prints by itself.
 - Icon (img\octo\coffee.tga = OctoBG\media\coffee.tga, Buy Me a Coffee's own cup, the user's choice), words and link are the same in OctoBG and
   DMorph: change them together. tests\coffee.lua.
+- Same day, seen in game (user: text too small, address cut off): bigger box, the address box 312 px with letters that grow with the text size. The
+  panel also says the hours of work (CO.HOURS, written by tools\Make-WorkHours.ps1 from the saves in git: run it before a release) and when the
+  maker is around most (CO.FROM / CO.TO in UTC, shown in the player's own clock, green while it is that time; nothing is sent or asked).
