@@ -225,7 +225,13 @@ function TL.Load(name, again)
   -- (the files run inside whatever event is being handled: its arguments must be the same afterwards)
   local e = event
   local a, b, c, d, f, g, h, i, j = arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9
-  local ok, loaded = pcall(LoadAddOn, name)
+  local ok, loaded, why = pcall(LoadAddOn, name)
+  -- (its box in the game's AddOns list is not ticked: the game refuses it. Who picked the language or switched the translator on
+  -- wants it: ticked here, which counts at once - WoW.exe 0x51E470 reads the same list 0x51EA20 writes)
+  if ok and not loaded and why == "DISABLED" and EnableAddOn then
+    EnableAddOn(name)
+    ok, loaded = pcall(LoadAddOn, name)
+  end
   setglobal("event", e)
   setglobal("arg1", a) setglobal("arg2", b) setglobal("arg3", c) setglobal("arg4", d) setglobal("arg5", f)
   setglobal("arg6", g) setglobal("arg7", h) setglobal("arg8", i) setglobal("arg9", j)

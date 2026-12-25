@@ -249,6 +249,13 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.6
+
+No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- ✅ **No boxes to tick for a language or the chat translator:** pick your language in UpsiUI, or turn the translator on, and UpsiUI ticks that one in the game's AddOns list itself. Until now an unticked box kept the texts in English.
+- 💬 **The chat translator is one tick now:** tick **Chat translator** on the Octo Installer's DLLs page (3.6.2), then turn it on in Chat > Translator. An older WoWTranslate add-on is switched off for you. Nobody who does not tick it gets the DLL, and English players run nothing of it.
+
 ## 📜 New in 2.0.5
 
 **New files: close the game completely, then start it again.** Playing in another language and updating with OctoLauncher only? Close the game and double-click **`Add languages.bat`** in the folder `Interface\AddOns\UpsiUI` once. Octo Installer does it for you.

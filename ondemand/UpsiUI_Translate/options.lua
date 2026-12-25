@@ -20,8 +20,10 @@ function T.Page(p, O, W)
   W.Card(p, "Set it up", { tip = "Three steps, only once. Each one turns green by itself when it is done." })
   W.Live(p, function()
     local s = T.State()
-    if s == "dll" then return "|cffffcc441. Install:|r open the Octo Installer, tick WoWTranslate under Optional extras and press Install. Then start the game again." end
-    if s == "rival" then return "|cffffcc441. One more click:|r the WoWTranslate add-on came along and is not needed. Switch it off with the button below, then reload." end
+    if s == "dll" then return "|cffffcc441. Install:|r close the game, open the Octo Installer, tick Chat translator on the DLLs page and press Install. Then start the game again." end
+    if s == "rival" and S().enable == "1" then
+      return "|cffffcc441. Almost there:|r an older translation add-on (WoWTranslate) was switched off for you. Close this window and say yes to the reload."
+    end
     return "|cff55ff551. Installed.|r"
   end, 2)
   W.Live(p, function()
@@ -44,10 +46,6 @@ function T.Page(p, O, W)
       T.Test(function() if O.Refresh then O:Refresh() end end)
     end, 130, "Made-up players write in your chat window and get their translation. Only you see them; nothing is sent to the chat." },
   }
-  if T.Rival() then
-    table.insert(row, { "Switch the WoWTranslate add-on off", function() if DisableAddOn then DisableAddOn("WoWTranslate") end pfUI.gui.settingChanged = true end, 240,
-      "UpsiUI has its own translator. Takes a reload: the options window offers it when you close it." })
-  end
   W.Buttons(p, row)
   W.Card(p, "How to use it", { tip = "Reading works by itself; writing is one click." })
   W.Note(p, "Reading: nothing to do. A line in another language gets its translation right under it.")

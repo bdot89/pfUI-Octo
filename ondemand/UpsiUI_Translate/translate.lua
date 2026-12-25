@@ -588,6 +588,11 @@ ev:SetScript("OnEvent", function()
 end)
 function T.Apply()
   ev:UnregisterAllEvents()
+  -- (25 Dec 2026, user: "easy and bullet proof") the DLL's own add-on reads the same answers: who turns ours on needs no second step
+  if S().enable == "1" and T.Rival() and DisableAddOn then
+    DisableAddOn("WoWTranslate")
+    if pfUI.gui then pfUI.gui.settingChanged = true end
+  end
   T.on = S().enable == "1" and T.Here() and not T.Rival() and T.SetEngine() or nil
   if T.on then
     for e, d in pairs(EVENTS) do if S()[d[1]] == "1" then ev:RegisterEvent(e) end end

@@ -9677,7 +9677,6 @@ add("ruRU", {
 ["Switch it off: UpsiUI options > OctoRanks."]="Выключить: опции UpsiUI > OctoRanks.",
 ["Switch off"]="Выключить",
 ["Switch setups per character or role."]="Меняйте настройки для персонажа или роли.",
-["Switch the WoWTranslate add-on off"]="Выключить модификацию WoWTranslate",
 ["Switch the translator on first."]="Сначала включите переводчик.",
 ["Switch to %s?\n\n%s, the layout you are in, is saved first."]="Переключиться на %s?\n\nТекущая раскладка %s сначала будет сохранена.",
 ["Switch to it..."]="Переключиться на неё...",
@@ -10040,9 +10039,9 @@ add("ruRU", {
 ["The Grizzled Den"]="Седое логово",
 ["The Hambringer"]="Ветчиносец",
 ["The Harborage"]="Убежище",
+["The Hatchery"]="Инкубатор",
 })
 add("ruRU", {
-["The Hatchery"]="Инкубатор",
 ["The Headland"]="Мыс",
 ["The Heroic"]="Героический",
 ["The Hidden Grove"]="Скрытая роща",
@@ -10542,9 +10541,9 @@ add("ruRU", {
 ["This place keeps UpsiUI's own font, whatever Everything says."]="Это место сохраняет собственный шрифт UpsiUI, что бы ни стояло в разделе «Всё».",
 ["This place keeps UpsiUI's own style, whatever Everything says."]="Это место сохраняет собственный стиль UpsiUI, что бы ни стояло в разделе «Всё».",
 ["This quest has no objectives to track"]="В этом задании нет отслеживаемых целей.",
+["This raid's boss list comes from %s - open it again while they're online."]="Список боссов этого рейда присылает %s - откройте рейд снова, когда отправитель будет в сети.",
 })
 add("ruRU", {
-["This raid's boss list comes from %s - open it again while they're online."]="Список боссов этого рейда присылает %s - откройте рейд снова, когда отправитель будет в сети.",
 ["This rule on or off."]="Включает или выключает это правило.",
 ["This skin lays the window out differently.\nReload the UI now to finish?"]="Это оформление иначе располагает окно.\nПерезагрузить интерфейс сейчас, чтобы завершить?",
 ["This slot's queue on or off (Alt-click its trinket on the trinket bar does the same)."]="Очередь этой ячейки вкл. или выкл. (то же делает Alt + щелчок по аксессуару на панели аксессуаров).",
@@ -11044,9 +11043,9 @@ add("ruRU", {
 ["UpsiQuest's clean-up"]="очистка UpsiQuest",
 ["UpsiQuest's data read"]="данные UpsiQuest прочитаны",
 ["UpsiQuest's database has no place for that one."]="В базе UpsiQuest нет места для этого задания.",
+["UpsiQuest's files"]="файлы UpsiQuest",
 })
 add("ruRU", {
-["UpsiQuest's files"]="файлы UpsiQuest",
 ["UpsiQuest's nameplate icons are on again."]="Значки UpsiQuest на индикаторах здоровья снова включены.",
 ["UpsiQuest's own window"]="Собственное окно UpsiQuest",
 ["UpsiQuest: %s. (Takes a reload.)"]="UpsiQuest: %s. (Нужна перезагрузка.)",
@@ -11058,7 +11057,6 @@ add("ruRU", {
 ["UpsiUI bars"]="Полосы UpsiUI",
 ["UpsiUI colours: the colours of Action Bars > Buttons > Cooldowns (minutes, hours, the last seconds). Fade: green when fresh, yellow at half, red at the end."]="Цвета UpsiUI: цвета из Панели команд > Кнопки > Перезарядка (минуты, часы, последние секунды). Плавно: зелёный в начале, жёлтый на половине, красный в конце.",
 ["UpsiUI demo"]="Демо UpsiUI",
-["UpsiUI has its own translator. Takes a reload: the options window offers it when you close it."]="У UpsiUI свой переводчик. Нужна перезагрузка: окно настроек предложит её при закрытии.",
 ["UpsiUI is free and stays free."]="UpsiUI бесплатен и останется бесплатным.",
 ["UpsiUI is in the folder |cffff6060%s|r, so it can't start.\n\n1. Close the game.\n2. In Interface\\AddOns, rename |cffff6060%s|r to |cff33b3ffUpsiUI|r.\n3. If you renamed a .toc file inside it, rename it back to UpsiUI.toc.\n4. Start the game from OctoLauncher.\n\nOr install it with OctoLauncher: Addons, Add custom git addon, https://github.com/bdot89/UpsiUI"]="Папка с UpsiUI называется |cffff6060%s|r, поэтому он не может запуститься.\n\n1. Закройте игру.\n2. В Interface\\AddOns переименуйте |cffff6060%s|r в |cff33b3ffUpsiUI|r.\n3. Если вы переименовали внутри файл .toc, верните ему имя UpsiUI.toc.\n4. Запустите игру через OctoLauncher.\n\nИли установите его через OctoLauncher: Addons, Add custom git addon, https://github.com/bdot89/UpsiUI",
 ["UpsiUI is in two folders: |cff33b3ff%s|r (the right one, in use) and |cffff6060%s|r.\n\nClose the game and delete the folder |cffff6060%s|r in Interface\\AddOns."]="UpsiUI лежит в двух папках: |cff33b3ff%s|r (правильная, используется) и |cffff6060%s|r.\n\nЗакройте игру и удалите папку |cffff6060%s|r в Interface\\AddOns.",
@@ -11546,10 +11544,10 @@ add("ruRU", {
 ["Worst frame: up to 33 ms you hardly notice, from 50 ms on you see a stutter."]="Худший кадр: до 33 мс почти незаметно, от 50 мс виден рывок.",
 ["Worth it? Switch it off, check again in the same place, and compare the FPS."]="Стоит ли того? Выключите, проверьте снова на том же месте и сравните FPS.",
 ["Worth now:  %s   |cff9a9aa0=  gold|r %s  |cff9a9aa0+ bags|r %s  |cff9a9aa0+ on the auction house|r %s"]="Состояние сейчас:  %s   |cff9a9aa0=  золото|r %s  |cff9a9aa0+ сумки|r %s  |cff9a9aa0+ на аукционе|r %s",
-})
-add("ruRU", {
 ["Would you like to take the time to fill out our GM performance survey?"]="Не хотели бы вы уделить немного времени на то, чтобы ответить на несколько вопросов по услугам ГМ?",
 ["Wrapped items can't be wrapped."]="Предмет уже упакован.",
+})
+add("ruRU", {
 ["Wreaths"]="Венки",
 ["Wretched Ghetto"]="Трущобы Презренных",
 ["Wrist"]="Запястья",
@@ -12048,10 +12046,10 @@ add("ruRU", {
 ["You have disbanded the guild."]="Вы распустили гильдию.",
 ["You have earned |cffffffff\"%s\"|r title."]="Вы заслужили титул \"%s\".",
 ["You have entered too many instances recently."]="За последнее время вы вошли в слишком большое количество подземелий.",
-})
-add("ruRU", {
 ["You have fallen through the world.  You will be rooted here for %d %s."]="Вы провалились сквозь землю. Вы обездвижены на %d %s",
 ["You have gained %d hit points and %d mana."]="Вы получили %d ед. здоровья и %d ед. маны.",
+})
+add("ruRU", {
 ["You have gained %d hit points."]="Вы получили %d ед. здоровья.",
 ["You have gained %d talent point."]="Вы получили %d очко талантов.",
 ["You have gained %d talent points."]="Вы получили %d очка талантов.",
@@ -12550,10 +12548,10 @@ add("ruRU", {
 ["Your pet can't learn any more skills"]="Ваш питомец больше не может выучить ни одного навыка",
 ["Your pet doesn't like that food"]="Вашему питомцу не нравится эта пища",
 ["Your pet has run away"]="Ваш питомец сбежал.",
-})
-add("ruRU", {
 ["Your pet is dead"]="Ваш питомец умер",
 ["Your pet is dead."]="Ваш питомец умер.",
+})
+add("ruRU", {
 ["Your pet is in combat."]="Ваш питомец сражается.",
 ["Your pet is not dead"]="Ваш питомец не умер",
 ["Your pet is not high enough level"]="Уровень вашего питомца недостаточно высок",
@@ -13052,10 +13050,10 @@ add("ruRU", {
 ["in 48 kills"]="за 48 убийств",
 ["in Guild Bank"]="в банке гильдии",
 ["in Spec %d"]="в наборе %d",
-})
-add("ruRU", {
 ["in a %s"]="место: %s",
 ["in a group"]="в группе",
+})
+add("ruRU", {
 ["in combat"]="в бою",
 ["in reach"]="достаёт",
 ["in the panel"]="на панели",
@@ -13554,10 +13552,10 @@ add("ruRU", {
 ["too busy, try again in a minute"]="слишком большая нагрузка, повторите через минуту",
 ["too far"]="слишком далеко",
 ["took the mouse off %s. Clicks on the world should work now - please send this line to bdot89 so it gets fixed for good."]="мышь больше не цепляется за %s. Щелчки по миру теперь должны работать - пожалуйста, отправьте эту строку bdot89, чтобы исправить это насовсем.",
-})
-add("ruRU", {
 ["tooltip scan"]="чтение подсказок",
 ["tooltips now show at the Tooltip Anchor (Tooltip page: Tooltip Anchor)."]="подсказки теперь показываются у привязки подсказки (страница «Подсказка»: «Привязка подсказки»).",
+})
+add("ruRU", {
 ["top left"]="слева вверху",
 ["top middle"]="вверху по центру",
 ["top right"]="справа вверху",
@@ -14056,10 +14054,10 @@ add("ruRU", {
 ["|cffff0000Usage:|r /cleveroid cursive remove <spellID>"]="|cffff0000Использование:|r /cleveroid cursive remove <ID заклинания>",
 ["|cffff0000WARNING:|r Your addon folder name is not |cff00ff00SuperCleveRoidMacros|r."]="|cffff0000ВНИМАНИЕ:|r папка аддона называется не |cff00ff00SuperCleveRoidMacros|r.",
 ["|cffff0000You don't have %s!|r"]="|cffff0000У вас нет таланта: %s!|r",
-})
-add("ruRU", {
 ["|cffff0000You don't have this talent!|r"]="|cffff0000У вас нет этого таланта!|r",
 ["|cffff0000[ERRORS]|r Macro '%s' has %s error(s):"]="|cffff0000[ОШИБКИ]|r Макрос '%s', ошибок: %s",
+})
+add("ruRU", {
 ["|cffff0000[MacroLengthWarn]|r ERROR: EditMacro function not found!"]="|cffff0000[MacroLengthWarn]|r ОШИБКА: функция EditMacro не найдена!",
 ["|cffff0000[MacroLengthWarn]|r Hook error: %s"]="|cffff0000[MacroLengthWarn]|r Ошибка перехвата: %s",
 ["|cffff0000[MacroLengthWarn]|r MacroFrame hook error: %s"]="|cffff0000[MacroLengthWarn]|r Ошибка перехвата MacroFrame: %s",
@@ -14176,13 +14174,11 @@ add("ruRU", {
 ["|cffffcc00_LazyPig is also switched on: it keeps the work and OctoLazy stands aside.|r"]="|cffffcc00_LazyPig тоже включён: работу выполняет он, а OctoLazy уступает.|r",
 ["|cffffcc00nampower isn't loaded.|r Get it with the Octo Installer (Linux and Mac: install-linux.sh) and start the game through VanillaFixes.exe (OctoLauncher's Play with vanillaFixes on). Then come back here."]="|cffffcc00nampower не загружен.|r Установите его через Octo Installer (Linux и Mac: install-linux.sh) и запускайте игру через VanillaFixes.exe (кнопкой Play в OctoLauncher с включённым vanillaFixes). Затем вернитесь сюда.",
 ["|cffffcc33%s running out|r"]="|cffffcc33заканчивается: %s|r",
-["|cffffcc441. Install:|r open the Octo Installer, tick WoWTranslate under Optional extras and press Install. Then start the game again."]="|cffffcc441. Установите:|r откройте Octo Installer, отметьте WoWTranslate в разделе Optional extras и нажмите Install. Затем запустите игру заново.",
-["|cffffcc441. One more click:|r the WoWTranslate add-on came along and is not needed. Switch it off with the button below, then reload."]="|cffffcc441. Ещё один щелчок:|r вместе с файлом пришёл аддон WoWTranslate, он не нужен. Отключите его кнопкой ниже и перезагрузите интерфейс.",
+["|cffffcc441. Almost there:|r an older translation add-on (WoWTranslate) was switched off for you. Close this window and say yes to the reload."]="|cffffcc441. Почти готово:|r старый аддон перевода (WoWTranslate) отключён за вас. Закройте это окно и согласитесь на перезагрузку.",
+["|cffffcc441. Install:|r close the game, open the Octo Installer, tick Chat translator on the DLLs page and press Install. Then start the game again."]="|cffffcc441. Установите:|r закройте игру, откройте Octo Installer, отметьте Chat translator на странице DLLs и нажмите Install. Затем запустите игру заново.",
 ["|cffffcc442. Turn it on|r with the button below."]="|cffffcc442. Включите|r кнопкой ниже.",
 ["|cffffcc443. Try it:|r click Show test lines and look at your chat window."]="|cffffcc443. Проверьте:|r нажмите \"Тестовые строки\" и посмотрите в окно чата.",
-["|cffffcc44The WoWTranslate add-on is on.|r Both would take each other's answers: switch that add-on off and reload."]="|cffffcc44Включена модификация WoWTranslate.|r Они перехватывали бы ответы друг у друга: выключите её и перезагрузите интерфейс.",
 ["|cffffcc44The translation service does not answer.|r It tries again by itself in a while."]="|cffffcc44Служба перевода не отвечает.|r Через некоторое время переводчик попробует снова сам.",
-["|cffffcc44WoWTranslate.dll is missing.|r Tick WoWTranslate in the Octo Installer (Optional extras), then start the game again."]="|cffffcc44Нет файла WoWTranslate.dll.|r Отметьте WoWTranslate в Octo Installer (раздел Optional extras) и запустите игру заново.",
 ["|cffffcc44You are on the old chat.|r Picking a layout or frame switches to the new one."]="|cffffcc44У вас старый чат.|r Выбор раскладки или рамки включит новый.",
 ["|cffffcc44You are using Blizzard's chat.|r Picking a layout or frame switches to the new chat."]="|cffffcc44У вас чат Blizzard.|r Выбор раскладки или рамки включит новый чат.",
 ["|cffffcc66[Assist]|r "]="|cffffcc66[Помощник]|r ",

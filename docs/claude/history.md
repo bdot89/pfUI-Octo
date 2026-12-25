@@ -2599,6 +2599,7 @@ tooltip lines, chat and error lines. Code keeps writing plain English; GetText s
 ## Chat translator (25 Dec 2026, NOT seen in game)
 - An add-on of its own, LoadOnDemand, in `ondemand\UpsiUI_Translate\`. UpsiUI carries the page entry (chat-options.lua) and one look at a setting per
   loading screen (chat-plus.lua P.Translator). User: "NONE OF THIS SHALL PUT EXTRA LOAD ON OUR ADDON!" Settings in `pfUI_cache.translate`, never in a layout.
+- Set-up (user: "easy and bullet proof"): one tick "Chat translator" in the Octo Installer puts in the DLL alone; T.Apply switches an old WoWTranslate add-on off.
 - The full notes (service, engine, models, DLL calls) are kept outside this public repo. User, 25 Dec: "hide the server address": T.SERVER is a go-between
   that passes lines on; our server's own address is never written here (tests\chattranslate.lua looks for it).
 
@@ -2614,5 +2615,7 @@ tooltip lines, chat and error lines. Code keeps writing plain English; GetText s
   "Install UpsiUI DLLs.bat", Octo Installer); Linux / Mac: tools\link-ondemand.sh, run by
   install-linux.sh and by the "Play OctoWoW.sh" it makes (Octo Installer tests\languages.sh, all good on Ubuntu 25 Dec; not released).
   Not linked = the UI is English and a window in the player's language says what to double-click (TL.WANTS, TL.Load, Missing).
+- An unticked box in the AddOns list makes LoadAddOn answer "DISABLED": TL.Load ticks it (EnableAddOn) and asks again; that counts at once (WoW.exe
+  0x51E470 reads the list 0x51EA20 writes). Only for what the player picked, never for a missing add-on (2.0.6).
 - A NEW language file goes in ondemand\UpsiUI_<lang>\ and its .toc, never in init\env.xml (tests\waste.lua). MakeLangPack.pl writes into ondemand\ now.
 - O:FindLegacy compared names without any letter outside A-Z: in Russian and Chinese right-click settings found nothing. Asks in both languages now.

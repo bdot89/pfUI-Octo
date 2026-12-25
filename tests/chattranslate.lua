@@ -323,8 +323,17 @@ S.lang = ""
 _G.IsAddOnLoaded = function(name) if name == "WoWTranslate" then return 1 end return rivalFn and rivalFn(name) end
 local envLoaded = rawget(pfUI.env, "IsAddOnLoaded")
 if envLoaded ~= nil then pfUI.env.IsAddOnLoaded = _G.IsAddOnLoaded end
+local offed, disable, changed = nil, rawget(_G, "DisableAddOn"), pfUI.gui.settingChanged
+_G.DisableAddOn = function(name) offed = name end
+pfUI.gui.settingChanged = nil
 T.Apply()
 ok(not T.on and T.State() == "rival" and next(T.ev.events) == nil, "the WoWTranslate add-on is on: ours stands back")
+ok(offed == "WoWTranslate" and pfUI.gui.settingChanged, "and that add-on is switched off for you, the window offers the reload")
+offed, S.enable = nil, "0"
+T.Apply()
+ok(not offed, "translator off: nobody's add-on is touched")
+S.enable = "1"
+_G.DisableAddOn, pfUI.gui.settingChanged = disable, changed
 _G.IsAddOnLoaded = rivalFn
 if envLoaded ~= nil then pfUI.env.IsAddOnLoaded = envLoaded end
 

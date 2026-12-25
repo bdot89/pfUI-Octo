@@ -189,6 +189,15 @@ do
   ok(not said and not login, "and nothing waits for anything")
   is(Try("frFR", "enUS"), "UpsiUI_Client", "a French client with UpsiUI in English: the game's own words are asked for")
   ok(said and string.find(said, "Add languages.bat"), "and missed aloud")
+  -- (25 Dec 2026, user's AddOns list: every language unticked) an unticked add-on is ticked and read; a missing one is not ticked
+  local enable, ticked, tries = rawget(_G, "EnableAddOn"), {}, 0
+  _G.EnableAddOn = function(name) table.insert(ticked, name) end
+  LoadAddOn = function(name) tries = tries + 1 if ticked[1] then return 1 end return nil, "DISABLED" end
+  ok(TL.Load("UpsiUI_Unticked") == true and ticked[1] == "UpsiUI_Unticked" and tries == 2, "an unticked add-on that is wanted: ticked and read")
+  ticked = {}
+  LoadAddOn = function() return nil, "MISSING" end
+  ok(TL.Load("UpsiUI_Gone") == false and not ticked[1], "one that is not there: nothing ticked")
+  _G.EnableAddOn = enable
   CreateFrame, LoadAddOn = create, load
 end
 print(string.format("lang: %d words, %d lines without an index word, %.1f us for a new text", lines, TL.unfiled or 0, us))
