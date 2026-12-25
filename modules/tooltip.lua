@@ -10,14 +10,46 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip", "vanilla:tbc", fun
   -- octo (25 Oct 2026, user: "when resizing the tooltip the tooltip ingame
   -- should get bigger or smaller as well"): the anchor box's size in layout
   -- mode is the size of the game's tooltips
+  -- (25 Dec 2026, Morlitanan: "I have to make it 16 so it looks like that previous 12 ... some other tooltips look huge") every
+  -- tooltip shares the text size, so other add-ons' own tooltips (AtlasLoot's, LibDBIcon's) take the scale too. They are looked
+  -- for only while the scale is not 1; one that sets a scale of its own keeps it.
+  local OURS = { GameTooltip = 1, ItemRefTooltip = 1, ShoppingTooltip1 = 1, ShoppingTooltip2 = 1, WorldMapTooltip = 1 }
+  local tipscale, others = 1, {} -- other add-ons' tooltip -> the scale it got here
+  local function ScaleOther(t)
+    local now, had = t:GetScale() or 1, others[t]
+    if math.abs(now - (had or 1)) < .001 then
+      others[t] = tipscale
+      if had or tipscale ~= 1 then t:SetScale(tipscale) end
+    end
+  end
+  local function FindOthers()
+    if tipscale == 1 or type(EnumerateFrames) ~= "function" then return end
+    local f = EnumerateFrames()
+    while f do
+      if f.GetObjectType and f:GetObjectType() == "GameTooltip" and not OURS[f:GetName() or ""] and not others[f] then ScaleOther(f) end
+      f = EnumerateFrames(f)
+    end
+  end
   local function TipScale(scale)
     scale = tonumber(scale) or 1
     for _, n in ipairs({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2" }) do
       local t = _G[n]
       if t and t.SetScale then t:SetScale(scale) end
     end
+    if scale == tipscale then return end
+    local first = tipscale == 1
+    tipscale = scale
+    for t in pairs(others) do ScaleOther(t) end
+    if first and pfUI.tooltip.finder and pfUI.tooltip.finder.inworld then FindOthers() end
   end
   pfUI.tooltip.TipScale = TipScale
+  pfUI.tooltip.finder = CreateFrame("Frame")
+  pfUI.tooltip.finder:RegisterEvent("PLAYER_ENTERING_WORLD")
+  pfUI.tooltip.finder:RegisterEvent("ADDON_LOADED")
+  pfUI.tooltip.finder:SetScript("OnEvent", function()
+    if event == "PLAYER_ENTERING_WORLD" then this.inworld = true end
+    if this.inworld then FindOthers() end -- (an add-on loaded on demand brings its own)
+  end)
   -- (22 Dec 2026, Morlitanan: the price in a tooltip "much smaller and lesser quality than the other text ... painful to
   -- read") the game writes the coins' numbers in its own small font: they use the tooltip's font object, so they follow
   -- its font and size, changed in the options too

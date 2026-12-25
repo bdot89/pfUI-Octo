@@ -314,5 +314,9 @@ add({
 ["Reading: nothing to do. A line in another language gets its translation right under it."] = "Чтение: ничего делать не нужно. Под строкой на другом языке сразу появляется перевод.",
 ["Writing: type your message, click the small button at the typing box (RU, ZH or EN), read it, press Enter. Click the button again to get your own words back."] = "Письмо: наберите сообщение, нажмите маленькую кнопку у поля ввода (RU, ZH или EN), прочитайте и нажмите Enter. Ещё один щелчок по кнопке вернёт ваши слова.",
 ["The translator is an extra, so it costs nothing for players who do not use it. To get it, close the game, double-click \"Add languages.bat\" in the folder Interface\\AddOns\\UpsiUI and start the game again."] = "Переводчик - отдельное дополнение, поэтому тем, кто им не пользуется, он ничего не стоит. Чтобы его получить, закройте игру, дважды щёлкните \"Add languages.bat\" в папке Interface\\AddOns\\UpsiUI и запустите игру заново.",
+["|cffff5555-- stop the queue here --|r  |cffffd100Nothing is above this line yet, so nothing swaps. Move your trinkets above it with ^.|r"] = "|cffff5555-- остановить очередь здесь --|r  |cffffd100Выше этой строки пока ничего нет, поэтому ничего не меняется. Поднимите аксессуары выше неё кнопкой ^.|r",
+["Both trinket slots' queues on or off. On also shows the trinket bar."] = "Очереди обеих ячеек аксессуаров вкл. или выкл. Включение также показывает панель аксессуаров.",
+["Your two trinkets on the screen. Hover one for the others you carry."] = "Два ваших аксессуара на экране. Наведите мышь на один из них, чтобы увидеть остальные.",
+["Shows the trinket bar and opens layout mode: drag it where you want it."] = "Показывает панель аксессуаров и открывает режим раскладки: перетащите её куда нужно.",
 })
 ]])

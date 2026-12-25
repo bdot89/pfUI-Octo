@@ -7897,6 +7897,23 @@ do
     pfUI_config.gear.trinketbar = "1"
     GR.Changed()
     ok(GR.trinkets:IsShown(), "and on")
+    -- (25 Dec 2026, user: "i cant see my trinket menu anywhere when i enable it")
+    do
+      local G, Q = pfUI_config.gear, GR.tq
+      local bar, list, tq = G.slotbar, G.slotlist, G.tqueue
+      G.tqueue, G.trinketbar, G.slotbar, G.slotlist = {}, "0", "1", "16,17,18"
+      GR.Changed()
+      Q.Switch(13, true)
+      ok(Q.Slot(13).on == "1" and GR.trinkets:IsShown(), "the trinket queue switched on shows the trinket bar")
+      Q.Switch(13, false)
+      ok(Q.Slot(13).on == "0" and GR.trinkets:IsShown(), "switched off: the bar stays, it has its own switch")
+      G.trinketbar, G.slotlist = "0", "13,14,16"
+      GR.Changed()
+      Q.Switch(14, true)
+      ok(Q.Slot(14).on == "1" and not GR.trinkets:IsShown(), "slot buttons with your trinkets on them: no second bar")
+      G.slotbar, G.slotlist, G.tqueue, G.trinketbar = bar, list, tq, "1"
+      GR.Changed()
+    end
 
     for k in pairs(sets) do sets[k] = nil end
     for k, v in pairs(wasSets) do sets[k] = v end
@@ -8817,6 +8834,7 @@ dofile(DIR .. "/tests/flight.lua")
 dofile(DIR .. "/tests/framefade.lua")
 dofile(DIR .. "/tests/solid.lua")
 dofile(DIR .. "/tests/text.lua")
+dofile(DIR .. "/tests/tipsize.lua")
 dofile(DIR .. "/tests/inline.lua")
 dofile(DIR .. "/tests/clickcast.lua")
 dofile(DIR .. "/tests/keymap.lua")

@@ -2137,15 +2137,6 @@ Sets beside the window
 Tooltips under the sets	While the character window is open, item tooltips from its slots and menus sit in one place under the gear sets.
 Gear tooltip size	Item tooltips on the gear buttons, menus and under the sets.
 Which side
-#C	
-Trinket bar	Your two trinkets with their cooldowns, as TrinketMenu: click one to use it.
-#C	Trinket bar
-Show the trinket bar
-Size
-Up and down	Off: side by side.
-Trinket menu	Your other trinkets: left-click puts one in the top slot, right-click in the bottom one.
-Menu on right-click	Off: it opens when the mouse is over a trinket, and right-click opens the trinket queue. The cog in a trinket's corner: left-click = queue on / off, right-click = its queue.
-Menu only with Shift held
 #P	gearslots	Slot buttons
 #C	
 Slot buttons	Buttons for the equipment slots you pick (as ItemRack's): each shows what you wear there with its cooldown. Click to use it; its menu swaps it for another item from your bags.
@@ -2247,6 +2238,16 @@ Put back after	When it ends, wear again what you wore before.
 #P	gearqueue	Trinket queue
 #C	
 Trinket queue	Each trinket slot can swap trinkets by itself (as TrinketMenu's auto queue): put your trinkets in order; when the one you wear goes on cooldown, the first one above the red mark that is ready goes on. A trinket with 30 seconds or less of cooldown counts as ready - putting one on starts a 30 second cooldown anyway. Swaps wait for combat to end. Alt-click a trinket on the trinket bar to switch its slot's queue on or off; a small gear on it shows the queue: gold on, grey holding (Delay), red paused.
+Trinket bar	Your two trinkets with their cooldowns, as TrinketMenu: click one to use it.
+#C	Trinket bar
+Show the trinket bar	Your two trinkets on the screen. Hover one for the others you carry.
+Size
+Up and down	Off: side by side.
+Trinket menu	Your other trinkets: left-click puts one in the top slot, right-click in the bottom one.
+Menu on right-click	Off: it opens when the mouse is over a trinket, and right-click opens the trinket queue. The cog in a trinket's corner: left-click = queue on / off, right-click = its queue.
+Menu only with Shift held
+Move frames	Shows the trinket bar and opens layout mode: drag it where you want it.
+#C	
 Swapping
 #C	Swapping
 Say each swap in chat

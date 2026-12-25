@@ -3,7 +3,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear-options", "vanilla", fu
   -- gear-slots.lua). Gear sets: a set editor as ItemRack's / Outfitter's (saved sets
   -- on the left, the slots as on the character sheet with a tick each, the
   -- character wearing the set between them) and cards for the set, the buttons,
-  -- swapping, the character window and the trinket bar. Slot buttons: its own page.
+  -- swapping and the character window. Slot buttons and the trinket bar: pages of their own.
   local OU = pfUI.octoui
   local W = OU and OU.W
   local O = OU and OU.Options
@@ -663,7 +663,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear-options", "vanilla", fu
     -- (31 Oct 2026, user: menus "overwhelming")
     O.CardTabs(p, {
       { "set", "This set", "INV_Chest_Cloth_17", { "This set" } },
-      { "opts", "Buttons and swapping", "INV_Misc_Gear_01", { "Buttons", "Swapping", "Character window", "Trinket bar" } },
+      { "opts", "Buttons and swapping", "INV_Misc_Gear_01", { "Buttons", "Swapping", "Character window" } },
     })
 
     W.Card(p, "This set", { tip = "The set picked on the left." })
@@ -725,14 +725,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear-options", "vanilla", fu
     W.Dropdown(p, "Which side", nil, { { key = "right", label = "Right" }, { key = "left", label = "Left" } },
       function() return C.gear.sheetside end, function(v) C.gear.sheetside = v U() end)
 
-    W.Card(p, "Trinket bar", { tip = "Your two trinkets with their cooldowns, as TrinketMenu: click one to use it." })
-    Chk(p, "Show the trinket bar", nil, "trinketbar")
-    Sld(p, "Size", nil, 20, 64, 1, "trinketsize", Px)
-    Chk(p, "Up and down", "Off: side by side.", "trinketvertical")
-    Chk(p, "Trinket menu", "Your other trinkets: left-click puts one in the top slot, right-click in the bottom one.", "trinketmenu")
-    Chk(p, "Menu on right-click", "Off: it opens when the mouse is over a trinket, and right-click opens the trinket queue. The cog in a trinket's corner: left-click = queue on / off, right-click = its queue.", "trinketmenuclick")
-    Chk(p, "Menu only with Shift held", nil, "trinketshift")
-    -- (cooldown numbers: Slot buttons > Cooldowns, for the trinket bar too)
+    -- (the trinket bar: its settings stand on the Trinket queue page, gear-queue.lua)
     O.TabFilter(p)
   end
 

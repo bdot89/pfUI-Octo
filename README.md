@@ -249,6 +249,14 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.7
+
+No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 📏 **Every tooltip is the same size:** the Tooltip Anchor box in layout mode sizes the game's tooltips, and now those of other add-ons (AtlasLoot, VoiceOver and other minimap buttons) and the world map's too. A box sized in the old pfUI made ours small and left the others huge (thanks Morlitanan).
+- 🔤 **Text & fonts:** a bigger or smaller tooltip text is no longer added twice in the game's own tooltips.
+- 💍 **Trinkets where you look for them:** switching the trinket queue on (ItemRack > Trinket queue) now shows the trinket bar on your screen too, and all its settings stand on that page. The list says so when nothing stands above the red line yet, because then nothing swaps.
+
 ## 📜 New in 2.0.6
 
 No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.

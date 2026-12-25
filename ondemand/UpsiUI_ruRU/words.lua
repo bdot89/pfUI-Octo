@@ -3098,6 +3098,7 @@ add("ruRU", {
 ["Both sides"]="По бокам",
 ["Both sides, wider"]="По бокам, шире",
 ["Both sides: the number on one only."]="Для вида «по бокам»: число только с одной стороны.",
+["Both trinket slots' queues on or off. On also shows the trinket bar."]="Очереди обеих ячеек аксессуаров вкл. или выкл. Включение также показывает панель аксессуаров.",
 ["Both trinket slots' queues on or off."]="Очереди обеих ячеек аксессуаров вкл. или выкл.",
 ["Both work at once. The three parts they share are run by ONE of them: the DLL higher in dlls.txt. The UpsiUI installer puts DucielPerf first (its copies are newer: markers drawn on top, markers when alone)."]="Оба работают одновременно. Три общие части ведёт только ОДИН из них: DLL, которая стоит выше в dlls.txt. Установщик UpsiUI ставит DucielPerf первым (его версии новее: метки рисуются поверх, метки доступны и в одиночку).",
 ["Both, live, with your settings: the ring plays a cast, then the global cooldown; the crosshair goes through its range colours."]="Оба вживую, с вашими настройками: кольцо показывает применение, затем общую перезарядку; прицел проходит все цвета дистанции.",
@@ -3513,9 +3514,9 @@ add("ruRU", {
 ["Chronicle Logs"]="Журналы Chronicle",
 ["Chronicle is logging %s.\n\n%s\n\nUpload this file at chronicleclassic.com after the raid."]="Chronicle записывает: %s.\n\n%s\n\nПосле рейда загрузите этот файл на chronicleclassic.com.",
 ["Chronicle log for %s"]="Журнал Chronicle: %s",
-["Chronicle log"]="Журнал Chronicle",
 })
 add("ruRU", {
+["Chronicle log"]="Журнал Chronicle",
 ["Chronicle logging |cff33ff33started|r."]="Запись Chronicle |cff33ff33начата|r.",
 ["Chronicle logging |cffff5555stopped|r - saved %s lines to %s."]="Запись Chronicle |cffff5555остановлена|r - сохранено строк: %s, файл: %s.",
 ["Chronicle logging"]="Запись Chronicle",
@@ -4015,9 +4016,9 @@ add("ruRU", {
 ["Creatures' Periodic Damage"]="Переодический урон существа",
 ["Creeps over-spawning or under-spawning"]="Недостаточная или избыточная численность монстров",
 ["Creeps permanently evading"]="Постоянное бегство монстров от персонажа",
-["Crescent And Star"]="Полумесяц и звезда",
 })
 add("ruRU", {
+["Crescent And Star"]="Полумесяц и звезда",
 ["Crescent Grove"]="Роща Полумесяца",
 ["Crescents"]="Полумесяцы",
 ["Crests & media"]="Гербы и медиа",
@@ -4517,9 +4518,9 @@ add("ruRU", {
 ["Each bar's buttons, size and when it shows."]="Кнопки каждой панели, её размер и когда она видна.",
 ["Each character's bank is saved when it visits a banker."]="Банк каждого персонажа сохраняется, когда он посещает банкира.",
 ["Each death with the last hits and heals before it."]="Каждая смерть с последними ударами и исцелением перед ней.",
-["Each fight keeps everyone's threat: open a player in the meter, Threat tab, for the top 5 through the fight."]="Каждый бой хранит угрозу всех: откройте игрока в измерителе, вкладка \"Угроза\", чтобы увидеть пятёрку лучших по ходу боя.",
 })
 add("ruRU", {
+["Each fight keeps everyone's threat: open a player in the meter, Threat tab, for the top 5 through the fight."]="Каждый бой хранит угрозу всех: откройте игрока в измерителе, вкладка \"Угроза\", чтобы увидеть пятёрку лучших по ходу боя.",
 ["Each new text goes the other way, starting from the middle."]="Каждый новый текст идёт в другую сторону, начиная от центра.",
 ["Each new text goes to the other side."]="Каждый новый текст уходит в другую сторону.",
 ["Each new text leaves at the next angle of a fan."]="Каждый новый текст вылетает под следующим углом веера.",
@@ -5019,9 +5020,9 @@ add("ruRU", {
 ["Fit %s to your screen"]="Подогнать %s под ваш экран",
 ["Fit it to my screen"]="Подогнать под мой экран",
 ["Fit its items"]="Размер по предметам",
-["Fit view"]="Вписать",
 })
 add("ruRU", {
+["Fit view"]="Вписать",
 ["Five coloured markers on the ground, shared with your group."]="Пять цветных меток на земле, общих для вашей группы.",
 ["Five made-up enemies drawn by the real tracker code with your settings: your DoTs, the raid's debuffs, a missing one in grey, a resist, a crowd-controlled mob (faded) and one out of range (stripes). Click a row for its look. Click this bar to fold it away."]="Пять вымышленных врагов, нарисованных настоящим кодом с вашими настройками: ваши DoT, дебаффы рейда, недостающий серым, сопротивление, моб под контролем (бледный) и один вне досягаемости (полосатый). Щёлкните по строке, чтобы настроить её вид. Щёлкните по этой полосе, чтобы свернуть её.",
 ["Five short steps: open the options, move a frame, right-click a preview, add an extra, and where to get help."]="Пять коротких шагов: открыть настройки, передвинуть рамку, щёлкнуть правой кнопкой по предпросмотру, включить дополнение и узнать, где найти помощь.",
@@ -5521,9 +5522,9 @@ add("ruRU", {
 ["Hardcore: "]="Хардкор: ",
 ["Hardware Cursor"]="Аппаратный курсор",
 ["Harvest Festival"]="Праздник урожая",
-["Has "]="Есть талант ",
 })
 add("ruRU", {
+["Has "]="Есть талант ",
 ["Has: %s%s"]="Есть: %s%s",
 ["Hatchet Hills"]="Топорные холмы",
 ["Hated"]="Ненависть",
@@ -5630,7 +5631,7 @@ add("ruRU", {
 ["Hide the list"]="Скрыть список",
 ["Hide the time on long buffs until they get close to the end."]="Не показывать время долгих баффов, пока они не подойдут к концу.",
 ["Hide these: Show / hide map icons, at the map's top right"]="Скрыть их: показ / скрытие значков, справа вверху на карте",
-["Hide this bar: ItemRack > Gear sets > Trinket bar > Show the trinket bar"]="Скрыть эту панель: ItemRack > Наборы экипировки > Панель аксессуаров > Показывать панель аксессуаров",
+["Hide this bar: ItemRack > Trinket queue > Show the trinket bar"]="Скрыть эту панель: ItemRack > Очередь аксессуаров > Показывать панель аксессуаров",
 ["Hide this frame, over reloads too. It goes into the Hidden frames box (top of the screen in Move Frames): click it there to bring it back."]="Скрыть эту рамку, в том числе после перезагрузки. Она попадёт в список «Скрытые рамки» (вверху экрана в режиме «Перемещение рамок»): щёлкните по ней там, чтобы вернуть.",
 ["Hide tips"]="Скрыть советы",
 ["Hide your bar"]="Скрыть вашу панель",
@@ -6023,9 +6024,9 @@ add("ruRU", {
 ["Ironclad Cove"]="Бухта Броненосца",
 ["Ironclad Prison"]="Тюрьма Броненосца",
 ["Irondeep Mine"]="Рудник Железных Недр",
-["Ironforge Airfields"]="Аэродром Стальгорна",
 })
 add("ruRU", {
+["Ironforge Airfields"]="Аэродром Стальгорна",
 ["Ironstone Camp"]="Лагерь Железного Камня",
 ["Ironstone Plateau"]="Плато Железного Камня",
 ["Irontree Cavern"]="Пещера Железнолесья",
@@ -6525,9 +6526,9 @@ add("ruRU", {
 ["Loot where your mouse is and see who won."]="Добыча у курсора, и видно, кто выиграл.",
 ["Loot window and rolls"]="Окно добычи и броски",
 ["Loot window"]="Окно добычи",
-["Loot"]="Добыча",
 })
 add("ruRU", {
+["Loot"]="Добыча",
 ["Loot: Free for all"]="Добыча: каждый за себя",
 ["Loot: Group Loot"]="Добыча: групповая",
 ["Loot: Master looter"]="Добыча: распределяет ответственный",
@@ -7027,9 +7028,9 @@ add("ruRU", {
 ["Never"]="Отключено",
 ["New Avalon Town Hall"]="Ратуша Нового Авалона",
 ["New Avalon"]="Новый Авалон",
-["New Group"]="Новая группа",
 })
 add("ruRU", {
+["New Group"]="Новая группа",
 ["New Leader"]="Новый лидер",
 ["New Outfit"]="Новый наряд",
 ["New Personal Best: Worst Decision"]="Личный рекорд: худшее решение",
@@ -7529,9 +7530,9 @@ add("ruRU", {
 ["Only the OctoRank maintainer's master characters can feed raid times: |cffffd100%s|r can't be added. (/orank master list shows who they are.)"]="Данные о времени рейдов могут передавать только главные персонажи автора OctoRank: |cffffd100%s|r добавить нельзя. (/orank master list показывает, кто они.)",
 ["Only the bars you use, where you want them."]="Только нужные вам панели и там, где вы хотите.",
 ["Only the core UI is on to start. Pick Minimal, Recommended or Everything, or click a part to turn it on or off. Change it any time in the options."]="Сначала включён только основной интерфейс. Выберите «Минимальный», «Рекомендуется» или «Всё» либо щёлкайте по частям, чтобы включить или выключить их. Изменить можно в любое время в настройках.",
-["Only the game's frames and the frames you picked."]="Только рамки игры и выбранные вами рамки.",
 })
 add("ruRU", {
+["Only the game's frames and the frames you picked."]="Только рамки игры и выбранные вами рамки.",
 ["Only the item with exactly this name."]="Только предмет с точно таким названием.",
 ["Only the items in its box"]="Только предметы из его поля",
 ["Only the map in view is updated and far-away models animate less: a long view distance costs about a third."]="Обновляется только видимая часть карты, а далёкие модели анимируются реже: большая дальность обзора обходится примерно в треть прежней нагрузки.",
@@ -8031,9 +8032,9 @@ add("ruRU", {
 ["Puts what is open (with its boss or page) on one of the six QuickLook buttons at the foot of the list. Click again to take it off."]="Помещает открытую страницу (с её боссом или разделом) на одну из шести кнопок QuickLook внизу списка. Щёлкните ещё раз, чтобы убрать.",
 ["Putting a raid mark (star, circle, skull...) on your target."]="Рейдовые метки (звезда, круг, череп...) на вашу цель.",
 ["PvP Area"]="(Зона PvP)",
-["PvP Disabled"]="PvP отключен",
 })
 add("ruRU", {
+["PvP Disabled"]="PvP отключен",
 ["PvP combat toggled off"]="Вы отказались от сражений с другими игроками.",
 ["PvP combat toggled on"]="Вы готовы сражаться с другими игроками.",
 ["PvP rewards"]="Награды PvP",
@@ -8533,9 +8534,9 @@ add("ruRU", {
 ["Right-click: then click the ground to put it there"]="Правый щелчок: затем щёлкните по земле, чтобы поставить туда",
 ["Right-click: which messages show here, and more"]="Правый щелчок: какие сообщения показывать здесь и другое",
 ["Right-clicking an item in the merchant pane will buy that item if you have enough money. While the merchant pane is open, right-clicking an item in your backpack will sell the item."]="Если щелкнуть правой кнопкой мыши по предмету в окне торговца, предмет будет куплен - при условии, что у вас достаточно денег. Если щелкнуть правой кнопкой по предмету из рюкзака, когда открыто окно торговца, предмет будет продан.",
-["Ring 1"]="Кольцо 1",
 })
 add("ruRU", {
+["Ring 1"]="Кольцо 1",
 ["Ring 2"]="Кольцо 2",
 ["Ring"]="Кольцо",
 ["Rings spread out, one after the other."]="Кольца расходятся одно за другим.",
@@ -9035,9 +9036,9 @@ add("ruRU", {
 ["Shift was held while the game started, so it went back to Standard."]="При запуске игры был зажат Shift, поэтому она вернулась к стандартной версии.",
 ["Shift-click a quest to add or remove a quest from your quest watch list."]="Чтобы добавить задание в список отслеживаемых или удалить его оттуда, щелкните по нему мышью, удерживая Shift.",
 ["Shift-click: into chat"]="Shift + щелчок: вставить в чат",
-["Shift-click: link   Alt-click: wishlist"]="Shift + щелчок: ссылка   Alt + щелчок: список желаний",
 })
 add("ruRU", {
+["Shift-click: link   Alt-click: wishlist"]="Shift + щелчок: ссылка   Alt + щелчок: список желаний",
 ["Shift-click: link it in chat"]="Shift + щелчок: ссылка в чат",
 ["Shift-click: plan its talents"]="Shift + щелчок: составить план талантов",
 ["Shift-click: remove it"]="Shift + щелчок: убрать",
@@ -9185,6 +9186,7 @@ add("ruRU", {
 ["Shows the name of a friendly caster when they cast a heal spell on you."]="Отображение имени дружественного персонажа, который исцеляет вас с помощью заклинания.",
 ["Shows the nearest herbs and ore around you, on or off."]="Показывает ближайшие травы и руду вокруг вас, вкл. или выкл.",
 ["Shows the number of combo points you have each time you acquire a new one."]="Отображение длины серии приемов каждый раз, когда проводится новый прием.",
+["Shows the trinket bar and opens layout mode: drag it where you want it."]="Показывает панель аксессуаров и открывает режим раскладки: перетащите её куда нужно.",
 ["Shows when reactive class specific abilities and spells become available (e.g. Overpower for warriors)."]="Отображение сообщений о возможности применения контратакующих способностей или заклинаний (например, способности воинов \"Превосходство\").",
 ["Shows when you resist taking damage from attacks or spells."]="Отображение сообщений о сопротивлении урону от атак или заклинаний.",
 ["Shows your character's name."]="Отображение имени вашего персонажа.",
@@ -9536,10 +9538,10 @@ add("ruRU", {
 ["Stonehearth Graveyard"]="Кладбище Каменного Очага",
 ["Stonehearth Outpost"]="Форт Каменного Очага",
 ["Stonemaul Ruins"]="Руины Каменного Молота",
-["Stones & Oils"]="Камни и масла",
-["Stonesplinter Valley"]="Долина Дроблёного Камня",
 })
 add("ruRU", {
+["Stones & Oils"]="Камни и масла",
+["Stonesplinter Valley"]="Долина Дроблёного Камня",
 ["Stonetalon Mountains"]="Когтистые горы",
 ["Stonetalon Peak"]="Пик Каменного Когтя",
 ["Stonewatch Falls"]="Водопад Каменной Стражи",
@@ -10038,10 +10040,10 @@ add("ruRU", {
 ["The Grim Reaches"]="Мрачные пределы",
 ["The Grizzled Den"]="Седое логово",
 ["The Hambringer"]="Ветчиносец",
-["The Harborage"]="Убежище",
-["The Hatchery"]="Инкубатор",
 })
 add("ruRU", {
+["The Harborage"]="Убежище",
+["The Hatchery"]="Инкубатор",
 ["The Headland"]="Мыс",
 ["The Heroic"]="Героический",
 ["The Hidden Grove"]="Скрытая роща",
@@ -10540,10 +10542,10 @@ add("ruRU", {
 ["This needs UpsiUI's Blizzard switches (module octo-blizzard), which are off."]="Для этого нужны переключатели Blizzard в UpsiUI (модуль octo-blizzard), а они выключены.",
 ["This place keeps UpsiUI's own font, whatever Everything says."]="Это место сохраняет собственный шрифт UpsiUI, что бы ни стояло в разделе «Всё».",
 ["This place keeps UpsiUI's own style, whatever Everything says."]="Это место сохраняет собственный стиль UpsiUI, что бы ни стояло в разделе «Всё».",
-["This quest has no objectives to track"]="В этом задании нет отслеживаемых целей.",
-["This raid's boss list comes from %s - open it again while they're online."]="Список боссов этого рейда присылает %s - откройте рейд снова, когда отправитель будет в сети.",
 })
 add("ruRU", {
+["This quest has no objectives to track"]="В этом задании нет отслеживаемых целей.",
+["This raid's boss list comes from %s - open it again while they're online."]="Список боссов этого рейда присылает %s - откройте рейд снова, когда отправитель будет в сети.",
 ["This rule on or off."]="Включает или выключает это правило.",
 ["This skin lays the window out differently.\nReload the UI now to finish?"]="Это оформление иначе располагает окно.\nПерезагрузить интерфейс сейчас, чтобы завершить?",
 ["This slot's queue on or off (Alt-click its trinket on the trinket bar does the same)."]="Очередь этой ячейки вкл. или выкл. (то же делает Alt + щелчок по аксессуару на панели аксессуаров).",
@@ -11042,10 +11044,10 @@ add("ruRU", {
 ["UpsiQuest |cff55ff55found|r: kill and loot objectives, quests to take (!) and hand in (?)"]="UpsiQuest |cff55ff55найден|r: цели на убийство и сбор, доступные задания (!) и сдача заданий (?)",
 ["UpsiQuest's clean-up"]="очистка UpsiQuest",
 ["UpsiQuest's data read"]="данные UpsiQuest прочитаны",
-["UpsiQuest's database has no place for that one."]="В базе UpsiQuest нет места для этого задания.",
-["UpsiQuest's files"]="файлы UpsiQuest",
 })
 add("ruRU", {
+["UpsiQuest's database has no place for that one."]="В базе UpsiQuest нет места для этого задания.",
+["UpsiQuest's files"]="файлы UpsiQuest",
 ["UpsiQuest's nameplate icons are on again."]="Значки UpsiQuest на индикаторах здоровья снова включены.",
 ["UpsiQuest's own window"]="Собственное окно UpsiQuest",
 ["UpsiQuest: %s. (Takes a reload.)"]="UpsiQuest: %s. (Нужна перезагрузка.)",
@@ -11544,10 +11546,10 @@ add("ruRU", {
 ["Worst frame: up to 33 ms you hardly notice, from 50 ms on you see a stutter."]="Худший кадр: до 33 мс почти незаметно, от 50 мс виден рывок.",
 ["Worth it? Switch it off, check again in the same place, and compare the FPS."]="Стоит ли того? Выключите, проверьте снова на том же месте и сравните FPS.",
 ["Worth now:  %s   |cff9a9aa0=  gold|r %s  |cff9a9aa0+ bags|r %s  |cff9a9aa0+ on the auction house|r %s"]="Состояние сейчас:  %s   |cff9a9aa0=  золото|r %s  |cff9a9aa0+ сумки|r %s  |cff9a9aa0+ на аукционе|r %s",
-["Would you like to take the time to fill out our GM performance survey?"]="Не хотели бы вы уделить немного времени на то, чтобы ответить на несколько вопросов по услугам ГМ?",
-["Wrapped items can't be wrapped."]="Предмет уже упакован.",
 })
 add("ruRU", {
+["Would you like to take the time to fill out our GM performance survey?"]="Не хотели бы вы уделить немного времени на то, чтобы ответить на несколько вопросов по услугам ГМ?",
+["Wrapped items can't be wrapped."]="Предмет уже упакован.",
 ["Wreaths"]="Венки",
 ["Wretched Ghetto"]="Трущобы Презренных",
 ["Wrist"]="Запястья",
@@ -12046,10 +12048,10 @@ add("ruRU", {
 ["You have disbanded the guild."]="Вы распустили гильдию.",
 ["You have earned |cffffffff\"%s\"|r title."]="Вы заслужили титул \"%s\".",
 ["You have entered too many instances recently."]="За последнее время вы вошли в слишком большое количество подземелий.",
-["You have fallen through the world.  You will be rooted here for %d %s."]="Вы провалились сквозь землю. Вы обездвижены на %d %s",
-["You have gained %d hit points and %d mana."]="Вы получили %d ед. здоровья и %d ед. маны.",
 })
 add("ruRU", {
+["You have fallen through the world.  You will be rooted here for %d %s."]="Вы провалились сквозь землю. Вы обездвижены на %d %s",
+["You have gained %d hit points and %d mana."]="Вы получили %d ед. здоровья и %d ед. маны.",
 ["You have gained %d hit points."]="Вы получили %d ед. здоровья.",
 ["You have gained %d talent point."]="Вы получили %d очко талантов.",
 ["You have gained %d talent points."]="Вы получили %d очка талантов.",
@@ -12548,10 +12550,10 @@ add("ruRU", {
 ["Your pet can't learn any more skills"]="Ваш питомец больше не может выучить ни одного навыка",
 ["Your pet doesn't like that food"]="Вашему питомцу не нравится эта пища",
 ["Your pet has run away"]="Ваш питомец сбежал.",
-["Your pet is dead"]="Ваш питомец умер",
-["Your pet is dead."]="Ваш питомец умер.",
 })
 add("ruRU", {
+["Your pet is dead"]="Ваш питомец умер",
+["Your pet is dead."]="Ваш питомец умер.",
 ["Your pet is in combat."]="Ваш питомец сражается.",
 ["Your pet is not dead"]="Ваш питомец не умер",
 ["Your pet is not high enough level"]="Уровень вашего питомца недостаточно высок",
@@ -12613,6 +12615,7 @@ add("ruRU", {
 ["Your timers in party chat."]="Ваши таймеры в чат группы.",
 ["Your totem set"]="Ваш набор тотемов",
 ["Your trade partner has too many of a unique item."]="У вашего партнера по сделке слишком много уникальных предметов.",
+["Your two trinkets on the screen. Hover one for the others you carry."]="Два ваших аксессуара на экране. Наведите мышь на один из них, чтобы увидеть остальные.",
 ["Your unit frames: player, target, party, raid and more."]="Ваши рамки юнитов: игрок, цель, группа, рейд и другие.",
 ["Your victim lies across the top of the world; you wait in the green dark at the left."]="Ваша жертва растянулась по верху мира, а вы ждёте слева в зелёной тьме.",
 ["Your weapon hand is empty"]="Вы ничего не держите в правой руке",
@@ -13049,11 +13052,11 @@ add("ruRU", {
 ["in 47 kills"]="за 47 убийств",
 ["in 48 kills"]="за 48 убийств",
 ["in Guild Bank"]="в банке гильдии",
+})
+add("ruRU", {
 ["in Spec %d"]="в наборе %d",
 ["in a %s"]="место: %s",
 ["in a group"]="в группе",
-})
-add("ruRU", {
 ["in combat"]="в бою",
 ["in reach"]="достаёт",
 ["in the panel"]="на панели",
@@ -13551,11 +13554,11 @@ add("ruRU", {
 ["toggles using pcall"]="переключает использование pcall",
 ["too busy, try again in a minute"]="слишком большая нагрузка, повторите через минуту",
 ["too far"]="слишком далеко",
+})
+add("ruRU", {
 ["took the mouse off %s. Clicks on the world should work now - please send this line to bdot89 so it gets fixed for good."]="мышь больше не цепляется за %s. Щелчки по миру теперь должны работать - пожалуйста, отправьте эту строку bdot89, чтобы исправить это насовсем.",
 ["tooltip scan"]="чтение подсказок",
 ["tooltips now show at the Tooltip Anchor (Tooltip page: Tooltip Anchor)."]="подсказки теперь показываются у привязки подсказки (страница «Подсказка»: «Привязка подсказки»).",
-})
-add("ruRU", {
 ["top left"]="слева вверху",
 ["top middle"]="вверху по центру",
 ["top right"]="справа вверху",
@@ -14053,11 +14056,11 @@ add("ruRU", {
 ["|cffff0000Usage:|r /cleveroid cursive add <spellID> <duration> [name]"]="|cffff0000Использование:|r /cleveroid cursive add <ID заклинания> <длительность> [название]",
 ["|cffff0000Usage:|r /cleveroid cursive remove <spellID>"]="|cffff0000Использование:|r /cleveroid cursive remove <ID заклинания>",
 ["|cffff0000WARNING:|r Your addon folder name is not |cff00ff00SuperCleveRoidMacros|r."]="|cffff0000ВНИМАНИЕ:|r папка аддона называется не |cff00ff00SuperCleveRoidMacros|r.",
+})
+add("ruRU", {
 ["|cffff0000You don't have %s!|r"]="|cffff0000У вас нет таланта: %s!|r",
 ["|cffff0000You don't have this talent!|r"]="|cffff0000У вас нет этого таланта!|r",
 ["|cffff0000[ERRORS]|r Macro '%s' has %s error(s):"]="|cffff0000[ОШИБКИ]|r Макрос '%s', ошибок: %s",
-})
-add("ruRU", {
 ["|cffff0000[MacroLengthWarn]|r ERROR: EditMacro function not found!"]="|cffff0000[MacroLengthWarn]|r ОШИБКА: функция EditMacro не найдена!",
 ["|cffff0000[MacroLengthWarn]|r Hook error: %s"]="|cffff0000[MacroLengthWarn]|r Ошибка перехвата: %s",
 ["|cffff0000[MacroLengthWarn]|r MacroFrame hook error: %s"]="|cffff0000[MacroLengthWarn]|r Ошибка перехвата MacroFrame: %s",
@@ -14084,6 +14087,7 @@ add("ruRU", {
 ["|cffff4040can't be seen without SuperWoW|r - /douse mark <rune>"]="|cffff4040не видно без SuperWoW|r - /douse mark <руна>",
 ["|cffff4040capped|r - next slot in |cffffffff%s|r"]="|cffff4040предел|r - следующий слот через |cffffffff%s|r",
 ["|cffff5555%s is on - not needed|r"]="|cffff5555%s включён, но не нужен|r",
+["|cffff5555-- stop the queue here --|r  |cffffd100Nothing is above this line yet, so nothing swaps. Move your trinkets above it with ^.|r"]="|cffff5555-- остановить очередь здесь --|r  |cffffd100Выше этой строки пока ничего нет, поэтому ничего не меняется. Поднимите аксессуары выше неё кнопкой ^.|r",
 ["|cffff5555Combat text is OFF|r - switch it on with the ON box above."]="|cffff5555Текст боя ВЫКЛЮЧЕН|r. Включите его переключателем выше.",
 ["|cffff5555Delete log|r"]="|cffff5555Удалить журнал|r",
 ["|cffff5555Forget %s's bank|r"]="|cffff5555Забыть банк персонажа %s|r",

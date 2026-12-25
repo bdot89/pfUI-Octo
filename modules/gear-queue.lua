@@ -203,6 +203,19 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear-queue", "vanilla", func
     GR.Changed()
   end
 
+  -- the options page's switches. (25 Dec 2026, user: "i cant see my trinket menu anywhere when i enable it") The queue alone shows
+  -- nothing: with it on the trinket bar is on your screen too, unless your slot buttons have your trinkets already
+  function Q.Switch(inv, on)
+    local q = Q.Slot(inv)
+    q.on, q.paused = on and "1" or "0", nil
+    if on and C.gear.trinketbar ~= "1" then
+      local there = C.gear.slotbar == "1" and string.find("," .. (C.gear.slotlist or "") .. ",", "," .. inv .. ",", 1, true)
+      if not there then C.gear.trinketbar = "1" end
+    end
+    Q.Paint()
+    GR.Changed()
+  end
+
   -- for scripts and other addons, as TrinketMenu.SetQueue
   function GR.SetQueue(inv, what, a1, a2, a3, a4, a5, a6, a7, a8)
     inv = (inv == 0 or inv == 13) and 13 or 14
@@ -446,7 +459,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear-queue", "vanilla", func
           row.base = nil
           row:Show()
           row.icon:SetTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
-          row.text:SetText("|cffff5555-- stop the queue here --|r")
+          -- (the mark on top: nothing stands above it, so the queue has nothing to put on)
+          row.text:SetText(i == 1 and "|cffff5555-- stop the queue here --|r  |cffffd100Nothing is above this line yet, so nothing swaps. Move your trinkets above it with ^.|r"
+            or "|cffff5555-- stop the queue here --|r")
           row.cd:SetText("")
           row.prio:Hide() row.pause:Hide() row.delay:Hide()
         else
@@ -476,18 +491,36 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear-queue", "vanilla", func
   end
 
   local function Build(p)
-    W.Heading(p, "Trinket queue", { on = { function() return Q.Slot(13).on == "1" or Q.Slot(14).on == "1" end, function(v) Q.Slot(13).on = v and "1" or "0" Q.Slot(14).on = v and "1" or "0" Q.Paint() end, "Both trinket slots' queues on or off." }, about = "Each trinket slot can swap trinkets by itself (as TrinketMenu's auto queue): put "
+    W.Heading(p, "Trinket queue", { on = { function() return Q.Slot(13).on == "1" or Q.Slot(14).on == "1" end, function(v) Q.Switch(13, v) Q.Switch(14, v) if O.Refresh then O:Refresh() end end, "Both trinket slots' queues on or off. On also shows the trinket bar." }, about = "Each trinket slot can swap trinkets by itself (as TrinketMenu's auto queue): put "
       .. "your trinkets in order; when the one you wear goes on cooldown, the first one above the red mark that is "
       .. "ready goes on. A trinket with 30 seconds or less of cooldown counts as ready - putting one on starts a 30 "
       .. "second cooldown anyway. Swaps wait for combat to end. Alt-click a trinket on the trinket bar to switch its "
       .. "slot's queue on or off; a small gear on it shows the queue: gold on, grey holding (Delay), red paused." })
+    -- (it stood on the Gear sets page, where nobody who switched this on found it)
+    local function G() return C.gear end
+    local function U() GR.Changed() Q.Paint() end
+    W.Card(p, "Trinket bar", { tip = "Your two trinkets with their cooldowns, as TrinketMenu: click one to use it." })
+    O.PfChk(p, "Show the trinket bar", "Your two trinkets on the screen. Hover one for the others you carry.", G, "trinketbar", U)
+    O.PfSld(p, "Size", nil, 20, 64, 1, G, "trinketsize", U, function(v) return v .. " px" end)
+    O.PfChk(p, "Up and down", "Off: side by side.", G, "trinketvertical", U)
+    O.PfChk(p, "Trinket menu", "Your other trinkets: left-click puts one in the top slot, right-click in the bottom one.", G, "trinketmenu", U)
+    O.PfChk(p, "Menu on right-click", "Off: it opens when the mouse is over a trinket, and right-click opens the trinket queue. The cog in a trinket's corner: left-click = queue on / off, right-click = its queue.", G, "trinketmenuclick", U)
+    O.PfChk(p, "Menu only with Shift held", nil, G, "trinketshift", U)
+    -- (cooldown numbers: Slot buttons > Cooldowns, for the trinket bar too)
+    W.Buttons(p, {
+      { "Move frames", function()
+        C.gear.trinketbar = "1"
+        U()
+        if pfUI.unlock then pfUI.unlock:Show() end
+      end, nil, "Shows the trinket bar and opens layout mode: drag it where you want it." },
+    })
     W.Card(p, "Swapping")
     W.Check(p, "Say each swap in chat", nil, function() return C.gear.tqtell == "1" end,
       function(v) C.gear.tqtell = v and "1" or "0" end)
     for _, inv in ipairs({ 13, 14 }) do
       local slot = inv
       W.Card(p, inv == 13 and "Top trinket (slot 1)" or "Bottom trinket (slot 2)", {
-        on = { function() return Q.Slot(slot).on == "1" end, function(v) Q.Slot(slot).on = v and "1" or "0" Q.Paint() end,
+        on = { function() return Q.Slot(slot).on == "1" end, function(v) Q.Switch(slot, v) if O.Refresh then O:Refresh() end end,
           "This slot's queue on or off (Alt-click its trinket on the trinket bar does the same)." },
         tip = "Top of the list = first choice. Use ^ and v to move trinkets and the red mark; the wheel scrolls." })
       SlotList(p, slot)

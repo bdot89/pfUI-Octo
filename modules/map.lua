@@ -9,8 +9,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("map", "vanilla:tbc", functio
     -- apply tooltip scale
     if tooltipscale > 0 then
       WorldMapTooltip:SetScale(tooltipscale/scale)
-    else
-      WorldMapTooltip:SetScale(1)
+    else -- (as big as every other tooltip)
+      WorldMapTooltip:SetScale(pfUI.tooltip and pfUI.tooltip.anchorframe and pfUI.tooltip.anchorframe:GetScale() or 1)
     end
   end
 

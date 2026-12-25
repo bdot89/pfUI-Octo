@@ -2839,7 +2839,7 @@ add({
 ["Hide the list"] = "Скрыть список",
 ["Hide the time on long buffs until they get close to the end."] = "Не показывать время долгих баффов, пока они не подойдут к концу.",
 ["Hide these: Show / hide map icons, at the map's top right"] = "Скрыть их: показ / скрытие значков, справа вверху на карте",
-["Hide this bar: ItemRack > Gear sets > Trinket bar > Show the trinket bar"] = "Скрыть эту панель: ItemRack > Наборы экипировки > Панель аксессуаров > Показывать панель аксессуаров",
+["Hide this bar: ItemRack > Trinket queue > Show the trinket bar"] = "Скрыть эту панель: ItemRack > Очередь аксессуаров > Показывать панель аксессуаров",
 ["Hide this frame, over reloads too. It goes into the Hidden frames box (top of the screen in Move Frames): click it there to bring it back."] = "Скрыть эту рамку, в том числе после перезагрузки. Она попадёт в список «Скрытые рамки» (вверху экрана в режиме «Перемещение рамок»): щёлкните по ней там, чтобы вернуть.",
 ["Hide tips"] = "Скрыть советы",
 ["Hides Defensive State and the short Berserking that come up each time you are hit."] = "Скрывает Defensive State и короткий Berserking, которые появляются при каждом ударе по вам.",

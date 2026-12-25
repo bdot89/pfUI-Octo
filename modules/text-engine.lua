@@ -253,6 +253,8 @@ pfUI:RegisterModule("text-engine", "vanilla:tbc", function ()
     local n = f.GetNumRegions and f:GetNumRegions() or 0
     if counted[f] == n then return end
     counted[f] = n
+    -- (25 Dec 2026) a tooltip's lines follow GameTooltipText, which has the look already: once more would add the size twice
+    if kind == "GameTooltip" then return end
     for _, r in ipairs({ f:GetRegions() }) do
       if r.GetObjectType and r:GetObjectType() == "FontString" then E.Tag(r, w) end
     end
