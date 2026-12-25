@@ -2419,7 +2419,7 @@ UpsiUI is the standard window skin (24 Dec 2026, user: "Yes, make it standard"):
 before LoadConfig) writes skin = "xmas" once per account (pfUI_cache.skinkept) for whoever had our version and never picked one.
 Forever, Forever Classic and Classic layouts (24 Dec 2026, NOT seen in game; NEW FILE modules\layouts-forever.lua = full client restart; shiki. on
 Discord: "a layout that looks like wow forever ui"; user: one per class, more for everyone, a page each for Forever, Forever Classic and Classic)
-- 36 layouts: FOREVER 18 (9 class, 9 for all), FOREVERCLASSIC 6, CLASSIC 12, in FV.LIST; looks in LOOKS / CLASSICS / BOTH. Three pages next to
+- 32 layouts: FOREVER 18 (9 class, 9 for all), FOREVERCLASSIC 6, CLASSIC 8 (25 Dec, were 12 copies), in FV.LIST; looks in LOOKS / CLASSICS / BOTH. Three pages next to
   Ready-made layouts. They are RL specs with spec.fv: RL.Plan hands over to RL.ForeverPlan (own bar arrangements BARS, everything placed from
   a corner by spec.at, Fit = nearest free place), RL.Write calls RL.ForeverWrite (FV.Dress), RL.WriteAround calls RL.ForeverAround, RL.Paint
   calls RL.ForeverPaint. Applying, saving first, going back, macros: all RL's own.
@@ -2428,6 +2428,15 @@ Discord: "a layout that looks like wow forever ui"; user: one per class, more fo
   tint = your own health bar only, others keep class / reaction colours.
 - Frames only Move anything can move (zone name, capture point score, zone map) get a place too (FV.MOVE).
 - A box's art (glow, round portrait) is inside its box: b.i = insets, RL.ForeverInner takes them off before writing.
+- THE GAME'S OWN FRAMES (25 Dec, user after a try in game: "not that good we need to use the original blizzard style we have built in but move
+  them about rather than trying to emulate its looks", "do plenty 8 layouts all using this classic"). spec.game = the Blizzard UI parts (C.blizz)
+  a layout turns on; CLASSIC all five, FOREVERCLASSIC all but the bars. Boxes with b.game = pixels for each unit of the game's frame;
+  FV.WriteGame writes C.position for PlayerFrame, MainMenuBar... (offsets in the frame's own scale); PaintGame draws them from the game's art.
+  MultiBarBottomLeft / Right get only a scale: BZ.Settle puts them back on the main bar, HookManage leaves such ones to the game.
+- C.blizz is ONE setting for all layouts, so RL.Frames(left, live) swaps it: ready.bz[layout] = what that layout uses, ready.bzown = your own
+  choice (with extra bars and target of target), put back by Back, L.Switch, Guard and Delete. BZ.Keep = parts of ours that stay
+  (raid, focus, the target's cast bar), BZ.WantBars = the extra bars it needs, BZ.ClickCast = click casting on the game's unit frames.
+- Placement ideas from wago.io (PanzaUI, SarinkaUI, "classic classic fresh"): faces level beside the character, map low right, empty middle.
 - tests\layouts-forever.lua (every class x 9 screens, only looks written, on and back). Pictures: PFUI_SHOT + PFUI_DO, tools\windowshot.html.
 Delay my hits (24 Dec 2026, NOT seen in game; Lo5t1ncyb3r on Discord: "the damage number will show a few splits second before the animation is finished")
 - db.hitDelay (0-1 s, 0 = off; Combat Text > Letters, size and speed). The server tells of a hit when the swing starts. EV:Fire holds EV.HOLD keys

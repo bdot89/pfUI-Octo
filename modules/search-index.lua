@@ -2327,10 +2327,10 @@ Hide action bars until the mouse is over them	The main bar stays; the cooldown r
 Forever layouts	One for each class and nine for everyone. Each puts everything somewhere else: map, chat, meters, buffs, quests, bars. Any class can use any of them, with its own spells. Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first.
 #P	foreverclassic	Forever Classic layouts
 #C	
-Forever Classic layouts	The round portraits and gold you know, in Forever's order and calm. Any class can use them, with its own spells. Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first.
+Forever Classic layouts	The game's own portraits, map, buffs and cast bar in Forever's calm, with clean buttons. Any class can use them, with its own spells. Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first.
 #P	classiclayouts	Classic layouts
 #C	
-Classic layouts	The game's round portraits, gryphons and gold, in twelve arrangements it never had. Any class can use them, with its own spells. Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first.
+Classic layouts	Blizzard's own frames, nothing copied: the gryphon bar, portraits, map, buffs and cast bar, in eight arrangements the game never had. Any class can use them, with its own spells. Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first. What you had picked on Blizzard UI comes back when you leave.
 #P	sharedscreens	Shared layouts
 #C	
 Shared layouts	Layouts made by other players. Pick class, spec, role or date, or type a name. Click one to use it: your own is saved first, under a name you pick. It is fitted to your screen. Right-click for more.

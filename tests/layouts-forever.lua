@@ -7,7 +7,7 @@ ok(FV and FV.LIST and RL and RL.ForeverPlan, "layouts-forever.lua loaded")
 if not FV or not RL or not O then return end
 local function Copy(t) if type(t) ~= "table" then return t end local o = {} for k, v in pairs(t) do o[k] = Copy(v) end return o end
 if pfUI.gryphons and pfUI.gryphons.MergeTextures then pfUI.gryphons.MergeTextures() end
-local COUNT = { FOREVER = 18, FOREVERCLASSIC = 6, CLASSIC = 12 }
+local COUNT = { FOREVER = 18, FOREVERCLASSIC = 6, CLASSIC = 8 }
 local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
 
 local all, bad, texts, names, sigs, maps = {}, {}, {}, {}, {}, {}
@@ -50,7 +50,12 @@ for _, sp in ipairs(all) do
             if a.x1 < c.x2 and c.x1 < a.x2 and a.y1 < c.y2 and c.y1 < a.y2 then table.insert(bad, at .. ": " .. a.id .. " over " .. c.id) end
           end
         end
-        for _, id in ipairs({ "player", "target", "tot", "cast", "tcast", "bar1", "bar3", "bar5", "bar6", "xp", "map", "menu", "buffs", "main", "power",
+        -- (the game's: its target hangs on its frame, experience and menu are part of its bar)
+        local bars = sp.game and string.find(sp.game, "actionbars", 1, true)
+        for _, id in ipairs({ "tot", "xp", "menu" }) do
+          if not plan[id] and not (id == "tot" and sp.game or id ~= "tot" and bars) then table.insert(bad, at .. ": no " .. id) end
+        end
+        for _, id in ipairs({ "player", "target", "cast", "tcast", "bar1", "bar3", "bar5", "bar6", "map", "buffs", "main", "power",
           "textin", "textout", "textheal", "textnote", "bwbars", "bwtext", "chat", "meter1", "quests", "rolls" }) do
           if not plan[id] then table.insert(bad, at .. ": no " .. id) end
         end
@@ -98,7 +103,14 @@ for _, raw in ipairs(all) do
     local plan = RL.Plan(sp, 1920, 1080, nil, true)
     RL.Write(cfg, pos, sp, plan, 768 / 1080 / .7, 1920)
     RL.WriteAround(cfg, pos, sp, plan, 768 / 1080 / .7, 1920, 1080)
-    for name, a in pairs(pos) do assert(a.anchor and a.xpos and a.ypos, name) end
+    for name, a in pairs(pos) do assert(a.anchor and a.xpos and a.ypos or string.find(name, "^MultiBarBottom") and a.scale and not a.xpos, name) end
+    if sp.game then
+      for _, name in ipairs({ "PlayerFrame", "TargetFrame", "PartyMemberFrame1", "PartyMemberFrame4", "MinimapCluster", "BuffFrame", "TemporaryEnchantFrame", "CastingBarFrame" }) do
+        assert(pos[name] and pos[name].scale > .3 and pos[name].scale < 3, name)
+      end
+      assert((pos.MainMenuBar and pos.MultiBarRight and true or false) == (string.find(sp.game, "actionbars", 1, true) and true or false), "the game's bars")
+      assert(cfg.unitframes.player.o_bz ~= "1", "no copy of the game's frame")
+    end
     assert(pos.pfPlayer and pos.pfTarget and pos.pfActionBarMain and pos.pfMinimap and pos.pfPanelMicroButton, "a place missing")
     assert(pos.ZoneTextFrame and pos.WorldStateCaptureBar1 and pos.SubZoneTextFrame, "Move anything frames")
     for _, u in ipairs({ "player", "target" }) do
@@ -135,7 +147,7 @@ local keepcfg, keeppos, keeplay = L.CfgCopy(), Copy(C.position), Copy(C.layouts)
 local MINE = { "clickcast", "gear", "totems", "octototems", "rinse", "dots", "keymap", "lazy" }
 local function Snap() local o = {} for _, k in ipairs(MINE) do o[k] = Copy(C[k]) end return o end
 local before, mine, lost = L.CfgCopy(), Snap(), {}
-for _, pick in ipairs({ { "FOREVER", 1 }, { "FOREVER", 7 }, { "FOREVER", 15 }, { "FOREVERCLASSIC", 6 }, { "CLASSIC", 1 }, { "CLASSIC", 10 } }) do
+for _, pick in ipairs({ { "FOREVER", 1 }, { "FOREVER", 7 }, { "FOREVER", 15 }, { "FOREVERCLASSIC", 6 }, { "CLASSIC", 1 }, { "CLASSIC", 8 } }) do
   local sp = RL.ForMe(FV.LIST[pick[1]][pick[2]])
   s.byzone.world = home
   local on = RL.Apply(sp)
@@ -159,6 +171,97 @@ for _, pick in ipairs({ { "FOREVER", 1 }, { "FOREVER", 7 }, { "FOREVER", 15 }, {
 end
 for i = 1, math.min(12, table.getn(lost)) do print("   " .. lost[i]) end
 ok(table.getn(lost) == 0, "on and back: your own setup exactly as it was")
+
+-- the game's own frames (25 Dec 2026): on with the layout, your own choice exactly back after it, however it is left
+local BZ = pfUI.blizz
+local realset, realextra = BZ.Set, BZ.Extra
+local bars
+BZ.Set = function(id, which) C.blizz[id] = which == "blizz" and "1" or "0" BZ.state[id] = which return true end
+BZ.Extra = function(m) bars = (m[1] and 1 or 0) .. (m[2] and 1 or 0) .. (m[3] and 1 or 0) .. (m[4] and 1 or 0) end
+local realtoggles, realtot = GetActionBarToggles, SHOW_TARGET_OF_TARGET
+_G.GetActionBarToggles = function() return 1, nil, 1, nil end
+_G.SHOW_TARGET_OF_TARGET = "0"
+local keepblizz = Copy(C.blizz)
+local function Now()
+  local o = ""
+  for _, id in ipairs(RL.GAMEPARTS) do o = o .. (C.blizz[id] == "1" and 1 or 0) end
+  return o
+end
+local function Mine(v) for i, id in ipairs(RL.GAMEPARTS) do C.blizz[id] = string.sub(v, i, i) BZ.state[id] = C.blizz[id] == "1" and "blizz" or "octo" end end
+local CL, FC, FO = RL.ForMe(FV.LIST.CLASSIC[1]), RL.ForMe(FV.LIST.FOREVERCLASSIC[1]), RL.ForMe(FV.LIST.FOREVER[1])
+for _, own in ipairs({ "00000", "01000", "10111", "00100" }) do
+  Mine(own)
+  C.blizz.chat = "0"
+  RL.Apply(CL)
+  ok(Now() == "11111" and bars and string.sub(bars, 1, 3) == "111" and SHOW_TARGET_OF_TARGET == "1", own .. ": a Classic layout is all the game's " .. Now() .. " " .. tostring(bars))
+  ok(BZ.Keep("raid") and BZ.Keep("casttarget") and not BZ.Keep("player") and not BZ.Keep("castplayer"), "raid frames and the target's cast bar stay")
+  ok(C.position.MainMenuBar and C.position.PlayerFrame.scale > .5, "and has its places")
+  RL.Apply(FC)
+  ok(Now() == "11011", own .. ": to a Forever Classic: our buttons " .. Now())
+  RL.Apply(FO)
+  ok(Now() == own and SHOW_TARGET_OF_TARGET == "0", own .. ": to a Forever one: yours again " .. Now())
+  RL.Apply(CL)
+  ok(Now() == "11111", "and the Classic one again")
+  bars = nil
+  RL.Back()
+  ok(Now() == own and SHOW_TARGET_OF_TARGET == "0" and not s.ready.bzown, own .. ": back, yours exactly " .. Now())
+  if string.sub(own, 3, 3) == "1" then ok(bars == "1010", "with the extra bars you had: " .. tostring(bars)) end
+  ok(not BZ.Keep("raid") and not BZ.WantBars(), "nothing of it left")
+  -- a zone puts it on and takes it off
+  local name = RL.NameOf(CL)
+  L.Switch(name)
+  ok(Now() == "11111", "a zone puts it on")
+  -- what you switch yourself while it is on stays with it, and only with it
+  BZ.Set("minimap", "octo")
+  L.Switch(home)
+  ok(Now() == own, "and off again " .. Now())
+  L.Switch(name)
+  ok(Now() == "11101", "your change to it is kept " .. Now())
+  L.Switch(home)
+  -- it fails on the way
+  local realwrite = RL.WriteAround
+  RL.WriteAround = function() error("test") end
+  RL.Apply(CL, true)
+  RL.WriteAround = realwrite
+  ok(Now() == own and s.current == home and SHOW_TARGET_OF_TARGET == "0", own .. ": it fails: yours stays " .. Now())
+  for i = table.getn(s.list), 1, -1 do local n = s.list[i] if s.ready.made[n] then L.Delete(n) end end
+  RL.Store()
+  ok(next(s.ready.bz or {}) == nil, "deleted: nothing kept of it")
+end
+-- put on when it was still our copy of the look: made anew
+Mine("00000")
+RL.Apply(CL)
+s.ready.bz = nil s.ready.bzown = nil
+L.Switch(home)
+Mine("00000")
+RL.Apply(CL)
+ok(Now() == "11111", "one from before is arranged anew on the game's frames")
+RL.Back()
+for i = table.getn(s.list), 1, -1 do local n = s.list[i] if s.ready.made[n] then L.Delete(n) end end
+BZ.Set, BZ.Extra = realset, realextra
+_G.GetActionBarToggles, _G.SHOW_TARGET_OF_TARGET = realtoggles, realtot
+for k in pairs(C.blizz) do C.blizz[k] = nil end
+for k, v in pairs(keepblizz) do C.blizz[k] = v end
+for id in pairs(BZ.state) do BZ.state[id] = C.blizz[id] == "1" and "blizz" or "octo" end
+
+-- click casting on the game's frames
+do
+  local uf, had, cast = C.unitframes, C.unitframes.player.clickcast, nil
+  local shift, plain, realcast, realtarget = uf.clickcast_shift, uf.clickcast, CastSpellByName, TargetUnit
+  uf.player.clickcast, uf.clickcast_shift, uf.clickcast = "1", "Renew", ""
+  _G.CastSpellByName = function(n) cast = n end
+  _G.TargetUnit = function() end
+  local s1, s2 = IsShiftKeyDown, SpellIsTargeting
+  _G.SpellIsTargeting = function() end
+  ok(not BZ.ClickCast("player", "player", "LeftButton") and not cast, "a plain click is the game's")
+  _G.IsShiftKeyDown = function() return 1 end
+  local before = this
+  ok(BZ.ClickCast("player", "player", "LeftButton") and cast == "Renew" and this == before, "shift-click casts on the game's frame: " .. tostring(cast))
+  uf.player.clickcast, cast = "0", nil
+  ok(not BZ.ClickCast("player", "player", "LeftButton") and not cast, "off: nothing")
+  _G.IsShiftKeyDown, _G.SpellIsTargeting, _G.CastSpellByName, _G.TargetUnit = s1, s2, realcast, realtarget
+  uf.player.clickcast, uf.clickcast_shift, uf.clickcast = had, shift, plain
+end
 C.position = keeppos
 pfUI_config.position = keeppos
 L.ApplyCfg(keepcfg)

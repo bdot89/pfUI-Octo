@@ -21,7 +21,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
   -- ---------------------------------------------------------------- the looks
 
   -- text / num = fonts, bar = bar texture, line = edge colour, bg = panels, accent; skin = button frame; ring = the game's
-  -- round portrait (user: no painted health bars or frames of ours, "clean bars are best here"; textures and gryphons are fine); tint = your own
+  -- round portrait on our bars (user: no painted health bars or frames of ours, "clean bars are best here"; textures and gryphons are fine); tint = your own
   -- health bar, everybody else keeps class and reaction colours; hp, hpbg = one health colour for all; shape, glow, gcol, anim, art = the map; chat = chat frame design; fade = parts that go while nothing
   -- happens; low = how much of them stays; ends = pictures at the ends of the action bars
   local function Look(d)
@@ -79,7 +79,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
   }
   -- the Classic ones: the game's round portraits, its button frames, bar ends and lettering colours
   local function Classic(d)
-    d.ring, d.skin, d.classic = true, d.skin or "blizz", true
+    d.skin, d.classic = d.skin or "blizz", true
     d.shape, d.glow = d.shape or "round", d.glow or "double"
     d.gcol, d.anim = d.gcol or ".85,.65,.35,1", d.anim or "none"
     d.chat, d.meter = d.chat or "stone", d.meter or "gold"
@@ -87,20 +87,14 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
   end
   local BRONZE, STONE = ".45,.35,.2,1", ".09,.075,.055,.9"
   local CLASSICS = {
-    oldazeroth = { scene = "Enviroment", text = "PT-Sans-Narrow-Bold", num = "PT-Sans-Narrow-Bold", bar = "bars\\bar-smooth", line = BRONZE, bg = STONE, accent = "1,.82,.2,1", hp = ".1,.72,.12,1", hpbg = ".05,.12,.05,1", ends = "Gryphon" },
-    throne = { tint = ".55,.57,.62,1", scene = "PVPBattleground", text = "FiraSansCondensed-SemiBold", num = "FiraSansCondensed-SemiBold", bar = "bars\\bar-bevel", line = ".5,.5,.52,1", bg = ".09,.09,.1,.9", accent = ".9,.8,.5,1", gcol = ".75,.75,.8,1" },
-    banners = { scene = "WarsongGulch", text = "BalooBhaina", num = "PT-Sans-Narrow-Bold", bar = "bars\\bar-smooth", line = ".5,.36,.14,1", bg = ".1,.07,.03,.9", accent = "1,.75,.25,1", hp = ".16,.62,.2,1", hpbg = ".08,.12,.05,1", ends = "Lion", chat = "royal" },
-    campfire = { tint = ".78,.42,.16,1", scene = "ZulGurub", text = "Sniglet", num = "PT-Sans-Narrow-Bold", bar = "bars\\bar-minimal", line = ".4,.26,.12,1", bg = ".13,.085,.05,.88", accent = "1,.6,.2,1", glow = "soft", gcol = "1,.55,.2,.8", anim = "flicker" },
-    warcamp = { scene = "MoltenCore", text = "BigNoodleTitling", num = "BigNoodleTitling", bar = "bars\\bar-steel", line = ".36,.09,.06,1", bg = ".09,.035,.03,.92", accent = ".95,.25,.15,1", hp = ".62,.12,.1,1", hpbg = ".14,.05,.04,1", glow = "tight", gcol = "1,.2,.1,.9",
-      ends = "Dragon2", art = FIRE, artcol = "1,.35,.15,.4", chat = "classic" },
-    lionskeep = { scene = "DireMaul", text = "FiraSansCondensed-SemiBold", num = "Myriad-Pro", bar = "bars\\bar-smooth", line = ".62,.52,.25,1", bg = ".035,.055,.12,.9", accent = ".45,.65,1,1", hp = ".16,.32,.78,1", hpbg = ".04,.07,.16,1", glow = "halo", gcol = "1,.8,.35,.9",
-      ends = "Lion", chat = "royal" },
-    tavern = { tint = ".7,.48,.24,1", scene = "Scholomance", text = "LondrinaSolid", num = "LondrinaSolid", bar = "bars\\bar-smooth", line = ".48,.33,.18,1", bg = ".16,.11,.07,.92", accent = ".95,.7,.35,1", glow = "wide", gcol = "1,.7,.3,.5" },
-    delver = { tint = ".42,.4,.66,1", scene = "Deadmines", text = "ShareBold", num = "ShareBold", bar = "bars\\bar-diagonal", line = ".24,.24,.28,1", bg = ".045,.045,.06,.94", accent = ".65,.6,.9,1", glow = "wide", gcol = ".3,.3,.5,.9", chat = "classic", meter = "custom" },
-    forty = { tint = ".72,.42,.12,1", scene = "MoltenCore", text = "PT-Sans-Narrow-Regular", num = "PT-Sans-Narrow-Bold", bar = "bar_gradient", line = ".36,.3,.2,1", bg = ".06,.055,.045,.9", accent = "1,.5,.1,1", meter = "custom" },
-    hoard = { tint = ".84,.58,.14,1", scene = "BlackrockSpire", text = "BalooBhaina", num = "SquadaOne", bar = "bars\\bar-bevel", line = ".7,.52,.18,1", bg = ".09,.06,.02,.92", accent = "1,.7,.15,1", glow = "halo", gcol = "1,.7,.2,1", anim = "sweep", ends = "Dragon", chat = "royal", skin = "gold" },
-    scout = { tint = ".6,.66,.74,1", scene = "PVPBattleground", text = "Expressway", num = "Expressway", bar = "bars\\bar-minimal", line = ".55,.58,.62,1", bg = ".07,.08,.09,.82", accent = ".8,.9,1,1", gcol = ".8,.85,.95,1", art = FROST, artcol = ".7,.9,1,.4", skin = "steel", ends = "Gryphon Dragonflight", chat = "elevated" },
-    duelist = { tint = ".7,.56,.3,1", scene = "DireMaul", text = "SquadaOne", num = "SquadaOne", bar = "bars\\bar-pill", line = ".3,.2,.1,1", bg = ".07,.05,.04,.6", accent = "1,.85,.45,1", glow = "none", chat = "minimal", meter = "none", fade = "bars,buffs,meters,panels", low = "0" },
+    oldazeroth = { scene = "Enviroment", text = "PT-Sans-Narrow-Bold", num = "PT-Sans-Narrow-Bold", bar = "bars\\bar-smooth", line = BRONZE, bg = STONE, accent = "1,.82,.2,1" },
+    throne = { scene = "PVPBattleground", text = "FiraSansCondensed-SemiBold", num = "FiraSansCondensed-SemiBold", bar = "bars\\bar-smooth", line = ".5,.5,.52,1", bg = ".09,.09,.1,.9", accent = ".9,.8,.5,1" },
+    banners = { scene = "WarsongGulch", text = "PT-Sans-Narrow-Bold", num = "PT-Sans-Narrow-Bold", bar = "bars\\bar-smooth", line = ".5,.36,.14,1", bg = ".1,.07,.03,.9", accent = "1,.75,.25,1", chat = "royal" },
+    lionskeep = { scene = "DireMaul", text = "FiraSansCondensed-SemiBold", num = "Myriad-Pro", bar = "bars\\bar-smooth", line = ".62,.52,.25,1", bg = ".035,.055,.12,.9", accent = ".45,.65,1,1", chat = "royal" },
+    campfire = { scene = "ZulGurub", text = "PT-Sans-Narrow-Bold", num = "PT-Sans-Narrow-Bold", bar = "bars\\bar-minimal", line = ".4,.26,.12,1", bg = ".13,.085,.05,.88", accent = "1,.6,.2,1" },
+    warcamp = { scene = "MoltenCore", text = "BigNoodleTitling", num = "BigNoodleTitling", bar = "bars\\bar-steel", line = ".36,.09,.06,1", bg = ".09,.035,.03,.92", accent = ".95,.25,.15,1", chat = "classic" },
+    scout = { scene = "PVPBattleground", text = "Expressway", num = "Expressway", bar = "bars\\bar-minimal", line = ".55,.58,.62,1", bg = ".07,.08,.09,.82", accent = ".8,.9,1,1", chat = "elevated" },
+    captain = { scene = "Deadmines", text = "Myriad-Pro", num = "Myriad-Pro", bar = "bars\\bar-smooth", line = ".48,.33,.18,1", bg = ".1,.075,.05,.9", accent = ".95,.7,.35,1" },
   }
   -- Forever Classic (user: "we could even have some foreverclassic ones"): 2004's portraits and gold, Forever's order and calm
   local BOTH = {
@@ -124,6 +118,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
   -- rx, ry = the rows' middle and bottom; lift = room kept under them; grid = raid frames under them.
   -- at: { corner, x, y, w, h } from that corner of the screen (T top, B bottom, C middle, L, R)
   local E = RL.EDGES
+  local GAMEALL, GAMECLEAN = "unitframes,castbar,actionbars,minimap,buffs", "unitframes,castbar,minimap,buffs"
   FV.LIST = {
     FOREVER = {
       { key = "bloodforge", cls = "WARRIOR", name = "Bloodforge", icon = "Ability_Warrior_InnerRage", w = 400, rows = "own,main,power,util,save,cast", bars = "altar", lift = 84, edge = "guard",
@@ -218,100 +213,86 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
         pl = { 26, "f", 4, 256, 48, nil, "R" }, tg = { 26, "r", -68, 256, 48, nil, "R" }, tot = "l",
         at = { map = { "TR", 26, 34, 232 }, menu = { "TR", 26, 8 }, quests = { "TL", 20, 180, 230, 280 }, buffs = { "TL", 16, 16 }, chat = { "BL", 0, 0, 400, 165 }, meter = { "BR", 0, 0, 240, 165 }, party = { "TL", 20, 480, 190, 260 } } },
     },
+    -- (25 Dec 2026, user: "these classic ones are not that good we need to use the original blizzard style ... but move
+    -- them about ... rather than trying to emulate its looks", "do plenty 8 layouts all using this classic", "look on wago")
+    -- The game's own frames, the parts named in game = . pl, tg = { x, how y is meant, y, size, side }: side "L" / "R" = from
+    -- that edge, "M" = x from the middle to its inner edge, nil = x from the middle; y: "t" from the top, "b" from the
+    -- bottom, "r" from the top of the spell rows, "s" standing on the action bars. over = the rows stand on you.
+    -- side = the third extra bar { edge, y }; deck = the main bar in the left corner; map = { corner, x, y, size }
     CLASSIC = {
-      { key = "oldazeroth", name = "Old Azeroth", icon = "INV_Misc_Map_01", w = 360, rows = "own,main,power,util,save,cast", bars = "strip", edge = "twin",
-        about = "Top left you, beside you your target, gryphons on one long bar. 2004, with everything we know now.",
+      { key = "oldazeroth", name = "Old Azeroth", icon = "INV_Misc_Map_01", w = 420, rows = "own,main,power,util,save", game = GAMEALL, side = { "R", 236 }, edge = "twin",
+        about = "2004 as you remember it: you and your target top left, gryphons below, nothing on top of anything.",
         text = "sides;vertical,18,down;vertical,20,up;vertical,17,up;blizzard;1.45;steady;PT-Sans-Narrow-Bold;1,.82,.1;plate;1;",
-        pl = { 16, "t", 16, 310, 92, "L", "L" }, tg = { 350, "t", 16, 310, 92, "R", "L" }, tot = "u",
-        at = { map = { "TR", 26, 26, 190 }, menu = { "BR", 8, 4 }, quests = { "TR", 16, 250, 230, 280 }, buffs = { "TR", 270, 16 }, chat = { "BL", 0, 0, 380, 165 }, meter = { "BR", 0, 34, 220, 150 }, party = { "TL", 20, 210, 190, 260 } } },
-      { key = "throne", name = "Gryphon Throne", icon = "INV_BannerPVP_02", w = 368, rows = "own,main,power,util,save,cast", bars = "stack", edge = "strip",
-        about = "Your portraits are the bar ends: you left, the enemy right, buttons between.",
+        pl = { 8, "t", 26, 1.3, "L" }, tg = { 306, "t", 26, 1.3, "L" },
+        at = { map = { "TR", 0, 4, 1.25 }, quests = { "TR", 50, 250, 230, 280 }, buffs = { "TR", 262, 14 }, chat = { "BL", 0, 0, 400, 165 }, meter = { "BR", 0, 0, 230, 160, true }, party = { "TL", 14, 190 } } },
+      { key = "throne", name = "Gryphon Throne", icon = "INV_BannerPVP_02", w = 420, rows = "own,main,power,util,save", game = GAMEALL, side = { "R", 236 }, edge = "strip",
+        about = "Two portraits on the gryphon bar, you left, the enemy right, your spells between.",
         text = "wide;vertical,18,down;vertical,21,up;vertical,17,up;punch;1.4;steady;FiraSansCondensed-SemiBold;.95,.85,.5;plate;1;",
-        pl = { 6, "b", 130, 310, 98, "R", "bar" }, tg = { 6, "b", 130, 310, 98, "L", "bar" }, tot = "o",
-        at = { map = { "TR", 26, 26, 200 }, menu = { "TR", 270, 10 }, quests = { "TR", 16, 262, 230, 280 }, buffs = { "TR", 270, 38 }, chat = { "BL", 0, 0, 360, 165 }, meter = { "BR", 0, 0, 220, 165, true }, party = { "TL", 20, 180, 190, 260 } } },
-      { key = "banners", name = "Two Banners", icon = "INV_BannerPVP_01", w = 380, rows = "own,main,power,util,save,cast", bars = "low", edge = "base",
-        about = "You in one top corner, your enemy in the other, facing off across the sky.",
+        pl = { 222, "s", 6, 1.35, "M" }, tg = { 222, "s", 6, 1.35, "M" },
+        at = { map = { "TR", 0, 4, 1.25 }, quests = { "TR", 50, 250, 230, 280 }, buffs = { "TR", 262, 14 }, chat = { "BL", 0, 0, 400, 165 }, meter = { "BR", 0, 0, 230, 160, true }, party = { "TL", 14, 120 } } },
+      { key = "banners", name = "Two Banners", icon = "INV_BannerPVP_01", w = 440, rows = "own,main,power,util,save", game = GAMEALL, side = { "L", 236 }, edge = "base",
+        about = "You in one top corner, your enemy in the other, the map low at your right hand.",
         text = "swap;vertical,18,down;vertical,20,up;vertical,17,up;stamp;1.5;steady;PT-Sans-Narrow-Bold;1,.75,.2;out;1;",
-        pl = { 16, "t", 16, 340, 100, "L", "L" }, tg = { 16, "t", 16, 340, 100, "R", "R" }, tot = "u",
-        at = { map = { "BR", 26, 26, 190 }, menu = { "BR", 26, 240 }, quests = { "TR", 16, 190, 230, 280 }, buffs = { "TC", 0, 14 }, chat = { "BL", 0, 0, 400, 165 }, meter = { "BR", 250, 0, 220, 165, true }, party = { "TL", 20, 200, 190, 260 } } },
-      { key = "campfire", name = "Campfire", icon = "Spell_Fire_Fire", w = 340, rows = "own,main,power,util,save,cast", bars = "low", hide = "3,5", edge = "guard",
-        about = "You sit over the chat, your target over the meters, round letters and firelight.",
-        text = "low;vertical,17,down;float,19,up;vertical,17,up;sticky;1.3;smooth;PT-Sans-Narrow-Bold;1,.65,.3;plate;.95;",
-        pl = { 14, "b", 326, 320, 94, "L", "L" }, tg = { 14, "b", 326, 320, 94, "R", "R" }, tot = "o",
-        at = { map = { "TL", 26, 26, 190 }, menu = { "TL", 26, 228 }, quests = { "TL", 20, 262, 230, 260 }, buffs = { "TR", 16, 16 }, chat = { "BL", 0, 0, 400, 165 }, meter = { "BR", 0, 0, 240, 165 }, party = { "TR", 20, 180, 190, 260 } } },
-      { key = "warcamp", name = "Warcamp", icon = "INV_Sword_48", w = 400, rows = "own,main,power,util,save,cast", bars = "stack", lift = 106, edge = "cross",
-        about = "Blood and iron: the enemy rules the top, you hold the ground, the map lies at your left hand.",
-        text = "burst;vertical,18,down;rocket,23,up;vertical,16,up;stamp;1.6;snappy;BigNoodleTitling;1,.25,.1;out;1.15;1",
-        pl = { -200, "f", -102, 400, 98, "L" }, tg = { -200, "t", 20, 400, 98, "R" }, tot = "r",
-        at = { map = { "BL", 26, 26, 190 }, menu = { "BL", 26, 240 }, quests = { "TR", 16, 160, 230, 280 }, buffs = { "TR", 16, 16 }, chat = { "BR", 0, 0, 400, 165 }, meter = { "TL", 0, 0, 240, 165 }, party = { "TL", 20, 210, 190, 260 } } },
-      { key = "lionskeep", name = "Lion's Keep", icon = "INV_Shield_06", w = 440, rows = "own,main,power,util,save,cast", bars = "wide", edge = "eyes",
-        about = "Royal blue and gold. Portraits look at each other at eye height, chat hangs in the hall above.",
+        pl = { 8, "t", 26, 1.5, "L" }, tg = { 8, "t", 26, 1.5, "R" },
+        at = { map = { "BR", 0, 4, 1.35 }, quests = { "TR", 16, 230, 230, 280 }, buffs = { "TC", 0, 14 }, chat = { "BL", 0, 0, 400, 165 }, meter = { "BR", 0, 260, 230, 165 }, party = { "TL", 60, 200 } } },
+      { key = "lionskeep", name = "Eye to Eye", icon = "INV_Shield_06", w = 440, rows = "own,main,power,util,save", ry = 830, game = GAMEALL, side = { "R", 236 }, edge = "eyes",
+        about = "Both faces at your character's shoulders, spells in between: your eyes never leave the fight.",
         text = "wide;vertical,17,down;vertical,22,up;sway,17,up;zoom;1.45;smooth;Myriad-Pro;.65,.8,1;out;1;",
-        pl = { -490, "t", 470, 316, 94, "R" }, tg = { 174, "t", 470, 316, 94, "L" }, tot = "u",
-        at = { map = { "BR", 26, 26, 200 }, menu = { "BR", 26, 250 }, quests = { "TR", 16, 160, 230, 280 }, buffs = { "TR", 16, 16 }, chat = { "TL", 0, 0, 400, 165 }, meter = { "BL", 0, 0, 230, 165 }, party = { "TL", 20, 220, 190, 260 } } },
-      { key = "tavern", name = "Tavern Tale", icon = "INV_Drink_05", w = 300, rows = "own,main,power,util,save,cast", bars = "low", hide = "3,5,6", rx = 340, ry = 740, edge = "tower",
-        about = "A page of a book open at your right hand; the left page is the world.",
-        text = "right;vertical,17,down;sway,20,up;vertical,17,up;normal;1.35;smooth;LondrinaSolid;1,.8,.45;plate;.9;",
-        pl = { 190, "f", 6, 300, 90, "L" }, tg = { 190, "r", -108, 300, 90, "R" }, tot = "r",
-        at = { map = { "TL", 26, 26, 196 }, menu = { "TL", 26, 234 }, quests = { "TL", 20, 268, 230, 280 }, buffs = { "TR", 16, 16 }, chat = { "BL", 0, 0, 400, 180 }, meter = { "BR", 0, 0, 230, 165 }, party = { "TL", 280, 60, 180, 240 } } },
-      { key = "delver", name = "Dungeon Delver", icon = "INV_Misc_Key_10", w = 380, rows = "own,main,power,util,save,cast", bars = "altar", edge = "guard",
-        about = "You lead your party down the left side, the boss waits over the door.",
-        text = "tank;vertical,20,down;vertical,18,up;vertical,18,up;shake;1.4;steady;ShareBold;.75,.7,1;plate;1;",
-        pl = { 16, "t", 260, 320, 96, "L", "L" }, tg = { -200, "t", 170, 400, 98, "R" }, tot = "r",
-        at = { map = { "TR", 26, 26, 200 }, menu = { "TR", 26, 238 }, quests = { "TR", 16, 270, 230, 280 }, buffs = { "TL", 16, 16 }, chat = { "BL", 0, 0, 400, 165 }, meter = { "BR", 0, 0, 230, 165 }, party = { "TL", 40, 372, 200, 270 } } },
-      { key = "forty", name = "Forty Strong", icon = "INV_Helmet_06", w = 360, rows = "own,main,power,util,save,cast", bars = "stack", grid = 10, edge = "heal",
-        about = "Four lines of ten: the raid as a shield wall under your spells, portraits at both ends.",
-        text = "healer;vertical,18,down;vertical,20,up;vertical,18,up;normal;1.3;steady;PT-Sans-Narrow-Bold;1,.6,.2;plate;1;",
-        pl = { -530, "r", 20, 320, 92, "L" }, tg = { 210, "r", 20, 320, 92, "R" }, tot = "o",
-        at = { map = { "TL", 26, 26, 200 }, menu = { "TL", 26, 238 }, quests = { "TL", 20, 270, 230, 260 }, buffs = { "TR", 16, 16 }, chat = { "BL", 0, 0, 380, 165 }, meter = { "BR", 0, 0, 220, 165, true } } },
-      { key = "hoard", name = "Dragon's Hoard", icon = "INV_Misc_Head_Dragon_01", w = 440, rows = "own,main,power,util,save,cast", bars = "altar", edge = "wings",
-        about = "Two golden dragons guard the buttons, a gold ring round the map in the middle of the sky.",
-        text = "burst;vertical,18,down;vertical,24,up;vertical,17,up;stamp;1.7;snappy;SquadaOne;1,.7,.1;out;1;1",
-        pl = { -550, "r", -30, 316, 94, "L" }, tg = { 234, "r", -30, 316, 94, "R" }, tot = "o",
-        at = { map = { "TC", 0, 26, 190 }, menu = { "TL", 8, 8 }, quests = { "TL", 20, 180, 230, 280 }, buffs = { "TL", 16, 40 }, chat = { "BR", 0, 0, 385, 165 }, meter = { "BL", 0, 0, 200, 165 }, party = { "TR", 20, 160, 190, 260 } } },
-      { key = "scout", name = "Silver Scout", icon = "INV_Misc_Spyglass_03", w = 400, rows = "own,main,power,cast", extra = true, bars = "columns", mapfoot = 150, edge = "crown",
-        about = "Silver and light: buttons stand at both edges, a compass over the bar, frames up high.",
+        pl = { 232, "t", 660, 1.4, "M" }, tg = { 232, "t", 660, 1.4, "M" },
+        at = { map = { "TR", 0, 4, 1.25 }, quests = { "TR", 50, 250, 230, 280 }, buffs = { "TR", 262, 14 }, chat = { "BL", 0, 0, 400, 165 }, meter = { "BR", 0, 0, 230, 160, true }, party = { "TL", 14, 60 } } },
+      { key = "campfire", name = "Campfire", icon = "Spell_Fire_Fire", w = 440, rows = "own,main,power,util,save", game = GAMEALL, side = { "R", 70 }, edge = "guard",
+        about = "You sit over the chat, your target over the meters, the map hangs top left.",
+        text = "low;vertical,17,down;float,19,up;vertical,17,up;sticky;1.3;smooth;PT-Sans-Narrow-Bold;1,.65,.3;plate;.95;",
+        pl = { 8, "b", 336, 1.35, "L" }, tg = { 8, "b", 336, 1.35, "R" },
+        at = { map = { "TL", 10, 4, 1.25 }, quests = { "TL", 16, 260, 230, 280 }, buffs = { "TR", 14, 14 }, chat = { "BL", 0, 0, 400, 320 }, meter = { "BR", 0, 0, 230, 160, true }, party = { "TL", 290, 60 } } },
+      { key = "warcamp", name = "Warcamp", icon = "INV_Sword_48", w = 440, rows = "own,main,power,util,save", over = true, game = GAMEALL, side = { "R", 230 }, edge = "cross",
+        about = "The enemy rules the top of the screen, big; you hold the ground in the middle of your bars.",
+        text = "burst;vertical,18,down;rocket,23,up;vertical,16,up;stamp;1.6;snappy;BigNoodleTitling;1,.25,.1;out;1.15;1",
+        pl = { -140, "s", 4, 1.35 }, tg = { -170, "t", 28, 1.65 },
+        at = { map = { "BL", 10, 4, 1.35 }, quests = { "TL", 16, 210, 230, 280 }, buffs = { "TR", 14, 14 }, chat = { "BR", 0, 0, 400, 165 }, meter = { "TL", 0, 0, 230, 165 }, party = { "TL", 290, 200 } } },
+      { key = "scout", name = "Compass Rose", icon = "INV_Misc_Spyglass_03", w = 440, rows = "own,main,power,util,save", mapfoot = 1.3, game = GAMEALL, side = { "R", 236 }, edge = "crown",
+        about = "The map in the middle, on the gryphon bar, a portrait at each side of it, your spells above.",
         text = "swap;vertical,16,down;zigzag,19,up;vertical,16,up;flash;1.45;snappy;Expressway;.8,.92,1;plate;1.1;",
-        pl = { -330, "t", 176, 326, 94, "R" }, tg = { 4, "t", 176, 326, 94, "L" }, tot = "r",
-        at = { menu = { "TC", 0, 8 }, quests = { "TR", 16, 170, 230, 220 }, buffs = { "TR", 16, 16 }, chat = { "BL", 0, 0, 380, 165 }, meter = { "BR", 0, 0, 230, 165 }, party = { "TL", 20, 100, 190, 260 } } },
-      { key = "duelist", name = "Duelist", icon = "Ability_DualWield", w = 480, rows = "main,own,power,cast", extra = true, bars = "low", hide = "3,5,6", edge = "tiny",
-        about = "Two faces shoulder to shoulder over your strikes. Nothing else until you need it.",
-        text = "sides;vertical,17,down;vertical,21,up;vertical,16,up;punch;1.55;snappy;SquadaOne;1,.85,.4;plate;1.2;",
-        pl = { -330, "r", -124, 326, 96, "L" }, tg = { 4, "r", -124, 326, 96, "R" }, tot = "r",
-        at = { map = { "TR", 24, 24, 150 }, menu = { "TR", 200, 10 }, quests = { "TR", 16, 210, 230, 260 }, buffs = { "TL", 16, 16 }, chat = { "BL", 0, 0, 360, 150 }, meter = { "BR", 0, 0, 220, 150 }, party = { "TL", 20, 180, 180, 250 } } },
+        pl = { 142, "s", 60, 1.35, "M" }, tg = { 142, "s", 60, 1.35, "M" },
+        at = { quests = { "TR", 50, 280, 230, 280 }, buffs = { "TR", 14, 14 }, chat = { "BL", 0, 0, 400, 165 }, meter = { "BR", 0, 0, 230, 160, true }, party = { "TL", 14, 60 } } },
+      { key = "captain", name = "Captain's Deck", icon = "INV_Misc_Spyglass_02", w = 440, rows = "own,main,power,util,save", deck = true, game = GAMEALL, side = { "R", 60 }, edge = "side",
+        about = "The bar in the left corner with both portraits on it, a big map and the chat at the right.",
+        text = "right;vertical,17,down;sway,20,up;vertical,17,up;normal;1.4;smooth;Myriad-Pro;1,.8,.45;plate;.95;",
+        pl = { 12, "s", 6, 1.35, "L" }, tg = { 330, "s", 6, 1.35, "L" },
+        at = { map = { "BR", 0, 4, 1.6 }, quests = { "TL", 16, 180, 230, 280 }, buffs = { "TR", 60, 14 }, chat = { "BR", 0, 300, 400, 165 }, meter = { "TL", 0, 0, 230, 165 }, party = { "TL", 290, 200 } } },
     },
   }
   FV.LIST.FOREVERCLASSIC = {
-    { key = "timeless", name = "Timeless", icon = "INV_Misc_PocketWatch_01", w = 420, rows = "own,power,main,util,save,cast", bars = "low", hide = "3,5,6", edge = "base",
+    { key = "timeless", name = "Timeless", icon = "INV_Misc_PocketWatch_01", w = 420, rows = "own,power,main,util,save", bars = "low", hide = "3,5,6", over = true, game = GAMECLEAN, edge = "base",
       about = "The old portraits side by side under your spells. Everything else steps back until you need it.",
       text = "sides;vertical,17,down;float,20,up;vertical,16,up;zoom;1.4;smooth;Myriad-Pro;1,.88,.5;plate;1;",
-      pl = { -324, "f", -120, 320, 94, "L" }, tg = { 4, "f", -120, 320, 94, "R" }, lift = 126, tot = "r",
-      at = { map = { "TR", 26, 26, 200 }, menu = { "TR", 26, 240 }, quests = { "TR", 16, 272, 230, 260 }, buffs = { "TL", 16, 16 }, chat = { "BL", 0, 0, 400, 180 }, meter = { "BR", 0, 0, 240, 165 }, party = { "TL", 20, 200, 190, 260 } } },
-    { key = "lantern", name = "Lantern Road", icon = "INV_Misc_Lantern_01", w = 420, rows = "own,main,power,util,save,cast", bars = "stack", edge = "eyes",
+      pl = { 6, "s", 6, 1.35, "M" }, tg = { 6, "s", 6, 1.35, "M" },
+      at = { map = { "TR", 0, 4, 1.25 }, menu = { "TR", 26, 240 }, quests = { "TR", 16, 272, 230, 260 }, buffs = { "TL", 16, 16 }, chat = { "BL", 0, 0, 400, 180 }, meter = { "BR", 0, 0, 240, 165 }, party = { "TL", 20, 200, 190, 260 } } },
+    { key = "lantern", name = "Lantern Road", icon = "INV_Misc_Lantern_01", w = 420, rows = "own,main,power,util,save", bars = "stack", game = GAMECLEAN, edge = "eyes",
       about = "Gryphons below, warm light above: the map hangs like a lantern between two faces.",
       text = "wide;vertical,17,down;float,22,up;sway,17,up;sticky;1.45;smooth;Myriad-Pro;1,.75,.35;plate;.95;",
-      pl = { -480, "t", 60, 330, 96, "L" }, tg = { 150, "t", 60, 330, 96, "R" }, tot = "u",
-      at = { map = { "TC", 0, 26, 186 }, menu = { "TL", 8, 8 }, quests = { "TL", 20, 190, 230, 280 }, buffs = { "TR", 16, 170, 8, 4 }, chat = { "BL", 0, 0, 370, 165 }, meter = { "BR", 0, 0, 220, 165, true }, party = { "TL", 20, 480, 190, 260 } } },
-    { key = "moonwell", name = "Moonwell", icon = "Spell_Nature_MoonGlow", w = 380, rows = "own,main,power,util,save,cast", bars = "wide", edge = "side",
+      pl = { 140, "t", 40, 1.4, "M" }, tg = { 140, "t", 40, 1.4, "M" },
+      at = { map = { "TC", 0, 4, 1.25 }, menu = { "TL", 8, 8 }, quests = { "TL", 20, 190, 230, 280 }, buffs = { "TR", 16, 14 }, chat = { "BL", 0, 0, 370, 165 }, meter = { "BR", 0, 0, 220, 165, true }, party = { "TL", 20, 480, 190, 260 } } },
+    { key = "moonwell", name = "Moonwell", icon = "Spell_Nature_MoonGlow", w = 380, rows = "own,main,power,util,save", bars = "wide", game = GAMECLEAN, edge = "side",
       about = "Night blue glass with the old rings, one above the other at your left hand.",
       text = "swap;vertical,16,down;wave,21,up;float,17,up;elastic;1.4;smooth;FiraSansCondensed-SemiBold;.65,.8,1;out;.95;",
-      pl = { -540, "t", 560, 320, 94, "R" }, tg = { -540, "t", 430, 320, 94, "R" }, tc = "o", tot = "o",
-      at = { map = { "BL", 26, 26, 190 }, menu = { "BL", 26, 240 }, quests = { "TR", 16, 170, 230, 280 }, buffs = { "TR", 16, 16 }, chat = { "BL", 260, 0, 320, 165 }, meter = { "BR", 0, 0, 240, 165 }, party = { "TL", 20, 90, 190, 260 } } },
-    { key = "chronicle", name = "Chronicle", icon = "INV_Misc_Book_09", w = 380, rows = "own,main,power,util,save,cast", bars = "strip", edge = "wings",
+      pl = { -560, "t", 590, 1.35 }, tg = { -560, "t", 420, 1.35 },
+      at = { map = { "BL", 10, 4, 1.25 }, menu = { "BL", 26, 240 }, quests = { "TR", 16, 170, 230, 280 }, buffs = { "TR", 16, 16 }, chat = { "BL", 260, 0, 320, 165 }, meter = { "BR", 0, 0, 240, 165 }, party = { "TL", 20, 90, 190, 260 } } },
+    { key = "chronicle", name = "Chronicle", icon = "INV_Misc_Book_09", w = 380, rows = "own,main,power,util,save", bars = "strip", game = GAMECLEAN, edge = "wings",
       about = "An open book: your page on the left, the enemy's on the right, buttons as its spine.",
       text = "low;vertical,17,down;sway,20,up;vertical,17,up;normal;1.4;smooth;PT-Sans-Narrow-Bold;1,.9,.6;plate;.9;",
-      pl = { -540, "r", -36, 330, 96, "L" }, tg = { 210, "r", -36, 330, 96, "R" }, tc = "o", tot = "r",
-      at = { map = { "TL", 26, 26, 196 }, menu = { "TL", 26, 236 }, quests = { "TL", 20, 268, 230, 280 }, buffs = { "TR", 16, 16 }, chat = { "BL", 0, 0, 370, 180 }, meter = { "TR", 0, 170, 240, 160, true }, party = { "TL", 270, 60, 180, 250 } } },
-    { key = "ironwind", name = "Ironwind", icon = "INV_Gizmo_08", w = 400, rows = "main,own,power,util,save,cast", bars = "block", edge = "cross",
+      pl = { 200, "b", 114, 1.35, "M" }, tg = { 200, "b", 114, 1.35, "M" },
+      at = { map = { "TL", 10, 4, 1.25 }, menu = { "TL", 26, 236 }, quests = { "TL", 20, 268, 230, 280 }, buffs = { "TR", 16, 16 }, chat = { "BL", 0, 0, 370, 180 }, meter = { "TR", 0, 170, 240, 160, true }, party = { "TL", 270, 60, 180, 250 } } },
+    { key = "ironwind", name = "Ironwind", icon = "INV_Gizmo_08", w = 400, rows = "main,own,power,util,save", bars = "block", game = GAMECLEAN, edge = "cross",
       about = "Steel and embers: a keypad between two iron rings, dragons at its feet.",
       text = "burst;vertical,17,down;zigzag,22,up;vertical,15,up;shake;1.55;snappy;SquadaOne;1,.6,.2;out;1.1;1",
-      pl = { 106, "b", 114, 290, 92, "L", "bar" }, tg = { 106, "b", 114, 290, 92, "R", "bar" }, tot = "o",
-      at = { map = { "TR", 26, 26, 200 }, menu = { "TR", 26, 238 }, quests = { "TR", 16, 272, 230, 260 }, buffs = { "TR", 270, 16 }, chat = { "TL", 0, 0, 400, 165 }, meter = { "BL", 0, 0, 230, 165, true }, party = { "TL", 20, 220, 190, 260 } } },
-    { key = "homecoming", name = "Homecoming", icon = "INV_Misc_Rune_06", w = 340, rows = "own,main,power,cast", extra = true, bars = "low", hide = "3,5,6", edge = "tiny",
+      pl = { 106, "b", 110, 1.3, "bar" }, tg = { 106, "b", 110, 1.3, "bar" },
+      at = { map = { "TR", 0, 4, 1.25 }, menu = { "TR", 26, 238 }, quests = { "TR", 16, 272, 230, 260 }, buffs = { "TR", 270, 16 }, chat = { "TL", 0, 0, 400, 165 }, meter = { "BL", 0, 0, 230, 165, true }, party = { "TL", 20, 220, 190, 260 } } },
+    { key = "homecoming", name = "Homecoming", icon = "INV_Misc_Rune_06", w = 340, rows = "own,main,power", bars = "low", hide = "3,5,6", game = GAMECLEAN, edge = "tiny",
       about = "The top left corner you grew up with, and nothing else on the screen until something happens.",
       text = "right;vertical,17,down;vertical,19,up;vertical,16,up;normal;1.35;steady;BigNoodleTitling;1,.9,.6;plate;1;",
-      pl = { 16, "t", 16, 310, 90, "L", "L" }, tg = { 60, "t", 130, 310, 90, "R", "L" }, tot = "r",
-      at = { map = { "TR", 26, 26, 170 }, menu = { "BR", 8, 4 }, quests = { "TR", 16, 230, 230, 280 }, buffs = { "TR", 250, 16 }, chat = { "BL", 0, 0, 380, 165 }, meter = { "BR", 0, 34, 220, 150 }, party = { "TL", 20, 290, 190, 260 } } },
+      pl = { 8, "t", 26, 1.3, "L" }, tg = { 8, "t", 164, 1.3, "L" },
+      at = { map = { "TR", 0, 4, 1.2 }, menu = { "BR", 8, 4 }, quests = { "TR", 16, 230, 230, 280 }, buffs = { "TR", 250, 16 }, chat = { "BL", 0, 0, 380, 165 }, meter = { "BR", 0, 34, 220, 150 }, party = { "TL", 20, 290, 190, 260 } } },
   }
   FV.SETS = { "FOREVER", "FOREVERCLASSIC", "CLASSIC" }
   for _, set in ipairs(FV.SETS) do
@@ -345,7 +326,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
         c.i, out[i], out[b.id] = nil, c, c
       end
     end
-    return out
+    return FV.Stood(out)
   end
 
   -- the action bars: each returns what the rest stands on
@@ -407,6 +388,45 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
   end
   function BARS.column(g) return Column(g) end
   function BARS.columns(g) return Column(g, true) end
+  -- The game's own: the gryphon bar with the two extra bars that stand on it, the third (and yours, if you use the fourth)
+  -- standing at an edge. Sizes in its own units, from its files: MainMenuBar 1024 x 53, gryphons 96 past its ends, extra
+  -- bars 500 x 38, stance and pet bar over the left one.
+  local STANCES = { HUNTER = 10, WARLOCK = 10, PALADIN = 7, DRUID = 6, WARRIOR = 3, ROGUE = 1, PRIEST = 1 }
+  function BARS.game(g)
+    local spec, W, H = g.spec, g.W, g.H
+    local u = min(1.13 * min(g.f / RL.NORMAL, 1.16) * g.k, (W - 2 * g.edge) / 1226)
+    local function B(v) return floor(v * u + .5) end
+    local cx = spec.deck and g.edge + B(96) + B(512) or g.cx
+    local l = cx - B(512)
+    local m = { game = u, level = g.level }
+    g.add("bar1", l, H - B(54), cx + B(512), H, m)
+    g.add("endl", l - B(96), H - B(112), l, H, { game = u })
+    g.add("endr", cx + B(512), H - B(112), cx + B(608), H, { game = u })
+    g.add("bar6", l + B(8), H - B(95), l + B(508), H - B(56), { game = u })
+    g.add("bar5", l + B(518), H - B(95), l + B(1018), H - B(56), { game = u })
+    local side, w = spec.side, B(38)
+    local s = u
+    local top = floor(side[2] * g.k + .5)
+    local x = side[1] == "R" and W - g.edge - w or g.edge
+    g.add("bar3", x, top, x + w, top + B(500), { game = u, up = true, n = 12 })
+    if K.Kept()["4"] then
+      local x4 = side[1] == "R" and x - w or x + w
+      g.add("bar4", x4, top, x4 + w, top + B(500), { game = u, up = true, n = 12 })
+    end
+    g.barhalf = B(608)
+    local n = STANCES[spec.class]
+    local y = H - B(95)
+    if n then
+      local r = l + B(36 + 38 * n)
+      g.add("stance", l + B(30), H - B(142), r, y, { n = n })
+      if r > g.cx - floor(spec.w * g.k / 2 + .5) or spec.pl[2] == "s" and spec.pl[5] == "L" then y = H - B(142) end
+      if spec.pl[2] == "s" and spec.pl[5] == "M" and r > g.cx - floor((spec.pl[1] + 210 * spec.pl[4]) * g.k + .5) then y = H - B(142) end
+    end
+    -- (the bar in the corner: its right gryphon may stand under the rows)
+    local half = floor(spec.w * g.k / 2 + .5)
+    if spec.deck and g.cx - half < cx + B(608) and g.cx + half > cx + B(512) then y = min(y, H - B(112)) end
+    return y
+  end
   local ENDS = { stack = { "pfActionBarLeft", "pfActionBarLeft" }, low = { "pfActionBarMain", "pfActionBarMain" }, wide = { "pfActionBarMain", "pfActionBarLeft" } }
 
   local function Is(m) return not (type(C.disabled) == "table" and C.disabled[m] == "1") end
@@ -468,13 +488,15 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
     end
 
     -- the buttons, your macros on top of them
-    local how = spec.bars
+    local game = spec.game
+    local how = game and string.find(game, "actionbars", 1, true) and "game" or spec.bars
+    local theirs, pets = how == "game", spec.class == "HUNTER" or spec.class == "WARLOCK"
     local top
     if BARS[how] then top = BARS[how](g) else top = K.Bars(g, how) g.ends = ENDS[how] end
     for id in string.gfind(spec.hide or "", "%d+") do if out["bar" .. id] then out["bar" .. id].hide = true end end
     out.ends = g.ends
     -- (the pictures at their ends keep their room)
-    if look.ends then
+    if look.ends and not theirs then
       local e = P(look.ends == "Leaf" and 64 or 100)
       g.add("endl", g.cx - g.barhalf - e, H - e, g.cx - g.barhalf, H)
       g.add("endr", g.cx + g.barhalf, H - e, g.cx + g.barhalf + e, H)
@@ -490,7 +512,27 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
       if side == "left" then i[1] = m + d elseif side == "right" then i[3] = m + d else i[4] = m + d end
       g.add("map", x - i[1], y - i[2], x + size + i[3], y + size + i[4], { i = i, dock = side })
     end
-    if all then
+    -- (the game's: 204 x 180 of its units, tracking and mail button included)
+    local function GameMap(x, y, w, h)
+      local s = w / 204
+      return Fit({ { "map", x, y, x + w, y + h, { game = s, ox = x, dock = "left" } } }, nil, true)
+    end
+    if all and game then
+      local s = spec.mapfoot or at.map[4] or 1.25
+      local w, h = P(204 * s), P(180 * s)
+      if spec.mapfoot then
+        GameMap(g.cx - floor(w / 2), foot - h, w, h)
+        g.rowfoot = foot - h - P(4)
+      else
+        local x, y = Corner(at.map, w, h)
+        GameMap(x, y, w, h)
+      end
+      if not theirs then
+        local u = 1 / (max(.2, RL.Pixel()) * g.k)
+        if not (u > .5 and u < 1.7) then u = 1.1 end
+        Stand("menu", at.menu, 198 * u, 20 * u)
+      end
+    elseif all then
       if spec.mapfoot then
         local size = P(spec.mapfoot * (g.f > .9 and .85 or 1))
         -- (its glow, and the little buttons under it)
@@ -517,6 +559,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
 
     -- the raid under the rows
     local stand = min(foot, g.rowfoot or foot)
+    if game and spec.over then 
+      -- (two side by side: the target's cast bar is over them too)
+      stand = foot - P(10 + (spec.pl[5] == "M" and 126 or pets and 109 or 84) * spec.pl[4])
+    end
     if spec.grid then
       local n, lines = spec.grid, 40 / spec.grid
       local cw, ch = P(64), P(27)
@@ -526,7 +572,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
     -- the rows
     local w = 2 * floor(spec.w * g.k / 2 + .5)
     -- (no wider than the bars where the pictures at their ends reach up beside the rows)
-    if out.endl and stand - P(spec.lift or 0) > out.endl.y1 then
+    if out.endl and not theirs and stand - P(spec.lift or 0) > out.endl.y1 then
       if not spec.rx then w = min(w, 2 * g.barhalf) else stand = min(stand, out.endl.y1) end
     end
     local cx = spec.rfrom == "R" and W - g.edge - P(spec.rx) - w / 2 or g.cx + P(spec.rx or 0)
@@ -566,6 +612,18 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
 
     -- you and your target
     local function Rect(d, mine)
+      if game then
+        -- (what can be seen of the game's: 210 x 84, with a pet under it 109, a target with its debuffs and its target 108)
+        local w, h, u = P(210 * d[4]), P((mine and (pets and 109 or 84) or 108) * d[4]), P(108 * d[4])
+        local x = d[5] == "L" and g.edge + P(d[1]) or d[5] == "R" and W - g.edge - P(d[1]) - w
+          or (d[5] == "M" or d[5] == "bar") and (mine and g.cx - P(d[1]) - w or g.cx + P(d[1])) or g.cx + P(d[1])
+        if d[5] == "bar" then x = mine and g.cx - g.barhalf - P(d[1]) - w or g.cx + g.barhalf + P(d[1]) end
+        if spec.over and d[2] == "s" and d[5] ~= "M" then u = P((pets and 109 or 84) * d[4]) end
+        -- (level with each other, whatever hangs under them)
+        if d[2] == "s" and (not spec.over or d[5] == "M") then u = P(109 * d[4]) end
+        local y = d[2] == "t" and P(d[3]) or d[2] == "b" and H - P(d[3]) - u or d[2] == "s" and foot - P(d[3]) - u or rtop + P(d[3])
+        return x, y, x + w, y + h
+      end
       local fw, fh = P(d[4]), P(d[5])
       -- (without a pet the pair is one frame)
       if mine and spec.pair and not (spec.class == "HUNTER" or spec.class == "WARLOCK") then fw = 2 * fw end
@@ -579,32 +637,42 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
     end
     local function Art(id, d, h) return FV.Inset(look, h, d[6]) or d[8] and { 0, 0, 0, 0 } or nil end
     local x1, y1, x2, y2 = Rect(spec.pl, true)
-    local mine = { { "player", x1, y1, x2, y2, { i = Art("player", spec.pl, y2 - y1), face = spec.pl[6] == "L" and "left" or spec.pl[6] == "R" and "right" or nil } } }
+    local gs, gt = game and P(210 * spec.pl[4]) / 210 or nil, game and P(210 * spec.tg[4]) / 210 or nil
+    local mine = { { "player", x1, y1, x2, y2, { i = not game and Art("player", spec.pl, y2 - y1) or nil, game = gs, face = spec.pl[6] == "L" and "left" or spec.pl[6] == "R" and "right" or nil } } }
     if spec.pair and (spec.class == "HUNTER" or spec.class == "WARLOCK") then
       table.insert(mine, { "pet", x2 + P(4), y1, x2 + P(4) + (x2 - x1), y2, { i = Art("pet", spec.pl, y2 - y1) } })
     end
     Fit(mine)
     local a1, b1, a2, b2 = Rect(spec.tg)
-    local theirs = { { "target", a1, b1, a2, b2, { i = Art("target", spec.tg, b2 - b1), face = spec.tg[6] == "L" and "left" or spec.tg[6] == "R" and "right" or nil } } }
+    local foe = { { "target", a1, b1, a2, b2, { i = not game and Art("target", spec.tg, b2 - b1) or nil, game = gt, face = spec.tg[6] == "L" and "left" or spec.tg[6] == "R" and "right" or nil } } }
     local ch, room = P(16), P(3)
     -- (its cast bar keeps clear of the round portrait)
     local c1, c2, ring = a1, a2, floor((b2 - b1) * .95)
     if spec.tg[6] == "L" then c1 = a1 + ring elseif spec.tg[6] == "R" then c2 = a2 - ring end
-    if spec.tcat then
+    if game then
+      -- (our cast bar for the target, over the bars of its frame: the game shows none)
+      table.insert(foe, { "tcast", a1 + floor(3 * gt + .5), b1 - ch - room, a1 + floor(124 * gt + .5), b1 - room })
+    elseif spec.tcat then
       local x, y = g.cx + P(spec.tcat[1]), P(spec.tcat[3])
       Fit({ { "tcast", x, y, x + P(spec.tcat[4]), y + ch } }, nil, true)
-    elseif spec.tc == "o" then table.insert(theirs, { "tcast", c1, b1 - ch - room, c2, b1 - room })
-    else table.insert(theirs, { "tcast", c1, b2 + room, c2, b2 + room + ch }) end
+    elseif spec.tc == "o" then table.insert(foe, { "tcast", c1, b1 - ch - room, c2, b1 - room })
+    else table.insert(foe, { "tcast", c1, b2 + room, c2, b2 + room + ch }) end
     local tw, th = P(124), P(28)
     local over = spec.tc == "o" and ch + 2 * room or room
     local under = spec.tc ~= "o" and not spec.tcat and ch + 2 * room or room
-    if spec.tot == "l" then table.insert(theirs, { "tot", a1 - P(6) - tw, b1 + P(4), a1 - P(6), b1 + P(4) + th })
-    elseif spec.tot == "o" then table.insert(theirs, { "tot", c1, b1 - over - th, c1 + tw, b1 - over })
-    elseif spec.tot == "u" then table.insert(theirs, { "tot", c1, b2 + under, c1 + tw, b2 + under + th })
-    else table.insert(theirs, { "tot", a2 + P(6), b1 + P(4), a2 + P(6) + tw, b1 + P(4) + th }) end
-    Fit(theirs)
+    if game then -- (its target hangs on its frame)
+    elseif spec.tot == "l" then table.insert(foe, { "tot", a1 - P(6) - tw, b1 + P(4), a1 - P(6), b1 + P(4) + th })
+    elseif spec.tot == "o" then table.insert(foe, { "tot", c1, b1 - over - th, c1 + tw, b1 - over })
+    elseif spec.tot == "u" then table.insert(foe, { "tot", c1, b2 + under, c1 + tw, b2 + under + th })
+    else table.insert(foe, { "tot", a2 + P(6), b1 + P(4), a2 + P(6) + tw, b1 + P(4) + th }) end
+    Fit(foe)
     local you = out.player
-    if not out.pet and (spec.class == "HUNTER" or spec.class == "WARLOCK") then
+    if game then
+      local s = P(1.25 * 100) / 100
+      local cw, hh = floor(206 * s + .5), floor(30 * s + .5)
+      Fit({ { "cast", floor(cx - cw / 2), rtop - hh - P(4), floor(cx - cw / 2) + cw, rtop - P(4), { game = s } } }, nil, true)
+    end
+    if not game and not out.pet and (spec.class == "HUNTER" or spec.class == "WARLOCK") then
       Fit({ { "pet", you.x1, you.y2 + P(4), you.x1 + P(130), you.y2 + P(34) } })
     end
     -- the rows left out of the block: at your side and at theirs
@@ -633,7 +701,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
     -- ---- the rest of the screen
     if all then
       local n, lines, one = at.buffs[4] or 12, at.buffs[5] or 4, 31
-      Stand("buffs", at.buffs, n * one, lines * one, { n = n, lines = lines, left = string.sub(at.buffs[1], 2, 2) == "L" })
+      if game then
+        -- (eight in a row, to the left; two weapon enchants before them)
+        local s = P(115) / 100
+        local w, h = 350 * s / g.k, 190 * s / g.k
+        Stand("buffs", at.buffs, w, h, { n = 8, lines = 4, game = s })
+      else Stand("buffs", at.buffs, n * one, lines * one, { n = n, lines = lines, left = string.sub(at.buffs[1], 2, 2) == "L" }) end
     end
     local c = at.chat
     Stand("chat", c, c[4], c[5], nil, { 1, .9, .82, .75, .68 })
@@ -664,7 +737,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
     end
     local q = at.quests
     Stand("quests", q, q[4], q[5] + (g.level and 80 or 0), nil, { 1, .9, .8, .7 }, 30)
-    Fit({ { "stance", g.cx - g.barhalf - P(8) - 10 * P(22), H - P(22), g.cx - g.barhalf - P(8), H, { n = 10 } } }, 60)
+    if not theirs then Fit({ { "stance", g.cx - g.barhalf - P(8) - 10 * P(22), H - P(22), g.cx - g.barhalf - P(8), H, { n = 10 } } }, 60) end
 
     -- combat text and BigWigs
     local A, S = E[spec.edge] or E.wings, RL.StyleOf(spec)
@@ -689,7 +762,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
     Near("procs", A.procs[1], A.procs[2], 64, 64)
     if not out.raid then
       local a = at.party
-      Stand("party", a, a[4], a[5], { n = 1, lines = 5 }, { 1, .9, .8 })
+      if game then
+        -- (the game's four, 83 of its units from one to the next, their pets between)
+        local s = P(120) / 100
+        Stand("party", a, 128 * s / g.k, 322 * s / g.k, { n = 1, lines = 4, game = s })
+      else Stand("party", a, a[4], a[5], { n = 1, lines = 5 }, { 1, .9, .8 }) end
     end
     Near("bwbars", A.bars[1], A.bars[2], 220, 170)
     Near("bwsign", A.sign[1], A.sign[2], 90, 90)
@@ -710,7 +787,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
     end
     if g.needs.dots then Near("mobs", A.mobs[1], A.mobs[2], 250, 180) end
     if g.needs.rinse then Near("cures", A.cures[1], A.cures[2], 210, 200) end
-    Near("rolls", A.rolls[1], A.rolls[2], 350, 144, { n = 1, lines = 4 })
+    if not Near("rolls", A.rolls[1], A.rolls[2], 350, 144, { n = 1, lines = 4 }, 100) then Near("rolls", A.rolls[1], A.rolls[2], 260, 108, { n = 1, lines = 4 }, 100) end
     Near("buffdrop", -120, 40, 240, 24)
     Near("flight", -250, 80, 500, 48)
     if not g.level then
@@ -733,6 +810,35 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
       if t[8] then Near(t[1], (W - g.edge - g.cx) / g.k - t[3] * u - 10, t[6], t[3] * u, t[4] * u) end
     end
     return out
+  end
+  -- Where our own parts go in a layout of the game's frames, should you switch one of them back to ours: in the same places.
+  -- (not in the list of boxes: nothing of it is on the screen)
+  function FV.Stood(plan)
+    local b = plan.bar1
+    if b and b.game then
+      local u, l = b.game, b.x1
+      local function At(id, x1, y1, x2, y2, more)
+        local c = more or {}
+        c.id, c.x1, c.y1, c.x2, c.y2 = id, l + floor(x1 * u + .5), b.y2 - floor(y1 * u + .5), l + floor(x2 * u + .5), b.y2 - floor(y2 * u + .5)
+        plan[id] = c
+      end
+      At("bar1", 8, 41, 508, 0)
+      At("xp", 0, 54, 1024, 42)
+      At("menu", 552, 30, 750, 8)
+      if not plan.stance then At("stance", 30, 142, 410, 97, { n = 10 }) end
+      for _, id in ipairs({ "bar3", "bar4" }) do
+        local s = plan[id]
+        if s then plan[id] = { id = id, x1 = s.x1, y1 = s.y1, x2 = s.x2, y2 = s.y2, n = 1, lines = 12, game = s.game } end
+      end
+    end
+    local m = plan.map
+    if m and m.game then
+      local c = {}
+      for k, v in pairs(m) do c[k] = v end
+      c.x1 = m.x2 - (m.y2 - m.y1)
+      plan.map = c
+    end
+    return plan
   end
   -- through Move anything (movers.lua): zone name, the score of a capture point, the small zone map
   FV.MOVE = {
@@ -836,7 +942,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
   end
 
   -- after RL.Write: the frames' shares, the map where this layout has it, buffs that fill towards the middle
-  function RL.ForeverWrite(cfg, pos, spec, plan, p, W)
+  function RL.ForeverWrite(cfg, pos, spec, plan, p, W, H)
+    if spec.game then FV.WriteGame(pos, plan, p, W) end
     local function N(v) return tostring(floor(v * p * 10000 + .5) / 10000) end
     local b = max(1, floor((pfUI.pixel or p) / p + .5))
     local d = spec.look
@@ -855,7 +962,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
     end
     if d.cd then for _, bar in ipairs(cfg.cdm.bars) do if bar.name ~= "Macros" then bar.show = d.cd end end end
     -- (the pictures at the ends of the bars)
-    if d.ends and plan.ends and plan.endl then
+    if d.ends and plan.ends and plan.endl and not plan.endl.game then
       local gr = cfg.bars.gryphons
       local size = plan.endl.y2 - plan.endl.y1
       gr.anchor_left, gr.anchor_right, gr.sides, gr.mirror = plan.ends[1], plan.ends[2], "both", "0"
@@ -877,6 +984,38 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
       end
       local way = plan.buffs and plan.buffs.left and "right" or "left"
       cfg.buffs.buffgrow, cfg.buffs.debuffgrow, cfg.buffs.wepgrow, cfg.buffs.rowgrow = way, way, way, "down"
+    end
+  end
+  -- The game's own frames at their places, the way layout mode keeps them (octo-blizzard.lua BZ.FRAMES): a frame's
+  -- offsets are in its own size. A frame with only a size is placed by the game: on the bar it belongs to.
+  function FV.WriteGame(pos, plan, p, W)
+    local function Put(name, x, y, s, right)
+      pos[name] = { anchor = right and "TOPRIGHT" or "TOPLEFT", parent = "UIParent", scale = s * p, xpos = (right and x - W or x) / s, ypos = -y / s }
+    end
+    local b = plan.player
+    if b and b.game then Put("PlayerFrame", b.x1 - 18 * b.game, b.y1 - 4 * b.game, b.game) end
+    b = plan.target
+    if b and b.game then Put("TargetFrame", b.x1 - 4 * b.game, b.y1 - 4 * b.game, b.game) end
+    b = plan.cast
+    if b and b.game then Put("CastingBarFrame", b.x1 + 5.5 * b.game, b.y1 + 8 * b.game, b.game) end
+    b = plan.party
+    if b and b.game then for i = 1, 4 do Put("PartyMemberFrame" .. i, b.x1, b.y1 + (i - 1) * 83 * b.game, b.game) end end
+    b = plan.map
+    if b and b.game then Put("MinimapCluster", b.ox + 8 * b.game, b.y1, b.game) end
+    b = plan.buffs
+    if b and b.game then
+      -- (the game hangs one on the other by this corner)
+      Put("BuffFrame", b.x2, b.y1, b.game, true)
+      Put("TemporaryEnchantFrame", b.x2, b.y1, b.game, true)
+    end
+    b = plan.bar6
+    if b and b.game then
+      local u, l = b.game, plan.endl.x2
+      Put("MainMenuBar", l, plan.endl.y2 - 53 * u, u)
+      for _, name in ipairs({ "MultiBarBottomLeft", "MultiBarBottomRight" }) do pos[name] = { parent = "UIParent", scale = u * p } end
+      Put("MultiBarRight", plan.bar3.x1, plan.bar3.y1, u)
+      if plan.bar4 then Put("MultiBarLeft", plan.bar4.x1, plan.bar4.y1, u) end
+      pos.PetActionBarFrame, pos.ShapeshiftBarFrame = nil, nil
     end
   end
   -- after RL.WriteAround: chat that does not stand at the bottom, the frames only Move anything can move
@@ -950,8 +1089,99 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
     end
     return true
   end
+  -- the game's own frames in the picture, from its own art; places and sizes from its files (PlayerFrame.xml, MainMenuBar.xml...)
+  local TF, MB, BT = "Interface\\TargetingFrame\\", "Interface\\MainMenuBar\\UI-MainMenuBar-", "Interface\\Buttons\\UI-"
+  local MICRO = { "Character", "Spellbook", "Talents", "Quest", "Socials", "World", "MainMenu", "Help" }
+  local STRIP = { .83203125, .58203125, .33203125, .08203125 }
+  local function PaintGame(T, Word, b, x1, y1, x2, y2, k, spec, col, pw)
+    local id, s = b.id, b.game * k
+    local ox, oy = x1, y1
+    -- a piece of the frame: layer, picture, left, top, width, height in the frame's units
+    local function F(layer, tex, x, y, w, h, cut, r, g, bl, a) return T(ox + x * s, oy + y * s, ox + (x + w) * s, oy + (y + h) * s, tex, r or 1, g or 1, bl or 1, a or 1, cut, layer) end
+    local function Say(text, size, x, y, r, g, bl, side) Word(text, max(7, size * s), side or "CENTER", ox + x * s, oy + y * s, r or 1, g or .82, bl or 0) end
+    local BAR = TF .. "UI-StatusBar"
+    if id == "player" or id == "target" then
+      local foe = id == "target"
+      ox, oy = x1 - (foe and 4 or 18) * s, y1 - 4 * s
+      local bx, px = foe and 7 or 106, foe and 126 or 42
+      F("BORDER", nil, bx, 22, 119, 41, nil, .03, .03, .03, .7)
+      if foe then F("ARTWORK", nil, bx, 23, 119, 18, nil, .62, .08, .06, .9) end
+      F("ARTWORK", BAR, bx, 41, foe and 86 or 119, 12, nil, 0, .82, 0)
+      F("ARTWORK", BAR, bx, 52, 119, 12, nil, foe and .15 or pw[1], foe and .25 or pw[2], foe and .9 or pw[3])
+      local who = foe and "target" or "player"
+      local face = F("ARTWORK", IMG .. "minimap\\mask-round", px, 12, 64, 64, nil, foe and .42 or col[1] * .55, foe and .12 or col[2] * .55, foe and .06 or col[3] * .55)
+      if face and SetPortraitTexture and UnitExists(who) then SetPortraitTexture(face, who) face:SetVertexColor(1, 1, 1, 1) end
+      F("OVERLAY", TF .. "UI-TargetingFrame", 0, 0, 232, 100, foe and { .09375, 1, 0, .78125 } or { 1, .09375, 0, .78125 })
+      Say(foe and "Ragnaros" or UnitName("player") or "You", 10, foe and 66 or 166, 31)
+      Say(foe and "63" or "60", 10, foe and 179 or 53, 66)
+      if foe then
+        -- its debuffs, and its target
+        for i, ic in ipairs({ "Ability_Gouge", "Ability_Warrior_Sunder", "Spell_Shadow_CurseOfSargeras", "Spell_Fire_FlameBolt" }) do F("ARTWORK", ICON .. ic, 5 + (i - 1) * 20, 69, 17, 17, { .06, .94, .06, .94 }) end
+        F("ARTWORK", IMG .. "minimap\\mask-round", 111, 71, 33, 33, nil, .4, .3, .2)
+        F("ARTWORK", BAR, 149, 80, 46, 7, nil, 0, .82, 0)
+        F("ARTWORK", BAR, 149, 88, 46, 7, nil, .8, .1, .1)
+        F("OVERLAY", TF .. "UI-TargetofTargetFrame", 104, 65, 93, 45, { .015625, .7265625, 0, .703125 })
+      end
+      return
+    end
+    if id == "bar1" then
+      oy = y2 - 53 * s
+      for i = 1, 4 do
+        local x = (i - 1) * 256
+        F("BORDER", MB .. "Dwarf", x, 10, 256, 43, { 0, 1, STRIP[i], STRIP[i] + .16796875 })
+        F("OVERLAY", MB .. "Dwarf", x, 0, 256, 10, { 0, 1, STRIP[i] - .0390625, STRIP[i] })
+      end
+      F("ARTWORK", BAR, 0, 0, 1024 * (b.level and .45 or 0), 10, nil, .58, 0, .55)
+      for i, n in ipairs(MICRO) do
+        local x = 552 + (i - 1) * 26
+        if i == 1 then F("ARTWORK", IMG .. "minimap\\mask-round", x + 6, 23, 18, 25, nil, col[1] * .7, col[2] * .7, col[3] * .7)
+        else F("ARTWORK", BT .. "MicroButton-" .. n .. "-Up", x, -7, 29, 58) end
+      end
+      F("ARTWORK", "Interface\\Buttons\\Button-Backpack-Up", 981, 14, 37, 37)
+      for i = 1, 4 do F("ARTWORK", "Interface\\PaperDoll\\UI-PaperDoll-Slot-Bag", 981 - i * 42, 14, 37, 37) end
+    end
+    if id == "bar1" or id == "bar3" or id == "bar4" or id == "bar5" or id == "bar6" then
+      local _, _, slot = string.find(id, "(%d+)")
+      for i = 1, 12 do
+        local x, y = 1 + (i - 1) * 42, 1
+        if id == "bar1" then x, y = 8 + (i - 1) * 42, 13 elseif b.up then x, y = 1, 1 + (i - 1) * 42 end
+        local pic = GetActionTexture and GetActionTexture((tonumber(slot) - 1) * 12 + i)
+        if pic then
+          F("ARTWORK", pic, x, y, 36, 36)
+          F("OVERLAY", BT .. "Quickslot2", x - 14, y - 14, 64, 64)
+        else F("ARTWORK", BT .. "Quickslot", x - 14, y - 14, 64, 64, nil, 1, 1, 1, .8) end
+      end
+    elseif id == "endl" or id == "endr" then
+      -- (32 of it lie over the bar)
+      oy = y2 - 128 * s
+      ox = id == "endl" and x1 or x2 - 128 * s
+      F("OVERLAY", MB .. "EndCap-Dwarf", 0, 0, 128, 128, id == "endr" and { 1, 0, 0, 1 } or nil)
+    elseif id == "map" then
+      ox = x1 + 8 * s
+      F("ARTWORK", IMG .. "minimap\\mask-round", 34, 21, 142, 142, nil, GREEN[1], GREEN[2], GREEN[3])
+      F("OVERLAY", "Interface\\Minimap\\UI-Minimap-Border", 0, 20, 192, 192, { .25, 1, .125, .875 })
+      F("OVERLAY", "Interface\\Minimap\\UI-Minimap-Border", 0, 0, 192, 32, { .25, 1, 0, .125 })
+      F("OVERLAY", "Interface\\Minimap\\UI-Minimap-ZoomInButton-Up", 157, 113, 32, 32)
+      F("OVERLAY", "Interface\\Minimap\\UI-Minimap-ZoomOutButton-Up", 131, 141, 32, 32)
+      F("OVERLAY", nil, 102, 89, 6, 6, nil, 1, .85, .2)
+      Say("Orgrimmar", 11, 93, 13)
+    elseif id == "buffs" then
+      ox = x2
+      for i, ic in ipairs({ "Spell_Holy_WordFortitude", "Spell_Nature_Regeneration", "Spell_Holy_MagicalSentry", "Ability_Warrior_BattleShout", "Spell_Holy_PrayerofSpirit", "INV_Potion_32" }) do
+        F("ARTWORK", ICON .. ic, -30 - (i - 1) * 35, 0, 30, 30)
+        Say(({ "28 m", "26 m", "28 m", "90 s", "24 m", "51 m" })[i], 9, -15 - (i - 1) * 35, 37)
+      end
+    elseif id == "cast" then
+      ox, oy = x1 + 5.5 * s, y1 + 8 * s
+      F("BORDER", nil, 0, 0, 195, 13, nil, 0, 0, 0, .6)
+      F("ARTWORK", BAR, 0, 0, 120, 13, nil, 1, .7, 0)
+      F("OVERLAY", "Interface\\CastingBar\\UI-CastingBar-Border", -30.5, -28, 256, 64)
+      Say("Hearthstone", 10, 97, 6, 1, 1, 1)
+    end
+  end
   function RL.ForeverPaint(T, Word, b, x1, y1, x2, y2, px, k, spec, col, pw)
     local id, d = b.id, spec.look
+    if b.game then PaintGame(T, Word, b, x1, y1, x2, y2, k, spec, col, pw) return true end
     if id == "player" or id == "target" or id == "pet" and b.i then return Unit(T, Word, b, x1, y1, x2, y2, px, k, spec, col, pw) end
     if id == "map" then
       local i = b.i or { 0, 0, 0, 0 }
@@ -1016,10 +1246,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
   local WORDS = {
     FOREVER = { title = "Forever layouts", about = "One for each class and nine for everyone. Each puts everything somewhere else: map, chat, meters, buffs, quests, bars. Any class can use any of them, with its own spells. "
       .. "Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first." },
-    FOREVERCLASSIC = { title = "Forever Classic layouts", about = "The round portraits and gold you know, in Forever's order and calm. Any class can use them, with its own spells. "
+    FOREVERCLASSIC = { title = "Forever Classic layouts", about = "The game's own portraits, map, buffs and cast bar in Forever's calm, with clean buttons. Any class can use them, with its own spells. "
       .. "Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first." },
-    CLASSIC = { title = "Classic layouts", about = "The game's round portraits, gryphons and gold, in twelve arrangements it never had. Any class can use them, with its own spells. "
-      .. "Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first." },
+    CLASSIC = { title = "Classic layouts", about = "Blizzard's own frames, nothing copied: the gryphon bar, portraits, map, buffs and cast bar, in eight arrangements the game never had. Any class can use them, with its own spells. "
+      .. "Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first. What you had picked on Blizzard UI comes back when you leave." },
   }
   FV.pages = {}
   local function Colour(sp)
@@ -1029,6 +1259,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
   end
   function FV.Facts(sp)
     local a, d, out = sp.at, sp.look, {}
+    if sp.game then table.insert(out, string.find(sp.game, "actionbars", 1, true) and "Blizzard's own frames, bars, map and buffs." or "Blizzard's own frames, map and buffs, clean buttons.") end
     table.insert(out, "Map " .. (sp.mapfoot and "over the action bars" or CORNER[a.map[1]]) .. ", chat " .. CORNER[a.chat[1]] .. ", meters " .. CORNER[a.meter[1]] .. ".")
     if d.fade then table.insert(out, "Fades while nothing happens; a fight or the mouse brings it back.")
     elseif sp.hide then table.insert(out, "Some bars wait for the mouse.") end

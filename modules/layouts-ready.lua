@@ -878,7 +878,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     return y
   end
 
-  RL.kit.KeepRows = KeepRows
+  RL.kit.KeepRows, RL.kit.Kept = KeepRows, Kept
 
   -- a spec's boxes: { { id, x1, y1, x2, y2, n, spells, lines, up } } in screen pixels from the top left.
   -- known(name) picks the spells; all = the map and the buffs too
@@ -1629,6 +1629,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     for name in pairs(s.ready.lvl or {}) do if not s.ready.made[name] then s.ready.lvl[name] = nil end end
     for name in pairs(s.ready.ver or {}) do if not s.ready.made[name] then s.ready.ver[name] = nil end end
     for name in pairs(s.ready.added or {}) do if not s.ready.made[name] then s.ready.added[name] = nil end end
+    for name in pairs(s.ready.bz or {}) do if not s.ready.made[name] then s.ready.bz[name] = nil end end
     if s.ready.from and not L.Has(s.ready.from) then s.ready.from = nil end
     return s.ready, s
   end
@@ -1670,6 +1671,55 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     local r = RL.Store()
     Remove(r.added and r.added[name] or {})
   end
+  -- The game's own frames in a layout (25 Dec 2026, user: "use the original blizzard style we have built in but move them
+  -- about"). C.blizz is one choice for all layouts (octo-layouts.lua L.SHARED), so what such a layout needs is kept with it
+  -- and your own choice beside it: ready.bz[layout] = { part = "1" / "0", four = the fourth extra bar },
+  -- ready.bzown = { part = "1" / "0", bars = the extra bars you had, tot = target of target } while one is on.
+  RL.GAMEPARTS = { "unitframes", "castbar", "actionbars", "minimap", "buffs" }
+  function RL.Frames(left, live)
+    local BZ = pfUI.blizz
+    if not BZ or type(C.blizz) ~= "table" then return end
+    local r, s = RL.Store()
+    local was, want = left and r.bz and r.bz[left], r.bz and r.bz[s.current]
+    -- (what you switched yourself while it was on stays with it)
+    if was and r.bzown then for _, id in ipairs(RL.GAMEPARTS) do if was[id] then was[id] = C.blizz[id] == "1" and "1" or "0" end end end
+    if not want and not r.bzown then return end
+    if want and not r.bzown then
+      local own = { tot = _G.SHOW_TARGET_OF_TARGET }
+      for _, id in ipairs(RL.GAMEPARTS) do own[id] = C.blizz[id] == "1" and "1" or "0" end
+      if own.actionbars == "1" and GetActionBarToggles then
+        own.bars = {}
+        local a, b, c, d = GetActionBarToggles()
+        own.bars[1], own.bars[2], own.bars[3], own.bars[4] = a and 1 or 0, b and 1 or 0, c and 1 or 0, d and 1 or 0
+      end
+      r.bzown = own
+    end
+    local own = r.bzown
+    for _, id in ipairs(RL.GAMEPARTS) do C.blizz[id] = want and want[id] or own[id] or "0" end
+    _G.SHOW_TARGET_OF_TARGET = want and want.unitframes == "1" and "1" or own.tot
+    if want or own.bars then
+      local m = BZ.WantBars() or {}
+      for i = 1, 4 do if not want and own.bars[i] == 1 then m[i] = 1 end end
+      if C.blizz.actionbars == "1" and BZ.Extra then BZ.Extra(m) end
+    end
+    if not want then r.bzown = nil end
+    if live and L.LIVE.blizz then L.LIVE.blizz() end
+  end
+  if pfUI.blizz then
+    local function On()
+      local s = C.layouts
+      local r = type(s) == "table" and s.ready
+      return type(r) == "table" and type(r.bz) == "table" and r.bz[s.current or ""] or nil
+    end
+    -- the extra bars such a layout has places for
+    function pfUI.blizz.WantBars()
+      local bz = On()
+      if bz and bz.actionbars == "1" then return { 1, 1, 1, bz.four and 1 or nil } end
+    end
+    -- (what the game has nothing for stays ours: raid and focus frames, the target's cast bar)
+    local KEEP = { raid = true, focus = true, focustarget = true, casttarget = true, castfocus = true }
+    function pfUI.blizz.Keep(kind) return On() and KEEP[kind or ""] or false end
+  end
   local function Reload() (RL.Reload or ReloadUI)() end
 
   -- the screen a layout was made for: "1920 x 1080"
@@ -1681,7 +1731,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
   function RL.Renamed(old, new)
     local r = L.Store().ready
     if type(r) ~= "table" then return end
-    for _, k in ipairs({ "made", "added", "screen", "btn", "lvl", "ver" }) do
+    for _, k in ipairs({ "made", "added", "screen", "btn", "lvl", "ver", "bz" }) do
       local t = r[k]
       if type(t) == "table" and t[old] ~= nil then t[new], t[old] = t[old], nil end
     end
@@ -1701,6 +1751,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     local was = s.current
     L.SaveCurrent()
     local cfg, pos, zones, had = L.CfgCopy(), L.Copy(C.position or {}), L.Copy(s.byzone), {}
+    local bz, tot = L.Copy(C.blizz or {}), _G.SHOW_TARGET_OF_TARGET
     for _, n in ipairs(s.list) do had[n] = true end
     RL.Store()
     local ready = L.Copy(s.ready)
@@ -1718,6 +1769,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
       if part ~= "cdm" and type(v) == "table" and type(cfg[part]) == "table" then Added(cfg[part], v, { part }, new) end
     end
     Remove(new)
+    _G.SHOW_TARGET_OF_TARGET = tot
+    for _, id in ipairs(RL.GAMEPARTS) do C.blizz[id] = bz[id] end
+    if L.LIVE.blizz then pcall(L.LIVE.blizz) end
     pcall(L.Place)
     for i = table.getn(s.list), 1, -1 do
       local n = s.list[i]
@@ -1735,6 +1789,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     if W < 600 or H < 400 then Say("your screen's size is not known yet, try again in a moment.") return end
     local r, s = RL.Store()
     local name = RL.NameOf(spec)
+    -- (made before it stood on the game's own frames: arranged anew)
+    if name and spec.game and not (r.bz and r.bz[name]) then fresh = true end
     if name and not fresh then
       if name == s.current then return end
       if not r.made[s.current] then r.from = s.current end
@@ -1788,6 +1844,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     if type(C.disabled) ~= "table" then C.disabled = {} end
     RL.Write(pfUI_config, C.position, spec, plan, p, W)
     RL.WriteAround(pfUI_config, C.position, spec, plan, p, W, H)
+    if spec.game then
+      r.bz = r.bz or {}
+      r.bz[name] = { four = plan.bar4 and true or nil }
+      for _, part in ipairs(RL.GAMEPARTS) do r.bz[name][part] = string.find("," .. spec.game .. ",", "," .. part .. ",", 1, true) and "1" or "0" end
+    end
+    RL.Frames(nil)
     r.screen = r.screen or {}
     r.screen[name] = RL.Size()
     r.btn = r.btn or {}
