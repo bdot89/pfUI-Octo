@@ -17,6 +17,45 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("map", "vanilla:tbc", functio
   -- register config update handler
   pfUI.map = { UpdateConfig = UpdateTooltipScale }
 
+  -- (25 Dec 2026, Deathanu: the full screen map was bigger than the screen, and Ctrl + wheel sent the window to the top
+  -- right) The game's own full screen map has no parent (WorldMapFrame_Maximize: SetParent(nil)), so its scale is not
+  -- times the UI scale; in the game's window mode it is. Everything here is counted in the scale it really has.
+  local function Screen(wm)
+    local own, ueff = wm:GetScale(), UIParent:GetEffectiveScale()
+    local pw, ph = pfUI.api.ScreenSize()
+    local per = own and own > 0 and wm:GetEffectiveScale() / own or 0
+    if per <= 0 or pw <= 0 then return end
+    return pw * ueff / per, ph * ueff / per, per
+  end
+  -- the scale at which the map just fills the screen
+  function pfUI.map.FitScale(wm)
+    local sw, sh = Screen(wm)
+    local w, h = wm:GetWidth(), wm:GetHeight()
+    if not sw or not w or not h or w <= 0 or h <= 0 then return end
+    return math.min(sw / w, sh / h)
+  end
+  -- a new window size: the middle stays where it is, as far as the window still fits on the screen
+  function pfUI.map.Resize(wm, new)
+    local fit = pfUI.map.FitScale(wm)
+    if fit and new > fit then new = fit end
+    local sw, sh, per = Screen(wm)
+    local x, y = wm:GetCenter()
+    local ux, uy = UIParent:GetCenter()
+    if not (per and x and y and ux and uy) then wm:SetScale(new) return new end
+    local old, eff, ueff = wm:GetScale() * per, new * per, UIParent:GetEffectiveScale()
+    x, y, ux, uy = x * old, y * old, ux * ueff, uy * ueff
+    if eff > old then
+      local rw = math.max(0, (sw * per - wm:GetWidth() * eff) / 2)
+      local rh = math.max(0, (sh * per - wm:GetHeight() * eff) / 2)
+      x = math.max(ux - rw, math.min(ux + rw, x))
+      y = math.max(uy - rh, math.min(uy + rh, y))
+    end
+    wm:SetScale(new)
+    wm:ClearAllPoints()
+    wm:SetPoint("CENTER", UIParent, "CENTER", (x - ux) / eff, (y - uy) / eff)
+    return new
+  end
+
   function _G.ToggleWorldMap()
     if WorldMapFrame:IsShown() then
       WorldMapFrame:Hide()
@@ -57,6 +96,14 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("map", "vanilla:tbc", functio
           pfUI.map.fullscreen.Apply()
         else
           WorldMapFrame:SetScale(scale or .85)
+          -- (a size saved bigger than the screen)
+          local fit = pfUI.map.FitScale(WorldMapFrame)
+          if fit and (scale or .85) > fit + .001 then
+            scale = fit
+            WorldMapFrame:SetScale(fit)
+            WorldMapFrame:ClearAllPoints()
+            WorldMapFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+          end
         end
       end)
 
@@ -68,18 +115,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("map", "vanilla:tbc", functio
         end
 
         if IsControlKeyDown() then
-          local oldscale = WorldMapFrame:GetScale()
-          local point, rel, relpoint, offx, offy = WorldMapFrame:GetPoint()
-          scale = clamp(oldscale + arg1/10, 0.1, 2.0)
-
-          -- recalculate world frame position based on old and new scale
-          if point == "TOPLEFT" and relpoint == "TOPLEFT" then
-            offx = offx*oldscale/scale
-            offy = offy*oldscale/scale
-            WorldMapFrame:SetPoint(point, rel, relpoint, offx, offy)
-          end
-
-          WorldMapFrame:SetScale(scale)
+          scale = pfUI.map.Resize(WorldMapFrame, clamp(WorldMapFrame:GetScale() + arg1/10, 0.1, 2.0))
           UpdateTooltipScale()
         end
 
@@ -538,9 +574,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("map", "vanilla:tbc", functio
     local wm = _G.WorldMapFrame
     if not wm or not wm:GetWidth() or wm:GetWidth() <= 0 then return end
     if FS.On() then
-      local pw, ph = pfUI.api.ScreenSize()
-      if pw <= 0 then return end
-      local s = math.min(pw / wm:GetWidth(), ph / wm:GetHeight())
+      local s = pfUI.map.FitScale(wm)
+      if not s then return end
       wm:SetScale(s)
       wm:ClearAllPoints()
       wm:SetPoint("CENTER", UIParent, "CENTER", 0, 0)

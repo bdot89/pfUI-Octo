@@ -216,3 +216,5 @@ if Z then
   _G.IsAddOnLoaded = keepLoaded
   _G.Cartographer = keepCarto
 end
+
+dofile("tests/mapsize.lua")
