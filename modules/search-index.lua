@@ -5129,6 +5129,7 @@ PvP rank title	[Sergeant] after a player's name.
 Guild	<Guild> under the name.
 Guild rank	The guild rank beside the guild, a star on the guild master.
 Their target	Who they are targeting, under the name.
+Movement speed	How fast you, a player or an NPC moves: 100% is running on foot. Grey while standing still (ClassicAPI).
 Who cast a buff	"Cast by" on buff and debuff tooltips (ClassicAPI).
 #C	
 Enemy mobs	An enemy's numbers (MobStats' formulas; MobStats' own lines are hidden while these are on).

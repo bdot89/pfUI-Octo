@@ -249,6 +249,50 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip", "vanilla:tbc", fun
   GameTooltipStatusBar.SetStatusBarColor_orig = GameTooltipStatusBar.SetStatusBarColor
   GameTooltipStatusBar.SetStatusBarColor = function() return end
 
+  -- (25 Dec 2026, 0edon: "a tooltip information that displayed the speed of you/player/npc ... can that be added as an
+  -- option?") Speed: 160%, 100% = running on foot (7 yards a second). Moving: how fast right now, followed while the mouse
+  -- stays on it; standing still: how fast it runs, in grey. From ClassicAPI (GetUnitSpeed); without it there is no line.
+  local SP = CreateFrame("Frame", nil, GameTooltip)
+  pfUI.tooltip.speed = SP
+  SP:Hide()
+  function SP.Read(unit)
+    if type(_G.GetUnitSpeed) ~= "function" then return end
+    local good, now, run = pcall(_G.GetUnitSpeed, unit)
+    now, run = good and tonumber(now), good and tonumber(run)
+    if now and now > .01 then return math.floor(now / 7 * 100 + .5), true end
+    if run and run > .01 then return math.floor(run / 7 * 100 + .5), false end
+  end
+  function SP.Text(pct, moving)
+    local col = not moving and "999999" or pct > 100 and "66ff66" or pct < 100 and "ffb040" or "ffffff"
+    return "|cff8c8c8c" .. T["Speed"] .. ":|r |cff" .. col .. pct .. "%|r"
+  end
+  function SP.Add(unit)
+    SP:Hide()
+    if C.tooltip.u_speed ~= "1" then return end
+    local pct, moving = SP.Read(unit)
+    if not pct then return end
+    SP.text = SP.Text(pct, moving)
+    GameTooltip:AddLine(SP.text, 1, 1, 1)
+    SP.line, SP.unit, SP.name = GameTooltip:NumLines(), unit, UnitName(unit)
+    SP.wait = .2
+    SP:Show()
+  end
+  SP:SetScript("OnUpdate", function()
+    this.wait = this.wait - (arg1 or 0)
+    if this.wait > 0 then return end
+    this.wait = .2
+    local line = _G["GameTooltipTextLeft" .. (this.line or 0)]
+    -- (another tooltip in the same window, or the mouse has left it: the line stays as it is)
+    if not line or line:GetText() ~= this.text or not UnitExists(this.unit) or UnitName(this.unit) ~= this.name then this:Hide() return end
+    local pct, moving = SP.Read(this.unit)
+    if not pct then return end
+    local text = SP.Text(pct, moving)
+    if text ~= this.text then
+      this.text = text
+      line:SetText(text)
+    end
+  end)
+
   function pfUI.tooltip:Update()
       local unit = pfUI.tooltip:GetUnit()
       if unit == "none" then
@@ -331,6 +375,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip", "vanilla:tbc", fun
           end
         end
       end
+
+      SP.Add(unit)
 
       if hp and hpm then
         if hp >= 1000 then hp = round(hp / 1000, 1) .. "k" end

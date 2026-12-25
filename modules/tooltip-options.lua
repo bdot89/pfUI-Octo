@@ -94,6 +94,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-options", "vanilla:t
     plain = function(c)
       for _, k in ipairs(EXTRAS) do c[k] = "0" end
       c.x_ilvl, c.x_disenchant, c.x_gather, c.x_skin = "0", "0", "0", "0"
+      c.u_speed = "0"
     end,
     neat = function(c)
       for _, k in ipairs(EXTRAS) do c[k] = "1" end
@@ -262,6 +263,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-options", "vanilla:t
           local cc = RAID_CLASS_COLORS and RAID_CLASS_COLORS["HUNTER"] or { r = .67, g = .83, b = .45 }
           mob:AddLine((c.u_target == "prefix" and "|cff8c8c8cTarget:|r " or "") .. (UnitName("player") or "You"), cc.r, cc.g, cc.b)
         end
+        if c.u_speed == "1" and pfUI.tooltip and pfUI.tooltip.speed then mob:AddLine(pfUI.tooltip.speed.Text(36, true), 1, 1, 1) end
         TX.WriteMob(mob, MOB)
         if c.x_skin ~= "0" then TX.SkillLine(mob, "Skinning", 40, 123) end
         mob:AddLine("Zhevra Hooves: 3/4", 1, 1, 1)
@@ -401,6 +403,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-options", "vanilla:t
     Chk(p, "Guild", "<Guild> under the name.", CT, "u_guild")
     Chk(p, "Guild rank", "The guild rank beside the guild, a star on the guild master.", CT, "extguild")
     Drop(p, "Their target", "Who they are targeting, under the name.", TARGET, CT, "u_target")
+    Chk(p, "Movement speed", "How fast you, a player or an NPC moves: 100% is running on foot. Grey while standing still (ClassicAPI).", CT, "u_speed")
     Chk(p, "Who cast a buff", "\"Cast by\" on buff and debuff tooltips (ClassicAPI).", CT, "auracaster")
 
     W.Card(p, CARD.mobs, { tip = "An enemy's numbers (MobStats' formulas; MobStats' own lines are hidden while these are on)." })
@@ -496,6 +499,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-options", "vanilla:t
 
   if pfUI.octonew and pfUI.octonew.Add then
     local A = pfUI.octonew.Add
+    A({ id = "tipspeed", page = "tttips", card = CARD.units, label = "Movement speed", ver = "2.0.5",
+        text = "Tooltip: how fast you, a player or an NPC moves (What shows > Units)." })
     A({ id = "tippage", page = "tttips", ver = "1.3.26",
         text = "Tooltip page: a live preview, Plain / Neat / Everything looks, every part on or off, its colours and form." })
     A({ id = "tipprice", page = "tttips", card = CARD.price, label = "Price style", ver = "1.7.11",

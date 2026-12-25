@@ -208,3 +208,5 @@ do
     ok(true, "Tooltip preview not built in this run")
   end
 end
+
+dofile("tests/tipspeed.lua")
