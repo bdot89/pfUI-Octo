@@ -208,6 +208,29 @@ Tell("QUEST_LOG_UPDATE") Run()
 ok(searched == 0, "progress that moves no pin makes none again (" .. searched .. ")")
 ok(pfQuest.questlog["Another New One"] and string.find(pfQuest.questlog["Another New One"].state, "1/5", 1, true), "...but it is noted")
 
+-- (25 Dec 2026, Antimuggles: "database.lua:1915: attempt to index global 'record'" in every frame) a client that gives no quest link: the
+-- quest is worked out from its name, level and text, which only runs when several quests share the name
+do
+  local link, was, log = GetQuestLink, pfQuest_questcache, LOG
+  GetQuestLink = function() end
+  pfQuest_questcache = {}
+  local names, asked, right, broke = {}, 0, 0, nil
+  for id, q in pairs({ [65] = 1, [132] = 1, [135] = 1, [141] = 1, [142] = 1, [155] = 1, [166] = 1 }) do -- The Defias Brotherhood
+    local l, d = pfDB.quests.loc[id], pfDB.quests.data[id]
+    if l and d then
+      asked = asked + 1
+      names[l.T] = true
+      LOG = { { id = id, title = l.T, lvl = d.lvl, lines = {}, D = pfDatabase:FormatQuestText(l.D or ""), O = pfDatabase:FormatQuestText(l.O or "") } }
+      local fine, got = pcall(pfDatabase.GetQuestIDs, pfDatabase, 1)
+      if not fine then broke = got elseif got and got[1] == id then right = right + 1 end
+    end
+  end
+  ok(asked > 3 and names["The Defias Brotherhood"], "several quests share one name (" .. asked .. ")")
+  ok(not broke, "...asking which one it is gives no error " .. tostring(broke or ""))
+  ok(right == asked, "...and each is recognised by its text (" .. right .. " of " .. asked .. ")")
+  GetQuestLink, pfQuest_questcache, LOG = link, was, log
+end
+
 -- the window of the settings: made once, when it opens
 local made, new = 0, CreateFrame
 CreateFrame = function(a, b, c, d) made = made + 1 return new(a, b, c, d) end

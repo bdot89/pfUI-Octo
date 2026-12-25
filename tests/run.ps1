@@ -19,6 +19,15 @@ try {
   # the quest part at work: a made-up character's quests, the map after every step (24 Dec 2026)
   & $exe "tests/questlife.lua" | Select-Object -Last 3
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  # a name that nothing sets (a local used outside its function), in every file the game loads (25 Dec 2026)
+  & $exe "tests/globals.lua"
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  # every check with frames as ClassicAPI makes them (a HookScript of their own): 2.0.1's action buttons were dead there
+  $env:PFUI_CAPIHOOK = "1"
+  & $exe "tests/run.lua" | Select-Object -Last 1
+  $capi = $LASTEXITCODE
+  Remove-Item Env:PFUI_CAPIHOOK
+  if ($capi -ne 0) { exit $capi }
   # one set of files, two folder names (folder.lua): both tocs, the move of the settings, and every check above once more from UpsiUI
   & $exe "tests/folder.lua" | Select-Object -Last 5
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

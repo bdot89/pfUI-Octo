@@ -249,6 +249,12 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.3
+
+No new files: `/reload` is enough.
+
+- 🔧 **No more error spam from the quest database:** with a quest in your log whose name several quests share, like The Defias Brotherhood, some players got a "database.lua:1915" error over and over and their FPS dropped (thanks Antimuggles).
+
 ## 📜 New in 2.0.2
 
 No new files: `/reload` is enough.

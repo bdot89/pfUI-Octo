@@ -1912,7 +1912,7 @@ function pfDatabase:GetQuestIDs(qid, preserveQuestLogSelection)
       score = 1
 
       -- check level and set score
-      if record["lvl"] == level then
+      if quests[id]["lvl"] == level then
         score = score + 8
       end
 
