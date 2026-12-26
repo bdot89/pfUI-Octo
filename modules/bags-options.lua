@@ -7,7 +7,48 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags-options", "vanilla:tbc"
   local W = OU and OU.W
   local O = OU and OU.Options
   local BO = pfUI.bagsOcto
-  if not W or not O or not O.AddPage or not BO then return end
+  if not W or not O or not O.AddPage then return end
+
+  -- (26 Dec 2026, Discord: Bagshui was there before, "in some characters the built in bag system can't be turned on. It
+  -- doesn't respond to turning it on and off even if it asks to reload") Three things can put our bags away: this page's
+  -- switch, the bag module (picking Bagshui turns it off, per character) and the section's Blizzard switch. This page's
+  -- switch only knew the first, and without the module the page was gone. On now means on, whichever of them it was.
+  function O.BagsAreOn()
+    return C.bagsocto.enable ~= "0" and not (C.disabled and C.disabled.bags == "1") and not (C.blizz and C.blizz.bags == "1")
+  end
+  function O.BagsOn()
+    C.disabled = C.disabled or {}
+    C.bagsocto.enable = "1"
+    if C.disabled.bags == "1" then
+      C.disabled.bags = "0"
+      pfUI.gui.settingChanged = true
+    end
+    if type(pfUI_init) == "table" then pfUI_init.bagshui = nil end
+    if C.blizz and C.blizz.bags == "1" then
+      local BZ = pfUI.blizz
+      if pfUI.bag and BZ and BZ.Set then BZ.Set("bags", "octo") end
+      -- (in combat, or without the module: at the next login)
+      if C.blizz.bags == "1" then C.blizz.bags = "0" pfUI.gui.settingChanged = true end
+      if O.PaintSwap then O:PaintSwap() end
+      if O.PaintPower then O:PaintPower() end
+    end
+    if pfUI.bagsOcto then pfUI.bagsOcto.Refresh() else pfUI.gui.settingChanged = true end
+  end
+  if not BO then
+    -- the module is off: a page with the switch, or there would be no way back
+    O:AddPage("Bags", "bagsocto", "Bags", function(p)
+      W.Heading(p, "Bags", { on = { O.BagsAreOn, function(v)
+          if v then O.BagsOn() else
+            C.disabled = C.disabled or {}
+            C.disabled.bags = "1"
+            pfUI.gui.settingChanged = true
+          end
+        end, "UpsiUI's bags on or off (takes a reload: the options window offers it when you close it)." },
+        about = "UpsiUI's bags are switched off on this character. Switch them on and close the options to reload." })
+      W.Note(p, "UpsiUI's bags are off on this character, for example because Bagshui was picked once. Use the switch at the top right to turn them back on, then close the options to reload.")
+    end)
+    return
+  end
   local BP = {}
   pfUI.bagsOctoOptions = BP
 
@@ -312,10 +353,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags-options", "vanilla:tbc"
   -- ---------------------------------------------------------------- page
 
   local function Build(p)
-    W.Heading(p, "Bags", { on = O.KeySwitch(G, "enable", "Bagnon-style bag and bank windows on or off (off takes a reload: "
-      .. "UpsiUI's own bag look comes back).", function(v)
-        if v then BO.Refresh() else pfUI.gui.settingChanged = true end
-      end),
+    W.Heading(p, "Bags", { on = { O.BagsAreOn, function(v)
+        if v then O.BagsOn() else G().enable = "0" pfUI.gui.settingChanged = true end
+      end, "Bagnon-style bag and bank windows on or off (off takes a reload: "
+      .. "UpsiUI's own bag look comes back)." },
       about = "One window for all your bags and one for the bank, in the Octo look: a title bar to drag them by, a search "
       .. "box, a bag bar that shows or hides each bag's slots, free slots and money at the bottom, and a sort button. "
       .. "Bagnon's ideas, written fresh for 1.12 on UpsiUI's own bag slots. Bank bags not bought yet show red in the bank's "

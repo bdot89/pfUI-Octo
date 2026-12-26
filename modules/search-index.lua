@@ -2064,6 +2064,7 @@ Text size
 When it shows	When the bar is on the screen.
 #C	When it shows
 Show it	Not at rest: mana and energy below full, rage above nothing.
+Fade out	How long it takes to fade away when it is not needed. 0 = gone at once.
 #P	ufrange	Target range
 #C	
 Target range	The distance to your target in yards and a bar that shows whether you are closing in or backing off. Choose what shows: the whole box, or only the number, which you can put anywhere with Move Frames (right-click it there to come back here). Exact with ClassicAPI, SuperWoW or UnitXP SP3; without them a band (under 10, 10 - 28, over 28).
@@ -5224,6 +5225,11 @@ Font
 Text size
 Background	How solid the tooltip's background is.
 Health bar texture	Takes a reload.
+#C	
+When it shows	Hidden in combat, and how it goes away.
+#C	When it shows
+In combat	Hide tooltips while you fight.
+Disappear at once	The tooltip is gone as soon as the mouse leaves. Off: it fades out slowly, as the game does.
 #C	
 Where it shows	Where tooltips without a place of their own show. Takes a reload.
 #C	Where it shows

@@ -4306,6 +4306,7 @@ add("ruRU", {
 ["Disabling War Mode is PERMANENT. You will lose the +20%% XP bonus and PvP-kill XP. Continue?"]="Отключение Режима войны – это НАВСЕГДА. Вы потеряете бонус +20%% к опыту и опыт за убийства в PvP. Продолжить?",
 ["Disabling this option may cause black screen issue. We recommend leaving this option enabled."]="Отключение этого параметра может привести к появлению черного экрана. Рекомендуем оставить его включенным.",
 ["Disabling this option may lead to rendering issues and unexpected game crashes. We recommend leaving this option enabled."]="Отключение этого параметра может привести к ошибкам отрисовки и неожиданным вылетам игры. Рекомендуем оставить его включенным.",
+["Disappear at once"]="Исчезать сразу",
 ["Disband Team"]="Распустить команду",
 ["Disband the group? Everyone is removed, then you leave."]="Распустить группу? Все будут исключены, затем вы выйдете сами.",
 ["Discipline"]="Послушание",
@@ -4517,9 +4518,9 @@ add("ruRU", {
 ["Each alert breathes between these: fainter and smaller, then brighter and bigger."]="Каждое оповещение пульсирует между этими значениями: то бледнее и меньше, то ярче и больше.",
 ["Each bar's buttons, size and when it shows."]="Кнопки каждой панели, её размер и когда она видна.",
 ["Each character's bank is saved when it visits a banker."]="Банк каждого персонажа сохраняется, когда он посещает банкира.",
-["Each death with the last hits and heals before it."]="Каждая смерть с последними ударами и исцелением перед ней.",
 })
 add("ruRU", {
+["Each death with the last hits and heals before it."]="Каждая смерть с последними ударами и исцелением перед ней.",
 ["Each fight keeps everyone's threat: open a player in the meter, Threat tab, for the top 5 through the fight."]="Каждый бой хранит угрозу всех: откройте игрока в измерителе, вкладка \"Угроза\", чтобы увидеть пятёрку лучших по ходу боя.",
 ["Each new text goes the other way, starting from the middle."]="Каждый новый текст идёт в другую сторону, начиная от центра.",
 ["Each new text goes to the other side."]="Каждый новый текст уходит в другую сторону.",
@@ -4880,6 +4881,7 @@ add("ruRU", {
 ["Faction"]="Фракция",
 ["Factioned"]="Фракционный",
 ["Fade in and out"]="Плавно гаснет и загорается",
+["Fade out"]="Плавное исчезание",
 ["Faded parts"]="Бледные части",
 ["Fades while nothing happens; a fight or the mouse brings it back."]="Угасает, пока ничего не происходит; бой или мышь возвращают всё обратно.",
 ["Fades. Click: leave it alone."]="Гаснет. Щелчок: не трогать.",
@@ -5018,10 +5020,10 @@ add("ruRU", {
 ["Fist Weapon"]="Кистевое оружие",
 ["Fist Weapons"]="Кистевое оружие",
 ["Fit %s to your screen"]="Подогнать %s под ваш экран",
-["Fit it to my screen"]="Подогнать под мой экран",
-["Fit its items"]="Размер по предметам",
 })
 add("ruRU", {
+["Fit it to my screen"]="Подогнать под мой экран",
+["Fit its items"]="Размер по предметам",
 ["Fit view"]="Вписать",
 ["Five coloured markers on the ground, shared with your group."]="Пять цветных меток на земле, общих для вашей группы.",
 ["Five made-up enemies drawn by the real tracker code with your settings: your DoTs, the raid's debuffs, a missing one in grey, a resist, a crowd-controlled mob (faded) and one out of range (stripes). Click a row for its look. Click this bar to fold it away."]="Пять вымышленных врагов, нарисованных настоящим кодом с вашими настройками: ваши DoT, дебаффы рейда, недостающий серым, сопротивление, моб под контролем (бледный) и один вне досягаемости (полосатый). Щёлкните по строке, чтобы настроить её вид. Щёлкните по этой полосе, чтобы свернуть её.",
@@ -5520,10 +5522,10 @@ add("ruRU", {
 ["Hardcore characters cannot perform that action."]="Владелец пробной учетной записи не может выполнять это действие",
 ["Hardcore"]="Хардкор",
 ["Hardcore: "]="Хардкор: ",
-["Hardware Cursor"]="Аппаратный курсор",
-["Harvest Festival"]="Праздник урожая",
 })
 add("ruRU", {
+["Hardware Cursor"]="Аппаратный курсор",
+["Harvest Festival"]="Праздник урожая",
 ["Has "]="Есть талант ",
 ["Has: %s%s"]="Есть: %s%s",
 ["Hatchet Hills"]="Топорные холмы",
@@ -5603,6 +5605,7 @@ add("ruRU", {
 ["Hidden for warlocks by default"]="По умолчанию скрыто у чернокнижников",
 ["Hidden for warriors and rogues by default"]="По умолчанию скрыто у воинов и разбойников",
 ["Hidden frames"]="Скрытые рамки",
+["Hidden in combat, and how it goes away."]="Скрытие в бою и то, как подсказка исчезает.",
 ["Hidden: click to show it again."]="Скрыто: щёлкните, чтобы показывать снова.",
 ["Hide %s"]="Скрыть: %s",
 ["Hide Background"]="Убрать фон",
@@ -5620,11 +5623,13 @@ add("ruRU", {
 ["Hide anchors"]="Скрыть якоря",
 ["Hide any buff: Ctrl + right-click it on your screen. The list is on Buffs > Hidden buffs."]="Скрыть любой бафф: щёлкните его на экране правой кнопкой с Ctrl. Список: Баффы > Скрытые баффы.",
 ["Hide critters"]="Скрыть зверьков",
+["Hide every tooltip"]="Скрывать все подсказки",
 ["Hide hidden"]="Скрыть скрытые",
 ["Hide in cities"]="Скрывать в городах",
 ["Hide item"]="Скрыть предмет",
 ["Hide only for"]="Скрывать только для",
 ["Hide only for: %s"]="Скрывать только для: %s",
+["Hide players and NPCs"]="Скрывать игроков и НИП",
 ["Hide preview"]="Скрыть предпросмотр",
 ["Hide small hits and spam."]="Скройте мелкие удары и спам.",
 ["Hide the experience text"]="Скрыть текст опыта",
@@ -5634,6 +5639,7 @@ add("ruRU", {
 ["Hide this bar: ItemRack > Trinket queue > Show the trinket bar"]="Скрыть эту панель: ItemRack > Очередь аксессуаров > Показывать панель аксессуаров",
 ["Hide this frame, over reloads too. It goes into the Hidden frames box (top of the screen in Move Frames): click it there to bring it back."]="Скрыть эту рамку, в том числе после перезагрузки. Она попадёт в список «Скрытые рамки» (вверху экрана в режиме «Перемещение рамок»): щёлкните по ней там, чтобы вернуть.",
 ["Hide tips"]="Скрыть советы",
+["Hide tooltips while you fight."]="Скрывать подсказки, пока вы сражаетесь.",
 ["Hide your bar"]="Скрыть вашу панель",
 ["Hide your screen"]="Скрыть ваш экран",
 ["Hide your totem set"]="Скрыть ваш набор тотемов",
@@ -5775,6 +5781,7 @@ add("ruRU", {
 ["How long before a cast ends the next one can be queued. Bigger = easier, but a misclick is harder to take back."]="За сколько до конца применения можно поставить следующее заклинание в очередь. Больше = проще, но ошибочное нажатие труднее отменить.",
 ["How long before a channel ends the next spell can be queued."]="За сколько до конца поддерживаемого заклинания можно поставить в очередь следующее.",
 ["How long buffs were on them, and how long their debuffs were on enemies. Click: each aura."]="Сколько времени на игроке были баффы, а на врагах - его дебаффы. Щелчок: каждая аура.",
+["How long it takes to fade away when it is not needed. 0 = gone at once."]="За сколько секунд полоса исчезает, когда не нужна. 0 = сразу.",
 ["How long they were attacking, healing or casting (gaps over a few seconds do not count). Click: the chart."]="Сколько времени игрок атаковал, лечил или применял заклинания (паузы дольше нескольких секунд не считаются). Щелчок: график.",
 ["How long this boss stays dead. The game does not say, so your guild fills it in once."]="Через сколько этот босс возвращается. Игра этого не сообщает, поэтому ваша гильдия заполняет это один раз.",
 ["How long until the auction ends."]="Сколько осталось до конца торгов.",
@@ -5882,6 +5889,7 @@ add("ruRU", {
 ["In Spec %d"]="В наборе %d",
 ["In a group: only coins and quest items"]="В группе: только монеты и предметы для заданий",
 ["In a group: only greens and better"]="В группе: только зелёные и лучше",
+["In combat or not at rest"]="В бою или пока ресурс не в покое",
 ["In flight"]="В полёте",
 ["In quiet contemplation, %s mourns the death of %s."]="В тихом раздумье, %s оплакивает смерть %s.",
 ["In quiet contemplation, %s mourns the loss of the dead."]="В тихом раздумье, %s оплакивает потерю погибших.",
@@ -6016,6 +6024,8 @@ add("ruRU", {
 ["Iris Lake"]="Ирисовое озеро",
 ["Iron Citadel Crest"]="Герб Железной цитадели",
 ["Iron Cross Medal"]="Медаль «Железный крест»",
+})
+add("ruRU", {
 ["Iron cross"]="Железный крест",
 ["Iron wall"]="Железная стена",
 ["Ironband's Compound"]="Лагерь Сталекрута",
@@ -6024,8 +6034,6 @@ add("ruRU", {
 ["Ironclad Cove"]="Бухта Броненосца",
 ["Ironclad Prison"]="Тюрьма Броненосца",
 ["Irondeep Mine"]="Рудник Железных Недр",
-})
-add("ruRU", {
 ["Ironforge Airfields"]="Аэродром Стальгорна",
 ["Ironstone Camp"]="Лагерь Железного Камня",
 ["Ironstone Plateau"]="Плато Железного Камня",
@@ -6518,6 +6526,8 @@ add("ruRU", {
 ["Loop Music"]="Повтор музыки",
 ["Loose Data files"]="Файлы из папки Data",
 ["Loot All Corpses"]="Обыскать все трупы",
+})
+add("ruRU", {
 ["Loot Method"]="Система обыска",
 ["Loot Threshold"]="Порог ценности",
 ["Loot everything without clicking."]="Собирайте всё без щелчков.",
@@ -6526,8 +6536,6 @@ add("ruRU", {
 ["Loot where your mouse is and see who won."]="Добыча у курсора, и видно, кто выиграл.",
 ["Loot window and rolls"]="Окно добычи и броски",
 ["Loot window"]="Окно добычи",
-})
-add("ruRU", {
 ["Loot"]="Добыча",
 ["Loot: Free for all"]="Добыча: каждый за себя",
 ["Loot: Group Loot"]="Добыча: групповая",
@@ -7020,6 +7028,8 @@ add("ruRU", {
 ["Neutral zone message"]="Сообщение нейтральной зоны",
 ["Neutral"]="Равнодушие",
 ["Never dies"]="Никогда не умирает",
+})
+add("ruRU", {
 ["Never lose your mouse in a fight."]="Не теряйте курсор в бою.",
 ["Never miss a whisper in a busy chat."]="Не пропускайте шёпот в оживлённом чате.",
 ["Never posted:"]="Не публикуется:",
@@ -7028,8 +7038,6 @@ add("ruRU", {
 ["Never"]="Отключено",
 ["New Avalon Town Hall"]="Ратуша Нового Авалона",
 ["New Avalon"]="Новый Авалон",
-})
-add("ruRU", {
 ["New Group"]="Новая группа",
 ["New Leader"]="Новый лидер",
 ["New Outfit"]="Новый наряд",
@@ -7522,6 +7530,8 @@ add("ruRU", {
 ["Only in the %s layout. Every other layout: %s."]="Только в раскладке %s. Во всех остальных: %s.",
 ["Only in these places; elsewhere the next rule is asked."]="Только в этих местах; в других проверяется следующее правило.",
 ["Only in"]="Только в",
+})
+add("ruRU", {
 ["Only marked enemies"]="Только враги с метками",
 ["Only my target's"]="Только у моей цели",
 ["Only needed when you have that add-on too. Takes a reload: the options window offers it when you close it."]="Нужно, только если у вас есть и она. Требуется перезагрузка: окно настроек предложит её при закрытии.",
@@ -7530,8 +7540,6 @@ add("ruRU", {
 ["Only the OctoRank maintainer's master characters can feed raid times: |cffffd100%s|r can't be added. (/orank master list shows who they are.)"]="Данные о времени рейдов могут передавать только главные персонажи автора OctoRank: |cffffd100%s|r добавить нельзя. (/orank master list показывает, кто они.)",
 ["Only the bars you use, where you want them."]="Только нужные вам панели и там, где вы хотите.",
 ["Only the core UI is on to start. Pick Minimal, Recommended or Everything, or click a part to turn it on or off. Change it any time in the options."]="Сначала включён только основной интерфейс. Выберите «Минимальный», «Рекомендуется» или «Всё» либо щёлкайте по частям, чтобы включить или выключить их. Изменить можно в любое время в настройках.",
-})
-add("ruRU", {
 ["Only the game's frames and the frames you picked."]="Только рамки игры и выбранные вами рамки.",
 ["Only the item with exactly this name."]="Только предмет с точно таким названием.",
 ["Only the items in its box"]="Только предметы из его поля",
@@ -7923,6 +7931,7 @@ add("ruRU", {
 ["Potions"]="Зелья",
 ["Powder Town"]="Пороховой городок",
 ["Power Bar"]="Полоса ресурса",
+["Power bar: it can fade away while you do not need it."]="Полоса ресурса: может плавно исчезать, пока она не нужна.",
 ["Power bar: your mana, rage or energy as a bar of its own, anywhere on the screen."]="Полоса ресурса: ваша мана, ярость или энергия отдельной полосой в любом месте экрана.",
 ["Power management mode"]="Режим управления электропитанием",
 ["Power mode"]="Режим питания",
@@ -8023,6 +8032,8 @@ add("ruRU", {
 ["Put this set on now (in combat: weapons now, the rest after)."]="Надеть этот комплект сейчас (в бою: оружие сразу, остальное после).",
 ["Puts every measured script back as it was. Measuring costs a lot of FPS in a big fight."]="Возвращает все измеряемые скрипты в исходный вид. В большом бою измерение отнимает много FPS.",
 ["Puts it in this set (Wear puts the set on)."]="Добавляет его в этот комплект («Надеть» надевает комплект).",
+})
+add("ruRU", {
 ["Puts it in your macros (per character), with the spell's icon. A macro of that name is updated."]="Добавляет его в ваши макросы (этого персонажа) со значком заклинания. Макрос с таким именем обновится.",
 ["Puts the overflow frames back where they start."]="Возвращает рамки лишних баффов на исходное место.",
 ["Puts this colour back to what it was when UpsiUI was new. Okay keeps it, Cancel goes back."]="Возвращает этому цвету вид, какой был в новом UpsiUI. ОК сохраняет, «Отмена» возвращает прежний.",
@@ -8032,8 +8043,6 @@ add("ruRU", {
 ["Puts what is open (with its boss or page) on one of the six QuickLook buttons at the foot of the list. Click again to take it off."]="Помещает открытую страницу (с её боссом или разделом) на одну из шести кнопок QuickLook внизу списка. Щёлкните ещё раз, чтобы убрать.",
 ["Putting a raid mark (star, circle, skull...) on your target."]="Рейдовые метки (звезда, круг, череп...) на вашу цель.",
 ["PvP Area"]="(Зона PvP)",
-})
-add("ruRU", {
 ["PvP Disabled"]="PvP отключен",
 ["PvP combat toggled off"]="Вы отказались от сражений с другими игроками.",
 ["PvP combat toggled on"]="Вы готовы сражаться с другими игроками.",
@@ -8525,6 +8534,8 @@ add("ruRU", {
 ["Right-click: move frames"]="Правый щелчок: двигать рамки",
 ["Right-click: normal size"]="Правый щелчок: обычный размер",
 ["Right-click: pick a picture"]="Правый щелчок: выбрать картинку",
+})
+add("ruRU", {
 ["Right-click: pick one, or the options"]="Правый щелчок: выбрать раскладку или опции",
 ["Right-click: pick the trinkets and their order"]="Правый щелчок: выбрать аксессуары и их порядок",
 ["Right-click: pixel perfect for your screen (sharpest lines). Settings > General has the same scale."]="Правый щелчок: точно по пикселям вашего экрана (самые чёткие линии). Тот же масштаб есть в разделе «Настройки» > «Общие».",
@@ -8534,8 +8545,6 @@ add("ruRU", {
 ["Right-click: then click the ground to put it there"]="Правый щелчок: затем щёлкните по земле, чтобы поставить туда",
 ["Right-click: which messages show here, and more"]="Правый щелчок: какие сообщения показывать здесь и другое",
 ["Right-clicking an item in the merchant pane will buy that item if you have enough money. While the merchant pane is open, right-clicking an item in your backpack will sell the item."]="Если щелкнуть правой кнопкой мыши по предмету в окне торговца, предмет будет куплен - при условии, что у вас достаточно денег. Если щелкнуть правой кнопкой по предмету из рюкзака, когда открыто окно торговца, предмет будет продан.",
-})
-add("ruRU", {
 ["Ring 1"]="Кольцо 1",
 ["Ring 2"]="Кольцо 2",
 ["Ring"]="Кольцо",
@@ -9027,6 +9036,8 @@ add("ruRU", {
 ["Shift + mouse wheel: bigger / smaller icons."]="Shift + колесо мыши: значки больше / меньше.",
 ["Shift + mouse wheel: bigger / smaller"]="Shift + колесо мыши: крупнее / мельче",
 ["Shift + mouse wheel: chat text size"]="Shift + колесо мыши: размер текста чата",
+})
+add("ruRU", {
 ["Shift + mouse wheel: taller / shorter"]="Shift + колесо мыши: выше / ниже",
 ["Shift + mouse wheel: text size"]="Shift + колесо мыши: размер текста",
 ["Shift + right-click: take it out for the guild"]="Shift + правый щелчок: убрать для всей гильдии",
@@ -9036,8 +9047,6 @@ add("ruRU", {
 ["Shift was held while the game started, so it went back to Standard."]="При запуске игры был зажат Shift, поэтому она вернулась к стандартной версии.",
 ["Shift-click a quest to add or remove a quest from your quest watch list."]="Чтобы добавить задание в список отслеживаемых или удалить его оттуда, щелкните по нему мышью, удерживая Shift.",
 ["Shift-click: into chat"]="Shift + щелчок: вставить в чат",
-})
-add("ruRU", {
 ["Shift-click: link   Alt-click: wishlist"]="Shift + щелчок: ссылка   Alt + щелчок: список желаний",
 ["Shift-click: link it in chat"]="Shift + щелчок: ссылка в чат",
 ["Shift-click: plan its talents"]="Shift + щелчок: составить план талантов",
@@ -9157,6 +9166,7 @@ add("ruRU", {
 ["Show the timer."]="Включите показ таймера.",
 ["Show the window"]="Показать окно",
 ["Show them and set their size."]="Включите показ и задайте размер.",
+["Show them"]="Показывать",
 ["Show this area"]="Показывать эту область",
 ["Show this plate (%s)."]="Показать этот индикатор (%s).",
 ["Show this plate and its own options beside it (%s)."]="Показать этот индикатор и его собственные настройки рядом (%s).",
@@ -9528,6 +9538,8 @@ add("ruRU", {
 ["Stillheart Port"]="Порт Тихого Сердца",
 ["Stillward Church"]="Церковь Тихой Стражи",
 ["Stillwater Pond"]="Пруд Тихой Воды",
+})
+add("ruRU", {
 ["Stillwhisper Pond"]="Пруд Тихого Шёпота",
 ["Stonard"]="Каменор",
 ["Stone Cairn Lake"]="Озеро Каменного Кургана",
@@ -9538,8 +9550,6 @@ add("ruRU", {
 ["Stonehearth Graveyard"]="Кладбище Каменного Очага",
 ["Stonehearth Outpost"]="Форт Каменного Очага",
 ["Stonemaul Ruins"]="Руины Каменного Молота",
-})
-add("ruRU", {
 ["Stones & Oils"]="Камни и масла",
 ["Stonesplinter Valley"]="Долина Дроблёного Камня",
 ["Stonetalon Mountains"]="Когтистые горы",
@@ -10030,6 +10040,8 @@ add("ruRU", {
 ["The GCD bar on or off."]="Полоса общей перезарядки вкл. или выкл.",
 ["The Gaping Chasm"]="Зияющая бездна",
 ["The Garrick Stead"]="Поместье Гаррика",
+})
+add("ruRU", {
 ["The Golden Plains"]="Золотые равнины",
 ["The Great Lift"]="Великий подъёмник",
 ["The Great Sea"]="Великое море",
@@ -10040,8 +10052,6 @@ add("ruRU", {
 ["The Grim Reaches"]="Мрачные пределы",
 ["The Grizzled Den"]="Седое логово",
 ["The Hambringer"]="Ветчиносец",
-})
-add("ruRU", {
 ["The Harborage"]="Убежище",
 ["The Hatchery"]="Инкубатор",
 ["The Headland"]="Мыс",
@@ -10448,6 +10458,7 @@ add("ruRU", {
 ["The timer as 1.25 / 2.50 instead of 1.2 / 2.5."]="Таймер вида 1.25 / 2.50 вместо 1.2 / 2.5.",
 ["The tint of the parts you have not been to."]="Оттенок мест, где вы ещё не были.",
 ["The tooltip grows so no line runs past its edge."]="Подсказка расширяется, чтобы строки не выходили за край.",
+["The tooltip is gone as soon as the mouse leaves. Off: it fades out slowly, as the game does."]="Подсказка пропадает, как только мышь ушла. Выключено: медленно гаснет, как в игре.",
 ["The top left corner you grew up with, and nothing else on the screen until something happens."]="Левый верхний угол, с которым вы выросли, и больше ничего на экране, пока что-нибудь не случится.",
 ["The tracker is off. Use the switch at the top right to turn it back on (takes a reload)."]="Отслеживание выключено. Включить его можно переключателем справа вверху (нужна перезагрузка).",
 ["The translator is an add-on of its own: put the folder UpsiUI_Translate next to UpsiUI and start the game again."]="Переводчик - отдельная модификация: положите папку UpsiUI_Translate рядом с UpsiUI и запустите игру заново.",
@@ -10531,6 +10542,8 @@ add("ruRU", {
 ["This frame's own: %s."]="Только для этой рамки: %s.",
 ["This instance's quests for your side: in your log, ready to take, needing a quest first, done. Click one for its guide: the whole chain, who gives it and where, waypoints with UpsiQuest's arrow, the rewards."]="Задания этого подземелья для вашей фракции: в журнале, доступные, требующие другого задания, выполненные. Щёлкните задание, чтобы открыть описание: вся цепочка, кто его выдаёт и где, путевые точки со стрелкой UpsiQuest, награды.",
 ["This is Why We Can't Have Nice Things"]="Вот поэтому у нас и нет ничего хорошего",
+})
+add("ruRU", {
 ["This is not an UpsiUI profile string: it has letters a string never has. Copy it again."]="Это не строка профиля UpsiUI: в ней есть символы, которых там не бывает. Скопируйте её заново.",
 ["This item cannot be equipped."]="Этот предмет не может быть частью экипировки.",
 ["This item cannot stack."]="Этот предмет нельзя положить в ту же ячейку.",
@@ -10542,8 +10555,6 @@ add("ruRU", {
 ["This needs UpsiUI's Blizzard switches (module octo-blizzard), which are off."]="Для этого нужны переключатели Blizzard в UpsiUI (модуль octo-blizzard), а они выключены.",
 ["This place keeps UpsiUI's own font, whatever Everything says."]="Это место сохраняет собственный шрифт UpsiUI, что бы ни стояло в разделе «Всё».",
 ["This place keeps UpsiUI's own style, whatever Everything says."]="Это место сохраняет собственный стиль UpsiUI, что бы ни стояло в разделе «Всё».",
-})
-add("ruRU", {
 ["This quest has no objectives to track"]="В этом задании нет отслеживаемых целей.",
 ["This raid's boss list comes from %s - open it again while they're online."]="Список боссов этого рейда присылает %s - откройте рейд снова, когда отправитель будет в сети.",
 ["This rule on or off."]="Включает или выключает это правило.",
@@ -10728,6 +10739,8 @@ add("ruRU", {
 ["Tool"]="Инструмент",
 ["Tools: "]="Инструменты: ",
 ["Tooltip page: a live preview, Plain / Neat / Everything looks, every part on or off, its colours and form."]="Страница подсказки: живой предпросмотр, виды «Просто», «Аккуратно» и «Всё», каждая часть вкл. или выкл., её цвета и форма.",
+["Tooltip: gone as soon as the mouse leaves, no slow fade (Where it shows)."]="Подсказка: пропадает, как только мышь ушла, без затухания.",
+["Tooltip: hide it in combat (Where it shows)."]="Подсказка: скрывать в бою.",
 ["Tooltip: the sell price is coins everywhere again, in your own font, and you can change how it looks."]="Подсказка: цена продажи снова везде в монетах, вашим шрифтом, и её вид можно менять.",
 ["Top DPS"]="Лучший DPS",
 ["Top damage"]="Больше всего урона",
@@ -11031,6 +11044,8 @@ add("ruRU", {
 ["Updates per second"]="Обновлений в секунду",
 ["Updates"]="Обновления",
 ["Upload not queued: %s"]="Загрузка не поставлена в очередь: %s",
+})
+add("ruRU", {
 ["Upload the log at |cffffd100chronicleclassic.com|r after your raid.\n|cff888888Addons can't reach the internet, so uploading happens on the website.|r"]="После рейда загрузите журнал на |cffffd100chronicleclassic.com|r.\n|cff888888Аддоны не могут выходить в интернет, поэтому загрузка идёт на сайте.|r",
 ["Uploaded log"]="Загруженный журнал",
 ["Uploading to Chronicle"]="Загрузка на Chronicle",
@@ -11044,8 +11059,6 @@ add("ruRU", {
 ["UpsiQuest |cff55ff55found|r: kill and loot objectives, quests to take (!) and hand in (?)"]="UpsiQuest |cff55ff55найден|r: цели на убийство и сбор, доступные задания (!) и сдача заданий (?)",
 ["UpsiQuest's clean-up"]="очистка UpsiQuest",
 ["UpsiQuest's data read"]="данные UpsiQuest прочитаны",
-})
-add("ruRU", {
 ["UpsiQuest's database has no place for that one."]="В базе UpsiQuest нет места для этого задания.",
 ["UpsiQuest's files"]="файлы UpsiQuest",
 ["UpsiQuest's nameplate icons are on again."]="Значки UpsiQuest на индикаторах здоровья снова включены.",
@@ -11070,6 +11083,9 @@ add("ruRU", {
 ["UpsiUI profile over %s s at %s fps: UpsiUI scripts used %s ms a second (%s ms a frame of %s), made ~%s KB a second"]="Профиль UpsiUI за %s с при %s кадр/с: скрипты UpsiUI заняли %s мс в секунду (%s мс на кадр из %s), создано ~%s КБ в секунду",
 ["UpsiUI profiler - Ctrl+C copies, /upsiprof reset starts again"]="Профилировщик UpsiUI - Ctrl+C копирует, /upsiprof reset начинает заново",
 ["UpsiUI specs window"]="Окно специализаций UpsiUI",
+["UpsiUI's bags are off on this character, for example because Bagshui was picked once. Use the switch at the top right to turn them back on, then close the options to reload."]="Сумки UpsiUI выключены на этом персонаже, например потому, что когда-то был выбран Bagshui. Включите их переключателем справа вверху и закройте настройки, чтобы перезагрузить интерфейс.",
+["UpsiUI's bags are switched off on this character. Switch them on and close the options to reload."]="Сумки UpsiUI выключены на этом персонаже. Включите их и закройте настройки, чтобы перезагрузить интерфейс.",
+["UpsiUI's bags on or off (takes a reload: the options window offers it when you close it)."]="Сумки UpsiUI вкл. или выкл. (нужна перезагрузка: окно настроек предложит её при закрытии).",
 ["UpsiUI's chat as it was: tabs over the chat on mouse-over, whispers in their own window."]="Чат UpsiUI, каким он был: вкладки над чатом при наведении, шёпот в отдельном окне.",
 ["UpsiUI's first file"]="первый файл UpsiUI",
 ["UpsiUI's font on their text"]="Шрифт UpsiUI для их текста",
@@ -11530,6 +11546,8 @@ add("ruRU", {
 ["World boss timers are off: Quality of Life > Raid Tools."]="Таймеры мировых боссов выключены: Удобства > Рейдовые инструменты.",
 ["World boss timers are shared in a guild: you are in none."]="Таймеры мировых боссов общие для гильдии, а вы не в гильдии.",
 ["World boss timers"]="Таймеры мировых боссов",
+})
+add("ruRU", {
 ["World boss timers: who killed which boss and when it can be back, shared with your guild only."]="Таймеры мировых боссов: кто и какого босса убил и когда он может вернуться; видит только ваша гильдия.",
 ["World boss"]="Мировой босс",
 ["World bosses killed"]="Убито мировых боссов",
@@ -11546,8 +11564,6 @@ add("ruRU", {
 ["Worst frame: up to 33 ms you hardly notice, from 50 ms on you see a stutter."]="Худший кадр: до 33 мс почти незаметно, от 50 мс виден рывок.",
 ["Worth it? Switch it off, check again in the same place, and compare the FPS."]="Стоит ли того? Выключите, проверьте снова на том же месте и сравните FPS.",
 ["Worth now:  %s   |cff9a9aa0=  gold|r %s  |cff9a9aa0+ bags|r %s  |cff9a9aa0+ on the auction house|r %s"]="Состояние сейчас:  %s   |cff9a9aa0=  золото|r %s  |cff9a9aa0+ сумки|r %s  |cff9a9aa0+ на аукционе|r %s",
-})
-add("ruRU", {
 ["Would you like to take the time to fill out our GM performance survey?"]="Не хотели бы вы уделить немного времени на то, чтобы ответить на несколько вопросов по услугам ГМ?",
 ["Wrapped items can't be wrapped."]="Предмет уже упакован.",
 ["Wreaths"]="Венки",
@@ -12032,6 +12048,8 @@ add("ruRU", {
 ["You have an active summon already"]="У вас уже есть призванное существо",
 ["You have an older UnitXP_SP3. Range and line of sight work with it; these settings came with v92."]="У вас старая версия UnitXP_SP3. Дальность и прямая видимость с ней работают; эти настройки появились в v92.",
 ["You have an open ticket."]="Вы отправили запрос.",
+})
+add("ruRU", {
 ["You have been awarded %d honor points."]="Получено очков чести: %d.",
 ["You have been chosen to fill out a GM survey."]="Вы выбраны, чтобы пройти опрос ГМ.",
 ["You have been inactive for some time and will be logged out of the game. If you wish to remain logged in, hit the cancel button."]="Так как вы бездействовали некоторое время, сеанс игры скоро завершится. Если хотите остаться в игре, нажмите кнопку \"Отмена\".",
@@ -12048,8 +12066,6 @@ add("ruRU", {
 ["You have disbanded the guild."]="Вы распустили гильдию.",
 ["You have earned |cffffffff\"%s\"|r title."]="Вы заслужили титул \"%s\".",
 ["You have entered too many instances recently."]="За последнее время вы вошли в слишком большое количество подземелий.",
-})
-add("ruRU", {
 ["You have fallen through the world.  You will be rooted here for %d %s."]="Вы провалились сквозь землю. Вы обездвижены на %d %s",
 ["You have gained %d hit points and %d mana."]="Вы получили %d ед. здоровья и %d ед. маны.",
 ["You have gained %d hit points."]="Вы получили %d ед. здоровья.",
@@ -12534,6 +12550,8 @@ add("ruRU", {
 ["Your own card."]="Ваша карточка.",
 ["Your own colours for the tooltip's labels, values, names and notes."]="Свои цвета для подписей, значений, имён и примечаний подсказки.",
 ["Your own debuffs that are missing from a mob you are fighting, shown faded."]="Ваши дебаффы, которых нет на мобе, с которым вы сражаетесь, показаны бледными.",
+})
+add("ruRU", {
 ["Your own displays (set them in the meter options)."]="Ваши собственные показатели (задаются в опциях измерителей).",
 ["Your own grey and white loot lines stay out of chat (OctoLazy)."]="Строки о подобранных вами серых и белых предметах не попадают в чат (OctoLazy).",
 ["Your own layout is saved first, under a name you pick."]="Сначала ваша раскладка сохраняется под выбранным вами именем.",
@@ -12550,8 +12568,6 @@ add("ruRU", {
 ["Your pet can't learn any more skills"]="Ваш питомец больше не может выучить ни одного навыка",
 ["Your pet doesn't like that food"]="Вашему питомцу не нравится эта пища",
 ["Your pet has run away"]="Ваш питомец сбежал.",
-})
-add("ruRU", {
 ["Your pet is dead"]="Ваш питомец умер",
 ["Your pet is dead."]="Ваш питомец умер.",
 ["Your pet is in combat."]="Ваш питомец сражается.",
@@ -13036,6 +13052,8 @@ add("ruRU", {
 ["in / out of the set"]="в набор / из набора",
 ["in 21 kills"]="за 21 убийство",
 ["in 22 kills"]="за 22 убийства",
+})
+add("ruRU", {
 ["in 23 kills"]="за 23 убийства",
 ["in 25 kills"]="за 25 убийств",
 ["in 28 kills"]="за 28 убийств",
@@ -13052,8 +13070,6 @@ add("ruRU", {
 ["in 47 kills"]="за 47 убийств",
 ["in 48 kills"]="за 48 убийств",
 ["in Guild Bank"]="в банке гильдии",
-})
-add("ruRU", {
 ["in Spec %d"]="в наборе %d",
 ["in a %s"]="место: %s",
 ["in a group"]="в группе",
@@ -13538,6 +13554,8 @@ add("ruRU", {
 ["there is no data bot on this realm yet."]="в этом мире пока нет бота данных.",
 ["there is nothing to translate in that line."]="в этой строке нечего переводить.",
 ["thin neon outlines in dark targeting brackets"]="тонкие неоновые контуры в тёмных скобках прицела",
+})
+add("ruRU", {
 ["this bar"]="эта полоса",
 ["this card"]="этой видеокарты",
 ["this folder"]="эта папка",
@@ -13554,8 +13572,6 @@ add("ruRU", {
 ["toggles using pcall"]="переключает использование pcall",
 ["too busy, try again in a minute"]="слишком большая нагрузка, повторите через минуту",
 ["too far"]="слишком далеко",
-})
-add("ruRU", {
 ["took the mouse off %s. Clicks on the world should work now - please send this line to bdot89 so it gets fixed for good."]="мышь больше не цепляется за %s. Щелчки по миру теперь должны работать - пожалуйста, отправьте эту строку bdot89, чтобы исправить это насовсем.",
 ["tooltip scan"]="чтение подсказок",
 ["tooltips now show at the Tooltip Anchor (Tooltip page: Tooltip Anchor)."]="подсказки теперь показываются у привязки подсказки (страница «Подсказка»: «Привязка подсказки»).",
@@ -14040,6 +14056,8 @@ add("ruRU", {
 ["|cffff0000ERROR: IndexTalents function not found!|r"]="|cffff0000ОШИБКА: функция IndexTalents не найдена!|r",
 ["|cffff0000ERROR: Invalid spell ID %s|r"]="|cffff0000ОШИБКА: неверный ID заклинания: %s|r",
 ["|cffff0000ERROR: Talents table doesn't exist!|r"]="|cffff0000ОШИБКА: таблицы талантов нет!|r",
+})
+add("ruRU", {
 ["|cffff0000Found %s error(s) in %s macro(s):|r"]="|cffff0000Найдено ошибок: %s, макросов с ошибками: %s|r",
 ["|cffff0000NP_EnableAuraCastEvents = %s (DISABLED)|r"]="|cffff0000NP_EnableAuraCastEvents = %s (ОТКЛЮЧЕНО)|r",
 ["|cffff0000Nampower API not available|r"]="|cffff0000API Nampower недоступен|r",
@@ -14056,8 +14074,6 @@ add("ruRU", {
 ["|cffff0000Usage:|r /cleveroid cursive add <spellID> <duration> [name]"]="|cffff0000Использование:|r /cleveroid cursive add <ID заклинания> <длительность> [название]",
 ["|cffff0000Usage:|r /cleveroid cursive remove <spellID>"]="|cffff0000Использование:|r /cleveroid cursive remove <ID заклинания>",
 ["|cffff0000WARNING:|r Your addon folder name is not |cff00ff00SuperCleveRoidMacros|r."]="|cffff0000ВНИМАНИЕ:|r папка аддона называется не |cff00ff00SuperCleveRoidMacros|r.",
-})
-add("ruRU", {
 ["|cffff0000You don't have %s!|r"]="|cffff0000У вас нет таланта: %s!|r",
 ["|cffff0000You don't have this talent!|r"]="|cffff0000У вас нет этого таланта!|r",
 ["|cffff0000[ERRORS]|r Macro '%s' has %s error(s):"]="|cffff0000[ОШИБКИ]|r Макрос '%s', ошибок: %s",

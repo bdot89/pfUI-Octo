@@ -14,7 +14,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("powerbar", "vanilla:tbc", fu
   PB.TEXTS = { { key = "none", label = "Nothing" }, { key = "percent", label = "Percent" }, { key = "value", label = "Number" },
     { key = "both", label = "Number and percent" } }
   PB.SHOWS = { { key = "always", label = "Always" }, { key = "combat", label = "In combat" },
-    { key = "notfull", label = "While it is not at rest" } }
+    { key = "notfull", label = "While it is not at rest" },
+    { key = "active", label = "In combat or not at rest" } }
 
   -- one bar (the real one and the preview)
   function PB.New(parent, name)
@@ -77,18 +78,52 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("powerbar", "vanilla:tbc", fu
     if G().enable ~= "1" then return false end
     if pfUI.unlock and pfUI.unlock:IsShown() then return true end
     local s = G().show
-    if s == "combat" then return UnitAffectingCombat("player") and true or false end
-    if s == "notfull" then
+    if s == "combat" or s == "active" then
+      if UnitAffectingCombat("player") then return true end
+      if s == "combat" then return false end
+    end
+    if s == "notfull" or s == "active" then
       -- (rage rests at nothing, the others at full)
       if UnitPowerType("player") == 1 then return (UnitMana("player") or 0) > 0 end
       return (UnitMana("player") or 0) < (UnitManaMax("player") or 0)
     end
     return true
   end
+  -- (26 Dec 2026) it fades away over C.powerbar.fade seconds and is back at once; 0 = no fade. The script is only there
+  -- while it fades.
+  local function Fading()
+    this.left = this.left - (arg1 or 0)
+    if this.left <= 0 then
+      this:SetScript("OnUpdate", nil)
+      this.left = nil
+      this:Hide()
+      this:SetAlpha(1)
+      return
+    end
+    this:SetAlpha(this.left / this.fade)
+  end
   function PB.Update()
     if not PB.Wanted() then
-      if f:IsShown() then f:Hide() end
+      if not f:IsShown() then return end
+      local fade = Num(G().fade, 0)
+      if fade <= 0 or G().enable ~= "1" then
+        f:SetScript("OnUpdate", nil)
+        f.left = nil
+        f:SetAlpha(1)
+        f:Hide()
+        return
+      end
+      if not f.left then
+        f.left, f.fade = fade, fade
+        f:SetScript("OnUpdate", Fading)
+      end
+      PB.Draw(f, UnitMana("player") or 0, UnitManaMax("player") or 0, UnitPowerType("player") or 0)
       return
+    end
+    if f.left then
+      f.left = nil
+      f:SetScript("OnUpdate", nil)
+      f:SetAlpha(1)
     end
     PB.Draw(f, UnitMana("player") or 0, UnitManaMax("player") or 0, UnitPowerType("player") or 0)
     if not f:IsShown() then f:Show() end
@@ -186,6 +221,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("powerbar", "vanilla:tbc", fu
     Sld(p, "Text size", nil, 6, 24, 1, "textsize", Px)
     W.Card(p, "When it shows", { icon = "Interface\\Icons\\Spell_Holy_BorrowedTime", tip = "When the bar is on the screen." })
     Drop(p, "Show it", "Not at rest: mana and energy below full, rage above nothing.", PB.SHOWS, "show")
+    Sld(p, "Fade out", "How long it takes to fade away when it is not needed. 0 = gone at once.", 0, 3, .1, "fade",
+      function(v) return v <= 0 and T["Off"] or string.format("%.1f s", v) end)
   end
   O:AddPage("Unit Frames", "ufpower", "Power bar", Build)
 end)

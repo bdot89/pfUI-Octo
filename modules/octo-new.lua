@@ -58,6 +58,7 @@ local SEED = {
   { id = "sharedscreens", page = "sharedscreens", ver = "1.7.18",
     text = "Shared layouts: share your own layout with everybody, or use one another player made. No update needed." },
   { id = "layoutpics", page = "layouts", ver = "1.7.18", text = "Your saved layouts as pictures: see which is which, click one to switch." },
+  { id = "powerfade", page = "ufpower", label = "Fade out", ver = "2.0.9", text = "Power bar: it can fade away while you do not need it." },
   { id = "powerbar", page = "ufpower", ver = "1.7.18", text = "Power bar: your mana, rage or energy as a bar of its own, anywhere on the screen." },
   { id = "cdmfit", page = "cdmbars", label = "Row width", ver = "1.7.18", text = "A cooldown row exactly as wide as you want; its icons share the room." },
   { id = "microflat", page = "abbars", label = "Micro menu look", ver = "1.7.18", text = "The micro menu as small flat icons, with your durability beside them." },

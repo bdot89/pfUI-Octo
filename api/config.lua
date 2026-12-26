@@ -1014,7 +1014,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("crosshair",  nil,           "rangeyd",          "30")
   -- power bar (22 Dec 2026, modules/powerbar.lua): off until picked
   for k, v in pairs({ enable = "0", width = "240", height = "12", text = "percent", textsize = "11", colormode = "power",
-    color = "0.3,0.55,1,1", bg = "0.08,0.08,0.09,1", texture = pfUI_DIR .. "img\\bar", show = "always" }) do
+    color = "0.3,0.55,1,1", bg = "0.08,0.08,0.09,1", texture = pfUI_DIR .. "img\\bar", show = "always", fade = "0" }) do
     pfUI:UpdateConfig("powerbar", nil, k, v)
   end
   -- GCD bar (5 Dec 2026, modules/gcdbar.lua): off until picked
@@ -1915,6 +1915,8 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("castbar",    nil,           "use_unitfonts",    "0")
 
   pfUI:UpdateConfig("tooltip",    nil,           "position",         "chat")
+  pfUI:UpdateConfig("tooltip",    nil,           "combat",           "0") -- 0 | units | all: hidden in combat
+  pfUI:UpdateConfig("tooltip",    nil,           "instant",          "0") -- 1 = no slow fade
   pfUI:UpdateConfig("tooltip",    nil,           "cursoralign",      "native")
   pfUI:UpdateConfig("tooltip",    nil,           "cursoroffset",     "20")
   pfUI:UpdateConfig("tooltip",    nil,           "extguild",         "1")

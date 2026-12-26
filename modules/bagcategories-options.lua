@@ -61,7 +61,15 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bagcategories-options", "van
   end
 
   local function Build(p)
-    W.Heading(p, "Bag categories", { on = O.ModuleSwitch("bagcategories", "Bag categories"),
+    -- (26 Dec 2026) they live in UpsiUI's bags: on brings those back too
+    local sw = O.ModuleSwitch("bagcategories", "Bag categories")
+    local set = sw[2]
+    sw[1] = function() return not (C.disabled and C.disabled.bagcategories == "1") and (not O.BagsAreOn or O.BagsAreOn()) end
+    sw[2] = function(v)
+      if v and O.BagsOn and not O.BagsAreOn() then O.BagsOn() end
+      set(v)
+    end
+    W.Heading(p, "Bag categories", { on = sw,
       about = "Your bag and bank windows sorted into labelled groups - Quest Items, BoE, Gear, Food, Metal & Stone and "
       .. "the rest - side by side where they fit (Bagshui's idea, written fresh). Each category has a rule made of "
       .. "simple checks; an item goes to the first category in the list that it matches, or to one that names it, "

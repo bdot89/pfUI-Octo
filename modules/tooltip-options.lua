@@ -379,8 +379,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-options", "vanilla:t
   -- ---------------------------------------------------------------- page
 
   local CARD = { units = "Players and NPCs", mobs = "Enemy mobs", items = "Items", price = "Sell price", nodes = "Herbs, ore and skinning",
-                 values = "How values read", colours = "Colours", box = "Font and box", place = "Where it shows" }
+                 values = "How values read", colours = "Colours", box = "Font and box", place = "Where it shows",
+                 when = "When it shows" }
 
+  local function Quiet()
+    if pfUI.tooltip and pfUI.tooltip.quiet then pfUI.tooltip.quiet.Apply() end
+  end
   local function Build(p)
     W.Heading(p, "Tooltip", { about = "What every tooltip shows and how it looks. Pick a look with one click (Plain, "
       .. "Neat, Everything) or set each part yourself: show it always, only while Shift is held, or never. The box "
@@ -389,7 +393,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-options", "vanilla:t
     O.CardTabs(p, {
       { "show", "What shows", "INV_Letter_15", { CARD.units, CARD.mobs, CARD.items, CARD.price, CARD.nodes } },
       { "look", "How it looks", "INV_Misc_Gem_Pearl_04", { CARD.values, CARD.colours, CARD.box } },
-      { "place", "Where it shows", "INV_Misc_Map_01", { CARD.place } },
+      { "place", "Where it shows", "INV_Misc_Map_01", { CARD.when, CARD.place } },
     })
 
     -- what shows
@@ -481,7 +485,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-options", "vanilla:t
       function(v) return math.floor(v * 100 + .5) .. "%" end)
     Drop(p, "Health bar texture", "Takes a reload.", DD("uf_bartexture"), Sub("statusbar"), "texture", Reload)
 
-    -- where it shows
+    -- when and where it shows
+    W.Card(p, CARD.when, { tip = "Hidden in combat, and how it goes away." })
+    Drop(p, "In combat", "Hide tooltips while you fight.", { { key = "0", label = "Show them" },
+      { key = "units", label = "Hide players and NPCs" }, { key = "all", label = "Hide every tooltip" } }, CT, "combat", Quiet)
+    Chk(p, "Disappear at once", "The tooltip is gone as soon as the mouse leaves. Off: it fades out slowly, as the game does.", CT, "instant", Quiet)
+
     W.Card(p, CARD.place, { tip = "Where tooltips without a place of their own show. Takes a reload." })
     Drop(p, "Tooltip anchor", "Bottom right, above the right chat (dodges it), at the mouse, or your own spot.",
       DD("tooltip_position"), CT, "position", Reload)
@@ -499,6 +508,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip-options", "vanilla:t
 
   if pfUI.octonew and pfUI.octonew.Add then
     local A = pfUI.octonew.Add
+    A({ id = "tipcombat", page = "tttips", card = CARD.when, label = "In combat", ver = "2.0.9",
+        text = "Tooltip: hide it in combat (Where it shows)." })
+    A({ id = "tipinstant", page = "tttips", card = CARD.when, label = "Disappear at once", ver = "2.0.9",
+        text = "Tooltip: gone as soon as the mouse leaves, no slow fade (Where it shows)." })
     A({ id = "tipspeed", page = "tttips", card = CARD.units, label = "Movement speed", ver = "2.0.5",
         text = "Tooltip: how fast you, a player or an NPC moves (What shows > Units)." })
     A({ id = "tippage", page = "tttips", ver = "1.3.26",

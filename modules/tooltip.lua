@@ -325,6 +325,70 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip", "vanilla:tbc", fun
     end
   end)
 
+  -- (26 Dec 2026, Discord: "a toggle for tooltip off in combat and for it to disappear immediately when not hovering
+  -- over anything instead of fading off slowly") C.tooltip.combat: "0" shown as always | "units" players and NPCs hide
+  -- in combat | "all" every tooltip does. C.tooltip.instant: no fade. The frame hides, and runs nothing, while both are off.
+  local Q = CreateFrame("Frame", nil, GameTooltip)
+  pfUI.tooltip.quiet = Q
+  function Q.Blocked()
+    local how = C.tooltip.combat
+    if how ~= "units" and how ~= "all" then return false end
+    if not UnitAffectingCombat("player") then return false end
+    return how == "all" or pfUI.tooltip:GetUnit() ~= "none"
+  end
+  -- (never GameTooltip:Hide() inside OnShow: other parts add lines there and call Show again. See-through at once,
+  -- hidden on the next frame.)
+  local function Clear()
+    if Q.zero then Q.zero = nil GameTooltip:SetAlpha(1) end
+  end
+  Q:SetScript("OnShow", function()
+    this.low, this.over = nil, nil
+    if Q.Blocked() then
+      this.zero = true
+      GameTooltip:SetAlpha(0)
+    else
+      Clear()
+    end
+  end)
+  Q:SetScript("OnHide", function()
+    this.low, this.over = nil, nil
+    Clear()
+  end)
+  Q:SetScript("OnUpdate", function()
+    if this.zero then GameTooltip:Hide() return end
+    if C.tooltip.instant ~= "1" then return end
+    -- the game fades what stands in the world by itself: gone at the first step down
+    local a = GameTooltip:GetAlpha() or 1
+    if this.low and a < this.low - .005 then GameTooltip:Hide() return end
+    this.low = a
+    -- a unit in the world, and the mouse has left it
+    local text = GameTooltipTextLeft1 and GameTooltipTextLeft1:GetText()
+    if UnitExists("mouseover") then
+      this.over = GameTooltip:IsOwned(UIParent) and text or nil
+    elseif this.over then
+      local same = this.over == text and GameTooltip:IsOwned(UIParent)
+      this.over = nil
+      if same then GameTooltip:Hide() end
+    end
+  end)
+  -- the fade the interface asks for (unit frames, minimap)
+  local fadeout = GameTooltip.FadeOut
+  GameTooltip.FadeOut = function(self, a, b)
+    if C.tooltip.instant == "1" then self:Hide() return end
+    return fadeout(self, a, b)
+  end
+  local fight = CreateFrame("Frame")
+  fight:SetScript("OnEvent", function()
+    if GameTooltip:IsShown() and Q.Blocked() then GameTooltip:Hide() end
+  end)
+  function Q.Apply()
+    local hide = C.tooltip.combat == "units" or C.tooltip.combat == "all"
+    fight:UnregisterAllEvents()
+    if hide then fight:RegisterEvent("PLAYER_REGEN_DISABLED") end
+    if hide or C.tooltip.instant == "1" then Q:Show() else Clear() Q:Hide() end
+  end
+  Q.Apply()
+
   function pfUI.tooltip:Update()
       local unit = pfUI.tooltip:GetUnit()
       if unit == "none" then

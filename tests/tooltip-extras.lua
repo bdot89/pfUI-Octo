@@ -210,3 +210,4 @@ do
 end
 
 dofile("tests/tipspeed.lua")
+dofile("tests/tipquiet.lua")
