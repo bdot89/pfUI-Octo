@@ -322,6 +322,9 @@ if os.getenv("PFUI_LANG") then
   pfUI_config.global.language = os.getenv("PFUI_LANG")
   _G.LoadAddOn = dofile("tests/langaddon.lua")
 end
+-- (26 Dec 2026) UpsiQuest switched off, with its own chat hook: tests\questoff.lua and nothing else
+local questOff = os.getenv("PFUI_QUESTOFF") and dofile("tests/questoff.lua")
+if questOff then questOff.Before() end
 -- (25 Dec 2026) the chat translator, an add-on of its own (ondemand\UpsiUI_Translate), as the game would load it
 if not os.getenv("PFUI_LANG") then
   local load, was = dofile("tests/langaddon.lua"), rawget(_G, "LoadAddOn")
@@ -329,6 +332,12 @@ if not os.getenv("PFUI_LANG") then
 end
 Mock.Fire("ADDON_LOADED", PFUI_RUN)
 pfUI.SetPart = realSetPart
+if questOff then
+  checks, fails = 0, 0
+  questOff.After(ok)
+  print(string.format("questoff: %d checks, %d failed", checks, fails))
+  os.exit(fails > 0 and 1 or 0)
+end
 ok(partsOff == table.getn(pfUI.PARTS), "a new character starts with every extra part off (" .. partsOff .. ")")
 -- (24 Dec 2026, Bread: "instead of having everything turned on from the start") the newer extras too, and after a reset
 ok(pfUI_config.chat.adverts.enable == "0" and pfUI_config.bosstimers.enable == "0", "a new character: adverts and boss timers off")

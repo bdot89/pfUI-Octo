@@ -31,6 +31,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("questing", "vanilla:tbc", fu
     o.done = true
     -- the game's own functions back (quest watch, quest log, abandon...)
     for k, v in pairs(o.changed or {}) do _G[k] = v end
+    -- (the translator's part of a clicked link was on top of pfQuest's)
+    if o.changed and o.changed.SetItemRef and pfUI.lang.WrapRef then pfUI.lang.WrapRef() end
     -- pfQuest's frames silent and away (map, tracker, minimap button, browser...)
     for _, f in ipairs(o.frames or {}) do
       if f.UnregisterAllEvents then f:UnregisterAllEvents() end
@@ -50,9 +52,14 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("questing", "vanilla:tbc", fu
       local cf = _G["ChatFrame" .. i]
       local orig, pq = cf and cf.pfQuestOctoHookAddMessage, cf and cf.pfQuestOctoParse
       if orig and pq then
-        if cf.AddMessage == pq then cf.AddMessage = orig
-        elseif cf.HookAddMessage == pq then cf.HookAddMessage = orig end
-        cf.pfQuestOctoHookAddMessage, cf.pfQuestOctoParse = nil, nil
+        -- (26 Dec 2026, Лев: in Russian not one chat line and half of UpsiUI missing) octoLines: the translator
+        -- (api\translate.lua) sits on top. Found nowhere, another add-on holds it: then what it calls must stay, or every
+        -- line in chat is an error; it only passes lines on once UpsiQuest is off (compat\client.lua).
+        local at = cf.AddMessage == pq and "AddMessage" or cf.HookAddMessage == pq and "HookAddMessage" or cf.octoLines == pq and "octoLines"
+        if at then
+          cf[at] = orig
+          cf.pfQuestOctoHookAddMessage, cf.pfQuestOctoParse = nil, nil
+        end
       end
     end
     -- (11 Nov 2026, Keeyn: with pfQuest switched off, "pfquest\map.lua:34: attempt to index global

@@ -130,7 +130,8 @@ end
 -- vanilla: add colors to quest links
 if client <= 11200 then
   local ParseQuestLevels = function(frame, text, a1, a2, a3, a4, a5)
-    if text then
+    -- (pfUI Octo: switched off, modules\questing.lua, it only passes the line on)
+    if text and not (pfUI and pfUI.questing and pfUI.questing.off) then
       for oldhex, questid, level in gfind(text, "(|c%x+)|Hquest:(.-):(.-)|h") do
         local questid = tonumber(questid)
         local level = tonumber(level)

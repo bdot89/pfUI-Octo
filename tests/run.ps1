@@ -40,6 +40,17 @@ try {
   $russian = $LASTEXITCODE
   Remove-Item Env:PFUI_LANG
   if ($russian -ne 0) { exit $russian }
+  # UpsiQuest switched off with its own chat hook, in English and in Russian: every chat line still comes (26 Dec 2026)
+  $env:PFUI_QUESTOFF = "1"
+  & $exe "tests/run.lua" | Select-Object -Last 3
+  $off = $LASTEXITCODE
+  $env:PFUI_LANG = "ruRU"
+  & $exe "tests/run.lua" | Select-Object -Last 3
+  $offru = $LASTEXITCODE
+  Remove-Item Env:PFUI_LANG
+  Remove-Item Env:PFUI_QUESTOFF
+  if ($off -ne 0) { exit $off }
+  if ($offru -ne 0) { exit $offru }
   # one set of files, two folder names (folder.lua): both tocs, the move of the settings, and every check above once more from UpsiUI
   & $exe "tests/folder.lua" | Select-Object -Last 5
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

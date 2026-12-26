@@ -283,6 +283,9 @@ pfBrowser:SetScript(
   "compat\client.lua" = { param($t)
     $t = Must $t "pfQuestHookAddMessage" "pfQuestOctoHookAddMessage"
     $t = $t.Replace("pfQuestHookAddMessage", "pfQuestOctoHookAddMessage")
+    # (26 Dec 2026) another add-on may hold the hook: switched off, it only passes lines on
+    $t = Must $t "    if text then" ("    -- (pfUI Octo: switched off, modules\questing.lua, it only passes the line on)`r`n" +
+      "    if text and not (pfUI and pfUI.questing and pfUI.questing.off) then")
     $re = '(?m)^(\s*)(_G\["ChatFrame"\s*\.\.\s*i\]\.AddMessage = ParseQuestLevels)\s*$'
     if (-not [regex]::IsMatch($t, $re)) { throw "pfQuest changed: chat hook line not found" }
     [regex]::Replace($t, $re, "`$1`$2`r`n`$1_G[`"ChatFrame`" .. i].pfQuestOctoParse = ParseQuestLevels")

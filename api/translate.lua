@@ -1144,6 +1144,13 @@ function TL.AddWords(lang, more)
   end
 end
 
+-- a clicked link carries its English name again (once more from modules\questing.lua, when UpsiQuest is switched off)
+function TL.WrapRef()
+  if type(SetItemRef) ~= "function" then return end
+  local ref = SetItemRef
+  setglobal("SetItemRef", function(link, text, button) return ref(link, TL.Back(link, text), button) end)
+end
+
 -- the language is known (pfUI.lua GetEnvironment, before the first module starts): its add-on is read. English = nothing
 function TL.Start(lang)
   if TL.started then return end
@@ -1211,10 +1218,7 @@ function TL.Start(lang)
   WrapLines(UIErrorsFrame)
   WrapLines(getglobal("RaidWarningFrame"))
   WrapLines(getglobal("RaidBossEmoteFrame"))
-  if type(SetItemRef) == "function" then
-    local ref = SetItemRef
-    setglobal("SetItemRef", function(link, text, button) return ref(link, TL.Back(link, text), button) end)
-  end
+  TL.WrapRef()
   for o, s in pairs(list) do if Tr(s) ~= s then pcall(o.SetText, o, s) end end
   TL.GameTexts("")
   if GameMenuFrame then
