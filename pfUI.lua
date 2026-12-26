@@ -187,6 +187,10 @@ function pfUIOctoCheck()
   for k, v in pairs(dis) do if v == "1" then table.insert(off, k) end end
   table.sort(off)
   Add("Modules switched off: " .. (off[1] and table.concat(off, ", ") or "none"))
+  -- (26 Dec 2026, Лев) what failed while UpsiUI started, and the first text the translation could not read
+  local P = G.pfUI
+  for i, f in ipairs(P and P.failed or {}) do if i <= 5 then Add("Did not start: " .. f) end end
+  if P and P.lang and P.lang.broke then Add("Translation error: " .. P.lang.broke) end
   return lines
 end
 
@@ -555,7 +559,8 @@ function pfUI:GetEnvironment()
     local want = pfUI_config.global.language
     local lang = (pfUI.LANGS[want] or pfUI_translation[want]) and want or GetLocale()
     -- (25 Dec 2026) every text on the screen in that language (api\translate.lua); English: nothing runs
-    pfUI.lang.Start(lang)
+    local started, why = pcall(pfUI.lang.Start, lang)
+    if not started then pfUI.Failed("translation did not start: " .. tostring(why), "translation") end
     pfUI.env.T = setmetatable(pfUI_translation[lang] or {}, { __index = function(tab,key)
       local value = tostring(key)
       if pfUI.lang.lang then return pfUI.lang.Tr(value) end
@@ -607,6 +612,18 @@ function pfUI:RegisterSkin(name, a2, a3)
   end
 end
 
+-- (26 Dec 2026, Лев: action bars there, but no map, no player frame, half the options and no red line) the report goes
+-- through the chat window, and when that failed too, the error left the start-up loop: nothing after it ever started.
+-- Now it is said the plain way then, and kept for /upsiui check.
+pfUI.failed = {}
+function pfUI.Failed(msg, what)
+  table.insert(pfUI.failed, (what or "?") .. " - " .. string.sub(msg, 1, 400))
+  local handler = geterrorhandler and geterrorhandler()
+  if handler and pcall(handler, msg) then return end
+  local cf = DEFAULT_CHAT_FRAME
+  if cf then pcall(cf.octoLines or cf.HookAddMessage or cf.AddMessage, cf, "|cffcc3333ERROR: |cffff5555" .. msg) end
+end
+
 -- octo: a module or skin that errors while starting is reported in chat and
 -- the others still start (one error used to stop every module after it)
 local function Start(kind, name, fn)
@@ -617,11 +634,7 @@ local function Start(kind, name, fn)
   local ok, err = pcall(fn)
   if t0 then PFUI_LOADCLOCK.mods[kind .. " " .. tostring(name)] = (PFUI_LOADCLOCK.mods[kind .. " " .. tostring(name)] or 0) + debugprofilestop() - t0 end
   pfUI.loading = nil
-  if not ok then
-    local handler = geterrorhandler and geterrorhandler()
-    local msg = "pfUI " .. kind .. " '" .. tostring(name) .. "' did not start: " .. tostring(err)
-    if handler then handler(msg) else DEFAULT_CHAT_FRAME:AddMessage("|cffcc3333ERROR: |cffff5555" .. msg) end
-  end
+  if not ok then pfUI.Failed("pfUI " .. kind .. " '" .. tostring(name) .. "' did not start: " .. tostring(err), kind .. " " .. tostring(name)) end
 end
 
 -- pfUI Octo's extra parts, as the installer's "Parts" tiles show them. Off = pfUI_config.disabled[mod] (the same switch

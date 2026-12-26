@@ -4699,6 +4699,7 @@ do
     Mock.Run(M.pan, "OnDoubleClick", "LeftButton")
     ok(not M.manual, "a double-click fits the view again")
     -- (in another language: this far, then tests\inlanguage.lua - the rest reads English labels)
+    dofile(DIR .. "/tests/startsafe.lua")(ok)
     if os.getenv("PFUI_LANG") then
       assert(loadfile("tests/inlanguage.lua"))(ok)
       print(string.format("%s: %d checks, %d failed", os.getenv("PFUI_LANG"), checks, fails))

@@ -324,7 +324,9 @@ local function Does(s)
   if v then tail = "" elseif what then v = TL.SpellText(what) or TL.PackName(what) end
   if not v or (head == "" and tail == "") then return v end
   local function Mark(m) if m == "" then return m end return TL.Mark and TL.Mark(m) or m end
-  return Mark(head) .. v .. Mark(tail)
+  local first = Mark(head)
+  -- (true: the beginning has no words of its own - "Discovered: Feralas" is a whole line with a hole)
+  return first .. v .. Mark(tail), first == head and find(head, "%a%a") and true or nil
 end
 TL.Does = Does
 ------------------------------------------------------------------ the words
@@ -643,8 +645,11 @@ Look = function(s, depth)
   if depth > 3 then return end
   if not shapes then Index() end
   if pack and find(s, " ", 1, true) then
-    v = TL.PackText(s) or TL.Does(s)
+    v = TL.PackText(s)
     if v then return v end
+    local half
+    v, half = TL.Does(s)
+    if v then return half and Part(s, depth) or v end
   end
   v = Part(s, depth)
   if v then return v end
@@ -677,6 +682,10 @@ Look = function(s, depth)
   return List(s, depth) or Joined(s, depth)
 end
 
+-- the first error of the translation, for /upsiui check
+function TL.Broke(err, s)
+  TL.broke = TL.broke or string.sub(tostring(err), 1, 200) .. " <- " .. string.sub(gsub(tostring(s), "|", "||"), 1, 120)
+end
 function TL.Tr(s)
   if not words or type(s) ~= "string" or names[s] then return s end
   local v = rawget(words, s)
@@ -684,7 +693,11 @@ function TL.Tr(s)
   if not find(s, "%a%a") then return s end
   v = memo[s]
   if v ~= nil then return v or s end
-  v = Look(s, 0) or false
+  -- (26 Dec 2026, Лев) a text that cannot be read stays English: an error here went up into whoever was drawing it
+  local ok
+  ok, v = pcall(Look, s, 0)
+  if not ok then TL.Broke(v, s) v = false end
+  v = v or false
   if memos >= 2000 then memo, memos = {}, 0 end
   memo[s], memos = v, memos + 1
   return v or s
@@ -770,7 +783,7 @@ local function FitFont(fs, text)
   local ok, path, size, flags = pcall(rawGetFont, fs)
   if not ok or not path then return end
   local _, _, name = find(lower(path), "([^\\/]+)%.%a+$")
-  if name and bad[name] then rawSetFont(fs, good, size, flags or "") end
+  if name and bad[name] then pcall(rawSetFont, fs, good, size, flags or "") end
 end
 
 -- (25 Dec 2026, "wtf": in game nothing was translated) In this client EVERY widget has the same metatable, and its __index is
@@ -1044,7 +1057,12 @@ end
 local function WrapLines(frame)
   if not frame or frame.octoLines or type(frame.AddMessage) ~= "function" then return end
   frame.octoLines = frame.AddMessage
-  frame.AddMessage = function(self, s, a, b, c, d, e) return self:octoLines(TL.Line(s), a, b, c, d, e) end
+  frame.AddMessage = function(self, s, a, b, c, d, e)
+    -- (a line that cannot be translated is still a line: shown as it came)
+    local ok, v = pcall(TL.Line, s)
+    if not ok then TL.Broke(v, s) v = s end
+    return self:octoLines(v, a, b, c, d, e)
+  end
 end
 
 -- texts the game's own Lua puts together itself (chat lines, "5 Min 3 Sec"): only ever shown, nothing reads them back.
