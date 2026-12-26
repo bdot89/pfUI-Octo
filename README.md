@@ -249,6 +249,13 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.15
+
+No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🔍 **Inspecting someone's talents:** the game's own talent window gave an error (`InspectTalentsFrame.lua:34`) when you had nobody targeted. That no longer happens; target a player to see their talents (thanks Lev).
+- 📬 **OctoMail:** UpsiUI now knows this mail add-on by name, so it can offer to switch it off for you. UpsiUI's own mailbox sends many items at once by itself.
+
 ## 📜 New in 2.0.14
 
 No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.

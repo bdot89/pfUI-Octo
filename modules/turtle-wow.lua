@@ -275,6 +275,20 @@ pfUI:RegisterModule("turtle-wow", "vanilla", function ()
     end
   end
 
+  -- (26 Dec 2026, Лев: "InspectTalentsFrame.lua:34: attempt to index field `?' (a nil value)") The game's talents page of the
+  -- inspect window asks for the class of the TARGET, whoever is inspected: with no target (a group member inspected from
+  -- the menu of the group frame while this page was the last one open) there is none. Nothing to show then, and no error.
+  HookAddonOrVariable("Blizzard_InspectUI", function()
+    local show = _G.InspectTalentsFrame_OnShow
+    if type(show) ~= "function" then return end
+    _G.InspectTalentsFrame_OnShow = function()
+      local _, class = UnitClass("target")
+      local data = class and type(_G.Turtle_TalentsData) == "table" and _G.Turtle_TalentsData[class]
+      if type(data) == "table" and data[1] and data[2] and data[3] then return show() end
+      if _G.TWTalentFrame then _G.TWTalentFrame:Hide() end
+    end
+  end)
+
   -- add skin to twow's talent inspect frame
   if pfUI.skin["Inspect"] and pfUI_config["disabled"]["skin_Inspect"] ~= "1" then
     local initialized = false
