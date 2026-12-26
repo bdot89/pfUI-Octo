@@ -2563,6 +2563,7 @@ add("ruRU", {
 ["Another action is in progress"]="Выполняется другое действие",
 ["Another bar texture for a stage. Plate's own = as the plate."]="Другая текстура полосы для каждой стадии. «Своя» = как у индикатора.",
 ["Another creator has that name already."]="Это имя уже занято другим автором.",
+["Another mail add-on"]="Другой почтовый аддон",
 ["Another year with |cff33b3ffUpsi|rUI has passed.\nThanks for continuing to use it!\n\n|cff444444<Click> or '/afk' to exit"]="Ещё один год с |cff33b3ffUpsi|rUI позади.\nСпасибо, что продолжаете им пользоваться!\n\n|cff444444<Щелчок> или '/afk' для выхода",
 ["Another: type it under \"The picked icon\""]="Другой: впишите его в \"Выбранный значок\"",
 ["Anvilmar"]="Анвилмар",
@@ -3011,9 +3012,9 @@ add("ruRU", {
 ["Blackwing's Bane"]="Погибель Крыла Тьмы",
 ["Blackwolf River"]="Река Чёрного Волка",
 ["Blackwood Den"]="Логово Чернолесья",
-["Blackwood Lake"]="Озеро Чернолесья",
 })
 add("ruRU", {
+["Blackwood Lake"]="Озеро Чернолесья",
 ["Blade dance"]="Танец клинков",
 ["Bladefist Bay"]="Бухта Острорука",
 ["Blades"]="Клинки",
@@ -3513,9 +3514,9 @@ add("ruRU", {
 ["Chronicle Logs  |cffff5555Chronicle logger not found|r"]="Журналы Chronicle  |cffff5555Журнал Chronicle не найден|r",
 ["Chronicle Logs"]="Журналы Chronicle",
 ["Chronicle is logging %s.\n\n%s\n\nUpload this file at chronicleclassic.com after the raid."]="Chronicle записывает: %s.\n\n%s\n\nПосле рейда загрузите этот файл на chronicleclassic.com.",
-["Chronicle log for %s"]="Журнал Chronicle: %s",
 })
 add("ruRU", {
+["Chronicle log for %s"]="Журнал Chronicle: %s",
 ["Chronicle log"]="Журнал Chronicle",
 ["Chronicle logging |cff33ff33started|r."]="Запись Chronicle |cff33ff33начата|r.",
 ["Chronicle logging |cffff5555stopped|r - saved %s lines to %s."]="Запись Chronicle |cffff5555остановлена|r - сохранено строк: %s, файл: %s.",
@@ -4015,9 +4016,9 @@ add("ruRU", {
 ["Creatures' Periodic Buffs"]="Переодическое заклинание существа",
 ["Creatures' Periodic Damage"]="Переодический урон существа",
 ["Creeps over-spawning or under-spawning"]="Недостаточная или избыточная численность монстров",
-["Creeps permanently evading"]="Постоянное бегство монстров от персонажа",
 })
 add("ruRU", {
+["Creeps permanently evading"]="Постоянное бегство монстров от персонажа",
 ["Crescent And Star"]="Полумесяц и звезда",
 ["Crescent Grove"]="Роща Полумесяца",
 ["Crescents"]="Полумесяцы",
@@ -4517,9 +4518,9 @@ add("ruRU", {
 ["ERROR"]="Ошибка",
 ["Each alert breathes between these: fainter and smaller, then brighter and bigger."]="Каждое оповещение пульсирует между этими значениями: то бледнее и меньше, то ярче и больше.",
 ["Each bar's buttons, size and when it shows."]="Кнопки каждой панели, её размер и когда она видна.",
-["Each character's bank is saved when it visits a banker."]="Банк каждого персонажа сохраняется, когда он посещает банкира.",
 })
 add("ruRU", {
+["Each character's bank is saved when it visits a banker."]="Банк каждого персонажа сохраняется, когда он посещает банкира.",
 ["Each death with the last hits and heals before it."]="Каждая смерть с последними ударами и исцелением перед ней.",
 ["Each fight keeps everyone's threat: open a player in the meter, Threat tab, for the top 5 through the fight."]="Каждый бой хранит угрозу всех: откройте игрока в измерителе, вкладка \"Угроза\", чтобы увидеть пятёрку лучших по ходу боя.",
 ["Each new text goes the other way, starting from the middle."]="Каждый новый текст идёт в другую сторону, начиная от центра.",
@@ -5019,9 +5020,9 @@ add("ruRU", {
 ["Fishslayer"]="Гроза рыб",
 ["Fist Weapon"]="Кистевое оружие",
 ["Fist Weapons"]="Кистевое оружие",
-["Fit %s to your screen"]="Подогнать %s под ваш экран",
 })
 add("ruRU", {
+["Fit %s to your screen"]="Подогнать %s под ваш экран",
 ["Fit it to my screen"]="Подогнать под мой экран",
 ["Fit its items"]="Размер по предметам",
 ["Fit view"]="Вписать",
@@ -5521,9 +5522,9 @@ add("ruRU", {
 ["Hard"]="Героическая",
 ["Hardcore Hero"]="Герой хардкора",
 ["Hardcore characters cannot perform that action."]="Владелец пробной учетной записи не может выполнять это действие",
-["Hardcore"]="Хардкор",
 })
 add("ruRU", {
+["Hardcore"]="Хардкор",
 ["Hardcore: "]="Хардкор: ",
 ["Hardware Cursor"]="Аппаратный курсор",
 ["Harvest Festival"]="Праздник урожая",
@@ -6023,9 +6024,9 @@ add("ruRU", {
 ["Invites the selected guild member to join a group."]="Приглашение выбранного представителя гильдии вступить в группу.",
 ["Invites the selected player to join a group."]="Приглашение выбранного игрока в группу.",
 ["Iris Lake"]="Ирисовое озеро",
-["Iron Citadel Crest"]="Герб Железной цитадели",
 })
 add("ruRU", {
+["Iron Citadel Crest"]="Герб Железной цитадели",
 ["Iron Cross Medal"]="Медаль «Железный крест»",
 ["Iron cross"]="Железный крест",
 ["Iron wall"]="Железная стена",
@@ -6525,9 +6526,9 @@ add("ruRU", {
 ["Looks for the buff \"%s\"."]="Ищет бафф \"%s\".",
 ["Looks, bars, text, buffs, icons, glow and the raid layout. The basics are beside the preview."]="Вид, полосы, текст, баффы, значки, свечение и раскладка рейда. Основное находится рядом с предпросмотром.",
 ["Loop Music"]="Повтор музыки",
-["Loose Data files"]="Файлы из папки Data",
 })
 add("ruRU", {
+["Loose Data files"]="Файлы из папки Data",
 ["Loot All Corpses"]="Обыскать все трупы",
 ["Loot Method"]="Система обыска",
 ["Loot Threshold"]="Порог ценности",
@@ -7027,9 +7028,9 @@ add("ruRU", {
 ["Nek'mani Wellspring"]="Источник Нек'мани",
 ["Nesingwary's Expedition"]="Экспедиция Эрнестуэя",
 ["Nethander Stead"]="Поместье Нетандера",
-["Nethergarde Keep"]="Крепость Стражей Пустоты",
 })
 add("ruRU", {
+["Nethergarde Keep"]="Крепость Стражей Пустоты",
 ["Neutral zone message"]="Сообщение нейтральной зоны",
 ["Neutral"]="Равнодушие",
 ["Never dies"]="Никогда не умирает",
@@ -7529,9 +7530,9 @@ add("ruRU", {
 ["Only for this bar."]="Только для этой полосы.",
 ["Only guild leaders can create emblems."]="Создавать гербы могут только главы гильдий.",
 ["Only in a fight"]="Только в бою",
-["Only in my chat"]="Только в моём чате",
 })
 add("ruRU", {
+["Only in my chat"]="Только в моём чате",
 ["Only in the %s layout. Every other layout: %s."]="Только в раскладке %s. Во всех остальных: %s.",
 ["Only in these places; elsewhere the next rule is asked."]="Только в этих местах; в других проверяется следующее правило.",
 ["Only in"]="Только в",
@@ -8031,9 +8032,9 @@ add("ruRU", {
 ["Put every frame and the UI scale back as they were at %s? The UI reloads."]="Вернуть все рамки и масштаб интерфейса как на момент %s? Интерфейс перезагрузится.",
 ["Put every frame exactly where you want it."]="Поставьте каждую рамку именно туда, куда хотите.",
 ["Put every key back to the game's defaults?"]="Вернуть все клавиши к стандартным значениям игры?",
-["Put it back in its place"]="Вернуть на место",
 })
 add("ruRU", {
+["Put it back in its place"]="Вернуть на место",
 ["Put on when this spec goes on."]="Надевается при включении этой специализации.",
 ["Put the talents you have NOW into this slot. What the slot held is lost. Asks first."]="Записать в эту ячейку таланты, которые у вас СЕЙЧАС. Прежнее содержимое ячейки пропадёт. Сначала спросит.",
 ["Put this set on now (in combat: weapons now, the rest after)."]="Надеть этот комплект сейчас (в бою: оружие сразу, остальное после).",
@@ -8533,9 +8534,9 @@ add("ruRU", {
 ["Right-click: empty it into your other bags%s"]="Правый щелчок: переложить всё в другие сумки%s",
 ["Right-click: gear options"]="Правый щелчок: настройки экипировки",
 ["Right-click: glow, numbers, animations%s"]="Правый щелчок: свечение, числа, анимации%s",
-["Right-click: its options"]="Правый щелчок: её настройки",
 })
 add("ruRU", {
+["Right-click: its options"]="Правый щелчок: её настройки",
 ["Right-click: its trinket queue"]="Правый щелчок: его очередь аксессуаров",
 ["Right-click: lock / unlock window"]="Правый щелчок: закрепить / открепить окно",
 ["Right-click: meter options"]="Правый щелчок: опции измерителей",
@@ -9035,9 +9036,9 @@ add("ruRU", {
 ["Shield wall"]="Стена щитов",
 ["Shields and honours"]="Щиты и награды",
 ["Shields"]="Щиты",
-["Shift + click: back to the gear worn before"]="Shift + щелчок: вернуть прежнюю экипировку",
 })
 add("ruRU", {
+["Shift + click: back to the gear worn before"]="Shift + щелчок: вернуть прежнюю экипировку",
 ["Shift + drag: move this button"]="Shift + перетаскивание: переместить кнопку",
 ["Shift + mouse wheel: bigger / smaller buttons"]="Shift + колесо мыши: крупнее / мельче кнопки",
 ["Shift + mouse wheel: bigger / smaller icons"]="Shift + колесо мыши: значки больше / меньше",
@@ -9537,9 +9538,9 @@ add("ruRU", {
 ["Steepcliff Port"]="Порт Крутого Утёса",
 ["Stendel's Pond"]="Пруд Стенделя",
 ["Steps back through your last five raid and dungeon nights."]="Листает назад ваши последние пять вечеров в рейдах и подземельях.",
-["Stereo"]="Стерео",
 })
 add("ruRU", {
+["Stereo"]="Стерео",
 ["Sticky Targeting"]="Фиксация на цели",
 ["Still Alive"]="Все еще в живых",
 ["Still not working, contact a GM"]="Не помогло, обратиться к ГМ",
@@ -10039,9 +10040,9 @@ add("ruRU", {
 ["The Farstrider Lodge"]="Охотничий домик Странников",
 ["The Foothill Caverns"]="Пещеры Предгорий",
 ["The Forbidding Sea"]="Зловещее море",
-["The Forever screen as you know it, better: bronze rings, small spells, the menu down right."]="Знакомый вам экран Forever, только лучше: бронзовые кольца, небольшие заклинания, меню справа внизу.",
 })
 add("ruRU", {
+["The Forever screen as you know it, better: bronze rings, small spells, the menu down right."]="Знакомый вам экран Forever, только лучше: бронзовые кольца, небольшие заклинания, меню справа внизу.",
 ["The Forgotten Coast"]="Забытый берег",
 ["The Forgotten Pools"]="Забытые пруды",
 ["The Four Horsemen"]="Четыре всадника",
@@ -10541,9 +10542,9 @@ add("ruRU", {
 ["This creator"]="Этот автор",
 ["This creator's page"]="Страница этого автора",
 ["This death can't be watched right now."]="Эту смерть сейчас нельзя посмотреть.",
-["This death can't be watched yet."]="Эту смерть пока нельзя посмотреть.",
 })
 add("ruRU", {
+["This death can't be watched yet."]="Эту смерть пока нельзя посмотреть.",
 ["This death cannot be watched."]="Эту смерть нельзя посмотреть.",
 ["This death is private."]="Эта смерть закрыта для просмотра.",
 ["This death was not recorded."]="Эта смерть не была записана.",
@@ -11043,9 +11044,9 @@ add("ruRU", {
 ["Up to %s bars. Pick the one the rest of the page is about."]="До %s полос. Выберите ту, к которой относится остальная страница.",
 ["Up%s"]="Действует%s",
 ["Up, down, or taking turns."]="Вверх, вниз или по очереди.",
-["Up, down, or up and down taking turns - for movements that rise or fall."]="Вверх, вниз или по очереди, для движений с подъёмом или падением.",
 })
 add("ruRU", {
+["Up, down, or up and down taking turns - for movements that rise or fall."]="Вверх, вниз или по очереди, для движений с подъёмом или падением.",
 ["Update %s?"]="Обновить %s?",
 ["Update BigWigs"]="Обновить BigWigs",
 ["Update Macro"]="Смена названия/значка",
@@ -11545,9 +11546,9 @@ add("ruRU", {
 ["WoW folder"]="Папка WoW",
 ["WoW help:"]="WoW помощь:",
 ["WoW.exe has Windows compatibility settings on (%s)."]="Для WoW.exe включены параметры совместимости Windows (%s).",
-["Wobble"]="Покачивание",
 })
 add("ruRU", {
+["Wobble"]="Покачивание",
 ["Wolf Riding"]="Верховая езда: волки",
 ["Wolf"]="Волк",
 ["Woodpaw Den"]="Логово Древолапов",
@@ -12047,9 +12048,9 @@ add("ruRU", {
 ["You growl menacingly at %s."]="Вы угрожающе рычите на %s.",
 ["You growl menacingly."]="Вы угрожающе рычите.",
 ["You hail %s."]="Вы приветствуете %s.",
-["You hail those around you."]="Вы приветствуете тех, кто вокруг вас.",
 })
 add("ruRU", {
+["You hail those around you."]="Вы приветствуете тех, кто вокруг вас.",
 ["You have %s  -  %s is out"]="У вас %s  -  вышла %s",
 ["You have %s until you enter tired time.  Your rewards will be cut in half."]="Ваш персонаж устанет через %s. Тогда все его возможности будут урезаны вдвое.",
 ["You have %s until you enter unhealthy time, at which point you will no longer receive experience or loot until you have logged out for 5 hours."]="У вас осталось %s игры. По истечении этого срока вы не будете получать ни опыта, ни добычи, пока не выйдете из игры минимум на 5 часов.",
@@ -12549,9 +12550,9 @@ add("ruRU", {
 ["Your layout as it is now, as text to send."]="Ваша текущая раскладка в виде текста, который можно отправить.",
 ["Your layout from before, exactly as it was."]="Ваша прежняя раскладка, точно такая, какой была.",
 ["Your layout is arranged anew as in the picture. A copy of it as it is now is saved first."]="Ваша раскладка строится заново, как на картинке. Сначала сохраняется копия её нынешнего вида.",
-["Your line and the pull line in the threat window get a lighter part (red when it pulls you), the pull line says \"DoTs pull in 4 s\" or \"aggro in 4 s\", and the label shows \"72%% > 88%%\"."]="Ваша строка и строка срыва в окне угрозы получают светлую часть (красную, если она сорвёт агро), строка срыва пишет \"доты сорвут через 4 с\" или \"агро через 4 с\", а метка показывает \"72%% > 88%%\".",
 })
 add("ruRU", {
+["Your line and the pull line in the threat window get a lighter part (red when it pulls you), the pull line says \"DoTs pull in 4 s\" or \"aggro in 4 s\", and the label shows \"72%% > 88%%\"."]="Ваша строка и строка срыва в окне угрозы получают светлую часть (красную, если она сорвёт агро), строка срыва пишет \"доты сорвут через 4 с\" или \"агро через 4 с\", а метка показывает \"72%% > 88%%\".",
 ["Your log files"]="Ваши файлы журнала",
 ["Your look now is saved as |cffffd100Before ...|r under Your themes first, so you can always go back."]="Сначала ваш нынешний вид сохраняется под именем |cffffd100Before ...|r в списке «Ваши темы», так что вы всегда сможете вернуться.",
 ["Your macros"]="Ваши макросы",
@@ -13051,9 +13052,9 @@ add("ruRU", {
 ["hidden by its parent %s - not changed"]="скрыта родительской рамкой %s - без изменений",
 ["hide it on your bars"]="скрыть на панелях",
 ["holy"]="свет",
-["http://signup.worldofwarcraft.com"]="https://signup.wow-europe.com/menu.html",
 })
 add("ruRU", {
+["http://signup.worldofwarcraft.com"]="https://signup.wow-europe.com/menu.html",
 ["iTunes Back Track"]="iTunes: предыдущая композиция",
 ["iTunes Next Track"]="iTunes: следующая композиция",
 ["iTunes Play/Pause"]="iTunes: воспроизведение/пауза",
@@ -13553,9 +13554,9 @@ add("ruRU", {
 ["the size of the text"]="размер текста",
 ["the size of the whole interface (Right-click: pixel perfect)"]="размер всего интерфейса (правый щелчок: точно по пикселям)",
 ["the size of"]="размер как у",
-["the specs window could not open (%s), so the device's own menu is shown."]="не удалось открыть окно специализаций (%s), поэтому показано собственное меню устройства.",
 })
 add("ruRU", {
+["the specs window could not open (%s), so the device's own menu is shown."]="не удалось открыть окно специализаций (%s), поэтому показано собственное меню устройства.",
 ["the stack could not be split"]="не удалось разделить стопку",
 ["the start date must be YYYY-MM-DD."]="дата начала должна быть в формате ГГГГ-ММ-ДД.",
 ["the stress test waits until you are out of the fight."]="тест нагрузки начнётся только вне боя.",
@@ -14055,9 +14056,9 @@ add("ruRU", {
 ["|cffaaaaaaofficial clear time|r"]="|cffaaaaaaофициальное время|r",
 ["|cffafafaf(%s)|r |cffffd200%s|r deposited %s"]="deposited",
 ["|cffafafaf(%s)|r |cffffd200%s|r destroyed %s"]="destroyed",
-["|cffafafaf(%s)|r |cffffd200%s|r unlocked Guild Bank for %s"]="unlocked Guild Bank for",
 })
 add("ruRU", {
+["|cffafafaf(%s)|r |cffffd200%s|r unlocked Guild Bank for %s"]="unlocked Guild Bank for",
 ["|cffafafaf(%s)|r |cffffd200%s|r unlocked a Guild Tab with Guild Money for %s"]="unlocked a Guild Tab with Guild Money for",
 ["|cffafafaf(%s)|r |cffffd200%s|r unlocked a Guild Tab with Personal Money for %s"]="unlocked a Guild Tab with Personal Money for",
 ["|cffafafaf(%s)|r |cffffd200%s|r |cffff2020withdrew|r %s"]="withdrew",

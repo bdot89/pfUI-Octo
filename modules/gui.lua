@@ -1941,7 +1941,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gui", "vanilla:tbc", functio
         { "OctoDoTs", "Cursive", { "Cursive", "Cursive-Raid" } },
         { "OctoLazy", "LazyPig", { "_LazyPig", "LazyPig" } },
         { "Auctions", "aux, Auctionator", { "aux-addon", "aux", "Auctionator", "Auctioneer" } },
-        { "Mail", "TurtleMail, Postal", { "TurtleMail", "Postal", "CT_MailMod" } },
+        { "Mail", "TurtleMail, Postal", { "TurtleMail", "Mail", "Postal", "CT_MailMod" } },
         { "Nameplates", "ShaguPlates", { "ShaguPlates", "pfPlates" } },
         { "Combat Text", "SCT, MSBT", { "sct", "SCT", "MikScrollingBattleText" } },
         { "OctoConsumes", "consume trackers", { "ConsumesManager", "ConsumeTracker" } },

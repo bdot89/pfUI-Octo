@@ -653,6 +653,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octolazy", "vanilla", functi
     end
     -- (pfUI Octo's own mail window has its own right-click: that one goes first)
     if Shown("MailFrame") and not (pfUI.mail and pfUI.mail.open and Shown("pfMail")) then
+      -- (a mail add-on's own right-click puts it on the mail; ours would only leave it on the cursor)
+      if pfUI.api.MailAddon() then return false end
       if not Tradeable(bag, slot) then Note("OctoLazy: that item cannot be mailed") return true end
       if not Shown("SendMailFrame") and _G.MailFrameTab_OnClick then _G.MailFrameTab_OnClick(2) end
       _G.PickupContainerItem(bag, slot)

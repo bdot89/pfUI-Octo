@@ -404,6 +404,20 @@ function pfUI.api.WrongItem(link, slot)
   return "realm"
 end
 
+-- [ MailAddon ]
+-- (26 Dec 2026, F...: "when you try to send multiple objects it does not go") The mail add-on that does the sending, if there is one.
+-- "Mail" (shirsig) and TurtleMail take over ClickSendMailItemButton, so nothing else can put an item on a mail; both put a stand-in
+-- in the place of the game's Send button, which answers every field: known by that too, whatever their folder is called.
+-- returns:     [string]     its name, nil = none; [bool] true = the name is an add-on's folder
+local MAILERS = { "TurtleMail", "Mail", "Postal", "CT_MailMod", "GMail", "BulkMail", "MailTo", "OpenAll" }
+function pfUI.api.MailAddon()
+  if IsAddOnLoaded then
+    for _, n in ipairs(MAILERS) do if IsAddOnLoaded(n) then return n, true end end
+  end
+  local b = getglobal("SendMailMailButton")
+  if type(b) == "table" and b.octoNobodyHasThis ~= nil then return "Another mail add-on" end
+end
+
 -- [ GetBagFamily ]
 -- Returns information about the type of a bag such as Soul Bags or Quivers.
 -- Available bagtypes are "BAG", "KEYRING", "SOULBAG", "QUIVER" and "SPECIAL"

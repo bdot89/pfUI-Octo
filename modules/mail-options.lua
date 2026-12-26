@@ -22,8 +22,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-options", "vanilla", fu
       if other then return "|cffffcc00" .. other .. " is also switched on: it keeps the mail window and ours stands aside.|r" end
       return "|cff55ff55On: it opens when you click a mailbox.|r"
     end)
-    if m.Other() then
-      W.Buttons(p, { { "Switch " .. m.Other() .. " off", function()
+    local other, folder = m.Other()
+    if other and folder then
+      W.Buttons(p, { { "Switch " .. other .. " off", function()
         if DisableAddOn then DisableAddOn(m.Other()) end
         pfUI.gui.settingChanged = true
         DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r mail: the other add-on is switched off from the next reload.")

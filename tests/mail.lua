@@ -469,3 +469,39 @@ do
   for k, v in pairs(k2) do _G[k] = v end
   M.open, M.FreeSlots = oldOpen, oldFree
 end
+
+-- (26 Dec 2026, F...: sending several items did nothing) shirsig's "Mail" was not known: both windows ran, and it takes the attaching over
+do
+  local loaded, btn, frame = rawget(_G, "IsAddOnLoaded"), rawget(_G, "SendMailMailButton"), rawget(_G, "MailFrame")
+  local mine
+  local env = pfUI.env or _G
+  _G.IsAddOnLoaded = function(n) return n == mine end
+  _G.SendMailMailButton = { [0] = 1 }
+  ok(not M.Other() and M.Active(), "no other mail add-on: ours is on")
+  for _, n in ipairs({ "Mail", "TurtleMail", "Postal" }) do
+    mine = n
+    local name, folder = M.Other()
+    ok(name == n and folder and not M.Active(), n .. ": ours stands aside")
+  end
+  mine = nil
+  _G.SendMailMailButton = setmetatable({}, { __index = function() return function() end end })
+  local name, folder = M.Other()
+  ok(name and not folder and not M.Active(), "one of them under another folder name is known too (" .. tostring(name) .. ")")
+  -- OctoLazy's right-click leaves the item to it
+  local LZ = pfUI.octolazy
+  local picked, pick = 0, rawget(_G, "PickupContainerItem")
+  local wasShown = pfUI.mail.ui.frame and pfUI.mail.ui.frame:IsShown()
+  _G.MailFrame = { IsVisible = function() return true end }
+  _G.PickupContainerItem = function() picked = picked + 1 end
+  local trade = rawget(_G, "TradeFrame")
+  _G.TradeFrame = { IsVisible = function() return nil end }
+  local cfg = pfUI_config.octolazy
+  local was = cfg and cfg.rightclick
+  if cfg then cfg.rightclick = "1" end
+  if pfUI.mail.ui.frame then pfUI.mail.ui.frame:Hide() end
+  ok(LZ and LZ.BagClick and LZ.BagClick(0, 1) == false and picked == 0, "its own right-click attaches the item, ours stays out")
+  if cfg then cfg.rightclick = was end
+  if wasShown then pfUI.mail.ui.frame:Show() end
+  _G.IsAddOnLoaded, _G.SendMailMailButton, _G.MailFrame, _G.PickupContainerItem = loaded, btn, frame, pick
+  _G.TradeFrame = trade
+end

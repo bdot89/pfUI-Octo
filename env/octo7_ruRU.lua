@@ -352,5 +352,6 @@ add({
 ["|cffffd100The OctoRank add-on|r runs it (the same save as UpsiUI's; you can switch the add-on off)   |cffffffff%s|r online on the realm channel%s"] = "|cffffd100Аддон OctoRank|r ведёт учёт (сохранение то же, что у UpsiUI; аддон можно выключить)   в канале мира в сети: |cffffffff%s|r%s",
 ["the stack could not be split"] = "не удалось разделить стопку",
 ["it is locked in your bags"] = "предмет заблокирован в сумках",
+["Another mail add-on"] = "Другой почтовый аддон",
 })
 ]])

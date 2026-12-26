@@ -2632,3 +2632,9 @@ tooltip lines, chat and error lines. Code keeps writing plain English; GetText s
 ## Auction posting stuck at "0 up" (26 Dec 2026, Deathanu; NOT seen in game)
 Stack size 1 splits a bigger stack into a free place, and `Free()` took the first one it saw, a quiver's or soul bag's too: refused by the game,
 tried for ever. Now normal bags only (AH.FamilyOf); a stack that does not split (8 tries) or stays locked (10 s) ends the job with the reason.
+
+## Mail next to "Mail" / TurtleMail (26 Dec 2026, F...; NOT seen in game)
+Several items did not send. F's list of frames whose octoEdge is a function (the pixelsnap error) named SendMailSubjectEditBox and a nameless one: shirsig's
+"Mail" and TurtleMail both put a stand-in there and in SendMailMailButton, and take over ClickSendMailItemButton. "Mail" was not on our list, so both
+mailboxes ran and nothing could be attached. `pfUI.api.MailAddon()`: by name, or by the stand-in; ours stands aside, and OctoLazy's right-click too
+(their attach waits a frame, ours cleared the cursor before that).

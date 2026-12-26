@@ -20,13 +20,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail", "vanilla", function (
   pfUI.mail = M
   local function S() return C.mail end
   local WHITE = "Interface\\Buttons\\WHITE8X8"
-  local OTHERS = { "TurtleMail", "Postal", "CT_MailMod", "GMail", "BulkMail", "MailTo", "OpenAll" }
 
-  function M.Other()
-    if IsAddOnLoaded then
-      for _, n in ipairs(OTHERS) do if IsAddOnLoaded(n) then return n end end
-    end
-  end
+  function M.Other() return pfUI.api.MailAddon() end
   function M.Active() return S().enable ~= "0" and not M.Other() end
 
   -- ---------------------------------------------------------------- helpers
