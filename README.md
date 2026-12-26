@@ -249,6 +249,13 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.11
+
+No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🎒 **Bags on top:** open bags and the bank lie over the chat and the bar with its open / close arrow. Close them and the chat is as before (thanks Lobo).
+- 🏛️ **Over the auction house and mailbox too:** clicking either window no longer puts it in front of your bags. Loot, rolls, "delete this item?" and the window that splits a stack stay above the bags.
+
 ## 📜 New in 2.0.10
 
 No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.

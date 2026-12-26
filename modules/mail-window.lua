@@ -99,7 +99,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
   f:SetWidth(760)
   f:SetHeight(540)
   f:SetPoint("LEFT", UIParent, "LEFT", 40, 40)
-  f:SetFrameStrata("HIGH")
+  f:SetFrameStrata("MEDIUM") -- like the game's own windows: the bags (HIGH) stay above it (26 Dec 2026, Lobo)
   f:SetToplevel(true)
   f:EnableMouse(true)
   f:SetMovable(true)

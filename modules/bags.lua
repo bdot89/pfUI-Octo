@@ -34,6 +34,23 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags", "vanilla:tbc", functi
 
   -- prevent from being placed offscreen
   _G.StackSplitFrame:SetClampedToScreen(true)
+  -- (26 Dec 2026) windows moved between layers, for the bags that open over the rest (bags-octo.lua, BO.OnTop)
+  local function Walk(f, fn)
+    fn(f)
+    for _, k in ipairs({ f:GetChildren() }) do Walk(k, fn) end
+  end
+  -- every part of a window from one layer to another; a part with a layer of its own (shadows, menus) keeps it
+  local function Relayer(f, from, to)
+    local keep = {}
+    Walk(f, function(x) keep[x] = x:GetFrameStrata() end)
+    Walk(f, function(x)
+      local want = keep[x] == from and to or keep[x]
+      if x:GetFrameStrata() ~= want then x:SetFrameStrata(want) end
+    end)
+  end
+  -- (26 Dec 2026) the split windows above the bags, which are raised in the layer these came in (HIGH)
+  Relayer(_G.StackSplitFrame, _G.StackSplitFrame:GetFrameStrata(), "DIALOG")
+  if _G.CoinPickupFrame then Relayer(_G.CoinPickupFrame, _G.CoinPickupFrame:GetFrameStrata(), "DIALOG") end
 
   -- overwrite some bag functions
   function _G.OpenAllBags()
@@ -85,6 +102,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags", "vanilla:tbc", functi
   BankFrame:SetAlpha(0)
 
   pfUI.bag = CreateFrame("Frame", "pfUIBag")
+  pfUI.bag.Relayer = Relayer
   pfUI.bag:RegisterEvent("PLAYER_ENTERING_WORLD")
   pfUI.bag:RegisterEvent("BAG_UPDATE")
   pfUI.bag:RegisterEvent("PLAYERBANKSLOTS_CHANGED")

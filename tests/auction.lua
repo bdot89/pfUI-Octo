@@ -12,6 +12,7 @@ ok(S and S.undercut == "1" and S.hours == "24" and S.bidshare == "95", "defaults
 -- (24 Dec 2026) not at login any more: made at the first visit to an auctioneer
 ok(rawget(_G, "pfAuction") == nil and AH.ui and AH.Show and AH.ui.Build, "the window is not made at login")
 ok(AH.ui.Build() == true and rawget(_G, "pfAuction") and not pfAuction:IsShown() and AH.ui.Build() == nil, "it is made once, when it is wanted, and stays hidden until it is shown")
+ok(pfAuction:GetFrameStrata() == "MEDIUM", "the auction window is under open bags (26 Dec 2026, Lobo)")
 -- (16 Nov 2026, Lobo) Browse and Deals show the whole stack's buyout as "Total"
 do
   local function HasTotal(list)

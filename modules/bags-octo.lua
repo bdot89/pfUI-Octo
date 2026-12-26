@@ -1037,22 +1037,60 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags-octo", "vanilla:tbc", f
     end
   end
 
+  -- ---------------------------------------------------------------- on top of the rest
+
+  -- (26 Dec 2026, Lobo: "make the bag frame always be on top of other frames of the UI, like the chat window") The strips
+  -- under the chats (DIALOG) lay over the open bags, and what shares the bags' layer (HIGH) went between the window and
+  -- its items. While bags or bank are open the strips go down to MEDIUM, and the window is raised in its own layer. Not
+  -- DIALOG for the bags: loot, rolls and "delete this item?" are there and have to stay above them.
+  function BO.Strips(down)
+    down = down and true or false
+    if (BO.stripsDown or false) == down then return end
+    BO.stripsDown = down
+    local P = pfUI.panel
+    if not P then return end
+    for _, strip in ipairs({ P.left or false, P.right or false }) do
+      if strip then PB.Relayer(strip, down and "DIALOG" or "MEDIUM", down and "MEDIUM" or "DIALOG") end
+    end
+  end
+  -- closing = the window that is being hidden just now
+  function BO.OnTop(closing)
+    local open
+    for _, f in ipairs({ PB.left or false, PB.right or false }) do
+      if f and f ~= closing and f:IsVisible() then
+        open = true
+        -- (back from "Blizzard's bags" the window came in its new parent's layer)
+        local now = f:GetFrameStrata()
+        if now ~= "HIGH" then PB.Relayer(f, now, "HIGH") end
+        if not closing then f:Raise() end
+      end
+    end
+    BO.Strips(open and BO.On())
+  end
+
   -- ---------------------------------------------------------------- hooks
 
   local rawCreate = PB.CreateBags
   function PB:CreateBags(object)
     rawCreate(self, object)
-    if not BO.On() then return end
+    if not BO.On() then BO.Strips(false) return end
     local which = object == "bank" and "bank" or "bags"
     BO.Layout(which)
     -- closing the bag window = the new items were seen (pfUI sets OnHide again each time)
     local f = which == "bank" and PB.left or PB.right
     local hide = f and f:GetScript("OnHide")
-    if f and which == "bags" then
+    if f then
       f:SetScript("OnHide", function()
         if hide then hide() end
-        if S().newclear == "1" then BO.ClearNew() end
+        if which == "bags" and S().newclear == "1" then BO.ClearNew() end
+        f.octoOnTop = nil
+        BO.OnTop(f)
       end)
+      -- (only when it opens: this also runs at every new layout)
+      if f:IsVisible() and not f.octoOnTop then
+        f.octoOnTop = true
+        BO.OnTop()
+      end
     end
   end
 
@@ -1216,6 +1254,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags-octo", "vanilla:tbc", f
     local f = CreateFrame("Frame", "pfBankSnapshot", UIParent)
     BO.snap = f
     f:SetFrameStrata("HIGH")
+    f:SetToplevel(true) -- (over the bags it is opened from, which are raised too)
     f:SetClampedToScreen(true)
     f:SetMovable(true)
     f:EnableMouse(true)

@@ -138,6 +138,55 @@ do
     PB:UpdateSlot(1, 1)
     ok(sl and sl.frame:IsShown(), "shown again with its bag")
 
+    -- (26 Dec 2026, Lobo) open bags lie over the chat's strips; loot and pop-ups (DIALOG) stay over the bags
+    do
+      local P, wasOff, raised = pfUI.panel, BO.stripsDown, 0
+      local function Strip()
+        local p = CreateFrame("Frame", nil, UIParent)
+        p:SetFrameStrata("DIALOG")
+        p.arrow = CreateFrame("Button", nil, p)
+        p.arrow:SetFrameStrata("DIALOG")
+        p.shadow = CreateFrame("Frame", nil, p)
+        p.shadow:SetFrameStrata("BACKGROUND")
+        return p
+      end
+      local L, R = Strip(), Strip()
+      pfUI.panel = { left = L, right = R }
+      PB.left:Hide() PB.right:Hide()
+      BO.OnTop()
+      ok(L:GetFrameStrata() == "DIALOG" and R.arrow:GetFrameStrata() == "DIALOG", "bags closed: the chat strips in their own layer")
+      local rawRaise = rawget(PB.right, "Raise")
+      PB.right.Raise = function() raised = raised + 1 end
+      PB.right:Show()
+      ok(PB.right:GetFrameStrata() == "HIGH" and L:GetFrameStrata() == "MEDIUM" and R:GetFrameStrata() == "MEDIUM"
+        and R.arrow:GetFrameStrata() == "MEDIUM", "bags open: over both chat strips and their arrows")
+      ok(R.shadow:GetFrameStrata() == "BACKGROUND", "a strip's shadow keeps its own layer")
+      ok(raised == 1, "opening raises the bags once (" .. raised .. ")")
+      BO.Refresh()
+      ok(raised == 1, "a new layout of open bags does not raise them again (" .. raised .. ")")
+      PB.left:Show()
+      PB.right:Hide()
+      ok(L:GetFrameStrata() == "MEDIUM", "bags closed, bank still open: the strips stay down")
+      PB.left:Hide()
+      ok(L:GetFrameStrata() == "DIALOG" and R.arrow:GetFrameStrata() == "DIALOG" and R.shadow:GetFrameStrata() == "BACKGROUND",
+        "all closed: the strips are back as they were")
+      -- moved out of "Blizzard's bags" the window has its parent's layer: right again when it opens
+      PB.right:SetFrameStrata("MEDIUM")
+      PB.right:Show()
+      ok(PB.right:GetFrameStrata() == "HIGH", "back from the game's bags: in the bags' layer again")
+      -- the whole look switched off with the bags open
+      local was = S.enable
+      S.enable = "0"
+      PB:CreateBags()
+      ok(L:GetFrameStrata() == "DIALOG", "bag look off: the strips are back")
+      S.enable = was
+      PB.right:Hide()
+      PB.right.Raise = rawRaise
+      pfUI.panel, BO.stripsDown = P, wasOff
+      ok(StackSplitFrame:GetFrameStrata() == "DIALOG", "the split window is above the bags")
+      PB.right:Show() PB.left:Show()
+    end
+
     -- item marks: bag 0 holds a grey bone (1), a quest letter (2), a plate helm (3)
     local items = { [1] = { 1001, 0, "Junk" }, [2] = { 1002, 1, "Quest" }, [3] = { 1003, 4, "Armor" } }
     local keep = {}

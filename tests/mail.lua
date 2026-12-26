@@ -16,6 +16,7 @@ do
   ok(okShow, "MAIL_SHOW runs without an error: " .. tostring(err))
   ok(pfUI.mail.ui.frame ~= nil, "mail window built (pfMail)")
   ok(_G.pfMail and _G.pfMail:IsShown(), "MAIL_SHOW shows the window")
+  ok(_G.pfMail:GetFrameStrata() == "MEDIUM", "the mail window is under open bags (26 Dec 2026, Lobo)")
   local okSend, err2 = pcall(function() pfUI.mail.ui.Open("send") end)
   ok(okSend, "the Send tab opens without an error: " .. tostring(err2))
   _G.event = "MAIL_CLOSED"

@@ -616,7 +616,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction-window", "vanilla", 
   f:SetWidth(1040)
   f:SetHeight(610)
   f:SetPoint("LEFT", UIParent, "LEFT", 40, 30)
-  f:SetFrameStrata("HIGH")
+  f:SetFrameStrata("MEDIUM") -- like the game's own windows: the bags (HIGH) stay above it (26 Dec 2026, Lobo)
   f:SetToplevel(true)
   f:EnableMouse(true)
   f:SetMovable(true)
