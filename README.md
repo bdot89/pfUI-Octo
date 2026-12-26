@@ -249,6 +249,13 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.13
+
+No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🔨 **Auction house, posting got stuck:** selling single items out of a bigger stack could hang at "0 up, 2 to go" when the first free slot was in a quiver, soul bag or profession bag. Stacks are now split in your normal bags only (thanks Deathanu).
+- 💬 **It tells you why:** when a stack cannot be split or stays locked, posting stops and says so instead of trying for ever.
+
 ## 📜 New in 2.0.12
 
 No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
