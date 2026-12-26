@@ -478,7 +478,7 @@ do
   _G.IsAddOnLoaded = function(n) return n == mine end
   _G.SendMailMailButton = { [0] = 1 }
   ok(not M.Other() and M.Active(), "no other mail add-on: ours is on")
-  for _, n in ipairs({ "Mail", "TurtleMail", "Postal" }) do
+  for _, n in ipairs({ "Mail", "OctoMail", "TurtleMail", "Postal" }) do
     mine = n
     local name, folder = M.Other()
     ok(name == n and folder and not M.Active(), n .. ": ours stands aside")

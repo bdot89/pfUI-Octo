@@ -110,6 +110,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("addoncompat", function ()
     ["auctionator"] = { has("auction"), nil, "Auctions (search, deals, selling, ledger, shopping lists)" },
     ["turtlemail"] = { has("mail"), nil, "Mail (collect all, send many items at once)" },
     ["mail"] = { has("mail"), nil, "Mail (collect all, send many items at once)" },
+    ["octomail"] = { has("mail"), nil, "Mail (collect all, send many items at once)" },
     ["postal"] = { has("mail"), nil, "Mail (collect all, send many items at once)" },
     ["ctmailmod"] = { has("mail"), nil, "Mail (collect all, send many items at once)" },
     ["lazypig"] = { has("octolazy"), nil, "OctoLazy (LazyPig built in)" },

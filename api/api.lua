@@ -409,7 +409,7 @@ end
 -- "Mail" (shirsig) and TurtleMail take over ClickSendMailItemButton, so nothing else can put an item on a mail; both put a stand-in
 -- in the place of the game's Send button, which answers every field: known by that too, whatever their folder is called.
 -- returns:     [string]     its name, nil = none; [bool] true = the name is an add-on's folder
-local MAILERS = { "TurtleMail", "Mail", "Postal", "CT_MailMod", "GMail", "BulkMail", "MailTo", "OpenAll" }
+local MAILERS = { "TurtleMail", "OctoMail", "Mail", "Postal", "CT_MailMod", "GMail", "BulkMail", "MailTo", "OpenAll" }
 function pfUI.api.MailAddon()
   if IsAddOnLoaded then
     for _, n in ipairs(MAILERS) do if IsAddOnLoaded(n) then return n, true end end
