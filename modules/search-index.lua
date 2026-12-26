@@ -2320,6 +2320,9 @@ Leveling	Leveling: a big experience bar with numbers, more room for quests, one 
 Combat text too	Every layout has its own: places, sizes, letters, movement and crits made for that spec. Off: combat text stays switched as it is.
 Map, menu and buffs too	The map in the corner with its icons down the side, the small menu over it, your buffs beside it.
 Hide action bars until the mouse is over them	The main bar stays; the cooldown rows show what is ready.
+#P	pvplayouts	PvP layouts
+#C	
+PvP layouts	Ten for everyone, and two for every spec: one for arenas and duels, one for battlegrounds. The enemy's cast bar is big, your focus stands beside your target, enemy players have a list, your killing blows a line of their own. Any class can use any of them, with its own spells. Buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first.
 #P	foreverlayouts	Forever layouts
 #C	
 Forever layouts	One for each class and nine for everyone. Each puts everything somewhere else: map, chat, meters, buffs, quests, bars. Any class can use any of them, with its own spells. Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first.
@@ -5350,6 +5353,7 @@ Disable Module infight
 Disable Module keybinds
 Disable Module keymap
 Disable Module layouts-forever
+Disable Module layouts-pvp
 Disable Module layouts-ready
 Disable Module logsnotice
 Disable Module loot

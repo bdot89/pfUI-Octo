@@ -179,6 +179,7 @@ The whole list. Nearly every part has its own on/off switch.
 </details>
 <details><summary>🎨 <b>Make it yours</b></summary>
 
+- **66 PvP layouts:** ten freestyle ones and two for every spec, for arenas and for battlegrounds
 - **64 ready-made layouts:** For every class and spec, one click
 - **Share your layout:** Live, in game, to everyone on your realm
 - **Move any frame:** Drag, snap, resize, right-click for options
@@ -248,6 +249,16 @@ All optional: UpsiUI works without them.
 | `/export`, `/import`, `/upsishare` | share your whole setup |
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
+
+## 📜 New in 2.1.0
+
+A new file: close the game completely and start it again, `/reload` is not enough.
+
+- ⚔️ **66 PvP layouts:** Layouts & Art > PvP. Ten freestyle ones for everybody, and two for every spec: one for arenas and duels, one for battlegrounds. Click a picture, press Use this layout; your own layout is saved first.
+- 🎯 **Made for fighting players:** a big enemy cast bar with its icon, your focus as part of the layout, a list of the enemy players near you with what is on them, distance for every class, and the enemy's swing for melee and tanks.
+- 💀 **Killing Blow!** gets a line of its own, different in every layout, and the second damage meter counts kills.
+- 🧙 **Any class can use any of them:** the spells shown are those of your own spec, with your racial and your usable trinkets next to your life savers.
+- 🇷🇺 **In Russian too:** every name, description and page of the new layouts is translated.
 
 ## 📜 New in 2.0.15
 

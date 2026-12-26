@@ -281,3 +281,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2555: Every text in Russian: api\translate.lua (pfUI.lang) translates when drawn; the packed language add-ons UpsiUI_ruRU + UpsiUI_ruRU_Texts (tools\MakeLangPack.pl), how to add texts and the next languages, docs\translate.md (25 Dec 2026; options seen in game, names and quest texts NOT)
 - L2599: Chat translator: ondemand\UpsiUI_Translate, an add-on of its own (25 Dec 2026, NOT seen in game; tools\Link-OnDemand.ps1, tests\chattranslate.lua; NEVER write our server's address in this repo)
 - L2606: Every other language is an add-on of its own inside ondemand\, linked by tools\Link-OnDemand.ps1 / "Add languages.bat" (25 Dec 2026, NOT seen in game)
+- L2642: PvP layouts: 10 freestyle + 2 per spec (26 Dec 2026, NOT seen in game, released 2.1.0; NEW FILE = full client restart; layouts-pvp.lua, spec.pvp, FP.FRAMES, FV.AddPage)

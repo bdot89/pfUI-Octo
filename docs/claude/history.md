@@ -2638,3 +2638,19 @@ Several items did not send. F's list of frames whose octoEdge is a function (the
 "Mail" and TurtleMail both put a stand-in there and in SendMailMailButton, and take over ClickSendMailItemButton. "Mail" was not on our list, so both
 mailboxes ran and nothing could be attached. `pfUI.api.MailAddon()`: by name, or by the stand-in; ours stands aside, and OctoLazy's right-click too
 (their attach waits a frame, ours cleared the cursor before that).
+
+## PvP layouts: 66 of them on a page of their own (26 Dec 2026, NOT seen in game; NEW FILE = full client restart; released 2.1.0)
+User: "add some pvp layout presets using our rules all modules for our classes ... move all frames use killing blow text ... look at wago ... 10 freestyle
+ones and 2 for each class spec go make them AMAZING". modules\layouts-pvp.lua (pfUI.pvplayouts = FP), Layouts & Art > PvP.
+- RL specs with spec.pvp: RL.Plan -> RL.PvpPlan; RL.Write / RL.WriteAround end with RL.PvpWrite / RL.PvpAround; RL.Paint -> RL.PvpPaint, RL.PvpShows.
+  Saving first, going back, macros, sizes: all RL. The page is FV.AddPage(key, title, words): the Forever page builder with a row of choices on top.
+- FP.FRAMES = the arrangements as "x from,x,y from,y,w,h" (read the comment above it), "<name" in a line = the other way round, FP.CORNERS = map, chat, meters,
+  quests, buffs. FREE = the freestyle ones, SPECS = spells per spec + its arena and battleground line. Nothing is built before FP.Lists() is called (page
+  opened or such a layout on). Keys: "PVP.x" and "PVP<CLASS>.x".
+- RL.PvpForMe: any class can use any of them, the spells are always those of YOUR spec (healer arrangements: your healing spec); your race and worn usable
+  trinkets (kind "item") go to the life savers. Not the same for everybody, so the cache key holds class, spec and trinkets.
+- Each has: enemy cast bar >= 30 high with icon, focus + its cast bar, enemy list (dots.lua, players only), the target with a row of debuffs AND of buffs,
+  range for every class, enemy swing for melee, second meter = kills, killing blow = the "extra" combat text area with killStyle "line".
+- Order in the plan matters: target, its auras, then the cast bar, enemy swing, focus. What does not fit goes to the nearest free place, never on the character.
+- A layout name must not be a spell, item or NPC name: the Russian name of a layout would replace the ability's ("Ambush" became Cornered).
+- tests\layouts-pvp.lua (28 s: 5,346 plans). Contact sheet of all plans and pictures: PFUI_DO + PFUI_SHOT, as for Forever.

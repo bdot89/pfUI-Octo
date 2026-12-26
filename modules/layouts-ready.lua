@@ -260,7 +260,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
   for set, list in pairs(RL.GROUPS) do
     for _, spec in ipairs(list) do spec.class = set end
   end
-  function RL.ListOf(which) return RL.SPECS[which or ""] or RL.GROUPS[which or ""] or {} end
+  function RL.ListOf(which) return RL.SPECS[which or ""] or RL.GROUPS[which or ""] or pfUI.pvplayouts and pfUI.pvplayouts.ListOf(which) or {} end
   RL.ORDER = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
   RL.CLASSNAME = {}
   for _, c in ipairs(RL.ORDER) do RL.CLASSNAME[c] = string.sub(c, 1, 1) .. string.lower(string.sub(c, 2)) end
@@ -295,6 +295,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
   local OWN = { combo = "ROGUE,DRUID", totems = "SHAMAN", shot = "HUNTER", aim = "HUNTER", swing = "", dots = "", own = "" }
   local made = {}
   function RL.ForMe(spec)
+    if spec and spec.pvp then return RL.PvpForMe(spec) end
     local mine, class = RL.Mine()
     if not spec or spec.class == class or not mine[1] then return spec end
     local like = RL.MySpec() or mine[1]
@@ -333,7 +334,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     if not key then return end
     local _, _, class, own = string.find(key, "^(%u+)%.(.+)$")
     for _, sp in ipairs(class and RL.ListOf(class) or not class and (RL.Mine()) or {}) do
-      if sp.key == (own or key) then return RL.ForMe(sp) end
+      if sp.key == (own or key) or sp.key == key then return RL.ForMe(sp) end
     end
   end
 
@@ -902,6 +903,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     end
     -- (the Forever and Classic ones put everything somewhere of its own: modules/layouts-forever.lua)
     if spec.fv and RL.ForeverPlan then return RL.ForeverPlan(g, out, all, bare) end
+    if spec.pvp and RL.PvpPlan then return RL.PvpPlan(g, out, all, bare) end
     -- (an even width: both halves are the same)
     local w = 2 * floor(spec.w * g.k / 2 + .5)
     local foot = KeepRows(g, Bars(g, spec.bars or "stack"), out)
@@ -1377,6 +1379,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
       pos["pfDebuffFrame"], pos["pfWepBuffFrame"] = nil, nil
     end
     if spec.fv and RL.ForeverWrite then RL.ForeverWrite(cfg, pos, spec, plan, p, W) end
+    if spec.pvp then RL.PvpWrite(cfg, pos, spec, plan, p, W) end
   end
 
   -- the parts round the edges, and all combat text
@@ -1621,6 +1624,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
       for _, name in ipairs({ "Incoming", "Outgoing", "Healing", "Notes", "Extra" }) do pos["pfCombatText" .. name] = nil end
     end
     if spec.fv and RL.ForeverAround then RL.ForeverAround(cfg, pos, spec, plan, p, W, H) end
+    if spec.pvp then RL.PvpAround(cfg, pos, spec, plan, p, W, H) end
   end
 
   local function Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r layouts: " .. msg) end
@@ -2023,6 +2027,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     -- one layer in an order of its own, so what lies under something else has a lower layer: the view BACKGROUND, dark
     -- backs BORDER, the rest ARTWORK, dots on top OVERLAY
     local fv = spec.fv and RL.ForeverPaint and spec.look
+    -- (their places are the point of these: always the whole screen)
+    local whole = fv or spec.pvp
     local BK = fv and fv.edge or { .02, .02, .03 }
     local TEX = fv and fv.tex or BARTEX
     local function T(x1, y1, x2, y2, tex, r, g, bl, a, cut, layer)
@@ -2077,7 +2083,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     if not W then W, H = RL.Screen() end
     -- (right after login the screen's size may not be known yet)
     if not (W and H and W > 600 and H > 400) then W, H = 1920, 1080 end
-    T(0, 0, w, h, "Interface\\Glues\\LoadingScreens\\LoadScreen" .. (fv and fv.scene or RL.VIEW[spec.from or mine] or "Enviroment"), fv and .34 or RL.DIM[1], fv and .34 or RL.DIM[2], fv and .37 or RL.DIM[3], 1, (big or spec.boxes) and { .14, .86, .27, .78 } or { .05, .95, .4, .77 }, "BACKGROUND")
+    T(0, 0, w, h, "Interface\\Glues\\LoadingScreens\\LoadScreen" .. (fv and fv.scene or spec.scene or RL.VIEW[spec.from or mine] or "Enviroment"), fv and .34 or spec.pvp and .55 or RL.DIM[1], fv and .34 or spec.pvp and .55 or RL.DIM[2], fv and .37 or RL.DIM[3], 1, (big or spec.boxes) and { .14, .86, .27, .78 } or { .05, .95, .4, .77 }, "BACKGROUND")
     local k = h / H
     -- (a wide screen: its middle is what counts)
     local off = (W * k - w) / 2
@@ -2098,9 +2104,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
         Word(name, size, "CENTER", (x1 + x2) / 2, mid)
       end
     end
-    local plan = spec.boxes or RL.Plan(spec, W, H, RL.Known(), fv or L.Store().readymap ~= "0", not big and not fv)
+    local plan = spec.boxes or RL.Plan(spec, W, H, RL.Known(), whole or L.Store().readymap ~= "0", not big and not whole)
     local down = 0
-    if fv and not big then
+    if whole and not big then
       -- (their places are the point: the whole screen, also when small)
       k = min(w / W, h / H)
       off, down = (W * k - w) / 2, (H * k - h) / 2
@@ -2119,12 +2125,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
     end
     for _, b in ipairs(plan) do
      -- (what is only there now and then is left out of the picture)
-     if (not RL.QUIET[b.id] or b.id == "quests" and plan.level and big or big and RL.SAMPLE[b.id]) and not (b.id == "xp" and not plan.level and not spec.boxes) and (big or fv or spec.boxes or not (EDGE[b.id] or string.find(b.id, "^bar"))) then
+     if (not RL.QUIET[b.id] or b.id == "quests" and plan.level and big or big and RL.SAMPLE[b.id] or spec.pvp and RL.PvpShows(spec, b.id)) and not (b.id == "xp" and not plan.level and not spec.boxes) and (big or whole or spec.boxes or not (EDGE[b.id] or string.find(b.id, "^bar"))) then
       local x1, y1, x2, y2 = b.x1 * k - off, b.y1 * k - down, b.x2 * k - off, b.y2 * k - down
       -- (its corners are pushed in to the picture's own)
       if spec.boxes then
         if x1 + x2 - w > w * .5 then x1, x2 = x1 - off, x2 - off elseif x1 + x2 - w < -w * .5 then x1, x2 = x1 + off, x2 + off end
-      elseif fv then
+      elseif whole then
         -- (a wide screen: what stands left or right of its middle is pushed in as one)
         if big then
           if x1 + x2 - w > w * .35 then x1, x2 = x1 - off, x2 - off elseif x1 + x2 - w < -w * .35 then x1, x2 = x1 + off, x2 + off end
@@ -2136,6 +2142,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
       local cy, cx = (y1 + y2) / 2, (x1 + x2) / 2
       local small = min(11, bh * .8)
       if fv and RL.ForeverPaint(T, Word, b, x1, y1, x2, y2, px, k, spec, { pr, pg, pb }, pw) then
+      elseif spec.pvp and RL.PvpPaint(T, Word, b, x1, y1, x2, y2, px, k, spec, { pr, pg, pb }, pw) then
       elseif id == "player" then Unit(b, x1, y1, x2, y2, UnitName("player") or "You", pr, pg, pb, 1, "100%")
       elseif id == "pet" then Unit(b, x1, y1, x2, y2, "Pet", .25, .62, .3, 1, "100%")
       elseif id == "target" then Unit(b, x1, y1, x2, y2, "Ragnaros", .78, .2, .16, .72, "72%")
@@ -2187,7 +2194,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
         if not fv then T(x1, y1, x2, y2, nil, .02, .03, .04, .7) end
         local head = min(15, bh * .16)
         T(x1, y1, x2, y1 + head, nil, .1, .11, .14, 1)
-        Word(id == "meter1" and "Damage" or "Threat", head * .72, "LEFT", x1 + 4, y1 + head / 2, 1, .82, .3)
+        Word(id == "meter1" and "Damage" or spec.pvp and "Frags" or "Threat", head * .72, "LEFT", x1 + 4, y1 + head / 2, 1, .82, .3)
         local n = min(7, floor((bh - head) / (big and 13 or 5)))
         local lh = (bh - head) / max(1, n)
         for i = 1, n do

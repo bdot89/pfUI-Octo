@@ -333,6 +333,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
 
   -- the action bars: each returns what the rest stands on
   local BARS = {}
+  FV.BARS = BARS
   local function Xp(g, x1, x2, y)
     local h = Px(g, g.level and 18 or 10)
     g.add("xp", x1, y - h, x2, y)
@@ -1368,13 +1369,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
     elseif sp.hide then table.insert(out, "Some bars wait for the mouse.") end
     return table.concat(out, " ")
   end
+  -- (the PvP page is one of these too, layouts-pvp.lua: words = its texts; list = its layouts; sets, now, pick = the row of
+  -- choices on top; lines = room for that many rows of tiles)
   local function Page(set)
     local st = { tiles = {}, buttons = {} }
+    local words = WORDS[set]
     FV.pages[set] = st
     local function Build(p)
       st.tiles, st.buttons = {}, {}
-      W.Heading(p, WORDS[set].title, { about = WORDS[set].about })
-      local list = FV.LIST[set]
+      W.Heading(p, words.title, { about = words.about })
+      local list = words.list and words.list() or FV.LIST[set]
       local wide = W.Box(p, 10)
       local px = pfUI.api.ScreenPixel and pfUI.api.ScreenPixel(wide:GetEffectiveScale()) or 1
       if not (px > .01 and px < 10) then px = 1 end
@@ -1382,22 +1386,23 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
       local GAP = P(8)
       local full = P(wide:GetWidth())
       local COLS = 6
-      local LINES = math.ceil(table.getn(list) / COLS)
+      local LINES = words.lines or math.ceil(table.getn(list) / COLS)
       local TW = floor((full - (COLS + 1) * GAP) / COLS / px) * px
       local PH = P((TW - 2 * px) * 9 / 16)
       local TH = PH + P(26) + 2 * px
       -- (the big picture is as wide as three tiles, the words and buttons take the other three)
       local BW = 3 * TW + 2 * GAP
       local BH = P(BW * 9 / 16)
-      wide:SetHeight(GAP + BH + LINES * (TH + GAP) + GAP)
+      local HEAD = words.sets and P(28) + GAP or 0
+      wide:SetHeight(HEAD + GAP + BH + LINES * (TH + GAP) + GAP)
       local shot = CreateFrame("Frame", nil, wide)
       st.shot = shot
-      shot:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP, -GAP)
+      shot:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP, -GAP - HEAD)
       shot:SetWidth(BW)
       shot:SetHeight(BH)
       local info = CreateFrame("Frame", nil, wide)
       local IW = 3 * TW + 2 * GAP
-      info:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP + BW + GAP, -GAP)
+      info:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP + BW + GAP, -GAP - HEAD)
       info:SetWidth(IW)
       info:SetHeight(BH)
       local icon = info:CreateTexture(nil, "ARTWORK")
@@ -1440,9 +1445,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
         icon:SetTexture(ICON .. sp.icon)
         name:SetText(sp.name)
         name:SetTextColor(Colour(sp))
-        state:SetText(live and "|cff55ff78On now|r" or sp.cls and "Made for the " .. RL.CLASSNAME[sp.cls] or "For everyone")
+        state:SetText(live and "|cff55ff78On now|r" or words.state and words.state(sp) or sp.cls and "Made for the " .. RL.CLASSNAME[sp.cls] or "For everyone")
         about:SetText(sp.about)
-        facts:SetText(live and "Click a part of the picture for its settings, right-click to move it." or FV.Facts(sp))
+        facts:SetText(live and "Click a part of the picture for its settings, right-click to move it." or words.facts and words.facts(sp) or FV.Facts(sp))
         for _, b in ipairs(st.buttons) do b:Hide() end
         local n = 0
         local function Add(text, tip, fn) n = n + 1 Button(n, text, tip, fn) end
@@ -1469,39 +1474,52 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
         local like = RL.MySpec()
         return RL.Size() .. (RL.Now() or "") .. RL.Choice() .. (like and like.key or "")
       end
-      for i, raw in ipairs(list) do
+      local function Tile(i)
         local t = CreateFrame("Button", nil, wide)
         st.tiles[i] = t
-        t.raw = raw
         W.Flat(t, W.C.card, 1, W.C.line)
         t:SetWidth(TW)
         t:SetHeight(TH)
-        t:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP + math.mod(i - 1, COLS) * (TW + GAP), -(GAP + BH + GAP + floor((i - 1) / COLS) * (TH + GAP)))
+        t:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP + math.mod(i - 1, COLS) * (TW + GAP), -(HEAD + GAP + BH + GAP + floor((i - 1) / COLS) * (TH + GAP)))
         local small = CreateFrame("Frame", nil, t)
         small:SetPoint("TOPLEFT", t, "TOPLEFT", px, -px)
         small:SetWidth(TW - 2 * px)
         small:SetHeight(PH)
         t.small = small
         local ic = t:CreateTexture(nil, "ARTWORK")
-        ic:SetTexture(ICON .. raw.icon)
+        t.icon = ic
         ic:SetTexCoord(.07, .93, .07, .93)
         ic:SetWidth(P(18))
         ic:SetHeight(P(18))
         ic:SetPoint("BOTTOMLEFT", t, "BOTTOMLEFT", 5, 4)
         t.name = W.Font(t:CreateFontString(nil, "OVERLAY"), 13, 1, 1, 1)
         t.name:SetPoint("LEFT", ic, "RIGHT", 7, 0)
-        t.name:SetText(raw.name)
-        t.name:SetTextColor(Colour(raw))
         W.Hover(t, .06)
-        W.Tip(t, raw.name, raw.about)
         t:SetScript("OnClick", function() Show(this.spec) end)
+        return t
       end
+      -- the tiles of a list; those left over from a longer one are put away
+      local function Fill()
+        st.n = table.getn(list)
+        for i, raw in ipairs(list) do
+          local t = st.tiles[i] or Tile(i)
+          t.raw, t.drawn = raw, nil
+          t.icon:SetTexture(ICON .. raw.icon)
+          t.name:SetText(raw.name)
+          t.name:SetTextColor(Colour(raw))
+          W.Tip(t, raw.name, raw.about)
+          t:Show()
+        end
+        for i = st.n + 1, table.getn(st.tiles) do st.tiles[i]:Hide() end
+      end
+      Fill()
       -- one small picture a frame, each only when something about it is new
       local painter = CreateFrame("Frame", nil, wide)
       painter:Hide()
       painter:SetScript("OnUpdate", function()
         local key, book = Stamp(), pfUI.cdm and pfUI.cdm.book
-        for _, t in ipairs(st.tiles) do
+        for i = 1, st.n do
+          local t = st.tiles[i]
           if t.drawn ~= key or t.book ~= book then
             t.drawn, t.book = key, book
             RL.Paint(t.small, t.spec, TW - 2 * px, PH)
@@ -1519,26 +1537,72 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-forever", "vanilla",
         local first
         local _, me = UnitClass("player")
         local on = RL.Now()
-        for _, t in ipairs(st.tiles) do
+        for i = 1, st.n do
+          local t = st.tiles[i]
           t.spec = RL.ForMe(t.raw)
           if t.spec.key == on then first = t.spec end
         end
-        for _, t in ipairs(st.tiles) do
-          if not first and t.spec.key == st.picked then first = t.spec end
+        for i = 1, st.n do
+          if not first and st.tiles[i].spec.key == st.picked then first = st.tiles[i].spec end
         end
-        for _, t in ipairs(st.tiles) do
-          if not first and t.raw.cls == me then first = t.spec end
+        -- (then one for your class, of your spec if there is one)
+        local like = RL.MySpec()
+        for n = 1, 2 do
+          for i = 1, st.n do
+            local raw = st.tiles[i].raw
+            if not first and raw.cls == me and (n == 2 or like and raw.of == like.key) then first = st.tiles[i].spec end
+          end
         end
         Show(first or st.tiles[1].spec)
         if Seen() then painter:Show() end
       end
       st.Look = Look
+      -- the row on top: whose layouts are shown
+      if words.sets then
+        local all = words.sets()
+        local n = table.getn(all)
+        local bw = floor((full - (n + 1) * GAP) / n / px) * px
+        st.sets = {}
+        local function Mark()
+          for _, b in ipairs(st.sets) do
+            local c = b.key == words.now() and W.C.accent or W.C.line
+            b:SetBackdropBorderColor(c[1], c[2], c[3], 1)
+          end
+        end
+        for i, one in ipairs(all) do
+          local b = CreateFrame("Button", nil, wide)
+          st.sets[i] = b
+          b.key = one.key
+          W.Flat(b, W.C.card, 1, W.C.line)
+          b:SetWidth(bw)
+          b:SetHeight(P(28))
+          b:SetPoint("TOPLEFT", wide, "TOPLEFT", GAP + (i - 1) * (bw + GAP), -GAP)
+          b.name = W.Font(b:CreateFontString(nil, "OVERLAY"), 13, one.r or 1, one.g or .82, one.b or .3)
+          b.name:SetPoint("CENTER", b, "CENTER", 0, 0)
+          b.name:SetText(one.name)
+          W.Hover(b, .06)
+          if one.tip then W.Tip(b, one.name, one.tip) end
+          b:SetScript("OnClick", function()
+            words.pick(this.key)
+            list = words.list()
+            st.picked, seen = nil, nil
+            Fill()
+            Mark()
+            Look()
+          end)
+        end
+        Mark()
+      end
       wide:SetScript("OnShow", Look)
       Look()
     end
     return Build
   end
-  O.TABFIRST["UI layouts"] = { "readylayouts", "foreverlayouts", "foreverclassic", "classiclayouts", "sharedscreens", "layouts" }
+  O.TABFIRST["UI layouts"] = { "readylayouts", "pvplayouts", "foreverlayouts", "foreverclassic", "classiclayouts", "sharedscreens", "layouts" }
+  function FV.AddPage(key, title, words)
+    WORDS[key] = words
+    O:AddPage("UI layouts", key, title, Page(key))
+  end
   O:AddPage("UI layouts", "foreverlayouts", "Forever", Page("FOREVER"))
   O:AddPage("UI layouts", "foreverclassic", "Forever Classic", Page("FOREVERCLASSIC"))
   O:AddPage("UI layouts", "classiclayouts", "Classic", Page("CLASSIC"))

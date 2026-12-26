@@ -1385,6 +1385,7 @@ W.GUIDE = {
   ufpower = { "Your mana, rage or energy as a bar of its own.", "Keep it in the middle of your screen, near your spells.", "Turn it on, then move it in Move Frames." },
   sharedscreens = { "Screens other players made, as pictures.", "New ones show up right away, no update needed.", "Click one to use it. Your own screen is saved first." },
   readylayouts = { "Finished layouts for your class, one per spec.", "A clean screen in one click; your own layout is kept.", "Pick a picture, then Use this layout. Your screen is saved first." },
+  pvplayouts = { "Finished layouts for arenas, duels and battlegrounds.", "The enemy's cast, your focus and your killing blows where you see them.", "Pick Freestyle or a class on top, then a picture, then Use this layout." },
   foreverlayouts = { "Finished layouts in the style of Forever: one per class, nine for all.", "A screen unlike any other in one click; your buttons and settings stay.", "Pick a picture, then Use this layout. Your layout is saved first." },
   foreverclassic = { "The old round portraits in Forever's calm order.", "The game you know, tidied up.", "Pick a picture, then Use this layout. Your layout is saved first." },
   classiclayouts = { "Round portraits, gryphons and gold, in twelve arrangements.", "The look of 2004 with everything UpsiUI can do.", "Pick a picture, then Use this layout. Your layout is saved first." },

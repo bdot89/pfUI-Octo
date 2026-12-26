@@ -243,6 +243,7 @@
   <Include file="..\modules\gcdbar.lua"/>
   <Include file="..\modules\layouts-ready.lua"/>
   <Include file="..\modules\layouts-forever.lua"/>
+  <Include file="..\modules\layouts-pvp.lua"/>
   <Include file="..\modules\screens-share.lua"/>
   <Include file="..\modules\gcdbar-options.lua"/>
   <Include file="..\modules\bigwigs.lua"/>

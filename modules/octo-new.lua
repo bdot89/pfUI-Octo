@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "pvplayouts", page = "pvplayouts", ver = "2.1.0",
+    text = "PvP layouts: ten for everyone and two for every spec, with a big enemy cast bar, your focus, enemy players in a list and your killing blows (Layouts & Art > PvP)." },
   { id = "langwhat", page = "stgeneral", card = "What to translate", label = "What to translate", ver = "2.0.12",
     text = "Playing in another language: choose what is translated besides UpsiUI itself - the game's windows, names, quests, other add-ons (Settings > General)." },
   { id = "chattranslate", page = "chtranslate", ver = "2.0.5",
