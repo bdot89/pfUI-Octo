@@ -249,6 +249,17 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.9
+
+No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🇷🇺 **Half of UpsiUI missing in Russian:** one text that could not be translated could keep everything after it from starting: no map, no player frame, half the options, no Translator tab. Such a text stays in English now and the rest starts (thanks Лев).
+- 🩺 **`/upsiui check` says what failed:** a part that did not start, or a text that could not be translated, is named there. Send us a screenshot of it when something is missing.
+- 🎒 **Bags come back after Bagshui:** picking Bagshui switched our bags off and hid their page, so nothing could bring them back. The Bags page always stays now, and its switch really turns our bags on.
+- 💬 **Tooltips in combat:** hide those of players and NPCs, or every tooltip, while you fight. Tooltip > Where it shows. Off until you pick it.
+- ⚡ **Tooltips that vanish at once:** no slow fade when the mouse leaves. Same place, off until you turn it on.
+- 🔋 **Power bar:** it can fade out, and show only in combat or while it is not at rest. Unit Frames > Power bar.
+
 ## 📜 New in 2.0.8
 
 No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
