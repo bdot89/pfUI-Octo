@@ -1306,7 +1306,8 @@ end
 -- Respects the current UI-scale and calculates a real pixel based on
 -- the screen resolution and the 768px sized drawlayer.
 function pfUI.api.GetPerfectPixel()
-  if pfUI.pixel then return pfUI.pixel end
+  -- (26 Dec 2026: only a number; anything another add-on put there is worked out anew)
+  if type(pfUI.pixel) == "number" then return pfUI.pixel end
 
   -- (10 Dec 2026, user: "go over the whole UI and make it pixel perfect") Two things were off. The uiScale CVar only
   -- takes .64 - 1, so with an exact scale under .64 (1440p: .533, 4K: .356) the pixel was worked out for a scale that

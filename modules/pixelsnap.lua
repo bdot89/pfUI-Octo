@@ -23,6 +23,12 @@ pfUI:RegisterModule("pixelsnap", "vanilla:tbc", function ()
   N.Width = Width
 
   local function Sign(v, e) v = tonumber(v) or 0 return (v > 0 and e) or (v < 0 and -e) or 0 end
+  -- the width a border was made with. A frame of another add-on can answer every unknown field with a function (26 Dec 2026,
+  -- "pixelsnap.lua:33: attempt to perform arithmetic on a function value"): only a number written on the frame itself counts.
+  local function Made(f)
+    local e = rawget(f, "octoEdge")
+    return type(e) == "number" and e or nil
+  end
   function N.Edge(f)
     if not f or not f.GetBackdrop or not f.GetEffectiveScale then return end
     local flat = pfUI.edges[f] == "flat"
@@ -30,7 +36,7 @@ pfUI:RegisterModule("pixelsnap", "vanilla:tbc", function ()
     if not es or es <= 0 then return end
     local e = Width(es, flat)
     -- at the UI's own scale the border was right from the start
-    if not e or math.abs(e - (f.octoEdge or (flat and 1 or pfUI.pixel) or 1)) < .004 then return end
+    if not e or math.abs(e - (Made(f) or (flat and 1 or pfUI.pixel) or 1)) < .004 then return end
     local b = f:GetBackdrop()
     if type(b) ~= "table" or not b.edgeFile or not string.find(string.lower(b.edgeFile), "white8x8") then return end
     if (tonumber(b.edgeSize) or 0) > 3 then return end
@@ -149,7 +155,7 @@ pfUI:RegisterModule("pixelsnap", "vanilla:tbc", function ()
     GetPerfectPixel()
     if was and math.abs(was - pfUI.pixel) > .0001 then
       for f, kind in pairs(pfUI.edges) do
-        if kind ~= "flat" and not f.octoEdge then f.octoEdge = was end
+        if kind ~= "flat" and not Made(f) then f.octoEdge = was end
       end
     end
     N.Soon()

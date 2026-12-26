@@ -157,6 +157,14 @@ do
   pfUI.edges[f] = true
   N.Edge(f)
   ok(math.abs(f.bd.edgeSize - pfUI.api.ScreenPixel(f.es)) < 1e-6 and f.bd.insets.left < 0 and f.er == .2, "a bigger frame's border is one pixel at its own scale, colours kept")
+  -- (26 Dec 2026) another add-on's frame that answers every unknown field with a function stopped the whole pass
+  f.octoEdge, f.bd.edgeSize = nil, pfUI.pixel
+  setmetatable(f, { __index = function() return function() end end })
+  ok(pcall(N.Edge, f) and math.abs(f.bd.edgeSize - pfUI.api.ScreenPixel(f.es)) < 1e-6, "a frame whose unknown fields are functions gets its border too")
+  f.octoEdge = function() end
+  ok(pcall(N.Edge, f), "a function in the place of the border's width is no error")
+  pfUI.pixel = function() end
+  ok(pcall(N.Edge, f) and type(pfUI.pixel) == "number", "a pixel that is no number is worked out anew")
   pfUI.edges[f] = nil
 
   local m = { x = 10.3, y = -20.2 }
