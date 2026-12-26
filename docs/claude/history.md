@@ -2619,3 +2619,12 @@ tooltip lines, chat and error lines. Code keeps writing plain English; GetText s
   0x51E470 reads the list 0x51EA20 writes). Only for what the player picked, never for a missing add-on (2.0.6).
 - A NEW language file goes in ondemand\UpsiUI_<lang>\ and its .toc, never in init\env.xml (tests\waste.lua). MakeLangPack.pl writes into ondemand\ now.
 - O:FindLegacy compared names without any letter outside A-Z: in Russian and Chinese right-click settings found nothing. Asks in both languages now.
+
+## What to translate, channel spam, deleted language folders (26 Dec 2026, Лев; NOT seen in game)
+- `C.global.langgame / langnames / langquests / langaddons` ("1" = translated, the default), Settings > General > "What to translate" and the
+  language button's last line. `TL.Choose` reads them once at the start. Whose a text is: `TL.Whose` reads debugstack for the first file that is
+  not ours to pass it on, asked only while game or addons is off and only for a text that has a translation. tests\langwhat.lua (LANGWHAT=all|ui|names).
+- A hole right behind a letter ("Up%s", "death%s") only takes an ending: "Up%s" made "ДействуетsiUI". `TL.Keep(name)`: an add-on's name stays.
+- "You can only be in 10 channels at a time" over and over: the ranking engine's sender tried to join every 5 s for ever. Full = never asked; else
+  three tries, then every ten minutes. Same change in OctoRank and WhoDidIt (Board.lua).
+- Link-OnDemand.ps1 / link-ondemand.sh write what they put in to WTF\UpsiUI-extras.txt; what the player deleted stays away, "Add languages.bat" (-All) brings it back.

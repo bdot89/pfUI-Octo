@@ -201,9 +201,15 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("updatenotify", "vanilla:tbc"
     local n = string.lower(tostring(a9 or "") .. " " .. tostring(a4 or ""))
     return string.find(n, lowerName, 1, true) and true or nil
   end
+  -- (26 Dec 2026) all ten channels taken: the game would only say "You can only be in 10 channels at a time"
+  function RC.Full()
+    if not GetChannelName then return end
+    for i = 1, 10 do if (GetChannelName(i) or 0) == 0 then return end end
+    return true
+  end
   function RC.Join()
     if not RC.On() or not JoinChannelByName then return end
-    if not RC.Id() then pcall(JoinChannelByName, RC.NAME) end
+    if not RC.Id() and not RC.Full() then pcall(JoinChannelByName, RC.NAME) end
     for i = 1, (NUM_CHAT_WINDOWS or 7) do
       local cf = _G["ChatFrame" .. i]
       if cf and ChatFrame_RemoveChannel then pcall(ChatFrame_RemoveChannel, cf, RC.NAME) end

@@ -2551,7 +2551,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
   function MG.JoinRealm()
     if S().realm ~= "1" or S().share ~= "1" or not JoinChannelByName then return end
     local id = GetChannelName and GetChannelName(MG.CHANNEL)
-    if not id or id == 0 then pcall(JoinChannelByName, MG.CHANNEL) end
+    if (not id or id == 0) and not (pfUI.realmChannel and pfUI.realmChannel.Full()) then pcall(JoinChannelByName, MG.CHANNEL) end
     -- out of every chat window: it is only ever read by pfUI
     for i = 1, (NUM_CHAT_WINDOWS or 7) do
       local cf = _G["ChatFrame" .. i]

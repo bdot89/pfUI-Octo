@@ -31,6 +31,13 @@ try {
   # the translator on its own, with every Russian word file (25 Dec 2026)
   & $exe "tests/lang.lua" | Select-Object -Last 3
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  # "What to translate": everything, only UpsiUI, only names besides (26 Dec 2026)
+  foreach ($w in "all", "ui", "names") {
+    $env:LANGWHAT = $w
+    & $exe "tests/langwhat.lua"
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  }
+  Remove-Item Env:LANGWHAT
   # the packed names, spells and quest texts of the Russian add-ons beside this folder
   & $exe "tests/langpack.lua" | Select-Object -Last 3
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

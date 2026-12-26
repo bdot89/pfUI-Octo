@@ -175,6 +175,13 @@ Font for my language	Picks a font that has your client language's letters.
 #P	stgeneral	Scale, profiles and look
 #C	
 Scale, profiles and look	UI scale, named profiles for every character, and the character window's look.
+What to translate	For playing in another language than English. UpsiUI itself always follows the language you pick; here you choose what else does.
+#C	What to translate
+The game's windows and messages	The game's own windows, buttons, tooltips, chat messages and red errors.
+Names and spell texts	Names of items, spells, creatures, quests and zones, and what spells and items do.
+Quest texts and talk	What quests, creatures and books say.
+Other add-ons	The windows and messages of your other add-ons, as far as UpsiUI knows the words.
+#C	
 Options window	How this window itself looks (kept for your whole account).
 #C	Options window
 Octo mark behind the pages	The faint octopus emblem behind every page.

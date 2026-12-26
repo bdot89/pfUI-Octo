@@ -126,3 +126,33 @@ do
     OctoRankDB.opts.chronUse = nil
   end
 end
+
+-- (26 Dec 2026, Лев: "You can only be in 10 channels at a time", over and over) all ten channels taken: never asked to join; a
+-- channel that does not let us in: three tries, then every ten minutes
+do
+  local join, get, now, share = rawget(_G, "JoinChannelByName"), rawget(_G, "GetChannelName"), rawget(_G, "GetTime"), OctoRankDB.opts.shareBoard
+  local tries, full, t = 0, true, GetTime() + 5000
+  _G.JoinChannelByName = function() tries = tries + 1 end
+  _G.GetChannelName = function(c) if type(c) == "number" and full then return c, "Mine" .. c end return 0 end
+  _G.GetTime = function() return t end
+  OctoRankDB.opts.shareBoard = true
+  ok(pfUI.realmChannel.Full() == true, "all ten channels taken is seen")
+  OctoRank.Board:Join() pfUI.realmChannel.Join()
+  ok(tries == 0, "ten channels taken: no channel is joined (" .. tries .. ")")
+  full = false
+  OctoRank.Board:Join() pfUI.realmChannel.Join()
+  ok(tries == 2, "a free place: both are joined (" .. tries .. ")")
+  -- five minutes of something waiting to be sent
+  local tick
+  for _, f in ipairs(Mock.frames) do
+    local s = f.GetScript and f:GetScript("OnUpdate")
+    if s and OctoRank.frame == f then tick = s end
+  end
+  tries = 0
+  OctoRank.Board.QueueOut("x")
+  local a, me = rawget(_G, "arg1"), rawget(_G, "this")
+  if tick then for _ = 1, 600 do t = t + .5 _G.arg1, _G.this = .5, OctoRank.frame tick() end end
+  _G.arg1, _G.this = a, me
+  ok(tick and tries > 0 and tries <= 5, "not let in for five minutes: a few tries, not sixty (" .. tostring(tries) .. ")")
+  _G.JoinChannelByName, _G.GetChannelName, _G.GetTime, OctoRankDB.opts.shareBoard = join, get, now, share
+end

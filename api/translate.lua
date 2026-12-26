@@ -144,6 +144,23 @@ local function Raw(kind, s)
   return v
 end
 
+-- (26 Dec 2026, Лев: "Why is this addon translating my entire game? I only installed the Russian language for the addon";
+-- user: "options ingame ... what you can choose to translate") Settings > General > What to translate. UpsiUI itself always is;
+-- off[..] = left in English: game (the game's windows, tooltips and lines), names (items, spells, creatures ...), quests
+-- (quest texts and talk), addons (other add-ons). Read once, when the language starts: a change takes a reload.
+local off, limited = {}, nil
+TL.off = off
+function TL.Choose()
+  local g = pfUI_config and pfUI_config.global or {}
+  off.game, off.names = g.langgame == "0" or nil, g.langnames == "0" or nil
+  off.quests, off.addons = g.langquests == "0" or nil, g.langaddons == "0" or nil
+  limited = off.game or off.addons
+end
+-- what is not wanted need not stay in memory
+local function Drop()
+  if pack and off.names then pack.names, pack.spells = nil, nil end
+end
+
 -- the name of an item, a creature, an object, a quest, a zone, a spell ("Gossamer Tunic of the Bear" too)
 function TL.PackName(s)
   if not pack or len(s) < 3 or len(s) > 120 then return end
@@ -278,7 +295,7 @@ function TL.Bare(s) return (gsub(lower(s), "[^%a%d%$]", "")) end
 -- what a quest, a creature or a book says: the game put the player's name, class and race into it
 local me
 function TL.PackText(s)
-  if not pack or len(s) < 8 or not Texts() then return end
+  if not pack or off.quests or len(s) < 8 or not Texts() then return end
   if not me then
     if not UnitName or not UnitName("player") then return end
     me = { name = UnitName("player"), race = UnitRace("player") or "", class = UnitClass("player") or "", her = UnitSex("player") == 3 }
@@ -347,6 +364,7 @@ for w in string.gfind("of the and a an for in to with from on by at or no his he
 -- "%s is on %d" as a pattern, its plain pieces, how many plain letters it has
 local function Shape(en, ru)
   local pat, pieces, letters, holes, at = "^", {}, 0, 0, 1
+  local glued -- holes right behind a letter: only an ending goes in there ("death%s"), "Up%s" is not "UpsiUI"
   while true do
     local a, b = find(en, "%%[^%%]?", at)
     -- a "%" that is no hole ("5% more", "%%")
@@ -372,6 +390,10 @@ local function Shape(en, ru)
       at = -b + 1
     else
       holes = holes + 1
+      if sub(en, b, b) == "s" and find(plain, "%a$") and not find(plain, "|r$") and not find(plain, "|c%x%x%x%x%x%x%x%x$") then
+        glued = glued or {}
+        glued[holes] = true
+      end
       pat = pat .. (sub(en, b, b) == "s" and "(.-)" or "(%-?[%d%.,]+)")
       at = b + 1
     end
@@ -389,7 +411,7 @@ local function Shape(en, ru)
     p = gsub(p, "|c%x%x%x%x%x%x%x%x", " ")
     for w in string.gfind(p, "%a%a+") do if not SMALL[lower(w)] then weak = false end end
   end
-  return { en = en, ru = ru, pat = pat .. "$", pieces = pieces, letters = letters, holes = holes, weak = weak }
+  return { en = en, ru = ru, pat = pat .. "$", pieces = pieces, letters = letters, holes = holes, weak = weak, glued = glued }
 end
 TL.Shape = Shape
 
@@ -484,6 +506,13 @@ local function FitShape(s, depth)
           if fits and sh.weak then
             local got = { find(s, sh.pat) }
             for i = 3, getn(got) do if find(got[i], "%a%a") then fits = false break end end
+          end
+          if fits and sh.glued then
+            local got = { find(s, sh.pat) }
+            for i in pairs(sh.glued) do
+              local g = got[i + 2]
+              if g and g ~= "s" and g ~= "es" and find(g, "^%a") then fits = false break end
+            end
           end
           if fits and find(s, sh.pat) then best = sh end
         end
@@ -718,6 +747,10 @@ end
 
 -- a player's name is no word to translate
 local checked = {}
+-- an add-on's name either (modules\addons.lua)
+function TL.Keep(s)
+  if type(s) == "string" and s ~= "" and words then names[s] = true end
+end
 -- (a head of its own in front of what a spell does: "Use: ", " (2 Min Cooldown)")
 function TL.Mark(m)
   local _, _, a, mid, b = find(m, "^(%s*)(.-)(%s*)$")
@@ -774,6 +807,47 @@ end
 local english = {}   -- font string or button -> the English it was given (only while it shows another text)
 local shown = {}     -- ... and what it shows instead
 TL.English = english -- (for the tests)
+------------------------------------------------------------------ whose text it is
+
+-- Only asked while the game's windows or other add-ons are to stay English, and only for a text that has a translation: the
+-- file that set it. ours: files of our own that only pass a text on (the chat's hooks)
+local PASS = { ["translate.lua"] = 1 }
+local HOOKS = { ["chat.lua"] = 1, ["chat-bar.lua"] = 1, ["chat-plus.lua"] = 1, ["chatcopy.lua"] = 1, ["chat-whispers.lua"] = 1, ["client.lua"] = 1 }
+local home
+local function Whose(chat)
+  if type(debugstack) ~= "function" then return "ui" end
+  local ok, st = pcall(debugstack, 2, 14, 0)
+  if not ok or type(st) ~= "string" then return "ui" end
+  if not home then
+    local _, _, dir = find(pfUI_DIR or "", "([^\\/]+)[\\/]*$")
+    home = lower(dir or "UpsiUI") .. "\\"
+  end
+  local seen
+  for line in string.gfind(st, "[^\n]+") do
+    line = lower(line)
+    local _, _, path, file = find(line, "^(.-([%w_%-%.]+%.[lx][um][al])):")
+    if path and not PASS[file] then
+      if find(path, home, 1, true) then
+        if not (chat and HOOKS[file]) then return "ui" end
+        seen = true
+      elseif find(path, "framexml", 1, true) or find(path, "blizzard_", 1, true) then return "game"
+      else return "addons" end
+    end
+  end
+  return seen and "ui" or "game"
+end
+TL.Whose = Whose
+-- a text of the game's while its windows stay English: the names, spells and quests in it still go their own way
+local function OnlyNames(s)
+  return TL.PackName(s) or TL.PackText(s) or TL.Does(s) or s
+end
+local owner = setmetatable({}, { __mode = "k" })
+local function May(who, s, v)
+  if not off[who] then return v end
+  if who == "game" then return OnlyNames(s) end
+  return s
+end
+
 local bad, good, letters
 local rawSetFont, rawGetFont
 
@@ -844,6 +918,10 @@ local function WrapText(idx, isFont)
     local v = s
     if type(s) == "string" then
       v = Tr(s)
+      if limited and v ~= s then
+        if not owner[self] then owner[self] = Whose() end
+        v = May(owner[self], s, v)
+      end
       if v ~= s then english[self], shown[self] = s, v
       elseif english[self] then english[self], shown[self] = nil, nil end
       if TL.missed and v == s then TL.missed[self] = s end
@@ -894,7 +972,8 @@ Record("CheckButton")
 -- a tooltip the game filled itself (an item, a spell, a unit): its lines, once it is there
 local TIPS = { "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "WorldMapTooltip" }
 local own = {}
-function TL.Tip(tip)
+local kept = {}          -- a line that stays English -> its text (another call's lines are not asked again)
+function TL.Tip(tip, who, fresh)
   local name = own[tip]
   local n = name and tip.NumLines and tip:NumLines()
   if type(n) ~= "number" then return end
@@ -905,8 +984,14 @@ function TL.Tip(tip)
       local idx = fs and Index_(fs)
       if idx and idx.octoGetText then
         local s = idx.octoGetText(fs)
-        if s and s ~= "" and shown[fs] ~= s then
+        if fresh then kept[fs] = nil end
+        if s and s ~= "" and shown[fs] ~= s and kept[fs] ~= s then
           local v = Tr(s)
+          if limited and v ~= s then
+            who = who or Whose()
+            v = May(who, s, v)
+            if v == s then kept[fs] = s end
+          end
           if v ~= s then
             english[fs], shown[fs] = s, v
             idx.octoSetText(fs, v)
@@ -948,12 +1033,12 @@ local function WrapTips()
   if not idx or idx.octoTips then return end
   idx.octoTips = true
   for _, m in ipairs({ "SetText", "AddLine" }) do
-    local raw = idx[m]
+    local raw, fresh = idx[m], m == "SetText"
     if m == "AddLine" then rawAddLine = raw end
     if type(raw) == "function" then
       idx[m] = function(self, s, a, b, c, d, e)
         raw(self, s, a, b, c, d, e)
-        if own[self] then TL.Tip(self) end
+        if own[self] then TL.Tip(self, nil, fresh) end
       end
     end
   end
@@ -969,7 +1054,7 @@ local function WrapTips()
     if type(raw) == "function" then
       idx[m] = function(self, a, b, c, d, e)
         local r1, r2, r3, r4 = raw(self, a, b, c, d, e)
-        if own[self] and TL.Tip(self) then
+        if own[self] and TL.Tip(self, "game", true) then
           if ITEMS[method] then EnglishName(self) end
           if self:IsShown() then self:Show() end
         end
@@ -983,7 +1068,7 @@ local function WrapTips()
   local function Now()
     -- (who it is comes first: his name and guild are no words)
     if TL.NameUnit then TL.NameUnit("mouseover") end
-    if TL.Tip(GameTooltip) and GameTooltip:IsShown() then GameTooltip:Show() end
+    if TL.Tip(GameTooltip, "game", event == "UPDATE_MOUSEOVER_UNIT") and GameTooltip:IsShown() then GameTooltip:Show() end
   end
   f:SetScript("OnEvent", Now)
   f:SetScript("OnShow", Now)
@@ -1052,7 +1137,9 @@ function TL.Line(s)
     local v = Says(s)
     if v then return v end
   end
-  return Links(Tr(s))
+  local v = Tr(s)
+  if limited and v ~= s then v = May(Whose(true), s, v) end
+  return Links(v)
 end
 local function WrapLines(frame)
   if not frame or frame.octoLines or type(frame.AddMessage) ~= "function" then return end
@@ -1086,6 +1173,7 @@ end
 -- TL.game (env\game_names.lua): the names of the game's texts and buttons, "" = the client's own files, else the add-on
 -- that brings them (Blizzard_TalentUI ...). The game wrote them before we were there.
 function TL.GameTexts(addon)
+  if off.game then return end
   local src = TL.game and TL.game[addon]
   if not src then return end
   TL.game[addon] = nil
@@ -1127,6 +1215,7 @@ function TL.LoadPack()
   local missed = TL.missed
   TL.missed = nil
   local had = TL.Load(name)
+  Drop()
   if Missing() and not had then
     TL.Words(words)
     for o, s in pairs(missed or {}) do if Tr(s) ~= s then pcall(o.SetText, o, s) end end
@@ -1183,7 +1272,9 @@ function TL.Start(lang)
   TL.lang, TL.into = lang, t
   TL.UNITS = TL.UNITWORDS[lang]
   TL.missed = {}
+  TL.Choose()
   if TL.Load("UpsiUI_" .. lang) then TL.missed = nil end
+  Drop()
   -- UpsiQuest's words (pfquest\locales.lua); UpsiUI's own go first
   local make = quest and loadstring("return {" .. quest .. "}")
   if make then for en, v in pairs(make()) do if rawget(t, en) == nil then t[en] = v end end end
@@ -1208,7 +1299,7 @@ function TL.Start(lang)
     end
     WrapText(idx, p[3] == "FontString")
   end
-  Globals()
+  if not off.game then Globals() end
   local who = CreateFrame("Frame")
   for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "PARTY_MEMBERS_CHANGED",
     "RAID_ROSTER_UPDATE", "GUILD_ROSTER_UPDATE", "FRIENDLIST_UPDATE", "WHO_LIST_UPDATE", "MAIL_INBOX_UPDATE" }) do who:RegisterEvent(e) end
@@ -1221,7 +1312,7 @@ function TL.Start(lang)
   TL.WrapRef()
   for o, s in pairs(list) do if Tr(s) ~= s then pcall(o.SetText, o, s) end end
   TL.GameTexts("")
-  if GameMenuFrame then
+  if GameMenuFrame and not off.game then
     local on = CreateFrame("Frame", nil, GameMenuFrame)
     on:SetScript("OnShow", function() pcall(Menu) end)
     pcall(Menu)

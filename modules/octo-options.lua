@@ -1958,9 +1958,12 @@ X.NAV_W = NAV_W
     arrow:SetPoint("RIGHT", lang, "RIGHT", -7, 0)
     local opts = {}
     for _, l in ipairs(O.LANGS) do table.insert(opts, { key = l[1], label = l[2] }) end
+    table.insert(opts, { key = "what", label = "What to translate..." })
     lang:SetScript("OnClick", function()
       GameTooltip:Hide()
-      if not lang.menu then lang.menu = W.Menu(lang, opts, 170, function(k) O.SetLanguage(k) end) end
+      if not lang.menu then lang.menu = W.Menu(lang, opts, 170, function(k)
+        if k == "what" then O:Open("stgeneral") else O.SetLanguage(k) end
+      end) end
       local open = lang.menu:IsShown()
       W.CloseMenus()
       if not open then lang.menu:Show() end
@@ -3647,7 +3650,7 @@ X.NAV_W = NAV_W
       { "Tools", { "DucielPerf*", "Measure" } } },
     stnampower = { { "Spell queue", { "Spell queue", "Channels", "Ground spells" } }, { "Safety", { "Safety" } },
       { "Extras", { "Chat bubbles", "Extras" } }, { "Advanced", { "Fine tuning*", "Unit events*" } } },
-    stgeneral = { { "This window", { "Options window", "Character window" } }, { "UI scale", { "UI scale" } }, { "Profiles", { "Profiles" } } },
+    stgeneral = { { "This window", { "What to translate", "Options window", "Character window" } }, { "UI scale", { "UI scale" } }, { "Profiles", { "Profiles" } } },
     stmovers = { { "Layout mode", { "Layout mode", "Picked frames", "Game windows" } }, { "Opacity", { "Opacity" } } },
     weirdutils = { { "What it brings", { "What WeirdUtils brings", "Logs" } }, { "World markers", { "World markers", "Marker bar" } } },
     dotgeneral = { { "Display", { "Display", "Your target", "Window and clicks" } }, { "Debuffs", { "Debuff border", "Debuff order", "Debuff timer" } },
@@ -3736,6 +3739,17 @@ X.NAV_W = NAV_W
       { "Run setup again", "Profile, layout and chat in steps", "Interface\\Icons\\INV_Misc_Book_11",
         function() if pfUI.firstrun then g:Hide() pfUI.firstrun:Restart() end end, "go" },
     })
+    -- (26 Dec 2026, Лев: "Why is this addon translating my entire game?") api\translate.lua TL.Choose
+    W.Card(p, "What to translate", { tip = "For playing in another language than English. UpsiUI itself always follows the language you pick; here you choose what else does." })
+    W.Note(p, "Switch all four off and only UpsiUI is translated, the game stays as it is. Changes count after a reload.")
+    local function Lang(key, label, tip)
+      W.Check(p, label, tip, function() return C.global[key] ~= "0" end,
+        function(v) C.global[key] = v and "1" or "0" pfUI.gui.settingChanged = true end)
+    end
+    Lang("langgame", "The game's windows and messages", "The game's own windows, buttons, tooltips, chat messages and red errors.")
+    Lang("langnames", "Names and spell texts", "Names of items, spells, creatures, quests and zones, and what spells and items do.")
+    Lang("langquests", "Quest texts and talk", "What quests, creatures and books say.")
+    Lang("langaddons", "Other add-ons", "The windows and messages of your other add-ons, as far as UpsiUI knows the words.")
     W.Card(p, "Options window", { tip = "How this window itself looks (kept for your whole account)." })
     W.Check(p, "Octo mark behind the pages", "The faint octopus emblem behind every page.",
       function() return B.Store().mark ~= false end,

@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "langwhat", page = "stgeneral", card = "What to translate", label = "What to translate", ver = "2.0.12",
+    text = "Playing in another language: choose what is translated besides UpsiUI itself - the game's windows, names, quests, other add-ons (Settings > General)." },
   { id = "chattranslate", page = "chtranslate", ver = "2.0.5",
     text = "Chat translator: lines in another language get their translation right under them, and a button turns what you write into theirs (Chat > Translator). Off until you turn it on." },
   { id = "langenglish", page = "stgeneral", card = "Options window", label = "Item's English name in tooltips", ver = "2.0.5",

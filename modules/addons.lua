@@ -265,6 +265,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("addons", "vanilla:tbc", func
     stale = nil
     for i=1, GetNumAddOns() do
       local aname, atitle, anote = GetAddOnInfo(i)
+      -- (26 Dec 2026, Лев: "ДействуетsiUI") an add-on's name is a name in every language
+      if pfUI.lang.Keep then pfUI.lang.Keep(atitle) end
       local aauthor = GetAddOnMetadata(aname, "Author")
       local aversion = GetAddOnMetadata(aname, "Version")
 
