@@ -249,6 +249,14 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.10
+
+No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 💬 **Empty chat in Russian:** with UpsiQuest switched off (for example because you use Questie), no line at all showed in chat, not even the answer of `/upsiui check`. It was also behind the half missing UpsiUI of 2.0.8 (thanks Лев).
+- 🧩 **Chat next to other add-ons:** the same could happen in English when another add-on also changes the chat windows and UpsiQuest is off.
+- 🔗 **Links in chat:** clicked item and quest links work properly in Russian with UpsiQuest off, too.
+
 ## 📜 New in 2.0.9
 
 No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
