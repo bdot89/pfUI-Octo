@@ -249,6 +249,16 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.12
+
+No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🌍 **Choose what gets translated:** Settings > General > What to translate, or the language button at the bottom. Switch the game's windows, names and spell texts, quests and other add-ons on or off; with all four off only UpsiUI is in your language (thanks Лев).
+- 📢 **"You can only be in 10 channels at a time":** UpsiUI no longer fills the chat with this when all your channels are taken.
+- 🏷️ **Add-on names stay as they are:** the add-on list showed "ДействуетsiUI" in Russian.
+- 🗑️ **Deleted language folders stay deleted:** the ones you remove from `Interface\AddOns` are no longer put back at every start. `Add languages.bat` brings them back. After this update they may appear one last time.
+- 🔧 **Error at login:** "pixelsnap.lua:33: attempt to perform arithmetic on a function value" is gone, and all borders are sharp again next to the add-on that caused it.
+
 ## 📜 New in 2.0.11
 
 No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
