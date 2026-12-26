@@ -350,5 +350,7 @@ add({
 ["|cff55ff55Built in|r - UpsiUI runs it   |cffffffff%s|r online on the realm channel%s"] = "|cff55ff55Встроено|r - учёт ведёт UpsiUI   в канале мира в сети: |cffffffff%s|r%s",
 ["|cffffd100WhoDidIt|r runs it (UpsiUI's copy stands aside - the times are copied both ways)   |cffffffff%s|r online on the realm channel%s"] = "|cffffd100WhoDidIt|r ведёт учёт (копия в UpsiUI уступает; время копируется в обе стороны)   в канале мира в сети: |cffffffff%s|r%s",
 ["|cffffd100The OctoRank add-on|r runs it (the same save as UpsiUI's; you can switch the add-on off)   |cffffffff%s|r online on the realm channel%s"] = "|cffffd100Аддон OctoRank|r ведёт учёт (сохранение то же, что у UpsiUI; аддон можно выключить)   в канале мира в сети: |cffffffff%s|r%s",
+["the stack could not be split"] = "не удалось разделить стопку",
+["it is locked in your bags"] = "предмет заблокирован в сумках",
 })
 ]])

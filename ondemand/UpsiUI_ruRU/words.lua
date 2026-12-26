@@ -13101,6 +13101,7 @@ add("ruRU", {
 ["it did not arrive whole"]="данные дошли не полностью",
 ["it goes on when you are alive again"]="наденется, когда вы оживёте",
 ["it goes on when your cast ends"]="наденется, когда закончится применение заклинания",
+["it is locked in your bags"]="предмет заблокирован в сумках",
 ["it needs ClassicAPI 1.15.8 or newer"]="нужен ClassicAPI 1.15.8 или новее",
 ["it needs a name"]="нужно название",
 ["it stepped aside"]="он уступил место другому аддону",
@@ -13553,9 +13554,10 @@ add("ruRU", {
 ["the size of the whole interface (Right-click: pixel perfect)"]="размер всего интерфейса (правый щелчок: точно по пикселям)",
 ["the size of"]="размер как у",
 ["the specs window could not open (%s), so the device's own menu is shown."]="не удалось открыть окно специализаций (%s), поэтому показано собственное меню устройства.",
-["the start date must be YYYY-MM-DD."]="дата начала должна быть в формате ГГГГ-ММ-ДД.",
 })
 add("ruRU", {
+["the stack could not be split"]="не удалось разделить стопку",
+["the start date must be YYYY-MM-DD."]="дата начала должна быть в формате ГГГГ-ММ-ДД.",
 ["the stress test waits until you are out of the fight."]="тест нагрузки начнётся только вне боя.",
 ["the talents did not change, so gear and bars were left as they are."]="таланты не изменились, поэтому экипировка и панели остались прежними.",
 ["the translation service does not answer. The translator rests and tries again by itself (Chat > Translator)."]="служба перевода не отвечает. Переводчик отдыхает и потом попробует снова сам (Чат > Переводчик).",
@@ -14054,10 +14056,10 @@ add("ruRU", {
 ["|cffafafaf(%s)|r |cffffd200%s|r deposited %s"]="deposited",
 ["|cffafafaf(%s)|r |cffffd200%s|r destroyed %s"]="destroyed",
 ["|cffafafaf(%s)|r |cffffd200%s|r unlocked Guild Bank for %s"]="unlocked Guild Bank for",
-["|cffafafaf(%s)|r |cffffd200%s|r unlocked a Guild Tab with Guild Money for %s"]="unlocked a Guild Tab with Guild Money for",
-["|cffafafaf(%s)|r |cffffd200%s|r unlocked a Guild Tab with Personal Money for %s"]="unlocked a Guild Tab with Personal Money for",
 })
 add("ruRU", {
+["|cffafafaf(%s)|r |cffffd200%s|r unlocked a Guild Tab with Guild Money for %s"]="unlocked a Guild Tab with Guild Money for",
+["|cffafafaf(%s)|r |cffffd200%s|r unlocked a Guild Tab with Personal Money for %s"]="unlocked a Guild Tab with Personal Money for",
 ["|cffafafaf(%s)|r |cffffd200%s|r |cffff2020withdrew|r %s"]="withdrew",
 ["|cffcc3333C stack overflow, from:|r %s"]="|cffcc3333Переполнение стека C, источник:|r %s",
 ["|cffcc99ffTrying it: faded for %d more seconds.|r"]="|cffcc99ffПроба: погашено ещё на %d с.|r",

@@ -843,12 +843,25 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction", "vanilla", functio
     st.p[key] = { bid = bid / size, buyout = (tonumber(buyout) or 0) / size, size = size, hours = tonumber(hours) or 24 }
     return true
   end
+  -- a free place for a split-off part. (26 Dec 2026, Deathanu: "stack size 1 ... just stuck") Never a quiver, soul or
+  -- profession bag: the game does not let the item in, and the same place was tried for ever. bag 0 is the backpack
+  function AH.FamilyOf(bag) return GetBagFamily(bag) end
   local function Free()
+    local b, s
     for bag = 0, 4 do
-      for slot = 1, (GetContainerNumSlots(bag) or 0) do
-        if not GetContainerItemLink(bag, slot) then return bag, slot end
+      local kind = AH.FamilyOf(bag)
+      if kind == "BAG" or kind == nil then
+        for slot = 1, (GetContainerNumSlots(bag) or 0) do
+          if not GetContainerItemLink(bag, slot) then
+            if kind == "BAG" then return bag, slot end
+            -- (a bag the client cannot name yet: only when nothing else is free)
+            if not b then b, s = bag, slot end
+            break
+          end
+        end
       end
     end
+    return b, s
   end
   local function EndJob(why)
     local j = AH.job
@@ -874,10 +887,20 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction", "vanilla", functio
     end
     j.idle = 0
     if j.left < 1 then EndJob() return end
+    -- splits that came to nothing (put together again by another add-on, refused by the server)
+    if (j.tries or 0) >= 8 then EndJob("the stack could not be split") return end
     local _, bags = AH.Bags()
     local e = bags[j.key]
     if not e or e.total < j.size then EndJob("no more in your bags") return end
-    for _, s in ipairs(e.slots) do if s.locked then j.hold = now + .1 return end end
+    for _, s in ipairs(e.slots) do
+      if s.locked then
+        j.lockAt = j.lockAt or now
+        if now - j.lockAt > 10 then EndJob("it is locked in your bags") return end
+        j.hold = now + .1
+        return
+      end
+    end
+    j.lockAt = nil
     -- a stack of the right size: up it goes
     for _, s in ipairs(e.slots) do
       if s.count == j.size then
@@ -888,7 +911,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction", "vanilla", functio
         if not name then EndJob("it cannot be auctioned") return end
         StartAuction(j.bid, j.buyout, j.minutes)
         if AH.onPosted then AH.onPosted(j) end
-        j.left, j.posted = j.left - 1, j.posted + 1
+        j.left, j.posted, j.tries = j.left - 1, j.posted + 1, 0
         j.hold = now + .15
         if AH.onChange then AH.onChange() end
         return
@@ -901,6 +924,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction", "vanilla", functio
         if not fb then EndJob("no free bag slot to split a stack") return end
         SplitContainerItem(s.bag, s.slot, j.size)
         PickupContainerItem(fb, fs)
+        j.tries = (j.tries or 0) + 1
         j.hold = now + .25
         return
       end
@@ -915,6 +939,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("auction", "vanilla", functio
     if a and b then
       PickupContainerItem(a.bag, a.slot)
       PickupContainerItem(b.bag, b.slot)
+      j.joins = (j.joins or 0) + 1
+      if j.joins > 60 then ClearCursor() EndJob("stacks of that size cannot be made") return end
       j.hold = now + .25
       return
     end

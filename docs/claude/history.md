@@ -2628,3 +2628,7 @@ tooltip lines, chat and error lines. Code keeps writing plain English; GetText s
 - "You can only be in 10 channels at a time" over and over: the ranking engine's sender tried to join every 5 s for ever. Full = never asked; else
   three tries, then every ten minutes. Same change in OctoRank and WhoDidIt (Board.lua).
 - Link-OnDemand.ps1 / link-ondemand.sh write what they put in to WTF\UpsiUI-extras.txt; what the player deleted stays away, "Add languages.bat" (-All) brings it back.
+
+## Auction posting stuck at "0 up" (26 Dec 2026, Deathanu; NOT seen in game)
+Stack size 1 splits a bigger stack into a free place, and `Free()` took the first one it saw, a quiver's or soul bag's too: refused by the game,
+tried for ever. Now normal bags only (AH.FamilyOf); a stack that does not split (8 tries) or stays locked (10 s) ends the job with the reason.

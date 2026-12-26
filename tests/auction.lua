@@ -228,6 +228,62 @@ can = AH.Post("2589", 12, 1, 100, 0, 24)
 for i = 1, 30 do now = now + .3 AH.PostTick(now) end
 ok(can and table.getn(started) == 1 and started[1][1] == 12 and started[1][3] == 0, "two small stacks joined into the one asked for, no buyout")
 
+-- (26 Dec 2026, Deathanu: "If i choose stack size 1 or 1 x 1, it seems just stuck") the first free slot was in a quiver: the game
+-- refuses the split item there, and it was tried again for ever
+do
+  local keepBag1, pickup, split = bags[1], _G.PickupContainerItem, _G.SplitContainerItem
+  local quiver = true
+  local function Fam(b) return b == 0 and "BAG" or b == 1 and (quiver and "QUIVER" or "BAG") or "BAG" end
+  local keepFam = AH.FamilyOf
+  AH.FamilyOf = Fam
+  local last = pfUI_cache.auction["Octo-Horde"].p
+  pfUI_cache.auction["Octo-Horde"].p = {}
+  _G.PickupContainerItem = function(bag, slot)
+    if quiver and bag == 1 and cursor then return end   -- (the item stays on the cursor)
+    return pickup(bag, slot)
+  end
+  local note
+  local keepNote = AH.onNote
+  AH.onNote = function(s) note = s end
+  -- a pack with one stack of two and no free place but in the quiver
+  local pack = bags[0]
+  local function Fill()
+    bags[0], bags[1] = {}, { false, false }
+    for i = 1, table.getn(pack) do bags[0][i] = { 2592, 1 } end
+    bags[0][1] = { 2589, 2 }
+  end
+  local real = _G.ClearCursor
+  _G.ClearCursor = function() if cursor and cursor.split then bags[0][1][2] = bags[0][1][2] + cursor.n end cursor = nil end
+  Fill() cursor, sellSlot, started = nil, nil, {}
+  ok(AH.Post("2589", 1, 2, 100, 200, 24), "a stack of two as two singles")
+  for i = 1, 400 do now = now + .1 AH.PostTick(now) end
+  ok(not AH.job and note and string.find(note, "no free bag slot", 1, true), "only a quiver has room: it stops and says why (" .. tostring(note) .. ")")
+  bags[0][2] = false
+  bags[1], cursor, sellSlot, started, note = { false }, nil, nil, {}, nil
+  bags[0][1] = { 2589, 2 }
+  AH.Post("2589", 1, 2, 100, 200, 24)
+  for i = 1, 400 do now = now + .1 AH.PostTick(now) end
+  ok(not AH.job and table.getn(started) == 2, "a free place in the pack: both go up (" .. table.getn(started) .. ")")
+  -- every split comes to nothing (another add-on puts the stack together again)
+  bags[0][1], bags[0][2], started, note = { 2589, 2 }, false, {}, nil
+  _G.SplitContainerItem = function() end
+  AH.Post("2589", 1, 2, 100, 200, 24)
+  for i = 1, 400 do now = now + .1 AH.PostTick(now) end
+  ok(not AH.job and note and string.find(note, "could not be split", 1, true), "a stack that does not split: it stops and says why (" .. tostring(note) .. ")")
+  _G.SplitContainerItem, _G.PickupContainerItem, _G.ClearCursor, AH.onNote, AH.FamilyOf = split, pickup, real, keepNote, keepFam
+  -- a locked stack that never unlocks
+  local gi = _G.GetContainerItemInfo
+  _G.GetContainerItemInfo = function(b, s) local t, c = gi(b, s) return t, c, 1 end
+  AH.onNote = function(s) note = s end
+  bags[0][1], note = { 2589, 2 }, nil
+  AH.Post("2589", 1, 2, 100, 200, 24)
+  for i = 1, 400 do now = now + .1 AH.PostTick(now) end
+  ok(not AH.job and note and string.find(note, "locked", 1, true), "a stack that stays locked: it stops and says why (" .. tostring(note) .. ")")
+  _G.GetContainerItemInfo, AH.onNote = gi, keepNote
+  bags[0], bags[1], cursor, sellSlot, AH.job = pack, keepBag1, nil, nil, nil
+  pfUI_cache.auction["Octo-Horde"].p = last
+end
+
 -- your auctions
 view = { { "Linen Cloth", 2589, 10, 900, 1000, 950, "Me" }, { "Linen Cloth", 2589, 10, 900, 1000, 0, "Me" } }
 local owned = AH.Owned()
