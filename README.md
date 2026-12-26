@@ -249,6 +249,14 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.0.14
+
+No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 📬 **Sending several items next to another mail add-on:** with the "Mail" add-on switched on, two mailboxes ran at once and items did not go on the mail. UpsiUI's mailbox now steps aside for it, as it already did for TurtleMail and Postal (thanks F...).
+- 🖱️ **Right-click to attach:** with TurtleMail or "Mail", UpsiUI's own right-click no longer gets in the way.
+- 💡 UpsiUI's mailbox sends many items at once by itself. To use it, switch the other mail add-on off: the Mail page in the options has a button for it.
+
 ## 📜 New in 2.0.13
 
 No new files since 2.0.5: `/reload` is enough. Coming from an older version, close the game completely first.

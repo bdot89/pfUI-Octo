@@ -4,7 +4,7 @@
 ## Notes: Your whole interface in one addon, for OctoWoW: frames, bars, nameplates, meters, combat text, layouts. Formerly pfUI Octo, based on pfUI by Shagu.
 ## Notes-ruRU: Полная замена пользовательского интерфейса.
 ## Version: 5.5.4
-## X-Octo-Version: 2.0.13
+## X-Octo-Version: 2.0.14
 ## X-Octo-Launcher: https://github.com/bdot89/UpsiUI
 ## X-pfQuest-Version: 8.0.51
 ## X-pfQuest-Turtle-Version: 1.0.39
