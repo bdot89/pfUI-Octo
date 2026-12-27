@@ -278,15 +278,42 @@ pfUI:RegisterModule("turtle-wow", "vanilla", function ()
   -- (26 Dec 2026, Лев: "InspectTalentsFrame.lua:34: attempt to index field `?' (a nil value)") The game's talents page of the
   -- inspect window asks for the class of the TARGET, whoever is inspected: with no target (a group member inspected from
   -- the menu of the group frame while this page was the last one open) there is none. Nothing to show then, and no error.
+  -- (27 Dec 2026, Лев had a druid and a warlock targeted: not explained, the game's list has both.) With a player targeted
+  -- the page asks again for a second, then says in the chat what is missing: never just an empty page.
   HookAddonOrVariable("Blizzard_InspectUI", function()
     local show = _G.InspectTalentsFrame_OnShow
     if type(show) ~= "function" then return end
-    _G.InspectTalentsFrame_OnShow = function()
-      local _, class = UnitClass("target")
-      local data = class and type(_G.Turtle_TalentsData) == "table" and _G.Turtle_TalentsData[class]
-      if type(data) == "table" and data[1] and data[2] and data[3] then return show() end
-      if _G.TWTalentFrame then _G.TWTalentFrame:Hide() end
+    local tries, waiting, told = 0, nil, nil
+    local Page
+    local function Again()
+      waiting = nil
+      if _G.InspectTalentsFrame and _G.InspectTalentsFrame:IsVisible() then Page() end
     end
+    Page = function()
+      local name, class = UnitClass("target")
+      local list = _G.Turtle_TalentsData
+      local data = class and type(list) == "table" and list[class]
+      if type(data) == "table" and data[1] and data[2] and data[3] then
+        tries = 0
+        return show()
+      end
+      if _G.TWTalentFrame then _G.TWTalentFrame:Hide() end
+      if not UnitExists("target") or not UnitIsPlayer("target") then tries = 0 return end
+      if tries < 5 then
+        tries = tries + 1
+        if not waiting then waiting = true QueueFunction(Again) end
+        return
+      end
+      tries = 0
+      if told then return end
+      told = true
+      local n = 0
+      if type(list) == "table" then for _ in pairs(list) do n = n + 1 end end
+      DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. string.format(
+        T["The game's talents page has nothing for this player. Please send this line to Upsilon: class %s, %s, list %d."],
+        tostring(name), tostring(class), n))
+    end
+    _G.InspectTalentsFrame_OnShow = Page
   end)
 
   -- add skin to twow's talent inspect frame

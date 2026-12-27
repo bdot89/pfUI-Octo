@@ -250,6 +250,12 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.1.2
+
+No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🔍 **Inspecting someone's talents:** when the game does not know the class of the player you targeted, the talent page asks again for a second. If it still gets nothing, one line in your chat says what is missing, so please send that line in; before, the page stayed empty without a word (thanks Lev).
+
 ## 📜 New in 2.1.1
 
 No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.

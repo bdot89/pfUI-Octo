@@ -10427,6 +10427,7 @@ add("ruRU", {
 ["The game's own numbers over units. Invisible hides them."]="Собственные числа игры над юнитами. «Невидимый» скрывает их.",
 ["The game's own portraits, map, buffs and cast bar in Forever's calm, with clean buttons. Any class can use them, with its own spells. Only looks and places change: buttons, macros, click casting, gear sets and totem sets stay yours. Your own layout is saved first."]="Портреты, карта, баффы и полоса заклинаний самой игры в спокойствии Forever, с чистыми кнопками. Подходят любому классу, со своими заклинаниями. Меняются только вид и места: кнопки, макросы, применение щелчком, наборы экипировки и тотемов остаются вашими. Сначала сохраняется ваша раскладка.",
 ["The game's own windows, buttons, tooltips, chat messages and red errors."]="Окна, кнопки, подсказки, сообщения в чате и красные ошибки самой игры.",
+["The game's talents page has nothing for this player. Please send this line to Upsilon: class %s, %s, list %d."]="На странице талантов игры ничего нет для этого игрока. Пришлите, пожалуйста, эту строку Upsilon: класс %s, %s, список %d.",
 ["The game's windows and messages"]="Окна и сообщения игры",
 ["The game's windows get a solid panel, a header bar with an emblem for each window and sharp accent edges."]="Окна игры получают плотный фон, верхнюю полосу с эмблемой для каждого окна и чёткие цветные края.",
 ["The gap and where the big icons sit (or drag them in the preview)."]="Отступ и место больших значков (или перетащите их в предпросмотре).",
@@ -10541,9 +10542,9 @@ add("ruRU", {
 ["The round button that opens the tracking menu (find herbs, the people above)."]="Круглая кнопка, которая открывает меню слежения (поиск трав, персонажи выше).",
 ["The same choices as the icon's right-click menu in the preview. The preview runs the picked icon through ready, on cooldown and active."]="Те же пункты, что в меню значка по правому щелчку в предпросмотре. В предпросмотре выбранный значок по очереди готов, на перезарядке и активен.",
 ["The same countdown on other icons: buffs, bags, the game's own windows and other add-ons. Takes a reload."]="Такой же отсчёт на других значках: баффы, сумки, окна игры и другие аддоны. Нужна перезагрузка.",
-["The same group, buff, health, mana or bag change sent many times in one frame reaches your add-ons twice at most. Off in DucielPerf by default. Try it in a big raid; switch it off if bars or buffs look late."]="Одно и то же изменение группы, баффов, здоровья, маны или сумок, присланное много раз за кадр, доходит до аддонов не более двух раз. В DucielPerf по умолчанию выключено. Попробуйте в большом рейде и выключите, если полосы или баффы обновляются с опозданием.",
 })
 add("ruRU", {
+["The same group, buff, health, mana or bag change sent many times in one frame reaches your add-ons twice at most. Off in DucielPerf by default. Try it in a big raid; switch it off if bars or buffs look late."]="Одно и то же изменение группы, баффов, здоровья, маны или сумок, присланное много раз за кадр, доходит до аддонов не более двух раз. В DucielPerf по умолчанию выключено. Попробуйте в большом рейде и выключите, если полосы или баффы обновляются с опозданием.",
 ["The same keys on a picture of your keyboard."]="Те же клавиши на изображении клавиатуры.",
 ["The same layout as text, for Discord or the forum. Works on every realm."]="Та же раскладка в виде текста, для Discord или форума. Работает в любом мире.",
 ["The same moments, with a sound."]="В те же моменты, но со звуком.",
@@ -11043,9 +11044,9 @@ add("ruRU", {
 ["Type a colour like #ff8800 (or #f80): it shows on the wheel at once, and Okay keeps it."]="Введите цвет вида #ff8800 (или #f80): он сразу появится на круге, а кнопка ОК сохранит его.",
 ["Type a colour like 2E8B57 and press Enter. The whole profile is built from it."]="Введите цвет, например 2E8B57, и нажмите Enter. На нём строится весь профиль.",
 ["Type a name and press Enter."]="Введите название и нажмите Enter.",
-["Type a number and press Enter, or turn the mouse wheel over it (Shift: 10 at a time)."]="Введите число и нажмите Enter или крутите над ним колесо мыши (Shift: по 10 за раз).",
 })
 add("ruRU", {
+["Type a number and press Enter, or turn the mouse wheel over it (Shift: 10 at a time)."]="Введите число и нажмите Enter или крутите над ним колесо мыши (Shift: по 10 за раз).",
 ["Type a word (\"font\", \"crit\", \"castbar\"): every setting that mentions it is listed. Click one to go straight to it. Enter goes to the first."]="Введите слово (\"шрифт\", \"крит\", \"полоса\"): появятся все настройки, где оно встречается. Щёлкните любую, чтобы перейти к ней. Enter ведёт к первой.",
 ["Type an item ID (for example 2589 for Linen Cloth), then press Enter."]="Введите ID предмета (например, 2589 для Linen Cloth) и нажмите Enter.",
 ["Type |cffffffff/upsiui|r in chat, or click the UpsiUI button at your minimap.\n\nEverything can be changed in that window."]="Введите |cffffffff/upsiui|r в чате или щёлкните кнопку UpsiUI у миникарты.\n\nВ этом окне можно изменить всё.",
@@ -11545,9 +11546,9 @@ add("ruRU", {
 ["Which hand"]="Какая рука",
 ["Which language you read, and which you write to others."]="На каком языке вы читаете и на каком пишете другим.",
 ["Which messages and sounds show."]="Какие сообщения и звуки показывать.",
-["Which nameplates show"]="Какие индикаторы здоровья видны",
 })
 add("ruRU", {
+["Which nameplates show"]="Какие индикаторы здоровья видны",
 ["Which parts do you want?"]="Какие части вам нужны?",
 ["Which people and things show on the minimap. Saved for this character."]="Какие персонажи и объекты показывать на миникарте. Сохраняется для этого персонажа.",
 ["Which plan"]="Какой план",
@@ -12047,9 +12048,9 @@ add("ruRU", {
 ["You cast %s on your %s."]="Вы накладываете чары \"%s\" на собственный предмет \"%s\".",
 ["You cast %s."]="Вы применяете заклинание \"%s\".",
 ["You changed crit settings by hand (Crits in detail). Pick a style to replace them."]="Вы изменили настройки критов вручную («Критические удары подробно»). Выберите стиль, чтобы заменить их.",
-["You cheer at %s."]="Ликует с %s.",
 })
 add("ruRU", {
+["You cheer at %s."]="Ликует с %s.",
 ["You cheer!"]="Вы ликуете!",
 ["You chuckle at %s."]="Вы смеетесь над %s.",
 ["You clap excitedly for %s."]="Вы восторженно хлопаете %s.",
@@ -12549,9 +12550,9 @@ add("ruRU", {
 ["You yawn sleepily at %s."]="Вы сонно зеваете, глядя на %s.",
 ["You yawn sleepily."]="Вы сонно зеваете.",
 ["You yell for %s to flee!"]="Вы кричите %s: \"Беги!\"",
-["You yell for everyone to flee!"]="Вы кричите всем бежать!",
 })
 add("ruRU", {
+["You yell for everyone to flee!"]="Вы кричите всем бежать!",
 ["You yell incoming enemies!"]="Вы кричите о наступающих врагах!",
 ["You"]="Вы",
 ["You're already mounted!"]="Вы уже находитесь на средстве передвижения.",
@@ -13051,9 +13052,9 @@ add("ruRU", {
 ["bosses down, %s death"]="боссов убито, смертей: %s",
 ["bosses down, %s deaths"]="боссов убито, смертей: %s",
 ["bottom bars"]="нижние панели",
-["bottom left"]="слева внизу",
 })
 add("ruRU", {
+["bottom left"]="слева внизу",
 ["bottom middle"]="внизу по центру",
 ["bottom right"]="справа внизу",
 ["bought out."]="выкуп.",
@@ -13553,9 +13554,9 @@ add("ruRU", {
 ["party"]="группа",
 ["passive"]="пассивно",
 ["past your cap"]="выше порога",
-["peak %s   average %s   scale %s"]="пик %s   в среднем %s   шкала %s",
 })
 add("ruRU", {
+["peak %s   average %s   scale %s"]="пик %s   в среднем %s   шкала %s",
 ["pet hurt"]="питомец ранен",
 ["pet unhappy"]="питомец недоволен",
 ["pet"]="Питомец",
@@ -14055,9 +14056,9 @@ add("ruRU", {
 ["|cff33ccffOctoArcade|r: not in combat."]="|cff33ccffOctoArcade|r: недоступно в бою.",
 ["|cff33ccffOctoBoards|r: copied - paste it in Discord with Ctrl+V."]="|cff33ccffOctoBoards|r: скопировано, вставьте в Discord через Ctrl+V.",
 ["|cff33ccffOctoBoards|r: copying needs ClassicAPI. The text:"]="|cff33ccffOctoBoards|r: для копирования нужен ClassicAPI. Текст:",
-["|cff33ccffOctoDoTs|r: /dot cast <spell>[|marks|hp|lowhp][|minhp=N,refresh=S]  /dot target <spell>  /dot test  /dot ignore [name]  /dot profile list|load|save|delete <name>"]="|cff33ccffOctoDoTs|r: /dot cast <заклинание>[|marks|hp|lowhp][|minhp=N,refresh=S]  /dot target <заклинание>  /dot test  /dot ignore [название]  /dot profile list|load|save|delete <название>",
 })
 add("ruRU", {
+["|cff33ccffOctoDoTs|r: /dot cast <spell>[|marks|hp|lowhp][|minhp=N,refresh=S]  /dot target <spell>  /dot test  /dot ignore [name]  /dot profile list|load|save|delete <name>"]="|cff33ccffOctoDoTs|r: /dot cast <заклинание>[|marks|hp|lowhp][|minhp=N,refresh=S]  /dot target <заклинание>  /dot test  /dot ignore [название]  /dot profile list|load|save|delete <название>",
 ["|cff33ccffOctoLazy|r _LazyPig is switched off from the next reload. Its folder and settings stay."]="|cff33ccffOctoLazy|r _LazyPig будет выключен после следующей перезагрузки. Его папка и настройки останутся.",
 ["|cff33ccffOctoTotems|r /totems [config | sets | throwset [set] | forcethrowset | advised | nextset | priorset | set <name> | restartset | reset | recall | battleheal | bestheal | resetframes | reload]"]="|cff33ccffOctoTotems|r /totems [config | sets | throwset [набор] | forcethrowset | advised | nextset | priorset | set <название> | restartset | reset | recall | battleheal | bestheal | resetframes | reload]",
 ["|cff33ccffOcto|cffffd100Ranks|r: every level-60 dungeon run is timed and ranked for you - from the first pull after zoning in to the last boss - and shared with everyone on the realm. Nothing to switch on. |cffffd100/ranks|r or UpsiUI options > OctoRanks."]="|cff33ccffOcto|cffffd100Ranks|r: каждое прохождение подземелья 60-го уровня засекается и попадает в рейтинг, от первого пула после входа до последнего босса, и его видят все в этом мире. Включать ничего не нужно. |cffffd100/ranks|r или опции UpsiUI > OctoRanks.",

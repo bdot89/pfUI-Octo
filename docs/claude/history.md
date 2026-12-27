@@ -2664,3 +2664,10 @@ ones and 2 for each class spec go make them AMAZING". modules\layouts-pvp.lua (p
 - tests\layers.lua: every window in UISpecialFrames needs SetToplevel(true). A new window that lacks it fails the test.
 - Quest map in mode 5: UpdateNodes hid all pins on other zones. Now the tracker is filled from your own zone (TrackOwnZone), the map shows its zone.
 - tools\pfquest.patch made again (checked: it gives exactly our files).
+
+## Inspect talents: asks again, says what is missing (27 Dec 2026, NOT seen in game, released 2.1.2)
+InspectTalentsFrame.lua:34 (2.0.15 guard). Lev: a druid and a warlock WERE targeted. Cause still unknown: the game's list (patch-4) has all nine
+classes, no DLL or add-on here replaces UnitClass or the list. The old guard left an empty page without a word in that case.
+- modules\turtle-wow.lua Page: player targeted but no class / no talents = up to 5 more tries (QueueFunction, 0.2 s), then ONE chat line
+  "class <name>, <token>, list <count>". That line tells the cause: token nil = client, list below 9 or missing = another talent list.
+- tests\inspecttalents.lua; PFUI_INSPECTFILE / PFUI_INSPECTDATA = the game's real files (both classes work).

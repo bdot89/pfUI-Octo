@@ -503,5 +503,6 @@ add({
 ["Stormfist"] = "Кулак бури",
 ["Thunderhead"] = "Громоголов",
 ["War Room"] = "Зал Войны",
+["The game's talents page has nothing for this player. Please send this line to Upsilon: class %s, %s, list %d."] = "На странице талантов игры ничего нет для этого игрока. Пришлите, пожалуйста, эту строку Upsilon: класс %s, %s, список %d.",
 })
 ]])
