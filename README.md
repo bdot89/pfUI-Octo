@@ -250,6 +250,14 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.1.1
+
+No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🪟 **Windows no longer show through each other:** the quest log's Translate button lay over the bags and the bank, and the whisper window mixed with the bags. Over 30 windows now come to the front as a whole when you open or click them (thanks Lobo).
+- 💬 **Strips under the chat:** they stay below the quest log, mail and auction house. The spell queue icon and the combo points stay below open bags too.
+- 🗺️ **Quests on the map with "Only this zone":** other zones were empty on the world map. Now the tracker keeps to the zone you are in, and the map shows the quests of whichever zone you open (thanks Morlitanan).
+
 ## 📜 New in 2.1.0
 
 A new file: close the game completely and start it again, `/reload` is not enough.
