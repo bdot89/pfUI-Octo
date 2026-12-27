@@ -1220,6 +1220,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-blizzard", "vanilla", f
   -- ---------------------------------------------------------------- switching
 
   function BZ.IsBlizz(id) return C.blizz[id] == "1" end
+  -- what a switch shows: combat text whose part does not run is not ours, whatever was saved
+  function BZ.Shown(id)
+    if id == "combattext" and pfUI.sctB and not pfUI.sctB.live then return true end
+    return BZ.IsBlizz(id)
+  end
 
   -- id's look: "blizz" (Blizzard's) or "octo" (pfUI Octo's)
   function BZ.Set(id, which)
@@ -1321,8 +1326,17 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-blizzard", "vanilla", f
   end)
   BZ.confirm = confirm
   -- a switch from the options window: Blizzard's asks to be kept
-  function BZ.Pick(id, which)
+  -- (off = the section's power sign: ours goes, and the game's own is not asked for)
+  function BZ.Pick(id, which, off)
     local ok = BZ.Set(id, which)
+    -- (27 Dec 2026, Morlitanan: "I need to go to options every time to turn whole blizzard combat text manually on") picked
+    -- by hand, so it really is there; at a login or with a layout the game's text stays as it is
+    if id == "combattext" and ok and pfUI.sctB and pfUI.sctB.db then
+      local CT = pfUI.sctB.SCT
+      if which == "blizz" and not off then pcall(CT.GiveGameText, CT) end
+      -- (the part "Combat Text" was off, so nothing heard the switch: it starts now)
+      if which ~= "blizz" and not CT.IsOn() then pcall(CT.SetEnabled, CT, true) end
+    end
     if which == "blizz" and ok and BZ.IsBlizz(id) then
       confirm.id = id
       confirm.untilT = GetTime() + 15

@@ -1080,14 +1080,27 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
       local n, size = w.n, w.size
       local from = n > size and n - size or 0
       local kThis, kEvent, kArg = G.this, G.event, G.arg1
+      -- (27 Dec 2026, Morlitanan: "literally like one in 60-100 spells" came through) the game's own chat code asks how long
+      -- arg4 is at every line: with nothing there it stopped, and the line was gone. What a combat line always carries:
+      local k2, k3, k4, k5, k6 = G.arg2, G.arg3, G.arg4, G.arg5, G.arg6
+      local k7, k8, k9, k10, k11 = G.arg7, G.arg8, G.arg9, G.arg10, G.arg11
+      G.arg2, G.arg3, G.arg4, G.arg5, G.arg6 = "", "", "", "", ""
+      G.arg7, G.arg8, G.arg9, G.arg10, G.arg11 = 0, 0, "", 0, 0
       w.n, w.busy = 0, true
       for i = from, n - 1 do
         local k = math.mod(i, size) + 1
         G.this, G.event, G.arg1 = frame, w.ev[k], w.text[k]
-        pcall(w.run)
+        local fine, err = pcall(w.run)
+        -- (said once: a line that goes missing without a word is what hid this for three days)
+        if not fine and not pfUI.chat.flushError then
+          pfUI.chat.flushError = tostring(err)
+          pcall(geterrorhandler(), pfUI.chat.flushError)
+        end
       end
       w.busy = nil
       G.this, G.event, G.arg1 = kThis, kEvent, kArg
+      G.arg2, G.arg3, G.arg4, G.arg5, G.arg6 = k2, k3, k4, k5, k6
+      G.arg7, G.arg8, G.arg9, G.arg10, G.arg11 = k7, k8, k9, k10, k11
     end
     pfUI.chat.FlushCombatLog = Flush
     function pfUI.chat.HoldCombatLog(frame)

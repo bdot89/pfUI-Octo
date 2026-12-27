@@ -183,6 +183,44 @@ for step = 1, steps do
   ok(wrong == 0, "step " .. step .. " (" .. did .. "): " .. wrong .. " pins differ, " .. tostring(first))
 end
 
+-- (27 Dec 2026, Morlitanan: "Now there are only dots") the sword and the bag where a quest's creatures and items are, drawn over
+-- the dots, on every way the map is filled; gone only with their own setting
+do
+  local keepLog, keepGet, keepTracker, keepMode, keepShown = LOG, pfMap.GetMapID, pfQuest.tracker, pfQuest_config.trackingmethod, WorldMapFrame:IsShown()
+  pfQuest.tracker = { Reset = nop, ButtonAdd = nop, RegisterQuestPoint = nop, DoLayout = nop, ButtonDelete = nop }
+  local function Icons(id, map, mode, off)
+    pfQuest_config.trackingmethod, pfQuest_config.showcluster = mode, off and "0" or "1"
+    LOG = { { id = id, title = pfDB.quests.loc[id].T, lvl = pfDB.quests.data[id].lvl, lines = Lines(id, 0) } }
+    pfMap.GetMapID = function() return map end
+    pfMap.playerMapID = map
+    pfQuest:ResetAll() Run()
+    WorldMapFrame:Show()
+    pcall(pfMap.UpdateNodes, pfMap)
+    local fine, err = pcall(pfMap.UpdateNodes, pfMap)
+    local out, dots = {}, 0
+    for _, p in pairs(pfMap.pins) do
+      if p:IsShown() and p.cluster then
+        local _, _, kind = string.find(p.tex:GetTexture() or "", "cluster_(%a+)$")
+        out[kind or "?"] = p
+      elseif p:IsShown() and not p.texture then dots = dots + 1 end
+    end
+    WorldMapFrame:Hide()
+    return out, dots, fine and "" or tostring(err)
+  end
+  for _, mode in ipairs({ 1, 5 }) do
+    local mob, dots, err = Icons(12, 40, mode)
+    ok(mob.mob and dots > 50 and mob.mob.layer >= 9, "kill quest: a sword over its " .. dots .. " dots (tracking " .. mode .. ") " .. err)
+    local item, dots2 = Icons(60, 12, mode)
+    ok(item.item and dots2 > 50 and item.item.layer >= 9, "collect quest: a bag over its " .. dots2 .. " dots (tracking " .. mode .. ")")
+  end
+  local none, dots = Icons(12, 40, 1, true)
+  ok(not next(none) and dots > 50, "the setting off: only the dots")
+  pfQuest_config.showcluster = "1"
+  LOG, pfMap.GetMapID, pfQuest.tracker, pfQuest_config.trackingmethod = keepLog, keepGet, keepTracker, keepMode
+  pfMap.playerMapID = nil
+  if keepShown then WorldMapFrame:Show() end
+end
+
 -- a quest nobody has written down, one whose number OctoWoW uses again, and progress that moves no pin
 local function Has(title, spawn)
   for _, spots in pairs(pfMap.nodes.PFQUEST or {}) do

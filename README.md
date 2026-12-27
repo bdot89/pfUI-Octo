@@ -250,6 +250,15 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.1.3
+
+No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 💬 **Combat log complete again:** since 24 December most attack and spell messages went missing from the combat log window. Every line comes through now (thanks Morlitanan).
+- 💥 **Combat text that said ON but showed nothing:** with the "Combat Text" part switched off, as it is for every new character, the page still said ON and the test did nothing. Ticking ON or pressing the test now starts it at once, without a reload. Ready-made layouts bring their combat text for new characters too.
+- 🔁 **Blizzard's combat text:** press the "Blizzard" button for combat text and the game's own scrolling text and damage numbers are switched on for you. Damage numbers you switched on in the game's options stay on.
+- 🗺️ **Quest icons on the map:** the options for the sword, bag and cog pictures now say what they are: UpsiQuest > "Quest Objective Icons".
+
 ## 📜 New in 2.1.2
 
 No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.

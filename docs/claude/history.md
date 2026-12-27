@@ -2671,3 +2671,18 @@ classes, no DLL or add-on here replaces UnitClass or the list. The old guard lef
 - modules\turtle-wow.lua Page: player targeted but no class / no talents = up to 5 more tries (QueueFunction, 0.2 s), then ONE chat line
   "class <name>, <token>, list <count>". That line tells the cause: token nil = client, list below 9 or missing = another talent list.
 - tests\inspecttalents.lua; PFUI_INSPECTFILE / PFUI_INSPECTDATA = the game's real files (both classes work).
+
+## Combat text that says ON and does nothing, combat log lines lost, Blizzard's text (27 Dec 2026, Morlitanan; NOT seen in game, released 2.1.3)
+Three things, two of them ours since 24 Dec 2026.
+- Combat log: HoldCombatLog (chat.lua) writes the waiting lines later. The game's ChatFrame_OnEvent starts with strlen(arg4) at EVERY chat event; with no
+  event going on arg4 is nil, the line failed inside a pcall and was gone ("one in 60-100 spells" came through). Flush now sets arg2-arg11 as a combat line has
+  them and puts them back; an error there is said once. Whoever runs a chat handler later must give it all eleven.
+- Part "Combat Text" off (disabled.sct, every new character) = B.live nil = no events, no timers, but the page read the saved setting and said ON; the test
+  did nothing, only "Test on nameplates" worked. Now CT.IsOn() is the truth (page, sidebar through BZ.Shown, ready-made layouts), and CT:SetEnabled(true) /
+  CT:TestMode(true) start the part at once (CT:Wake -> pfUI:LoadModule("sct") + pfUI.sct.Login). A test does not switch the part on for good.
+- Blizzard's text: the button "Blizzard" for combat text now asks for it (CT:GiveGameText: scrolling text, damage, pet damage). The ON box, the power sign,
+  a login and a layout do not: they only put back what was there (rule of 22 Dec). A number switched on in the game's options after ours had it off is kept
+  (gameOff is dropped then); at login only SuperWoW's heal numbers are held off, the client saves the others itself.
+- Quest map, "Now there are only dots": not found in the code. The sword / bag / cog pins are made and drawn over the dots in both tracking modes and after
+  progress (tests\questlife.lua). They go only with "Quest Objective Icons (World Map)", which the first-start choice "Spawn Points" switches off; its
+  tooltip says sword, bag and cog now. Asked Morlitanan to look there.

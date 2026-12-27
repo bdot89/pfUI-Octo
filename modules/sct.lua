@@ -76,11 +76,18 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("sct", "vanilla", function ()
   local f = CreateFrame("Frame")
   f:RegisterEvent("PLAYER_LOGIN")
   f:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+  -- (27 Dec 2026) CT:Wake runs it too, when the part starts long after the login
+  local ready
+  function pfUI.sct.Login()
+    if ready then return end
+    ready = true
+    Try("import from OctoBG", ImportOctoBG)
+    if CT.Upgrade then Try("new combat text", CT.Upgrade) end
+    B:Fire("OBG_INIT")
+  end
   f:SetScript("OnEvent", function()
     if event == "PLAYER_LOGIN" then
-      Try("import from OctoBG", ImportOctoBG)
-      if CT.Upgrade then Try("new combat text", CT.Upgrade) end
-      B:Fire("OBG_INIT")
+      pfUI.sct.Login()
       if pfUI_config.sct.fromOctoBG and not pfUI_config.sct.toldMoved then
         pfUI_config.sct.toldMoved = true
         B:Print("your OctoBG combat text settings were copied here - OctoBG now hands its combat text to UpsiUI. Options: /upsiui, Combat Text.")

@@ -548,6 +548,65 @@ Mock.cvars.CombatDamage = "0"
 CT:SetEnabled(true)
 CT:SetEnabled(false)
 ok(Mock.cvars.CombatDamage == "0", "damage numbers you had off stay off")
+-- (27 Dec 2026, Morlitanan) switched off here once, on again in the game's options: it stays on, at a login too, and comes
+-- back when ours goes off
+do
+  CT:GameNumbers("dmg", false)
+  Mock.cvars.CombatDamage = "1"
+  CT:KeepGameNumbersOff()
+  ok(Mock.cvars.CombatDamage == "1", "damage numbers switched on in the game's own options stay on at login")
+  CT:SetEnabled(true)
+  ok(Mock.cvars.CombatDamage == "0", "ours on: off")
+  CT:SetEnabled(false)
+  ok(Mock.cvars.CombatDamage == "1", "ours off: back, as they were")
+end
+-- "Blizzard" picked by hand: the game's text is there, whatever was before; the power sign only takes ours away
+do
+  local BZ, keep, s1 = pfUI.blizz, pfUI_config.blizz.combattext, SHOW_COMBAT_TEXT
+  local function None() Mock.cvars.CombatDamage, SHOW_COMBAT_TEXT = "0", "0" B.db.sct.gameOff = { dmg = true } CT:SetEnabled(true) end
+  None()
+  BZ.Pick("combattext", "blizz", true)
+  ok(not CT.IsOn() and SHOW_COMBAT_TEXT == "0" and Mock.cvars.CombatDamage == "0", "the power sign: ours off, the game's own not asked for")
+  None()
+  BZ.Pick("combattext", "blizz")
+  ok(not CT.IsOn() and SHOW_COMBAT_TEXT == "1" and Mock.cvars.CombatDamage == "1", "Blizzard picked: its scrolling text and damage numbers are on")
+  BZ.Pick("combattext", "octo")
+  ok(CT.IsOn() and SHOW_COMBAT_TEXT == "0" and Mock.cvars.CombatDamage == "0", "UpsiUI picked: ours, nothing twice")
+  CT:SetEnabled(false)
+  if BZ.confirm then BZ.confirm.id = nil BZ.confirm:Hide() end
+  SHOW_COMBAT_TEXT = s1
+end
+-- the part "Combat Text" switched off (every part is for a new character): nothing says ON, and switching it on or testing
+-- starts it at once
+do
+  local load, login, Fake = pfUI.LoadModule, pfUI.sct.Login, 0
+  local BZ = pfUI.blizz
+  local function Off() CT:SetEnabled(false) B.live, CT.entered, pfUI_config.disabled.sct = nil, nil, "1" B.db.sct.enabled = true pfUI_config.blizz.combattext = "0" end
+  pfUI.LoadModule = function(self, m) if m == "sct" then Fake = Fake + 1 B.live = true end end
+  local begun = 0
+  pfUI.sct.Login = function() begun = begun + 1 end
+  Off()
+  ok(not CT.IsOn() and BZ.Shown("combattext"), "part off: neither the page nor the sidebar says it is on")
+  CT:SetEnabled(true)
+  ok(CT.IsOn() and Fake == 1 and begun == 1 and CT.entered and pfUI_config.disabled.sct == "0", "ON: it runs at once, and at the next login too")
+  Off()
+  BZ.Pick("combattext", "octo")
+  ok(CT.IsOn() and Fake == 2 and not BZ.Shown("combattext"), "the UpsiUI button does it too")
+  Off()
+  CT:TestMode(true)
+  Tick(0.9)
+  ok(CT:Testing() and CT.nlive > 0 and Fake == 3 and pfUI_config.disabled.sct == "1", "a test runs, the part stays off (" .. CT.nlive .. ")")
+  CT:TestMode(false)
+  ok(not CT.IsOn() and not B.db.sct.enabled, "...and is off again after it")
+  pfUI.LoadModule = function() end
+  Off()
+  CT:TestMode(true)
+  ok(not CT:Testing(), "a part that will not start: no test that shows nothing")
+  B.live, CT.entered, pfUI_config.disabled.sct = true, true, "0"
+  pfUI.LoadModule, pfUI.sct.Login = load, login
+  CT:SetEnabled(false)
+  CT:Clear()
+end
 Mock.cvars.CombatDamage = "1"
 CT:SetEnabled(true)
 CT:GameNumbers("fct", true)

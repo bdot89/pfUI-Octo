@@ -1821,8 +1821,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
       r.from = s.current
     end
     -- (combat text was off: how the game's own numbers stood is kept with that layout, and comes back with it)
-    local CT = pfUI.sct and pfUI.sct.CT
-    local on = CT and CT.SetEnabled and C.sct and not C.sct.enabled and s.readytext ~= "0"
+    -- (27 Dec 2026: the part "Combat Text" switched off is off too - every layout came without its text for a new character)
+    local CT = pfUI.sctB and pfUI.sctB.db and pfUI.sctB.SCT
+    local on = CT and CT.SetEnabled and C.sct and not CT.IsOn() and s.readytext ~= "0"
+    if on then C.sct.enabled = false end
     if on and CT.GameNumbersOn then
       C.sct.gameHad = {}
       for _, w in ipairs({ "dmg", "pet", "heal", "fct" }) do C.sct.gameHad[w] = CT:GameNumbersOn(w) and true or false end

@@ -42,6 +42,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("questing-options", "vanilla:
     -- something to do in the zone you are in (17 Nov 2026, Lobo: 25 old quests in his tracker)
     { key = 5, label = "Only this zone (map + tracker)" },
   }
+  -- (27 Dec 2026, Morlitanan looked for the "sword icon ... or brown bag" on the map: the settings' names do not say it)
+  local TIPS = {
+    showcluster = "The sword, bag and cog pictures in the middle of where a quest's creatures and items are. Off: only the dots. (Takes a reload.)",
+    showclustermini = "The same sword, bag and cog pictures on the minimap. (Takes a reload.)",
+  }
   local function PQ() return _G.pfQuest_config or {} end
   local function Pct(v) return math.floor((tonumber(v) or 0) * 100 + .5) .. "%" end
 
@@ -104,7 +109,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("questing-options", "vanilla:
         W.Card(p, d.text or "")
       elseif d.type == "checkbox" and d.config then
         local key = d.config
-        W.Check(p, d.text or key, "UpsiQuest: " .. (d.text or key) .. ". (Takes a reload.)",
+        W.Check(p, d.text or key, TIPS[key] or ("UpsiQuest: " .. (d.text or key) .. ". (Takes a reload.)"),
           function() return PQ()[key] == "1" end,
           function(v) PQ()[key] = v and "1" or "0" Reload() end)
       elseif d.type == "text" and d.config and NUMBERS[d.config] then

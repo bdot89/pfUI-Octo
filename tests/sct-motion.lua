@@ -80,6 +80,8 @@ return function(B, CT, Tick, FOE, plate)
     end
     if key == "horizontal" then return math.abs(s.x1 - s.x0) > W * 0.5, "travels sideways" end
     if key == "rainfall" or key == "drop" then return s.miny < s.y0 - 5 or s.y1 < s.maxy - 5, "falls" end
+    -- (how high a fountain goes is drawn by lot: 14 to 80 of 120; 36 was asked, so it passed by luck)
+    if key == "fountain" then return s.maxy - s.y0 > H * 0.1, "rises (" .. math.floor(s.maxy - s.y0) .. ")" end
     if RISES[key] then return s.maxy - s.y0 > H * 0.3, "rises (" .. math.floor(s.maxy - s.y0) .. ")" end
     return s.len > 20, "moves (" .. math.floor(s.len) .. " px of path)"
   end

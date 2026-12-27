@@ -10552,6 +10552,7 @@ add("ruRU", {
 ["The same plate with round corners, the bars rounded too."]="Та же пластина со скруглёнными углами, полосы тоже скруглены.",
 ["The same settings in UpsiQuest's own window."]="Те же настройки в собственном окне UpsiQuest.",
 ["The same speed all the way (the classic SCT feel)."]="Одна скорость на всём пути (классическое ощущение SCT).",
+["The same sword, bag and cog pictures on the minimap. (Takes a reload.)"]="Те же значки меча, сумки и шестерёнки на миникарте. (Нужна перезагрузка интерфейса.)",
 ["The same while another window is in front. 0 = no cap."]="То же, когда впереди другое окно. 0 = без предела.",
 ["The selected path doesn't exist!"]="Выбранный путь не существует!",
 ["The server wants a short break: it goes on in %s s."]="Сервер просит короткую паузу: продолжение через %s с.",
@@ -10572,6 +10573,7 @@ add("ruRU", {
 ["The string is cut short. Copy ALL of it (Discord cuts long messages: send it as a file)."]="Строка обрезана. Скопируйте её ЦЕЛИКОМ (Discord обрезает длинные сообщения: отправьте её файлом).",
 ["The swing waits while you cast, then goes on from where it was."]="Удар ждёт, пока вы применяете заклинание, затем продолжается с того же места.",
 ["The swipe and the number counting down."]="Затемнение и число обратного отсчёта.",
+["The sword, bag and cog pictures in the middle of where a quest's creatures and items are. Off: only the dots. (Takes a reload.)"]="Значки меча, сумки и шестерёнки посередине мест, где находятся существа и предметы задания. Выкл.: только точки. (Нужна перезагрузка интерфейса.)",
 ["The tank"]="Танк",
 ["The target bar on or off."]="Полоса цели вкл. или выкл.",
 ["The target can't be in combat"]="Цель не должна участвовать в бою",
@@ -11042,10 +11044,10 @@ add("ruRU", {
 ["Type /join <channelname> [password] to create a channel or join an existing one."]="Введите /войти <канал> [пароль], чтобы создать новый канал или присоединиться к существующему.",
 ["Type /octoupdate (or open /upsiui > About) for the link for the OctoWoW launcher."]="Введите /octoupdate (или откройте /upsiui > «О программе»), чтобы получить ссылку для лаунчера OctoWoW.",
 ["Type a colour like #ff8800 (or #f80): it shows on the wheel at once, and Okay keeps it."]="Введите цвет вида #ff8800 (или #f80): он сразу появится на круге, а кнопка ОК сохранит его.",
-["Type a colour like 2E8B57 and press Enter. The whole profile is built from it."]="Введите цвет, например 2E8B57, и нажмите Enter. На нём строится весь профиль.",
-["Type a name and press Enter."]="Введите название и нажмите Enter.",
 })
 add("ruRU", {
+["Type a colour like 2E8B57 and press Enter. The whole profile is built from it."]="Введите цвет, например 2E8B57, и нажмите Enter. На нём строится весь профиль.",
+["Type a name and press Enter."]="Введите название и нажмите Enter.",
 ["Type a number and press Enter, or turn the mouse wheel over it (Shift: 10 at a time)."]="Введите число и нажмите Enter или крутите над ним колесо мыши (Shift: по 10 за раз).",
 ["Type a word (\"font\", \"crit\", \"castbar\"): every setting that mentions it is listed. Click one to go straight to it. Enter goes to the first."]="Введите слово (\"шрифт\", \"крит\", \"полоса\"): появятся все настройки, где оно встречается. Щёлкните любую, чтобы перейти к ней. Enter ведёт к первой.",
 ["Type an item ID (for example 2589 for Linen Cloth), then press Enter."]="Введите ID предмета (например, 2589 для Linen Cloth) и нажмите Enter.",
@@ -11544,10 +11546,10 @@ add("ruRU", {
 ["Which enemy first"]="Какой враг первым",
 ["Which game DLLs you have and their versions."]="Какие DLL для игры у вас есть и их версии.",
 ["Which hand"]="Какая рука",
-["Which language you read, and which you write to others."]="На каком языке вы читаете и на каком пишете другим.",
-["Which messages and sounds show."]="Какие сообщения и звуки показывать.",
 })
 add("ruRU", {
+["Which language you read, and which you write to others."]="На каком языке вы читаете и на каком пишете другим.",
+["Which messages and sounds show."]="Какие сообщения и звуки показывать.",
 ["Which nameplates show"]="Какие индикаторы здоровья видны",
 ["Which parts do you want?"]="Какие части вам нужны?",
 ["Which people and things show on the minimap. Saved for this character."]="Какие персонажи и объекты показывать на миникарте. Сохраняется для этого персонажа.",
@@ -12046,10 +12048,10 @@ add("ruRU", {
 ["You cast %s on %s: %s damaged."]="Вы применяете \"%s\" и наносите урон %s. Поврежден предмет: %s.",
 ["You cast %s on %s: all items damaged."]="Вы применяете \"%s\" и наносите урон %s: повреждаются все предметы.",
 ["You cast %s on your %s."]="Вы накладываете чары \"%s\" на собственный предмет \"%s\".",
-["You cast %s."]="Вы применяете заклинание \"%s\".",
-["You changed crit settings by hand (Crits in detail). Pick a style to replace them."]="Вы изменили настройки критов вручную («Критические удары подробно»). Выберите стиль, чтобы заменить их.",
 })
 add("ruRU", {
+["You cast %s."]="Вы применяете заклинание \"%s\".",
+["You changed crit settings by hand (Crits in detail). Pick a style to replace them."]="Вы изменили настройки критов вручную («Критические удары подробно»). Выберите стиль, чтобы заменить их.",
 ["You cheer at %s."]="Ликует с %s.",
 ["You cheer!"]="Вы ликуете!",
 ["You chuckle at %s."]="Вы смеетесь над %s.",
@@ -12548,10 +12550,10 @@ add("ruRU", {
 ["You won: %s|Hitem:%d:%d:%d:%d|h[%s]|h%s"]="Вы выиграли: %s|Hitem:%d:%d:%d:%d|h[%s]|h%s",
 ["You work with %s."]="Вы работаете с %s.",
 ["You yawn sleepily at %s."]="Вы сонно зеваете, глядя на %s.",
-["You yawn sleepily."]="Вы сонно зеваете.",
-["You yell for %s to flee!"]="Вы кричите %s: \"Беги!\"",
 })
 add("ruRU", {
+["You yawn sleepily."]="Вы сонно зеваете.",
+["You yell for %s to flee!"]="Вы кричите %s: \"Беги!\"",
 ["You yell for everyone to flee!"]="Вы кричите всем бежать!",
 ["You yell incoming enemies!"]="Вы кричите о наступающих врагах!",
 ["You"]="Вы",
@@ -13050,10 +13052,10 @@ add("ruRU", {
 ["black obsidian split by glowing lava cracks"]="чёрный обсидиан с трещинами светящейся лавы",
 ["block"]="блок",
 ["bosses down, %s death"]="боссов убито, смертей: %s",
-["bosses down, %s deaths"]="боссов убито, смертей: %s",
-["bottom bars"]="нижние панели",
 })
 add("ruRU", {
+["bosses down, %s deaths"]="боссов убито, смертей: %s",
+["bottom bars"]="нижние панели",
 ["bottom left"]="слева внизу",
 ["bottom middle"]="внизу по центру",
 ["bottom right"]="справа внизу",
@@ -13552,10 +13554,10 @@ add("ruRU", {
 ["party member"]="член группы",
 ["party members"]="члены группы",
 ["party"]="группа",
-["passive"]="пассивно",
-["past your cap"]="выше порога",
 })
 add("ruRU", {
+["passive"]="пассивно",
+["past your cap"]="выше порога",
 ["peak %s   average %s   scale %s"]="пик %s   в среднем %s   шкала %s",
 ["pet hurt"]="питомец ранен",
 ["pet unhappy"]="питомец недоволен",
@@ -13695,6 +13697,7 @@ add("ruRU", {
 ["the mouse is on the world itself - nothing is in the way. (Point at the ground where clicks fail, then type /upsiclick.)"]="мышь на самом мире - ничего не мешает. (Наведите её на землю там, где щелчки не работают, и введите /upsiclick.)",
 ["the mouse is on: %s. If that is not something you can see, type |cffffd24d/upsiclick fix|r."]="мышь на: %s. Если вы этого не видите на экране, введите |cffffd24d/upsiclick fix|r.",
 ["the name or timer: move it"]="имя или таймер: переместить",
+["the part \"Combat Text\" is switched off. |cffffffff/upsiui sct on|r starts it."]="часть \"Текст боя\" выключена. |cffffffff/upsiui sct on|r включает её.",
 ["the performance HUD is off now so the numbers show each module (/upsiperf turns it back on)."]="окно производительности теперь скрыто, чтобы числа показывали каждый модуль (вернуть: /upsiperf).",
 ["the profiler is off - /upsiprof on first."]="профилировщик выключен - сначала введите /upsiprof on.",
 ["the pull point"]="точка срыва",
@@ -14053,11 +14056,11 @@ add("ruRU", {
 ["|cff33ccff5-man:|r %s died twice - a new instance? The run timer starts again when you next zone in."]="|cff33ccffЗабег на 5:|r %s погибает второй раз - это новая копия подземелья? Таймер забега запустится заново при следующем входе.",
 ["|cff33ccff5-man:|r %s"]="|cff33ccffЗабег на 5:|r %s",
 ["|cff33ccffHow to bind|r\nClick a key box, then press the key. Shift, Ctrl and Alt work, and so do mouse buttons 3 - 5 and the wheel.\nEscape or a click cancels. Right-click a box to clear it.\nSaved at once."]="|cff33ccffКак назначать|r\nЩёлкните по полю клавиши и нажмите клавишу. Работают Shift, Ctrl и Alt, кнопки мыши 3 - 5 и колесо.\nEscape или щелчок отменяет. Правый щелчок по полю очищает его.\nСохраняется сразу.",
+})
+add("ruRU", {
 ["|cff33ccffOctoArcade|r: not in combat."]="|cff33ccffOctoArcade|r: недоступно в бою.",
 ["|cff33ccffOctoBoards|r: copied - paste it in Discord with Ctrl+V."]="|cff33ccffOctoBoards|r: скопировано, вставьте в Discord через Ctrl+V.",
 ["|cff33ccffOctoBoards|r: copying needs ClassicAPI. The text:"]="|cff33ccffOctoBoards|r: для копирования нужен ClassicAPI. Текст:",
-})
-add("ruRU", {
 ["|cff33ccffOctoDoTs|r: /dot cast <spell>[|marks|hp|lowhp][|minhp=N,refresh=S]  /dot target <spell>  /dot test  /dot ignore [name]  /dot profile list|load|save|delete <name>"]="|cff33ccffOctoDoTs|r: /dot cast <заклинание>[|marks|hp|lowhp][|minhp=N,refresh=S]  /dot target <заклинание>  /dot test  /dot ignore [название]  /dot profile list|load|save|delete <название>",
 ["|cff33ccffOctoLazy|r _LazyPig is switched off from the next reload. Its folder and settings stay."]="|cff33ccffOctoLazy|r _LazyPig будет выключен после следующей перезагрузки. Его папка и настройки останутся.",
 ["|cff33ccffOctoTotems|r /totems [config | sets | throwset [set] | forcethrowset | advised | nextset | priorset | set <name> | restartset | reset | recall | battleheal | bestheal | resetframes | reload]"]="|cff33ccffOctoTotems|r /totems [config | sets | throwset [набор] | forcethrowset | advised | nextset | priorset | set <название> | restartset | reset | recall | battleheal | bestheal | resetframes | reload]",
@@ -14285,6 +14288,7 @@ add("ruRU", {
 ["|cffff5555The translation service could not be set up.|r"]="|cffff5555Не удалось настроить службу перевода.|r",
 ["|cffff5555This rule has a mistake:|r %s"]="|cffff5555В этом правиле ошибка:|r %s",
 ["|cffff5555UpsiUI tooltip extras: %s"]="|cffff5555Дополнения подсказки UpsiUI: %s",
+["|cffff5555combat text could not start|r - type /reload and try again."]="|cffff5555текст боя не запустился|r - введите /reload и попробуйте ещё раз.",
 ["|cffff5555error:|r %s"]="|cffff5555ошибка:|r %s",
 ["|cffff5555error|r (%s): %s"]="|cffff5555ошибка|r (%s): %s",
 ["|cffff5555error|r in %s: %s"]="|cffff5555ошибка|r в %s: %s",

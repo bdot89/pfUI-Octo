@@ -679,6 +679,11 @@ end
 function pfUI.SetPart(p, on)
   if p.mod then
     pfUI_config.disabled = pfUI_config.disabled or {}
+    -- (combat text has an ON box of its own: the part picked again means it shows)
+    if p.mod == "sct" and on and pfUI_config.disabled.sct == "1" and type(pfUI_config.sct) == "table" then
+      pfUI_config.sct.enabled = true
+      if type(pfUI_config.blizz) == "table" then pfUI_config.blizz.combattext = "0" end
+    end
     pfUI_config.disabled[p.mod] = on and "0" or "1"
   else
     local g = PartGroup(p.set[1])

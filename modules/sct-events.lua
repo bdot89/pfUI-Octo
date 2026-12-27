@@ -1458,10 +1458,10 @@ end
 function CT:KeepGameNumbersOff()
   local db = B.db.sct
   -- (ours off: the ones you switched off yourself stay off - SuperWoW's heal numbers came back at every start)
+  -- (27 Dec 2026, Morlitanan: "every time I need to ... reactivate 'show target damage'") only those: the client keeps
+  -- damage and pet numbers itself, and one switched on in the game's own options since then is meant to be on
   if not db.enabled then
-    for w in pairs(db.gameOff or {}) do
-      if GAME_CVARS[w] and CT:GameNumbersOn(w) then pcall(SetCVar, GAME_CVARS[w], "0") end
-    end
+    if (db.gameOff or {}).heal and CT:GameNumbersOn("heal") then pcall(SetCVar, GAME_CVARS.heal, "0") end
     return
   end
   local wanted = db.gameWanted or {}
@@ -1498,15 +1498,58 @@ function CT.SameSwitch()
   if pfUI.blizz and pfUI.blizz.state then pfUI.blizz.state.combattext = bl.combattext == "1" and "blizz" or "octo" end
 end
 
+-- Is it on, and does it run? (27 Dec 2026, Morlitanan: the page said "Combat text is ON" and nothing came.) With the part
+-- "Combat Text" switched off (every extra part is, for a new character) the page went by the saved setting alone.
+function CT.IsOn()
+  local db = B.db and B.db.sct
+  return B.live and db and db.enabled and not db.testOnly and true or false
+end
+
+-- The part starts now, without a reload. test: for this session only, it stays off at the next login.
+function CT:Wake(test)
+  if not test and pfUI_config.disabled and pfUI_config.disabled.sct == "1" then pfUI_config.disabled.sct = "0" end
+  if B.live then return true end
+  pfUI:LoadModule("sct")
+  if not B.live then
+    B:Print("|cffff5555combat text could not start|r - type /reload and try again.")
+    return false
+  end
+  if pfUI.sct and pfUI.sct.Login then pfUI.sct.Login() end
+  return true
+end
+
+-- "Blizzard" picked for combat text: the game's scrolling text and damage numbers on, whatever they were before. (Switching
+-- ours off with its own box puts back what was there and no more.) SuperWoW's heal numbers are not the game's: left alone.
+function CT:GiveGameText()
+  local db = B.db and B.db.sct
+  if not db then return end
+  db.gameHad, db.gameOff = db.gameHad or {}, db.gameOff or {}
+  for _, w in ipairs({ "dmg", "pet" }) do
+    db.gameHad[w], db.gameOff[w] = true, nil
+    pcall(SetCVar, GAME_CVARS[w], "1")
+  end
+  db.gameHad.fct, db.gameOff.fct = true, nil
+  FctSet(true)
+end
+
 function CT:SetEnabled(on)
   local db = B.db.sct
-  local was = db.enabled and not db.testOnly and true or false
+  local was = CT.IsOn()
   on = on and true or false
   db.enabled, db.testOnly, db.fctFixed = on and true or false, nil, true
   CT.SameSwitch()
   if on and not was then
     db.gameHad = {}
-    for _, w in ipairs({ "dmg", "pet", "heal", "fct" }) do db.gameHad[w] = self:GameNumbersOn(w) and true or false end
+    for _, w in ipairs({ "dmg", "pet", "heal", "fct" }) do
+      db.gameHad[w] = self:GameNumbersOn(w) and true or false
+      -- (switched off here once, on again in the game's options since: it comes back when ours goes off)
+      if db.gameHad[w] and db.gameOff then db.gameOff[w] = nil end
+    end
+  end
+  if on then
+    self:Wake()
+    -- (started just now: what it does at every login)
+    if B.live and not CT.entered then B.Dispatch("PLAYER_ENTERING_WORLD") end
   end
   if not on then
     self:Clear()
@@ -1526,6 +1569,7 @@ end
 -- Spy-style nameplates: the plates must be up for text to rise from them.
 B:On("PLAYER_ENTERING_WORLD", function()
   local db = B.db.sct
+  CT.entered = true
   -- one of the two switches off (saved apart before 1.7.5): off
   local bl = pfUI_config.blizz
   if db.enabled and not db.testOnly and type(bl) == "table" and bl.combattext == "1" then CT:SetEnabled(false) end
@@ -1662,6 +1706,11 @@ end
 -- Test mode: a round every 0.8 s for a minute (or until switched off).
 function CT:TestMode(on)
   if on then
+    -- (the part is off: it starts for this test)
+    if not B.live then
+      B.db.sct.enabled = false
+      if not self:Wake(true) then return end
+    end
     if not B.db.sct.enabled then
       -- (22 Dec 2026: it stayed on for good) testOnly: off again when the test ends, or at the next login
       B.db.sct.enabled, B.db.sct.testOnly = true, true

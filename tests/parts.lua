@@ -111,6 +111,36 @@ if pfUI.chat and pfUI.chat.HoldCombatLog then
   got = {}
   Fire("CHAT_MSG_COMBAT_SELF_HITS", "a") Fire("CHAT_MSG_SYSTEM", "b") Fire("CHAT_MSG_COMBAT_XP_GAIN", "c")
   ok(table.concat(got, " ") == "CHAT_MSG_COMBAT_SELF_HITS=a CHAT_MSG_SYSTEM=b CHAT_MSG_COMBAT_XP_GAIN=c", "other lines keep their place between them")
+  -- (27 Dec 2026, Morlitanan: one line in 60 to 100 came through) as the game's ChatFrame_OnEvent does it: strlen(arg4) first,
+  -- and the rest as it reads them; written later, when no event is going on
+  do
+    local G, keep, tell = _G, {}, geterrorhandler
+    for i = 2, 11 do keep[i] = G["arg" .. i] G["arg" .. i] = nil end
+    local told = 0
+    G.geterrorhandler = function() return function() told = told + 1 end end
+    got = {}
+    pfUI.chat.waiting[f].run = function()
+      local channelLength = string.len(arg4)
+      if channelLength > 0 or arg7 > 0 or arg10 > 0 or string.len(arg2 .. arg3 .. arg5 .. arg6 .. arg9) > 0 or arg8 ~= 0 then error("not a combat line") end
+      table.insert(got, arg1)
+    end
+    for i = 1, 100 do Fire("CHAT_MSG_SPELL_SELF_DAMAGE", i) end
+    pfUI.chat.FlushCombatLog(f)
+    ok(table.getn(got) == 100 and told == 0, "the combat log writes every line that waited (" .. table.getn(got) .. " of 100)")
+    ok(arg4 == nil and arg7 == nil, "...and leaves nothing behind")
+    G.arg2, G.arg7 = "Name", 5
+    Fire("CHAT_MSG_SPELL_SELF_DAMAGE", 1)
+    pfUI.chat.FlushCombatLog(f)
+    ok(table.getn(got) == 101 and G.arg2 == "Name" and G.arg7 == 5, "in the middle of another event: its own words stay")
+    local was = pfUI.chat.flushError
+    pfUI.chat.flushError = nil
+    pfUI.chat.waiting[f].run = function() error("broken") end
+    for i = 1, 20 do Fire("CHAT_MSG_SPELL_SELF_DAMAGE", i) end
+    pfUI.chat.FlushCombatLog(f)
+    ok(told == 1, "a line that cannot be written is said, once (" .. told .. ")")
+    pfUI.chat.flushError, G.geterrorhandler = was, tell
+    for i = 2, 11 do G["arg" .. i] = keep[i] end
+  end
   pfUI.chat.waiting[f] = nil
 else ok(true, "no chat module here") end
 

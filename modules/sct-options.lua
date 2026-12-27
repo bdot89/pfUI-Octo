@@ -79,7 +79,7 @@ local function Wheres(withPlate, withHide)
 end
 
 -- The master switch on every combat text page: off hands the game's own numbers back.
-local MASTER = { function() return B.db.sct.enabled and not B.db.sct.testOnly end, function(v) CT:SetEnabled(v) end,
+local MASTER = { function() return CT.IsOn() end, function(v) CT:SetEnabled(v) end,
                  "Combat text on or off. Off: UpsiUI shows none, and the game's own numbers are as they were before. Same on every combat text page." }
 
 -- (16 Nov 2026, user: "it should be clear if we have name plate or scrolling enabled or a mixture ... the settings
@@ -266,7 +266,7 @@ local function StatusBoard(p)
   -- the headline: master, plates, how many areas in use
   W.Live(p, function()
     if B.db.sct.testOnly then return "|cffffd24dCombat text is OFF|r - on for this test only." end
-    if not B.db.sct.enabled then return "|cffff5555Combat text is OFF|r - switch it on with the ON box above." end
+    if not CT.IsOn() then return "|cffff5555Combat text is OFF|r - switch it on with the ON box above." end
     local use, n = CT.Usage(), 0
     for _, k in ipairs(CT.AREA_ORDER) do if use[k] and B.db.sct.areas[k].enabled then n = n + 1 end end
     return "|cff40d977Combat text is ON|r     Over nameplates: " .. (use.plate and "|cff40d977on|r" or "|cff8a8f99off|r")
@@ -1586,6 +1586,17 @@ O:AddPage("Combat Text", "ctevents", "Messages and sounds", BUILD.ctevents)
 O:AddPage("Combat Text", "ctfilters", "Text and filters", BUILD.ctfilters)
 
 -- /sct opens these pages (SCT's own command when SCT itself is not loaded)
+-- (27 Dec 2026) /upsiui sct ... while the part "Combat Text" is off: sct.lua, which has these words, did not run
+if not B.live then
+  local slash = SlashCmdList.PFUI
+  SlashCmdList.PFUI = function(msg, box)
+    local _, _, sub = string.find(string.lower(msg or ""), "^sct%s*(%a*)")
+    if not sub or B.live then return slash(msg, box) end
+    if sub == "on" then CT:SetEnabled(true)
+    elseif sub == "test" then CT:TestMode(true)
+    else B:Print("the part \"Combat Text\" is switched off. |cffffffff/upsiui sct on|r starts it.") end
+  end
+end
 if not (IsAddOnLoaded("sct") or IsAddOnLoaded("SCT")) then
   _G.SLASH_PFUISCT1 = "/sct"
   _G.SlashCmdList.PFUISCT = function(msg)

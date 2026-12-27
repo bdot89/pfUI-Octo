@@ -2373,7 +2373,7 @@ X.NAV_W = NAV_W
   function O:PowerOn(grp)
     local ids = self:PowerParts(grp)
     if ids then
-      for _, id in ipairs(ids) do if not pfUI.blizz.IsBlizz(id) then return true end end
+      for _, id in ipairs(ids) do if not pfUI.blizz.Shown(id) then return true end end
       return false
     end
     local m = O.POWERMOD[grp.name]
@@ -2421,7 +2421,7 @@ X.NAV_W = NAV_W
       local on = O:PowerOn(gr)
       if ids then
         local BZ = pfUI.blizz
-        for _, id in ipairs(ids) do (BZ.Pick or BZ.Set)(id, on and "blizz" or "octo") end
+        for _, id in ipairs(ids) do (BZ.Pick or BZ.Set)(id, on and "blizz" or "octo", on) end
         O:PaintSwap()
       else
         local m, c = O.POWERMOD[gr.name], O.POWERCUSTOM[gr.name]
@@ -2701,7 +2701,7 @@ X.NAV_W = NAV_W
       local game
       for _, id in ipairs(ids) do
         local s = BZ.S and BZ.S[id]
-        if s and (BZ.IsBlizz(id) or (s.third and s.third.on())) then game = true end
+        if s and (BZ.Shown(id) or (s.third and s.third.on())) then game = true end
       end
       if first and first ~= key and not game then ids = nil end
     end
@@ -2803,7 +2803,7 @@ X.NAV_W = NAV_W
     if not self.swap or not BZ then return end
     for _, part in ipairs(self.swap.parts) do
       if part.octo.id then
-        local blizz = BZ.IsBlizz(part.octo.id)
+        local blizz = BZ.Shown(part.octo.id)
         local third = BZ.S and BZ.S[part.octo.id] and BZ.S[part.octo.id].third
         local thirdOn = third and part.third:IsShown() and third.on()
         W.Lit(part.octo, not blizz and not thirdOn)

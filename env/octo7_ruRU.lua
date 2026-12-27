@@ -504,5 +504,9 @@ add({
 ["Thunderhead"] = "Громоголов",
 ["War Room"] = "Зал Войны",
 ["The game's talents page has nothing for this player. Please send this line to Upsilon: class %s, %s, list %d."] = "На странице талантов игры ничего нет для этого игрока. Пришлите, пожалуйста, эту строку Upsilon: класс %s, %s, список %d.",
+["The sword, bag and cog pictures in the middle of where a quest's creatures and items are. Off: only the dots. (Takes a reload.)"] = "Значки меча, сумки и шестерёнки посередине мест, где находятся существа и предметы задания. Выкл.: только точки. (Нужна перезагрузка интерфейса.)",
+["The same sword, bag and cog pictures on the minimap. (Takes a reload.)"] = "Те же значки меча, сумки и шестерёнки на миникарте. (Нужна перезагрузка интерфейса.)",
+["|cffff5555combat text could not start|r - type /reload and try again."] = "|cffff5555текст боя не запустился|r - введите /reload и попробуйте ещё раз.",
+["the part \"Combat Text\" is switched off. |cffffffff/upsiui sct on|r starts it."] = "часть \"Текст боя\" выключена. |cffffffff/upsiui sct on|r включает её.",
 })
 ]])
