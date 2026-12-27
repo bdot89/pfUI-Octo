@@ -2488,6 +2488,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-options", "vanill
   local function Picker()
     if CC.win then return CC.win end
     local win = CreateFrame("Frame", "pfClickPicker", UIParent)
+    win:SetToplevel(true)
     CC.win = win
     win:SetFrameStrata("FULLSCREEN_DIALOG")
     win:SetWidth(PW)

@@ -1193,6 +1193,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("rinse", "vanilla", function 
   local function QuickFrame()
     if quick then return quick end
     quick = CreateFrame("Frame", "pfRinseQuick", UIParent)
+    quick:SetToplevel(true)
     quick:SetFrameStrata("DIALOG")
     quick:SetClampedToScreen(true)
     quick:EnableMouse(true)

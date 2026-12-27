@@ -239,5 +239,51 @@ local first = made
 pcall(function() _G.this = pfQuestConfig pfQuestConfig:GetScript("OnShow")() end)
 CreateFrame = new
 ok(fine and first > 20 and made == first, "the settings window is made once (" .. first .. " frames, then " .. (made - first) .. ") " .. tostring(err or ""))
+
+-- (27 Dec 2026, Morlitanan) "Only this zone": the tracker keeps to your zone, the world map shows any zone you open
+do
+  local keep = { nodes = pfMap.nodes, mode = pfQuest_config.trackingmethod, id = pfMap.playerMapID, get = pfMap.GetMapID, tracker = pfQuest.tracker,
+    log = pfQuest.questlog, shown = WorldMapFrame:IsShown() }
+  local function Quest(title, id) return { [title] = { addon = "PFQUEST", questid = id, title = title, spawn = "Someone", item = {}, x = 50, y = 50, texture = "x" } } end
+  pfMap.nodes = { PFQUEST = { [12] = { ["50|50"] = Quest("Here", 1) }, [40] = { ["40|40"] = Quest("There", 2), ["45|45"] = Quest("There too", 3) } } }
+  local listed, map = {}, 12
+  pfQuest.tracker = { Reset = function() listed = {} end, ButtonAdd = function(t) listed[t] = true end, RegisterQuestPoint = nop, DoLayout = nop }
+  pfMap.GetMapID = function() return map end
+  pfMap.playerMapID = 12
+  local function Look(on, mode)
+    map, pfQuest_config.trackingmethod = on, mode
+    local fine, err = pcall(pfMap.UpdateNodes, pfMap)
+    local pins = 0
+    for _, p in pairs(pfMap.pins) do if p.node and p:IsShown() then pins = pins + 1 end end
+    return pins, fine and "" or tostring(err)
+  end
+  WorldMapFrame:Show()
+  Look(40, 1) -- (the pins are made; the stand-in client shows a new one from the next look on)
+  local pins, err = Look(12, 5)
+  ok(pins == 1 and listed.Here and not listed.There, "Only this zone, own map: its pin and its quest (" .. pins .. ") " .. err)
+  pins, err = Look(40, 5)
+  ok(pins == 2, "another zone on the map: its pins are there (" .. pins .. ") " .. err)
+  ok(listed.Here and not listed.There, "...and the tracker still lists only the zone you are in")
+  pins, err = Look(nil, 5)
+  ok(pins == 0 and listed.Here, "a continent: no zone pins, the tracker keeps your zone " .. err)
+  WorldMapFrame:Hide()
+  Look(40, 5)
+  ok(listed.Here and not listed.There, "map closed on another zone: the tracker keeps your zone")
+  WorldMapFrame:Show()
+  pins = Look(40, 1)
+  ok(pins == 2 and listed.There and not listed.Here, "All quests: as before")
+  pfMap.nodes, pfQuest_config.trackingmethod, pfMap.playerMapID, pfMap.GetMapID, pfQuest.tracker = keep.nodes, keep.mode, keep.id, keep.get, keep.tracker
+  if not keep.shown then WorldMapFrame:Hide() end
+end
+
+-- (27 Dec 2026, Lobo) the quest log's Translate and link buttons belong to the log's window, not to the screen over every other
+do
+  pfQuest_config.questlogbuttons = "1"
+  rawset(_G, "EQL3_QuestLogFrame", false) rawset(_G, "ShaguQuest_QuestLogFrame", false)
+  local fine, err = pcall(pfQuest.AddQuestLogIntegration, pfQuest)
+  local a, b = pfQuest.buttonLanguage, pfQuest.buttonOnline
+  ok(a and b and a:GetParent() == QuestLogFrame and b:GetParent() == QuestLogFrame and a:GetFrameStrata() == QuestLogFrame:GetFrameStrata(),
+    "the quest log's buttons are in its window " .. (fine and "" or tostring(err)))
+end
 print(string.format("%d checks, %d failed", checks, fails))
 if fails > 0 then os.exit(1) end

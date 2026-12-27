@@ -368,7 +368,7 @@ if MADE then
 end
 if os.getenv("PFUI_MEMWALK") then octo_dir = DIR dofile(DIR .. "/tests/memwalk.lua") os.exit(0) end
 if os.getenv("PFUI_DO") then octo_dir = DIR dofile(os.getenv("PFUI_DO")) os.exit(0) end
-octo_dir, octo_ok = DIR, ok
+octo_dir, octo_ok, octo_files = DIR, ok, files
 dofile(DIR .. "/tests/waste.lua") -- (what login must not make or read again)
 for k, v in pairs(allTranslations) do pfUI_translation[k] = v end
 for k, v in pairs(allLocales) do pfUI_locale[k] = v end

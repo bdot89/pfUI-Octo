@@ -554,6 +554,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
 
   function KM:Build()
     local f = CreateFrame("Frame", "pfKeyMap", UIParent)
+    f:SetToplevel(true)
     f:SetFrameStrata("DIALOG")
     f:SetMovable(true)
     f:EnableMouse(true)

@@ -965,6 +965,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gui", "vanilla:tbc", functio
 
       -- the tree knows its height only once shown
       if pfUI.gui_RelayoutTree then pfUI.gui_RelayoutTree() end
+      -- (27 Dec 2026) windows of its own layer that are open stay in front of it, as a whole: this one has parts on fixed
+      -- levels and cannot be raised itself
+      for _, name in ipairs({ "pfOctoBoards", "pfKeyBindings", "pfKeyMap", "pfMeterDetails", "pfOctoPerfWindow", "pfOctoCheckup",
+        "pfShare", "pfOctoUpdate", "pfOctoLogsNotice", "pfWhisperPage", "pfGearSpecs", "pfTalentPlan", "pfLootFrame", "pfLootHistory" }) do
+        local w = rawget(_G, name)
+        if w and w:IsVisible() then w:Raise() end
+      end
 
       -- exit unlock mode
       -- (octo: not when a box was right-clicked: its options open beside the boxes)

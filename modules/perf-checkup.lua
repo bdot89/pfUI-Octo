@@ -365,6 +365,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("perf-checkup", "vanilla", fu
     if CU.window then return CU.window end
     local ar, ag, ab = GetAccentColor()
     local f = CreateFrame("Frame", "pfOctoCheckup", UIParent)
+    f:SetToplevel(true)
     CU.window = f
     f:SetFrameStrata("DIALOG")
     f:SetWidth(WIDE)

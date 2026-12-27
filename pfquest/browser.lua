@@ -629,6 +629,7 @@ end
 
 -- browser window
 pfBrowser = CreateFrame("Frame", "pfQuestBrowser", UIParent)
+pfBrowser:SetToplevel(true)
 pfBrowser:Hide()
 pfBrowser:SetWidth(640)
 pfBrowser:SetHeight(480)

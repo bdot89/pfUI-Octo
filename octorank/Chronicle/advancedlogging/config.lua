@@ -141,6 +141,7 @@ StaticPopupDialogs["CHRONICLELOG_DEPENDENCY_WARNING"] = {
 
 function ChronicleLog:CreateOptionsPanel()
     local panel = CreateFrame("Frame", "ChronicleLogOptionsPanel", UIParent)
+    panel:SetToplevel(true)
     panel:SetWidth(520)
     panel:SetHeight(400)
     panel:SetPoint("CENTER", 0, 0)

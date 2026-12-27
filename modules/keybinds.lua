@@ -257,6 +257,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keybinds", "vanilla", functi
 
   function KB:Build()
     local f = CreateFrame("Frame", "pfKeyBindings", UIParent)
+    f:SetToplevel(true)
     f:SetWidth(WIDTH)
     f:SetHeight(HEIGHT)
     f:SetPoint("CENTER", UIParent, "CENTER", 0, 20)

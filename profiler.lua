@@ -232,6 +232,7 @@ function P.Show()
   local b = P.box
   if not b then
     b = P.make("Frame", "pfProfilerBox", UIParent)
+    b:SetToplevel(true)
     b:SetWidth(640) b:SetHeight(360)
     b:SetPoint("CENTER", 0, 60)
     b:SetFrameStrata("DIALOG")

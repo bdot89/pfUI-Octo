@@ -259,6 +259,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("share", "vanilla:tbc", funct
     local list = opts.list or sections(imported, pfUI_config)
     if not pick then
       pick = CreateFrame("Frame", "pfSharePick", UIParent)
+      pick:SetToplevel(true)
       pick:SetWidth(360)
       pick:SetHeight(440)
       pick:SetPoint("CENTER", 0, 0)
@@ -613,6 +614,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("share", "vanilla:tbc", funct
 
   do -- Window
     local f = CreateFrame("Frame", "pfShare", UIParent)
+    f:SetToplevel(true)
     f:Hide()
     f:SetPoint("CENTER", 0, 0)
     f:SetWidth(580)

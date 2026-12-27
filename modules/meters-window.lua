@@ -833,6 +833,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-window", "vanilla", f
   -- ---------------------------------------------------------------- details
 
   local details = CreateFrame("Frame", "pfMeterDetails", UIParent)
+  details:SetToplevel(true)
   details:SetWidth(520)
   details:SetHeight(380)
   details:SetPoint("CENTER", 0, 60)

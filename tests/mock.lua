@@ -171,6 +171,7 @@ function methods:RegisterEvent(e) self.events[e] = true end
 function methods:UnregisterEvent(e) self.events[e] = nil end
 function methods:UnregisterAllEvents() self.events = {} end
 function methods:GetFrameLevel() return self._level end
+function methods:SetToplevel(on) self._toplevel = on and true or nil end
 function methods:SetFrameLevel(l) self._level = l end
 function methods:GetEffectiveScale() return 1 end
 function methods:GetScale() return self._scale or 1 end

@@ -111,6 +111,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear-options", "vanilla", fu
   local function Picker()
     if picker then return picker end
     picker = CreateFrame("Frame", "pfGearIconPicker", UIParent)
+    picker:SetToplevel(true)
     picker:SetFrameStrata("FULLSCREEN_DIALOG")
     picker:SetWidth(COLS * (ISZ + 3) + 17)
     picker:SetHeight(ROWS * (ISZ + 3) + 72)

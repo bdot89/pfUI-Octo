@@ -726,9 +726,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
 
   local function CreatePanel(panelname, default_border)
     local frame = CreateFrame("Frame", panelname, UIParent)
-    frame:SetFrameStrata("FULLSCREEN")
+    -- (27 Dec 2026) was DIALOG, over every window that is not a pop-up: quest log, mail, auctions, bags
+    frame:SetFrameStrata("MEDIUM")
     frame:ClearAllPoints()
-    frame:SetFrameStrata("DIALOG")
     frame:SetHeight(C.global.font_size*1.5)
     CreateBackdrop(frame, default_border, nil)
     CreateBackdropShadow(frame)

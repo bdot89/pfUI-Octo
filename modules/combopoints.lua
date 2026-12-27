@@ -12,7 +12,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("combopoints", "vanilla:tbc",
 
   for point = 1, 5 do
     pfUI.combopoints[point] = CreateFrame("Frame", "pfCombo" .. point, UIParent)
-    pfUI.combopoints[point]:SetFrameStrata("HIGH")
+    pfUI.combopoints[point]:SetFrameStrata("MEDIUM")
     pfUI.combopoints[point]:SetWidth(combo_width)
     pfUI.combopoints[point]:SetHeight(combo_height)
     pfUI.combopoints[point]:Hide()

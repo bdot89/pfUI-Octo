@@ -86,6 +86,7 @@ end
 function changelog:Show()
   if not self.window then
     local f = CreateFrame("Frame", "pfQuestChangelogWindow", UIParent)
+    f:SetToplevel(true)
     self.window = f
     f:Hide()
     f:SetWidth(580)

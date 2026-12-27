@@ -395,6 +395,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("perf-window", "vanilla", fun
     local ar, ag, ab = .2, 1, .8
     if GetAccentColor then ar, ag, ab = GetAccentColor() end
     local b = CreateFrame("Frame", "pfOctoPerfCopy", UIParent)
+    b:SetToplevel(true)
     b:SetWidth(720) b:SetHeight(470)
     b:SetPoint("CENTER", 0, 40)
     b:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -753,6 +754,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("perf-window", "vanilla", fun
     end
 
     local f = CreateFrame("Frame", "pfOctoPerfWindow", UIParent)
+    f:SetToplevel(true)
     PW.frame = f
     f:SetFrameStrata("DIALOG")
     f:SetWidth(680)

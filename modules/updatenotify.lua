@@ -500,6 +500,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("updatenotify", "vanilla:tbc"
     if UP.frame then return UP.frame end
     local ar, ag, ab = Accent()
     local f = CreateFrame("Frame", "pfOctoUpdate", UIParent)
+    f:SetToplevel(true)
     UP.frame = f
     f:SetWidth(W_WIDTH)
     f:SetHeight(300)

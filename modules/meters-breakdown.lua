@@ -40,6 +40,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters-breakdown", "vanilla"
   local RAIL, HEAD, X0 = 176, 48, 186
   local WHITE = "Interface\\Buttons\\WHITE8X8"
   local f = CreateFrame("Frame", "pfMeterBreakdown", UIParent)
+  f:SetToplevel(true)
   f:SetWidth(W)
   f:SetHeight(H)
   f:SetPoint("CENTER", 0, 40)

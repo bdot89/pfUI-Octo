@@ -363,6 +363,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("adverts", "vanilla:tbc", fun
   local function Window()
     if F then return F end
     F = CreateFrame("Frame", "pfAdverts", UIParent)
+    F:SetToplevel(true)
     F:SetFrameStrata("MEDIUM")
     F:SetWidth(tonumber(S().width) or 640)
     F:SetHeight(tonumber(S().height) or 320)

@@ -2,6 +2,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("loot", "vanilla:tbc", functi
   local rawborder, border = GetBorderSize()
 
   pfUI.loot = CreateFrame("Frame", "pfLootFrame", UIParent)
+  pfUI.loot:SetToplevel(true)
   pfUI.loot:Hide()
 
   -- octo: loot roll history (from the ClassicAPI pfUI fork), /loothistory.
@@ -18,6 +19,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("loot", "vanilla:tbc", functi
     local function Has() return C_UnitAuras and C_LootHistory and C_LootHistory.GetNumItems end
 
     local h = CreateFrame("Frame", "pfLootHistory", UIParent)
+    h:SetToplevel(true)
     pfUI.loot.history = h
     h:SetFrameStrata("DIALOG")
     h:SetWidth(380)

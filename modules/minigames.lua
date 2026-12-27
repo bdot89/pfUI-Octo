@@ -358,6 +358,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
 
   local W_W, W_H = 540, 430
   win = CreateFrame("Frame", "pfOctoArcade", UIParent)
+  win:SetToplevel(true)
   MG.win = win
   win:SetWidth(W_W)
   win:SetHeight(W_H)
@@ -2002,6 +2003,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("minigames", "vanilla", funct
   if launch then return end
   local L_W, L_H = 330, 116
   launch = CreateFrame("Frame", "pfOctoArcadeLauncher", UIParent)
+  launch:SetToplevel(true)
   MG.launcher = launch
   launch:SetWidth(L_W)
   launch:SetHeight(L_H)

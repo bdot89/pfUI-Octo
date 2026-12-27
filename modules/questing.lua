@@ -151,6 +151,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("questing", "vanilla:tbc", fu
     local f = Q.cd
     if not f then
       f = CreateFrame("Frame", "pfRaidSettingsCountdown", UIParent)
+      f:SetToplevel(true)
       f:SetFrameStrata("DIALOG")
       f:SetWidth(380)
       f:SetHeight(96)

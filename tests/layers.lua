@@ -14,3 +14,26 @@ if os.getenv("PFUI_LAYERS") then
   table.sort(list)
   print(table.concat(list, "\n"))
 end
+
+-- (27 Dec 2026, Lobo: the bags and other windows showed through each other) A window that opens over others needs
+-- SetToplevel(true): without it the game mixes its parts with those of the next window in the same layer. Every window that
+-- closes with Escape has it, and so must every new one.
+do
+  local DIFFERENT = { WorldMapFrame = 1, pfUnlock = 1, pfConfigGUI = 1, pfAddons = 1, pfUIScaleConfirm = 1 } -- (alone on the screen, or see gui.lua)
+  local seen, bad = 0, {}
+  local all = { "pfquest/browser.lua", "pfquest/changelog.lua", "pfquest/config.lua", "pfquest/journal.lua" }
+  for _, f in ipairs(octo_files) do table.insert(all, f) end
+  for _, f in ipairs(all) do
+    local h = io.open(octo_dir .. "/" .. f, "r")
+    local src = h and h:read("*a") or ""
+    if h then h:close() end
+    for name in string.gfind(src, 'UISpecialFrames, ?"([%w_]+)"') do
+      if not DIFFERENT[name] then
+        seen = seen + 1
+        local _, at = string.find(src, '"' .. name .. '", UIParent%)')
+        if not at or not string.find(string.sub(src, at, at + 1200), "SetToplevel%(true%)") then table.insert(bad, name) end
+      end
+    end
+  end
+  ok(seen > 25 and not bad[1], "every window comes to the front as a whole (" .. seen .. "): " .. table.concat(bad, ", "))
+end

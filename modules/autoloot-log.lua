@@ -15,6 +15,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("autoloot-log", "vanilla", fu
   local win
   local function Make()
     local f = CreateFrame("Frame", "pfAutoLootLog", UIParent)
+    f:SetToplevel(true)
     f:SetFrameStrata("MEDIUM")
     f:SetWidth(tonumber(G().logw) or 300)
     f:SetHeight(tonumber(G().logh) or 220)

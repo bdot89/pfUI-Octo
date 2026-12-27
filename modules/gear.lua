@@ -891,6 +891,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gear", "vanilla", function (
 
   -- the menu of sets (for the set button and the minimap button)
   local menu = CreateFrame("Frame", "pfGearMenu", UIParent)
+  menu:SetToplevel(true)
   menu:SetFrameStrata("DIALOG")
   menu:EnableMouse(true)
   Flat(menu)

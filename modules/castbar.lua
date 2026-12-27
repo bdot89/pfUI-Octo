@@ -350,7 +350,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("castbar", "vanilla:tbc", fun
     if GetNampowerVersion and C.castbar.player.spellqueue == "1" then
       local cb = pfUI.castbar.player
       local q = CreateFrame("Frame", "pfSpellQueue", UIParent)
-      q:SetFrameStrata("HIGH")
+      q:SetFrameStrata("MEDIUM")
       q:SetPoint("LEFT", cb, "RIGHT", default_border * 3, 0)
       q.icon = q:CreateTexture(nil, "OVERLAY")
       q.icon:SetAllPoints(q)

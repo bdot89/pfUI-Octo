@@ -226,6 +226,7 @@ StaticPopupDialogs["PFQUEST_RELOAD_REQUIRED"] = {
 }
 
 pfQuestConfig = CreateFrame("Frame", "pfQuestConfig", UIParent)
+pfQuestConfig:SetToplevel(true)
 pfQuestConfig:Hide()
 pfQuestConfig:SetWidth(280)
 pfQuestConfig:SetHeight(550)

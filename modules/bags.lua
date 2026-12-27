@@ -271,6 +271,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags", "vanilla:tbc", functi
 
     if object == "bank" then
       if not pfUI.bag.left then pfUI.bag.left = CreateFrame("Frame", "pfBank", UIParent) end
+      pfUI.bag.left:SetToplevel(true)
       anchor = { "BOTTOMLEFT", (pfUI.chat and pfUI.chat.left or nil), "BOTTOMRIGHT", "TOPLEFT", "TOPRIGHT" }
       rowlength = tonumber(C.appearance.bags.bankrowlength)
       cwidth = C.chat.left.width
@@ -278,6 +279,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bags", "vanilla:tbc", functi
       frame = pfUI.bag.left
     else
       if not pfUI.bag.right then pfUI.bag.right = CreateFrame("Frame", "pfBag", UIParent) end
+      pfUI.bag.right:SetToplevel(true)
       rowlength = tonumber(C.appearance.bags.bagrowlength)
       anchor = { "BOTTOMRIGHT", (pfUI.chat and pfUI.chat.right or nil), "BOTTOMLEFT", "TOPRIGHT", "TOPLEFT" }
       cwidth = C.chat.right.width

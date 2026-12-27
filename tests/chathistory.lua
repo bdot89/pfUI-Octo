@@ -504,6 +504,7 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
       WH.Add("Floaty", "in", "hello")
       local _, rel, rp = WH.hub:GetPoint(1)
       ok(WH.hub:IsShown() and rel == left and rp == "TOPLEFT" and WH.hub.bar:IsShown(), "a new whisper opens it above the chat, with its own bar")
+      ok(WH.hub:GetFrameStrata() == "MEDIUM" and WH.hub.days:GetFrameStrata() == "MEDIUM" and WH.hub._toplevel, "it is under open bags, not mixed with them (27 Dec 2026, Lobo)")
       ok(not WH.covered and not CB.realState.Showing(), "the chat under it is not covered, its title stays")
       WH.Seen(WH.windows.Floaty)
       CB.btns.whispers:GetScript("OnClick")()
@@ -515,6 +516,7 @@ if WH and WH.Embed and pfUI.module and pfUI.module["chat-bar"] then
       ws.place = "chat"
       WH.ApplyPlace()
       ok(WH.embedded, "Inside the chat: back in it")
+      ok(not WH.hub._toplevel, "...and no window of its own any more")
       WH.Close("Floaty")
       WH.HideView()
       ws.x, ws.y = px, py

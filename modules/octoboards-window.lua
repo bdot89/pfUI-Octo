@@ -129,6 +129,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octoboards-window", "vanilla
   function UI.Build()
     if UI.frame then return UI.frame end
     local f = CreateFrame("Frame", "pfOctoBoards", UIParent)
+    f:SetToplevel(true)
     UI.frame = f
     f:SetWidth(WIDTH) f:SetHeight(HEIGHT)
     f:SetPoint("CENTER", UIParent, "CENTER", 0, 30)

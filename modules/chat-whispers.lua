@@ -840,6 +840,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-whispers", "vanilla:tbc
       -- the MEDIUM layer, above every chat window, pinned over the chat panel's area; it goes when the chat panel goes.
       H:SetParent(UIParent)
       Layer(H, "MEDIUM")
+      H:SetToplevel(false)
       -- (24 Nov 2026, in game: every line faint - "nothing shows") NO SetFrameLevel here: on 1.12 it raises the window
       -- but not what is in it, so its own dark backdrop covered its text, list and lines. MEDIUM alone is above the chat.
       if not chat.pfWhisperHook and HookScript then
@@ -957,7 +958,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-whispers", "vanilla:tbc
       H:SetWidth(tonumber(S().hubwidth) or 440)
       H:SetHeight(H.folded and 24 or (tonumber(S().hubheight) or 230))
       Place()
-      Layer(H, "HIGH")
+      -- (27 Dec 2026, Lobo: "bag and the popup chat still seems to comingle") it was in the bags' own layer: now with the
+      -- other windows, under the bags, and to the front when it opens or is clicked
+      Layer(H, "MEDIUM")
+      H:SetToplevel(true)
       H:Show()
       WH.ApplyList()
     end
@@ -1361,6 +1365,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-whispers", "vanilla:tbc
   local function BuildPage()
     if P then return P end
     P = CreateFrame("Frame", "pfWhisperPage", UIParent)
+    P:SetToplevel(true)
     table.insert(UISpecialFrames, "pfWhisperPage")
     P:SetFrameStrata("DIALOG")
     P:SetClampedToScreen(true)

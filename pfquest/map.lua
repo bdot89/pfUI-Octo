@@ -1469,6 +1469,44 @@ function pfMap:CacheCurrentExploration(mapID)
   end
 end
 
+-- (UpsiUI, 27 Dec 2026) quests the log knows for this map whose pin does not show yet
+local function AddConfirmed(map)
+  if pfMap.currentZoneTracker and pfMap.currentZoneTracker[map] then
+    for questid, title in pairs(pfMap.currentZoneTracker[map]) do
+      local quest = pfQuest.questlog and pfQuest.questlog[questid]
+      if quest then
+        -- The Current Zone fallback can be added before the real ender pin.
+        -- Use the quest-log state here so simple report/talk turn-ins do not
+        -- leave the tracker with the fallback's unfinished grey question mark.
+        local _, _, _, _, _, complete = compat.GetQuestLogTitle(quest.qlogid)
+        local texture = complete
+          and pfQuestConfig.path .. "\\img\\complete_c"
+          or pfQuestConfig.path .. "\\img\\complete"
+        pfQuest.tracker.ButtonAdd(title, {
+          dummy = true,
+          addon = "PFQUEST",
+          questid = questid,
+          texture = texture,
+        })
+      else
+        pfMap.currentZoneTracker[map][questid] = nil
+      end
+    end
+  end
+end
+
+-- The quests of the zone you are in, in the tracker: Current Zone Only, while the world map shows another zone
+local function TrackOwnZone(map)
+  AddConfirmed(map)
+  for coords, node in pairs(pfMap.nodes.PFQUEST and pfMap.nodes.PFQUEST[map] or {}) do
+    local x, y = Position(coords)
+    for title, meta in pairs(node) do
+      pfQuest.tracker.ButtonAdd(title, meta)
+      pfQuest.tracker.RegisterQuestPoint(title, meta, x, y)
+    end
+  end
+end
+
 function pfMap:UpdateNodes()
   pfQuest:Debug("Update Nodes")
 
@@ -1490,19 +1528,28 @@ function pfMap:UpdateNodes()
     end
     pfMap.lastUpdateZone = nil
     pfMap.mapJustOpened = nil
+    if tonumber(pfQuest_config["trackingmethod"]) == 5 and pfMap:GetPlayerMapID() then
+      TrackOwnZone(pfMap:GetPlayerMapID())
+    end
     if pfQuest.tracker and pfQuest.tracker.DoLayout then
       pfQuest.tracker.DoLayout()
     end
     return
   end
 
-  -- Current Zone Only follows the player's zone, not a different zone selected
-  -- while browsing the World Map.
+  -- Current Zone Only: the tracker follows the player's zone, not a different zone selected while browsing the World Map.
+  -- (UpsiUI, 27 Dec 2026, Morlitanan: "the zones are empty, not just quests but fully empty") The map itself still shows
+  -- the pins of the zone it is on; they were all hidden there.
+  local elsewhere
   if tonumber(pfQuest_config["trackingmethod"]) == 5 and pfMap:GetPlayerMapID() and map ~= pfMap:GetPlayerMapID() then
-    pfQuest.route:Clear()
-    for _, pin in pairs(pfMap.pins) do pin:Hide() end
-    if pfQuest.tracker and pfQuest.tracker.DoLayout then pfQuest.tracker.DoLayout() end
-    return
+    elsewhere = true
+    TrackOwnZone(pfMap:GetPlayerMapID())
+    if not WorldMapFrame:IsShown() then
+      pfQuest.route:Clear()
+      pfMap.lastRouteMap = nil
+      if pfQuest.tracker and pfQuest.tracker.DoLayout then pfQuest.tracker.DoLayout() end
+      return
+    end
   end
 
   local boundaryAliases = tonumber(pfQuest_config["trackingmethod"]) == 5
@@ -1536,28 +1583,7 @@ function pfMap:UpdateNodes()
   -- spawn pin in every map refresh. Preserve their confirmed, map-scoped
   -- tracker entry in Current Zone Only mode. Entries vanish as soon as the
   -- quest is no longer active.
-  if tonumber(pfQuest_config["trackingmethod"]) == 5 and pfMap.currentZoneTracker and pfMap.currentZoneTracker[map] then
-    for questid, title in pairs(pfMap.currentZoneTracker[map]) do
-      local quest = pfQuest.questlog and pfQuest.questlog[questid]
-      if quest then
-        -- The Current Zone fallback can be added before the real ender pin.
-        -- Use the quest-log state here so simple report/talk turn-ins do not
-        -- leave the tracker with the fallback's unfinished grey question mark.
-        local _, _, _, _, _, complete = compat.GetQuestLogTitle(quest.qlogid)
-        local texture = complete
-          and pfQuestConfig.path .. "\\img\\complete_c"
-          or pfQuestConfig.path .. "\\img\\complete"
-        pfQuest.tracker.ButtonAdd(title, {
-          dummy = true,
-          addon = "PFQUEST",
-          questid = questid,
-          texture = texture,
-        })
-      else
-        pfMap.currentZoneTracker[map][questid] = nil
-      end
-    end
-  end
+  if tonumber(pfQuest_config["trackingmethod"]) == 5 and not elsewhere then AddConfirmed(map) end
 
   -- Quest events also fire while the world map is closed. Rebuilding every
   -- hidden world-map frame in that state caused a visible accept/abandon
@@ -1740,9 +1766,11 @@ function pfMap:UpdateNodes()
         -- Populate the tracker even when the matching map pin is hidden by a
         -- display preference. Hidden objective spawns are still active quests
         -- and must remain visible in Current Zone Only mode.
-        for title, node in pairs(pfMap.pins[i].node) do
-          pfQuest.tracker.ButtonAdd(title, node)
-          pfQuest.tracker.RegisterQuestPoint(title, node, x, y)
+        if not elsewhere then
+          for title, node in pairs(pfMap.pins[i].node) do
+            pfQuest.tracker.ButtonAdd(title, node)
+            pfQuest.tracker.RegisterQuestPoint(title, node, x, y)
+          end
         end
 
         -- Hide pfQuest pins outside the character's discovered map overlays.

@@ -215,6 +215,7 @@ end
 
 -- browser window
 pfJournal = CreateFrame("Frame", "pfQuestJournal", UIParent)
+pfJournal:SetToplevel(true)
 pfJournal:Hide()
 pfJournal:SetWidth(340)
 pfJournal:SetHeight(520)

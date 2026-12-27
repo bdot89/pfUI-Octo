@@ -624,9 +624,15 @@ function pfQuest:AddQuestLogIntegration()
   dockTitle:SetJustifyV("BOTTOM")
 
   pfQuest.buttonOnline = pfQuest.buttonOnline or CreateFrame("Button", "pfQuestOnline", dockFrame)
-  pfQuest.buttonOnline:SetParent(UIParent)
-  pfQuest.buttonOnline:SetFrameStrata("DIALOG")
-  pfQuest.buttonOnline:SetFrameLevel(100)
+  -- (UpsiUI, 27 Dec 2026, Lobo: "translate button on the Quest log overlaps still with bags and bank") They were on the
+  -- screen itself two layers up, over every window on top of the quest log. Now a part of the log: they go with it.
+  local logWindow = EQL3_QuestLogFrame or ShaguQuest_QuestLogFrame or QuestLogFrame
+  local function InLog(button)
+    button:SetParent(logWindow)
+    button:SetFrameStrata(logWindow:GetFrameStrata())
+    button:SetFrameLevel((logWindow:GetFrameLevel() or 1) + 10)
+  end
+  InLog(pfQuest.buttonOnline)
   pfQuest.buttonOnline:SetWidth(18)
   pfQuest.buttonOnline:SetHeight(15)
   pfQuest.buttonOnline:ClearAllPoints()
@@ -651,9 +657,7 @@ function pfQuest:AddQuestLogIntegration()
   pfQuest.buttonOnline.txt:SetText("|cff000000[|cffaa2222?|cff000000]")
 
   pfQuest.buttonLanguage = pfQuest.buttonLanguage or CreateFrame("Button", "pfQuestLanguage", dockFrame)
-  pfQuest.buttonLanguage:SetParent(UIParent)
-  pfQuest.buttonLanguage:SetFrameStrata("DIALOG")
-  pfQuest.buttonLanguage:SetFrameLevel(100)
+  InLog(pfQuest.buttonLanguage)
   pfQuest.buttonLanguage:SetWidth(75)
   pfQuest.buttonLanguage:SetHeight(15)
   pfQuest.buttonLanguage:ClearAllPoints()

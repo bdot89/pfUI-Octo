@@ -884,6 +884,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octolazy", "vanilla", functi
     if not f then
       local K = W.C
       f = CreateFrame("Frame", "pfOctoLazySplit", UIParent)
+      f:SetToplevel(true)
       f:SetWidth(250) f:SetHeight(112)
       f:SetFrameStrata("DIALOG")
       f:EnableMouse(true)

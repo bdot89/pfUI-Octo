@@ -1,3 +1,130 @@
+diff --git a/pfquest/LICENSE-pfQuest b/pfquest/LICENSE-pfQuest
+index 88185cd..7cc912a 100644
+--- a/pfquest/LICENSE-pfQuest
++++ b/pfquest/LICENSE-pfQuest
+@@ -1,21 +1,21 @@
+-MIT License
+-
+-Copyright (c) 2017-2021 Eric Mauser (Shagu)
+-
+-Permission is hereby granted, free of charge, to any person obtaining a copy
+-of this software and associated documentation files (the "Software"), to deal
+-in the Software without restriction, including without limitation the rights
+-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+-copies of the Software, and to permit persons to whom the Software is
+-furnished to do so, subject to the following conditions:
+-
+-The above copyright notice and this permission notice shall be included in all
+-copies or substantial portions of the Software.
+-
+-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+-SOFTWARE.
++MIT License
++
++Copyright (c) 2017-2021 Eric Mauser (Shagu)
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/pfquest/LICENSE-pfQuest-turtle b/pfquest/LICENSE-pfQuest-turtle
+index bd87429..591b908 100644
+--- a/pfquest/LICENSE-pfQuest-turtle
++++ b/pfquest/LICENSE-pfQuest-turtle
+@@ -1,21 +1,21 @@
+-MIT License
+-
+-Copyright (c) 2021 Eric Mauser (Shagu)
+-
+-Permission is hereby granted, free of charge, to any person obtaining a copy
+-of this software and associated documentation files (the "Software"), to deal
+-in the Software without restriction, including without limitation the rights
+-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+-copies of the Software, and to permit persons to whom the Software is
+-furnished to do so, subject to the following conditions:
+-
+-The above copyright notice and this permission notice shall be included in all
+-copies or substantial portions of the Software.
+-
+-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+-SOFTWARE.
++MIT License
++
++Copyright (c) 2021 Eric Mauser (Shagu)
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/pfquest/README.txt b/pfquest/README.txt
+index 26289b4..cfd578a 100644
+--- a/pfquest/README.txt
++++ b/pfquest/README.txt
+@@ -1,8 +1,8 @@
+-UpsiQuest: pfQuest built into UpsiUI - made by tools\Sync-pfQuest.ps1 and tools\pfquest.patch.
+-
+-pfQuest and pfQuest-turtle as the OctoWoW launcher installs them (octowow.st/git/lightblade),
+-by Shagu, Rivi, txtsd and contributors (MIT, see the LICENSE files).
+-English data only. When the standalone pfQuest add-on is switched on this copy steps aside.
+-
+-pfQuest:        8.0.51
+-pfQuest-turtle: 1.0.39
++UpsiQuest: pfQuest built into UpsiUI - made by tools\Sync-pfQuest.ps1 and tools\pfquest.patch.
++
++pfQuest and pfQuest-turtle as the OctoWoW launcher installs them (octowow.st/git/lightblade),
++by Shagu, Rivi, txtsd and contributors (MIT, see the LICENSE files).
++English data only. When the standalone pfQuest add-on is switched on this copy steps aside.
++
++pfQuest:        8.0.51
++pfQuest-turtle: 1.0.39
+diff --git a/pfquest/browser.lua b/pfquest/browser.lua
+index 7e928e4..9f1e88e 100644
+--- a/pfquest/browser.lua
++++ b/pfquest/browser.lua
+@@ -629,6 +629,7 @@ end
+ 
+ -- browser window
+ pfBrowser = CreateFrame("Frame", "pfQuestBrowser", UIParent)
++pfBrowser:SetToplevel(true)
+ pfBrowser:Hide()
+ pfBrowser:SetWidth(640)
+ pfBrowser:SetHeight(480)
 diff --git a/pfquest/changelog-data.lua b/pfquest/changelog-data.lua
 index a2fa20f..e7a8081 100644
 --- a/pfquest/changelog-data.lua
@@ -11,11 +138,31 @@ index a2fa20f..e7a8081 100644
  } },
  { ["version"] = "8.0.37", ["date"] = "2026-09-24", ["notes"] = {
  "Added an optional Turtle boundary-alias hook so Current Zone Only can suppress quest entities duplicated between custom zones and older base maps."
+diff --git a/pfquest/changelog.lua b/pfquest/changelog.lua
+index 89f50d5..25c4197 100644
+--- a/pfquest/changelog.lua
++++ b/pfquest/changelog.lua
+@@ -86,6 +86,7 @@ end
+ function changelog:Show()
+   if not self.window then
+     local f = CreateFrame("Frame", "pfQuestChangelogWindow", UIParent)
++    f:SetToplevel(true)
+     self.window = f
+     f:Hide()
+     f:SetWidth(580)
 diff --git a/pfquest/config.lua b/pfquest/config.lua
-index 8b678db..39ffc91 100644
+index 8b678db..1aafab5 100644
 --- a/pfquest/config.lua
 +++ b/pfquest/config.lua
-@@ -244,6 +244,14 @@ pfQuestConfig:SetScript("OnMouseUp", function()
+@@ -226,6 +226,7 @@ StaticPopupDialogs["PFQUEST_RELOAD_REQUIRED"] = {
+ }
+ 
+ pfQuestConfig = CreateFrame("Frame", "pfQuestConfig", UIParent)
++pfQuestConfig:SetToplevel(true)
+ pfQuestConfig:Hide()
+ pfQuestConfig:SetWidth(280)
+ pfQuestConfig:SetHeight(550)
+@@ -244,6 +245,14 @@ pfQuestConfig:SetScript("OnMouseUp", function()
  end)
  
  pfQuestConfig:SetScript("OnShow", function()
@@ -30,7 +177,7 @@ index 8b678db..39ffc91 100644
    this:UpdateConfigEntries()
    if pfQuestChangelog then pfQuestChangelog:UpdateButton() end
  end)
-@@ -897,6 +905,7 @@ function pfQuestConfig:UpdateConfigEntries()
+@@ -897,6 +906,7 @@ function pfQuestConfig:UpdateConfigEntries()
  end
  
  function pfQuestConfig:RebuildConfigUI()
@@ -38,7 +185,7 @@ index 8b678db..39ffc91 100644
    return self:CreateConfigEntries(pfQuest_defconfig)
  end
  
-@@ -912,7 +921,6 @@ pfQuestConfig:SetScript("OnEvent", function()
+@@ -912,7 +922,6 @@ pfQuestConfig:SetScript("OnEvent", function()
      end
      pfQuestConfig.reloadRequired = nil
      pfQuestConfig:MigrateHistory()
@@ -2278,6 +2425,18 @@ index 8f7fdf3..db36c8f 100644
 -collectgarbage()
 -if pfUI_LoadMark then pfUI_LoadMark("UpsiQuest's clean-up") end
 \ No newline at end of file
+diff --git a/pfquest/journal.lua b/pfquest/journal.lua
+index 1a47995..1da9754 100644
+--- a/pfquest/journal.lua
++++ b/pfquest/journal.lua
+@@ -215,6 +215,7 @@ end
+ 
+ -- browser window
+ pfJournal = CreateFrame("Frame", "pfQuestJournal", UIParent)
++pfJournal:SetToplevel(true)
+ pfJournal:Hide()
+ pfJournal:SetWidth(340)
+ pfJournal:SetHeight(520)
 diff --git a/pfquest/locales.lua b/pfquest/locales.lua
 index 5dc966f..2502651 100644
 --- a/pfquest/locales.lua
@@ -2386,7 +2545,7 @@ index 5dc966f..2502651 100644
      local value = tostring(key)
      rawset(tab, key, value)
 diff --git a/pfquest/map.lua b/pfquest/map.lua
-index 31913c3..d680526 100644
+index 31913c3..ac13b95 100644
 --- a/pfquest/map.lua
 +++ b/pfquest/map.lua
 @@ -76,23 +76,25 @@ local minimap_zoom = {
@@ -2529,11 +2688,7 @@ index 31913c3..d680526 100644
 +  pfMap.dirtyMinimapNodes[spot] = true
 +  pfMap.dirtyMaps[map] = true
 +end
- 
--  -- only compute description if the caller hasn't already done it
--  -- (SearchMobID / SearchObjectID hoist this call outside their coord loops)
--  if meta["description"] == nil then
--    meta["description"] = pfDatabase:BuildQuestDescription(meta)
++
 +local function AddTooltip(spawn, title, map, node, again)
 +  local tips = pfMap.tooltips
 +  tips[spawn] = tips[spawn] or {}
@@ -2544,7 +2699,11 @@ index 31913c3..d680526 100644
 +  pfMap.tooltipIndex[title] = pfMap.tooltipIndex[title] or {}
 +  pfMap.tooltipIndex[title][spawn] = true
 +end
-+
+ 
+-  -- only compute description if the caller hasn't already done it
+-  -- (SearchMobID / SearchObjectID hoist this call outside their coord loops)
+-  if meta["description"] == nil then
+-    meta["description"] = pfDatabase:BuildQuestDescription(meta)
 +-- Puts a pin on the map. same = the table of the pin before, when nothing but the place is different; returns the table
 +-- of the new one (nil: there was one already).
 +function pfMap:AddNode(meta, same)
@@ -2934,7 +3093,117 @@ index 31913c3..d680526 100644
        frame.priority = tab.priority
        frame.quest = tab.quest
        frame.qlvl = tab.qlvl
-@@ -1637,14 +1573,7 @@ function pfMap:UpdateNodes()
+@@ -1533,6 +1469,44 @@ function pfMap:CacheCurrentExploration(mapID)
+   end
+ end
+ 
++-- (UpsiUI, 27 Dec 2026) quests the log knows for this map whose pin does not show yet
++local function AddConfirmed(map)
++  if pfMap.currentZoneTracker and pfMap.currentZoneTracker[map] then
++    for questid, title in pairs(pfMap.currentZoneTracker[map]) do
++      local quest = pfQuest.questlog and pfQuest.questlog[questid]
++      if quest then
++        -- The Current Zone fallback can be added before the real ender pin.
++        -- Use the quest-log state here so simple report/talk turn-ins do not
++        -- leave the tracker with the fallback's unfinished grey question mark.
++        local _, _, _, _, _, complete = compat.GetQuestLogTitle(quest.qlogid)
++        local texture = complete
++          and pfQuestConfig.path .. "\\img\\complete_c"
++          or pfQuestConfig.path .. "\\img\\complete"
++        pfQuest.tracker.ButtonAdd(title, {
++          dummy = true,
++          addon = "PFQUEST",
++          questid = questid,
++          texture = texture,
++        })
++      else
++        pfMap.currentZoneTracker[map][questid] = nil
++      end
++    end
++  end
++end
++
++-- The quests of the zone you are in, in the tracker: Current Zone Only, while the world map shows another zone
++local function TrackOwnZone(map)
++  AddConfirmed(map)
++  for coords, node in pairs(pfMap.nodes.PFQUEST and pfMap.nodes.PFQUEST[map] or {}) do
++    local x, y = Position(coords)
++    for title, meta in pairs(node) do
++      pfQuest.tracker.ButtonAdd(title, meta)
++      pfQuest.tracker.RegisterQuestPoint(title, meta, x, y)
++    end
++  end
++end
++
+ function pfMap:UpdateNodes()
+   pfQuest:Debug("Update Nodes")
+ 
+@@ -1554,19 +1528,28 @@ function pfMap:UpdateNodes()
+     end
+     pfMap.lastUpdateZone = nil
+     pfMap.mapJustOpened = nil
++    if tonumber(pfQuest_config["trackingmethod"]) == 5 and pfMap:GetPlayerMapID() then
++      TrackOwnZone(pfMap:GetPlayerMapID())
++    end
+     if pfQuest.tracker and pfQuest.tracker.DoLayout then
+       pfQuest.tracker.DoLayout()
+     end
+     return
+   end
+ 
+-  -- Current Zone Only follows the player's zone, not a different zone selected
+-  -- while browsing the World Map.
++  -- Current Zone Only: the tracker follows the player's zone, not a different zone selected while browsing the World Map.
++  -- (UpsiUI, 27 Dec 2026, Morlitanan: "the zones are empty, not just quests but fully empty") The map itself still shows
++  -- the pins of the zone it is on; they were all hidden there.
++  local elsewhere
+   if tonumber(pfQuest_config["trackingmethod"]) == 5 and pfMap:GetPlayerMapID() and map ~= pfMap:GetPlayerMapID() then
+-    pfQuest.route:Clear()
+-    for _, pin in pairs(pfMap.pins) do pin:Hide() end
+-    if pfQuest.tracker and pfQuest.tracker.DoLayout then pfQuest.tracker.DoLayout() end
+-    return
++    elsewhere = true
++    TrackOwnZone(pfMap:GetPlayerMapID())
++    if not WorldMapFrame:IsShown() then
++      pfQuest.route:Clear()
++      pfMap.lastRouteMap = nil
++      if pfQuest.tracker and pfQuest.tracker.DoLayout then pfQuest.tracker.DoLayout() end
++      return
++    end
+   end
+ 
+   local boundaryAliases = tonumber(pfQuest_config["trackingmethod"]) == 5
+@@ -1600,28 +1583,7 @@ function pfMap:UpdateNodes()
+   -- spawn pin in every map refresh. Preserve their confirmed, map-scoped
+   -- tracker entry in Current Zone Only mode. Entries vanish as soon as the
+   -- quest is no longer active.
+-  if tonumber(pfQuest_config["trackingmethod"]) == 5 and pfMap.currentZoneTracker and pfMap.currentZoneTracker[map] then
+-    for questid, title in pairs(pfMap.currentZoneTracker[map]) do
+-      local quest = pfQuest.questlog and pfQuest.questlog[questid]
+-      if quest then
+-        -- The Current Zone fallback can be added before the real ender pin.
+-        -- Use the quest-log state here so simple report/talk turn-ins do not
+-        -- leave the tracker with the fallback's unfinished grey question mark.
+-        local _, _, _, _, _, complete = compat.GetQuestLogTitle(quest.qlogid)
+-        local texture = complete
+-          and pfQuestConfig.path .. "\\img\\complete_c"
+-          or pfQuestConfig.path .. "\\img\\complete"
+-        pfQuest.tracker.ButtonAdd(title, {
+-          dummy = true,
+-          addon = "PFQUEST",
+-          questid = questid,
+-          texture = texture,
+-        })
+-      else
+-        pfMap.currentZoneTracker[map][questid] = nil
+-      end
+-    end
+-  end
++  if tonumber(pfQuest_config["trackingmethod"]) == 5 and not elsewhere then AddConfirmed(map) end
+ 
+   -- Quest events also fire while the world map is closed. Rebuilding every
+   -- hidden world-map frame in that state caused a visible accept/abandon
+@@ -1637,14 +1599,7 @@ function pfMap:UpdateNodes()
        pfMap.lastRouteMap = map
      end
      for coords, node in pairs(questNodes or {}) do
@@ -2950,7 +3219,7 @@ index 31913c3..d680526 100644
        local routeNode
        local routeLayer = 0
        for title, meta in pairs(node) do
-@@ -1699,14 +1628,7 @@ function pfMap:UpdateNodes()
+@@ -1699,14 +1654,7 @@ function pfMap:UpdateNodes()
      local partyNodes = pfMap.nodes.PFPARTY and pfMap.nodes.PFPARTY[map]
      if partyNodes and pfQuest_config["showPartyQuestPinsRoutable"] ~= "0" then
        for coords, node in pairs(partyNodes) do
@@ -2966,7 +3235,7 @@ index 31913c3..d680526 100644
          for title, meta in pairs(node) do
            if meta.spawn and not meta.texture then
              table.insert(rawObjectiveCandidates, { x, y, meta, nil, true })
-@@ -1731,7 +1653,6 @@ function pfMap:UpdateNodes()
+@@ -1731,7 +1679,6 @@ function pfMap:UpdateNodes()
    end
  
    -- refresh all nodes
@@ -2974,7 +3243,7 @@ index 31913c3..d680526 100644
    -- hoist map dimensions: same for every pin this call, and if the map
    -- is resized between calls the new values will invalidate cached px/py.
    local mapW = WorldMapButton:GetWidth()
-@@ -1775,19 +1696,10 @@ function pfMap:UpdateNodes()
+@@ -1775,19 +1722,10 @@ function pfMap:UpdateNodes()
            or pfMap.pins[i].showTrackingIcon ~= not (pfMap.pins[i].tracking and pfQuest_config.trackingicons == "0") then
            pfMap:UpdateNode(pfMap.pins[i], node, color)
            pfMap.dirtyNodes[node] = nil
@@ -2995,7 +3264,22 @@ index 31913c3..d680526 100644
  
          -- QTYPE lives only on the raw per-title meta table, not on the pin
          -- frame (UpdateNode never copies it there), so a PFPARTY raw-objective
-@@ -1864,13 +1776,11 @@ function pfMap:UpdateNodes()
+@@ -1828,9 +1766,11 @@ function pfMap:UpdateNodes()
+         -- Populate the tracker even when the matching map pin is hidden by a
+         -- display preference. Hidden objective spawns are still active quests
+         -- and must remain visible in Current Zone Only mode.
+-        for title, node in pairs(pfMap.pins[i].node) do
+-          pfQuest.tracker.ButtonAdd(title, node)
+-          pfQuest.tracker.RegisterQuestPoint(title, node, x, y)
++        if not elsewhere then
++          for title, node in pairs(pfMap.pins[i].node) do
++            pfQuest.tracker.ButtonAdd(title, node)
++            pfQuest.tracker.RegisterQuestPoint(title, node, x, y)
++          end
+         end
+ 
+         -- Hide pfQuest pins outside the character's discovered map overlays.
+@@ -1864,13 +1804,11 @@ function pfMap:UpdateNodes()
            end
          end
  
@@ -3009,7 +3293,7 @@ index 31913c3..d680526 100644
  
    -- hide remaining pins
    for j = i, table.getn(pfMap.pins) do
-@@ -1974,8 +1884,8 @@ function pfMap:UpdateMinimap()
+@@ -1974,8 +1912,8 @@ function pfMap:UpdateMinimap()
    -- hide nodes and skip further processing in dungeons or before a usable
    -- real-zone position has been captured.
    if xPlayer == 0 and yPlayer == 0 then
@@ -3020,7 +3304,7 @@ index 31913c3..d680526 100644
      end
      return
    end
-@@ -2052,14 +1962,7 @@ function pfMap:UpdateMinimap()
+@@ -2052,14 +1990,7 @@ function pfMap:UpdateMinimap()
      -- hide minimap nodes in continent view
      if data[mapID] and minimap_sizes[mapID] and pfMap:HasMinimap(mapID) then
        for coords, node in pairs(data[mapID]) do
@@ -3036,7 +3320,7 @@ index 31913c3..d680526 100644
  
          local xPos = (x - xPlayer) * xDraw
          local yPos = (y - yPlayer) * yDraw
-@@ -2308,7 +2211,7 @@ function pfMap:PrepareHiddenMapPins()
+@@ -2308,7 +2239,7 @@ function pfMap:PrepareHiddenMapPins()
      self.hiddenPinJob = nil
      return
    end
@@ -3045,7 +3329,7 @@ index 31913c3..d680526 100644
    if not map or not self.dirtyMaps[map] then self.hiddenPinJob = nil; return end
    local width, height = WorldMapButton:GetWidth(), WorldMapButton:GetHeight()
    if width <= 0 or height <= 0 then return end
-@@ -2344,14 +2247,7 @@ function pfMap:PrepareHiddenMapPins()
+@@ -2344,14 +2275,7 @@ function pfMap:PrepareHiddenMapPins()
        self:UpdateNode(pin, node, color)
        self.dirtyNodes[node] = nil
      end
@@ -3061,7 +3345,7 @@ index 31913c3..d680526 100644
      local px, py = x / 100 * width, y / 100 * height
      if pin.lastX ~= px or pin.lastY ~= py then
        pin:ClearAllPoints()
-@@ -2379,6 +2275,8 @@ end
+@@ -2379,6 +2303,8 @@ end
  
  local nodeUpdateDriver = CreateFrame("Frame", nil, UIParent)
  nodeUpdateDriver:SetScript("OnUpdate", function()
@@ -3070,7 +3354,7 @@ index 31913c3..d680526 100644
    -- Keep preparation bounded to six pins per rendered frame, rather than
    -- six per50ms: dense zones otherwise need several seconds to get ready.
    local preparingBusy = pfQuest and ((pfQuest.queueCount or 0) > 0
-@@ -2386,11 +2284,11 @@ nodeUpdateDriver:SetScript("OnUpdate", function()
+@@ -2386,11 +2312,11 @@ nodeUpdateDriver:SetScript("OnUpdate", function()
    if pfMap.queue_update or preparingBusy then
      pfMap.hiddenPinJob = nil
      pfMap.hiddenPinsReady = nil
@@ -3137,7 +3421,7 @@ index f37dd0c..dff3dc5 100644
    <Script file="db\pack-names.lua"/>
    <Script file="db\pack-items.lua"/>
 diff --git a/pfquest/quest.lua b/pfquest/quest.lua
-index 1c9ad9e..e06d095 100644
+index 1c9ad9e..19d198b 100644
 --- a/pfquest/quest.lua
 +++ b/pfquest/quest.lua
 @@ -228,10 +228,6 @@ pfQuest:SetScript("OnUpdate", function()
@@ -3346,7 +3630,37 @@ index 1c9ad9e..e06d095 100644
        end
  
        found = found + 1
-@@ -755,8 +746,8 @@ function pfQuest:AddQuestLogIntegration()
+@@ -633,9 +624,15 @@ function pfQuest:AddQuestLogIntegration()
+   dockTitle:SetJustifyV("BOTTOM")
+ 
+   pfQuest.buttonOnline = pfQuest.buttonOnline or CreateFrame("Button", "pfQuestOnline", dockFrame)
+-  pfQuest.buttonOnline:SetParent(UIParent)
+-  pfQuest.buttonOnline:SetFrameStrata("DIALOG")
+-  pfQuest.buttonOnline:SetFrameLevel(100)
++  -- (UpsiUI, 27 Dec 2026, Lobo: "translate button on the Quest log overlaps still with bags and bank") They were on the
++  -- screen itself two layers up, over every window on top of the quest log. Now a part of the log: they go with it.
++  local logWindow = EQL3_QuestLogFrame or ShaguQuest_QuestLogFrame or QuestLogFrame
++  local function InLog(button)
++    button:SetParent(logWindow)
++    button:SetFrameStrata(logWindow:GetFrameStrata())
++    button:SetFrameLevel((logWindow:GetFrameLevel() or 1) + 10)
++  end
++  InLog(pfQuest.buttonOnline)
+   pfQuest.buttonOnline:SetWidth(18)
+   pfQuest.buttonOnline:SetHeight(15)
+   pfQuest.buttonOnline:ClearAllPoints()
+@@ -660,9 +657,7 @@ function pfQuest:AddQuestLogIntegration()
+   pfQuest.buttonOnline.txt:SetText("|cff000000[|cffaa2222?|cff000000]")
+ 
+   pfQuest.buttonLanguage = pfQuest.buttonLanguage or CreateFrame("Button", "pfQuestLanguage", dockFrame)
+-  pfQuest.buttonLanguage:SetParent(UIParent)
+-  pfQuest.buttonLanguage:SetFrameStrata("DIALOG")
+-  pfQuest.buttonLanguage:SetFrameLevel(100)
++  InLog(pfQuest.buttonLanguage)
+   pfQuest.buttonLanguage:SetWidth(75)
+   pfQuest.buttonLanguage:SetHeight(15)
+   pfQuest.buttonLanguage:ClearAllPoints()
+@@ -755,8 +750,8 @@ function pfQuest:AddQuestLogIntegration()
        local QuestLogDetailScrollFrame = EQL3_QuestLogDetailScrollFrame or QuestLogDetailScrollFrame
  
        QuestLogQuestTitle:SetText(pfDatabase:FormatQuestText(pfDB["quests"][lang][id]["T"]))
@@ -3357,7 +3671,7 @@ index 1c9ad9e..e06d095 100644
        QuestLogDetailScrollFrame:UpdateScrollChildRect()
      end
    end)
-@@ -1207,7 +1198,6 @@ local pfHookAddQuestWatch = AddQuestWatch
+@@ -1207,7 +1202,6 @@ local pfHookAddQuestWatch = AddQuestWatch
  AddQuestWatch = function(questIndex)
    local ret = pfHookAddQuestWatch(questIndex)
    pfQuest.updateQuestLog = true
@@ -3365,7 +3679,7 @@ index 1c9ad9e..e06d095 100644
    return ret
  end
  
-@@ -1340,12 +1330,8 @@ if not GetQuestLink then -- Allow to send questlinks from questlog
+@@ -1340,12 +1334,8 @@ if not GetQuestLink then -- Allow to send questlinks from questlog
        id = tonumber(id)
  
        if not id or id == 0 then

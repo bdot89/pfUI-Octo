@@ -441,6 +441,7 @@ local function CreateWhitelistPopup()
     if whitelistPopup then return end
 
     local popup = CreateFrame("Frame", "CleveRoidsWhitelistPopup", UIParent)
+    popup:SetToplevel(true)
     popup:SetWidth(220)
     popup:SetHeight(120)
     popup:SetPoint("CENTER", UIParent, "CENTER", 0, 100)

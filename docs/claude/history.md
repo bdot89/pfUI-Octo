@@ -2654,3 +2654,13 @@ ones and 2 for each class spec go make them AMAZING". modules\layouts-pvp.lua (p
 - Order in the plan matters: target, its auras, then the cast bar, enemy swing, focus. What does not fit goes to the nearest free place, never on the character.
 - A layout name must not be a spell, item or NPC name: the Russian name of a layout would replace the ability's ("Ambush" became Cornered).
 - tests\layouts-pvp.lua (28 s: 5,346 plans). Contact sheet of all plans and pictures: PFUI_DO + PFUI_SHOT, as for Forever.
+
+## Windows showing through each other + "Only this zone" (27 Dec 2026, Lobo, Morlitanan; NOT seen in game)
+- Three causes. (1) The quest log's Translate / link buttons were on the screen itself in DIALOG: now children of the log (pfquest\quest.lua InLog).
+  (2) The floating whisper window opened in HIGH, the bags' layer, so their parts mixed: now MEDIUM + SetToplevel. (3) Most of our windows, the bags
+  too, had no SetToplevel(true): Raise() most likely does nothing without it, so 2.0.11's "bags on top" could not work. All windows have it now.
+- Chat strips (panel.lua) MEDIUM for good (was DIALOG); BO.Strips is gone. pfSpellQueue and pfCombo1-5 HIGH -> MEDIUM.
+- The options window has parts on fixed levels: not toplevel; it raises the other DIALOG windows that are open when it opens (gui.lua).
+- tests\layers.lua: every window in UISpecialFrames needs SetToplevel(true). A new window that lacks it fails the test.
+- Quest map in mode 5: UpdateNodes hid all pins on other zones. Now the tracker is filled from your own zone (TrackOwnZone), the map shows its zone.
+- tools\pfquest.patch made again (checked: it gives exactly our files).

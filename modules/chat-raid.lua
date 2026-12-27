@@ -66,6 +66,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("chat-raid", "vanilla:tbc", f
   local function Window()
     if F then return F end
     F = CreateFrame("Frame", "pfRaidChat", UIParent)
+    F:SetToplevel(true)
     F:SetFrameStrata("MEDIUM")
     F:SetWidth(tonumber(S().width) or 400)
     F:SetHeight(tonumber(S().height) or 220)

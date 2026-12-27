@@ -242,6 +242,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("logsnotice", "vanilla:tbc", 
   function N.Build()
     if N.frame then return N.frame end
     local f = CreateFrame("Frame", "pfOctoLogsNotice", UIParent)
+    f:SetToplevel(true)
     N.frame = f
     f:SetWidth(440)
     f:SetHeight(350)
