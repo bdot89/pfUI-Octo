@@ -1214,18 +1214,14 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
       local Px = pfUI.api.Px
       local size = Px(tonumber(C.panel.micro.size) or 14)
       local step = size + Px(6)
-      local x = 0
       mb.icons = {}
       for i, key in ipairs({ "character", "spellbook", "talents", "quests", "friends", "map", "menu", "help" }) do
         local b = pfUI.api.MenuIcon(mb, key)
         b.Size(step, size)
-        b:SetPoint("LEFT", mb, "LEFT", x, 0)
         mb.icons[i] = b
-        x = x + step
       end
       if C.panel.micro.dura == "1" then
         local d = CreateFrame("Button", nil, mb)
-        d:SetPoint("LEFT", mb, "LEFT", x, 0)
         d:SetWidth(Px(36))
         d:SetHeight(step)
         d.text = d:CreateFontString(nil, "OVERLAY")
@@ -1234,10 +1230,35 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
         d.text:SetText("100%")
         d:SetScript("OnLeave", function() GameTooltip:Hide() end)
         pfUI.panel.microdura = d
-        x = x + Px(36)
       end
-      mb:SetWidth(x)
-      mb:SetHeight(step)
+      -- in rows of C.panel.micro.perrow; the durability at the end of the one row, or on a line of its own under them
+      function mb.Place()
+        local n = table.getn(mb.icons)
+        local cols = math.max(1, math.min(n, tonumber(C.panel.micro.perrow) or n))
+        local d = C.panel.micro.dura == "1" and pfUI.panel.microdura
+        local w = cols * step
+        local left = 0
+        if cols < n and d and w < Px(36) then left = math.floor((Px(36) - w) / 2) w = Px(36) end
+        for i = 1, n do
+          local r = math.floor((i - 1) / cols)
+          mb.icons[i]:ClearAllPoints()
+          mb.icons[i]:SetPoint("TOPLEFT", mb, "TOPLEFT", left + (i - 1 - r * cols) * step, -r * step)
+        end
+        local rows = math.ceil(n / cols)
+        if d then
+          d:ClearAllPoints()
+          if rows == 1 then
+            d:SetPoint("LEFT", mb, "LEFT", w, 0)
+            w = w + Px(36)
+          else
+            d:SetPoint("TOP", mb, "TOP", 0, -rows * step)
+            rows = rows + 1
+          end
+        end
+        mb:SetWidth(w)
+        mb:SetHeight(rows * step)
+      end
+      mb.Place()
     end
 
     for i=1,flat and 0 or table.getn(MICRO_BUTTONS) do
@@ -1258,6 +1279,49 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
       button.frame:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -1, 1)
       CreateBackdrop(button.frame, default_border)
       button:Show()
+    end
+    -- the game's buttons in rows of C.panel.micro.perrow (all of them in one row: as above). Only while they are in our bar:
+    -- Blizzard's own bar may have them.
+    if not flat then
+      local mb = pfUI.panel.microbutton
+      function mb.Place()
+        local list = {}
+        for i = 1, table.getn(MICRO_BUTTONS) do
+          local button = _G[MICRO_BUTTONS[i]]
+          if button and button:GetParent() == mb then table.insert(list, button) end
+        end
+        if not list[1] then return end
+        local n = tonumber(C.panel.micro.perrow) or 8
+        local all = n >= 8
+        if not all then
+          -- (no hole for one the game hides: talents before level 10)
+          local seen = {}
+          for _, button in ipairs(list) do if button:IsShown() then table.insert(seen, button) end end
+          list = seen
+        end
+        local count = table.getn(list)
+        if count == 0 then return end
+        if all then n = count end
+        local rows = math.ceil(count / n)
+        for i, button in ipairs(list) do
+          button:ClearAllPoints()
+          if i == 1 then
+            button:SetPoint("LEFT", mb, "LEFT", 1, 10 + (rows - 1) * 19)
+          elseif math.mod(i - 1, n) == 0 then
+            button:SetPoint("TOPLEFT", list[i - n], "TOPLEFT", 0, -38)
+          else
+            button:SetPoint("TOPLEFT", list[i - 1], "TOPRIGHT", 1, 0)
+          end
+        end
+        mb:SetWidth(all and 145 or math.min(n, count) * 18 + 1)
+        mb:SetHeight(23 * rows)
+        mb.placed = not all
+      end
+      if (tonumber(C.panel.micro.perrow) or 8) < 8 then mb.Place() end
+      -- the game ties the quest button to the talent button's right side whenever it looks at your level
+      if type(_G.UpdateTalentButton) == "function" then
+        hooksecurefunc("UpdateTalentButton", function() if mb.placed then mb.Place() end end)
+      end
     end
   end
 
@@ -1281,23 +1345,42 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
       if icon then icon:SetTexCoord(cut, 1 - cut, cut, 1 - cut) end
       if nt then nt:SetAlpha(alpha) end
     end
+    -- (the bags not wanted: in here, so that the game showing one, as it does with the key ring, changes nothing)
+    local away = CreateFrame("Frame", nil, UIParent)
+    away:Hide()
     function bar.Fill()
-      local x = 2
+      local cfg = C.panel.bagbar
+      local list = {}
       for i = 1, table.getn(names) do
         local button = _G[names[i]]
         if button then
-          local w = names[i] == "KeyRingButton" and 10 or 22
-          button:SetParent(bar)
-          button:ClearAllPoints()
-          button:SetPoint("LEFT", bar, "LEFT", x, 0)
-          Dress(names[i], button, w, 22, .08, 0)
-          -- a frame moved out of a hidden parent needs Hide()+Show() on 1.12
-          button:Hide()
-          button:Show()
-          x = x + w + 2
+          if i == 1 or cfg.bags ~= "main" and (i == 6 or cfg.bags ~= "keys") then table.insert(list, i)
+          else button:SetParent(away) end
         end
       end
-      bar:SetWidth(x)
+      local count = table.getn(list)
+      local per = math.max(1, tonumber(cfg.perrow) or 6)
+      local rows = math.max(1, math.ceil(count / per))
+      local x, wide = 2, 2
+      for k = 1, count do
+        local name = names[list[k]]
+        local button = _G[name]
+        local w = name == "KeyRingButton" and 10 or 22
+        local row = math.floor((k - 1) / per)
+        if k > 1 and math.mod(k - 1, per) == 0 then x = 2 end
+        button:SetParent(bar)
+        button:ClearAllPoints()
+        -- (one column: the narrow key ring in the middle of it)
+        button:SetPoint("LEFT", bar, "LEFT", x + (per == 1 and (22 - w) / 2 or 0), (rows - 1) * 12 - row * 24)
+        Dress(name, button, w, 22, .08, 0)
+        -- a frame moved out of a hidden parent needs Hide()+Show() on 1.12
+        button:Hide()
+        button:Show()
+        x = x + w + 2
+        wide = math.max(wide, x)
+      end
+      bar:SetWidth(wide)
+      bar:SetHeight(rows * 24 + 2)
     end
     -- (25 Dec 2026, user's picture: the bags in a loose strip, five empty holes on the gryphon bar) Blizzard's bar is in
     -- use: its bag buttons back in their slots. Places and sizes from MainMenuBarBagButtons.xml.
@@ -1340,6 +1423,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("panel", "vanilla:tbc", funct
     return true
   end
   VIS.Want = Want
+  -- the rows changed in the options (not while Blizzard's own bar has the bags)
+  function VIS.Place()
+    local mb, bar = pfUI.panel.microbutton, pfUI.panel.bagbar
+    if mb and mb.Place then mb.Place() end
+    local main = _G.MainMenuBarBackpackButton
+    if bar and main and main:GetParent() == bar then bar.Fill() end
+  end
   local function Parts()
     return { { pfUI.panel.microbutton, C.panel.micro }, { pfUI.panel.bagbar, C.panel.bagbar } }
   end

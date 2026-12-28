@@ -871,6 +871,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("actionbar-options", "vanilla
       function() return BG().vis end, function(v) BG().vis = v VisUp() end)
     Sld(p, "Micro menu faded to", "How see-through it is away from the mouse (mouse-over only).", 0, 1, .05, MI, "fadeto", Pct)
     Sld(p, "Bag bar faded to", "How see-through it is away from the mouse (mouse-over only).", 0, 1, .05, BG, "fadeto", Pct)
+    local function PlaceUp() if pfUI.panel and pfUI.panel.vis and pfUI.panel.vis.Place then pfUI.panel.vis.Place() end end
+    local function PerRow(all) return function(v)
+      v = tonumber(v) or all
+      return v >= all and "All in one row" or v == 1 and "One column" or tostring(v)
+    end end
+    Sld(p, "Micro menu buttons per row", "All the way to the left: one column, top to bottom. 4 makes two rows.", 1, 8, 1, MI, "perrow", PerRow(8), PlaceUp)
+    Sld(p, "Bag bar buttons per row", "All the way to the left: one column, top to bottom. 3 makes two rows.", 1, 6, 1, BG, "perrow", PerRow(6), PlaceUp)
+    W.Dropdown(p, "Bags on the bag bar", "The bags left out are still open with the others, they only have no button here.",
+      { { key = "all", label = "All bags" }, { key = "keys", label = "Main bag and key ring" }, { key = "main", label = "Main bag only" } },
+      function() return BG().bags end, function(v) BG().bags = v PlaceUp() end)
     W.Dropdown(p, "Micro menu look", "Flat: small one-colour icons in a row. Takes a reload.",
       { { key = "game", label = "The game's buttons" }, { key = "flat", label = "Flat icons" } },
       function() return MI().style end, function(v) MI().style = v end)

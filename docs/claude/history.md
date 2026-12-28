@@ -2744,3 +2744,7 @@ Three things, two of them ours since 24 Dec 2026.
 - 28 Dec 2026, evening, released 2.1.8, NOT seen in game: LockStar's XP / reputation bar, hidden in layout mode and brought back, could not be
   moved until /reload (video). SetParent gives a frame the new parent's strata, with everything in it: the bar (BACKGROUND) came back in MEDIUM, its box
   dropped to BACKGROUND (d.liftStrata), under the bar. unlock.lua LayersOf / LayersBack note the layers in HideAway and put them on in HideBack.
+- 28 Dec 2026, evening, released 2.1.9, NOT seen in game: LockStar's wish: micro menu and bag bar in columns, main bag only. C.panel.micro.perrow (8 =
+  one row, as before), C.panel.bagbar.perrow (6), .bags (all | keys | main); panel.lua mb.Place (game's buttons and flat icons), bar.Fill, VIS.Place from
+  the options (Action Bars > Bars > Micro menu & bag bar). UpdateTalentButton (the game) ties the quest button to the talent button: hooked, only does
+  something with more than one row. A ready-made layout with its flat menu sets one row again.

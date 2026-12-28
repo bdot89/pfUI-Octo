@@ -250,6 +250,12 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.1.9
+
+No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🎒 **Micro menu and bag bar, any shape:** each can be one column, one row or as many rows as you like, and the bag bar can show your main bag only, or the main bag and the key ring (Action Bars > Bars > Micro menu & bag bar). Nothing changes until you pick something (thanks LockStar).
+
 ## 📜 New in 2.1.8
 
 No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.

@@ -410,6 +410,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-blizzard", "vanilla", f
             button:Show()
           end
         end
+        if mb.placed then mb.Place() end
       end
       if pfUI.bars and pfUI.bars.UpdateConfig then pcall(pfUI.bars.UpdateConfig, pfUI.bars) end
     end,

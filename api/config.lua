@@ -1823,6 +1823,11 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("panel",      "bagbar",      "vis",              "always")
   pfUI:UpdateConfig("panel",      "micro",       "fadeto",           "0")
   pfUI:UpdateConfig("panel",      "bagbar",      "fadeto",           "0")
+  -- (28 Dec 2026, LockStar: "made Vertical instead of Horizontal ? or even 2 columns ... leave the Main Bag only") how many
+  -- in a row (1 = one column; 8 / 6 = all in one row, as it was), which bags: all | keys (main bag + key ring) | main
+  pfUI:UpdateConfig("panel",      "micro",       "perrow",           "8")
+  pfUI:UpdateConfig("panel",      "bagbar",      "perrow",           "6")
+  pfUI:UpdateConfig("panel",      "bagbar",      "bags",             "all")
   if pfUI_config.panel.micro.octoshown ~= "1" then
     pfUI_config.panel.micro.enable = "1"
     pfUI_config.panel.bagbar.enable = "1"

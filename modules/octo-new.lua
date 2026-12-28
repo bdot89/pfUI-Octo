@@ -22,6 +22,12 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "microrows", page = "abbars", card = "Micro menu & bag bar", label = "Micro menu buttons per row", ver = "2.1.9",
+    text = "The micro menu in one column, or in as many rows as you like (Action Bars > Bars)." },
+  { id = "bagrows", page = "abbars", card = "Micro menu & bag bar", label = "Bag bar buttons per row", ver = "2.1.9",
+    text = "The bag bar in one column, or in as many rows as you like (Action Bars > Bars)." },
+  { id = "bagsonly", page = "abbars", card = "Micro menu & bag bar", label = "Bags on the bag bar", ver = "2.1.9",
+    text = "The bag bar with your main bag only (Action Bars > Bars)." },
   { id = "questbeside", page = "npquest", card = "Quests", label = "Quest mark beside", ver = "2.1.8",
     text = "Nameplates: the quest mark sits beside the health bar, at the same place on every nameplate. Or beside the name, as before (Nameplates > Extras > Quests)." },
   { id = "ctloot", page = "ctevents", card = "Looted items", label = "Looted items", ver = "2.1.6",

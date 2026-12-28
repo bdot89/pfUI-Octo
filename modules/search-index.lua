@@ -503,6 +503,9 @@ Micro menu shows	Mouse-over: faded until the mouse is on it.
 Bag bar shows	Mouse-over: faded until the mouse is on it.
 Micro menu faded to	How see-through it is away from the mouse (mouse-over only).
 Bag bar faded to	How see-through it is away from the mouse (mouse-over only).
+Micro menu buttons per row	All the way to the left: one column, top to bottom. 4 makes two rows.
+Bag bar buttons per row	All the way to the left: one column, top to bottom. 3 makes two rows.
+Bags on the bag bar	The bags left out are still open with the others, they only have no button here.
 Micro menu look	Flat: small one-colour icons in a row. Takes a reload.
 Flat icon size	Takes a reload.
 Durability beside flat icons	How worn your worst piece of gear is. Takes a reload.

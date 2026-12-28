@@ -31,8 +31,65 @@ local p, q = _G.MainMenuBarBackpackButton.point, _G.CharacterBag0Slot.point
 ok(p[1] == "BOTTOMRIGHT" and p[2] == art and p[4] == -6 and p[5] == 2 and q[1] == "RIGHT" and q[2] == _G.MainMenuBarBackpackButton and q[4] == -5, "in the game's own places")
 bar.Fill()
 ok(All(bar, 22, 0), "and ours again after it")
+-- (28 Dec 2026, LockStar) columns, main bag only
+do
+  local cfg = C.panel.bagbar
+  local vis = pfUI.panel.vis
+  local function At(n) local p = _G[n].point return p[4], p[5] end
+  ok(cfg.perrow == "6" and cfg.bags == "all" and bar:GetWidth() == 134 and bar:GetHeight() == 26, "one row of all bags as standard, as it was")
+  cfg.perrow = "1"
+  vis.Place()
+  local x1, y1 = At("MainMenuBarBackpackButton")
+  local x2, y2 = At("CharacterBag0Slot")
+  local x6, y6 = At("KeyRingButton")
+  ok(bar:GetWidth() == 26 and bar:GetHeight() == 146 and x1 == 2 and y1 == 60 and x2 == 2 and y2 == 36 and x6 == 8 and y6 == -60, "one column of six")
+  cfg.perrow = "3"
+  vis.Place()
+  x2, y2 = At("CharacterBag2Slot")
+  ok(bar:GetWidth() == 74 and bar:GetHeight() == 50 and x2 == 2 and y2 == -12, "two rows of three")
+  cfg.bags = "main"
+  vis.Place()
+  ok(bar:GetWidth() == 26 and bar:GetHeight() == 26 and _G.MainMenuBarBackpackButton:GetParent() == bar, "the main bag only")
+  _G.KeyRingButton:Show()
+  ok(not _G.CharacterBag0Slot:IsVisible() and not _G.KeyRingButton:IsVisible(), "...the others stay away, whatever the game shows")
+  cfg.bags = "keys"
+  vis.Place()
+  ok(_G.KeyRingButton:GetParent() == bar and _G.CharacterBag3Slot:GetParent() ~= bar and bar:GetWidth() == 38, "main bag and key ring")
+  bar.Return()
+  ok(All(art, 37, 1), "the game's bar gets all of them back")
+  vis.Place()
+  ok(All(art, 37, 1), "...and keeps them when the rows are changed")
+  cfg.perrow, cfg.bags = "6", "all"
+  bar.Fill()
+  ok(All(bar, 22, 0) and bar:GetWidth() == 134 and bar:GetHeight() == 26, "all bags in one row again")
+end
 for _, n in ipairs(NAMES) do _G[n], _G[n .. "NormalTexture"], _G[n .. "IconTexture"] = keep[n], nil, nil end
 _G.MainMenuBarArtFrame = keep.MainMenuBarArtFrame
+
+-- ---- the micro menu in rows
+do
+  local mb, cfg = pfUI.panel.microbutton, C.panel.micro
+  ok(mb and mb.Place and cfg.perrow == "8" and not mb.placed, "the micro menu: one row as standard")
+  if mb and mb.Place and not mb.flat then
+    local bs = {}
+    for _, n in ipairs(pfUI.env.MICRO_BUTTONS) do if _G[n] and _G[n]:GetParent() == mb then _G[n]:Show() table.insert(bs, _G[n]) end end
+    local n = table.getn(bs)
+    ok(n >= 7, "the game's menu buttons are in it (" .. n .. ")")
+    cfg.perrow = "1"
+    mb.Place()
+    ok(mb:GetWidth() == 19 and mb:GetHeight() == 23 * n and bs[2].point[2] == bs[1] and bs[2].point[5] == -38 and bs[1].point[5] == 10 + (n - 1) * 19, "one column")
+    bs[3]:Hide()
+    mb.Place()
+    ok(mb:GetHeight() == 23 * (n - 1) and bs[4].point[2] == bs[2], "no hole for a button the game hides")
+    bs[3]:Show()
+    cfg.perrow = "4"
+    mb.Place()
+    ok(mb:GetWidth() == 73 and mb:GetHeight() == 23 * math.ceil(n / 4) and bs[5].point[2] == bs[1] and bs[4].point[3] == "TOPRIGHT", "two rows")
+    cfg.perrow = "8"
+    mb.Place()
+    ok(mb:GetWidth() == 145 and mb:GetHeight() == 23 and bs[1].point[5] == 10 and bs[n].point[2] == bs[n - 1] and not mb.placed, "one row again, as it was")
+  end
+end
 
 -- ---- add-on buttons at the game's map: one round button that opens a neat block (the mock has no real places: these say
 -- their own)

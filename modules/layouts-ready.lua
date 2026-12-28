@@ -1367,7 +1367,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("layouts-ready", "vanilla", f
         docksize = N(floor(20 * (box.x2 - box.x1) / 187 + .5)), dockgap = "0", dockdist = "0", dockalign = "start", dockstrip = "0", dockshow = "show",
         zonebox = "1", barbox = "0", clock = "show", clockpos = "top" }) do m[k] = v end
       m.zonept, m.zonex, m.zoney = "BOTTOM", "0", "0"
-      cfg.panel.micro.enable, cfg.panel.micro.style = "1", "flat"
+      cfg.panel.micro.enable, cfg.panel.micro.style, cfg.panel.micro.perrow = "1", "flat", "8"
       cfg.panel.other.minimap = "fps"
       At("pfPanelMicroButton", plan.menu.x1, plan.menu.y1 - floor(4 * (box.x2 - box.x1) / 187))
       pos["pfPanelMinimap"] = { anchor = "TOPLEFT", xpos = box.x1 * p, ypos = -(plan.menu.y2 + 1) * p, parent = "UIParent" }
