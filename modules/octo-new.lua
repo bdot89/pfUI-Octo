@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "ctloot", page = "ctevents", card = "Looted items", label = "Looted items", ver = "2.1.6",
+    text = "Combat text: looted items in their quality's colour, with their icon, and only from the quality you pick (Combat Text > Messages and sounds)." },
   { id = "avmobs", page = "npquest", card = "Where", label = "Show mobs in Alterac Valley", ver = "2.1.4",
     text = "Nameplates: mobs can keep theirs in Alterac Valley, while the other battlegrounds show players only (Nameplates > Extras > Battlegrounds)." },
   { id = "partygap", page = "ufframes", card = "All frames: party and raid", label = "Gap between party frames", ver = "2.1.4",

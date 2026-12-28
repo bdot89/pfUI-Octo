@@ -287,3 +287,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2690: Party gap slider (group:Gap), Enlighten Dummy hidden, why mobs have no nameplates in AV (27 Dec 2026, NOT seen in game, released 2.1.4)
 - L2705: Two "Create Firestone" (L.twins), seals past the 32 buffs forgotten at Judgement (28 Dec 2026, NOT seen in game, released 2.1.4)
 - L2717: Money line for area loot (AL.Gained, AL.Heard, AL.MoneyLine; 28 Dec 2026, NOT seen in game, released 2.1.5)
+- L2725: Looted items in combat text: colour, icon, lowest quality (EV:Loot, db.lootColor / lootIcon / lootMin; 28 Dec 2026, NOT seen in game, released 2.1.6)

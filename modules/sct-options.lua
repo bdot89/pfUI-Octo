@@ -1398,6 +1398,17 @@ BUILD.ctevents = function(p)
       if DB().killStyle == "number" and CT.live[CT.nlive] then CT:MarkKill(CT.live[CT.nlive])
       else CT:Show("Killing Blow! Defias Pillager", 1, .25, .25, "note", {}) end
     end)
+  -- (28 Dec 2026, Eldriq) looted items: colour, icon, lowest quality
+  W.Card(p, "Looted items", { basic = true, text = "How items you loot show. Every change shows three samples." })
+  local function Demo() CT.EV:LootDemo() end
+  W.Check(p, "Show items you loot", "The same switch as \"Items looted\" in the list of messages below.",
+    function() return DB().events.loot and DB().events.loot.on and true or false end,
+    function(v) if DB().events.loot then DB().events.loot.on = v and true or false end Demo() O:Refresh() end)
+  Chk(p, "Name in the item's quality colour", "Grey, white, green, blue, purple, as in your bags. Off = the colour picked for \"Items looted\".", DB, "lootColor", Demo)
+  Chk(p, "Item icon beside the name", "The item's picture, also when spell icons are switched off. Its side is the area's own setting.", DB, "lootIcon", Demo)
+  Drop(p, "Hide items below", "Items below this quality are not shown. Most quest items are white. Off = every item shows.",
+    { { key = 0, label = "Off" }, { key = 1, label = "Common (white)" }, { key = 2, label = "Uncommon (green)" },
+      { key = 3, label = "Rare (blue)" }, { key = 4, label = "Epic (purple)" } }, DB, "lootMin", Demo)
   W.Buttons(p, {
     { "Defaults", function()
       B.db.sct.events = {}

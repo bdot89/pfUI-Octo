@@ -1211,3 +1211,46 @@ do
   db.events.outMelee.on, db.events.outMelee.area = on, area
   CT:Clear()
 end
+
+-- (28 Dec 2026, Eldriq) looted items: their quality's colour, their icon, the lowest quality shown
+do
+  local EV = CT.EV
+  local db = B.db.sct
+  local ev = db.events.loot
+  local keep = { db.lootColor, db.lootIcon, db.lootMin, db.icons, ev.on, ev.area, rawget(_G, "GetItemInfo") }
+  local TEX = "Interface\\Icons\\INV_Test_Loot"
+  local show = CT.Show
+  CT.Show = function(self, text, r, g, b, where, opts) local o = show(self, text, r, g, b, where, opts) if o then o.shown = { r, g, b } end return o end
+  local function Is(o, r, b) return math.abs(o.shown[1] - r) < .01 and math.abs(o.shown[3] - b) < .01 end
+  _G.GetItemInfo = function(id) if id == 2589 then return "Linen Cloth", "item:2589", 1, 5, "Trade Goods", "Cloth", 20, "", TEX end end
+  ev.on, ev.area, db.icons = true, "note", false
+  local function Loot(hex, name, id, tail) Fire("CHAT_MSG_LOOT", "You receive loot: |cff" .. hex .. "|Hitem:" .. id .. ":0:0:0|h[" .. name .. "]|h|r" .. (tail or ".")) end
+  CT:Clear()
+  db.lootColor, db.lootIcon, db.lootMin = false, false, 0
+  Loot("0070dd", "Plain Blue", 2589)
+  local o = LiveText("+Plain Blue")
+  ok(o and not o.hasIcon and Is(o, ev.r, ev.b), "switched off: looted items look as before")
+  CT:Clear()
+  db.lootColor, db.lootIcon = true, true
+  Loot("0070dd", "Blue Thing", 2589, "x3.")
+  o = LiveText("+Blue Thing x3")
+  ok(o and Is(o, 0, 221 / 255), "a blue item is blue")
+  ok(o and o.hasIcon and o.icon:GetTexture() == TEX, "...with its icon, though spell icons are off")
+  Loot("1eff00", "Unknown Green", 99999)
+  o = LiveText("+Unknown Green")
+  ok(o and not o.hasIcon, "an item the game cannot name yet: no icon, no error")
+  CT:Clear()
+  db.lootMin = 2
+  Loot("9d9d9d", "Grey Thing", 1) Loot("ffffff", "White Thing", 2) Loot("1eff00", "Green Thing", 3) Loot("123456", "Odd Thing", 4)
+  ok(not LiveText("Grey Thing") and not LiveText("White Thing"), "below the lowest quality: not shown")
+  ok(LiveText("Green Thing") and LiveText("Odd Thing"), "...from it on, and a colour nobody knows: shown")
+  CT:Clear()
+  db.lootMin = 0
+  EV:LootDemo()
+  ok(LiveText("Broken Fang") and LiveText("Linen Cloth x3") and LiveText("Feet of the Lynx"), "the options show three samples")
+  ev.on = false CT:Clear() EV:LootDemo()
+  ok(not LiveText("Broken Fang"), "...none while the message is off")
+  CT.Show = show
+  db.lootColor, db.lootIcon, db.lootMin, db.icons, ev.on, ev.area, _G.GetItemInfo = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6], keep[7]
+  CT:Clear()
+end

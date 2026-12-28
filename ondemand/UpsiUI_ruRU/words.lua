@@ -3863,6 +3863,7 @@ add("ruRU", {
 ["Combat text too"]="И текст боя",
 ["Combat text, cooldowns, DoTs, totems, Rinse, meters, threat, swing timers, consumables, combo points."]="Текст боя, перезарядки, DoT, тотемы, Rinse, измерители, угроза, таймеры ударов, расходники, приёмы в серии.",
 ["Combat text: every area and the nameplates can have their own glow and crit colour. Right-click an area in the preview: Crits, Glow, Colours."]="Текст боя: у каждой области и у индикаторов здоровья могут быть свои свечение и цвет крита. Правый щелчок по области в предпросмотре: Криты, Свечение, Цвета.",
+["Combat text: looted items in their quality's colour, with their icon, and only from the quality you pick (Combat Text > Messages and sounds)."]="Текст боя: добытые предметы цветом своего качества, со значком и только от выбранного качества (Текст боя > Сообщения и звуки).",
 ["Combat text: where your numbers go and their look."]="Текст боя: где появляются числа и как выглядят.",
 ["Combat text: write or hide the mob's name and the spell's name in each area. Right-click an area in the preview."]="Текст боя: показывайте или скрывайте имя существа и название заклинания в каждой области. Правый щелчок по области в предпросмотре.",
 ["Combo Bar"]="Полоса приёмов",
@@ -3887,6 +3888,7 @@ add("ruRU", {
 ["Comment (optional):"]="Комментарий (необязательно):",
 ["Comments:"]="Комментарии:",
 ["Commit: %s"]="Коммит: %s",
+["Common (white)"]="Обычное (белое)",
 ["Common"]="Обычное",
 ["Compact bars with the urgent ones growing but not flashing, threat on so you can stop before you pull, range and proximity checks on for spread-out fights, the warning sign a little smaller."]="Компактные полосы, срочные растут, но не мигают; угроза включена, чтобы вы остановились раньше, чем сорвёте; проверки дистанции и близости для боёв, где надо разойтись; знак предупреждения чуть меньше.",
 ["Comparing the parts of UpsiUI, about %s"]="Сравнение частей UpsiUI, примерно %s",
@@ -4014,10 +4016,10 @@ add("ruRU", {
 ["Create"]="Создать",
 ["Created by %s"]="Автор: %s",
 ["Creator name"]="Имя автора",
-["Creature Buff Spells on Others"]="Положительный эффект от существа на других",
-["Creature Buff Spells on Party"]="Положительный эффект заклинания от существа на группе",
 })
 add("ruRU", {
+["Creature Buff Spells on Others"]="Положительный эффект от существа на других",
+["Creature Buff Spells on Party"]="Положительный эффект заклинания от существа на группе",
 ["Creature Buff Spells on You"]="Положительный эффект заклинания от существа на вас",
 ["Creature Damage Spells on Others"]="Урона от заклинания существа по другим",
 ["Creature Damage Spells on Party"]="Урона от заклинания существа по группе",
@@ -4516,10 +4518,10 @@ add("ruRU", {
 ["Dun Morogh"]="Дун Морог",
 ["Dunemaul Compound"]="Лагерь Песчаного Молота",
 ["Dungeon Finder"]="Поиск подземелий",
-["Dungeon bosses killed"]="Убито боссов подземелий",
-["Dungeon difficulty set to %s"]="Установленный режим сложности подземелья: %s.",
 })
 add("ruRU", {
+["Dungeon bosses killed"]="Убито боссов подземелий",
+["Dungeon difficulty set to %s"]="Установленный режим сложности подземелья: %s.",
 ["Dungeons & Raids"]="Подземелья и рейды",
 ["Dungeons visited"]="Посещено подземелий",
 ["Dungeons"]="Подземелья",
@@ -4730,6 +4732,7 @@ add("ruRU", {
 ["Entering Combat"]="Бой начинается",
 ["Environment Detail"]="Детализация ландшафта",
 ["Environmental"]="Окружающий мир",
+["Epic (purple)"]="Превосходное (фиолетовое)",
 ["Epic"]="Превосходное",
 ["Equip Container"]="Поместите сюда сумку",
 ["Equip: +%d Attack Power in Cat, Bear, and Dire Bear forms only."]="Если на персонаже: +%d к силе атаки только в облике кошки, медведя и лютого медведя.",
@@ -5017,11 +5020,11 @@ add("ruRU", {
 ["Filter"]="Фильтр",
 ["Filters and wording for combat text."]="Фильтры и формулировки текста боя.",
 ["Filters known item drop sources below this percentage. Vendors are unaffected. Active quest markers refresh after saving; repeat a database search to refresh its existing markers."]="Скрывает известные источники предметов с шансом ниже этого процента. Торговцев это не касается. Метки активных заданий обновятся после сохранения; чтобы обновить метки поиска по базе, повторите поиск.",
+})
+add("ruRU", {
 ["Filters"]="Фильтры",
 ["Final rank: %s (via %s)"]="Итоговый ранг: %s (способ: %s)",
 ["Find Group"]="Найти группу",
-})
-add("ruRU", {
 ["Find More"]="Найти больше",
 ["Find a group without watching chat."]="Находите группу, не следя за чатом.",
 ["Find a spell..."]="Найти заклинание...",
@@ -5444,6 +5447,7 @@ add("ruRU", {
 ["Grey items (vendor trash)"]="Серые предметы (хлам для торговца)",
 ["Grey while on cooldown"]="Серый на перезарядке",
 ["Grey"]="Серый",
+["Grey, white, green, blue, purple, as in your bags. Off = the colour picked for \"Items looted\"."]="Серый, белый, зелёный, синий, фиолетовый, как в сумках. Выключено = цвет, выбранный для сообщения о добытых предметах.",
 ["Greymane Tower"]="Башня Седогрива",
 ["Greymane's Watch"]="Дозор Седогрива",
 ["Griefing"]="Гриферство",
@@ -5518,12 +5522,12 @@ add("ruRU", {
 ["Guild Information"]="Информация",
 ["Guild MOTD"]="СД гильдии",
 ["Guild MOTD: "]="Гильдия - новость дня: ",
+})
+add("ruRU", {
 ["Guild Master"]="Глава гильдии",
 ["Guild Master: %s"]="Глава гильдии: %s",
 ["Guild Member Alert"]="Активность гильдии",
 ["Guild Member Options"]="Параметры членов гильдии",
-})
-add("ruRU", {
 ["Guild Message Of The Day:"]="Cообщение дня:",
 ["Guild Message of the Day"]="Сообщение дня для гильдии",
 ["Guild Message of the Day: %s"]="Сообщение дня от гильдии: %s",
@@ -5689,6 +5693,7 @@ add("ruRU", {
 ["Hide hidden"]="Скрыть скрытые",
 ["Hide in cities"]="Скрывать в городах",
 ["Hide item"]="Скрыть предмет",
+["Hide items below"]="Скрывать предметы ниже качества",
 ["Hide only for"]="Скрывать только для",
 ["Hide only for: %s"]="Скрывать только для: %s",
 ["Hide players and NPCs"]="Скрывать игроков и НИП",
@@ -5841,6 +5846,7 @@ add("ruRU", {
 ["How fast it moves."]="Скорость движения.",
 ["How fast you, a player or an NPC moves: 100% is running on foot. Grey while standing still (ClassicAPI)."]="Скорость передвижения: ваша, другого игрока или NPC. 100% - обычный бег. Серым, если цель стоит на месте (ClassicAPI).",
 ["How it shows and when it waits."]="Как показывается перевод и когда он ждёт.",
+["How items you loot show. Every change shows three samples."]="Как показывать добытые предметы. При каждом изменении появляются три примера.",
 ["How long before a cast ends the next one can be queued. Bigger = easier, but a misclick is harder to take back."]="За сколько до конца применения можно поставить следующее заклинание в очередь. Больше = проще, но ошибочное нажатие труднее отменить.",
 ["How long before a channel ends the next spell can be queued."]="За сколько до конца поддерживаемого заклинания можно поставить в очередь следующее.",
 ["How long buffs were on them, and how long their debuffs were on enemies. Click: each aura."]="Сколько времени на игроке были баффы, а на врагах - его дебаффы. Щелчок: каждая аура.",
@@ -6018,14 +6024,14 @@ add("ruRU", {
 ["Inspects any armor and weapons that the selected player has equipped."]="Просмотр доспехов и оружия выбранного игрока.",
 ["Install BigWigs to use it."]="Установите BigWigs, чтобы пользоваться этим.",
 ["Install it with the Octo Installer if it is missing."]="Если его нет, установите через Octo Installer.",
+})
+add("ruRU", {
 ["Install the gamemode package and start the game with gamemoderun (the Copy launch option button below)."]="Установите пакет gamemode и запускайте игру через gamemoderun (кнопка «Копировать параметр запуска» ниже).",
 ["Installation"]="Установка",
 ["Instance"]="Подземелье",
 ["Instance:"]="Подземелье:",
 ["Instances this hour"]="Подземелий за этот час",
 ["Instances"]="Подземелья",
-})
-add("ruRU", {
 ["Instant (ClassicAPI)"]="Мгновенно (ClassicAPI)",
 ["Instant Quest Text"]="Мгновенное отображение текста",
 ["Instant cast"]="Мгновенное действие",
@@ -6138,6 +6144,7 @@ add("ruRU", {
 ["Item cannot be disenchanted"]="Этот предмет нельзя распылить",
 ["Item categories in the bags."]="Категории предметов в сумках.",
 ["Item data unavailable"]="Нет данных о предмете",
+["Item icon beside the name"]="Значок предмета рядом с названием",
 ["Item is already enchanted"]="Предмет уже зачарован",
 ["Item is gone"]="Предмет исчез",
 ["Item is locked."]="Заперто",
@@ -6154,6 +6161,7 @@ add("ruRU", {
 ["ItemRack options..."]="Настройки ItemRack...",
 ["Items %d - %d  ( %d total )"]="Предметы: %d - %d ( всего: %d )",
 ["Items & sets"]="Предметы и комплекты",
+["Items below this quality are not shown. Most quest items are white. Off = every item shows."]="Предметы ниже этого качества не показываются. Большинство предметов для заданий белые. Выкл. = показываются все предметы.",
 ["Items of this quality or higher will be able to be rolled on by the group when looted from a monster."]="Чтобы получить предмет этого или более высокого качества, игроки при распределении добычи могут бросить жребий.",
 ["Items on %s"]="Предметы: %s",
 ["Items"]="Предметы",
@@ -6518,6 +6526,8 @@ add("ruRU", {
 ["Like: mc, brd, arcane crystal. Dungeon short names work. With a role: both must fit. Empty: every group that needs the role."]="Например: mc, brd, arcane crystal. Короткие названия подземелий работают. Если задана роль, должно подойти и то и другое. Пусто: любая группа, которой нужна эта роль.",
 ["Lime"]="Лайм",
 ["Limit Cure first or Hide to some classes: cure Tranquilizing Poison first only on warriors, hide Ignite Mana on everyone without mana."]="Ограничивает пункты «снимать первым» и «скрыть» некоторыми классами: например, снимать Tranquilizing Poison первым только с воинов или скрыть Ignite Mana у всех, у кого нет маны.",
+})
+add("ruRU", {
 ["Line %s: "]="Строка %s: ",
 ["Lines Chronicle ignores, for analysis"]="Строки, которые Chronicle пропускает, для анализа",
 ["Lines and fade"]="Строки и затухание",
@@ -6526,8 +6536,6 @@ add("ruRU", {
 ["Linux settings off - your own back."]="Настройки для Linux выключены, ваши собственные возвращены.",
 ["Linux settings on"]="Включить для Linux",
 ["Linux settings on."]="Настройки для Linux включены.",
-})
-add("ruRU", {
 ["Lion Crown"]="Корона льва",
 ["Lion Guard"]="Львиный страж",
 ["Lion Heater Shield"]="Рыцарский щит со львом",
@@ -6615,6 +6623,7 @@ add("ruRU", {
 ["Loot: Master looter"]="Добыча: распределяет ответственный",
 ["Loot: Need Before Greed"]="Добыча: приоритет по нужности",
 ["Loot: Round robin"]="Добыча: по очереди",
+["Looted items"]="Добытые предметы",
 ["Looted"]="Собрано с добычи",
 ["Looting by itself."]="Автоматический сбор добычи.",
 ["Looting changed to free-for-all."]="Обыск производится по системе \"Каждый за себя\".",
@@ -7019,6 +7028,8 @@ add("ruRU", {
 ["Multisampling 4x"]="Мультисэмплинг 4x",
 ["Multisampling"]="Сглаживание",
 ["Murder Row"]="Закоулок Душегубов",
+})
+add("ruRU", {
 ["Music Volume"]="Музыка",
 ["Music player keys."]="Клавиши музыкального проигрывателя.",
 ["Must be in %s"]="Необходимо находиться в %s",
@@ -7028,8 +7039,6 @@ add("ruRU", {
 ["Must have the proper item equipped"]="В экипировке недостает нужного предмета",
 ["Mute 5 Minutes"]="Заглушить на 5 минут",
 ["Mute"]="Заглушить",
-})
-add("ruRU", {
 ["My Talents"]="Способности",
 ["My area %s"]="Моя область %s",
 ["My area"]="Моя область",
@@ -7059,6 +7068,7 @@ add("ruRU", {
 ["Name and more options"]="Название и другие настройки",
 ["Name and text"]="Имя и текст",
 ["Name for talent slot %s:"]="Название для ячейки талантов %s:",
+["Name in the item's quality colour"]="Название цветом качества предмета",
 ["Name or creator"]="Название или автор",
 ["Name your group (2-24 characters)\n|cff888888Remembered for these players; their runs show under it.|r"]="Назовите группу (2-24 символа)\n|cff888888Запомнится за этими игроками; их забеги идут под этим именем.|r",
 ["Name your pet '%s'?"]="Дать питомцу имя \"%s\"?",
@@ -7520,6 +7530,8 @@ add("ruRU", {
 ["Old DLLs cause crashes and missing features."]="Старые DLL вызывают вылеты и нехватку функций.",
 ["Old Hillsbrad Foothills"]="Старые предгорья Хилсбрада",
 ["Old Shadowforge"]="Старый Тенегорн",
+})
+add("ruRU", {
 ["Old"]="Старый",
 ["Oldrock Pass"]="Перевал Старой Скалы",
 ["Olsen's Farthing"]="Удел Ольсена",
@@ -7530,8 +7542,6 @@ add("ruRU", {
 ["On bar"]="На полосе",
 ["On debuffs"]="На дебаффах",
 ["On inside raids, off everywhere else."]="Включена в рейдах, выключена во всех других местах.",
-})
-add("ruRU", {
 ["On now"]="Сейчас включена",
 ["On now. Click to stop it: back to the normal fight."]="Сейчас включено. Щёлкните, чтобы остановить и вернуться к обычному бою.",
 ["On other add-ons"]="В других аддонах",
@@ -8022,6 +8032,8 @@ add("ruRU", {
 ["Power bar: it can fade away while you do not need it."]="Полоса ресурса: может плавно исчезать, пока она не нужна.",
 ["Power bar: your mana, rage or energy as a bar of its own, anywhere on the screen."]="Полоса ресурса: ваша мана, ярость или энергия отдельной полосой в любом месте экрана.",
 ["Power management mode"]="Режим управления электропитанием",
+})
+add("ruRU", {
 ["Power mode"]="Режим питания",
 ["Power text"]="Текст ресурса",
 ["Power:"]="Сила атаки:",
@@ -8032,8 +8044,6 @@ add("ruRU", {
 ["Preset name is not valid."]="Недопустимое название шаблона.",
 ["Preset with this name already exists."]="Шаблон с таким названием уже существует.",
 ["Presets"]="Шаблоны",
-})
-add("ruRU", {
 ["Press Ctrl+C, then paste it in your browser."]="Нажмите Ctrl+C, затем вставьте в браузере.",
 ["Press F to Pay Respects"]="Нажмите F, чтобы почтить память",
 ["Press Key to Bind to Command -> %s"]="Выбор клавиши для команды -> %s",
@@ -8311,6 +8321,7 @@ add("ruRU", {
 ["Raptor Grounds"]="Земли Ящеров",
 ["Raptor Ridge"]="Гряда Ящеров",
 ["Raptor Riding"]="Верховая езда: ящеры",
+["Rare (blue)"]="Редкое (синее)",
 ["Rare Elite"]="Редкая элита",
 ["Rare Loot Window"]="Окно редкой добычи",
 ["Rare mobs"]="Редкие мобы",
@@ -8523,6 +8534,8 @@ add("ruRU", {
 ["Reset View 3"]="Сбросить ракурс 3",
 ["Reset View 4"]="Сбросить ракурс 4",
 ["Reset View 5"]="Сбросить ракурс ",
+})
+add("ruRU", {
 ["Reset all instances"]="Обновить все подземелья",
 ["Reset all meter data"]="Сбросить все данные измерителей",
 ["Reset all meter data?"]="Сбросить все данные измерителей?",
@@ -8534,8 +8547,6 @@ add("ruRU", {
 ["Resist check failed: %s"]="Проверка сопротивлений не удалась: %s",
 ["Resist check"]="Проверка сопротивлений",
 ["Resist"]="Сопрот.",
-})
-add("ruRU", {
 ["Resistance"]="Сопротивление",
 ["Resisted"]="Сопротивление",
 ["Resists"]="Сопротивление",
@@ -9025,6 +9036,8 @@ add("ruRU", {
 ["Sets the bar texture, border, size, text and target marker. Colours, lists and on / off switches stay as they are."]="Задаёт текстуру, рамку, размер, текст полосы и метку цели. Цвета, списки и переключатели остаются прежними.",
 ["Sets the camera to always be aligned with your character when changing direction with click-to-move."]="Выравнивание камеры по ходу движения персонажа при передвижении по щелчку мыши.",
 ["Sets the camera to follow your character after a brief delay when changing direction with click-to-move. (Recommended Mode) "]="Выравнивание камеры по ходу движения персонажа с небольшой задержкой при передвижении по щелчку мыши (рекомендуется).",
+})
+add("ruRU", {
 ["Sets the camera to follow your character after a brief delay when changing direction with click-to-move. (Recommended Mode)"]="Выравнивание камеры по ходу движения персонажа с небольшой задержкой при передвижении по щелчку мыши (рекомендуется).",
 ["Sets the camera to not move when changing direction with click-to-move."]="Блокировка смены ракурса камеры при управлении перемещением персонажа по щелчку мыши.",
 ["Sets the direction that combat text scrolls."]="Определение направления прокрутки текста журнала.",
@@ -9036,8 +9049,6 @@ add("ruRU", {
 ["Settings > Gaming > Game Mode > On: Windows gives the game first go at the processor."]="Параметры > Игры > Игровой режим > Вкл.: Windows в первую очередь отдаёт процессор игре.",
 ["Settings > General > UI scale: Fix missing letters draws all text again when letters went missing. Also /fixtext."]="Настройки > Общие > Масштаб интерфейса: \"Исправить пропавшие буквы\" заново рисует весь текст, если пропали буквы. Также /fixtext.",
 ["Settings > General: a new account list on the login screen - every account, one-click Play, characters with Horde / Alliance crest, gold, new mail and guild. Started with the Play OctoWoW shortcut."]="Настройки > Общие: новый список учётных записей на экране входа - все записи, вход одной кнопкой, персонажи с гербом Орды / Альянса, золото, новая почта и гильдия. Запускается ярлыком Play OctoWoW.",
-})
-add("ruRU", {
 ["Settings > Scale, profiles and look: a dark page with light text in the quest and gossip windows, instead of the parchment."]="Настройки > Масштаб, профили и вид: тёмная страница со светлым текстом вместо пергамента в окнах заданий и разговоров.",
 ["Settings > System > Power & battery > Power mode > Best performance."]="Параметры > Система > Питание и батарея > Режим питания > Наилучшая производительность.",
 ["Settings > Text & fonts: font, style (also 3D) and size for all text at once or for one place at a time. Also /fonts."]="Настройки > Текст и шрифты: шрифт, стиль (в том числе 3D) и размер для всего текста сразу или для каждого места отдельно. Также /fonts.",
@@ -9239,6 +9250,7 @@ add("ruRU", {
 ["Show hidden (0)"]="Показать скрытые (0)",
 ["Show hidden"]="Показать скрытые",
 ["Show it and move it."]="Покажите его и поставьте на место.",
+["Show items you loot"]="Показывать добытые предметы",
 ["Show known repeatable quest offers with blue exclamation marks. Existing quest requirements still apply. Updates after accepting or turning in a quest are still being tested. Some repeatable quests may be missing; please report them with the quest name and ID if known."]="Показывает известные повторяемые задания синими восклицательными знаками. Требования заданий по-прежнему действуют. Обновление после принятия или сдачи задания ещё проверяется. Некоторых повторяемых заданий может не быть; сообщите о них, указав название и, если знаете, номер задания.",
 ["Show me one"]="Показать пример",
 ["Show me the basics"]="Показать основы",
@@ -9526,6 +9538,8 @@ add("ruRU", {
 ["Spells cast by clicking a unit frame."]="Заклинания, применяемые щелчком по рамке юнита.",
 ["Spells go off sooner, with fewer missed key presses."]="Заклинания срабатывают раньше, и меньше нажатий пропадает.",
 ["Spells pressed near the end of a channel wait for it (and channels can be queued)."]="Заклинания, нажатые в конце поддерживаемого, ждут его окончания (и сами поддерживаемые можно ставить в очередь).",
+})
+add("ruRU", {
 ["Spells strike down left and right of you like lightning, totems stand in the middle."]="Заклинания бьют слева и справа от вас, как молнии, тотемы стоят посередине.",
 ["Spells they stopped, and effects they removed. Click: each one, with what it was."]="Прерванные заклинания и снятые эффекты. Щелчок: каждый случай с подробностями.",
 ["Spells"]="Заклинания",
@@ -9538,8 +9552,6 @@ add("ruRU", {
 ["Spiked crown"]="Корона с шипами",
 ["Spiked dragon"]="Дракон с шипами",
 ["Spiked halo"]="Нимб с шипами",
-})
-add("ruRU", {
 ["Spiked shield"]="Щит с шипами",
 ["Spine Tail"]="Шипастый хвост",
 ["Spirit Den"]="Логово Духов",
@@ -10028,6 +10040,8 @@ add("ruRU", {
 ["That ability requires combo points"]="Этот прием может только завершать серию",
 ["That auction is gone."]="Этого лота уже нет.",
 ["That bag is full!"]="Эта сумка заполнена!",
+})
+add("ruRU", {
 ["That bag is full."]="Эта сумка заполнена.",
 ["That cannot be mailed (soulbound)."]="Это нельзя отправить почтой (персональный предмет).",
 ["That creature is already being tamed"]="Это существо уже приручают",
@@ -10040,8 +10054,6 @@ add("ruRU", {
 ["That is %s items: send these first."]="Уже выбрано предметов: %s. Сначала отправьте их.",
 ["That is already being used"]="Уже используется",
 ["That is already being used."]="Это уже используется.",
-})
-add("ruRU", {
 ["That is destroyed."]="Объект уничтожен.",
 ["That is good."]="Это хорошо.",
 ["That is not a list (Name^search^search)."]="Это не список (Название^поиск^поиск).",
@@ -10452,6 +10464,7 @@ add("ruRU", {
 ["The item is soulbound."]="Это ваш персональный предмет.",
 ["The item was not found."]="Предмет не найден.",
 ["The item would not go on mail %s of %s; stopped after %s sent."]="Предмет не удалось вложить в письмо %s из %s; остановлено, отправлено: %s.",
+["The item's picture, also when spell icons are switched off. Its side is the area's own setting."]="Картинка предмета, даже если значки заклинаний выключены. Сторона задаётся в настройках области.",
 ["The item's usual price from the history."]="Обычная цена предмета по истории.",
 ["The item. Shift + click a row links it in chat, Ctrl + click tries it on."]="Предмет. Shift + щелчок по строке: ссылка в чат, Ctrl + щелчок: примерить.",
 ["The items in your bags that can be used."]="Предметы из ваших сумок, которые можно использовать.",
@@ -10529,6 +10542,8 @@ add("ruRU", {
 ["The power bar on or off."]="Включает или выключает полосу ресурса.",
 ["The press look and the press animation."]="Вид и анимация нажатия.",
 ["The prey at your left with its cast and your focus right under it."]="Добыча слева, её заклинание и фокус прямо под ней.",
+})
+add("ruRU", {
 ["The proc's name under it."]="Название срабатывания под ним.",
 ["The profiler is off. /upsiprof on (reloads) starts it."]="Профилировщик выключен. Включить: /upsiprof on (с перезагрузкой).",
 ["The pull point: where the mob turns to you (110%% of the tank's threat in melee, 130%% at range). The top player: stay behind the tank; the top two or three: behind the off-tank or a big hitter too."]="Точка срыва: когда существо повернётся к вам (110%% угрозы танка в ближнем бою, 130%% издалека). Первый игрок: оставаться позади танка; первые два или три: ещё и позади второго танка или сильного бойца.",
@@ -10542,8 +10557,6 @@ add("ruRU", {
 ["The raid goes down over a few seconds; after it, the same boss again (Res everyone to bring them up at once)."]="Рейд погибает за несколько секунд; потом снова тот же босс («Воскрешать всех» поднимет их сразу).",
 ["The raid in the middle, your heals under it. For clicking on frames."]="Рейд посередине, исцеление под ним. Для щелчков по рамкам.",
 ["The raid or dungeon whose boss modules show below."]="Рейд или подземелье, модули боссов которого показаны ниже.",
-})
-add("ruRU", {
 ["The raid tools window."]="Окно рейдовых инструментов.",
 ["The record keeper did not answer. Wait a moment, then try again."]="Хранитель записей не ответил. Подождите немного и попробуйте еще раз.",
 ["The records could not be retrieved."]="Не удалось получить записи.",
@@ -10560,6 +10573,7 @@ add("ruRU", {
 ["The same plate with round corners, the bars rounded too."]="Та же пластина со скруглёнными углами, полосы тоже скруглены.",
 ["The same settings in UpsiQuest's own window."]="Те же настройки в собственном окне UpsiQuest.",
 ["The same speed all the way (the classic SCT feel)."]="Одна скорость на всём пути (классическое ощущение SCT).",
+["The same switch as \"Items looted\" in the list of messages below."]="Тот же переключатель, что и «Добытые предметы» в списке сообщений ниже.",
 ["The same sword, bag and cog pictures on the minimap. (Takes a reload.)"]="Те же значки меча, сумки и шестерёнки на миникарте. (Нужна перезагрузка интерфейса.)",
 ["The same while another window is in front. 0 = no cap."]="То же, когда впереди другое окно. 0 = без предела.",
 ["The selected path doesn't exist!"]="Выбранный путь не существует!",
@@ -11030,6 +11044,8 @@ add("ruRU", {
 ["Two Handed Weapon"]="Двуручное оружие",
 ["Two columns at eye height: your side and theirs, each with its people below."]="Две колонки на уровне глаз: ваша сторона и чужая, под каждой её бойцы.",
 ["Two decimals"]="Два знака после запятой",
+})
+add("ruRU", {
 ["Two huge frames at your character's shoulders, like the start of a boxing match."]="Две огромные рамки у плеч персонажа, как перед началом боксёрского боя.",
 ["Two lights chase each other round a thin line."]="Два огонька гоняются друг за другом по тонкой линии.",
 ["Two lights race in opposite directions and burst where they meet."]="Два огонька мчатся навстречу и вспыхивают при встрече.",
@@ -11044,8 +11060,6 @@ add("ruRU", {
 ["Two-Hand Axe"]="Двуручный топор",
 ["Two-Hand Mace"]="Двуручная булава",
 ["Two-Hand Sword"]="Двуручный меч",
-})
-add("ruRU", {
 ["Two-Hand"]="Двуручное",
 ["Two-Handed Axes"]="Двуручные топоры",
 ["Two-Handed Maces"]="Двуручное дробящее оружие",
@@ -11104,6 +11118,7 @@ add("ruRU", {
 ["Uncheck this to hide individual loot roll messages and only show the winner."]="Отображение информации о ходе дележа добычи. При отключенном параметре вы получите только информацию о том, кому она досталась.",
 ["Uncheck this to hide the tip of the day in the load screens."]="Отображение советов дня на экране загрузки.",
 ["Uncheck to disable glowing effect while in ghost form. Disabling this can sometimes improve performance."]="Создание свечения вокруг персонажа в облике призрака. Отключение этого параметра может повысить производительность игры.",
+["Uncommon (green)"]="Необычное (зелёное)",
 ["Uncommon"]="Необычное",
 ["Undead Horsemanship"]="Верховая езда: кони-скелеты",
 ["Undead"]="Нежить",
@@ -11531,6 +11546,8 @@ add("ruRU", {
 ["When it was shared."]="Когда ею поделились.",
 ["When the enemy's nameplate is not on your screen, the number scrolls in an area beside your character, so you never miss it (Basics > No plate showing picks the area).\nOff: the number stays at the plate, where you may not see it."]="Если индикатора врага нет на экране, число прокручивается в области рядом с вашим персонажем, и вы его не пропустите (область выбирается в основных настройках, в пункте на случай, когда индикатора не видно).\nВыкл.: число остаётся у индикатора, где вы можете его не увидеть.",
 ["When the main bar flips to another page."]="Когда главная панель переключается на другую страницу.",
+})
+add("ruRU", {
 ["When the trinket you wear goes on cooldown, the next ready one in the queue goes on."]="Когда надетый аксессуар уходит на перезарядку, надевается следующий готовый из очереди.",
 ["When this is enabled, friendly target spells that you cast while you have a non friendly target or no target will automatically be self cast. This function has a hotkey that can be assigned."]="Автоматический выбор себя в качестве цели, если конкретная цель не выбрана в случае применения благотворного заклинания.",
 ["When you encounter something new, a help button will appear in the bottom center of your screen. Click the button for a brief explanation of how to interact with that part of the world. These hints will start with the basics and then progress to more advanced topics as you gain in experience.\n\nThank you for playing, and good luck in your adventures!"]="Когда вы будете встречаться с чем-то новым, внизу экрана будет появляться кнопка помощи. Нажав ее, вы сможете получить подсказку. Сначала подсказки будут совсем простыми, но со временем они будут касаться все более и более сложных вопросов.\n\nДобро пожаловать в русскоязычную версию World of Warcraft! Удачи вам в ваших приключениях!",
@@ -11546,8 +11563,6 @@ add("ruRU", {
 ["Where this text goes."]="Где находится этот текст.",
 ["Where your numbers go"]="Где показывать числа",
 ["Which boss? Example: /bosses killed Azuregos 3"]="Какой босс? Пример: /bosses killed Azuregos 3",
-})
-add("ruRU", {
 ["Which buff"]="Какой бафф",
 ["Which class"]="Какой класс",
 ["Which come first."]="Что показывать первым.",
@@ -12033,6 +12048,8 @@ add("ruRU", {
 ["You cannot bid on your own auction."]="Вы не можете делать ставки на собственном аукционе.",
 ["You cannot drink any more yet."]="Вы больше не можете пить.",
 ["You cannot dual-wield"]="Вы не умеете сражаться двумя оружиями",
+})
+add("ruRU", {
 ["You cannot eat in combat."]="В бою нельзя есть.",
 ["You cannot equip another bag of that type"]="Вы не можете носить еще одну сумку данного типа",
 ["You cannot fire bows and guns without ammunition. To purchase ammunition, visit a gun or bow merchant in a city. To equip ammunition, right-click it."]="Невозможно стрелять из луков и ружей, не имея боеприпасов. Чтобы приобрести боеприпасы, зайдите в городе к торговцу луками или ружьями. Чтобы сложить боеприпасы в сумку, щелкните по ним правой кнопкой мыши.",
@@ -12048,8 +12065,6 @@ add("ruRU", {
 ["You cannot sell a soulbound item."]="Нельзя продать персональный предмет.",
 ["You cannot send any more reports in this battleground."]="На этом поле боя вы больше не можете отправлять жалобы.",
 ["You cannot tame creatures"]="Вы не можете приручать животных",
-})
-add("ruRU", {
 ["You cannot use a meeting stone while in a raid group"]="Нельзя воспользоваться камнем встреч, находясь в рейдовой группе.",
 ["You cannot use an item that is disarmed."]="Нельзя использовать обезвреженный предмет.",
 ["You cannot watch a death from inside a dungeon or raid."]="Нельзя смотреть смерть, находясь в подземелье или рейде.",
@@ -12535,6 +12550,8 @@ add("ruRU", {
 ["You welcome %s."]="Вы приветствуете %s.",
 ["You welcome everyone."]="Вы приветствуете всех.",
 ["You were AFK for a ready check"]="Вы отсутствовали во время проверки готовности.",
+})
+add("ruRU", {
 ["You were just kidding!"]="Вы просто пошутили!",
 ["You weren't fighting. Check again in a raid or battleground: that is where it counts."]="Вы не были в бою. Проверьте снова в рейде или на поле боя: там это важно.",
 ["You whine pathetically at %s."]="Вы жалобно ску́лите на %s.",
@@ -12550,8 +12567,6 @@ add("ruRU", {
 ["You will receive:"]="Вы получите:",
 ["You will see a Breath bar pop up when your character becomes submerged in water. If you run out of breath, you will begin to drown."]="Когда ваш персонаж окажется под водой, вы увидите индикатор дыхания. Когда дыхания станет не хватать, вы начнете тонуть.",
 ["You wink slyly at %s."]="Вы хитро подмигиваете %s.",
-})
-add("ruRU", {
 ["You wink slyly."]="Вы хитро подмигиваете.",
 ["You wish to assign %s to %s.  Is this correct?"]="Вы хотите отдать предмет \"%s\" %s. Верно?",
 ["You won an auction for %s"]="Вы выиграли торги. Куплен предмет: %s.",
@@ -13037,6 +13052,8 @@ add("ruRU", {
 ["avg parse 79.9"]="средний парс 79.9",
 ["avg parse 80"]="средний парс 80",
 ["avg parse 80.3"]="средний парс 80.3",
+})
+add("ruRU", {
 ["avg parse 80.4"]="средний парс 80.4",
 ["avg parse 81.1"]="средний парс 81.1",
 ["avg parse 81.2"]="средний парс 81.2",
@@ -13052,8 +13069,6 @@ add("ruRU", {
 ["back to the key every layout has."]="вернуть клавишу, общую для всех раскладок.",
 ["back to what you wore before."]="снова надето то, что было раньше.",
 ["bags full"]="сумки полны",
-})
-add("ruRU", {
 ["bar reads %s%%"]="полоса показывает %s%%",
 ["bars now match"]="панелей теперь совпадают с",
 ["bid 50"]="ставка 50",
@@ -13539,6 +13554,8 @@ add("ruRU", {
 ["on"]="вкл.",
 ["on: %s, areas: %s, options: %s, errors: %s"]="вкл.: %s, области: %s, настройки: %s, ошибок: %s",
 ["on: each douse prints how its rune was found"]="вкл.: при каждом погашении пишется, как определена руна",
+})
+add("ruRU", {
 ["on: this addon always asks the server"]="вкл.: этот аддон всегда запрашивает сервер",
 ["one of these is handed in for it"]="за него сдают один из этих предметов",
 ["only %s. Anyone else trying to send times is ignored."]="только %s. Если время пытается прислать кто-то другой, оно не учитывается.",
@@ -13554,8 +13571,6 @@ add("ruRU", {
 ["out of mana"]="нет маны",
 ["out of range"]="вне радиуса",
 ["over 135%: far too dear"]="больше 135%: слишком дорого",
-})
-add("ruRU", {
 ["over 8 h"]="больше 8 ч",
 ["over the %s MB ceiling"]="превышен предел в %s МБ",
 ["over the action bars"]="над панелями команд",
@@ -14041,6 +14056,8 @@ add("ruRU", {
 ["|cff33b3ffUpsi|cffffffffUI|r: the built-in SuperCleveRoidMacros did not load fully, so it is off for now (missing %s). First error while loading: %s. Please send this line to the UpsiUI Discord."]="|cff33b3ffUpsi|cffffffffUI|r: встроенный SuperCleveRoidMacros загрузился не полностью и пока отключён (не хватает: %s). Первая ошибка при загрузке: %s. Пришлите, пожалуйста, эту строку в Discord UpsiUI.",
 ["|cff33b3ffUpsi|cffffffffUI|r: the choice could not be saved in the game folder."]="|cff33b3ffUpsi|cffffffffUI|r: не удалось сохранить выбор в папке игры.",
 ["|cff33b3ffUpsi|cffffffffUI|r: the game started without |cffff6060nampower|r, so macros with [conditions] are off. Close the game, run the Octo Installer, check that nampower.dll is in dlls.txt, and start the game through the launcher."]="|cff33b3ffUpsi|cffffffffUI|r: игра запущена без |cffff6060nampower|r, поэтому макросы с [условиями] отключены. Закройте игру, запустите Octo Installer, проверьте, что nampower.dll есть в dlls.txt, и запустите игру через лаунчер.",
+})
+add("ruRU", {
 ["|cff33b3ffUpsi|cffffffffUI|r: the look is on your clipboard - paste it with Ctrl+V."]="|cff33b3ffUpsi|cffffffffUI|r: вид в буфере обмена - вставьте его через Ctrl+V.",
 ["|cff33b3ffUpsi|cffffffffUI|r: the minimap was put back (%s). /upsimap lists every time."]="|cff33b3ffUpsi|cffffffffUI|r: миникарта возвращена на место (%s). /upsimap покажет все такие случаи.",
 ["|cff33b3ffUpsi|cffffffffUI|r: the options window is back to its normal size."]="|cff33b3ffUpsi|cffffffffUI|r: окно настроек снова обычного размера.",
@@ -14056,8 +14073,6 @@ add("ruRU", {
 ["|cff33b3ffUpsi|cffffffffUI|r: your ClassicAPI has its own damage meter now. Pick |cffffd24dUpsiUI|r, |cffffd24dClassicAPI|r or |cffffd24dBlizzard|r at the top of |cffffd24d/upsiui > Meters|r, or keep ours and let it feed our windows (Meters > Data)."]="|cff33b3ffUpsi|cffffffffUI|r: в вашем ClassicAPI теперь есть свой измеритель урона. Выберите |cffffd24dUpsiUI|r, |cffffd24dClassicAPI|r или |cffffd24dBlizzard|r вверху |cffffd24d/upsiui > Измерители|r или оставьте наш, и пусть он передаёт данные нашим окнам (Измерители > Данные).",
 ["|cff33b3ffUpsi|cffffffffUI|r: your ClassicAPI is an older one (OctoLauncher installs v1.15). The newest has a damage meter and more. Close the game and run |cffffd24dInstall UpsiUI DLLs.bat|r in your pfUI folder (or the Octo Installer), then start from OctoLauncher - it keeps your new ClassicAPI."]="|cff33b3ffUpsi|cffffffffUI|r: у вас старая версия ClassicAPI (OctoLauncher ставит v1.15). В новейшей есть измеритель урона и многое другое. Закройте игру и запустите |cffffd24dInstall UpsiUI DLLs.bat|r в папке pfUI (или Octo Installer), затем запускайте игру из OctoLauncher - он сохранит новый ClassicAPI.",
 ["|cff33b3ffUpsi|cffffffffUI|r: |cffff6666UpsiQuest is off until you start the game again|r: its database has new files. Close the game completely and open it again. If this line comes back, install UpsiUI once more."]="|cff33b3ffUpsi|cffffffffUI|r: |cffff6666UpsiQuest отключён до перезапуска игры|r: в его базе данных новые файлы. Полностью закройте игру и откройте её снова. Если это сообщение вернётся, установите UpsiUI ещё раз.",
-})
-add("ruRU", {
 ["|cff33b3ffUpsi|cffffffffUI|r: |cffff6666UpsiQuest's database files are missing|r from Interface\\AddOns\\%s\\pfquest\\db, so quests and map pins are off. Close the game, delete the pfUI folder and install UpsiUI again (the launcher, or the pfUI.zip download)."]="|cff33b3ffUpsi|cffffffffUI|r: |cffff6666нет файлов базы данных UpsiQuest|r в Interface\\AddOns\\%s\\pfquest\\db, поэтому задания и метки на карте отключены. Закройте игру, удалите папку pfUI и установите UpsiUI заново (через лаунчер или из архива pfUI.zip).",
 ["|cff33b3ffUpsi|cffffffffUI|r\n\nPlease update your DLLs.\n\nYou have |cffff6060nampower %s|r. UpsiUI now needs |cff40ff60nampower 5.0.0|r.\n\nClose the game, then run |cffffffffOcto Installer.bat|r and click Install / update. No installer yet? Copy the link below."]="|cff33b3ffUpsi|cffffffffUI|r\n\nОбновите, пожалуйста, ваши DLL.\n\nУ вас |cffff6060nampower %s|r. Теперь UpsiUI нужен |cff40ff60nampower 5.0.0|r.\n\nЗакройте игру, запустите |cffffffffOcto Installer.bat|r и нажмите Install / update. Ещё нет установщика? Скопируйте ссылку ниже.",
 ["|cff33b3ffUpsi|rUI Addon Button Panel:"]="|cff33b3ffUpsi|rUI, панель кнопок аддонов:",

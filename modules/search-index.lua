@@ -885,6 +885,13 @@ Rewards	Honor, experience, reputation, loot and money.
 Killing blows	How a kill of yours shows.
 #C	Killing blows
 Your killing blows	A skull beside the number that killed, or a line of its own in the Messages area.
+#C	
+Looted items	How items you loot show. Every change shows three samples.
+#C	Looted items
+Show items you loot	The same switch as "Items looted" in the list of messages below.
+Name in the item's quality colour	Grey, white, green, blue, purple, as in your bags. Off = the colour picked for "Items looted".
+Item icon beside the name	The item's picture, also when spell icons are switched off. Its side is the area's own setting.
+Hide items below	Items below this quality are not shown. Most quest items are white. Off = every item shows.
 Defaults	Every message type back to how it started (formats too).
 #C	
 Damage you take	Hits, misses and debuffs that land on you.

@@ -2721,3 +2721,10 @@ Three things, two of them ours since 24 Dec 2026.
   share message should still come). autoloot.lua: AL.Gained (PLAYER_MONEY during a pass) and AL.Heard (CHAT_MSG_MONEY, quest reward) cancel each other out;
   what is left after .4 s of quiet gets one line (AL.MoneyLine): combat text, OctoBoards' gold looted, and the game's ChatFrame_OnEvent for every window
   that shows loot. Vendor, mail, trade, auction house open or just closed: not loot. Tests at the end of tests\autoloot.lua.
+
+### Looted items in combat text: colour, icon, lowest quality (28 Dec 2026, NOT seen in game, released 2.1.6)
+
+- Eldriq's wish; user: "all optional with on and off". db.lootColor, db.lootIcon (UpdateConfigOptIn in sct.lua: on for a new character, off on existing
+  ones), db.lootMin (0 = off). EV:Loot reads colour, item number and name from the link in CHAT_MSG_LOOT; a colour nobody knows is always shown. The icon
+  is separate from "spell icons" (opts.itemIcon in CT:Show); an area's "No icon here" still wins. Card "Looted items" on Messages and sounds with the
+  message's own switch, every change shows EV:LootDemo's samples. Tests at the end of tests\sct.lua.

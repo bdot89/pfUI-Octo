@@ -32,6 +32,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("sct", "vanilla", function ()
   if type(pfUI_config.sct) ~= "table" then pfUI_config.sct = {} end
   -- (16 Dec 2026) NEW: plate off screen -> scrolling area; on for a new character, off where pfUI was set up already
   if pfUI.UpdateConfigOptIn then pfUI:UpdateConfigOptIn("sct", "plates", "offScreen", true, false) end
+  -- (28 Dec 2026, Eldriq) looted items in their colour and with their icon: the same
+  if pfUI.UpdateConfigOptIn then
+    pfUI:UpdateConfigOptIn("sct", nil, "lootColor", true, false)
+    pfUI:UpdateConfigOptIn("sct", nil, "lootIcon", true, false)
+  end
   CT.SortNames(pfUI_config.sct)
   Fill(pfUI_config.sct, B.DEFAULTS.sct)
   -- (a test was still running at logout)

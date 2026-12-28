@@ -102,6 +102,8 @@ B.DEFAULTS.sct = {
            scale = 0.75, alpha = 0.85, x = 46, classColor = true, r = 1, g = 0.6, b = 0.2, sourceName = false },
   -- (22 Dec 2026) a killing blow: "number" = a skull on the hit that killed, "line" = a line in its area
   killStyle = "number",
+  -- (28 Dec 2026, Eldriq) looted items: in their quality's colour, with their icon, from this quality on (opt-in, sct.lua)
+  lootColor = false, lootIcon = false, lootMin = 0,
   own = {}, areaNames = {}, gone = {},   -- your own areas' keys, areas you named, base areas you removed
   areas = {
     inc = Area(-200, 60, "vertical"),
@@ -1281,7 +1283,7 @@ function CT:Show(text, r, g, b, where, opts)
   if plate then o.fsPoint = "BOTTOM" end
   -- (20 Nov 2026, Javelin: "No icon here" on every box and plate text still had icons - plate text has no area)
   local iconSide = (a and a.icon) or (plate and P.icon) or "LEFT"
-  if db.icons and opts.icon and iconSide ~= "NONE" then
+  if opts.icon and (db.icons or opts.itemIcon) and iconSide ~= "NONE" then
     o.icon:SetTexture(opts.icon)
     local is = o.size * db.iconScale
     if px then is = math.max(1, floor(is / px + .5)) * px end

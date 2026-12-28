@@ -250,6 +250,12 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.1.6
+
+No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🎁 **Looted items in combat text:** show the name in the item's quality colour, show the item's icon, and hide items below a quality you pick (thanks Eldriq). Each has its own on / off under Combat Text > Messages and sounds > Looted items. Off on existing characters until you tick them.
+
 ## 📜 New in 2.1.5
 
 No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.

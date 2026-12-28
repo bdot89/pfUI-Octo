@@ -364,6 +364,7 @@ function EV.Sample(key)
   local hit = string.find(fmt, "%%a") and CT.EVENT[key].group ~= "reward" and CT.EVENT[key].group ~= "warn" and key ~= "inPower"
   if hit and EV.Says(ev.area, "spellNames") and string.find(key, "Spell") then text = text .. " (Fireball)" end
   if hit and EV.Says(ev.area, "names") then text = "Defias Pillager: " .. text end
+  if key == "loot" and B.db.sct.lootColor then return text, 1, 1, 1, ev.crit or false end   -- (Linen Cloth is a white item)
   return text, ev.r, ev.g, ev.b, ev.crit or (hit and math.random() < .25) or false
 end
 
@@ -575,6 +576,7 @@ function EV:Fire(key, info)
     local c = SCHOOL_COLOR[info.school]
     r, g, b = c[1], c[2], c[3]
   end
+  if info.color and key == "loot" and db.lootColor then r, g, b = info.color[1], info.color[2], info.color[3] end
   if blizz then
     if key == "outSpell" or key == "outDot" then r, g, b = 1, 1, 0
     elseif grp == "out" then r, g, b = 1, 1, 1
@@ -584,7 +586,7 @@ function EV:Fire(key, info)
     elseif key == "inPower" then r, g, b = ev.r, ev.g, ev.b
     else r, g, b = 0.2, 1, 0.2 end
   end
-  local opts = { crit = crit, icon = (db.icons and not blizz) and info.icon or nil, heal = info.heal, small = small,
+  local opts = { crit = crit, icon = (db.icons and not blizz or info.itemIcon) and info.icon or nil, itemIcon = info.itemIcon, heal = info.heal, small = small,
                  kind = info.plateKind or (crit and "crit" or "hit"), big = ev.big }
   if where == "plate" then
     opts.guid = info.guid
@@ -1345,12 +1347,48 @@ B:On("CHAT_MSG_LOOT", function(ev, msg)
   if not item then _, _, item, n = string.find(msg, P.pushN) end
   if not item then _, _, item = string.find(msg, P.loot) end
   if not item then _, _, item = string.find(msg, P.push) end
-  if item then
-    -- the item link's text, without the link codes
-    local _, _, plain = string.find(item, "%[(.-)%]")
-    EV:Fire("loot", { spell = (plain or item) .. ((n and tonumber(n) > 1) and (" x" .. n) or "") })
-  end
+  if item then EV:Loot(item, tonumber(n)) end
 end)
+
+-- An item you got: its name, colour and icon come from the link in the loot line (28 Dec 2026, Eldriq)
+local QUALITY = { ["9d9d9d"] = 0, ["ffffff"] = 1, ["1eff00"] = 2, ["0070dd"] = 3, ["a335ee"] = 4, ["ff8000"] = 5, ["e6cc80"] = 6 }
+function EV.ItemIcon(id)
+  if not id or type(GetItemInfo) ~= "function" then return nil end
+  -- (the icon's place in the answer differs between the game and ClassicAPI)
+  local t = { GetItemInfo(tonumber(id)) }
+  for i = 8, 11 do
+    if type(t[i]) == "string" and string.find(t[i], "Interface", 1, true) then return t[i] end
+  end
+end
+function EV:Loot(item, n, icon)
+  local db = B.db.sct
+  local ev = db.events.loot
+  if not db.enabled or not ev or not ev.on then return end
+  local _, _, hex = string.find(item, "|c%x%x(%x%x%x%x%x%x)")
+  local q = hex and QUALITY[string.lower(hex)]
+  -- (a colour of the server's own: always shown)
+  if q and q < (db.lootMin or 0) then return end
+  local color
+  if hex and db.lootColor then
+    color = { tonumber(string.sub(hex, 1, 2), 16) / 255, tonumber(string.sub(hex, 3, 4), 16) / 255, tonumber(string.sub(hex, 5, 6), 16) / 255 }
+  end
+  if db.lootIcon then
+    local _, _, id = string.find(item, "item:(%d+)")
+    icon = EV.ItemIcon(id) or icon
+  else icon = nil end
+  -- the item link's text, without the link codes
+  local _, _, plain = string.find(item, "%[(.-)%]")
+  self:Fire("loot", { spell = (plain or item) .. ((n and n > 1) and (" x" .. n) or ""), color = color, icon = icon, itemIcon = icon and true or nil })
+end
+-- three made-up items, for the options
+EV.LOOTDEMO = {
+  { "|cff9d9d9d|Hitem:7073:0:0:0|h[Broken Fang]|h|r", "Interface\\Icons\\INV_Misc_Bone_08" },
+  { "|cffffffff|Hitem:2589:0:0:0|h[Linen Cloth]|h|r", "Interface\\Icons\\INV_Fabric_Linen_01", 3 },
+  { "|cff0070dd|Hitem:1121:0:0:0|h[Feet of the Lynx]|h|r", "Interface\\Icons\\INV_Boots_05" },
+}
+function EV:LootDemo()
+  for _, d in ipairs(EV.LOOTDEMO) do self:Loot(d[1], d[3], d[2]) end
+end
 
 local function SelfBuff(ev, msg)
   if not msg or not P.extra then return end
