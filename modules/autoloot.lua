@@ -1182,13 +1182,86 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("autoloot", "vanilla", functi
     end
   end
 
+  -- --------------------------------------------------------------- the money line
+  -- (28 Dec 2026, Eldriq: "looted money never shows in chat or combat text") alone, the game writes "You loot ..." itself when
+  -- a loot window's coins are clicked; an area loot opens no window, so nobody wrote it. What came in during a pass and was not
+  -- named by the game within .4 s gets its line from us: one for the whole pile, wherever the game's own line would go.
+  local COIN = { { "GOLD", "Gold", 10000 }, { "SILVER", "Silver", 100 }, { "COPPER", "Copper", 1 } }
+  function AL.CoinsIn(msg)
+    local c = 0
+    for i = 1, 3 do
+      local _, _, n = string.find(msg or "", "(%d+) " .. (rawget(_G, COIN[i][1]) or COIN[i][2]))
+      if n then c = c + tonumber(n) * COIN[i][3] end
+    end
+    return c
+  end
+  function AL.CoinText(c)
+    local s = ""
+    for i = 1, 3 do
+      local n = math.floor(c / COIN[i][3])
+      c = c - n * COIN[i][3]
+      if n > 0 then s = s .. (s ~= "" and ", " or "") .. n .. " " .. (rawget(_G, COIN[i][1]) or COIN[i][2]) end
+    end
+    return s
+  end
+  function AL.MoneyLine(c)
+    local msg = string.format(rawget(_G, "YOU_LOOT_MONEY") or "You loot %s", AL.CoinText(c))
+    local e = "CHAT_MSG_MONEY"
+    if pfUI.sctB then pfUI.sctB:Fire(e, msg) end
+    if pfUI.boards and pfUI.boards.OnEvent then pfUI.boards.OnEvent(e, msg) end
+    if type(_G.ChatFrame_OnEvent) ~= "function" then return end
+    -- (through the chat's own door, so that filters and colours count)
+    local keep = { _G.this, _G.event }
+    local args = {}
+    for i = 1, 9 do args[i] = _G["arg" .. i] end
+    for i = 1, (rawget(_G, "NUM_CHAT_WINDOWS") or 7) do
+      local cf = _G["ChatFrame" .. i]
+      local has
+      for _, m in pairs(cf and cf.messageTypeList or {}) do if m == "LOOT" then has = true end end
+      if has then
+        _G.this, _G.event = cf, e
+        for a = 2, 9 do _G["arg" .. a] = "" end
+        _G.arg1, _G.arg7, _G.arg8 = msg, 0, 0
+        pcall(_G.ChatFrame_OnEvent, e)
+      end
+    end
+    _G.this, _G.event = keep[1], keep[2]
+    for i = 1, 9 do _G["arg" .. i] = args[i] end
+  end
+  -- money the game has named itself (looted, a share, a quest's reward): before or after it came in
+  function AL.Heard(c, now)
+    local use = math.min(st.cash or 0, c)
+    if use > 0 then st.cash = st.cash - use end
+    st.heard = (st.heardAt and now - st.heardAt < 2 and st.heard or 0) + c - use
+    st.heardAt = now
+  end
+  function AL.Gained(c, now)
+    if st.heardAt and now - st.heardAt < 2 then
+      local use = math.min(st.heard or 0, c)
+      c, st.heard = c - use, st.heard - use
+    end
+    -- (a vendor, the mailbox, a trade or the auction house: not looted)
+    if c <= 0 or st.shop or now - (st.shopAt or -9) < 1.5 or not (st.walking or now < st.recordUntil) then return end
+    st.cash, st.cashAt = (st.cash or 0) + c, now
+  end
+  function AL.TellCash(now)
+    if now - st.cashAt < .4 then return end
+    local c = st.cash
+    st.cash = nil
+    if c > 0 then AL.MoneyLine(c) end
+  end
+  local SHOP = { MERCHANT_SHOW = true, MAIL_SHOW = true, TRADE_SHOW = true, AUCTION_HOUSE_SHOW = true,
+    MERCHANT_CLOSED = false, MAIL_CLOSED = false, TRADE_CLOSED = false, AUCTION_HOUSE_CLOSED = false }
+
   -- --------------------------------------------------------------- events
   local f = CreateFrame("Frame", "pfAutoLootDriver", UIParent)
   AL.driver = f
   local events = { "LOOT_OPENED", "LOOT_CLOSED", "LOOT_BIND_CONFIRM", "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "PLAYER_REGEN_ENABLED",
     "CHAT_MSG_LOOT", "PLAYER_MONEY", "SPELLCAST_START", "SPELLCAST_CHANNEL_START", "SPELLCAST_STOP", "SPELLCAST_CHANNEL_STOP",
-    "SPELLCAST_INTERRUPTED", "SPELLCAST_FAILED", "PARTY_LOOT_METHOD_CHANGED", "UI_ERROR_MESSAGE" }
+    "SPELLCAST_INTERRUPTED", "SPELLCAST_FAILED", "PARTY_LOOT_METHOD_CHANGED", "UI_ERROR_MESSAGE", "CHAT_MSG_MONEY", "CHAT_MSG_SYSTEM" }
   for _, e in ipairs(events) do f:RegisterEvent(e) end
+  for e in pairs(SHOP) do f:RegisterEvent(e) end
+  local reward = "^" .. string.gsub(string.gsub(rawget(_G, "ERR_QUEST_REWARD_MONEY_S") or "Received %s.", "%.", "%%."), "%%s", ".+")
   local function Valid(e) return _G.C_EventUtils and type(_G.C_EventUtils.IsEventValid) == "function" and _G.C_EventUtils.IsEventValid(e) end
   if Valid("UNIT_DIED") then f:RegisterEvent("UNIT_DIED") else f:RegisterEvent("CHAT_MSG_COMBAT_HOSTILE_DEATH") end
   if Valid("LOOT_SCAN_COMPLETED") then f:RegisterEvent("LOOT_SCAN_COMPLETED") end
@@ -1234,7 +1307,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("autoloot", "vanilla", functi
       if st.moneyBase and m > st.moneyBase and On("log") and (st.walking or GetTime() < st.recordUntil) then
         Add({ kind = "money", amount = m - st.moneyBase })
       end
+      if st.moneyBase and m > st.moneyBase then AL.Gained(m - st.moneyBase, GetTime()) end
       st.moneyBase = m
+    elseif e == "CHAT_MSG_MONEY" then AL.Heard(AL.CoinsIn(_G.arg1), GetTime())
+    elseif e == "CHAT_MSG_SYSTEM" then
+      if type(_G.arg1) == "string" and string.find(_G.arg1, reward) then
+        local c = AL.CoinsIn(_G.arg1)
+        if c > 0 then AL.Heard(c, GetTime()) end
+      end
+    elseif SHOP[e] ~= nil then
+      st.shop, st.shopAt = SHOP[e] or nil, GetTime()
     elseif e == "SPELLCAST_START" or e == "SPELLCAST_CHANNEL_START" then st.cast = GetTime()
     elseif e == "SPELLCAST_STOP" or e == "SPELLCAST_CHANNEL_STOP" or e == "SPELLCAST_INTERRUPTED" or e == "SPELLCAST_FAILED" then
       st.cast = nil
@@ -1259,6 +1341,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("autoloot", "vanilla", functi
       AL.Hook()
       AL.RemindSession()
       st.moneyBase = _G.GetMoney and _G.GetMoney() or 0
+      st.cash, st.heard, st.heardAt, st.shop = nil, nil, nil, nil
       lastX = nil
       -- the AutoAreaLoot addon does the same job: only one may loot
       st.conflict = _G.IsAddOnLoaded and _G.IsAddOnLoaded("AutoAreaLoot") and On("enable") and true or nil
@@ -1282,6 +1365,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("autoloot", "vanilla", functi
     acc = acc + (_G.arg1 or 0)
     if acc < .05 then return end
     acc = 0
+    if st.cash then AL.TellCash(GetTime()) end
     -- (shut the moment the server has given everything: the rest of the pile waits for it)
     if st.shutYours and (GetTime() >= st.shutYours or (st.manual and AL.LeftInWindow() == 0)) then
       local left = st.manual and AL.LeftInWindow() or 0

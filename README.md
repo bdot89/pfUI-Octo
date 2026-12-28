@@ -250,6 +250,12 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.1.5
+
+No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 💰 **Money from Auto Loot:** coins that Auto Loot takes by itself now show in chat ("You loot ...") and in combat text, like the ones you take by hand. A pile of corpses gives one line with the total (thanks Eldriq).
+
 ## 📜 New in 2.1.4
 
 No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.

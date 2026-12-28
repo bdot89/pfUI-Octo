@@ -2713,3 +2713,11 @@ Three things, two of them ours since 24 Dec 2026.
   left when their time ran out, so after Judgement the seal counted as on for up to 30 s: no new seal, and the next Judgement had nothing to judge. Now
   Judgement (SPELL_GO_SELF 20271) and a new seal drop it (CleveRoids.DropOverflowSeals). Built-in copy only (a separate SuperCleveRoidMacros has the
   same fault); patch also in Sync-SCRM.ps1. tests\scrm.lua runs the real code.
+
+### Money line for area loot (28 Dec 2026, NOT seen in game, released 2.1.5)
+
+- Eldriq (UpsiUI 2.1.3, ClassicAPI 1.27.2): coins taken by Auto Loot never show in chat or combat text, a right-clicked corpse does. Alone, the client writes
+  "You loot ..." itself when a loot window's coins are taken; C_Loot.LootAllCorpses opens no window, so CHAT_MSG_MONEY never comes (in a group the server's
+  share message should still come). autoloot.lua: AL.Gained (PLAYER_MONEY during a pass) and AL.Heard (CHAT_MSG_MONEY, quest reward) cancel each other out;
+  what is left after .4 s of quiet gets one line (AL.MoneyLine): combat text, OctoBoards' gold looted, and the game's ChatFrame_OnEvent for every window
+  that shows loot. Vendor, mail, trade, auction house open or just closed: not loot. Tests at the end of tests\autoloot.lua.

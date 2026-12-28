@@ -286,3 +286,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2675: Combat text said ON and did nothing, combat log lines lost, Blizzard's text when picked (27 Dec 2026, NOT seen in game, released 2.1.3; CT.IsOn, CT:Wake, CT:GiveGameText, FlushCombatLog)
 - L2690: Party gap slider (group:Gap), Enlighten Dummy hidden, why mobs have no nameplates in AV (27 Dec 2026, NOT seen in game, released 2.1.4)
 - L2705: Two "Create Firestone" (L.twins), seals past the 32 buffs forgotten at Judgement (28 Dec 2026, NOT seen in game, released 2.1.4)
+- L2717: Money line for area loot (AL.Gained, AL.Heard, AL.MoneyLine; 28 Dec 2026, NOT seen in game, released 2.1.5)

@@ -97,3 +97,54 @@ ok(st.count == 0 and st.money == 0, "clear empties the log")
 
 for k, v in pairs(saved) do _G[k] = v end
 reset()
+
+-- (28 Dec 2026, Eldriq) coins an area loot takes: the game writes no line, so ours does. Real events on the real frame.
+do
+  local names = { "GetMoney", "ChatFrame_OnEvent", "ChatFrame1", "ChatFrame2", "NUM_CHAT_WINDOWS", "this", "event", "GOLD", "SILVER", "COPPER", "YOU_LOOT_MONEY" }
+  for i = 1, 9 do table.insert(names, "arg" .. i) end
+  local keep = {}
+  for _, k in ipairs(names) do keep[k] = rawget(_G, k) end
+  local fire, lines, cash = pfUI.sctB and pfUI.sctB.Fire, {}, 1000
+  local boards, sct, board = pfUI.boards and pfUI.boards.OnEvent, {}, {}
+  if pfUI.sctB then pfUI.sctB.Fire = function(_, e, m) table.insert(sct, e .. "=" .. m) end end
+  if pfUI.boards then pfUI.boards.OnEvent = function(e, m) table.insert(board, m) end end
+  _G.GOLD, _G.SILVER, _G.COPPER, _G.YOU_LOOT_MONEY = "Gold", "Silver", "Copper", "You loot %s"
+  _G.GetMoney = function() return cash end
+  _G.NUM_CHAT_WINDOWS = 2
+  _G.ChatFrame1, _G.ChatFrame2 = { messageTypeList = { "SAY", "LOOT" } }, { messageTypeList = { "SAY" } }
+  -- (the game's own reads the length of arg4: it must be a text)
+  _G.ChatFrame_OnEvent = function(e) table.insert(lines, (_G.this == _G.ChatFrame1 and "1:" or "2:") .. e .. ":" .. _G.arg1 .. string.rep("!", string.len(_G.arg4))) end
+  local f = AL.driver
+  local now = 9000
+  local function Ev(e, a) Mock.now = now _G.this, _G.event, _G.arg1 = f, e, a f:GetScript("OnEvent")() end
+  local function Gain(n) cash = cash + n Ev("PLAYER_MONEY") end
+  local function Later(t) now = now + t Mock.now = now if st.cash then AL.TellCash(now) end end
+  local function New() now = now + 20 lines, sct, board = {}, {}, {} st.walking, st.recordUntil = false, now + 3 end
+  st.moneyBase, st.cash, st.heard, st.heardAt, st.shop, st.shopAt = 1000, nil, nil, nil, nil, nil
+  New()
+  Gain(3) Later(.2) Gain(10215) Later(.2)
+  ok(table.getn(lines) == 0, "a pile: it waits until the coins stop coming")
+  Later(.3)
+  ok(table.getn(lines) == 1 and lines[1] == "1:CHAT_MSG_MONEY:You loot 1 Gold, 2 Silver, 18 Copper", "one line for the pile, where loot shows (" .. tostring(lines[1]) .. ")")
+  ok(not pfUI.sctB or sct[1] == "CHAT_MSG_MONEY=You loot 1 Gold, 2 Silver, 18 Copper", "...in combat text too")
+  ok(not pfUI.boards or board[1] == "You loot 1 Gold, 2 Silver, 18 Copper", "...and the gold looted counts")
+  Later(1)
+  ok(table.getn(lines) == 1, "...once")
+  New() Ev("CHAT_MSG_MONEY", "Your share of the loot is 5 Copper.") Gain(5) Later(1)
+  ok(table.getn(lines) == 0, "the game named it first (a group): no second line")
+  New() Gain(205) Later(.1) Ev("CHAT_MSG_MONEY", "You loot 2 Silver, 5 Copper") Later(1)
+  ok(table.getn(lines) == 0, "the game named it after: no second line")
+  New() Gain(205) Ev("CHAT_MSG_MONEY", "You loot 2 Silver") Later(1)
+  ok(lines[1] == "1:CHAT_MSG_MONEY:You loot 5 Copper", "one corpse named, one not: only the rest")
+  New() Gain(500) Ev("CHAT_MSG_SYSTEM", "Received 5 Silver.") Later(1)
+  ok(table.getn(lines) == 0, "a quest's reward is not loot")
+  New() Ev("MERCHANT_SHOW") Gain(500) Later(1) Ev("MERCHANT_CLOSED") Gain(5) Later(1)
+  ok(table.getn(lines) == 0, "sold to a vendor: not loot")
+  New() now = now + 10 Gain(500) Later(1)
+  ok(table.getn(lines) == 0, "no pass: no line of ours")
+  if pfUI.sctB then pfUI.sctB.Fire = fire end
+  if pfUI.boards then pfUI.boards.OnEvent = boards end
+  for _, k in ipairs(names) do _G[k] = keep[k] end
+  st.walking, st.recordUntil, st.cash, st.heard, st.heardAt, st.shopAt = nil, 0, nil, nil, nil, nil
+  AL.Clear()
+end
