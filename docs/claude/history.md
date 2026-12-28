@@ -2739,3 +2739,8 @@ Three things, two of them ours since 24 Dec 2026.
   (the spell's number) is tried first. tests\twins.lua plays the events in the game's order; the old test did not, that is why it passed.
 - Quest marks were anchored to the name's end, so they moved with its length. plates.questbeside "name" (default) | "bar": L.PlaceMark in plates-lists.lua,
   set once per change; a plate without a bar uses the name. Tests in tests\run.lua after "quest mark on the plate".
+- 28 Dec 2026, evening, released 2.1.8, NOT seen in game: the user wants the health bar as the standard. New key plates.questat ("bar" | "name";
+  questbeside of 2.1.7 is dead). The right target arrow sat at the very same place: L.Update moves it outside the mark (o.qshift), the mark never moves.
+- 28 Dec 2026, evening, released 2.1.8, NOT seen in game: LockStar's XP / reputation bar, hidden in layout mode and brought back, could not be
+  moved until /reload (video). SetParent gives a frame the new parent's strata, with everything in it: the bar (BACKGROUND) came back in MEDIUM, its box
+  dropped to BACKGROUND (d.liftStrata), under the bar. unlock.lua LayersOf / LayersBack note the layers in HideAway and put them on in HideBack.

@@ -5552,20 +5552,29 @@ do
           local at
           local set = o.qmark.SetPoint
           o.qmark.SetPoint = function(self, a, to, b, x, y) at = { a, to, b, x } return set(self, a, to, b, x, y) end
+          ok(S.questat == "bar", "quest marks sit beside the health bar as standard")
+          S.questat = "name"
           L.Configure(plate, o)
-          ok(at and at[2] == plate.name and at[3] == "RIGHT", "the mark sits by the name")
-          S.questbeside, S.questoffx, at = "bar", "5", nil
+          ok(at and at[2] == plate.name and at[3] == "RIGHT", "the mark sits by the name when picked")
+          local arrow
+          local setr = o.right.SetPoint
+          o.right.SetPoint = function(self, a, to, b, x, y) arrow = x return setr(self, a, to, b, x, y) end
+          S.questat, S.questoffx, at = "bar", "5", nil
           L.Configure(plate, o)
           P.Update(plate)
           ok(at and at[2] == plate.health and at[3] == "RIGHT" and at[4] == 7, "...or by the health bar, with your distance")
-          at = nil
+          ok(arrow and arrow >= 7 + o.qmark:GetWidth(), "the target arrow stands outside the mark (" .. tostring(arrow) .. ")")
+          at, arrow = nil, nil
           P.Update(plate)
-          ok(not at, "...placed once, not at every update")
+          ok(not at and not arrow, "...placed once, not at every update")
+          S.questmark = "0" P.Update(plate)
+          ok(arrow == 3 + (o.tgap or 0), "no mark: the arrow is back at the bar")
+          S.questmark = "1" P.Update(plate) at = nil
           plate.health:Hide() L.PlaceMark(plate, o)
           ok(at and at[2] == plate.name, "a plate without a bar: by the name")
           plate.health:Show() P.Update(plate)
           ok(at and at[2] == plate.health, "the bar is back: beside it again")
-          S.questbeside, S.questoffx, o.qmark.SetPoint = "name", "0", nil
+          S.questoffx, o.qmark.SetPoint, o.right.SetPoint = "0", nil, nil
           L.Configure(plate, o)
         end
         S.questbar = "1"

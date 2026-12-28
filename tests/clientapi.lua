@@ -330,6 +330,41 @@ if UH and UH.Apply then
   ok(f:GetParent() == _G.pfUnlockHider and UH.IsHidden(f), "a hidden frame sits under the hidden parent")
   UH.Back(f)
   ok(f:GetParent() == UIParent, "Show puts it back on its own parent")
+  -- (28 Dec 2026, LockStar) the client: SetParent gives the frame and all in it the new parent's layer, SetFrameStrata
+  -- goes down to everything in the frame too
+  local function Client(w)
+    local setp = w.SetParent
+    w.SetFrameStrata = function(self, s)
+      self._strata = s
+      for _, k in ipairs({ self:GetChildren() }) do k:SetFrameStrata(s) end
+    end
+    w.SetParent = function(self, p) setp(self, p) self:SetFrameStrata(p:GetFrameStrata()) end
+  end
+  local bar = CreateFrame("Frame", "pfTestHideBar", UIParent)
+  local plain = CreateFrame("Frame", nil, bar)
+  local high = CreateFrame("Frame", nil, bar)
+  local inner = CreateFrame("Frame", nil, high)
+  for _, w in ipairs({ bar, plain, high, inner }) do Client(w) end
+  bar:SetFrameStrata("BACKGROUND") bar:SetFrameLevel(3)
+  high:SetFrameStrata("DIALOG") high:SetFrameLevel(7)
+  bar.drag = CreateFrame("Button", nil, bar)
+  Client(bar.drag)
+  bar.drag.liftStrata = "BACKGROUND"
+  bar.drag:SetFrameStrata("FULLSCREEN")
+  UH.Away(bar)
+  ok(bar:GetFrameStrata() == "MEDIUM", "(the client: away, it has the layer of its new parent)")
+  UH.Away(bar)
+  UH.Back(bar)
+  ok(bar:GetParent() == UIParent and bar:GetFrameStrata() == "BACKGROUND" and bar:GetFrameLevel() == 3, "Show gives a frame its own layer back")
+  ok(plain:GetFrameStrata() == "BACKGROUND" and high:GetFrameStrata() == "DIALOG" and inner:GetFrameStrata() == "DIALOG" and high:GetFrameLevel() == 7,
+    "...and the parts in it theirs")
+  ok(bar.drag.liftStrata == "BACKGROUND" and bar.drag:GetFrameStrata() == "BACKGROUND" and bar.drag:GetFrameLevel() == 128,
+    "...and its box is in the same layer, above it")
+  UH.Away(bar)
+  bar:SetFrameStrata("LOW")
+  UH.Back(bar)
+  ok(bar:GetFrameStrata() == "LOW" and bar.drag.liftStrata == "LOW", "a layer picked while it was away stays")
+  bar:Hide()
   pfUI_config.unlock.hidden["pfTestHideMe"] = nil
   pfUI.movables["pfTestHideMe"] = nil
 end

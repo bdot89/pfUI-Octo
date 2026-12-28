@@ -152,7 +152,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates-lists", "vanilla:tbc"
   -- beside the name (it moves with the name's length) or beside the health bar, always at the same place (28 Dec 2026,
   -- Morlitanan). A plate that shows no bar has its mark by the name.
   function L.PlaceMark(plate, o)
-    local at = S.questbeside == "bar" and plate.health and plate.health:IsShown() and "bar" or "name"
+    local at = S.questat ~= "name" and plate.health and plate.health:IsShown() and "bar" or "name"
     if o.qat == at then return end
     o.qat = at
     local x, y = 2 + (tonumber(S.questoffx) or 0), tonumber(S.questoffy) or 0
@@ -169,7 +169,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates-lists", "vanilla:tbc"
     local qs = (tonumber(S.questsize) or 0) > 0 and tonumber(S.questsize) or (size + 4)
     o.qmark:SetWidth(qs)
     o.qmark:SetHeight(qs)
-    o.qat = nil
+    o.qat, o.qshift = nil, nil
     L.PlaceMark(plate, o)
     local cs = (tonumber(S.ciconsize) or 0) > 0 and tonumber(S.ciconsize) or (size + 2)
     o.cicon:SetWidth(cs)
@@ -195,13 +195,24 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates-lists", "vanilla:tbc"
     -- each kind of quest mark has its own art (picked on the Quests card)
     local tex = q and P.MarkArt(S[QUESTSTYLE[q] or ""])
     if tex then
-      if S.questbeside == "bar" then L.PlaceMark(plate, o) end
+      if S.questat ~= "name" then L.PlaceMark(plate, o) end
       o.qmark:SetTexture(tex)
       local r, g, b = GetStringColor(q == "objective" and S.questcolor or S.questgivercolor)
       o.qmark:SetVertexColor(tonumber(r) or 1, tonumber(g) or .82, tonumber(b) or 0, 1)
       o.qmark:Show()
     else
       o.qmark:Hide()
+    end
+    -- the right target arrow sits at the same place: it goes outside the mark, the mark never moves
+    local shift = 0
+    if tex and o.qat == "bar" and o.right then
+      local w, x, y = o.qmark:GetWidth() or 0, tonumber(S.questoffx) or 0, tonumber(S.questoffy) or 0
+      if x > -w and x < w + 8 and math.abs(y) < w then shift = w + x + 1 end
+    end
+    if o.right and (o.qshift or 0) ~= shift then
+      o.qshift = shift
+      o.right:ClearAllPoints()
+      o.right:SetPoint("LEFT", plate.health, "RIGHT", 3 + (o.tgap or 0) + shift, 0)
     end
 
     -- class icon on players, paw on pets

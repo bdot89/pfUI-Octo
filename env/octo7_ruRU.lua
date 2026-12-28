@@ -533,9 +533,9 @@ add({
 ["The same switch as \"Items looted\" in the list of messages below."] = "Тот же переключатель, что и «Добытые предметы» в списке сообщений ниже.",
 ["Uncommon (green)"] = "Необычное (зелёное)",
 ["Quest mark beside"] = "Где стоит знак задания",
-["The name: right after its last letter, so it moves with the length of the name. The health bar: at the same place on every nameplate."] = "Имя: сразу после последней буквы, поэтому знак сдвигается вместе с длиной имени. Полоса здоровья: на одном и том же месте у каждой таблички.",
+["The health bar: at the same place on every nameplate. The name: right after its last letter, so it moves with the length of the name."] = "Полоса здоровья: на одном и том же месте у каждой таблички. Имя: сразу после последней буквы, поэтому знак сдвигается вместе с длиной имени.",
 ["The name"] = "Возле имени",
 ["The health bar"] = "Возле полосы здоровья",
-["Nameplates: the quest mark can sit beside the health bar, at the same place on every nameplate (Nameplates > Extras > Quests)."] = "Таблички с именами: знак задания может стоять возле полосы здоровья, на одном и том же месте у каждой таблички (Таблички > Дополнительно > Задания).",
+["Nameplates: the quest mark sits beside the health bar, at the same place on every nameplate. Or beside the name, as before (Nameplates > Extras > Quests)."] = "Таблички с именами: знак задания стоит возле полосы здоровья, на одном и том же месте у каждой таблички. Или возле имени, как раньше (Таблички > Дополнительно > Задания).",
 })
 ]])

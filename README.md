@@ -250,6 +250,13 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.1.8
+
+No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- ❗ **Quest marks on nameplates:** they now sit beside the health bar for everybody, at the same place on every nameplate. The arrow on your target moves outside the mark. Want them by the name again? Nameplates > Extras > Quests, "Quest mark beside" (thanks Morlitanan).
+- 🧲 **Move Frames:** a frame you had hidden and brought back can be moved again at once, without a `/reload`. It was the experience and reputation bars that showed it (thanks LockStar).
+
 ## 📜 New in 2.1.7
 
 No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.

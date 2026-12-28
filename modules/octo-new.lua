@@ -22,8 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
-  { id = "questbeside", page = "npquest", card = "Quests", label = "Quest mark beside", ver = "2.1.7",
-    text = "Nameplates: the quest mark can sit beside the health bar, at the same place on every nameplate (Nameplates > Extras > Quests)." },
+  { id = "questbeside", page = "npquest", card = "Quests", label = "Quest mark beside", ver = "2.1.8",
+    text = "Nameplates: the quest mark sits beside the health bar, at the same place on every nameplate. Or beside the name, as before (Nameplates > Extras > Quests)." },
   { id = "ctloot", page = "ctevents", card = "Looted items", label = "Looted items", ver = "2.1.6",
     text = "Combat text: looted items in their quality's colour, with their icon, and only from the quality you pick (Combat Text > Messages and sounds)." },
   { id = "avmobs", page = "npquest", card = "Where", label = "Show mobs in Alterac Valley", ver = "2.1.4",

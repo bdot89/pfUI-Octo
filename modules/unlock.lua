@@ -188,6 +188,43 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unlock", "vanilla:tbc", func
     local n = f and f.GetName and f:GetName()
     return n and C.unlock.hidden and C.unlock.hidden[n] == "1" and true or nil
   end
+  -- (28 Dec 2026, LockStar: the XP / reputation bar brought back could not be moved, "a /reload fixes them") the client
+  -- gives a frame put on another parent that parent's layer (strata), and everything in it too. The bar (BACKGROUND) came
+  -- back in MEDIUM, its box went back to BACKGROUND: under the bar. So a frame's layer and level are noted before it goes
+  -- away, with those of the parts in it that have a layer of their own, and put on again with Show.
+  local function LayersOf(f)
+    local s = f:GetFrameStrata()
+    local own = { s = s, l = f:GetFrameLevel() }
+    local function Walk(p, ps)
+      for _, k in ipairs({ p:GetChildren() }) do
+        if k ~= f.drag and k.GetFrameStrata then
+          local ks = k:GetFrameStrata()
+          if ks ~= ps then table.insert(own, { k, ks, k:GetFrameLevel() }) end
+          Walk(k, ks)
+        end
+      end
+    end
+    Walk(f, s)
+    return own
+  end
+  local function LayersBack(f, code)
+    local own = f.octoLayer
+    f.octoLayer = nil
+    if not own then return end
+    -- (code: a layer its own code gave it while it was away, e.g. after a change in the options)
+    f:SetFrameStrata(code or own.s)
+    if own.l then f:SetFrameLevel(own.l) end
+    for _, k in ipairs(own) do
+      k[1]:SetFrameStrata(k[2])
+      if k[3] then k[1]:SetFrameLevel(k[3]) end
+    end
+    local d = f.drag
+    if d then
+      d.liftStrata = f:GetFrameStrata()
+      d:SetFrameStrata(d.liftStrata)
+      d:SetFrameLevel(128)
+    end
+  end
   local function HideAway(f)
     if not f or not f.SetParent then return end
     -- (14 Dec 2026, user: "pet not going in" - the pet's box stayed on the screen, red) a frame whose own code puts it
@@ -198,12 +235,15 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unlock", "vanilla:tbc", func
       return
     end
     f.octoHidden = f:GetParent() or UIParent
+    f.octoLayer = LayersOf(f)
     f:SetParent(hider)
   end
   local function HideBack(f)
     if not f or not f.octoHidden then return end
+    local now = f:GetFrameStrata()
     f:SetParent(f.octoHidden)
     f.octoHidden = nil
+    LayersBack(f, now ~= hider:GetFrameStrata() and now or nil)
     -- (1.12: a frame out of a hidden parent is seen again only after hide + show)
     if f:IsShown() then f:Hide() f:Show() end
   end
@@ -2290,7 +2330,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unlock", "vanilla:tbc", func
   -- the note under the tray: where the frame went (until "Don't tell me again")
   local note = CreateFrame("Frame", nil, tray)
   note:SetFrameLevel(tray:GetFrameLevel() + 5)
-  note:SetHeight(44)
+  -- (28 Dec 2026, seen in LockStar's video: "Click it th...") room for two lines of text over the button
+  local noteh = (tonumber(C.global.font_size) or 12) * 2 + 6
+  note:SetHeight(noteh + 28)
   note:SetPoint("TOPLEFT", tray, "BOTTOMLEFT", 0, -4)
   note:SetPoint("TOPRIGHT", tray, "BOTTOMRIGHT", 0, -4)
   CreateBackdrop(note, nil, true, 1)
@@ -2301,6 +2343,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unlock", "vanilla:tbc", func
   note.text:SetTextColor(1, .9, .5)
   note.text:SetPoint("TOPLEFT", note, "TOPLEFT", 6, -5)
   note.text:SetPoint("TOPRIGHT", note, "TOPRIGHT", -6, -5)
+  note.text:SetHeight(noteh)
+  note.text:SetJustifyV("TOP")
   note.text:SetJustifyH("LEFT")
   note.never = CreateFrame("Button", nil, note)
   note.never:SetHeight(16)
