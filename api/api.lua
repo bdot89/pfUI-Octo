@@ -830,8 +830,10 @@ do
   -- marked as hidden in the game's own spell data, but this server sends them like any buff. The troll racial
   -- itself is 26635 (its attack and cast speed) and stays.
   local SERVER = { [5301] = 1, [5302] = 1, [13358] = 1, [16092] = 1, [24948] = 1, [24949] = 1,
-    [23270] = 1, [23301] = 1, [23303] = 1 }
-  local SERVERNAME = { ["defensive state"] = 1, ["defensive state (dnd)"] = 1, ["defensive state 2"] = 1, ["defensive state 2 (dnd)"] = 1 }
+    [23270] = 1, [23301] = 1, [23303] = 1,
+    [51475] = 1 } -- (27 Dec 2026, Morlitanan: "Enlighten Dummy" next to a priest's Enlighten, as long as it)
+  local SERVERNAME = { ["defensive state"] = 1, ["defensive state (dnd)"] = 1, ["defensive state 2"] = 1, ["defensive state 2 (dnd)"] = 1,
+    ["enlighten dummy"] = 1 }
   local names = {} -- spell id -> name
   local listtext, list
 

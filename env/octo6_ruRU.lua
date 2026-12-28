@@ -2172,7 +2172,7 @@ add({
 ["Deep bar colours with the full class colour only as a thin line at the bar's end, and info lines as plain words. Off: every bar filled in its full colour."] = "Приглушённые цвета полос, а полный цвет класса - только тонкой линией на конце; строки сведений простым текстом. Выкл.: все полосы залиты полным цветом.",
 ["Deepglow"] = "Сияние глубин",
 ["Deeprun Tram to %s"] = "Подземный поезд: %s",
-["Defensive State, Defensive State 2 and the Berserking a troll gets from being hit. The game means them to be hidden. The real troll Berserking still shows."] = "Defensive State, Defensive State 2 и Berserking, который тролль получает от ударов. По замыслу игры они скрыты. Настоящий Berserking тролля по-прежнему виден.",
+["Defensive State, Defensive State 2, a priest's Enlighten Dummy and the Berserking a troll gets from being hit. The game means them to be hidden. The real troll Berserking still shows."] = "Defensive State, Defensive State 2, Enlighten Dummy у жреца и Berserking, который тролль получает от ударов. По замыслу игры они скрыты. Настоящий Berserking тролля по-прежнему виден.",
 ["Delay my hits"] = "Задержка моих ударов",
 ["Delay my hits: your damage numbers wait a moment, so they land with the swing (Combat Text)."] = "Задержка моих ударов: числа вашего урона чуть запаздывают, чтобы появляться вместе с ударом (Текст боя).",
 ["Delete Logs"] = "Удалить журналы",

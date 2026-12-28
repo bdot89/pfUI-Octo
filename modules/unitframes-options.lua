@@ -1898,6 +1898,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-options", "vanill
       end)
     Chk(p, "Yourself in the raid frames", nil, G, "selfinraid", UF.ApplyAll)
     Chk(p, "Yourself in the party frames", nil, G, "selfingroup", Reload)
+    -- (27 Dec 2026, Morlitanan: no setting for it anywhere) their places, moved together (group.lua Gap)
+    W.Slider(p, "Gap between party frames", "Moves the party frames closer together or further apart; the first one stays where it is. "
+      .. "(With raid frames for the party, use the gap on Raid layout.)", 0, 80, 1,
+      function() local g = pfUI.uf.group return g and g.Gap and math.max(0, math.min(80, g:Gap())) or 0 end,
+      function(v) if pfUI.uf.group and pfUI.uf.group.Gap then pfUI.uf.group:Gap(v) end end, Px)
     Chk(p, "Hide party frames in a raid", nil, function() return C.unitframes.group end, "hide_in_raid", UF.ApplyAll)
     Drop(p, "Raid frames at most", nil, DD("maxraid"), G, "maxraid", Reload)
   end
@@ -2325,8 +2330,20 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-options", "vanill
   function CC.Apply()
     for _, f in ipairs(pfUI.uf.frames or {}) do if f.EnableClickCast and f.config then f:EnableClickCast() end end
   end
+  function CC.AnyFrame()
+    for _, u in ipairs(UF.UNITS) do if C.unitframes[u[1]] and C.unitframes[u[1]].clickcast == "1" then return true end end
+  end
+  -- (27 Dec 2026, user: seven spells on the clicks, "click casting is not working ... at all": every frame was off, and only
+  -- a line in small letters said so) the frames of the people you help
+  CC.FRIENDS = { "player", "target", "ttarget", "focus", "pet", "group", "grouppet", "raid" }
+  function CC.FramesOn()
+    for _, k in ipairs(CC.FRIENDS) do if C.unitframes[k] then C.unitframes[k].clickcast = "1" end end
+    CC.Apply()
+  end
   function CC.Set(key, text)
     C.unitframes["clickcast" .. key] = text or ""
+    -- a spell picked while no frame listens: they do from now on. (One switched off again stays off while another is on.)
+    if (text or "") ~= "" and text ~= "target" and text ~= "menu" and not CC.AnyFrame() then CC.FramesOn() end
     CC.Apply()
     if CC.win then CC.win:Hide() end
     W.Changed()
@@ -2673,9 +2690,6 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-options", "vanill
     if good then b.sub:SetTextColor(d[1], d[2], d[3]) else b.sub:SetTextColor(1, .45, .35) end
   end
   function CC.PaintCells() for _, b in ipairs(CC.cells) do PaintCell(b) end end
-  function CC.AnyFrame()
-    for _, u in ipairs(UF.UNITS) do if C.unitframes[u[1]] and C.unitframes[u[1]].clickcast == "1" then return true end end
-  end
 
   BUILD.ufclick = function(p)
     W.Heading(p, "Click casting", { about = "Cast by clicking a unit frame: pick a spell and its rank for each mouse button and key. "
@@ -2715,8 +2729,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitframes-options", "vanill
     box:SetScript("OnEvent", function() CC.book = nil CC.PaintCells() end)
     W.Live(p, function()
       return CC.AnyFrame() and "|cff999999Click a box to pick a spell and rank. Right-click empties it.|r"
-        or "|cffff7359No frame uses these clicks yet: switch on the frames you want below.|r"
+        or "|cffff7359Click casting is off: no frame uses these clicks. Press the button below to switch it on.|r"
     end)
+    W.Buttons(p, { { "Switch on for my frames", CC.FramesOn, 200,
+      "Click casting works on your own frame, your target and its target, focus, pet, party, party pets and raid. Single frames: the boxes below." } })
 
     W.Card(p, "Frames with click casting")
     for _, u in ipairs(UF.UNITS) do

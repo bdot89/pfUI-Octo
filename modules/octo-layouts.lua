@@ -181,20 +181,132 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
     return best
   end
 
+  -- (28 Dec 2026, Morlitanan: "every time i login again the one on action bar is the off hand version") OctoWoW has two
+  -- "Create Firestone" and two "Create Spellstone" without a rank (off hand and buff), and their items share a name too.
+  -- By name they cannot be told apart: a warlock's bars remember which one was put there by its number, and get that one
+  -- back when it turns into the other without you moving it. (Which part of the game swaps them is not known.)
+  local TW = { spell = { [17951] = 51692, [51692] = 17951, [2362] = 51695, [51695] = 2362 },
+    item = { [13699] = 51932, [51932] = 13699, [5522] = 51933, [51933] = 5522 }, placed = -9, own = -9, tries = {} }
+  L.twins = TW
+  -- "spell" | "item", number: only for one of those eight
+  function TW.At(slot)
+    if type(_G.GetActionInfo) ~= "function" or not HasAction(slot) then return end
+    local ok, k, id = pcall(_G.GetActionInfo, slot)
+    id = ok and tonumber(id)
+    if id and (k == "spell" or k == "item") and TW[k][id] then return k, id end
+  end
+  function TW.Put(slot, kind, id)
+    if CursorHasItem() or CursorHasSpell() then return false end
+    TW.own = GetTime()
+    local function Is() local k, now = TW.At(slot) return k == kind and now == id end
+    if kind == "item" then
+      for bag = 0, 4 do
+        for s = 1, (GetContainerNumSlots(bag) or 0) do
+          local link = GetContainerItemLink(bag, s)
+          if link and string.find(link, "item:" .. id .. ":", 1, true) then
+            PickupContainerItem(bag, s)
+            PlaceAction(slot)
+            ClearCursor()
+            return Is()
+          end
+        end
+      end
+      return false
+    end
+    local function Try(i)
+      PickupSpell(i, BOOKTYPE_SPELL or "spell")
+      PlaceAction(slot)
+      ClearCursor()
+      return Is()
+    end
+    if _G.FindSpellBookSlotByID then
+      local ok, at, book = pcall(_G.FindSpellBookSlotByID, id)
+      if ok and tonumber(at) and (book == nil or book == "spell") and Try(tonumber(at)) then return true end
+    end
+    -- (each one of that name, until the number is right)
+    local name = TipName(slot)
+    for i = 1, 1024 do
+      local n = GetSpellName(i, BOOKTYPE_SPELL or "spell")
+      if not n then break end
+      if n == name and Try(i) then return true end
+    end
+    return false
+  end
+  function TW.Kept()
+    pfUI_cache.twins = pfUI_cache.twins or {}
+    local who = (UnitName("player") or "") .. "@" .. (GetRealmName() or "")
+    pfUI_cache.twins[who] = pfUI_cache.twins[who] or {}
+    return pfUI_cache.twins[who]
+  end
+  -- one slot; mine: you changed it yourself. True while the right one is still owed (its item is not in your bags yet)
+  function TW.Slot(slot, mine)
+    local kept, k, id = TW.Kept(), TW.At(slot)
+    local was = kept[slot]
+    if was and not mine and k == was[1] and TW[k][id] == was[2] then
+      if (TW.tries[slot] or 0) >= 5 then return end
+      if TW.Put(slot, was[1], was[2]) then
+        TW.tries[slot] = (TW.tries[slot] or 0) + 1
+        return
+      end
+      return was[1] == "item"
+    end
+    -- (a slot that is empty for a moment, on a loading screen: only you take a button off)
+    if k or mine then kept[slot] = k and { k, id } or nil end
+  end
+  function TW.All()
+    local owed
+    for slot = 1, 120 do if TW.Slot(slot) then owed = true end end
+    if owed then TW.f:RegisterEvent("BAG_UPDATE") else TW.f:UnregisterEvent("BAG_UPDATE") end
+  end
+  function TW.Event()
+    if event == "PLAYER_ENTERING_WORLD" then
+      this:UnregisterEvent("PLAYER_ENTERING_WORLD")
+      local _, class = UnitClass("player")
+      if class ~= "WARLOCK" or type(_G.GetActionInfo) ~= "function" then return end
+      -- (a button you change goes through these two; a change without them is not yours)
+      hooksecurefunc("PlaceAction", function() TW.placed = GetTime() end)
+      hooksecurefunc("PickupAction", function() TW.placed = GetTime() end)
+      -- the bars come from the server a moment after login
+      TW.at = GetTime() + 4
+      this:SetScript("OnUpdate", function()
+        if GetTime() < TW.at then return end
+        this:SetScript("OnUpdate", nil)
+        this:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
+        TW.All()
+      end)
+    elseif event == "BAG_UPDATE" then
+      TW.All()
+    elseif GetTime() - TW.own > 1 then
+      local slot = tonumber(arg1)
+      if not slot or slot < 1 or slot > 120 then TW.All() return end
+      if TW.Slot(slot, GetTime() - TW.placed < 1) then this:RegisterEvent("BAG_UPDATE") end
+    end
+  end
+  TW.f = CreateFrame("Frame")
+  TW.f:RegisterEvent("PLAYER_ENTERING_WORLD")
+  TW.f:SetScript("OnEvent", TW.Event)
+  -- one saved button and another: the two of one name?
+  function TW.Pair(a, b)
+    if not a or not b or a.t ~= b.t or a.t == "macro" then return end
+    local x, y = a.sid or a.iid, b.sid or b.iid
+    return x and y and TW[a.t][x] == y
+  end
+
   function L.ReadSlot(slot)
     if not HasAction(slot) then return nil end
-    local kind, sid
+    local kind, sid, iid
     if GetActionInfo then
       local ok, k, id = pcall(GetActionInfo, slot)
       if ok and type(k) == "string" then kind = k end
       -- (ClassicAPI: a spell's own id - the exact rank comes back with it)
       if ok and k == "spell" then sid = tonumber(id) end
+      if ok and k == "item" and TW.item[tonumber(id) or 0] then iid = tonumber(id) end
     end
     local macro = GetActionText and GetActionText(slot)
     if kind == "macro" or (not kind and macro) then return { t = "macro", name = macro } end
     local name, rank = TipName(slot)
     if not name then return nil end
-    if kind == "item" then return { t = "item", name = name } end
+    if kind == "item" then return { t = "item", name = name, iid = iid } end
     if kind == "spell" or SpellIndex(name) then return { t = "spell", name = name, rank = rank, sid = sid } end
     return { t = "item", name = name }
   end
@@ -234,6 +346,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
   function L.PutSlot(slot, e)
     if not e then return true end
     local now = L.ReadSlot(slot)
+    if TW.Pair(now, e) then TW.Put(slot, e.t, e.sid or e.iid) return true end
     if Same(now, e) then return true end
     if not now and HasAction(slot) then return true end
     if now and now.t == "spell" and e.t == "spell" and now.name == e.name then return true end
@@ -252,6 +365,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
       if not i or i == 0 then return false end
       PickupMacro(i)
     else
+      if e.iid and TW.Put(slot, "item", e.iid) then return true end
       local bag, s, inv = FindItem(e.name)
       if bag then PickupContainerItem(bag, s) elseif inv then PickupInventoryItem(inv) else return false end
     end

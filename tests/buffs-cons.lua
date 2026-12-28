@@ -48,6 +48,12 @@ do
   asked = 0
   for i = 1, 32 do PBI(i, "HELPFUL") end
   ok(asked <= 5, "a pass over the bar asks each buff once (" .. asked .. ")")
+  do
+    local id2, nm2 = ids[2], nm[51475]
+    ids[2], nm[51475] = 51475, "Enlighten Dummy"
+    ok(PBI(1, "HELPFUL") == 1 and PBI(2, "HELPFUL") == 5, "a priest's Enlighten Dummy is one of them")
+    ids[2], nm[51475] = id2, nm2
+  end
   B.hideserver, B.hidden = "0", " mark of the wild #Defensive State"
   ok(PBI(1, "HELPFUL") == 3 and PBI(2, "HELPFUL") == 4 and PBI(3, "HELPFUL") == 5, "names on the list are hidden, the whole name counts")
   ids[1] = 50000 - 65536

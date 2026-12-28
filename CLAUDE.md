@@ -284,3 +284,5 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2642: PvP layouts: 10 freestyle + 2 per spec (26 Dec 2026, NOT seen in game, released 2.1.0; NEW FILE = full client restart; layouts-pvp.lua, spec.pvp, FP.FRAMES, FV.AddPage)
 - L2668: Inspect talents page: asks again, then one chat line with what is missing (27 Dec 2026, NOT seen in game, released 2.1.2)
 - L2675: Combat text said ON and did nothing, combat log lines lost, Blizzard's text when picked (27 Dec 2026, NOT seen in game, released 2.1.3; CT.IsOn, CT:Wake, CT:GiveGameText, FlushCombatLog)
+- L2690: Party gap slider (group:Gap), Enlighten Dummy hidden, why mobs have no nameplates in AV (27 Dec 2026, NOT seen in game, released 2.1.4)
+- L2705: Two "Create Firestone" (L.twins), seals past the 32 buffs forgotten at Judgement (28 Dec 2026, NOT seen in game, released 2.1.4)

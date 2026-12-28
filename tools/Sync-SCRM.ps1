@@ -215,6 +215,37 @@ $speed = @{
   );
 }
 foreach ($k in $speed.Keys) { $patches[$k] = @($patches[$k]) + $speed[$k] }
+# (28 Dec 2026, Clank: past the buff cap "sometimes it judges but not re seal") a seal without an aura slot is forgotten
+# when Judgement uses it up or another seal replaces it
+$sealHelper = @'
+-- pfUI Octo (28 Dec 2026, Clank: "sometimes it judges but not re seal" at the buff cap): a seal past the 32 slots has no
+-- slot, so nothing tells when it goes. Judgement uses it up and a new seal replaces the old one: forgotten here, else
+-- [nomybuff:"Seal of ..."] stays false for the seal's whole 30 seconds. except: the seal just cast.
+function CleveRoids.IsSeal(id) -- (Seal of the Dawn is a trinket)
+    local name = id and C_Spell.GetSpellName(id) or ""
+    return string.find(name, "^Seal of ") and name ~= "Seal of the Dawn"
+end
+function CleveRoids.DropOverflowSeals(except)
+    local gone
+    for id in pairs(CleveRoids.OverflowBuffs) do
+        if id ~= except and CleveRoids.IsSeal(id) then
+            CleveRoids.OverflowBuffs[id] = nil
+            gone = true
+        end
+    end
+    if gone and CleveRoids.QueueActionUpdate then CleveRoids.QueueActionUpdate() end
+end
+
+'@
+$patches["Conditionals.lua"] = @($patches["Conditionals.lua"]) + @(
+  @("-- Process AURA_CAST events for cap status tracking$n", ((Crlf $sealHelper) + $n + "-- Process AURA_CAST events for cap status tracking$n")),
+  @("    if not auraCapStatus then return end$n$n    local now = GetTime()$n    CleveRoids.AuraCapStatus.playerLastUpdate = now$n",
+    "    if not auraCapStatus then return end$n$n    -- pfUI Octo: a new seal takes the place of the old one$n    if next(CleveRoids.OverflowBuffs) and CleveRoids.IsSeal(spellId) then CleveRoids.DropOverflowSeals(spellId) end$n$n    local now = GetTime()$n    CleveRoids.AuraCapStatus.playerLastUpdate = now$n"),
+  @("            this:RegisterEvent(`"AURA_CAST_ON_OTHER`")$n",
+    "            this:RegisterEvent(`"AURA_CAST_ON_OTHER`")$n            -- pfUI Octo: your Judgement uses up the seal (see DropOverflowSeals); only paladins listen$n            local _, class = UnitClass(`"player`")$n            if class == `"PALADIN`" then this:RegisterEvent(`"SPELL_GO_SELF`") end$n"),
+  @("    elseif event == `"AURA_CAST_ON_OTHER`" then$n        OnAuraCastOther(",
+    "    elseif event == `"SPELL_GO_SELF`" then$n        if arg2 == 20271 and next(CleveRoids.OverflowBuffs) then CleveRoids.DropOverflowSeals() end$n$n    elseif event == `"AURA_CAST_ON_OTHER`" then$n        OnAuraCastOther(")
+)
 
 $load = New-Object System.Collections.ArrayList
 foreach ($line in [IO.File]::ReadAllLines($toc)) {

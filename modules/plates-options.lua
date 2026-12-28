@@ -1333,6 +1333,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates-options", "vanilla:tb
     Card(p, "Where", { icon = "INV_BannerPVP_02" })
     Chk(p, "Filter nameplates", "The switch for everything on this page.", S, "bg_on")
     Chk(p, "In battlegrounds", "Warsong Gulch, Arathi Basin, Alterac Valley and the server's own.", S, "bg_bg")
+    Chk(p, "Show mobs in Alterac Valley", "Guards, captains, bosses, wolves and the rest keep their nameplates there. The other battlegrounds stay as set below.", S, "bg_avmobs")
     Chk(p, "In arenas", nil, S, "bg_arena")
     Chk(p, "Everywhere else too", "World PvP, dungeons, raids and the open world.", S, "bg_world")
     W.Live(p, function()

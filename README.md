@@ -250,6 +250,17 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.1.4
+
+No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🖱️ **Click casting that did nothing:** you could pick spells while every frame was switched off. Picking a spell now switches your frames on, and the new button "Switch on for my frames" does it for spells you already set (Unit Frames > Click casting).
+- 🔨 **Seal macros past 32 buffs:** after Judgement the macro still thought your seal was up, so it did not cast it again. Fixed in the built-in SuperCleveRoidMacros (thanks Clank).
+- 🔥 **Warlock Firestone and Spellstone:** the game has two spells with the same name for each. The one you put on your bar is remembered and put back when it turns into the other one after a login (thanks Morlitanan).
+- 👥 **Gap between party frames:** a new slider on the Unit Frames page (thanks Morlitanan).
+- 🏔️ **Alterac Valley:** new box "Show mobs in Alterac Valley" under Nameplates > Extras > Battlegrounds. Off unless you tick it.
+- 🙈 **"Enlighten Dummy"** no longer shows among your buffs while "Hide Defensive State and similar" is on.
+
 ## 📜 New in 2.1.3
 
 No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.

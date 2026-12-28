@@ -2110,13 +2110,21 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates", "vanilla:tbc", func
     end
     return "neutral"
   end
-  local zoneAt, zoneBy, zoneIs
+  -- (27 Dec 2026, Morlitanan: no plates on the mobs of Alterac Valley; user: "we need it optional") the one battleground
+  -- full of mobs: with bg_avmobs they keep their plates there, whatever the three NPC boxes say
+  P.AV = { ["Alterac Valley"] = true, ["Альтеракская долина"] = true, ["Альтеракская Долина"] = true, ["Alteractal"] = true,
+    ["Vallée d'Alterac"] = true, ["Valle de Alterac"] = true, ["奥特兰克山谷"] = true, ["奧特蘭克山谷"] = true, ["알터랙 계곡"] = true }
+  local AVMOB = { enemynpc = true, friendnpc = true, neutral = true }
+  local zoneAt, zoneBy, zoneIs, zoneAV
   function P.FilterOn()
     if S.bg_on ~= "1" then return false end
     -- (asked for every plate: worked out once for all of a frame; GetTime moves on within one)
     local now = GetTime()
     local ask = pfUI.context and pfUI.context.Zone
-    if not zoneAt or now < zoneAt or now - zoneAt > .01 or zoneBy ~= ask then zoneAt, zoneBy, zoneIs = now, ask, ask and ask() or "world" end
+    if not zoneAt or now < zoneAt or now - zoneAt > .01 or zoneBy ~= ask then
+      zoneAt, zoneBy, zoneIs = now, ask, ask and ask() or "world"
+      zoneAV = S.bg_avmobs == "1" and zoneIs == "bg" and P.AV[GetRealZoneText() or ""]
+    end
     local z = zoneIs
     if z == "bg" then return S.bg_bg == "1" end
     if z == "arena" then return S.bg_arena == "1" end
@@ -2128,7 +2136,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates", "vanilla:tbc", func
     if S.bg_keepmark == "1" and plate.raidicon and plate.raidicon:IsShown() then return false end
     if S.bg_keepcasting == "1" and plate.castbar and plate.castbar:IsShown() then return false end
     local kind = P.FilterKind(plate)
-    if not kind or kind == "enemyplayer" then return false end
+    if not kind or kind == "enemyplayer" or zoneAV and AVMOB[kind] then return false end
     return S["bg_" .. kind] == "1"
   end
   -- Other add-ons' frames on the same game plate (17 Nov 2026, user: the filter "should hard over write any

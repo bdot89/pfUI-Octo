@@ -1574,6 +1574,7 @@ Where
 #C	Where
 Filter nameplates	The switch for everything on this page.
 In battlegrounds	Warsong Gulch, Arathi Basin, Alterac Valley and the server's own.
+Show mobs in Alterac Valley	Guards, captains, bosses, wolves and the rest keep their nameplates there. The other battlegrounds stay as set below.
 In arenas
 Everywhere else too	World PvP, dungeons, raids and the open world.
 #C	
@@ -1967,6 +1968,7 @@ Raid frames for the party
 Raid pets frame	Every pet in your party or raid in one box, looking exactly like your raid frames (their size and look). Move it in Move Frames ("Raid Pets").
 Yourself in the raid frames
 Yourself in the party frames
+Gap between party frames	Moves the party frames closer together or further apart; the first one stays where it is. (With raid frames for the party, use the gap on Raid layout.)
 Hide party frames in a raid
 Raid frames at most
 #C	
@@ -1996,6 +1998,7 @@ Ctrl + Right click	The spell and rank this click casts.
 Ctrl + Middle click	The spell and rank this click casts.
 Ctrl + Button 4	The spell and rank this click casts.
 Ctrl + Button 5	The spell and rank this click casts.
+Switch on for my frames	Click casting works on your own frame, your target and its target, focus, pet, party, party pets and raid. Single frames: the boxes below.
 #C	
 Frames with click casting
 #C	Frames with click casting
@@ -2844,7 +2847,7 @@ Sweep the other way	The dark part grows as the time runs out (with ClassicAPI).
 Hidden buffs	Hold Ctrl and right-click a buff on your screen to hide it. These never show: not by the minimap, not on your player frame, not on your timer bar.
 #C	Hidden buffs
 Buffs to hide	Ctrl + right-click a buff on your screen and its name is added here. Or write names, with # between them. Take a name out to show that buff again.
-Hide Defensive State and similar	Defensive State, Defensive State 2 and the Berserking a troll gets from being hit. The game means them to be hidden. The real troll Berserking still shows.
+Hide Defensive State and similar	Defensive State, Defensive State 2, a priest's Enlighten Dummy and the Berserking a troll gets from being hit. The game means them to be hidden. The real troll Berserking still shows.
 Hide the tracking buff	Find Herbs, Find Minerals, Track Beasts... count as buffs on 1.12. On: they stay off the buff bar and your player frame (the tracking button by the map still shows them).
 #C	
 Weapon buffs	Poisons, oils and sharpening stones on your weapons.

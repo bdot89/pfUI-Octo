@@ -2686,3 +2686,30 @@ Three things, two of them ours since 24 Dec 2026.
 - Quest map, "Now there are only dots": not found in the code. The sword / bag / cog pins are made and drawn over the dots in both tracking modes and after
   progress (tests\questlife.lua). They go only with "Quest Objective Icons (World Map)", which the first-start choice "Spawn Points" switches off; its
   tooltip says sword, bag and cog now. Asked Morlitanan to look there.
+
+## Party gap, Enlighten Dummy, mobs' nameplates in Alterac Valley (27 Dec 2026, NOT seen in game, released 2.1.4)
+- Morlitanan: "how to reduce spacing between party members unit frames? I cannot find the setting". There was none: every party frame has a place of its
+  own in C.position. group.lua `group:Gap()` measures, `group:Gap(v)` moves frames 2-4 into even rows / columns v apart, the first one stays (a column that
+  grows up, a row and two by two are kept). Nothing else is stored, nothing runs. Slider: Unit Frames > All frames > "All frames: party and raid".
+- "Enlighten Dummy" (spell 51475, 30 min, next to the priest's Enlighten 51476) is marked hidden in Spell.dbc (attribute 0x80) like Defensive State:
+  added to the list of "Hide Defensive State and similar" (api.lua SERVER). That box is off where UpsiUI was set up before it came; Ctrl + right-click ticks it.
+- Mobs without nameplates in AV: our own battleground filter (bg_enemynpc, bg_friendnpc, bg_neutral are on by default since 16 Nov). "Even if I click them":
+  not repeated offline, a targeted mob gets its plate back at once (tests\partygap.lua, real plates). User: "we need it optional" ->
+  box "Show mobs in Alterac Valley" (Nameplates > Extras > Battlegrounds > Where; C.plates.bg_avmobs, off for everybody): enemy NPCs, friendly NPCs and
+  neutral mobs keep their plates there whatever the other boxes say (P.AV: the zone's name in each client language).
+- Click casting "not working at all ... I changed specs" (user, priest, 27 Dec evening): the spells were set, but clickcast was "0" on all 13 frames, already in
+  the save file of 26 Dec 09:20, so before the spec change. Layout switches, ready-made and PvP layouts keep both the spells and the frames (checked). The page let
+  you pick spells with every frame off. Now a spell picked while no frame is on switches on player, target, target of target, focus, pet, party, party pets
+  and raid (CC.FramesOn), and the button "Switch on for my frames" does it for spells already set.
+
+### Two Create Firestones, seals past the buff cap (28 Dec 2026, NOT seen in game, released 2.1.4)
+
+- Morlitanan (warlock): the buff Firestone on the bar is the off-hand one after every login, also with the UI before. OctoWoW's Spell.dbc (patch-5) has two
+  "Create Firestone" without a rank (17951 off hand -> item 13699, 51692 buff -> item 51932) and two "Create Spellstone" (2362 / 51695, items 5522 / 51933); the
+  items share their names too. What swaps them is NOT known (no supersede in SkillLineAbility; our layouts leave a button of the same name alone). octo-layouts.lua
+  L.twins (TW), warlocks only: remembers by number (GetActionInfo; pfUI_cache.twins) what you put there, puts it back 4 s after login or when it changes
+  without PlaceAction / PickupAction; an item not made yet waits for BAG_UPDATE; five tries per slot. A layout's own spells tell the two apart as well. tests\twins.lua.
+- Clank (paladin, SuperCleveRoidMacros): `[nomybuff:"Seal of Righteousness"]` past 32 buffs. Buffs without a slot are remembered in CleveRoids.OverflowBuffs and only
+  left when their time ran out, so after Judgement the seal counted as on for up to 30 s: no new seal, and the next Judgement had nothing to judge. Now
+  Judgement (SPELL_GO_SELF 20271) and a new seal drop it (CleveRoids.DropOverflowSeals). Built-in copy only (a separate SuperCleveRoidMacros has the
+  same fault); patch also in Sync-SCRM.ps1. tests\scrm.lua runs the real code.

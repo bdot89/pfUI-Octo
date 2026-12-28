@@ -22,6 +22,10 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "avmobs", page = "npquest", card = "Where", label = "Show mobs in Alterac Valley", ver = "2.1.4",
+    text = "Nameplates: mobs can keep theirs in Alterac Valley, while the other battlegrounds show players only (Nameplates > Extras > Battlegrounds)." },
+  { id = "partygap", page = "ufframes", card = "All frames: party and raid", label = "Gap between party frames", ver = "2.1.4",
+    text = "Party frames: one slider moves them closer together or further apart (Unit Frames > All frames)." },
   { id = "pvplayouts", page = "pvplayouts", ver = "2.1.0",
     text = "PvP layouts: ten for everyone and two for every spec, with a big enemy cast bar, your focus, enemy players in a list and your killing blows (Layouts & Art > PvP)." },
   { id = "langwhat", page = "stgeneral", card = "What to translate", label = "What to translate", ver = "2.0.12",

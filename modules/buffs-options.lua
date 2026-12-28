@@ -427,7 +427,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("buffs-options", "vanilla", f
     end
     W.Edit(p, "Buffs to hide", "Ctrl + right-click a buff on your screen and its name is added here. Or write names, with # between them. Take a name out to show that buff again.",
       function() return B().hidden or "" end, function(v) B().hidden = v UH() end, 300)
-    Chk(p, "Hide Defensive State and similar", "Defensive State, Defensive State 2 and the Berserking a troll gets from being hit. The game means them to be hidden. The real troll Berserking still shows.", B, "hideserver", UH)
+    Chk(p, "Hide Defensive State and similar", "Defensive State, Defensive State 2, a priest's Enlighten Dummy and the Berserking a troll gets from being hit. The game means them to be hidden. The real troll Berserking still shows.", B, "hideserver", UH)
     Chk(p, "Hide the tracking buff", "Find Herbs, Find Minerals, Track Beasts... count as buffs on 1.12. On: they stay off the buff bar and your player frame (the tracking button by the map still shows them).", B, "hidetracking", function() UB() if pfUI.uf and pfUI.uf.player and pfUI.uf.player.UpdateConfig then pfUI.uf.player:UpdateConfig() end end)
 
     W.Card(p, CARD.weapons, { tip = "Poisons, oils and sharpening stones on your weapons." })

@@ -198,6 +198,24 @@ do
   local on = {}
   for _, u in ipairs(pfUI.ufOcto.UNITS) do on[u[1]] = U[u[1]].clickcast U[u[1]].clickcast = "0" end
   ok(not CC.AnyFrame(), "it knows when no frame uses the clicks")
+  -- (27 Dec 2026, user: spells picked, every frame off, "not working at all")
+  local wasShift = U.clickcast_shift
+  CC.Set("_shift", "") CC.Set("_shift", "target")
+  ok(not CC.AnyFrame(), "emptying a click or setting \"target\" switches nothing on")
+  local rf = { label = "raid", id = 3, config = U.raid, EnableClickCast = UF.EnableClickCast }
+  table.insert(UF.frames, rf)
+  CC.Set("_shift", "Flash Heal(Rank 4)")
+  ok(U.player.clickcast == "1" and U.group.clickcast == "1" and U.raid.clickcast == "1" and U.ptarget.clickcast == "0"
+    and rf.clickactions and rf.clickactions.shiftLeftButton == "Flash Heal(Rank 4)", "a spell picked while no frame is on switches your friends' frames on, at once")
+  for _, u in ipairs(pfUI.ufOcto.UNITS) do U[u[1]].clickcast = "0" end
+  U.player.clickcast = "1"
+  CC.Set("_shift", "Flash Heal(Rank 5)")
+  ok(U.raid.clickcast == "0", "with one frame on, the others stay as you set them")
+  U.player.clickcast = "0"
+  CC.FramesOn()
+  ok(CC.AnyFrame() and rf.clickactions.shiftLeftButton == "Flash Heal(Rank 5)", "the button switches them on for spells already set")
+  table.remove(UF.frames)
+  U.clickcast_shift = wasShift
   for k, v in pairs(on) do U[k].clickcast = v end
 
   for k, v in pairs(saved) do U[k] = v end

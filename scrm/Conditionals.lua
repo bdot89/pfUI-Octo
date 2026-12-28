@@ -919,12 +919,33 @@ local function OnAutoAttackSelf(attackerGuid, targetGuid, totalDamage, hitInfo, 
     CleveRoids.LastIncomingHit.attackerGuid = attackerGuid
 end
 
+-- pfUI Octo (28 Dec 2026, Clank: "sometimes it judges but not re seal" at the buff cap): a seal past the 32 slots has no
+-- slot, so nothing tells when it goes. Judgement uses it up and a new seal replaces the old one: forgotten here, else
+-- [nomybuff:"Seal of ..."] stays false for the seal's whole 30 seconds. except: the seal just cast.
+function CleveRoids.IsSeal(id) -- (Seal of the Dawn is a trinket)
+    local name = id and C_Spell.GetSpellName(id) or ""
+    return string.find(name, "^Seal of ") and name ~= "Seal of the Dawn"
+end
+function CleveRoids.DropOverflowSeals(except)
+    local gone
+    for id in pairs(CleveRoids.OverflowBuffs) do
+        if id ~= except and CleveRoids.IsSeal(id) then
+            CleveRoids.OverflowBuffs[id] = nil
+            gone = true
+        end
+    end
+    if gone and CleveRoids.QueueActionUpdate then CleveRoids.QueueActionUpdate() end
+end
+
 -- Process AURA_CAST events for cap status tracking
 -- Parameters: spellId, casterGuid, targetGuid, effect, effectAuraName,
 --             effectAmplitude, effectMiscValue, durationMs, auraCapStatus
 local function OnAuraCastSelf(spellId, casterGuid, targetGuid, effect, effectAuraName,
                                effectAmplitude, effectMiscValue, durationMs, auraCapStatus)
     if not auraCapStatus then return end
+
+    -- pfUI Octo: a new seal takes the place of the old one
+    if next(CleveRoids.OverflowBuffs) and CleveRoids.IsSeal(spellId) then CleveRoids.DropOverflowSeals(spellId) end
 
     local now = GetTime()
     CleveRoids.AuraCapStatus.playerLastUpdate = now
@@ -1202,6 +1223,9 @@ autoAttackFrame:SetScript("OnEvent", function()
         if API and API.features and API.features.hasAuraCastEvents then
             this:RegisterEvent("AURA_CAST_ON_SELF")
             this:RegisterEvent("AURA_CAST_ON_OTHER")
+            -- pfUI Octo: your Judgement uses up the seal (see DropOverflowSeals); only paladins listen
+            local _, class = UnitClass("player")
+            if class == "PALADIN" then this:RegisterEvent("SPELL_GO_SELF") end
 
             -- Register removal events for instant AllCasterAuraTracking cleanup
             this:RegisterEvent("BUFF_REMOVED_OTHER")
@@ -1273,6 +1297,9 @@ autoAttackFrame:SetScript("OnEvent", function()
         -- arg1=spellId, arg2=casterGuid, arg3=targetGuid, arg4=effect, arg5=effectAuraName,
         -- arg6=effectAmplitude, arg7=effectMiscValue, arg8=durationMs, arg9=auraCapStatus
         OnAuraCastSelf(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9)
+
+    elseif event == "SPELL_GO_SELF" then
+        if arg2 == 20271 and next(CleveRoids.OverflowBuffs) then CleveRoids.DropOverflowSeals() end
 
     elseif event == "AURA_CAST_ON_OTHER" then
         OnAuraCastOther(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9)

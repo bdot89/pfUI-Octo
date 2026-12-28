@@ -260,3 +260,44 @@ do
     "each combat log line is read once for immunities")
   ok(string.find(sync, "QueueSoftUpdate", 1, true) and string.find(sync, "it was read twice", 1, true), "Sync-SCRM.ps1 keeps the speed patches")
 end
+
+-- (28 Dec 2026, Clank: past the buff cap "sometimes it judges but not re seal") a seal without a slot is forgotten when
+-- Judgement uses it up or another seal replaces it. The real code of Conditionals.lua, 32 buffs on.
+do
+  local cond, sync = read("scrm/Conditionals.lua") or "", read("tools/Sync-SCRM.ps1") or ""
+  local a = string.find(cond, "function CleveRoids.IsSeal(id)", 1, true)
+  local b = string.find(cond, "local function OnAuraCastOther(", 1, true)
+  local c = string.find(cond, '    elseif event == "SPELL_GO_SELF" then', 1, true)
+  local d = string.find(cond, '    elseif event == "AURA_CAST_ON_OTHER" then', 1, true)
+  ok(a and b and c and d and a < b and c < d, "the seal code is where it was put")
+  if a and b and c and d then
+    local keep = { rawget(_G, "CleveRoids"), rawget(_G, "C_Spell"), GetTime, rawget(_G, "GetPlayerAuraDuration"), rawget(_G, "GetSpellRecField") }
+    local names = { [20293] = "Seal of Righteousness", [20308] = "Seal of the Crusader", [23930] = "Seal of the Dawn", [10938] = "Power Word: Fortitude" }
+    local asked = 0
+    local CR = { OverflowBuffs = {}, AuraCapStatus = {}, QueueActionUpdate = function() asked = asked + 1 end }
+    rawset(_G, "CleveRoids", CR)
+    rawset(_G, "C_Spell", { GetSpellName = function(id) return names[id] end })
+    rawset(_G, "GetPlayerAuraDuration", function(slot) return slot < 32 and 1000 + slot or 0 end)
+    rawset(_G, "GetSpellRecField", function() return 0 end)
+    _G.GetTime = function() return 50 end
+    local cast, go = assert(loadstring("local HasHitFlag, AURA_CAP_BUFF_FULL, AURA_CAP_DEBUFF_FULL = function(v, f) return v == f end, 1, 2\n"
+      .. string.sub(cond, a, b - 1) .. "\nreturn OnAuraCastSelf, function(event, arg2)\n if false then\n" .. string.sub(cond, c, d - 1) .. " end end"))()
+    local function Cast(id) cast(id, "me", "me", 6, 42, 0, 0, 30000, 1) end
+    local OB = CR.OverflowBuffs
+    Cast(10938) Cast(23930) Cast(20293)
+    ok(OB[20293] and OB[10938] and OB[23930], "past the cap the seal is remembered")
+    go("SPELL_GO_SELF", 25902)
+    ok(OB[20293], "another spell of yours leaves it")
+    go("SPELL_GO_SELF", 20271)
+    ok(not OB[20293] and asked == 1, "Judgement uses it up: [nomybuff] is true again at once, the macro is tested again")
+    ok(OB[10938] and OB[23930], "...the other buffs past the cap stay, Seal of the Dawn (a trinket) too")
+    Cast(20293) Cast(20308)
+    ok(OB[20308] and not OB[20293], "a new seal replaces the old one")
+    Cast(20308)
+    ok(OB[20308] and OB[20308].stacks == 1, "the same seal again stays")
+    rawset(_G, "CleveRoids", keep[1]) rawset(_G, "C_Spell", keep[2]) _G.GetTime = keep[3]
+    rawset(_G, "GetPlayerAuraDuration", keep[4]) rawset(_G, "GetSpellRecField", keep[5])
+  end
+  ok(string.find(cond, 'if class == "PALADIN" then this:RegisterEvent("SPELL_GO_SELF") end', 1, true), "only paladins listen for it")
+  ok(string.find(sync, "DropOverflowSeals", 1, true), "Sync-SCRM.ps1 keeps the seal patch")
+end

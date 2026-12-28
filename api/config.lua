@@ -324,6 +324,7 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("plates",     nil,           "bg_bg",            "1")
   pfUI:UpdateConfig("plates",     nil,           "bg_arena",         "1")
   pfUI:UpdateConfig("plates",     nil,           "bg_world",         "0")
+  pfUI:UpdateConfig("plates",     nil,           "bg_avmobs",        "0")  -- mobs keep their plates in Alterac Valley
   pfUI:UpdateConfig("plates",     nil,           "bg_enemynpc",      "1")
   pfUI:UpdateConfig("plates",     nil,           "bg_enemypet",      "1")
   pfUI:UpdateConfig("plates",     nil,           "bg_enemytotem",    "0")

@@ -508,5 +508,14 @@ add({
 ["The same sword, bag and cog pictures on the minimap. (Takes a reload.)"] = "Те же значки меча, сумки и шестерёнки на миникарте. (Нужна перезагрузка интерфейса.)",
 ["|cffff5555combat text could not start|r - type /reload and try again."] = "|cffff5555текст боя не запустился|r - введите /reload и попробуйте ещё раз.",
 ["the part \"Combat Text\" is switched off. |cffffffff/upsiui sct on|r starts it."] = "часть \"Текст боя\" выключена. |cffffffff/upsiui sct on|r включает её.",
+["Show mobs in Alterac Valley"] = "Показывать мобов в Альтеракской долине",
+["Guards, captains, bosses, wolves and the rest keep their nameplates there. The other battlegrounds stay as set below."] = "Стражники, капитаны, боссы, волки и остальные сохраняют там свои индикаторы имён. На других полях боя всё остаётся как настроено ниже.",
+["Nameplates: mobs can keep theirs in Alterac Valley, while the other battlegrounds show players only (Nameplates > Extras > Battlegrounds)."] = "Индикаторы имён: мобы могут сохранять их в Альтеракской долине, а на других полях боя видны только игроки (Индикаторы имён > Прочее > Поля боя).",
+["|cffff7359Click casting is off: no frame uses these clicks. Press the button below to switch it on.|r"] = "|cffff7359Применение щелчком выключено: ни одна рамка не использует эти щелчки. Нажмите кнопку ниже, чтобы включить.|r",
+["Switch on for my frames"] = "Включить для моих рамок",
+["Click casting works on your own frame, your target and its target, focus, pet, party, party pets and raid. Single frames: the boxes below."] = "Применение щелчком работает на вашей рамке, на рамках цели и её цели, фокуса, питомца, группы, питомцев группы и рейда. Отдельные рамки: флажки ниже.",
+["Gap between party frames"] = "Промежуток между рамками группы",
+["Moves the party frames closer together or further apart; the first one stays where it is. (With raid frames for the party, use the gap on Raid layout.)"] = "Сдвигает рамки группы ближе друг к другу или раздвигает их; первая остаётся на месте. (Если для группы включены рамки рейда, промежуток задаётся в раскладке рейда.)",
+["Party frames: one slider moves them closer together or further apart (Unit Frames > All frames)."] = "Рамки группы: один ползунок сдвигает их ближе друг к другу или раздвигает (Рамки юнитов > Все рамки).",
 })
 ]])
