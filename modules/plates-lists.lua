@@ -149,6 +149,19 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates-lists", "vanilla:tbc"
     o.cicon:Hide()
   end
 
+  -- beside the name (it moves with the name's length) or beside the health bar, always at the same place (28 Dec 2026,
+  -- Morlitanan). A plate that shows no bar has its mark by the name.
+  function L.PlaceMark(plate, o)
+    local at = S.questbeside == "bar" and plate.health and plate.health:IsShown() and "bar" or "name"
+    if o.qat == at then return end
+    o.qat = at
+    local x, y = 2 + (tonumber(S.questoffx) or 0), tonumber(S.questoffy) or 0
+    o.qmark:ClearAllPoints()
+    if at == "bar" then o.qmark:SetPoint("LEFT", plate.health, "RIGHT", x, y) return end
+    local nx, ny = P.NameOff()
+    o.qmark:SetPoint("LEFT", plate.name, "RIGHT", x - nx, y - ny)
+  end
+
   function L.Configure(plate, o)
     if not o.qmark then L.Build(plate, o) end
     L.Read()
@@ -156,9 +169,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates-lists", "vanilla:tbc"
     local qs = (tonumber(S.questsize) or 0) > 0 and tonumber(S.questsize) or (size + 4)
     o.qmark:SetWidth(qs)
     o.qmark:SetHeight(qs)
-    o.qmark:ClearAllPoints()
-    local nx, ny = P.NameOff()
-    o.qmark:SetPoint("LEFT", plate.name, "RIGHT", 2 + (tonumber(S.questoffx) or 0) - nx, (tonumber(S.questoffy) or 0) - ny)
+    o.qat = nil
+    L.PlaceMark(plate, o)
     local cs = (tonumber(S.ciconsize) or 0) > 0 and tonumber(S.ciconsize) or (size + 2)
     o.cicon:SetWidth(cs)
     o.cicon:SetHeight(cs)
@@ -183,6 +195,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates-lists", "vanilla:tbc"
     -- each kind of quest mark has its own art (picked on the Quests card)
     local tex = q and P.MarkArt(S[QUESTSTYLE[q] or ""])
     if tex then
+      if S.questbeside == "bar" then L.PlaceMark(plate, o) end
       o.qmark:SetTexture(tex)
       local r, g, b = GetStringColor(q == "objective" and S.questcolor or S.questgivercolor)
       o.qmark:SetVertexColor(tonumber(r) or 1, tonumber(g) or .82, tonumber(b) or 0, 1)

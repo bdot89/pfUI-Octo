@@ -250,6 +250,13 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.1.7
+
+No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🔥 **Warlock Firestone and Spellstone, again:** the fix in 2.1.4 could put the wrong one back by itself. Put the one you want on your bar once more by hand; it now comes back after a login and after another add-on loads saved bars (thanks Morlitanan).
+- ❗ **Quest marks on nameplates:** new choice "Quest mark beside" the name or the health bar. Beside the health bar the mark is at the same place on every nameplate, however long the name is (Nameplates > Extras > Quests, thanks Morlitanan).
+
 ## 📜 New in 2.1.6
 
 No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.

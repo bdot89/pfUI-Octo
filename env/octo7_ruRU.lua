@@ -532,5 +532,10 @@ add({
 ["The item's picture, also when spell icons are switched off. Its side is the area's own setting."] = "Картинка предмета, даже если значки заклинаний выключены. Сторона задаётся в настройках области.",
 ["The same switch as \"Items looted\" in the list of messages below."] = "Тот же переключатель, что и «Добытые предметы» в списке сообщений ниже.",
 ["Uncommon (green)"] = "Необычное (зелёное)",
+["Quest mark beside"] = "Где стоит знак задания",
+["The name: right after its last letter, so it moves with the length of the name. The health bar: at the same place on every nameplate."] = "Имя: сразу после последней буквы, поэтому знак сдвигается вместе с длиной имени. Полоса здоровья: на одном и том же месте у каждой таблички.",
+["The name"] = "Возле имени",
+["The health bar"] = "Возле полосы здоровья",
+["Nameplates: the quest mark can sit beside the health bar, at the same place on every nameplate (Nameplates > Extras > Quests)."] = "Таблички с именами: знак задания может стоять возле полосы здоровья, на одном и том же месте у каждой таблички (Таблички > Дополнительно > Задания).",
 })
 ]])

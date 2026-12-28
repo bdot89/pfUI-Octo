@@ -5548,6 +5548,26 @@ do
         ok(L.Quest("Gnoll Shaman") == "objective" and L.Quest("Marshal Dughan") == "end" and L.Quest("Nobody") == nil, "pfQuest: objective / hand in")
         P.Update(plate)
         ok(o.qmark:IsShown() and string.find(o.qmark.texture or "", "quest%-objective"), "quest mark on the plate")
+        do -- (28 Dec 2026, Morlitanan) beside the name or the health bar
+          local at
+          local set = o.qmark.SetPoint
+          o.qmark.SetPoint = function(self, a, to, b, x, y) at = { a, to, b, x } return set(self, a, to, b, x, y) end
+          L.Configure(plate, o)
+          ok(at and at[2] == plate.name and at[3] == "RIGHT", "the mark sits by the name")
+          S.questbeside, S.questoffx, at = "bar", "5", nil
+          L.Configure(plate, o)
+          P.Update(plate)
+          ok(at and at[2] == plate.health and at[3] == "RIGHT" and at[4] == 7, "...or by the health bar, with your distance")
+          at = nil
+          P.Update(plate)
+          ok(not at, "...placed once, not at every update")
+          plate.health:Hide() L.PlaceMark(plate, o)
+          ok(at and at[2] == plate.name, "a plate without a bar: by the name")
+          plate.health:Show() P.Update(plate)
+          ok(at and at[2] == plate.health, "the bar is back: beside it again")
+          S.questbeside, S.questoffx, o.qmark.SetPoint = "name", "0", nil
+          L.Configure(plate, o)
+        end
         S.questbar = "1"
         mobTarget = nil
         Mock.units[MOB].combat = false

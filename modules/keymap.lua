@@ -114,6 +114,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
   -- off the cursor again). after() runs once a rank is on the button - at
   -- once when the spell has one rank or the button holds no spell.
   KM.rankMenus = {}
+  -- (a warlock's two Firestones: this one was your choice, octo-layouts.lua)
+  local function Placed(slot)
+    PlaceAction(slot)
+    if pfUI.layouts and pfUI.layouts.Mine then pfUI.layouts.Mine(slot) end
+  end
   function KM.PickRank(slot, anchor, after)
     local name, cur = KM.ActionSpell(slot)
     if table.getn(KM.SpellRanks(name)) < 2 then
@@ -122,7 +127,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     end
     return KM.RankMenu(name, cur, anchor, function(index)
       PickupSpell(index, BOOKTYPE_SPELL or "spell")
-      PlaceAction(slot)
+      Placed(slot)
       ClearCursor()
       if after then after() end
       KM:Refresh()
@@ -423,7 +428,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     local _, other = KM.KeyFor(action or "")
     if slot and not HasAction(slot) and not other then
       -- an empty action button only this key presses: the spell goes on it
-      PlaceAction(slot)
+      Placed(slot)
       Save()
       return true
     end
@@ -431,7 +436,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keymap", "vanilla", function
     -- (the key's old action button keeps its spell)
     local free = FreeSlot()
     if free then
-      PlaceAction(free)
+      Placed(free)
       KM.Put(key, KM.CommandOf(free))
       Save()
       return true

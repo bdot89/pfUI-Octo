@@ -1109,6 +1109,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("plates-options", "vanilla:tb
     InColor(p, "Quest giver colour", "Quests to take and to hand in.", S, "questgivercolor")
     MarkDrop(p, "Quest to hand in", "questendstyle", "questgivercolor")
     Sld(p, "Size", "0 = a bit bigger than the name.", 0, 40, 1, S, "questsize", Auto)
+    Drop(p, "Quest mark beside", "The name: right after its last letter, so it moves with the length of the name. The health bar: at the same place on every nameplate.",
+      { { key = "name", label = "The name" }, { key = "bar", label = "The health bar" } }, S, "questbeside")
     More(p, "Quest marks: where they sit", function(q)
       Sld(q, "Left / right", "Or drag the mark in the preview.", -80, 80, 1, S, "questoffx", Px)
       Sld(q, "Up / down", nil, -40, 40, 1, S, "questoffy", Px)

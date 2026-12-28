@@ -186,7 +186,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
   -- By name they cannot be told apart: a warlock's bars remember which one was put there by its number, and get that one
   -- back when it turns into the other without you moving it. (Which part of the game swaps them is not known.)
   local TW = { spell = { [17951] = 51692, [51692] = 17951, [2362] = 51695, [51695] = 2362 },
-    item = { [13699] = 51932, [51932] = 13699, [5522] = 51933, [51933] = 5522 }, placed = -9, own = -9, tries = {} }
+    item = { [13699] = 51932, [51932] = 13699, [5522] = 51933, [51933] = 5522 }, hand = -99, tries = {}, mine = {} }
   L.twins = TW
   -- "spell" | "item", number: only for one of those eight
   function TW.At(slot)
@@ -195,9 +195,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
     id = ok and tonumber(id)
     if id and (k == "spell" or k == "item") and TW[k][id] then return k, id end
   end
-  function TW.Put(slot, kind, id)
+  local function Put(slot, kind, id)
     if CursorHasItem() or CursorHasSpell() then return false end
-    TW.own = GetTime()
     local function Is() local k, now = TW.At(slot) return k == kind and now == id end
     if kind == "item" then
       for bag = 0, 4 do
@@ -223,6 +222,15 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
       local ok, at, book = pcall(_G.FindSpellBookSlotByID, id)
       if ok and tonumber(at) and (book == nil or book == "spell") and Try(tonumber(at)) then return true end
     end
+    -- (SuperWoW names the number of every spell in the book)
+    for i = 1, 1024 do
+      local n, _, sid = GetSpellName(i, BOOKTYPE_SPELL or "spell")
+      if not n then break end
+      if tonumber(sid) == id then
+        if Try(i) then return true end
+        break
+      end
+    end
     -- (each one of that name, until the number is right)
     local name = TipName(slot)
     for i = 1, 1024 do
@@ -231,6 +239,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
       if n == name and Try(i) then return true end
     end
     return false
+  end
+  -- (what we move ourselves is nobody's hand)
+  function TW.Put(slot, kind, id)
+    TW.own = true
+    local ok, done = pcall(Put, slot, kind, id)
+    TW.own = nil
+    return ok and done
   end
   function TW.Kept()
     pfUI_cache.twins = pfUI_cache.twins or {}
@@ -244,42 +259,69 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
     local was = kept[slot]
     if was and not mine and k == was[1] and TW[k][id] == was[2] then
       if (TW.tries[slot] or 0) >= 5 then return end
-      if TW.Put(slot, was[1], was[2]) then
+      -- (you hold something on the mouse: a moment later)
+      if CursorHasItem() or CursorHasSpell() then TW.busy = true return end
+      if TW.Put(slot, was[1], was[2]) or was[1] == "spell" then
         TW.tries[slot] = (TW.tries[slot] or 0) + 1
         return
       end
-      return was[1] == "item"
+      return true
     end
+    if mine then TW.tries[slot] = nil end
     -- (a slot that is empty for a moment, on a loading screen: only you take a button off)
     if k or mine then kept[slot] = k and { k, id } or nil end
   end
   function TW.All()
     local owed
-    for slot = 1, 120 do if TW.Slot(slot) then owed = true end end
+    TW.busy = nil
+    for slot = 1, 120 do if TW.Slot(slot, TW.mine[slot]) then owed = true end end
+    TW.mine = {}
     if owed then TW.f:RegisterEvent("BAG_UPDATE") else TW.f:UnregisterEvent("BAG_UPDATE") end
+    if TW.busy then TW.Wait(1) end
+  end
+  -- one look at the bars after that many seconds; nothing runs in between or afterwards
+  function TW.Wait(sec)
+    TW.at = math.max(TW.waiting and TW.at or 0, GetTime() + sec)
+    if TW.waiting then return end
+    TW.waiting = true
+    TW.f:SetScript("OnUpdate", function()
+      if GetTime() < TW.at then return end
+      TW.waiting = nil
+      TW.f:SetScript("OnUpdate", nil)
+      TW.f:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
+      TW.All()
+    end)
+  end
+  -- (28 Dec 2026, Morlitanan again, also with saved bars of another add-on) who put it there? You take a spell with the mouse
+  -- and drop it later; an add-on that loads saved bars takes and drops it in the same moment, by its name, and gets the
+  -- wrong one of the two. The game tells of the new button before PlaceAction is over: 2.1.4 asked PlaceAction, took your
+  -- own Firestone for a swap and put the old one back.
+  function TW.Hand()
+    if not TW.own then TW.hand = GetTime() end
+  end
+  -- a button filled by UpsiUI itself, on your word (key map, a layout with its own spells)
+  function L.Mine(slot)
+    if TW.on and slot then TW.mine[slot] = true TW.Wait(.5) end
   end
   function TW.Event()
     if event == "PLAYER_ENTERING_WORLD" then
       this:UnregisterEvent("PLAYER_ENTERING_WORLD")
       local _, class = UnitClass("player")
       if class ~= "WARLOCK" or type(_G.GetActionInfo) ~= "function" then return end
-      -- (a button you change goes through these two; a change without them is not yours)
-      hooksecurefunc("PlaceAction", function() TW.placed = GetTime() end)
-      hooksecurefunc("PickupAction", function() TW.placed = GetTime() end)
+      TW.on = true
+      for _, n in ipairs({ "PickupSpell", "PickupAction", "PickupContainerItem" }) do hooksecurefunc(n, TW.Hand) end
       -- the bars come from the server a moment after login
-      TW.at = GetTime() + 4
-      this:SetScript("OnUpdate", function()
-        if GetTime() < TW.at then return end
-        this:SetScript("OnUpdate", nil)
-        this:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
-        TW.All()
-      end)
+      TW.Wait(4)
     elseif event == "BAG_UPDATE" then
       TW.All()
-    elseif GetTime() - TW.own > 1 then
+    elseif not TW.own then
       local slot = tonumber(arg1)
-      if not slot or slot < 1 or slot > 120 then TW.All() return end
-      if TW.Slot(slot, GetTime() - TW.placed < 1) then this:RegisterEvent("BAG_UPDATE") end
+      if not slot or slot < 1 or slot > 120 then TW.Wait(.5) return end
+      if not TW.Kept()[slot] and not TW.At(slot) then return end
+      local held = GetTime() - TW.hand
+      -- (a button only emptied says nothing: saved bars are often loaded that way)
+      if held > .05 and held < 30 and HasAction(slot) then TW.mine[slot] = true end
+      TW.Wait(.5)
     end
   end
   TW.f = CreateFrame("Frame")
@@ -379,7 +421,15 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-layouts", "vanilla", fu
     if type(bars) ~= "table" then return end
     local missing = 0
     for slot = 1, 120 do
-      if not L.PutSlot(slot, bars[tostring(slot)]) then missing = missing + 1 end
+      local e = bars[tostring(slot)]
+      if not L.PutSlot(slot, e) then missing = missing + 1 end
+      -- (from now on this layout's own one is the right one, also when its item is not made yet)
+      if TW.on and e then
+        local k, id = e.t, e.sid or e.iid
+        if not (TW[k] and k ~= "own" and type(TW[k]) == "table" and id and TW[k][id]) then k, id = TW.At(slot) end
+        TW.Kept()[slot], TW.mine[slot], TW.tries[slot] = k and { k, id } or nil, nil, nil
+        if k then TW.Wait(.5) end
+      end
     end
     if missing > 0 then Say(missing .. " action button" .. (missing == 1 and "" or "s") .. " kept what they had - not found in your spellbook, macros or bags.") end
   end

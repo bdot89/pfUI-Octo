@@ -2728,3 +2728,14 @@ Three things, two of them ours since 24 Dec 2026.
   ones), db.lootMin (0 = off). EV:Loot reads colour, item number and name from the link in CHAT_MSG_LOOT; a colour nobody knows is always shown. The icon
   is separate from "spell icons" (opts.itemIcon in CT:Show); an area's "No icon here" still wins. Card "Looted items" on Messages and sounds with the
   message's own switch, every change shows EV:LootDemo's samples. Tests at the end of tests\sct.lua.
+
+### Firestone again, quest mark beside the health bar (28 Dec 2026, NOT seen in game, released 2.1.7)
+
+- Morlitanan after 2.1.4: the buff Firestone is still gone after login, and saved bars of an add-on bring the off-hand one. OUR mistake in 2.1.4: the game sends
+  ACTIONBAR_SLOT_CHANGED before PlaceAction is over, so a post-hook on PlaceAction came too late: the player's own Firestone counted as a swap and the old
+  one was put back. Now L.twins looks .5 s after the last change (TW.Wait) and asks when the hand last took something (PickupSpell / PickupAction /
+  PickupContainerItem): more than .05 s before the drop = the player, the same moment = a script loading saved bars by name -> put back what the player had.
+  UpsiUI's own placing: L.Mine(slot) (key map) and L.WriteBars (a layout's own is the right one from then on). SuperWoW's third return of GetSpellName
+  (the spell's number) is tried first. tests\twins.lua plays the events in the game's order; the old test did not, that is why it passed.
+- Quest marks were anchored to the name's end, so they moved with its length. plates.questbeside "name" (default) | "bar": L.PlaceMark in plates-lists.lua,
+  set once per change; a plate without a bar uses the name. Tests in tests\run.lua after "quest mark on the plate".

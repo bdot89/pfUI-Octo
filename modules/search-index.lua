@@ -1489,8 +1489,9 @@ Quest to take	The art of this mark; None = no mark.
 Quest giver colour	Quests to take and to hand in.
 Quest to hand in	The art of this mark; None = no mark.
 Size	0 = a bit bigger than the name.
-Left / right	Or drag the mark in the preview.\n(behind the "..." on Size)
-Up / down	(behind the "..." on Size)
+Quest mark beside	The name: right after its last letter, so it moves with the length of the name. The health bar: at the same place on every nameplate.
+Left / right	Or drag the mark in the preview.\n(behind the "..." on Quest mark beside)
+Up / down	(behind the "..." on Quest mark beside)
 #C	
 Elite, rare and boss marks
 #C	Elite, rare and boss marks
