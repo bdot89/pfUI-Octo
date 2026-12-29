@@ -10,17 +10,23 @@ if UpsiUI_Skip then return end -- pfUI Octo :: performance (16 Nov 2026; user: "
 --   measure  ClassicAPI's profiler (CVar scriptProfile, a reload to switch): CPU time of every add-on and of the
 --            busiest frames, frames made by pfUI labelled with the module that made them; /pfperf.
 -- The labelling wraps CreateFrame only while measuring (pfUI.loading is the module starting, pfUI.lua).
+-- (28 Dec 2026) it is put on by pfUI.lua after profiler.lua's Init, which gives the game's own CreateFrame back: put on
+-- while the files load, as before, it was gone before the first module started and "Parts of UpsiUI" stayed empty.
 
 pfUI.perf = pfUI.perf or { tags = setmetatable({}, { __mode = "k" }) }
 do
   local PF = pfUI.perf
   local ok, v = pcall(function() return GetCVar and GetCVar("scriptProfile") end)
   PF.profiling = ok and (v == "1" or v == 1) or false
-  if PF.profiling and type(CreateFrame) == "function" and not PF.wrapped then
+  function PF.NoteFrames()
+    if not PF.profiling or type(CreateFrame) ~= "function" or PF.wrapped then return end
     PF.wrapped = true
     local raw = CreateFrame
     CreateFrame = function(a, b, c, d, e)
-      local f = raw(a, b, c, d, e)
+      -- (only the arguments given: the client tells a nil from none, as in profiler.lua)
+      local f
+      if e then f = raw(a, b, c, d, e) elseif d then f = raw(a, b, c, d) elseif c then f = raw(a, b, c)
+      elseif b then f = raw(a, b) else f = raw(a) end
       if f and pfUI.loading then PF.tags[f] = pfUI.loading end
       return f
     end
@@ -216,7 +222,25 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     return f.GetObjectType and f:GetObjectType() or "?"
   end
   PF.Label = Label
-  -- -> { secs, pfui = ms, addons = { { name, ms } }, frames = { { label, ms } }, parts = { { module, ms } } }
+  -- the add-on in front of a name that does not say it: "ShaguScan: UIParent > Frame"
+  function PF.OwnLabel(f)
+    local label, CU = Label(f), PF.checkup
+    if not CU or not CU.Names or PF.tags[f] then return label end
+    local fn
+    for _, s in ipairs({ "OnUpdate", "OnEvent" }) do
+      if not fn and f.GetScript then
+        local good, v = pcall(f.GetScript, f, s)
+        fn = good and type(v) == "function" and v or nil
+      end
+    end
+    local good, who = pcall(CU.Owner, f, fn)
+    if not good or not who or who == CU.LOST or who == CU.GAME or who == UpsiUI_Folder then return label end
+    if string.sub(label, 1, string.len(who)) == who then return label end
+    return who .. ": " .. label
+  end
+  -- -> { secs, pfui = ms, addons = { { name, ms } }, frames = { { label, ms, frame, how many } }, parts = { { module, ms } } }
+  -- (28 Dec 2026, Keenhoof's raid log) the client counts per script FUNCTION: frames that share one all give the same
+  -- number to the last digit. They stand in the list once ("pfPlayer (x42)"), or 42 of ours hide everybody else.
   function PF.Measure()
     if not PF.CanMeasure() then return nil end
     if _G.UpdateAddOnCPUUsage then pcall(_G.UpdateAddOnCPUUsage) end
@@ -229,20 +253,28 @@ pfUI:RegisterModule("perf", "vanilla", function ()
       if name == UpsiUI_Folder and ok then r.pfui = ms end
     end
     table.sort(r.addons, function(a, b) return a[2] > b[2] end)
-    local parts = {}
+    local parts, same = {}, {}
     local f = EnumerateFrames and EnumerateFrames()
     local n = 0
     while f and n < 20000 do
       local ok, ms = pcall(_G.GetFrameCPUUsage, f, false)
       if ok and tonumber(ms) and ms > 0 then
-        table.insert(r.frames, { Label(f), ms, f })
-        local tag = PF.tags[f]
-        if tag then parts[tag] = (parts[tag] or 0) + ms end
+        local e = same[ms]
+        if e then
+          e[4] = e[4] + 1
+        else
+          e = { Label(f), ms, f, 1 }
+          same[ms] = e
+          table.insert(r.frames, e)
+          local tag = PF.tags[f]
+          if tag then parts[tag] = (parts[tag] or 0) + ms end
+        end
       end
       f = EnumerateFrames(f)
       n = n + 1
     end
     table.sort(r.frames, function(a, b) return a[2] > b[2] end)
+    for _, e in ipairs(r.frames) do if e[4] > 1 then e[1] = e[1] .. " (x" .. e[4] .. ")" end end
     for k, v in pairs(parts) do table.insert(r.parts, { k, v }) end
     table.sort(r.parts, function(a, b) return a[2] > b[2] end)
     PF.report = r
@@ -1412,6 +1444,8 @@ pfUI:RegisterModule("perf", "vanilla", function ()
   -- interface reloads); every fight of 10 s or more is then written down: frame rate, the slowest frames with the
   -- scripts that ran long in them, memory, and what each part of pfUI cost. /pfperf raid again = off. The last 12
   -- fights are kept in pfUI_cache.fightrec (written to disk at /reload or logout); /pfperf fights lists them.
+  -- (28 Dec 2026, Keenhoof's log) also what every add-on cost and how much memory it holds: "addons" (ms a second),
+  -- "mem" (MB, and how much more than after the fight before). The first fight has its slow frames explained too.
   PF.REC_KEEP, PF.REC_MIN, PF.REC_SLOW = 12, 10, .04
   function PF.Recording() return C.perf.fightrec == "1" end
   function PF.RecStart()
@@ -1419,12 +1453,50 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     local r = { at = Now(), n = 0, sum = 0, worst = 0, over33 = 0, over50 = 0, over100 = 0, slow = {}, secs = {}, cleans = 0,
       kb0 = gcinfo and gcinfo() or 0, base = {} }
     r.kb = r.kb0
-    -- the scripts watched for the slow frames: the busiest of the fight before
+    -- the scripts watched for the slow frames: the busiest of the fight before, in the first one those since login
+    -- (reading them all takes a moment: that frame is not counted)
+    if PF.profiling and not PF.recWatch then
+      PF.RecPick(PF.Measure())
+      PF.report = nil
+      r.skip = true
+    end
     r.watch = PF.recWatch or {}
     for i, w in ipairs(r.watch) do r.base[i] = PF.RecCPU(w[2]) end
     if PF.profiling then PF.Reset() for i in ipairs(r.watch) do r.base[i] = 0 end end
     PF.rec = r
     PF.recFrame:Show()
+  end
+  function PF.RecPick(m)
+    if not m then return end
+    if PF.checkup and PF.checkup.Names then PF.checkup.Names() end
+    PF.recWatch = {}
+    for i = 1, math.min(40, table.getn(m.frames)) do
+      local e = m.frames[i]
+      PF.recWatch[i] = { PF.OwnLabel(e[3]) .. (e[4] > 1 and (" (x" .. e[4] .. ")") or ""), e[3] }
+    end
+  end
+  -- the memory of every add-on in MB, biggest first; the last look is kept, for how much it grew
+  function PF.RecMem()
+    if type(_G.GetAddOnMemoryUsage) ~= "function" or not GetNumAddOns then return {} end
+    if _G.UpdateAddOnMemoryUsage then pcall(_G.UpdateAddOnMemoryUsage) end
+    local list, now, out = {}, {}, {}
+    for i = 1, GetNumAddOns() do
+      local name = GetAddOnInfo(i)
+      local good, kb = pcall(_G.GetAddOnMemoryUsage, i)
+      if name and good and tonumber(kb) and kb > 0 then
+        now[name] = kb
+        table.insert(list, { name, kb })
+      end
+    end
+    table.sort(list, function(a, b) return a[2] > b[2] end)
+    local old = PF.recMem
+    for i = 1, math.min(15, table.getn(list)) do
+      local e = list[i]
+      out[i] = string.format("%s  %.1f", e[1], e[2] / 1024)
+        .. (old and string.format(" (%+.1f)", (e[2] - (old[e[1]] or 0)) / 1024) or "")
+    end
+    PF.recMem = now
+    return out
   end
   function PF.RecCPU(f)
     local ok, ms = pcall(_G.GetFrameCPUUsage, f, false)
@@ -1433,6 +1505,7 @@ pfUI:RegisterModule("perf", "vanilla", function ()
   function PF.RecTick(dt)
     local r = PF.rec
     if not r then return end
+    if r.skip then r.skip = nil return end
     r.n, r.sum = r.n + 1, r.sum + dt
     if dt > r.worst then r.worst = dt end
     if dt > .1 then r.over100 = r.over100 + 1 end
@@ -1475,13 +1548,13 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     PF.rec = nil
     PF.recFrame:Hide()
     if r.sum < PF.REC_MIN then return end
-    local top, parts, pf = {}, {}, nil
+    local top, parts, pf, addons = {}, {}, nil, {}
     if PF.profiling then
       local m = PF.Measure()
       if m then
-        PF.recWatch = {}
-        for i = 1, math.min(40, table.getn(m.frames)) do table.insert(PF.recWatch, { m.frames[i][1], m.frames[i][3] }) end
-        for i = 1, math.min(25, table.getn(m.frames)) do top[i] = string.format("%s  %.2f", m.frames[i][1], m.frames[i][2] / m.secs) end
+        PF.RecPick(m)
+        for i = 1, math.min(25, table.getn(m.frames)) do top[i] = string.format("%s  %.2f", PF.recWatch[i][1], m.frames[i][2] / m.secs) end
+        for i = 1, math.min(15, table.getn(m.addons)) do addons[i] = string.format("%s  %.2f", m.addons[i][1], m.addons[i][2] / m.secs) end
         for i = 1, math.min(25, table.getn(m.parts)) do parts[i] = string.format("%s  %.2f", m.parts[i][1], m.parts[i][2] / m.secs) end
         pf = m.pfui and math.floor(m.pfui / m.secs * 100) / 100
         -- (the measured frames are not kept: they would hold every frame's line in memory)
@@ -1494,6 +1567,7 @@ pfUI:RegisterModule("perf", "vanilla", function ()
       version = pfUI.version and pfUI.version.octo, secs = math.floor(r.sum), fps = math.floor(r.n / r.sum + .5), low = Lowest(r.secs),
       worst = math.floor(r.worst * 1000 + .5), over33 = r.over33, over50 = r.over50, over100 = r.over100, cleans = r.cleans,
       mb0 = math.floor(r.kb0 / 1024), mb1 = math.floor(r.kb / 1024), pfui = pf, top = top, parts = parts, slow = {},
+      addons = addons, mem = PF.RecMem(),
     }
     for i = 1, math.min(20, table.getn(r.slow)) do
       local s = r.slow[i]
@@ -1516,8 +1590,13 @@ pfUI:RegisterModule("perf", "vanilla", function ()
     local e = CreateFrame("Frame")
     e:RegisterEvent("PLAYER_REGEN_DISABLED")
     e:RegisterEvent("PLAYER_REGEN_ENABLED")
+    -- (the memory to start from, read behind the loading screen)
+    if PF.Recording() then e:RegisterEvent("PLAYER_ENTERING_WORLD") end
     e:SetScript("OnEvent", function()
-      if event == "PLAYER_REGEN_DISABLED" then PF.RecStart() else PF.RecStop() end
+      if event == "PLAYER_ENTERING_WORLD" then
+        this:UnregisterEvent("PLAYER_ENTERING_WORLD")
+        PF.RecMem()
+      elseif event == "PLAYER_REGEN_DISABLED" then PF.RecStart() else PF.RecStop() end
     end)
   end
   function PF.RecSwitch(on)

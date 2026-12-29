@@ -558,11 +558,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("swing", "vanilla", function 
     local key = -1
     if left then
       left = math.max(0, left)
-      key = math.floor(left * (lk.timefmt == "2" and 100 or 10) + .5)
+      key = math.floor(left * ((lk.timefmt == "2" or lk.timefmt == "of2") and 100 or 10) + .5)
     end
-    if p.tk ~= key or (key >= 0 and lk.timefmt == "of" and p.tt ~= total) then
+    if p.tk ~= key or (key >= 0 and (lk.timefmt == "of" or lk.timefmt == "of2") and p.tt ~= total) then
       p.tk, p.tt = key, total
       if key < 0 then p.right:SetText("")
+      -- (29 Dec 2026, Clank: "you dont have a chance to see your exact attack speed infight")
+      elseif lk.timefmt == "of2" and total then p.right:SetText(Digits(key, 2) .. " / " .. string.format("%.2f", total))
       elseif lk.timefmt == "of" and total then p.right:SetText(Digits(key, 1) .. " / " .. string.format("%.1f", total))
       else p.right:SetText(Digits(key, lk.timefmt == "2" and 2 or 1)) end
     end

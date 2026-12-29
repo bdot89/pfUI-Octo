@@ -169,6 +169,16 @@ ok(r and r.pfui == 400 and r.addons[1][1] == "Other" and r.frames[1][1] == "plat
 local lines = PF.Lines(r, 5)
 ok(string.find(lines[1], "40.00 ms/s", 1, true) ~= nil, "per second (" .. lines[1] .. ")")
 PF.tags[fb] = nil
+-- (28 Dec 2026) frames that share one script give the same number: once in the list, once in the parts
+do
+  PF.tags[fa], PF.tags[fb] = "raid", "raid"
+  cpu[fa] = 300
+  local s = PF.Measure()
+  ok(table.getn(s.frames) == 2 and string.find(s.frames[1][1], "(x2)", 1, true) and s.parts[1][1] == "raid" and s.parts[1][2] == 300,
+    "a shared script counts once (" .. tostring(s.frames[1][1]) .. ", " .. tostring(s.parts[1][2]) .. " ms)")
+  cpu[fa] = 50
+  PF.tags[fa], PF.tags[fb] = nil, nil
+end
 
 -- the live window (perf-window.lua, 17 Nov 2026): scripts found through EnumerateFrames, never by walking tables
 local PW = PF.win
@@ -812,5 +822,57 @@ do
   SlashCmdList.PFPERF("fights")
   SlashCmdList.PFPERF("raid")
   ok(C.perf.fightrec == "0" and not PF.rec, "and off again")
+  -- (28 Dec 2026) while measuring: the module on every frame, every add-on in the log, the first fight explained too
+  do
+    local keep = {}
+    for _, k in ipairs({ "CreateFrame", "EnumerateFrames", "GetFrameCPUUsage", "GetAddOnCPUUsage", "GetNumAddOns", "GetAddOnInfo",
+      "GetAddOnMemoryUsage", "UpdateAddOnMemoryUsage", "ResetCPUUsage", "IsAddOnLoaded" }) do keep[k] = rawget(_G, k) end
+    local wrapped, loading = PF.wrapped, pfUI.loading
+    PF.profiling, PF.wrapped, PF.recWatch, PF.recMem = true, nil, nil, nil
+    PF.NoteFrames()
+    pfUI.loading = "raid"
+    local a, b = CreateFrame("Frame"), CreateFrame("Frame")
+    pfUI.loading = loading
+    ok(PF.tags[a] == "raid", "a frame made while a module starts has its name")
+    _G.CreateFrame = keep.CreateFrame
+    local theirs = CreateFrame("Frame", nil, UIParent)
+    theirs.GetSourceLocation = function() return "Interface\\AddOns\\ShaguScan\\ui.lua:7" end
+    local ms, order = { [a] = 5, [b] = 5, [theirs] = 3 }, { a, b, theirs }
+    _G.EnumerateFrames = function(f)
+      if not f then return order[1] end
+      for i = 1, 2 do if order[i] == f then return order[i + 1] end end
+    end
+    _G.GetFrameCPUUsage = function(f) return ms[f] or 0 end
+    _G.ResetCPUUsage = function() for f in pairs(ms) do ms[f] = 0 end end
+    _G.GetNumAddOns = function() return 2 end
+    _G.GetAddOnInfo = function(i) return i == 1 and UpsiUI_Folder or "ShaguScan" end
+    _G.IsAddOnLoaded = function() return 1 end
+    _G.GetAddOnCPUUsage = function(i) return i == 1 and 100 or 900 end
+    local mem = 1024
+    _G.UpdateAddOnMemoryUsage = function() end
+    _G.GetAddOnMemoryUsage = function(i) return i == 1 and 2048 or mem end
+    PF.CanMeasure = function() return true end
+    C.perf.fightrec = "1"
+    pfUI_cache.fightrec = nil
+    PF.RecMem()
+    PF.RecStart()
+    PF.RecTick(.5)
+    ok(PF.rec.n == 0, "the frame that read all scripts is not counted")
+    for i = 1, 11 * 60 do
+      if i == 300 then ms[a], ms[b], ms[theirs] = 6, 6, 30 mem = 5120 end
+      PF.RecTick(i == 300 and .12 or 1 / 60)
+    end
+    local e = PF.RecStop()
+    local slow = e and e.slow[1] or ""
+    ok(string.find(slow, "ShaguScan: UIParent > Frame 30 ms", 1, true), "whose unnamed frame it was, in the first fight (" .. slow .. ")")
+    ok(string.find(slow, "raid (x2) 6 ms", 1, true) and not string.find(slow, "6 ms.*6 ms"), "a shared script stands there once")
+    ok(e.addons[1] and string.find(e.addons[1], "^ShaguScan  %d") and e.addons[2], "every add-on's cost (" .. tostring(e.addons[1]) .. ")")
+    ok(e.mem[1] == "ShaguScan  5.0 (+4.0)" and e.mem[2] == UpsiUI_Folder .. "  2.0 (+0.0)", "and memory (" .. tostring(e.mem[1]) .. ")")
+    ok(string.find(e.parts[1] or "", "^raid"), "the parts of UpsiUI are filled")
+    for _, k in ipairs({ "CreateFrame", "EnumerateFrames", "GetFrameCPUUsage", "GetAddOnCPUUsage", "GetNumAddOns", "GetAddOnInfo",
+      "GetAddOnMemoryUsage", "UpdateAddOnMemoryUsage", "ResetCPUUsage", "IsAddOnLoaded" }) do rawset(_G, k, keep[k]) end
+    PF.wrapped, PF.recWatch, PF.recMem = wrapped, nil, nil
+    C.perf.fightrec = "0"
+  end
   pfUI_cache.fightrec, PF.profiling, PF.CanMeasure = cache, prof, can
 end

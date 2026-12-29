@@ -31,6 +31,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("perf-checkup", "vanilla", fu
     end
     table.sort(names, function(a, b) return string.len(a[1]) > string.len(b[1]) end)
   end
+  CU.Names = Names
   -- "@Interface\AddOns\X\file.lua:12", "X\file.lua:12" -> X ; "Interface\FrameXML\..." -> the game
   function CU.FromPath(s)
     if type(s) ~= "string" then return end

@@ -423,4 +423,34 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("addoncompat", function ()
     book:SetScript("OnEvent", function() PD.book = nil end)
   end
   HookAddonOrVariable("ProcDoc", PD.Hook)
+
+  -- ---------------------------------------------------------------- ShaguScan (28 Dec 2026)
+  -- (Keenhoof's raid log: 20 - 32 ms gone twice a second, more the longer the raid went on) ShaguScan notes every unit it
+  -- ever meets in ShaguScan.core.guids and never takes one out: twice a second each of its windows asks its filters about
+  -- all of them, also about the hundreds that are long gone. A unit the game has not known for two minutes goes out of
+  -- the list. ShaguScan shows only units that are there, and notes one again as soon as it hears of it.
+  local SS = { EVERY = 10, GONE = 120, since = {} }
+  pfUI.shaguscanfix = SS
+  function SS.Sweep()
+    local core = _G.ShaguScan and _G.ShaguScan.core
+    local guids = core and core.guids
+    if type(guids) ~= "table" then return end
+    local now, since = GetTime(), SS.since
+    for guid in pairs(guids) do
+      if UnitExists(guid) then
+        since[guid] = nil
+      elseif not since[guid] then
+        since[guid] = now
+      elseif now - since[guid] >= SS.GONE then
+        guids[guid], since[guid] = nil, nil
+      end
+    end
+  end
+  function SS.Hook()
+    -- (without SuperWoW ShaguScan switches itself off)
+    if SS.frame or not _G.ShaguScan or _G.ShaguScan.disabled then return end
+    SS.frame = CreateFrame("Frame")
+    pfUI.api.libclient.Every(SS.frame, SS.EVERY, SS.Sweep)
+  end
+  HookAddonOrVariable("ShaguScan", SS.Hook)
 end)

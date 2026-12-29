@@ -826,6 +826,8 @@ pfUI:SetScript("OnEvent", function()
 
     -- octo: /pfprof (profiler.lua) times pfUI's scripts while it is on
     if pfUI.prof then pfUI.prof.Init() end
+    -- (while measuring: which module made a frame, modules\perf.lua)
+    if pfUI.perf then pfUI.perf.NoteFrames() end
 
     -- use the "Octo" profile (env/octo.lua) on a fresh install
     -- (3 Dec 2026) pfUI.freshInstall: a character that never had pfUI. New features start on only there

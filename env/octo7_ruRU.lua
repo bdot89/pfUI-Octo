@@ -551,5 +551,7 @@ add({
 ["The micro menu in one column, or in as many rows as you like (Action Bars > Bars)."] = "Микроменю одним столбцом или в сколько угодно рядов (Панели действий > Панели).",
 ["The bag bar in one column, or in as many rows as you like (Action Bars > Bars)."] = "Панель сумок одним столбцом или в сколько угодно рядов (Панели действий > Панели).",
 ["The bag bar with your main bag only (Action Bars > Bars)."] = "Панель сумок только с рюкзаком (Панели действий > Панели).",
+["The second number is your attack speed right now, with every haste and slow on you."] = "Второе число - ваша скорость атаки сейчас, со всеми ускорениями и замедлениями.",
+["Swing Timer: your exact attack speed beside the time left (1.42 / 2.63)."] = "Таймер ударов: точная скорость атаки рядом с оставшимся временем (1.42 / 2.63).",
 })
 ]])

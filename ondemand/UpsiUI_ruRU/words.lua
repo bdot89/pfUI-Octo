@@ -9805,6 +9805,7 @@ add("ruRU", {
 ["Swing Target"]="Удары: цель",
 ["Swing Timer: sharp borders and shadows, four new styles, and full control over texture, border, spark and text."]="Таймер ударов: чёткие рамки и тени, четыре новых стиля и полная настройка текстуры, рамки, искры и текста.",
 ["Swing Timer: the bar can flash as your swing lands, and change colour just before it."]="Таймер ударов: полоса может вспыхивать в момент удара и менять цвет прямо перед ним.",
+["Swing Timer: your exact attack speed beside the time left (1.42 / 2.63)."]="Таймер ударов: точная скорость атаки рядом с оставшимся временем (1.42 / 2.63).",
 ["Swing Timer: your weapon's icon, your target's face or the shot beside each bar."]="Таймер ударов: значок вашего оружия, лицо цели или выстрел рядом с каждой полосой.",
 ["Swing timer bars for you and your target."]="Полосы таймера ударов для вас и вашей цели.",
 ["Swing timer"]="Таймер ударов",
@@ -10039,9 +10040,9 @@ add("ruRU", {
 ["Texture filtering"]="Фильтрация текстур",
 ["Texture on it too"]="Текстура и на фоне",
 ["Thalanaar"]="Таланаар",
-["Thalassian Base Camp"]="Талассийский лагерь",
 })
 add("ruRU", {
+["Thalassian Base Camp"]="Талассийский лагерь",
 ["Thalassian Highlands"]="Талассийское нагорье",
 ["Thalassian"]="Талассийский",
 ["Thandol Span"]="Мост Тандола",
@@ -10541,9 +10542,9 @@ add("ruRU", {
 ["The number that killed gets a skull. No extra message."]="Число, которое убило, получает череп. Без отдельного сообщения.",
 ["The numbers before the coins. Their font and size are the tooltip's (Font and box)."]="Числа перед монетами. Их шрифт и размер такие же, как у подсказки («Шрифт и поле»).",
 ["The official time: from the first pull after you zone in to the last boss, the way the 5-man boards count it."]="Официальное время: от первого пула после входа в подземелье до последнего босса, как в таблицах для групп из 5 игроков.",
-["The official time: from the first pull inside to the last boss,"]="Официальное время: от первого пулла внутри до последнего босса,",
 })
 add("ruRU", {
+["The official time: from the first pull inside to the last boss,"]="Официальное время: от первого пулла внутри до последнего босса,",
 ["The old SCT add-on: everything straight up, crits shrink in from big."]="Старый аддон SCT: всё идёт прямо вверх, криты сжимаются из крупных.",
 ["The old portraits side by side under your spells. Everything else steps back until you need it."]="Старые портреты бок о бок под вашими заклинаниями. Всё остальное отступает, пока не понадобится.",
 ["The old round portraits in Forever's calm order."]="Старые круглые портреты в спокойном порядке Forever.",
@@ -10595,6 +10596,7 @@ add("ruRU", {
 ["The same switch as \"Items looted\" in the list of messages below."]="Тот же переключатель, что и «Добытые предметы» в списке сообщений ниже.",
 ["The same sword, bag and cog pictures on the minimap. (Takes a reload.)"]="Те же значки меча, сумки и шестерёнки на миникарте. (Нужна перезагрузка интерфейса.)",
 ["The same while another window is in front. 0 = no cap."]="То же, когда впереди другое окно. 0 = без предела.",
+["The second number is your attack speed right now, with every haste and slow on you."]="Второе число - ваша скорость атаки сейчас, со всеми ускорениями и замедлениями.",
 ["The selected path doesn't exist!"]="Выбранный путь не существует!",
 ["The server wants a short break: it goes on in %s s."]="Сервер просит короткую паузу: продолжение через %s с.",
 ["The server's chat limit kicked in, so OctoRank now sends on its hidden channel every %s seconds. Nothing to do; it remembers this."]="Сработало ограничение чата на сервере, поэтому теперь OctoRank пишет в свой скрытый канал с промежутком в %s с. Делать ничего не нужно: он это запомнит.",
@@ -11042,10 +11044,10 @@ add("ruRU", {
 ["Turns the addon off and reloads the UI."]="Отключает аддон и перезагружает интерфейс.",
 ["Turns the other auction add-on off (from the next reload) so UpsiUI's opens. Its folder and saved data stay."]="Выключает другой аддон аукциона (со следующей перезагрузки), чтобы открывалось окно UpsiUI. Его папка и сохранённые данные останутся.",
 ["Turns the other mail add-on off (from the next reload) so UpsiUI's opens. Its folder and saved data stay."]="Отключает другой почтовый аддон (со следующей перезагрузки), чтобы открывалось окно UpsiUI. Папка и сохранённые данные остаются.",
-["Turns this window's status bar on or off so you can see it in the preview."]="Включает и выключает строку состояния этого окна, чтобы увидеть её в предпросмотре.",
-["Turns what you typed into their language. You read it first; Enter sends it."]="Переводит набранное на язык собеседника. Сначала вы читаете перевод, Enter отправляет его.",
 })
 add("ruRU", {
+["Turns this window's status bar on or off so you can see it in the preview."]="Включает и выключает строку состояния этого окна, чтобы увидеть её в предпросмотре.",
+["Turns what you typed into their language. You read it first; Enter sends it."]="Переводит набранное на язык собеседника. Сначала вы читаете перевод, Enter отправляет его.",
 ["Turns yellow at skill %s (the skill it needs comes with its recipe)"]="Станет жёлтым при навыке %s (нужный навык указан в рецепте)",
 ["Turret"]="Турель",
 ["Tusks"]="Клыки",
@@ -11544,10 +11546,10 @@ add("ruRU", {
 ["What quests, creatures and books say."]="Тексты заданий, речь существ и содержание книг.",
 ["What shows as the bar moves and as the swing lands."]="Что видно, пока полоса движется и когда удар достигает цели.",
 ["What the icon does while the spell's effect is on you."]="Что делает значок, пока эффект заклинания на вас.",
-["What the macro does"]="Что делает макрос",
-["What the sample shows now"]="Что сейчас показывает образец",
 })
 add("ruRU", {
+["What the macro does"]="Что делает макрос",
+["What the sample shows now"]="Что сейчас показывает образец",
 ["What this area is called here and in Move Frames. Empty: its usual name."]="Как эта область называется здесь и в режиме «Перемещение рамок». Пусто: обычное название.",
 ["What this one rule matches and where. Click its name in the table again to close this."]="За что и где отвечает это правило. Щёлкните его название в таблице ещё раз, чтобы закрыть.",
 ["What to translate"]="Что переводить",
@@ -12046,10 +12048,10 @@ add("ruRU", {
 ["You can't put yourself on your friend list."]="Нельзя внести себя в список друзей.",
 ["You can't send mail to yourself."]="Нельзя отправить письмо себе самому.",
 ["You can't sign your own guild charter."]="Вы не можете подписать свою собственную хартию.",
-["You can't start a duel while invisible"]="Вы невидимы и не можете начать дуэль",
-["You can't start a duel while stealthed"]="Вы незаметны и не можете начать дуэль",
 })
 add("ruRU", {
+["You can't start a duel while invisible"]="Вы невидимы и не можете начать дуэль",
+["You can't start a duel while stealthed"]="Вы незаметны и не можете начать дуэль",
 ["You can't take a taxi while shapeshifted!"]="Нельзя воспользоваться транспортной сетью, будучи в другом облике!",
 ["You can't trade a quest item."]="Предметами, необходимыми для заданий, обмениваться нельзя.",
 ["You can't trade a soulbound item."]="Персональные предметы не продаются и не покупаются.",
@@ -12548,10 +12550,10 @@ add("ruRU", {
 ["You thank %s."]="Вы благодарите %s.",
 ["You thank everyone around you."]="Вы благодарите всех вокруг.",
 ["You think %s is a sexy devil."]="Вы думаете что %s дьявольски привлекательны.",
-["You think %s is serious."]="Вы считаете, что %s настроен серьезно.",
-["You think %s is the son of a motherless ogre."]="Вы думаете, что %s – отродье пьяного огра.",
 })
 add("ruRU", {
+["You think %s is serious."]="Вы считаете, что %s настроен серьезно.",
+["You think %s is the son of a motherless ogre."]="Вы думаете, что %s – отродье пьяного огра.",
 ["You think everyone around you is a son of a motherless ogre."]="Вы думаете, что все вокруг отродья пьяного огра.",
 ["You think this is serious business."]="Вы считаете, что дело действительно серьезное.",
 ["You threaten %s with the wrath of doom."]="Вы угрожаете %s роком смерти.",
@@ -13050,10 +13052,10 @@ add("ruRU", {
 ["anyone up for ZG tonight?"]="кто сегодня в ЗГ?",
 ["arcane"]="тайная магия",
 ["are seen"]="видно",
-["area switched off!"]="область выключена!",
-["armor"]="броня",
 })
 add("ruRU", {
+["area switched off!"]="область выключена!",
+["armor"]="броня",
 ["arrived at "]="прибытие: ",
 ["ask for douses after kills: %s  (/douse ask on|off)"]="просить погасить руны после убийств: %s  (/douse ask on|off)",
 ["asking the realm bot..."]="запрос к боту мира...",
@@ -13552,10 +13554,10 @@ add("ruRU", {
 ["on Garr"]="на боссе Garr",
 ["on Hakkar"]="на боссе Hakkar",
 ["on High Priest Venoxis"]="на боссе High Priest Venoxis",
-["on High Priestess Arlokk"]="на боссе High Priestess Arlokk",
-["on Majordomo Executus"]="на боссе Majordomo Executus",
 })
 add("ruRU", {
+["on High Priestess Arlokk"]="на боссе High Priestess Arlokk",
+["on Majordomo Executus"]="на боссе Majordomo Executus",
 ["on Razorgore the Untamed"]="на боссе Razorgore the Untamed",
 ["on Shazzrah"]="на боссе Shazzrah",
 ["on Sulfuron Harbinger"]="на боссе Sulfuron Harbinger",
@@ -14054,10 +14056,10 @@ add("ruRU", {
 ["|cff33b3ffUpsi|cffffffffUI|r: chat / tooltip switch could not note the game's setup: %s"]="|cff33b3ffUpsi|cffffffffUI|r: переключатель чата / подсказок не смог запомнить настройку игры: %s",
 ["|cff33b3ffUpsi|cffffffffUI|r: copied %s - paste it with Ctrl+V."]="|cff33b3ffUpsi|cffffffffUI|r: скопировано: %s. Вставьте через Ctrl+V.",
 ["|cff33b3ffUpsi|cffffffffUI|r: copied - paste it on Discord (Ctrl+V)."]="|cff33b3ffUpsi|cffffffffUI|r: скопировано - вставьте в Discord (Ctrl+V).",
-["|cff33b3ffUpsi|cffffffffUI|r: could not switch %s"]="|cff33b3ffUpsi|cffffffffUI|r: не удалось переключить: %s",
-["|cff33b3ffUpsi|cffffffffUI|r: frames capped at %s."]="|cff33b3ffUpsi|cffffffffUI|r: частота кадров ограничена: %s.",
 })
 add("ruRU", {
+["|cff33b3ffUpsi|cffffffffUI|r: could not switch %s"]="|cff33b3ffUpsi|cffffffffUI|r: не удалось переключить: %s",
+["|cff33b3ffUpsi|cffffffffUI|r: frames capped at %s."]="|cff33b3ffUpsi|cffffffffUI|r: частота кадров ограничена: %s.",
 ["|cff33b3ffUpsi|cffffffffUI|r: frames moved - reloading (Move anything: Reload after layout mode)."]="|cff33b3ffUpsi|cffffffffUI|r: рамки передвинуты, перезагрузка («Двигать что угодно»: «Перезагрузка после режима раскладки»).",
 ["|cff33b3ffUpsi|cffffffffUI|r: meter test mode %s"]="|cff33b3ffUpsi|cffffffffUI|r: пробный режим измерителей: %s",
 ["|cff33b3ffUpsi|cffffffffUI|r: minimap hidden in %s - Minimap options, \"Hide by itself\", to change it."]="|cff33b3ffUpsi|cffffffffUI|r: миникарта скрыта (%s) - изменить: опции миникарты, \"Скрывать само\".",

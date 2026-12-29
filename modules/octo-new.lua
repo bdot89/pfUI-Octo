@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "swingspeed", page = "stbars", card = "Text", label = "Time as", ver = "2.1.10",
+    text = "Swing Timer: your exact attack speed beside the time left (1.42 / 2.63)." },
   { id = "microrows", page = "abbars", card = "Micro menu & bag bar", label = "Micro menu buttons per row", ver = "2.1.9",
     text = "The micro menu in one column, or in as many rows as you like (Action Bars > Bars)." },
   { id = "bagrows", page = "abbars", card = "Micro menu & bag bar", label = "Bag bar buttons per row", ver = "2.1.9",

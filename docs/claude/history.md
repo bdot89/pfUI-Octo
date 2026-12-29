@@ -2748,3 +2748,25 @@ Three things, two of them ours since 24 Dec 2026.
   one row, as before), C.panel.bagbar.perrow (6), .bags (all | keys | main); panel.lua mb.Place (game's buttons and flat icons), bar.Fill, VIS.Place from
   the options (Action Bars > Bars > Micro menu & bag bar). UpdateTalentButton (the game) ties the quest button to the talent button: hooked, only does
   something with more than one row. A ready-made layout with its flat menu sets one row again.
+
+### Keenhoof's raid log: ShaguScan's list, a better fight recorder (28 Dec 2026, NOT seen in game, released 2.1.10)
+- Keenhoof's `/pfperf raid` (2.1.6, MC + Onyxia): UpsiUI 5 - 9% of the time; an unnamed frame on UIParent took 20 - 32 ms
+  twice a second, most likely ShaguScan's ui.lua (its `core.guids` is never emptied, every window asks every filter about
+  every unit ever met). `pfUI.shaguscanfix` in addoncompat.lua: every 10 s, units UnitExists has not known for 120 s go out
+  of that list. Only runs with ShaguScan loaded and working. ShaguScan notes a unit again at its next event.
+- Recorder (perf.lua): ClassicAPI counts CPU per script FUNCTION, so frames sharing one all give the same number.
+  PF.Measure lists them once ("pfPlayer (x42)") and counts them once in the parts; the 40 watched scripts are now 40
+  different ones, also in the first fight (PF.RecPick at its start, that frame not counted). PF.OwnLabel puts the add-on in
+  front ("ShaguScan: UIParent > Frame", from CU.Owner). New in each fight: `addons` (ms a second) and `mem` (MB, growth
+  since the fight before; first look behind the loading screen).
+- "Parts of UpsiUI" was always empty: profiler.lua's P.Init puts the game's CreateFrame back at ADDON_LOADED and dropped
+  perf.lua's wrapper with it. Now PF.NoteFrames(), called by pfUI.lua right after P.Init, only while measuring.
+- Tests: tests\shaguscan.lua, tests\perf.lua.
+
+### Swing timer: exact attack speed; character window's line (29 Dec 2026, Clank, NOT seen in game, released 2.1.10)
+- Swing Timer > Text > "Time as" has a fourth choice "1.42 / 2.63" (C.swing.look.timefmt = "of2"): time left and attack
+  speed, both with two decimals ("1.4 / 2.6" = "of" was there already).
+- The class-coloured line on the character window (charLook.Head) ran through the guild's name: 42 -> 55, under it.
+- Raymon (Execute without a target, Charge in Berserker Stance: only the icon gone, the key stays): most likely Action
+  Bars > Highlights > "Not usable colour" with its opacity at 0. ClassicAPI shows a "?" for a macro whose conditions
+  do not match, never an empty button. Not confirmed.

@@ -554,7 +554,8 @@ if UpsiUI_Skip then return end pfUI:RegisterSkin("Character", "vanilla:tbc", fun
 
   pfUI.charLook = { Head = Head, Art = Art, Free = Free }
 
-  Head(CharacterFrame, 42)
+  -- (29 Dec 2026, Clank: "get rid of this pink frame") under the guild's line: at 42 the line ran through its letters
+  Head(CharacterFrame, 55)
   -- (24 Dec 2026, Morlitanan: "previously while having for example enchanting window open, opening character tab would
   -- move enchanting tab to the right and they would be next to each other. Now all windows open on top of each other")
   -- out of the panel manager the game could not set other windows beside it. It stays in it now, as the 29 Nov rule for

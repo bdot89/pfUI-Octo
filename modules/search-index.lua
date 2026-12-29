@@ -3326,7 +3326,7 @@ Text	The letters on every bar. Their size is on each bar's Height line.
 #C	Text
 Font
 Outline
-Time as
+Time as	The second number is your attack speed right now, with every haste and slow on you.
 #C	
 Your swing	Main hand on top; the off hand under it when you dual wield.
 #C	Your swing

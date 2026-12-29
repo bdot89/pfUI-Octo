@@ -250,6 +250,15 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.1.10
+
+No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🔎 **Smoother raids next to ShaguScan:** ShaguScan remembers every unit it ever meets and goes through all of them twice a second, more and more the longer you play. UpsiUI now takes units that have been gone for two minutes off that list. Without ShaguScan nothing runs (thanks Keenhoof).
+- 📋 **Better raid recorder:** `/upsiperf raid` now writes down what every add-on cost in a fight and how much memory it holds, explains the slow moments of the first fight too, and no longer fills up with many frames of the same kind.
+- ⚔️ **Swing timer with your exact attack speed:** Swing Timer > Text > "Time as" can show 1.42 / 2.63, the time left and your attack speed right now (thanks Clank).
+- 👤 **Character and inspect window:** the coloured line no longer runs through the guild's name (thanks Clank).
+
 ## 📜 New in 2.1.9
 
 No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.

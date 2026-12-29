@@ -268,7 +268,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("swing-options", "vanilla", f
     for _, e in ipairs(W.Fonts()) do table.insert(fonts, e) end
     Drop(p, "Font", nil, fonts, LookSet, "font")
     Drop(p, "Outline", nil, { { key = "none", label = "Soft shadow" }, { key = "OUTLINE", label = "Thin" }, { key = "THICKOUTLINE", label = "Thick" } }, LookSet, "outline")
-    Drop(p, "Time as", nil, { { key = "1", label = "1.4" }, { key = "2", label = "1.42" }, { key = "of", label = "1.4 / 2.6" } }, LookSet, "timefmt")
+    Drop(p, "Time as", "The second number is your attack speed right now, with every haste and slow on you.",
+      { { key = "1", label = "1.4" }, { key = "2", label = "1.42" }, { key = "of", label = "1.4 / 2.6" }, { key = "of2", label = "1.42 / 2.63" } }, LookSet, "timefmt")
 
     W.Card(p, "Your swing", { tip = "Main hand on top; the off hand under it when you dual wield." })
     Common(p, "player")

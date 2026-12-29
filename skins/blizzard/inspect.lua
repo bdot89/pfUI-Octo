@@ -45,7 +45,7 @@ pfUI:RegisterSkin("Inspect", "tbc", function ()
         if _G[n] then _G[n]:EnableMouse(false) end
       end
       look.Free(InspectFrame, 150, -104, "TOP")
-      look.Head(InspectFrame, 42)
+      look.Head(InspectFrame, 55)
       local function Dress()
         if InspectModelFrame and InspectPaperDollFrame then look.Art(InspectModelFrame, InspectPaperDollFrame, "target") end
         if _G.BCSInspectEnchantFrame then look.Head(_G.BCSInspectEnchantFrame, 22) end
@@ -177,7 +177,7 @@ pfUI:RegisterSkin("Inspect", "vanilla", function ()
         if _G[n] then _G[n]:EnableMouse(false) end
       end
       look.Free(InspectFrame, 150, -104, "TOP")
-      look.Head(InspectFrame, 42)
+      look.Head(InspectFrame, 55)
       local function Dress()
         if InspectModelFrame and InspectPaperDollFrame then look.Art(InspectModelFrame, InspectPaperDollFrame, "target") end
         if _G.BCSInspectEnchantFrame then look.Head(_G.BCSInspectEnchantFrame, 22) end
