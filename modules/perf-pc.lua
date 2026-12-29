@@ -124,8 +124,59 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("perf-pc", "vanilla", functio
     f.lvl, f.id, f.text, f.how = lvl, id, text, how
     table.insert(list, f)
   end
+  -- (29 Dec 2026, Lobo in ZG: #132 at 0069C715, again and again; brues: "your farclip is really really high") The game
+  -- draws a line from the mouse to the edge of the view and notes every map cell on it in a list made for 777 yards.
+  -- Launchers raised the limit of the setting, not the list: a longer line writes past its end and the game is gone.
+  PC.FARMAX = 777
+  local function Kept()
+    local c = _G.pfUI_cache
+    return type(c) == "table" and type(c.perfsaved) == "table" and c.perfsaved or nil
+  end
+  -- the view distance when it is too far: as it is now, or as the raid graphics (perf.lua ApplyFX) would put it back
+  function PC.TooFar()
+    local now, kept = tonumber(CVar("farclip")) or 0, Kept()
+    kept = kept and tonumber(kept.farclip) or 0
+    local far = math.max(now, kept)
+    if far > PC.FARMAX then return far end
+  end
+  function PC.FixFar()
+    local kept = Kept()
+    if kept and (tonumber(kept.farclip) or 0) > PC.FARMAX then kept.farclip = tostring(PC.FARMAX) end
+    if (tonumber(CVar("farclip")) or 0) > PC.FARMAX then pcall(SetCVar, "farclip", tostring(PC.FARMAX)) end
+    if PC.TooFar() then
+      Say("the view distance could not be changed. Close the game and set farclip to 777 in WTF\\Config.wtf.")
+      return false
+    end
+    Say("view distance set to 777. If a launcher or tweak raises it, turn it down there too.")
+    return true
+  end
+  -- its own window, soon after login: this one crashes the game, it does not only slow it. "Leave it" is remembered
+  -- for that distance.
+  function PC.WarnFar()
+    local far = PC.TooFar()
+    _G.pfUI_cache = _G.pfUI_cache or {}
+    if not far then _G.pfUI_cache.farclipok = nil return false end
+    if tonumber(_G.pfUI_cache.farclipok) == far then return false end
+    if not StaticPopupDialogs or not StaticPopup_Show then return false end
+    StaticPopupDialogs["UPSIUI_FARCLIP"] = {
+      text = "|cff33b3ffUpsi|cffffffffUI|r\n\nYour view distance is |cffff6060" .. string.format("%d", far) .. "|r. "
+        .. "Above 777 the game can crash with error #132.\n\nSet it to 777 now?",
+      button1 = "Set to 777", button2 = "Leave it",
+      OnAccept = function() PC.FixFar() end,
+      -- (another window closing it asks again next time; the game sends "clicked" for Esc too)
+      OnCancel = function(_, why) if why == "clicked" then _G.pfUI_cache.farclipok = far end end,
+      timeout = 0, whileDead = 1, hideOnEscape = 1,
+    }
+    StaticPopup_Show("UPSIUI_FARCLIP")
+    return true
+  end
   function PC.Check()
     local out = {}
+    local far = PC.TooFar()
+    if far then
+      Add(out, 3, "farclip", "Your view distance is " .. string.format("%d", far) .. ": the game can crash (error #132).",
+        "777 is as far as the game was made for.", { fixlabel = "Set to 777", fix = function() PC.FixFar() end })
+    end
     local s = PC.Report()
     local g = PC.MainGPU()
     local tier = PC.Tier()
@@ -325,7 +376,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("perf-pc", "vanilla", functio
     local u = PC.Undo()
     if not u then Say("nothing to put back.") return end
     local list = {}
-    for _, r in ipairs(u.rows) do table.insert(list, { r[1], r[2] }) end
+    for _, r in ipairs(u.rows) do
+      local v = r[2]
+      -- (never back to a view distance that crashes)
+      if r[1] == "farclip" and (tonumber(v) or 0) > PC.FARMAX then v = tostring(PC.FARMAX) end
+      table.insert(list, { r[1], v })
+    end
     -- (the record stays: PC.Undo drops it once nothing is at its new value - and if the 15 s box puts the setup back,
     -- "Go back to before" is still there)
     if not PF.GxChange(list, "Your settings from before the setup are back.", after) and after then after(false) end
@@ -507,7 +563,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("perf-pc", "vanilla", functio
   end
   function PC.Problems()
     local out = {}
-    for _, f in ipairs(PC.Check()) do if f.lvl >= 2 then table.insert(out, f) end end
+    -- (the view distance has a window of its own)
+    for _, f in ipairs(PC.Check()) do if f.lvl >= 2 and f.id ~= "farclip" then table.insert(out, f) end end
     return out
   end
   function PC.OpenPage()
@@ -562,8 +619,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("perf-pc", "vanilla", functio
   ev:RegisterEvent("PLAYER_ENTERING_WORLD")
   ev:SetScript("OnEvent", function()
     this:UnregisterEvent("PLAYER_ENTERING_WORLD")
-    this.at = GetTime() + 20
+    this.at, this.far = GetTime() + 20, GetTime() + 3
     this:SetScript("OnUpdate", function()
+      if this.far and GetTime() >= this.far then this.far = nil pcall(PC.WarnFar) end
       if GetTime() < this.at then return end
       if UnitAffectingCombat and UnitAffectingCombat("player") then this.at = GetTime() + 30 return end
       this:SetScript("OnUpdate", nil)

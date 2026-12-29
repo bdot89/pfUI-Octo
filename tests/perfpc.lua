@@ -66,3 +66,39 @@ if O and O.BUILD and O.BUILD.stdperf then
   _G.DucielPerfFrame = nil
   _G.SlashCmdList.DPERFTEST, _G.SLASH_DPERFTEST1, _G.DucielPerf_GetVersion = nil, nil, nil
 end
+
+-- (29 Dec 2026, Lobo) a view distance above 777 crashes the game: warned about, put right with one click
+do
+  local get, set, show, cache = GetCVar, SetCVar, rawget(_G, "StaticPopup_Show"), pfUI_cache
+  local far, shown = "3000", 0
+  _G.GetCVar = function(n) if n == "farclip" then return far end return get(n) end
+  _G.SetCVar = function(n, v) if n == "farclip" then far = v return end return set(n, v) end
+  _G.StaticPopup_Show = function(w) if w == "UPSIUI_FARCLIP" then shown = shown + 1 end end
+  _G.StaticPopupDialogs = rawget(_G, "StaticPopupDialogs") or {}
+  _G.pfUI_cache = {}
+  local function Listed() for _, f in ipairs(PC.Check()) do if f.id == "farclip" then return f end end end
+  ok(PC.WarnFar() and shown == 1 and Listed() and Listed().lvl == 3, "3000: the window comes, and it is red on the page")
+  local inlist
+  for _, f in ipairs(PC.Problems()) do if f.id == "farclip" then inlist = true end end
+  ok(not inlist, "and not a second time as something slow")
+  local d = StaticPopupDialogs["UPSIUI_FARCLIP"]
+  ok(d and string.find(d.text, "3000", 1, true), "it says how far it is")
+  d.OnCancel(nil, "override")
+  ok(PC.WarnFar() and shown == 2, "closed by another window: asked again")
+  d.OnCancel(nil, "clicked")
+  ok(not PC.WarnFar() and shown == 2, "Leave it: not asked again")
+  far = "5000"
+  ok(PC.WarnFar() and shown == 3, "another distance: asked again")
+  d.OnAccept()
+  ok(far == "777" and not PC.TooFar() and not Listed() and not PC.WarnFar(), "one click: 777, all quiet")
+  -- in a raid, with the shorter view distance on: the player's own one waits in the cache
+  far, _G.pfUI_cache = "350", { perfsaved = { farclip = "3000" } }
+  ok(PC.TooFar() == 3000 and PC.FixFar() and far == "350" and pfUI_cache.perfsaved.farclip == "777", "in a raid: the kept one is put right, the short one stays")
+  local gx, went = PF.GxChange, nil
+  PF.GxChange = function(list) went = list return true end
+  far, _G.pfUI_cache = "777", { perfpcundo = { when = "x", rows = { { "farclip", "3000", "777" } } } }
+  PC.GoBack()
+  ok(went and went[1][2] == "777", "Go back to before never goes back above 777")
+  PF.GxChange = gx
+  _G.GetCVar, _G.SetCVar, _G.StaticPopup_Show, _G.pfUI_cache = get, set, show, cache
+end

@@ -250,6 +250,12 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.1.12
+
+No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 🛑 **Crash warning for a very long view distance:** launchers and tweaks can set the view distance above 777, the most the game was made for, and then it can crash with error #132. UpsiUI now tells you soon after login and sets it back to 777 with one click; it is also listed under Settings > Performance (thanks Lobo and brues).
+
 ## 📜 New in 2.1.11
 
 No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.

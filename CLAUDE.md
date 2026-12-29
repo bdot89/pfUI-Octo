@@ -292,3 +292,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2752: ShaguScan's endless unit list (pfUI.shaguscanfix), fight recorder: shared scripts once, every add-on's CPU + memory, PF.NoteFrames (28 Dec 2026, NOT seen in game, released 2.1.10); then swing timer exact attack speed, character window line, empty icons = "Not usable colour" opacity (29 Dec 2026, released 2.1.10)
 - L2774: Marked mails: take / return / delete only the ticked ones (M.Follow, M.Touch, M.DoMarked; 29 Dec 2026, NOT seen in game, released 2.1.11)
 - L2781: Separate pfQuest beside UpsiUI: asked about although others need it, /pfmem says whose it is (NeededBy in addoncompat.lua; 29 Dec 2026, NOT seen in game, released 2.1.11)
+- L2787: View distance above 777 = crash #132 near 0069C7xx, warning + one-click fix (PC.TooFar / FixFar / WarnFar in perf-pc.lua; 29 Dec 2026, NOT seen in game, released 2.1.12)

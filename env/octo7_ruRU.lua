@@ -575,5 +575,12 @@ add({
 ["   To use UpsiQuest instead, switch these off under AddOns at the character screen."] = "   Чтобы использовать UpsiQuest, отключите их в списке аддонов на экране выбора персонажа.",
 ["UpsiUI (folder %s)"] = "UpsiUI (папка %s)",
 ["UpsiUI's files"] = "файлы UpsiUI",
+["|cff33b3ffUpsi|cffffffffUI|r\n\nYour view distance is |cffff6060%s|r. Above 777 the game can crash with error #132.\n\nSet it to 777 now?"] = "|cff33b3ffUpsi|cffffffffUI|r\n\nДальность обзора: |cffff6060%s|r. Если она больше 777, игра может вылететь с ошибкой #132.\n\nУстановить 777?",
+["Set to 777"] = "Установить 777",
+["Leave it"] = "Оставить",
+["Your view distance is %s: the game can crash (error #132)."] = "Дальность обзора: %s. Игра может вылететь (ошибка #132).",
+["777 is as far as the game was made for."] = "Игра рассчитана не больше чем на 777.",
+["the view distance could not be changed. Close the game and set farclip to 777 in WTF\\Config.wtf."] = "не удалось изменить дальность обзора. Закройте игру и укажите farclip 777 в WTF\\Config.wtf.",
+["view distance set to 777. If a launcher or tweak raises it, turn it down there too."] = "дальность обзора теперь 777. Если её повышает лаунчер или твик, уменьшите её и там.",
 })
 ]])

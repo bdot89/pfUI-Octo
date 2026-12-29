@@ -2783,3 +2783,9 @@ Three things, two of them ours since 24 Dec 2026.
   separate add-on, kept by pfExtend (its toc: Dependencies: pfQuest). addoncompat never asked about pfQuest when another
   add-on needed it, and pfQuest-turtle always does. Now asked once, naming what goes off with it (NeededBy, also through
   others); not asked when UpsiQuest is switched off in the options. /pfmem says whose pfQuest it is.
+
+### View distance above 777 crashes the game: warned about (29 Dec 2026, Lobo + brues, NOT seen in game, released 2.1.12)
+- #132 around 0069C6DA..0069C8A9: the line from the mouse to farclip goes into a list of 0x800 entries with no bounds check
+  (0xC962C0, see DmorphOcto history 2.8.4). perf-pc.lua: PC.TooFar, PC.FixFar, PC.WarnFar (StaticPopup 3 s after login,
+  "Leave it" remembered per distance in pfUI_cache.farclipok), a red line on the Performance page, Go back to before never
+  above 777. The raid graphics' kept value (perfsaved.farclip) is put right too.
