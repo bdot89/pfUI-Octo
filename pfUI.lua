@@ -113,14 +113,27 @@ function SlashCmdList.PFMEM()
   p("|cff33ffccgrowth during UpsiUI's loading steps:|r")
   for i = 2, table.getn(m) do
     local d = (m[i][3] or 0) - (m[i - 1][3] or 0)
-    if d > 1024 then p(string.format("   %6.1f MB  up to: %s", d / 1024, m[i][1])) end
+    local what = m[i][1]
+    -- (UpsiQuest stands aside: this is UpsiUI's own files)
+    if pfQuestOctoSkip and what == "UpsiQuest's files" then what = "UpsiUI's files" end
+    if d > 1024 then p(string.format("   %6.1f MB  up to: %s", d / 1024, what)) end
   end
   local list = {}
   for _, a in ipairs(lc.addons) do table.insert(list, a) end
   table.sort(list, function(a, b) return a[2] > b[2] end)
   p("|cff33ffccbiggest add-ons loaded after UpsiUI started:|r")
   for i = 1, math.min(10, table.getn(list)) do
-    if list[i][2] > 512 then p(string.format("   %6.1f MB  %s", list[i][2] / 1024, tostring(list[i][1]))) end
+    local name = tostring(list[i][1])
+    if name == UpsiUI_Folder then name = name == "UpsiUI" and name or "UpsiUI (folder " .. name .. ")" end
+    if list[i][2] > 512 then p(string.format("   %6.1f MB  %s", list[i][2] / 1024, name)) end
+  end
+  -- (29 Dec 2026, vibraloop took the separate pfQuest in this list for ours)
+  if pfQuestOctoSkip and not pfQuestOctoNoData then
+    p("|cffffcc00The separate pfQuest add-on is running|r - it is not part of UpsiUI, and UpsiUI's own UpsiQuest stands aside for it.")
+    local AC = pfUI.addoncompat
+    local needs = AC and AC.NeededBy and AC.NeededBy("pfQuest") or {}
+    if needs[1] then p("   Needed by: " .. table.concat(needs, ", ")) end
+    p("   To use UpsiQuest instead, switch these off under AddOns at the character screen.")
   end
 end
 

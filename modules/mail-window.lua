@@ -241,10 +241,37 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
     row.bg:SetAllPoints(row)
     row.bg:SetTexture(WHITE)
     row.bg:SetVertexColor(1, 1, 1, 0)
+    -- the tick box: a click marks the mail, Shift + click everything between the last one and this
+    row.box = CreateFrame("Button", nil, row)
+    row.box:SetWidth(24)
+    row.box:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
+    row.box:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
+    row.box.sq = CreateFrame("Frame", nil, row.box)
+    row.box.sq:SetWidth(14)
+    row.box.sq:SetHeight(14)
+    row.box.sq:SetPoint("CENTER", row.box, "CENTER", 1, 0)
+    Flat(row.box.sq, 1, .4)
+    row.box.tick = row.box.sq:CreateTexture(nil, "ARTWORK")
+    row.box.tick:SetTexture(WHITE)
+    row.box.tick:SetPoint("TOPLEFT", row.box.sq, "TOPLEFT", 3, -3)
+    row.box.tick:SetPoint("BOTTOMRIGHT", row.box.sq, "BOTTOMRIGHT", -3, 3)
+    row.box.tick:Hide()
+    row.box.row = row
+    row.box:SetScript("OnClick", function() UI.Mark(this.row.mail, IsShiftKeyDown()) end)
+    row.box:SetScript("OnEnter", function()
+      this.sq:SetBackdropBorderColor(Accent())
+      GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
+      GameTooltip:SetText("Mark this mail, then use the buttons under the list. Shift + click marks everything in between.", 1, 1, 1, 1, true)
+      GameTooltip:Show()
+    end)
+    row.box:SetScript("OnLeave", function()
+      this.sq:SetBackdropBorderColor(.4, .4, .44, 1)
+      GameTooltip:Hide()
+    end)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetWidth(32)
     row.icon:SetHeight(32)
-    row.icon:SetPoint("LEFT", row, "LEFT", 4, 0)
+    row.icon:SetPoint("LEFT", row, "LEFT", 26, 0)
     row.icon:SetTexCoord(.08, .92, .08, .92)
     row.count = Text(row, 11, "RIGHT")
     row.count:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", 0, 1)
@@ -267,7 +294,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
       GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
       if m.item and GameTooltip.SetInboxItem then GameTooltip:SetInboxItem(m.i)
       else GameTooltip:SetText(m.subject, 1, 1, 1) end
-      GameTooltip:AddLine("Click: open the letter.  Right-click: take everything out of it.", .6, .6, .6, true)
+      GameTooltip:AddLine("Click: open the letter.  Right-click: take everything out of it.  Ctrl + click: mark it.", .6, .6, .6, true)
       GameTooltip:Show()
     end)
     row:SetScript("OnLeave", function()
@@ -281,6 +308,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
         if M.job then return end
         M.TakeOne(m.i, m)
         if UI.sel == m.sig then UI.sel = nil end
+      elseif IsControlKeyDown() then
+        UI.Mark(m)
+        return
       elseif IsShiftKeyDown() and m.item and ChatFrameEditBox and ChatFrameEditBox:IsVisible() and m.itemName then
         ChatFrameEditBox:Insert(m.itemName)
       else
@@ -291,6 +321,46 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
     end)
     UI.rows[r] = row
   end
+
+  -- (29 Dec 2026) marks: tick boxes in the list, what to do with the ticked ones under it
+  function UI.Mark(m, range)
+    if not m or not m.rec or M.job then return end
+    local from
+    if range and UI.lastMark then
+      for k, o in ipairs(UI.mails or {}) do if o.rec == UI.lastMark then from = k end end
+    end
+    if from then
+      local to = from
+      for k, o in ipairs(UI.mails) do if o.rec == m.rec then to = k end end
+      for k = math.min(from, to), math.max(from, to) do UI.mails[k].rec.mark = true end
+    else
+      m.rec.mark = not m.rec.mark or nil
+    end
+    UI.lastMark = m.rec
+    UI.markDelAt = nil
+    UI.Refresh()
+  end
+  IN.markAll = Btn(IN, "Mark all", 103, function()
+    UI.markDelAt = nil
+    if not M.job then M.MarkAll(M.Marked() == 0) end
+  end, "Marks every mail in the list, or takes all the marks off again.")
+  IN.markAll:SetPoint("TOPLEFT", IN.list, "BOTTOMLEFT", 0, -7)
+  IN.markTake = Btn(IN, "Take marked", 103, function() M.DoMarked("take") end,
+    "Takes the gold and items out of the marked mails only. Cash on delivery is left.")
+  IN.markTake:SetPoint("LEFT", IN.markAll, "RIGHT", 6, 0)
+  IN.markRet = Btn(IN, "Return marked", 103, function() M.DoMarked("return") end,
+    "Sends the marked mails back to who sent them.")
+  IN.markRet:SetPoint("LEFT", IN.markTake, "RIGHT", 6, 0)
+  IN.markDel = Btn(IN, "Delete marked", 103, function()
+    if UI.markDelAt and GetTime() < UI.markDelAt then
+      UI.markDelAt = nil
+      M.DoMarked("delete")
+      return
+    end
+    UI.markDelAt = GetTime() + 3
+    UI.Note("Click Delete marked again within 3 s: the marked mails go with everything in them.")
+  end, "Throws the marked mails away, with everything in them. Asks for a second click.")
+  IN.markDel:SetPoint("LEFT", IN.markRet, "RIGHT", 6, 0)
 
   -- the letter
   local L = CreateFrame("Frame", nil, IN)
@@ -335,7 +405,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
   L.item:SetScript("OnClick", function()
     if not (UI.cur and UI.cur.item) or M.job then return end
     if not M.IsMail(UI.cur.i, UI.cur) then return end
-    if UI.cur.cod > 0 then M.PayCOD(UI.cur.i) else TakeInboxItem(UI.cur.i) end
+    if UI.cur.cod > 0 then M.PayCOD(UI.cur.i) else M.Touch(UI.cur.i) TakeInboxItem(UI.cur.i) end
     UI.sel, UI.cur = nil, nil
   end)
   L.cash = Text(L, 13)
@@ -362,14 +432,15 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
   L.reply:SetPoint("LEFT", L.take, "RIGHT", 6, 0)
   L.ret = Btn(L, "Return", 64, function()
     local m = UI.cur
-    if not m or not m.reply or m.returned then return end
+    if not m or not m.reply or m.returned or M.job then return end
+    M.Touch(m.i)
     ReturnInboxItem(m.i)
     UI.sel = nil
   end, "Sends it back to who sent it.")
   L.ret:SetPoint("LEFT", L.reply, "RIGHT", 6, 0)
   L.del = Btn(L, "Delete", 64, function()
     local m = UI.cur
-    if not m then return end
+    if not m or M.job then return end
     if m.item or m.money > 0 then
       if UI.delAt and GetTime() < UI.delAt then UI.delAt = nil
       else
@@ -378,6 +449,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
         return
       end
     end
+    M.Touch(m.i)
     DeleteInboxItem(m.i)
     UI.sel = nil
   end, "Throws the letter away.")
@@ -831,12 +903,16 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
         row.mail = m
         if m then
           row.icon:SetTexture(m.item and m.itemTex or m.icon or "Interface\\Icons\\INV_Letter_15")
-          row.icon:SetDesaturated(M.skip[m.sig] and M.skip[m.sig] ~= "other" and 1 or nil)
+          local why = m.rec and m.rec.why or M.skip[m.sig]
+          row.icon:SetDesaturated(why and why ~= "other" and 1 or nil)
+          if m.rec and m.rec.mark then
+            row.box.tick:SetVertexColor(Accent())
+            row.box.tick:Show()
+          else row.box.tick:Hide() end
           row.count:SetText(m.item and (m.count or 1) > 1 and m.count or "")
           local col = m.kind == "ah" and "|cffffd24d" or (m.kind == "player" and "|cffffffff" or "|cff9fd5ff")
           row.who:SetText(col .. m.sender .. "|r" .. (m.returned and "  |cffff8080sent back|r" or "")
             .. (m.read and "" or "  |cff40ff40new|r"))
-          local why = M.skip[m.sig]
           row.what:SetText((why and why ~= "other" and why ~= "kept") and ("|cffff8060" .. why .. "|r") or m.subject)
           row.days:SetText(DaysText(m.days))
           row.cash:SetText(m.cod > 0 and ("|cffff6060COD|r " .. M.Money(m.cod)) or (m.money > 0 and M.Money(m.money) or ""))
@@ -857,6 +933,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
       end
       Paint(cur)
       IN.collect.text:SetText(M.job and "Stop" or "Collect all")
+      local marked = M.Marked()
+      IN.markAll.text:SetText(marked > 0 and ("Unmark (" .. marked .. ")") or "Mark all")
+      IN.markAll.Off(n == 0 or M.job and true)
+      for _, b in ipairs({ IN.markTake, IN.markRet, IN.markDel }) do b.Off(marked == 0 or M.job and true) end
       UI.kind = UI.kind or S().kind or "all"
       for _, k in ipairs(UI.KINDS) do UI.kindBtn[k[1]].Lit(UI.kind == k[1]) end
     else
@@ -918,7 +998,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
     local g = rawget(_G, "MailFrame")
     if g and g:IsShown() then HideUIPanel(g) end
     f:Show()
-    UI.sel = nil
+    UI.sel, UI.lastMark, UI.markDelAt = nil, nil, nil
     UI.Open("inbox")
     if S().autocollect == "1" then M.Collect(S().kind or "all") end
   end

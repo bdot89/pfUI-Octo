@@ -9046,6 +9046,41 @@ do
       "the question names what UpsiUI does; No is remembered")
     ok(string.find(asked[table.getn(asked)] or "", "reload", 1, true), "a reload is offered after turning one off")
     pfUI_init.addons["pfQuest-master"] = nil
+    -- (29 Dec 2026, vibraloop) pfQuest with add-ons that need it is asked about too, and they go with it
+    do
+      local realDeps = GetAddOnDependencies
+      list = { { PFUI_RUN, 1 }, { "pfQuest", 1 }, { "pfQuest-turtle", 1, "pfQuest" }, { "pfExtend", 1, "pfQuest" },
+        { "MoreDrops", 1, "pfExtend" }, { "Off", nil, "pfQuest" }, { "BigWigs", 1 } }
+      _G.GetAddOnDependencies = function(i) return list[i][3] end
+      ok(table.concat(AC.NeededBy("pfQuest"), ",") == "pfQuest-turtle,pfExtend,MoreDrops", "what needs pfQuest: " .. table.concat(AC.NeededBy("pfQuest"), ","))
+      local said, off = nil, {}
+      pfUI.env.CreateQuestionDialog = function(text, yes, no, _, after)
+        if string.find(text, "pfExtend", 1, true) then said = text yes[2]() if after then after() end end
+      end
+      _G.DisableAddOn = function(id) off[id] = true end
+      AC.Check()
+      ok(said and string.find(said, "MoreDrops", 1, true) and off[2] and off["pfQuest-turtle"] and off["pfExtend"] and off["MoreDrops"] and not off["BigWigs"],
+        "pfQuest is asked about although others need it; Yes switches them off together")
+      local q = pfUI_config.questing.pfquest
+      pfUI_config.questing.pfquest = "0"
+      ok(table.getn(AC.Doubled()) == 0, "UpsiQuest switched off on purpose: pfQuest is left alone")
+      pfUI_config.questing.pfquest = q
+      -- /pfmem says whose it is
+      local lines, add, skip, addons = {}, DEFAULT_CHAT_FRAME.AddMessage, pfQuestOctoSkip, PFUI_LOADCLOCK.addons
+      DEFAULT_CHAT_FRAME.AddMessage = function(_, s) table.insert(lines, s) end
+      PFUI_LOADCLOCK.addons = { { "pfQuest", 92979 }, { UpsiUI_Folder, 53043 } }
+      _G.pfQuestOctoSkip = true
+      SlashCmdList.PFMEM()
+      local with = table.concat(lines, "\n")
+      lines = {}
+      _G.pfQuestOctoSkip = nil
+      SlashCmdList.PFMEM()
+      local without = table.concat(lines, "\n")
+      _G.pfQuestOctoSkip, PFUI_LOADCLOCK.addons, DEFAULT_CHAT_FRAME.AddMessage = skip, addons, add
+      ok(string.find(with, "not part of UpsiUI", 1, true) and string.find(with, "Needed by: pfQuest-turtle, pfExtend", 1, true)
+        and not string.find(without, "not part of UpsiUI", 1, true), "/pfmem says a separate pfQuest is not ours")
+      _G.GetAddOnDependencies = realDeps
+    end
     _G.GetNumAddOns, _G.GetAddOnInfo, pfUI.env.CreateQuestionDialog, _G.DisableAddOn = realNum, realInfo, realAsk, realDis
   end
 end

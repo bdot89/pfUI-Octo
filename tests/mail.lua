@@ -505,3 +505,123 @@ do
   _G.IsAddOnLoaded, _G.SendMailMailButton, _G.MailFrame, _G.PickupContainerItem = loaded, btn, frame, pick
   _G.TradeFrame = trade
 end
+
+-- (29 Dec 2026, user) marked mails: take, return or delete only those, twins and moving lists included
+do
+  local k2 = {}
+  for _, k in ipairs({ "GetInboxHeaderInfo", "GetInboxItem", "GetInboxNumItems", "GetInboxText", "TakeInboxItem", "TakeInboxMoney",
+    "DeleteInboxItem", "ReturnInboxItem", "GetTime", "event", "arg1", "ERR_ITEM_MAX_COUNT" }) do k2[k] = rawget(_G, k) end
+  local oldOpen, oldFree = M.open, M.FreeSlots
+  M.open, M.FreeSlots = true, function() return 50 end
+  local now, box, log, due, deaf = 9000, {}, "", nil, {}
+  _G.ERR_ITEM_MAX_COUNT = "too many"
+  _G.GetTime = function() return now end
+  _G.GetInboxNumItems = function() return table.getn(box) end
+  _G.GetInboxHeaderInfo = function(i)
+    local b = box[i]
+    if b then return "pack", "stat", "Upsilon", "Icecap", b.money or 0, b.cod or 0, 4, b.item and 1 or nil, 1, b.back, 1, not b.system and 1 or nil, nil end
+  end
+  _G.GetInboxItem = function(i) return box[i].item, "tex", 10, 1 end
+  _G.GetInboxText = function() return "" end
+  local function Do(letter, i, fn)
+    local b = box[i]
+    log = log .. letter .. b.id
+    if not deaf[b.id] then due = function() fn(b, i) end end
+  end
+  local function Gone(b, i) table.remove(box, i) end
+  _G.TakeInboxMoney = function(i) Do("g", i, function(b) b.money = 0 end) end
+  _G.TakeInboxItem = function(i)
+    if deaf[box[i].id] == "max" then
+      log = log .. "x" .. box[i].id
+      _G.event, _G.arg1 = "UI_ERROR_MESSAGE", "too many"
+      M.ev:GetScript("OnEvent")()
+      return
+    end
+    -- (an emptied letter goes with its item)
+    Do("i", i, Gone)
+  end
+  _G.DeleteInboxItem = function(i) Do("d", i, Gone) end
+  _G.ReturnInboxItem = function(i) Do("r", i, Gone) end
+  local function Fill(n)
+    box, deaf = {}, {}
+    for id = 1, n do box[id] = { id = id, item = "Icecap" } end
+    M.known, M.touched, M.job, M.pending, M.waitUntil = {}, nil, nil, nil, nil
+    M.List()
+  end
+  local function Run(what)
+    log, due = "", nil
+    M.DoMarked(what)
+    for _ = 1, 400 do
+      now = now + .1
+      if due then due() due = nil M.List() end
+      M.Step()
+      if not M.job then break end
+    end
+    return log
+  end
+  local function Mark(a, b, c, d)
+    for _, i in pairs({ a, b, c, d }) do M.known[i].mark = true end
+  end
+  local function Left()
+    local s = ""
+    for _, b in ipairs(box) do s = s .. b.id end
+    return s
+  end
+  Fill(6)
+  Mark(1, 3, 6)
+  ok(Run("return") == "r1r3r6" and Left() == "245" and M.Marked() == 0 and not M.job, "marked: three of six equal mails go back, no other (" .. log .. ", left " .. Left() .. ")")
+  Fill(5)
+  Mark(2, 4)
+  ok(Run("take") == "i2i4" and Left() == "135", "marked: only those are taken (" .. log .. ")")
+  Fill(4)
+  box[2].money = 50
+  Mark(2)
+  ok(Run("take") == "g2i2" and Left() == "134", "marked: gold and item of the marked one (" .. log .. ")")
+  Fill(4)
+  Mark(1, 4)
+  ok(Run("delete") == "d1d4" and Left() == "23", "marked: deleted (" .. log .. ")")
+  -- mails that will not go keep their mark and do not stop the rest
+  Fill(5)
+  deaf[1], box[2].cod, deaf[3] = "max", 500, true
+  Mark(1, 2, 3, 5)
+  ok(Run("take") == "x1i3i5" and Left() == "1234" and M.Marked() == 3 and not M.job, "marked: refused, C.O.D. and no answer stay marked, the rest come (" .. log .. ", " .. M.Marked() .. " marked)")
+  ok(M.known[1].why == "you hold the most of" and M.known[2].why == "cash on delivery" and M.known[3].why, "marked: each says why it stayed")
+  Fill(3)
+  box[1].back, box[2].system = 1, true
+  Mark(1, 2, 3)
+  ok(Run("return") == "r3" and Left() == "12", "marked: sent back once already, or from no player, is not sent back (" .. log .. ")")
+  -- the mark stays with its mail when one above it goes by a click in the letter
+  Fill(4)
+  Mark(3)
+  M.Touch(1)
+  table.remove(box, 1)
+  M.List()
+  ok(M.known[2].mark and M.Marked() == 1, "a mark moves up with its mail")
+  -- the window: tick, Shift + tick, the buttons
+  local UI = M.ui
+  local shift = rawget(_G, "IsShiftKeyDown")
+  Fill(12)
+  _G.pfMail:Show()
+  UI.Open("inbox")
+  local IN = UI.pages.inbox
+  ok(IN.markRet.off and UI.rows[1].mail and not UI.rows[1].box.tick:IsShown(), "nothing marked: the buttons are grey")
+  UI.Mark(UI.rows[2].mail)
+  UI.Mark(UI.rows[5].mail, true)
+  ok(M.Marked() == 4 and UI.rows[3].box.tick:IsShown() and not IN.markRet.off, "Shift + click marks everything in between (" .. M.Marked() .. ")")
+  UI.Mark(UI.rows[3].mail)
+  ok(M.Marked() == 3 and not UI.rows[3].box.tick:IsShown(), "a second click takes the mark off")
+  IN.markDel.fn()
+  ok(not M.job, "Delete marked asks first")
+  IN.markDel.fn()
+  ok(M.job and M.job.what == "delete", "a second click deletes")
+  M.job, M.pending = nil, nil
+  IN.markAll.fn()
+  ok(M.Marked() == 0, "Unmark takes every mark off")
+  IN.markAll.fn()
+  ok(M.Marked() == 12, "Mark all marks the whole inbox, not only the rows in sight")
+  _G.pfMail:Hide()
+  _G.IsShiftKeyDown = shift
+  M.known, M.touched, M.job, M.pending, M.waitUntil = {}, nil, nil, nil, nil
+  for k, v in pairs(k2) do _G[k] = v end
+  M.open, M.FreeSlots = oldOpen, oldFree
+end

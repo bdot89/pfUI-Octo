@@ -2770,3 +2770,16 @@ Three things, two of them ours since 24 Dec 2026.
 - Raymon (Execute without a target, Charge in Berserker Stance: only the icon gone, the key stays): most likely Action
   Bars > Highlights > "Not usable colour" with its opacity at 0. ClassicAPI shows a "?" for a macro whose conditions
   do not match, never an empty button. Not confirmed.
+
+### Marked mails (29 Dec 2026, user, NOT seen in game, released 2.1.11)
+- Tick box on every inbox row (or Ctrl + click; Shift + click on a box = a range), under the list: Mark all / Unmark (n),
+  Take marked, Return marked, Delete marked (second click within 3 s). M.DoMarked(what), StepMarked; same pace and time
+  limit as Collect all. Mails that will not go keep their mark and show why in red.
+- The game gives mails no id: M.Follow (run by M.List) walks the old and new list side by side and keeps one record per mail
+  (m.rec: mark, why). Call M.Touch(i) before taking / returning / deleting mail i, else equal mails can swap marks.
+
+### The separate pfQuest, said out loud (29 Dec 2026, vibraloop, NOT seen in game, released 2.1.11)
+- vibraloop's /pfmem: 90.8 MB "pfQuest", taken for UpsiQuest. The list shows real folder names (ADDON_LOADED): it is the
+  separate add-on, kept by pfExtend (its toc: Dependencies: pfQuest). addoncompat never asked about pfQuest when another
+  add-on needed it, and pfQuest-turtle always does. Now asked once, naming what goes off with it (NeededBy, also through
+  others); not asked when UpsiQuest is switched off in the options. /pfmem says whose pfQuest it is.

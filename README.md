@@ -250,6 +250,13 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.1.11
+
+No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- ✉️ **Mark mails:** tick mails in the inbox (or Ctrl + click them, Shift + click a box for a whole range), then take, return or delete only the marked ones with the buttons under the list. A mail that cannot go keeps its mark and says why, and the rest carry on.
+- 📚 **A separate pfQuest beside UpsiUI:** UpsiUI now tells you once when a separate pfQuest is switched on as well, also when other add-ons (pfExtend for example) need it, and offers to switch them off together so the built-in UpsiQuest takes over. That can free a lot of memory. `/upsimem` says whose it is (thanks vibraloop).
+
 ## 📜 New in 2.1.10
 
 No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.

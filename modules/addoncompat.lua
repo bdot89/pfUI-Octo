@@ -126,23 +126,33 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("addoncompat", function ()
   }
 
   -- (15 Nov 2026, Barbeque_Squirrel: turning pfQuest off also turned off add-ons that need it, such as an
-  -- OctoWoW quest / drop database, so mob drops left the map.) pfQuest is not offered for switching off
-  -- while an enabled add-on lists it as a dependency: pfUI's own copy stays off and theirs keeps working.
-  local function Needed(name)
-    if not GetAddOnDependencies then return false end
-    local want = string.lower(name)
-    for i = 1, GetNumAddOns() do
-      local _, _, _, enabled = GetAddOnInfo(i)
-      if enabled then
-        local deps = { GetAddOnDependencies(i) }
-        for _, d in pairs(deps) do
-          if type(d) == "string" and string.lower(d) == want then return true end
+  -- OctoWoW quest / drop database, so mob drops left the map.) The add-ons that cannot run without <name>, and those
+  -- that need them in turn.
+  -- (29 Dec 2026, vibraloop: 90 MB of pfQuest beside UpsiUI, and sure it was ours) pfQuest was not asked about at all when
+  -- something needed it, and pfQuest-turtle always does: nobody ever heard that two were installed. Asked once now, and
+  -- the question names what goes with it.
+  local function NeededBy(name)
+    local out, seen = {}, { [string.lower(name)] = true }
+    if not GetAddOnDependencies then return out end
+    local more = true
+    while more do
+      more = false
+      for i = 1, GetNumAddOns() do
+        local n, _, _, enabled = GetAddOnInfo(i)
+        if n and enabled and enabled ~= 0 and not seen[string.lower(n)] then
+          for _, d in pairs({ GetAddOnDependencies(i) }) do
+            if type(d) == "string" and seen[string.lower(d)] and not seen[string.lower(n)] then
+              seen[string.lower(n)] = true
+              table.insert(out, n)
+              more = true
+            end
+          end
         end
       end
     end
-    return false
+    return out
   end
-  octoconflict["pfquest"][1] = function() return not Needed("pfQuest") end
+  octoconflict["pfquest"][1] = function() return not (C.questing and C.questing.pfquest == "0") end
 
   local function Plain(name)
     local n = string.lower(name or "")
@@ -234,9 +244,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("addoncompat", function ()
         return
       end
       local text
+      local needs = octo and NeededBy(name) or {}
       if octo then
         text = string.format(T["\"|cff33ffcc%s|r\" is already built into UpsiUI:"], name) .. "\n|cffffd100"
           .. T[octo[3]] .. "|r\n\n" .. T["Running both can show things twice or make them fight."] .. "\n"
+          .. (needs[1] and (T["These add-ons need it and are switched off with it:"] .. "\n|cffffffff" .. table.concat(needs, ", ") .. "|r\n") or "")
           .. T["Do you want to disable the addon?"]
       else
         text = string.format(T["Every feature that \"|cff33ffcc%s|r\" offers is already built into UpsiUI."], name) .. "\n"
@@ -253,6 +265,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("addoncompat", function ()
           end
 
           DisableAddOn(id)
+          for _, n in ipairs(needs) do DisableAddOn(n) end
           require_reload = true
         end},
         {T["No"], function()
@@ -298,6 +311,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("addoncompat", function ()
   -- pfUI Octo: the list, and asking again about the ones answered "No" before (Quality of Life page)
   pfUI.addoncompat = {
     Plain = Plain,
+    NeededBy = NeededBy,
     octo = octoconflict,
     -- the switched-on add-ons that pfUI Octo already does: { { name, what }, ... }
     Doubled = function()

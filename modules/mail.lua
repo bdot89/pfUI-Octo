@@ -211,7 +211,57 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail", "vanilla", function (
       local m = M.Header(i)
       if m then table.insert(out, m) end
     end
+    M.Follow(out)
     return out
+  end
+
+  -- (29 Dec 2026, user: "mark mails then we can mass return them ... or only take the marked ones") every mail has a
+  -- record (m.rec) that stays with it while the list moves, so a mark never slides to the mail that takes its place.
+  -- The game gives mails no id: the old list and the new one are walked side by side (sender, subject, item, time left).
+  M.known = {}
+  function M.Follow(list)
+    local old, now = M.known, GetTime() / 86400
+    local n = table.getn(list)
+    -- (a run is on and the list is empty for a moment: it is still loading)
+    if n == 0 and M.job and table.getn(old) > 1 then return end
+    -- mails that look the same: the one we last did something to is the one that went
+    if n < table.getn(old) and M.touched then
+      for k = 1, table.getn(old) do
+        if old[k] == M.touched then table.remove(old, k) break end
+      end
+      M.touched = nil
+    end
+    local at, known = 1, {}
+    for _, m in ipairs(list) do
+      local ends, rec = now + m.days, nil
+      for k = at, table.getn(old) do
+        local r = old[k]
+        if r.sender == m.sender and r.subject == m.subject and math.abs(r.ends - ends) < .02
+          and (not m.item or r.item) and (not m.itemName or not r.itemName or m.itemName == r.itemName) then
+          rec, at = r, k + 1
+          break
+        end
+      end
+      rec = rec or {}
+      rec.i, rec.sender, rec.subject, rec.ends = m.i, m.sender, m.subject, ends
+      rec.item, rec.itemName = m.item, m.itemName
+      m.rec = rec
+      table.insert(known, rec)
+    end
+    M.known = known
+  end
+  -- something is about to be done to the mail at i
+  function M.Touch(i)
+    for _, r in ipairs(M.known) do if r.i == i then M.touched = r end end
+  end
+  function M.Marked()
+    local n = 0
+    for _, r in ipairs(M.known) do if r.mark then n = n + 1 end end
+    return n
+  end
+  function M.MarkAll(on)
+    for _, r in ipairs(M.known) do r.mark = on and true or nil end
+    if M.onChange then M.onChange() end
   end
   -- how the mail at i looks now: a change means the game answered
   local function State(i)
@@ -248,7 +298,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail", "vanilla", function (
     local parts = {}
     if j.gold > 0 then table.insert(parts, M.Money(j.gold)) end
     if j.items > 0 then table.insert(parts, j.items .. (j.items == 1 and " item" or " items")) end
-    local s = table.getn(parts) > 0 and ("Collected " .. table.concat(parts, " and ")) or "Nothing to collect"
+    local s = j.what == "return" and ("Mails sent back: " .. j.done)
+      or j.what == "delete" and ("Mails deleted: " .. j.done)
+      or table.getn(parts) > 0 and ("Collected " .. table.concat(parts, " and ")) or "Nothing to collect"
     if j.skipped > 0 then
       local why = {}
       for w, n in pairs(j.why) do table.insert(why, n .. " " .. w) end
@@ -276,10 +328,92 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail", "vanilla", function (
     end
   end
   M.SkipMail = Skip
+  -- the marked mails only, one after the other: what = "take" | "return" | "delete". A mail that will not go keeps its
+  -- mark and says why; the rest still go.
+  function M.DoMarked(what)
+    if not M.open or M.job then return end
+    M.List()
+    local queue = {}
+    for _, r in ipairs(M.known) do
+      r.why = nil
+      if r.mark then table.insert(queue, r) end
+    end
+    if table.getn(queue) == 0 then return end
+    M.pending = nil
+    M.job = { kind = "marked", what = what, queue = queue, k = 1, done = 0, gold = 0, items = 0, deleted = 0, skipped = 0,
+      full = false, why = {} }
+    if M.onChange then M.onChange() end
+  end
+  local function Left(j, why)
+    local r = j.queue[j.k]
+    if r then r.why = why end
+    j.skipped = j.skipped + 1
+    j.why[why] = (j.why[why] or 0) + 1
+    j.k = j.k + 1
+    M.pending = nil
+  end
+  M.LeftMail = Left
+  local function StepMarked(j)
+    local now, p = GetTime(), M.pending
+    if not p and M.waitUntil and now < M.waitUntil then return end
+    local list = M.List()
+    local r = j.queue[j.k]
+    if not r then M.Stop() return end
+    local m
+    for _, h in ipairs(list) do if h.rec == r then m = h end end
+    if p then
+      local answered = not m or (p.what == "money" and m.money == 0) or (p.what == "item" and not m.item)
+      if not answered then
+        if now > p.limit then Left(j, p.what == "item" and "it would not come out" or "no answer") end
+        return
+      end
+      if p.what == "money" then j.gold = j.gold + p.amount
+      elseif p.what == "item" then j.items = j.items + (p.count or 1) end
+      M.pending = nil
+      M.waitUntil = now + (tonumber(S().gap) or .45) + math.random() * .15
+      if not m then j.done = j.done + 1 j.k = j.k + 1 end
+      return
+    end
+    -- (it went by itself, or somebody else's click took it)
+    if not m then j.k = j.k + 1 return end
+    local what, amount
+    if j.what == "return" then
+      if not m.reply or m.gm then Left(j, "cannot be sent back") return end
+      if m.returned then Left(j, "already sent back once") return end
+      what = "return"
+    elseif m.cod > 0 then Left(j, "cash on delivery") return
+    elseif j.what == "delete" then what = "delete"
+    elseif m.gm then Left(j, "from a GM") return
+    elseif m.money > 0 then what, amount = "money", m.money
+    elseif m.item then
+      if j.full or M.FreeSlots() <= (tonumber(S().reserve) or 0) then
+        j.full = true
+        Left(j, "bags full")
+        return
+      end
+      what = "item"
+    elseif Deletable(m) then what = "delete"
+    else
+      -- emptied, the letter stays
+      r.mark = nil
+      j.done, j.k = j.done + 1, j.k + 1
+      return
+    end
+    M.Touch(m.i)
+    -- (before the call: the game may answer inside it)
+    M.pending = { i = m.i, mail = m, what = what, amount = amount, count = m.count, limit = now + (tonumber(S().wait) or 2.5) }
+    if what == "return" then ReturnInboxItem(m.i)
+    elseif what == "delete" then DeleteInboxItem(m.i)
+    else
+      GetInboxText(m.i)
+      if what == "money" then TakeInboxMoney(m.i) else TakeInboxItem(m.i) end
+    end
+  end
   -- one step: the top-most wanted mail gets its gold, then its item, then (empty) is deleted
   function M.Step()
     local j = M.job
     if not j or not M.open then return end
+    if j.queue then StepMarked(j) return end
     local now = GetTime()
     local p = M.pending
     if p then
@@ -314,6 +448,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail", "vanilla", function (
         elseif m.gm then Skip(m, "from a GM")
         elseif Wanted(m, j.kind) then
           local what, amount
+          M.Touch(i)
           if m.money > 0 then
             GetInboxText(i)
             TakeInboxMoney(i)
@@ -355,6 +490,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail", "vanilla", function (
       return false
     end
     if GetInboxText then GetInboxText(i) end
+    M.Touch(i)
     TakeInboxItem(i)
     if M.onNote then M.onNote("Paid " .. M.Money(m.cod) .. " for " .. (m.subject ~= "" and m.subject or "the item") .. ".") end
     return true
@@ -552,6 +688,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail", "vanilla", function (
         M.StopSend("Mailbox closed: sent " .. s.sent .. " of " .. table.getn(s.queue) .. (s.waiting and " (the last one may have gone too)." or "."))
       end
       M.job, M.pending, M.sending = nil, nil, nil
+      M.known, M.touched = {}, nil -- (the marks go with the visit)
       if M.onHide then M.onHide() end
     elseif event == "MAIL_INBOX_UPDATE" then
       M.dirty = true
@@ -585,7 +722,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail", "vanilla", function (
         or (ERR_MAIL_DATABASE_ERROR and arg1 == ERR_MAIL_DATABASE_ERROR)) then
         -- (the marks case: "You can't carry any more of those" - that mail waits, the rest goes on)
         if arg1 == ERR_INV_FULL and M.job then M.job.full = true end
-        Skip(p.mail, arg1 == ERR_ITEM_MAX_COUNT and "you hold the most of" or (arg1 == ERR_INV_FULL and "bags full" or "refused"))
+        local why = arg1 == ERR_ITEM_MAX_COUNT and "you hold the most of" or (arg1 == ERR_INV_FULL and "bags full" or "refused")
+        if M.job and M.job.queue then M.LeftMail(M.job, why) else Skip(p.mail, why) end
         M.pending = nil
       elseif M.sending and M.sending.waiting and (arg1 == ERR_MAIL_TO_SELF or arg1 == ERR_PLAYER_WRONG_FACTION
         or arg1 == ERR_MAIL_TARGET_NOT_FOUND or arg1 == ERR_MAIL_REACHED_CAP or arg1 == ERR_NOT_ENOUGH_MONEY) then
