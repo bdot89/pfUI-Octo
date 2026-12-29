@@ -361,6 +361,14 @@ pfUI:RegisterModule("turtle-wow", "vanilla", function ()
     end)
   end
 
+  -- (29 Dec 2026, Лев: "Blizzard_TradeSkillUI.lua:191: attempt to perform arithmetic on local `skillOffset'", First Aid) the
+  -- client's recipe list has an OnLoad of its own, so the template's never sets where the list starts. A redraw that comes
+  -- before the window's first Show is done finds nil. (OctoWoW's Enchanting window says "or 0" there, this one does not.)
+  HookAddonOrVariable("Blizzard_TradeSkillUI", function()
+    local list = _G.TradeSkillListScrollFrame
+    if list and not list.offset then list.offset = 0 end
+  end)
+
   -- rearrange twow's profession window additions
   HookAddonOrVariable("Blizzard_TradeSkillUI", function()
     if TradeSkillSkillCheckButton and pfUI.skin["Profession"] and pfUI_config["disabled"]["skin_Profession"] ~= "1" then

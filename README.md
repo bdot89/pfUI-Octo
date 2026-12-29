@@ -250,6 +250,13 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.1.13
+
+No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.
+
+- 💬 **Chat starting halfway up the window:** the likely cause is empty messages, which take up lines you cannot see, so they are left out now. If it still happens to you, type `/upsichat` and send a picture of what it says (thanks Not and Barbeque_Squirrel).
+- 🩹 **Error when opening First Aid or another profession:** the window could stop with an error in `Blizzard_TradeSkillUI.lua`; it should open normally now (thanks Лев).
+
 ## 📜 New in 2.1.12
 
 No new files since 2.1.0: `/reload` is enough. Coming from an older version, close the game completely first.

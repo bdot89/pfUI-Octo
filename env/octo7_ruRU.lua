@@ -582,5 +582,8 @@ add({
 ["777 is as far as the game was made for."] = "Игра рассчитана не больше чем на 777.",
 ["the view distance could not be changed. Close the game and set farclip to 777 in WTF\\Config.wtf."] = "не удалось изменить дальность обзора. Закройте игру и укажите farclip 777 в WTF\\Config.wtf.",
 ["view distance set to 777. If a launcher or tweak raises it, turn it down there too."] = "дальность обзора теперь 777. Если её повышает лаунчер или твик, уменьшите её и там.",
+["  text %s to %s, box %s to %s"] = "  текст: от %s до %s, рамка: от %s до %s",
+["  empty messages left out: %s%s"] = "  пропущено пустых сообщений: %s%s",
+[" (last: %s)"] = " (последнее: %s)",
 })
 ]])

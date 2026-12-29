@@ -10,6 +10,23 @@ local shown = 0
 local Add, wasID = pfUI.chat.AddLine, f.GetID
 f.GetID = function() return id end
 f.HookAddMessage = function() shown = shown + 1 end
+-- (29 Dec 2026, "chat starting halfway through") messages with nothing to read take no line
+do
+  db[id] = {}
+  local n, last = 0, nil
+  f.HookAddMessage = function(_, t) n = n + 1 last = t end
+  local before = pfUI.chat.blank or 0
+  for _, t in ipairs({ "", " ", "\n", "|cffff0000|r", "|cffffffff \n |r" }) do Add(f, t, 1, 1, 1) end
+  ok(n == 0 and pfUI.chat.blank == before + 5 and table.getn(db[id]) == 0, "empty messages: no line, not saved, counted")
+  ok(pfUI.chat.Readable("Welcome\n\n\n") == "Welcome" and pfUI.chat.Readable("|cffff0000Hi\n\n|r") == "|cffff0000Hi|r", "empty lines at the end of a message go")
+  ok(pfUI.chat.Readable("One\nTwo") == "One\nTwo" and pfUI.chat.Readable("  two spaces") == "  two spaces", "the rest of a message stays as it is")
+  f.pfCombatLog = true
+  Add(f, "", 1, 1, 1)
+  Add(f, "You hit.", 1, 1, 1)
+  ok(n == 1 and last == "You hit.", "the combat log too")
+  f.pfCombatLog = nil
+  f.HookAddMessage = function() shown = shown + 1 end
+end
 db[id] = {}
 for i = 1, 29 do db[id][i] = "13 September " .. i end
 f.pfCombatLog = true

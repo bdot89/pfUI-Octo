@@ -2789,3 +2789,12 @@ Three things, two of them ours since 24 Dec 2026.
   (0xC962C0, see DmorphOcto history 2.8.4). perf-pc.lua: PC.TooFar, PC.FixFar, PC.WarnFar (StaticPopup 3 s after login,
   "Leave it" remembered per distance in pfUI_cache.farclipok), a red line on the Performance page, Go back to before never
   above 777. The raid graphics' kept value (perfsaved.farclip) is put right too.
+
+### First Aid: Blizzard_TradeSkillUI.lua:191 skillOffset nil (29 Dec 2026, Лев, NOT seen in game, released 2.1.13)
+- patch-4's TradeSkillListScrollFrame has its own OnLoad, which replaces the template's ScrollFrame_OnLoad (offset = 0). A redraw
+  before TradeSkillFrame_Show reaches SetOffset fails; CraftUI has "or 0". turtle-wow.lua sets offset 0 when the add-on loads.
+
+### Chat starting halfway up (29 Dec 2026, Not + Barbeque_Squirrel, cause NOT confirmed, NOT seen in game, released 2.1.13)
+- WoW.exe 0x788750: the newest line always hangs at the message frame's bottom, an empty text counts as a line. The picture's gap = 6
+  lines, so probably empty messages. chat.lua pfUI.chat.Readable drops them; /pfchat says how many, from which event, and text
+  window against box (if those differ: the window's size is the cause instead).

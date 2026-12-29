@@ -529,6 +529,12 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
           tostring(f:IsShown() and true or false), par and par:GetName() or "?", tostring(a), rel and rel.GetName and rel:GetName() or "?", x or 0, y or 0))
       end
     end
+    -- (29 Dec 2026) the text's window against the box it stands in, and the empty messages left out
+    local f, box = sel or _G.ChatFrame1, pfUI.chat.left
+    if f and f.GetBottom and f:GetBottom() and box:GetBottom() then
+      DEFAULT_CHAT_FRAME:AddMessage(string.format("  text %.0f to %.0f, box %.0f to %.0f", f:GetBottom(), f:GetTop() or 0, box:GetBottom(), box:GetTop() or 0))
+    end
+    DEFAULT_CHAT_FRAME:AddMessage("  empty messages left out: " .. (pfUI.chat.blank or 0) .. (pfUI.chat.blankFrom and (" (last: " .. pfUI.chat.blankFrom .. ")") or ""))
     pfUI.chat.FixDock(true)
   end
   local dockCheck = CreateFrame("Frame")
@@ -971,8 +977,28 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
     for i = table.getn(saved), 1, -1 do table.remove(saved, i) end
   end
 
+  -- (29 Dec 2026, Not + Barbeque_Squirrel: "chat starting halfway through") the game hangs the newest line at the window's
+  -- bottom, and a message with nothing in it is a line too: six of them = the chat ends halfway up. Messages with nothing to
+  -- read are left out, and empty lines at the end of one go. /pfchat says how many and what the last one was.
+  function pfUI.chat.Readable(text)
+    local plain = string.gsub(string.gsub(text, "|c%x%x%x%x%x%x%x%x", ""), "|r", "")
+    if not string.find(plain, "%S") then return end
+    if string.find(text, "[\r\n]") then
+      text = string.gsub(text, "%s*[\r\n]%s*$", "")
+      text = string.gsub(text, "%s*[\r\n]%s*|r%s*$", "|r")
+    end
+    return text
+  end
+
   local function AddMessage(frame, text, a1, a2, a3, a4, a5)
     if not text then return end
+    local shown = pfUI.chat.Readable(text)
+    if not shown then
+      pfUI.chat.blank = (pfUI.chat.blank or 0) + 1
+      pfUI.chat.blankFrom = type(_G.event) == "string" and _G.event or "?"
+      return
+    end
+    text = shown
 
     -- skip chat parsing on combat log
     if frame.pfCombatLog then

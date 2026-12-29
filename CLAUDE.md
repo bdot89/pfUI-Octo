@@ -293,3 +293,5 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2774: Marked mails: take / return / delete only the ticked ones (M.Follow, M.Touch, M.DoMarked; 29 Dec 2026, NOT seen in game, released 2.1.11)
 - L2781: Separate pfQuest beside UpsiUI: asked about although others need it, /pfmem says whose it is (NeededBy in addoncompat.lua; 29 Dec 2026, NOT seen in game, released 2.1.11)
 - L2787: View distance above 777 = crash #132 near 0069C7xx, warning + one-click fix (PC.TooFar / FixFar / WarnFar in perf-pc.lua; 29 Dec 2026, NOT seen in game, released 2.1.12)
+- L2793: Profession window error skillOffset nil (TradeSkillListScrollFrame.offset in turtle-wow.lua; 29 Dec 2026, NOT seen in game, released 2.1.13)
+- L2797: Chat starting halfway up: empty messages dropped (pfUI.chat.Readable, /pfchat; 29 Dec 2026, cause not confirmed, released 2.1.13)
