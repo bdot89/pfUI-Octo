@@ -371,7 +371,7 @@ pfUI_translation = {}
 -- not English). They came as 4.6 MB of plain text at every login before, thrown away again. What such a file holds:
 --   "game"  locales_*: the client's own language, at once (PFUI_ALL_LOCALES: all, for the tests)
 --   "text"  translations_* and octo*_*: the language picked in the options (pfUI.langpick); more words join its list
-pfUI.LANGS = { deDE = 1, esES = 1, frFR = 1, koKR = 1, ruRU = 1, zhCN = 1, zhTW = 1 }
+pfUI.LANGS = { deDE = 1, esES = 1, frFR = 1, huHU = 1, koKR = 1, ruRU = 1, zhCN = 1, zhTW = 1 }
 function pfUI_LangFile(lang, kind, src)
   if kind == "game" then
     if GetLocale() ~= lang and not PFUI_ALL_LOCALES then return end

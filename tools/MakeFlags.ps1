@@ -2,7 +2,7 @@ param([string]$OutDir = (Join-Path $PSScriptRoot "..\img\flags"))
 # Draws the language flags of the options window's title row (modules/octo-options.lua,
 # O.Flags): our own simple drawings of eight national flags, 64 x 64 uncompressed 32-bit
 # TGA with the flag in the top 64 x 40 (the rest clear), 4 x 4 samples per pixel.
-#   enUS (United Kingdom)  deDE  frFR  esES  ruRU  koKR  zhCN  zhTW
+#   enUS (United Kingdom)  deDE  frFR  esES  huHU  ruRU  koKR  zhCN  zhTW
 #   powershell -ExecutionPolicy Bypass -File tools\MakeFlags.ps1
 
 $src = @"
@@ -84,6 +84,7 @@ public static class Flag {
             || InStar(x, y, 27.5, 15.5, 2.4) || InStar(x, y, 23, 20.5, 2.4)) col = C(255, 222, 0);
         return col;
       }
+      case "huHU": return y < 40.0 / 3 ? C(205, 42, 62) : y < 80.0 / 3 ? C(255, 255, 255) : C(67, 111, 77);
       case "zhTW": {
         int[] col = C(254, 0, 0);
         if (x < 32 && y < 20) {
@@ -128,7 +129,7 @@ public static class Flag {
 "@
 Add-Type -TypeDefinition $src
 New-Item -ItemType Directory -Force $OutDir | Out-Null
-foreach ($f in "enUS", "deDE", "frFR", "esES", "ruRU", "koKR", "zhCN", "zhTW") {
+foreach ($f in "enUS", "deDE", "frFR", "esES", "huHU", "ruRU", "koKR", "zhCN", "zhTW") {
   [Flag]::Write((Join-Path $OutDir ($f + ".tga")), $f)
 }
 Get-ChildItem $OutDir -Filter *.tga | ForEach-Object { "{0,-12} {1,7} bytes" -f $_.Name, $_.Length }

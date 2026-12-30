@@ -41,12 +41,20 @@ try {
   # the packed names, spells and quest texts of the Russian add-ons beside this folder
   & $exe "tests/langpack.lua" | Select-Object -Last 3
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  # the Hungarian quests (30 Dec 2026)
+  & $exe "tests/hungarian.lua" | Select-Object -Last 3
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   # ... and the whole add-on in Russian: nothing translated is kept as data or sent to other players
   $env:PFUI_LANG = "ruRU"
   & $exe "tests/run.lua" | Select-Object -Last 5
   $russian = $LASTEXITCODE
   Remove-Item Env:PFUI_LANG
   if ($russian -ne 0) { exit $russian }
+  $env:PFUI_LANG = "huHU"
+  & $exe "tests/run.lua" | Select-Object -Last 5
+  $hungarian = $LASTEXITCODE
+  Remove-Item Env:PFUI_LANG
+  if ($hungarian -ne 0) { exit $hungarian }
   # UpsiQuest switched off with its own chat hook, in English and in Russian: every chat line still comes (26 Dec 2026)
   $env:PFUI_QUESTOFF = "1"
   & $exe "tests/run.lua" | Select-Object -Last 3

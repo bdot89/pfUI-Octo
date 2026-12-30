@@ -17,6 +17,8 @@ tools/pfquest.patch -text
 ondemand/UpsiUI_ruRU/words.lua -text
 ondemand/UpsiUI_ruRU/names.lua -text
 ondemand/UpsiUI_ruRU_Texts/texts.lua -text
+ondemand/UpsiUI_huHU/names.lua -text
+ondemand/UpsiUI_huHU_Texts/texts.lua -text
 tools/link-ondemand.sh text eol=lf
 
 # (25 Dec 2026) sources of the language add-ons (ondemand\UpsiUI_<lang>, which ARE in the zips): not in the release zips
@@ -26,4 +28,6 @@ env/game_ruRU.lua export-ignore
 env/world_ruRU.lua export-ignore
 env/emotes_ruRU.lua export-ignore
 env/octo6_ruRU.lua export-ignore
+env/octo7_huHU.lua export-ignore
+env/octo6_huHU.lua export-ignore
 env/octo7_ruRU.lua export-ignore

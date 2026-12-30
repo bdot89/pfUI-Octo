@@ -72,7 +72,7 @@ see "Roadmap" below.
   modules/gui.lua (`CreateConfig`, `CreateGUIEntry`).
 - Widgets (25 Dec 2026): all share ONE metatable whose __index is a C FUNCTION, not a table of methods: never write methods into it (api\translate.lua Hook wraps it).
 - Texts (25 Dec 2026): write plain English; api\translate.lua translates when drawn. A translated word is never a table key, never compared with
-  the game text and never sent to other players. A new text needs Russian too (`perl tools/Missing.pl ruRU`; tests\russian.lua fails without it), then `perl tools/MakeLangPack.pl ruRU words`.
+  the game text and never sent to other players. A new text needs Russian and Hungarian (env\octo7_*.lua; `perl tools/Missing.pl ruRU`; tests\russian.lua fails without it), then `perl tools/MakeLangPack.pl ruRU words`.
 - Previews must be bright and sharp (user, 8 Nov 2026, angry after the third dark one). They draw in
   FULLSCREEN, often on frame levels 1-4 (pfUI's plates / cast bars): NEVER put a fill, panel or texture
   on a frame that lies above them (W.ZoomBox's clip / canvas, a pin's child frame). A box's dark fill is
@@ -295,3 +295,5 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2787: View distance above 777 = crash #132 near 0069C7xx, warning + one-click fix (PC.TooFar / FixFar / WarnFar in perf-pc.lua; 29 Dec 2026, NOT seen in game, released 2.1.12)
 - L2793: Profession window error skillOffset nil (TradeSkillListScrollFrame.offset in turtle-wow.lua; 29 Dec 2026, NOT seen in game, released 2.1.13)
 - L2797: Chat starting halfway up: empty messages dropped (pfUI.chat.Readable, /pfchat; 29 Dec 2026, cause not confirmed, released 2.1.13)
+- L2802: Hungarian: vibraloop's quests, UpsiUI's own texts, chat translator, lists still open (lang\huHU, env\octo7_huHU.lua, TL.NAMESEN, tools\QuestTsv.pl, MakeLangPack.pl huHU own, tests\hungarian.lua; 30 Dec 2026, NOT seen in game, released 2.2.0)
+- L2818: Postie beside UpsiUI: our mailbox steps aside, Octo Installer row by SHA-256, what of its code we may use (MAILERS in api\api.lua; 30 Dec 2026, stepping aside NOT seen in game, released 2.2.0)

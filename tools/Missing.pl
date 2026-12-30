@@ -5,7 +5,7 @@
 use strict; use warnings; use utf8; use open qw(:std :utf8);
 my ($lang, $dir, $parts) = @ARGV; die "perl tools/Missing.pl <lang> [<folder> [<parts>]]\n" unless $lang; $parts ||= 1;
 my $tmp = ($ENV{TEMP} || '/tmp') . "/upsi-missing-$$"; $tmp =~ s{\\}{/}g; mkdir $tmp or die $!;
-my @f = grep { !m{^(tests|tools|docs|env|pfquest/db|octorank/Locales)/|adverts-words|changelog|search-index|updatenotes|-toc} } split /\n/, `git ls-files -co --exclude-standard "*.lua"`;
+my @f = grep { !m{^(tests|tools|docs|env|ondemand/UpsiUI_(?:Client|[a-z]{2}[A-Z]{2}(?:_Texts)?)|pfquest/db|octorank/Locales)/|adverts-words|changelog|search-index|updatenotes|-toc} } split /\n/, `git ls-files -co --exclude-standard "*.lua"`;
 my (@w, @p); my $i = 0; push @{ $w[$i++ % 8] }, $_ for @f;
 for my $n (0 .. $#w) { my $pid = fork; if (!$pid) { open STDOUT, '>', "$tmp/$n.tsv"; exec 'perl', 'tools/Texts.pl', @{ $w[$n] } } push @p, $pid }
 waitpid $_, 0 for @p;
@@ -13,7 +13,7 @@ system "cat $tmp/?.tsv > $tmp/all.tsv";
 $ENV{MISS_DIR} = $tmp; $ENV{MISS_LANG} = $lang;
 system('../DmorphOcto/tools/LuaHost/bin/LuaHost.exe', 'tools/Missing.lua') == 0 or die "Missing.lua failed";
 my (%only, @r);
-if (open my $h, '<', 'docs/english-only.txt') { while (<$h>) { s/\r?\n//; $only{$_} = 1 } }
+for my $f ('docs/english-only.txt', "docs/english-only-$lang.txt") { if (open my $h, '<', $f) { while (<$h>) { s/\r?\n//; $only{$_} = 1 } } }
 open my $n, '<', "$tmp/need.tsv" or die;
 while (<$n>) {
   s/\r?\n//; my ($at, $sink, $t) = split /\t/, $_, 3; next if $only{$t};

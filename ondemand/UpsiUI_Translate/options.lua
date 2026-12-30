@@ -49,7 +49,7 @@ function T.Page(p, O, W)
   W.Buttons(p, row)
   W.Card(p, "How to use it", { tip = "Reading works by itself; writing is one click." })
   W.Note(p, "Reading: nothing to do. A line in another language gets its translation right under it.")
-  W.Note(p, "Writing: type your message, click the small button at the typing box (RU, ZH or EN), read it, press Enter. Click the button again to get your own words back.")
+  W.Note(p, "Writing: type your message, click the small button at the typing box (RU, ZH, HU or EN), read it, press Enter. Click the button again to get your own words back.")
   local mine, out = { { key = "", label = "Same as UpsiUI" } }, { { key = "", label = "The one they use" } }
   for _, l in ipairs(T.Offers()) do
     table.insert(mine, { key = l[1], label = l[2] })
@@ -58,10 +58,7 @@ function T.Page(p, O, W)
   W.Card(p, "Languages", { tip = "Which language you read, and which you write to others." })
   Drop("I read", nil, mine, "lang")
   Drop("I write to others in", "The one they use: the last other language heard from that player or in that channel.", out, "out")
-  -- (our server has no second language with Latin letters yet)
-  if T.Engine() == "google" then
-    Chk("Other languages with my alphabet", "German, French, Spanish and so on for an English reader. Off: only other alphabets, like Russian or Chinese.", "latin")
-  end
+  Chk("Other languages with my alphabet", "Hungarian for an English reader, for example. Off: only other alphabets, like Russian or Chinese.", "latin")
   W.Card(p, "What is translated", { tip = "Only the ticked kinds are listened to and sent to the translation service." })
   Chk("Say and yell", nil, "say")
   Chk("Channels", "General, Trade, World and the others.", "channel")

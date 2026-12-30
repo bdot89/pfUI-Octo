@@ -2798,3 +2798,26 @@ Three things, two of them ours since 24 Dec 2026.
 - WoW.exe 0x788750: the newest line always hangs at the message frame's bottom, an empty text counts as a line. The picture's gap = 6
   lines, so probably empty messages. chat.lua pfUI.chat.Readable drops them; /pfchat says how many, from which event, and text
   window against box (if those differ: the window's size is the cause instead).
+
+### Hungarian: vibraloop's quest translation (30 Dec 2026, NOT seen in game, NEW FILES = "Add languages.bat" + full restart, released 2.2.0)
+- He sent it for the separate pfQuest (db\huHU, 11,095 records, titles + objectives + descriptions, machine-made, names left English). Ours is the
+  Russian way: lang\huHU\names.tsv + texts.tsv (tools\QuestTsv.pl reads his folder) -> `perl tools/MakeLangPack.pl huHU own` -> ondemand\UpsiUI_huHU
+  (titles) + _Texts (1.8 MB, read at the first quest). Titles, objectives, descriptions.
+- 456 titles that are also an interface word, an item, a creature or a spell stay English: a title is translated wherever it is drawn. Texts the older list
+  cut at 511 characters are left out. A correction: his line in the .tsv, then MakeLangPack. TL.FONTS.huHU: fonts without long o / u; Myriad-Pro instead.
+- UpsiUI itself, the game's windows and the emotes: 21,950 texts, env\octo6_huHU.lua (made by tools\PutWords.pl from numbered lists, twelve helpers, rules
+  lang\RULES-huHU.md) + env\octo7_huHU.lua (by hand: new texts go HERE), then `perl tools/MakeLangPack.pl huHU words`. Stays English: docs\english-only-huHU.txt.
+  tests\russian.lua checks both languages: a new text needs Russian AND Hungarian now (`perl tools/Missing.pl huHU`).
+- Items, creatures, places and spells stay English (vibraloop's choice), so "Bag %s" would have made nonsense of "Bag of ...": TL.NAMESEN lets such a one-word
+  pattern take only a number or a known word. Checked over 57,123 names of the game.
+- STILL ENGLISH, waiting for vibraloop: hand-in texts, short goals, NPC talk, books, spell descriptions. Lists: AddOns\UpsiUI-Hungarian-lists (tools\TodoTexts.pl; keep
+  the todo folder, the answers go by its numbers). His done\ files: `perl tools/TakeTexts.pl huHU <todo> <done>`, then `perl tools/MakeLangPack.pl huHU own`.
+- Chat translator: Hungarian on our server (live 30 Dec) and in ondemand\UpsiUI_Translate: hu pairs, detection by words and long o / u, three test lines. "Other
+  languages with my alphabet" shows for our server too now.
+
+### Postie beside UpsiUI (30 Dec 2026, Postie 0.6.2 seen in game with our mailbox switched OFF by hand; the automatic stepping aside NOT seen in game, released 2.2.0)
+- Apollyx's (vibraloop's) mail add-on. "Postie" in MAILERS (api\api.lua): while it is on for the character our mailbox, its hooks and OctoLazy's right-click stand
+  aside, also before its window is loaded (Postie itself starts at login, only Postie_Mailbox waits). Not in addoncompat.lua on purpose: no "already built in".
+- Octo Installer 3.7.0 offers the official zip (gitlab.com/apollyx/postie-releases) as an unticked row, one release by SHA-256: test a new one, then change its Pin.
+- NEXT, allowed by UPSIUI-PERMISSION.txt in the zip: mail history (7 days, search) and C.O.D. rules in our own mailbox, with the credit "Mail history and C.O.D.
+  rules: Powered by Postie · Created by Apollyx" + link (octowow.st/git/vibraloop/Postie-1.12) on History, Mail settings, About and in the README.

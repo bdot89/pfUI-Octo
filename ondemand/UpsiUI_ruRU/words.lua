@@ -5900,6 +5900,8 @@ add("ruRU", {
 ["Hrs"]="ч.",
 ["Human"]="Человек",
 ["Humanoid"]="Гуманоид",
+["Hungarian for an English reader, for example. Off: only other alphabets, like Russian or Chinese."]="Например, венгерский для того, кто читает по-английски. Выкл.: только другие алфавиты, как русский или китайский.",
+["Hungarian"]="Венгерский",
 ["Hunter Beast Mastery"]="Охотник: Повелитель зверей",
 ["Hunter Marksmanship"]="Охотник: Стрельба",
 ["Hunter Rise"]="Вершина Охотников",
@@ -6022,10 +6024,10 @@ add("ruRU", {
 ["Indicates that you are willing to take on the role of dealing damage to enemies."]="Указывает на то, что вы готовы\nвзять на себя роль\nнанесения\nущерба врагам.",
 ["Inferno"]="Инферно",
 ["Info lines"]="Строки сведений",
-["Information & Tooltips"]="Информация и подсказки",
-["Information about other people in the game. You can use the Social window to manage your friends list and ignore list, as well as see who is online."]="Сведения о других игроках. С помощью панели общения вы сможете управлять списком друзей и черным списком, а также узнать, кто из пользователей находится в данный момент в игре.",
 })
 add("ruRU", {
+["Information & Tooltips"]="Информация и подсказки",
+["Information about other people in the game. You can use the Social window to manage your friends list and ignore list, as well as see who is online."]="Сведения о других игроках. С помощью панели общения вы сможете управлять списком друзей и черным списком, а также узнать, кто из пользователей находится в данный момент в игре.",
 ["Information about your character, including equipment, statistics, skills, and reputation."]="Сведения о вашем персонаже, включая снаряжение, характеристики, навыки и репутацию.",
 ["Information about your pet, including its statistics, spell resistances, and diet."]="Сведения о вашем питомце, включая статистику, сопротивление магии и рацион питания.",
 ["Initiate"]="Новичок",
@@ -6524,10 +6526,10 @@ add("ruRU", {
 ["Lieutenant General"]="Генерал-лейтенант",
 ["Life savers stand left of you, blessings right of you, strikes in the middle."]="Спасительные умения слева от вас, благословения справа, удары посередине.",
 ["Life savers"]="Выживание",
-["Lifetime"]="Всего",
-["Light be with you"]="Да пребудет с вами Свет",
 })
 add("ruRU", {
+["Lifetime"]="Всего",
+["Light be with you"]="Да пребудет с вами Свет",
 ["Light beam"]="Луч света",
 ["Light grey"]="Светло-серый",
 ["Light weather"]="Слабая погода",
@@ -7026,10 +7028,10 @@ add("ruRU", {
 ["Move something"]="Передвиньте что-нибудь",
 ["Move the camera to the left or right of your character."]="Сдвинуть камеру влево или вправо от персонажа.",
 ["Move the cast bar (or drag it in the preview)."]="Сдвиг полосы заклинаний (или перетащите её в предпросмотре).",
-["Move the health text (or drag it in the preview)."]="Сдвиг текста здоровья (или перетащите его в предпросмотре).",
-["Move the icons (or drag one in the preview)."]="Сдвиг значков (или перетащите один в предпросмотре).",
 })
 add("ruRU", {
+["Move the health text (or drag it in the preview)."]="Сдвиг текста здоровья (или перетащите его в предпросмотре).",
+["Move the icons (or drag one in the preview)."]="Сдвиг значков (или перетащите один в предпросмотре).",
 ["Move the level left, right, up or down (or drag it in the preview)."]="Сдвиг уровня влево, вправо, вверх или вниз (или перетащите его в предпросмотре).",
 ["Move the marks (or drag one in the preview)."]="Сдвиг меток (или перетащите одну в предпросмотре).",
 ["Move the name left, right, up or down (or drag it in the preview)."]="Сдвиг имени влево, вправо, вверх или вниз (или перетащите его в предпросмотре).",
@@ -7528,10 +7530,10 @@ add("ruRU", {
 ["Off Hand"]="Левая рука",
 ["Off and reload"]="Выключить и перезагрузить",
 ["Off"]="Выкл.",
-["Off, unless application specifies"]="Выкл., если не указано приложением",
-["Off, unless you use it"]="Выкл., если вы им не пользуетесь",
 })
 add("ruRU", {
+["Off, unless application specifies"]="Выкл., если не указано приложением",
+["Off, unless you use it"]="Выкл., если вы им не пользуетесь",
 ["Off: a square icon in UpsiUI's thin frame."]="Выкл.: квадратный значок в тонкой рамке UpsiUI.",
 ["Off: nothing is skinned at login (a /reload puts the old look back on windows skinned already)."]="Выкл.: при входе ничего не оформляется (/reload вернёт прежний вид уже оформленным окнам).",
 ["Off: only enemies that are fighting."]="Выкл.: только враги, которые сражаются.",
@@ -8030,10 +8032,10 @@ add("ruRU", {
 ["Please select one of the following options:"]="Пожалуйста, выберите один из следующих вариантов:",
 ["Plot Twist: You're the Bad Guy"]="Поворот сюжета: злодей - это вы",
 ["Plug it in: on battery the graphics card is held back to a fraction of its speed."]="Подключите питание: от батареи видеокарта работает лишь на малую долю своей скорости.",
-["Plugged in, power mode Best performance"]="Питание от сети, режим «Наилучшая производительность»",
-["Point %s"]="Приём %s",
 })
 add("ruRU", {
+["Plugged in, power mode Best performance"]="Питание от сети, режим «Наилучшая производительность»",
+["Point %s"]="Приём %s",
 ["Points spent in %s Talents:"]="Талантов в ветке \"%s\":",
 ["Poison Vendor"]="Торговец ядами",
 ["Poison"]="Яд",
@@ -8532,10 +8534,10 @@ add("ruRU", {
 ["Request for Quest NPC/Creep information"]="Запрос информации об NPC или монстре, задействованном в заданиях",
 ["Request for information that would simplify a quest"]="Запрос информации, которая должна упростить задание",
 ["Requesting your view..."]="Запрос просмотра...",
-["Requests for items"]="Запросы предметов",
-["Require Ctrl+Click for Continent Pin Interaction"]="Щёлкать по меткам континента только с Ctrl",
 })
 add("ruRU", {
+["Requests for items"]="Запросы предметов",
+["Require Ctrl+Click for Continent Pin Interaction"]="Щёлкать по меткам континента только с Ctrl",
 ["Required Money:"]="Требующаяся сумма денег:",
 ["Required items:"]="Необходимые предметы:",
 ["Requires %d %s."]="Требуется: %2$s %1$d.",
@@ -9034,10 +9036,10 @@ add("ruRU", {
 ["Set Width, Height and Raise plates by first; the rest is under More."]="Сначала задайте \"Ширина\", \"Высота\" и \"Поднять индикаторы на\"; остальное - в разделе \"Ещё\".",
 ["Set columns and what it shows."]="Задайте столбцы и что показывать.",
 ["Set each layout up, then pick when it switches."]="Настройте каждую раскладку, затем выберите, когда она включается.",
-["Set guild leader: "]="Назначить главой гильдии: ",
-["Set how to color group members healthbars."]="Задает цвет полос здоровья участников группы.",
 })
 add("ruRU", {
+["Set guild leader: "]="Назначить главой гильдии: ",
+["Set how to color group members healthbars."]="Задает цвет полос здоровья участников группы.",
 ["Set it up"]="Настройка",
 ["Set scale, sizes and columns."]="Задайте масштаб, размеры и столбцы.",
 ["Set the bars, then each element."]="Настройте панели, затем каждую стихию.",
@@ -9536,10 +9538,10 @@ add("ruRU", {
 ["Special Action Button 10"]="Специальная кнопка действия 10",
 ["Special Action Button 2"]="Специальная кнопка действия 2",
 ["Special Action Button 3"]="Специальная кнопка действия 3",
-["Special Action Button 4"]="Специальная кнопка действия 4",
-["Special Action Button 5"]="Специальная кнопка действия 5",
 })
 add("ruRU", {
+["Special Action Button 4"]="Специальная кнопка действия 4",
+["Special Action Button 5"]="Специальная кнопка действия 5",
 ["Special Action Button 6"]="Специальная кнопка действия 6",
 ["Special Action Button 7"]="Специальная кнопка действия 7",
 ["Special Action Button 8"]="Специальная кнопка действия 8",
@@ -10038,10 +10040,10 @@ add("ruRU", {
 ["Test frame"]="Проверить рамку",
 ["Test it"]="Проверить",
 ["Test pack"]="Тестовый пак",
-["Test"]="Тест",
-["Test: %s"]="Тест: %s",
 })
 add("ruRU", {
+["Test"]="Тест",
+["Test: %s"]="Тест: %s",
 ["Tethris Aran"]="Тетрис-Аран",
 ["Text Emote"]="Текстовая эмоция",
 ["Text and buttons"]="Текст и кнопки",
@@ -10540,10 +10542,10 @@ add("ruRU", {
 ["The map in the middle, on the gryphon bar, a portrait at each side of it, your spells above."]="Карта посередине, на панели с грифонами, по портрету с каждой стороны, заклинания над ней.",
 ["The map is a turning rune in the middle of your spells, a portrait on either side of it."]="Карта - вращающаяся руна посреди ваших заклинаний, по портрету с каждой стороны.",
 ["The map"]="Карта",
-["The map's buttons in one bar. Click: its settings."]="Кнопки карты на одной панели. Щелчок: её настройки.",
-["The marker bar's size, spacing, column or row, backdrop, and when it shows (mouse-over, in a group, leading)."]="Размер панели меток, расстояния, столбец или ряд, фон и когда она видна (при наведении, в группе, у лидера).",
 })
 add("ruRU", {
+["The map's buttons in one bar. Click: its settings."]="Кнопки карты на одной панели. Щелчок: её настройки.",
+["The marker bar's size, spacing, column or row, backdrop, and when it shows (mouse-over, in a group, leading)."]="Размер панели меток, расстояния, столбец или ряд, фон и когда она видна (при наведении, в группе, у лидера).",
 ["The memory map needs ClassicAPI: Octo Installer puts it in."]="Для карты памяти нужен ClassicAPI: его ставит Octo Installer.",
 ["The merchant doesn't want that item."]="Этот предмет торговцу не нужен.",
 ["The message's colour"]="Цвет сообщения",
@@ -11042,10 +11044,10 @@ add("ruRU", {
 ["Turn combat logging off now"]="Выключить запись журнала боя",
 ["Turn it off: Meters > Threat window > Info lines."]="Выключить: Измерители > Окно угрозы > Строки сведений.",
 ["Turn it on and pick its lines."]="Включите его и выберите строки.",
-["Turn it on and size it."]="Включите её и задайте размер.",
-["Turn it on beside your cast bar."]="Включите её рядом с полосой заклинаний.",
 })
 add("ruRU", {
+["Turn it on and size it."]="Включите её и задайте размер.",
+["Turn it on beside your cast bar."]="Включите её рядом с полосой заклинаний.",
 ["Turn it on"]="Включить",
 ["Turn it on, then move it in Move Frames."]="Включите её, затем передвиньте через \"Перемещение рамок\".",
 ["Turn it on, then pick the movement."]="Включите, затем выберите движение.",
@@ -11544,10 +11546,10 @@ add("ruRU", {
 ["Westbrook Garrison"]="Гарнизон Западного Ручья",
 ["Western Plaguelands"]="Западные Чумные земли",
 ["Western Strand"]="Западное взморье",
-["Westfall Lighthouse"]="Маяк Западного Края",
-["Westfall"]="Западный Край",
 })
 add("ruRU", {
+["Westfall Lighthouse"]="Маяк Западного Края",
+["Westfall"]="Западный Край",
 ["Westgate Tower"]="Башня Западных Врат",
 ["Westhaven Hollow"]="Лощина Западной Гавани",
 ["Wetlands"]="Болотина",
@@ -11793,7 +11795,7 @@ add("ruRU", {
 ["Write everything logged so far to the log file (logging keeps going)."]="Записать всё накопленное в файл журнала (запись продолжается).",
 ["WriteCustomFile not available (requires Nampower)"]="WriteCustomFile недоступна (нужен Nampower)",
 ["WriteCustomFile returned false"]="WriteCustomFile вернула false",
-["Writing: type your message, click the small button at the typing box (RU, ZH or EN), read it, press Enter. Click the button again to get your own words back."]="Письмо: наберите сообщение, нажмите маленькую кнопку у поля ввода (RU, ZH или EN), прочитайте и нажмите Enter. Ещё один щелчок по кнопке вернёт ваши слова.",
+["Writing: type your message, click the small button at the typing box (RU, ZH, HU or EN), read it, press Enter. Click the button again to get your own words back."]="Письмо: наберите сообщение, нажмите маленькую кнопку у поля ввода (RU, ZH, HU или EN), прочитайте и нажмите Enter. Ещё один щелчок по кнопке вернёт ваши слова.",
 ["Written by %s"]="Автор: %s",
 ["Wrong alliance for %s."]="Неверный альянс для %s.",
 ["Wrong password for %s."]="%s: неправильный пароль.",
@@ -12046,10 +12048,10 @@ add("ruRU", {
 ["You can't do that while moving!"]="Вы не можете этого делать, передвигаясь!",
 ["You can't do that while shapeshifted."]="В этом облике действие недоступно.",
 ["You can't do that while you are immune"]="Вы невосприимчивы и не можете этого сделать",
-["You can't do that while you are immune."]="Вы невосприимчивы и не можете этого сделать.",
-["You can't do that yet"]="Это пока невозможно",
 })
 add("ruRU", {
+["You can't do that while you are immune."]="Вы невосприимчивы и не можете этого сделать.",
+["You can't do that yet"]="Это пока невозможно",
 ["You can't drop a soulbound item."]="Вы не можете бросить персональный предмет.",
 ["You can't eat while moving."]="Нельзя есть на ходу.",
 ["You can't follow that unit."]="Вы не можете следовать за этим существом.",
@@ -12548,10 +12550,10 @@ add("ruRU", {
 ["You steal %s's %s."]="Вы похищаете у %s заклинание \"%s\".",
 ["You steal your %s."]="Вы похищаете у себя заклинание \"%s\".",
 ["You stop following %s."]="Вы прекратили следовать за %s.",
-["You stop listening to %s for now."]="Вы остановили прослушивание ",
-["You stop moving to attack %s"]="Вы остановились, чтобы атаковать цель (%s).",
 })
 add("ruRU", {
+["You stop listening to %s for now."]="Вы остановили прослушивание ",
+["You stop moving to attack %s"]="Вы остановились, чтобы атаковать цель (%s).",
 ["You strike from the left: your block low at one side, the victim at the other."]="Вы бьёте слева: ваш блок внизу с одной стороны, жертва с другой.",
 ["You suffer %d %s damage from %s's %s."]="Вы получаете %1$d ед. урона (%2$s) от заклинания \"%4$s\" %3$s.",
 ["You suffer %d %s damage from your %s."]="Вы получаете %d ед. урона (%s) от собственного заклинания \"%s\".",
@@ -13050,10 +13052,10 @@ add("ruRU", {
 ["a waypoint to %s"]="путевая точка: %s",
 ["about %s MB (measured on your PC)"]="около %s МБ (измерено на вашем ПК)",
 ["about %s min left"]="осталось около %s мин",
-["about %s s left"]="осталось около %s с",
-["about 15-25 MB"]="около 15-25 МБ",
 })
 add("ruRU", {
+["about %s s left"]="осталось около %s с",
+["about 15-25 MB"]="около 15-25 МБ",
 ["absorbed"]="поглощено",
 ["added |cffffd200%s|r  (%s/%s)."]="добавлено: |cffffd200%s|r  (%s/%s).",
 ["after %s wipe"]="вайпов до этого: %s",
@@ -13552,10 +13554,10 @@ add("ruRU", {
 ["of 37 kills"]="из 37 убийств",
 ["of 38 kills"]="из 38 убийств",
 ["of 40 kills"]="из 40 убийств",
-["of 42 kills"]="из 42 убийств",
-["of 44 kills"]="из 44 убийств",
 })
 add("ruRU", {
+["of 42 kills"]="из 42 убийств",
+["of 44 kills"]="из 44 убийств",
 ["of 51 kills"]="из 51 убийства",
 ["of 55 kills"]="из 55 убийств",
 ["of 56 kills"]="из 56 убийств",
@@ -13616,7 +13618,7 @@ add("ruRU", {
 ["optional"]="не обязательно",
 ["or a click on an empty spot: done"]="или щелчок по пустому месту: готово",
 ["other guilds' names never go into chat by themselves; anything you post shows you the text first."]="названия других гильдий сами в чат не попадают; всё, что вы публикуете, сначала показывается вам.",
-["our translation service speaks only Russian, Chinese and English so far."]="наш сервис перевода пока знает только русский, китайский и английский.",
+["our translation service speaks only Russian, Chinese, Hungarian and English so far."]="наш сервис перевода пока знает только русский, китайский, венгерский и английский.",
 ["out of mana"]="нет маны",
 ["out of range"]="вне радиуса",
 ["over 135%: far too dear"]="больше 135%: слишком дорого",
@@ -14054,10 +14056,10 @@ add("ruRU", {
 ["|cff33b3ffUpsi|cffffffffUI|r specs: %s"]="|cff33b3ffUpsi|cffffffffUI|r специализации: %s",
 ["|cff33b3ffUpsi|cffffffffUI|r stress test (%s, %s s%s): %s"]="|cff33b3ffUpsi|cffffffffUI|r, тест нагрузки (%s, %s с%s): %s",
 ["|cff33b3ffUpsi|cffffffffUI|r talents: %s"]="|cff33b3ffUpsi|cffffffffUI|r, таланты: %s",
-["|cff33b3ffUpsi|cffffffffUI|r theme '%s' copied - paste it anywhere with Ctrl+V."]="|cff33b3ffUpsi|cffffffffUI|r: тема «%s» скопирована, вставьте её куда угодно через Ctrl+V.",
-["|cff33b3ffUpsi|cffffffffUI|r theme: %s"]="|cff33b3ffUpsi|cffffffffUI|r, тема: %s",
 })
 add("ruRU", {
+["|cff33b3ffUpsi|cffffffffUI|r theme '%s' copied - paste it anywhere with Ctrl+V."]="|cff33b3ffUpsi|cffffffffUI|r: тема «%s» скопирована, вставьте её куда угодно через Ctrl+V.",
+["|cff33b3ffUpsi|cffffffffUI|r theme: %s"]="|cff33b3ffUpsi|cffffffffUI|r, тема: %s",
 ["|cff33b3ffUpsi|cffffffffUI|r theme: no theme called '%s'."]="|cff33b3ffUpsi|cffffffffUI|r, тема: темы «%s» нет.",
 ["|cff33b3ffUpsi|cffffffffUI|r threat cap: %s"]="|cff33b3ffUpsi|cffffffffUI|r, порог угрозы: %s",
 ["|cff33b3ffUpsi|cffffffffUI|r threat: %s  Cap: %s (/upsithreat 70 2 to change)."]="|cff33b3ffUpsi|cffffffffUI|r, угроза: %s  Порог: %s (изменить: /upsithreat 70 2).",

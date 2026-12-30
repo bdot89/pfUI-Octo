@@ -28,14 +28,14 @@ local ME = (UnitName("player"))
 -- (25 Dec 2026, user: "hide the server address": the server's own address is never written in this add-on)
 T.SERVER = "https://upsi-translate.bdot18989.workers.dev/"
 -- what it can translate so far; a line in another language is left alone, never sent somewhere else instead
-T.PAIRS = { ruen = 1, enru = 1, zhen = 1, enzh = 1, ruzh = 1, zhru = 1 }
+T.PAIRS = { ruen = 1, enru = 1, zhen = 1, enzh = 1, ruzh = 1, zhru = 1, huen = 1, enhu = 1, huru = 1, ruhu = 1, huzh = 1, zhhu = 1 }
 
 -- ---------------------------------------------------------------- languages
 
-T.LANGS = { { "en", "English" }, { "ru", "Russian" }, { "de", "German" }, { "fr", "French" }, { "es", "Spanish" }, { "pt", "Portuguese" },
+T.LANGS = { { "en", "English" }, { "ru", "Russian" }, { "hu", "Hungarian" }, { "de", "German" }, { "fr", "French" }, { "es", "Spanish" }, { "pt", "Portuguese" },
   { "pl", "Polish" }, { "it", "Italian" }, { "uk", "Ukrainian" }, { "zh", "Chinese" }, { "ko", "Korean" }, { "ja", "Japanese" } }
-local LATIN = { en = 1, de = 1, fr = 1, es = 1, pt = 1, pl = 1, it = 1 }
-local UI = { ruRU = "ru", deDE = "de", frFR = "fr", esES = "es", esMX = "es", ptBR = "pt", ptPT = "pt", plPL = "pl", itIT = "it",
+local LATIN = { en = 1, de = 1, fr = 1, es = 1, pt = 1, pl = 1, it = 1, hu = 1 }
+local UI = { ruRU = "ru", deDE = "de", frFR = "fr", esES = "es", esMX = "es", ptBR = "pt", ptPT = "pt", plPL = "pl", itIT = "it", huHU = "hu",
   zhCN = "zh", zhTW = "zh", koKR = "ko" }
 function T.Mine()
   if S().lang and S().lang ~= "" then return S().lang end
@@ -50,9 +50,12 @@ local WORDS = {
   es = "el la los las una es no que por para con en yo tu busco necesito alguien hola gracias donde como pero muy todo bien si soy estoy esta este hay quien puede tengo vamos del al",
   pt = "o os as uma um não que por para com em eu você preciso alguem alguém ola obrigado onde como mas muito tudo bem sim sou estou esta este tem quem pode tenho vamos do da no na",
   pl = "nie jest to na się czy jak co kto ja ty mam potrzebuje szukam dzięki cześć gdzie ale tak dla do za już jeszcze ktoś moze może trzeba mnie",
+  hu = "és egy nem van vagyok vagy hogy ez az mit kell keresek keresünk kérek szia sziasztok köszi köszönöm köszönjük kérlek légyszi valaki hol ki meg csak már még most igen "
+    .. "nincs lesz volt jó jól én te mi ti nekem neked eladó eladom veszek vennék csapat csapatot csapatba küldetés magyar magyarok mennyi mennyiért hívj hívjatok írj írjatok gyere gyertek "
+    .. "tud tudna tudsz valahol miért mikor szeretnék megyünk megy jövök várj várjatok segítség segítene mindenki tankot healert céh céhbe akkor utána vele",
   it = "il lo gli una non che per con sono sei cerco bisogno qualcuno ciao grazie dove come ma molto tutto bene si anche questo quello chi posso della di nel",
 }
-local MARKS = { ["\195\159"] = "de", ["\195\188"] = "de", ["\195\182"] = "de", ["\195\164"] = "de", ["\195\177"] = "es", ["\194\191"] = "es",
+local MARKS = { ["\195\159"] = "de", ["\195\188"] = "de hu", ["\195\182"] = "de hu", ["\197\145"] = "hu", ["\197\177"] = "hu", ["\197\144"] = "hu", ["\197\176"] = "hu", ["\195\164"] = "de", ["\195\177"] = "es", ["\194\191"] = "es",
   ["\194\161"] = "es", ["\195\163"] = "pt", ["\195\181"] = "pt", ["\197\130"] = "pl", ["\197\188"] = "pl", ["\197\155"] = "pl",
   ["\196\153"] = "pl", ["\196\133"] = "pl", ["\195\168"] = "fr", ["\195\170"] = "fr" }
 -- group and trade shorthand is no language
@@ -112,7 +115,10 @@ function T.Detect(text, mine)
     had[w] = true
   end
   if words < 2 then return end
-  for mark, l in pairs(MARKS) do if find(s, mark, 1, true) then score[l] = (score[l] or 0) + 1.5 end end
+  for mark, list in pairs(MARKS) do
+    if find(s, mark, 1, true) then for l in string.gfind(list, "%a+") do score[l] = (score[l] or 0) + 1.5 end end
+  end
+
   local best, most, second = nil, 0, 0
   for l, n in pairs(score) do
     if n > most then best, most, second = l, n, most elseif n > second then second = n end
@@ -397,6 +403,7 @@ local LINK = "|cffffffff|Hitem:6948:0:0:0|h[Hearthstone]|h|r"
 local TEST = {
   ru = { { "Lev", "ищем хила в мк, пишите в лс" }, { "Lev", "продам " .. LINK .. " за 5 золота" }, { "Olga", "спасибо за группу, было весело!" } },
   zh = { { "Meili", "死矿来个奶妈，密我" }, { "Meili", "出 " .. LINK .. " 5金" }, { "Jun", "灭了，跑尸吧" } },
+  hu = { { "Bence", "keresünk healert a Deadminesba, írj rám" }, { "Bence", "eladó " .. LINK .. " 5g" }, { "Anna", "köszi a csapatot, jó móka volt!" } },
   en = { { "Tom", "LF2M Deadmines, need healer, pst" }, { "Tom", "wts " .. LINK .. " 5g" }, { "Ann", "ty for the group, that was fun!" } },
 }
 function T.Test(done)
@@ -404,7 +411,7 @@ function T.Test(done)
   if T.testing then return end
   local mine = T.Mine()
   local list = {}
-  for _, from in ipairs({ "en", "ru", "zh" }) do
+  for _, from in ipairs({ "en", "ru", "zh", "hu" }) do
     if from ~= mine and T.Can(from, mine) then for _, l in ipairs(TEST[from]) do insert(list, { l[1], l[2], from }) end end
   end
   local r, g, b = GetStringColor(S().color)
@@ -464,7 +471,7 @@ function T.Target(kind, who)
 end
 local function Say(text) DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r: " .. text) end
 local WHY = { resting = "the translation service does not answer. The translator rests and tries again by itself.",
-  language = "our translation service speaks only Russian, Chinese and English so far.",
+  language = "our translation service speaks only Russian, Chinese, Hungarian and English so far.",
   ["nothing to translate"] = "there is nothing to translate in that line." }
 T.Say, T.WHY = Say, WHY
 -- Chinese, Japanese and Korean letters: UpsiUI's own fonts have none, OctoWoW's standard ones do (its patch-5, 41,000 letters each)

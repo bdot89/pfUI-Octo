@@ -1348,6 +1348,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gui", "vanilla:tbc", functio
         "esES:Spanish",
         --"esMX:Spanish (Latin American)",
         "frFR:French",
+        "huHU:Hungarian",
         "koKR:Korean",
         "ruRU:Russian",
         "zhCN:Chinese (Simplified)",

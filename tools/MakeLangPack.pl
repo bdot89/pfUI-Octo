@@ -11,8 +11,10 @@
 #   * the text itself is squeezed: the language's most used pieces of words (up to 3,885) are one or two bytes each
 use strict; use warnings;
 # After a new text in env\octo6_<lang>.lua only the words: perl tools/MakeLangPack.pl <lang> words   (a second)
-my ($lang, $sql, $dbc, $out) = @ARGV; $out = 'ondemand' if ($sql // '') eq 'words'; die "usage" unless $out;
-my %L = (koKR => [1, 1], frFR => [2, 2], deDE => [3, 3], zhCN => [4, 4], esES => [6, 6], ruRU => [8, 5]);
+# A language nobody but us has (Hungarian): perl tools/MakeLangPack.pl huHU own   (only lang\<lang>\*.tsv; made by tools\QuestTsv.pl)
+my ($lang, $sql, $dbc, $out) = @ARGV; $out = "ondemand" if ($sql // "") =~ /^(words|own)$/; die "usage" unless $out;
+my %L = (koKR => [1, 1], frFR => [2, 2], deDE => [3, 3], zhCN => [4, 4], esES => [6, 6], ruRU => [8, 5], huHU => [0, 0]);
+my %BY = (huHU => 'vibraloop (quests)');
 my ($loc, $off) = @{ $L{$lang} or die "language?" };
 my %OWN = (ruRU => qr/[\xd0\xd1][\x80-\xbf]/, zhCN => qr/[\xe3-\xe9][\x80-\xbf]{2}/, koKR => qr/[\xea-\xed][\x80-\xbf]{2}/);
 my $own = $OWN{$lang} || qr/[A-Za-z]{2}/;
@@ -43,6 +45,7 @@ sub text { my ($kind, $e, $t) = @_; return unless ok($e, $t) && length $e >= 8; 
 # short and without a name in it: a line of its own; everything else: a text
 sub line { my ($kind, $e, $t) = @_; $e =~ /[\$\n]/ || length $e > 80 ? text($kind, $e, $t) : name($kind, $e, $t) }
 
+if ($sql ne 'own') {
 for (['creature_template', 'locales_creature', ['name', 'name_loc'], ['subname', 'subname_loc']], ['item_template', 'locales_item', ['name', 'name_loc'], ['description', 'description_loc']],
      ['gameobject_template', 'locales_gameobject', ['name', 'name_loc']],
      ['quest_template', 'locales_quest', ['Title', 'Title_loc'], (map { ["ObjectiveText$_", "ObjectiveText${_}_loc"] } 1 .. 4), ['EndText', 'EndText_loc'], (map { [$_, "${_}_loc", 1] } qw(Details Objectives OfferRewardText RequestItemsText))],
@@ -63,6 +66,7 @@ my %DBC = (AreaTable => [11], AreaPOI => [10, 19], CreatureFamily => [8], Creatu
   WMOAreaTable => [11], WorldSafeLocs => [5], GameTips => [1], LockType => [1, 10, 19], AuctionHouse => [4]);
 for my $f (sort keys %DBC) { for my $r (@{ dbc($f, @{ $DBC{$f} }) }) { for (my $i = 0; $i < @$r; $i += 2) { line($f, $r->[$i], $r->[$i + 1]) } } }
 
+}
 # ---- second source, only for what has nothing yet: pfQuest's own translations (MIT, Shagu; <sql folder>\..\pfq\*.lua, "enUS"
 # beside "<lang>"), then our own (lang\<lang>\*.tsv: English <tab> translation, "\n" for a new line)
 my %from; sub more { my ($what, $e, $t, $as) = @_; return if !defined $t || $t eq '_' || $e eq '_';
@@ -90,7 +94,7 @@ sub spell { my ($e, $t) = @_; $t =~ s/\s+$//; return unless ok($e, $t) && $e !~ 
   # our own word after a number that brings its unit along: "$d sec."
   for my $many (0, 1) { my $s = $one->($e, $many); $s =~ s/$VAR/lc $2 eq 'd' ? '0 sec' : '0'/ge; my $k = shape($s); $spell{$k} //= $r if length $k >= 5; last if $e !~ /\$[lLgG]/ } $n{spells}++ }
 sub shape { my $s = $_[0]; $s =~ tr/A-Z/a-z/; $s =~ s/(\d) to (\d)/$1-$2/g; $s =~ s/(\d) (?:sec|min|hrs?|hours?|days?)(?![a-z])/$1/g; $s =~ s/[^a-z]//g; $s }
-for my $r (@{ dbc('Spell', 120, 129, 138, 147) }) { name('spell names', $r->[0], $r->[1]); name('ranks', $r->[2], $r->[3]); spell($r->[4], $r->[5]); spell($r->[6], $r->[7]) }
+for my $r (@{ $sql eq 'own' ? [] : dbc('Spell', 120, 129, 138, 147) }) { name('spell names', $r->[0], $r->[1]); name('ranks', $r->[2], $r->[3]); spell($r->[4], $r->[5]); spell($r->[6], $r->[7]) }
 # ... and what the client has no translation of (lang\<lang>\spells.tsv, its texts with the $ codes)
 if (open my $h, '<:raw', "lang/$lang/spells.tsv") { while (<$h>) { s/[\r\n]+$//; my ($e, $t) = split /\t/; next unless defined $t; s/\\n/\n/g for $e, $t; spell($e, $t) } }
 # (what an item's use does: the spell's text again, or a line of its own)
@@ -127,7 +131,7 @@ sub write_pack { my ($dir, $file, $title, $notes, %l) = @_; mkdir $dir; my ($d, 
   my %by; push @{ $by{ length $_->[0] == 1 ? '' : ord $_->[0] } }, $_ for @$d;
   for my $k (sort keys %by) { print $h 'N(', $k eq '' ? 0 : $k, ', ', quote(join '', map { substr($_->[0], -1) . "$_->[1]\1" } @{ $by{$k} }), ")\n" }
   blocks($h, $dir, $_, $l{$_}, $enc) for sort keys %l; close $h; printf "%s/%s %.2f MB\n", $a, $file, (-s "$dir/$file") / 1048576;
-  (my $own = $title) =~ s/%s/$lang/; open $h, '>:raw', "$dir/$a.toc" or die; print $h "## Interface: 11200\r\n## Title: |cff33b3ffUpsi|cffffffffUI|r $own\r\n## Notes: $notes\r\n## Author: Bdot89\r\n## Version: 1.0.0\r\n## LoadOnDemand: 1\r\n\r\n", (map { (my $f = $_) =~ s/.*\///; "$f\r\n" } grep { -e } map { "$dir/$_.lua" } "translations_$lang", (map { "octo${_}_$lang" } '', 2 .. 5), 'words'), "$file\r\n" }
+  $notes = "The $lang texts for UpsiUI, quests translated by vibraloop. Read only when that language is picked in UpsiUI." if $sql eq "own"; (my $own = $title) =~ s/%s/$lang/; open $h, '>:raw', "$dir/$a.toc" or die; print $h "## Interface: 11200\r\n## Title: |cff33b3ffUpsi|cffffffffUI|r $own\r\n## Notes: $notes\r\n## Author: Bdot89\r\n", $BY{$lang} ? "## X-Translation: $BY{$lang}\r\n" : '', "## Version: 1.0.0\r\n## LoadOnDemand: 1\r\n\r\n", (map { (my $f = $_) =~ s/.*\///; "$f\r\n" } grep { -e } map { "$dir/$_.lua" } "translations_$lang", (map { "octo${_}_$lang" } '', 2 .. 5), 'words'), "$file\r\n" }
 # ---- UpsiUI's own texts and the client's in this language, the part that is not in UpsiUI itself: env\octo6.., world, game
 # (those files stay the source, tools\PutWords.pl and MakeGameWords.pl write them; the game reads words.lua)
 words(); sub words { my %w; my $n = 0; for my $f (glob("env/octo[6-9]_$lang.lua env/world_$lang.lua env/game_$lang.lua env/emotes_$lang.lua")) { open my $h, '<:raw', $f or next; local $/; my $s = <$h>; $s =~ s/\r//g;
@@ -137,7 +141,7 @@ words(); sub words { my %w; my $n = 0; for my $f (glob("env/octo[6-9]_$lang.lua 
     my @k = sort keys %w; while (my @p = splice @k, 0, 500) { print $h "add(\"$lang\", {\n", (map { "[$_]=$w{$_},\n" } @p), "})\n"; $n += @p }
     open my $g, '<:raw', 'env/game_names.lua' or die; local $/; my $s = <$g>; $s =~ s/\r//g; $s =~ s/^.*?(?=pfUI\.lang\.game = )//s; print $h $s; close $h; print "words: $n\n" } }
 my %flat; while (my ($e, $h) = each %name) { my ($b) = sort { $h->{$b} <=> $h->{$a} || $a cmp $b } keys %$h; $flat{$e} = $b }
-write_pack("$out/UpsiUI_$lang", 'names.lua', '%s', "The $lang names and spells for UpsiUI. Read only when that language is picked in UpsiUI.", names => \%flat, spells => \%spell);
+write_pack("$out/UpsiUI_$lang", 'names.lua', '%s', "The $lang names and spells for UpsiUI. Read only when that language is picked in UpsiUI.", names => \%flat, %spell ? (spells => \%spell) : ());
 write_pack("$out/UpsiUI_${lang}_Texts", 'texts.lua', '%s: quests and talk', "The $lang quest texts, talk and books for UpsiUI. Read when you first talk to somebody.", texts => \%text);
 print join(', ', map { "$_ $n{$_}" } sort keys %n), "\n";
 # (for the tests and for looking things up: what went in, English key -> text)

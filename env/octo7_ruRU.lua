@@ -292,7 +292,8 @@ add({
 ["Chat translator: lines in another language get their translation right under them, and a button turns what you write into theirs (Chat > Translator). Off until you turn it on."] = "Переводчик чата: под строками на другом языке сразу появляется перевод, а кнопка переводит ваши слова на их язык (Чат > Переводчик). Выключен, пока вы его не включите.",
 ["How fast you, a player or an NPC moves: 100% is running on foot. Grey while standing still (ClassicAPI)."] = "Скорость передвижения: ваша, другого игрока или NPC. 100% - обычный бег. Серым, если цель стоит на месте (ClassicAPI).",
 ["Movement speed"] = "Скорость передвижения",
-["our translation service speaks only Russian, Chinese and English so far."] = "наш сервис перевода пока знает только русский, китайский и английский.",
+["Hungarian for an English reader, for example. Off: only other alphabets, like Russian or Chinese."] = "Например, венгерский для того, кто читает по-английски. Выкл.: только другие алфавиты, как русский или китайский.",
+["our translation service speaks only Russian, Chinese, Hungarian and English so far."] = "наш сервис перевода пока знает только русский, китайский, венгерский и английский.",
 ["Show test lines"] = "Тестовые строки",
 ["Made-up players write in your chat window and get their translation. Only you see them; nothing is sent to the chat."] = "Выдуманные игроки пишут в ваше окно чата, и под каждой строкой появляется перевод. Видите их только вы, в чат ничего не отправляется.",
 ["Switch the translator on first."] = "Сначала включите переводчик.",
@@ -312,7 +313,7 @@ add({
 ["How to use it"] = "Как пользоваться",
 ["Reading works by itself; writing is one click."] = "Чтение работает само, для ответа нужен один щелчок.",
 ["Reading: nothing to do. A line in another language gets its translation right under it."] = "Чтение: ничего делать не нужно. Под строкой на другом языке сразу появляется перевод.",
-["Writing: type your message, click the small button at the typing box (RU, ZH or EN), read it, press Enter. Click the button again to get your own words back."] = "Письмо: наберите сообщение, нажмите маленькую кнопку у поля ввода (RU, ZH или EN), прочитайте и нажмите Enter. Ещё один щелчок по кнопке вернёт ваши слова.",
+["Writing: type your message, click the small button at the typing box (RU, ZH, HU or EN), read it, press Enter. Click the button again to get your own words back."] = "Письмо: наберите сообщение, нажмите маленькую кнопку у поля ввода (RU, ZH, HU или EN), прочитайте и нажмите Enter. Ещё один щелчок по кнопке вернёт ваши слова.",
 ["The translator is an extra, so it costs nothing for players who do not use it. To get it, close the game, double-click \"Add languages.bat\" in the folder Interface\\AddOns\\UpsiUI and start the game again."] = "Переводчик - отдельное дополнение, поэтому тем, кто им не пользуется, он ничего не стоит. Чтобы его получить, закройте игру, дважды щёлкните \"Add languages.bat\" в папке Interface\\AddOns\\UpsiUI и запустите игру заново.",
 ["|cffff5555-- stop the queue here --|r  |cffffd100Nothing is above this line yet, so nothing swaps. Move your trinkets above it with ^.|r"] = "|cffff5555-- остановить очередь здесь --|r  |cffffd100Выше этой строки пока ничего нет, поэтому ничего не меняется. Поднимите аксессуары выше неё кнопкой ^.|r",
 ["Both trinket slots' queues on or off. On also shows the trinket bar."] = "Очереди обеих ячеек аксессуаров вкл. или выкл. Включение также показывает панель аксессуаров.",
@@ -585,5 +586,6 @@ add({
 ["  text %s to %s, box %s to %s"] = "  текст: от %s до %s, рамка: от %s до %s",
 ["  empty messages left out: %s%s"] = "  пропущено пустых сообщений: %s%s",
 [" (last: %s)"] = " (последнее: %s)",
+["Hungarian"] = "Венгерский",
 })
 ]])

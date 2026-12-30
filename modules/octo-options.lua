@@ -1201,7 +1201,7 @@ X.NAV_W = NAV_W
     -- one click sets pfUI's language and offers the reload it needs
     O.LANGS = {
       { "enUS", "English" }, { "deDE", "German" }, { "frFR", "French" }, { "esES", "Spanish" },
-      { "ruRU", "Russian" }, { "koKR", "Korean" }, { "zhCN", "Chinese (Simplified)" }, { "zhTW", "Chinese (Traditional)" },
+      { "huHU", "Hungarian" }, { "ruRU", "Russian" }, { "koKR", "Korean" }, { "zhCN", "Chinese (Simplified)" }, { "zhTW", "Chinese (Traditional)" },
     }
     -- (8 Nov 2026) the eight flags along the top are one language button in
     -- the footer now (O:BuildFooter); f.flags stays for O.PaintFlags

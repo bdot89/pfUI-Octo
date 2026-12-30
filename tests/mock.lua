@@ -225,7 +225,7 @@ function methods:SetText(t)
       Mock.english = {}
       for en, v in pairs(pfUI_translation[pfUI.lang.lang] or {}) do
         local was = Mock.english[v]
-        if type(v) == "string" and (not was or string.len(en) < string.len(was)) then Mock.english[v] = en end
+        if type(v) == "string" and (not was or string.len(en) < string.len(was) or string.len(en) == string.len(was) and en > was) then Mock.english[v] = en end
       end
     end
     self.drawn = self.text

@@ -43,7 +43,7 @@ while (my @p = splice @k, 0, 2000) { print $o "add({\n", (map { qq{["$_"] = "$pa
 print $o "]])\n"; close $o;
 # what stays English (names, code words): docs\english-only.txt, for tests\russian.lua and tools\Missing.ps1
 if (@keep) {
-  my %k; my $f = "docs/english-only.txt";
+  my %k; my $f = $lang eq "ruRU" ? "docs/english-only.txt" : "docs/english-only-$lang.txt"; # (another language: its own list)
   if (open my $h, "<", $f) { while (<$h>) { s/\r?\n//; $k{$_} = 1 } }
   $k{$_} = 1 for @keep; delete $k{$_} for keys %pair;
   open my $h, ">:raw:utf8", $f or die; print $h "$_\n" for sort keys %k;

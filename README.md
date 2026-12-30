@@ -187,7 +187,7 @@ The whole list. Nearly every part has its own on/off switch.
 - **Art, textures and fonts:** 400+ bar textures and 70+ fonts
 - **Demo mode:** A fake raid to set up your frames alone
 - **Skins for other add-ons:** Point at a window and it matches
-- **7 languages:** About 19,500 translated texts
+- **8 languages:** All of UpsiUI in Russian and Hungarian
 
 </details>
 
@@ -249,6 +249,14 @@ All optional: UpsiUI works without them.
 | `/export`, `/import`, `/upsishare` | share your whole setup |
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
+
+## 📜 New in 2.2.0
+
+**New files: close the game completely, then start it again.** Playing in Hungarian and updating with OctoLauncher only? Close the game and double-click **`Add languages.bat`** in the folder `Interface\AddOns\UpsiUI` once. Octo Installer does it for you.
+
+- 🇭🇺 **UpsiUI in Hungarian:** options, windows, tooltips, the game's own windows, and quest titles, goals and descriptions. The quests are translated by **vibraloop**, thank you! Pick it in Settings > General. Names of items, spells, creatures and places stay in English. Hand-in texts, NPC talk, books and spell descriptions are still English for now. Seen something odd? Tell us.
+- 💬 **Chat translator in Hungarian too:** to and from English, Russian and Chinese (Chat > Translator, off until you turn it on).
+- 📬 **Postie works beside UpsiUI:** when the mail add-on Postie by Apollyx is switched on, UpsiUI's own mailbox steps aside by itself. Octo Installer 3.7.0 has Postie as an optional tick.
 
 ## 📜 New in 2.1.13
 

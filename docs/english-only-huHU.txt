@@ -1,0 +1,549 @@
+%c%d Mana
+%d SP
+%d TP
+%s   (%s dps)
+%s   (%s hps)
+%s %s %s (%s %s px)
+%s %s %s (%s %s px, %s%%)
+%s (%s %s px)
+%s (%s %s px, %s%%)
+%s Hz
+%s Hz, vsync %s.
+%s dps)
+%s hps)
+%s ms.
+%s px
+%s x %s px
+%stank: %s|r
+<AFK>
+<DND>
+<GM>
+AB
+AFK
+AUTO
+AV
+Addon:
+Ahn'Qiraj
+Ahn'Qiraj Temple
+Aimed Shot
+Aimed shot
+Alterac
+Alterac Valley
+Anduin
+Arathi
+Arathi Basin
+Arcane Power
+Archmage Vorlath
+Arthas' Tears
+Aszhara
+Auberdine
+Auto shot
+Azeroth
+Badlands
+Banish
+Bank
+Barrens
+Battle Shout
+Black Lotus
+Blackfathom Deeps
+Blackrock Depths
+Blackrock Spire
+Blackwing Lair
+Blasted Lands
+Blinding Powder
+Blindweed
+Blink
+Bloodthirst
+BoE
+BoP
+Bob
+Brenna
+Briarthorn
+Brood Affliction: Blue
+Brood Affliction: Red
+Bruiseweed
+Buff...
+Buff: %s%s
+C'Thun
+CH
+CHAT
+CPU ms/s
+Cataclysm
+Caverns of Time: Black Morass
+Chat
+Chat %d
+Chronicle
+Cleave
+Commit: %s
+Continuum
+Copper Bar
+Copper Vein
+Crossroads, The Barrens
+Curse of Recklessness
+Curse of Tongues
+Curse of Weakness
+Curse of the Elements
+DEBUFF
+DELETE
+DK
+DND
+DPS
+Dalia
+Dark Iron Deposit
+Darkmoon (Elwynn)
+Darkmoon (Mulgore)
+Darkmoon Faire
+Darkmoon Faire: Elwynn
+Darkmoon Faire: Mulgore
+Darnassus
+December
+Defias Pillager
+Defias Thug
+Defias Watchman
+Demoralizing Roar
+Demoralizing Shout
+Den Mother
+Desolace
+Details
+Deviate Scale
+Dire Maul
+Dire Maul East
+Dire Maul North
+Dire Maul Tribute
+Dire Maul West
+Dispel Magic
+Dragonmaw Retreat
+Drain Life, Arcane Missiles, Blizzard, Mind Flay, Tranquility ...
+Dreamfoil
+Dreamless Sleep
+Dustwallow
+Earth Shield
+Earthen Bulwark
+Earthroot
+Eastern Kingdoms
+Elemental Mastery
+Elemental Sharpening Stone
+Elixir of the Mongoose
+Elwynn
+Emerald Sanctum
+Emote
+End
+Enslave Demon
+Escape
+Everlook Broadcasting Co.
+Eviscerate
+Execute
+Expose Armor
+Extra
+Extra %s
+FPS:
+Fadeleaf
+Faerie Fire
+Fantasy (game-icons)
+Faye
+Fear
+Fengus' Ferocity
+Fenna
+Feralas
+Fire Blast
+Fire Vulnerability
+Fireball
+Firebloom
+Flame Breath
+Flamescale Matriarch
+Flametongue Weapon
+Flamewaker Elite
+Flamewaker Healer
+Flash Heal
+Flash Powder
+Flask of Distilled Wisdom
+Flask of Supreme Power
+Flask of the Titans
+Freezing Trap
+Frostbolt
+Frostbrand Weapon
+Frostmane Hollow
+GMIsland
+Gamma
+Garr
+Garrick
+Garrosh
+Gastronomic Guilt
+Ghost Mushroom
+Ghoul
+Gift of Arthas
+Gilneas City
+Gnomeregan
+Gold Vein
+Golden Sansam
+Goldthorn
+Golemagg the Incinerator
+Grave Moss
+Greater Dreamless Sleep
+Greater Heal
+Gromsblood
+Gul'dan
+HK
+HPS
+Hakkari Thorium Vein
+Hammer of Justice
+Hardcore
+Hardcore: 
+Healbot
+Hearthstone
+Hellfire
+Heroic Strike
+Heroic Strike / Raptor Strike
+Hibernate
+High Inquisitor Varra
+High Priest Venoxis
+High Priestess Jeklik
+High Priestess Mar'li
+Hilde
+Hilsbrad
+Hinterlands
+Hogger
+Howl of Terror
+Hunter's Mark
+Hz
+Icecap
+Icicles
+Ignite
+Incendicite Mineral Vein
+Indurium Mineral Vein
+Inferno
+Intimidating Shout
+Iron Deposit
+Ironforge
+Isolde
+JP
+Jaina
+Joren
+Judgement of Light
+Judgement of Wisdom
+Judgement of the Crusader
+KO
+Kalimdor
+Karazhan
+Karazhan Crypt
+Khadgar's Whisker
+Kingsblood
+Large Obsidian Chunk
+Lava Spawn
+Lesser Bloodstone Deposit
+Liferoot
+Lightning Shield
+Lightning Strike
+Lime
+Linen Cloth
+Lira
+Lord Vexis
+Lower Blackrock Spire
+Lower Tower of Karazhan
+Lucifron
+MP
+Mageroyal
+Magnus
+Majordomo Executus
+Malfurion
+Mana
+Mana Spring Totem
+Mana:
+Maraudon Princess
+Maul
+Mind Control
+Mind Flay
+Mirelle
+Mithril Deposit
+Modern
+Mol'dar's Moxie
+Molten Core
+Molten Guardian
+Monitor
+Moonwhisper Coast
+Mortal Strike
+Mountain Silversage
+Multi-Shot
+Naxxramas
+Neon
+Nightblade
+Northwind
+November
+ONLINE:
+OctoLauncher link
+Offline
+Ogre
+Online
+Onyxia
+Onyxia's Elite Guard
+Onyxia's Lair
+Onyxian Warder
+Onyxian Whelp
+Ooze Covered Gold Vein
+Ooze Covered Mithril Deposit
+Ooze Covered Rich Thorium Vein
+Ooze Covered Silver Vein
+Ooze Covered Thorium Vein
+Ooze Covered Truesilver Deposit
+Orgrimmar
+Orgrimmar, Durotar
+Origami
+PALADIN
+PALADIN: SEAL TWISTING
+Paladin
+Paladin Holy
+Paladin Protection
+Paladin Retribution
+Panel
+Parabola (MSBT)
+Peacebloom
+Perfect Deviate Scale
+Phantom Servant. Silence
+Ping
+Pixel
+Plaguebloom
+Plaguefang
+Poison Bolt Volley
+Poison Cleansing Totem
+Poison Mushroom
+Polymorph
+Potent Venom
+Power Word: Fortitude
+Precision
+Psychic Scream
+Pull 10
+Pull 3
+Pull 5
+Pummel
+Purple Lotus
+Ragefire Chasm
+Ragnaros
+Ragnaros: By fire be purged!
+Ragnaros: Die, insect!
+Raid
+Raid (40)
+Raid: 
+Raider%s
+Ratchet
+Ratchet, The Barrens
+Razorfen Downs
+Razorfen Kraul
+Realm
+Realm: %s
+Recklessness
+Redridge
+Reflex
+Renew
+Resurrection
+Rexxar
+Rich Thorium Vein
+Rip
+Rockbiter Weapon
+Rowan
+Royal
+Ruins of Ahn'Qiraj
+Ruins of Lordaeron
+SALVATION
+Sable
+Salvation
+Sap
+Scarlet Adept
+Scarlet Chaplain
+Scarlet Defender
+Scarlet Monastery Armory
+Scarlet Monastery Cathedral
+Scarlet Monastery Graveyard
+Scarlet Monastery Library
+Scarlet Monk
+Scarlet Myrmidon
+Scarlet Sorcerer
+Scarlet Torturer
+Scatter Shot
+Scholomance
+Searing Totem
+Seduction
+Shackle Undead
+Shadow Bolt
+Shadow Dance
+Shadow Vulnerability
+Shadow Weaving
+Shadow Word: Pain
+Shadowfang Keep
+Shield Wall
+Shockwave
+Silver Vein
+Silverleaf
+Silverpine
+Sinister Strike
+Slip'kik's Savvy
+Slow & Steady
+Slowing Poison
+Small Obsidian Chunk
+Small Thorium Vein
+Smite
+Son of Flame
+Songflower Serenade
+Soul Shard
+Spell Vulnerability
+Stabby
+Starfall
+Steampunk
+Stoneskin Totem
+Stormfist
+Stormwind
+Stormwrought Castle
+Stormwrought Descent
+Stormwrought Ruins
+Stranglekelp
+Stranglethorn
+Stratholme
+Stratholme (Live)
+Stratholme: Scarlet Bastion
+Stratholme: Undead District
+Strength of Earth Totem
+Sulfuron Harbinger
+Sunder Armor
+Sungrass
+Sunnyglade Valley
+Sunstrider Court
+Swipe
+TG
+TPS
+Tabard
+Tail Sweep
+Tainted Mind
+Tanaris
+Tank
+Tank / DPS
+Tauren
+Temple of Ahn'Qiraj
+Temple of Atal'Hakkar
+The Barrens
+The Black Morass
+The Black Morass: Corrupted Sand  |cff888888The Black Morass|r
+The Bug Family
+The Crescent Grove
+The Deadmines
+The Emerald Sanctum
+The Four Horsemen
+The Stockade
+The Twin Emperors
+Thistle Tea
+Thorn Gorge
+Thrall
+Thunder Bluff
+Thunder Clap
+Thunderfury
+Thunderhead
+Timbermaw Hold
+Tin Vein
+Tirisfal
+Torvald
+Totem - %s
+Totemic Recall
+Trash
+Tremor Totem
+Troll
+Troll gong
+Truesilver Deposit
+Uldaman
+Ulla
+Unfreeze
+Upper Blackrock Spire
+UpsiUI (5, 2m, 1h)
+UpsiUI (59m, 45)
+UpsiUI Classic
+Uther
+Valeera
+Varek
+Veil of Shadow
+WSG
+Wailing Caverns
+Warsong Gulch
+Water Shield
+Whirlwind
+Wild Steelbloom
+Windfury Totem
+Windfury Weapon
+Windhorn Canyon
+Wing Buffet
+Winter Veil
+Winter's Chill
+Wintersbite
+Wound Poison
+Wren
+Wyvern
+Wyvern Sting
+XP
+Xander
+Yara
+Zorik
+Zul'Farrak
+Zul'Gurub
+[Hardcore] %s: 
+[Raid] %s: 
+cc
+dps
+fps
+http://signup.worldofwarcraft.com
+ms
+tank
+|cFFFF8C26RAID|r
+|cff33b3ffUpsi|cffffffffQuest Turtle: |cff66ccffv%s|r
+|cff33ccffOctoTotems|r /totems [config | sets | throwset [set] | forcethrowset | advised | nextset | priorset | set <name> | restartset | reset | recall | battleheal | bestheal | resetframes | reload]
+|cff40d977TOTEM|r
+|cff55ff55+|r Baroness Anastari
+|cff55ff55+|r Magistrate Barthilas
+|cff55ff55+|r Stonespine
+|cff66ff661:42|r  Hogger
+|cffff0000[SuperCleveRoidMacros]|r /stopchanneling %s.
+|cffff7d0aJaina|r
+|cffff8c26Raid|r
+|cffff9933TAUNT|r %s |cffaaaaaa>|r |cffffffff%s|r%s
+|cffffd200http://www.worldofwarcraft.com/policy/pvp.shtml|r
+|cffffd24dChromaggus|r
+|cffffffff%sms
+Affliction
+Arms
+Assassination
+BLACKWING LAIR
+Balance
+Beast Mastery
+Demonology
+Destruction
+Discipline
+English QWERTY (UK)
+Enhancement
+Fury
+Hateforge Quarry
+Hex
+MAC
+Mac
+Mana Spring Totem |cff888888|r
+Marksmanship
+Moonwell
+Protection
+RAGNAROS
+RAID
+Restoration
+Retribution
+Searing Totem |cff888888|r
+Serpent's Coil
+Stormwind Vault
+Strength of Earth Totem |cff888888|r
+Subtlety
+Survival
+Windfury Totem |cff888888|r
+|cff1acc33■|r Cleave
+|cff8080ff■|r Mana
+|cffab7878■|r Maul
+|cffe6991a■|r Heroic Strike / Raptor Strike
+|cffff8c26RAID|r
+Arcane, tank
+Protection, tank
+Restoration, tank
+Survival, tank
+Fire, tank
+Frost, tank
+Holy, tank
+Shadow, tank

@@ -33,8 +33,10 @@ do
     ok(g2 and fs:GetText() == "a brand new text nobody has seen 1", "a text that cannot be read is drawn in English, no error")
     ok(string.find(tostring(TL.broke), "cannot read it", 1, true) and string.find(table.concat(pfUIOctoCheck(), "\n"), "Translation error: ", 1, true), "... and /upsiui check says so")
     TL.PackText = text
+    if TL.lang == "huHU" then ok(pfUI.lang.Tr("Discovered: Feralas") == "Felfedezve: Feralas", "a zone found, its name stays English") else
     ok(pfUI.lang.Tr("Discovered: Feralas") == "Открыта новая территория: Фералас", "a zone found: the whole line in Russian (" .. pfUI.lang.Tr("Discovered: Feralas") .. ")")
     ok(string.find(pfUI.lang.Tr("Use: Restores 70 health."), "^Использ"), "what a potion does keeps its beginning (" .. pfUI.lang.Tr("Use: Restores 70 health.") .. ")")
+    end
     cf.octoLines, TL.broke = out, wasBroke
     -- his second question: the Translator tab is there in Russian too
     local OO, there = pfUI.octoui.Options, false

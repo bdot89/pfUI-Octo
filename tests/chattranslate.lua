@@ -85,6 +85,10 @@ for _, c in ipairs({
   { "busco grupo para las minas de la muerte", "en", "es" }, { "求组 死亡矿井", "en", "zh" }, { "파티 구합니다", "en", "ko" }, { "こんにちは", "en", "ja" },
   { "привет, кто на некрополь", "ru" }, { "looking for a healer for deadmines", "ru", "en" }, { "LFM UBRS", "ru" }, { "WTS 5g", "ru" },
   { "gg wp", "ru" }, { "ich suche eine gruppe für ubrs", "ru", "de" }, { "who can help me with this quest", "de", "en" }, { "ich brauche hilfe bei der quest", "de" },
+  -- Hungarian: our alphabet, with its own words and letters
+  { "keresünk healert a Deadminesba", "en", "hu" }, { "kell egy tank SM-be", "en", "hu" }, { "köszi a csapatot", "en", "hu" }, { "sziasztok, van valaki magyar?", "en", "hu" },
+  { "hányas szintű vagy?", "en", "hu" }, { "eladó egy jó kard 5g", "ru", "hu" }, { "LFM UBRS need tank and healer", "hu" }, { "who can help me with this quest", "hu", "en" }, { "can you open a portal to Stormwind", "hu", "en" },
+  { "keresünk healert a Deadminesba", "hu" }, { "köszi", "hu" }, { "ищем хила в мк", "hu", "ru" }, { "ich brauche hilfe für das quest", "en", "de" }, { "is it ok if I bring a friend", "en" },
   { "no", "en" }, { "la la la", "en" }, { "Ragnaros is up", "en" }, { "need more dps for BRD", "en" }, { "5", "ru" }, { "", "en" },
   { "|cff0070dd|Hitem:18832:0:0:0|h[Brutality Blade]|h|r", "ru" },
 }) do
@@ -218,7 +222,7 @@ _G.SendChatMessage = function() wrote = wrote + 1 end
 T.Test()
 T.Test()
 Tick(6)
-is(table.getn(lines), 12, "six test lines, Russian and Chinese, and their translations")
+is(table.getn(lines), 18, "nine test lines, Russian, Chinese and Hungarian, and their translations")
 ok(string.find(lines[1] or "", "[Test]", 1, true) and string.find(lines[2] or "", "RU", 1, true), "marked as a test: " .. tostring(lines[2]))
 ok(string.find(lines[8] or "", "ZH", 1, true), "then Chinese: " .. tostring(lines[8]))
 ok(string.find(lines[4] or "", "|Hitem:6948", 1, true), "the link is whole in the translation too: " .. tostring(lines[4]))
@@ -272,7 +276,7 @@ Tick(1)
 ok(sent[1] and sent[1].from == "zh" and sent[1].to == "en" and sent[1].text == "黑石塔上层来个坦克，密我", "Chinese goes out as it was written")
 local offers = {}
 for _, l in ipairs(T.Offers()) do table.insert(offers, l[1]) end
-is(table.concat(offers, " "), "en ru zh", "only languages the server has can be picked")
+is(table.concat(offers, " "), "en ru hu zh", "only languages the server has can be picked")
 local function Fonty(o, file)
   local f = { file, 13, "OUTLINE" }
   local was = { o.GetFont, o.SetFont }

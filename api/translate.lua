@@ -31,6 +31,11 @@ TL.FONTS = {
     .. "librebaskerville-regular marcellus-regular marcellussc-regular medievalsharp-regular metamorphous-regular "
     .. "nicedamage novaflat pathwaygothicone-regular pirataone-regular rajdhani-bold rajdhani-regular roadrage-regular "
     .. "sedgwickavedisplay signika-regular signika-semibold us101 uncialantiqua-regular im-fell-english-sc" },
+  -- (30 Dec 2026) Hungarian's long o and u (\197): the client's own fonts have none either. "+" = a space in the name. A text
+  -- with any accent changes as a whole, else one quest would be in two fonts
+  huHU = { letters = "[\195\197]", font = "fonts\\Myriad-Pro.ttf", without = "frizqt__ morpheus skurri bignoodletitling "
+    .. "diediedie homespun hooge londrinasolid share sharebold sniglet squadaone acme-regular averialibre-regular "
+    .. "bubblegumsans-regular caesardressing exocetblizzardmedium kingthings+foundation lato-bold lato-regular nicedamage us101" },
 }
 
 ------------------------------------------------------------------ capitals
@@ -42,12 +47,13 @@ local function MakeCaps()
   for b = 176, 191 do CAPS["\208" .. string.char(b)] = "\208" .. string.char(b - 32) end
   for b = 128, 143 do CAPS["\209" .. string.char(b)] = "\208" .. string.char(b + 32) end
   CAPS["\209\145"] = "\208\129"
+  CAPS["\197\145"], CAPS["\197\177"] = "\197\144", "\197\176"
   for b = 160, 190 do if b ~= 183 then CAPS["\195" .. string.char(b)] = "\195" .. string.char(b - 32) end end
 end
 -- (colour codes stay as they are: |cff.. and |r)
 function TL.Upper(s)
   if not CAPS then MakeCaps() end
-  s = gsub(upper(s), "([\195\208\209][\128-\191])", function(c) return CAPS[c] or c end)
+  s = gsub(upper(s), "([\195\197\208\209][\128-\191])", function(c) return CAPS[c] or c end)
   s = gsub(s, "|C(%x%x%x%x%x%x%x%x)", function(c) return "|c" .. lower(c) end)
   return (gsub(s, "|R", "|r"))
 end
@@ -56,13 +62,13 @@ end
 local SMALL
 function TL.Lower(s)
   s = lower(s)
-  if not find(s, "[\195\208\209]") then return s end
+  if not find(s, "[\195\197\208\209]") then return s end
   if not CAPS then MakeCaps() end
   if not SMALL then
     SMALL = {}
     for small, big in pairs(CAPS) do SMALL[big] = small end
   end
-  return (gsub(s, "([\195\208\209][\128-\191])", function(c) return SMALL[c] or c end))
+  return (gsub(s, "([\195\197\208\209][\128-\191])", function(c) return SMALL[c] or c end))
 end
 
 ------------------------------------------------------------------ names of things, spells, quest texts and talk
@@ -94,13 +100,17 @@ function TL.Key(s)
   return a - q * 4096, DIG[q - r * 64] .. DIG[r] .. DIG[b - x * 64] .. DIG[x - y * 64] .. DIG[y - z * 64]
 end
 
-TL.UNITWORDS = { ruRU = { sec = "сек", min = "мин", hrs = "ч", days = "д" } }
+-- (30 Dec 2026) languages whose items, creatures and places stay English. free = verbs that may stand before any name
+TL.NAMESEN = { huHU = 1, free = { Learn = 1, Requires = 1, Level = 1, Whisper = 1, From = 1, To = 1, Lasts = 1, Since = 1, Forget = 1,
+  Dispelled = 1, Object = 1, Recorded = 1, Mostly = 1, Rank = 1 } }
+TL.UNITWORDS = { ruRU = { sec = "сек", min = "мин", hrs = "ч", days = "д" }, huHU = { sec = "mp", min = "perc", hrs = "óra", days = "nap" } }
 -- said when the language's add-on is not there (an update through OctoLauncher only brings the UpsiUI folder: the language
 -- add-ons are inside it, in ondemand\, and "Add languages.bat" or the Octo Installer puts them where the game looks)
 TL.WANTS = {
   deDE = "Die deutschen Texte fehlen noch.\n\nSpiel schließen, im Ordner Interface\\AddOns\\UpsiUI doppelt auf \"Add languages.bat\" klicken und das Spiel neu starten. Das ist nur einmal nötig.",
   esES = "Faltan los textos en español.\n\nCierra el juego, haz doble clic en \"Add languages.bat\" en la carpeta Interface\\AddOns\\UpsiUI y vuelve a iniciar el juego. Solo hace falta una vez.",
   frFR = "Les textes français manquent encore.\n\nFerme le jeu, double-clique sur \"Add languages.bat\" dans le dossier Interface\\AddOns\\UpsiUI, puis relance le jeu. Une seule fois suffit.",
+  huHU = "A magyar szövegek még hiányoznak.\n\nLépj ki a játékból, kattints duplán az \"Add languages.bat\" fájlra az Interface\\AddOns\\UpsiUI mappában, majd indítsd újra a játékot. Ezt csak egyszer kell megtenned.",
   koKR = "한국어 텍스트가 아직 없습니다.\n\n게임을 종료하고 Interface\\AddOns\\UpsiUI 폴더의 \"Add languages.bat\"을 더블 클릭한 다음 게임을 다시 시작하세요. 한 번만 하면 됩니다.",
   ruRU = "Русских текстов пока нет.\n\nЗакройте игру, дважды щёлкните \"Add languages.bat\" в папке Interface\\AddOns\\UpsiUI и запустите игру снова. Это нужно сделать только один раз.",
   zhCN = "还没有中文文本。\n\n请关闭游戏，双击 Interface\\AddOns\\UpsiUI 文件夹中的 \"Add languages.bat\"，然后重新启动游戏。只需操作一次。",
@@ -411,7 +421,11 @@ local function Shape(en, ru)
     p = gsub(p, "|c%x%x%x%x%x%x%x%x", " ")
     for w in string.gfind(p, "%a%a+") do if not SMALL[lower(w)] then weak = false end end
   end
-  return { en = en, ru = ru, pat = pat .. "$", pieces = pieces, letters = letters, holes = holes, weak = weak, glued = glued }
+  -- "Bag %s", "Spell %s", "%s Stats": where names stay English that would also catch "Bag of the Vast Conscious"
+  local _, _, one = find(en, "^(%a+) %%s$")
+  if not one then _, _, one = find(en, "^%%s (%a+)$") end
+  local known = one and TL.NAMESEN[TL.lang or ""] and not TL.NAMESEN.free[one] or nil
+  return { en = en, ru = ru, pat = pat .. "$", known = known, pieces = pieces, letters = letters, holes = holes, weak = weak, glued = glued }
 end
 TL.Shape = Shape
 
@@ -506,6 +520,10 @@ local function FitShape(s, depth)
           if fits and sh.weak then
             local got = { find(s, sh.pat) }
             for i = 3, getn(got) do if find(got[i], "%a%a") then fits = false break end end
+          end
+          if fits and sh.known then
+            local _, _, g = find(s, sh.pat)
+            if g and find(g, "%a%a") and not rawget(words, g) then fits = false end
           end
           if fits and sh.glued then
             local got = { find(s, sh.pat) }
@@ -1283,7 +1301,7 @@ function TL.Start(lang)
   local f = TL.FONTS[lang]
   if f then
     letters, bad, good = f.letters, {}, pfUI_DIR .. f.font
-    for n in string.gfind(f.without, "%S+") do bad[n] = true end
+    for n in string.gfind(f.without, "%S+") do bad[(gsub(n, "%+", " "))] = true end
   end
   for _, p in ipairs(probes) do
     local idx = p[1]

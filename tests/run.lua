@@ -24,7 +24,7 @@ local fails, checks = 0, 0
 -- (PFUI_LANG=<language>: the whole run in that language; these look at a fresh English login)
 local NOTINLANG = { "unused languages dropped", "waste: pieces made at login", "fresh install", "it counts how many are on",
   "label above the target", "EDITING reads page", "Map Style page built", "Unit Frames has its pages in the tree", "Octo sliders have a number box",
-  "taunts and a resisted", "is an overaggro", "healer mana after the fight", "epic loot shows", "the Bar line is on the Swing" }
+  "taunts and a resisted", "is an overaggro", "names match in any case", "healer mana after the fight", "epic loot shows", "the Bar line is on the Swing" }
 local function ok(cond, what)
   if not cond and os.getenv("PFUI_LANG") then
     for _, s in ipairs(NOTINLANG) do if string.find(what, s, 1, true) then return end end
@@ -294,7 +294,7 @@ do
   local read, e, a = dofile(DIR .. "/tests/langaddon.lua"), _G.event, _G.arg1
   ok(pfUI_translation.ruRU == nil and pfUI_locale.deDE == nil, "no other language is read with UpsiUI itself")
   read("UpsiUI_Client")
-  for _, l in ipairs({ "deDE", "esES", "frFR", "koKR", "ruRU", "zhCN", "zhTW" }) do
+  for _, l in ipairs({ "deDE", "esES", "frFR", "huHU", "koKR", "ruRU", "zhCN", "zhTW" }) do
     pfUI.langpick, pfUI_translation[l] = l, {}
     ok(read("UpsiUI_" .. l), l .. " has its add-on")
   end
@@ -1847,7 +1847,7 @@ if ME then
       ok(b2 and string.find(b2.left.text or "", "Tankguy") and b2.pct and (b2.pct.text or "") ~= "" and not string.find(b2.pct.text, "%%")
         and string.find(b3.left.text or "", "Tester") and string.find(b3.pct.text or "", "^92%%"), "threat window: the tank first, then % of each one's pull point")
       ok(b1 and b1.row and b1.row.pullrow == "pull" and string.find(b1.left.text or "", "Pull at", 1, true) and math.abs(b1.row.value / b1.row.max - 5100 / 5500) < .001 and string.find(b1.left.text or "", "5.50k", 1, true) and (b1.mid.text or "") == "" and b1.pct.text == "+400",
-        "threat window: the pull line (" .. tostring(b1 and b1.mid and b1.mid.text) .. " / " .. tostring(b1 and b1.pct and b1.pct.text) .. ")")
+        "threat window: the pull line (" .. tostring(b1 and b1.left and b1.left.text) .. " / " .. tostring(b1 and b1.mid and b1.mid.text) .. " / " .. tostring(b1 and b1.pct and b1.pct.text) .. ")")
       ok(b3.mid.text == "5.10k" and (b3.right.text or "") == "" and string.find(b2.left.text or "", "^|c%x+1%.|r"), "threat and % in two columns; ranks start under the pull line")
       ok(string.find(w2.seg.text or "", "Onyxia") or (w2.seg.text or "") ~= nil, "the mob's name beside the title")
       ok(string.find(Mock.sent[1][2] or "", "^limit=%d+$") and tonumber(string.sub(Mock.sent[1][2], 7)) >= 10, "asks for at least 10 players (" .. tostring(Mock.sent[1][2]) .. ")")

@@ -1,0 +1,9 @@
+## Interface: 11200
+## Title: |cff33b3ffUpsi|cffffffffUI|r huHU: quests and talk
+## Notes: The huHU texts for UpsiUI, quests translated by vibraloop. Read only when that language is picked in UpsiUI.
+## Author: Bdot89
+## X-Translation: vibraloop (quests)
+## Version: 1.0.0
+## LoadOnDemand: 1
+
+texts.lua

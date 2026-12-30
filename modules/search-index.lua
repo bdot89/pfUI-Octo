@@ -4270,6 +4270,7 @@ Languages	Which language you read, and which you write to others.
 #C	Languages
 I read
 I write to others in	The one they use: the last other language heard from that player or in that channel.
+Other languages with my alphabet	Hungarian for an English reader, for example. Off: only other alphabets, like Russian or Chinese.
 #C	
 What is translated	Only the ticked kinds are listened to and sent to the translation service.
 #C	What is translated
