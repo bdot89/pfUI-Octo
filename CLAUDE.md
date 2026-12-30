@@ -297,3 +297,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2797: Chat starting halfway up: empty messages dropped (pfUI.chat.Readable, /pfchat; 29 Dec 2026, cause not confirmed, released 2.1.13)
 - L2802: Hungarian: vibraloop's quests, UpsiUI's own texts, chat translator, lists still open (lang\huHU, env\octo7_huHU.lua, TL.NAMESEN, tools\QuestTsv.pl, MakeLangPack.pl huHU own, tests\hungarian.lua; 30 Dec 2026, NOT seen in game, released 2.2.0)
 - L2818: Postie beside UpsiUI: our mailbox steps aside, Octo Installer row by SHA-256, what of its code we may use (MAILERS in api\api.lua; 30 Dec 2026, stepping aside NOT seen in game, released 2.2.0)
+- L2825: Mail history + C.O.D. rules from Postie by Apollyx: the agreed credit word for word, H.Install, H.Check, H.MayPay (modules\mail-history.lua; 30 Dec 2026, NOT seen in game, released 2.3.0; NEW FILE = full client restart)

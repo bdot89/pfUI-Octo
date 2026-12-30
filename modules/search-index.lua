@@ -5034,6 +5034,20 @@ Sending	The Send tab.
 Right-click bag items to attach them	While the mailbox is open, a right-click in your bags puts the item on the Send tab.
 Forget names	The To box stops suggesting the names you sent mail to (guild and friends still come).
 #C	
+Mail history	The History tab of the mail window.
+#C	Mail history
+Keep a mail history	What you send and receive is listed on the History tab for seven days, with a search. It stays on this PC.
+#C	
+Cash on delivery	Who may ask you for money.
+#C	Cash on delivery
+Block C.O.D. from strangers	Cash on delivery is only paid to the people ticked below and to your allowed list. Off: to everyone but the blocked list.
+Allow my own characters
+Allow friends
+Allow guild members
+Ask before paying	A second click within 5 seconds pays. Off: one click pays.
+Always allowed	Names with a comma between them, for this realm.
+Always blocked	Names with a comma between them, for this realm. A blocked name is never paid.
+#C	
 Window	Drag its title bar to move it; the place is kept.
 #C	Window
 Size
@@ -5376,6 +5390,7 @@ Disable Module lootfilter
 Disable Module lootfilter-options
 Disable Module macroicons
 Disable Module mail
+Disable Module mail-history
 Disable Module mail-options
 Disable Module mail-window
 Disable Module map

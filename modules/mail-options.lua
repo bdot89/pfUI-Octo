@@ -46,6 +46,23 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-options", "vanilla", fu
       DEFAULT_CHAT_FRAME:AddMessage("|cff33b3ffUpsi|cffffffffUI|r mail: the names you sent to are forgotten.")
     end, 130, "The To box stops suggesting the names you sent mail to (guild and friends still come).", role = "off" } })
 
+    local H = m.history
+    if H then
+      W.Card(p, "Mail history", { icon = "Interface\\Icons\\INV_Misc_Book_09", tip = "The History tab of the mail window." })
+      O.PfChk(p, "Keep a mail history", "What you send and receive is listed on the History tab for seven days, with a search. It stays on this PC.", G, "history")
+
+      W.Card(p, "Cash on delivery", { icon = "Interface\\Icons\\INV_Misc_Coin_06", tip = "Who may ask you for money." })
+      O.PfChk(p, "Block C.O.D. from strangers", "Cash on delivery is only paid to the people ticked below and to your allowed list. Off: to everyone but the blocked list.", G, "codblock")
+      O.PfChk(p, "Allow my own characters", nil, G, "codalts")
+      O.PfChk(p, "Allow friends", nil, G, "codfriends")
+      O.PfChk(p, "Allow guild members", nil, G, "codguild")
+      O.PfChk(p, "Ask before paying", "A second click within 5 seconds pays. Off: one click pays.", G, "codask")
+      W.Edit(p, "Always allowed", "Names with a comma between them, for this realm.", function() return H.ListText("ok") end, function(v) H.SetList("ok", v) end, 260)
+      W.Edit(p, "Always blocked", "Names with a comma between them, for this realm. A blocked name is never paid.", function() return H.ListText("no") end, function(v) H.SetList("no", v) end, 260)
+      W.Note(p, H.credit, nil, true)
+      W.Links(p, { { "Postie's page", H.Link, nil, "Copies the link to Postie, the mail add-on by Apollyx: " .. H.url, role = "open" } })
+    end
+
     W.Card(p, "Window", { icon = "Interface\\Icons\\INV_Misc_Note_01", tip = "Drag its title bar to move it; the place is kept." })
     O.PfSld(p, "Size", nil, .6, 1.4, .05, G, "scale", nil, function(v) return math.floor(v * 100 + .5) .. "%" end)
     W.Note(p, "In the window: click a mail to read it, right-click to take everything out of it, Shift + click links its item. "

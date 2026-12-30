@@ -485,6 +485,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail", "vanilla", function (
   function M.PayCOD(i)
     local m = M.Header(i)
     if not m or m.cod <= 0 then return false end
+    -- (30 Dec 2026) who may be paid, and the second click for those who want one (mail-history.lua)
+    if M.history and not M.history.Pay(m) then return false end
     if m.cod > GetMoney() then
       if M.onNote then M.onNote("Not enough money to pay " .. M.Money(m.cod) .. ".") end
       return false
@@ -674,6 +676,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail", "vanilla", function (
       Tame()
       M.open = true
       M.skip = {}
+      if M.history then M.history.Install() end
       if CheckInbox then CheckInbox() end
       -- fresh guild online marks and friends for the name list
       if GuildRoster and IsInGuild and IsInGuild() then GuildRoster() end

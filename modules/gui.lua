@@ -2122,12 +2122,34 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("gui", "vanilla:tbc", functio
       thanks:SetPoint("TOP", grid, "TOP", 0, LINKY - 58)
       thanks:SetText(T["Thanks to Shagu for pfUI, and to everyone on OctoWoW who finds bugs and sends ideas. We love this community!"])
 
+      -- (30 Dec 2026) the agreed credit for Apollyx's work, with the link (modules/mail-history.lua): keep it here
+      local postie = CreateFrame("Button", nil, page)
+      postie:SetWidth(GRID)
+      postie:SetHeight(20)
+      postie:SetPoint("TOP", grid, "TOP", 0, LINKY - 76)
+      local postieText = Text(postie, C.global.font_size, .98, .82, .3)
+      postieText:SetPoint("CENTER", 0, 0)
+      postieText:SetText("Mail history and C.O.D. rules: Powered by Postie · Created by Apollyx")
+      local postieUrl = "https://octowow.st/git/vibraloop/Postie-1.12"
+      postie:SetScript("OnEnter", function()
+        postieText:SetTextColor(1, 1, 1)
+        GameTooltip:SetOwner(this, "ANCHOR_TOP")
+        GameTooltip:SetText("Postie", 1, 1, 1)
+        GameTooltip:AddLine("The complete mail add-on by Apollyx. In the Octo Installer: Addons tab.", 1, 1, 1, 1)
+        GameTooltip:AddLine(postieUrl, .35, .7, 1)
+        GameTooltip:AddLine(T["Click: copy the link"], .6, .61, .65)
+        GameTooltip:Show()
+      end)
+      postie:SetScript("OnLeave", function() postieText:SetTextColor(.98, .82, .3) GameTooltip:Hide() end)
+      postie:SetScript("OnClick", function() pfUI.chat.urlcopy.CopyText(postieUrl) end)
+      page.postie = postie
+
       -- octo (29 Oct 2026): a newer pfUI Octo seen on another player
       -- (updatenotify.lua) gets a box with the link for the OctoWoW launcher
       local upd = CreateFrame("Frame", nil, page)
       upd:SetWidth(GRID)
       upd:SetHeight(84)
-      upd:SetPoint("TOP", grid, "TOP", 0, LINKY - 80)
+      upd:SetPoint("TOP", grid, "TOP", 0, LINKY - 104)
       upd:SetBackdrop({ bgFile = "Interface\\BUTTONS\\WHITE8X8", edgeFile = "Interface\\BUTTONS\\WHITE8X8", edgeSize = 1 })
       upd:SetBackdropColor(.16, .12, .04, 1)
       upd:SetBackdropBorderColor(1, .72, .2, 1)

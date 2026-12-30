@@ -626,3 +626,226 @@ do
   for k, v in pairs(k2) do _G[k] = v end
   M.open, M.FreeSlots = oldOpen, oldFree
 end
+
+-- (30 Dec 2026) mail history + C.O.D. rules, from Postie by Apollyx (modules/mail-history.lua)
+do
+  local H, UI = M.history, M.ui
+  ok(H and H.credit == "Mail history and C.O.D. rules: Powered by Postie · Created by Apollyx"
+    and H.url == "https://octowow.st/git/vibraloop/Postie-1.12", "history: the agreed credit and link, word for word")
+  local k2 = {}
+  for _, k in ipairs({ "GetTime", "time", "GetInboxNumItems", "GetInboxHeaderInfo", "GetInboxItem", "GetInboxText", "TakeInboxItem",
+    "TakeInboxMoney", "ReturnInboxItem", "DeleteInboxItem", "SendMail", "GetSendMailItem", "GetSendMailMoney", "GetSendMailCOD",
+    "GetSendMailPrice", "GetMoney", "UnitName", "GetNumFriends", "GetFriendInfo", "IsInGuild", "GetNumGuildMembers",
+    "GetGuildRosterInfo", "event", "arg1" }) do k2[k] = rawget(_G, k) end
+  local oldOpen, oldActive, oldCache, oldNote = M.open, M.Active, pfUI_cache.mailhistory, M.onNote
+  local set = {}
+  for _, k in ipairs({ "history", "codblock", "codalts", "codfriends", "codguild", "codask" }) do set[k] = pfUI_config.mail[k] end
+  local now, clock, box, took, notes, active = 5000, 2000000000, {}, {}, {}, true
+  _G.GetTime = function() return now end
+  _G.time = function() return clock end
+  _G.GetInboxNumItems = function() return table.getn(box) end
+  _G.GetInboxHeaderInfo = function(i)
+    local b = box[i]
+    if b then return "p", "s", b.who, b.subj or "", b.money or 0, b.cod or 0, b.days or 10, b.item and 1 or nil, 1, nil, 1, 1 end
+  end
+  _G.GetInboxItem = function(i) if box[i] and box[i].item then return box[i].item, "t", box[i].n or 1, 1 end end
+  _G.GetInboxText = function() return "" end
+  _G.TakeInboxItem = function(i) table.insert(took, "i" .. i) end
+  _G.TakeInboxMoney = function(i) table.insert(took, "g" .. i) end
+  _G.ReturnInboxItem = function(i) table.insert(took, "r" .. i) end
+  _G.DeleteInboxItem = function(i) table.insert(took, "d" .. i) end
+  _G.SendMail = function() table.insert(took, "s") end
+  _G.GetMoney = function() return 1000000 end
+  _G.UnitName = function(u) if u == "player" then return "Me" end end
+  _G.GetNumFriends = function() return 1 end
+  _G.GetFriendInfo = function() return "Bobby" end
+  _G.IsInGuild = function() return true end
+  _G.GetNumGuildMembers = function() return 1 end
+  _G.GetGuildRosterInfo = function() return "Gilda" end
+  M.Active = function() return active end
+  M.onNote = function(t) table.insert(notes, t) end
+  M.open, M.known, M.job, M.pending = true, {}, nil, nil
+  pfUI_cache.mailhistory = nil
+  local cfg = pfUI_config.mail
+  cfg.history, cfg.codblock, cfg.codask = "1", "0", "0"
+  cfg.codalts, cfg.codfriends, cfg.codguild = "1", "1", "1"
+  -- (its wraps go round these fakes)
+  if H.ev then H.ev:UnregisterAllEvents() end
+  H.installed, H.waits = nil, {}
+  H.Install()
+  local function Fire(e) _G.event = e H.ev:GetScript("OnEvent")() end
+  local function N() return table.getn(H.Rows()) end
+
+  -- received: only once the game shows it
+  box = { { who = "Bob", subj = "gold", money = 500 }, { who = "Bob", subj = "ore", item = "Iron Ore", n = 20 } }
+  M.List()
+  _G.TakeInboxMoney(1)
+  _G.TakeInboxMoney(1)
+  ok(N() == 0 and table.getn(took) == 2, "history: nothing is written before the game answers")
+  box[1].money = 0
+  Fire("MAIL_INBOX_UPDATE")
+  ok(N() == 1 and H.Rows()[1].gold == 500 and H.Rows()[1].who == "Bob" and H.Rows()[1].dir == "in", "history: gold received, once (" .. N() .. ")")
+  _G.TakeInboxItem(2)
+  now = now + 11
+  Fire("MAIL_INBOX_UPDATE")
+  ok(N() == 1 and not H.waits[1], "history: an item that never came out is not written down")
+  _G.TakeInboxItem(2)
+  table.remove(box, 2)
+  Fire("MAIL_INBOX_UPDATE")
+  ok(N() == 1, "history: a mail missing for a moment is not yet gone")
+  now = now + .4
+  Fire("MAIL_INBOX_UPDATE")
+  ok(N() == 2 and H.Rows()[2].item == "Iron Ore" and H.Rows()[2].n == 20, "history: item received, the emptied letter gone with it")
+  box = { { who = "Bob", subj = "x", item = "Icecap" } }
+  M.known = {}
+  M.List()
+  _G.ReturnInboxItem(1)
+  box = {}
+  Fire("MAIL_INBOX_UPDATE")
+  now = now + .4
+  Fire("MAIL_INBOX_UPDATE")
+  ok(H.Rows()[3] and H.Rows()[3].dir == "back" and H.Rows()[3].item == "Icecap", "history: sent back")
+  -- thrown away: not "received"
+  box = { { who = "Bob", subj = "y", item = "Icecap" } }
+  M.known = {}
+  M.List()
+  _G.TakeInboxItem(1)
+  _G.DeleteInboxItem(1)
+  box = {}
+  Fire("MAIL_INBOX_UPDATE")
+  now = now + .4
+  Fire("MAIL_INBOX_UPDATE")
+  ok(N() == 3, "history: a letter thrown away with its item was not received")
+
+  -- sent
+  _G.GetSendMailItem = function() return "Wool Cloth", "t", 5 end
+  _G.GetSendMailMoney = function() return 0 end
+  _G.GetSendMailCOD = function() return 700 end
+  _G.GetSendMailPrice = function() return 30 end
+  M.sending = nil
+  _G.SendMail("Anna", "cloth", "")
+  ok(N() == 3, "history: a mail is not sent before the server says so")
+  Fire("MAIL_FAILED")
+  Fire("MAIL_SEND_SUCCESS")
+  ok(N() == 3, "history: a refused mail is not written down")
+  _G.SendMail("Anna", "cloth", "")
+  Fire("MAIL_SEND_SUCCESS")
+  local r = H.Rows()[4]
+  ok(r and r.dir == "out" and r.who == "Anna" and r.item == "Wool Cloth" and r.n == 5 and r.cod == 700 and r.post == 30 and not r.gold,
+    "history: sent with cash on delivery")
+  M.sending = { k = 1, queue = { { money = 900, cod = 0 } } }
+  M.postage = 30
+  _G.GetSendMailItem = function() end
+  _G.SendMail("Anna", "gold", "")
+  M.sending = nil
+  Fire("MAIL_SEND_SUCCESS")
+  ok(H.Rows()[5] and H.Rows()[5].gold == 900 and not H.Rows()[5].item, "history: gold sent from our own window")
+
+  -- search, seven days
+  ok(table.getn(H.Search("anna")) == 2 and table.getn(H.Search("IRON")) == 1 and table.getn(H.Search("", "in")) == 2
+    and table.getn(H.Search("", "out")) == 3 and H.Search("")[1].gold == 900, "history: search by name and item, sent / received, newest first")
+  ok(table.getn(H.Search("[%")) == 0, "history: any typed letters are safe")
+  pfUI_cache.mailhistory["Other-Alt"] = { { at = clock - H.KEEP - 5, who = "x" }, { at = clock - 5, who = "y" }, "junk" }
+  pfUI_cache.mailhistory["Other-Old"] = { { at = clock - H.KEEP - 5, who = "x" } }
+  clock = clock + 10
+  H.Prune()
+  ok(table.getn(pfUI_cache.mailhistory["Other-Alt"]) == 1 and not pfUI_cache.mailhistory["Other-Old"] and N() == 5, "history: older than seven days goes, for every character")
+  for i = 1, H.MAX + 20 do H.Record({ dir = "in", who = "Many" }) end
+  ok(N() == H.MAX, "history: never more than " .. H.MAX .. " lines")
+
+  -- the page
+  local shown = _G.pfMail:IsShown()
+  _G.pfMail:Show()
+  UI.Open("history")
+  ok(H.page and H.page.credit:GetText() == H.credit and H.lines[1].who:GetText() == "Many", "history page: credit and lines")
+  H.page.find:SetText("nobody")
+  UI.Refresh()
+  ok(not H.lines[1]:IsShown() and H.page.empty:IsShown() and not H.page.start:IsShown(), "history page: nothing found says so")
+  H.page.find:SetText("")
+  cfg.history = "0"
+  pfUI_cache.mailhistory = {}
+  UI.Refresh()
+  ok(H.page.start:IsShown(), "history off: the page offers to switch it on")
+  _G.SendMail("Anna", "gold", "")
+  Fire("MAIL_SEND_SUCCESS")
+  ok(N() == 0 and not H.waits[1], "history off: nothing is kept")
+  H.page.start.fn()
+  ok(H.On(), "history: the page's button switches it on")
+  UI.Open("inbox")
+
+  -- C.O.D. rules
+  local function Cod(who) box = { { who = who, subj = "c", item = "Thorium Bar", cod = 100 } } M.known = {} M.List() took = {} end
+  M.Store().alts = M.Store().alts or {}
+  M.Store().alts.Myalt = "MAGE"
+  H.SetList("ok", "")
+  H.SetList("no", "")
+  Cod("Stranger")
+  ok(M.PayCOD(1) == true and took[1] == "i1", "C.O.D.: rules off, one click pays as before")
+  box = {}
+  Fire("MAIL_INBOX_UPDATE")
+  now = now + .4
+  Fire("MAIL_INBOX_UPDATE")
+  ok(H.Rows()[1] and H.Rows()[1].paid == 100, "history: what a C.O.D. cost")
+  cfg.codblock = "1"
+  Cod("Stranger")
+  ok(M.PayCOD(1) == false and not took[1], "C.O.D.: a stranger is not paid")
+  _G.TakeInboxItem(1)
+  ok(not took[1], "C.O.D.: not through the game's own window either")
+  for _, w in ipairs({ "Bobby", "Gilda", "Myalt" }) do
+    Cod(w)
+    ok(M.PayCOD(1) == true and took[1] == "i1", "C.O.D.: " .. w .. " is paid (friend, guild, own character)")
+  end
+  cfg.codguild = "0"
+  ok(not H.MayPay("Gilda") and H.MayPay("Bobby"), "C.O.D.: each exception has its own switch")
+  cfg.codguild = "1"
+  H.SetList("ok", "stranger,  Anna;x1y")
+  ok(H.ListText("ok") == "Anna, Stranger" and H.MayPay("Stranger"), "C.O.D.: the allowed list, any capitals (" .. H.ListText("ok") .. ")")
+  H.Put("no", "Stranger", true)
+  ok(not H.MayPay("Stranger") and not H.Has("ok", "Stranger") and H.Has("ok", "Anna"), "C.O.D.: blocking takes the name off the allowed list")
+  H.Put("no", "Bobby", true)
+  cfg.codblock = "0"
+  ok(not H.MayPay("Bobby"), "C.O.D.: a blocked friend stays blocked, whatever else is set")
+  H.Put("no", "Bobby", nil)
+  ok(H.MayPay("Bobby"), "C.O.D.: unblocked")
+  cfg.codask = "1"
+  Cod("Anna")
+  ok(M.PayCOD(1) == false and not took[1] and M.PayCOD(1) == true and took[1] == "i1", "C.O.D.: asked first, the second click pays")
+  Cod("Anna")
+  M.PayCOD(1)
+  now = now + 6
+  ok(M.PayCOD(1) == false and not took[1], "C.O.D.: a click much later asks again")
+  box[1].cod = 90000
+  ok(M.PayCOD(1) == false and not took[1], "C.O.D.: another price asks again")
+  cfg.codask = "0"
+  -- the letter: what the rule says, the button grey
+  cfg.codblock = "1"
+  Cod("Nobodyknown")
+  M.onNote = oldNote
+  UI.sel = M.Header(1).sig
+  UI.Refresh()
+  local L = UI.pages.inbox.letter
+  ok(L.take.off and L.rule:IsShown() and L.codOk:IsShown(), "C.O.D. letter: Pay is grey and says why")
+  L.codOk.fn()
+  ok(not L.take.off and H.Has("ok", "Nobodyknown"), "C.O.D. letter: Allow sender lights it")
+  box = { { who = "Bob", subj = "z", item = "Icecap" } }
+  UI.sel = nil
+  UI.Refresh()
+  ok(not L.codOk:IsShown() and not L.rule:IsShown(), "no C.O.D.: no rule buttons")
+  -- Postie (or another mail add-on) on: out of the way
+  active = false
+  H.waits = {}
+  Cod("Stranger")
+  _G.TakeInboxItem(1)
+  ok(took[1] == "i1" and not H.waits[1], "another mail add-on: its clicks go through untouched")
+
+  if not shown then _G.pfMail:Hide() end
+  H.SetList("ok", "")
+  H.SetList("no", "")
+  M.Store().alts.Myalt = nil
+  for k in pairs({ history = 1, codblock = 1, codalts = 1, codfriends = 1, codguild = 1, codask = 1 }) do cfg[k] = set[k] end
+  H.waits, H.out, H.ask = {}, nil, nil
+  H.Forget()
+  for k, v in pairs(k2) do _G[k] = v end
+  M.open, M.Active, pfUI_cache.mailhistory, M.onNote = oldOpen, oldActive, oldCache, oldNote
+  M.known, M.job, M.pending = {}, nil, nil
+end

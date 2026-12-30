@@ -721,6 +721,8 @@ add("huHU", {
 ["%s dungeon and raid quests done%s."]="%s kazamata- és raidküldetés kész%s.",
 ["%s effect"]="%s hatása",
 ["%s engaged!"]="%s: a harc elkezdődött!",
+["%s entries"]="%s bejegyzés",
+["%s entry"]="%s bejegyzés",
 ["%s error(s)):"]="%s hiba):",
 ["%s error(s):"]="%s hiba:",
 ["%s errors found"]="%s hiba található",
@@ -1002,10 +1004,10 @@ add("huHU", {
 ["%s joined channel."]="%s belépett a csatornára.",
 ["%s joins the party."]="%s csatlakozik a csapathoz.",
 ["%s kept). It is written to disk at /reload or logout."]="%s megtartva). Lemezre /reload vagy kijelentkezés során íródik.",
-["%s kept)."]="%s megtartva).",
-["%s kinds)"]="%s fajta)",
 })
 add("huHU", {
+["%s kept)."]="%s megtartva).",
+["%s kinds)"]="%s fajta)",
 ["%s kneels before %s."]="%s letérdel elé: %s.",
 ["%s kneels before you."]="%s letérdel eléd.",
 ["%s kneels down."]="%s letérdel.",
@@ -1504,10 +1506,10 @@ add("huHU", {
 ["%s%% (100 to 140; /upsiui text 120)."]="%s%% (100-tól 140-ig; /upsiui text 120).",
 ["%s%% of tank"]="a tank %s%%-a",
 ["%s%% of the frame time"]="a képkockaidő %s%%-a",
-["%s%% of the time)."]="az idő %s%%-a).",
-["%s%s Its settings are on the card further down."]="%s%s A beállításai a lentebbi kártyán vannak.",
 })
 add("huHU", {
+["%s%% of the time)."]="az idő %s%%-a).",
+["%s%s Its settings are on the card further down."]="%s%s A beállításai a lentebbi kártyán vannak.",
 ["%s%s ch"]="%s%s töltet",
 ["%s%s for %s."]="%s%s, neki: %s.",
 ["%s%s from now on (until you log out). Not its place or whether it shows."]="%s%s mostantól (kijelentkezésig). A helye és a láthatósága nem.",
@@ -2006,10 +2008,10 @@ add("huHU", {
 ["1   LAYOUT"]="1   ELRENDEZÉS",
 ["1   Layout"]="1   Elrendezés",
 ["1  WHERE"]="1  HOL",
-["1  Where"]="1  Hol",
-["1 (Poor)"]="1 (Gyenge)",
 })
 add("huHU", {
+["1  Where"]="1  Hol",
+["1 (Poor)"]="1 (Gyenge)",
 ["1 = fastest, 9 = smallest files."]="1 = leggyorsabb, 9 = legkisebb fájlok.",
 ["1 PLAYER ON THIS BOARD"]="1 JÁTÉKOS EZEN A TÁBLÁN",
 ["1 Pixel"]="1 pixel",
@@ -2508,10 +2510,11 @@ add("huHU", {
 ["A sample cast bar with your settings, casting and channeling on a loop. Pick a cast bar with the tabs. Click a part for its settings; hold Shift and scroll the mouse wheel over the bar to make it taller or shorter. Click this bar to fold it away."]="Minta varázslósáv a beállításaiddal, ismétlődő varázslással és csatornázással. A lapokkal válassz varázslósávot. Kattints egy részére a beállításaihoz; a Shiftet nyomva tartva görgess a sáv felett, hogy magasabb vagy alacsonyabb legyen. Kattints erre a sávra az összecsukásához.",
 ["A screen unlike any other in one click; your buttons and settings stay."]="Semmihez sem fogható képernyő egyetlen kattintással; a gombjaid és a beállításaid megmaradnak.",
 ["A screenshot every so many minutes; 0 = off."]="Képernyőkép ennyi percenként; 0 = ki.",
-["A second ClassicAPI meter window (up to its limit)."]="Második ClassicAPI-mérőablak (a korlátjáig).",
-["A second panel on the right for loot, experience, reputation and skills."]="Második panel jobb oldalt a zsákmánynak, tapasztalatnak, hírnévnek és szakértelmeknek.",
 })
 add("huHU", {
+["A second ClassicAPI meter window (up to its limit)."]="Második ClassicAPI-mérőablak (a korlátjáig).",
+["A second click within 5 seconds pays. Off: one click pays."]="Az 5 másodpercen belüli második kattintás fizet. Kikapcsolva: egy kattintás fizet.",
+["A second panel on the right for loot, experience, reputation and skills."]="Második panel jobb oldalt a zsákmánynak, tapasztalatnak, hírnévnek és szakértelmeknek.",
 ["A set named exactly like a mob (\"Nefarian\") is picked when you target it."]="A lénnyel pontosan azonos nevű szettet (\"Nefarian\") kiválasztja, amikor célba veszed.",
 ["A set named like the target is picked"]="A célponttal azonos nevű szett kiválasztása",
 ["A set's key takes it off again"]="A szett gombja le is veszi",
@@ -3004,7 +3007,14 @@ add("huHU", {
 ["Allied star"]="Szövetségi csillag",
 ["Allied"]="Szövetséges",
 ["Allow Routing to Party Members' Quest Objectives |cffffcc00[Beta]|r"]="Útvonal engedélyezése a csapattagok küldetéscéljaihoz |cffffcc00[Béta]|r",
+["Allow friends"]="Barátok engedélyezése",
+["Allow guild members"]="Céhtagok engedélyezése",
+["Allow my own characters"]="Saját karaktereim engedélyezése",
+["Allow sender"]="Feladó engedélyezése",
 ["Allow this rank to:"]="Ez a rang jogosult erre:",
+})
+add("huHU", {
+["Allowed"]="Engedélyezve",
 ["Allows you to customize the names of each rank in your guild, along with its privileges."]="Átnevezheted a céhed rangjait, és beállíthatod a jogosultságaikat.",
 ["Allows you to locate other players in the world."]="Segítségével megkereshetsz más játékosokat a világban.",
 ["Allows you to manage a list of players you enjoy playing with. You receive notifications of friends logging on or off."]="Itt kezelheted azoknak a játékosoknak a listáját, akikkel szívesen játszol. Értesítést kapsz, amikor egy barátod be- vagy kijelentkezik.",
@@ -3012,8 +3022,6 @@ add("huHU", {
 ["Allows you to share a quest with a party\nmember if they are eligible for the quest.\nCertain quests, such as quests\ngranted by items, cannot be shared."]="Megoszthatsz egy küldetést egy csapattaggal,\nha jogosult rá. Bizonyos küldetések, például\na tárgyaktól kapottak, nem oszthatók meg.",
 ["Allows you to view information about your guild, and players in it. If you are an officer, you can also manage your guild from this tab."]="Megnézheted a céhed és a tagjai adatait. Ha tiszt vagy, ezen a fülön a céhet is kezelheted.",
 ["Allows you to view or modify your raid group. Raid groups are groups of more than 5 people used to defeat very difficult challenges at high levels."]="Megnézheted vagy módosíthatod a raidcsoportodat. A raidcsoport 5 főnél nagyobb csoport, amellyel magas szinten nagyon nehéz kihívásokat lehet legyőzni.",
-})
-add("huHU", {
 ["Almost no screen at all. Chat, map, bars and buffs come when you point at them or fight."]="Szinte semmi a képernyőn. A chat, a térkép, a sávok és a buffok akkor jönnek elő, ha rájuk mutatsz vagy harcolsz.",
 ["Alone it lists only you; in a raid everyone with BigWigs answers within 5 s."]="Egyedül csak téged sorol fel; raidben mindenki, akinek van BigWigs, 5 mp-en belül válaszol.",
 ["Alpha Pack"]="Alfafalka",
@@ -3085,6 +3093,8 @@ add("huHU", {
 ["Always Show Self In Raid Frames"]="Saját magam mindig a raidkeretekben",
 ["Always Show"]="Mindig látszik",
 ["Always Use 2D Portraits"]="Mindig 2D arcképek",
+["Always allowed"]="Mindig engedélyezett",
+["Always blocked"]="Mindig letiltott",
 ["Always compare items"]="Tárgyak összehasonlítása mindig",
 ["Always display NPC names in the game world."]="Az NPC-k neve mindig látszik a játékvilágban.",
 ["Always display player guild names in the game world."]="A játékosok céhneve mindig látszik a játékvilágban.",
@@ -3336,6 +3346,7 @@ add("huHU", {
 ["Ask To Reset When Entering An Instance"]="Kérdezzen rá a visszaállításra példányba lépéskor",
 ["Ask about them again"]="Kérdezzen rá újra",
 ["Ask before every device choice"]="Kérdezzen rá minden eszközválasztás előtt",
+["Ask before paying"]="Kérdezzen fizetés előtt",
 ["Ask before spending many points"]="Kérdezzen rá sok pont elköltése előtt",
 ["Ask for douses"]="Oltás kérése",
 ["Ask for this zone's"]="E zóna lekérése",
@@ -3503,6 +3514,8 @@ add("huHU", {
 ["Available Quests"]="Elérhető küldetések",
 ["Available Services"]="Elérhető szolgáltatások",
 ["Available commands:"]="Elérhető parancsok:",
+})
+add("huHU", {
 ["Available talents with ranks:"]="Elérhető talentumok ranggal:",
 ["Available tracking targets are: %s. Or type \"|cff33ffcc/db track clean|r\" to untrack all."]="Elérhető követési célok: %s. Vagy írd be: \"|cff33ffcc/db track clean|r\", ha semmit sem szeretnél követni.",
 ["Available"]="Elérhető",
@@ -3514,8 +3527,6 @@ add("huHU", {
 ["Average answer"]="Átlagos válasz",
 ["Average"]="Átlagos",
 ["Avg %"]="Átl. %",
-})
-add("huHU", {
 ["Avg ms"]="Átlag ms",
 ["Avoidable Damage Taken"]="Elkerülhető kapott sebzés",
 ["Avoidable damage"]="Elkerülhető sebzés",
@@ -3961,8 +3972,10 @@ add("huHU", {
 ["Blizzard, Flamestrike, Rain of Fire ... queued too (cast at your cursor). nampower's default: on. (NP_QueueTargetingSpells)"]="A Blizzard, Flamestrike, Rain of Fire ... is sorba áll (a kurzorodnál sül el). A nampower alapértéke: be. (NP_QueueTargetingSpells)",
 ["Blizzard, Flamestrike, Rain of Fire ... queued too (cast at your cursor)."]="A Blizzard, Flamestrike, Rain of Fire ... is sorba áll (a kurzorodnál sül el).",
 ["Blob shadows under units"]="Folt alakú árnyékok az egységek alatt",
+["Block C.O.D. from strangers"]="Idegenek utánvétes leveleinek tiltása",
 ["Block Trades"]="Cserék tiltása",
 ["Block all incoming trade requests."]="Minden beérkező cserekérés letiltása.",
+["Block sender"]="Feladó letiltása",
 ["Block"]="Blokkolás",
 ["Blocks healing, decurse fast"]="Gátolja a gyógyítást, vedd le gyorsan",
 ["Blood Guard "]="Vérgárda ",
@@ -4003,6 +4016,8 @@ add("huHU", {
 ["Boots"]="Csizma",
 ["Booty Bay Broadcaster"]="Booty Bay hírvivője",
 ["Booty Bay Pirate Radio"]="Booty Bay kalózrádiója",
+})
+add("huHU", {
 ["Border Around Target Unit"]="Szegély a célpont körül",
 ["Border Color Around Target Unit"]="Célpont körüli szegély színe",
 ["Border Color"]="Szegélyszín",
@@ -4016,8 +4031,6 @@ add("huHU", {
 ["Border in their colour"]="Szegély az ő színükkel",
 ["Border only"]="Csak szegély",
 ["Border opacity"]="Szegély átlátszatlansága",
-})
-add("huHU", {
 ["Border skin"]="Szegélyfelület",
 ["Border style"]="Szegély stílusa",
 ["Border thickness"]="Szegély vastagsága",
@@ -4307,9 +4320,12 @@ add("huHU", {
 ["By power (mana blue, rage red, energy yellow)"]="Erőforrás szerint (mana kék, düh piros, energia sárga)",
 ["By power"]="Erő szerint",
 ["By type"]="Típus szerint",
+["C.O.D. %s"]="Utánvét %s",
+["C.O.D. from %s not paid: %s."]="%s utánvétes levele nincs kifizetve: %s.",
 ["C.O.D. must be <= %d"]="Az utánvét legfeljebb ennyi lehet: %d",
 ["CAMERA"]="KAMERA",
 ["CAPITALS"]="NAGYBETŰK",
+["CASH ON DELIVERY"]="UTÁNVÉT",
 ["CAST BAR EFFECTS"]="VARÁZSLÓSÁV EFFEKTJEI",
 ["CAST BAR TEXT"]="VARÁZSLÓSÁV SZÖVEGE",
 ["CAST BAR"]="VARÁZSLÓSÁV",
@@ -4493,11 +4509,17 @@ add("huHU", {
 ["Cartographer"]="Térképész",
 ["Cartoon"]="Rajzfilm",
 ["Cash on Delivery Amount:"]="Utánvét összege:",
+["Cash on delivery from this sender is never paid, whatever else is set."]="Ennek a feladónak soha nem fizet utánvétet, bármi más van beállítva.",
+["Cash on delivery from this sender may always be paid (only matters while strangers are blocked)."]="Ennek a feladónak mindig fizethető az utánvét (csak akkor számít, ha az idegenek le vannak tiltva).",
+["Cash on delivery is only paid to the people ticked below and to your allowed list. Off: to everyone but the blocked list."]="Utánvétet csak az alább bejelölteknek és az engedélyezettek listáján lévőknek fizet. Kikapcsolva: mindenkinek, kivéve a letiltottakat.",
 ["Cash on delivery needs at least one item."]="Az utánvéthez legalább egy tárgy kell.",
+["Cash on delivery"]="Utánvét",
 ["Cash on delivery: they pay this much to take the items."]="Utánvét: ennyit fizetnek, hogy átvehessék a tárgyakat.",
 ["Cash on delivery: type what they pay to take the items."]="Utánvét: írd be, mennyit fizessenek a tárgyak átvételéért.",
 ["Cast again this long before yours runs out."]="Ennyivel azelőtt varázsold újra, hogy a tiéd lejár.",
 ["Cast bar (opens Cast bars)"]="Varázslósáv (megnyitja a Varázslósávokat)",
+})
+add("huHU", {
 ["Cast bar effects"]="Varázslósáv effektjei",
 ["Cast bar on top, Moonfire and Insect Swarm right under it."]="Varázslósáv felül, közvetlenül alatta a Moonfire és az Insect Swarm.",
 ["Cast bar settings"]="Varázslósáv beállításai",
@@ -4518,8 +4540,6 @@ add("huHU", {
 ["Cast by"]="Varázsolta",
 ["Cast colour"]="Varázslás színe",
 ["Cast it on the best enemy without it"]="Varázsold a legjobb ellenségre, amelyiken nincs rajta",
-})
-add("huHU", {
 ["Cast on key down"]="Varázslás már lenyomáskor",
 ["Cast ring"]="Varázslásgyűrű",
 ["Cast time: |cffffffff%d min|r"]="Varázslási idő: |cffffffff%d perc|r",
@@ -4938,6 +4958,7 @@ add("huHU", {
 ["Click a totem: in / out of the set     Right-click: hide it on your bars"]="Kattints egy totemre: be / ki a készletből     Jobb kattintás: elrejtés a sávjaidon",
 ["Click again for your own recipes."]="Kattints újra a saját receptjeidhez.",
 ["Click again to turn it off. Off: it hears nothing and uses nothing."]="Kattints újra a kikapcsoláshoz. Ki: semmit sem figyel, és semmit sem használ.",
+["Click again within 5 s to pay %s to %s."]="Kattints újra 5 mp-en belül, hogy kifizess %s összeget neki: %s.",
 ["Click again: your own words back."]="Újabb kattintás: visszajönnek a saját szavaid.",
 ["Click an icon in the preview (or Settings in the list) to pick it."]="Kattints egy ikonra az előnézetben (vagy a Beállításokra a listában) a kiválasztásához.",
 ["Click an icon on the bar, or press this key: the first missing one (then the one running out soonest) is used from your bags."]="Kattints egy ikonra a sávon, vagy nyomd meg ezt a billentyűt: az első hiányzót (utána a leghamarabb lejárót) használja fel a táskáidból.",
@@ -4999,6 +5020,8 @@ add("huHU", {
 ["Click to target"]="Kattintás a célba vételhez",
 ["Click to use it. Right-click to remove it."]="Kattints a használatához. Jobb kattintás: eltávolítás.",
 ["Click to use it."]="Kattints a használatához.",
+})
+add("huHU", {
 ["Click to use one. Right-click removes it."]="Kattints egyre a használatához. Jobb kattintás: eltávolítás.",
 ["Click to use these colours."]="Kattints ezeknek a színeknek a használatához.",
 ["Click to view your public note. This is information that other players will see about you in the guild UI. If you click on the note itself, you will be able to edit it."]="Kattints a nyilvános megjegyzésed megnézéséhez. Ezt látják rólad a többiek a céhablakban. Ha magára a megjegyzésre kattintasz, szerkesztheted is.",
@@ -5020,8 +5043,6 @@ add("huHU", {
 ["Click: a part  its settings     Drag: the corner grip  size     Shift + wheel: bar / title height"]="Kattintás: egy rész  a beállításai     Húzás: a sarokfogantyú  méret     Shift + görgő: sáv / cím magassága",
 ["Click: a part  its settings     Drag: the name or timer  move it     Right-click: put back"]="Kattintás: egy rész  a beállításai     Húzás: a név vagy az időzítő  mozgatás     Jobb kattintás: vissza a helyére",
 ["Click: a part  its settings     Shift + wheel: icon size     Move frames: move them"]="Kattintás: egy rész  a beállításai     Shift + görgő: ikonméret     Keretek mozgatása: a mozgatásuk",
-})
-add("huHU", {
 ["Click: a slim bar with only the time (click again for all of it)."]="Kattintás: keskeny sáv, csak az idővel (újabb kattintás: a teljes).",
 ["Click: activate it (asks first)"]="Kattintás: aktiválás (előbb rákérdez)",
 ["Click: all about it   Shift: link   Ctrl: try on   Alt: wishlist   Right-click: search   Wheel: scroll"]="Kattintás: minden róla   Shift: link   Ctrl: próba   Alt: kívánságlista   Jobb kattintás: keresés   Görgő: görgetés",
@@ -5433,6 +5454,7 @@ add("huHU", {
 ["Copied - now paste it in the launcher."]="Kimásolva, most illeszd be az indítóba.",
 ["Copies UpsiRinse's settings, lists and learned debuffs again (it must be loaded)."]="Újra átmásolja az UpsiRinse beállításait, listáit és megtanult debuffjait (be kell töltve lennie).",
 ["Copies anything new from HonorSpy's history (it must be loaded)."]="Átmásol minden újat a HonorSpy előzményeiből (be kell töltve lennie).",
+["Copies the link to Postie, the mail add-on by Apollyx: %s"]="Kimásolja a Postie linkjét; ez Apollyx levelező addonja: %s",
 ["Copper gears"]="Réz fogaskerekek",
 ["Copper"]="Réz",
 ["Copy HonorSpy's history"]="HonorSpy előzményeinek másolása",
@@ -5500,6 +5522,8 @@ add("huHU", {
 ["Counts as a full clear"]="Teljes végigjátszásnak számít",
 ["Counts for anyone of the class, joining later too."]="A kaszt minden tagjára érvényes, a később csatlakozókra is.",
 ["Counts from now on: reset before the pull."]="Mostantól számol: nullázd a pull előtt.",
+})
+add("huHU", {
 ["Counts in %s while none of its bosses is being fought."]="Itt számít, amíg egyik főellenségével sem harcoltok: %s.",
 ["Counts only while you fight %s - nowhere else, never in PvP."]="Csak akkor számít, amíg vele harcolsz: %s. Máshol nem, PvP-ben soha.",
 ["Cover"]="Fedés",
@@ -5522,8 +5546,6 @@ add("huHU", {
 ["Created by %s"]="Készítette: %s",
 ["Creator name"]="Készítő neve",
 ["Creature Buff Spells on Others"]="Lények buffjai másokon",
-})
-add("huHU", {
 ["Creature Buff Spells on Party"]="Lények buffjai a csapaton",
 ["Creature Buff Spells on You"]="Lények buffjai rajtad",
 ["Creature Damage Spells on Others"]="Lények sebző varázslatai másokra",
@@ -6002,6 +6024,8 @@ add("huHU", {
 ["Disappear at once"]="Azonnal eltűnik",
 ["Disband Team"]="Csapat feloszlatása",
 ["Disband the group? Everyone is removed, then you leave."]="Feloszlatod a csoportot? Mindenkit eltávolít, majd te is kilépsz.",
+})
+add("huHU", {
 ["Disband"]="Feloszlatás",
 ["Discipline, healer"]="Discipline, gyógyító",
 ["Discipline, melee"]="Discipline, közelharci",
@@ -6024,8 +6048,6 @@ add("huHU", {
 ["Dispel marker size"]="Eloszlatásjel mérete",
 ["Dispel markers"]="Eloszlatásjelek",
 ["Dispel the tank first"]="A tank kigyógyítása először",
-})
-add("huHU", {
 ["Dispel-type and movement conditionals will be unavailable without it."]="Nélküle a dispeltípus- és mozgásfeltételek nem lesznek elérhetők.",
 ["Dispelled %s"]="Eloszlatva: %s",
 ["Dispels"]="Eloszlatások",
@@ -6504,6 +6526,8 @@ add("huHU", {
 ["Emblems (game-icons)"]="Emblémák (game-icons)",
 ["Emblems"]="Emblémák",
 ["Emerald Serpent"]="Smaragdkígyó",
+})
+add("huHU", {
 ["Emerald vines"]="Smaragdindák",
 ["Emerald"]="Smaragd",
 ["Emotes"]="Emote-ok",
@@ -6526,8 +6550,6 @@ add("huHU", {
 ["Empty slot"]="Üres hely",
 ["Empty slots"]="Üres helyek",
 ["Empty the ledger"]="Könyvelés ürítése",
-})
-add("huHU", {
 ["Empty the mail in one click."]="A levél kiürítése egy kattintással.",
 ["Empty"]="Üres",
 ["Empty: the spell's name. Up to 16 letters."]="Üres: a varázslat neve. Legfeljebb 16 betű.",
@@ -7006,6 +7028,8 @@ add("huHU", {
 ["Exploration Mark"]="Felfedezési pont",
 ["Exploration Point"]="Felfedezési pont",
 ["Explore |cff33ffcc%s|r"]="Fedezd fel: |cff33ffcc%s|r",
+})
+add("huHU", {
 ["Explore"]="Felfedezés",
 ["Export / import"]="Exportálás / importálás",
 ["Export writes every setting as text; copy it (Ctrl+C) and give it to a friend. Paste one in and Import. Nothing in the text is run: only setting lines are read."]="Az exportálás minden beállítást szövegként ír ki; másold (Ctrl+C), és add oda egy barátodnak. Illessz be egyet, és nyomd meg az Importálást. A szövegből semmi sem fut le: csak a beállítási sorokat olvassuk.",
@@ -7028,8 +7052,6 @@ add("huHU", {
 ["FADE FAR PLATES"]="TÁVOLI NÉVTÁBLÁK HALVÁNYÍTÁSA",
 ["FADE WHEN IDLE"]="HALVÁNYÍTÁS TÉTLENÜL",
 ["FADING BAR"]="HALVÁNYULÓ SÁV",
-})
-add("huHU", {
 ["FASTEST CLEAR"]="LEGGYORSABB VÉGIGVITEL",
 ["FIGHTS"]="HARCOK",
 ["FILTERS"]="SZŰRŐK",
@@ -7508,6 +7530,8 @@ add("huHU", {
 ["Frame height"]="Keret magassága",
 ["Frame name"]="Keret neve",
 ["Frame positions"]="Keretek helyzete",
+})
+add("huHU", {
 ["Frame rate"]="Képkockasebesség",
 ["Frame round the options window"]="Keret a beállítások ablaka körül",
 ["Frame width"]="Keret szélessége",
@@ -7530,8 +7554,6 @@ add("huHU", {
 ["Free talent points (a level up, a spec switch) go into the plan learned now."]="A szabad talentumpontok (szintlépés, specváltás) a most tanult tervbe kerülnek.",
 ["Free talent points go into the plan learned now, one by one, once you are out of combat. Default: on for new characters."]="A szabad talentumpontok egyenként az épp tanult tervbe kerülnek, amint kiléptél a harcból. Alapértelmezett: új karaktereknél be.",
 ["Free talent points go into your plan by themselves."]="A szabad talentumpontok maguktól a tervedbe kerülnek.",
-})
-add("huHU", {
 ["Frees the bar from the cast bar and opens Move Frames so you can drag it anywhere."]="Leválasztja a sávot a varázslósávról, és megnyitja a Keretek mozgatását, így bárhová húzhatod.",
 ["Freestyle"]="Szabad stílus",
 ["Freeze"]="Fagyás",
@@ -8010,6 +8032,8 @@ add("huHU", {
 ["Guards, bosses, elementals, the battleground's own NPCs. Only enemy players stay."]="Őrök, főellenségek, elementálok, a csatatér saját NPC-i. Csak az ellenséges játékosok maradnak.",
 ["Guards, captains, bosses, wolves and the rest keep their nameplates there. The other battlegrounds stay as set below."]="Ott az őrök, kapitányok, főellenségek, farkasok és a többiek megtartják a névtáblájukat. A többi csatatér a lenti beállítás szerint marad.",
 ["Guide: www.example.com/raid"]="Útmutató: www.example.com/raid",
+})
+add("huHU", {
 ["Guild / Armor / Ammo. Untouched: the frame's colour."]="Céh / Páncél / Lőszer. Érintetlenül: a keret színe.",
 ["Guild Bank Gold"]="Céhbank aranya",
 ["Guild Bank is not available for Hardcore players."]="A céhbank hardcore játékosoknak nem érhető el.",
@@ -8032,8 +8056,6 @@ add("huHU", {
 ["Guild Message of the Day: %s"]="Céh napi üzenete: %s",
 ["Guild Name"]="Céhnév",
 ["Guild Name: %s"]="Céhnév: %s",
-})
-add("huHU", {
 ["Guild Officer Note"]="Céhtiszti megjegyzés",
 ["Guild Online"]="Elérhető céhtagok",
 ["Guild Roster"]="Céhnévsor",
@@ -8512,6 +8534,8 @@ add("huHU", {
 ["Horde took a base"]="A Horda elfoglalt egy bázist",
 ["Horde took a graveyard"]="A Horda elfoglalt egy temetőt",
 ["Horde took a tower"]="A Horda elfoglalt egy tornyot",
+})
+add("huHU", {
 ["Horde took the Blacksmith"]="A Horda elfoglalta a kovácsműhelyt",
 ["Horde took the Farm"]="A Horda elfoglalta a farmot",
 ["Horde took the Gold Mine"]="A Horda elfoglalta az aranybányát",
@@ -8534,8 +8558,6 @@ add("huHU", {
 ["Horned skull"]="Szarvas koponya",
 ["Hostile Deaths"]="Ellenséges halálok",
 ["Hostile Players' Buff Spells"]="Ellenséges játékosok buffjai",
-})
-add("huHU", {
 ["Hostile Players' Damage Spells"]="Ellenséges játékosok sebző varázslatai",
 ["Hostile Players' Hits"]="Ellenséges játékosok találatai",
 ["Hostile Players' Misses"]="Ellenséges játékosok mellé ütései",
@@ -9014,6 +9036,8 @@ add("huHU", {
 ["Increases damage with ranged weapons by %.1f damage per second."]="Másodpercenként %.1f ponttal növeli a távolsági fegyverek sebzését.",
 ["Increases health and mana regeneration rates."]="Növeli az életerő és a mana visszatöltődésének sebességét.",
 ["Increases health points"]="Növeli az életerőpontokat",
+})
+add("huHU", {
 ["Increases health points."]="Növeli az életerőpontokat.",
 ["Increases mana points and chance to score a critical hit with spells.\nIncreases the rate at which weapon skills improve."]="Növeli a manapontokat és a varázslatok kritikus találatának esélyét.\nNöveli a fegyverjártasságok fejlődésének sebességét.",
 ["Increases potential in |cffffffff%s|r by |cffffffff%d|r"]="Növeli a benne rejlő lehetőséget (|cffffffff%s|r) ennyivel: |cffffffff%d|r",
@@ -9036,8 +9060,6 @@ add("huHU", {
 ["Initials (SB)"]="Kezdőbetűk (SB)",
 ["Initiate"]="Kezdő tag",
 ["Initiates a trade with the selected player."]="Cserét kezdeményez a kijelölt játékossal.",
-})
-add("huHU", {
 ["Inner Fire rune"]="Inner Fire rúna",
 ["Inner glow"]="Belső ragyogás",
 ["Inner shade"]="Belső árnyék",
@@ -9354,6 +9376,7 @@ add("huHU", {
 ["Keep UpsiQuest on"]="UpsiQuest bekapcsolva hagyása",
 ["Keep a Blizzard part you like, or go all UpsiUI."]="Tarts meg egy neked tetsző Blizzard-részt, vagy legyen minden UpsiUI.",
 ["Keep a log"]="Napló vezetése",
+["Keep a mail history"]="Levelezési előzmények megőrzése",
 ["Keep a request for"]="Kérés megtartása eddig",
 ["Keep adverts for"]="Hirdetések megőrzése:",
 ["Keep bag slots free"]="Szabadon tartott táskahelyek",
@@ -9515,6 +9538,8 @@ add("huHU", {
 ["Language Translation"]="Nyelvi fordítás",
 ["Language"]="Nyelv",
 ["Language:"]="Nyelv:",
+})
+add("huHU", {
 ["Languages"]="Nyelvek",
 ["Lantern Road"]="Lámpásút",
 ["Lapidis"]="Lapisz",
@@ -9538,8 +9563,6 @@ add("huHU", {
 ["Lasts %s"]="Időtartama: %s",
 ["Lasts"]="Időtartam",
 ["Latency part"]="Késés része",
-})
-add("huHU", {
 ["Latency"]="Késés",
 ["Latency:"]="Késés:",
 ["Later"]="Később",
@@ -10017,6 +10040,8 @@ add("huHU", {
 ["Loot: Need Before Greed"]="Zsákmány: szükség a mohóság előtt",
 ["Loot: Round robin"]="Zsákmány: körbejárás",
 ["Looted from"]="Zsákmány innen",
+})
+add("huHU", {
 ["Looted items"]="Zsákmányolt tárgyak",
 ["Looted"]="Zsákmányolva",
 ["Looting by itself."]="Automatikus zsákmányolás.",
@@ -10040,8 +10065,6 @@ add("huHU", {
 ["Lore & history"]="Legendák és történelem",
 ["Lorekeeper"]="A tudás őre",
 ["Losing Loyalty"]="Hűsége csökken",
-})
-add("huHU", {
 ["Losing it"]="Épp elveszíted",
 ["Lost a window off the screen? Reset puts it back."]="Eltűnt egy ablak a képernyőről? A Visszaállítás visszahozza.",
 ["Lost"]="Elvesztve",
@@ -10079,6 +10102,7 @@ add("huHU", {
 ["Lutris and Proton turn them on. Plain Wine: start with WINEESYNC=1 WINEFSYNC=1"]="A Lutris és a Proton bekapcsolja őket. Sima Wine: indítsd ezzel: WINEESYNC=1 WINEFSYNC=1",
 ["Lvl"]="Szint",
 ["MAGE"]="MÁGUS",
+["MAIL HISTORY"]="LEVELEZÉSI ELŐZMÉNYEK",
 ["MAKE IT HAPPEN"]="VALÓSÍTSD MEG",
 ["MAP AND TOOLTIPS"]="TÉRKÉP ÉS SÚGÓBUBORÉKOK",
 ["MARKER BAR"]="JELZŐSÁV",
@@ -10139,6 +10163,7 @@ add("huHU", {
 ["Magma Sparks"]="Magmaszikrák",
 ["Magma Totem |cff888888(not learnt)|r"]="Magma Totem |cff888888(nem ismered)|r",
 ["Mail (collect all, send many items at once)"]="Levél (minden begyűjtése, sok tárgy küldése egyszerre)",
+["Mail history"]="Levelezési előzmények",
 ["Mail sent."]="Levél elküldve.",
 ["Mail"]="Levél",
 ["Mailbox closed: sent %s of %s%s"]="Postaláda bezárva: elküldve %s / %s%s",
@@ -10517,6 +10542,8 @@ add("huHU", {
 ["Moon"]="Hold",
 ["Moongrove"]="Holdliget",
 ["Moonwhisper"]="Holdsuttogás",
+})
+add("huHU", {
 ["Mooooooooooo."]="Múúúúúúúú.",
 ["More Reagents"]="Több hozzávaló",
 ["More buffs that count as important, separated by #. Already in: the big cooldowns of every class (Berserker Rage, Recklessness, Ice Block, Divine Shield, Evasion, Bestial Wrath...)."]="További fontosnak számító buffok, # jellel elválasztva. Már benne vannak: minden kaszt nagy töltési idejű képességei (Berserker Rage, Recklessness, Ice Block, Divine Shield, Evasion, Bestial Wrath...).",
@@ -10542,8 +10569,6 @@ add("huHU", {
 ["More"]="Több",
 ["Morpheus (game)"]="Morpheus (játék)",
 ["Morpheus (the game's)"]="Morpheus (a játéké)",
-})
-add("huHU", {
 ["Mossy Ruins"]="Mohos romok",
 ["Most FPS in raids"]="Legtöbb FPS raidben",
 ["Most bosses killed"]="A legtöbb legyőzött főellenség",
@@ -10802,6 +10827,10 @@ add("huHU", {
 ["Names over heads"]="Nevek a fejek fölött",
 ["Names separated by #. Shown big, on top, edged in the accent colour."]="Nevek # jellel elválasztva. Nagyban, felül, kiemelőszínű peremmel jelennek meg.",
 ["Names separated by #. UpsiUI's raid frame tank marks count too."]="Nevek # jellel elválasztva. Az UpsiUI raidkereteinek tankjelölései is számítanak.",
+["Names with a comma between them, for this realm. A blocked name is never paid. Press Enter to save."]="Nevek vesszővel elválasztva, erre a szerverre. Letiltott név soha nem kap pénzt. Mentés: Enter.",
+["Names with a comma between them, for this realm. A blocked name is never paid."]="Nevek vesszővel elválasztva, erre a szerverre. Letiltott név soha nem kap pénzt.",
+["Names with a comma between them, for this realm. Press Enter to save."]="Nevek vesszővel elválasztva, erre a szerverre. Mentés: Enter.",
+["Names with a comma between them, for this realm."]="Nevek vesszővel elválasztva, erre a szerverre.",
 ["Names"]="Nevek",
 ["Names, comma separated - anyone, in your group or not, on any side."]="Nevek vesszővel elválasztva: bárki, a csoportodból vagy azon kívül, bármelyik oldalról.",
 ["Names: my colour"]="Nevek: saját szín",
@@ -11015,6 +11044,8 @@ add("huHU", {
 ["No learned duration for spell ID %s"]="Nincs megtanult időtartam ehhez a varázslatazonosítóhoz: %s",
 ["No lines at all: plain bars on a soft shadow."]="Egyáltalán nincsenek vonalak: sima sávok lágy árnyékon.",
 ["No lines to save."]="Nincs menthető sor.",
+})
+add("huHU", {
 ["No list"]="Nincs lista",
 ["No loot confirmation (solo)"]="Nincs zsákmány-megerősítés (egyedül)",
 ["No loot rolls yet."]="Még nincs zsákmánydobás.",
@@ -11044,8 +11075,6 @@ add("huHU", {
 ["No rain"]="Nincs eső",
 ["No rank yet"]="Még nincs rang",
 ["No rank"]="Nincs rang",
-})
-add("huHU", {
 ["No recipe list for %s"]="Nincs receptlista ehhez: %s",
 ["No red error text"]="Nincs piros hibaszöveg",
 ["No results"]="Nincs találat",
@@ -11220,6 +11249,7 @@ add("huHU", {
 ["Nothing built in for your class yet: add your own below."]="A kasztodhoz még nincs beépített: adj hozzá sajátot alább.",
 ["Nothing called that in your bags or bank."]="Nincs ilyen nevű tárgy a táskáidban vagy a bankodban.",
 ["Nothing differs from your settings."]="Semmi sem tér el a beállításaidtól.",
+["Nothing found in the last seven days."]="Az elmúlt hét napban nincs találat.",
 ["Nothing glows here, crits and big messages too."]="Itt semmi sem ragyog, a kritikusok és a nagy üzenetek sem.",
 ["Nothing here in this fight."]="Ebben a harcban itt nincs semmi.",
 ["Nothing here your class can cure.\nSwitch off \"Only schools I can cure\" below to see the rest."]="Nincs itt semmi, amit a kasztod le tud venni.\nKapcsold ki alább a \"Csak amit gyógyítani tudok\" beállítást, ha a többit is látni akarod.",
@@ -11243,6 +11273,7 @@ add("huHU", {
 ["Nothing to switch on. Every level-60 5-man run is timed by itself: from the first pull after you zone in to the last boss, with each boss's split and the deaths. When the last boss dies the run goes to every OctoRanks, OctoRank and WhoDidIt user on your realm over a hidden channel - nothing is said in chat - so the boards fill up across the realm.\n\nThe raid boards are every guild's kill and clear times from Chronicle's public logs.\n\nWith WhoDidIt installed, WhoDidIt runs it and this copy stands aside: the same channel, and the times of both are copied into each other at every login, so nothing is lost when you turn either off."]="Nincs mit bekapcsolni. Minden 60-as szintű 5 fős futam magától mérődik: a belépés utáni első pulltól az utolsó főellenségig, a főellenségek részidejével és a halálokkal együtt. Amikor az utolsó főellenség meghal, a futam egy rejtett csatornán eljut a realmed minden OctoRanks, OctoRank és WhoDidIt felhasználójához - a chatbe semmi nem kerül -, így a ranglisták az egész realmből töltődnek.\n\nA raidranglisták minden céh ölési és végigjátszási idejét mutatják a Chronicle nyilvános naplóiból.\n\nHa a WhoDidIt telepítve van, az intézi, és ez a példány félreáll: ugyanaz a csatorna, és a kettő idejei minden belépéskor átmásolódnak egymásba, így semmi sem vész el, ha bármelyiket kikapcsolod.",
 ["Nothing to undo."]="Nincs mit visszavonni.",
 ["Nothing yet - go fight something"]="Még semmi - menj és harcolj valamivel",
+["Nothing yet. What you send and receive from now on is listed here for seven days."]="Még üres. Amit mostantól küldesz és kapsz, hét napig itt látható.",
 ["Nothing"]="Semmi",
 ["Notice other spec changes"]="Más specváltások észlelése",
 ["Notifications"]="Értesítések",
@@ -11515,6 +11546,8 @@ add("huHU", {
 ["Officerchat Listen"]="Tiszti chat hallgatása",
 ["Officerchat Speak"]="Beszéd a tiszti chatben",
 ["Offline Transparency"]="Offline átlátszóság",
+})
+add("huHU", {
 ["Offline opacity"]="Offline átlátszatlanság",
 ["Ogre (Beasts)"]="Ogre (Vadállatok)",
 ["Oils & stones"]="Olajok és kövek",
@@ -11546,8 +11579,6 @@ add("huHU", {
 ["On and off"]="Be és ki",
 ["On another tank"]="Másik tankon",
 ["On another tank, and you are near its threat (your target)."]="Másik tankon van, és közel jársz a fenyegetéséhez (a célpontod).",
-})
-add("huHU", {
 ["On bar"]="Sávon",
 ["On debuffs"]="Debuffokon",
 ["On flights"]="Repüléseken",
@@ -12017,6 +12048,8 @@ add("huHU", {
 ["Overaggro"]="Túl sok aggró",
 ["Overall and your last fights are still there after you log out or /reload. Very long raids keep the newest fights. Reset the meters to clear them."]="Az Összesített és az utolsó harcaid kilépés vagy /reload után is megmaradnak. Nagyon hosszú raidnél a legújabb harcok maradnak meg. A törléshez állítsd vissza a mérőket.",
 ["Overall"]="Összesített",
+})
+add("huHU", {
 ["Overflow buff (target)"]="Többletbuffok (célpont)",
 ["Overflow buff frame"]="Többletbuffok kerete",
 ["Overflow frame positions reset to defaults"]="A többletkeretek helye visszaállítva az alapértelmezettre",
@@ -12048,8 +12081,6 @@ add("huHU", {
 ["Own font for this frame"]="Saját betűtípus ehhez a kerethez",
 ["Own format"]="Saját formátum",
 ["Own glow colour"]="Saját ragyogásszín",
-})
-add("huHU", {
 ["Own health background"]="Saját életerőháttér",
 ["Own health colour"]="Saját életerőszín",
 ["Own label colour"]="Saját feliratszín",
@@ -12118,6 +12149,7 @@ add("huHU", {
 ["Paging bar"]="Lapozó sáv",
 ["Paging"]="Lapozás",
 ["Paid %s for %s."]="%s kifizetve ezért: %s.",
+["Paid on delivery"]="Átvételkor kifizetve",
 ["Painted HD  |cff88888813|r"]="Festett HD  |cff88888813|r",
 ["Painted HD  |cff8888888|r"]="Festett HD  |cff8888888|r",
 ["Painted HD"]="Festett HD",
@@ -12199,6 +12231,9 @@ add("huHU", {
 ["Pauldron"]="Vállvért",
 ["Pause"]="Szünet",
 ["Paw on pets"]="Mancs a kísérőkön",
+["Pay cash on delivery only to people you know; block or allow single senders."]="Csak ismerősöknek fizess utánvétet; tilts le vagy engedélyezz egyes feladókat.",
+["Payment allowed: %s."]="Fizetés engedélyezve: %s.",
+["Payment blocked: %s."]="Fizetés letiltva: %s.",
 ["Payment options"]="Fizetési lehetőségek",
 ["Peak % of tank"]="Csúcs % a tankhoz képest",
 ["Peak % tank"]="Csúcs % tank",
@@ -12515,6 +12550,8 @@ add("huHU", {
 ["Point 1"]="1. pont",
 ["Point 2"]="2. pont",
 ["Point 3"]="3. pont",
+})
+add("huHU", {
 ["Point 4"]="4. pont",
 ["Point 5"]="5. pont",
 ["Point at any frame of any add-on and press Enter."]="Mutass rá bármely addon bármely keretére, és nyomj Entert.",
@@ -12550,8 +12587,6 @@ add("huHU", {
 ["Portrait on the bar: opacity"]="Arckép a sávon: átlátszatlanság",
 ["Portrait size"]="Portré mérete",
 ["Portrait width"]="Portré szélessége",
-})
-add("huHU", {
 ["Portrait"]="Arckép",
 ["Portuguese"]="Portugál",
 ["Position offset"]="Pozíció eltolása",
@@ -12560,8 +12595,10 @@ add("huHU", {
 ["Posses"]="Megszállás",
 ["Post %s x %s"]="Kiírás: %s x %s",
 ["Post"]="Feladás",
+["Postage: %s"]="Postaköltség: %s",
 ["Postage:"]="Postaköltség:",
 ["Posted"]="Feladva",
+["Postie's page"]="A Postie oldala",
 ["Potions"]="Italok",
 ["Power - Auto"]="Erőforrás - Automatikus",
 ["Power - Current"]="Erőforrás - Jelenlegi",
@@ -13015,6 +13052,8 @@ add("huHU", {
 ["Raid Boss Emote"]="Raid-főellenség emote-ja",
 ["Raid Boss"]="Raid-főellenség",
 ["Raid Cluster"]="Raidcsoportosulás",
+})
+add("huHU", {
 ["Raid Control"]="Raidirányítás",
 ["Raid Fill Direction"]="Raid kitöltési iránya",
 ["Raid Frames"]="Raidkeretek",
@@ -13052,8 +13091,6 @@ add("huHU", {
 ["Raid at 8 - bring flasks and pots"]="Raid 8-kor - hozzatok flaskákat és italokat",
 ["Raid bosses killed"]="Megölt raidfőellenségek",
 ["Raid buffs, world buffs and food go into one icon, so the short ones stand out."]="A raidbuffok, világbuffok és ételek egyetlen ikonba kerülnek, így a rövidek jobban látszanak.",
-})
-add("huHU", {
 ["Raid calls without the rest of chat."]="Raidutasítások a chat többi része nélkül.",
 ["Raid calls, taunts, overaggro, healer mana and loot. Click to open or shut it."]="Raidutasítások, tauntok, aggróhúzás, gyógyítók manája és zsákmány. Kattints a megnyitáshoz vagy bezáráshoz.",
 ["Raid chat and Adverts. Click: pick which one to open."]="Raidchat és Hirdetések. Kattintás: válaszd ki, melyik nyíljon meg.",
@@ -13250,6 +13287,7 @@ add("huHU", {
 ["Recall"]="Visszahívás",
 ["Received %s."]="Megkaptad: %s.",
 ["Received item: %s."]="Kapott tárgy: %s.",
+["Received"]="Megérkezett",
 ["Recent colour"]="Legutóbbi szín",
 ["Recent logs"]="Legutóbbi naplók",
 ["Recent"]="Legutóbbi",
@@ -13516,6 +13554,8 @@ add("huHU", {
 ["Results  >"]="Eredmények  >",
 ["Resume"]="Folytatás",
 ["Resurrect now?"]="Feltámadsz most?",
+})
+add("huHU", {
 ["Resurrectable"]="Feltámasztható",
 ["Resurrection in %d %s"]="Feltámadás %d %s múlva",
 ["Resurrections"]="Feltámasztások",
@@ -13554,8 +13594,6 @@ add("huHU", {
 ["Right Action Button 6"]="Jobb oldali akciógomb 6",
 ["Right Action Button 7"]="Jobb oldali akciógomb 7",
 ["Right Action Button 8"]="Jobb oldali akciógomb 8",
-})
-add("huHU", {
 ["Right Action Button 9"]="Jobb oldali akciógomb 9",
 ["Right ActionBar 2 Button 1"]="2. jobb oldali akciósáv, gomb 1",
 ["Right ActionBar 2 Button 10"]="2. jobb oldali akciósáv, gomb 10",
@@ -14018,6 +14056,8 @@ add("huHU", {
 ["Screenshots taken for you at moments worth keeping, with a line saying what happened."]="Képernyőképek helyetted a megőrzésre érdemes pillanatokban, egy sorral arról, mi történt.",
 ["Screenshots"]="Képernyőképek",
 ["Script"]="Szkript",
+})
+add("huHU", {
 ["Scripts"]="Szkriptek",
 ["Scroll  zoom\nRMB drag  rotate\nLMB drag  move"]="Görgő  nagyítás\nJobb gomb, húzás  forgatás\nBal gomb, húzás  mozgatás",
 ["Scroll Down"]="Görgetés le",
@@ -14052,12 +14092,11 @@ add("huHU", {
 ["Search words: the search box takes several searches at once, split by \";\", each with words after \"/\": |cffffffffexact|r, |cffffffffusable|r, |cffffffffuncommon|r / |cffffffffrare|r / |cffffffffepic|r (and better), |cffffffff20-30|r (levels), |cffffffffmax 1g 20s|r (price each), or a kind of item (|cffffffffweapon|r, |cffffffffarmor|r...). Example: |cffffd24dlinen cloth/exact; silk cloth/max 2s; /rare/40-50/weapon|r. \"Saved\" keeps the ones you use often."]="Keresőszavak: a keresőmező egyszerre több keresést is elfogad \";\" jellel elválasztva, mindegyikben szavakkal a \"/\" után: |cffffffffexact|r, |cffffffffusable|r, |cffffffffuncommon|r / |cffffffffrare|r / |cffffffffepic|r (és jobb), |cffffffff20-30|r (szintek), |cffffffffmax 1g 20s|r (darabár) vagy egy tárgyfajta (|cffffffffweapon|r, |cffffffffarmor|r...). Példa: |cffffd24dlinen cloth/exact; silk cloth/max 2s; /rare/40-50/weapon|r. A \"Mentve\" megőrzi azokat, amelyeket gyakran használsz.",
 ["Search"]="Keresés",
 ["Search, like mc"]="Keresés, pl. mc",
+["Search:"]="Keresés:",
 ["Searches in this list"]="Keresések ebben a listában",
 ["Searches the auction house for each item you have up and shows the cheapest other seller beside it: red where someone is under you."]="Minden kiírt tárgyadra rákeres az aukciósházban, és mellé írja a legolcsóbb másik eladót: pirossal, ahol valaki alád ment.",
 ["Searches the auction house for this item to see what it sells for now."]="Rákeres erre a tárgyra az aukciósházban, hogy lásd, mennyiért megy most.",
 ["Searching \"%s\": page %s%s%s"]="Keresés: \"%s\", oldal: %s%s%s",
-})
-add("huHU", {
 ["Searching for Items"]="Tárgyak keresése",
 ["Searching: page "]="Keresés: oldal: ",
 ["Searing Totem |cff888888(not learnt)|r"]="Searing Totem |cff888888(nem ismered)|r",
@@ -14180,6 +14219,8 @@ add("huHU", {
 ["Sends the marked mails back to who sent them."]="Visszaküldi a kijelölt leveleket a feladójuknak.",
 ["Senior Sergeant "]="Rangidős őrmester ",
 ["Sent %s add-on messages in a minute."]="%s kiegészítőüzenetet küldött egy perc alatt.",
+["Sent back"]="Visszaküldve",
+["Sent"]="Elküldve",
 ["Sentry Totem |cff888888(not learnt)|r"]="Sentry Totem |cff888888(nem ismered)|r",
 ["Separate floating capsules above the chat, the open one in your accent colour."]="Különálló lebegő kapszulák a chat fölött, a megnyitott a kiemelőszínedben.",
 ["Seperate Weapon Buffs"]="Fegyverbuffok külön",
@@ -14517,6 +14558,8 @@ add("huHU", {
 ["Show How Many You Have (Bags, Bank, Worn)"]="Darabszám mutatása (táskák, bank, viselt)",
 ["Show Ignore List"]="Mellőzöttek listájának mutatása",
 ["Show In Combat"]="Mutatás harcban",
+})
+add("huHU", {
 ["Show Inactive Tracking"]="Inaktív nyomkövetés mutatása",
 ["Show Incompatible Config Entries"]="Nem kompatibilis beállítások mutatása",
 ["Show Item Count Text"]="Tárgyszámláló mutatása",
@@ -14558,8 +14601,6 @@ add("huHU", {
 ["Show Quest Starters"]="Küldetésindítók mutatása",
 ["Show Raid Mark"]="Raidjel mutatása",
 ["Show Rank"]="Rang mutatása",
-})
-add("huHU", {
 ["Show Reactive Spells and Abilities"]="Reaktív varázslatok és képességek mutatása",
 ["Show Reagent Count"]="Reagensek számának mutatása",
 ["Show Recipes"]="Receptek mutatása",
@@ -15019,6 +15060,8 @@ add("huHU", {
 ["Sort my bags"]="Táskáim rendezése",
 ["Sort"]="Rendezés",
 ["Sorts the window's items: instantly with ClassicAPI, else one item at a time."]="Rendezi az ablak tárgyait: ClassicAPI-val azonnal, anélkül egyesével.",
+})
+add("huHU", {
 ["Sorts this window's items: instantly with ClassicAPI, else one item at a time."]="Rendezi az ablak tárgyait: ClassicAPI-val azonnal, különben egyenként.",
 ["Sorts your bags (instantly with ClassicAPI, else one item at a time)."]="Rendezi a táskáidat (ClassicAPI-val azonnal, anélkül egyesével).",
 ["Soul Rot"]="Lélekrothadás",
@@ -15060,8 +15103,6 @@ add("huHU", {
 ["Spear"]="Lándzsa",
 ["Spec  (click the picture or Activate to switch)"]="Specializáció  (váltáshoz kattints a képre vagy az Aktiválásra)",
 ["Spec %s"]="%s. felállás",
-})
-add("huHU", {
 ["Spec"]="Felállás",
 ["Special Action Button 1"]="Különleges akciógomb 1",
 ["Special Action Button 10"]="Különleges akciógomb 10",
@@ -15473,6 +15514,7 @@ add("huHU", {
 ["Switch on for my frames"]="Bekapcsolás a kereteimen",
 ["Switch pages"]="Lapváltás",
 ["Switch setups per character or role."]="Válts beállításokat karakterenként vagy szerepenként.",
+["Switch the history on"]="Előzmények bekapcsolása",
 ["Switch the main bar's page with a key held down, in druid stealth, or by range (hunters)."]="A fősáv lapjának váltása lenyomva tartott billentyűvel, druida lopakodásban vagy távolság szerint (vadászok).",
 ["Switch the translator on first."]="Előbb kapcsold be a fordítót.",
 ["Switch to %s?\n\n%s, the layout you are in, is saved first."]="Átváltasz erre: %s?\n\nElőbb a mostani elrendezésed (%s) mentésre kerül.",
@@ -15520,6 +15562,8 @@ add("huHU", {
 ["TEXT: WHERE IT SITS"]="SZÖVEG: HOL LEGYEN",
 ["TEXTS"]="SZÖVEGEK",
 ["THE ALERT"]="A JELZÉS",
+})
+add("huHU", {
 ["THE BAR"]="A SÁV",
 ["THE BOX"]="A DOBOZ",
 ["THE FADE"]="A HALVÁNYULÁS",
@@ -15562,8 +15606,6 @@ add("huHU", {
 ["TOTEM ADVISOR"]="TOTEMTANÁCSADÓ",
 ["TOTEM ALERTS"]="TOTEMRIASZTÁSOK",
 ["TOTEMS"]="TOTEMEK",
-})
-add("huHU", {
 ["TPS column"]="TPS-oszlop",
 ["TRACKING"]="KÖVETÉS",
 ["TRINKET BAR"]="ÉKSZERSÁV",
@@ -15977,6 +16019,7 @@ add("huHU", {
 ["The GCD bar on or off."]="A GCD-sáv be vagy ki.",
 ["The Hambringer"]="A Sonkahozó",
 ["The Heroic"]="A Hősies",
+["The History tab of the mail window."]="A levelezőablak Előzmények füle.",
 ["The Honor page and records."]="A Becsület oldal és a rekordok.",
 ["The Horde flag was picked up by %s!"]="A Horda zászlaját felvette: %s!",
 ["The Horde flag was returned to its base by %s!"]="A Horda zászlaját visszavitte a bázisára: %s!",
@@ -16021,6 +16064,8 @@ add("huHU", {
 ["The amount of mana you currently have. Players require mana in order to cast spells. Mana automatically regenerates if you have not cast a spell in the past five seconds."]="A jelenlegi manád. A játékosoknak manára van szükségük a varázsláshoz. A mana magától visszatöltődik, ha az elmúlt öt másodpercben nem varázsoltál.",
 ["The array of talents available to enhance and specialize your character."]="Azok a talentumok, amelyekkel fejlesztheted és egy irányba szakosíthatod a karakteredet.",
 ["The arrow moves to that edge unless you dragged it."]="A nyíl ahhoz a szélhez kerül, hacsak el nem húztad máshová.",
+})
+add("huHU", {
 ["The arrow on or off (Chat & Panels > Panels)."]="A nyíl be vagy ki (Chat és panelek > Panelek).",
 ["The arrow on or off (Chat > Panel arrow)."]="A nyíl be- vagy kikapcsolása (Chat > Panelnyíl).",
 ["The arrow"]="A nyíl",
@@ -16064,8 +16109,6 @@ add("huHU", {
 ["The bars are off. Use the switch at the top right to turn them back on (takes a reload)."]="A sávok ki vannak kapcsolva. A jobb felső kapcsolóval kapcsolhatod vissza őket (újratöltés kell hozzá).",
 ["The bars' texture: any of UpsiUI's bar textures."]="A sávok textúrája: az UpsiUI bármelyik sávtextúrája.",
 ["The battle has ended. This battleground will close in %s"]="A csata véget ért. A csatatér bezárásáig hátralévő idő: %s",
-})
-add("huHU", {
 ["The battleground scene behind it, worn and burnt at the edges. Off: plain and dark."]="Mögötte a csatatér képe, a széleken kopott és megégett. Ki: egyszerű és sötét.",
 ["The best of every realm this week - from Chronicle's uploaded logs"]="Minden realm legjobbjai ezen a héten - a Chronicle-re feltöltött naplókból",
 ["The biggest stack this item makes (or all you have, when less), as many as fit."]="A tárgy legnagyobb kötege (vagy minden, ami van, ha kevesebb), annyi, amennyi belefér.",
@@ -16142,6 +16185,7 @@ add("huHU", {
 ["The colours of the words in this window. Right-click a colour: back to the profile's."]="Az ablakban lévő szavak színei. Jobb kattintás egy színre: vissza a profiléra.",
 ["The colours the skin was painted in."]="A felület festésének színei.",
 ["The comparison lists the base stats too."]="Az összehasonlítás az alapértékeket is felsorolja.",
+["The complete mail add-on by Apollyx. In the Octo Installer: Addons tab."]="Apollyx teljes levelező addonja. Az Octo Installerben: Addons fül.",
 ["The consumables bar and warnings."]="A fogyóeszközsáv és a figyelmeztetések.",
 ["The consumables tracker is switched off. Switch it on and close the options to reload; your lists come back."]="A fogyóeszköz-követő ki van kapcsolva. Kapcsold be, és zárd be a beállításokat az újratöltéshez; a listáid visszajönnek.",
 ["The conversation is kept (History)."]="A beszélgetés megmarad (Előzmények).",
@@ -16409,6 +16453,8 @@ add("huHU", {
 ["The lowest buyout you see each day, so guildmates get a going rate. Never your own listings."]="A naponta látott legalacsonyabb kivásárlási ár, hogy a céhtársak ismerjék az aktuális árat. A saját hirdetéseid sosem.",
 ["The lowest quality that is announced."]="A legalacsonyabb minőség, amelyet bejelent.",
 ["The mail did not go (%s sent before it)."]="A levél nem ment el (előtte elküldve: %s).",
+["The mail history is off. On: what you send and receive is kept for seven days, on this PC only."]="A levelezési előzmények ki vannak kapcsolva. Bekapcsolva hét napig megmarad, amit küldesz és kapsz, csak ezen a gépen.",
+["The mailbox can keep what you sent and received for seven days, with a search."]="A postaláda hét napig megőrizheti, amit küldtél és kaptál, keresővel.",
 ["The mailbox is off. Use the switch at the top right to turn it back on (takes a reload)."]="A postaláda ki van kapcsolva. A jobb felső kapcsolóval kapcsolhatod vissza (újratöltés kell hozzá).",
 ["The mailbox"]="A postaláda",
 ["The mailbox: collect all and send."]="A postaláda: minden begyűjtése és küldés.",
@@ -16520,6 +16566,8 @@ add("huHU", {
 ["The pictures at the ends of the main bar."]="A képek a fő sáv két végén.",
 ["The points pulse when you have all five."]="A pontok lüktetnek, ha mind az öt megvan.",
 ["The points you do not have yet, dimmed."]="A még hiányzó pontok, halványan.",
+})
+add("huHU", {
 ["The popup a few seconds before what is already on its way pulls you."]="A felugró ablak néhány másodperccel azelőtt, hogy a már úton lévő fenyegetésed pullolna.",
 ["The power bar lies inside the bottom of the health bar."]="Az erőforrássáv az életerősáv aljában fekszik.",
 ["The power bar on or off."]="Az erőforrássáv be- vagy kikapcsolása.",
@@ -16566,8 +16614,6 @@ add("huHU", {
 ["The right chat gets this bar too, in the same look, with the same buttons. Its Chat button is the right chat's window (right-click: its settings). Side columns and the dock stay on the left; the right one is a top row."]="A jobb chat is megkapja ezt a sávot, ugyanabban a kinézetben, ugyanazokkal a gombokkal. A Chat gombja a jobb chat ablaka (jobb kattintás: a beállításai). Az oldalsó oszlopok és a dokk bal oldalon maradnak; a jobb oldali felső sor.",
 ["The right panel and what is docked on it."]="A jobb panel és ami hozzá van dokkolva.",
 ["The ring's colour when \"My own colour\" is picked. Its see-through-ness counts for the class colour too."]="A gyűrű színe, ha a \"Saját színem\" van kiválasztva. Az áttetszősége a kasztszínre is érvényes.",
-})
-add("huHU", {
 ["The roll timer bar in the item's rarity colour."]="A dobás időzítősávja a tárgy ritkaságának színében.",
 ["The round button that opens the tracking menu (find herbs, the people above)."]="A kerek gomb, amely a nyomkövetés menüjét nyitja meg (gyógynövények keresése, a fentiek).",
 ["The same as clicking the meters button on your screen."]="Ugyanaz, mint a képernyőn lévő mérőgombra kattintani.",
@@ -17022,6 +17068,8 @@ add("huHU", {
 ["Timeless"]="Időtlen",
 ["Timer In Minutes"]="Időzítő percben",
 ["Timer bars get UpsiUI's bar texture, thin border and font. Off: BigWigs' own look (the bars that are up keep theirs until they end)."]="Az időzítősávok az UpsiUI sávtextúráját, vékony szegélyét és betűtípusát kapják. Ki: a BigWigs saját kinézete (a már látható sávok a végükig megtartják a sajátjukat).",
+})
+add("huHU", {
 ["Timer bars"]="Időzítősávok",
 ["Timer horizontal"]="Időzítő vízszintesen",
 ["Timer in the item's colour"]="Időzítő a tárgy színében",
@@ -17068,8 +17116,6 @@ add("huHU", {
 ["Title colour"]="Cím színe",
 ["Title font"]="Cím betűtípusa",
 ["Title in the accent colour"]="Cím a kiemelőszínben",
-})
-add("huHU", {
 ["Title size"]="Cím mérete",
 ["Title"]="Cím",
 ["Titles"]="Címek",
@@ -17480,6 +17526,7 @@ add("huHU", {
 ["Unavailable Quest Givers"]="Nem elérhető küldetésadók",
 ["Unavailable"]="Nem elérhető",
 ["Unbind Key"]="Billentyű törlése",
+["Unblock sender"]="Tiltás feloldása",
 ["Unbound"]="Hozzárendeletlen",
 ["Unbuffed"]="Buff nélkül",
 ["Uncheck this box to hide your character's cloak."]="Vedd ki a pipát, ha el szeretnéd rejteni a karaktered köpenyét.",
@@ -17523,6 +17570,8 @@ add("huHU", {
 ["Unfinished business"]="Befejezetlen ügyek",
 ["Unfriendly"]="Barátságtalan",
 ["Unhappy pet flashes"]="Az elégedetlen kísérő villog",
+})
+add("huHU", {
 ["Unhappy"]="Boldogtalan",
 ["Unhide item"]="Tárgy felfedése",
 ["Unhiding this category does not override other quest filters. Enable Display Repeatable Quests to see its repeatable quests; level and quest requirements still apply."]="Ennek a kategóriának a felfedése nem írja felül a többi küldetésszűrőt. Az ismételhető küldetéseihez kapcsold be az Ismételhető küldetések megjelenítését; a szint- és küldetésfeltételek továbbra is érvényesek.",
@@ -17570,8 +17619,6 @@ add("huHU", {
 ["Unit frame art"]="Egységkeretek képei",
 ["Unit frame font"]="Egységkeret betűtípusa",
 ["Unit frame fonts"]="Egységkeretek betűtípusai",
-})
-add("huHU", {
 ["Unit frames and nameplates"]="Egységkeretek és névtáblák",
 ["Unit frames"]="Egységkeretek",
 ["Unit frames: mark on / off"]="Egységkeretek: jel be / ki",
@@ -18025,6 +18072,8 @@ add("huHU", {
 ["Wait"]="Várakozás",
 ["Waiting for Sidekick acknowledgement"]="Várakozás a Sidekick visszaigazolására",
 ["Waiting for Sidekick"]="Várakozás a Sidekickre",
+})
+add("huHU", {
 ["Waiting for the first message"]="Várakozás az első üzenetre",
 ["Waiting for |cffffd100%s|r to come online on %s."]="Várakozás, hogy |cffffd100%s|r elérhető legyen itt: %s.",
 ["Waiting"]="Várakozik",
@@ -18072,8 +18121,6 @@ add("huHU", {
 ["Warrior Fury"]="Harcos Fury",
 ["Warrior Protection"]="Harcos Protection",
 ["Warrior abilities require Rage. Rage is gained when you cause damage or take damage."]="A harcos képességeihez düh kell. Dühöt akkor kapsz, ha sebzést okozol vagy szenvedsz el.",
-})
-add("huHU", {
 ["Warrior"]="Harcos",
 ["Warrior: Slam"]="Harcos: Slam",
 ["Warriors"]="Harcosok",
@@ -18242,6 +18289,7 @@ add("huHU", {
 ["What you change here counts in %s only. Every other key follows All layouts.%s"]="Amit itt módosítasz, csak ebben érvényes: %s. Minden más billentyű a Minden elrendezést követi.%s",
 ["What you get and how to put it in: two minutes."]="Mit kapsz és hogyan teheted be: két perc.",
 ["What you read"]="Amit olvasol",
+["What you send and receive is listed on the History tab for seven days, with a search. It stays on this PC."]="Amit küldesz és kapsz, hét napig látható az Előzmények fülön, keresővel. Az adatok ezen a gépen maradnak.",
 ["What you send:"]="Amit küldesz:",
 ["What your swing does while you cast a spell with a cast time, like Slam. Pauses: it waits and goes on from where it was when the cast ends (this server). Starts again: a new full swing when the cast lands (the old 1.12 rule). As the game client says: ClassicAPI's own timer, untouched."]="Mit csinál az ütésed, amíg olyan varázslatot használsz, amelynek van varázslási ideje, mint a Slam. Szünetel: vár, és a varázslás végén onnan folytatódik, ahol tartott (ez a szerver). Újraindul: új, teljes ütés kezdődik, amikor a varázslat elkészül (a régi 1.12-es szabály). Ahogy a játékkliens mondja: a ClassicAPI saját időzítője, érintetlenül.",
 ["What"]="Mi",
@@ -18464,6 +18512,7 @@ add("huHU", {
 ["Who interrupted"]="Ki szakította meg",
 ["Who is cured first, in this order, and who is never cured. Everyone else is checked in a shuffled order, so the healers running OctoRinse do not all go for the same player."]="Kit gyógyítson először, ebben a sorrendben, és kit soha. Mindenki mást kevert sorrendben ellenőriz, hogy az OctoRinse-t használó gyógyítók ne mind ugyanarra a játékosra menjenek.",
 ["Who it hit"]="Kit talált el",
+["Who may ask you for money."]="Ki kérhet tőled pénzt.",
 ["Who pinged"]="Ki pingelt",
 ["Who posts a douse in raid chat."]="Ki írja ki az eloltást a raidchatbe.",
 ["Who put it up (yours in green)."]="Ki tette rá (a tiéd zölddel).",
@@ -18525,6 +18574,8 @@ add("huHU", {
 ["Window opacity"]="Ablak átlátszatlansága",
 ["Window redraw"]="Ablak újrarajzolása",
 ["Window settings: dock, lock, bars, what to track"]="Ablakbeállítások: dokkolás, zárolás, sávok, mit kövessen",
+})
+add("huHU", {
 ["Window size"]="Ablak mérete",
 ["Window size, what opens first, and where the maps come from."]="Az ablak mérete, mi nyíljon meg először, és honnan jönnek a térképek.",
 ["Window skins"]="Ablakfelületek",
@@ -18574,8 +18625,6 @@ add("huHU", {
 ["With \"Shorter view distance\"."]="A \"Kisebb látótávolság\" beállítással.",
 ["With \"the rest on hover\": how many buttons stay out without hovering."]="A \"többi egérrel\" beállítással: hány gomb látszik akkor is, ha nincs ott az egér.",
 ["With a chat line"]="Chatsorral",
-})
-add("huHU", {
 ["With a choice of rewards"]="Választható jutalommal",
 ["With a coin sound"]="Érmehanggal",
 ["With a finger deep in one nostril, you pass the time."]="Az időt múlatod, egyik ujjad mélyen az orrodban.",
@@ -19027,6 +19076,8 @@ add("huHU", {
 ["You cannot report yourself."]="Magadat nem jelentheted.",
 ["You cannot sell a non-empty bag."]="Csak üres táskát adhatsz el.",
 ["You cannot sell a quest item."]="Küldetéstárgyat nem adhatsz el.",
+})
+add("huHU", {
 ["You cannot sell a soulbound item."]="Lélekhez kötött tárgyat nem adhatsz el.",
 ["You cannot send any more reports in this battleground."]="Ezen a csatatéren nem küldhetsz több jelentést.",
 ["You cannot tame creatures"]="Nem tudsz lényeket szelídíteni",
@@ -19076,8 +19127,6 @@ add("huHU", {
 ["You cure:  %s"]="Ezeket szeded le:  %s",
 ["You currently have an open ticket. Please choose an option."]="Jelenleg van egy nyitott kérelmed. Kérlek, válassz.",
 ["You curtsey before %s."]="Pukedlizel előtte: %s.",
-})
-add("huHU", {
 ["You curtsey."]="Pukedlizel.",
 ["You dance with %s."]="Táncolsz vele: %s.",
 ["You deflected your %s."]="Eltérítetted a saját képességedet: %s.",
@@ -19529,6 +19578,8 @@ add("huHU", {
 ["You wave goodbye to %s.  Farewell!"]="Búcsút intesz neki: %s. Isten veled!",
 ["You wave goodbye to everyone.  Farewell!"]="Mindenkinek búcsút intesz. Isten veletek!",
 ["You wave."]="Integetsz.",
+})
+add("huHU", {
 ["You welcome %s."]="Szívesen látod őt: %s.",
 ["You welcome everyone."]="Mindenkit szívesen látsz.",
 ["You were AFK for a ready check"]="AFK voltál egy készenléti ellenőrzéskor",
@@ -19578,8 +19629,6 @@ add("huHU", {
 ["Your %s crits you for %d %s damage."]="Kritikus találatod magadon: %s, sebzés: %d (%s).",
 ["Your %s crits you for %d."]="Kritikus találatod magadon: %s, sebzés: %d.",
 ["Your %s drains %d %s from %s. You gain %d %s."]="Képességed: %s. Elszívás: %d %s, célpont: %s. Kaptál: %d %s.",
-})
-add("huHU", {
 ["Your %s drains %d %s from %s."]="Képességed: %s. Elszívás: %d %s, célpont: %s.",
 ["Your %s drains %d %s from you."]="Képességed: %s. Elszívás tőled: %d %s.",
 ["Your %s failed.  You are immune."]="Nem sikerült: %s. Immunis vagy.",
@@ -20031,6 +20080,8 @@ add("huHU", {
 ["[Battleground] %s: "]="[Csatatér] %s: ",
 ["[General] Boat is in"]="[General] Megjött a hajó",
 ["[Guild] %s: "]="[Céh] %s: ",
+})
+add("huHU", {
 ["[Guild] Grats on sixty!"]="[Guild] Gratula a hatvanhoz!",
 ["[Guild] Molten Core at eight, invites soon"]="[Guild] Molten Core nyolckor, mindjárt jönnek a meghívók",
 ["[Layers 1-5]"]="[1-5. réteg]",
@@ -20080,8 +20131,6 @@ add("huHU", {
 ["\"Cast by\" on buff and debuff tooltips (ClassicAPI)."]="\"Varázsolta\" a buffok és debuffok súgóbuborékán (ClassicAPI).",
 ["\"Corpse camping\" (waiting by a player�s corpse to attack them as they resurrect)"]="\"Holttestőrzés\" (amikor valaki egy játékos holttesténél várakozik, hogy feltámadáskor megtámadja)",
 ["\"Crossroads\" instead of \"Crossroads, The Barrens\"."]="\"Crossroads\" ehelyett: \"Crossroads, The Barrens\".",
-})
-add("huHU", {
 ["\"Elder Mottled Boar: 133\" here."]="Itt \"Elder Mottled Boar: 133\".",
 ["\"Elder Mottled Boar: 133\". Ticked: the name is written here."]="\"Elder Mottled Boar: 133\". Bejelölve: a név ide van írva.",
 ["\"Elder Mottled Boar: 512\" in the scrolling areas (nameplates already show who). One area can differ: right-click it in the preview."]="\"Elder Mottled Boar: 512\" a gördülő területeken (a névtáblákon már úgyis látszik, ki az). Egy-egy terület eltérhet: kattints rá jobb gombbal az előnézetben.",
@@ -20400,6 +20449,7 @@ add("huHU", {
 ["fonts"]="betűtípus",
 ["found"]="megvan",
 ["frames"]="keret",
+["friend"]="barát",
 ["friendly %s"]="barátságos %s",
 ["friendly player"]="baráti játékos",
 ["friendly"]="barátságos",
@@ -20426,6 +20476,7 @@ add("huHU", {
 ["grats on the epic mount!"]="gratula az epikus hátashoz!",
 ["guild = your guild's best, its rank and how far behind #1 it is"]="céh = a céhed legjobbja, a helyezése, és hogy mennyivel marad el az 1. helyezettől",
 ["guild names, raid and boss names, kill and clear times, dates, raid sizes and Chronicle log links."]="céhnevek, raid- és főellenségnevek, ölési és tisztítási idők, dátumok, raidméretek és Chronicle-naplólinkek.",
+["guild"]="céh",
 ["gxCursor 1. The pointer is drawn by your desktop, so it stays smooth even when the game's frame rate drops."]="gxCursor 1. A mutatót az asztal rajzolja, így akkor is sima marad, ha a játék képkockasebessége leesik.",
 ["gxFixLag 0. With it on, the game waits for the card to finish every frame (a little less mouse delay). Off = more frames, which matters most through DXVK / Wine."]="gxFixLag 0. Bekapcsolva a játék megvárja, hogy a kártya minden képkockát befejezzen (kicsit kisebb egérkésés). Ki = több képkocka, ami DXVK / Wine alatt számít a legtöbbet.",
 ["hand it in for one of these"]="add le az egyikért ezek közül",
@@ -20531,6 +20582,8 @@ add("huHU", {
 ["level %s  -  %s"]="%s. szint  -  %s",
 ["lfm for strat, need a healer - you in?"]="lfm stratra, kell egy gyógyító - jössz?",
 ["listen only"]="csak figyelés",
+})
+add("huHU", {
 ["location"]="hely",
 ["logged: %s of %s (seen %s total).  /octoshare clear empties it."]="naplózva: %s / %s (összesen látva: %s).  A /octoshare clear kiüríti.",
 ["long"]="hosszú",
@@ -20582,8 +20635,6 @@ add("huHU", {
 ["nampower (exact, straight from the game)"]="nampower (pontos, egyenesen a játékból)",
 ["nampower can send health / mana / aura events for every unit around you by GUID. In crowds that is a lot of events."]="A nampower minden körülötted lévő egységről tud életerő-, mana- és auraeseményeket küldeni GUID szerint. Tömegben ez rengeteg esemény.",
 ["nampower is not loaded (or older than 3.0)"]="a nampower nincs betöltve (vagy régebbi a 3.0-nál)",
-})
-add("huHU", {
 ["nampower%s is loaded.  %s"]="a nampower%s be van töltve.  %s",
 ["nampower's default: off. (NP_ChatBubblesBattleground)"]="A nampower alapértéke: ki. (NP_ChatBubblesBattleground)",
 ["nampower's default: off. (NP_ChatBubblesRaid)"]="A nampower alapértéke: ki. (NP_ChatBubblesRaid)",
@@ -20792,6 +20843,7 @@ add("huHU", {
 ["on swing"]="ütéskor",
 ["on the map"]="a térképen",
 ["on you"]="rajtad",
+["on your allowed list"]="rajta van az engedélyezettek listáján",
 ["on"]="be",
 ["on: %s, areas: %s, options: %s, errors: %s"]="be: %s, területek: %s, beállítások: %s, hibák: %s",
 ["on: each douse prints how its rune was found"]="be: minden eloltás kiírja, hogyan találta meg a rúnáját",
@@ -21032,6 +21084,8 @@ add("huHU", {
 ["this realm"]="ez a szerver",
 ["this tree"]="ez a fa",
 ["threat kept %s - %s"]="fenyegetés megőrizve: %s - %s",
+})
+add("huHU", {
 ["ticked"]="bejelölve",
 ["time must be HH:MM (00:00 - 23:59)."]="az idő formátuma ÓÓ:PP legyen (00:00 - 23:59).",
 ["to (moves with it)"]="ehhez (vele mozog)",
@@ -21084,8 +21138,6 @@ add("huHU", {
 ["vs your best"]="a legjobbadhoz képest",
 ["vs your guild"]="a céhedhez képest",
 ["wants an enchanter"]="enchantert keres",
-})
-add("huHU", {
 ["warning sounds %s"]="figyelmeztető hangok: %s",
 ["waypoints, the chain step by step, what it asks for, the rewards"]="útpontok, a lánc lépésről lépésre, mit kér, a jutalmak",
 ["wheel: zoom"]="görgő: nagyítás",
@@ -21118,9 +21170,11 @@ add("huHU", {
 ["you are on it"]="csinálod",
 ["you are pulling it"]="te viszed el az aggrót",
 ["you are taking it from a tank"]="elveszed egy tanktól",
+["you blocked this sender"]="letiltottad ezt a feladót",
 ["you can start it"]="elkezdheted",
 ["you can take it"]="felveheted",
 ["you declined the invite."]="elutasítottad a meghívást.",
+["you do not know this sender"]="nem ismered ezt a feladót",
 ["you have a target"]="van célpontod",
 ["you have aggro"]="nálad az aggró",
 ["you have twelve layouts already: delete one first (Layouts & Art > Your layouts)."]="már tizenkét elrendezésed van: előbb törölj egyet (Elrendezések és díszítés > Saját elrendezések).",
@@ -21532,6 +21586,8 @@ add("huHU", {
 ["|cff888888Nobody ignored.|r"]="|cff888888Senkit sem mellőzöl.|r",
 ["|cff888888Nothing saved yet\nthis session.|r"]="|cff888888Ebben a menetben\nmég nincs mentés.|r",
 ["|cff888888Press Ctrl+C to copy the link, then Esc.|r"]="|cff888888Másold ki a linket a Ctrl+C billentyűkkel, majd nyomj Escet.|r",
+})
+add("huHU", {
 ["|cff888888Quiet|r"]="|cff888888Csendes|r",
 ["|cff888888Runes doused this lockout:|r %s/%s  |cff888888/douse for the list|r"]="|cff888888Ebben a zárolásban eloltott rúnák:|r %s/%s  |cff888888/douse mutatja a listát|r",
 ["|cff888888Seconds from the yell to the buff:|r %s  |cff888888* a guess until it lands on you once|r"]="|cff888888Másodpercek a kiáltástól a buffig:|r %s  |cff888888* becslés, amíg egyszer rád nem kerül|r",
@@ -21586,8 +21642,6 @@ add("huHU", {
 ["|cff999999off here|r"]="|cff999999itt kikapcsolva|r",
 ["|cff9a9aa0none seen|r"]="|cff9a9aa0egy sem látszott|r",
 ["|cff9a9aa0not known yet|r"]="|cff9a9aa0még nem ismert|r",
-})
-add("huHU", {
 ["|cff9a9aa0or|r %s%s"]="|cff9a9aa0vagy|r %s%s",
 ["|cff9a9aa0weapon enchant|r"]="|cff9a9aa0fegyverbűvölés|r",
 ["|cff9a9ca3OctoShare not loaded.|r"]="|cff9a9ca3Az OctoShare nincs betöltve.|r",
@@ -22034,6 +22088,8 @@ add("huHU", {
 ["|cffffffffPriests|r"]="|cffffffffPapok|r",
 ["|cffffffffUnitXP_SP3|r  |cff999999not in your game (optional)|r\n|cff999999exact range and line of sight|r"]="|cffffffffUnitXP_SP3|r  |cff999999nincs a játékodban (opcionális)|r\n|cff999999pontos távolság és rálátás|r",
 ["|cffffffffVsync is off and there is no frame cap: the card runs flat out (heat, fan noise, battery).|r"]="|cffffffffA vsync ki van kapcsolva, és nincs képkockakorlát: a kártya teljes gőzzel megy (hő, ventilátorzaj, akkumulátor).|r",
+})
+add("huHU", {
 ["|cffffffffabout %s MB|r, measured the last time it ran on your PC"]="|cffffffffkb. %s MB|r, a legutóbbi futásakor mérve a gépeden",
 ["|cffffffffabout 15-25 MB|r of the game's add-on memory (the real number shows here after the first time)"]="|cffffffffkb. 15-25 MB|r a játék kiegészítőknek szánt memóriájából (a valódi szám az első alkalom után itt látszik)",
 ["~%s honor to |cffffd27a%s|r"]="~%s becsület eddig: |cffffd27a%s|r",

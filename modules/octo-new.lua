@@ -22,6 +22,10 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "mailhistory", page = "mail", card = "Mail history", label = "Keep a mail history", ver = "2.3.0",
+    text = "The mailbox can keep what you sent and received for seven days, with a search." },
+  { id = "codblock", page = "mail", card = "Cash on delivery", label = "Block C.O.D. from strangers", ver = "2.3.0",
+    text = "Pay cash on delivery only to people you know; block or allow single senders." },
   { id = "swingspeed", page = "stbars", card = "Text", label = "Time as", ver = "2.1.10",
     text = "Swing Timer: your exact attack speed beside the time left (1.42 / 2.63)." },
   { id = "microrows", page = "abbars", card = "Micro menu & bag bar", label = "Micro menu buttons per row", ver = "2.1.9",

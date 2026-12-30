@@ -2162,3 +2162,4 @@ yours, not
 |cffffffffnampower|r  |cffff66554.1.2|r  ->  |cff59d9735.0.1|r
 |cffffffff|Hitem:2589:0:0:0|h[Linen Cloth]|h|r
 |cffffffff|Hitem:2840:0:0:0|h[Copper Bar]|h|r
+Mail history and C.O.D. rules: Powered by Postie · Created by Apollyx

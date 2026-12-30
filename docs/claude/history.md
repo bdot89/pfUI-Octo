@@ -2821,3 +2821,16 @@ Three things, two of them ours since 24 Dec 2026.
 - Octo Installer 3.7.0 offers the official zip (gitlab.com/apollyx/postie-releases) as an unticked row, one release by SHA-256: test a new one, then change its Pin.
 - NEXT, allowed by UPSIUI-PERMISSION.txt in the zip: mail history (7 days, search) and C.O.D. rules in our own mailbox, with the credit "Mail history and C.O.D.
   rules: Powered by Postie · Created by Apollyx" + link (octowow.st/git/vibraloop/Postie-1.12) on History, Mail settings, About and in the README.
+
+## Mail history + C.O.D. rules from Postie (30 Dec 2026, NOT seen in game, released 2.3.0; NEW FILE = full client restart)
+User: "add the mail history and C.O.D. rules now", then "make sure he is credited like we said and he has a link in our addon".
+- Adapted from Postie 0.6.2 (Core\History.lua, UI\COD.lua) with Apollyx's written permission (UPSIUI-PERMISSION.txt in Postie's
+  zip): ONLY history recording / seven-day clean-up / search, and C.O.D. blocking + approvals. No other Postie code, art or docs.
+- The credit is agreed word for word and stays English in every language (docs\english-only*.txt): "Mail history and C.O.D.
+  rules: Powered by Postie · Created by Apollyx" + https://octowow.st/git/vibraloop/Postie-1.12, on the History tab, the Mail
+  page, About and in the README. tests\mail.lua checks the words and the link.
+- modules\mail-history.lua (pfUI.mail.history = H). H.Install at our first MAIL_SHOW wraps TakeInboxItem / TakeInboxMoney /
+  ReturnInboxItem / DeleteInboxItem / SendMail; the wraps do nothing while another mail add-on (Postie) is on. A line is written
+  when the game shows it happened (H.Wait -> H.Check by M.Follow's records; a send at MAIL_SEND_SUCCESS).
+- Saved: pfUI_cache.mailhistory["Realm-Name"], seven days, 500 lines a character. Names: Store().codok / codno per realm + side.
+- C.mail.history (opt-in), codblock ("0"), codalts / codfriends / codguild, codask. M.PayCOD asks H.Pay; the take wrap blocks too.

@@ -73,6 +73,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
     return e
   end
 
+  UI.kit = { Text = Text, Btn = Btn, Box = Box, Flat = Flat } -- (for the History page, mail-history.lua)
+
   -- ---------------------------------------------------------------- the window
 
   -- (24 Dec 2026) made at the first visit to a mailbox, not at every login: everything down to the end of this file is made
@@ -163,7 +165,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
 
   UI.pages, UI.tabBtn = {}, {}
   local tx = 64
-  for _, t in ipairs({ { "inbox", "Inbox" }, { "send", "Send" } }) do
+  for _, t in ipairs({ { "inbox", "Inbox" }, { "send", "Send" }, M.history and { "history", "History" } or nil }) do
     local key = t[1]
     local b = Btn(f.bar, t[2], 70, function() UI.Open(key) end)
     b:SetPoint("LEFT", f.bar, "LEFT", tx, 0)
@@ -177,6 +179,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
   end
   function UI.Open(key)
     UI.tab = key
+    if key == "history" then M.history.Build(UI, UI.pages.history) end
     for k, p in pairs(UI.pages) do
       if k == key then p:Show() else p:Hide() end
       UI.tabBtn[k].Lit(k == key)
@@ -306,7 +309,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
       if not m then return end
       if arg1 == "RightButton" then
         if M.job then return end
-        M.TakeOne(m.i, m)
+        if m.cod > 0 and M.TakeOne(m.i, m) == false then UI.sel = m.sig UI.Refresh() return end
+        if m.cod <= 0 then M.TakeOne(m.i, m) end
         if UI.sel == m.sig then UI.sel = nil end
       elseif IsControlKeyDown() then
         UI.Mark(m)
@@ -405,7 +409,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
   L.item:SetScript("OnClick", function()
     if not (UI.cur and UI.cur.item) or M.job then return end
     if not M.IsMail(UI.cur.i, UI.cur) then return end
-    if UI.cur.cod > 0 then M.PayCOD(UI.cur.i) else M.Touch(UI.cur.i) TakeInboxItem(UI.cur.i) end
+    -- (not paid: a rule, or the second click is still to come - the letter stays)
+    if UI.cur.cod > 0 then if not M.PayCOD(UI.cur.i) then return end else M.Touch(UI.cur.i) TakeInboxItem(UI.cur.i) end
     UI.sel, UI.cur = nil, nil
   end)
   L.cash = Text(L, 13)
@@ -455,9 +460,39 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
   end, "Throws the letter away.")
   L.del:SetPoint("LEFT", L.ret, "RIGHT", 6, 0)
 
+  -- cash on delivery: may this sender be paid, and the two lists (mail-history.lua)
+  L.rule = Text(L, 11)
+  L.rule:SetPoint("BOTTOMLEFT", L, "BOTTOMLEFT", 10, 108)
+  L.rule:SetWidth(270)
+  L.rule:SetTextColor(1, .66, .3)
+  L.codOk = Btn(L, "Allow sender", 132, function()
+    local m, H = UI.cur, M.history
+    if m and H then H.Put("ok", m.sender, not H.Has("ok", m.sender)) end
+  end, "Cash on delivery from this sender may always be paid (only matters while strangers are blocked).")
+  L.codOk:SetPoint("BOTTOMLEFT", L, "BOTTOMLEFT", 10, 82)
+  L.codNo = Btn(L, "Block sender", 132, function()
+    local m, H = UI.cur, M.history
+    if m and H then H.Put("no", m.sender, not H.Has("no", m.sender)) end
+  end, "Cash on delivery from this sender is never paid, whatever else is set.")
+  L.codNo:SetPoint("LEFT", L.codOk, "RIGHT", 6, 0)
+  local function PaintRule(m)
+    local H = M.history
+    local on = H and m and m.cod > 0
+    for _, o in ipairs({ L.rule, L.codOk, L.codNo }) do if on then o:Show() else o:Hide() end end
+    if not on then return true end
+    local ok, why = H.MayPay(m.sender)
+    L.rule:SetText(not ok and ("Payment blocked: " .. why .. ".") or why and ("Payment allowed: " .. why .. ".") or "")
+    L.codOk.text:SetText(H.Has("ok", m.sender) and "Allowed" or "Allow sender")
+    L.codOk.Lit(H.Has("ok", m.sender))
+    L.codNo.text:SetText(H.Has("no", m.sender) and "Unblock sender" or "Block sender")
+    L.codNo.Lit(H.Has("no", m.sender))
+    return ok
+  end
+
   local function Paint(m)
     local L_ = IN.letter
     UI.cur = m
+    local pay = PaintRule(m)
     if not m then
       L_.from:SetText("|cff808080Pick a mail on the left.|r")
       L_.subject:SetText("")
@@ -483,7 +518,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
     L_.cash:SetText(cash)
     -- a COD letter's button says what it does
     L_.take.text:SetText(m.cod > 0 and "|cffff8060Pay|r" or "Take")
-    L_.take.Off(not (m.item or m.money > 0) or M.job and true)
+    L_.take.Off(not (m.item or m.money > 0) or M.job and true or not pay)
     L_.reply.Off(not m.reply)
     L_.ret.Off(not m.reply or m.returned)
     L_.del.Off(false)
@@ -939,6 +974,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("mail-window", "vanilla", fun
       for _, b in ipairs({ IN.markTake, IN.markRet, IN.markDel }) do b.Off(marked == 0 or M.job and true) end
       UI.kind = UI.kind or S().kind or "all"
       for _, k in ipairs(UI.KINDS) do UI.kindBtn[k[1]].Lit(UI.kind == k[1]) end
+    elseif UI.tab == "history" then
+      M.history.Refresh()
     else
       local n = table.getn(M.items)
       for k, b in ipairs(UI.slots) do

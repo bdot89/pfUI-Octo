@@ -250,6 +250,14 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.3.0
+
+**New files: close the game completely, then start it again.**
+
+- 📜 **Mail history:** a new **History** tab in the mailbox lists what you sent, received and sent back in the last seven days, with items, gold, postage and C.O.D. costs. Search by name, item or subject. It stays on your PC. Already using UpsiUI? Switch it on from the History tab.
+- 💰 **C.O.D. rules:** block or allow a sender right on the letter, and a blocked sender is never paid. Optional: block C.O.D. from strangers (your own characters, friends and guild can still be let through), and ask before paying. All on the Mail page.
+- 🤝 **Thank you, Apollyx!** Mail history and C.O.D. rules: Powered by Postie · Created by Apollyx (https://octowow.st/git/vibraloop/Postie-1.12). Want the whole Postie mailbox instead? Tick it in Octo Installer; UpsiUI's own steps aside.
+
 ## 📜 New in 2.2.0
 
 **New files: close the game completely, then start it again.** Playing in Hungarian and updating with OctoLauncher only? Close the game and double-click **`Add languages.bat`** in the folder `Interface\AddOns\UpsiUI` once. Octo Installer does it for you.
@@ -2486,4 +2494,6 @@ The art pack we promised is here: hundreds of hand-painted HD pictures for your 
 ---
 
 Made with 💙 for the OctoWoW community by **Bdot89** (aka Upsi) · Discord: **benito9295**
+**Mail history and C.O.D. rules: Powered by [Postie](https://octowow.st/git/vibraloop/Postie-1.12) · Created by Apollyx** (used with permission).
+
 Built on [pfUI](https://github.com/shagu/pfUI) by Shagu (MIT). Built in: pfQuest by Shagu, [pfUI-CustomMedia](https://github.com/mr-rosh/pfUI-CustomMedia) by Mr_Rosh (MIT), Cursive-Raid's spell lists (MIT, Kirchlive / Teto), [pfUI-eliteoverlay](https://github.com/shagu/pfUI-eliteoverlay) by Shagu (dragon art by [GaMu-ChAn](https://www.deviantart.com/gamu-chan/art/WOW-Elite-frame-143568653)). Crest and mark icons from [game-icons.net](https://game-icons.net) (CC BY 3.0) by Lorc, Delapouite, Skoll, sbed, Faithtoken, DarkZaitzev, Caro Asercion and Carl Olsen. Made for the OctoWoW 1.12.1 client. Not affiliated with Blizzard Entertainment.
