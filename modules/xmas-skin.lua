@@ -173,6 +173,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("xmas-skin", "vanilla:tbc", f
     local mode = C.art and C.art.xmaslights or "faster"
     if mode == "off" then h:Hide() return end
     h.period = X.SPEED[mode] or X.SPEED.slow
+    if pfUI.octonew and pfUI.octonew.Calm() then h.period = 0 end -- (Home > "No flashing or moving": lit, still)
     for i, t in ipairs(h.bulbs) do
       local c = t.blue and BLUE or WARM
       if C.art and C.art.xmascolor == "party" then c = PARTY[math.mod(i, 4) + 1] end
@@ -827,7 +828,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("xmas-skin", "vanilla:tbc", f
     for _, t in ipairs(X.pillar or {}) do if on then t:Show() else t:Hide() end end
   end
   function X.Anim()
-    local on = X.Def().anim == "error"
+    local on = X.Def().anim == "error" and not (pfUI.octonew and pfUI.octonew.Calm())
     if on and not X.fx and X.art then BuildFx() end
     if X.fx then if on then X.fx:Show() else X.fx:Hide() end end
   end

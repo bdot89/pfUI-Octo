@@ -134,6 +134,28 @@ for i = 1, 7 do
   if cf then cf.messageTypeList = i == 2 and { "COMBAT_A", "COMBAT_B", "SPELL_A", "SPELL_B", "SPELL_C", "SPELL_D" } or { "SAY", "GUILD" } cf.HookAddMessage = false local id = i cf.GetID = function() return id end end
 -- (the mock answers any "Hook..." key with a stub method, so pfUI's chat thought it had hooked already)
 end
+-- the game's friends list (socialmod.lua; tests\friendgroups.lua)
+function TEXT(s) return s end
+FRIENDS_TO_DISPLAY, FRIENDS_NAME_LOCATION = 10, "ButtonTextNameLocation"
+FRIENDS_LIST_TEMPLATE, FRIENDS_LIST_OFFLINE_TEMPLATE, FRIENDS_LEVEL_TEMPLATE = "%s - %s %s", "%s - Offline", "Level %s %s"
+CreateFrame("Frame", "FriendsFrame", UIParent)
+for i = 1, 10 do
+  local b = CreateFrame("Button", "FriendsFrameFriendButton" .. i, FriendsFrame)
+  b.SetID = function(self, id) self.idIs = id end
+  b.GetID = function(self) return self.idIs or 0 end
+  b:CreateFontString("FriendsFrameFriendButton" .. i .. "ButtonTextNameLocation")
+  b:CreateFontString("FriendsFrameFriendButton" .. i .. "ButtonTextInfo")
+  _G["FriendsFrameFriendButton" .. i .. "ButtonTextName"] = false
+end
+function FriendsList_Update() octoFriendsStock = (octoFriendsStock or 0) + 1 end
+function FriendsFrameFriendButton_OnClick() octoFriendClicked = this:GetID() end
+function UnitPopup_HideButtons() end
+function UnitPopup_OnClick() end
+-- the game's own placing of its frames (chat.lua wraps it; tests\chatstale.lua looks at what it was given)
+function UIParent_ManageFramePositions()
+  if not octoManageSeen then return end
+  for name in pairs(UIPARENT_MANAGED_FRAME_POSITIONS or {}) do octoManageSeen[name] = true end
+end
 for _, n in ipairs({ "FCF_Close", "FCF_DockFrame", "FCF_DockUpdate", "FCF_SaveDock", "FCF_SelectDockFrame",
   "FCF_SetChatWindowFontSize", "FCF_SetLocked", "FCF_SetTabPosition", "FCF_SetWindowAlpha", "FCF_SetWindowColor",
   "FCF_SetWindowName", "FCF_UnDockFrame", "FCF_UpdateButtonSide", "FloatingChatFrame_Update",
@@ -8871,6 +8893,8 @@ dofile(DIR .. "/tests/clicks.lua")
 dofile(DIR .. "/tests/minigames.lua")
 dofile(DIR .. "/tests/meterscapi.lua")
 dofile(DIR .. "/tests/flight.lua")
+dofile(DIR .. "/tests/itemcount.lua")
+dofile(DIR .. "/tests/friendgroups.lua")
 dofile(DIR .. "/tests/framefade.lua")
 dofile(DIR .. "/tests/solid.lua")
 dofile(DIR .. "/tests/text.lua")

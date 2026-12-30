@@ -74,6 +74,31 @@ if mark then
   ok(not mark.glow:IsShown(), "'Mark new options' off: no marks")
   N.Store().off = nil
 end
+-- (30 Dec 2026) Home > "No flashing or moving"
+do
+  local X, st = pfUI.xmas, pfUI.octoui.Store()
+  local wasSkin = st.skin
+  st.skin = "error"
+  if X.art then X.Anim() end
+  N.Paint()
+  local shown = mark and mark.glow:IsShown()
+  N.SetCalm(true)
+  ok(N.Calm() and (not mark or not mark.glow:IsShown() and not mark.badge:IsShown()), "calm: no NEW marks")
+  ok(not X.fx or not X.fx:IsShown(), "calm: no flames")
+  st.skin = "xmas"
+  if X.lights then X.PaintLights() ok(X.lights.period == 0, "calm: the lights are lit and still") end
+  ok(table.getn(N.Pending()) > 0, "calm: nothing is marked as seen")
+  N.SetCalm(false)
+  ok(not N.Calm() and (not mark or (mark.glow:IsShown() and true or false) == (shown and true or false)), "and it all comes back")
+  st.skin = "error"
+  if X.fx then X.Anim() ok(X.fx:IsShown(), "the flames too") end
+  st.skin = wasSkin
+  if X.art then X.Anim() X.PaintLights() end
+  local found
+  O:Page("home")
+  for _, e in ipairs(pfUI.octoui.W.index) do if e.label == pfUI.octoui.W.T("No flashing or moving") then found = true end end
+  ok(found, "the switch is on the Home page")
+end
 ok(pcall(SlashCmdList.PFNEW, ""), "/pfnew runs")
 ok(pcall(SlashCmdList.PFNEW, "clear") and table.getn(N.Pending()) == 0, "/pfnew clear: every mark seen")
 

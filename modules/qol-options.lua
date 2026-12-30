@@ -241,6 +241,9 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("qol-options", "vanilla:tbc",
     Mod(p, "Chat copy button", "A button on the chat to copy its last lines.", "chatcopy")
     Mod(p, "Whisper forwarding", "A chat button that forwards whispers to another character.", "whisperproxy")
     Mod(p, "Friend and guild list extras", "Last seen, class and zone colours, notes on friends.", "socialmod")
+    Chk(p, "Friend groups", "Your own groups in the friends list, such as Raiders or PvP. Right-click a friend > Move to group. Click a heading to "
+      .. "fold it, right-click it to rename, move or remove it. (Needs the extras above.)", "friendgroups", nil, "enable",
+      function() if pfUI.friendgroups then pfUI.friendgroups.Redraw() end end)
     Mod(p, "Clean macro history", "/run, /script and /cast lines stay out of the chat history.", "macrotweak")
     -- (22 Nov 2026) OctoArcade, the flight minigames (its own page: Quality of Life > Minigames)
     Mod(p, "Minigames on flights (OctoArcade)", "The quiz and aim trainer: pop up on flights, /arcade, /quiz, /aim.", "minigames")

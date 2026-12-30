@@ -250,6 +250,14 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.3.1
+
+- 💬 **Chat squashed or starting halfway up the window: real cause found.** The game itself kept moving the bottom of the chat window up, as if its own action bars were still there. It no longer touches UpsiUI's chat, and if anything else moves it, UpsiUI puts it back. Thank you, Not!
+- ⛵ **Boats and other rides learn their time:** rides you get from an NPC, such as the Darkshore boat to Icepoint Rock, are timed the first time. From then on the bar shows where you are going and how long is left. Thank you, LockStar!
+- 🏦 **Clearer item counts:** when several of your characters have an item, your own line now has your name on it too, with everybody's total underneath.
+- 😌 **Easy on the eyes:** one switch on the Home page, **No flashing or moving**, hides the NEW marks and stops every moving glow, light and flame in the options window. Thank you, reksiu!
+- 👥 **Friend groups:** sort your friends list into your own groups, such as Raiders or PvP. Right-click a friend > **Move to group**. Click a heading to fold it, right-click it to rename, move or remove it. Already using UpsiUI? Switch it on in Quality of Life > **Friend groups**. Thank you, Bread!
+
 ## 📜 New in 2.3.0
 
 **New files: close the game completely, then start it again.**

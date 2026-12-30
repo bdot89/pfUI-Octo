@@ -253,6 +253,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("flight", "vanilla", function
         end
       end
     end
+    -- (a ride well over its time goes somewhere else today: back to the time so far)
+    if plan.ride and plan.total and flown > plan.total + 15 then return nil, nil, flown end
     if not prog and plan.total and plan.total > 0 then
       prog = math.min(1, flown / plan.total)
       left = math.max(0, plan.total - flown)
@@ -276,9 +278,48 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("flight", "vanilla", function
       return take(slot)
     end
   end
+  -- (30 Dec 2026, LockStar: Darkshore boat to Icepoint Rock, "In flight" counting up on an empty line) A ride somebody
+  -- gives you - a boat, a quest's mount - never goes through the flight map, so nothing says where it goes. The first
+  -- one is timed and kept by where it began and what you picked in the talk (pfUI_cache.flightrides); the next one has
+  -- its destination and its time left.
+  local function Place()
+    local sub, zone = GetSubZoneText and GetSubZoneText() or "", GetRealZoneText and GetRealZoneText() or ""
+    if sub == "" or sub == zone then return zone end
+    return zone ~= "" and (sub .. ", " .. zone) or sub
+  end
+  local function Rides()
+    pfUI_cache.flightrides = pfUI_cache.flightrides or {}
+    return pfUI_cache.flightrides
+  end
+  function FL.Ride(now)
+    local from = Place()
+    if from == "" then return nil end
+    local said = FL.said and now - FL.saidAt < 30 and FL.said or ""
+    FL.said = nil
+    local id = from .. "^" .. said
+    local r = Rides()[id]
+    if type(r) == "table" and r.to and tonumber(r.secs) then
+      return { names = { from, r.to }, fracs = { 0, 1 }, total = r.secs, learned = r.secs, ride = id }
+    end
+    return { names = { from, "First ride: timing it" }, fracs = { 0, 1 }, ride = id }
+  end
+  local function WrapTalk()
+    local pick = _G.SelectGossipOption
+    if type(pick) ~= "function" or FL.talk then return end
+    FL.talk = true
+    _G.SelectGossipOption = function(i, a, b)
+      local ok, text = pcall(function()
+        local list = { GetGossipOptions() }
+        return list[(tonumber(i) or 1) * 2 - 1]
+      end)
+      if ok and type(text) == "string" then FL.said, FL.saidAt = text, GetTime() end
+      return pick(i, a, b)
+    end
+  end
+  WrapTalk()
   function FL.Start(plan, now, flown)
     FL.now = { plan = plan, start = now - (flown or 0), partial = flown and true or nil }
-    pfUI_cache.flightnow = { names = plan.names, fracs = plan.fracs, total = plan.total, key = plan.key,
+    pfUI_cache.flightnow = { names = plan.names, fracs = plan.fracs, total = plan.total, key = plan.key, ride = plan.ride,
       at = (time and time() or 0) - (flown or 0) }
   end
   function FL.Land(now)
@@ -288,6 +329,14 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("flight", "vanilla", function
     local plan = f.plan
     local dur = now - f.start
     -- (a flight picked up after a /reload has no path any more, but its start is the wall clock's: still timed)
+    if plan.ride then
+      local to = Place()
+      -- (as long as the last time or so: the place it always goes to; a ride cut short is not kept over a good one)
+      if dur < 8 or dur > 3600 or to == "" or to == plan.names[1] then return end
+      if plan.learned and plan.names[2] == to and dur < plan.learned * .5 then return end
+      Rides()[plan.ride] = { to = to, secs = math.floor(dur * 10 + .5) / 10 }
+      return dur
+    end
     if dur < 8 or not plan.key or plan.unknown then return end
     if plan.total and (dur < plan.total * .5 or dur > plan.total * 1.6) then return end
     Times()[plan.key] = math.floor(dur * 10 + .5) / 10
@@ -307,8 +356,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("flight", "vanilla", function
     local k = pfUI_cache.flightnow
     local wall = time and time() or 0
     if type(k) == "table" and type(k.names) == "table" and k.at and wall - k.at >= 0 and wall - k.at < ((k.total or 900) + 180) then
-      local plan = { names = k.names, fracs = k.fracs or { 0, 1 }, total = k.total, key = k.key, learned = k.total }
+      local plan = { names = k.names, fracs = k.fracs or { 0, 1 }, total = k.total, key = k.key, ride = k.ride, learned = k.total }
       FL.now = { plan = plan, start = now - (wall - k.at), partial = true }
+    elseif (FL.ground or 0) >= 8 and FL.Ride then
+      -- (seen standing for two seconds before: it starts here, this is no /reload in the air)
+      local plan = FL.Ride(now)
+      if plan then return FL.Start(plan, now) end
+      FL.now = { plan = { names = { "In flight", "" }, fracs = { 0, 1 }, unknown = true }, start = now, partial = true }
     else
       FL.now = { plan = { names = { "In flight", "" }, fracs = { 0, 1 }, unknown = true }, start = now, partial = true }
     end
@@ -321,6 +375,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("flight", "vanilla", function
     end
     if flying and not FL.now and On("enable") then FL.Resume(now) end
     if not flying and FL.now and not FL.pending then FL.Land(now) end
+    FL.ground = not flying and (FL.ground or 0) + 1 or 0
   end
 
   -- ---------------------------------------------------------------- times shared (pfFT)

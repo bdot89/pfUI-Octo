@@ -566,6 +566,7 @@ function pfUI:LoadConfig()
   -- talent planner (modules/talentplan.lua, 4 Dec 2026): plans are C.gear.plan and C.gear.specs[n].plan
   pfUI:UpdateConfig("gear",       nil,           "plan",             "")
   pfUI:UpdateConfigOptIn("gear",  nil,           "planauto",         "1", "0")
+  pfUI:UpdateConfigOptIn("friendgroups", nil,    "enable",           "1", "0")  -- groups in the friends list (socialmod.lua)
   pfUI:UpdateConfigOptIn("bigwigs", nil,         "skin",             "1", "0")
   -- skin any add-on's window (modules/addonskin.lua, 21 Dec 2026): picking a window switches it on
   pfUI:UpdateConfigOptIn("addonskin", nil,       "enable",           "1", "0")

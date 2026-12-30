@@ -2915,6 +2915,10 @@ Sweep the other way	With ClassicAPI.
 #C	
 Home	The quickest way to everything. The buttons along the top and bottom work on every page.
 Your DLLs are out of date
+Easy on the eyes
+#C	Easy on the eyes
+No flashing or moving	One click for a calm window: no NEW marks, no moving glows, twinkling lights or flames in the options. Click again and it is all back. (/upsinew still lists what is new.)
+#C	
 Quick setup	Too much on screen? Pick how much of UpsiUI you want. The core UI (frames, bars, chat, bags, map) always stays.
 #C	Quick setup
 Clean screen while idle	Your player frame, action bars, buffs, meters and panels fade away while you are at full health, out of combat and have no target, and come back at once when anything happens or the mouse is on them. Chat and minimap stay. What fades, and when: Quality of Life > Frame fade.
@@ -3708,6 +3712,7 @@ AFK camera	The camera spins round you with a clock while you are away. (Takes a 
 Chat copy button	A button on the chat to copy its last lines. (Takes a reload.)
 Whisper forwarding	A chat button that forwards whispers to another character. (Takes a reload.)
 Friend and guild list extras	Last seen, class and zone colours, notes on friends. (Takes a reload.)
+Friend groups	Your own groups in the friends list, such as Raiders or PvP. Right-click a friend > Move to group. Click a heading to fold it, right-click it to rename, move or remove it. (Needs the extras above.)
 Clean macro history	/run, /script and /cast lines stay out of the chat history. (Takes a reload.)
 Minigames on flights (OctoArcade)	The quiz and aim trainer: pop up on flights, /arcade, /quiz, /aim. (Takes a reload.)
 #C	

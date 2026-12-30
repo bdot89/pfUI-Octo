@@ -399,6 +399,7 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
           frame:SetPoint("TOPLEFT", pfUI.chat.left ,"TOPLEFT", default_border, -panelheight)
         end
         frame:SetPoint("BOTTOMRIGHT", pfUI.chat.left ,"BOTTOMRIGHT", -default_border, bottompadding)
+        frame.pfPad, frame.pfPadTop = bottompadding, panelheight + (i == 2 and combatlogpanel or 0)
         frame.pfOnPanel = true
       else
         FCF_UnDockFrame(frame)
@@ -514,6 +515,46 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
     pfUI.chat.FixDock()
   end
   if _G.FCF_SelectDockFrame then hooksecurefunc("FCF_SelectDockFrame", pfUI.chat.FixDock) end
+  -- (30 Dec 2026, Not: "text 97 to 140, box 1 to 161", chat starting halfway up again with the next message) The game
+  -- places ChatFrame1 / 2 itself (UIParent_ManageFramePositions: 85 from the screen's bottom, + 17 with the lower left
+  -- bar, - 5 at the last level = 97) unless the client remembers them as moved by hand. That squashed the chat into the
+  -- top of our box until something laid it out again. While the chat is ours neither function gets to touch it.
+  local function Ours()
+    return not (pfUI.blizz and pfUI.blizz.IsBlizz and pfUI.blizz.IsBlizz("chat"))
+  end
+  if type(_G.UIParent_ManageFramePositions) == "function" then
+    local manage = _G.UIParent_ManageFramePositions
+    _G.UIParent_ManageFramePositions = function()
+      local list = _G.UIPARENT_MANAGED_FRAME_POSITIONS
+      if type(list) ~= "table" or not Ours() then return manage() end
+      local one, two = list.ChatFrame1, list.ChatFrame2
+      list.ChatFrame1, list.ChatFrame2 = nil, nil
+      local ok, err = pcall(manage)
+      list.ChatFrame1, list.ChatFrame2 = one, two
+      if not ok then error(err, 0) end
+    end
+  end
+  if type(_G.FCF_UpdateDockPosition) == "function" then
+    local dock = _G.FCF_UpdateDockPosition
+    _G.FCF_UpdateDockPosition = function()
+      if Ours() then return _G.FCF_DockUpdate() end
+      return dock()
+    end
+  end
+  -- the last word, whoever moved it (another add-on, the client): the text's window has to fill our box. Looked at once
+  -- a second; laid out again when it does not, five times at most so two add-ons never fight over it for ever.
+  function pfUI.chat.FixSize()
+    local f, box = _G.ChatFrame1, pfUI.chat.left
+    if not Ours() or pfUI.chat.hideLock or not f or not f.pfPad or f:GetParent() ~= box or not box:IsShown() then return end
+    local b, t, bb, bt = f:GetBottom(), f:GetTop(), box:GetBottom(), box:GetTop()
+    if not (b and t and bb and bt) then return end
+    if math.abs(b - bb - f.pfPad) < 3 and math.abs(bt - t - f.pfPadTop) < 3 then return end
+    if (pfUI.chat.resized or 0) >= 5 then return end
+    pfUI.chat.resized = (pfUI.chat.resized or 0) + 1
+    pfUI.chat.resizedFrom = string.format("%.0f to %.0f", b, t)
+    pfUI.chat:RefreshChat()
+    return true
+  end
   -- (6 Nov 2026, Barbeque: two chat windows on top of each other after login) /pfchat lists each window
   -- and puts the docked ones in order, so a report says what is where
   _G.SLASH_PFCHATFIX1 = "/pfchat"
@@ -534,6 +575,7 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
     if f and f.GetBottom and f:GetBottom() and box:GetBottom() then
       DEFAULT_CHAT_FRAME:AddMessage(string.format("  text %.0f to %.0f, box %.0f to %.0f", f:GetBottom(), f:GetTop() or 0, box:GetBottom(), box:GetTop() or 0))
     end
+    DEFAULT_CHAT_FRAME:AddMessage("  put back to size: " .. (pfUI.chat.resized or 0) .. (pfUI.chat.resizedFrom and (" (last: " .. pfUI.chat.resizedFrom .. ")") or ""))
     DEFAULT_CHAT_FRAME:AddMessage("  empty messages left out: " .. (pfUI.chat.blank or 0) .. (pfUI.chat.blankFrom and (" (last: " .. pfUI.chat.blankFrom .. ")") or ""))
     pfUI.chat.FixDock(true)
   end
@@ -550,6 +592,7 @@ pfUI:RegisterModule("chat", "vanilla:tbc", function ()
       if sel and _G.FCF_SelectDockFrame and not (pfUI.blizz and pfUI.blizz.IsBlizz and pfUI.blizz.IsBlizz("chat")) then pcall(_G.FCF_SelectDockFrame, sel) end
     end
     pfUI.chat.FixDock()
+    pfUI.chat.FixSize()
   end)
 
   hooksecurefunc("FCF_SaveDock", pfUI.chat.RefreshChat)

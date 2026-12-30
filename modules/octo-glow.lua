@@ -353,10 +353,12 @@ local timer = CreateFrame("Frame")
 timer:SetScript("OnUpdate", function()
   local now = GetTime()
   if (this.at or 0) > now then return end
+  -- (Home > "No flashing or moving": a glow stands still, a second into its style; drawn again once a second for its size)
+  local calm = pfUI.octonew and pfUI.octonew.Calm()
   -- (a little under a 60th: at 60 frames a second every frame draws)
-  this.at = now + .9 / G.RATE
+  this.at = now + (calm and 1 or .9 / G.RATE)
   -- (a glow whose frame is hidden is hidden with it: nothing to do)
   for g in pairs(G.lit) do
-    if g.frame:GetParent():IsVisible() then g:Draw(now - g.start, g.style, g.colour) end
+    if g.frame:GetParent():IsVisible() then g:Draw(calm and 1 or now - g.start, g.style, g.colour) end
   end
 end)

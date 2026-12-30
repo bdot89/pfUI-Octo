@@ -2794,7 +2794,7 @@ Three things, two of them ours since 24 Dec 2026.
 - patch-4's TradeSkillListScrollFrame has its own OnLoad, which replaces the template's ScrollFrame_OnLoad (offset = 0). A redraw
   before TradeSkillFrame_Show reaches SetOffset fails; CraftUI has "or 0". turtle-wow.lua sets offset 0 when the add-on loads.
 
-### Chat starting halfway up (29 Dec 2026, Not + Barbeque_Squirrel, cause NOT confirmed, NOT seen in game, released 2.1.13)
+### Chat starting halfway up (29 Dec 2026, Not + Barbeque_Squirrel, cause WRONG, see the end of this file, released 2.1.13)
 - WoW.exe 0x788750: the newest line always hangs at the message frame's bottom, an empty text counts as a line. The picture's gap = 6
   lines, so probably empty messages. chat.lua pfUI.chat.Readable drops them; /pfchat says how many, from which event, and text
   window against box (if those differ: the window's size is the cause instead).
@@ -2834,3 +2834,28 @@ User: "add the mail history and C.O.D. rules now", then "make sure he is credite
   when the game shows it happened (H.Wait -> H.Check by M.Follow's records; a send at MAIL_SEND_SUCCESS).
 - Saved: pfUI_cache.mailhistory["Realm-Name"], seven days, 500 lines a character. Names: Store().codok / codno per realm + side.
 - C.mail.history (opt-in), codblock ("0"), codalts / codfriends / codguild, codask. M.PayCOD asks H.Pay; the take wrap blocks too.
+
+### Chat starting halfway up, the real cause (30 Dec 2026, Not, NOT seen in game, released 2.3.1)
+- Not's /pfchat: "text 97 to 140, box 1 to 161", 0 empty messages. The game's UIParent_ManageFramePositions (patch-4) pins ChatFrame1's
+  bottom at 85 + 17 (lower left bar) - 5 (last level) = 97, unless IsUserPlaced. Right-click on a tab = StopMovingOrSizing = our
+  RefreshChat, so it went away until the game placed its frames again. octo-blizzard.lua held it back only for players with a Blizzard part on.
+- chat.lua: UIParent_ManageFramePositions and FCF_UpdateDockPosition wrapped for everybody; pfUI.chat.FixSize once a second
+  (f.pfPad / pfPadTop, five tries a session); /pfchat says "put back to size". The 2.1.13 empty-message filter stays, harmless.
+- Lesson: /pfchat's "text X to Y" is the window itself; compare it with the box before thinking about the lines in it.
+
+### NPC rides on the flight bar, own name in item counts (30 Dec 2026, LockStar, NOT seen in game, released 2.3.1)
+- flight.lua FL.Ride: a taxi without TakeTaxiNode (Auberdine boat to Icepoint Rock) used to be FL.Resume's bare "In flight". Kept in
+  pfUI_cache.flightrides["<place>^<gossip line>"] = { to, secs }; only when FL.ground >= 8 ticks (a /reload in the air stays unknown).
+  15 s over its time = the time so far again. Never shared.
+- tooltip.lua AddAlts(own): "Bank: 20" was the current character's, read as nobody's. With others in the list: own name first, Total last.
+  Alone: as before. Without ClassicAPI the own bank comes from altitems while it is shut. tests\itemcount.lua.
+
+### Home: "No flashing or moving" (30 Dec 2026, reksiu, NOT seen in game, released 2.3.1)
+- N.Calm / N.SetCalm (octo-new.lua), B.Store().calm, per account. Anything new that moves in the options window asks N.Calm() first:
+  N.Paint, X.PaintLights, X.Anim, octo-glow's timer (one still picture), About's NEW. A plain window skin without pictures: asked for, not built.
+
+### Friend groups (30 Dec 2026, Bread, NOT seen in game, released 2.3.1)
+- modules\socialmod.lua, pfUI.friendgroups = FG; pfUI_cache.friendgroups[realm] = { order, of[lower name], fold }, all characters of the realm.
+  C.friendgroups.enable, opt-in. FriendsList_Update is replaced only while FG.Active() (on AND at least one group): FG.Rows = headings +
+  friends, button IDs stay the game's friend numbers (0 on a heading), PaintFriend shared with the colours hook. FauxScrollFrame_Update
+  runs first behind FG.busy (it calls the update again). Menu: W.TreeMenu from "Move to group" (friends only) and right-click on a heading.

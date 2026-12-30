@@ -10,6 +10,46 @@ local shown = 0
 local Add, wasID = pfUI.chat.AddLine, f.GetID
 f.GetID = function() return id end
 f.HookAddMessage = function() shown = shown + 1 end
+-- (30 Dec 2026, Not) the game's own placing squashed the chat into the top of its box: it no longer touches our windows
+do
+  local FS = pfUI.chat.FixSize
+  local list, one, seen = _G.UIPARENT_MANAGED_FRAME_POSITIONS, _G.ChatFrame1, {}
+  ok(type(FS) == "function", "the chat's size is looked after")
+  -- the real mechanism: chat.lua's wrap round a stand-in for the game's function (loaded before the module, mock.lua)
+  local manage = _G.UIParent_ManageFramePositions
+  _G.UIPARENT_MANAGED_FRAME_POSITIONS = { ChatFrame1 = { baseY = 85 }, ChatFrame2 = { baseY = 85 }, CastingBarFrame = { baseY = 60 } }
+  _G.octoManageSeen = seen
+  manage()
+  local m = _G.UIPARENT_MANAGED_FRAME_POSITIONS
+  ok(seen.CastingBarFrame and not seen.ChatFrame1 and not seen.ChatFrame2, "the game places its cast bar, not our chat windows")
+  ok(m.ChatFrame1 and m.ChatFrame2, "its list is whole again afterwards")
+  local isBlizz = pfUI.blizz and pfUI.blizz.IsBlizz
+  if isBlizz then
+    for k in pairs(seen) do seen[k] = nil end
+    pfUI.blizz.IsBlizz = function(id) return id == "chat" end
+    manage()
+    ok(seen.ChatFrame1 and seen.ChatFrame2, "with the game's own chat in use it places them as always")
+    pfUI.blizz.IsBlizz = isBlizz
+  end
+  _G.UIPARENT_MANAGED_FRAME_POSITIONS, _G.octoManageSeen = list, nil
+  -- the safety net, with Not's numbers: box 1 to 161, text 97 to 140
+  local box = pfUI.chat.left
+  local keep = { one.GetBottom, one.GetTop, box.GetBottom, box.GetTop, one.GetParent, box.IsShown, pfUI.chat.RefreshChat, one.pfPad, one.pfPadTop, pfUI.chat.resized }
+  local low, times = 97, 0
+  one.GetBottom, one.GetTop = function() return low end, function() return 140 end
+  box.GetBottom, box.GetTop = function() return 1 end, function() return 161 end
+  one.GetParent, box.IsShown = function() return box end, function() return 1 end
+  one.pfPad, one.pfPadTop, pfUI.chat.resized = 21, 21, nil
+  pfUI.chat.RefreshChat = function() times = times + 1 low = 22 end
+  ok(FS() and times == 1 and low == 22, "text 97 to 140 in a box 1 to 161: laid out again")
+  ok(not FS() and times == 1, "in its place: left alone")
+  pfUI.chat.RefreshChat = function() times = times + 1 end
+  low = 97
+  for i = 1, 20 do FS() end
+  ok(times == 5, "another add-on that keeps moving it: five tries, then peace (" .. times .. ")")
+  one.GetBottom, one.GetTop, box.GetBottom, box.GetTop, one.GetParent, box.IsShown = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6]
+  pfUI.chat.RefreshChat, one.pfPad, one.pfPadTop, pfUI.chat.resized = keep[7], keep[8], keep[9], keep[10]
+end
 -- (29 Dec 2026, "chat starting halfway through") messages with nothing to read take no line
 do
   db[id] = {}

@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "friendgroups", page = "qolgeneral", label = "Friend groups", ver = "2.3.1",
+    text = "Sort your friends list into your own groups, folded with a click." },
   { id = "mailhistory", page = "mail", card = "Mail history", label = "Keep a mail history", ver = "2.3.0",
     text = "The mailbox can keep what you sent and received for seven days, with a search." },
   { id = "codblock", page = "mail", card = "Cash on delivery", label = "Block C.O.D. from strangers", ver = "2.3.0",
@@ -339,6 +341,22 @@ function pfUI:UpdateConfigOptIn(group, subgroup, entry, on, off)
   pfUI:UpdateConfig(group, subgroup, entry, on)
 end
 
+-- (30 Dec 2026, reksiu: "everything is flashing moving and my eyes hurt"; user: "a button that turns off all new flashes on
+-- the main page") one switch, Home > "No flashing or moving", per account: NEW marks hidden, glows and lights stand still,
+-- no fire. Nothing is marked seen by it: switched off again, everything is back.
+function N.Calm()
+  local B = pfUI.octoui
+  return B and B.Store and B.Store().calm == true or false
+end
+function N.SetCalm(on)
+  local B = pfUI.octoui
+  if not (B and B.Store) then return end
+  B.Store().calm = on and true or nil
+  local X = pfUI.xmas
+  if X and X.PaintLights then X.PaintLights() end
+  if X and X.Anim then X.Anim() end
+  if N.Paint then N.Paint() end
+end
 -- is a mark still to show?
 function N.Unseen(it)
   local s = N.Store()
@@ -575,10 +593,11 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
 
   -- shows or hides every mark from the seen list
   function N.Paint()
+    local calm = N.Calm()
     MarkSimple()
     local sm = N.simpleMark
     if sm then
-      if N.Unseen(sm.item) then
+      if not calm and N.Unseen(sm.item) then
         sm.glow:Show() sm.badge:Show()
         local st = N.Store()
         if not st.shown[sm.item.id] and sm.region:IsVisible() and time then st.shown[sm.item.id] = time() end
@@ -589,7 +608,7 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
     -- the settings (and their cards)
     local cardOn = {}
     for _, m in ipairs(N.marked) do
-      local on = N.Unseen(m.item)
+      local on = not calm and N.Unseen(m.item)
       if on then
         m.glow:Show() m.badge:Show()
         local s = N.Store()
@@ -610,7 +629,7 @@ pfUI:RegisterModule("octo-new", "vanilla:tbc", function ()
       for _, b in ipairs(grp.buttons or {}) do
         local key = b.key and string.sub(b.key, 1, 2) == "o:" and string.sub(b.key, 3)
         local tab, hdr = false, false
-        if key then
+        if key and not calm then
           for _, it in ipairs(N.Pending(key)) do
             if not s.tab[it.id] then tab = true end
             if not s.hdr[it.id] then hdr = true end

@@ -1118,16 +1118,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-blizzard", "vanilla", f
             managed[name] = nil
           end
         end
-        -- (while the chat is pfUI Octo's its windows sit on pfUI's panels: not the game's to place either)
-        if not BZ.IsBlizz("chat") and pfUI.chat then
-          for _, name in ipairs({ "ChatFrame1", "ChatFrame2" }) do
-            if managed[name] then
-              held = held or {}
-              held[name] = managed[name]
-              managed[name] = nil
-            end
-          end
-        end
+        -- (ChatFrame1 and 2 are held back in chat.lua, for everybody)
       end
       local ok, err = pcall(BZ.manageOrig)
       if held then for name, v in pairs(held) do managed[name] = v end end

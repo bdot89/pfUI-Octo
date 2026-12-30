@@ -638,7 +638,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip", "vanilla:tbc", fun
       this.bank = nil
     end)
 
-    local function AddAlts(frame, id, spaced)
+    local function AddAlts(frame, id, spaced, own)
       local db = Mine()
       local rows = {}
       for name, data in pairs(db) do
@@ -650,13 +650,26 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip", "vanilla:tbc", fun
       end
       if table.getn(rows) == 0 then return end
       table.sort(rows, function(a, b) return a.name < b.name end)
-      if not spaced then frame:AddLine(" ") end
+      local all = 0
+      for _, r in ipairs(rows) do all = all + r.bags + r.bank end
+      -- (30 Dec 2026, LockStar: "Bank: 20" over "Noctisidus: 15 (Bank)" - whose bank is the first?) with others below,
+      -- your own line has your name too, and the last line is everybody together
+      if own then
+        table.insert(rows, 1, own)
+        all = all + own.bags + own.bank + own.worn
+      end
+      if own or not spaced then frame:AddLine(" ") end
       for _, r in ipairs(rows) do
         local col = r.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[r.class]
         local cr, cg, cb = .7, .7, .7
         if col then cr, cg, cb = col.r, col.g, col.b end
         local where
-        if r.bags > 0 and r.bank > 0 then
+        if (r.worn or 0) > 0 then
+          local parts = T["Equipped"] .. " " .. r.worn
+          if r.bags > 0 then parts = parts .. ", " .. T["Bags"] .. " " .. r.bags end
+          if r.bank > 0 then parts = parts .. ", " .. T["Bank"] .. " " .. r.bank end
+          where = (r.bags + r.bank + r.worn) .. "  |cff999999(" .. parts .. ")|r"
+        elseif r.bags > 0 and r.bank > 0 then
           where = (r.bags + r.bank) .. "  |cff999999(" .. T["Bags"] .. " " .. r.bags .. ", " .. T["Bank"] .. " " .. r.bank .. ")|r"
         elseif r.bank > 0 then
           where = r.bank .. "  |cff999999(" .. T["Bank"] .. ")|r"
@@ -665,12 +678,22 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip", "vanilla:tbc", fun
         end
         frame:AddDoubleLine(r.name .. ":", where, cr, cg, cb, 1, 1, 1)
       end
+      if table.getn(rows) > 1 then frame:AddDoubleLine(T["Total"] .. ":", all, .7, .7, .7, 1, 1, 1) end
+      return true
     end
 
     local function AddCount(frame, id)
       if not id then return end
       local bags, bank, worn, total = Count(id)
-      if total > 0 then
+      local _, mine = Mine()
+      -- (without ClassicAPI and the bank shut: your own bank as last seen, as for the others)
+      if bank == 0 and mine and mine.bank and mine.bank[id] and not (C_Item and C_Item.GetItemCount) and not (BankFrame and BankFrame:IsShown()) then
+        bank = mine.bank[id]
+        total = total + bank
+      end
+      local own = total > 0 and mine and { name = me, class = mine.class, bags = bags, bank = bank, worn = worn } or nil
+      local good, others = pcall(AddAlts, frame, id, total > 0, own)
+      if total > 0 and not (good and others) then
         frame:AddLine(" ")
         if bags > 0 then frame:AddDoubleLine(T["Bags"] .. ":", bags, .7, .7, .7, 1, 1, 1) end
         if bank > 0 then frame:AddDoubleLine(T["Bank"] .. ":", bank, .7, .7, .7, 1, 1, 1) end
@@ -678,10 +701,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("tooltip", "vanilla:tbc", fun
         local kinds = (bags > 0 and 1 or 0) + (bank > 0 and 1 or 0) + (worn > 0 and 1 or 0)
         if kinds > 1 then frame:AddDoubleLine(T["Total"] .. ":", total, .7, .7, .7, 1, 1, 1) end
       end
-      pcall(AddAlts, frame, id, total > 0)
       frame:Show()
     end
 
+    pfUI.tooltipCount = AddCount
     local counter = CreateFrame("Frame", nil, GameTooltip)
     counter:SetScript("OnShow", function()
       if libtooltip and libtooltip:GetItemLink() then AddCount(GameTooltip, libtooltip:GetItemID()) end

@@ -15,6 +15,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("home-options", "vanilla:tbc"
     W.Heading(p, "Home", { about = "The quickest way to everything. The buttons along the top and bottom work on every page." })
     -- (10 Dec 2026) old DLLs: a red card before everything else (dll-check.lua)
     if pfUI.dllcheck then pfUI.dllcheck.Card(p) end
+    local N = pfUI.octonew
+    if N and N.SetCalm then
+      W.Card(p, "Easy on the eyes", { icon = IC .. "Spell_Nature_Sleep" })
+      W.Check(p, "No flashing or moving", "One click for a calm window: no NEW marks, no moving glows, twinkling lights or "
+        .. "flames in the options. Click again and it is all back. (/upsinew still lists what is new.)",
+        N.Calm, N.SetCalm)
+    end
     -- (15 Dec 2026, user: "where are the minimal elvui settings ... make this fucking obvious") the quick picks first:
     -- every extra part (pfUI.PARTS) off, the recommended few, or all of them; then a reload
     if pfUI.PARTS then

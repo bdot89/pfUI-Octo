@@ -298,3 +298,7 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2802: Hungarian: vibraloop's quests, UpsiUI's own texts, chat translator, lists still open (lang\huHU, env\octo7_huHU.lua, TL.NAMESEN, tools\QuestTsv.pl, MakeLangPack.pl huHU own, tests\hungarian.lua; 30 Dec 2026, NOT seen in game, released 2.2.0)
 - L2818: Postie beside UpsiUI: our mailbox steps aside, Octo Installer row by SHA-256, what of its code we may use (MAILERS in api\api.lua; 30 Dec 2026, stepping aside NOT seen in game, released 2.2.0)
 - L2825: Mail history + C.O.D. rules from Postie by Apollyx: the agreed credit word for word, H.Install, H.Check, H.MayPay (modules\mail-history.lua; 30 Dec 2026, NOT seen in game, released 2.3.0; NEW FILE = full client restart)
+- L2838: Chat squashed into the top of its box, the real cause: the game's UIParent_ManageFramePositions moved ChatFrame1 (chat.lua wraps, pfUI.chat.FixSize; 30 Dec 2026, NOT seen in game, released 2.3.1)
+- L2846: Boats / NPC rides on the flight bar (FL.Ride, pfUI_cache.flightrides), your own name in item counts (tooltip.lua AddAlts own) (30 Dec 2026, NOT seen in game, released 2.3.1)
+- L2853: Home > "No flashing or moving": N.Calm() stops NEW marks, glows, lights, flames; everything new that moves in the options must ask it (30 Dec 2026, NOT seen in game, released 2.3.1)
+- L2857: Friend groups in the friends list (pfUI.friendgroups in modules\socialmod.lua, C.friendgroups.enable; 30 Dec 2026, NOT seen in game, released 2.3.1)

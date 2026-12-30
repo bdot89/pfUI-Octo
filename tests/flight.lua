@@ -162,6 +162,46 @@ ok(pfUI_cache.flighttimes[plain.key] == 80 and pfUI_cache.flightrate and pfUI_ca
 local guess = FL.Plan(2)
 ok(guess and guess.est and guess.est > 20 and guess.est < 60, "another route: a guess from the map distance (" .. tostring(guess and guess.est) .. ")")
 
+-- (30 Dec 2026, LockStar) a boat taken by talking to somebody: no flight map, nothing known the first time
+do
+  local g = {}
+  for _, k in ipairs({ "GetSubZoneText", "GetRealZoneText", "GetGossipOptions" }) do g[k] = rawget(_G, k) end
+  local rides, sub, zone = pfUI_cache.flightrides, "Auberdine", "Darkshore"
+  pfUI_cache.flightrides, pfUI_cache.flightnow = nil, nil
+  _G.GetSubZoneText, _G.GetRealZoneText = function() return sub end, function() return zone end
+  _G.GetGossipOptions = function() return "What is this?", "gossip", "Take me to Icepoint Rock.", "gossip" end
+  local function Trip(secs, option)
+    sub, zone, flying = "Auberdine", "Darkshore", false
+    for i = 1, 10 do now = now + .25 FL.Tick(now) end
+    if option then _G.SelectGossipOption(option) end
+    flying = true
+    FL.Tick(now)
+    local v = FL.View(now + 6)
+    FL.Paint(bar, v)
+    now = now + secs
+    sub, zone, flying = "Icepoint Rock", "Winterspring", false
+    local late = FL.View(now)
+    FL.Tick(now)
+    return v, late
+  end
+  local v = Trip(277, 2)
+  ok(v.names[1] == "Auberdine, Darkshore" and v.names[2] == "First ride: timing it" and v.prog == nil and v.flown == 6, "first boat ride: where from, the time so far")
+  v = Trip(277, 2)
+  ok(v.names[2] == "Icepoint Rock, Winterspring" and v.left == 271 and v.prog > 0, "second one: where to and the time left")
+  local _, late = Trip(400, 2)
+  ok(late.prog == nil and late.left == nil and late.flown == 400, "a ride well over its time shows the time so far again")
+  v = Trip(50, 1)
+  ok(v.names[2] == "First ride: timing it", "another answer to the same man is another ride")
+  -- logged in / reloaded in the air: not taken for a start
+  FL.now, FL.ground, pfUI_cache.flightnow, flying = nil, 2, nil, true
+  FL.Tick(now)
+  ok(FL.now.plan.unknown, "already in the air at login: only the time")
+  FL.now, flying = nil, false
+  FL.Tick(now)
+  pfUI_cache.flightrides = rides
+  for _, k in ipairs({ "GetSubZoneText", "GetRealZoneText", "GetGossipOptions" }) do _G[k] = g[k] end
+end
+
 -- the made-up flight for the preview and layout mode
 view = FL.Sample(1000)
 ok(view.prog > 0 and view.prog < 1 and table.getn(view.names) == 3, "a sample flight for the preview")

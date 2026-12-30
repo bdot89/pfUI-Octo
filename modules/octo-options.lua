@@ -2152,7 +2152,7 @@ X.NAV_W = NAV_W
         local newer = pfUI.octoUpdate and pfUI.octoUpdate.Newer()
         if not newer then new:Hide() return end
         new:Show()
-        new:SetAlpha(.35 + .65 * math.abs(math.sin(GetTime() * 3)))
+        new:SetAlpha(pfUI.octonew and pfUI.octonew.Calm() and 1 or .35 + .65 * math.abs(math.sin(GetTime() * 3)))
       end)
     end
     return h
