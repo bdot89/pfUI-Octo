@@ -2868,3 +2868,15 @@ User: "add the mail history and C.O.D. rules now", then "make sure he is credite
 - nameplates.Motion (nameplates.lua): the 1-pixel plate only stops the game's own layout. SuperWoW 2's NameplateMotion (0 overlap, 1 game,
   2 smart, 3 compact) and ClassicAPI's nameplateStackingTypes (C_CVar.Get/SetCVarBitfield, 1 enemies, 2 friends) lay plates out first.
   Old values in pfUI_cache.platemotion while the switch is on. Cause read from their sources, Khijazi's own setting not seen.
+
+### The translator's own DLL (30 Dec 2026, works in game (user), released 2.3.3)
+- vibraloop: "The translation service could not be set up." WoWTranslate v1.5, which the Octo Installer gave out, has no `configure_custom`: it never worked for
+  anybody. tests\chattranslate.lua's stand-in said "ok" to every command; it answers like the real DLL now, an old DLL included.
+- Ours: ~/tools/UpsiTranslate (same file name, same commands; only our own go-between, nothing written down, a thread only after the first line). Octo Installer 3.8.0.
+- Chat > Translator: "How it works" (user: "be explained in the addon also"); a DLL that is too old says so and what to do. "keeps nothing" was not quite true: the
+  server remembers recent lines in memory for a while, the page says so.
+- Whispers (30 Dec, Apollyx: "hello meg tudod érteni?", user: "it should know all slang all words etc"): T.speaks remembers the language each player was last heard in
+  (memory only, 200 players); from then on every line of theirs without an English word counts. Looks(w) = letters only Hungarian puts together. Whispers still start OFF.
+  The slang itself is on the server (OctoWoW-Boards\translate\words_hu.py: BARE, SHORT, TALK, GIVE).
+- Quest goals in tooltips stayed English until a quest or the quest log had been opened (user, 30 Dec): pfDatabase:FormatQuestText leaves its text in pfUI.lang.shown, and the
+  quest texts are read when that line is drawn; TL.Fresh forgets the "no translation" of lines looked for too early. Long descriptions are translated before they are cut.

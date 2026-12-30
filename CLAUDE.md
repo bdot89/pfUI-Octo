@@ -304,3 +304,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2857: Friend groups in the friends list (pfUI.friendgroups in modules\socialmod.lua, C.friendgroups.enable; 30 Dec 2026, NOT seen in game, released 2.3.1)
 - L2863: Header: online number every minute, real server time from .server info (X.Reply, X.ServerTime; 30 Dec 2026, NOT seen in game, released 2.3.2)
 - L2867: Nameplates "Overlap - no jumping": also drives SuperWoW's NameplateMotion + ClassicAPI's stacking bits (nameplates.Motion; 30 Dec 2026, NOT seen in game, released 2.3.2)
+- L2872: Chat translator: our own DLL (~/tools/UpsiTranslate, Octo Installer 3.8.0), whispers + slang, quest goals in tooltips (pfUI.lang.shown; 30 Dec 2026, translator works in game, released 2.3.3)

@@ -4264,13 +4264,14 @@ Height
 Text size
 #P	chtranslate	Translator
 #C	
-Translator	Lines in another language get their translation right under them, and a button at the typing box turns what you write into their language. The lines you tick below leave your PC: they go through Cloudflare to our own translation server, which keeps nothing of them.
+Translator	Lines in another language get their translation right under them, and a button at the typing box turns what you write into their language. The kinds of chat you tick below leave your PC: they go through Cloudflare to our own translation server, which writes nothing of them down.
 Set it up	Three steps, only once. Each one turns green by itself when it is done.
 #C	Set it up
 Turn it on	Click again to turn it off. Off: it hears nothing and uses nothing.
 Show test lines	Made-up players write in your chat window and get their translation. Only you see them; nothing is sent to the chat.
 #C	
 How to use it	Reading works by itself; writing is one click.
+How it works	What does the translating, and what leaves your PC.
 Languages	Which language you read, and which you write to others.
 #C	Languages
 I read

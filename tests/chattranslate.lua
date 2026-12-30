@@ -50,24 +50,33 @@ is(T.State(), "dll", "without the DLL it says so")
 
 -- the stand-in for the DLL
 local box, sent, dead, calls = {}, {}, false, 0
-local ANSWER, setup = {}, nil
+local ANSWER, setup, oldDll = {}, nil, true
 _G.UnitXP = function(who, what, a, b, c, d)
   if who ~= "WoWTranslate" then return realXP(who, what, a, b) end
   calls = calls + 1
   if what == "ping" then return "pong" end
-  if what == "configure_custom" then setup = { a, b, c, d } end
-  if what == "configure_google_free" or what == "configure_custom" then return "ok" end
+  -- (30 Dec 2026: this said "ok" to everything, and the real DLL of that time did not know the command: nobody could translate.
+  -- It answers like ~/tools/UpsiTranslate now: a command the DLL lacks is an error, and another address than ours too)
+  if what == "configure_custom" and not oldDll then
+    if not string.find(a or "", "^https://[%w%-]+%.bdot18989%.workers%.dev/") then return "error|not our translation service" end
+    setup = { a, b, c, d }
+    return "ok"
+  end
   if what == "poll" then return table.remove(box, 1) or "" end
   if what == "translate_async" then
     table.insert(sent, { id = a, text = b, from = c, to = d })
     if dead then table.insert(box, a .. "||rate limited") else table.insert(box, a .. "|" .. (ANSWER[b] or ("<" .. b .. ">")) .. "|") end
     return "ok"
   end
+  return "error|unknown command"
 end
 local S = T.S()
 is(T.State(), "off", "with the DLL: off until you switch it on")
 ok(calls <= 1 or not T.on, "and it asks nothing")
 S.enable = "1"
+T.Apply()
+ok(not T.on and T.State() == "engine", "a DLL from before our server: it says so and stays off")
+oldDll = false
 T.Apply()
 ok(T.on and T.State() == "on", "switched on")
 ok(setup and string.find(setup[1], "^https://") and setup[2] == "", "our own server, no key")
@@ -95,6 +104,15 @@ for _, c in ipairs({
   local got = T.Detect(c[1], c[2])
   if got == c[2] then got = nil end -- (your own language: left alone, like one it cannot tell)
   is(got, c[3], "'" .. c[1] .. "' read by " .. c[2]) end
+-- (30 Dec 2026, Apollyx, whispers) everyday Hungarian, and one known word is enough from somebody who wrote Hungarian before
+for _, c in ipairs({ { "hello meg tudod érteni?", "hu", "hu" }, { "meg ám", "hu", "hu" }, { "nem értem", "hu", "hu" }, { "jol vagy?", "hu", "hu" }, { "persze", nil, "hu" }, { "ok köszi", nil, "hu" },
+  { "csapassuk gyorsan", "hu", "hu" }, { "zsir volt", "hu", "hu" }, { "ich brauche hilfe", "de", "de" }, { "huzzuk mar", nil, "hu" }, { "megy a kanyarba", "hu", "hu" },
+  { "nice one bro", nil, nil }, { "thanks for the run", nil, nil }, { "lol", nil, nil }, { "LFM UBRS", nil, nil }, { "the canyon energy strategy", nil, nil },
+  { "sadly yes", nil, nil }, { "most people know", nil, nil }, { "end of the world coming and people still working", nil, nil }, { "hello", nil, nil } }) do
+  local got, hinted = T.Detect(c[1], "en"), T.Detect(c[1], "en", "hu")
+  is(got, c[2], "whisper: " .. c[1])
+  is(hinted, c[3], "whisper from a Hungarian: " .. c[1])
+end
 S.latin = "0"
 is(T.Detect("suche noch einen heiler für die todesminen", "en"), nil, "your own alphabet switched off")
 is(T.Detect("ищем хила", "en"), "ru", "another alphabet still")

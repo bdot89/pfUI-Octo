@@ -382,7 +382,8 @@ local function GetTooltipDescription(text)
 
   -- Extended descriptions are useful context, but a few custom quests contain
   -- several full paragraphs. Keep tooltips readable without hiding objectives.
-  return strsub(formatted, 1, MAX_TOOLTIP_DESCRIPTION) .. "..."
+  -- (UpsiUI: translated first, a cut text has no translation)
+  return (pfUI and pfUI.lang and pfUI.lang.Cut or strsub)(formatted, MAX_TOOLTIP_DESCRIPTION) .. "..."
 end
 
 function pfDatabase:ShowExtendedTooltip(id, tooltip, parent, anchor, offx, offy)
@@ -1722,7 +1723,10 @@ function pfDatabase:FormatQuestText(questText)
   questText = string.gsub(questText, "$[Bb]", "\n")
   -- UnitSex("player") returns 2 for male and 3 for female
   -- that's why there is an unused capture group around the $[Gg]
-  return string.gsub(questText, "($[Gg])([^:]+):([^;]+);", "%" .. UnitSex("player"))
+  questText = string.gsub(questText, "($[Gg])([^:]+):([^;]+);", "%" .. UnitSex("player"))
+  -- (UpsiUI, 30 Dec 2026) its translation is read when this line is drawn
+  if pfUI and pfUI.lang then pfUI.lang.shown = questText end
+  return questText
 end
 
 -- Remember collapsed quest-log headers before a legacy selection fallback.

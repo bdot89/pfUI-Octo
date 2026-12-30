@@ -29,6 +29,14 @@ end
 for en, hu in pairs({ ["Settings"] = "Beállítások", ["Reset"] = "Visszaállítás", ["Rogue"] = "Tolvaj", ["Night Elf"] = "Éjelf" }) do ok(TL.Tr(en) == hu, en .. " = " .. TL.Tr(en)) end
 ok(table.getn(loads) == 1, "the texts are not read before somebody talks")
 ok(TL.Upper("hűvös ő") == "HŰVÖS Ő" and TL.Lower("HŰVÖS Ő") == "hűvös ő", "capitals with the long letters")
+-- (30 Dec 2026, user: "why are the quest tooltips not translated") the pointer over Grull Hawkwind right after login: no quest opened yet
+do
+  local s = "Grull Hawkwind in Camp Narache wants you to kill 6 Bristleback Quilboars and 4 Bristleback Shamans."
+  ok(TL.Tr(s) == s and table.getn(loads) == 1, "a line that is no quest's reads nothing")
+  TL.shown = s -- (pfDatabase:FormatQuestText)
+  ok(string.find(TL.Tr(s), "^A Camp Narache%-ben") and table.getn(loads) == 2, "a quest's goal in a tooltip, although it was looked for before: " .. TL.Tr(s))
+  TL.shown = nil
+end
 event = "QUEST_DETAIL"
 local function Shown(s, name)
   s = string.gsub(string.gsub(s, "\\n", "\n"), "%$[gG]%s*([^:;]*):([^;]*);", "%1")

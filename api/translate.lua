@@ -265,11 +265,22 @@ function TL.Load(name, again)
   asked[name] = ok and loaded and true or false
   return asked[name]
 end
-local function Texts()
+-- (30 Dec 2026: UpsiQuest shows a quest's goal in tooltips long before a quest or the quest log is opened: "wants you to kill 6 ..." stayed
+-- English. TL.shown = the last text it made ready, so those are read when one of them is really drawn)
+local function Texts(s)
   if pack.texts then return true end
   local name = "UpsiUI_" .. TL.lang .. "_Texts"
   if asked[name] == false then return end
-  if TALK[getglobal("event") or ""] or (QuestLogFrame and QuestLogFrame:IsVisible()) then return TL.Load(name) and pack.texts and true end
+  if s == TL.shown or TALK[getglobal("event") or ""] or (QuestLogFrame and QuestLogFrame:IsVisible()) then
+    if not TL.Load(name) or not pack.texts then return end
+    if TL.Fresh then TL.Fresh() end -- (what was looked for before has its text now)
+    return true
+  end
+end
+
+-- a quest's text that was looked for before its file was read: worth a second look, once
+local function Unread(s)
+  return s == TL.shown and pack and not pack.texts and not off.quests and TL.lang and asked["UpsiUI_" .. TL.lang .. "_Texts"] == nil
 end
 
 -- the game's own words (spells, debuffs, item types) of a client that is not English: at once, the files after this one use them
@@ -305,7 +316,7 @@ function TL.Bare(s) return (gsub(lower(s), "[^%a%d%$]", "")) end
 -- what a quest, a creature or a book says: the game put the player's name, class and race into it
 local me
 function TL.PackText(s)
-  if not pack or off.quests or len(s) < 8 or not Texts() then return end
+  if not pack or off.quests or len(s) < 8 or not Texts(s) then return end
   if not me then
     if not UnitName or not UnitName("player") then return end
     me = { name = UnitName("player"), race = UnitRace("player") or "", class = UnitClass("player") or "", her = UnitSex("player") == 3 }
@@ -363,6 +374,7 @@ local shapes           -- a word of the shape -> { shapes }; [""] = those withou
 local caps             -- ENGLISH IN CAPITALS -> its key
 local heads, tails     -- pieces of joined texts ("Turns off " .. name .. " in raids"): first / last word -> { keys }
 local memo, memos = {}, 0
+function TL.Fresh() memo, memos = {}, 0 end
 local names = {}       -- players called like one of the words ("Shadow", "Reset"): theirs stays as it is
 
 local SPEC = "%%%d*%$?[%-%+ #0]*%d*%.?%d*[sdfiugxc]"
@@ -739,7 +751,7 @@ function TL.Tr(s)
   if v then return v end
   if not find(s, "%a%a") then return s end
   v = memo[s]
-  if v ~= nil then return v or s end
+  if v or v == false and not Unread(s) then return v or s end
   -- (26 Dec 2026, Лев) a text that cannot be read stays English: an error here went up into whoever was drawing it
   local ok
   ok, v = pcall(Look, s, 0)

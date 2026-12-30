@@ -15,7 +15,7 @@ function T.Page(p, O, W)
       Up()
     end, "The translator on or off, at once. Off: it hears nothing and uses nothing." },
     about = "Lines in another language get their translation right under them, and a button at the typing box turns what you "
-      .. "write into their language. The lines you tick below leave your PC: they go through Cloudflare to our own translation server, which keeps nothing of them." })
+      .. "write into their language. The kinds of chat you tick below leave your PC: they go through Cloudflare to our own translation server, which writes nothing of them down." })
   -- three steps, each ticked off by itself (user: "very easy for them to understand how to install and how to run it")
   W.Card(p, "Set it up", { tip = "Three steps, only once. Each one turns green by itself when it is done." })
   W.Live(p, function()
@@ -32,7 +32,7 @@ function T.Page(p, O, W)
   end)
   W.Live(p, function()
     local s = T.State()
-    if s == "engine" then return "|cffff5555The translation service could not be set up.|r" end
+    if s == "engine" then return "|cffff5555Your translator DLL is too old for our server.|r Close the game, open the Octo Installer, tick Chat translator on the DLLs page and press Install. Then start the game again." end
     if s == "resting" then return "|cffffcc44The translation service does not answer.|r It tries again by itself in a while." end
     if T.on and T.answered > 0 then return "|cff55ff553. It works.|r Have fun!" end
     return "|cffffcc443. Try it:|r click Show test lines and look at your chat window."
@@ -50,6 +50,13 @@ function T.Page(p, O, W)
   W.Card(p, "How to use it", { tip = "Reading works by itself; writing is one click." })
   W.Note(p, "Reading: nothing to do. A line in another language gets its translation right under it.")
   W.Note(p, "Writing: type your message, click the small button at the typing box (RU, ZH, HU or EN), read it, press Enter. Click the button again to get your own words back.")
+  -- (30 Dec 2026, user: "be explained in the addon also")
+  W.Card(p, "How it works", { tip = "What does the translating, and what leaves your PC." })
+  W.Note(p, "On your PC: UpsiUI tells the language of a line by its letters and words. Lines in your own language are not sent.")
+  W.Note(p, "On the way: add-ons have no internet, so a small DLL of ours (WoWTranslate.dll, from the Octo Installer) sends the line to our own translation server and brings the answer back. The game does not wait for it.")
+  W.Note(p, "On our server: the open translation models of the Firefox browser, with our own list of WoW words, places and shorthand. Not ChatGPT, not Google.")
+  W.Note(p, "Your privacy: only the words of a line are sent, not who wrote it. The server writes nothing down; it only remembers recent lines for a while, so the same line is not translated twice.")
+  W.Note(p, "Languages: English, Russian, Chinese and Hungarian, each into the others. Machines make mistakes; tell us about odd ones.")
   local mine, out = { { key = "", label = "Same as UpsiUI" } }, { { key = "", label = "The one they use" } }
   for _, l in ipairs(T.Offers()) do
     table.insert(mine, { key = l[1], label = l[2] })

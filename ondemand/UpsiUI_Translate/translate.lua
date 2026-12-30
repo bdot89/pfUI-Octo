@@ -4,7 +4,7 @@ if UpsiUI_Skip or not (pfUI and pfUI.GetEnvironment) then return end
 -- until it is switched on (modules\chat-options.lua, modules\chat-plus.lua). Switched on:
 --   it hears only the kinds of chat that are ticked; a line in your own language costs one look at its letters and is dropped;
 --   the timer runs only while a translation is on its way; nothing is saved to disk.
--- The game's Lua has no internet: WoWTranslate.dll (jhinzuo2/wow-translate, MIT) asks on a thread of its own:
+-- The game's Lua has no internet: WoWTranslate.dll (ours since 30 Dec 2026: ~/tools/UpsiTranslate; it speaks to our server only) asks on a thread of its own:
 --   UnitXP("WoWTranslate", "translate_async", id, text, from, to) and UnitXP("WoWTranslate", "poll") -> "id|translation|error".
 setfenv(1, pfUI:GetEnvironment())
 
@@ -44,7 +44,16 @@ end
 
 -- the small words each language is full of: enough to tell which one a line is, without asking anybody
 local WORDS = {
-  en = "the and you for are with have this that not what need any can will just from your how who does anyone looking please where is to of in it me my we be at on do if but or so no yes get got one want still more",
+  en = "the and you for are with have this that not what need any can will just from your how who does anyone looking please where is to of in it me my we be at on do if but or so no yes get got one want still more "
+    .. "most people they was were all good bad there then when could would should been about hello hi yes doing going know think "
+    .. "about above after again ago ah all alone already also always am an another around as ask away back bad because been before being best better big both boss bring brother bro but buy by bye call came care cause change cheap "
+    .. "chat check city class clear close cool could cut damn day dead did die died different does done dont don drop dude each easy else end enough even ever every everyone everybody fast few fight find fine first follow food found free "
+    .. "friend friends fuck full fun game gave gear give gives go goes gold gone great group guess guys had half hard has haven he head hear hell help her here hey him his hit home hope hour hours idea into item its job join kill killed "
+    .. "last late later least leave left less let lets level like line little live long look lost lot love low mage made make many map maybe mean might min mind mine minute minutes money month much must name near never new next nice night "
+    .. "nobody nope nothing now number off often oh old once only open or other others our out over own part pay people play player players playing point probably pull put quest quests quick quite raid ready real really remember rest right rip "
+    .. "same say says sec see seems sell send server she shit should show side sleep slow small some someone something soon sorry sounds spot start stay stop stuff such sucks sure take talk team tell than thank thanks that thats their them "
+    .. "these they thing things those though thought through till time times today together told tomorrow tonight too took top true try trying turn two under until up us use used wait walk wanna wants was way week well went were whats when "
+    .. "which while whole whos why wife win work working works world worry worth would wow wrong yeah year years yep yet your yours yup",
   de = "der die das und ich nicht ist ein eine einen wir ihr sie mit auf für von noch wie was wer kann jemand suche suchen brauche brauchen bitte danke hallo hat habe haben aber auch oder nur schon wo zum zur bei dem den gerade dann mal",
   fr = "le la les des une est pas je tu nous vous il elle qui que pour avec dans sur cherche besoin bonjour merci salut quelqu un du au ce cette mais ou où sont suis plus tout bien oui non comment encore",
   es = "el la los las una es no que por para con en yo tu busco necesito alguien hola gracias donde como pero muy todo bien si soy estoy esta este hay quien puede tengo vamos del al",
@@ -52,7 +61,14 @@ local WORDS = {
   pl = "nie jest to na się czy jak co kto ja ty mam potrzebuje szukam dzięki cześć gdzie ale tak dla do za już jeszcze ktoś moze może trzeba mnie",
   hu = "és egy nem van vagyok vagy hogy ez az mit kell keresek keresünk kérek szia sziasztok köszi köszönöm köszönjük kérlek légyszi valaki hol ki meg csak már még most igen "
     .. "nincs lesz volt jó jól én te mi ti nekem neked eladó eladom veszek vennék csapat csapatot csapatba küldetés magyar magyarok mennyi mennyiért hívj hívjatok írj írjatok gyere gyertek "
-    .. "tud tudna tudsz valahol miért mikor szeretnék megyünk megy jövök várj várjatok segítség segítene mindenki tankot healert céh céhbe akkor utána vele",
+    .. "tud tudna tudsz valahol miért mikor szeretnék megyünk megy jövök várj várjatok segítség segítene mindenki tankot healert céh céhbe akkor utána vele "
+    -- (30 Dec 2026: "hello meg tudod érteni?", "meg ám") talk between two, also typed without the accents
+    .. "ám tudod tudom tudok tudunk érted értem érti érteni értek ertem erted jössz jön jövünk jöttök jöttem mész megyek mentem menjünk mindjárt persze rendben szerintem talán lehet lesz leszek "
+    .. "voltam voltál vagytok vagyunk vannak csinálsz csinálok csináljuk látod látom nézd nézem várok várlak hallod gondolom akarod akarok akarsz szeretnék szeretnél kérsz kérdés szoktam működik "
+    .. "itt ott ide oda innen onnan honnan hova hová merre melyik milyen mennyit hány hányas hányan miatt nélkül között előtt után alatt vissza együtt egyedül magyarul angolul szervusz helló "
+    .. "haver tesó barátom holnap tegnap most később majd mindig soha néha nagyon kicsit sok kevés elég jól rosszul szuper király pont ugyan ugye azért ezért mert hanem pedig viszont bár amíg "
+    .. "engem téged neki nekünk velem veled nálam nálad tőled tőlem rám rád enyém tiéd ennyi annyi ilyen olyan ezt azt ezek azok valami semmi senki minden másik "
+    .. "jol hogyan miert szoval jovok jossz koszi koszonom kerlek segitseg nezd latod varj mindjart talan nalam veled holnap",
   it = "il lo gli una non che per con sono sei cerco bisogno qualcuno ciao grazie dove come ma molto tutto bene si anche questo quello chi posso della di nel",
 }
 local MARKS = { ["\195\159"] = "de", ["\195\188"] = "de hu", ["\195\182"] = "de hu", ["\197\145"] = "hu", ["\197\177"] = "hu", ["\197\144"] = "hu", ["\197\176"] = "hu", ["\195\164"] = "de", ["\195\177"] = "es", ["\194\191"] = "es",
@@ -71,7 +87,7 @@ local function Seek()
     for w in string.gfind(list, "%S+") do
       local t = seek[w]
       if not t then t = {} seek[w] = t end
-      insert(t, l)
+      if t[getn(t)] ~= l then insert(t, l) end -- (once, also when the list has it twice)
     end
   end
   WORDS = nil
@@ -91,8 +107,14 @@ local function Count(s, pat)
   return n
 end
 
+-- (30 Dec 2026, user: "it should know all slang all words") a word no list has, by its letters: "gyertek", "csapassuk", "zsir" can only be Hungarian here
+local function Looks(w)
+  return find(w, "gy[aeiou\195\197]") or find(w, "^cs[aeiou\195\197]") or find(w, "zs[aeiou\195\197]") or find(w, "sz[aeiou\195\197]") or find(w, "[\195\197][\128-\191]tt") or find(w, "ny[aeu\195\197]")
+    or len(w) > 6 and (find(w, "[aeo]kat$") or find(w, "nak$") or find(w, "nek$") or find(w, "unk$") or find(w, "\195\188nk$"))
+end
 -- the language a line is written in, nil = it cannot be told (or there is nothing to translate)
-function T.Detect(text, mine)
+-- (hint: the language this player wrote before: then all of theirs counts that is not plainly yours, slang and misspelt words too)
+function T.Detect(text, mine, hint)
   local s = T.Bare(text)
   if find(s, "[\208\209\210][\128-\191]") then
     local n = Count(s, "[\208\209\210][\128-\191]")
@@ -107,24 +129,29 @@ function T.Detect(text, mine)
   if S().latin ~= "1" and LATIN[mine] then return end
   if not find(s, "%a%a") then return end
   if not seek then Seek() end
-  local score, words, had = {}, 0, {}
+  local score, words, had, odd = {}, 0, {}, 0
   for w in string.gfind(pfUI.lang.Lower(s), "[%a\128-\255]+") do
     if not JARGON[w] and len(w) > 1 then words = words + 1 end
     -- (a word counts once: "la la la" is a song)
     for _, l in ipairs(not had[w] and seek[w] or {}) do score[l] = (score[l] or 0) + 1 end
+    if not had[w] and not seek[w] and not JARGON[w] and Looks(w) then odd = odd + 1 end
     had[w] = true
   end
-  if words < 2 then return end
+  if hint == mine or not LATIN[hint or ""] then hint = nil end
+  if words < (hint and 1 or 2) then return end
   for mark, list in pairs(MARKS) do
     if find(s, mark, 1, true) then for l in string.gfind(list, "%a+") do score[l] = (score[l] or 0) + 1.5 end end
   end
 
+  if odd > 0 and not score.pl then score.hu = (score.hu or 0) + math.min(odd, 2) end
   local best, most, second = nil, 0, 0
   for l, n in pairs(score) do
     if n > most then best, most, second = l, n, most elseif n > second then second = n end
   end
   if LATIN[mine] then
     -- your own alphabet: only when it is plain
+    if hint and (score[mine] or 0) == 0 and (best == hint or most < 2) then return hint end
+    if hint and best == hint and most > (score[mine] or 0) and most > second then return hint end
     if best and best ~= mine and most >= 2 and most > (score[mine] or 0) + .5 then return best end
     return
   end
@@ -360,6 +387,8 @@ local EVENTS = {
 local PUBLIC = { say = 1, channel = 1, guild = 1 }
 -- the last other language heard: per whisper partner, channel and kind of chat
 T.heard = {}
+-- the language each player was last heard in (in memory only, 200 of them)
+T.speaks, T.known = {}, 0
 
 -- does this chat window show that kind of message? (the game's own rule, ChatFrame_OnEvent)
 local function Listens(f, evt, name, zone)
@@ -445,9 +474,14 @@ function T.OnMessage(evt, text, who, tongue, num, zone, name)
   if not e or s[e[1]] ~= "1" or not text or not who or who == "" or who == ME then return end
   if s.rest == "1" and PUBLIC[e[1]] and UnitAffectingCombat("player") then return end
   local mine = T.Mine()
-  local from = T.Detect(text, mine)
+  local from = T.Detect(text, mine, T.speaks[who])
   if not from or from == mine then return end
   if not Understood(tongue) then return end
+  if not T.speaks[who] then
+    T.known = T.known + 1
+    if T.known > 200 then T.speaks, T.known = {}, 1 end
+  end
+  T.speaks[who] = from
   -- a line you have hidden stays hidden
   local P = pfUI.chatPlus
   if P and C.chat.plus.hide ~= "" then
@@ -464,7 +498,7 @@ end
 
 -- the language to write in: what was last heard there, else the one picked
 function T.Target(kind, who)
-  local h = T.heard[kind == "WHISPER" and who or kind == "CHANNEL" and "#" .. (who or 0) or kind or ""]
+  local h = kind == "WHISPER" and T.speaks[who or ""] or T.heard[kind == "WHISPER" and who or kind == "CHANNEL" and "#" .. (who or 0) or kind or ""]
   if S().out ~= "" then return S().out end
   if h and T.Can(T.Mine(), h) then return h end
   return T.Mine() == "en" and "ru" or "en"

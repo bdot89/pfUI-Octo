@@ -250,6 +250,12 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.3.3
+
+- 🌍 **The chat translator really works now.** The DLL that Octo Installer gave you until now could not use our translation server, so nothing was ever translated. Open Octo Installer (3.8.0 or newer), tick **Chat translator**, press Install and start the game again. Then turn it on in Chat > Translator. That page now explains how it works, and tells you if you still have the old DLL. Thank you, Apollyx!
+- 💬 **Hungarian the way players write it:** slang, short forms, typos and missing accents are understood much better, in whispers too. Whispers are private, so they are only translated after you tick **Whispers** on that page.
+- 📖 **Quest goals in tooltips are translated right away.** In Hungarian and Russian they stayed English until you opened a quest or your quest log. What gets translated is your choice: Settings > General > **What to translate**, or the language button at the bottom of the options window.
+
 ## 📜 New in 2.3.2
 
 - 🌍 **Online number and server time in the options window:** the number is now refreshed every minute instead of every five, and the time is the server's real time, no longer 12 hours off on Kalimdor.
