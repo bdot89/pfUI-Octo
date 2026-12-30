@@ -2859,3 +2859,12 @@ User: "add the mail history and C.O.D. rules now", then "make sure he is credite
   C.friendgroups.enable, opt-in. FriendsList_Update is replaced only while FG.Active() (on AND at least one group): FG.Rows = headings +
   friends, button IDs stay the game's friend numbers (0 on a heading), PaintFriend shared with the colours hook. FauxScrollFrame_Update
   runs first behind FG.busy (it calls the update again). Menu: W.TreeMenu from "Move to group" (friends only) and right-click on a heading.
+
+### Header: online number and server time (30 Dec 2026, NOT seen in game, released 2.3.2)
+- xmas-skin.lua X.Reply reads every ".server info" answer (also the player's own), X.ASK 60 s, X.ServerTime from the "Server Time:" line:
+  GetGameTime is 12 hours off on Kalimdor. The panel and minimap clocks set to server time still use GetGameTime.
+
+### Nameplates: "Overlap - no jumping" did nothing (30 Dec 2026, Khijazi, NOT seen in game, released 2.3.2)
+- nameplates.Motion (nameplates.lua): the 1-pixel plate only stops the game's own layout. SuperWoW 2's NameplateMotion (0 overlap, 1 game,
+  2 smart, 3 compact) and ClassicAPI's nameplateStackingTypes (C_CVar.Get/SetCVarBitfield, 1 enemies, 2 friends) lay plates out first.
+  Old values in pfUI_cache.platemotion while the switch is on. Cause read from their sources, Khijazi's own setting not seen.

@@ -116,8 +116,18 @@ X.wait, X.online = GetTime() + 8, nil
 ok(X.Reply("Players online: 1127.") and X.online == 1127 and X.Thousands(X.online) == "1,127", "online count read")
 ok(not X.Reply("You have learned a new spell: Frostbolt."), "other system lines stay in the chat")
 X.wait = GetTime() - 1
-ok(not X.Reply("Players online: 5.") and X.online == 1127, "nothing is hidden when we did not ask")
-X.wait = nil
+ok(not X.Reply("Players online: 1387. Max online: 1421.") and X.online == 1387, "asked by the player: read, not hidden")
+ok(not X.Reply("Bob: how many players online: 5") and X.online == 1387, "somebody else's words are not read")
+local clockWas = X.clockAt
+ok(not X.Reply("Server Time: Wed, 30.12.2026 15:16:22"), "server time stays in the chat too when the player asked")
+local hh, mm = X.ServerTime()
+ok(hh == 15 and mm == 16, "the time comes from the server's answer: " .. hh .. ":" .. mm)
+X.clockAt[2] = X.clockAt[2] - 9 * 3600
+hh = X.ServerTime()
+ok(hh == 0, "it runs on, past midnight")
+X.wait = GetTime() + 8
+ok(X.Reply("Server Time: Wed, 30.12.2026 15:16:22"), "hidden when we asked")
+X.wait, X.clockAt = nil, clockWas
 
 -- (24 Dec 2026) the UpsiUI skin: its emblem is a picture of its own, only on that skin, its side points on the top gold line
 do

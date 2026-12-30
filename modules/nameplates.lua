@@ -1344,6 +1344,54 @@ unittype, name, fullhp, target)
       hookOnUpdate(self)
     end
 
+    -- (30 Dec 2026, Khijazi: "Overlap - no jumping" does nothing) making the plates 1 pixel only calms the game's own
+    -- layout. SuperWoW 2 (NameplateMotion: 0 = overlap, 1 = the game's, 2 smart, 3 compact) and ClassicAPI
+    -- (nameplateStackingTypes, bit 1 enemies, 2 friends) can lay the plates out themselves and go before it, so the switch
+    -- moves those too. What was set before is kept in pfUI_cache.platemotion and comes back when it goes off; while it is
+    -- off nothing is touched, so a mode picked elsewhere stays. SuperWoW on overlap while the switch says off (Khijazi's
+    -- picture): at login the switch goes on, as that is what the plates do; clicked off, they make room again.
+    function nameplates.Motion()
+      local on = C.nameplates["overlap"] == "1"
+      local was = pfUI_cache.platemotion
+      if not on and not was then return end
+      local got, motion = pcall(GetCVar, "NameplateMotion")
+      motion = got and tonumber(motion) or nil
+      local api = _G.C_UnitAuras and _G.C_CVar
+      if not (api and api.GetCVarBitfield and api.SetCVarBitfield) then api = nil end
+      local function Bit(i)
+        if not api then return end
+        local ok, v = pcall(api.GetCVarBitfield, "nameplateStackingTypes", i)
+        return ok and v and true or nil
+      end
+      if on then
+        if not was then
+          was = { motion = motion, enemy = Bit(1), friend = Bit(2) }
+          pfUI_cache.platemotion = was
+        end
+        if motion and motion ~= 0 then pcall(SetCVar, "NameplateMotion", "0") end
+        for i = 1, 2 do if Bit(i) then pcall(api.SetCVarBitfield, "nameplateStackingTypes", i, false) end end
+      else
+        -- (it was on overlap before us already: off then means the game's own way of making room)
+        if motion then pcall(SetCVar, "NameplateMotion", tostring(was.motion and was.motion ~= 0 and was.motion or 1)) end
+        if api and was.enemy then pcall(api.SetCVarBitfield, "nameplateStackingTypes", 1, true) end
+        if api and was.friend then pcall(api.SetCVarBitfield, "nameplateStackingTypes", 2, true) end
+        pfUI_cache.platemotion = nil
+      end
+    end
+    local hookUpdateConfig = nameplates.UpdateConfig
+    nameplates.UpdateConfig = function(a1, a2)
+      hookUpdateConfig(a1, a2)
+      nameplates.Motion()
+    end
+    function nameplates.MotionLogin()
+      if C.nameplates["overlap"] ~= "1" and not pfUI_cache.platemotion then
+        local got, motion = pcall(GetCVar, "NameplateMotion")
+        if got and tonumber(motion) == 0 then C.nameplates["overlap"] = "1" end
+      end
+      nameplates.Motion()
+    end
+    if superwow_active then nameplates.MotionLogin() else nameplates.Motion() end
+
     -- enable mouselook on rightbutton down
     nameplates.mouselook = CreateFrame("Frame", nil, UIParent)
     nameplates.mouselook.time = nil

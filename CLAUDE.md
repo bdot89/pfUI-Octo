@@ -302,3 +302,5 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2846: Boats / NPC rides on the flight bar (FL.Ride, pfUI_cache.flightrides), your own name in item counts (tooltip.lua AddAlts own) (30 Dec 2026, NOT seen in game, released 2.3.1)
 - L2853: Home > "No flashing or moving": N.Calm() stops NEW marks, glows, lights, flames; everything new that moves in the options must ask it (30 Dec 2026, NOT seen in game, released 2.3.1)
 - L2857: Friend groups in the friends list (pfUI.friendgroups in modules\socialmod.lua, C.friendgroups.enable; 30 Dec 2026, NOT seen in game, released 2.3.1)
+- L2863: Header: online number every minute, real server time from .server info (X.Reply, X.ServerTime; 30 Dec 2026, NOT seen in game, released 2.3.2)
+- L2867: Nameplates "Overlap - no jumping": also drives SuperWoW's NameplateMotion + ClassicAPI's stacking bits (nameplates.Motion; 30 Dec 2026, NOT seen in game, released 2.3.2)

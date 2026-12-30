@@ -250,6 +250,11 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.3.2
+
+- 🌍 **Online number and server time in the options window:** the number is now refreshed every minute instead of every five, and the time is the server's real time, no longer 12 hours off on Kalimdor.
+- 🏷️ **Nameplates: "Overlap - no jumping" works again.** SuperWoW and ClassicAPI can move the plates apart by themselves, which got in its way. The switch now controls those too, switching it off makes the plates move apart again, and it shows what your plates really do. Thank you, Khijazi!
+
 ## 📜 New in 2.3.1
 
 - 💬 **Chat squashed or starting halfway up the window: real cause found.** The game itself kept moving the bottom of the chat window up, as if its own action bars were still there. It no longer touches UpsiUI's chat, and if anything else moves it, UpsiUI puts it back. Thank you, Not!

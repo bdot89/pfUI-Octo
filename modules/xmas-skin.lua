@@ -954,17 +954,24 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("xmas-skin", "vanilla:tbc", f
   end
   -- ---------------------------------------------------------------- online, server time
   -- Players online comes from the server's own ".server info" (a command every player may use; our realm bots ask it
-  -- every few minutes): asked when the window opens, at most every 5 minutes, its answer kept out of the chat.
-  X.ASK = 300
-  local HIDE = { "players online", "online players", "server uptime", "no such command", "core revision" }
+  -- every few minutes): asked while the window is open, once a minute, its answer kept out of the chat.
+  -- (30 Dec 2026, user: "our online number is off", 1,396 beside the 1387 they had just asked for) it was up to 5 minutes
+  -- old, and an answer the player asked for themselves was not read. The same answer tells the real server time: the
+  -- game's own clock (GetGameTime) is 12 hours off on Kalimdor (03:17 for 15:17).
+  X.ASK = 60
+  local HIDE = { "players online", "online players", "server uptime", "server time:", "no such command", "core revision" }
   function X.Reply(text)
-    if not X.wait or GetTime() > X.wait or type(text) ~= "string" then return nil end
+    if type(text) ~= "string" then return nil end
     local low = string.lower(text)
-    local _, _, n = string.find(low, "players online:?%s*(%d+)")
+    local _, _, n = string.find(low, "^[^%a]*players online:?%s*(%d+)")
     if n then
       X.online = tonumber(n)
       if X.PaintHeader then X.PaintHeader() end
     end
+    local _, _, h, m, s = string.find(low, "^[^%a]*server time:.-(%d%d?):(%d%d):(%d%d)")
+    if h then X.clockAt = { h * 3600 + m * 60 + s, GetTime() } end
+    -- (whoever asked, it is read; hidden only when we did)
+    if not X.wait or GetTime() > X.wait then return nil end
     if string.find(low, "no such command", 1, true) then X.noInfo = true end
     for _, p in ipairs(HIDE) do if string.find(low, p, 1, true) then return true end end
     return nil
@@ -973,9 +980,19 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("xmas-skin", "vanilla:tbc", f
   if type(_G.ChatFrame_OnEvent) == "function" then
     local orig = _G.ChatFrame_OnEvent
     _G.ChatFrame_OnEvent = function(ev, a2, a3, a4, a5)
-      if X.wait and (ev or event) == "CHAT_MSG_SYSTEM" and X.Reply(arg1) then return end
+      if (ev or event) == "CHAT_MSG_SYSTEM" and X.Reply(arg1) then return end
       return orig(ev, a2, a3, a4, a5)
     end
+  end
+  -- the server's time of day: from its own answer, else the game's clock
+  function X.ServerTime()
+    local c = X.clockAt
+    if c then
+      local s = math.mod(math.floor(c[1] + GetTime() - c[2]), 86400)
+      return math.floor(s / 3600), math.floor(math.mod(s, 3600) / 60)
+    end
+    local h, m = GetGameTime()
+    return tonumber(h) or 0, tonumber(m) or 0
   end
   function X.AskOnline()
     local now = GetTime()
@@ -1082,8 +1099,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("xmas-skin", "vanilla:tbc", f
     end
     function X.PaintHeader()
       online:SetText(X.online and X.Thousands(X.online) or "--")
-      local h, m = GetGameTime()
-      h, m = tonumber(h) or 0, tonumber(m) or 0
+      local h, m = X.ServerTime()
       clock:SetText(string.format("%02d:%02d", h, m))
       X.Watch(h, m)
     end
