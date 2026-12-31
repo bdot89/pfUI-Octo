@@ -2880,3 +2880,9 @@ User: "add the mail history and C.O.D. rules now", then "make sure he is credite
   The slang itself is on the server (OctoWoW-Boards\translate\words_hu.py: BARE, SHORT, TALK, GIVE).
 - Quest goals in tooltips stayed English until a quest or the quest log had been opened (user, 30 Dec): pfDatabase:FormatQuestText leaves its text in pfUI.lang.shown, and the
   quest texts are read when that line is drawn; TL.Fresh forgets the "no translation" of lines looked for too early. Long descriptions are translated before they are cut.
+
+### Totemic Recall was four raid warnings at once (31 Dec 2026, NOT seen in game, released 2.3.4)
+- Pellesnosk: "is there a way to turn off the totem recall sound? it blows my ears out". TT.Watch called every totem that went early "destroyed", with a sound each:
+  a recall = up to four RaidWarning.wav in one tick. libtotem.recalled (set by the cast hooks) = no lines and no sound for 2 s; everything else makes one sound per look.
+  Whether the recall spell has a loud sound of its own besides was not checked. "Sound" on Timers & alerts switches ours off in every version.
+- Same player: a key could not be picked while the cursor was still in the set's name box. W.EndTyping() (octo-widgets.lua) before any "Press a key...", in the Key Map too.

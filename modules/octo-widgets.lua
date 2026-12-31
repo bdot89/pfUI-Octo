@@ -765,6 +765,12 @@ end
 
 -- A flat text box. Focus is tracked (1.12 has no EditBox:HasFocus()) and
 -- lights the border; eb.OnFocus(on) is called if set.
+-- W.EndTyping(): take the keyboard back from the box that has it
+function W.EndTyping()
+  local eb = W.typingIn
+  W.typingIn = nil
+  if eb and eb.typing then eb:ClearFocus() end
+end
 function W.EditBox(parent, width, name)
   local eb = CreateFrame("EditBox", name, parent)
   eb:SetWidth(width)
@@ -778,6 +784,7 @@ function W.EditBox(parent, width, name)
   eb:SetScript("OnEscapePressed", function() this:ClearFocus() end)
   eb:SetScript("OnEditFocusGained", function()
     this.typing = true
+    W.typingIn = this
     this:SetBackdropBorderColor(C.accent[1], C.accent[2], C.accent[3], 1)
     if this.OnFocus then this.OnFocus(true) end
   end)
@@ -2134,6 +2141,7 @@ function W.NumberBox(parent, width)
   hl:SetAllPoints(eb)
   eb:SetScript("OnEditFocusGained", function()
     this.typing = true
+    W.typingIn = this
     this:SetBackdropColor(C.field[1], C.field[2], C.field[3], 1)
     this:SetBackdropBorderColor(C.accent[1], C.accent[2], C.accent[3], 1)
     this:SetTextColor(1, 1, 1)
@@ -2989,6 +2997,8 @@ function W.KeyBind(p, label, desc, action)
       Stop()
       return
     end
+    -- (31 Dec 2026, Pellesnosk) a name box still being typed in got the key instead
+    W.EndTyping()
     b.waiting = true
     b:EnableKeyboard(true)
     W.Pick(b, true)

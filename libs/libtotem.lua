@@ -141,6 +141,9 @@ libtotem.Clean = function(self, slot)
 end
 
 libtotem.CheckAddQueue = function(self, name, rank, icon)
+  -- (31 Dec 2026) your own recall: the totems it takes away were not destroyed (modules/octototems.lua, TT.Watch)
+  if name == "Totemic Recall" then self.recalled = GetTime() return end
+
   for slot = 1, 4 do
     for texture, data in pairs(totems[slot]) do
       if string.find(icon, texture, 1) then

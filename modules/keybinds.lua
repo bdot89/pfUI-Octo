@@ -163,6 +163,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("keybinds", "vanilla", functi
       KB.Clear(row.cmd, b.n)
       return
     end
+    if W.EndTyping then W.EndTyping() end -- (31 Dec 2026) the search box would get the key
     KB.waiting = { cmd = row.cmd, n = b.n }
     KB.selected = row.cmd
     KB.frame:EnableKeyboard(true)

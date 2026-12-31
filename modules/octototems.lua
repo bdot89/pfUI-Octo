@@ -969,6 +969,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octototems", "vanilla", func
   -- what changed since the last tick -> alerts
   TT.state = {}
   function TT.Watch(now)
+    -- (31 Dec 2026, Pellesnosk: "it blows my ears out") Totemic Recall takes all four at once: no "destroyed" and no
+    -- sound for those, and totems that die together make one sound, never four on top of each other
+    local lib = pfUI.api.libtotem
+    local recalled = lib and lib.recalled and now - lib.recalled < 2
+    local boom
     for el = 1, 4 do
       local a = TT.Active(el)
       local st = TT.state[el] or {}
@@ -976,13 +981,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octototems", "vanilla", func
         if st.name ~= a.name or st.start ~= a.start then st = { name = a.name, start = a.start } end
         local w1, w2 = Num("warn1", 10), Num("warn2", 5)
         if On("warn") and a.dur and a.dur > w1 + 2 and a.left <= w1 and not st.w1 then st.w1 = true TT.Say(a.name .. ": " .. w1 .. " s left") end
-        if On("warn") and a.dur and a.dur > w2 + 2 and a.left <= w2 and not st.w2 then st.w2 = true TT.Say(a.name .. ": " .. w2 .. " s left", 1, .4, .2) Sound() end
+        if On("warn") and a.dur and a.dur > w2 + 2 and a.left <= w2 and not st.w2 then st.w2 = true TT.Say(a.name .. ": " .. w2 .. " s left", 1, .4, .2) boom = true end
         if On("rangealert") and a.range == false and not st.far then st.far = true TT.Say(a.name .. " is out of range", 1, .3, .3) end
         if a.range ~= false then st.far = nil end
         st.left = a.left
       elseif st.name then
         if (st.left or 0) > 1.5 then
-          if On("destroyed") then TT.Say(st.name .. " was destroyed", 1, .25, .2) Sound() end
+          if On("destroyed") and not recalled then TT.Say(st.name .. " was destroyed", 1, .25, .2) boom = true end
         elseif On("expired") then
           TT.Say(st.name .. " has run out", 1, .6, .2)
         end
@@ -990,6 +995,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octototems", "vanilla", func
       end
       TT.state[el] = st
     end
+    if boom then Sound() end
     -- every totem out of range -> recall reminder
     local any, far = false, true
     for el = 1, 4 do

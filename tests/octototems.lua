@@ -107,6 +107,61 @@ local keepSay = TT.Say
 TT.Say = function(t) table.insert(said, t) end
 TT.Watch(now + 5)
 ok(said[1] and string.find(said[1], "destroyed"), "early gone = destroyed (" .. tostring(said[1]) .. ")")
+-- (31 Dec 2026, Pellesnosk) four gone together = one sound; gone by Totemic Recall = no word, no sound
+do
+  local keepSound, keepOn, sounds = _G.PlaySoundFile, S.alertsound, 0
+  _G.PlaySoundFile = function() sounds = sounds + 1 end
+  S.alertsound = "1"
+  local function Four()
+    slots[1] = { "Searing Totem", now, 55 } slots[2] = { "Strength of Earth Totem", now, 120 }
+    slots[3] = { "Mana Spring Totem", now, 60 } slots[4] = { "Windfury Totem", now, 90 }
+    TT.state = {}
+    TT.Watch(now)
+    for i = 1, 4 do slots[i] = nil end
+    said, sounds = {}, 0
+  end
+  Four()
+  TT.Watch(now + 5)
+  ok(table.getn(said) == 4 and sounds == 1, "four destroyed together: four lines, one sound (" .. table.getn(said) .. ", " .. sounds .. ")")
+  -- (the stand-in player is no shaman at login: the library as a shaman gets it, everything it hooks put back after)
+  local env, keep = pfUI:GetEnvironment(), {}
+  for _, k in ipairs({ "CastSpell", "CastSpellByName", "UseAction", "UnitClass" }) do keep[k] = _G[k] end
+  local keepLib, keepTotem = pfUI.api.libtotem, rawget(env, "GetTotemInfo")
+  pfUI.api.libtotem = nil
+  _G.UnitClass = function() return "Shaman", "SHAMAN" end
+  dofile("./libs/libtotem.lua")
+  _G.UnitClass = keep.UnitClass
+  local lib = pfUI.api.libtotem
+  ok(lib and lib.CheckAddQueue, "libtotem there for a shaman")
+  if lib and lib.CheckAddQueue then
+    Four()
+    lib:CheckAddQueue("Totemic Recall", nil, "X")
+    TT.Watch(now + .5)
+    ok(table.getn(said) == 0 and sounds == 0, "Totemic Recall: no destroyed lines, no sound (" .. table.getn(said) .. ", " .. sounds .. ")")
+    Four()
+    TT.Watch(now + 5)
+    ok(table.getn(said) == 4 and sounds == 1, "long after a recall totems count as destroyed again")
+    lib.recalled = nil
+  end
+  for k, v in pairs(keep) do _G[k] = v end
+  pfUI.api.libtotem = keepLib
+  rawset(env, "GetTotemInfo", keepTotem)
+  _G.PlaySoundFile, S.alertsound = keepSound, keepOn
+end
+-- (31 Dec 2026, Pellesnosk) picking a key takes the keyboard away from the name box
+do
+  local W = pfUI.octoui.W
+  local f = CreateFrame("Frame")
+  local eb = W.EditBox(f, 100)
+  local cleared
+  eb.ClearFocus = function() cleared = true end
+  Mock.Run(eb, "OnEditFocusGained")
+  W.EndTyping()
+  ok(cleared, "W.EndTyping leaves the box that was typed in")
+  eb.typing, cleared = nil, nil
+  W.EndTyping()
+  ok(not cleared, "nothing typed in: left alone")
+end
 TT.Say = keepSay
 
 -- advisor: poison on party1 lights Poison Cleansing
