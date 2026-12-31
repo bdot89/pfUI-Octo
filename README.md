@@ -250,6 +250,10 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.3.5
+
+- 🎯 **Combo points no longer hide behind the dragon.** On the crest and dragon target-frame designs, your combo points were drawn behind the artwork on the right of the frame, so they were hard to see. They now sit on top and stay readable. Thank you, Wolfahrt!
+
 ## 📜 New in 2.3.4
 
 - 🔇 **Totemic Recall no longer blows your ears out.** UpsiUI thought all your totems had been destroyed and played the raid warning for each one at the same time. A recall is now quiet, and totems that really are destroyed together make one sound instead of up to four. The sound switch is in OctoTotems > Timers & alerts. Thank you, Pellesnosk!

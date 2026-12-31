@@ -12,7 +12,11 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("combopoints", "vanilla:tbc",
 
   for point = 1, 5 do
     pfUI.combopoints[point] = CreateFrame("Frame", "pfCombo" .. point, UIParent)
-    pfUI.combopoints[point]:SetFrameStrata("MEDIUM")
+    -- (31 Dec 2026, Wolfahrt: combo points "in background of the target frame" next to the crest/dragon design) the
+    -- elite dragon/crest is a child of the unit frame at level +8 on MEDIUM, and it wraps the frame's side right where
+    -- these dots anchor (top-right of target), so at plain MEDIUM the art covered them. HIGH keeps them above the
+    -- decoration while staying below tooltips and menus.
+    pfUI.combopoints[point]:SetFrameStrata("HIGH")
     pfUI.combopoints[point]:SetWidth(combo_width)
     pfUI.combopoints[point]:SetHeight(combo_height)
     pfUI.combopoints[point]:Hide()

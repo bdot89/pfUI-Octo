@@ -2886,3 +2886,8 @@ User: "add the mail history and C.O.D. rules now", then "make sure he is credite
   a recall = up to four RaidWarning.wav in one tick. libtotem.recalled (set by the cast hooks) = no lines and no sound for 2 s; everything else makes one sound per look.
   Whether the recall spell has a loud sound of its own besides was not checked. "Sound" on Timers & alerts switches ours off in every version.
 - Same player: a key could not be picked while the cursor was still in the set's name box. W.EndTyping() (octo-widgets.lua) before any "Press a key...", in the Key Map too.
+
+### Combo points hidden behind the crest/dragon target frame (31 Dec 2026, NOT seen in game, released 2.3.5)
+- Wolfahrt: combo points "in background of the target frame" next to the crest/dragon design. The elite dragon/crest (f.octoDragon, a child of the unit
+  frame at level +8, wraps the frame's right side) sat over the combo dots, which anchor top-right of the target at plain MEDIUM strata. combopoints.lua
+  now makes the five combo frames HIGH strata, so they draw above the decoration while staying below tooltips and menus. No new text; LuaCheck + full run.ps1 green.
