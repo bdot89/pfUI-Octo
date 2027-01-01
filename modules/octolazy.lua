@@ -1071,11 +1071,83 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octolazy", "vanilla", functi
   end
 
   -- ================================================================ the game's calls
+  -- ================================================================ quest keybinds
+  -- (1 Jan 2027, JCriterio on Discord: "any option to setup keybinds to accept or cancel quest dialogue ... keep carpal
+  -- tunnel at bay") OctoLazy can already take quests by itself (NPCs & quests), but some want ONE key instead, to keep
+  -- control. These press whatever the open quest window needs; nothing happens when no quest window is up.
+  local function QShown(nm) local f = _G[nm] return f and f.IsVisible and f:IsVisible() end
+  -- the reward to take on the Complete Quest panel: 0/1 on offer = take it; several = only if one is remembered or set by
+  -- value, else nil (you pick it, so the key never grabs the wrong item)
+  function LZ.QuestRewardChoice()
+    local n = _G.GetNumQuestChoices and _G.GetNumQuestChoices() or 0
+    if n <= 1 then return n end
+    local c = LZ.RememberedChoice()
+    if c then return c end
+    if G().questchoice == "value" then
+      local best, at = -1, nil
+      for i = 1, n do
+        local info = R.ItemInfo(R.IdOf(_G.GetQuestItemLink and _G.GetQuestItemLink("choice", i)))
+        if not info or not info.value then return nil end
+        if info.value > best then best, at = info.value, i end
+      end
+      return at
+    end
+    return nil
+  end
+  -- accept / continue / hand in, whatever quest window is showing
+  function LZ.QuestKey()
+    if QShown("QuestFrameRewardPanel") then
+      local choice = LZ.QuestRewardChoice()
+      if not choice then Note("OctoLazy: pick your reward, then press the key again") return end
+      LZ.last[UnitName("npc") or "?"] = _G.GetTitleText and _G.GetTitleText()
+      _G.GetQuestReward(choice)
+      return "complete"
+    end
+    if QShown("QuestFrameProgressPanel") then
+      if _G.IsQuestCompletable and _G.IsQuestCompletable() then _G.CompleteQuest() return "continue" end
+      Note("OctoLazy: you do not have what this quest needs yet")
+      return
+    end
+    if QShown("QuestFrameDetailPanel") then _G.AcceptQuest() return "accept" end
+    if QShown("QuestFrameGreetingPanel") then
+      for i = 1, (_G.GetNumActiveQuests and _G.GetNumActiveQuests() or 0) do
+        if Completed(_G.GetActiveTitle(i)) then _G.SelectActiveQuest(i) return "complete" end
+      end
+      if (_G.GetNumActiveQuests and _G.GetNumActiveQuests() or 0) > 0 then _G.SelectActiveQuest(1) return "open" end
+      if (_G.GetNumAvailableQuests and _G.GetNumAvailableQuests() or 0) > 0 then _G.SelectAvailableQuest(1) return "open" end
+      Note("OctoLazy: no quests to take or hand in here")
+      return
+    end
+    if QShown("GossipFrame") then
+      local active = Titles(_G.GetGossipActiveQuests())
+      local available = Titles(_G.GetGossipAvailableQuests())
+      for i = 1, table.getn(active) do if Completed(active[i]) then _G.SelectGossipActiveQuest(i) return "complete" end end
+      if table.getn(available) > 0 then _G.SelectGossipAvailableQuest(1) return "accept" end
+      if table.getn(active) > 0 then _G.SelectGossipActiveQuest(1) return "open" end
+      Note("OctoLazy: no quests to take or hand in here")
+      return
+    end
+    Note("OctoLazy: no quest window is open")
+  end
+  -- decline an offered quest, or close the quest / gossip window
+  function LZ.QuestNoKey()
+    if QShown("QuestFrameDetailPanel") then _G.DeclineQuest() return "declined" end
+    if QShown("GossipFrame") then if _G.CloseGossip then _G.CloseGossip() end return "closed" end
+    if QShown("QuestFrameGreetingPanel") or QShown("QuestFrameProgressPanel") or QShown("QuestFrameRewardPanel") then
+      if _G.CloseQuest then _G.CloseQuest() elseif _G.HideUIPanel and _G.QuestFrame then _G.HideUIPanel(_G.QuestFrame) end
+      return "closed"
+    end
+    Note("OctoLazy: no quest window is open")
+  end
+
   LZ.Bind = function(which)
     if which == "efc" then LZ.TargetEFC() elseif which == "drop" then LZ.DropFlag() elseif which == "duel" then LZ.DuelKey()
+    elseif which == "quest" then LZ.QuestKey() elseif which == "questno" then LZ.QuestNoKey()
     elseif which == "reload" then _G.ReloadUI() elseif which == "logout" then _G.Logout() end
   end
   _G.BINDING_HEADER_PFLAZY = "UpsiUI: OctoLazy"
+  _G.BINDING_NAME_PFLAZYQUEST = "Accept / continue / hand in the open quest"
+  _G.BINDING_NAME_PFLAZYQUESTNO = "Decline or close the open quest window"
   _G.BINDING_NAME_PFLAZYEFC = "Target the enemy flag carrier"
   _G.BINDING_NAME_PFLAZYDROP = "Drop the flag / remove Slow Fall"
   _G.BINDING_NAME_PFLAZYDUEL = "Duel the target / cancel the duel (WSG: flag carrier)"

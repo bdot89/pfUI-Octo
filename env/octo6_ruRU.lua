@@ -4602,7 +4602,7 @@ add({
 ["Settings > System > Power & battery > Power mode > Best performance."] = "Параметры > Система > Питание и батарея > Режим питания > Наилучшая производительность.",
 ["Settings > Text & fonts: font, style (also 3D) and size for all text at once or for one place at a time. Also /fonts."] = "Настройки > Текст и шрифты: шрифт, стиль (в том числе 3D) и размер для всего текста сразу или для каждого места отдельно. Также /fonts.",
 ["Settings > Text & fonts: ready-made text looks for all of UpsiUI, fonts and sizes in one place."] = "Настройки > Текст и шрифты: готовые виды текста для всего UpsiUI, шрифты и размеры в одном месте.",
-["Settings > UnitXP: camera, which nameplates show, no rain, targeting keys and a frame rate cap - with the new UnitXP_SP3 v93."] = "Настройки > UnitXP: камера, какие индикаторы здоровья видны, без дождя, клавиши выбора цели и ограничение кадров - с новым UnitXP_SP3 v93.",
+["Quality of Life > DLLs > UnitXP: camera, which nameplates show, no rain, targeting keys and a frame rate cap - with the new UnitXP_SP3 v93."] = "Удобства > DLL > UnitXP: камера, какие индикаторы здоровья видны, без дождя, клавиши выбора цели и ограничение кадров - с новым UnitXP_SP3 v93.",
 ["Settings every frame shares."] = "Настройки, общие для всех рамок.",
 ["Settings in your graphics card's own app - UpsiUI can't change these, so set them once by hand."] = "Настройки в программе вашей видеокарты. UpsiUI не может их менять, поэтому один раз задайте их вручную.",
 ["Settings reset to defaults."] = "Настройки сброшены к значениям по умолчанию.",

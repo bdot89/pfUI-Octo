@@ -2901,3 +2901,51 @@ User: "add the mail history and C.O.D. rules now", then "make sure he is credite
   read line is fixed text so it translates. Lazy window (built on first Open), OnUpdate set only while watching and cleared on Stop. Food/drink buffs filtered.
   NEW mark (octo-new SEED, qolgeneral card "Proc check", ver 2.4.0), RU + HU in env\octo7_*.lua + MakeLangPack, tests\procwatch.lua (16 checks: held buff
   counts once, fresh proc recounts, sub-0.1s ignored, PPM, ranking, 1000 fires stay flat, food ignored, Reset). LuaCheck + full run.ps1.
+
+### The OctoBG page for players without OctoBG (1 Jan 2027, NOT seen in game, released 2.5.0)
+- User: "if people dont have it installed when they click the tab it shows them full instructuions and what they are missing out on with the octobg
+  features". New file modules\octobg-info.lua (pfUI.octobgInfo, page octobginfo, full client restart): sidebar row OctoBG under Combat with the red word
+  "not installed"; page = what it does (R.FEATURES, 12 tiles), three ways to install (Octo Installer, OctoLauncher's custom git addon, zip) with links
+  to copy, what to do after. Switched off: one button ticks it and reloads. An OctoBG from before it had pages here: how to update.
+- With OctoBG running its own OctoBG\modules\UpsiPage.lua fills the section: nothing of our page is made, or R.Remove() takes it out again.
+- octo-options.lua: the red word in the sidebar is for any section now: O.TAGS[section] = function, O.TAGTIPS[section][word] = its tooltip line.
+- tests\octobg-info.lua (in run.lua); both add-ons together: OctoBG\tests\withupsi.ps1.
+
+### The DLL pages in Quality of Life, BigWigs' colours (1 Jan 2027, NOT seen in game, released 2.5.0)
+- User: "add full support in our QoL section for all dlls and what they can do superwow classic api etc all in our style sliders and tabs ... colour
+  options for stuff we can change" + "Big wigs also needs implementing". New files (full client restart): modules\dll-options.lua (pfUI.dlloptions, pages
+  dlls, dllsuper, dllcapi, dlltarget, dllpad, dllrings), modules\dll-extras.lua, img\blips\*.tga (tools\MakeBlips.pl).
+- One tab "DLLs" in Quality of Life opens a room of tabs: O.TABROOM[key] = room, O.TABDOOR[key] = shows on both sides (O:LayoutTabs). nampower and
+  UnitXP moved there from Settings (keys stnampower / stunitxp as before); DucielPerf, WeirdUtils and the versions page stayed in Settings.
+- The settings are tables (X.SUPER, X.CAPI, X.TARGET, X.PAD): { cvar, label, tip, default, min, max, step, format } or a list; a CVar the DLL lacks has
+  no row; X.Defaults writes only what differs. GetCVar raises an error for an unknown CVar: always pcall. They are game CVars, not in profiles.
+- One switch, two places: NameplateMotion / nameplateStackingTypes and our C.nameplates.overlap follow each other; action camera rows set
+  CameraKeepCharacterCentered 0; ClassicAPI's follow-target switches UnitXP's off; UncapSounds also sets the two channel CVars.
+- pfUI.groundring (DucielPerf DP_AttachGroundShape: ring under the target / round you) and pfUI.mapdots (VanillaHelpers SetUnitBlip /
+  SetObjectTypeBlip; cannot tint, one tga per colour; kinds only without WeirdUtils' minimapicons). All off by default: no events, no timer then.
+- UnitXP page: combat text details (colours, icons, size, height, font, crits) and the "behind" angle. Which way the angle counts: not in its README.
+- bigwigs-options.lua Render: colours (BW.Colour: all four values; hidden = function still shows, hidden = true not), typed text (get = false = a
+  command), headers with a name. BigWigs' other plugin names have no Russian / Hungarian yet (about 700 texts, as before).
+- tests\dll-options.lua (every row, defaults, rings, dots, tabs; with PFUI_SHOT pictures), tests\bigwigs.lua. RU + HU in env\octo7_*.lua.
+
+### Rare mob tracker (1 Jan 2027, NOT seen in game, released 2.5.0; NEW FILES = full client restart; Discord - Fqte/Upsilon, user: "full tracking ... best alert ... full UI control ... all options ... made live via our bots")
+- modules\rares.lua (pfUI.rares) + rares-options.lua. DATA = pfQuest's bundled DB, already installed: pfDB.meta.rares (453 rares, 440 coords, custom
+  OctoWoW ids to 92212) + pfDB.units.data[id].coords{x,y,zone,respawn}. LIGHT: keeps only a name<->id map; a rare's coords are fetched only when needed;
+  the scan loop runs only while on. Detection = the nameplate GUID scan (dots.lua pattern), by NAME, no tab-targeting.
+- Alert: on-screen + chat + a chosen sound (R.SOUNDS) + auto raid-marker on your target in a group (never steals an existing mark); repeat-gap. Map pins +
+  arrow REUSE pfQuest: pfDatabase:SearchMobID(id, {addon="UPSIRARE"}) + pfMap:DeleteNode + pfQuest.route.SetTarget. Kills/respawn in pfUI_cache.rares;
+  respawn countdown. Full "Rare Tracker" page under Quality of Life with every option (alert/sound/soundid/marker/markicon/alertgap/autopin/killtrack/
+  elites/zoneonly); /rares (show <name> / due / clean / list / on / off). Say UpsiQuest not pfQuest in drawn text.
+- PHASE 2, realm-wide live timers over the bots (same day): opt-in C.rares.share, and only while Data sharing (OctoShare) is on. R.Report shares a
+  sighting/kill as pfOS "rs" (zone^id^x^y^s|k, throttled 30 s); R.AskRealm asks the realm bot "rare^get^<zone>" on zone change (throttled 60 s/zone);
+  R.Receive reads "~LK~rare^<zone>^id:killedAgo:seenAgo;..." into R.realm; R.RealmDueIn + R.Line show "realm: due in ...". Mirrors OctoLink exactly.
+  SERVER HALF (deploy on Hetzner, see 3 - Boards\DEPLOY-rare-timers.md): schema.sql rare_timers; worker.py pfOS "rs" ingest + link-rares.txt writer (+ SQL/
+  ORDER/TABLES); LinkDesk.scala "rare" case reads link-rares.txt and replies. NOT deployed yet - the addon ships ready and lights up once the server is live.
+- tests\rares.lua (43 checks incl. the realm report/ask/receive/due-in). Opt-in: new chars ON, existing OFF + NEW glow 2.5.0. RU + HU done.
+
+### Damage meter: Power Overwhelming no longer inflates DPS (1 Jan 2027, NOT seen in game, released 2.5.0; Discord - Tom)
+- Demonology's Power Overwhelming (spell 51714) damages your OWN pet. With pets merged the pet's owner is you, so srcname == tgtname, and the friendly-fire
+  guard (meters.lua M.Record, "dmg") - which required srcname ~= tgtname - skipped it, so the self-damage landed in your damage done and showed as a spell.
+  Fix: drop the srcname ~= tgtname clause, so any own-unit damage (you->your pet, self) is friendly fire + taken, never damage done. tests\run.lua clog test
+  adds a Power Overwhelming onto a merged pet and checks damage is unchanged while ff + taken rise. The quest-accept/decline keybind (octolazy.lua +
+  Bindings.xml, JCriterio) also wired + shipped in 2.5.0.

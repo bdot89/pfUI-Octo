@@ -123,6 +123,8 @@
   <Binding name="PFLAZYEFC" header="PFLAZY">if pfUI and pfUI.octolazy then pfUI.octolazy.Bind("efc") end</Binding>
   <Binding name="PFLAZYDROP">if pfUI and pfUI.octolazy then pfUI.octolazy.Bind("drop") end</Binding>
   <Binding name="PFLAZYDUEL">if pfUI and pfUI.octolazy then pfUI.octolazy.Bind("duel") end</Binding>
+  <Binding name="PFLAZYQUEST">if pfUI and pfUI.octolazy then pfUI.octolazy.Bind("quest") end</Binding>
+  <Binding name="PFLAZYQUESTNO">if pfUI and pfUI.octolazy then pfUI.octolazy.Bind("questno") end</Binding>
   <Binding name="PFLAZYRELOAD">ReloadUI()</Binding>
   <Binding name="PFLAZYLOGOUT">Logout()</Binding>
 </Bindings>

@@ -1073,10 +1073,12 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("meters", "vanilla", function
 
     if r.kind == "dmg" then
       if not r.amt or r.src == r.tgt then return end
-      -- one of your group hitting another: friendly fire, not damage done
-      -- (Details! counts it apart; with "everyone nearby" on, enemy players
-      -- are tracked too, and are not friends)
-      if sw and tw and sw.kind ~= "OTHER" and tw.kind ~= "OTHER" and srcname ~= tgtname then
+      -- one of your group hitting another, OR your own unit hitting your own: friendly fire, NOT damage done, so it
+      -- never inflates DPS. A Demonology warlock's Power Overwhelming (spell 51714) damages its OWN pet; with pets
+      -- merged the pet's owner is you, so srcname == tgtname - that must still count as friendly fire, not your damage
+      -- (Tom on Discord, 1 Jan 2027). A unit hitting its exact self (r.src == r.tgt) already returned above.
+      -- (Details! counts friendly fire apart; with "everyone nearby" on, enemy players are tracked too, not as friends.)
+      if sw and tw and sw.kind ~= "OTHER" and tw.kind ~= "OTHER" then
         for seg in NextSeg, nil, nil do
           local a = Actor(seg, srcname, sw)
           a.ff = a.ff + r.amt

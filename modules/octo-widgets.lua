@@ -1483,6 +1483,7 @@ W.GUIDE = {
   gather = { "A box of herbs and ore near you.", "Find gathering nodes faster.", "Tick what to look for." },
   flight = { "Flight path timers.", "Know when you land.", "Pick what the timer shows." },
   framefade = { "Parts of the screen fade while nothing is going on.", "A clean screen out of combat.", "Tick the parts, set when they come back." },
+  rares = { "Rare mobs near you, found from the rare list.", "Never miss or lose a rare while farming.", "Turn it on; it warns, marks and maps them." },
   honor = { "The Honor page and records.", "Track your PvP progress.", "Turn on the page." },
   qstpfquest = { "UpsiQuest: quest objectives on the map.", "Find quest mobs and items fast.", "Leave it on, or off to save memory." },
   qsthelpers = { "Quest marks on plates, bags and tooltips.", "Spot quest things everywhere.", "Tick where they show." },
@@ -1881,7 +1882,7 @@ W.SIMPLE_EXTRA_PAGES = {
   lootfilter = true, honor = true,
   qsthelpers = true,                                                  -- pfQuest
   -- (stdlls stays in Simple since 21 Dec 2026: Tripd could not find his DLLs at all, the tab was hidden)
-  stdperf = true, weirdutils = true, stnampower = true, stunitxp = true,  -- Settings (system pages)
+  stdperf = true, weirdutils = true,                                   -- Settings (system pages)
   gcdbar = true,                                                      -- Swing Timer
   mtdata = true,                                                      -- Meters
 }

@@ -22,6 +22,14 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "raretracker", page = "rares", ver = "2.5.0",
+    text = "Rare tracker: finds rare mobs near you from UpsiQuest's rare list, warns you, can mark them and show them on the map with the arrow, and counts down the respawn (Quality of Life > Rare Tracker, or /rares)." },
+  { id = "dllpages", page = "dlls", ver = "2.5.0",
+    text = "Every DLL has its own page: SuperWoW, ClassicAPI, targeting, gamepads, nampower and UnitXP with all their settings (Quality of Life > DLLs)." },
+  { id = "ringsdots", page = "dllrings", ver = "2.5.0",
+    text = "Coloured rings on the ground under your target and round you, and coloured dots on the minimap (Quality of Life > DLLs > Rings & dots)." },
+  { id = "bwcolours", page = "bigwigs", ver = "2.5.0",
+    text = "BigWigs: the colours of its bars and messages can be picked here now, and its typed settings too (BigWigs)." },
   { id = "proccheck", page = "qolgeneral", card = "Proc check", ver = "2.4.0",
     text = "Proc check: find a weapon proc's internal cooldown - press Watch and attack a dummy, and it works out the fires, the rate and the shortest gap for you (Quality of Life, or /upsiproc)." },
   { id = "friendgroups", page = "qolgeneral", label = "Friend groups", ver = "2.3.1",
@@ -183,7 +191,7 @@ local SEED = {
   { id = "lootmaster", page = "autoloot", label = "Open what's left to hand out", card = "Master looter", ver = "1.4.39",
     text = "Auto Loot > Master looter: corpses with loot to hand out open one after the other, and stay open until you are done." },
   { id = "unitxp93", page = "stunitxp", ver = "1.4.38",
-    text = "Settings > UnitXP: camera, which nameplates show, no rain, targeting keys and a frame rate cap - with the new UnitXP_SP3 v93." },
+    text = "Quality of Life > DLLs > UnitXP: camera, which nameplates show, no rain, targeting keys and a frame rate cap - with the new UnitXP_SP3 v93." },
   { id = "loginpanel", page = "stgeneral", label = "Login Screen Account Panel (next game start)", ver = "1.4.44",
     text = "Settings > General: a new account list on the login screen - every account, one-click Play, characters with Horde / Alliance crest, gold, new mail and guild. Started with the Play OctoWoW shortcut." },
   { id = "fixtext", page = "stgeneral", card = "UI scale", label = "UI scale", ver = "1.4.38",

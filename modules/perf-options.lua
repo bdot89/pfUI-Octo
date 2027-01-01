@@ -147,7 +147,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("perf-options", "vanilla", fu
         end, 130, "UnitXP_SP3 caps the frames at your Hz (3 under it with G-Sync / FreeSync), at once and kept. No file to edit." },
         { "No cap", function() UX.Set("FPSCap", 0) end, 80, "Takes UnitXP's cap away." },
       })
-      W.Note(p, "UnitXP_SP3 caps the frames for you: Cap frames now. Any other number: Settings > UnitXP.")
+      W.Note(p, "UnitXP_SP3 caps the frames for you: Cap frames now. Any other number: its own page (Quality of Life > DLLs).")
     else
       W.Note(p, "1.12 has no frame cap of its own: vsync caps at your Hz, or with vsync off DXVK can cap it (the two copy buttons).")
     end
@@ -524,5 +524,5 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("perf-options", "vanilla", fu
     W.Note(p, "Nameplate distance is on the Nameplates page. The settings above are the game's own (Config.wtf): profiles "
       .. "and UI layouts don't change them.")
   end
-  O:AddPage("Settings", "stnampower", "nampower", BuildNP)
+  O:AddPage("DLLs", "stnampower", "nampower", BuildNP)
 end)

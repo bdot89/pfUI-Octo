@@ -49,6 +49,10 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("qol-options", "vanilla:tbc",
     if pfUI.framefade then
       table.insert(tiles, { "Frame fade", "A clean screen while nothing is going on", "Interface\\Icons\\Spell_Nature_Invisibilty", function() O:Open("framefade") end, "open" })
     end
+    -- (1 Jan 2027, Discord - Fqte: auto marker + voice for rare mobs; user: "full UI control ... all options") Rare tracker (rares.lua)
+    if pfUI.rares then
+      table.insert(tiles, { "Rare tracker", "Find and farm rare mobs near you", "Interface\\Icons\\INV_Misc_Head_Dragon_01", function() O:Open("rares") end, "open" })
+    end
     if W.Tiles and table.getn(tiles) > 0 then W.Tiles(p, tiles) end
     -- (1 Jan 2027, Ire on Discord: an addon to find a weapon proc's internal cooldown) Proc check (procwatch.lua)
     if pfUI.procwatch then

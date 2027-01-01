@@ -13,7 +13,7 @@ end
 
 -- a small BigWigs: Ace2-style tree with method-name and function get / set, a hidden entry and a passValue
 local keepBW, keepAce = rawget(_G, "BigWigs"), rawget(_G, "AceLibrary")
-local db = { scale = 1, texture = "BantoBar", sound = true, boss = true }
+local db = { r = .9, names = "Bob", scale = 1, texture = "BantoBar", sound = true, boss = true }
 local Bars = { db = db }
 function Bars:GetOpt(key) return self.db[key] end
 function Bars:SetOpt(key, v) self.db[key] = v end
@@ -31,6 +31,13 @@ local BigWigs = { cmdtable = { type = "group", args = {
     bars = { type = "group", name = "Bars", handler = Bars, args = {
       scale = { type = "range", name = "Bar scale", min = .5, max = 2, step = .1, get = "GetOpt", set = "SetOpt", passValue = "scale" },
       texture = { type = "text", name = "Bar texture", validate = { "BantoBar", "Smooth" }, get = "GetOpt", set = "SetOpt", passValue = "texture" },
+      title = { type = "header", name = "Colours", order = 1 },
+      gap = { type = "header", name = " ", order = 2 },
+      tint = { type = "color", name = "Bar colour", hasAlpha = true, get = function() return db.r, .5, .25, .8 end, set = function(r, g, b, a) db.r, db.a = r, a end },
+      tint4 = { type = "color", name = "Color 4", hidden = function() return true end, get = function() return 1, 1, 1 end, set = function() end },
+      tint5 = { type = "color", name = "Secret colour", hidden = true, get = function() return 1, 1, 1 end, set = function() end },
+      names = { type = "text", name = "Ignore list", usage = "player1, player2", get = function() return db.names end, set = function(v) db.names = v end },
+      order = { type = "text", name = "Global", usage = "<seconds> <bar text>", get = false, set = function(v) db.timer = v end },
       secret = { type = "toggle", name = "Hidden thing", hidden = true, get = function() return true end, set = function() end },
     } },
     sounds = { type = "group", name = "Sounds", args = {
@@ -56,6 +63,15 @@ end
 local seen = Labels("bigwigs")
 ok(seen["Bar scale"] and seen["Bar texture"] and seen["Play sounds"], "every plugin setting shows (slider, list, switch)")
 ok(not seen["Hidden thing"], "hidden settings stay hidden")
+-- (1 Jan 2027, user: "Big wigs also needs implementing") colours and typed settings
+ok(seen["Bar colour"] and seen["Color 4"] and not seen["Secret colour"], "BigWigs' colours show, one for good hidden does not")
+ok(seen["Ignore list"] and seen["Global"], "typed settings show")
+if pfUI.bigwigs.Colour then
+  local r, g, b, a = pfUI.bigwigs.Colour(BigWigs.cmdtable.args.plugin.args.bars.args.tint.get)
+  ok(r == .9 and g == .5 and b == .25 and a == .8, "a colour is read with all four numbers")
+  pfUI.bigwigs.Colour(BigWigs.cmdtable.args.plugin.args.bars.args.tint.set, nil, nil, .1, .2, .3, .4)
+  ok(db.r == .1 and db.a == .4, "and written")
+end
 
 seen = Labels("bigwigsboss")
 ok(seen["Boss warnings"], "a raid's boss settings show")

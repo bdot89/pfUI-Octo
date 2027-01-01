@@ -993,6 +993,7 @@ Octo Totems
 Octo Vein
 Octo test word
 OctoArcade
+OctoBG
 OctoConsumes
 OctoDoTs
 OctoLazy
@@ -1430,6 +1431,7 @@ Undercity Bucket Brigade
 Unholy Curse
 Unit events*
 UnitXP
+SuperWoW
 Unstable Mana
 Unused Ironcladcove
 Update Nodes

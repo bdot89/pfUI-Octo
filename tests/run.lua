@@ -169,7 +169,7 @@ CHAT_FRAME_TEXTURES = { "Background", "TopLeftTexture", "BottomLeftTexture", "To
 ChatTypeInfo = setmetatable({}, { __index = function(t, k) local v = { r = 1, g = 1, b = 1, id = 0 } rawset(t, k, v) return v end })
 
 -- modules that must start cleanly (the octo ones, as they are added)
-local MUST_LOAD = { "coffee", "macroicons", "addonskin", "themes", "mcrunes", "bosstimers", "cursor", "cursor-options", "gcdbar", "gcdbar-options", "octolink", "octoboards", "octoboards-window", "transports", "tooltip-extras", "tooltip-options", "unitframes-blizz", "unlock", "gui", "qol-options", "firstrun", "share", "meters", "meters-clog", "meters-threat", "meters-window", "minigames", "minigames-options", "meters-capi", "sct", "octo-options", "octo-new", "sct-options", "keymap", "keybinds",
+local MUST_LOAD = { "dll-extras", "dll-options", "octobg-info", "coffee", "macroicons", "addonskin", "themes", "mcrunes", "bosstimers", "cursor", "cursor-options", "gcdbar", "gcdbar-options", "octolink", "octoboards", "octoboards-window", "transports", "tooltip-extras", "tooltip-options", "unitframes-blizz", "unlock", "gui", "qol-options", "firstrun", "share", "meters", "meters-clog", "meters-threat", "meters-window", "minigames", "minigames-options", "meters-capi", "sct", "octo-options", "octo-new", "sct-options", "keymap", "keybinds",
   "nameplates", "plates", "plates-options", "sct-preview", "actionbar", "actionbar-octo", "actionbar-options",
   "unitframes-options", "unitframes-clean", "unitframes-looks", "unitframes-octo", "castbar-options", "meters-options", "meters-breakdown", "meters-test", "plates-fx", "combo", "combo-options", "professions-octo", "professions-missing", "professions-profit", "enchantwork", "enchantwork-options", "octorank", "octorank-timer", "octorank-options", "octoloot", "octoloot-options", "chat-options", "chat-plus", "chat-history", "chat-whispers", "chat-bar", "chat-raid", "adverts", "swing", "swing-options",
   "minimap", "minimap-style", "minimap-options", "buffs-options", "gear", "gear-sheet", "gear-slots", "gear-options", "gear-events", "gear-queue", "gear-specs", "talentplan", "talentplan-options", "octo-context", "octo-layouts", "bags-octo", "bags-options", "bagcategories", "bagcategories-options", "raidtools", "consumes", "consumes-options", "cdm", "cdm-options", "dots", "dots-target", "dots-options", "rinse", "rinse-options", "octototems", "octototems-options", "bulwark", "bulwark-options", "flight", "flight-options", "framefade", "framefade-options", "honor", "charframe", "honor-options", "auction", "auction-ledger", "auction-window", "auction-options", "octolazy", "octolazy-options", "perf", "perf-options", "movers", "movers-options", "perf-window", "perf-checkup", "autoattack", "escapefix", "octoshare", "octoshare-feeds", "octoshare-alts", "octoshare-groupgear", "octoshare-options" }
@@ -2007,6 +2007,20 @@ if ME then
     ok(ch and ch.casts["Dispel Magic"] == 1, "clog: a cast")
     ok(ca and ca.power[MANA or "Mana"] == 200, "clog: resource gained (credited to who gets it)")
     ok(ca and ca.frags == 1, "clog: the kill goes to who PARTY_KILL names")
+    -- Power Overwhelming (spell 51714) damages your OWN pet; with pets merged the pet rolls into you, so the source
+    -- and the target are both you. That must be friendly fire, not your damage - it was inflating Demonology warlock
+    -- DPS (Tom on Discord, 1 Jan 2027).
+    do
+      local keepMerge = pfUI_config.meters.mergepets
+      pfUI_config.meters.mergepets = "1"
+      ME.SetOwner("Impy", "Tester")
+      local dmg0, ff0, taken0 = ca.damage, ca.ff or 0, ca.taken or 0
+      g(13, "SPELL_DAMAGE", false, "0xA", "Tester", GRP, 0, "0xP", "Impy", 0x1001, 0, 51714, "Power Overwhelming", 32, 100, 0, 32)
+      ok(ca.damage == dmg0 and not ca.spells["Power Overwhelming"],
+        "clog: damage to your own pet is not your damage (+" .. tostring(ca.damage - dmg0) .. ")")
+      ok(ca.ff == ff0 + 100 and ca.taken == taken0 + 100, "clog: your own-pet damage counts as friendly fire and as taken")
+      pfUI_config.meters.mergepets = keepMerge
+    end
     -- the text lines are off now: the same hit in chat adds nothing
     local before = ca and ca.damage
     Mock.Fire("CHAT_MSG_COMBAT_SELF_HITS", "You hit Hogger for 120.")
@@ -5892,7 +5906,7 @@ do
     -- (10 Dec 2026) Home first: no row of its own, the header bar opens it
     ok(table.remove(heads, 1) == "Home", "Home leads the sections")
     -- (12 Dec 2026) the overhaul's seven headings: Look, Frames & bars, Chat & map, Combat, Bags & loot, Helpers, More
-    ok(heads[1] == "Settings" and heads[2] == "Layouts & Art" and heads[4] == "Unit Frames" and heads[5] == "Nameplates" and heads[12] == "OctoRinse" and heads[19] == "Auctions" and heads[6] == "CoolDownManager" and heads[16] == "BigWigs" and heads[23] == "Quality of Life" and heads[table.getn(heads)] == "About",
+    ok(heads[1] == "Settings" and heads[2] == "Layouts & Art" and heads[4] == "Unit Frames" and heads[5] == "Nameplates" and heads[12] == "OctoRinse" and heads[20] == "Auctions" and heads[6] == "CoolDownManager" and heads[16] == "OctoBG" and heads[17] == "BigWigs" and heads[24] == "Quality of Life" and heads[table.getn(heads)] == "About",
       "topic list in order of importance (" .. table.concat(heads, ", ") .. ")")
     local castTopic
     for _, grp in ipairs(O.groups) do
@@ -8950,6 +8964,7 @@ dofile(DIR .. "/tests/talentplan.lua")
 dofile(DIR .. "/tests/octonew.lua")
 dofile(DIR .. "/tests/perfpc.lua")
 dofile(DIR .. "/tests/dllcheck.lua")
+dofile(DIR .. "/tests/dll-options.lua")
 -- (5 Dec 2026) Raid Settings!: pfQuest put away in raids, its data freed, the gold first Settings tab
 dofile(DIR .. "/tests/raidsettings.lua")
 -- (5 Dec 2026) cursor ring + crosshair
@@ -9494,6 +9509,7 @@ dofile(DIR .. "/tests/art.lua")
 dofile(DIR .. "/tests/unitlooks.lua")
 dofile(DIR .. "/tests/xmas.lua")
 dofile(DIR .. "/tests/coffee.lua")
+dofile(DIR .. "/tests/octobg-info.lua")
 
 -- threat between the answers (6 Nov 2026)
 dofile(DIR .. "/tests/threat.lua")

@@ -62,7 +62,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitxp", "vanilla", function
       end)
   end
 
-  O:AddPage("Settings", "stunitxp", "UnitXP", function(p)
+  O:AddPage("DLLs", "stunitxp", "UnitXP", function(p)
     W.Heading(p, "UnitXP", { about = "Camera, nameplates, weather, targeting keys and a frame rate cap, from UnitXP_SP3." })
     if not UX.Ready() then
       W.Card(p, "UnitXP_SP3 v93 is needed for this page")
@@ -106,14 +106,32 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("unitxp", "vanilla", function
     W.Card(p, "While the game is in the background")
     Chk(p, "Flash the taskbar", "When a fight starts, a whisper, ready check, trade or invite comes, or a battleground is ready.", "NotifyFlash")
     Chk(p, "Play the Windows sound", "The same moments, with a sound.", "NotifySound")
-    W.Card(p, "Text and pictures")
+    W.Card(p, "UnitXP's combat text")
     Chk(p, "UnitXP's combat text", "UnitXP draws the floating numbers with a Windows font. Use either this or UpsiUI's Combat Text, "
       .. "not both. Needs the DirectX End-User Runtime (d3dx9_43.dll).", "CombatText")
+    Chk(p, "Numbers in the spell's colour", "Fire orange, frost blue ... Also for the game's own numbers.", "CombatTextSchoolColors")
+    Chk(p, "Spell icons beside the numbers", "Needs UnitXP's combat text.", "CombatTextSpellIcons")
+    Sld(p, "Number size", "Needs UnitXP's combat text.", "CombatTextFontSize", 10, 100, 1, "%.0f")
+    Sld(p, "How high they start", "Needs UnitXP's combat text.", "CombatTextHeight", 0, 256, 4, "%.0f")
+    if UX.Get("CombatTextFont") then
+      W.Edit(p, "Font", "The name of a Windows font, such as Arial. Needs UnitXP's combat text.", function() return UX.Get("CombatTextFont") end,
+        function(v) if v and v ~= "" then UX.Set("CombatTextFont", string.sub(v, 1, 64)) end end)
+    end
+    Chk(p, "Crits like the game's", "They pop up big and shrink. The three below set how.", "WowStyleCrit")
+    Sld(p, "Crit: biggest", "In percent of the number size.", "CritPeakScale", 100, 500, 5, "%.0f")
+    Sld(p, "Crit: size after that", "In percent of the number size.", "CritEndScale", 50, 300, 5, "%.0f")
+    Sld(p, "Crit: time to pop up", "In thousandths of a second.", "CritPopUpTime", 10, 1000, 10, "%.0f")
+    W.Card(p, "Behind your target", { tip = "What counts as standing behind somebody." })
+    W.Slider(p, "How far round", "The angle behind somebody you must be in, for macros and add-ons that ask UnitXP. 90 as it comes.", 0, 180, 1,
+      function() return (tonumber(UX.Get("BehindThreshold")) or 0) * 180 / math.pi end,
+      function(v) UX.Set("BehindThreshold", string.format("%.5f", math.min(v * math.pi / 180, 3.14159))) end,
+      function(v) return math.floor(v + .5) .. "\194\176" end)
+    W.Card(p, "The rest")
     Chk(p, "Hide the experience text", "The purple text when you get experience.", "HideEXPText")
     Chk(p, "Screenshots as PNG", "Bigger files, no quality lost. Off: JPEG.", "PerfectScreenshot")
     if type(_G.SlashCmdList) == "table" and _G.SlashCmdList["UNITXP"] then
       W.Buttons(p, { { "UnitXP's own window", function() _G.SlashCmdList["UNITXP"]("") end, 170,
-        "The rest: the combat text's font and size, its crits, and the minimap button. Also /unitxp." } })
+        "Its own settings window, with the minimap button. Also /unitxp." } })
     end
   end)
 end)

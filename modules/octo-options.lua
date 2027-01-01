@@ -67,7 +67,7 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("octo-options", "vanilla:tbc"
     { "OctoLazy", { "OctoLazy" } },
     { "Bags & Loot", { "Bags", "Bags & Bank", "Loot", "Auto Loot", "Loot Filter" } },
     -- Helpers
-    { "Quality of Life", { "Quality of Life", "Cursor", "Gathering", "Flight Timer", "Frame Fade", "Honor" } },
+    { "Quality of Life", { "Quality of Life", "Cursor", "Gathering", "Flight Timer", "Frame Fade", "Rare Tracker", "Honor", "DLLs" } },
     { "UpsiQuest", { "UpsiQuest" } },
     { "SCRM", { "SCRM" } },
     -- More
@@ -173,6 +173,9 @@ X.NAV_W = NAV_W
     if not s.dll then return "new raid vis" end
     return nil
   end
+  -- the same word for other add-ons with a section here (1 Jan 2027, octobg-info.lua): section = function; its tooltip line
+  O.TAGS = { ["BigWigs"] = O.BigWigsTag }
+  O.TAGTIPS = {}
   -- one grey line under the big title for each section
   O.SUBTITLE = {
     ["Settings"] = "Scale, profiles, fonts and the look of everything.",
@@ -1020,7 +1023,9 @@ X.NAV_W = NAV_W
   end
 
   -- the gold tabs first, then Performance (see O:AddPage)
-  O.TABFIRST = { ["Settings"] = { "straid", "stdperf", "weirdutils", "stperf", "stdlls", "sttext" } }
+  O.TABFIRST = { ["Settings"] = { "straid", "stdperf", "weirdutils", "stperf", "stdlls", "sttext" },
+    -- (1 Jan 2027) the DLL pages (dll-options.lua), a room of their own in Quality of Life
+    ["DLLs"] = { "dlls", "dllsuper", "dllcapi", "dlltarget", "dllpad", "stnampower", "stunitxp", "dllrings" } }
 
   -- a page of the Octo kind; group = the topic list section it goes under
   function O:AddPage(group, key, label, build)
@@ -1836,7 +1841,9 @@ X.NAV_W = NAV_W
       -- (21 Dec 2026) and pfUI's own old pages in Settings: 16 tabs on three lines (Find a setting still finds them)
       local old = grp.name == "Settings" and string.sub(b.key or "", 1, 2) == "l:"
       local extra = W.IsSimple() and (old or W.SIMPLE_EXTRA_PAGES[string.gsub(b.key or "", "^o:", "")]) and b.key ~= self.current
-      if (side and bs and bs ~= side) or extra then b:Hide() else table.insert(list, b) end
+      -- (1 Jan 2027) a room of pages behind one tab (O.TABROOM[key] = room; a door, O.TABDOOR, shows on both sides)
+      local away = O.TABROOM and O.TABROOM[b.key or ""] ~= O.TABROOM[self.current or ""] and not O.TABDOOR[b.key or ""]
+      if (side and bs and bs ~= side) or extra or away then b:Hide() else table.insert(list, b) end
     end
     -- (21 Dec 2026) one page = no tab: the title right above says it already (Home)
     if table.getn(list) == 1 then
@@ -2452,13 +2459,16 @@ X.NAV_W = NAV_W
         if t == "not installed" then GameTooltip:AddLine("BigWigs is not installed: get it from the OctoLauncher or the BigWigs page.", 1, .4, .4, 1)
         elseif t == "new version" then GameTooltip:AddLine("Your BigWigs is old: update it (BigWigs page).", 1, .4, .4, 1)
         elseif t == "new raid vis" then GameTooltip:AddLine("Raid visuals need DucielPerf: install it (BigWigs page).", 1, .4, .4, 1) end
+        local tips = O.TAGTIPS[gr.name]
+        local line = tips and tips[O.TAGS[gr.name]() or ""]
+        if line then GameTooltip:AddLine(line, 1, .4, .4, 1) end
       end
       GameTooltip:Show()
     end)
     d:SetScript("OnLeave", function() O:RowOver(this.grp, nil) GameTooltip:Hide() end)
     grp.power = d
     -- (5 Dec 2026) BigWigs: a short red word left of the power button when it is missing or out of date
-    if grp.name == "BigWigs" then
+    if O.TAGS[grp.name] then
       grp.tag = W.Font(h:CreateFontString(nil, "OVERLAY"), 10, 1, .3, .3)
       grp.tag:SetPoint("RIGHT", d, "LEFT", -2, 0)
       grp.tag:SetJustifyH("RIGHT")
@@ -2469,7 +2479,7 @@ X.NAV_W = NAV_W
   function O:PaintTags()
     for _, grp in ipairs(self.groups or {}) do
       if grp.tag then
-        local ok, t = pcall(O.BigWigsTag)
+        local ok, t = pcall(O.TAGS[grp.name])
         t = ok and t or nil
         grp.tag:SetText(t or "")
         -- the name gives way to the tag

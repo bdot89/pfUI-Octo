@@ -984,6 +984,31 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("charframe",  nil,           "prof",             "1")      -- the new professions window (professions-octo.lua)
   pfUI:UpdateConfig("charframe",  nil,           "missing",          "1")      -- the Missing recipes button (professions-missing.lua)
   pfUI:UpdateConfig("charframe",  nil,           "profit",           "1")      -- craft cost vs sell price (professions-profit.lua)
+  -- Rings on the ground, minimap dots, click through corpses (1 Jan 2027, modules/dll-extras.lua): all off until picked
+  pfUI:UpdateConfig("groundring", nil,           "target",           "0")
+  pfUI:UpdateConfig("groundring", nil,           "target_who",       "all")     -- all | enemy | friend
+  pfUI:UpdateConfig("groundring", nil,           "target_combat",    "0")
+  pfUI:UpdateConfig("groundring", nil,           "target_radius",    "2")
+  pfUI:UpdateConfig("groundring", nil,           "target_look",      "line")    -- line | dash | stripe
+  pfUI:UpdateConfig("groundring", nil,           "target_colormode", "side")    -- side | class | custom
+  pfUI:UpdateConfig("groundring", nil,           "target_color",     "1,0.5,0,1")
+  pfUI:UpdateConfig("groundring", nil,           "target_fill",      "0.15")
+  pfUI:UpdateConfig("groundring", nil,           "target_edge",      "0.9")
+  pfUI:UpdateConfig("groundring", nil,           "me",               "0")
+  pfUI:UpdateConfig("groundring", nil,           "me_combat",        "0")
+  pfUI:UpdateConfig("groundring", nil,           "me_radius",        "10")
+  pfUI:UpdateConfig("groundring", nil,           "me_look",          "dash")
+  pfUI:UpdateConfig("groundring", nil,           "me_colormode",     "custom")  -- class | custom
+  pfUI:UpdateConfig("groundring", nil,           "me_color",         "0.35,0.8,1,1")
+  pfUI:UpdateConfig("groundring", nil,           "me_fill",          "0")
+  pfUI:UpdateConfig("groundring", nil,           "me_edge",          "0.6")
+  pfUI:UpdateConfig("mapdots",    nil,           "group",            "off")     -- off | class | a colour of img\blips
+  pfUI:UpdateConfig("mapdots",    nil,           "groupscale",       "1")
+  pfUI:UpdateConfig("mapdots",    nil,           "scale",            "1")
+  for _, kind in ipairs({ "mailbox", "banker", "auctioneer", "flightmaster", "innkeeper", "repair", "trainer", "vendor", "brainwasher" }) do
+    pfUI:UpdateConfig("mapdots",  nil,           kind,               "off")
+  end
+  pfUI:UpdateConfig("superwow",   nil,           "clickthrough",     "0")
   -- Cursor ring + crosshair (5 Dec 2026, modules/cursor.lua): both off until picked (they draw on the whole screen)
   pfUI:UpdateConfig("cursor",     nil,           "enable",           "0")
   pfUI:UpdateConfig("cursor",     nil,           "size",             "26")     -- outer radius
@@ -1083,6 +1108,19 @@ function pfUI:LoadConfig()
   pfUI:UpdateConfig("framefade",  nil,           "modkey",           "alt")
   pfUI:UpdateConfig("framefade",  nil,           "taxi",             "0")
   pfUI:UpdateConfig("framefade",  nil,           "chatshow",         "10")
+  -- Rare tracker (1 Jan 2027, modules/rares.lua): finds rare mobs near you from pfQuest's rare list, warns, marks, maps with the arrow, respawn timers
+  pfUI:UpdateConfigOptIn("rares", nil,           "enable",           "1", "0") -- new characters on, existing installs off (then the NEW glow)
+  pfUI:UpdateConfig("rares",      nil,           "alert",            "1")
+  pfUI:UpdateConfig("rares",      nil,           "sound",            "1")
+  pfUI:UpdateConfig("rares",      nil,           "soundid",          "alarm")
+  pfUI:UpdateConfig("rares",      nil,           "marker",           "1")
+  pfUI:UpdateConfig("rares",      nil,           "markicon",         "8")
+  pfUI:UpdateConfig("rares",      nil,           "alertgap",         "45")
+  pfUI:UpdateConfig("rares",      nil,           "autopin",          "0")
+  pfUI:UpdateConfig("rares",      nil,           "killtrack",        "1")
+  pfUI:UpdateConfig("rares",      nil,           "elites",           "1")
+  pfUI:UpdateConfig("rares",      nil,           "zoneonly",         "0")
+  pfUI:UpdateConfig("rares",      nil,           "share",            "1") -- realm-wide live timers over the bots (also needs Data sharing on)
   pfUI:UpdateConfig("flight",     nil,           "enable",           "1")
   pfUI:UpdateConfig("flight",     nil,           "width",            "420")
   pfUI:UpdateConfig("flight",     nil,           "thick",            "2")

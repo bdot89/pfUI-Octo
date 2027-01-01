@@ -250,6 +250,17 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.5.0
+
+**New files: close the game completely, then start it again.**
+
+- 🐉 **Rare mob tracker.** Finds rare mobs near you and helps you farm them. It reads the rare list that's already inside UpsiQuest — every rare on the server, the custom ones too — so there's nothing to set up. When one is near it warns you on screen, plays a sound, puts a raid marker on it for your group, pins its spots on the map and points an arrow at the nearest one; it also counts down respawns after a kill. And with **Data sharing** on it pools sightings and kills with the whole realm (and our roaming bots), so the list shows when a rare was **last killed and when it's due — live**, not just your own. Full control in **Quality of Life > Rare Tracker**, or type **/rares**. Already using UpsiUI? Switch it on there. Thank you, Fqte!
+- ⚙️ **One place for every DLL setting.** A new **DLLs** area in Quality of Life gathers everything SuperWoW, ClassicAPI, UnitXP, nampower and the gamepad can do — in our own sliders and tabs, with a row only for what your DLLs actually support. Includes coloured **target rings on the ground** and coloured **minimap dots**.
+- 🎨 **BigWigs colours and settings in our style.** Set BigWigs' bar and warning colours and its options from inside UpsiUI, themed to match.
+- ⚔️ **Don't have OctoBG? A page now shows what you're missing** and three ways to install it, right where the OctoBG tab would be.
+- 🗡️ **Damage meter: Power Overwhelming no longer inflates your DPS.** For Demonology warlocks, the damage Power Overwhelming does to your *own pet* was being counted as your damage, so your meter read higher than logs and other players'. Damage to your own pet (or yourself) now counts as friendly fire, not your damage — your numbers line up again. Thank you, Tom!
+- ⌨️ **Accept and decline quests with a key.** Set keys for **Accept quest** and **Decline / close quest** in the game's Key Bindings, under UpsiUI — handy if clicking the dialogue is hard on your hands. Thank you, JCriterio!
+
 ## 📜 New in 2.4.0
 
 - 🪓 **Proc check: find a weapon's internal cooldown.** A new tool for working out how often a weapon proc can really fire. Press **Watch**, hit a level 60 dummy for a few minutes, and it shows each proc's fires, how many a minute, and the shortest gap between two procs — which is about the internal cooldown. Open it from **Quality of Life**, or type **/upsiproc**. It stays asleep until you press Watch and keeps no list of every proc, so it costs nothing the rest of the time. Thank you, Ire!

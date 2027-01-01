@@ -36,6 +36,20 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bigwigs-options", "vanilla:t
     end
     return fn
   end
+  -- the same for a colour: get gives three or four numbers, set takes them (1 Jan 2027, user: "Big wigs also needs
+  -- implementing": its colours and typed settings were the two kinds our pages left out)
+  local function Colour(fn, handler, pass, r, g, b, a)
+    local self = type(fn) == "string" and handler or nil
+    if self then fn = self[fn] end
+    if type(fn) ~= "function" then return end
+    local arg = {}
+    if self then table.insert(arg, self) end
+    if pass ~= nil then table.insert(arg, pass) end
+    if r then for _, v in ipairs({ r, g, b, a or 1 }) do table.insert(arg, v) end end
+    local ok, x, y, z, w = pcall(fn, unpack(arg))
+    if ok then return tonumber(x), tonumber(y), tonumber(z), tonumber(w) end
+  end
+  BW.Colour = Colour
   local function Flag(node, field, handler)
     local v = node[field]
     if v == nil then return false end
@@ -81,7 +95,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bigwigs-options", "vanilla:t
       local n = e.node
       local h = n.handler or handler
       local pass = n.passValue
-      if not (Flag(n, "hidden", h) or Flag(n, "guiHidden", h)) then
+      -- (a bar's third and fourth colour hide themselves while it uses fewer: they stay, the slider beside them says how many)
+      if (n.type == "color" and type(n.hidden) ~= "boolean") or not (Flag(n, "hidden", h) or Flag(n, "guiHidden", h)) then
         local name = Plain(n.name or e.key)
         local desc = n.desc and Plain(n.desc) or nil
         local t = n.type
@@ -125,8 +140,23 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("bigwigs-options", "vanilla:t
             W.Dropdown(p, name, desc, opts,
               function() return Call(n.get, h, pass) end,
               function(v) Call(n.set, h, pass, v, true) end)
+          elseif t == "text" and n.set then
+            -- typed: a setting with a value shows it, a command (get = false) starts empty again after Enter
+            local usage = type(n.usage) == "string" and n.usage ~= "" and Plain(n.usage) or nil
+            W.Edit(p, name, (desc or name) .. (usage and ("\n|cffffd100" .. usage .. "|r") or ""),
+              function()
+                local v = n.get and Call(n.get, h, pass)
+                return v and tostring(v) or ""
+              end,
+              function(v) if n.get or v ~= "" then Call(n.set, h, pass, v, true) end end)
+          elseif t == "header" and n.name and name ~= "" and name ~= " " then
+            W.Note(p, "|cffffd100" .. name .. "|r")
+          elseif t == "color" then
+            W.Color(p, name, desc, function()
+              local r, g, b, a = Colour(n.get, h, pass)
+              return r or 1, g or 1, b or 1, n.hasAlpha and a or 1
+            end, function(r, g, b, a) Colour(n.set, h, pass, r, g, b, n.hasAlpha and a or 1) end)
           end
-          -- (typed text, colours and headers stay on /bw: nothing to click here)
         end
       end
     end

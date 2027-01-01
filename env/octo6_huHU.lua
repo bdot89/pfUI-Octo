@@ -14109,7 +14109,7 @@ add({
 ["Settings > System > Power & battery > Power mode > Best performance."] = "Gépház > Rendszer > Energiaellátás és akkumulátor > Energiaellátási mód > Legjobb teljesítmény.",
 ["Settings > Text & fonts: font, style (also 3D) and size for all text at once or for one place at a time. Also /fonts."] = "Beállítások > Szöveg és betűk: betűtípus, stílus (3D is) és méret minden szöveghez egyszerre vagy helyenként. Így is: /fonts.",
 ["Settings > Text & fonts: ready-made text looks for all of UpsiUI, fonts and sizes in one place."] = "Beállítások > Szöveg és betűk: kész szövegkinézetek az egész UpsiUI-hoz, betűtípusok és méretek egy helyen.",
-["Settings > UnitXP: camera, which nameplates show, no rain, targeting keys and a frame rate cap - with the new UnitXP_SP3 v93."] = "Beállítások > UnitXP: kamera, mely névtáblák látszanak, nincs eső, célzóbillentyűk és képkockakorlát - az új UnitXP_SP3 v93-mal.",
+["Quality of Life > DLLs > UnitXP: camera, which nameplates show, no rain, targeting keys and a frame rate cap - with the new UnitXP_SP3 v93."] = "Kényelmi funkciók > DLL-ek > UnitXP: kamera, mely névtáblák látszanak, nincs eső, célzóbillentyűk és képkockakorlát - az új UnitXP_SP3 v93-mal.",
 ["Settings every frame shares."] = "Minden keret közös beállításai.",
 ["Settings in your graphics card's own app - UpsiUI can't change these, so set them once by hand."] = "Beállítások a videokártyád saját alkalmazásában - ezeket az UpsiUI nem tudja módosítani, állítsd be őket egyszer kézzel.",
 ["Settings reset to defaults."] = "Beállítások visszaállítva az alapértelmezettre.",

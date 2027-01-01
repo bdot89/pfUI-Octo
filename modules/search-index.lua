@@ -218,72 +218,6 @@ Character window	The character and inspect windows' look: a dark title shade wit
 #C	Character window
 New character window look
 Move freely	Off: other windows open beside it, as in the game. On: it stays where you put it and others can open on top. Takes a reload.
-#P	stunitxp	UnitXP
-#C	
-UnitXP	Camera, nameplates, weather, targeting keys and a frame rate cap, from UnitXP_SP3.
-UnitXP_SP3 v93 is needed for this page
-#P	stnampower	nampower
-#C	
-nampower	The settings of nampower.dll: spell queueing (your next spell goes off with no gap from your ping), channels, ground spells, safety and chat bubbles. Saved by the game for all your characters.
-Back to nampower's defaults	Every setting on this page back to what nampower ships with.
-Spell queue	Press your next spell a little early and it goes off the moment the last one ends - no gap from your ping.
-#C	Spell queue
-Queue spells with a cast time	Frostbolt, Heal ... pressed during the last part of a cast go off right after it. nampower's default: on. (NP_QueueCastTimeSpells)
-Queue instant spells	Instants on the global cooldown, pressed just before it ends. nampower's default: on. (NP_QueueInstantSpells)
-Queue during channels	Spells pressed near the end of a channel wait for it (and channels can be queued). nampower's default: on. (NP_QueueChannelingSpells)
-Queue ground spells	Blizzard, Flamestrike, Rain of Fire ... queued too (cast at your cursor). nampower's default: on. (NP_QueueTargetingSpells)
-Queue on-swing spells	Heroic Strike, Cleave, Maul, Raptor Strike. Off by default since nampower 1.17.2. nampower's default: off. (NP_QueueOnSwingSpells)
-Queue spells coming off cooldown	A spell with only a moment of cooldown left waits for it instead of 'Spell is not ready yet'. nampower's default: on. (NP_QueueSpellsOnCooldown)
-Queue window	How long before a cast ends the next one can be queued. Bigger = easier, but a misclick is harder to take back. nampower's default: 500 ms. (NP_SpellQueueWindowMs)
-Cooldown window	How much cooldown may be left for a spell to be queued. nampower's default: 250 ms. (NP_CooldownQueueWindowMs)
-Ground spell window	The queue window for ground spells. nampower's default: 500 ms. (NP_TargetingQueueWindowMs)
-On-swing wait	After an on-swing spell, how long before the next on-swing spell can be queued. nampower's default: 500 ms. (NP_OnSwingBufferCooldownMs)
-#C	
-Channels	Drain Life, Arcane Missiles, Blizzard, Mind Flay, Tranquility ...
-#C	Channels
-Channel queue window	How long before a channel ends the next spell can be queued. nampower's default: 1500 ms. (NP_ChannelQueueWindowMs)
-End channels early by	This much of your ping is taken off the end of a channel, so the next spell starts sooner without losing the last tick. nampower's default: 75 %. (NP_ChannelLatencyReductionPercentage)
-A new spell stops the channel	Outside the queue window, casting stops your channel at once (the game's own way). Off = it waits. nampower's default: off. (NP_InterruptChannelsOutsideQueueWindow)
-Press twice to end it on the next tick	Press the same spell twice within 350 ms during a channel: it ends after its next tick. nampower's default: off. (NP_DoubleCastToEndChannelEarly)
-#C	
-Ground spells	Spells you aim on the ground with the green circle.
-#C	Ground spells
-Quick cast every ground spell	They land on your cursor at once, no circle to click. nampower's default: off. (NP_QuickcastTargetingSpells)
-Quick cast by pressing twice	Press a ground spell twice to cast it at the cursor (the game would cancel the circle instead). nampower's default: off. (NP_QuickcastOnDoubleCast)
-#C	
-Safety	Stops a few costly accidents.
-#C	Safety
-Right-click doesn't change target in combat	Turning the camera with the right mouse button no longer picks someone else in a fight. nampower's default: off. (NP_PreventRightClickTargetChange)
-Right-click doesn't attack PvP-flagged players	No accidental PvP flag from a right-click. nampower's default: off. (NP_PreventRightClickPvPAttack)
-No mounting with 32 buffs	With a full buff bar the mount aura can't land and you could not get off again: this blocks the mount instead. nampower's default: on. (NP_PreventMountingWhenBuffCapped)
-Spam protection	While the server answers your cast, more presses of it are ignored (spamming confuses the queue). nampower's default: on. (NP_SpamProtectionEnabled)
-Retry spells the server turned down	'Not ready yet' / 'another action in progress' from the server: tried again by itself. nampower's default: on. (NP_RetryServerRejectedSpells)
-#C	
-Chat bubbles	Speech bubbles over heads.
-#C	Chat bubbles
-Bubble distance	How far away chat bubbles are still drawn. nampower's default: 60 yd. (NP_ChatBubbleDistance)
-Bubbles for whispers	nampower's default: off. (NP_ChatBubblesWhisper)
-Bubbles for raid leader and warnings	nampower's default: off. (NP_ChatBubblesRaid)
-Bubbles for battleground chat	nampower's default: off. (NP_ChatBubblesBattleground)
-#C	
-Extras
-#C	Extras
-More on tooltips	Proc chance, internal cooldowns and item cooldowns on spell and item tooltips. nampower's default: on. (NP_EnableEnhancedTooltips)
-Raid marks when alone	Marks work for you even out of a group (only you see them). nampower's default: on. (NP_EnableLocalSetRaidTarget)
-Warlocks: keep Felguard / Doomguard autocast	Their autocast choices come back when you resummon or swap them. nampower's default: on. (NP_PreserveGreaterDemonAutocast)
-#C	
-Fine tuning (advanced)	Leave these alone unless you know why: nampower's defaults suit most connections.
-#C	Fine tuning (advanced)
-Smallest buffer	Added to each cast so the server never gets it too early. nampower adjusts it, never below this. nampower's default: 55 ms. (NP_MinBufferTimeMs)
-Buffer after off-GCD spells	Wait after each spell that isn't on the global cooldown. nampower's default: 100 ms. (NP_NonGcdBufferTimeMs)
-Biggest buffer step	How much the buffer may grow each time the server turns a cast down. nampower's default: 30 ms. (NP_MaxBufferIncreaseMs)
-Tune the buffer from your ping	Uses your latency and the server's timings to set the buffer. nampower's default: off. (NP_OptimizeBufferUsingPacketTimings)
-Newer off-GCD spell replaces the queued one	Two off-GCD spells of the same kind: the last one pressed goes. nampower's default: off. (NP_ReplaceMatchingNonGcdCategory)
-#C	
-Unit events (advanced)	nampower can send health / mana / aura events for every unit around you by GUID. In crowds that is a lot of events.
-#C	Unit events (advanced)
-Unit events by GUID	Health, mana and aura events for every unit near you, named by GUID (like SuperWoW). Add-ons that track any unit by GUID (DoT trackers, auto markers) want this. nampower's default: on. (NP_EnableUnitEventsGuid)
-Filter the busiest GUID events	Keeps the GUID events but drops the ones that fire hundreds of times a second in raids (they have their own _GUID events). Keep it on. nampower's default: on. (NP_EnableUnitEventsGuidFiltering)
 #P	stmovers	Move anything
 #C	
 Move anything	Layout mode moves UpsiUI's frames. With Move anything the game's own frames - quest tracker, battleground score, raid warnings, error text, zone name, item link tooltip - and any frame of any add-on you pick get boxes too, with the same snapping, sizes and hiding. Game windows move when you drag them.
@@ -2301,6 +2235,334 @@ Say what was learned	A line in chat with the talents learned.
 Paste a build	From octowow.st/talents.
 #C	Paste a build
 Link or code	Paste the link of a build from the OctoWoW talent calculator (its Share button), or just the code after points=. It goes into the plan learned now.
+#P	dlls	DLLs
+#C	
+DLLs	Small files beside the game that give it new abilities. Each one has its own page here with everything it can do. All of them are optional, and every setting starts as the game comes.
+Pick one	A grey line under a name means it is not in your game.
+Versions	Old ones are a common cause of crashes.
+#C	Versions
+Check my versions	Which ones you have, and whether they are up to date.
+#P	dllsuper	SuperWoW
+#C	
+SuperWoW	Everything SuperWoW lets you set. What UpsiUI uses it for (focus, casts of everyone around you) works by itself.
+Back to normal	Every setting on this page as the DLL comes.
+Camera and target	What you see, and what your clicks hit.
+#C	Camera and target
+Field of view	How wide the camera sees. 90 is the game's own. Takes a reload.
+Target circle	The circle on the ground under your target. The full circles need SuperWoW's own picture pack: if the circle is gone, pick one of the other two.
+Sparkles on loot	Things you can loot sparkle.
+#C	
+Nameplates make room	How nameplates move when they would cover each other.
+#C	Nameplates make room
+Movement	Overlap is the same as "Overlap - no jumping" on the Nameplates page.
+#C	
+Speech bubbles	Bubbles over heads, for more kinds of chat.
+#C	Speech bubbles
+Bubbles for creatures	What creatures and bosses say.
+More bubbles	Whispers, raid, battlegrounds and the distance: nampower sets those, on its page.
+#C	
+Sound
+#C	Sound
+Sound in the background	The game keeps its sound while another window is in front.
+More sounds at once	64 sounds at the same time instead of 12. In very busy fights it can crash the game on some computers.
+Window and button sounds	How loud the sounds of windows and buttons are.
+Nameplate distance	How far away nameplates show: the Nameplates page.
+Healing numbers	SuperWoW's healing numbers: Combat Text, "The game's own numbers".
+Auto loot	The Auto Loot page.
+#P	dllcapi	ClassicAPI
+#C	
+ClassicAPI	Camera, nameplates and small helpers from ClassicAPI. Targeting and gamepads have pages of their own.
+Back to normal	Every setting on this page as the DLL comes.
+Calm camera	For anyone who gets dizzy.
+#C	Calm camera
+Keep my character in the middle	On switches off most of the action camera below.
+No camera moves of its own	The camera moves only when you move it. Also stops "Over the shoulder".
+Soft up and down	Jumps and stairs shake the camera less. Needs "No camera moves of its own".
+Look round things in the way	The camera looks for a clear view past a pillar or a tree instead of jumping close.
+How far to look round
+Shaking windows	How strongly windows may shake. 0 = never.
+#C	
+Action camera	A camera that plays along. Each one works by itself.
+#C	Action camera
+Over the shoulder	Your character stands to the side. Left of 0 = the other shoulder.
+Lower your character	More of the way ahead on the screen, less of the ground behind you.
+Move with the head	The camera follows your character's head a little. 0 = off.
+Turn to my enemy	The camera turns towards the enemy you have targeted.
+To my enemy: sideways	How far it turns.
+To my enemy: up and down	How far it tilts.
+Turn to who I talk to	The camera turns towards the person whose window is open.
+To who I talk to: sideways	How far it turns.
+To who I talk to: up and down	How far it tilts.
+#C	
+Camera that follows	Where the camera turns by itself while you run.
+#C	Camera that follows
+Follow my target	The camera turns to your target instead of where you run. UnitXP has its own ("Turn to my target"): this one switches that off.
+Only in combat	Following your target only while you fight.
+Also in PvP	Following your target in PvP too.
+Pulled along	The camera trails behind you as if on a stick.
+Turning speed	0 = it does not turn sideways by itself.
+Tilting speed	0 = it does not tilt by itself.
+Tilt on slopes	How much hills tilt the camera.
+Look down by	The angle it settles at.
+Leave small tilts alone	Tilts smaller than this stay as they are.
+Turn me to the camera	Past this angle your character turns to where the camera looks when you move. 0 = never.
+#C	
+Which nameplates there are	A nameplate switched off here is never made, so it costs nothing.
+#C	Which nameplates there are
+Enemy pets
+Enemy guardians	Creatures a player called that act by themselves.
+Enemy totems
+Friendly pets
+Friendly guardians
+Friendly totems
+Friends' names in class colours	For the game's own nameplates. UpsiUI's have this on the Nameplates page.
+#C	
+Room between nameplates	Nameplates that move apart. "Overlap - no jumping" on the Nameplates page switches this off.
+#C	Room between nameplates
+Room sideways	Smaller = closer together.
+Room up and down	Smaller = closer together.
+#C	
+Less clicking	The game does it for you when a spell or action needs it.
+#C	Less clicking
+Get off the mount	When you cast or attack. Never on a flight path.
+Stand up	When you cast while you sit.
+Leave the form	When a spell cannot be cast in your form.
+Ground spells never too far	A ground spell cast at your cursor lands at the farthest spot in reach instead of failing.
+#C	
+Cursor, tooltips and numbers
+#C	Cursor, tooltips and numbers
+Cursor shows what it is	An anvil for repairs, ! and ? for quests, a hook for your bobber.
+No set names on items	Leaves out the tooltip line with the equipment sets an item is in.
+Commas in big numbers	1,234,567 instead of 1234567.
+#C	
+Frame rate
+#C	Frame rate
+On the loading screen	Lower = the computer draws less and loads faster.
+Cap the frames	A cap a little under your screen's Hz keeps the computer cool.
+Most frames a second
+Cap in the background	While another window is in front.
+Most in the background
+#C	
+ClassicAPI's combat log	What ClassicAPI writes and keeps while combat logging is on.
+#C	ClassicAPI's combat log
+Write the details	Health, power and place with each line. Bigger files.
+Write movement too	Everyone's steps in a second file. Much bigger files.
+Keep in memory	How long old lines stay. Longer = more memory.
+Look of nameplates	Size, colours and how see-through they are: the Nameplates page.
+ClassicAPI's meter	Its damage meter: the Meters page.
+Behind my character	Turns the camera back behind your character.
+#P	dlltarget	Targeting
+#C	
+Targeting	Who the Tab key picks, and action targeting: look at somebody and your spells go there. From ClassicAPI.
+Back to normal	Every setting on this page as the DLL comes.
+The Tab key	Who Tab picks, and in which order.
+#C	The Tab key
+Smarter Tab	Picks by who matters most, not only by who is nearest. The rules below need it.
+While you fight
+In PvP	In duels, free-for-all areas and battlegrounds.
+Nothing but PvP targets	With "All PvP targets first": Tab skips everything else in PvP.
+When nobody fits
+Go on from who I clicked	Off: Tab starts again from the best one.
+Look at who is in front	Enemies out of combat are left out only while one in combat is in front of you.
+Reach in front
+Reach behind	How near somebody behind you must be.
+Forget the game's pick for	So long a target the game picked does not count as your last one.
+#C	
+Targets the game picks
+#C	Targets the game picks
+Target who attacks me	When you have no target.
+Target who my spell hits	With action targeting: the enemy your spell landed on becomes your target.
+Target who I heal	The same for friends.
+Keep targets the game picked	Off: they change as easily as action targets.
+Stop attacking on a new target	Off: your attack moves on to the new target.
+#C	
+Action targeting	Look at somebody and your spells go there, no click needed.
+#C	Action targeting
+Enemies
+Friends
+People and things to use	For the Interact key.
+Make it my target	With no target of your own, the one you look at becomes it.
+While I have a target
+My own target counts first
+Enemies: where
+Friends: where
+Things to use: where
+Enemies: how far	0 = off.
+Friends: how far	0 = off.
+Things to use: how far
+Strict distance	Things past it do not count, even if you could use them already.
+#C	
+What you see of it	How action targeting shows who it picked.
+#C	What you see of it
+Mark on enemies
+Mark on friends
+Mark on things to use
+Always a mark	Also where the game shows something else already.
+Mark size on nameplates	0 = no mark.
+Mark size without a nameplate
+Nameplate for the enemy	Shows it even while enemy nameplates are off.
+Nameplate for the friend	Shows it even while friendly nameplates are off.
+Nameplate for people to use
+Tooltip for the enemy
+Tooltip for the friend
+Tooltip for things to use
+Tooltip for my target
+Tooltip stays for	0 = until you look away.
+#P	dllpad	Gamepad
+#C	
+Gamepad	Play with a controller. From ClassicAPI; your buttons are in the game's Key Bindings menu like any key.
+Back to normal	Every setting on this page as the DLL comes.
+#C	Gamepad
+Use a gamepad
+Run where the stick points	Off: eight directions, as with the keyboard.
+Walk until	Push the stick further than this to run.
+Turn with the camera
+Turn on the spot	The stick turns you instead of moving you sideways. 0 = off.
+Rumble
+Light in my faction's colour
+#C	
+Buttons	Buttons that act as a key or a mouse button.
+#C	Buttons
+Shift
+Ctrl
+Alt
+Left click	While the stick moves the cursor.
+Right click	While the stick moves the cursor.
+A short press counts up to	Shift, Ctrl and Alt buttons let go sooner than this act as a button of their own.
+#C	
+Camera stick
+#C	Camera stick
+Sideways speed
+Up and down speed
+#C	
+Cursor	The cursor, moved with the stick.
+#C	Cursor
+By itself in windows	The cursor comes when a window needs it.
+On the login screen
+For ground spells
+Jumping ends it
+Speed at the start
+Gets faster by
+Top speed
+Height of the aim point	While the cursor is hidden: 0% is the bottom of the screen, 100% the top.
+#C	
+Touchpad	For controllers with one.
+#C	Touchpad
+Moves the cursor
+Speed
+Only a tap clicks	Off: pressing it down clicks too.
+A tap is a right click
+A tap is shorter than
+#P	stnampower	nampower
+#C	
+nampower	The settings of nampower.dll: spell queueing (your next spell goes off with no gap from your ping), channels, ground spells, safety and chat bubbles. Saved by the game for all your characters.
+Back to nampower's defaults	Every setting on this page back to what nampower ships with.
+Spell queue	Press your next spell a little early and it goes off the moment the last one ends - no gap from your ping.
+#C	Spell queue
+Queue spells with a cast time	Frostbolt, Heal ... pressed during the last part of a cast go off right after it. nampower's default: on. (NP_QueueCastTimeSpells)
+Queue instant spells	Instants on the global cooldown, pressed just before it ends. nampower's default: on. (NP_QueueInstantSpells)
+Queue during channels	Spells pressed near the end of a channel wait for it (and channels can be queued). nampower's default: on. (NP_QueueChannelingSpells)
+Queue ground spells	Blizzard, Flamestrike, Rain of Fire ... queued too (cast at your cursor). nampower's default: on. (NP_QueueTargetingSpells)
+Queue on-swing spells	Heroic Strike, Cleave, Maul, Raptor Strike. Off by default since nampower 1.17.2. nampower's default: off. (NP_QueueOnSwingSpells)
+Queue spells coming off cooldown	A spell with only a moment of cooldown left waits for it instead of 'Spell is not ready yet'. nampower's default: on. (NP_QueueSpellsOnCooldown)
+Queue window	How long before a cast ends the next one can be queued. Bigger = easier, but a misclick is harder to take back. nampower's default: 500 ms. (NP_SpellQueueWindowMs)
+Cooldown window	How much cooldown may be left for a spell to be queued. nampower's default: 250 ms. (NP_CooldownQueueWindowMs)
+Ground spell window	The queue window for ground spells. nampower's default: 500 ms. (NP_TargetingQueueWindowMs)
+On-swing wait	After an on-swing spell, how long before the next on-swing spell can be queued. nampower's default: 500 ms. (NP_OnSwingBufferCooldownMs)
+#C	
+Channels	Drain Life, Arcane Missiles, Blizzard, Mind Flay, Tranquility ...
+#C	Channels
+Channel queue window	How long before a channel ends the next spell can be queued. nampower's default: 1500 ms. (NP_ChannelQueueWindowMs)
+End channels early by	This much of your ping is taken off the end of a channel, so the next spell starts sooner without losing the last tick. nampower's default: 75 %. (NP_ChannelLatencyReductionPercentage)
+A new spell stops the channel	Outside the queue window, casting stops your channel at once (the game's own way). Off = it waits. nampower's default: off. (NP_InterruptChannelsOutsideQueueWindow)
+Press twice to end it on the next tick	Press the same spell twice within 350 ms during a channel: it ends after its next tick. nampower's default: off. (NP_DoubleCastToEndChannelEarly)
+#C	
+Ground spells	Spells you aim on the ground with the green circle.
+#C	Ground spells
+Quick cast every ground spell	They land on your cursor at once, no circle to click. nampower's default: off. (NP_QuickcastTargetingSpells)
+Quick cast by pressing twice	Press a ground spell twice to cast it at the cursor (the game would cancel the circle instead). nampower's default: off. (NP_QuickcastOnDoubleCast)
+#C	
+Safety	Stops a few costly accidents.
+#C	Safety
+Right-click doesn't change target in combat	Turning the camera with the right mouse button no longer picks someone else in a fight. nampower's default: off. (NP_PreventRightClickTargetChange)
+Right-click doesn't attack PvP-flagged players	No accidental PvP flag from a right-click. nampower's default: off. (NP_PreventRightClickPvPAttack)
+No mounting with 32 buffs	With a full buff bar the mount aura can't land and you could not get off again: this blocks the mount instead. nampower's default: on. (NP_PreventMountingWhenBuffCapped)
+Spam protection	While the server answers your cast, more presses of it are ignored (spamming confuses the queue). nampower's default: on. (NP_SpamProtectionEnabled)
+Retry spells the server turned down	'Not ready yet' / 'another action in progress' from the server: tried again by itself. nampower's default: on. (NP_RetryServerRejectedSpells)
+#C	
+Chat bubbles	Speech bubbles over heads.
+#C	Chat bubbles
+Bubble distance	How far away chat bubbles are still drawn. nampower's default: 60 yd. (NP_ChatBubbleDistance)
+Bubbles for whispers	nampower's default: off. (NP_ChatBubblesWhisper)
+Bubbles for raid leader and warnings	nampower's default: off. (NP_ChatBubblesRaid)
+Bubbles for battleground chat	nampower's default: off. (NP_ChatBubblesBattleground)
+#C	
+Extras
+#C	Extras
+More on tooltips	Proc chance, internal cooldowns and item cooldowns on spell and item tooltips. nampower's default: on. (NP_EnableEnhancedTooltips)
+Raid marks when alone	Marks work for you even out of a group (only you see them). nampower's default: on. (NP_EnableLocalSetRaidTarget)
+Warlocks: keep Felguard / Doomguard autocast	Their autocast choices come back when you resummon or swap them. nampower's default: on. (NP_PreserveGreaterDemonAutocast)
+#C	
+Fine tuning (advanced)	Leave these alone unless you know why: nampower's defaults suit most connections.
+#C	Fine tuning (advanced)
+Smallest buffer	Added to each cast so the server never gets it too early. nampower adjusts it, never below this. nampower's default: 55 ms. (NP_MinBufferTimeMs)
+Buffer after off-GCD spells	Wait after each spell that isn't on the global cooldown. nampower's default: 100 ms. (NP_NonGcdBufferTimeMs)
+Biggest buffer step	How much the buffer may grow each time the server turns a cast down. nampower's default: 30 ms. (NP_MaxBufferIncreaseMs)
+Tune the buffer from your ping	Uses your latency and the server's timings to set the buffer. nampower's default: off. (NP_OptimizeBufferUsingPacketTimings)
+Newer off-GCD spell replaces the queued one	Two off-GCD spells of the same kind: the last one pressed goes. nampower's default: off. (NP_ReplaceMatchingNonGcdCategory)
+#C	
+Unit events (advanced)	nampower can send health / mana / aura events for every unit around you by GUID. In crowds that is a lot of events.
+#C	Unit events (advanced)
+Unit events by GUID	Health, mana and aura events for every unit near you, named by GUID (like SuperWoW). Add-ons that track any unit by GUID (DoT trackers, auto markers) want this. nampower's default: on. (NP_EnableUnitEventsGuid)
+Filter the busiest GUID events	Keeps the GUID events but drops the ones that fire hundreds of times a second in raids (they have their own _GUID events). Keep it on. nampower's default: on. (NP_EnableUnitEventsGuidFiltering)
+#P	stunitxp	UnitXP
+#C	
+UnitXP	Camera, nameplates, weather, targeting keys and a frame rate cap, from UnitXP_SP3.
+UnitXP_SP3 v93 is needed for this page
+#P	dllrings	Rings & dots
+#C	
+Rings & dots	Coloured rings on the ground under your target and round you (DucielPerf), and coloured dots on the minimap (VanillaHelpers). All of it is off until you pick it.
+The rings need DucielPerf
+Ring under your target	Lies on the ground and follows your target.
+#C	Ring under your target
+For
+Size	From the middle to the line.
+Colour
+My own colour	Counts when "My own colour" is picked.
+Style
+Line strength
+Fill	How strongly the inside is coloured. 0 = only the line.
+Only in combat
+#C	
+Ring round you	Shows a distance: 5 for melee, 8 or 10 to stand apart, 30 for most spells.
+#C	Ring round you
+Distance	From you to the line.
+Colour
+My own colour	Counts when "My own colour" is picked.
+Style
+Line strength
+Fill	How strongly the inside is coloured. 0 = only the line.
+Only in combat
+Show both for 10 seconds	Also while they are off. The one under your target needs a target.
+#C	
+The dots need VanillaHelpers
+Your group on the minimap	Coloured dots for the people in your party or raid. They change once somebody has been near you.
+#C	Your group on the minimap
+Dots
+Dot size
+#C	
+People and things on the minimap	A dot in a colour you pick for everything of that kind near you.
+#C	People and things on the minimap
+Mailboxes
+Bankers
+Auctioneers
+Flight masters
+Innkeepers
+Repairs
+Trainers
+Vendors
+Brainwashing device
+Size of these dots
 #P	addonskin	Skin any add-on
 #C	
 Skin any add-on	Give another add-on's window UpsiUI's look: its background, border, buttons, ticks, drop-downs, scroll bars, sliders, tabs and text.
@@ -2712,6 +2974,13 @@ Export / import	Export writes every setting as text; copy it (Ctrl+C) and give i
 #C	Export / import
 Export
 Import
+#P	octobginfo	OctoBG
+#C	
+OctoBG	OctoBG is a separate add-on by the maker of UpsiUI: everything for battlegrounds and world PvP. It is free. With it installed this section holds its settings.
+OctoBG is not installed
+What you are missing
+How to install it	Pick one of the three ways. All of them keep your UpsiUI settings.
+After that
 #P	mmmap	Minimap
 #C	
 Minimap	The map's look: a ready-made look, its shape, border, size and opacity, the side bar for its buttons and the spell art around it. Buttons and texts round it are on "Buttons and text".
@@ -4440,6 +4709,39 @@ Add to Cooldowns	Any spell of your spell book (also ones with no cooldown, to se
 By name	The exact name of a spell, an item, a macro or an effect; Enter adds it. An item if you carry or wear it, a spell if it is in your spell book, a macro if you have one by that name, else an effect (a proc) followed by its name.
 #C	
 The picked icon	Click an icon in the preview (or Settings in the list) to pick it.
+#P	rares	Rare tracker
+#C	
+Rare tracker	Finds rare mobs near you and helps you farm them. It reads UpsiQuest's own rare list - every rare on the realm, with its spawn spots and respawn time - so there is nothing to set up. When a rare's nameplate is in range it warns you; it can put a raid marker on it, show its spots on the map with UpsiQuest's arrow pointing the way, and remember when you killed it so it can count down the respawn. /rares
+Warn me	What happens when a rare comes into range.
+#C	Warn me
+Warn when a rare is near	A message on screen and in chat the moment a rare's nameplate is in range.
+Play a sound	Play a sound with the warning.
+Alert sound	Which sound to play.
+Play the sound	Hear the chosen alert sound now.
+Put a raid marker on it	When you are in a group and the rare is your target, mark it so the group can see it. It never moves a marker you set yourself.
+Which marker	The raid icon to use.
+Seconds between warnings	How long to wait before warning about the same rare again.
+#C	
+Map and arrow	Show a rare's spots on the world map and minimap, and point UpsiQuest's arrow at the nearest. The arrow needs UpsiQuest's own arrow turned on.
+#C	Map and arrow
+Point me to a rare when it is near	When a rare comes into range, put its spots on the map and aim the arrow at it.
+Arrow to the next one	Point the arrow at the tracked rare that is due back soonest. Also /rares due.
+Clear rare pins	Take the rare spots and arrow off the map. Also /rares clean.
+#C	
+Tracking	Remember when rares die so you know when to come back.
+#C	Tracking
+Count down the respawn	When you kill a rare, remember it and count down until it is back. Shown in the list.
+Open the rare list	List the rares you are tracking with their respawn countdowns. Also /rares.
+#C	
+Share with the realm	Pool sightings and kills with everyone on the realm, and the roaming bots, so the list and map show when a rare was last killed and when it is due - live, not just your own. Needs Data sharing turned on.
+#C	Share with the realm
+Share rare timers with the realm	Report the rares you see and kill, and show everyone's live timers in the list. Needs Data sharing turned on (the button below); nothing is shared without it.
+Open Data sharing	Data sharing must be on for realm rare timers - it is how the realm bot is reached.
+#C	
+What counts	Which rares to bother with.
+#C	What counts
+Also warn for rare-elites	Rare-elites as well as ordinary rares. Off = ordinary rares only.
+Only this zone's rares	Only warn and track rares that belong to the zone you are in. Off = any rare near you.
 #P	rinsegeneral	OctoRinse
 #C	
 OctoRinse	Strips debuffs off your group with one key: the most important first, the right spell, the right player, in range. UpsiRinse built into UpsiUI, with its boss lists. Every UpsiRinse setting is here.
@@ -5353,6 +5655,8 @@ Disable Module custom
 Disable Module custommedia
 Disable Module demo-options
 Disable Module dll-check
+Disable Module dll-extras
+Disable Module dll-options
 Disable Module dots-options
 Disable Module dots-target
 Disable Module easteregg
@@ -5429,6 +5733,7 @@ Disable Module octo-new
 Disable Module octo-options
 Disable Module octo-windows
 Disable Module octoaccounts
+Disable Module octobg-info
 Disable Module octoboards
 Disable Module octoboards-window
 Disable Module octolazy-options
@@ -5476,6 +5781,8 @@ Disable Module raidpets
 Disable Module raidtools
 Disable Module range
 Disable Module range-options
+Disable Module rares
+Disable Module rares-options
 Disable Module rinse-options
 Disable Module roll
 Disable Module screens-share

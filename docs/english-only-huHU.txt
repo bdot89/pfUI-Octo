@@ -316,6 +316,7 @@ Pull 3
 Pull 5
 Pummel
 Purple Lotus
+Radar
 Ragefire Chasm
 Ragnaros
 Ragnaros: By fire be purged!
