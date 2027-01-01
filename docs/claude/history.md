@@ -2940,7 +2940,10 @@ User: "add the mail history and C.O.D. rules now", then "make sure he is credite
   sighting/kill as pfOS "rs" (zone^id^x^y^s|k, throttled 30 s); R.AskRealm asks the realm bot "rare^get^<zone>" on zone change (throttled 60 s/zone);
   R.Receive reads "~LK~rare^<zone>^id:killedAgo:seenAgo;..." into R.realm; R.RealmDueIn + R.Line show "realm: due in ...". Mirrors OctoLink exactly.
   SERVER HALF (deploy on Hetzner, see 3 - Boards\DEPLOY-rare-timers.md): schema.sql rare_timers; worker.py pfOS "rs" ingest + link-rares.txt writer (+ SQL/
-  ORDER/TABLES); LinkDesk.scala "rare" case reads link-rares.txt and replies. NOT deployed yet - the addon ships ready and lights up once the server is live.
+  ORDER/TABLES); LinkDesk.scala "rare" case reads link-rares.txt and replies. DEPLOYED to Hetzner 1 Jan 2027 (server worker.py is DIVERGED from the
+  PC copy - has KoS/watch_chat/char-link features the PC lacks, so only the rare additions were applied to the server's OWN copy, never overwritten;
+  bot jar rebuilt with bundled JDK17 + Maven under "4 - Bots\build", scp'd to bridge/wowchat/wowchat.jar, octo-bot@* restarted). Round-trip tested:
+  insert rare -> per-realm bot inbox (Y'Shaarj / N'Zoth isolated) -> stable hash, no churn. Awaiting a live player with Data sharing on to exercise it.
 - tests\rares.lua (43 checks incl. the realm report/ask/receive/due-in). Opt-in: new chars ON, existing OFF + NEW glow 2.5.0. RU + HU done.
 
 ### Damage meter: Power Overwhelming no longer inflates DPS (1 Jan 2027, NOT seen in game, released 2.5.0; Discord - Tom)
