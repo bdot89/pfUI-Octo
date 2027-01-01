@@ -250,6 +250,11 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.7.0
+
+- 🪓 **Proc check: clearer, better looking, and it catches every weapon proc now.** It was missing damage procs because of how it looked spell names up — fixed, so axe procs like **Decapitate** show up reliably (there's a built-in list of known procs too). Click a proc and the panel now **leads with the answer** — a big, plain **"Internal cooldown → 2.0s"** (or "need a few more procs" when it's too early to tell). Buffs you *cast yourself* (Battle Shout, auras, seals…) no longer clutter the list. Tidier window: gold title, lined-up columns, clearer rows.
+- 📊 **Save a run and compare gear setups.** Watch a proc, press **Save** and name it ("With Ring"), swap gear, and Save again. Hit **Compare** to see one proc lined up across *Now* and every saved setup — **green means it procs more per minute**. Great for answering "does this actually proc more with that item?". Saved per character, survives a reload. Thank you, Ire!
+
 ## 📜 New in 2.6.0
 
 - 🪓 **Proc check now catches damage procs too, and shows everything about a proc.** Before, it only found procs that put a *buff* on you (Crusader and the like). Now it also reads the combat log for weapon procs that just deal damage and leave no buff — like a **Decapitate** axe proc — by spotting your own hits from spells that aren't in your spellbook. Click any proc in the list to see **all** its numbers: fires, procs per minute, internal cooldown (shortest gap), longest and average gap, and — for a damage proc — total damage, average hit, biggest and smallest hit, crit rate and last hit. It still sleeps until you press Watch and keeps no list of every hit, so it costs nothing the rest of the time. Open it from **Quality of Life**, or type **/upsiproc**. Thank you, Ire!

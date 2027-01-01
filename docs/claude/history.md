@@ -2953,7 +2953,7 @@ User: "add the mail history and C.O.D. rules now", then "make sure he is credite
   adds a Power Overwhelming onto a merged pet and checks damage is unchanged while ff + taken rise. The quest-accept/decline keybind (octolazy.lua +
   Bindings.xml, JCriterio) also wired + shipped in 2.5.0.
 
-### BigWigs' own settings in Russian and Hungarian (1 Jan 2027, NOT seen in game, NOT released; user: "Translate them")
+### BigWigs' own settings in Russian and Hungarian (1 Jan 2027, NOT seen in game, released 2.6.0; user: "Translate them")
 - The BigWigs pages draw BigWigs' own English. All of it (1,969 texts: core, 48 plugins, every raid and battleground module) is in docs\bigwigs-texts.txt,
   written by `perl tools/BigWigsTexts.pl` (runs BigWigs' files with stand-ins, tools\BigWigsTexts.lua; says what is new). Run it after every BigWigs update.
 - Words: env\octo8_ruRU.lua + env\octo8_huHU.lua (about 1,650 each; the rest comes from `%s` lines and the game's own names pack). MakeLangPack.pl puts
@@ -2963,3 +2963,17 @@ User: "add the mail history and C.O.D. rules now", then "make sure he is credite
 - Hungarian: names of bosses, spells and zones stay English. Names with no official Russian are our own: Эззел Темновар, Командир стаи Акселус ...
 - What BigWigs calls out in a fight is not part of this. New dictionary file = .gitattributes, Publish-Launcher.ps1 $drop, Missing.lua.
 - tests\bigwigs-words.lua (in run.lua): every listed text in both languages, no lost %s / new line, no half English, nothing kept without BigWigs.
+
+### Proc check: damage procs, then a rebuild - clearer, better looking, save + compare (1 Jan 2027, NOT seen in game, released 2.6.0 then 2.7.0; Ire: "not tracking the weapon's decapitate procs" / "compare it with and without other items")
+- 2.6.0: damage procs (a proc with no buff, e.g. a "Decapitate" axe) read from the combat log - nampower SPELL_DAMAGE_EVENT_SELF, else ClassicAPI's log; a hit
+  is a proc when its spell is NOT in your spellbook (PW.ReadBook / PW.HitProc), white/ranged/thrown in PW.HITIGNORE. Detail panel with every number (PW.Detail).
+- 2.7.0 fix: it showed NO damage procs in game because the spell-name resolver never tried GetSpellInfo (the call OctoWoW has). Added it first in PW.SpellName,
+  plus a "Proc #id" fallback so an unnamed proc still shows, plus PW.KNOWN[id] / PW.KNOWNNAME (hard-coded known procs, e.g. Decapitate always counts).
+- 2.7.0 clarity: buffs you CAST (in your spellbook: Battle Shout, auras, seals) are no longer counted (PW.Scan skips PW.book). The detail LEADS with the answer -
+  PW.Verdict: a big "Internal cooldown <n>s", or a plain sentence ("need a few more procs") when too early. "Internal cooldown" moved out of the grid to the headline.
+- 2.7.0 looks: window 360x504, gold title, right-aligned Fires / /min / ~CD columns, row highlight, divider lines.
+- 2.7.0 save + compare: PW.Save(name) snapshots the run (summary only, tiny) into pfUI_cache.procwatch[char] (account cache, per-character key; not UpsiUI_char,
+  which folder.lua can overwrite). PW.Compare(key) lines one proc up across Now + every setup; PW.AllKeys for the picker; Compare button toggles PW.mode.
+  Name box (UpsiProcName EditBox) for "With Ring" etc. Green = more procs/min than the live run.
+- New texts (note, Proc, Setup, name-box, two compare lines) in env\octo7_ruRU + huHU ("Proc" -> HU "Prokk" so it differs). tests\procwatch.lua: 71 checks incl a
+  window build/drive smoke test (list + compare + empty). Full suite + Missing.pl ru/hu clean.

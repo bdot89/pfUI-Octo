@@ -30,7 +30,7 @@ local SEED = {
     text = "Coloured rings on the ground under your target and round you, and coloured dots on the minimap (Quality of Life > DLLs > Rings & dots)." },
   { id = "bwcolours", page = "bigwigs", ver = "2.5.0",
     text = "BigWigs: the colours of its bars and messages can be picked here now, and its typed settings too (BigWigs)." },
-  { id = "proccheck", page = "qolgeneral", card = "Proc check", ver = "2.6.0",
+  { id = "proccheck", page = "qolgeneral", card = "Proc check", ver = "2.7.0",
     text = "Proc check: find a weapon proc's internal cooldown - press Watch and attack a dummy, and it works out the fires, the rate and the shortest gap for you. Catches buff procs (Crusader) and damage procs (like Decapitate). Quality of Life, or /upsiproc." },
   { id = "friendgroups", page = "qolgeneral", label = "Friend groups", ver = "2.3.1",
     text = "Sort your friends list into your own groups, folded with a click." },

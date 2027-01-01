@@ -85,11 +85,24 @@ ok(near(PW.procs["hit:Decapitate"].gap, 4), "the shortest gap between hit procs 
 ok(PW.procs["hit:Decapitate"].kind == "hit", "a hit proc is marked as a hit")
 ok(PW.HITIGNORE["Auto Shot"] and PW.HITIGNORE["Throw"], "white / ranged / thrown attacks are ignored")
 
--- the book is not read yet: nothing counts, so your abilities don't all look like procs
+-- the book is not read yet: an unknown spell does not count, so your abilities don't all look like procs
 PW.Reset()
 PW.book, PW.bookSize = {}, 0
-PW.HitProc("Decapitate", "i", 500)
-ok(PW.procs["hit:Decapitate"] == nil, "with no spellbook read, a hit is not counted")
+PW.HitProc("Some Strike", "i", 500)
+ok(PW.procs["hit:Some Strike"] == nil, "with no spellbook read, an unknown hit is not counted")
+
+-- a KNOWN proc (by name) always counts, even before the book is read
+PW.Reset()
+PW.book, PW.bookSize = {}, 0
+PW.HitProc("Decapitate", "i", 500, 200, false)
+ok(PW.procs["hit:Decapitate"] and PW.procs["hit:Decapitate"].n == 1, "a known proc (Decapitate) counts even before the book is read")
+
+-- the spell-name resolver: our hardcoded PW.KNOWN list first, then the client's GetSpellInfo
+PW.KNOWN[99001] = { "Test Proc", "ti" }
+local kn, ki = PW.SpellName(99001)
+ok(kn == "Test Proc" and ki == "ti", "PW.KNOWN gives a name + icon with no client help")
+GetSpellInfo = function(id) if id == 99002 then return "Clientside Proc", 0, "ci" end end
+ok(PW.SpellName(99002) == "Clientside Proc", "PW.SpellName reads the client's GetSpellInfo (the call OctoWoW has)")
 
 -- a buff proc and a hit proc of the same name are kept apart (different keys)
 PW.Reset()
@@ -140,8 +153,44 @@ PW.attack = 60
 ok(PW.Stat("Crusader").hits == 0, "a buff proc records no damage hits")
 local BL = {}
 for _, row in ipairs(PW.Detail("Crusader")) do BL[row.l] = row.v end
-ok(BL["Fires"] and BL["Procs per minute"] and BL["Internal cooldown"], "buff proc detail has the basics")
+ok(BL["Fires"] and BL["Procs per minute"] and BL["Longest gap"], "buff proc detail has the basics")
 ok(BL["Total damage"] == nil and BL["Crit rate"] == nil, "buff proc detail leaves out the damage lines")
+ok(BL["Internal cooldown"] == nil, "internal cooldown is the headline now, not a grid row")
+
+-- Verdict: the one plain line the detail leads with (nil = show the number instead)
+PW.Reset(); PW.book, PW.bookSize = {}, 1
+PW.HitProc("Q", "i", 1); PW.HitProc("Q", "i", 2)
+ok(PW.Verdict("hit:Q") == "Keep attacking - need a few more procs.", "too few procs: verdict asks for more")
+PW.HitProc("Q", "i", 14)                                  -- three now, gaps 1s then 12s -> shortest 1s (>=1)
+ok(PW.Verdict("hit:Q") == nil, "enough procs with a real gap: verdict is nil so the cooldown number shows")
+PW.Reset(); PW.book, PW.bookSize = {}, 1
+for i = 1, 4 do PW.Fire("hit:R", "R", "i", "hit", 300 + i * 0.3) end  -- sub-1s gaps
+ok(PW.Verdict("hit:R") == "Fires almost every hit - little or no cooldown.", "near-constant procs: verdict says little/no cooldown")
+
+-- a buff you CAST (in your spellbook) is not a proc: Battle Shout etc. stay out of the list
+PW.Reset(); PW.book, PW.bookSize = { ["Battle Shout"] = true }, 1
+buffs("Battle Shout", "Crusader"); PW.Scan(1)
+ok(PW.procs["Battle Shout"] == nil, "a buff you cast (in your spellbook) is not counted as a proc")
+ok(PW.procs["Crusader"] ~= nil, "a buff you do not cast still counts")
+
+-- Save + Compare: snapshot the run, then line procs up across setups
+PW.setups = {}
+PW.Reset(); PW.book, PW.bookSize = {}, 1
+for i = 1, 6 do PW.HitProc("Decapitate", "i", 100 + i, 400, false) end
+PW.attack = 120
+PW.Save("With Ring")
+ok(table.getn(PW.setups) == 1 and PW.setups[1].name == "With Ring", "Save stores a named setup")
+ok(PW.setups[1].procs["hit:Decapitate"] and PW.setups[1].procs["hit:Decapitate"].n == 6, "the setup keeps the proc summary")
+PW.Reset(); PW.book, PW.bookSize = {}, 1
+for i = 1, 3 do PW.HitProc("Decapitate", "i", 200 + i, 400, false) end
+PW.attack = 120
+local cmp = PW.Compare("hit:Decapitate")
+ok(cmp[1].now and cmp[1].n == 3, "compare row 1 is the live run")
+ok(cmp[2].label == "With Ring" and cmp[2].n == 6, "compare row 2 is the saved setup with its fires")
+local unnamed = PW.Save()
+ok(string.find(unnamed.name, "Setup"), "Save with no name auto-names it (" .. unnamed.name .. ")")
+local keys = PW.AllKeys()
+ok(keys[1] == "hit:Decapitate", "AllKeys lists procs from the run and the setups")
 
 -- the selection resets with everything
 PW.selected = "hit:Decapitate"
@@ -151,6 +200,29 @@ ok(PW.selected == nil, "Reset clears the selected proc")
 -- Reset really clears
 buffs("Axe Proc"); PW.Scan(2); PW.Reset()
 ok(not next(PW.procs) and table.getn(PW.order) == 0 and PW.attack == 0, "Reset clears everything")
+
+-- SMOKE: actually build and drive the window (list + compare), to catch a bad layout/method call the
+-- logic tests above never reach (Build/Refresh only run when the window is open).
+min = min or math.min
+max = max or math.max
+local function widget() local w = {} setmetatable(w, { __index = function() return function() return w end end }) return w end
+CreateFrame = function() return widget() end
+UIParent = widget()
+GameFontHighlightSmall = widget()
+CreateBackdrop = nil CreateBackdropShadow = nil
+PW.setups = {}
+PW.Reset(); PW.book, PW.bookSize = {}, 1
+for i = 1, 5 do PW.HitProc("Decapitate", "i", 100 + i, 300 + i, i == 2) end
+PW.attack = 90
+local ok1, err1 = pcall(function() PW.Open() end)
+ok(ok1, "window builds + opens without error: " .. tostring(err1))
+local ok2, err2 = pcall(function() PW.selected = "hit:Decapitate" PW.Refresh() end)
+ok(ok2, "list view refreshes without error: " .. tostring(err2))
+PW.Save("With Ring")
+local ok3, err3 = pcall(function() PW.mode = "compare" PW.Refresh() end)
+ok(ok3, "compare view refreshes without error: " .. tostring(err3))
+local ok4, err4 = pcall(function() PW.mode = "list" PW.Reset() PW.Refresh() end)
+ok(ok4, "refresh with no procs (empty) without error: " .. tostring(err4))
 
 print(string.format("procwatch: %d checks, %d failed", checks, fails))
 os.exit(fails == 0 and 0 or 1)

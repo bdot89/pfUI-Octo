@@ -7767,6 +7767,7 @@ add("ruRU", {
 ["Now %s yd: Test sets 200"]="Сейчас %s м: Тест ставит 200",
 ["Now Playing"]="Сейчас играет",
 ["Now ms/s"]="Сейчас мс/с",
+["Now vs your saved setups - green is more procs per minute."]="Сейчас против сохранённых наборов - зелёным больше проков в минуту.",
 ["Num Pad *"]="* (цифр. кл.)",
 ["Num Pad +"]="+ (цифр. кл.)",
 ["Num Pad -"]="- (цифр. кл.)",
@@ -8031,9 +8032,9 @@ add("ruRU", {
 ["Only units in combat, damaged or flagged for PvP show a nameplate."]="Индикатор здоровья показывают только юниты в бою, раненые или с включённым PvP.",
 ["Only warn and track rares that belong to the zone you are in. Off = any rare near you."]="Предупреждать и отслеживать только редких из зоны, где вы находитесь. Выкл = любой редкий рядом.",
 ["Only what I pick"]="Только выбранные мной",
-["Only what this character can use."]="Только то, что может использовать этот персонаж.",
 })
 add("ruRU", {
+["Only what this character can use."]="Только то, что может использовать этот персонаж.",
 ["Only when it is gone"]="Только когда спадёт",
 ["Only who attacks me"]="Только те, кто атакует меня",
 ["Only with these words"]="Только с этими словами",
@@ -8471,6 +8472,7 @@ add("ruRU", {
 ["Press F to Pay Respects"]="Нажмите F, чтобы почтить память",
 ["Press Key to Bind to Command -> %s"]="Выбор клавиши для команды -> %s",
 ["Press Pick a window and point at it."]="Нажмите \"Выбрать окно\" и укажите на него.",
+["Press Watch and hit a dummy for a minute. Click a proc to see its cooldown and every number. Save a run, swap gear, and compare."]="Нажмите «Следить» и минуту бейте манекен. Нажмите на прок, чтобы увидеть его перезаряд и все числа. Сохраните замер, смените вещи и сравните.",
 ["Press Watch, then attack a level 60 dummy for a few minutes. Buff procs and damage procs (like Decapitate) both show."]="Нажмите «Следить» и несколько минут бейте манекен 60 уровня. Показываются и баф-проки, и проки урона (например, Decapitate).",
 ["Press \"Set up everything for my PC\", or pick what slows you."]="Нажмите \"Настроить всё под мой ПК\" или выберите, что вас тормозит.",
 ["Press a ground spell twice to cast it at the cursor (the game would cancel the circle instead)."]="Нажмите заклинание по области дважды, чтобы применить его у курсора (игра вместо этого отменила бы круг).",
@@ -8506,6 +8508,7 @@ add("ruRU", {
 ["Proc chance, internal cooldowns and item cooldowns on spell and item tooltips."]="Шанс срабатывания, внутренняя перезарядка и перезарядка предметов в подсказках заклинаний и предметов.",
 ["Proc check"]="Проверка прока",
 ["Proc check: find a weapon proc's internal cooldown - press Watch and attack a dummy, and it works out the fires, the rate and the shortest gap for you. Catches buff procs (Crusader) and damage procs (like Decapitate). Quality of Life, or /upsiproc."]="Проверка прока: определяет внутренний перезаряд прока оружия - нажмите «Следить» и бейте манекен, а она сама посчитает срабатывания, частоту и наименьший промежуток. Ловит и баф-проки (Crusader), и проки урона (например, Decapitate). Удобства, или /upsiproc.",
+["Proc"]="Прок",
 ["Processing"]="Обработка",
 ["Processor"]="Процессор",
 ["Procs per minute"]="Проков в минуту",
@@ -8531,11 +8534,11 @@ add("ruRU", {
 ["Public Note"]="Общедоступное сообщение",
 ["Public chat waits while you fight. Party, raid and whispers go on."]="В бою общий чат не переводится. Группа, рейд и личные сообщения переводятся.",
 ["Pull at"]="Срыв при",
+})
+add("ruRU", {
 ["Pull in %s"]="Пулл через %s",
 ["Pull in 5"]="Пулл через 5",
 ["Pull in"]="Срыв через",
-})
-add("ruRU", {
 ["Pull now!"]="Пулл!",
 ["Pull stopped"]="Пулл отменён",
 ["Pull timer failed: %s"]="Таймер пулла не сработал: %s",
@@ -9033,11 +9036,11 @@ add("ruRU", {
 ["Rex skull"]="Череп тираннозавра",
 ["Rexxar says: Good hunt"]="Rexxar говорит: Славной охоты",
 ["Ribbon medal"]="Медаль с лентой",
+})
+add("ruRU", {
 ["Ridgepoint Tower"]="Башня на Гребне",
 ["Riding"]="Верховая езда",
 ["Right Action Button 1"]="Кнопка действия 1 (справа)",
-})
-add("ruRU", {
 ["Right Action Button 10"]="Кнопка действия 10 (справа)",
 ["Right Action Button 11"]="Кнопка действия 11 (справа)",
 ["Right Action Button 12"]="Кнопка действия 12 (справа)",
@@ -9268,6 +9271,7 @@ add("ruRU", {
 ["Save View 4"]="Сохранить ракурс 4",
 ["Save View 5"]="Сохранить ракурс 5",
 ["Save a copy and arrange"]="Сохранить копию и расставить",
+["Save a run first, then swap gear and Save again to compare."]="Сначала сохраните замер, затем смените вещи и сохраните ещё раз для сравнения.",
 ["Save a spec."]="Сохраните специализацию.",
 ["Save after every combat"]="Сохранять после каждого боя",
 ["Save as PNG"]="Сохранять в PNG",
@@ -9534,12 +9538,13 @@ add("ruRU", {
 ["Settings in your graphics card's own app - UpsiUI can't change these, so set them once by hand."]="Настройки в программе вашей видеокарты. UpsiUI не может их менять, поэтому один раз задайте их вручную.",
 ["Settings reset to defaults."]="Настройки сброшены к значениям по умолчанию.",
 ["Settings that make the game run smoother."]="Настройки, с которыми игра идёт плавнее.",
+})
+add("ruRU", {
 ["Settings: Quality of Life > Raid Tools > Molten Core runes"]="Настройки: Удобства > Рейдовые инструменты > Руны Огненных Недр",
+["Setup"]="Набор",
 ["Seven points"]="Семь лучей",
 ["Sha'naar"]="Ша'наар",
 ["Shademore Tavern"]="Таверна «Тенистое озеро»",
-})
-add("ruRU", {
 ["Shader cache size"]="Размер кэша шейдеров",
 ["Shaders"]="Спецэффекты",
 ["Shadow Dance"]="Танец теней",
@@ -10035,13 +10040,13 @@ add("ruRU", {
 ["Spell: %s (ID: %s)"]="Заклинание: %s (ID: %s)",
 ["Spell: %s (ID:%s)"]="Заклинание: %s (ID: %s)",
 ["Spellbook & Abilities"]="Заклинания и способности",
+})
+add("ruRU", {
 ["Spellbook"]="Заклинания",
 ["Spellbreaker"]="Ломающий чары",
 ["Spells and Abilities Book"]="Заклинания и способности",
 ["Spells and Abilities"]="Заклинания и способности",
 ["Spells cast by clicking a unit frame."]="Заклинания, применяемые щелчком по рамке юнита.",
-})
-add("ruRU", {
 ["Spells go off sooner, with fewer missed key presses."]="Заклинания срабатывают раньше, и меньше нажатий пропадает.",
 ["Spells pressed near the end of a channel wait for it (and channels can be queued)."]="Заклинания, нажатые в конце поддерживаемого, ждут его окончания (и сами поддерживаемые можно ставить в очередь).",
 ["Spells strike down left and right of you like lightning, totems stand in the middle."]="Заклинания бьют слева и справа от вас, как молнии, тотемы стоят посередине.",
@@ -10537,13 +10542,13 @@ add("ruRU", {
 ["Test it"]="Проверить",
 ["Test pack"]="Тестовый пак",
 ["Test"]="Тест",
+})
+add("ruRU", {
 ["Test: %s"]="Тест: %s",
 ["Tethris Aran"]="Тетрис-Аран",
 ["Text Emote"]="Текстовая эмоция",
 ["Text and buttons"]="Текст и кнопки",
 ["Text and pictures"]="Текст и картинки",
-})
-add("ruRU", {
 ["Text boxes"]="Текстовые поля",
 ["Text of the whole UI"]="Текст всего интерфейса",
 ["Text rule"]="Текстовое правило",
@@ -11039,13 +11044,13 @@ add("ruRU", {
 ["The left chat's top bar on the right chat too, same look and buttons."]="Верхняя панель левого чата теперь и на правом, тот же вид и те же кнопки.",
 ["The letters on every bar. Their size is on each bar's Height line."]="Текст на каждой полосе. Его размер задаётся в строке «Высота» каждой полосы.",
 ["The level needed to use it (red: above yours)."]="Уровень, нужный для использования (красный: выше вашего).",
+})
+add("ruRU", {
 ["The level on these plates."]="Уровень на этих индикаторах.",
 ["The line's font"]="Шрифт строки",
 ["The line's size"]="Размер строки",
 ["The list is in the box at the bottom, marked: Ctrl + C copies it."]="Список выделен в поле внизу: Ctrl + C копирует его.",
 ["The list is on the clipboard: paste it to a friend."]="Список в буфере обмена: вставьте его в сообщение другу.",
-})
-add("ruRU", {
 ["The look and behaviour of all action bars."]="Вид и поведение всех панелей команд.",
 ["The look of 2004 with everything UpsiUI can do."]="Вид 2004 года со всеми возможностями UpsiUI.",
 ["The look of the eight raid marks, everywhere."]="Вид восьми рейдовых меток, повсюду.",
@@ -11541,13 +11546,13 @@ add("ruRU", {
 ["Trade failed, target doesn't have enough space."]="Сделка невыполнима: в сумке недостаточно места.",
 ["Trade failed, you don't have enough space."]="Сделка невыполнима: в сумке недостаточно места.",
 ["Trade target is too far away."]="Цель для обмена слишком далеко.",
+})
+add("ruRU", {
 ["Trade with %s?"]="Предложить обмен %s?",
 ["Trade"]="Обмен",
 ["Tradeskills"]="Ремесла",
 ["Tradesmen's Terrace"]="Терраса Торговцев",
 ["Train"]="Обучиться",
-})
-add("ruRU", {
 ["Trainer"]="Учитель",
 ["Trainers"]="Учителя",
 ["Training Points"]="Очки обучения",
@@ -12043,13 +12048,13 @@ add("ruRU", {
 ["War Mode"]="Режим войны",
 ["War Room"]="Зал Войны",
 ["War"]="Война",
+})
+add("ruRU", {
 ["Warbanner"]="Боевое знамя",
 ["Warboar"]="Боевой вепрь",
 ["Warcamp"]="Военный лагерь",
 ["Warden of the Ley Lines"]="Страж силовых линий",
 ["Warlock Affliction"]="Чернокнижник: Колдовство",
-})
-add("ruRU", {
 ["Warlock Demonology"]="Чернокнижник: Демонология",
 ["Warlock Destruction"]="Чернокнижник: Разрушение",
 ["Warlock"]="Чернокнижник",
@@ -12545,13 +12550,13 @@ add("ruRU", {
 ["You are now DND: %s."]="Вы заняты. Сообщение: \"%s\".",
 ["You are now a ghost.  You can return to life by either finding your corpse or talking to a nearby spirit healer.  Your corpse shows up as an icon in the minimap at the upper right hand portion of the screen."]="Вы стали призраком. Вы можете вернуться к жизни, если найдете свое тело или поговорите с ближайшим целителем душ. Расположение вашего тела отображается в виде значка на мини-карте в верхней правой части экрана.",
 ["You are now eligible to enter %s, choose an action:"]="Вы можете войти на поле боя: %s. Ваше решение:",
+})
+add("ruRU", {
 ["You are now eligible to join battle.  Click \"Join Battle\" in the dialog or right click the battleground icon on the minimap."]="\"Теперь вы можете вступить в бой. Нажмите \"Вступить в бой\" в диалоговом окне либо наведите указатель мыши на значок поля боя на мини-карте и щелкните правой кнопкой мыши\".",
 ["You are now flagged for PvP combat and will remain so until toggled off."]="С этого момента другие игроки будут видеть, что вы готовы к PvP-боям.",
 ["You are now in a queue to enter a battleground.  You may check your status by mousing over the icon on your minimap."]="Вы находитесь в очереди на поле боя. Вы можете проверить свой статус, наведя указатель мыши на значок на своей мини-карте.",
 ["You are now in the queue to join a party for %s."]="Вы встали в очередь желающих присоединиться к группе для \"%s\".",
 ["You are now resting, indicated by your portrait glowing yellow. Time spent resting or logged out gives you a temporary bonus to experience from killing monsters.  You may want to find an Innkeeper and get a hearthstone which will allow you to quickly return later."]="Вы отдыхаете, и ваш портрет светится желтым. Отдохнув или выйдя из игры, вы получите временные преимущества в получении опыта при убийстве монстров.\nВы можете обратиться к хозяину таверны, а затем использовать камень возвращения, чтобы быстро вернуться обратно.",
-})
-add("ruRU", {
 ["You are now saved to this instance"]="Данная копия подземелья сохранена за вами.",
 ["You are now the Guild Master."]="Вы становитесь главой гильдии.",
 ["You are now the group leader."]="Теперь вы лидер группы.",
@@ -13047,13 +13052,13 @@ add("ruRU", {
 ["You must be a guild master to purchase a tabard, but feel free to browse."]="Только глава гильдии может создать герб, но посмотреть может любой.",
 ["You must be alive to watch this."]="Чтобы посмотреть, вы должны быть живы.",
 ["You must be behind your target"]="Вы должны находиться позади цели",
+})
+add("ruRU", {
 ["You must be facing the corpse to loot it."]="Чтобы обыскать труп, надо обернуться к нему лицом.",
 ["You must be in a raid group to enter this instance"]="Чтобы войти в это подземелье, нужно быть членом рейдовой группы.",
 ["You must be in front of your target"]="Вы должны находиться перед целью",
 ["You must be in stealth mode"]="Вы должны находиться в режиме незаметности",
 ["You must be standing to do that"]="Это можно сделать только стоя",
-})
-add("ruRU", {
 ["You must be the party leader to interact with the meeting stone"]="Чтобы использовать камень встреч, надо быть лидером группы.",
 ["You must be unsheathed"]="Вы должны достать оружие",
 ["You must choose a category to submit your bug/suggestion."]="Нужно выбрать категорию, чтобы отправить сообщение об ошибке/предложение.",
@@ -13549,13 +13554,13 @@ add("ruRU", {
 ["Zuluhed's Terrace"]="Терраса Зулухеда",
 ["Zun'watha"]="Зун'вата",
 ["Zuuldaia Ruins"]="Руины Зуулдаи",
+})
+add("ruRU", {
 ["[%s] %s has been banned."]="[%s] %s не имеет права присоединиться к группе.",
 ["[%s] %s muted."]="[%s] %s лишается права на общение.",
 ["[%s] Channel announcements disabled by %s."]="[%s] %s отключает объявления в чате.",
 ["[%s] Channel announcements enabled by %s."]="[%s] %s включает объявления в чате.",
 ["[%s] Channel moderation disabled by %s."]="[%s] %s отключает модерирование канала.",
-})
-add("ruRU", {
 ["[%s] Channel moderation enabled by %s."]="[%s] %s включает модерацию канала.",
 ["[%s] Channel owner is %s."]="[%s] Владелец канала - %s.",
 ["[%s] Moderation privileges given to %s."]="[%s] %s получает права модератора.",
@@ -14039,6 +14044,7 @@ add("ruRU", {
 ["move windows"]="переместить окна",
 ["ms"]="мс",
 ["ms/s | calls/s | worst ms | KB/s | where"]="мс/с | вызовов/с | худшее, мс | КБ/с | где",
+["name this setup, then Save"]="назовите этот набор, затем «Сохранить»",
 ["nampower (exact, straight from the game)"]="nampower (точно, прямо из игры)",
 ["nampower is not loaded (or older than 3.0)"]="nampower не загружен (или старше 3.0)",
 ["nampower%s is loaded.  %s"]="nampower%s загружен.  %s",
@@ -14050,14 +14056,14 @@ add("ruRU", {
 ["need for main spec pls"]="нужно в мейн-спек, пожалуйста",
 ["needs ClassicAPI or SuperWoW"]="нужен ClassicAPI или SuperWoW",
 ["needs Data sharing on (Quality of Life > Data sharing) - the bot is reached through it."]="нужен включённый обмен данными (Удобства > Обмен данными): связь с ботом идёт через него.",
+})
+add("ruRU", {
 ["needs Nampower (GetUnitField)"]="нужен Nampower (GetUnitField)",
 ["needs Nampower or SuperWoW GUIDs"]="нужны GUID от Nampower или SuperWoW",
 ["needs a quest first"]="сначала нужно другое задание",
 ["needs the Ursol client"]="нужен клиент Ursol",
 ["new Molten Core lockout - rune progress reset."]="новое сохранение Огненных Недр, счёт рун сброшен.",
 ["new UI scale set. Letters missing from texts? Type /fixtext."]="установлен новый масштаб интерфейса. В текстах пропали буквы? Введите /fixtext.",
-})
-add("ruRU", {
 ["new combat text"]="новый текст боя",
 ["next time it arrives"]="при следующем прибытии",
 ["next time it leaves"]="при следующем отправлении",
@@ -14552,14 +14558,14 @@ add("ruRU", {
 ["your icon (%s) is on you for 6 s: look at your player frame and over your head."]="ваша метка (%s) будет на вас 6 с: посмотрите на своё окно игрока и над головой.",
 ["your inn"]="ваша таверна",
 ["your report on %s is withdrawn."]="ваша жалоба на игрока %s отозвана.",
+})
+add("ruRU", {
 ["your runs"]="ваши забеги",
 ["your screen's size is not known yet, try again in a moment."]="размер экрана ещё не известен, попробуйте через пару секунд.",
 ["your spellbook (the plain game's way)"]="ваша книга заклинаний (обычный способ игры)",
 ["yours"]="ваше",
 ["zhCN:Chinese (Simplified)"]="zhCN:Китайский (упрощённый)",
 ["zhTW:Chinese (Traditional)"]="zhTW:Китайский (традиционный)",
-})
-add("ruRU", {
 ["zoom in / out"]="приблизить / отдалить",
 ["|Hplayer:%s|h[%s]|h has come online."]="|Hplayer:%s|h[%s]|h входит в игровой мир.",
 ["|Hplayer:%s|h[%s]|h has joined the battle"]="|Hplayer:%s|h[%s]|h вступает в бой.",
@@ -15054,14 +15060,14 @@ add("ruRU", {
 ["|cffff9933You switched the feed off|r (/orank feed off)."]="|cffff9933Вы выключили канал|r (/orank feed off).",
 ["|cffff9933Your BigWigs is %s; the newest is %s.|r Update it: OctoLauncher updates it if you added it there, or run our Octo Installer (Addons tab, BigWigs ticked)."]="|cffff9933Ваша версия BigWigs: %s, последняя: %s.|r Обновите: это сделает OctoLauncher, если вы добавляли BigWigs в нём, или наш Octo Installer (вкладка Addons, галочка BigWigs).",
 ["|cffffa040%s (goes on with it)|r"]="|cffffa040%s (включится вместе с раскладкой)|r",
+})
+add("ruRU", {
 ["|cffffaa00All-Caster Aura Tracking:|r"]="|cffffaa00Отслеживание аур от всех:|r",
 ["|cffffaa00CC Immunity Tracking:|r"]="|cffffaa00Невосприимчивость к контролю:|r",
 ["|cffffaa00Combo Point Tracking:|r"]="|cffffaa00Отслеживание приёмов в серии:|r",
 ["|cffffaa00Conditional Results:|r"]="|cffffaa00Результаты условий:|r",
 ["|cffffaa00Current Target Check:|r"]="|cffffaa00Проверка текущей цели:|r",
 ["|cffffaa00Debuff Tracking Debug:|r"]="|cffffaa00Отладка отслеживания дебаффов:|r",
-})
-add("ruRU", {
 ["|cffffaa00Immunity Tracking:|r"]="|cffffaa00Отслеживание невосприимчивости:|r",
 ["|cffffaa00Nameplate Off-Tank Names (config setting):|r"]="|cffffaa00Имена вторых танков для индикаторов здоровья (из настроек):|r",
 ["|cffffaa00Overflow Buff Frame:|r"]="|cffffaa00Рамка лишних баффов:|r",
