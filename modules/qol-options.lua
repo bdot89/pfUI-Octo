@@ -50,6 +50,13 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("qol-options", "vanilla:tbc",
       table.insert(tiles, { "Frame fade", "A clean screen while nothing is going on", "Interface\\Icons\\Spell_Nature_Invisibilty", function() O:Open("framefade") end, "open" })
     end
     if W.Tiles and table.getn(tiles) > 0 then W.Tiles(p, tiles) end
+    -- (1 Jan 2027, Ire on Discord: an addon to find a weapon proc's internal cooldown) Proc check (procwatch.lua)
+    if pfUI.procwatch then
+      W.Card(p, "Proc check", { icon = "Interface\\Icons\\INV_Sword_48", tip = "Find the internal cooldown of a weapon's "
+        .. "proc. Press Watch and attack a level 60 dummy for a few minutes: it shows how often each proc fires, how many "
+        .. "a minute, and the shortest gap between two procs, which is about the internal cooldown." })
+      W.Buttons(p, { { "Open Proc check", function() pfUI.procwatch.Open() end, 150, "A small window: press Watch, then hit a dummy. Also /upsiproc." } })
+    end
     -- (6 Dec 2026, user: "give it some options in the UI in QoL") Fill my quiver (octolazy.lua LZ.QuiverMove)
     if C.octolazy then
       W.Card(p, "Quiver", { icon = "Interface\\Icons\\INV_Misc_Quiver_09", tip = "Keeps your quiver or ammo pouch topped up "

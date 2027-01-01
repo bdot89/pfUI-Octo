@@ -2230,6 +2230,7 @@ add("ruRU", {
 ["A small icon that opens that window. Only in the bar."]="Маленький значок, открывающий это окно. Только на панели.",
 ["A small text in a corner of the screen with FPS, latency, memory and the 5 busiest scripts right now - at any time, also with this window shut. Click-through; move it in layout mode (/moveui). Measuring every script costs a lot of FPS in a big fight: switch it off when you are done."]="Небольшой текст в углу экрана: FPS, задержка, память и 5 самых нагруженных скриптов прямо сейчас, в любое время, даже когда это окно закрыто. Не мешает щелчкам мыши; переместить можно в режиме раскладки (/moveui). Измерение всех скриптов отнимает много FPS в большом бою: выключите его, когда закончите.",
 ["A small window, there only when a boss is on it. Move it in layout mode."]="Небольшое окно, которое появляется, только когда в нём есть босс. Переместить можно в режиме раскладки.",
+["A small window: press Watch, then hit a dummy. Also /upsiproc."]="Маленькое окно: нажмите «Следить» и бейте манекен. Также /upsiproc.",
 ["A soft cloud that slowly swells and fades. The calmest one."]="Мягкое облако, которое медленно растёт и гаснет. Самое спокойное.",
 ["A soft shadow round the bars. 0 = none."]="Мягкая тень вокруг полос. 0 = нет.",
 ["A soft shadow under each button, no bar backdrop (ElvUI's idea)."]="Мягкая тень под каждой кнопкой, без подложки панели (идея ElvUI).",
@@ -2509,9 +2510,9 @@ add("ruRU", {
 ["Alt-click: queue on / off - the cog does the same"]="Alt + щелчок: очередь вкл. / выкл. - шестерёнка делает то же",
 ["Altar of Hir'eek"]="Алтарь Хир'ика",
 ["Altar of Storms"]="Алтарь Бурь",
-["Altar of the Blood God"]="Алтарь Кровавого Бога",
 })
 add("ruRU", {
+["Altar of the Blood God"]="Алтарь Кровавого Бога",
 ["Alterac Mountains"]="Альтеракские горы",
 ["Alterac Valley"]="Альтеракская Долина",
 ["Alterac"]="Альтерак",
@@ -3011,9 +3012,9 @@ add("ruRU", {
 ["Bind on equip"]="Персональный при надевании",
 ["Bind on pickup"]="Персональный при поднятии",
 ["Binding"]="Назначение",
-["Bindings Reset Successfully"]="Назначения клавиш успешно сброшены",
 })
 add("ruRU", {
+["Bindings Reset Successfully"]="Назначения клавиш успешно сброшены",
 ["Binds when equipped"]="Становится персональным при надевании",
 ["Binds when picked up"]="Становится персональным при получении",
 ["Binds when used"]="Становится персональным при использовании",
@@ -3513,9 +3514,9 @@ add("ruRU", {
 ["Chat, panels, minimap, the buff frame, tooltip, loot rolls, quest timers, durability, raid tools, gear."]="Чат, панели, миникарта, рамка баффов, подсказка, розыгрыш добычи, таймеры заданий, прочность, рейдовые инструменты, экипировка.",
 ["Chat: an \"OctoLazy Pass [item]\" line in chat when this rule rolls. Quiet: it rolls without one. Every roll line at once: Roll settings > \"A chat line for each roll\"."]="Чат: строка \"OctoLazy Pass [предмет]\" в чате, когда срабатывает это правило. Тихо: бросок без неё. Все строки бросков сразу: Настройки бросков > \"Строка в чате на каждый бросок\".",
 ["Chatting"]="Общение",
-["Cheapest today:"]="Дешевле всего сегодня:",
 })
 add("ruRU", {
+["Cheapest today:"]="Дешевле всего сегодня:",
 ["Check completed ticks what your chains show; right-click a quest to tick it"]="«Отметить выполненные» ставит отметки по вашим цепочкам; правый щелчок по заданию отмечает его",
 ["Check completed"]="Отметить выполненные",
 ["Check my add-ons"]="Проверить мои аддоны",
@@ -4015,9 +4016,9 @@ add("ruRU", {
 ["Corrupt"]="Повреждено",
 ["Cost: %s"]="Цена: %s",
 ["Cost:"]="Стоимость:",
-["Costs %s%d|r Skill point to increase."]="Для повышения необходимо затратить %s%d|r очко навыков.",
 })
 add("ruRU", {
+["Costs %s%d|r Skill point to increase."]="Для повышения необходимо затратить %s%d|r очко навыков.",
 ["Costs %s%d|r Skill points to increase."]="Для повышения необходимо затратить очки навыков: %s%d|r.",
 ["Could be better"]="Можно улучшить",
 ["Could not allocate an unused archive name after 32 checks; active log was not changed"]="Не удалось подобрать свободное имя архива за 32 попытки; текущий журнал не изменён",
@@ -4517,9 +4518,9 @@ add("ruRU", {
 ["Drops as it goes sideways."]="Опускается, уходя в сторону.",
 ["Drops from %s%s%s"]="Добыча: %s%s%s",
 ["Drops from"]="Падает с",
-["Drops from:"]="Источники:",
 })
 add("ruRU", {
+["Drops from:"]="Источники:",
 ["Drops in from big and thumps down with a little shake."]="Падает из крупного размера и приземляется с лёгкой дрожью.",
 ["Drowned."]="Смерть в воде.",
 ["Drowning"]="Утопление",
@@ -5019,9 +5020,9 @@ add("ruRU", {
 ["Fel Legion"]="Легион Скверны",
 ["Fel Rock"]="Скала Скверны",
 ["Felfire Hill"]="Холм Пламени Скверны",
-["Fell in %s."]="Место гибели: %s.",
 })
 add("ruRU", {
+["Fell in %s."]="Место гибели: %s.",
 ["Fell in Mak'gora by %s."]="Гибель в Мак'горе. Победитель: %s.",
 ["Fell in Mak'gora."]="Гибель в Мак'горе.",
 ["Fell to %s (level %d)."]="Убийца: %s (уровень %d).",
@@ -5071,6 +5072,7 @@ add("ruRU", {
 ["Find it again any time: |cffffd24dLayouts & Art > Your layouts|r.\nThe game loads once. Nothing is lost."]="Её всегда можно найти здесь: |cffffd24dРаскладки и оформление > Ваши раскладки|r.\nИгра загрузится один раз. Ничего не пропадёт.",
 ["Find items fast."]="Быстро находите предметы.",
 ["Find quest mobs and items fast."]="Быстро находите мобов и предметы для заданий.",
+["Find the internal cooldown of a weapon's proc. Press Watch and attack a level 60 dummy for a few minutes: it shows how often each proc fires, how many a minute, and the shortest gap between two procs, which is about the internal cooldown."]="Определите внутренний перезаряд прока оружия. Нажмите «Следить» и несколько минут бейте манекен 60 уровня: покажет, как часто срабатывает каждый прок, сколько раз в минуту и наименьший промежуток между двумя проками - это примерно и есть внутренний перезаряд.",
 ["Find what matters in a busy chat."]="Находите важное в оживлённом чате.",
 ["Find work without reading every line."]="Находите заказы, не читая каждую строку.",
 ["Finger"]="Палец",
@@ -5090,6 +5092,7 @@ add("ruRU", {
 ["Fire Stone Mesa"]="Плато Огненного Камня",
 ["Fire"]="огонь",
 ["Fire, lava and slime"]="Огонь, лава и слизь",
+["Fires almost every hit - little or no cooldown."]="Срабатывает почти с каждого удара - перезаряда почти нет.",
 ["Firestorm"]="Огненная буря",
 ["Firewatch Ridge"]="Гряда Огненной Стражи",
 ["Fireworks"]="Фейерверк",
@@ -5519,11 +5522,11 @@ add("ruRU", {
 ["Group Invite"]="Пригласить",
 ["Group and trade adverts, sorted."]="Объявления о группах и торговле, по порядку.",
 ["Group dots"]="Точки группы",
+})
+add("ruRU", {
 ["Group frames at the left of your spells, shields first."]="Рамки группы слева от заклинаний, щиты на первом месте.",
 ["Group frames at the right, totems in the middle of your heals."]="Рамки группы справа, тотемы посреди исцеляющих заклинаний.",
 ["Group frames first; Swiftmend, mana and cast bar under them."]="На первом месте рамки группы; под ними Swiftmend, мана и полоса заклинаний.",
-})
-add("ruRU", {
 ["Group frames under your character, cast bar and heals right above them."]="Рамки группы под персонажем, прямо над ними полоса заклинаний и исцеление.",
 ["Group"]="Группа",
 ["Grouping"]="Создание групп",
@@ -6021,11 +6024,11 @@ add("ruRU", {
 ["In your class colour"]="Цветом класса",
 ["In your quest log"]="В журнале заданий",
 ["Inactive"]="Неактивно",
+})
+add("ruRU", {
 ["Inbox"]="Входящие сообщения",
 ["Incindis' Lair"]="Логово Инсиндис",
 ["Include pooled loot"]="Включать общую добычу из наборов",
-})
-add("ruRU", {
 ["Include unknown loot"]="Включать неизвестную добычу",
 ["Incoming Whisper"]="Шепот",
 ["Incoming: a scrolling area for what happens TO you (left of your character by default)."]="Входящее: область прокрутки для того, что происходит С ВАМИ (по умолчанию слева от персонажа).",
@@ -6299,6 +6302,7 @@ add("ruRU", {
 ["Keep a Blizzard part you like, or go all UpsiUI."]="Оставьте часть Blizzard, которая вам нравится, или всё от UpsiUI.",
 ["Keep a mail history"]="Вести историю почты",
 ["Keep adverts for"]="Хранить объявления",
+["Keep attacking - need a few more procs."]="Бейте дальше - нужно ещё несколько проков.",
 ["Keep chat readable and out of the way."]="Чат легко читать, и он не мешает.",
 ["Keep it in the middle of your screen, near your spells."]="Держите её в центре экрана, рядом с заклинаниями.",
 ["Keep the game's own fonts"]="Оставить шрифты игры",
@@ -6522,12 +6526,12 @@ add("ruRU", {
 ["Letters (12s 84c)"]="Буквы (12s 84c)",
 ["Level %d %s %s"]="Уровень %d %s %s",
 ["Level %d %s"]="%2$s %1$d-го уровня",
+})
+add("ruRU", {
 ["Level %d (min %d)"]="Уровень: %d (минимум: %d)",
 ["Level %d Corpse"]="Уровень %d, труп",
 ["Level %d Elite %s"]="%2$s %1$d-го уровня (элита)",
 ["Level %d Elite"]="Уровень %d (элитный)",
-})
-add("ruRU", {
 ["Level %d"]="Уровень %d",
 ["Level %d-%d"]="Уровень: %d-%d",
 ["Level %s  %s  %s"]="Уровень %s  %s  %s",
@@ -7024,12 +7028,12 @@ add("ruRU", {
 ["More settings for this line."]="Другие настройки этой строки.",
 ["More settings"]="Больше настроек",
 ["More spells on the same keys."]="Больше заклинаний на тех же клавишах.",
+})
+add("ruRU", {
 ["More useful info on players, mobs and items."]="Больше полезного об игроках, мобах и предметах.",
 ["More"]="Ещё",
 ["Morgan's Plot"]="Участок Моргана",
 ["Morgan's Vigil"]="Дозор Моргана",
-})
-add("ruRU", {
 ["Morlos'Aran"]="Морлос'Аран",
 ["Moro'gai Village"]="Деревня Моро'гай",
 ["Mosh'Ogg Ogre Mound"]="Холм огров Мош'Огг",
@@ -7418,6 +7422,7 @@ add("ruRU", {
 ["Not enough players. The game will end in %s"]="Недостаточно игроков. До завершения игры: %s",
 ["Not enough rage"]="Недостаточно ярости",
 ["Not enough training points"]="Недостаточно очков обучения",
+["Not enough yet to tell."]="Пока мало данных.",
 ["Not equippable."]="Созданные предметы",
 ["Not found: %s in %s immunities"]="Не найдено: %s в списке невосприимчивых к %s",
 ["Not in it"]="Не в очереди",
@@ -7525,13 +7530,13 @@ add("ruRU", {
 ["OctoDoTs (Cursive built in)"]="OctoDoTs (со встроенным Cursive)",
 ["OctoDoTs is off. Switch it on here (it takes a reload), then its pages fill in."]="OctoDoTs выключен. Включите его здесь (нужна перезагрузка), и его страницы заполнятся.",
 ["OctoDoTs is switched off. Click the switch above, close the options and reload."]="OctoDoTs выключен. Щёлкните по переключателю выше, закройте настройки и перезагрузите интерфейс.",
+})
+add("ruRU", {
 ["OctoDoTs' size, layout and text."]="Размер, раскладка и текст OctoDoTs.",
 ["OctoDoTs: your DoTs on every enemy."]="OctoDoTs: ваши доты на каждом враге.",
 ["OctoLauncher's Play (vanillaFixes on) or the \"Play OctoWoW\" shortcut - never WoW.exe"]="Кнопка Play в OctoLauncher (vanillaFixes включён) или ярлык \"Play OctoWoW\", но не WoW.exe",
 ["OctoLauncher: Addons > Add custom git addon, paste it, add."]="OctoLauncher: Addons > Add custom git addon, вставьте её и добавьте.",
 ["OctoLazy (LazyPig built in)"]="OctoLazy (со встроенным LazyPig)",
-})
-add("ruRU", {
 ["OctoLazy is not loaded"]="OctoLazy не загружен",
 ["OctoLazy is switched off. Use the switch at the top right of the Loot rolls tab to turn it back on (takes a reload)."]="OctoLazy выключен. Включить его можно переключателем справа вверху на вкладке «Броски за добычу» (нужна перезагрузка).",
 ["OctoLazy: %s - |cffffd100%s|r from now on (OctoLazy > NPCs & quests to forget it)"]="OctoLazy: %s - теперь всегда |cffffd100%s|r (забыть: OctoLazy > НИП и задания)",
@@ -7744,6 +7749,7 @@ add("ruRU", {
 ["Open DucielPerf's window"]="Открыть окно DucielPerf",
 ["Open Loot Window at Cursor"]="Открывать окно лута у курсора",
 ["Open Mail"]="Просмотр сообщения",
+["Open Proc check"]="Открыть проверку прока",
 ["Open a rare-loot panel first to inspect its items."]="Сначала откройте окно редкой добычи, чтобы проверить её предметы.",
 ["Open at the mouse"]="Открывать у курсора",
 ["Open in this plan"]="Доступно в этом плане",
@@ -7851,6 +7857,7 @@ add("ruRU", {
 ["PENDING"]="ОЖИДАНИЕ",
 ["PNG screenshots"]="Снимки экрана PNG",
 ["PNG squeeze"]="Сжатие PNG",
+["PROC CHECK"]="ПРОВЕРКА ПРОКА",
 ["Pack"]="Пак",
 ["Pact of Blood"]="Договор крови",
 ["Page %d of %d"]="Стр. %d из %d",
@@ -8025,6 +8032,8 @@ add("ruRU", {
 ["Planned rank %s / %s  (%s)"]="Ранг по плану: %s / %s  (%s)",
 ["Planned talents."]="Запланированные таланты.",
 ["Plate Mail"]="Латные доспехи",
+})
+add("ruRU", {
 ["Plate off screen? Show it in a scrolling area"]="Индикатор за экраном? Показать в области прокрутки",
 ["Plate"]="Латы",
 ["Plate's own"]="Своя",
@@ -8032,8 +8041,6 @@ add("ruRU", {
 ["Plater-style nameplates on or off. Off: UpsiUI's own nameplates as they were."]="Индикаторы здоровья в стиле Plater. Если выключено, остаются собственные индикаторы UpsiUI.",
 ["Plates of units further away than this are see-through (they still show)."]="Индикаторы юнитов дальше этого расстояния полупрозрачны (но видны).",
 ["Play for a minute as you always do, best in a fight. Then you see here what each add-on costs you, and which ones to look at.\n\nThe game stutters now and then? Press Catch a stutter and play on: it waits up to 10 minutes for three of them and tells you what was busy each time.\n\nIt only measures: nothing is changed or switched off. It costs a little speed while it runs."]="Поиграйте минуту как обычно, лучше всего в бою. Затем здесь будет видно, сколько тратит каждый аддон и какие стоит проверить.\n\nВ игре иногда бывают рывки? Нажмите «Поймать рывок» и играйте дальше: проверка до 10 минут ждёт три рывка и показывает, что было занято каждый раз.\n\nЭто только замер: ничего не меняется и не выключается. Пока он идёт, игра работает чуть медленнее.",
-})
-add("ruRU", {
 ["Play for a minute, then see in plain words what each add-on costs you and which ones to look at. It can also wait for a stutter and tell you what caused it (/upsiperf stutter). Also /upsiperf check."]="Поиграйте минуту, затем узнайте простыми словами, сколько тратит каждый аддон и какие стоит проверить. Можно также дождаться рывка и узнать его причину (/upsiperf stutter). Также /upsiperf check.",
 ["Play on: "]="Играйте дальше: ",
 ["Play sounds"]="Проигрывать звуки",
@@ -8133,6 +8140,7 @@ add("ruRU", {
 ["Press F to Pay Respects"]="Нажмите F, чтобы почтить память",
 ["Press Key to Bind to Command -> %s"]="Выбор клавиши для команды -> %s",
 ["Press Pick a window and point at it."]="Нажмите \"Выбрать окно\" и укажите на него.",
+["Press Watch, then attack a level 60 dummy for a few minutes."]="Нажмите «Следить» и несколько минут бейте манекен 60 уровня.",
 ["Press \"Set up everything for my PC\", or pick what slows you."]="Нажмите \"Настроить всё под мой ПК\" или выберите, что вас тормозит.",
 ["Press a ground spell twice to cast it at the cursor (the game would cancel the circle instead)."]="Нажмите заклинание по области дважды, чтобы применить его у курсора (игра вместо этого отменила бы круг).",
 ["Press the same spell twice within 350 ms during a channel: it ends after its next tick."]="Нажмите то же заклинание дважды за 350 мс во время поддержания: оно закончится после следующего тика.",
@@ -8161,7 +8169,10 @@ add("ruRU", {
 ["Pro Tip: Don't Die Next Time"]="Совет: в следующий раз не умирайте",
 ["Problem with Quest related NPCs or Creeps"]="Проблемы с заданиями, затрагивающие NPC или монстров",
 ["Problems with Authentication Keys"]="Проблемы с ключами авторизации",
+["Proc - fires - per min - ~ cooldown"]="Прок - срабатываний - в минуту - ~ перезаряд",
 ["Proc chance, internal cooldowns and item cooldowns on spell and item tooltips."]="Шанс срабатывания, внутренняя перезарядка и перезарядка предметов в подсказках заклинаний и предметов.",
+["Proc check"]="Проверка прока",
+["Proc check: find a weapon proc's internal cooldown - press Watch and attack a dummy, and it works out the fires, the rate and the shortest gap for you (Quality of Life, or /upsiproc)."]="Проверка прока: определяет внутренний перезаряд прока оружия - нажмите «Следить» и бейте манекен, а она сама посчитает срабатывания, частоту и наименьший промежуток (Удобства, или /upsiproc).",
 ["Processing"]="Обработка",
 ["Processor"]="Процессор",
 ["Procs that stack (Hot Streak) show from this many stacks."]="Накапливаемые срабатывания (Hot Streak) видны с этого числа зарядов.",
@@ -8523,6 +8534,8 @@ add("ruRU", {
 ["Remove Member"]="Исключать",
 ["Remove Player"]="Удалить",
 ["Remove Window"]="Закрыть окно чата",
+})
+add("ruRU", {
 ["Remove from guild: "]="Исключить из гильдии: ",
 ["Remove its own keys"]="Убрать свои клавиши",
 ["Remove meter window %s?"]="Удалить окно измерителя %s?",
@@ -8534,8 +8547,6 @@ add("ruRU", {
 ["Remove this meter window?"]="Удалить это окно измерителя?",
 ["Remove window %s"]="Удалить окно %s",
 ["Remove"]="Удалить",
-})
-add("ruRU", {
 ["Removed: %s from %s immunities"]="Удалено: %s из списка невосприимчивых к %s",
 ["Removes everyone and leaves (leader). Asks first."]="Исключает всех и выходит из группы (лидер). Сначала спрашивает.",
 ["Removes the player from their current party."]="Исключение игрока из группы.",
@@ -9025,6 +9036,8 @@ add("ruRU", {
 ["Seen here by UpsiUI's gathering finder"]="Замечено здесь поиском ресурсов UpsiUI",
 ["Seen in game, not in the shipped list."]="Замечен в игре, в исходном списке его нет.",
 ["Sees a raid member douse a rune in Molten Core and says in raid chat which one and by whom, with the count; on the 7th, that Majordomo is up. Needs SuperWoW to see douses. Only one person with UpsiUI posts (the raid leader first). /douse lists the runes."]="Замечает, когда участник рейда гасит руну в Molten Core, и пишет в чат рейда, какую именно и кто, со счётом; на 7-й сообщает, что появился Majordomo. Чтобы это видеть, нужен SuperWoW. Пишет только один игрок с UpsiUI (в первую очередь лидер рейда). /douse показывает список рун.",
+})
+add("ruRU", {
 ["Select Outfit"]="Выбрать наряд",
 ["Select Preset"]="Выбрать шаблон",
 ["Select a player you wish to invite and click <request signature>.   To create this guild, turn it in to the guild registrar when you have filled the charter."]="Выберите игрока, которого хотите пригласить, и нажмите кнопку \"Попросить подпись\". Чтобы создать гильдию, передайте заполненную хартию регистратору гильдий.",
@@ -9036,8 +9049,6 @@ add("ruRU", {
 ["Self Action Button 10"]="Собственная кнопка действия 10",
 ["Self Action Button 11"]="Собственная кнопка действия 11",
 ["Self Action Button 12"]="Собственная кнопка действия 12",
-})
-add("ruRU", {
 ["Self Action Button 2"]="Собственная кнопка действия 2",
 ["Self Action Button 3"]="Собственная кнопка действия 3",
 ["Self Action Button 4"]="Собственная кнопка действия 4",
@@ -9527,6 +9538,8 @@ add("ruRU", {
 ["Smelting"]="Выплавка металлов",
 ["Smooth Mouse"]="Плавность управления",
 ["Smooth Shading"]="Плавное затенение",
+})
+add("ruRU", {
 ["Smooth camera"]="Плавная камера",
 ["Smoother interface"]="Плавный интерфейс",
 ["Snapping"]="Прилипание",
@@ -9538,8 +9551,6 @@ add("ruRU", {
 ["Sofera's Naze"]="Мыс Соферы",
 ["Soft Shadow"]="Мягкая тень",
 ["Sold By:"]="Продавец:",
-})
-add("ruRU", {
 ["Sold by %s%s"]="Продаёт %s%s",
 ["Solliden Farmstead"]="Поместье Соллиден",
 ["Solo"]="Одиночка",
@@ -10029,6 +10040,8 @@ add("ruRU", {
 ["Target is not part of your alliance."]="Цель недружелюбна.",
 ["Target is stunned"]="Цель оглушена",
 ["Target is tapped"]="Это чужая цель",
+})
+add("ruRU", {
 ["Target is too enraged to be charmed"]="Цель в исступлении, подчинить невозможно",
 ["Target is too far away."]="Цель находится слишком далеко.",
 ["Target is too high level"]="Цель слишком высокого уровня",
@@ -10040,8 +10053,6 @@ add("ruRU", {
 ["Target not in line of sight"]="Цель вне поля зрения",
 ["Target of Target Visibility"]="Видимость панели цели цели",
 ["Target on top, you left, focus right. The way to the flag room is free."]="Цель сверху, вы слева, фокус справа. Путь к флагу свободен.",
-})
-add("ruRU", {
 ["Target over your head, focus at your left paw, party at your right one."]="Цель над головой, фокус у левой лапы, группа у правой.",
 ["Target over your head, you under your feet, party at your left hand, focus at your right."]="Цель над головой, вы под ногами, группа по левую руку, фокус по правую.",
 ["Target too close"]="Цель слишком близко",
@@ -10531,6 +10542,8 @@ add("ruRU", {
 ["The game draws at %s Hz in full screen, your screen can do %s Hz."]="Игра работает на %s Гц в полноэкранном режиме, ваш экран может работать на %s Гц.",
 ["The game draws at |cffffffff%s|r, vsync |cffffffff%s|r, now |cffffffff%s FPS|r."]="Частота обновления в игре: |cffffffff%s|r, vsync: |cffffffff%s|r, сейчас |cffffffff%s FPS|r.",
 ["The game is on a hard disk."]="Игра установлена на жёстком диске.",
+})
+add("ruRU", {
 ["The game itself"]="Сама игра",
 ["The game keeps this one all time only: pick All time."]="Игра хранит это только за всё время: выберите «За всё время».",
 ["The game kept on the fast processor cores and never power-throttled by Windows (from the next start)."]="Игра всегда работает на быстрых ядрах процессора, и Windows не ограничивает её питание (со следующего запуска).",
@@ -10542,8 +10555,6 @@ add("ruRU", {
 ["The game's buttons"]="Кнопки игры",
 ["The game's combat log window"]="Окно журнала боя игры",
 ["The game's macro window, to drag it onto a bar."]="Окно макросов игры, чтобы перетащить его на панель.",
-})
-add("ruRU", {
 ["The game's own button frame (Bartender's and Dominos' default)."]="Собственная рамка кнопок игры (стандарт в Bartender и Dominos).",
 ["The game's own crit: swells fast, then settles a little bigger than a hit."]="Крит самой игры: быстро раздувается, затем остаётся чуть крупнее обычного удара.",
 ["The game's own damage numbers."]="Собственные числа урона игры.",
@@ -10694,6 +10705,7 @@ add("ruRU", {
 ["The set worn for this while most of your talent points are in %s. \"Same as Wear\" uses the set above."]="Комплект для этого случая, пока больше всего очков талантов вложено в %s. \"Как в «Надеть»\" берёт комплект, заданный выше.",
 ["The set worn for this while you are in your %s spec. \"Same as Wear\" uses the set above."]="Комплект для этого случая, пока ваша специализация - %s. \"Как в «Надеть»\" берёт комплект, заданный выше.",
 ["The shared glow colour"]="Общий цвет свечения",
+["The shortest gap below is about the internal cooldown."]="Наименьший промежуток ниже - это примерно внутренний перезаряд.",
 ["The size of the whole interface. Drag and let go: it is set when the mouse lets go. Too big and everything overlaps; too small and it is hard to read."]="Размер всего интерфейса. Потяните и отпустите: он меняется, когда вы отпускаете кнопку мыши. Слишком крупно - всё наезжает друг на друга, слишком мелко - трудно читать.",
 ["The slot buttons on or off."]="Кнопки ячеек вкл. или выкл.",
 ["The space between the main and the off hand bar."]="Расстояние между полосами правой и левой руки.",
@@ -11032,6 +11044,8 @@ add("ruRU", {
 ["Totem"]="Тотем",
 ["Totems on top, swing timer and Stormstrike right under them."]="Сверху тотемы, прямо под ними таймер ударов и Stormstrike.",
 ["Tower Point"]="Смотровая башня",
+})
+add("ruRU", {
 ["Tower crown"]="Корона-башня",
 ["Tower of Althalaxx"]="Башня Алталакса",
 ["Tower of Azora"]="Башня Азоры",
@@ -11044,8 +11058,6 @@ add("ruRU", {
 ["Track crowd control and class debuffs."]="Следите за контролем и классовыми дебаффами.",
 ["Track your DoTs and enemy buffs on the mob itself."]="Следите за своими дотами и баффами врагов прямо на существе.",
 ["Track your PvP progress."]="Следите за своими успехами в PvP.",
-})
-add("ruRU", {
 ["Tracked quests"]="Отслеживаемые задания",
 ["Tracking button"]="Кнопка слежения",
 ["Trade Goods"]="Хозяйственные товары",
@@ -11534,6 +11546,8 @@ add("ruRU", {
 ["Wands"]="Жезлы",
 ["Want a group"]="Ищут группу",
 ["Want to add your UI here?"]="Хотите добавить сюда свой интерфейс?",
+})
+add("ruRU", {
 ["War Mode"]="Режим войны",
 ["War Room"]="Зал Войны",
 ["War"]="Война",
@@ -11546,8 +11560,6 @@ add("ruRU", {
 ["Warlock Destruction"]="Чернокнижник: Разрушение",
 ["Warlock"]="Чернокнижник",
 ["Warlocks"]="Чернокнижники",
-})
-add("ruRU", {
 ["Warlord "]="Вождь",
 ["Warlord"]="Вождь",
 ["Warm brown panels, gold edges, hand-written text."]="Тёплые коричневые панели, золотые края, рукописный текст.",
@@ -11577,6 +11589,7 @@ add("ruRU", {
 ["Watchful eye"]="Зоркий глаз",
 ["Watching the last 30 seconds..."]="Просмотр последних 30 секунд...",
 ["Watching your consumables on or off (the lists stay)."]="Отслеживание расходников вкл. или выкл. (списки остаются).",
+["Watching... attack something."]="Слежу... бейте кого-нибудь.",
 ["Watchtower"]="Сторожевая башня",
 ["Water Collision"]="Брызги воды",
 ["Water Detail"]="Качество воды",
@@ -12035,6 +12048,8 @@ add("ruRU", {
 ["You aren't in a party."]="Вы не состоите в группе.",
 ["You aren't skilled enough to use that item."]="Вам недостает навыков, чтобы использовать этот предмет.",
 ["You ask %s to wait."]="Вы просите %s подождать.",
+})
+add("ruRU", {
 ["You ask everyone to wait."]="Вы просите всех подождать.",
 ["You attack but %s is immune."]="%s обладает невосприимчивостью к вашей атаке.",
 ["You attack. %s absorbs all the damage."]="%s поглощает вашу атаку.",
@@ -12048,8 +12063,6 @@ add("ruRU", {
 ["You bare your teeth and snarl."]="Вы рычите и скалите зубы.",
 ["You bark at %s."]="Вы лаете на %s.",
 ["You bark. Woof woof!"]="Вы лаете. Гав-гав!",
-})
-add("ruRU", {
 ["You bask in the glory of victory with %s."]="Вы купаетесь в лучах славы вместе с %s.",
 ["You bask in the glory of victory."]="Вы купаетесь в лучах славы.",
 ["You beckon %s over."]="Вы маните %s.",
@@ -12537,6 +12550,8 @@ add("ruRU", {
 ["You pick your nose and show it to %s."]="Вы ковыряетесь в носу и показываете это %s.",
 ["You picked ClassicAPI's meter at the top: our meter windows are away and ClassicAPI's own window shows. Everything here changes that window; its own gear button has the same choices. Click \"UpsiUI\" at the top to go back to our windows (theirs hides again)."]="Вверху вы выбрали измеритель ClassicAPI: наши окна убраны, показано его собственное. Всё здесь меняет это окно; те же настройки есть под его кнопкой с шестерёнкой. Щёлкните \"UpsiUI\" вверху, чтобы вернуться к нашим окнам (его окно снова скроется).",
 ["You pity those around you."]="Вы жалеете окружающих.",
+})
+add("ruRU", {
 ["You play on Linux, but the Linux settings are off."]="Вы играете на Linux, но настройки для Linux выключены.",
 ["You play the world's smallest violin for %s."]="Вы играете на самой маленькой скрипке в мире для %s.",
 ["You plead with %s."]="Вы умоляете %s.",
@@ -12550,8 +12565,6 @@ add("ruRU", {
 ["You pounce out from the shadows."]="Вы выскакиваете из тени.",
 ["You praise the Light."]="Вы восхваляете Свет.",
 ["You pray to the Gods."]="Вы молитесь богам.",
-})
-add("ruRU", {
 ["You purr at %s."]="Вы мурлычете для %s.",
 ["You purr like a kitten."]="Вы мурлыкаете как котенок.",
 ["You question %s."]="Вы задаете вопросы %s.",
@@ -13039,6 +13052,8 @@ add("ruRU", {
 ["[Replay]"]="[Повтор]",
 ["[Replays]"]="[Повторы]",
 ["[SERVER] Restart cancelled"]="[СЕРВЕР] Перезагрузка отменена.",
+})
+add("ruRU", {
 ["[SERVER] Restart in %s"]="[СЕРВЕР] Перезагрузка через %s",
 ["[SERVER] Shutdown cancelled"]="[СЕРВЕР] Завершение работы отменено.",
 ["[SERVER] Shutdown in %s"]="[СЕРВЕР] Завершение работы через %s",
@@ -13052,8 +13067,6 @@ add("ruRU", {
 ["\"133 (Shoot)\" here."]="\"133 (Shoot)\" здесь.",
 ["\"133 (Shoot)\". Ticked: the spell is written here."]="\"133 (Shoot)\". Отмечено: здесь пишется заклинание.",
 ["\"2468 (Shadow Bolt)\". One area can differ: right-click it in the preview."]="\"2468 (Shadow Bolt)\". Для одной области можно иначе: щёлкните по ней правой кнопкой в предпросмотре.",
-})
-add("ruRU", {
 ["\"Aggro  next Jaina 92%\"."]="\"Агро  след. Jaina 92%\".",
 ["\"Corpse camping\" (waiting by a player�s corpse to attack them as they resurrect)"]="\"Засада у трупа\" (ожидание у трупа игрока, чтобы напасть на него, когда он воскреснет)",
 ["\"Elder Mottled Boar: 133\" here."]="\"Elder Mottled Boar: 133\" здесь.",
@@ -13541,6 +13554,8 @@ add("ruRU", {
 ["no such macro"]="нет такого макроса",
 ["no times yet"]="времени пока нет",
 ["no window called |cffffd100%s|r right now. Open it first, or point at it and type /upsiskin."]="сейчас нет окна с именем |cffffd100%s|r. Сначала откройте его или наведите на него курсор и введите /upsiskin.",
+})
+add("ruRU", {
 ["none (guild / raid only)"]="нет (только гильдия / рейд)",
 ["none needed"]="не нужны",
 ["none seen"]="не замечено",
@@ -13554,8 +13569,6 @@ add("ruRU", {
 ["not learned"]="не изучено",
 ["not seen yet"]="ещё не замечено",
 ["not set"]="не задано",
-})
-add("ruRU", {
 ["not usable"]="нельзя применить",
 ["not while dead."]="нельзя, пока вы мертвы.",
 ["not yet"]="ещё нельзя",
@@ -14043,6 +14056,8 @@ add("ruRU", {
 ["|cff00ff00[MacroLengthWarn]|r MacroFrame_SaveMacro hook: %s"]="|cff00ff00[MacroLengthWarn]|r Перехват MacroFrame_SaveMacro: %s",
 ["|cff00ff00[MacroLengthWarn]|r Use /cleveroid macrodebug to toggle debug output"]="|cff00ff00[MacroLengthWarn]|r Отладочные сообщения включает и выключает /cleveroid macrodebug",
 ["|cff00ff00[OK]|r All macros are error-free!"]="|cff00ff00[OK]|r Во всех макросах нет ошибок!",
+})
+add("ruRU", {
 ["|cff00ff00[OK]|r Macro '%s' has no syntax errors"]="|cff00ff00[OK]|r В макросе '%s' нет ошибок синтаксиса",
 ["|cff00ff00doused|r by %s"]="|cff00ff00погашена|r, игрок: %s",
 ["|cff33b3ffInstall or update them:|r close the game, open |cffffd100Interface\\AddOns\\UpsiUI (or pfUI)|r and run |cffffd100Install UpsiUI DLLs.bat|r. Optional: everything works without them."]="|cff33b3ffУстановить или обновить:|r закройте игру, откройте |cffffd100Interface\\AddOns\\UpsiUI (или pfUI)|r и запустите |cffffd100Install UpsiUI DLLs.bat|r. Это необязательно: без них тоже всё работает.",
@@ -14056,8 +14071,6 @@ add("ruRU", {
 ["|cff33b3ffUpsiQuest Nameplates:|r"]="|cff33b3ffUpsiQuest, индикаторы здоровья:|r",
 ["|cff33b3ffUpsiQuest:|r Done! Run /upsiqd to see results."]="|cff33b3ffUpsiQuest:|r Готово! Введите /upsiqd, чтобы увидеть результат.",
 ["|cff33b3ffUpsiQuest:|r Injected fake party progress + pin for '%s' (unit %s, quest %s) from TestBuddy. Requires showPartyQuestPins enabled and unit %s to have known spawn coordinates."]="|cff33b3ffUpsiQuest:|r Добавлен пробный ход задания и метка для '%s' (существо %s, задание %s) от TestBuddy. Нужно, чтобы showPartyQuestPins был включён, а у существа %s были известны координаты появления.",
-})
-add("ruRU", {
 ["|cff33b3ffUpsiQuest:|r Injected fake party progress for '%s' from TestBuddy. Mouseover it to check the tooltip."]="|cff33b3ffUpsiQuest:|r Добавлен пробный ход задания для '%s' от TestBuddy. Наведите на него курсор, чтобы проверить подсказку.",
 ["|cff33b3ffUpsiQuest:|r Manually scanning quest objectives..."]="|cff33b3ffUpsiQuest:|r Проверяем цели заданий вручную...",
 ["|cff33b3ffUpsiQuest:|r Nameplate icons disabled"]="|cff33b3ffUpsiQuest:|r Значки на индикаторах здоровья выключены",
@@ -14545,6 +14558,8 @@ add("ruRU", {
 ["|cffffd100/whispers|r reopens everyone you talked to   |cffffd100/whispers close|r closes them   |cffffd100/whispers test|r a test window   right-click a tab closes it   shift-click the bar's x closes all"]="|cffffd100/whispers|r снова открывает всех, с кем вы говорили   |cffffd100/whispers close|r закрывает их   |cffffd100/whispers test|r тестовое окно   правый щелчок по вкладке закрывает её   Shift + щелчок по крестику закрывает всё",
 ["|cffffd100<< Back to all bosses|r"]="|cffffd100<< Назад ко всем боссам|r",
 ["|cffffd100Adverts|r%s"]="|cffffd100Объявления|r%s",
+})
+add("ruRU", {
 ["|cffffd100Adverts|r%s%s"]="|cffffd100Объявления|r%s%s",
 ["|cffffd100All times|r: every best, the ones from before marked |cffff9933*|r"]="|cffffd100Всё время|r: все рекорды, более ранние отмечены |cffff9933*|r",
 ["|cffffd100Buy slot %s|r"]="|cffffd100Купить ячейку %s|r",
@@ -14558,8 +14573,6 @@ add("ruRU", {
 ["|cffffd100WhoDidIt|r runs it (UpsiUI's copy stands aside - the times are copied both ways)"]="|cffffd100WhoDidIt|r ведёт учёт (копия в UpsiUI уступает; время копируется в обе стороны)",
 ["|cffffd100copy link  >|r"]="|cffffd100копировать  >|r",
 ["|cffffd100fastest on the board|r"]="|cffffd100лучшее в таблице|r",
-})
-add("ruRU", {
 ["|cffffd100our best|r"]="|cffffd100наш рекорд|r",
 ["|cffffd100rename it  >|r"]="|cffffd100переименовать  >|r",
 ["|cffffd100your guild|r"]="|cffffd100ваша гильдия|r",

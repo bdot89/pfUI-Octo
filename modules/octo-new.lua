@@ -22,6 +22,8 @@ local N = pfUI.octonew
 
 N.LIST = N.LIST or {}
 local SEED = {
+  { id = "proccheck", page = "qolgeneral", card = "Proc check", ver = "2.4.0",
+    text = "Proc check: find a weapon proc's internal cooldown - press Watch and attack a dummy, and it works out the fires, the rate and the shortest gap for you (Quality of Life, or /upsiproc)." },
   { id = "friendgroups", page = "qolgeneral", label = "Friend groups", ver = "2.3.1",
     text = "Sort your friends list into your own groups, folded with a click." },
   { id = "mailhistory", page = "mail", card = "Mail history", label = "Keep a mail history", ver = "2.3.0",

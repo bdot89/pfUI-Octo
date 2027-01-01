@@ -250,6 +250,10 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.4.0
+
+- 🪓 **Proc check: find a weapon's internal cooldown.** A new tool for working out how often a weapon proc can really fire. Press **Watch**, hit a level 60 dummy for a few minutes, and it shows each proc's fires, how many a minute, and the shortest gap between two procs — which is about the internal cooldown. Open it from **Quality of Life**, or type **/upsiproc**. It stays asleep until you press Watch and keeps no list of every proc, so it costs nothing the rest of the time. Thank you, Ire!
+
 ## 📜 New in 2.3.5
 
 - 🎯 **Combo points no longer hide behind the dragon.** On the crest and dragon target-frame designs, your combo points were drawn behind the artwork on the right of the frame, so they were hard to see. They now sit on top and stay readable. Thank you, Wolfahrt!

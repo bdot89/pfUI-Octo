@@ -7,6 +7,19 @@ local function add(words)
 end
 
 add({
+["Proc check"] = "Проверка прока",
+["PROC CHECK"] = "ПРОВЕРКА ПРОКА",
+["Proc - fires - per min - ~ cooldown"] = "Прок - срабатываний - в минуту - ~ перезаряд",
+["Watching... attack something."] = "Слежу... бейте кого-нибудь.",
+["Press Watch, then attack a level 60 dummy for a few minutes."] = "Нажмите «Следить» и несколько минут бейте манекен 60 уровня.",
+["Keep attacking - need a few more procs."] = "Бейте дальше - нужно ещё несколько проков.",
+["Not enough yet to tell."] = "Пока мало данных.",
+["Fires almost every hit - little or no cooldown."] = "Срабатывает почти с каждого удара - перезаряда почти нет.",
+["The shortest gap below is about the internal cooldown."] = "Наименьший промежуток ниже - это примерно внутренний перезаряд.",
+["Find the internal cooldown of a weapon's proc. Press Watch and attack a level 60 dummy for a few minutes: it shows how often each proc fires, how many a minute, and the shortest gap between two procs, which is about the internal cooldown."] = "Определите внутренний перезаряд прока оружия. Нажмите «Следить» и несколько минут бейте манекен 60 уровня: покажет, как часто срабатывает каждый прок, сколько раз в минуту и наименьший промежуток между двумя проками - это примерно и есть внутренний перезаряд.",
+["Open Proc check"] = "Открыть проверку прока",
+["A small window: press Watch, then hit a dummy. Also /upsiproc."] = "Маленькое окно: нажмите «Следить» и бейте манекен. Также /upsiproc.",
+["Proc check: find a weapon proc's internal cooldown - press Watch and attack a dummy, and it works out the fires, the rate and the shortest gap for you (Quality of Life, or /upsiproc)."] = "Проверка прока: определяет внутренний перезаряд прока оружия - нажмите «Следить» и бейте манекен, а она сама посчитает срабатывания, частоту и наименьший промежуток (Удобства, или /upsiproc).",
 ["   + %s heard:"] = "   + услышали: %s",
 ["%d d"] = "%d д",
 ["%d h"] = "%d ч",

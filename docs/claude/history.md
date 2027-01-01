@@ -2891,3 +2891,13 @@ User: "add the mail history and C.O.D. rules now", then "make sure he is credite
 - Wolfahrt: combo points "in background of the target frame" next to the crest/dragon design. The elite dragon/crest (f.octoDragon, a child of the unit
   frame at level +8, wraps the frame's right side) sat over the combo dots, which anchor top-right of the target at plain MEDIUM strata. combopoints.lua
   now makes the five combo frames HIGH strata, so they draw above the decoration while staying below tooltips and menus. No new text; LuaCheck + full run.ps1 green.
+
+### Proc check: a weapon proc's internal cooldown (1 Jan 2027, NOT seen in game, released 2.4.0)
+- Ire on Discord: an addon to estimate the internal cooldown (ICD) of a weapon proc on an axe. New file modules\procwatch.lua (pfUI.procwatch), loaded
+  after cdm-options.lua; a Proc check card + "Open Proc check" button on Quality of Life, slash /upsiproc and /procicd. Press Watch while you hit a level 60
+  dummy: it reads your buffs each tick, counts a buff's rising edge (up now, not up last scan) as one proc fire (C_UnitAuras path, GetPlayerBuff/tipscan
+  fallback), ignores gaps under 0.1s (the same swing counted twice), and keeps only running totals per proc - n, first, last, shortest gap - so memory never
+  grows (NO list of every fire; tests\waste.lua spirit). Shows fires, procs per minute (n / attack-minutes) and the shortest gap, which is about the ICD; the
+  read line is fixed text so it translates. Lazy window (built on first Open), OnUpdate set only while watching and cleared on Stop. Food/drink buffs filtered.
+  NEW mark (octo-new SEED, qolgeneral card "Proc check", ver 2.4.0), RU + HU in env\octo7_*.lua + MakeLangPack, tests\procwatch.lua (16 checks: held buff
+  counts once, fresh proc recounts, sub-0.1s ignored, PPM, ranking, 1000 fires stay flat, food ignored, Reset). LuaCheck + full run.ps1.

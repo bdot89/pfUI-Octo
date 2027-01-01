@@ -3639,6 +3639,10 @@ Fishing pools	Off, Show or Priority for each kind of pool.
 #P	qolgeneral	Quality of life
 #C	
 Quality of life	The small helpers in one place: vendor and loot, the map, tooltips, screen glows, error messages, and helpers that are whole modules. Each setting is in one place only.
+Proc check	Find the internal cooldown of a weapon's proc. Press Watch and attack a level 60 dummy for a few minutes: it shows how often each proc fires, how many a minute, and the shortest gap between two procs, which is about the internal cooldown.
+#C	Proc check
+Open Proc check	A small window: press Watch, then hit a dummy. Also /upsiproc.
+#C	
 Quiver	Keeps your quiver or ammo pouch topped up from your bags by itself: an empty quiver slot gets a stack, a part stack is filled up.
 #C	Quiver
 Fill my quiver	Moves ammo from your normal bags into your quiver or ammo pouch whenever there is room.
@@ -5459,6 +5463,7 @@ Disable Module plates-lists
 Disable Module plates-options
 Disable Module player
 Disable Module powerbar
+Disable Module procwatch
 Disable Module professions-missing
 Disable Module professions-octo
 Disable Module professions-profit

@@ -16,6 +16,9 @@ try {
   # OctoShare death / crit feeds: their own tiny host (combat-log patterns)
   & $exe "tests/octoshare-deaths.lua" | Select-Object -Last 1
   $deaths = $LASTEXITCODE
+  # Proc check: the internal-cooldown maths, on fake buffs (1 Jan 2027)
+  & $exe "tests/procwatch.lua" | Select-Object -Last 1
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   # the quest part at work: a made-up character's quests, the map after every step (24 Dec 2026)
   & $exe "tests/questlife.lua" | Select-Object -Last 3
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

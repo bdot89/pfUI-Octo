@@ -307,3 +307,4 @@ below and Read history.md at that line (offset) instead of guessing. Line number
 - L2872: Chat translator: our own DLL (~/tools/UpsiTranslate, Octo Installer 3.8.0), whispers + slang, quest goals in tooltips (pfUI.lang.shown; 30 Dec 2026, translator works in game, released 2.3.3)
 - L2884: Totemic Recall: no destroyed lines or sounds, one alert sound at a time (libtotem.recalled); W.EndTyping before picking a key (31 Dec 2026, NOT seen in game, released 2.3.4)
 - L2890: Combo points raised above the crest/dragon target-frame art (combopoints.lua MEDIUM -> HIGH strata; Wolfahrt; 31 Dec 2026, NOT seen in game, released 2.3.5)
+- L2895: Proc check: a weapon proc's internal cooldown (procwatch.lua, pfUI.procwatch, /upsiproc; QoL card + NEW; lightweight, no per-fire list; Ire; 1 Jan 2027, NOT seen in game, released 2.4.0)
