@@ -2952,3 +2952,14 @@ User: "add the mail history and C.O.D. rules now", then "make sure he is credite
   Fix: drop the srcname ~= tgtname clause, so any own-unit damage (you->your pet, self) is friendly fire + taken, never damage done. tests\run.lua clog test
   adds a Power Overwhelming onto a merged pet and checks damage is unchanged while ff + taken rise. The quest-accept/decline keybind (octolazy.lua +
   Bindings.xml, JCriterio) also wired + shipped in 2.5.0.
+
+### BigWigs' own settings in Russian and Hungarian (1 Jan 2027, NOT seen in game, NOT released; user: "Translate them")
+- The BigWigs pages draw BigWigs' own English. All of it (1,969 texts: core, 48 plugins, every raid and battleground module) is in docs\bigwigs-texts.txt,
+  written by `perl tools/BigWigsTexts.pl` (runs BigWigs' files with stand-ins, tools\BigWigsTexts.lua; says what is new). Run it after every BigWigs update.
+- Words: env\octo8_ruRU.lua + env\octo8_huHU.lua (about 1,650 each; the rest comes from `%s` lines and the game's own names pack). MakeLangPack.pl puts
+  them at the end of words.lua behind GetAddOnInfo("BigWigs") enabled: English players load nothing, Russian / Hungarian players without BigWigs
+  do not keep them (with BigWigs about 0.4 MB).
+- A hole right behind letters ("request%s") is no pattern for the translator: those 16 macro tooltips are written out.
+- Hungarian: names of bosses, spells and zones stay English. Names with no official Russian are our own: Эззел Темновар, Командир стаи Акселус ...
+- What BigWigs calls out in a fight is not part of this. New dictionary file = .gitattributes, Publish-Launcher.ps1 $drop, Missing.lua.
+- tests\bigwigs-words.lua (in run.lua): every listed text in both languages, no lost %s / new line, no half English, nothing kept without BigWigs.

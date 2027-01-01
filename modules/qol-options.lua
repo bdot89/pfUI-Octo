@@ -58,7 +58,8 @@ if UpsiUI_Skip then return end pfUI:RegisterModule("qol-options", "vanilla:tbc",
     if pfUI.procwatch then
       W.Card(p, "Proc check", { icon = "Interface\\Icons\\INV_Sword_48", tip = "Find the internal cooldown of a weapon's "
         .. "proc. Press Watch and attack a level 60 dummy for a few minutes: it shows how often each proc fires, how many "
-        .. "a minute, and the shortest gap between two procs, which is about the internal cooldown." })
+        .. "a minute, and the shortest gap between two procs, which is about the internal cooldown. Buff procs (Crusader) "
+        .. "and damage procs (like Decapitate) both show." })
       W.Buttons(p, { { "Open Proc check", function() pfUI.procwatch.Open() end, 150, "A small window: press Watch, then hit a dummy. Also /upsiproc." } })
     end
     -- (6 Dec 2026, user: "give it some options in the UI in QoL") Fill my quiver (octolazy.lua LZ.QuiverMove)

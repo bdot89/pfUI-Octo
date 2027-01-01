@@ -31,3 +31,5 @@ env/octo6_ruRU.lua export-ignore
 env/octo7_huHU.lua export-ignore
 env/octo6_huHU.lua export-ignore
 env/octo7_ruRU.lua export-ignore
+env/octo8_ruRU.lua export-ignore
+env/octo8_huHU.lua export-ignore

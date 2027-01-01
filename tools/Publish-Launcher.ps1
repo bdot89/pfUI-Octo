@@ -21,7 +21,7 @@ $urls = @("https://github.com/bdot89/UpsiUI.git", $url)
 # what the game never loads
 # (25 Dec 2026) lang and these env files are the sources of the language add-ons (ondemand\UpsiUI_<lang>, tools\MakeLangPack.pl)
 $drop = @("docs", "tests", "tools", "lang", "env/game_names.lua", "env/game_ruRU.lua", "env/world_ruRU.lua", "env/octo6_ruRU.lua", "env/octo6_huHU.lua", "env/octo7_huHU.lua", "env/emotes_ruRU.lua",
-  "env/octo7_ruRU.lua", ".github", "CLAUDE.md", "TODO.md")
+  "env/octo7_ruRU.lua", "env/octo8_ruRU.lua", "env/octo8_huHU.lua", ".github", "CLAUDE.md", "TODO.md")
 # (12 Dec 2026, Big Ouwl: "tools\Sync-RaidMarks.ps1 isn't in your pfUI folder") install_dlls.ps1 runs it at the end
 $keep = @("tools/install_dlls.ps1", "tools/Sync-RaidMarks.ps1", "tools/Sync-LoginScreen.ps1", "tools/Link-OnDemand.ps1", "tools/link-ondemand.sh")
 

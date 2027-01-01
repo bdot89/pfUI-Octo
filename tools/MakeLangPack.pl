@@ -134,11 +134,15 @@ sub write_pack { my ($dir, $file, $title, $notes, %l) = @_; mkdir $dir; my ($d, 
   $notes = "The $lang texts for UpsiUI, quests translated by vibraloop. Read only when that language is picked in UpsiUI." if $sql eq "own"; (my $own = $title) =~ s/%s/$lang/; open $h, '>:raw', "$dir/$a.toc" or die; print $h "## Interface: 11200\r\n## Title: |cff33b3ffUpsi|cffffffffUI|r $own\r\n## Notes: $notes\r\n## Author: Bdot89\r\n", $BY{$lang} ? "## X-Translation: $BY{$lang}\r\n" : '', "## Version: 1.0.0\r\n## LoadOnDemand: 1\r\n\r\n", (map { (my $f = $_) =~ s/.*\///; "$f\r\n" } grep { -e } map { "$dir/$_.lua" } "translations_$lang", (map { "octo${_}_$lang" } '', 2 .. 5), 'words'), "$file\r\n" }
 # ---- UpsiUI's own texts and the client's in this language, the part that is not in UpsiUI itself: env\octo6.., world, game
 # (those files stay the source, tools\PutWords.pl and MakeGameWords.pl write them; the game reads words.lua)
-words(); sub words { my %w; my $n = 0; for my $f (glob("env/octo[6-9]_$lang.lua env/world_$lang.lua env/game_$lang.lua env/emotes_$lang.lua")) { open my $h, '<:raw', $f or next; local $/; my $s = <$h>; $s =~ s/\r//g;
-    while ($s =~ /^\[("(?:[^"\\]|\\.)*")\] = ("(?:[^"\\]|\\.)*"),$/gm) { next if exists $w{$1} && $f =~ /game_|emotes_/; $w{$1} = $2 if !exists $w{$1} || $w{$1} eq $1 } }
+words(); sub words { my (%w, %big); my $n = 0; for my $f (glob("env/octo[6-9]_$lang.lua env/world_$lang.lua env/game_$lang.lua env/emotes_$lang.lua")) { open my $h, '<:raw', $f or next; local $/; my $s = <$h>; $s =~ s/\r//g;
+    while ($s =~ /^\[("(?:[^"\\]|\\.)*")\] = ("(?:[^"\\]|\\.)*"),$/gm) { my ($e, $t, $had) = ($1, $2, exists $w{$1}); if ($f =~ /octo8_/) { $big{$e} = 1 if !$had } else { delete $big{$e} }
+      next if $had && $f =~ /game_|emotes_/; $w{$e} = $t if !$had || $w{$e} eq $e } }
   if (%w) { mkdir "$out/UpsiUI_$lang"; open my $h, '>:raw', "$out/UpsiUI_$lang/words.lua" or die;
     print $h "-- UpsiUI: $lang, words. Made by UpsiUI\\tools\\MakeLangPack.pl from env\\*_$lang.lua - do not edit.\nlocal add = pfUI and pfUI.lang and pfUI.lang.AddWords\nif not add then return end\n";
-    my @k = sort keys %w; while (my @p = splice @k, 0, 500) { print $h "add(\"$lang\", {\n", (map { "[$_]=$w{$_},\n" } @p), "})\n"; $n += @p }
+    my @k = grep { !$big{$_} } sort keys %w; while (my @p = splice @k, 0, 500) { print $h "add(\"$lang\", {\n", (map { "[$_]=$w{$_},\n" } @p), "})\n"; $n += @p }
+    # (1 Jan 2027) env\octo8_<lang>.lua: what the BigWigs pages show. Only for who has BigWigs on, nobody else keeps them
+    @k = grep { $big{$_} } sort keys %w; if (@k) { $n += @k; print $h "local _, big\nif GetAddOnInfo then _, _, _, big = GetAddOnInfo(\"BigWigs\") end\nif big then\n";
+      while (my @p = splice @k, 0, 500) { print $h "add(\"$lang\", {\n", (map { "[$_]=$w{$_},\n" } @p), "})\n" } print $h "end\n" }
     open my $g, '<:raw', 'env/game_names.lua' or die; local $/; my $s = <$g>; $s =~ s/\r//g; $s =~ s/^.*?(?=pfUI\.lang\.game = )//s; print $h $s; close $h; print "words: $n\n" } }
 my %flat; while (my ($e, $h) = each %name) { my ($b) = sort { $h->{$b} <=> $h->{$a} || $a cmp $b } keys %$h; $flat{$e} = $b }
 write_pack("$out/UpsiUI_$lang", 'names.lua', '%s', "The $lang names and spells for UpsiUI. Read only when that language is picked in UpsiUI.", names => \%flat, %spell ? (spells => \%spell) : ());

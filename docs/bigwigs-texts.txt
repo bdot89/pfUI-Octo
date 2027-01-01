@@ -1,0 +1,1969 @@
+<name>
+<seconds> <bar text>
+<threshold>
+<zone>
+A 6 second countdown on your screen only: nothing is sent to the raid.
+A bar per Wyrmguard and Death Talon Overseer naming the school it is vulnerable to, read from its Elemental Shield as soon as someone targets, mouses over or sees its nameplate (SuperWoW and nampower; without them, guessed from the damage it takes). Click the bar to announce it in raid chat, Alt-click to target the mob.
+A sound kept for the alerts about you, in the place of the usual one.
+AP Increase per death Alert
+AQ40 Artifact Reminder
+AQ40 Insignia Reminder
+Abilities Alert
+Acid Alert
+Activate or deactivate this module.
+Activation timer
+Active
+Add Dies Alert
+Add a player to the tank list, or remove them if they are already on it.
+Add each Wyrmguard's Brood Power color (Red, Blue, Green, Black, Bronze) to its vulnerability bar
+Add your current target to the tank list, or remove them if they are already on it.
+Adds Death Alert
+Adds Spawn Alert
+Adds warnings
+Affinity Alert
+Afflictions Alert
+Ahn'Qiraj
+Alchemist's Fire Alert
+Alchemist's Fire Mark
+Alchemist's Fire Say
+Alchemist's Fire Warning
+Alchemist's Fire World Icon
+Alert when the tank Howlfang is hitting has enough Terrifying Presence stacks to need a taunt swap
+Alert you (when attacking Howlfang without tanking him) to step out and drop your Terrifying Presence stacks
+Alert you while your target is the golem with Molten Bulwark (its tank is left alone)
+Alerts about incoming Charges
+Alerts when the Bishop needs Curse of Tongues applied
+Allowed Requests
+Alterac Valley
+Always Show Meteor Timer
+Anchor
+Ancient Core Hound
+Ancient Rage Alert
+Announce Princess Yauj's heals.
+Announce each Lurking Shadow in raid warning with its mark and the class that can kill it, e.g. "{skull} SHAMAN Lurking Shadow!". Sent by the raid leader only.
+Announce the Lurking Shadows
+Announce to /say that you have the Alchemist's Fire debuff
+Announce when boss is defeated
+Announces dead Chromatic Elite Guards
+Announces dead Sartura's Royal Guards.
+Announces for his Retaliation ability
+Announces in chat channel on important instant casts.
+Announces the Enrage when the boss is at 20% HP.
+Announces the boss' phase transition
+Announces when adds are summoned
+Anomalus
+Antimagic Pulse Alert
+Antnormi
+Anub'Rekhan
+Anubisath Defender
+Anubisath Guardian
+Anubisath Sentinel
+Anubisath Warder
+AoE taunts
+Arathi Basin
+Arcane
+Arcane Blast Alert
+Arcane Eruption Alert
+Arcane Overload Alert
+Arcane Prison Alert
+Arcane Vacuum Alert
+Archdruid Kronn
+Areas
+Areas on players and mobs (bombs, cones, cleave range...) are laid over the ground and refitted as the unit moves, instead of lying flat at its feet where slopes and steps hide them. Needs a DucielPerf DLL with DP_AttachGroundShape; flat without it. Turn off if it costs frames; takes effect for areas drawn from then on.
+Arial Narrow
+Armageddon Alert
+Aspect of Arlokk Alert
+Aspect of Jeklik Alert
+Aspect of Mar'li Alert
+Aspect of Thekal Alert
+Aspect of Venoxis Alert
+Astral Insight Alert
+At each split, put raid marks on the three Shades of Taerar: Skull, Cross, Square. Raid leader or assist only; the shades are found through the DucielPerf DLL (all nearby), else through targets and nameplates (nameplates need SuperWoW).
+Atiesh
+Attack Order Alert
+Attention
+Auto-Cancel Restoration Potion
+Auto-Cancel all actions on Gaze
+Auto-Target Lightning Totem
+AutoFocus
+Automatically cancel all actions when you get Threatening Gaze
+Automatically cancels your Restoration Potion when Doom of Medivh fades
+Automatically marks the 2 Searing Chains targets with Skull (8) and Cross (7), and removes marks on fade
+Automatically sets focus target to skull marks
+Autotargetting of Totems
+Avatar Alert
+Ayamiss the Hunter
+Azuregos
+Background
+Banish Alert
+Bar for Blaze of Glory (raid-wide fire damage every 15 seconds, stacking)
+Bar for Lord Victor Nefarius' next Shadow Bolt Volley (phase 1)
+Bar for Zealot Zath's next Sweeping Strikes (his next blows also hit a second player beside him)
+Bar for the next wave of whelps in phase 2 (16 in the first, then 6 to 8).
+Bar scale
+Bar until the next Commanding Shout is possible (12 to 18s after the last one), exact when it comes right after the Chains cast. It interrupts every cast within 10 yards of Axelus: a healer or a caster damage dealer that close is told once when it becomes possible. Exact distance with DucielPerf or UnitXP_SP3.
+Baron Geddon
+Bars
+Bars and Warnings for Stomach Tentacles' HP
+Bars for Mortal Strike: how long its victim is healed for less, and when Mandokir can use it again (only on a victim under 50% health)
+Bars for Smoldaris' Gout of Flame channel (700 Fire damage every second for 8 sec)
+Bars for missing fight gear when a boss module is enabled.
+Bat Swarm Alert
+Battleguard Sartura
+Below 30%: bar until the next Sonic Burst is possible (10s after the start of the last phase, then 25 to 53s after each one), and a warning just before for a healer or a caster damage dealer within its 30 yards. It silences for 10 seconds.
+Berserk
+Berserk Alert
+Big icon warning on explosion
+Big icon warnings signs
+Big numbers
+Big warning signs for Sandstorm, Weakness and Shaman's grounding totem
+BigIcon MC and Enrage Alert
+BigIcon alerts when priest must MC and when the boss goes Enraged
+BigIcon warnings
+BigWigs
+BigWigs frame
+Bishop
+Bishop Curse of Tongues Alert
+Black Boils Warning
+Blackrock Spire
+Blackwalds Boon Alert
+Blackwing Alchemist
+Blackwing Lair
+Blast Wave Alert
+Blaze of Glory Alert
+Blind Alert
+Blinding Sand Alert
+Blink Alert
+Blizzard Alert
+Blood Boil Alert
+Blood Siphon Alert
+Blood Tap Counter
+Bloodlord Mandokir
+Bloodlust Alert
+Body Cast Bars
+Bone Constructs Alert
+Boss HP Frame
+Boss Records
+Boss Stunned Alert
+Boss death
+BossBlock
+Bosses
+Bosses HP Alerts
+Bosskill
+Brain Wash Totem Alert
+Break
+Breath Of Sargeras Alert
+Breath World Icon
+Breaths Alert
+Broadcast
+Broadcast BG
+Broadcast Party
+Broadcast Raid
+Broadcast Say
+Bronze Wyrmguard
+Brood Power color
+Brood Queen Araxxna
+Brood Venom Volley Alert
+Broodcommander Axelus
+Broodlord Lashlayer
+Burning Adrenaline Alert
+Burning Adrenaline Raid Icon
+Burning Adrenaline World Icon
+Buru the Gorger
+Button Font Size
+Button Height
+Button Padding
+Button Width
+C'Thun
+C'Thun's Eye Beam Alert
+Captain Kromcrush
+Captains Death Alerts
+Cast bar and personal alert when you are afflicted by Euyonalia so you can distance before getting dispelled
+Cauterizing Illumination Alert
+Chain Burn Alert
+Chain Lightning Alert
+Chain Lightning alert
+Chains /say Chat Bubble
+Chains Alert
+Chains Raid Target Marking
+Chains on YOU Alert
+Challenging Roar
+Challenging Shout
+Challenging Shout, Challenging Roar.
+Change the 1st color.
+Change the 2nd color.
+Change the 3rd color.
+Change the 4th color.
+Change the background color.
+Change the color for "Attention" messages.
+Change the color for "Bosskill" messages.
+Change the color for "Core" messages.
+Change the color for "Important" messages.
+Change the color for "Personal" messages.
+Change the color for "Positive" messages.
+Change the color for "Twilight" messages.
+Change the color for "Urgent" messages.
+Change the text color.
+Charge
+Charge Alert
+Charge Change Alert
+Charge Mark
+Charge Soon Alert
+Charming Presence Timer
+Chat Markers
+Check Challenging Shout cooldowns
+Check Cooldowns
+Check Fear Ward cooldowns
+Check Grace of the Sunwell cooldowns
+Check Hand of Protection cooldowns
+Check Innervate cooldowns
+Check Power Word: Shield cooldowns
+Check Rebirth cooldowns
+Check Spirit Link cooldowns
+Check Tranquility cooldowns
+Chemical Rage
+Chieftain Partath
+Chill Alert
+Chromaggus
+Chronar
+Class Call Alert
+Class colored bars.
+Class colored names.
+Clawlord Howlfang
+Clear markers placed by a boss module when the fight ends (kill or wipe).
+Clear on fight end
+Clear tanks
+Click a crystal now
+Clickable Bars for each person that gets mind controlled.
+Cocoon Alert
+Color 1
+Color 2
+Color 3
+Color 4
+Color Bars
+Color Names
+Colors
+Colors for long bars (> 1 minute).
+Colors for short bars (< 1 minute).
+Colors of bars.
+Colors of messages and bars.
+Colors of messages.
+Combat Announcement
+Comma separated list of player names to ignore requests from.  Hit enter to save changes.
+Commanding Shout
+Commands for checking the raid's resistances.
+Commands for querying the raid for Big Wigs versions.
+Common Auras
+Concavius
+Confirms that the current tank resisted Wrath of Ragnaros' knockback
+Conflagration Alert
+Conflagration Damage Alert
+Conflagration Timer
+Conflagration World Icon
+Conflagration alerts
+Consume Alert
+Contagion of Rot Alert
+Cooldown bar and alert for Basalthar's Crushing Slam (5 sec stun, -50% armor on his tank)
+Cooldowns UI
+Core
+Core Hound
+Corrosive Poison Alert
+Corrupt Soul Alert
+Corrupted Healing Alert
+Corrupted Totem World Icons
+Corruption Chat Message
+Corruption Raid Mark
+Corruption of Medivh Alert
+Corruption of the Earth Alert
+Count Frost Damage
+Count Poke Damage
+Count the quantity of Frost hits to freeze Viscidus
+Count the quantity of physical hits to shatter Viscidus
+Countdown for body Despawn
+Counter for Black Dragon Eggs destroyed
+Counter for Drakonids Killed
+Counterspell Alert
+Counts Blood Tap Buff on Guardians
+Counts Shackle Undead on Guardians
+Counts the Globs as they die
+Creature combat log range.
+Creatures
+Cripple Alert
+Crushing Slam Alert
+Crypt Guard Enrage Alert
+Crypt Guard Web Alert
+Current zone
+Curse Alert
+Curse of Manascale Warning
+Curse of Thorns Alert
+Curse of Tongues Alert
+Custom Bars
+Cyclone bars
+DLL record
+DPS Stack Reset Alert
+Damage from nearby Conflagration alert
+Dark Glare Alert
+Dark Mending Alert
+Dark Mending World Icon
+Dark Reaver of Karazhan
+Dark Rider Champion
+Dark Subservience Alert
+Dead Adds Alert
+Dead adds counter
+Deaden Magic Alert
+Deaden Magic World Icon
+Death & Decay Alert
+Death Coil Alert
+Death Specials
+Death Talon Wyrmguard
+Death message range.
+Deathknight Captain
+Deathknight Cavalier
+Deaths
+Debug
+Debugging
+Decimate Alert
+Decrepit Fever Alert
+Decurse Reminder for Bowing Players
+Deep Breath
+Deep Breath Alert
+Deepwood Pipe
+Default
+Default only
+Despawn Timer
+Deterrence Alert
+Detonate Mana Alerts
+Devouring Plague Alert
+Digestive Acid Alert
+Dire Maul
+Dirt Mound Indicators
+Disable the frost blast display.
+Disable the proximity display for all modules that use it.
+Disable the warning signs for all modules that use it.
+Disable to show group numbers on spore timer (7 Group tactic)
+Disabled
+Disarm Alert
+Dismember Alert
+Dismount
+Display
+Display HP Bars for Thekal's, Zath's and Lor'Khan's HP
+Displays a cooldown and an icon for Poison Charge.
+Displays a cooldown and an icon for the initial synchronised warstomp.
+Displays a message with the cooldown of each player that knows the spell.  To use in a macro /bw extra spellrequests checkcooldowns checkbopcooldowns.
+Displays a message with the cooldown of each player that knows the spell.  To use in a macro /bw extra spellrequests checkcooldowns checkbrezcooldowns.
+Displays a message with the cooldown of each player that knows the spell.  To use in a macro /bw extra spellrequests checkcooldowns checkcshoutcooldowns.
+Displays a message with the cooldown of each player that knows the spell.  To use in a macro /bw extra spellrequests checkcooldowns checkfearwardcooldowns.
+Displays a message with the cooldown of each player that knows the spell.  To use in a macro /bw extra spellrequests checkcooldowns checkivatecooldowns.
+Displays a message with the cooldown of each player that knows the spell.  To use in a macro /bw extra spellrequests checkcooldowns checkpwscooldowns.
+Displays a message with the cooldown of each player that knows the spell.  To use in a macro /bw extra spellrequests checkcooldowns checkspiritlinkcooldowns.
+Displays a message with the cooldown of each player that knows the spell.  To use in a macro /bw extra spellrequests checkcooldowns checksunwellcooldowns.
+Displays a message with the cooldown of each player that knows the spell.  To use in a macro /bw extra spellrequests checkcooldowns checktranquilitycooldowns.
+Displays the threat of both tanks on Feugen and Stalagg so you aren't caught off guard on magnetic pull.
+Divine Intervention
+Do NOT warn raid to use consumables (A)
+Doctor Weavil
+Dominate Mind Alert
+Dominate Mind World Icon
+Doom of Medivh Alert
+Drain Life Alert
+Drain Mana Alert
+Drakonid Color Alert
+Drakonid Counter
+Draw Basalthar's Wide Backhand zone (90 degrees, 10 yd behind him) for the whole fight. Smoldaris' Gout of Flame cone is drawn by the Areas plugin. Needs the DucielPerf DLL; does nothing without it.
+Draw Danger Areas
+Draw Eruption
+Draw Eruption's range (15 yd) under each Firesworn at 20% health or less: it explodes when it dies. Needs the DucielPerf DLL; does nothing without it.
+Draw Tail Sweep
+Draw Whirlwind
+Draw Whirlwind's range (8 yd) around Mandokir before it is due and while he winds it up, until it hits. Needs the DucielPerf DLL; does nothing without it.
+Draw a 10-yard circle around yourself for 5 seconds.
+Draw a 5 yd circle around each player hit by Conflagration (they burn everyone near them) while it lasts. His Fireball Volley, Conflagration cone and War Stomp are drawn by the Areas plugin. Needs the DucielPerf DLL; does nothing without it.
+Draw a circle around the current target of mobs that cleave (Wyrmguards, Overseers, Onyxian Warders, Razorgore...): everyone inside it takes the cleave. Needs the DucielPerf DLL 0.9.28 or newer.
+Draw a line on the ground from Buru to the player he is chasing. Needs SuperWoW and a DucielPerf DLL newer than 1.4; does nothing without them.
+Draw a line on the ground from Ezzel to the player he is about to charge, until he charges. Needs SuperWoW and a DucielPerf DLL newer than 1.4; does nothing without them.
+Draw areas
+Draw areas of spells while they are cast: breath cones (Shadow Flame, Wing Buffet, Flame Breath, Sand Breath), Blinding Sand, Temporal Dust's Whirlwind. Needs SuperWoW.
+Draw cast areas
+Draw cleave range
+Draw danger areas in the world (requires the DucielPerf DLL).
+Draw ground areas
+Draw spell areas on the ground (Rain of Fire...) with their exact size.
+Draw the Alchemist's Fire explosion range (6 yd) around each afflicted player. Needs the DucielPerf DLL; does nothing without it.
+Draw the Arcane Explosion range (20 yd) around Shazzrah for the whole fight. Needs the DucielPerf DLL; does nothing without it.
+Draw the Bellowing Roar (fear) range, 35 yd around Nefarian, from his landing: only for ranged and healers (see the role setting of the Areas plugin). Needs the DucielPerf DLL; does nothing without it.
+Draw the Blast Wave range (20 yd) around Broodlord while it can come. Needs the DucielPerf DLL; does nothing without it.
+Draw the Burning Adrenaline explosion range (10 yd) around each afflicted player and the Tail Sweep zone (90 degrees, 30 yd) behind Vaelastrasz. Flame Breath's cone is drawn by the Areas plugin. Needs the DucielPerf DLL; does nothing without it.
+Draw the Commanding Shout range (10 yd) around Axelus from the moment it is possible until he shouts: only for healers and caster damage dealers, close to him or not. Needs the DucielPerf DLL; does nothing without it.
+Draw the Cowering Roar fear range (10 yd) around Antnormi from the emote until the fear. Needs the DucielPerf DLL; does nothing without it.
+Draw the Defensive Storm around Ostarius (silence and slow within 15 yd, damage within 10) until he loses it at 30%, the reach of his Earthquake (18 yd) shortly before each one, and the Frost Breath cone (20 yd) of a Defense Sentry from its Blizzard until it breathes, about 3 seconds later. Needs SuperWoW and the DucielPerf DLL; does nothing without them.
+Draw the Entangling Roots range (25 yd) around Mossheart shortly before the roots are due. Needs the DucielPerf DLL; does nothing without it.
+Draw the Fire Nova range (15 yd) around Incindis from its Quaking Stomp until the nova goes off, and the explosion range (10 yd) around each Incendic Egg until it hatches or dies: yellow for the small ones, purple for the large one (also needs the Incendic Eggs option). Needs the DucielPerf DLL; does nothing without it.
+Draw the Hand of Ragnaros range (10 yd) around Sulfuron from 3 s before it is due until it lands. Needs the DucielPerf DLL; does nothing without it.
+Draw the Living Bomb explosion (18 yd) around the bomb and Inferno (20 yd) around Geddon. Needs the DucielPerf DLL; does nothing without it.
+Draw the Mark of Kazzak explosion range (15 yd) around the marked player. Needs the DucielPerf DLL; does nothing without it.
+Draw the Panic (fear) range, 45 yd around Magmadar, for the whole fight: only for ranged and healers (see the role setting of the Areas plugin). Needs the DucielPerf DLL; does nothing without it.
+Draw the Tail Sweep zone (90 degrees, 30 yd) behind Emeriss and the Noxious Breath cone (120 degrees, 45 yd) in front of it for the whole fight, and a circle (3 yd) around each Dream Fog cloud, and Volatile Infection (10 yd) around each infected player. Needs the DucielPerf DLL; does nothing without it.
+Draw the Tail Sweep zone (90 degrees, 30 yd) behind Lethon and the Noxious Breath cone (120 degrees, 45 yd) in front of it for the whole fight, and a circle (3 yd) around each Dream Fog cloud. Needs the DucielPerf DLL; does nothing without it.
+Draw the Tail Sweep zone (90 degrees, 30 yd) behind Onyxia while she is on the ground. Needs the DucielPerf DLL; does nothing without it. Her breaths, Fireball and Deep Breath are drawn by the Areas plugin.
+Draw the Tail Sweep zone (90 degrees, 30 yd) behind Taerar and the Noxious Breath cone (120 degrees, 45 yd) in front of it for the whole fight, and a circle (3 yd) around each Dream Fog cloud. Needs the DucielPerf DLL; does nothing without it.
+Draw the Tail Sweep zone (90 degrees, 30 yd) behind Ysondre and the Noxious Breath cone (120 degrees, 45 yd) in front of it for the whole fight, and a circle (3 yd) around each Dream Fog cloud. Needs the DucielPerf DLL; does nothing without it.
+Draw the Terrifying Presence range (10 yd) around Howlfang for the whole fight. Needs the DucielPerf DLL; does nothing without it.
+Draw the Wrath of Ragnaros knockback range (25 yd) around Ragnaros from "Melee Out" until "Melee In", for melee and tanks only (see the role setting of the Areas plugin). Needs the DucielPerf DLL; does nothing without it.
+Dream Fever Alert
+Dream Fog Sleep Alert
+Dreamstate Alert
+Dredge Sickness Alert
+Drifting Avatar of Sand
+Duration
+Duration of request bars
+During the Shaman class call, put raid marks on the Corrupted Totems: Fire Nova Skull, Healing Stream Cross, Windfury Square, Stoneskin Moon (more totems get the next free marks). Raid leader or assist only; totems are found through the DucielPerf DLL (all nearby), else through targets and nameplates (nameplates need SuperWoW).
+During the Shaman class call, show the icon of its kind over each Corrupted Totem, through walls and units. No raid lead or assist needed, works with or without the marks. Needs the DucielPerf DLL 1.2 or newer; does nothing without it.
+Duskwood
+Dust Cloud Alert
+Each Shadowflame Spark gets a raid mark (Square, Moon, Triangle, Diamond, Circle or Star, whichever is free) that follows the player it targets, so that player knows to kite it. Raid leader or assist only; needs the DucielPerf DLL (or someone targeting the sparks).
+Earthquake Alert
+Ebonroc
+Echo of Medivh
+Edit Layout
+Edit frame layout and alert sizes
+Egg Spawn Alert
+Egg World Icons
+Egg and Fire Nova World Icons
+Eggs Counter
+Elemental Fire Bars
+Emerald Sanctum
+Emerald Supression Alert
+Emerge / Submerge Alert
+Emerge Alert
+Emeriss
+Emphasize
+Emphasize bars that are close to completion. Bars started with less than twice that time left are emphasized right away.
+Empowered Soul Alert
+Enable
+Enable IntervalBars
+Enable message display.
+Enable pulltimer.
+Enable timers
+Enables emphasizing bars.
+Engage Alert
+Enlarge Alert
+Enrage
+Enrage Alert
+Enrage Alerts
+Enrage Timer
+Entangle Alert
+Entangling Roots Alert
+Enveloping Webs Alert
+Epidamu
+Erennius
+Eruption Alert
+Euyonalia Alert
+Everyone sees who tranq'd each frenzy. Hunters also get 'Frenzy in 3s', 'TRANQ NOW!' on the frenzy, and a nudge if it is still up 3 s later or a tranq missed (turn order is the raid's own)
+Explode Alert
+Exploding Bug Alert
+Extras
+Ezzel Darkbrewer
+Fankriss the Unyielding
+Farclip
+Farclip value outside Raids
+Fear
+Fear Alert
+Fear Ward
+Fear cooldown timer.
+Fear timer bars
+Fear warnings
+Fire
+Fire Bat Alert
+Fire Damage from Fire Pit Alert
+Fire Nova Alert
+Fire Nova Timer
+Fireball
+Fireball Volley Alert
+Firelord
+Firemaw
+Flame Breath
+Flame Breath Alert
+Flame Breath DoT Alert
+Flame Buffet Alert
+Flame Imp
+Flame Spear Alert
+Flamebreath
+Flamegor
+Flamestrike Indicators
+Flamewave Alert
+Flaming Bolt Alert
+Flash
+Flashes the background red for bars that are emphasized.
+Flesh Hunter
+Floating Combat Text
+Font
+Font size of the buttons
+Force Punch Alert
+Forces the module to reset for everyone in the raid.\n\n(Requires assistant or higher)
+Forlorn Spirit adds Alert
+Foulheart Siphon Warning
+Frame around the screen
+Frame for Frost Blast Targets
+Freeze
+Freezing States Alert
+Frenzy Alert
+Friendlies
+Friendly players combat log range.
+Friz Quadrata
+Frost
+Frost Blast
+Frost Blast Alerts
+Frost Breath Alert
+Frost Breath alert
+Frostbolt Volley Alert
+Fulfill Request
+Furious Roar Alert
+Gahz'ranka
+Game End (too few players) Alerts
+Game Start Timer
+Gargoyle
+Garr
+Gear Check
+Gehennas
+Gehennas' Curse Alert
+General Drakkisath
+General Rajaxx
+Get a personal warning when a Blackwing Alchemist puts Alchemist's Fire on you
+Get a personal warning when a Withermaw Defiler puts Withered Defiling on you, and announce it to /say
+Get warnings about other players suffering from Alchemist's Fire
+Get warnings about other players suffering from Withered Defiling
+Giant Claw/Eye Spawn Alert
+Giant Eye's Eye Beam Alert
+Gives timer bars and raid messages about common buffs and debuffs.
+Gives timer bars to see when world buffs are going out.
+Glittering Dust Alert
+Glob Death Counter
+Global
+Gluth
+Golemagg the Incinerator
+Gothik the Harvester
+Gouge Alert
+Gout of Flame Alert
+Gozzo & Liang HP Bars
+Grand Widow Faerlina
+Graphical Icons
+Graveyards Alerts
+Great Heal
+Great Heal Alert
+Gri'lek
+Grizikil
+Grobbulus
+Ground Tremor Alert
+Grow bars upwards
+Guardian Spawns Alert
+Guided Ley-Beam Alert
+Gurubashi Bat Rider
+Gurubashi Berserker
+HP Bars for Gozzo and Liang
+HP Bars in Phase 1
+HP Frame
+Hakkar
+Hand of Protection
+Hand of Ragnaros Alert
+Hazza'rah
+Header Height
+Heal Alert
+Healer 1 Alerts
+Healer 2 Alerts
+Healer 3 Alerts
+Healer rotation: announce in a channel (A)
+Healer rotation: list
+Healer rotation: whisper the healers (A)
+Healer rotation: your turn
+Healing Totem Alert
+Heigan the Unclean
+Height
+Height of the buttons
+Height of the header
+Hex Alert
+High Flame Buffet Stacks Alert
+High Priest Thekal
+High Priest Venoxis
+High Priestess Arlokk
+High Priestess Jeklik
+High Priestess Mar'li
+Hitting Mind Controlled Player Alert
+Hitting a Mind Controlled Player
+Hive'Zara Soldier
+Holy
+Holy Fire Alert
+Holy Nova Alert
+Holy Wrath Alert
+Holy Wrath Window Timer
+Hostile players combat log range.
+Hostiles
+How many seconds before its end a bar is emphasized.
+Howl Of Erennius Alert
+Ice Blocks Alert
+Icon size
+Ignite Mana Alert
+Immolate Alert
+Immune (Shade of the Withermaw) Timer
+Impale Alert
+Impending Doom Alert
+Important
+Important spells
+Incendic Eggs
+Incindis
+Indicates time left to next Fire Nova.
+Inevitable Doom Alert
+Infected Secretion Alert
+Inferno Alert
+Inspire Alert
+Instructor Razuvious
+Interrupt, dispel and taunt alerts: no message, no sound and no big icon when you can't do it (your spells, an interrupt on cooldown, your role). The bars stay. When in doubt the alert is shown. The raid leader sees and hears all of them, without the big icon. Off: every alert, for everyone. An ability can also be set on its own: Customize, in the options of its boss.
+Intimidating Shout Alert
+Invisibility
+Jin'do the Hexxer
+Kara Trash
+Karrsh the Sentinel
+Keep BigWigs on outside a raid group, to try a boss module alone. Nothing is sent to other players meanwhile; no effect in a raid group. Kept for this character until you turn it off.
+Keep timers visible untill the timed event happens
+Keeper Gnarlmoon
+Kel'Thuzad
+Kill the larva icon alert
+King
+King Gordok
+King's Fury Alert
+Knock Away Alert
+Knockback Alert
+Korrak Death Alerts
+Kruul
+Kurinnaxx
+Landing Party Alert
+Large text
+Last Stand
+Lava Surger
+Lay unit areas on the ground
+Leeching Bite Alert
+Let boss modules draw danger areas (bombs, novas...) around players and bosses.
+Let boss modules place World Markers for mechanics. Only works for the raid leader or assists, and needs worldmarkers.dll.
+Let boss modules show a spell icon over a mob or a player. Needs no raid lead or assist. Each boss module also has its own option.
+Lethon
+Lets people know which boss has been killed and what special abilities they do.
+Level Up Alert
+Ley-Line Disturbance Alert
+Ley-Watcher Incantagos
+Life Drain Alert
+Lifegiving Gem
+Light up the edges of the screen, slowly, twice at most. It works without the large text too.
+Lightning Cloud Alert
+Lightning Cloud warning
+Lightning Totem Alert
+Lightning Wave Alert
+Limited Invulnerability Potion
+Line to Charged Player
+Line to Chased Player
+List tanks
+List the raid members who still target the golem with Molten Bulwark
+Living Bomb Alert
+Living Bomb and Inferno World Icons
+Living Monstrosity
+Living Stone Stomp
+Load modules
+Load the boss modules for %s so they can be configured.
+Loatheb
+Local
+Local test
+Lock frame
+Lock the frost blast frame.
+Lock the proximity frame.
+Locust Swarm Alert
+Loktanag the Vile
+Longbar
+Lord Blackwald II
+Lord Kazzak
+Low Hp Berserk Alert
+Low Mana Alert
+Lucifron
+Lucifron's Curse Alert
+Lunar Shift Alert
+Lurking Shadow adds Alert
+MC timer bars
+Mad Servant
+Maexxna
+Magic Reflection Alert
+Magma Blast Alert
+Magma Splash Alert
+Magmadar
+Magnetic Pull Alerts
+Majordomo Executus
+Makes corrupted players say a warning in chat
+Mana Buildup Alert
+Mana Burn Alert
+Mana Burn Alerts
+Mana Burn Disorient Alert
+Mana Fiend Alert
+Mana Storm Alert
+Manabound Strike Alert
+Manabound Strikes Frame
+Manascale Drake Breath
+Manascale Threat Drop
+Mark Alert Sounds
+Mark Alerts
+Mark Charge victims with Triangle
+Mark Corrupted Totems
+Mark Dampened Players
+Mark Dirt Mound Target
+Mark Doom Target
+Mark Lava Spawns
+Mark Mind Controlled Target
+Mark Onyxian Warders
+Mark Subservience Target
+Mark a Doomed player with Triangle.
+Mark of Arlokk Alert
+Mark of Kazzak Alert
+Mark of the Highlord Alert
+Mark of the Highlord Raid Mark
+Mark players affected by Arcane Dampening if there are unused raid icons (requires assistant or leader)
+Mark players suffering from Alchemist's Fire (raid leader or assist only; enable it on ONE person). Never uses Skull/Cross or a mark already on a mob; the mark follows the fire when it jumps.
+Mark players suffering from Withered Defiling
+Mark the Core Ragers' targets
+Mark the Lurking Shadows
+Mark the Shades
+Mark the Sparks' targets
+Mark the player Dirt Mound is chasing with a Diamond.
+Mark the victim of Overbearing Rage with Diamond
+Markers are not removed by reapplying the same mark on a unit.
+Markers are synced to the whole raid by the DLL, so only one person needs to place them. 'leader': only the raid leader places them. 'assist': any leader or assist with this option places them.
+Marks players affected by Charming Presence with X raid icon (requires assistant or leader)
+Marks players affected by Dark Subservience with Skull raid icon (requires assistant or leader)
+Marks players with Corruption of Medivh and restores previous mark when it fades
+Marks players with Mark of the Highlord and restores previous mark when it fades
+Marks the current tank with Skull, clears mark on knockback
+Massive Geyser alert
+Melt Weapon Alert
+Melted Chains Wipe Warning
+Mephistroth
+Message frame scale
+Messages
+Meteor Alert
+Meteor Window Timer
+Might of the Chieftain Bar
+Mik's Scrolling Battle Text
+Mind Control Alert
+Mind Control Alerts
+Mind Control Clickable Bars
+Mind Control Raid Icon
+Mind Exhaustion Alert
+Mind Flay Alert
+Mind Shatter Alert
+Minimap
+Mirror Image Alert
+Moam
+Mob Marks
+Molten Bulwark Alert
+Molten Bulwark World Icon
+Molten Core
+Moon Debuff Alert
+Moroes
+Morpheus
+Mortal Cleave Alert
+Mortal Strike
+Mortal Strike Alert
+Mortal Strike Bars
+Mortal Wound stack bars
+Mortal Wounds Alert
+Moss Covered Hands Alert
+Mossheart
+Move
+Move bars that are emphasized to a second anchor.
+Mutating Injection Alert
+Mutating Injection World Icon
+Nature
+Naxxramas
+Necrotic Poison Alert
+Nefarian
+Nerubian Overseer
+Next Remorseless Strikes Alert
+Nightmare Illusions Adds Alert
+Nightmarish Absorption Shield
+Nimble Reflexes Alert
+Noth the Plaguebringer
+Notification bars during important spells
+Notify when raising/lowering farclip
+Noxious Breath Alert
+Noxious Poison Alert
+Number of colors
+Number of colors the bar has.
+On
+On the alerts that ask you to act, say what to do (run away, move, interrupt, dispel, stop attacking, taunt) in the place of the usual sound. A sound chosen for an ability stays.
+On you
+Once the Core Ragers are unchained, give each one a raid mark (Square, Moon, Triangle or Diamond, whichever is free) that follows the player it targets, so that player sees it. Raid leader or assist only; needs the DucielPerf DLL (or someone targeting the dogs). Cleared at the end of the fight.
+Only the alerts I can answer
+Onyxia
+Onyxia's Lair
+Onyxian Warder Spawns
+Optimize BigWigs for Priest Healers (compact bars, no screen flash, clutter disabled).
+Optionally broadcast the raid when someone gets Dazed.
+Options for %s (r%s).
+Options for Pull Timer
+Options for Raid Icons.
+Options for RaidWarning.
+Options for World Markers (requires worldmarkers.dll).
+Options for boss modules.
+Options for bosses in %s.
+Options for extras.
+Options for plugins.
+Options for sounds.
+Options for testing.
+Options for the Frost Blast frame.
+Options for the Proximity Display.
+Options for the Warning Sign.
+Options for the break timer.
+Options for the combat log's range.
+Options for the message frame.
+Options for the taskbar flash.
+Options for the timer bars.
+Options for the tranq module.
+Orange
+Orb Control Alert
+Ormanos the Cracked
+Ossirian the Unscarred
+Ossirian's weakness alert
+Ostarius
+Ouro
+Outdoor Raid Bosses Zone
+Overbearing Rage Alert
+Overbearing Rage Health Bar
+Overbearing Rage Mark
+Overflowing Arcana Alert
+Overflowing Hatred Alert
+Owl Enrage Alert
+Owl HP Frame
+Owl Phase Alert
+Padding between buttons
+Paralyze Alert
+Parasitic Serpent Alert
+Parry Alert
+Parses messages from TWThreat for usage in BigWigs plugins.
+Party
+Party combat log range.
+Patchwerk
+Patchwork Golem
+Perform a Frost Blast test.
+Perform a Proximity test.
+Perform a local test of BigWigs.
+Perform a sync test of BigWigs.
+Peroth'arn
+Personal
+Personal alert when you have Rune of Combustion and not Rune of Power
+Personal alert when you have both Rune of Detonation and Rune of Power
+Personal warning when you stand in Rain of Destruction
+Phantom Scream Alert
+Phantom Servant
+Phase
+Phase 1 Adds Alert
+Phase Alert
+Phase Alerts
+Phase Change Alert
+Phase Notification
+Phase Shifted Alert
+Phase Transition Timers
+Physical
+Physical Reflection Alert
+Pierce Armor Alert
+Piercing Shadow Alert
+Place Icon
+Place Icon on Gri'lek's Target
+Place Raid Icon on the last plagued person (requires promoted or higher)
+Place Raid Icon on the last plagued person (requires promoted or higher, and Plague Alert on)
+Place Raid Icons
+Place World Markers
+Place a Raid Icon on the Detonate Mana Target.
+Place a Raid Icon on the Player targetted by Gri'lek.
+Place a Skull on Burning Adrenaline Target
+Place a skull icon on an injected person. (Requires promoted or higher)
+Place the blue square on yourself for 5 seconds.
+Places star|circle|diamond|triangle marks on mc'ed targets
+Plague Alert
+Play sound on proximity.
+Player Ignore List (Enter to save)
+Players in Stomach Frame
+Plugins
+Poison Bolt Volley Alert
+Poison Charge
+Poison Cloud
+Poison Cloud Alert
+Poison Volley Alert
+Polarity Shift Alert
+Polymorph Alert
+Popcorn Alert
+Portal
+Portal Alert
+Portals Alert
+Positions Map
+Positive
+Power Infusion
+Power Surge Alert
+Preview Bars & Layout
+Preview timer bars, messages, and layout.
+Priest Healer Profile
+Princess Huhuran
+Print everyone counted as a tank (this list, Cursive, the raid leader's marks, GudaPlates Tank Mode) and why.
+Prints how many raiders have each DLL, from the version queries of the last 30 days.
+Prompts Enrage.
+Prompts group to dispel your Freeze.
+Protector Enrage Alert
+Proximity
+Proximity Warning
+Proximity Warning Frame
+Proximity Warning Frame (mana users)
+Pull Timer
+Put a Raid Icon on the person who got Mark of Kazzak.\n\n(Requires assistant or higher)
+Put a Raid Icon on the person who's the bomb. (Requires assistant or higher)
+Put a Skull Raid Icon on Bloodlord's Target
+Put a Skull Raid Icon on Ouro's Target
+Put a Skull on Eye Beam targets
+Put a Skull on the player Buru is watching. (Requires assistant or higher)
+Put a World Marker on each Shadowflame Jet (floor zone) as it appears and clear it when it is gone (they last ~8 s, at most 3 at a time). Raid leader or assist; needs DucielPerf (its world markers, and to find the jets). With DucielPerf 0.9.59+ everyone sees the world markers through walls and the boss during this fight.
+Put a raid mark on each Lurking Shadow as it appears (Skull, Cross, Square... one per shadow). Done by the raid leader only, so marks don't clash. Needs SuperWoW; finds the shadow faster with the DucielPerf DLL.
+Put a raid mark on each Onyxian Warder that spawns during the fight: Square, Moon, Triangle, Diamond, Circle, Star. Never Skull or Cross (Searing Chains), and never a mark already on a player or another Warder. Raid leader or assist only; Warders are found through the DucielPerf DLL (all nearby), else through targets and nameplates (nameplates need SuperWoW).
+Put raid marks on the Lava Spawns the Firelords summon (kill them first): Skull, then Cross, Square, Moon, Triangle, Diamond, Circle, Star. A mark on a player or on another Lava Spawn is left alone; a mark on any other mob is taken. Raid leader or assist only. Needs the DucielPerf DLL (finds all the Lava Spawns nearby), or SuperWoW or ClassicAPI (only those targeted or with a nameplate in view); does nothing without one of them.
+Put the large text back in its place.
+Put the medallion back to its place and its size.
+Puts a star on the caster twin's target and a skull on the melee twin's target
+Pyroguard Emberseer
+Qiraji Brainwasher
+Qiraji Champion
+Qiraji Mindslayer
+Ragers Unchained Alert
+Ragnaros
+Raid Icon for Plague
+Raid Icon on Bomb
+Raid Icon on Detonate
+Raid Icon on Mark target
+Raid Icon on Mind Control
+Raid Icon on Watched Player
+Raid Icons
+Raid members Silenced Alert
+RaidWarning
+RaidWarning frame
+Rain of Destruction zone
+Rain of Fire Alert
+Range
+Ravage Alert
+Raven alert
+Raven timer bar
+Razorgore the Untamed
+Reaver Storm Alert
+Reboot
+Reboot All
+Reboot this module.
+Reflect Alert
+Reflecting Spells on Self Alert
+Reflection Alert
+Reflection World Icon
+Reflection World Icons
+Reflection on You Alert
+Rejuvenation Alert
+Remove Curse Alert
+Remove everyone from the tank list, and the marks received from the raid leader or assists.
+Removed Buff Alert
+Renataki
+Renew Alert
+Request Bar Duration
+Request Fear Ward
+Request Grace of the Sunwell
+Request Hand of Protection
+Request Innervate
+Request Power Word: Shield
+Request Spirit Link
+Request Tranquility
+Requests UI
+Reset
+Reset Cooldowns Frame
+Reset Requests Frame
+Reset position
+Reset the anchor position, moving it to the center of your screen.
+Reset the anchor position, moving it to the default location
+Reset the frame.
+Reset to defaults
+Resets all ranges to defaults.
+Resets the position of the cooldowns frame
+Resets the position of the requests frame
+Resist Check
+Respawn Alert
+Respawn Timers
+Respawn timer bars and warnings for trash mobs.
+Retaliation Gain Alert
+Retaliation Hit You Alert
+Retaliation warnings
+Reverse
+Roar of Terror
+Roar of the Ursa Alert
+Room Arrival Alert
+Roots Alert
+Rotgrowl
+Rotmaw
+Ruins of Ahn'Qiraj
+Rune Timers
+Rune of Combustion Alert
+Rune of Detonation Alert
+Rune of Power Warning
+Runs a resistance check on the raid.
+Runs a version query on the BigWigs core.
+Runs a version query on the given zone.
+Runs a version query on your current zone.
+Rupturan the Broken
+Sacrifice Alert
+Safety Dance
+Sanctum Dragonkin
+Sanctum Dreamer
+Sanctum Supressor
+Sanctum Wyrm
+Sanctum Wyrmkin
+Sand Blast Alert
+Sand Breath Alert
+Sand tornado damage warning
+Sanv Tas'dal
+Sapphiron
+Say who healed and who is next in a chat channel, chosen with /bwheal channel <name>. Raid leader and assistants, only one of you should turn it on.
+Scale
+Scrolling Combat Text
+Searing Chains World Icon
+Seconds left
+Seconds the large text stays.
+Seed of Corruption Alert
+Selenaxx Foulheart
+Self Destruction Protocol Alert
+Send a /say message when you are chained so nearby players see you immediately
+Serrated Wound Duration
+Set Icon
+Set the bar scale.
+Set the font of the bars. The default one is the game's, for every language.
+Set the height of the bars and of their icon.
+Set the message frame scale.
+Set the scale for emphasized bars.
+Set the size of the text on the bars.
+Set the space between two bars.
+Set the texture for the timerbars.
+Set the threshold value for low resistance warnings.
+Set the warning sign alpha value (0.1 to 1.0: transparent to opaque).
+Set the warning sign scale.
+Set the width of the bars.
+Set where messages are displayed.
+Set which icon to place on players.
+Shackle Shatter Tattle
+Shackle Undead Counter
+Shackles Cast Alert
+Shackles Debuff Alert
+Shadow
+Shadow Bolt Alert
+Shadow Bolt Volley Alert
+Shadow Command World Icon
+Shadow Fissure Alerts
+Shadow Flame Alert
+Shadow Shock Alert
+Shadow Shock adds Alert
+Shadow Storm Alert
+Shadow Word: Pain Alert
+Shadow of Ebonroc Alert
+Shadow word: Pain Alert
+Shadowflame Explosion Alert
+Shadowflame Spark Aggro Alert
+Shadowflame Sparks Bar
+Shadowflame Zone Alert
+Shadowflame Zone Bar
+Shards of Hellfury Channel Time
+Shards of Hellfury Countdown
+Shazzrah
+Shazzrah's Curse Alert
+Sheltered or exposed
+Shield Alert
+Shield Bash Timer Bar
+Shield Wall
+Shield Wall Timer
+Shieldwall Alerts
+Shockwave Alert
+Shortbar
+Shout Alert
+Show 10s cast bars for Dreamform's Return to Body and Archdruid Kronn's Reform Body
+Show Challenging Shout cooldown button
+Show Fear Ward cooldown button
+Show Fear Ward request button
+Show Fear Ward requests
+Show Grace of the Sunwell cooldown button
+Show Grace of the Sunwell request button
+Show Grace of the Sunwell requests
+Show Hand of Protection cooldown button
+Show Hand of Protection request button
+Show Hand of Protection requests
+Show Innervate cooldown button
+Show Innervate request button
+Show Innervate requests
+Show Meteor Timer even if Thane is not target
+Show Players in Stomach Frame
+Show Power Word: Shield cooldown button
+Show Power Word: Shield request button
+Show Power Word: Shield requests
+Show Proximity Warning Frame
+Show Proximity Warning Frame listing the mana users within 10 yards of you (warriors, rogues and druids in bear or cat form are left out)
+Show Rebirth cooldown button
+Show Spirit Link cooldown button
+Show Spirit Link request button
+Show Spirit Link requests
+Show Tranquility cooldown button
+Show Tranquility request button
+Show Tranquility requests
+Show a bar for the debuff duration of Serrated Wound (click to target victim)
+Show a bar tracking damage absorbed by Nightmarish Absorption
+Show a bar while someone who needs an item for the targeted boss isn't wearing it.
+Show a bar with each player's Mortal Wound stack count
+Show a duration bar for all current victims of Elemental Fire
+Show a health bar for victims of Overbearing Rage (bring them to 25% HP to end the effect, they cannot be CCed)
+Show a test icon over your target (over yourself without one) for 8 seconds.
+Show an example.
+Show an icon over Ezzel while he casts Transmute to Gold, with the time left to kill him (longer with Curse of Tongues). No raid lead or assist needed. Needs the DucielPerf DLL 1.2 or newer, 1.4 for the time; does nothing without it.
+Show an icon over each Flamewaker Priest while it casts Dark Mending, with the time left to interrupt it. Needs SuperWoW, which tells which priest casts. No raid lead or assist needed. Needs the DucielPerf DLL 1.2 or newer, 1.4 for the time; does nothing without it.
+Show an icon over each Skitterweb Egg with the time left until it hatches (also needs the Egg Spawn Alert option). Needs the DucielPerf DLL 1.2 or newer, 1.4 for the time; does nothing without it.
+Show an icon over each add that has Magic Reflection or Damage Shield, for as long as it has it, with the time left (DucielPerf 1.4). Adds nobody targets need SuperWoW. Needs the DucielPerf DLL 1.2 or newer; does nothing without it.
+Show an icon with the time left over each Incendic Egg until it hatches (larger over the large one; also needs the Incendic Eggs option), and over Incindis while he casts Fire Nova (needs SuperWoW). Works with or without the areas. Needs the DucielPerf DLL 1.2 or newer, 1.4 for the time; does nothing without it.
+Show anchor
+Show countdown to next Shards of Hellfury.
+Show debug messages.
+Show icon when your spore debuff is running out
+Show live cthun positions map
+Show over each Wyrmguard and Death Talon Overseer the school it is vulnerable to (fire, frost, shadow, nature or arcane icon). Needs SuperWoW or nampower to read the school. Needs the DucielPerf DLL 1.2 or newer; does nothing without it.
+Show popup
+Show popup warning on out of date version
+Show raid marks
+Show spell icons in the world, over the mobs and players a mechanic is on (requires the DucielPerf DLL 1.2 or newer).
+Show taunt icons
+Show the Alchemist's Fire icon over everyone who has it, with their name and the time before it explodes. No raid lead or assist needed. Needs the DucielPerf DLL 1.2 or newer, 1.4 for the time; does nothing without it.
+Show the Burning Adrenaline icon over every player who has it, with their name and the time before they explode. No raid lead or assist needed. Needs the DucielPerf DLL 1.2 or newer, 1.4 for the time; does nothing without it.
+Show the Conflagration icon over every player who burns, with their name and the time left. No raid lead or assist needed. Needs the DucielPerf DLL 1.2 or newer, 1.4 for the time; does nothing without it.
+Show the Deaden Magic icon over Shazzrah while he has it, with the time left (DucielPerf 1.4 and SuperWoW). On by default for priests and shamans, who can remove it. Needs the DucielPerf DLL 1.2 or newer; does nothing without it.
+Show the Dominate Mind icon over every mind-controlled player, with their name and the time left. No raid lead or assist needed. Needs the DucielPerf DLL 1.2 or newer, 1.4 for the time; does nothing without it.
+Show the Living Bomb icon over the player who is the bomb, with their name and the time before it goes off, and the Inferno icon over Geddon with the time it still lasts (DucielPerf 1.4 for the time). No raid lead or assist needed. Needs the DucielPerf DLL 1.2 or newer; does nothing without it.
+Show the Molten Bulwark icon over the golem that has it, with the time left. No raid lead or assist needed. Needs the DucielPerf DLL 1.2 or newer, 1.4 for the time; does nothing without it.
+Show the Mutating Injection icon over every injected player, with their name and the time left (DucielPerf 1.4). No raid lead or assist needed. Needs the DucielPerf DLL 1.2 or newer; does nothing without it.
+Show the Reflection icon over Azuregos while he reflects spells, with the time it still lasts (DucielPerf 1.4 for the time). Needs the DucielPerf DLL 1.2 or newer; does nothing without it.
+Show the Searing Chains icon over the 2 chained players, with their name and the time left. No raid lead or assist needed. Needs the DucielPerf DLL 1.2 or newer, 1.4 for the time; does nothing without it.
+Show the Shadow Command icon over every mind-controlled player, with their name and the time left. No raid lead or assist needed. Needs the DucielPerf DLL 1.2 or newer, 1.4 for the time; does nothing without it.
+Show the alerts about you in large letters, in the place of the usual message. Off: the usual message comes back.
+Show the anchor frame.
+Show the anchor of the medallion, to move it. The medallion sits on top of it.
+Show the anchor, to move the large text.
+Show the bar anchor frame.
+Show the breaks started with /break (minutes) by the raid leader or an assistant.
+Show the icon of the taunt over every mob that is taunted, for as long as the taunt lasts (requires the world icons: DucielPerf DLL 1.2 or newer).
+Show the icon of the taunt over the taunted mobs, trash and bosses, with the time left and who taunted (DucielPerf 1.4). Only a taunt seen on the mob counts, not a resisted one. Needs the world icons on.
+Show the list of the healers, whose turn it is and how long each one can't heal. For the healers of the rotation, the raid leader and the assistants. The raid leader or an assistant sets the order with /bwheal.
+Show the message anchor frame.
+Show the next breath's icon over Chromaggus with the time until he casts it, from 10 s before, then the time left of the cast (also needs the Breaths Alert option). Needs the DucielPerf DLL 1.2 or newer, 1.4 for the time; does nothing without it.
+Show the raid mark of a monster (skull, cross...) beside its name in the bars and the messages.
+Show the raid mark of a monster as an icon beside its name, in the bars and the messages about it. Only on your screen. Needs SuperWoW, and ClassicAPI for the messages.
+Show time left before Channel enrage.
+Show time left until a Living Stone stomp after Crash Landing fades.
+Show timer for Shield Wall
+Show timer for Slime Spray
+Show timer for the Taunt of the Deathknight Understudies on Razuvious
+Show world icons
+Show/Hide Cooldowns Frame
+Show/Hide Requests Frame
+Shows Mind Control timer bars
+Shows a 15 second bar when Chieftain Partath gains Shade of the Withermaw
+Shows a Frame with the Frost Blast Targets inside with their HP bar.
+Shows a bar while the boss has 80% damage reduction
+Shows a bar with the name of the player requesting Fear Ward.
+Shows a bar with the name of the player requesting Grace of the Sunwell.
+Shows a bar with the name of the player requesting Hand of Protection.
+Shows a bar with the name of the player requesting Innervate.
+Shows a bar with the name of the player requesting Power Word: Shield.
+Shows a bar with the name of the player requesting Spirit Link.
+Shows a bar with the name of the player requesting Tranquility.
+Shows a big icon when a larva spawns
+Shows a frame with player stacks and timers for Manabound Strikes
+Shows a frame with the HP of Archdruid Kronn and Dreamform of Kronn
+Shows a frame with the bosses' HP
+Shows a frame with the owl HP during owl phases
+Shows a notification with decurse button for players who need to bow
+Shows a timer bar for Flock of Ravens
+Shows a timer bar for Rook's Shield Bash
+Shows a timer bar for Veil Of Shadow.
+Shows a timer for Kruul's next Remorseless Strikes
+Shows a timer for when the Queen will cast Charming Presence
+Shows an icon from 15% health until the boss begins to cast Transmute, as long as Curse of Tongues is not on the boss
+Shows bars for which reflect the Defender has
+Shows bars for which reflect the Guardian has
+Shows timer bars for floor zones (Shadowflame Jet)
+Shows timer for Doom of Medivh stacks
+Shows timer for zombies
+Shuffle Kick Alert
+Shutdown
+Silence Alert
+Single Target Frostbolt Alerts
+Single-target taunts
+Size
+Size of the icons, compared with the size each module asks for. Takes effect for icons shown from then on.
+Size of the large text.
+Size of the medallion.
+Skull Icon on Bloodlord's Target
+Skull Icon on Ouro's Target
+Skull on Eye Beams
+Skurri
+Slam alert
+Sleep Alert
+Slime Spray
+Slow Alert
+Small Claw Alert
+Small Eye Tentacles Alert
+Smoke Bomb Alert
+Solakar Flamewreath
+Solnius
+Son of Flame Dies Alert
+Sonic Burst Alert
+Sorcerer-Thane Thaurissan
+Soul Corruption Alert
+Soulwell
+Sound
+Sound Effects
+Sound MC and Enrage Alert
+Sound alert when priest must MC and when the boss goes Enraged
+Sound for Healer 1 rotate
+Sound for Healer 2 rotate
+Sound for Healer 3 rotate
+Sounds
+Space between bars
+Spell Reflect Alert
+Spell Requests
+Spider Adds Alert
+Spiderlings Alert
+Spirit Link
+Spoken words
+Spore Alert
+Spore Cloud Alert
+Spore Debuff
+Spore groups
+Standing in Flamestrike alert
+Standing in Toxin Cloud Alert
+Start a custom bar, either local or global.
+Start or stop a test of BigWigs timer bars, messages, and warning icons.
+Starts a custom bar with the given parameters.
+Sticky Markers
+Stomach Tentacle HP
+Stomp on tank Alert
+Submerge Health Alert
+Sulfuron Harbinger
+Summon Alert
+Summon Ley-Seeker Alert
+Summon Whelps Alert
+Sunder Alert
+Suppress CTRA RaidSay popup messages.
+Suppress Raid Chat
+Suppress RaidSay
+Suppress RaidWarn
+Suppress RaidWarn Chat
+Suppress RaidWarn messages in the chat frames.
+Suppress RaidWarn popup messages.
+Suppress Tell messages.
+Suppress Tells
+Suppress bossmod chat from other players.
+Suppress messages in the raid channel.
+Suppress oRA RaidSay popup messages.
+Suppress oRA2 RaidSay popup messages.
+Supreme Alert
+Surge Alert
+Sweep Alert
+Sweeping Strikes Bar
+Sync test
+Taerar
+Tail Lash Alert
+Tail Sweep Alert
+Tank
+Tank DoT Warnings
+Tank Knockback Alert
+Tank Knockback Resist
+Tank Mark
+Tank Swap Alert
+Tank Threat Status
+Tank: target
+Target Dummy, Advanced Target Dummy, Gizlock's Dummy (the Masterwork Target Dummy puts no taunt on the mobs).
+Target dummies
+Targets the totem automatically upon summon
+Taskbar flash
+Taunt Icons
+Taunt alerts are for tanks, and some big ranges are only drawn for the players they matter to (Magmadar's fear for ranged and healers, Ragnaros' knockback for melee and tanks). Auto: the role set for the group with DucielPerf, else your class and the talent tree with the most points (a Feral druid counts as a tank in Bear Form, else melee). Set it by hand if that is wrong.
+Taunt, Growl, Hand of Reckoning, Earthshaker Slam, Mocking Blow.
+Teleport Alert
+Tell who failed standing still.
+Tell you when it is your turn to heal, and when you are the next one.
+Temporal Conflux Alert
+Terrifying Presence Alert
+Test
+Test / Preview
+Test mode
+Text
+Text size
+Text to speech mark alerts
+Texture
+Thaddius
+The Beast
+The Black Morass
+The Bug Family
+The Four Horsemen
+The Prophet Skeram
+The Rock of Desolation
+The Twin Emperors
+The alerts about you: a large text, a frame around the screen and a sound of their own.
+The last 5 seconds are shown as a big digit in a medallion, in the middle of the screen, in place of the messages "Pull in 5" to "Pull in 1". Turn it off to get these messages back.
+Their own sound
+Threat
+Threatening Gaze Alert
+Threshold
+Throttle /bow
+Throttle the Visual Display of other people's /bow
+Thunder Clap Alert
+Thunderclap Alert
+Thundercrash Alert
+Tiger Adds Alert
+Timbermaw Hold
+Timbermaw Trash
+Time after one dies before he resurrects
+Time-Lord Epochronos
+Timer bar and target switch alert for Molten Bulwark (-95% damage taken, fire thorns)
+Timer bars for Worshipper MindControls
+Timer bars for everyone hit by a trap
+Timer for Conflagration
+Timer for Game's End due to too few players.
+Timer for Karrsh's Furious Roar while Spear of Timbermaw is active
+Timer for Keeper Gnarlmoon's Blood Boil ability
+Timer for Loktanag the Vile's Infected Secretion
+Timer for Rend Whirlwind.
+Timer for Resurrect
+Timer for Roar of Terror cast
+Timer for boss' activation
+Timer for the start of the game.
+Timer for your own Corrupted Mind debuff
+Timer till next Meteor (every 12-15 sec).  Requires Thane to be target or targettarget.
+Timer till next Void Zone (every 12 sec).  Requires Lady Blaumeux to be target or targettarget.
+Timer till next holy wrath (every 10-14 sec).  Requires Sir Zeliek to be target or targettarget.
+Timers and bars for Whirlwinds.
+Timers for Ossirian's Cyclone ability
+Timers for Ossirian's Warstomp ability
+Timers for if you click after this timer, he will go supreme
+Timers for the Ursol/Ursoc transition phases
+Toggle AQ40 Artifact Reminder display.
+Toggle AQ40 Insignia Reminder display.
+Toggle Challenging Roar display.
+Toggle Challenging Shout display.
+Toggle Deepwood Pipe display.
+Toggle Divine Intervention display.
+Toggle Fear Ward display.
+Toggle Hand of Protection display.
+Toggle Invisibility display.
+Toggle Last Stand display.
+Toggle Lifegiving Gem display.
+Toggle Limited Invulnerability Potion display.
+Toggle Orange display.
+Toggle Portal display.
+Toggle Power Infusion display.
+Toggle Shield Wall display.
+Toggle Shutdown display.
+Toggle Soulwell display.
+Toggle Spirit Link display.
+Toggle Wormhole display.
+Toggle bars
+Toggle bars grow upwards/downwards from anchor.
+Toggle broadcasting over Raidwarning.
+Toggle broadcasting the messages to the Battleground channel (Bloodring).
+Toggle broadcasting the messages to the Party channel.
+Toggle broadcasting the messages to the Raid channel.
+Toggle broadcasting the messages to the Say channel.
+Toggle broadcasting.
+Toggle placing of Raid Icons on players.
+Toggle sounds on or off.
+Toggle the minimap button.
+Toggle tranq bars on or off.
+Toggle using the raid channel instead of the raid warning channel for boss messages.
+Toggles a frame with buttons to check cooldowns.  To use in a macro /bw extra spellrequests userinterface showcooldownsframe.
+Toggles a frame with buttons to request spells.  To use in a macro /bw extra spellrequests userinterface showrequestsframe.
+Toggles if bars are reversed (fill up instead of emptying).
+Toggles showing bars for respawn times.
+Toggles showing bars for timers.
+Toggles showing messages for respawn times.
+Toggles the plugin on and off.
+Toggles white only messages ignoring coloring.
+Touching Lava Alert
+Tower of Karazhan
+Towers Alerts
+Toxic Volley
+Tracks Chieftain Partath's Might of the Chieftain stacks (caps at 50)
+Tranq
+Tranq call-outs
+Transitions Alert
+Transmute to Gold Alert
+Transmute to Gold World Icon
+Transparency
+Trap Alerts
+Traps Alert
+Trigger Requests
+Twilight
+Twilight Corrupter
+Twin Golems
+Twins' targets raid icon
+Twisted Reflection Alert
+Type {marker} to post it in chat channels.
+UI Options
+Unbalancing Strike Alert
+Understudy Ready Alert
+Understudy Taunt Timer
+Unholy Aura Alert
+Unstable Mana Alert
+Urgent
+Ursol
+Ursol's Command Alert
+Use Raidchannel
+Use colors
+Use only the default sound.
+Vacuum Alert
+Vaelastrasz the Corrupt
+Value to set farclip to in Naxx/Kara
+Vanish / Return Alert
+Vapors Cloud Alert
+Veil Of Shadow
+Veil of Shadow Alert
+Vengeance Alert
+Venom Spit Alert
+Venom Spit adds Alert
+Venom Stalker
+Version Query
+Viscidus
+Void Bolt Alert
+Void Zone Alert
+Void Zone Alerts
+Void Zone Timer
+Volatile Infection Alert
+Vulnerability
+Vulnerability Alert
+Vulnerability World Icons
+Wail Of Erennius Alert
+War Stomp
+War Stomp Alert
+Warchief Rend Blackhand
+Warn 5 seconds before a Deathknight Understudy can be mind controlled again. For priests and the raid leader
+Warn Guardian Spawns in Phase 3.
+Warn Portal of Madness.
+Warn about victims of Foulheart Siphon (drain) by Foulheart Tricksters
+Warn and stop casting if you are afflicted by Astral Insight.
+Warn and timer when Shackles of the Legion lands.
+Warn before Thaurissan summons his Mirror Image (at 50% health)
+Warn before the Incendic Eggs come at 50%, when they come and 3 s before they hatch (their explosion hits everyone within 10 yd), with a bar until they hatch
+Warn for Abilities
+Warn for Adds Deaths
+Warn for Adds Spawns
+Warn for Afflictions
+Warn for Antimagic Pulse
+Warn for Arcane Blast
+Warn for Arcane Vacuum (Teleport)
+Warn for Armageddon
+Warn for Aspect of Arlokk
+Warn for Aspect of Jeklik
+Warn for Aspect of Mar'li
+Warn for Aspect of Thekal
+Warn for Aspect of Venoxis
+Warn for Attack Order
+Warn for Avatar.
+Warn for Bat swarms
+Warn for Bellowing Roar in phase 3.
+Warn for Berserk.
+Warn for Blackwalds Boon
+Warn for Blast Wave
+Warn for Blind
+Warn for Blinding Sand
+Warn for Blink
+Warn for Blizzard
+Warn for Blizzard.
+Warn for Blood Siphon
+Warn for Bloodlust
+Warn for Bone Constructs
+Warn for Bosses' Health status.
+Warn for Breaths
+Warn for Brood Venom Volley
+Warn for Burning Adrenaline. When you have it, /say tells it, then counts its last three seconds.
+Warn for C'Thun's Eye Beam
+Warn for Captains' Death.
+Warn for Chain Lightning
+Warn for Charge
+Warn for Chill
+Warn for Class Calls
+Warn for Cocooned Players
+Warn for Conflagration
+Warn for Conflagration Damage
+Warn for Contagion of Rot
+Warn for Corrupted Healing
+Warn for Corruption of the Earth 
+Warn for Counterspell
+Warn for Curse
+Warn for Curse of Thorns
+Warn for Damage from nearby Conflagration friendly fire
+Warn for Dark Glare
+Warn for Dark Mending
+Warn for Dead Adds
+Warn for Deaden Magic
+Warn for Death Coil
+Warn for Decimate
+Warn for Decrepit Fever
+Warn for Detonate Mana.
+Warn for Disarm
+Warn for Dominate Mind
+Warn for Dominate Mind.
+Warn for Drain Life
+Warn for Drain Mana
+Warn for Dream Fog Sleep
+Warn for Dreamstate
+Warn for Earthquake
+Warn for Earthquake: at the start of the last phase, then each time Ostarius is about to have lost 10% of his health since the last one
+Warn for Emerald Supression
+Warn for Emerge / Submerge
+Warn for Engage
+Warn for Enlarge
+Warn for Enrage
+Warn for Enrage.
+Warn for Entangle
+Warn for Entangling Roots.
+Warn for Enveloping Webs
+Warn for Eruption
+Warn for Fear
+Warn for Fears
+Warn for Fire Damage from Fire Pit
+Warn for Fire Nova
+Warn for Fireball Volley
+Warn for Fireball and mark its target (needs leader or assistant).
+Warn for Flame Breath
+Warn for Flame Breath DoT
+Warn for Flame Buffet
+Warn for Flame Spear
+Warn for Flamebreath.
+Warn for Flamewave
+Warn for Force Punch
+Warn for Forlorn Spirit adds
+Warn for Frenzy
+Warn for Frost Blast.
+Warn for Frost Breath
+Warn for Frostbolt Volley
+Warn for Gehennas' Curse (healing taken cut for 5 minutes), with a bar for the next one
+Warn for Giant Claw and Giant Eye spawns
+Warn for Giant Eye's Eye Beam
+Warn for Gothik Teleporting in the Room
+Warn for Gouge
+Warn for Gouge.
+Warn for Graveyards.
+Warn for Gri'lek is Stunned (2sec) after Avatar.
+Warn for Ground / Air Phases.
+Warn for Ground Tremor
+Warn for Ground Tremor.
+Warn for Hand of Ragnaros
+Warn for High Digestive Acid Stacks
+Warn for High Flame Buffet Stacks
+Warn for Holy Fire
+Warn for Holy Nova
+Warn for Holy Wrath
+Warn for Ignite Mana
+Warn for Immolate
+Warn for Impending Doom
+Warn for Inevitable Doom
+Warn for Inferno
+Warn for Inspire
+Warn for Intimidating Shout
+Warn for Knock Away
+Warn for Knockback
+Warn for Korrak's Death.
+Warn for Landing Party
+Warn for Leeching Bite
+Warn for Level Up
+Warn for Lightning Cloud
+Warn for Lightning Totem summon
+Warn for Lightning Wave
+Warn for Living Bomb. With the bomb on you, /say tells it, then counts its last three seconds.
+Warn for Locust Swarm.
+Warn for Lor'Khan's Great Heals
+Warn for Lord Kri's Toxic Volley.
+Warn for Low Hp Berserk
+Warn for Lucifron's Curse
+Warn for Lurking Shadow adds
+Warn for Magic Reflection
+Warn for Magma Splash
+Warn for Magnetic Pull
+Warn for Mana Burn
+Warn for Mana Burn Disorient
+Warn for Mana Storm
+Warn for Mana fiends
+Warn for Mark of Arlokk
+Warn for Mark of Kazzak (Mana Drain Debuff).
+Warn for Melt Weapon
+Warn for Mind Control
+Warn for Mind Controls.
+Warn for Mind Exhaustion
+Warn for Mind Flay
+Warn for Mind Shatter
+Warn for Mortal Cleave
+Warn for Mortal Strike
+Warn for Mortal Wounds
+Warn for Moss Covered Hands
+Warn for Necrotic Poison
+Warn for Noxious Breath
+Warn for Noxious Poison
+Warn for Orb Control
+Warn for Paralyze
+Warn for Parasitic Serpent
+Warn for Parries
+Warn for Phantom Scream
+Warn for Phase 1 Adds
+Warn for Phase Change
+Warn for Phase Change.
+Warn for Phase Changes.
+Warn for Phase transitions
+Warn for Physical Reflection
+Warn for Piercing
+Warn for Poison Bolt Volleys
+Warn for Poison Cloud
+Warn for Poison Clouds
+Warn for Poison Volley
+Warn for Polymorph
+Warn for Portals
+Warn for Princess Yauj's Panic.
+Warn for Ragers Unchained (60%) and the Core Ragers' threat drops every 6 seconds
+Warn for Ragnaros Emerge
+Warn for Rain of Fire
+Warn for Ravage
+Warn for Reaver Storm
+Warn for Reflect
+Warn for Reflection
+Warn for Removed Buff
+Warn for Renew
+Warn for Respawn
+Warn for Retaliation Gain
+Warn for Retaliation Hit You
+Warn for Sacrifice
+Warn for Sand Blast
+Warn for Sand Breath
+Warn for Shadow Bolt
+Warn for Shadow Fissures.
+Warn for Shadow Flame
+Warn for Shadow Flame casts (requires someone to have SuperWoW) and Shadow Flame CD
+Warn for Shadow Shock
+Warn for Shadow Word: Pain
+Warn for Shadow of Ebonroc
+Warn for Shadow word: Pain
+Warn for Shazzrah's Curse
+Warn for Shield
+Warn for Shockwave
+Warn for Silence
+Warn for Single Target Frostbolts
+Warn for Slow
+Warn for Small Claw Tentacle
+Warn for Small Eye Tentacles
+Warn for Smoke Bomb
+Warn for Snake Phase
+Warn for Son of Flame Deaths
+Warn for Spell Reflect
+Warn for Spells being Reflected back at you.
+Warn for Spells reflected back to you
+Warn for Spider Adds
+Warn for Spiderlings
+Warn for Spores
+Warn for Stalagg's Power Surge
+Warn for Standing in Fire
+Warn for Stomp on tank
+Warn for Summon
+Warn for Sunder
+Warn for Supreme Mode
+Warn for Surge
+Warn for Sweeps
+Warn for Tail Sweep
+Warn for Tail Sweep.
+Warn for Teleport
+Warn for Teleports.
+Warn for Terrifying Presence
+Warn for Threatening Gaze
+Warn for Thunderclap
+Warn for Thundercrash
+Warn for Tiger Adds
+Warn for Touching Lava
+Warn for Towers.
+Warn for Transitions
+Warn for Twins Healing
+Warn for Twisted Reflection (heal Kazzak for 25k HP per hit).
+Warn for Unbalancing Strike
+Warn for Unholy Aura
+Warn for Vacuum
+Warn for Vanish and Return.
+Warn for Veil of Shadow
+Warn for Venom Spit
+Warn for Void Bolt
+Warn for Void Bolt.
+Warn for Volatile Infection
+Warn for Vulnerability
+Warn for Wail Of Erennius
+Warn for War Stomp
+Warn for War Stomp (with SuperWoW: one bar per Wyrmguard)
+Warn for Warstomp.
+Warn for Waves.
+Warn for Weakened State
+Warn for Web Spray
+Warn for Web.
+Warn for Whirlwind
+Warn for Wild Polymorph
+Warn for Wing Buffet
+Warn for Wing Buffet.
+Warn for Wrath of Ragnaros Knockback
+Warn for Wyrmkins Venom
+Warn for Wyvern Sting
+Warn for best time to push weaken
+Warn for blink
+Warn for casting Mind Flay
+Warn for cripple
+Warn for curse
+Warn for disrupting shout
+Warn for exploding bugs
+Warn for fear
+Warn for frenzy
+Warn for healing
+Warn for incoming Fire Nova after Quaking Stomp
+Warn for incoming waves
+Warn for marks
+Warn for phase changes
+Warn for polarity shifts
+Warn for recurring Shadowflame Spark waves (16s after the pull, 10s later, then every 8s) with wave numbered countdown bars
+Warn for shieldwall
+Warn for silence
+Warn for teleport
+Warn for the different frozen states
+Warn for traps phase start/end
+Warn for waves
+Warn for when Ouro goes Berserk
+Warn for your Positive/Negative charge changing.
+Warn if you are standing in Flamestrike area
+Warn if you are standing in a toxin cloud
+Warn if you are standing in the Toxic Vapors Cloud.
+Warn if you are taking damage from a Sand tornado
+Warn on Lady Blaumeux casting Void Zone.
+Warn to get out of raid if you have Mana Buildup bomb.
+Warn to get out of raid if you have Unstable Mana bomb.
+Warn when Ayamiss enrages (20% health)
+Warn when Corruption of Loktanag applies Black Boils so they can be cleansed
+Warn when Dirt Mound Quake hits you and when one is spawned.
+Warn when Flamestrike (Ignite Rock) is casting.
+Warn when General Rajaxx enrages (30% health)
+Warn when Jin'do sends a player to the skeletons' pit, with a bar for the next time.
+Warn when Jin'do summons Brain Wash Totems.
+Warn when Jin'do summons Powerful Healing Wards.
+Warn when Kazzak gets healed from random deaths.
+Warn when Magmadar casts Panic
+Warn when Magmadar goes into a Frenzy
+Warn when Majordomo teleports players away and drops the threat on him, with a bar for each of his two Teleport timers. Exact with SuperWoW; without it, the raid members who have it tell.
+Warn when Manascale Drake is able to cast Frigid Mana Breath.
+Warn when Manascale Drake is about to wing buffet.
+Warn when Mephistroth begins casting Shackles of the Legion.
+Warn when Moam's mana is full and he casts Arcane Eruption
+Warn when Nefarian casts AoE Fear
+Warn when Onyxia begins to cast Deep Breath.
+Warn when Onyxia begins to cast Flame Breath.
+Warn when Overbearing Rage (mind control) happens
+Warn when Overflowing Arcana stacks are near the limit.
+Warn when Ragnaros is approaching 50% HP (Submerge Phase)
+Warn when Rend dismounts Gyth.
+Warn when Sapphiron begins to cast Deep Breath.
+Warn when Self Destruction Protocol is casting.
+Warn when Son of Ursol frenzies
+Warn when Vem's death gives Vengeance to Kri and Yauj.
+Warn when a Withermaw Ursa applies their buff aura (Frenzy dispel)
+Warn when curses are removed from Loatheb
+Warn when his Tail Lash hits you
+Warn when nobody is in Ragnaros' melee range: he then throws a Magma Blast at a random player every 2.5 seconds
+Warn when players get Delusions of Jin'do.
+Warn when players get Hex.
+Warn when raid members are silenced
+Warn when someone gets Charge
+Warn when someone gets Mortal Strike
+Warn when someone gets War Stomp
+Warn when someone is afflicted by Dream Fever and mark them
+Warn when someone is afflicted by Seed of Corruption and mark them
+Warn when someone is injected. When you have it, /say tells it, then counts its last three seconds.
+Warn when the boss is casting Chain Lightning.
+Warn when the boss is casting Frost Breath.
+Warn when the boss is casting Massive Geyser.
+Warn when the boss is casting Slam.
+Warn when the remaining Flamewaker Protectors enrage (Lucifron at 20% health)
+Warn when you are standing in Rain of Fire
+Warn when you are standing in a Poison Cloud cast by a Withermaw Defiler or Tainted Mass
+Warn when you get Low Mana.
+Warn when you stand in a Spore Cloud (left by a dead player)
+Warn when you stand in front of a Defense Sentry about to breathe frost (120 degrees, 20 yards, about 3 seconds after its Blizzard). Only you are warned. Needs SuperWoW and the DucielPerf DLL.
+Warn which Wyrmguard has Brood Power: Bronze (it spins the tank): an orange bar, a warning sign and a sound
+Warn with sound alarm and warning icon when a Shadowflame Spark attacks or casts on YOU
+Warn you when your damage lands on a mind-controlled raid member
+Warn you when your own hits or damage over time land on a mind controlled raid member
+Warning Sign
+Warning message whenever the character receiving melee hits changes
+Warning sign and Alarm sound when you are chained
+Warnings based on the Drakonids' Color
+Warnings for 2nd Ability
+Warnings for what the 2nd Ability will be.
+Warns a few seconds before an upcoming Charge
+Warns about incoming and ongoing Rune of Detonation and Rune of Combustion
+Warns about the Life Drain curse.
+Warns about the current AP Increase per death
+Warns before Dredge Sickness, at 50% and 25% of Mossheart's health, and when it is there to be cured
+Warns for Banish
+Warns for Breath Of Sargeras
+Warns for Chain Burn.
+Warns for Chains cast (5s) and recurring cooldown (14.5s)
+Warns for Consume
+Warns for Corrosive Poison
+Warns for Curse
+Warns for Death & Decay
+Warns for Death Coil
+Warns for Deterrence
+Warns for Devouring Plague
+Warns for Dismember
+Warns for Dust Cloud
+Warns for Egg Spawn
+Warns for Empowered Soul
+Warns for Enrage
+Warns for Explode
+Warns for Fear
+Warns for Glittering Dust
+Warns for Howl Of Erennius
+Warns for Ice Blocks.
+Warns for Impale.
+Warns for Meteor
+Warns for Mortal Strike
+Warns for Necrotic Poison
+Warns for Nightmare Illusions Adds.
+Warns for Nimble Reflexes
+Warns for Onyxian Warder add spawns and timers
+Warns for Phases
+Warns for Pierce Armor
+Warns for Plague
+Warns for Poison Cloud
+Warns for Poison Volley
+Warns for Rejuvenation
+Warns for Rntangling Roots
+Warns for Roots
+Warns for Shadow Bolt
+Warns for Shadow Shock
+Warns for Shadow Storm
+Warns for Shuffle Kick
+Warns for Silence
+Warns for Sleep.
+Warns for Soul Corruption
+Warns for Summon
+Warns for Tank DoT (47403) afflictions and durations
+Warns for Temporal Conflux
+Warns for Thunder Clap
+Warns for Unbalancing Strike
+Warns for Web Spray
+Warns for the Berserk that the boss gains after 10 minutes.
+Warns for who is being watched
+Warns shamans on Poison Volley
+Warns shortly before Rune of Power (floor zone) is recast in a new location (every 25% of boss HP); must be enabled before pull
+Warns what Ossirian's new weakness is
+Warns when 12 Blood Ravens will appear
+Warns when Keeper Gnarlmoon begins to perform Lunar Shift
+Warns when Keeper Gnarlmoon enters and exits the Owl Dimension phase
+Warns when King casts Blunder (Void Zone)
+Warns when Ley-Watcher Incantagos casts Ley-Line Disturbance
+Warns when Ley-Watcher Incantagos summons Manascale Ley-Seeker
+Warns when Ley-Watcher Incantagos summons Manascale Whelps
+Warns when Melted Chains (wipe mechanic) is cast or triggered
+Warns when Ormanos prepares to charge a player (boulder throw)
+Warns when Rotgrowl aims a flaming bolt at a player (Fire-Soaked Arrow)
+Warns when Sanv Tas'dal begins casting Overflowing Hatred
+Warns when Shadowflame Explosions happen (unsoaked floor zones)
+Warns when Withermaw Pathfinders gain their 8yd fire aura
+Warns when Withermaw Shamans apply their Blessing to others (physical damage immunity)
+Warns when a Withermaw Ursa begins to cast their aoe fear
+Warns when boss reaches 38%, as Curse of Manascale comes at 33%
+Warns when new floor zones (Shadowflame Jet) spawn
+Warns when players are affected by Guided Ley-Beam
+Warns when players are afflicted by Corruption of Medivh
+Warns when players get affected by Arcane Overload
+Warns when players get affected by Arcane Prison
+Warns when players get affected by Manabound Strike stacks
+Warns when players get affected by Phase Shifted
+Warns when players get afflicted by Mark of the Highlord
+Warns when players get an affinity that requires action
+Warns when the King begins to cast King's Fury
+Warns when the Owls are about to enrage
+Warns when the boss begins to cast Transmute to Gold (wipe mechanic)
+Warns when the current tank gets knocked back by Wrath of Ragnaros
+Warns when you are afflicted by Dark Subservience
+Warns when you are standing in Acid
+Warns when you get affected by Red Moon or Blue Moon
+Warns when you stand in the Lightning Cloud.
+Warns when you take damage from Popcorn
+Warstomp
+Warstomp bars
+Watched Alert
+Wave Alert
+Waves
+Weakened Alert
+Web Spray Alert
+Whelps
+When check does NOT warn raid to use consambles over raidwarn. Requires Assistance (A)
+When checked plays sound effects
+When checked shows graphical icons
+When the game is in the background, flash its taskbar icon at a pull timer, at the end of a break and at a ready check. Needs ClassicAPI or UnitXP_SP3; does nothing without them.
+Whether to lower farclip in Kara.
+Whether to lower farclip in Naxx.
+While a breath is cast, a sign says whether you are sheltered from it (a wall or a door between you and Chromaggus) or exposed, and follows you as you move. During Time Lapse only the players who are sheltered see it (requires the DucielPerf DLL 1.1 or newer)
+Whirlwind
+Whirlwind Alert
+Whisper to each healer when it is their turn and when they are the next one, for those without Big Wigs. Raid leader and assistants, only one of you should turn it on.
+Who places markers
+Width
+Width of the buttons
+Wild Polymorph Alert
+Will notify players that can cast Fear Ward that you want it.  To use in a macro /bw extra spellrequests triggerrequests requestfearward.
+Will notify players that can cast Grace of the Sunwell that you want it.  To use in a macro /bw extra spellrequests triggerrequests requestsunwell.
+Will notify players that can cast Hand of Protection that you want it.  To use in a macro /bw extra spellrequests triggerrequests requestbop.
+Will notify players that can cast Innervate that you want it.  To use in a macro /bw extra spellrequests triggerrequests requestivate.
+Will notify players that can cast Power Word: Shield that you want it.  To use in a macro /bw extra spellrequests triggerrequests requestpws.
+Will notify players that can cast Spirit Link that you want it.  To use in a macro /bw extra spellrequests triggerrequests requestspiritlink.
+Will notify players that can cast Tranquility that you want it.  To use in a macro /bw extra spellrequests triggerrequests requesttranquility.
+Window of Opportunity Alert
+Wing Buffet
+Wing Buffet Alert
+Withered Defiling Alert
+Withered Defiling Mark
+Withered Defiling Warning
+Withermaw Blessing Alert
+World Buff Timers
+World Icons
+World Markers
+World markers on floor zones
+Wormhole
+Wound Alerts
+Wrath of Ragnaros (Knockback) Alert
+Wrong Target Alert
+Wrong Target Names
+Wushoolay
+Wyrmkins Venom Alert
+Wyvern Sting Alert
+You can dance if you want to!
+Your own Corrupted Mind Timer
+Your role
+Ysondre
+Zombie Food
+Zombie Spawn
+Zone
+Zul'Gurub
+assist
+circle
+cross
+diamond
+leader
+moon
+player1, player2, player3
+skull
+square
+star
+triangle

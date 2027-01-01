@@ -9801,6 +9801,7 @@ do
   ok(math.abs(viaSlash - 14.4) < .01, "/pfui text 120 sets it")
   SlashCmdList.PFUI("text")
 end
+dofile(DIR .. "/tests/bigwigs-words.lua")
 dofile(DIR .. "/tests/russian.lua")
 print(string.format("%d checks, %d failed", checks, fails))
 if fails > 0 then os.exit(1) end

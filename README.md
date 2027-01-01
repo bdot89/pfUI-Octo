@@ -250,6 +250,10 @@ All optional: UpsiUI works without them.
 | `/upsiskin` | give the add-on window under the mouse UpsiUI's look (`list`, `pick`, or a window name) |
 | `/upsitheme` | open Themes, or put a theme on: `octo`, `soft`, `sharp`, `parchment`, `neon`, `pfui` or one of yours |
 
+## 📜 New in 2.6.0
+
+- 🪓 **Proc check now catches damage procs too, and shows everything about a proc.** Before, it only found procs that put a *buff* on you (Crusader and the like). Now it also reads the combat log for weapon procs that just deal damage and leave no buff — like a **Decapitate** axe proc — by spotting your own hits from spells that aren't in your spellbook. Click any proc in the list to see **all** its numbers: fires, procs per minute, internal cooldown (shortest gap), longest and average gap, and — for a damage proc — total damage, average hit, biggest and smallest hit, crit rate and last hit. It still sleeps until you press Watch and keeps no list of every hit, so it costs nothing the rest of the time. Open it from **Quality of Life**, or type **/upsiproc**. Thank you, Ire!
+
 ## 📜 New in 2.5.0
 
 **New files: close the game completely, then start it again.**

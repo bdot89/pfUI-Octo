@@ -11,7 +11,7 @@ for l in io.lines("ondemand/UpsiUI_" .. lang .. "/UpsiUI_" .. lang .. ".toc") do
   local _, _, f = string.find(l, "^([%w_]+_" .. lang .. ")%.lua")
   if f then dofile("ondemand/UpsiUI_" .. lang .. "/" .. f .. ".lua") end
 end
-for _, f in ipairs({ "octo6", "octo7", "world", "game" }) do
+for _, f in ipairs({ "octo6", "octo7", "octo8", "world", "game" }) do
   local h = io.open("env/" .. f .. "_" .. lang .. ".lua", "r")
   if h then h:close() dofile("env/" .. f .. "_" .. lang .. ".lua") end
 end
